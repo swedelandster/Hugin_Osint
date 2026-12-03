@@ -186,7 +186,8 @@
       "js/main/25-odCaseRapport.js",
       "js/main/26-OD_CL_DETAIL.js",
       "js/main/27-skiftSprog.js",
-      "js/main/29-engineBadges.js"
+      "js/main/29-engineBadges.js",
+      "js/main/30-appLock.js"
     ]
   },
   {
