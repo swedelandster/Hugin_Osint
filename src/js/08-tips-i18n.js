@@ -2267,6 +2267,14 @@
                     "Overpass Turbo：OpenStreetMap 查询——打开工具；不使用 dork。",
                     "Overpass Turbo: запросы OpenStreetMap — открывает инструмент; dork не используется."
                 ],
+                "top-lock": [
+                    "Lås appen: krypterer sagsdata, sessioner og historik i browseren. Adgangskoden kan ikke gendannes.",
+                    "Lock the app: encrypts case data, sessions and history in the browser. The password cannot be recovered.",
+                    "App sperren: verschlüsselt Falldaten, Sitzungen und Verlauf im Browser. Das Passwort kann nicht wiederhergestellt werden.",
+                    "Bloquear la app: cifra los datos del caso, las sesiones y el historial en el navegador. La contraseña no se puede recuperar.",
+                    "锁定应用：在浏览器中加密案件数据、会话和历史记录。密码无法找回。",
+                    "Заблокировать приложение: шифрует данные дел, сессии и историю в браузере. Пароль не восстановить."
+                ],
                 "vp-tip-title": [
                 "Visualping overvåger ændringer på websites. API-nøgle kræves. Direkte kald fra lokal fil blokeres af CORS – brug egen CORS-proxy under API & Proxy, som videresender Authorization-headeren.",
                 "Visualping monitors website changes. An API key is required. Direct calls from a local file are blocked by CORS - use your own CORS proxy under API & Proxy that forwards the Authorization header.",
@@ -2358,6 +2366,7 @@
                 ['#od-case-send-last', 'top-case-send'],
                 ['#od-snap-btn', 'top-snap'],
                 ['#od-memo-btn', 'top-memo'],
+                ['#od-lock-btn', 'top-lock'],
                 ['#om-open-btn', 'top-about'],
                 /* #od-foldall-btn har sin egen åbn/luk-tekst og styres af odFoldAllSync() */
                 ['#lang-tip-wrap', 'lang'],
