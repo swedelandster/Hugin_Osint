@@ -1,3 +1,130 @@
+        window.odUpscaleRun = odUpscaleRun;
+
+        /* ===== v9.202: AI-tjeneste-liste - live-tjek ved opstart + valgfrit dynamisk register ===== */
+        var OD_AI_SVCS = [
+            { k: 'gptzero', n: 'GPTZero', u: 'https://gptzero.me', g: 'ai' },
+            { k: 'zerogpt', n: 'ZeroGPT', u: 'https://zerogpt.com', g: 'ai' },
+            { k: 'copyleaks', n: 'Copyleaks', u: 'https://copyleaks.com', g: 'ai' },
+            { k: 'winston', n: 'Winston AI', u: 'https://gowinston.ai', g: 'ai' },
+            { k: 'hive', n: 'Hive AI', u: 'https://hivemoderation.com/ai-generated-content-detection', g: 'ai' },
+            { k: 'openai', n: 'OpenAI Verify', u: 'https://openai.com/verify', g: 'ai' },
+            { k: 'c2pa', n: 'Content Credentials (C2PA)', u: 'https://contentcredentials.org/verify', g: 'ai' },
+            { k: 'synthid', n: 'SynthID Detector', u: 'https://synthid.com', g: 'ai' },
+            { k: 'aiornot', n: 'AI or Not', u: 'https://aiornot.com', g: 'ai' },
+            { k: 'sightengine', n: 'Sightengine', u: 'https://sightengine.com', g: 'ai' },
+            { k: 'df-deepware', n: 'Deepware Scanner', u: 'https://scanner.deepware.ai', g: 'df' },
+            { k: 'df-sensity', n: 'Sensity', u: 'https://sensity.ai', g: 'df' },
+            { k: 'df-invid', n: 'InVID / WeVerify', u: 'https://www.invid-project.eu', g: 'df' },
+            { k: 'df-synthid', n: 'SynthID Detector (video/audio)', u: 'https://synthid.com', g: 'df' },
+            { k: 'df-openai', n: 'OpenAI Verify (audio)', u: 'https://openai.com/verify', g: 'df' }
+        ];
+        function odAiRegCache() {
+            try { var raw = odLsGet('od-ai-reg-cache'); if (!raw) return null; var j = JSON.parse(raw); return (j && typeof j === 'object') ? j : null; } catch (e) { return null; }
+        }
+        window.odAiRegCache = odAiRegCache;
+        function aiSvcValidList(a) {
+            if (!Array.isArray(a)) return null;
+            var out = [];
+            for (var i = 0; i < a.length; i++) {
+                var o = a[i] || {};
+                if (o.n && o.u && /^https?:\/\//i.test(String(o.u))) out.push({ n: String(o.n).slice(0, 60), u: String(o.u), g: '' });
+            }
+            return out.length ? out : null;
+        }
+        window.aiSvcValidList = aiSvcValidList;
+        function odAiList() {
+            var reg = odAiRegCache();
+            var rAi = (reg && aiSvcValidList(reg.ai)) || null;
+            var rDf = (reg && aiSvcValidList(reg.deepfake)) || null;
+            var out = [], dfo;
+            if (rAi) { rAi.forEach(function (sv, ix) { out.push({ k: 'reg-ai-' + ix, n: sv.n, u: sv.u, g: 'ai' }); }); }
+            else { OD_AI_SVCS.forEach(function (sv) { if (sv.g === 'ai') out.push({ k: sv.k, n: sv.n, u: sv.u, g: 'ai' }); }); }
+            if (rDf) { dfo = []; rDf.forEach(function (sv, ix) { dfo.push({ k: 'reg-df-' + ix, n: sv.n, u: sv.u, g: 'df' }); }); }
+            else { dfo = OD_AI_SVCS.filter(function (sv) { return sv.g === 'df'; }).map(function (sv) { return { k: sv.k, n: sv.n, u: sv.u, g: 'df' }; }); }
+            return { ai: out, df: dfo };
+        }
+        function aiSvcAll() {
+            var l = odAiList(), all = l.ai.slice(0);
+            l.df.forEach(function (sv) { all.push(sv); });
+            return all;
+        }
+        window.aiSvcAll = aiSvcAll;
+        function aiSvcBtn(sv) {
+            /* v9.354: URL'en blev foer indsat i en inline onclick via esc(), hvilket gav
+               kodeudfoerelse fra et ondt register (esc dekoder &#39; til ' igen). Nu data-attribut. */
+            return '<button type="button" class="btn btn-secondary btn-sm" data-svc-u="' + esc(sv.u) + '" data-svc-open="1">' + esc(sv.n) +
+                '<span class="od-svc-dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);margin-left:6px;vertical-align:middle;"></span></button>';
+        }
+        if (!window.__odSvcOpenBound) {
+            window.__odSvcOpenBound = true;
+            document.addEventListener('click', function (e) {
+                var b = e.target && e.target.closest ? e.target.closest('[data-svc-open]') : null;
+                if (!b) return;
+                var u = b.getAttribute('data-svc-u') || '';
+                if (/^https?:\/\//i.test(u)) window.open(u, '_blank', 'noopener');
+            });
+        }
+        function odAiRender() {
+            var ge = document.getElementById('od-ai-ext-group'), de = document.getElementById('od-ai-df-group');
+            var l = odAiList();
+            if (ge) ge.innerHTML = l.ai.map(aiSvcBtn).join('');
+            if (de) de.innerHTML = l.df.map(aiSvcBtn).join('');
+            var ru = document.getElementById('od-ai-reg-url');
+            if (ru && !ru.value) { var saved = odLsGet('od-ai-reg-url'); if (saved) ru.value = saved; }
+        }
+        window.odAiRender = odAiRender;
+        function aiSvcPing(u, ms) {
+            var m = ms || 8000;
+            return new Promise(function (resolve) {
+                var fin = function (ok) { resolve({ u: u, ok: !!ok }); };
+                var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                var tid = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e1) {} } fin(false); }, m);
+                var o = { mode: 'no-cors' };
+                if (ctrl) { o.signal = ctrl.signal; }
+                fetch(u, o).then(function () { clearTimeout(tid); fin(true); }).catch(function () { clearTimeout(tid); fin(false); });
+            });
+        }
+        window.aiSvcPing = aiSvcPing;
+        window.odAiDots = function (res) {
+            try {
+                var btns = document.querySelectorAll('[data-svc-u]');
+                for (var i = 0; i < btns.length; i++) {
+                    var dot = btns[i].querySelector('.od-svc-dot'); if (!dot) continue;
+                    var u = btns[i].getAttribute('data-svc-u');
+                    var r = null;
+                    for (var jx = 0; jx < (res || []).length; jx++) { if (res[jx] && res[jx].u === u) { r = res[jx]; break; } }
+                    dot.style.background = r ? (r.ok ? '#4ade80' : '#f87171') : 'rgba(255,255,255,.25)';
+                }
+            } catch (e) {}
+        };
+        async function aiRegFetch() {
+            var st = document.getElementById('od-ai-reg-status');
+            var uEl = document.getElementById('od-ai-reg-url');
+            var u = uEl ? String(uEl.value || '').trim() : '';
+            var L = (document.getElementById('languageSelect') || {}).value || 'en';
+            var dict = translations[L] || translations['en'];
+            var status = function (t) { if (st) st.textContent = t; };
+            if (!/^https?:\/\//i.test(u)) { status(dict['ai-reg-err'] || ''); return; }
+            odLsSet('od-ai-reg-url', u);
+            status('');
+            var pu = document.getElementById('api-proxy-url');
+            var px = pu ? String(pu.value || '').trim() : '';
+            var target = px ? px + encodeURIComponent(u) : u;
+            try {
+                var resp = await odFetch(target);
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                var j = await resp.json();
+                var ai = aiSvcValidList(j.ai), df = aiSvcValidList(j.deepfake);
+                if (!ai && !df) throw new Error('format');
+                odLsSet('od-ai-reg-cache', JSON.stringify({ ai: ai || [], deepfake: df || [] }));
+                odAiRender();
+                var res = await Promise.all(aiSvcAll().map(function (sv) { return aiSvcPing(sv.u, 9000); }));
+                window.odAiDots(res);
+                status((dict['ai-reg-ok'] || '').replace('%d', String((ai || []).length + (df || []).length)));
+            } catch (e) {
+                status(dict['ai-reg-err'] || '');
+            }
+        }
         window.aiRegFetch = aiRegFetch;
 
         /* v9.207 + v9.499: versions-register mod GitHub.
@@ -270,133 +397,4 @@
                 } catch(e){ console.warn('odDocPanel gruppe fejlede:', e); }
             });
             document.getElementById('od-doc-panel').innerHTML = h;
-        }
-        function odDocNav(){
-            var nav = document.getElementById('od-doc-nav');
-            nav.innerHTML = OD_DOC.map(function(c){
-                return '<button type="button" data-id="'+c.id+'" class="'+(c.id===odDocActive?'od-active':'')+'"><span>'+c.icon+'</span><span>'+odT(c.name)+'</span><span class="od-cnt">'+odDocCount(c)+'</span></button>';
-            }).join('');
-            nav.querySelectorAll('button').forEach(function(b){
-                b.onclick = function(){ odDocActive = b.dataset.id; document.getElementById('od-doc-search').value=''; odDocNav(); odDocPanel(); };
-            });
-        }
-        function odDocFilter(){ odDocPanel(); }
-        /* v9.166: Print Documentation - udskriver ALLE sektioner i et rent, let laeseligt format (ingen grafik) */
-        const OD_DOC_PRINT_TIP = { da: 'Udskriv hele dokumentationen i et let læseligt format', en: 'Print the entire documentation in an easy-to-read format', de: 'Die gesamte Dokumentation in einem leicht lesbaren Format drucken', es: 'Imprime toda la documentación en un formato fácil de leer', zh: '以易读格式打印全部文档', ru: 'Распечатать всю документацию в удобном для чтения формате' };
-        function odDocPrintTip(){
-            var b = document.getElementById('od-doc-print');
-            if (b) b.title = OD_DOC_PRINT_TIP[odDocLang()] || OD_DOC_PRINT_TIP.da;
-        }
-        function odDocPrint(){
-            var L = odDocLang();
-            var titler = { da: 'Hugin – Dokumentation', en: 'Hugin – Documentation', de: 'Hugin – Dokumentation', es: 'Hugin – Documentación', zh: 'Hugin – 文档', ru: 'Hugin – Документация' };
-            var escDoc = window.odEsc || function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
-            function itemHTML(it){
-                var h = '<div class="it"><h4>' + escDoc(odT(it.n||'')) + '</h4>';
-                if (it.s) h += '<p class="s">' + escDoc(odT(it.s)) + '</p>';
-                if (it.d) h += '<p>' + escDoc(odT(it.d)) + '</p>';
-                return h + '</div>';
-            }
-            var h = '<h1>' + escDoc(titler[L] || titler.da) + '</h1>';
-            OD_DOC.forEach(function(c){
-                h += '<h2>' + (c.icon? c.icon + ' ': '') + escDoc(odT(c.name)) + '</h2>';
-                if (c.desc) h += '<p class="desc">' + escDoc(odT(c.desc)) + '</p>';
-                (c.items||[]).forEach(function(it){ h += itemHTML(it); });
-                (c.groups||[]).forEach(function(g){
-                    h += '<h3 class="grp" style="display:flex;align-items:center;gap:8px;">' + '<svg class="od-blk-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor"/><path d="M8 12h8M12 8v8" fill="none" stroke="currentColor" stroke-linecap="round"/></svg>' + escDoc(odT(g.g||'')) + '</h3>';
-                    (g.items||[]).forEach(function(it){ h += itemHTML(it); });
-                });
-            });
-            var css = 'body{font-family:Georgia,"Times New Roman",serif;color:#000;background:#fff;margin:22px;line-height:1.5}'
-                + 'h1{font-size:22px;margin:0 0 4px;border-bottom:2px solid #000;padding-bottom:6px}'
-                + 'h2{font-size:17px;margin:22px 0 4px;border-bottom:1px solid #999;padding-bottom:3px;page-break-after:avoid}'
-                + 'h3.grp{font-size:14px;margin:14px 0 4px;page-break-after:avoid}'
-                + 'h4{font-size:13.5px;margin:10px 0 2px;page-break-after:avoid}'
-                + 'p{font-size:12.5px;margin:2px 0 6px}'
-                + 'p.s{font-family:Consolas,monospace;font-size:11.5px;margin:0 0 3px}'
-                + 'p.desc{font-style:italic}'
-                + '.it{page-break-inside:avoid}';
-            var frame = document.createElement('iframe');
-            frame.style.cssText = 'position:fixed;right:100%;bottom:100%;width:0;height:0;border:0;visibility:hidden;';
-            document.body.appendChild(frame);
-            var d = frame.contentDocument || frame.contentWindow.document;
-            d.open();
-            d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escDoc(titler[L] || titler.da) + '</title><style>' + css + '</style></head><body>' + h + '</body></html>');
-            d.close();
-            setTimeout(function(){
-                try { frame.contentWindow.focus(); frame.contentWindow.print(); }
-                catch(e) { if (typeof odToast === 'function') odToast('Print fejlede: ' + e.message, 'warn'); }
-                setTimeout(function(){ frame.remove(); }, 1000);
-            }, 150);
-        }
-        function odGuideTip(){
-            var b = document.getElementById('od-doc-guide');
-            var lg = 'da';
-            try { var el = document.getElementById('languageSelect'); if (el && el.value) lg = el.value; } catch(e) {}
-            if (b) b.title = OD_GUIDE_TIP[lg] || OD_GUIDE_TIP.da || '';
-        }
-        function odOpenServerGuide(){
-            var lg = 'da';
-            try { var el = document.getElementById('languageSelect'); if (el && el.value) lg = el.value; } catch(e) {}
-            var html = (typeof OD_SERVER_GUIDE_HTML === 'string') ? OD_SERVER_GUIDE_HTML : '';
-            /* v9.354: guiden har sprogpladsholder - den blev foer aldrig udfyldt */
-            html = html.replace(/__LANG__/g, lg);
-            if (!html) { if (typeof odToast === 'function') odToast('Quickguide ikke tilgængelig', 'err'); return; }
-            function openTab(){
-                var w = null;
-                try { w = window.open('', '_blank'); } catch(e) {}
-                if (!w) return false;
-                try {
-                    var u = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
-                    w.location.href = u;
-                    setTimeout(function(){ try { URL.revokeObjectURL(u); } catch(e){} }, 120000);
-                } catch(e) { try { w.document.open(); w.document.write(html); w.document.close(); } catch(e2){} }
-                return true;
-            }
-            if (openTab()) return;
-            /* Fallback, hvis browseren blokerer popups: vis guiden i et fuldskærms-overlay */
-            var t = OD_GUIDE_UI[lg] || OD_GUIDE_UI.da;
-            /* v9.354: KUN én listener, og kun beskeder fra selve guide-iframen.
-               Foer blev der tilfoejet en ny listener hver gang guiden blev aabnet. */
-            if (!window.__odGuideCloseBound) {
-                window.__odGuideCloseBound = true;
-                window.addEventListener('message', function(e){
-                    if (!e || !e.data || e.data.type !== 'hugin-guide-close') return;
-                    var f = document.getElementById('od-guide-frame');
-                    if (!f || e.source !== f.contentWindow) return;
-                    var o = document.getElementById('od-guide-overlay');
-                    if (o) { o.style.display = 'none'; f.srcdoc = ''; }
-                });
-            }
-            var ov = document.getElementById('od-guide-overlay');
-            if (!ov) {
-                ov = document.createElement('div');
-                ov.id = 'od-guide-overlay';
-                ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(3,7,14,.97);display:none;flex-direction:column;padding:12px;';
-                var bar = document.createElement('div');
-                bar.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:8px;color:#dbe8ff;font:13px ui-monospace,monospace;';
-                var title = document.createElement('b');
-                title.id = 'od-guide-ov-title';
-                var spacer = document.createElement('span');
-                spacer.style.cssText = 'flex:1;';
-                var nt = document.createElement('button');
-                nt.type = 'button'; nt.id = 'od-guide-newtab';
-                nt.style.cssText = 'background:#0d1628;color:#dbe8ff;border:1px solid #22314c;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit;';
-                nt.onclick = function(){ openTab(); };
-                var close = document.createElement('button');
-                close.type = 'button'; close.id = 'od-guide-close';
-                close.style.cssText = nt.style.cssText;
-                close.onclick = function(){ ov.style.display = 'none'; var f = document.getElementById('od-guide-frame'); if (f) f.srcdoc = ''; };
-                bar.appendChild(title); bar.appendChild(spacer); bar.appendChild(nt); bar.appendChild(close);
-                var frame = document.createElement('iframe');
-                frame.id = 'od-guide-frame'; frame.title = 'HUGIN Quickguide';
-                frame.style.cssText = 'flex:1;width:100%;border:1px solid #22314c;border-radius:10px;background:#070b14;';
-                ov.appendChild(bar); ov.appendChild(frame);
-                document.body.appendChild(ov);
-            }
-            document.getElementById('od-guide-ov-title').textContent = '' + t.t;
-            document.getElementById('od-guide-newtab').textContent = t.n;
-            document.getElementById('od-guide-close').textContent = t.c;
-            document.getElementById('od-guide-frame').srcdoc = html;
-            ov.style.display = 'flex';
         }

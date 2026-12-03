@@ -1,3 +1,117 @@
+        function odPresetPacks(){ try{ var a=JSON.parse(odLsGet(OD_PRESET_PACK_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+        function odPresetPacksSave(a){ try{ odLsSet(OD_PRESET_PACK_KEY, JSON.stringify(a.slice(0,200))); }catch(e){} }
+        function odPresetCollect(){
+            var sel=document.getElementById('dork-preset-category'); if(!sel) return [];
+            var groups=[];
+            Array.prototype.forEach.call(sel.querySelectorAll('optgroup'),function(g){
+                var opts=[];
+                Array.prototype.forEach.call(g.querySelectorAll('option[value]:not([value=""])'),function(o){
+                    opts.push({value:o.getAttribute('value'),label:o.textContent.trim(),key:o.getAttribute('data-key')||''});
+                });
+                if(opts.length) groups.push({label:g.getAttribute('label')||'',key:g.getAttribute('data-group-key')||'',options:opts});
+            });
+            return groups;
+        }
+        function odPresetPackExport(){
+            var groups=odPresetCollect();
+            var n=groups.reduce(function(s,g){return s+g.options.length;},0);
+            if(!n){ if(typeof odToast==='function') odToast(odPresetPackT('packEmpty'),'err'); return; }
+            var pack={type:'hugin-preset-pack',version:1,exportedAt:new Date().toISOString(),categories:groups};
+            var blob=new Blob([JSON.stringify(pack,null,2)],{type:'application/json'});
+            var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='hugin-presets.json';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function(){URL.revokeObjectURL(a.href);},3000);
+            if(typeof odToast==='function') odToast(odPresetPackT('packExported').replace('{n}',n),'ok');
+        }
+        function odPresetApplyFields(fields){
+            if(!fields||typeof fields!=='object') return;
+            Object.keys(fields).forEach(function(fid){
+                var el=document.getElementById(fid); if(!el) return;
+                var val=String(fields[fid]==null?'':fields[fid]);
+                if(el.type==='checkbox') el.checked=!!fields[fid];
+                else if(el.tagName==='SELECT'){ var ok=Array.prototype.some.call(el.options,function(o){return o.value===val;}); if(ok) el.value=val; }
+                else el.value=val;
+            });
+        }
+        function odPresetPackImportFile(input){
+            var f=input.files&&input.files[0]; if(!f) return;
+            var reader=new FileReader();
+            reader.onload=function(){
+                try{
+                    var pack=JSON.parse(reader.result);
+                    if(!pack||pack.type!=='hugin-preset-pack'||!Array.isArray(pack.categories)) throw new Error('format');
+                    var sel=document.getElementById('dork-preset-category'); if(!sel) throw new Error('no-select');
+                    var existing={}; Array.prototype.forEach.call(sel.querySelectorAll('option[value]:not([value=""])'),function(o){existing[o.getAttribute('value')]=1;});
+                    var packs=odPresetPacks(), added=0;
+                    pack.categories.forEach(function(cat){
+                        if(!cat||!Array.isArray(cat.options)) return;
+                        var grp=null;
+                        Array.prototype.forEach.call(sel.querySelectorAll('optgroup'),function(g){ if((g.getAttribute('data-group-key')||g.getAttribute('label'))===(cat.key||cat.label)) grp=g; });
+                        if(!grp){ grp=document.createElement('optgroup'); grp.setAttribute('label',cat.label||cat.key||'Import'); if(cat.key) grp.setAttribute('data-group-key',cat.key); sel.appendChild(grp); }
+                        cat.options.forEach(function(o){
+                            if(!o||!o.value) return;
+                            var val='pack_'+String(o.value).replace(/[^\w-]/g,'_');
+                            if(existing[val]) return;
+                            var opt=document.createElement('option'); opt.setAttribute('value',val); opt.textContent=o.label||o.value;
+                            grp.appendChild(opt); existing[val]=1; added++;
+                            packs.push({value:val,label:o.label||o.value,fields:o.fields||null});
+                        });
+                    });
+                    odPresetPacksSave(packs);
+                    try{ odPresetCountUpdate(); }catch(e){}
+                    if(typeof odToast==='function') odToast(odPresetPackT('packImported').replace('{n}',added),'ok');
+                }catch(e){ if(typeof odToast==='function') odToast(odPresetPackT('packBadFile'),'err'); }
+                input.value='';
+            };
+            reader.readAsText(f);
+        }
+        function odPresetPackT(k){
+            var lang=(document.getElementById('languageSelect')||{}).value||'da';
+            var D=window.OD_PRESET_PACK_I18N||{};
+            return (D[k]&&(D[k][lang]||D[k].da))||k;
+        }
+        /* hook: anvend importerede pakke-presets via felter */
+        (function(){
+            var orig=window.handleCategoryPreset;
+            if(typeof orig!=='function') return;
+            window.handleCategoryPreset=function(sel){
+                var val=sel&&sel.value;
+                if(val&&val.indexOf('pack_')===0){
+                    var packs=odPresetPacks();
+                    var p=packs.find(function(x){return x.value===val;});
+                    if(p&&p.fields){ odPresetApplyFields(p.fields); if(typeof updateDork==='function') updateDork(); return; }
+                }
+                return orig(sel);
+            };
+        })();
+        window.odPresetPackExport=odPresetPackExport;
+        window.odPresetPackImportFile=odPresetPackImportFile;
+        window.odPresetCollect=odPresetCollect;
+        window.OD_PRESET_PACK_I18N = {
+            packEmpty:{da:'Ingen presets at eksportere',en:'No presets to export',de:'Keine Presets zum Exportieren',es:'No hay presets para exportar',zh:'没有可导出的预设',ru:'Нет пресетов для экспорта'},
+            packExported:{da:'{n} presets eksporteret',en:'{n} presets exported',de:'{n} Presets exportiert',es:'{n} presets exportados',zh:'已导出 {n} 个预设',ru:'Экспортировано пресетов: {n}'},
+            packImported:{da:'{n} presets importeret',en:'{n} presets imported',de:'{n} Presets importiert',es:'{n} presets importados',zh:'已导入 {n} 个预设',ru:'Импортировано пресетов: {n}'},
+            packBadFile:{da:'Ikke en gyldig preset-pakke',en:'Not a valid preset pack',de:'Kein gültiges Preset-Paket',es:'No es un paquete de presets válido',zh:'不是有效的预设包',ru:'Недействительный пакет пресетов'},
+            packExport:{da:'Eksportér presets',en:'Export presets',de:'Presets exportieren',es:'Exportar presets',zh:'导出预设',ru:'Экспорт пресетов'},
+            packImport:{da:'Importér pakke',en:'Import pack',de:'Paket importieren',es:'Importar paquete',zh:'导入包',ru:'Импорт пакета'}
+        };
+        function odPresetPackUI(){
+            var sel=document.getElementById('dork-preset-category'); if(!sel) return;
+            var card=sel.closest('details.card'); if(!card) return;
+            if(card.querySelector('.od-preset-pack-row')) return;
+            var row=document.createElement('div');
+            row.className='od-preset-pack-row';
+            row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;';
+            var lang=(document.getElementById('languageSelect')||{}).value||'da';
+            var t=function(k){var D=window.OD_PRESET_PACK_I18N;return (D[k]&&(D[k][lang]||D[k].da))||k;};
+            row.innerHTML='<button type="button" class="btn btn-secondary btn-sm" onclick="odPresetPackExport()">'+t('packExport')+'</button>'
+                +'<button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById(\'od-preset-pack-file\').click()">'+t('packImport')+'</button>'
+                +'<input type="file" id="od-preset-pack-file" accept=".json,application/json" hidden onchange="odPresetPackImportFile(this)">';
+            var form=card.querySelector('.form-group');
+            if(form) form.appendChild(row); else card.appendChild(row);
+        }
+        if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(odPresetPackUI,300);});
+        else setTimeout(odPresetPackUI,300);
         function resetForm() {
             document.querySelectorAll('#generator-tab input[type="text"], #generator-tab input[type="date"], #generator-tab textarea:not(#session-notes)').forEach(i => i.value = '');
             document.querySelectorAll('#generator-tab select').forEach(s => s.selectedIndex = 0);
@@ -325,80 +439,3 @@
                 }
             });
         }
-        /* v9.71: faelles placering af popovers. Foer blev top sat til Math.min(r.bottom + 6, window.innerHeight - 60),
-           hvilket klemt popuppen fast i skærmens underkant, naar knappen sad lavt - kun en lille slids var synlig,
-           og man kunne hverken scrolle eller vaelge. Nu: fold OP over knappen, hvis der ikke er plads nedenunder. */
-        function odPopPlace(pop, r) {
-            const ph = pop.offsetHeight || 320;
-            let top = r.bottom + 6;
-            if (top + ph > window.innerHeight - 12) {
-                const up = r.top - 6 - ph;
-                top = (up >= 10) ? up : Math.max(12, window.innerHeight - 12 - ph);
-            }
-            pop.style.top = Math.max(10, top) + 'px';
-        }
-        function odCsToggle(ev, id) {
-            if (ev) ev.stopPropagation();
-            const pop = document.getElementById('od-cs-pop');
-            const btn = odCsBtn(id);
-            if (!pop || !btn) return;
-            if (pop.style.display === 'block' && odCsCurrent === id) { odCsClose(); return; }
-            odCsCurrent = id;
-            odCsRender();
-            if (id === 'dork-preset-category') {
-                /* v9.363: preset-kategorier er en rigtig dropdown: åbner under feltet og skubber indholdet ned */
-                btn.insertAdjacentElement('afterend', pop);
-                pop.classList.add('od-cs-inline');
-                pop.style.display = 'block';
-                pop.style.width = '';
-                pop.style.left = '';
-                pop.style.top = '';
-                return;
-            }
-            pop.classList.remove('od-cs-inline');
-            if (pop.parentElement !== document.body) document.body.appendChild(pop);
-            const r = btn.getBoundingClientRect();
-            pop.style.display = 'block';
-            pop.style.width = Math.max(r.width, 180) + 'px';
-            pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - r.width - 16)) + 'px';
-            odPopPlace(pop, r); /* v9.71 */
-        }
-        function odCsBuild() {
-            OD_CS_IDS.forEach(function (id) {
-                const sel = odCsSel(id);
-                if (!sel || sel.dataset.odCs === '1') return;
-                sel.dataset.odCs = '1';
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.id = 'od-cs-btn-' + id;
-                btn.className = 'od-cs-btn';
-                var odFlag = (id === 'languageSelect');
-                btn.innerHTML = odFlag ? '<span class="od-cs-txt"></span>' : '<span class="od-cs-txt"></span><span class="od-caret">&#9662;</span>';
-                if (odFlag) btn.classList.add('od-cs-flag');
-                btn.addEventListener('click', function (ev) { odCsToggle(ev, id); });
-                sel.insertAdjacentElement('afterend', btn);
-                sel.style.display = 'none';
-            });
-            const pop = document.createElement('div');
-            pop.id = 'od-cs-pop';
-            pop.className = 'od-cs-pop';
-            document.body.appendChild(pop);
-            odCsSyncAll();
-        }
-        document.addEventListener('click', function (ev) {
-            const pop = document.getElementById('od-cs-pop');
-            if (!pop || pop.style.display !== 'block') { odCsSyncAll(); return; }
-            if (ev.target.closest && ev.target.closest('.od-cs-btn')) return;
-            if (pop.contains(ev.target)) return;
-            odCsClose();
-        });
-        document.addEventListener('keydown', function (ev) {
-            if (ev.key === 'Escape') odCsClose();
-        });
-        window.addEventListener('resize', odCsClose);
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', odCsBuild);
-        else odCsBuild();
-
-        /* Session-modul fjernet – kun sprog- og kryptohjælpere bevaret til øvrige funktioner */
-        var odBakHandle = null;
-        async function odBakPerm() { return false; }

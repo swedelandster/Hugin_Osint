@@ -1,3 +1,109 @@
+        function filterApiResults() { renderFilteredResults(); }
+
+        function renderFilteredResults() {
+            const container = document.getElementById('api-results-container');
+            const filterInput = document.getElementById('api-filter-input');
+            const filterVal = filterInput ? filterInput.value.trim() : '';
+            const currentLang = document.getElementById('languageSelect').value;
+            const dict = translations[currentLang] || translations['en'];
+            const countEl = document.getElementById('api-filter-count');
+            container.innerHTML = '';
+
+            if (rawApiItems.length === 0) {
+                if (countEl) countEl.textContent = (dict['filter-count'] || 'Showing {shown} of {total} results').replace('{shown}', '0').replace('{total}', '0');
+                /* Bevar en evt. notice (f.eks. 'Mangler API-nøgle') i stedet for at overskrive den */
+                container.innerHTML = apiNoticeMsg
+                    ? `<p style="color: #f59e0b;">${esc(apiNoticeMsg)}</p>`
+                    : `<p style="color: #f59e0b;">${dict["no-results"] || 'Ingen resultater fundet.'}</p>`;
+                return;
+            }
+
+            let filtered = rawApiItems;
+            if (filterVal) {
+                try {
+                    const regex = new RegExp(filterVal, 'i');
+                    filtered = rawApiItems.filter(item => regex.test(item.searchableText));
+                } catch (err) {
+                    const lower = filterVal.toLowerCase();
+                    filtered = rawApiItems.filter(item => String(item.searchableText || '').toLowerCase().includes(lower));
+                }
+            }
+
+            if (countEl) {
+                const countText = (dict['filter-count'] || 'Showing {shown} of {total} results')
+                    .replace('{shown}', String(filtered.length)).replace('{total}', String(rawApiItems.length));
+                const matchText = (dict['filter-matches'] || '{matches} match the filter').replace('{matches}', String(filtered.length));
+                countEl.textContent = filterVal ? `${countText} · ${matchText}` : countText;
+            }
+            container.innerHTML = filtered.length
+                ? filtered.map(function(item){
+                    var base = item.html || '';
+                    var txt = String(item.searchableText || '').slice(0, 400);
+                    var urlM = base.match(/href="([^"]+)"/);
+                    var url = urlM ? urlM[1] : '';
+                    /* v9.354: jsAttr() escaper baade for JS-streng og HTML-attribut - foer
+                       sprængte et dobbelt-quote i en API-titel knapperne (og kunne injicere attributter) */
+                    var safeTxt = jsAttr(txt);
+                    var safeUrl = jsAttr(url);
+                    var btns = '<div class="od-api-actions">'
+                      + '<button type="button" onclick="huginSendToCase(\''+safeTxt+'\',\''+safeUrl+'\')">' + odCaseI18N('case-send',' Til sag') + '</button>'
+                      + '<button type="button" onclick="huginSendToGraph(\''+safeTxt+'\')">' + odCaseI18N('case-graph',' Til graf') + '</button>'
+                      + '</div>';
+                    if (base.indexOf('</div>') !== -1) return base.replace(/<\/div>\s*$/, btns + '</div>');
+                    return base + btns;
+                  }).join('')
+                : `<p style="color: #f59e0b;">${dict['filter-empty'] || 'Ingen resultater matcher filteret.'}</p>`;
+        }
+
+        let dashboardHistory = [];
+        let engineUsage = {};
+        let dashQueryUsage = {};
+        let dashChartType = 'bar';
+        let dashEngineChartInstance = null;
+        const DASH_STORE_KEY = 'hugin-dash-v1';
+
+        function getDashDict() {
+            const sel = document.getElementById('languageSelect');
+            const lang = sel ? sel.value : 'da';
+            return translations[lang] || translations['en'];
+        }
+
+        function dashTimeAgo(ts) {
+            const dict = getDashDict();
+            const diff = Math.max(0, Date.now() - (ts || Date.now()));
+            const min = Math.floor(diff / 60000);
+            if (min < 1) return dict['dash-ago-now'] || 'lige nu';
+            if (min < 60) return (dict['dash-ago-min'] || 'for {n} min siden').replace('{n}', String(min));
+            const h = Math.floor(min / 60);
+            if (h < 24) return (dict['dash-ago-hour'] || 'for {n} t siden').replace('{n}', String(h));
+            const d = Math.floor(h / 24);
+            return (dict['dash-ago-day'] || 'for {n} d siden').replace('{n}', String(d));
+        }
+
+        function saveDashStats() {
+            try {
+                odLsSet(DASH_STORE_KEY, JSON.stringify({
+                    history: dashboardHistory.slice(-50),
+                    engines: engineUsage,
+                    queries: dashQueryUsage,
+                    type: dashChartType
+                }));
+            } catch (e) { /* localStorage kan vaere utilgaengelig (f.eks. privat tilstand) */ }
+        }
+
+        function loadDashStats() {
+            try {
+                const raw = odLsGet(DASH_STORE_KEY);
+                if (!raw) return;
+                const d = JSON.parse(raw);
+                dashboardHistory = Array.isArray(d.history) ? d.history : [];
+                engineUsage = (d.engines && typeof d.engines === 'object') ? d.engines : {};
+                dashQueryUsage = (d.queries && typeof d.queries === 'object') ? d.queries : {};
+                if (['bar', 'line', 'pie'].indexOf(d.type) !== -1) dashChartType = d.type;
+            } catch (e) { /* ignorerer korrupt gemt data */ }
+        }
+        loadDashStats();
+
         function setDashChartType(t) {
             if (['bar', 'line', 'pie'].indexOf(t) === -1) return;
             dashChartType = t;
@@ -330,165 +436,3 @@
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
         }
-        window.exportDashReport = exportDashReport;
-
-        function updateDashboardChart(name, count, type) {
-            if (name !== undefined && name !== null && name !== '') {
-                count = Math.max(0, Number(count) || 0);
-                const last = dashboardHistory[dashboardHistory.length - 1];
-                if (last && last.label === String(name)) {
-                    last.count = count;
-                    last.ts = Date.now();
-                } else {
-                    dashboardHistory.push({ label: String(name), count: count, ts: Date.now(), type: type || 'dork' });
-                }
-                if (dashboardHistory.length > 50) dashboardHistory.shift();
-                dashQueryUsage[String(name)] = (dashQueryUsage[String(name)] || 0) + 1;
-                saveDashStats();
-            }
-            renderDashboard();
-        }
-        window.updateDashboardChart = updateDashboardChart;
-
-        let dashPeriod = 'all';
-        try { dashPeriod = odLsGet('dash_period') || 'all'; } catch (e) {}
-        function setDashPeriod(p) {
-            dashPeriod = p;
-            try { odLsSet('dash_period', p); } catch (e) {}
-            renderDashboard();
-        }
-        function dashHistSlice() {
-            if (dashPeriod === 'all' || !dashboardHistory.length) return dashboardHistory;
-            let cutMs;
-            if (dashPeriod === 'today') { const d0 = new Date(); d0.setHours(0, 0, 0, 0); cutMs = d0.getTime(); }
-            else { cutMs = Date.now() - (dashPeriod === '7' ? 7 : 30) * 864e5; }
-            return dashboardHistory.filter(h => (h.ts || 0) >= cutMs);
-        }
-        function renderDashKpis(dict) {
-            const H = dashHistSlice();
-            const el = document.getElementById('dash-kpis');
-            if (!el) return;
-            if (!H.length) {
-                el.innerHTML = '<button class="btn" style="width:100%;" onclick="skiftFane(\'generator-tab\', document.querySelector(\'#tab-list li\'))">' +
- esc(dict['dash-empty-cta'] || 'K\u00f8r din f\u00f8rste s\u00f8gning') + '</button>';
-                return;
-            }
-            const total = H.reduce((s, h) => s + h.count, 0);
-            const best = H.reduce((b, h) => (h.count > b ? h.count : b), 0);
-            const avg = Math.round((total / H.length) * 10) / 10;
-            const latest = H[H.length - 1];
-            /* v9.57: hvert KPI-kort faar sin egen farve - vaerdi, kant og svag baggrundstint */
-            const card = (label, value, sub, col) =>
-                '<div class="kpi-card"' + (col ? ' style="border-color:' + col + '66;background:' + col + '14;"' : '') + '><div class="kpi-value"' + (col ? ' style="color:' + col + ';"' : '') + '>' + esc(String(value)) + '</div><div class="kpi-label">' +
-                esc(label) + (sub ? '<div class="kpi-sub">' + esc(sub) + '</div>' : '') + '</div></div>';
-            el.innerHTML =
-                card(dict['dash-kpi-runs'] || 'K\u00f8rsler', H.length, null, '#4ade80') +
-                card(dict['dash-kpi-total'] || 'Resultater i alt', total, null, '#facc15') +
-                card(dict['dash-kpi-avg'] || 'Gennemsnit/k\u00f8rsel', avg, null, '#22d3ee') +
-                card(dict['dash-kpi-best'] || 'Bedste k\u00f8rsel', best, null, '#fb923c') +
-                card(dict['dash-kpi-latest'] || 'Seneste k\u00f8rsel', latest.count, dashTimeAgo(latest.ts), '#a78bfa');
-        }
-
-        function renderDashTopAndEngines(dict) {
-            const H = dashHistSlice();
-            const topEl = document.getElementById('dash-top-list');
-            if (topEl) {
-                const entries = Object.keys(dashQueryUsage).map(q => {
-                    const runs = dashQueryUsage[q];
-                    const results = H.filter(h => h.label === q).reduce((s, h) => s + h.count, 0);
-                    return { q: q, runs: runs, results: results };
-                }).sort((a, b) => b.results - a.results || b.runs - a.runs).slice(0, 5);
-                topEl.innerHTML = entries.length
-                    ? entries.map((e, i) =>
-                        '<li style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(128,128,128,.2);"><span>' + (i + 1) + '. ' +
- esc(e.q.length > 60? e.q.slice(0, 57) + '\u2026': e.q) +
- '</span><span style="color:var(--text-muted);white-space:nowrap;">' +
- esc(String(e.results)) + ' ' + esc(dict['dash-results'] || 'Resultater') + ' \u00b7 ' + esc(String(e.runs)) + '\u00d7</span></li>').join('')
-                    : '<li style="color:var(--text-muted);">' + esc(dict['dash-top-empty'] || 'Ingen s\u00f8gninger endnu') + '</li>';
-            }
-            const OD_CAT_COLORS = { gen: '#22d3ee', cyber: '#a78bfa', code: '#4ade80', osint: '#f87171', dns: '#fbbf24', reg: '#94a3b8', img: '#fb7185', tor: '#d946ef', social: '#2dd4bf' };
-            /* v8.44: Advarsels-skala (serioshed/risiko): gron = hverdagssogning, roed/nesten-sort = Tor/darknet */
-            const OD_WARN_COLORS = { gen: '#22d3ee', reg: '#94a3b8', img: '#fb7185', social: '#2dd4bf', code: '#4ade80', dns: '#fbbf24', osint: '#f87171', cyber: '#a78bfa', tor: '#d946ef', track: '#fb923c', threat: '#60a5fa', tech: '#38bdf8' };
-            const OD_WARN_STARTA = { gen: 0.6, reg: 0.85, img: 0.85, social: 0.95, code: 0.95, dns: 1, osint: 1, cyber: 1, tor: 1, track: 0.9, threat: 1, tech: 0.9 };
-            /* v8.46: logisk raekkefoelge i dashboard = advarsels-niveau (groen hverdag foerst, Tor sidst) */
-            const OD_WARN_LEVEL = { gen: 1, reg: 2, img: 2, social: 3, code: 3, dns: 4, osint: 5, cyber: 5, tor: 6, track: 4, threat: 5, tech: 5 };
-            function odEngineCatOf(key) {
-                const b = document.querySelector('#search-engine-list .engine-btn[data-engine="' + key + '"]');
-                if (!b) return '';
-                const m = (b.className || '').match(/cat-(gen|cyber|code|osint|dns|reg|img|tor|social|track|threat|tech)/);
-                return m ? m[1] : '';
-            }
-            function odDashEngineLegend(usageEntries) {
-                const legEl = document.getElementById('dash-engine-legend');
-                if (!legEl) return;
-                legEl.innerHTML = usageEntries.map(e => {
-                    const btn = document.querySelector('#search-engine-list .engine-btn[data-engine="' + e[0] + '"]');
-                    let ic = '';
-                    if (btn) { const sv = btn.querySelector('.eng-ic'); if (sv) ic = sv.outerHTML; }
-                    const c = odEngineCatOf(e[0]);
-                    const col = OD_WARN_COLORS[c] || '#94a3b8';
-                    const pulse = c === 'tor' ? 'animation:warnpulse 2.2s ease-in-out infinite;' : '';
-                    if (!ic) ic = '<span class="lg-dot" style="--c:' + col + '"></span>';
-                    return '<span class="de-lg-item">' + ic + '<span>' + esc(getEngineLabels()[e[0]] || e[0]) + '</span><b style="color:' + col + ';' + pulse + '">' + e[1] + '</b></span>';
-                }).join('');
-            }
-            const engCanvas = document.getElementById('dash-engine-chart');
-            if (!engCanvas) return;
-            const usageEntries = Object.entries(engineUsage).sort((a, b) => (OD_WARN_LEVEL[odEngineCatOf(a[0])] || 9) - (OD_WARN_LEVEL[odEngineCatOf(b[0])] || 9) || b[1] - a[1]);
-            /* v9.84: kategorifordeling (risiko-andel) over samlet motorforbrug */
-            const catEl = document.getElementById('dash-cat-dist');
-            if (catEl) {
-                const cats = {}; let catTot = 0;
-                usageEntries.forEach(e => { const c = odEngineCatOf(e[0]) || 'reg'; cats[c] = (cats[c] || 0) + e[1]; catTot += e[1]; });
-                const catOrder = Object.keys(OD_WARN_LEVEL).sort((x, y) => OD_WARN_LEVEL[x] - OD_WARN_LEVEL[y]);
-                catEl.innerHTML = catTot
-                    ? catOrder.filter(c => cats[c]).map(c => {
-                        const pct = Math.round(cats[c] / catTot * 100);
-                        const col = OD_WARN_COLORS[c] || '#94a3b8';
-                        return '<div style="display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12.5px;">' +
-                            '<span style="width:120px;flex:none;">' + esc(dict['dash-cat-' + c] || c) + '</span>' +
-                            '<span style="flex:1;height:10px;background:rgba(128,128,128,.18);border-radius:5px;overflow:hidden;"><span style="display:block;height:100%;width:' + pct + '%;background:' + col + ';"></span></span>' +
-                            '<span style="width:80px;text-align:right;flex:none;color:var(--text-muted);">' + cats[c] + ' \u00b7 ' + pct + '%</span></div>';
-                    }).join('')
-                    : '<p style="color:var(--text-muted);font-size:12.5px;">' + esc(dict['dash-await'] || 'Afventer s\u00f8gning...') + '</p>';
-            }
-            if (dashEngineChartInstance) { dashEngineChartInstance.destroy(); dashEngineChartInstance = null; }
-            const fb = document.getElementById('dash-engine-empty');
-            if (!usageEntries.length) {
-                odDashEngineLegend([]);
-                engCanvas.style.display = 'none';
-                if (fb) fb.style.display = '';
-                return;
-            }
-            if (typeof Chart === 'undefined') {
-                engCanvas.style.display = '';
-                if (fb) fb.style.display = 'none';
-                if (odCanvasChart(engCanvas, usageEntries.map(function(e){ return e[0]; }), usageEntries.map(function(e){ return e[1]; }), 'bar')) return;
-                engCanvas.style.display = 'none';
-                if (fb) fb.style.display = '';
-                return;
-            }
-            engCanvas.style.display = '';
-            if (fb) fb.style.display = 'none';
-            const textColour = getComputedStyle(document.body).getPropertyValue('--text').trim() || '#ffffff';
-            const odCatSeq = {};
-            const odWarnColor = function (key) {
-                const c = odEngineCatOf(key);
-                const base = OD_WARN_COLORS[c] || '#94a3b8';
-                const startA = (c && OD_WARN_STARTA[c] !== undefined) ? OD_WARN_STARTA[c] : 1;
-                const n = (odCatSeq[c] = (odCatSeq[c] || 0) + 1);
-                const a = Math.max(0.45, startA - (n - 1) * 0.14);
-                return base + Math.round(a * 255).toString(16).padStart(2, '0');
-            };
-            const bgColors = usageEntries.map(e => odWarnColor(e[0]));
-            odDashEngineLegend(usageEntries);
-            dashEngineChartInstance = new Chart(engCanvas.getContext('2d'), {
-                type: 'doughnut',
-                data: {
-                    labels: usageEntries.map(e => getEngineLabels()[e[0]] || e[0]),
-                    datasets: [{ data: usageEntries.map(e => e[1]), backgroundColor: bgColors, borderWidth: 0 }]
-                },
-                options: { responsive: true, maintainAspectRatio: false, cutout: '55%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(ctx) { return ' ' + ctx.label + ': ' + ctx.parsed + '×'; } } } } }
-            });
-        }
-

@@ -1,3 +1,132 @@
+        function odDocNav(){
+            var nav = document.getElementById('od-doc-nav');
+            nav.innerHTML = OD_DOC.map(function(c){
+                return '<button type="button" data-id="'+c.id+'" class="'+(c.id===odDocActive?'od-active':'')+'"><span>'+c.icon+'</span><span>'+odT(c.name)+'</span><span class="od-cnt">'+odDocCount(c)+'</span></button>';
+            }).join('');
+            nav.querySelectorAll('button').forEach(function(b){
+                b.onclick = function(){ odDocActive = b.dataset.id; document.getElementById('od-doc-search').value=''; odDocNav(); odDocPanel(); };
+            });
+        }
+        function odDocFilter(){ odDocPanel(); }
+        /* v9.166: Print Documentation - udskriver ALLE sektioner i et rent, let laeseligt format (ingen grafik) */
+        const OD_DOC_PRINT_TIP = { da: 'Udskriv hele dokumentationen i et let læseligt format', en: 'Print the entire documentation in an easy-to-read format', de: 'Die gesamte Dokumentation in einem leicht lesbaren Format drucken', es: 'Imprime toda la documentación en un formato fácil de leer', zh: '以易读格式打印全部文档', ru: 'Распечатать всю документацию в удобном для чтения формате' };
+        function odDocPrintTip(){
+            var b = document.getElementById('od-doc-print');
+            if (b) b.title = OD_DOC_PRINT_TIP[odDocLang()] || OD_DOC_PRINT_TIP.da;
+        }
+        function odDocPrint(){
+            var L = odDocLang();
+            var titler = { da: 'Hugin – Dokumentation', en: 'Hugin – Documentation', de: 'Hugin – Dokumentation', es: 'Hugin – Documentación', zh: 'Hugin – 文档', ru: 'Hugin – Документация' };
+            var escDoc = window.odEsc || function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+            function itemHTML(it){
+                var h = '<div class="it"><h4>' + escDoc(odT(it.n||'')) + '</h4>';
+                if (it.s) h += '<p class="s">' + escDoc(odT(it.s)) + '</p>';
+                if (it.d) h += '<p>' + escDoc(odT(it.d)) + '</p>';
+                return h + '</div>';
+            }
+            var h = '<h1>' + escDoc(titler[L] || titler.da) + '</h1>';
+            OD_DOC.forEach(function(c){
+                h += '<h2>' + (c.icon? c.icon + ' ': '') + escDoc(odT(c.name)) + '</h2>';
+                if (c.desc) h += '<p class="desc">' + escDoc(odT(c.desc)) + '</p>';
+                (c.items||[]).forEach(function(it){ h += itemHTML(it); });
+                (c.groups||[]).forEach(function(g){
+                    h += '<h3 class="grp" style="display:flex;align-items:center;gap:8px;">' + '<svg class="od-blk-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor"/><path d="M8 12h8M12 8v8" fill="none" stroke="currentColor" stroke-linecap="round"/></svg>' + escDoc(odT(g.g||'')) + '</h3>';
+                    (g.items||[]).forEach(function(it){ h += itemHTML(it); });
+                });
+            });
+            var css = 'body{font-family:Georgia,"Times New Roman",serif;color:#000;background:#fff;margin:22px;line-height:1.5}'
+                + 'h1{font-size:22px;margin:0 0 4px;border-bottom:2px solid #000;padding-bottom:6px}'
+                + 'h2{font-size:17px;margin:22px 0 4px;border-bottom:1px solid #999;padding-bottom:3px;page-break-after:avoid}'
+                + 'h3.grp{font-size:14px;margin:14px 0 4px;page-break-after:avoid}'
+                + 'h4{font-size:13.5px;margin:10px 0 2px;page-break-after:avoid}'
+                + 'p{font-size:12.5px;margin:2px 0 6px}'
+                + 'p.s{font-family:Consolas,monospace;font-size:11.5px;margin:0 0 3px}'
+                + 'p.desc{font-style:italic}'
+                + '.it{page-break-inside:avoid}';
+            var frame = document.createElement('iframe');
+            frame.style.cssText = 'position:fixed;right:100%;bottom:100%;width:0;height:0;border:0;visibility:hidden;';
+            document.body.appendChild(frame);
+            var d = frame.contentDocument || frame.contentWindow.document;
+            d.open();
+            d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escDoc(titler[L] || titler.da) + '</title><style>' + css + '</style></head><body>' + h + '</body></html>');
+            d.close();
+            setTimeout(function(){
+                try { frame.contentWindow.focus(); frame.contentWindow.print(); }
+                catch(e) { if (typeof odToast === 'function') odToast('Print fejlede: ' + e.message, 'warn'); }
+                setTimeout(function(){ frame.remove(); }, 1000);
+            }, 150);
+        }
+        function odGuideTip(){
+            var b = document.getElementById('od-doc-guide');
+            var lg = 'da';
+            try { var el = document.getElementById('languageSelect'); if (el && el.value) lg = el.value; } catch(e) {}
+            if (b) b.title = OD_GUIDE_TIP[lg] || OD_GUIDE_TIP.da || '';
+        }
+        function odOpenServerGuide(){
+            var lg = 'da';
+            try { var el = document.getElementById('languageSelect'); if (el && el.value) lg = el.value; } catch(e) {}
+            var html = (typeof OD_SERVER_GUIDE_HTML === 'string') ? OD_SERVER_GUIDE_HTML : '';
+            /* v9.354: guiden har sprogpladsholder - den blev foer aldrig udfyldt */
+            html = html.replace(/__LANG__/g, lg);
+            if (!html) { if (typeof odToast === 'function') odToast('Quickguide ikke tilgængelig', 'err'); return; }
+            function openTab(){
+                var w = null;
+                try { w = window.open('', '_blank'); } catch(e) {}
+                if (!w) return false;
+                try {
+                    var u = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
+                    w.location.href = u;
+                    setTimeout(function(){ try { URL.revokeObjectURL(u); } catch(e){} }, 120000);
+                } catch(e) { try { w.document.open(); w.document.write(html); w.document.close(); } catch(e2){} }
+                return true;
+            }
+            if (openTab()) return;
+            /* Fallback, hvis browseren blokerer popups: vis guiden i et fuldskærms-overlay */
+            var t = OD_GUIDE_UI[lg] || OD_GUIDE_UI.da;
+            /* v9.354: KUN én listener, og kun beskeder fra selve guide-iframen.
+               Foer blev der tilfoejet en ny listener hver gang guiden blev aabnet. */
+            if (!window.__odGuideCloseBound) {
+                window.__odGuideCloseBound = true;
+                window.addEventListener('message', function(e){
+                    if (!e || !e.data || e.data.type !== 'hugin-guide-close') return;
+                    var f = document.getElementById('od-guide-frame');
+                    if (!f || e.source !== f.contentWindow) return;
+                    var o = document.getElementById('od-guide-overlay');
+                    if (o) { o.style.display = 'none'; f.srcdoc = ''; }
+                });
+            }
+            var ov = document.getElementById('od-guide-overlay');
+            if (!ov) {
+                ov = document.createElement('div');
+                ov.id = 'od-guide-overlay';
+                ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(3,7,14,.97);display:none;flex-direction:column;padding:12px;';
+                var bar = document.createElement('div');
+                bar.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:8px;color:#dbe8ff;font:13px ui-monospace,monospace;';
+                var title = document.createElement('b');
+                title.id = 'od-guide-ov-title';
+                var spacer = document.createElement('span');
+                spacer.style.cssText = 'flex:1;';
+                var nt = document.createElement('button');
+                nt.type = 'button'; nt.id = 'od-guide-newtab';
+                nt.style.cssText = 'background:#0d1628;color:#dbe8ff;border:1px solid #22314c;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit;';
+                nt.onclick = function(){ openTab(); };
+                var close = document.createElement('button');
+                close.type = 'button'; close.id = 'od-guide-close';
+                close.style.cssText = nt.style.cssText;
+                close.onclick = function(){ ov.style.display = 'none'; var f = document.getElementById('od-guide-frame'); if (f) f.srcdoc = ''; };
+                bar.appendChild(title); bar.appendChild(spacer); bar.appendChild(nt); bar.appendChild(close);
+                var frame = document.createElement('iframe');
+                frame.id = 'od-guide-frame'; frame.title = 'HUGIN Quickguide';
+                frame.style.cssText = 'flex:1;width:100%;border:1px solid #22314c;border-radius:10px;background:#070b14;';
+                ov.appendChild(bar); ov.appendChild(frame);
+                document.body.appendChild(ov);
+            }
+            document.getElementById('od-guide-ov-title').textContent = '' + t.t;
+            document.getElementById('od-guide-newtab').textContent = t.n;
+            document.getElementById('od-guide-close').textContent = t.c;
+            document.getElementById('od-guide-frame').srcdoc = html;
+            ov.style.display = 'flex';
+        }
         const OD_GUIDE_TIP = {"da": "Åbn guiden til Windows, macOS og Linux i en ny fane", "en": "Open the Windows, macOS and Linux guide in a new tab", "de": "Anleitung für Windows, macOS und Linux in neuem Tab öffnen", "es": "Abrir la guía de Windows, macOS y Linux en una pestaña nueva", "zh": "在新标签页中打开 Windows、macOS 和 Linux 指南", "ru": "Открыть руководство для Windows, macOS и Linux в новой вкладке"};
         const OD_GUIDE_UI = {"da":{"t":"Server opsætning (quickguide)","n":"↗ Åbn i ny fane","c":"Luk"},"en":{"t":"Server setup (quick guide)","n":"↗ Open in new tab","c":"Close"},"de":{"t":"Server-Einrichtung (Schnellanleitung)","n":"↗ In neuem Tab öffnen","c":"Schließen"},"es":{"t":"Configuración del servidor (guía rápida)","n":"↗ Abrir en pestaña nueva","c":"Cerrar"},"zh":{"t":"服务器设置（快速指南）","n":"↗ 在新标签页中打开","c":"关闭"},"ru":{"t":"Настройка сервера (quickguide)","n":"↗ Открыть в новой вкладке","c":"Закрыть"}};
         odDocNav(); odDocPanel();
@@ -275,128 +404,3 @@
             "bc-tip-bskyfollow": {"da": "Bluesky-netværksanalyse. Ingen login for opslag; valgfrit app-password giver follow-funktion.", "en": "Bluesky network analysis. No login for lookups; optional app password enables following.", "de": "Bluesky-Netzwerkanalyse. Kein Login für Abfragen; optionales App-Passwort ermöglicht Folgen.", "es": "Análisis de red de Bluesky. Sin inicio de sesión para consultas; una contraseña de aplicación opcional permite seguir.", "zh": "Bluesky 关系网络分析。查询无需登录；可选应用密码可启用关注功能。", "ru": "Анализ сети Bluesky. Для запросов вход не нужен; дополнительный пароль приложения включает подписку."},
         };
         Object.assign(OD_SOC_I18N, OD_TOOL_I18N);
-        function socT(k){ var el = document.getElementById('languageSelect'); var L = (el && el.value) || 'da'; return (OD_SOC_I18N[k] && OD_SOC_I18N[k][L]) || (OD_SOC_I18N[k] && OD_SOC_I18N[k].da) || ''; }
-        function odSocApply(){
-            document.querySelectorAll('[data-soc-key]').forEach(function(el){
-              var v = socT(el.getAttribute('data-soc-key'));
-              var badge = el.querySelector('.od-sum-count');
-              if (badge) { Array.from(el.childNodes).forEach(function(n){ if(n!==badge) n.remove(); }); el.insertBefore(document.createTextNode(v), badge); }
-              else el.textContent = v;
-            });
-            document.querySelectorAll('[data-soc-ph]').forEach(function(el){ el.placeholder = socT(el.getAttribute('data-soc-ph')); });
-            document.querySelectorAll('[data-soc-title]').forEach(function(el){ el.title = socT(el.getAttribute('data-soc-title')); });
-            if (typeof odBcRender === 'function') odBcRender();
-            if (typeof odHoleheSetToggle === 'function') odHoleheSetToggle(typeof OD_HH_WORKER_ON !== 'undefined' && OD_HH_WORKER_ON);
-            if (typeof OD_YT_LAST !== 'undefined' && OD_YT_LAST && typeof odYoutubeRender === 'function') odYoutubeRender(OD_YT_LAST);
-            if (typeof OD_TH_LAST !== 'undefined' && OD_TH_LAST && typeof odDomainRender === 'function') odDomainRender(OD_TH_LAST.domain, OD_TH_LAST.st);
-            if (typeof OD_EXIF_LAST !== 'undefined' && OD_EXIF_LAST && typeof odExifRender === 'function') odExifRender(OD_EXIF_LAST);
-            if (typeof OD_WB_LAST !== 'undefined' && OD_WB_LAST && typeof odWaybackRender === 'function') odWaybackRender(OD_WB_LAST);
-            if (typeof OD_BATCH_ROWS !== 'undefined' && OD_BATCH_ROWS.length && typeof odBatchRender === 'function') odBatchRender();
-            if (typeof odSocSetLast === 'function') odSocSetLast(odSocLastSrc());
-        }
-        /* v9.299: husk senest valgte kilde + 15 hurtige links */
-        var OD_SOC_SRC = ['reddit','mastodon','youtube','bluesky','lemmy','hn','se','github','telegram','disqus','threads','pinterest'];
-        var OD_SOC_LINKS = {
-            facebook: function(q){ return 'https://www.facebook.com/search/top?q=' + encodeURIComponent(q); },
-            instagram: function(q){ return 'https://www.instagram.com/explore/search/keyword/?q=' + encodeURIComponent(q); },
-            tiktok: function(q){ return 'https://www.tiktok.com/search?q=' + encodeURIComponent(q); },
-            whatsapp: function(){ return 'https://web.whatsapp.com/'; },
-            messenger: function(){ return 'https://www.messenger.com/'; },
-            snapchat: function(){ return 'https://www.snapchat.com/'; },
-            wechat: function(){ return 'https://web.wechat.com/'; },
-            qq: function(){ return 'https://im.qq.com/'; },
-            douyin: function(q){ return 'https://www.douyin.com/search/' + encodeURIComponent(q); },
-            kuaishou: function(q){ return 'https://www.kuaishou.com/search/video?searchKey=' + encodeURIComponent(q); },
-            weibo: function(q){ return 'https://s.weibo.com/weibo?q=' + encodeURIComponent(q); },
-            linkedin: function(q){ return 'https://www.linkedin.com/search/results/all/?keywords=' + encodeURIComponent(q); },
-            x: function(q){ return 'https://x.com/search?q=' + encodeURIComponent(q); },
-            discord: function(){ return 'https://discord.com/app'; },
-            quora: function(q){ return 'https://www.quora.com/search?q=' + encodeURIComponent(q); }
-        };
-        function odSocLastSrc(){ var v = odLsGet('od-soc-last'); return OD_SOC_SRC.indexOf(v) >= 0 ? v : 'reddit'; }
-        function odSocSetLast(src){
-            if (OD_SOC_SRC.indexOf(src) < 0) return;
-            odLsSet('od-soc-last', src);
-            var el = document.getElementById('od-soc-last');
-            if (el){
-                var b = document.querySelector('[data-soc-src="' + src + '"]');
-                el.textContent = socT('last-src').replace('{src}', (b && b.textContent || src));
-            }
-        }
-        function odSocQuickLink(el){
-            var k = el && el.getAttribute('data-social-link');
-            var fn = OD_SOC_LINKS[k];
-            if (!fn) return;
-            var q = ((document.getElementById('od-soc-q') || {}).value || '').trim();
-            var noQuery = ['whatsapp','messenger','snapchat','wechat','qq','discord'];
-            if (!q && noQuery.indexOf(k) < 0) { odToast(socT('need-q'), 'warn'); return; }
-            window.open(fn(q), '_blank', 'noopener');
-            odCaseLog('Sociale data', 'link: ' + k, q);
-        }
-        /* v9.382: midlertidig e-mail – åbner 10minutemail.com uden at bruge søgefeltet */
-        function odOpenTempMail() {
-            window.open('https://10minutemail.com/', '_blank', 'noopener,noreferrer');
-            odCaseLog('Hurtige værktøjer', '10minutemail.com', '');
-        }
-        /* v9.344: Bellingcat no-API værktøjer – placeret efter fagområde, ikke i én stor liste */
-        var OD_BC_TOOLS = {
-          idn:         { g:'net', need:true,  ph:'bc-ph-domain', u:function(){ return 'https://holdintegrity.com/checker'; } },
-          icann:       { g:'net', need:true,  ph:'bc-ph-domain', u:function(q){ return 'https://lookup.icann.org/lookup?q=' + encodeURIComponent(q); } },
-          whatcms:     { g:'net', need:true,  ph:'bc-ph-domain', u:function(q){ return 'https://whatcms.org/?url=' + encodeURIComponent(q); } },
-          suncalc:     { g:'geo', need:false, ph:'bc-ph-place',  u:function(q){
-                           var m = q && q.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
-                           if (!m) return 'https://www.suncalc.org/';
-                           var d = new Date(), p2 = function(n){ return String(n).padStart(2, '0'); };
-                           var ds = d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate());
-                           return 'https://www.suncalc.org/#/' + m[1] + ',' + m[2] + ',3/' + ds + '/12:00/1/3';
-                         } },
-          liveuamap:   { g:'geo', need:false, ph:'bc-ph-place',  u:function(){ return 'https://liveuamap.com/'; } },
-          geohints:    { g:'geo', need:false, ph:'bc-ph-place',  u:function(){ return 'https://geohints.com/'; } },
-          mapchecking: { g:'geo', need:false, ph:'bc-ph-place',  u:function(){ return 'https://www.mapchecking.com/'; } },
-          overpass:    { g:'geo', need:true,  ph:'bc-ph-place',  u:function(q){ return 'https://overpass-turbo.eu/?w=' + encodeURIComponent(q); } },
-          spot:        { g:'geo', need:false, ph:'bc-ph-place',  u:function(){ return 'https://www.findthatspot.io/'; } },
-          quickgeo:    { g:'geo', need:false, ph:'bc-ph-place',  u:function(){ return 'https://cybdetective.com/quickgeolocationsearch.html'; } },
-          orbtrack:    { g:'geo', need:false, ph:'bc-ph-place',  u:function(){ return 'https://www.orbtrack.org/'; } },
-          forensically:{ g:'img', need:false, ph:'bc-ph-place',  u:function(){ return 'https://29a.ch/photo-forensics/#forensic-magnifier'; } },
-          rootabout:   { g:'img', need:false, ph:'bc-ph-place',  u:function(){ return 'http://rootabout.com/'; } },
-          jimpl:       { g:'img', need:false, ph:'bc-ph-place',  u:function(){ return 'https://jimpl.com/'; } },
-          namevariants:{ g:'id',  need:true,  ph:'bc-ph-id',     u:function(){ return 'https://bellingcat.github.io/name-variant-search/'; } },
-          telegago:    { g:'id',  need:true,  ph:'bc-ph-id',     u:function(q){ return 'https://cse.google.com/cse?cx=006368593537057042503:efxu7xprihg&q=' + encodeURIComponent(q); } },
-          redditmetis: { g:'id',  need:true,  ph:'bc-ph-id',     u:function(q){ return 'https://redditmetis.com/user/' + encodeURIComponent(String(q).replace(/^u\//i, '').replace(/^@/, '').replace(/^\//, '').trim()); } },
-          bskyfollow:  { g:'id',  need:true,  ph:'bc-ph-id',     u:function(){ return 'https://bsky-follow-finder.theo.io/'; } }
-        };
-        var OD_BC_GROUPS = ['net', 'geo', 'img', 'id'];
-        function odBcKeys(g){
-          return Object.keys(OD_BC_TOOLS).filter(function(k){ return OD_BC_TOOLS[k].g === g; });
-        }
-        function odBcBadge(g,n){
-          var sel = document.getElementById('od-bc-sel-' + g);
-          var card = sel ? sel.closest('.card, details.card') : null;
-          if(!card) return;
-          var head = card.querySelector('summary') || card.querySelector('h3');
-          if(!head) return;
-          var b = head.querySelector('.od-sum-count');
-          if(!b){ b=document.createElement('span'); b.className='od-sum-count'; head.appendChild(b); }
-          b.textContent = n;
-          b.title = n;
-          head.style.display='flex'; head.style.alignItems='center'; head.style.gap='8px'; if(head.tagName==='SUMMARY'){ head.style.justifyContent='flex-start'; }
-        }
-        function odBcRender(){
-          OD_BC_GROUPS.forEach(function(g){
-            var sel = document.getElementById('od-bc-sel-' + g);
-            if (!sel) return;
-            var keep = sel.value;
-            sel.options.length = 0;
-            var keys = odBcKeys(g);
-            keys.forEach(function(k){
-              var o = document.createElement('option');
-              o.value = k;
-              o.textContent = socT('bc-opt-' + k);
-              o.setAttribute('data-soc-key', 'bc-opt-' + k);
-              sel.appendChild(o);
-            });
-            if (keep && sel.querySelector('option[value="' + keep + '"]')) sel.value = keep;
-            odBcHint(g);
-            odBcBadge(g, keys.length);
-          });
-        }

@@ -1,3 +1,165 @@
+        window.exportDashReport = exportDashReport;
+
+        function updateDashboardChart(name, count, type) {
+            if (name !== undefined && name !== null && name !== '') {
+                count = Math.max(0, Number(count) || 0);
+                const last = dashboardHistory[dashboardHistory.length - 1];
+                if (last && last.label === String(name)) {
+                    last.count = count;
+                    last.ts = Date.now();
+                } else {
+                    dashboardHistory.push({ label: String(name), count: count, ts: Date.now(), type: type || 'dork' });
+                }
+                if (dashboardHistory.length > 50) dashboardHistory.shift();
+                dashQueryUsage[String(name)] = (dashQueryUsage[String(name)] || 0) + 1;
+                saveDashStats();
+            }
+            renderDashboard();
+        }
+        window.updateDashboardChart = updateDashboardChart;
+
+        let dashPeriod = 'all';
+        try { dashPeriod = odLsGet('dash_period') || 'all'; } catch (e) {}
+        function setDashPeriod(p) {
+            dashPeriod = p;
+            try { odLsSet('dash_period', p); } catch (e) {}
+            renderDashboard();
+        }
+        function dashHistSlice() {
+            if (dashPeriod === 'all' || !dashboardHistory.length) return dashboardHistory;
+            let cutMs;
+            if (dashPeriod === 'today') { const d0 = new Date(); d0.setHours(0, 0, 0, 0); cutMs = d0.getTime(); }
+            else { cutMs = Date.now() - (dashPeriod === '7' ? 7 : 30) * 864e5; }
+            return dashboardHistory.filter(h => (h.ts || 0) >= cutMs);
+        }
+        function renderDashKpis(dict) {
+            const H = dashHistSlice();
+            const el = document.getElementById('dash-kpis');
+            if (!el) return;
+            if (!H.length) {
+                el.innerHTML = '<button class="btn" style="width:100%;" onclick="skiftFane(\'generator-tab\', document.querySelector(\'#tab-list li\'))">' +
+ esc(dict['dash-empty-cta'] || 'K\u00f8r din f\u00f8rste s\u00f8gning') + '</button>';
+                return;
+            }
+            const total = H.reduce((s, h) => s + h.count, 0);
+            const best = H.reduce((b, h) => (h.count > b ? h.count : b), 0);
+            const avg = Math.round((total / H.length) * 10) / 10;
+            const latest = H[H.length - 1];
+            /* v9.57: hvert KPI-kort faar sin egen farve - vaerdi, kant og svag baggrundstint */
+            const card = (label, value, sub, col) =>
+                '<div class="kpi-card"' + (col ? ' style="border-color:' + col + '66;background:' + col + '14;"' : '') + '><div class="kpi-value"' + (col ? ' style="color:' + col + ';"' : '') + '>' + esc(String(value)) + '</div><div class="kpi-label">' +
+                esc(label) + (sub ? '<div class="kpi-sub">' + esc(sub) + '</div>' : '') + '</div></div>';
+            el.innerHTML =
+                card(dict['dash-kpi-runs'] || 'K\u00f8rsler', H.length, null, '#4ade80') +
+                card(dict['dash-kpi-total'] || 'Resultater i alt', total, null, '#facc15') +
+                card(dict['dash-kpi-avg'] || 'Gennemsnit/k\u00f8rsel', avg, null, '#22d3ee') +
+                card(dict['dash-kpi-best'] || 'Bedste k\u00f8rsel', best, null, '#fb923c') +
+                card(dict['dash-kpi-latest'] || 'Seneste k\u00f8rsel', latest.count, dashTimeAgo(latest.ts), '#a78bfa');
+        }
+
+        function renderDashTopAndEngines(dict) {
+            const H = dashHistSlice();
+            const topEl = document.getElementById('dash-top-list');
+            if (topEl) {
+                const entries = Object.keys(dashQueryUsage).map(q => {
+                    const runs = dashQueryUsage[q];
+                    const results = H.filter(h => h.label === q).reduce((s, h) => s + h.count, 0);
+                    return { q: q, runs: runs, results: results };
+                }).sort((a, b) => b.results - a.results || b.runs - a.runs).slice(0, 5);
+                topEl.innerHTML = entries.length
+                    ? entries.map((e, i) =>
+                        '<li style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(128,128,128,.2);"><span>' + (i + 1) + '. ' +
+ esc(e.q.length > 60? e.q.slice(0, 57) + '\u2026': e.q) +
+ '</span><span style="color:var(--text-muted);white-space:nowrap;">' +
+ esc(String(e.results)) + ' ' + esc(dict['dash-results'] || 'Resultater') + ' \u00b7 ' + esc(String(e.runs)) + '\u00d7</span></li>').join('')
+                    : '<li style="color:var(--text-muted);">' + esc(dict['dash-top-empty'] || 'Ingen s\u00f8gninger endnu') + '</li>';
+            }
+            const OD_CAT_COLORS = { gen: '#22d3ee', cyber: '#a78bfa', code: '#4ade80', osint: '#f87171', dns: '#fbbf24', reg: '#94a3b8', img: '#fb7185', tor: '#d946ef', social: '#2dd4bf' };
+            /* v8.44: Advarsels-skala (serioshed/risiko): gron = hverdagssogning, roed/nesten-sort = Tor/darknet */
+            const OD_WARN_COLORS = { gen: '#22d3ee', reg: '#94a3b8', img: '#fb7185', social: '#2dd4bf', code: '#4ade80', dns: '#fbbf24', osint: '#f87171', cyber: '#a78bfa', tor: '#d946ef', track: '#fb923c', threat: '#60a5fa', tech: '#38bdf8' };
+            const OD_WARN_STARTA = { gen: 0.6, reg: 0.85, img: 0.85, social: 0.95, code: 0.95, dns: 1, osint: 1, cyber: 1, tor: 1, track: 0.9, threat: 1, tech: 0.9 };
+            /* v8.46: logisk raekkefoelge i dashboard = advarsels-niveau (groen hverdag foerst, Tor sidst) */
+            const OD_WARN_LEVEL = { gen: 1, reg: 2, img: 2, social: 3, code: 3, dns: 4, osint: 5, cyber: 5, tor: 6, track: 4, threat: 5, tech: 5 };
+            function odEngineCatOf(key) {
+                const b = document.querySelector('#search-engine-list .engine-btn[data-engine="' + key + '"]');
+                if (!b) return '';
+                const m = (b.className || '').match(/cat-(gen|cyber|code|osint|dns|reg|img|tor|social|track|threat|tech)/);
+                return m ? m[1] : '';
+            }
+            function odDashEngineLegend(usageEntries) {
+                const legEl = document.getElementById('dash-engine-legend');
+                if (!legEl) return;
+                legEl.innerHTML = usageEntries.map(e => {
+                    const btn = document.querySelector('#search-engine-list .engine-btn[data-engine="' + e[0] + '"]');
+                    let ic = '';
+                    if (btn) { const sv = btn.querySelector('.eng-ic'); if (sv) ic = sv.outerHTML; }
+                    const c = odEngineCatOf(e[0]);
+                    const col = OD_WARN_COLORS[c] || '#94a3b8';
+                    const pulse = c === 'tor' ? 'animation:warnpulse 2.2s ease-in-out infinite;' : '';
+                    if (!ic) ic = '<span class="lg-dot" style="--c:' + col + '"></span>';
+                    return '<span class="de-lg-item">' + ic + '<span>' + esc(getEngineLabels()[e[0]] || e[0]) + '</span><b style="color:' + col + ';' + pulse + '">' + e[1] + '</b></span>';
+                }).join('');
+            }
+            const engCanvas = document.getElementById('dash-engine-chart');
+            if (!engCanvas) return;
+            const usageEntries = Object.entries(engineUsage).sort((a, b) => (OD_WARN_LEVEL[odEngineCatOf(a[0])] || 9) - (OD_WARN_LEVEL[odEngineCatOf(b[0])] || 9) || b[1] - a[1]);
+            /* v9.84: kategorifordeling (risiko-andel) over samlet motorforbrug */
+            const catEl = document.getElementById('dash-cat-dist');
+            if (catEl) {
+                const cats = {}; let catTot = 0;
+                usageEntries.forEach(e => { const c = odEngineCatOf(e[0]) || 'reg'; cats[c] = (cats[c] || 0) + e[1]; catTot += e[1]; });
+                const catOrder = Object.keys(OD_WARN_LEVEL).sort((x, y) => OD_WARN_LEVEL[x] - OD_WARN_LEVEL[y]);
+                catEl.innerHTML = catTot
+                    ? catOrder.filter(c => cats[c]).map(c => {
+                        const pct = Math.round(cats[c] / catTot * 100);
+                        const col = OD_WARN_COLORS[c] || '#94a3b8';
+                        return '<div style="display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12.5px;">' +
+                            '<span style="width:120px;flex:none;">' + esc(dict['dash-cat-' + c] || c) + '</span>' +
+                            '<span style="flex:1;height:10px;background:rgba(128,128,128,.18);border-radius:5px;overflow:hidden;"><span style="display:block;height:100%;width:' + pct + '%;background:' + col + ';"></span></span>' +
+                            '<span style="width:80px;text-align:right;flex:none;color:var(--text-muted);">' + cats[c] + ' \u00b7 ' + pct + '%</span></div>';
+                    }).join('')
+                    : '<p style="color:var(--text-muted);font-size:12.5px;">' + esc(dict['dash-await'] || 'Afventer s\u00f8gning...') + '</p>';
+            }
+            if (dashEngineChartInstance) { dashEngineChartInstance.destroy(); dashEngineChartInstance = null; }
+            const fb = document.getElementById('dash-engine-empty');
+            if (!usageEntries.length) {
+                odDashEngineLegend([]);
+                engCanvas.style.display = 'none';
+                if (fb) fb.style.display = '';
+                return;
+            }
+            if (typeof Chart === 'undefined') {
+                engCanvas.style.display = '';
+                if (fb) fb.style.display = 'none';
+                if (odCanvasChart(engCanvas, usageEntries.map(function(e){ return e[0]; }), usageEntries.map(function(e){ return e[1]; }), 'bar')) return;
+                engCanvas.style.display = 'none';
+                if (fb) fb.style.display = '';
+                return;
+            }
+            engCanvas.style.display = '';
+            if (fb) fb.style.display = 'none';
+            const textColour = getComputedStyle(document.body).getPropertyValue('--text').trim() || '#ffffff';
+            const odCatSeq = {};
+            const odWarnColor = function (key) {
+                const c = odEngineCatOf(key);
+                const base = OD_WARN_COLORS[c] || '#94a3b8';
+                const startA = (c && OD_WARN_STARTA[c] !== undefined) ? OD_WARN_STARTA[c] : 1;
+                const n = (odCatSeq[c] = (odCatSeq[c] || 0) + 1);
+                const a = Math.max(0.45, startA - (n - 1) * 0.14);
+                return base + Math.round(a * 255).toString(16).padStart(2, '0');
+            };
+            const bgColors = usageEntries.map(e => odWarnColor(e[0]));
+            odDashEngineLegend(usageEntries);
+            dashEngineChartInstance = new Chart(engCanvas.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: usageEntries.map(e => getEngineLabels()[e[0]] || e[0]),
+                    datasets: [{ data: usageEntries.map(e => e[1]), backgroundColor: bgColors, borderWidth: 0 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '55%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(ctx) { return ' ' + ctx.label + ': ' + ctx.parsed + '×'; } } } } }
+            });
+        }
+
         function renderDashboard() {
             const H = dashHistSlice();
             const dict = getDashDict();
@@ -317,199 +479,3 @@
             else init();
         })();
 
-        /* v8.47: MD5 til Gravatar-opslag (e-mail-hash) - Web Crypto har ikke MD5, derfor en kompakt RFC 1321-implementering
-           med K-tabellen beregnet via Math.sin (undgaar 64 haandskrevne konstanter); testet mod kendte MD5-vektorer */
-        function odMd5(str) {
-            const K = new Uint32Array(64);
-            for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) >>> 0;
-            const S = [7,12,17,22, 7,12,17,22, 7,12,17,22, 7,12,17,22,
-                       5,9,14,20, 5,9,14,20, 5,9,14,20, 5,9,14,20,
-                       4,11,16,23, 4,11,16,23, 4,11,16,23, 4,11,16,23,
-                       6,10,15,21, 6,10,15,21, 6,10,15,21, 6,10,15,21];
-            const utf = unescape(encodeURIComponent(str));
-            const n = utf.length;
-            const mlen = Math.floor((n + 8) / 64 + 1) * 64;
-            const w = new Uint8Array(mlen);
-            for (let i = 0; i < n; i++) w[i] = utf.charCodeAt(i) & 0xFF;
-            w[n] = 0x80;
-            const bits = n * 8;
-            for (let i = 0; i < 8; i++) w[mlen - 8 + i] = (bits / Math.pow(2, i * 8)) & 0xFF;
-            const X = new Uint32Array(16);
-            let A = 0x67452301, B = 0xefcdab89, C = 0x98badcfe, D = 0x10325476;
-            for (let off = 0; off < mlen; off += 64) {
-                for (let i = 0; i < 16; i++) {
-                    X[i] = (w[off + i * 4]) | (w[off + i * 4 + 1] << 8) | (w[off + i * 4 + 2] << 16) | (w[off + i * 4 + 3] << 24);
-                }
-                let a = A, b = B, c = C, d = D, f, g;
-                for (let i = 0; i < 64; i++) {
-                    if (i < 16) { f = (b & c) | (~b & d); g = i; }
-                    else if (i < 32) { f = (d & b) | (~d & c); g = (5 * i + 1) % 16; }
-                    else if (i < 48) { f = b ^ c ^ d; g = (3 * i + 5) % 16; }
-                    else { f = c ^ (b | ~d); g = (7 * i) % 16; }
-                    f = (f + a + K[i] + X[g]);
-                    a = d; d = c; c = b;
-                    const rr = ((f << S[i]) | (f >>> (32 - S[i]))) >>> 0;
-                    b = (b + rr) >>> 0;
-                }
-                A = (A + a) >>> 0; B = (B + b) >>> 0; C = (C + c) >>> 0; D = (D + d) >>> 0;
-            }
-            const hexv = v => ('00000000' + (v >>> 0).toString(16)).slice(-8);
-            const leb = v => hexv(((v & 0xFF) << 24) | ((v & 0xFF00) << 8) | ((v >>> 8) & 0xFF00) | (v >>> 24));
-            return leb(A) + leb(B) + leb(C) + leb(D);
-        }
-        window.odMd5 = odMd5;
-
-        function buildEngineUrl(engine, originalQuery) {
-            let query = originalQuery;
-            if (engine === 'shodan') query = query.replace(/site:/g, 'hostname:');
-            else if (engine === 'censys') query = query.replace(/site:/g, 'services.dns.domain:');
-            const encoded = encodeURIComponent(query);
-            const fofaBase64 = b64EncodeUnicode(query);
-            const urls = {
-                google: (() => { let u = `https://www.google.com/search?q=${encoded}`; const gp = []; ['od-gp-num','od-gp-safe','od-gp-sort'].forEach(function(id){ const c = document.getElementById(id); if (c && c.checked) gp.push(id === 'od-gp-num' ? 'num=100' : (id === 'od-gp-safe' ? 'safe=off' : 'tbs=qdr:d')); }); return gp.length ? u + '&' + gp.join('&') : u; })(),
-                bing: `https://www.bing.com/search?q=${encoded}`,
-                duckduckgo: `https://duckduckgo.com/?q=${encoded}`,
-                yandex: `https://yandex.com/search/?text=${encoded}`,
-                shodan: `https://www.shodan.io/search?query=${encoded}`,
-                censys: `https://search.censys.io/search?resource=hosts&q=${encoded}`,
-                github: `https://github.com/search?q=${encoded}&type=code`,
-                wayback: `https://web.archive.org/web/*/${encodeURIComponent(query)}`,
-                crtsh: `https://crt.sh/?q=${encoded}`,
-                binaryedge: `https://bgp.he.net/${/\d+\.\d+\.\d+\.\d+/.test(query) ? 'ip/' + encoded : 'dns/' + encodeURIComponent(domainFromDork(query))}`,
-                fofa: `https://en.fofa.info/result?qbase64=${encodeURIComponent(fofaBase64)}`,
-                zoomeye: `https://www.zoomeye.ai/?q=${encoded}`,
-                leakix: `https://leakix.net/search?scope=service&q=${encoded}`,
-                mailru: `https://go.mail.ru/search?q=${encoded}`,
-                rambler: `https://nova.rambler.ru/search?query=${encoded}`,
-                baidu: `https://www.baidu.com/s?wd=${encoded}`,
-                sogou: `https://www.sogou.com/web?query=${encoded}`,
-                so360: `https://www.so.com/s?q=${encoded}`,
-                shenma: `https://m.sm.cn/s?q=${encoded}`,
-                netlas: `https://app.netlas.io/responses/?q=${encoded}`,
-                onyphe: `https://search.onyphe.io/?q=${encoded}`,
-                criminalip: `https://www.criminalip.io/asset/search?query=${encoded}`,
-                greynoise: `https://viz.greynoise.io/ip/${encoded}`,
-                urlscan: `https://urlscan.io/search/#${encoded}`,
-                intelx: `https://intelx.io/?s=${encoded}`,
-                fullhunt: `https://fullhunt.io/?q=${encoded}`,
-                publicwww: `https://publicwww.com/websites/${encodeURIComponent('"' + originalQuery + '"')}/`,
-                grepapp: `https://grep.app/search?q=${encoded}`,
-                dnsdumpster: `https://dnsdumpster.com/`,
-                wigle: `https://wigle.net/search?ssid=${encodeURIComponent(domainFromDork(query))}`,
-                hunter: `https://hunter.io/domain-search?domain=${encodeURIComponent(domainFromDork(query))}`,
-                startpage: `https://www.startpage.com/sp/search?query=${encoded}`,
-                searxproxy: (odSearxInstance() ? odSearxInstance() + '/search?q=' + encoded : ''),
-                archivetoday: `https://archive.ph/${encodeURIComponent(originalQuery)}`,
-                hibp: `https://haveibeenpwned.com/account/${encodeURIComponent(domainFromDork(query) || originalQuery)}`,
-                leakcheck: `https://leakcheck.io/`,
-                xsearch: `https://x.com/search?q=${encoded}&f=live`,
-                quake: `https://quake.360.net/quake/#/search?query=${encoded}`,
-                sourcegraph: `https://sourcegraph.com/search?q=${encoded}&patternType=standard`,
-                viewdns: `https://viewdns.info/`,
-                socialsearcher: `https://www.social-searcher.com/social-listening/?q=${encoded}`,
-                truecaller: `https://www.truecaller.com/search/dk/${encodeURIComponent((domainFromDork(query) || originalQuery).replace(/^\+/, '').replace(/\s+/g, ''))}`,
-                marginalia: `https://marginalia-search.com/search?query=${encoded}`,
-                mojeek: `https://www.mojeek.com/search?q=${encoded}`,
-                brave: `https://search.brave.com/search?q=${encoded}`,
-                ecosia: `https://www.ecosia.org/search?q=${encoded}`,
-                qwant: `https://www.qwant.com/?q=${encoded}`,
-                metager: `https://metager.de/meta/meta.ger3?eingabe=${encoded}`,
-                searxng: `https://searx.be/search?q=${encoded}`,
-                ask: `https://scholar.google.com/scholar?q=${encoded}`,
-                yahoo: `https://search.yahoo.com/search?p=${encoded}`,
-                yahoojp: `https://search.yahoo.co.jp/search?p=${encoded}`,
-                seznam: `https://search.seznam.cz/?q=${encoded}`,
-                naver: `https://search.naver.com/search.naver?query=${encoded}`,
-                gitlab: `https://gitlab.com/search?search=${encoded}`,
-                searchcode: `https://searchcode.com/?q=${encoded}`,
-                ripestat: `https://stat.ripe.net/${encodeURIComponent(originalQuery)}`,
-                ipinfo: `https://ipinfo.io/${encoded}`,
-                securitytrails: `https://securitytrails.com/domain/${encodeURIComponent(domainFromDork(query))}/dns`,                tineye: `https://tineye.com/?url=${encoded}`,                googlelens: `https://lens.google.com/uploadbyurl?url=${encoded}`,                yandeximg: `https://yandex.com/images/search?rpt=imageview&url=${encoded}`,                bingvisual: `https://www.bing.com/images/search?q=${encoded}`,                baiduimg: `https://image.baidu.com/search/index?tn=baiduimage&word=${encoded}`,                imgops: `https://imgops.com/${originalQuery}`,                karmadecay: `https://www.google.com/search?q=site:reddit.com+${encoded}&udm=2`,
-                pimeyes: `https://pimeyes.com/`,
-                tgstat: `https://tgstat.com/search?q=${encoded}`,
-                reddit: `https://www.reddit.com/search/?q=${encoded}`,
-                pulsedive: `https://pulsedive.com/search?q=${encoded}`,
-                facecheck: `https://facecheck.id/`,
-                search4faces: `https://search4faces.com/`,
-                telegramdirectory: `https://lyzem.com/?q=${encoded}`,
-                telemetr: `https://telemetr.io/en/channels`,
-                idcrawl: `https://www.idcrawl.com/u/${encoded}`,
-                dehashed: `https://dehashed.com/search?query=${encoded}`,
-                aleph: `https://aleph.occrp.org/search?q=${encoded}`,
-                libraryofleaks: `https://search.libraryofleaks.org/`,
-                namechk: `https://namechk.com/`,
-                emailrep: `https://emailrep.io/${encodeURIComponent(query)}`,
-                gravatar: `https://gravatar.com/${odMd5(query.trim().toLowerCase())}`,
-                vk: `https://vk.com/people?q=${encoded}`,
-                wikipedia: `https://www.wikipedia.org/w/index.php?search=${encoded}`,
-                wikidata: `https://www.wikidata.org/w/index.php?search=${encoded}`,
-                urlhaus: `https://urlhaus.abuse.ch/browse/?search=${encoded}`,
-                threatfox: `https://threatfox.abuse.ch/browse/?search=${encoded}`,
-                malwarebazaar: `https://bazaar.abuse.ch/browse/?search=${encoded}`,
-                nominatim: `https://nominatim.openstreetmap.org/ui/search.html?q=${encoded}`,
-                pinterest: `https://www.pinterest.com/search/pins/?q=${encoded}`,
-                whatsmyname: `https://whatsmyname.app/?q=${encoded}`,
-                exploitdb: `https://www.exploit-db.com/search?q=${encoded}`,
-                ghwbuckets: `https://buckets.grayhatwarfare.com/buckets?query=${encoded}`,
-                perplexity: `https://www.perplexity.ai/search?q=${encoded}`,
-                deepseek: `https://chat.deepseek.com/`,
-                unpaywall: `https://unpaywall.org/${encoded}`,
-                epieos: `https://epieos.com/`,
-                usersearch: `https://usersearch.org/`,
-                ahmia: `https://ahmia.fi/search/?q=${encoded}`,
-                ahmiaonion: `http://juhanurmihxlp77nkq76byazcldy2hlmovfu2epvl5ankdibsot4csyd.onion/search/?q=${encoded}`,
-                onionsearchengine: `https://onionsearchengine.com/`,
-                tor66: `https://tor66.net/`,
-                hiddenwiki: `https://thehiddenwiki.org/`,
-                torproject: `https://www.torproject.org/download/`,
-                xuser: `https://x.com/${encoded}`,
-                instagram: `https://www.instagram.com/${encoded}/`,
-                facebook: `https://www.facebook.com/search/top?q=${encoded}`,
-                linkedin: `https://www.linkedin.com/search/results/all/?keywords=${encoded}`,
-                reddituser: `https://www.reddit.com/user/${encoded}`,
-                githubuser: `https://github.com/${encoded}`,
-                tiktok: `https://www.tiktok.com/@${encoded}`,
-                twitch: `https://www.twitch.tv/${encoded}`,
-                telegram: `https://t.me/${encoded}`,
-                steam: `https://steamcommunity.com/id/${encoded}`,
-                youtubeuser: `https://www.youtube.com/@${encoded}`,
-                soundcloud: `https://soundcloud.com/${encoded}`,
-                xtweets: `https://x.com/search?q=from%3A${encoded}`,
-                xmedia: `https://x.com/search?q=from%3A${encoded}%20filter%3Amedia`,
-                igtagged: `https://www.instagram.com/${encoded}/tagged/`,
-                fbposts: `https://www.facebook.com/search/posts/?q=${encoded}`,
-                liposts: `https://www.linkedin.com/search/results/content/?keywords=${encoded}`,
-                redditposts: `https://www.reddit.com/user/${encoded}/submitted/`,
-                redditcomments: `https://www.reddit.com/user/${encoded}/comments/`,
-                ghrepos: `https://github.com/${encoded}?tab=repositories`,
-                ghgists: `https://gist.github.com/${encoded}`,
-                ytvideos: `https://www.youtube.com/@${encoded}/videos`,
-                twitchvideos: `https://www.twitch.tv/${encoded}/videos`,
-                tgchannel: `https://t.me/s/${encoded}`,
-                sctracks: `https://soundcloud.com/${encoded}/tracks`
-                ,
-                flightradar24: `https://www.flightradar24.com/data/aircraft/${encoded}`,
-                adsbexchange: `https://globe.adsbexchange.com/?reg=${encoded}`,
-                flightaware: `https://www.flightaware.com/live/flight/${encoded}`,
-                planespotters: `https://www.planespotters.net/aircraft/search?identifier=${encoded}`,
-                jetphotos: `https://www.jetphotos.com/registration/${encoded}`,
-                marinetraffic: `https://www.marinetraffic.com/`,
-                vesselfinder: `https://www.vesselfinder.com/?q=${encoded}`,
-                fleetmon: `https://www.fleetmon.com/vessels/`
-                ,
-                otx: `https://otx.alienvault.com/browse/global/pulses?q=${encoded}`,
-                abuseipdb: `https://www.abuseipdb.com/check/${encoded}`,
-                maltiverse: `https://www.maltiverse.com/search?q=${encoded}`,
-                tornodes: `https://www.dan.me.uk/tornodes`,
-                builtwith: `https://builtwith.com/${encodeURIComponent(((domainFromDork(query) || query || '').trim().replace(/^https?:\/\//, '').split('/')[0]) || query)}`,
-                wappalyzer: `https://www.wappalyzer.com/lookup/${encodeURIComponent(((domainFromDork(query) || query || '').trim().replace(/^https?:\/\//, '').split('/')[0]) || query)}`,
-                netcraft: `https://sitereport.netcraft.com/?url=${encodeURIComponent(query)}`,
-                ghunt: `https://github.com/mxrch/GHunt`,
-                insecam: `http://www.insecam.org/en/bynew/`
-            };
-            return urls[engine] || '';
-        }
-
-        // Return every generated Dork, not just the first line.
-        // This keeps single-search mode unchanged while making batch mode
-        // execute each target against every selected engine.

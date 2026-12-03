@@ -1,3 +1,80 @@
+        /* v9.71: faelles placering af popovers. Foer blev top sat til Math.min(r.bottom + 6, window.innerHeight - 60),
+           hvilket klemt popuppen fast i skærmens underkant, naar knappen sad lavt - kun en lille slids var synlig,
+           og man kunne hverken scrolle eller vaelge. Nu: fold OP over knappen, hvis der ikke er plads nedenunder. */
+        function odPopPlace(pop, r) {
+            const ph = pop.offsetHeight || 320;
+            let top = r.bottom + 6;
+            if (top + ph > window.innerHeight - 12) {
+                const up = r.top - 6 - ph;
+                top = (up >= 10) ? up : Math.max(12, window.innerHeight - 12 - ph);
+            }
+            pop.style.top = Math.max(10, top) + 'px';
+        }
+        function odCsToggle(ev, id) {
+            if (ev) ev.stopPropagation();
+            const pop = document.getElementById('od-cs-pop');
+            const btn = odCsBtn(id);
+            if (!pop || !btn) return;
+            if (pop.style.display === 'block' && odCsCurrent === id) { odCsClose(); return; }
+            odCsCurrent = id;
+            odCsRender();
+            if (id === 'dork-preset-category') {
+                /* v9.363: preset-kategorier er en rigtig dropdown: åbner under feltet og skubber indholdet ned */
+                btn.insertAdjacentElement('afterend', pop);
+                pop.classList.add('od-cs-inline');
+                pop.style.display = 'block';
+                pop.style.width = '';
+                pop.style.left = '';
+                pop.style.top = '';
+                return;
+            }
+            pop.classList.remove('od-cs-inline');
+            if (pop.parentElement !== document.body) document.body.appendChild(pop);
+            const r = btn.getBoundingClientRect();
+            pop.style.display = 'block';
+            pop.style.width = Math.max(r.width, 180) + 'px';
+            pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - r.width - 16)) + 'px';
+            odPopPlace(pop, r); /* v9.71 */
+        }
+        function odCsBuild() {
+            OD_CS_IDS.forEach(function (id) {
+                const sel = odCsSel(id);
+                if (!sel || sel.dataset.odCs === '1') return;
+                sel.dataset.odCs = '1';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = 'od-cs-btn-' + id;
+                btn.className = 'od-cs-btn';
+                var odFlag = (id === 'languageSelect');
+                btn.innerHTML = odFlag ? '<span class="od-cs-txt"></span>' : '<span class="od-cs-txt"></span><span class="od-caret">&#9662;</span>';
+                if (odFlag) btn.classList.add('od-cs-flag');
+                btn.addEventListener('click', function (ev) { odCsToggle(ev, id); });
+                sel.insertAdjacentElement('afterend', btn);
+                sel.style.display = 'none';
+            });
+            const pop = document.createElement('div');
+            pop.id = 'od-cs-pop';
+            pop.className = 'od-cs-pop';
+            document.body.appendChild(pop);
+            odCsSyncAll();
+        }
+        document.addEventListener('click', function (ev) {
+            const pop = document.getElementById('od-cs-pop');
+            if (!pop || pop.style.display !== 'block') { odCsSyncAll(); return; }
+            if (ev.target.closest && ev.target.closest('.od-cs-btn')) return;
+            if (pop.contains(ev.target)) return;
+            odCsClose();
+        });
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape') odCsClose();
+        });
+        window.addEventListener('resize', odCsClose);
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', odCsBuild);
+        else odCsBuild();
+
+        /* Session-modul fjernet – kun sprog- og kryptohjælpere bevaret til øvrige funktioner */
+        var odBakHandle = null;
+        async function odBakPerm() { return false; }
         function odSessDict() {
             const sel = document.getElementById('languageSelect');
             return translations[(sel && sel.value) || 'da'] || translations['en'];
@@ -326,78 +403,4 @@
             odVaultTouch(); odVaultSync(); odKeysDirtySet(false); if(typeof odKeysPersistSync==='function')odKeysPersistSync();
             notifyVault(dict['vault-enabled'] || 'Krypteret vault aktiveret');
             if (window.confirm(dict['vault-backup-offer'] || 'Tag en krypteret backup af nøgleboksen nu? Den kan gendannes på en anden maskine med samme adgangskode.')) odVaultBackupExport();
-        }
-        function odVaultBackupExport() {
-            var dict = odSessDict();
-            var raw = null; try { raw = localStorage.getItem(OD_VAULT_KEY); } catch (e) {}
-            if (!raw) { notifyVault(dict['vault-empty'] || 'Ingen vault fundet'); return; }
-            var doc = { type: 'hugin-vault-backup', version: 1, exportedAt: new Date().toISOString(), vault: JSON.parse(raw) };
-            var blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
-            var u = URL.createObjectURL(blob), a = document.createElement('a');
-            a.href = u; a.download = 'hugin-noegleboks-backup.json'; document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
-            notifyVault(dict['vault-backup-saved'] || 'Krypteret backup gemt – opbevar den sikkert');
-        }
-        async function odVaultBackupImport(ev) {
-            var dict = odSessDict();
-            var f = ev.target.files && ev.target.files[0]; ev.target.value = '';
-            if (!f) return;
-            try {
-                var doc = JSON.parse(await f.text());
-                if (!doc || doc.type !== 'hugin-vault-backup' || !doc.vault || !doc.vault.salt || !doc.vault.iv || !doc.vault.payload) throw new Error('format');
-                if (odVaultEnabled() && !window.confirm(dict['vault-backup-overwrite'] || 'Der findes allerede en nøgleboks i denne browser. Erstat den med backuppen?')) return;
-                var pw = window.prompt(dict['vault-unlock-pw'] || 'Adgangskode til vault:');
-                if (!pw) return;
-                var data = await odCryptDecryptState(doc.vault, pw);
-                localStorage.setItem(OD_VAULT_KEY, JSON.stringify(doc.vault));
-                localStorage.setItem(OD_VAULT_META, JSON.stringify({ enabled: true, autoLockMin: odVaultAutoLockMin() }));
-                try { localStorage.removeItem('od_api_keys_browser'); localStorage.removeItem(OD_VAULT_SIGNK); } catch (e) {}
-                odVaultPass = pw;
-                odVaultSigningKey = data.signingKey || null;
-                var o = data.noegler || {};
-                OD_API_KEY_IDS.forEach(function (id) { var el = document.getElementById(id); if (el && typeof o[id] === 'string') el.value = o[id]; });
-                if (typeof odVpSyncKey === 'function') odVpSyncKey('api');
-                if (typeof odCustomApiRestore === 'function') odCustomApiRestore(data.egneApi || []);
-                odVaultTouch(); odVaultSync(); odKeysDirtySet(false); if(typeof odKeysPersistSync==='function')odKeysPersistSync();
-                notifyVault(dict['vault-backup-restored'] || 'Backup gendannet – nøgleboksen er åben');
-            } catch (e) { notifyVault(e && e.message === 'format' ? (dict['vault-backup-badfile'] || 'Filen er ikke en Hugin-nøgleboks-backup') : (dict['vault-wrong'] || 'Forkert adgangskode')); }
-        }
-        async function odVaultUnlock() {
-            var dict = odSessDict();
-            var raw = null; try { raw = localStorage.getItem(OD_VAULT_KEY); } catch (e) {}
-            if (!raw) { notifyVault(dict['vault-empty'] || 'Ingen vault fundet'); return; }
-            var pw = window.prompt(dict['vault-unlock-pw'] || 'Adgangskode til vault:');
-            if (!pw) return;
-            try {
-                var enc = JSON.parse(raw);
-                var data = await odCryptDecryptState(enc, pw);
-                odVaultPass = pw;
-                odVaultSigningKey = data.signingKey || null;
-                var o = data.noegler || {};
-                OD_API_KEY_IDS.forEach(function (id) { var el = document.getElementById(id); if (el && typeof o[id] === 'string') el.value = o[id]; });
-                if (typeof odVpSyncKey === 'function') odVpSyncKey('api');
-                if (typeof odCustomApiRestore === 'function') odCustomApiRestore(data.egneApi || []);
-                odVaultTouch(); odVaultSync(); odKeysDirtySet(false); if(typeof odKeysPersistSync==='function')odKeysPersistSync();
-                notifyVault(dict['vault-unlocked'] || 'Vault åbnet');
-            } catch (e) { notifyVault(dict['vault-wrong'] || 'Forkert adgangskode'); }
-        }
-        function odVaultLock(reason) {
-            if (!odVaultEnabled()) return;
-            if (odVaultPass) odVaultSaveNow().catch(function () {});
-            odVaultPass = null; odVaultSigningKey = null;
-            clearTimeout(odVaultTimer); clearTimeout(odVaultSaveTmr);
-            OD_API_KEY_IDS.forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
-            if (typeof odVpSyncKey === 'function') odVpSyncKey('api');
-            odVaultSync(); if(typeof odKeysPersistSync==='function')odKeysPersistSync();
-            if (reason !== 'silent') notifyVault((odSessDict()['vault-locked-msg'] || 'Vault låst') + (reason === 'timeout' ? ' (auto-lock)' : ''));
-        }
-        async function odVaultDisable() {
-            var dict = odSessDict();
-            if (!odVaultEnabled()) return;
-            if (!window.confirm(dict['vault-disable-confirm'] || 'Slå krypteret vault fra? Nøglerne fjernes fra browseren.')) return;
-            if (odVaultPass) await odVaultSaveNow().catch(function () {});
-            try { if (odVaultSigningKey) localStorage.setItem(OD_VAULT_SIGNK, JSON.stringify(odVaultSigningKey)); } catch (e) {}
-            try { localStorage.removeItem(OD_VAULT_KEY); localStorage.removeItem(OD_VAULT_META); } catch (e) {}
-            odVaultPass = null; odVaultSigningKey = null; clearTimeout(odVaultTimer); clearTimeout(odVaultSaveTmr);
-            odVaultSync(); if(typeof odKeysPersistSync==='function')odKeysPersistSync(); notifyVault(dict['vault-disabled'] || 'Vault slået fra');
         }

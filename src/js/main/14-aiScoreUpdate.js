@@ -1,3 +1,188 @@
+        window.aiScoreUpdate = aiScoreUpdate;
+
+        function aiRevOpen(svc) {
+            var u = (document.getElementById('ai-img-url').value || '').trim();
+            var m = {
+                lens: ['https://lens.google.com/uploadbyurl?url=', 'https://lens.google.com/'],
+                yandex: ['https://yandex.com/images/search?rpt=imageview&url=', 'https://yandex.com/images/'],
+                bing: ['https://www.bing.com/images/search?view=detailv2&iss=sbi&q=imgurl:', 'https://www.bing.com/images'],
+                tineye: ['https://tineye.com/?url=', 'https://tineye.com/']
+            };
+            var p = m[svc] || m.lens;
+            if (u && /^https?:\/\//i.test(u)) window.open(p[0] + encodeURIComponent(u), '_blank', 'noopener');
+            else window.open(p[1], '_blank', 'noopener');
+        }
+        window.aiRevOpen = aiRevOpen;
+
+        /* EXIF: find 'Exif\0\0-nytte' og parse TIFF IFD0 (+GPS), 100% lokalt */
+        function aiExifParse(u8) {
+            try {
+                var lim = Math.min(u8.length, 2097152);
+                var T = -1;
+                for (var i = 0; i + 5 < lim; i++) {
+                    if (u8[i] === 0x45 && u8[i+1] === 0x78 && u8[i+2] === 0x69 && u8[i+3] === 0x66 && u8[i+4] === 0) { T = i + 6; break; }
+                }
+                if (T < 0 || T + 8 > u8.length) return null;
+                var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+                var le = dv.getUint16(T) === 0x4949;
+                var ifdOff = T + dv.getUint32(T + 4, le);
+                if (ifdOff <= T || ifdOff + 2 > u8.length) return null;
+                function readIFD(off) {
+                    var m = {};
+                    var n = dv.getUint16(off, le);
+                    if (n > 200 || off < 0 || off + 2 + n * 12 > u8.length) return m;
+                    for (var k = 0; k < n; k++) {
+                        var e = off + 2 + k * 12;
+                        var tag = dv.getUint16(e, le), typ = dv.getUint16(e + 2, le), cnt = dv.getUint32(e + 4, le);
+                        var sz = {1:1,2:1,3:2,4:4,5:8,7:1,9:4,10:8}[typ] || 0;
+                        if (!sz) continue;
+                        m[tag] = { type: typ, cnt: cnt, off: (sz * cnt <= 4) ? e + 8 : T + dv.getUint32(e + 8, le) };
+                    }
+                    return m;
+                }
+                function fx(fe) { var v = ''; for (var j = 0; j < fe.cnt && fe.off + j < u8.length; j++) { var c = u8[fe.off + j]; if (!c) break; v += String.fromCharCode(c); } return v.trim(); }
+                function rat(o) { try { return dv.getUint32(o, le) / (dv.getUint32(o + 4, le) || 1); } catch (e2) { return 0; } }
+                var ifd0 = readIFD(ifdOff);
+                var out = { fields: 0 };
+                function set(k, v) { if (v) { out[k] = v; out.fields++; } }
+                if (ifd0[271]) set('make', fx(ifd0[271]));
+                if (ifd0[272]) set('model', fx(ifd0[272]));
+                if (ifd0[305]) set('software', fx(ifd0[305]));
+                if (ifd0[306]) set('dt', fx(ifd0[306]));
+                if (ifd0[315]) set('artist', fx(ifd0[315]));
+                if (ifd0[33432]) set('copyright', fx(ifd0[33432]));
+                if (ifd0[34855]) set('iso', String(dv.getUint16(ifd0[34855].off, le)));
+                if (ifd0[33434]) set('exp', rat(ifd0[33434].off).toFixed(3) + ' s');
+                if (ifd0[33437]) set('fnum', 'f/' + rat(ifd0[33437].off).toFixed(1));
+                if (ifd0[34853]) {
+                    var g = readIFD(ifd0[34853].off);
+                    if (g[2] && g[4]) {
+                        var lat = (rat(g[2].off) + rat(g[2].off + 8) / 60 + rat(g[2].off + 16) / 3600) || 0;
+                        var lon = (rat(g[4].off) + rat(g[4].off + 8) / 60 + rat(g[4].off + 16) / 3600) || 0;
+                        if (g[1] && fx(g[1]) === 'S') lat = -lat;
+                        if (g[3] && fx(g[3]) === 'W') lon = -lon;
+                        if (lat || lon) set('gps', lat.toFixed(6) + ', ' + lon.toFixed(6));
+                    }
+                }
+                return out.fields ? out : null;
+            } catch (e) { return null; }
+        }
+        window.aiExifParse = aiExifParse;
+
+        function aiEXIFRun(dict, box, u8) {
+            var wrap = document.createElement('div');
+            wrap.style.cssText = 'margin-top:12px;border-top:1px dashed rgba(255,255,255,.15);padding-top:10px;';
+            var ex = aiExifParse(u8);
+            var rows = '';
+            if (ex) {
+                var lb = { make: 'Make', model: 'Model', software: 'Software', dt: 'Date/Time', artist: 'Artist', copyright: '(c)', iso: 'ISO', exp: 'Exposure', fnum: 'Aperture', gps: 'GPS' };
+                for (var k in lb) { if (ex[k]) rows += '<div>' + lb[k] + ': <b>' + esc(String(ex[k])) + '</b></div>'; }
+                if (ex.gps) rows += '<div style="margin-top:4px;"><a href="https://www.google.com/maps?q=' + encodeURIComponent(ex.gps) + '" target="_blank" rel="noopener">&#128205; Google Maps</a></div>';
+                if (window.__odScore) window.__odScore.exif = true;
+            } else {
+                rows = '<div style="color:var(--text-muted,#8b96ad);font-style:italic;">' + (dict['ai-exif-none'] || '') + '</div>';
+                if (window.__odScore) window.__odScore.exif = false;
+            }
+            wrap.innerHTML = '<div style="font-weight:700;margin-bottom:4px;">' + (dict['ai-exif-title'] || 'EXIF') + '</div><div style="font-size:12.5px;">' + rows + '</div>';
+            box.appendChild(wrap);
+        }
+        window.aiEXIFRun = aiEXIFRun;
+
+        /* C2PA-manifest-tjek: bytescan efter 'c2pa' / 'jumbf' */
+        function aiC2PARun(dict, box, u8) {
+            var lim = Math.min(u8.length, 1048576);
+            var hasC = false, hasJ = false;
+            for (var i = 0; i + 4 < lim; i++) {
+                var b0 = u8[i];
+                if (b0 === 0x63 && u8[i+1] === 0x32 && u8[i+2] === 0x70 && u8[i+3] === 0x61) { hasC = true; break; }
+                if (b0 === 0x6a && u8[i+1] === 0x75 && u8[i+2] === 0x6d && u8[i+3] === 0x62) { hasJ = true; }
+            }
+            var wrap = document.createElement('div');
+            wrap.style.cssText = 'margin-top:12px;border-top:1px dashed rgba(255,255,255,.15);padding-top:10px;';
+            wrap.innerHTML = '<div style="font-weight:700;margin-bottom:4px;">' + (dict['ai-c2pa-title'] || 'C2PA') + '</div>' +
+                '<div style="font-size:12.5px;color:' + ((hasC || hasJ) ? '#4ade80' : 'var(--text-muted,#8b96ad)') + ';">' +
+                ((hasC || hasJ) ? (dict['ai-c2pa-found'] || '') : (dict['ai-c2pa-none'] || '')) + '</div>';
+            box.appendChild(wrap);
+            if (window.__odScore) window.__odScore.c2pa = !!(hasC || hasJ);
+        }
+        window.aiC2PARun = aiC2PARun;
+
+        /* Faelles decode-hjaelper: Image fra ArrayBuffer */
+        function aiDecode(arrayBuf, cb) {
+            try {
+                var objURL = URL.createObjectURL(new Blob([arrayBuf], { type: 'image/*' }));
+                var img = new Image();
+                img.onload = function () { try { cb(img); } finally { try { URL.revokeObjectURL(objURL); } catch (e2) {} } };
+                img.onerror = function () { try { URL.revokeObjectURL(objURL); } catch (e3) {} };
+                img.src = objURL;
+            } catch (e) {}
+        }
+        window.aiDecode = aiDecode;
+
+        /* Grayscale n x n matrix */
+        function aiGray(img, n) {
+            var c = document.createElement('canvas'); c.width = n; c.height = n;
+            var ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, n, n);
+            var d = ctx.getImageData(0, 0, n, n).data, g = new Float64Array(n * n);
+            for (var i = 0; i < n * n; i++) { var p = i * 4; g[i] = 0.299 * d[p] + 0.587 * d[p+1] + 0.114 * d[p+2]; }
+            return g;
+        }
+        window.aiGray = aiGray;
+
+        /* Frekvensanalyse: 2D-DFT 64x64 (to buffer-pass, korrekt kompleks), log-magnitude heat-kort */
+        function aiFreqCalc(arrayBuf) {
+            return new Promise(function (resolve) {
+                aiDecode(arrayBuf, function (img) {
+                    if (!img) return resolve(null);
+                    try {
+                        var n = 64, g = aiGray(img, n);
+                        var F = new Float64Array(n * n), G = new Float64Array(n * n);
+                        var x, y, k, a, sr, si, cs, sn;
+                        for (y = 0; y < n; y++) {
+                            for (x = 0; x < n; x++) {
+                                sr = 0; si = 0;
+                                for (k = 0; k < n; k++) {
+                                    a = 2 * Math.PI * k * x / n; cs = Math.cos(a); sn = Math.sin(a);
+                                    sr += g[y * n + k] * cs; si -= g[y * n + k] * sn;
+                                }
+                                F[y * n + x] = sr; G[y * n + x] = si;
+                            }
+                        }
+                        var R = new Float64Array(n * n), I = new Float64Array(n * n);
+                        var sr2, si2, cs2, sn2, ar, ai2;
+                        for (x = 0; x < n; x++) {
+                            for (y = 0; y < n; y++) {
+                                sr2 = 0; si2 = 0;
+                                for (k = 0; k < n; k++) {
+                                    a = 2 * Math.PI * k * y / n; cs2 = Math.cos(a); sn2 = Math.sin(a);
+                                    ar = F[k * n + x]; ai2 = G[k * n + x];
+                                    sr2 += ar * cs2 + ai2 * sn2;
+                                    si2 += ai2 * cs2 - ar * sn2;
+                                }
+                                R[y * n + x] = sr2; I[y * n + x] = si2;
+                            }
+                        }
+                        var mag = new Float64Array(n * n), mx = 0, half = n / 2, u, v, su, sv, m;
+                        for (v = 0; v < n; v++) for (u = 0; u < n; u++) {
+                            m = Math.log(1 + Math.sqrt(R[v * n + u] * R[v * n + u] + I[v * n + u] * I[v * n + u]));
+                            su = (u + half) % n; sv = (v + half) % n;
+                            mag[sv * n + su] = m; if (m > mx) mx = m;
+                        }
+                        var c = document.createElement('canvas'); c.width = n; c.height = n;
+                        var ctx = c.getContext('2d'), out = ctx.createImageData(n, n), o = out.data;
+                        for (var i2 = 0; i2 < n * n; i2++) {
+                            var t = mx ? Math.min(1, mag[i2] / mx) : 0, p2 = i2 * 4;
+                            o[p2] = Math.round(255 * Math.min(1, t * 2));
+                            o[p2+1] = Math.round(255 * Math.max(0, Math.min(1, t * 2 - 0.3)));
+                            o[p2+2] = Math.round(255 * Math.max(0, t - 0.55));
+                            o[p2+3] = 255;
+                        }
+                        ctx.putImageData(out, 0, 0);
+                        resolve({ url: c.toDataURL('image/png'), peak: mx.toFixed(2) });
+                    } catch (e) { resolve(null); }
+                });
+            });
+        }
         window.aiFreqCalc = aiFreqCalc;
 
         function aiFreqRun(dict, box, arrayBuf) {
@@ -273,132 +458,5 @@
                 }
                 try { await doCanvas(dict['up-ai-missing'] || 'Lokal AI-upscaler ikke tilgængelig – bruger canvas-fallback.'); }
                 catch (e2) { odUpscaleStatus((dict['up-err'] || 'Opskalering fejlede.') + ' ' + (e2 && e2.message ? e2.message : String(e2)), true); }
-            }
-        }
-        window.odUpscaleRun = odUpscaleRun;
-
-        /* ===== v9.202: AI-tjeneste-liste - live-tjek ved opstart + valgfrit dynamisk register ===== */
-        var OD_AI_SVCS = [
-            { k: 'gptzero', n: 'GPTZero', u: 'https://gptzero.me', g: 'ai' },
-            { k: 'zerogpt', n: 'ZeroGPT', u: 'https://zerogpt.com', g: 'ai' },
-            { k: 'copyleaks', n: 'Copyleaks', u: 'https://copyleaks.com', g: 'ai' },
-            { k: 'winston', n: 'Winston AI', u: 'https://gowinston.ai', g: 'ai' },
-            { k: 'hive', n: 'Hive AI', u: 'https://hivemoderation.com/ai-generated-content-detection', g: 'ai' },
-            { k: 'openai', n: 'OpenAI Verify', u: 'https://openai.com/verify', g: 'ai' },
-            { k: 'c2pa', n: 'Content Credentials (C2PA)', u: 'https://contentcredentials.org/verify', g: 'ai' },
-            { k: 'synthid', n: 'SynthID Detector', u: 'https://synthid.com', g: 'ai' },
-            { k: 'aiornot', n: 'AI or Not', u: 'https://aiornot.com', g: 'ai' },
-            { k: 'sightengine', n: 'Sightengine', u: 'https://sightengine.com', g: 'ai' },
-            { k: 'df-deepware', n: 'Deepware Scanner', u: 'https://scanner.deepware.ai', g: 'df' },
-            { k: 'df-sensity', n: 'Sensity', u: 'https://sensity.ai', g: 'df' },
-            { k: 'df-invid', n: 'InVID / WeVerify', u: 'https://www.invid-project.eu', g: 'df' },
-            { k: 'df-synthid', n: 'SynthID Detector (video/audio)', u: 'https://synthid.com', g: 'df' },
-            { k: 'df-openai', n: 'OpenAI Verify (audio)', u: 'https://openai.com/verify', g: 'df' }
-        ];
-        function odAiRegCache() {
-            try { var raw = odLsGet('od-ai-reg-cache'); if (!raw) return null; var j = JSON.parse(raw); return (j && typeof j === 'object') ? j : null; } catch (e) { return null; }
-        }
-        window.odAiRegCache = odAiRegCache;
-        function aiSvcValidList(a) {
-            if (!Array.isArray(a)) return null;
-            var out = [];
-            for (var i = 0; i < a.length; i++) {
-                var o = a[i] || {};
-                if (o.n && o.u && /^https?:\/\//i.test(String(o.u))) out.push({ n: String(o.n).slice(0, 60), u: String(o.u), g: '' });
-            }
-            return out.length ? out : null;
-        }
-        window.aiSvcValidList = aiSvcValidList;
-        function odAiList() {
-            var reg = odAiRegCache();
-            var rAi = (reg && aiSvcValidList(reg.ai)) || null;
-            var rDf = (reg && aiSvcValidList(reg.deepfake)) || null;
-            var out = [], dfo;
-            if (rAi) { rAi.forEach(function (sv, ix) { out.push({ k: 'reg-ai-' + ix, n: sv.n, u: sv.u, g: 'ai' }); }); }
-            else { OD_AI_SVCS.forEach(function (sv) { if (sv.g === 'ai') out.push({ k: sv.k, n: sv.n, u: sv.u, g: 'ai' }); }); }
-            if (rDf) { dfo = []; rDf.forEach(function (sv, ix) { dfo.push({ k: 'reg-df-' + ix, n: sv.n, u: sv.u, g: 'df' }); }); }
-            else { dfo = OD_AI_SVCS.filter(function (sv) { return sv.g === 'df'; }).map(function (sv) { return { k: sv.k, n: sv.n, u: sv.u, g: 'df' }; }); }
-            return { ai: out, df: dfo };
-        }
-        function aiSvcAll() {
-            var l = odAiList(), all = l.ai.slice(0);
-            l.df.forEach(function (sv) { all.push(sv); });
-            return all;
-        }
-        window.aiSvcAll = aiSvcAll;
-        function aiSvcBtn(sv) {
-            /* v9.354: URL'en blev foer indsat i en inline onclick via esc(), hvilket gav
-               kodeudfoerelse fra et ondt register (esc dekoder &#39; til ' igen). Nu data-attribut. */
-            return '<button type="button" class="btn btn-secondary btn-sm" data-svc-u="' + esc(sv.u) + '" data-svc-open="1">' + esc(sv.n) +
-                '<span class="od-svc-dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);margin-left:6px;vertical-align:middle;"></span></button>';
-        }
-        if (!window.__odSvcOpenBound) {
-            window.__odSvcOpenBound = true;
-            document.addEventListener('click', function (e) {
-                var b = e.target && e.target.closest ? e.target.closest('[data-svc-open]') : null;
-                if (!b) return;
-                var u = b.getAttribute('data-svc-u') || '';
-                if (/^https?:\/\//i.test(u)) window.open(u, '_blank', 'noopener');
-            });
-        }
-        function odAiRender() {
-            var ge = document.getElementById('od-ai-ext-group'), de = document.getElementById('od-ai-df-group');
-            var l = odAiList();
-            if (ge) ge.innerHTML = l.ai.map(aiSvcBtn).join('');
-            if (de) de.innerHTML = l.df.map(aiSvcBtn).join('');
-            var ru = document.getElementById('od-ai-reg-url');
-            if (ru && !ru.value) { var saved = odLsGet('od-ai-reg-url'); if (saved) ru.value = saved; }
-        }
-        window.odAiRender = odAiRender;
-        function aiSvcPing(u, ms) {
-            var m = ms || 8000;
-            return new Promise(function (resolve) {
-                var fin = function (ok) { resolve({ u: u, ok: !!ok }); };
-                var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-                var tid = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e1) {} } fin(false); }, m);
-                var o = { mode: 'no-cors' };
-                if (ctrl) { o.signal = ctrl.signal; }
-                fetch(u, o).then(function () { clearTimeout(tid); fin(true); }).catch(function () { clearTimeout(tid); fin(false); });
-            });
-        }
-        window.aiSvcPing = aiSvcPing;
-        window.odAiDots = function (res) {
-            try {
-                var btns = document.querySelectorAll('[data-svc-u]');
-                for (var i = 0; i < btns.length; i++) {
-                    var dot = btns[i].querySelector('.od-svc-dot'); if (!dot) continue;
-                    var u = btns[i].getAttribute('data-svc-u');
-                    var r = null;
-                    for (var jx = 0; jx < (res || []).length; jx++) { if (res[jx] && res[jx].u === u) { r = res[jx]; break; } }
-                    dot.style.background = r ? (r.ok ? '#4ade80' : '#f87171') : 'rgba(255,255,255,.25)';
-                }
-            } catch (e) {}
-        };
-        async function aiRegFetch() {
-            var st = document.getElementById('od-ai-reg-status');
-            var uEl = document.getElementById('od-ai-reg-url');
-            var u = uEl ? String(uEl.value || '').trim() : '';
-            var L = (document.getElementById('languageSelect') || {}).value || 'en';
-            var dict = translations[L] || translations['en'];
-            var status = function (t) { if (st) st.textContent = t; };
-            if (!/^https?:\/\//i.test(u)) { status(dict['ai-reg-err'] || ''); return; }
-            odLsSet('od-ai-reg-url', u);
-            status('');
-            var pu = document.getElementById('api-proxy-url');
-            var px = pu ? String(pu.value || '').trim() : '';
-            var target = px ? px + encodeURIComponent(u) : u;
-            try {
-                var resp = await odFetch(target);
-                if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                var j = await resp.json();
-                var ai = aiSvcValidList(j.ai), df = aiSvcValidList(j.deepfake);
-                if (!ai && !df) throw new Error('format');
-                odLsSet('od-ai-reg-cache', JSON.stringify({ ai: ai || [], deepfake: df || [] }));
-                odAiRender();
-                var res = await Promise.all(aiSvcAll().map(function (sv) { return aiSvcPing(sv.u, 9000); }));
-                window.odAiDots(res);
-                status((dict['ai-reg-ok'] || '').replace('%d', String((ai || []).length + (df || []).length)));
-            } catch (e) {
-                status(dict['ai-reg-err'] || '');
             }
         }

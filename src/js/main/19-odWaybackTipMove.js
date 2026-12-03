@@ -1,3 +1,119 @@
+        function odWaybackTipMove(e, wrap, tip){
+            var r = wrap.getBoundingClientRect();
+            var x = e.clientX - r.left + 12, y = e.clientY - r.top - 30;
+            x = Math.max(6, Math.min(x, r.width - tip.offsetWidth - 6));
+            y = Math.max(4, Math.min(y, r.height - tip.offsetHeight - 4));
+            tip.style.left = x + 'px'; tip.style.top = y + 'px';
+        }
+        function odWaybackTips(){
+            var wrap = document.getElementById('od-wb-chart-wrap');
+            if (!wrap) return;
+            var tip = wrap.querySelector('.od-wb-tip');
+            if (!tip) return;
+            wrap.querySelectorAll('[data-tip]').forEach(function(el){
+                el.addEventListener('mouseenter', function(e){ tip.textContent = el.getAttribute('data-tip') || ''; tip.style.display = 'block'; odWaybackTipMove(e, wrap, tip); });
+                el.addEventListener('mousemove', function(e){ odWaybackTipMove(e, wrap, tip); });
+                el.addEventListener('mouseleave', function(){ tip.style.display = 'none'; });
+                if (el.getAttribute('data-year')) el.addEventListener('click', function(){
+                    odWaybackYear(el.getAttribute('data-year'));
+                });
+            });
+        }
+        function odWaybackRender(j){
+            var out = document.getElementById('od-wb-out');
+            if (!out) return;
+            out.style.display = 'block';
+            var html = '<p style="margin:0 0 6px;"><b>' + esc(j.target) + '</b> — ' + esc(socT('wb-snapshots')) + ': ' + j.count;
+            if (j.first) html += ' · ' + esc(socT('wb-first')) + ': ' + esc(j.first);
+            if (j.last) html += ' · ' + esc(socT('wb-last')) + ': ' + esc(j.last);
+            html += '</p>';
+            html += '<button type="button" class="od-case-cap" style="margin-left:10px;" data-case-capture="1" data-case-src="Wayback" data-case-q="' + esc(j.target) + '" data-case-title="' + esc(socT('wb-snapshots')) + ': ' + j.count + '" data-case-url="' + esc('https://web.archive.org/web/*/' + String(j.target || '')) + '"></button>';
+            if (!j.count) { out.innerHTML = html + '<p style="font-size:12px;color:var(--text-muted);">' + esc(socT('wb-none')) + '</p>'; return; }
+            var snaps = (j.snapshots || []).filter(function(x){ return !OD_WB_FILTER || String(x.date || '').slice(0, 4) === OD_WB_FILTER; });
+            html += '<div id="od-wb-chart-wrap" style="position:relative;">';
+            html += '<p style="margin:6px 0 3px;font-size:12px;"><b>' + esc(socT('wb-years')) + '</b>' +
+                (OD_WB_FILTER ? ' · <button type="button" class="btn btn-sm" onclick="odWaybackClearYear()">' + esc(socT('wb-all-years')) + '</button>' : '') + '</p>';
+            html += odWaybackYearsChart(j.years || [], OD_WB_FILTER);
+            html += '<p style="margin:8px 0 3px;font-size:12px;"><b>' + esc(socT('wb-timeline')) + '</b> (' + snaps.length + ') · <span style="color:var(--accent);">● 200</span> <span style="color:#f59e0b;">● ≠200</span></p>';
+            html += odWaybackDots(snaps);
+            html += '<p style="margin:8px 0 3px;font-size:12px;"><b>' + esc(socT('wb-types')) + '</b></p>' + odWaybackTypes(j.types);
+            html += '<p style="margin:6px 0 0;font-size:11px;color:var(--text-muted);">' + esc(socT('wb-chart-hint')) + '</p>';
+            html += '<div class="od-wb-tip" style="display:none;"></div></div>';
+            out.innerHTML = html;
+            odWaybackTips();
+        }
+
+        var OD_BATCH_ROWS = [], OD_BATCH_BUSY = false;
+        function odBatchValues(){
+            var el = document.getElementById('od-batch-input');
+            var raw = ((el && el.value) || '').split(/[\r\n,;]+/).map(function(x){ return x.trim(); }).filter(Boolean);
+            var seen = {}, out = [];
+            raw.forEach(function(x){ var k = x.toLowerCase(); if (!seen[k]) { seen[k] = 1; out.push(x); } });
+            return out.slice(0, 100);
+        }
+        function odBatchStartUrl(mode, val){
+            if (mode === 'email') return odHoleheBase() + '/scan?email=' + encodeURIComponent(val);
+            if (mode === 'domain') return odHoleheBase() + '/domain_scan?domain=' + encodeURIComponent(val);
+            return odHoleheBase() + '/user_scan?tool=' + encodeURIComponent(mode === 'maigret' ? 'maigret' : 'sherlock') + '&username=' + encodeURIComponent(val);
+        }
+        async function odBatchRun(){
+            if (OD_BATCH_BUSY) return;
+            var vals = odBatchValues();
+            if (!vals.length) { odToast(socT('batch-empty'), 'warn'); return; }
+            var mode = ((document.getElementById('od-batch-mode') || {}).value) || 'email';
+            var s = document.getElementById('od-batch-status'), out = document.getElementById('od-batch-out');
+            OD_BATCH_BUSY = true; OD_BATCH_ROWS = [];
+            if (s) s.textContent = socT('batch-wait').replace('{n}', vals.length);
+            if (out) { out.style.display = 'block'; out.innerHTML = ''; }
+            for (var i = 0; i < vals.length; i++) {
+                var v = vals[i];
+                if (s) s.textContent = socT('batch-progress').replace('{n}', i + 1).replace('{m}', vals.length).replace('{v}', v);
+                var row = { target: v, tool: mode, found: '', checked: '', state: '', detail: '' };
+                try {
+                    var j = await (await fetch(odBatchStartUrl(mode, v), { mode: 'cors', cache: 'no-store' })).json();
+                    if (!j || !j.ok || !j.job) { row.state = socT('batch-fail'); row.detail = (j && j.error) || ''; }
+                    else {
+                        var st = null;
+                        for (var tries = 0; tries < 400; tries++) {
+                            await new Promise(function(r){ setTimeout(r, 1200); });
+                            st = await (await fetch(odHoleheBase() + '/job?id=' + encodeURIComponent(j.job) + '&t=' + tries, { mode: 'cors', cache: 'no-store' })).json();
+                            if (st && st.done) break;
+                        }
+                        if (!st) { row.state = socT('batch-fail'); }
+                        else {
+                            var hits = (st.results || []).filter(function(r){ return r.status === 'yes' || r.status === 'maybe'; });
+                            row.found = hits.length; row.checked = st.checked || 0; row.state = socT('batch-ok');
+                            row.detail = hits.slice(0, 20).map(function(r){ return r.site || r.value || ''; }).filter(Boolean).join(' | ');
+                        }
+                    }
+                } catch (e) { row.state = socT('batch-fail'); row.detail = String(e); }
+                OD_BATCH_ROWS.push(row); odBatchRender();
+            }
+            OD_BATCH_BUSY = false;
+            if (s) s.textContent = socT('batch-done').replace('{n}', OD_BATCH_ROWS.filter(function(r){ return r.state === socT('batch-ok'); }).length).replace('{m}', vals.length);
+        }
+        function odBatchRender(){
+            var out = document.getElementById('od-batch-out');
+            if (!out) return;
+            var html = '<table style="width:100%;border-collapse:collapse;font-size:12px;"><tr><th>' + esc(socT('batch-target')) + '</th><th>' + esc(socT('batch-tool')) + '</th><th>' + esc(socT('batch-found')) + '</th><th>' + esc(socT('batch-state')) + '</th></tr>';
+            OD_BATCH_ROWS.forEach(function(r){
+                html += '<tr style="border-bottom:1px solid var(--border);"><td style="padding:3px;">' + esc(r.target) + '</td><td>' + esc(r.tool) + '</td><td>' + esc(r.found) + ' / ' + esc(r.checked) + '</td><td>' + esc(r.state) +
+                    (r.detail ? '<br><span style="color:var(--text-muted);">' + esc(String(r.detail).slice(0, 180)) + '</span>' : '') + '</td></tr>';
+            });
+            out.innerHTML = html + '</table>';
+        }
+        function odBatchCsv(){
+            if (!OD_BATCH_ROWS.length) { odToast(socT('batch-empty'), 'warn'); return; }
+            var q = function(x){ return '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"'; };
+            var lines = [['target','tool','found','checked','state','detail'].map(q).join(';')];
+            OD_BATCH_ROWS.forEach(function(r){ lines.push([r.target, r.tool, r.found, r.checked, r.state, r.detail].map(q).join(';')); });
+            var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = 'hugin-batch.csv';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+        }
+
         /* v9.294: kompakte værktøjsgrupper, menuer og lokalt OSINT-accordion */
         var OD_TOOL_GROUP = 'text', OD_LOCAL_TOOL = 'th';
         function odToolsSetGroup(g){
@@ -290,190 +406,3 @@
         })();
 
         /* ===== OPDATERINGS- & SUNDHEDSTJEK (Update-tab) ===== */
-        const HUGIN_VERSION = '9.501';
-        var odBootOverlayOn = window.odBootOverlayOn || false, odBootShownAt = window.odBootShownAt || 0, odBootClosePending = window.odBootClosePending || false;
-        window.odBootOverlayOn = odBootOverlayOn; window.odBootShownAt = odBootShownAt; window.odBootClosePending = odBootClosePending;
-        var updT = (typeof window.updT === 'function') ? window.updT : function(key){
-            var lang = (document.getElementById('languageSelect') || {}).value || 'da';
-            var d = (window.UPD_I18N && (window.UPD_I18N[lang] || window.UPD_I18N.en)) || {};
-            return d[key] || (window.UPD_I18N && window.UPD_I18N.en && window.UPD_I18N.en[key]) || (typeof translations !== 'undefined' && translations[lang] && translations[lang][key]) || (typeof translations !== 'undefined' && translations.en && translations.en[key]) || key;
-        };
-        window.updT = updT;
-        const OD_BOOT_PHASES = window.OD_BOOT_PHASES || [
-            { p: 40,  k: 'phase-libs', c: 'Chart.js / Leaflet' },
-            { p: 60,  k: 'phase-map',  c: 'Esri / OSM' },
-            { p: 80,  k: 'phase-geo',  c: 'ipwho.is / dns.google' },
-            { p: 101, k: 'phase-api',  c: 'crt.sh / Wayback / Censys / Shodan + 9 API' }
-        ];
-        window.OD_BOOT_PHASES = OD_BOOT_PHASES;
-        function odRingHue(pct){
-            var p = Math.max(0, Math.min(100, Number(pct) || 0)) / 100;
-            var from = [255,59,92], mid = [255,176,32], to = [61,255,154];
-            var a, b, t;
-            if (p <= 0.5) { a = from; b = mid; t = p / 0.5; } else { a = mid; b = to; t = (p - 0.5) / 0.5; }
-            var c = a.map(function(v, i){ return Math.round(v + (b[i] - v) * t); });
-            return { css: 'rgb(' + c.join(',') + ')', rgb: c.join(','), pct: Math.round(p * 100) };
-        }
-        var odRingLocked = window.odRingLocked || false, odRingLastPct = (typeof window.odRingLastPct==='number') ? window.odRingLastPct : -1;
-        function odRingApply(pct, force){
-            if (odRingLocked && !force) return;
-            if (!force && odRingLastPct > pct) pct = odRingLastPct;
-            odRingLastPct = pct; window.odRingLastPct = pct;
-            var scr = document.getElementById('od-bootscreen');
-            if (scr) {
-                var c = odRingHue(pct);
-                scr.style.setProperty('--ring', c.css);
-                scr.style.setProperty('--ring-rgb', c.rgb);
-                var s0 = scr.querySelector('#odbsRingStop0'), s1 = scr.querySelector('#odbsRingStop1');
-                if (s0) s0.setAttribute('stop-color', c.css);
-                if (s1) s1.setAttribute('stop-color', c.css);
-                var fg = scr.querySelector('.od-bs-ring-fg');
-                if (fg) fg.style.stroke = 'url(#odbsRingGrad)';
-                var pctEl = scr.querySelector('.od-bs-ring-pct');
-                if (pctEl) pctEl.style.color = '';
-                scr.style.setProperty('--hud-ring-color', c.css);
-            }
-            var cc2 = odRingHue(pct);
-            var footFill = document.querySelector('#od-bootscreen .obc-fill');
-            if (footFill) { footFill.style.setProperty('background', cc2.css, 'important'); footFill.style.setProperty('box-shadow', '0 0 18px rgba(' + cc2.rgb + ',.6)', 'important'); }
-            var footPct = document.querySelector('#od-bootscreen .obc-pct');
-            if (footPct) footPct.style.setProperty('color', cc2.css, 'important');
-            var pctBig = document.querySelector('#od-bootscreen .od-bs-ring-pct small');
-            if (pctBig) pctBig.style.setProperty('color', cc2.css, 'important');
-            var dots = document.querySelectorAll('#od-bootscreen .od-core-orbit i');
-            dots.forEach(function(d){ d.style.setProperty('background', cc2.css, 'important'); d.style.setProperty('box-shadow', '0 0 10px ' + cc2.css + ',0 0 24px rgba(' + cc2.rgb + ',.62)', 'important'); });
-        }
-        window.odRingApply = odRingApply;
-        window.odRingLock = function(v){ odRingLocked = !!v; window.odRingLocked = odRingLocked; if (!v) { odRingLastPct = -1; window.odRingLastPct = -1; } };
-        function odBootCardEl() {
-            let screen = document.getElementById('od-bootscreen');
-            if (!screen) {
-                screen = document.createElement('div');
-                screen.id = 'od-bootscreen';
-                screen.className = 'od-bootscreen';
-                document.body.appendChild(screen);
-            }
-            const globeSvg = '<svg viewBox="0 0 500 500" fill="none"><defs><radialGradient id="odgGlow" cx="50%" cy="45%" r="50%"><stop offset="0%" stop-color="rgba(34,211,238,.18)"/><stop offset="70%" stop-color="rgba(34,211,238,.05)"/><stop offset="100%" stop-color="rgba(34,211,238,0)"/></radialGradient></defs><circle cx="250" cy="250" r="235" fill="url(#odgGlow)"/><circle class="g-ring" cx="250" cy="250" r="210"/><circle class="g-ring" cx="250" cy="250" r="170" style="stroke:rgba(34,211,238,.12)"/><g class="g-spin"><ellipse class="g-grid" cx="250" cy="250" rx="210" ry="70"/><ellipse class="g-grid" cx="250" cy="250" rx="210" ry="120"/><ellipse class="g-grid" cx="250" cy="250" rx="210" ry="170"/><ellipse class="g-grid" cx="250" cy="250" rx="70" ry="210"/><ellipse class="g-grid" cx="250" cy="250" rx="120" ry="210"/><ellipse class="g-grid" cx="250" cy="250" rx="170" ry="210"/><line class="g-grid" x1="40" y1="250" x2="460" y2="250"/><line class="g-grid" x1="250" y1="40" x2="250" y2="460"/></g><g class="g-spin-rev"><path class="g-net" d="M95 210 C150 170, 210 165, 250 190 S350 235, 405 205"/><path class="g-net" d="M110 290 C165 325, 220 330, 265 305 S360 270, 400 295"/><path class="g-net2" d="M250 60 C300 110, 330 170, 320 250 S285 390, 250 440"/><path class="g-net2" d="M250 60 C200 110, 170 170, 180 250 S215 390, 250 440"/><path class="g-net" d="M130 150 C190 190, 310 190, 370 150"/><path class="g-net2" d="M130 350 C190 310, 310 310, 370 350"/><circle class="g-node" cx="95" cy="210" r="3.5"/><circle class="g-node c" cx="250" cy="190" r="3.5"/><circle class="g-node" cx="405" cy="205" r="3.5"/><circle class="g-node c" cx="110" cy="290" r="3.5"/><circle class="g-node" cx="265" cy="305" r="3.5"/><circle class="g-node c" cx="400" cy="295" r="3.5"/><circle class="g-node" cx="250" cy="60" r="3.5"/><circle class="g-node c" cx="320" cy="250" r="3.5"/><circle class="g-node" cx="250" cy="440" r="3.5"/><circle class="g-pulse" cx="250" cy="190" r="8"/><circle class="g-pulse" cx="320" cy="250" r="8" style="animation-delay:1s"/><circle class="g-pulse" cx="265" cy="305" r="8" style="animation-delay:1.8s"/></g></svg>';
-            let globe = screen.querySelector('.od-bs-globe');
-            if (!globe) {
-                globe = document.createElement('div');
-                globe.className = 'od-bs-globe';
-                globe.setAttribute('aria-hidden', 'true');
-                globe.innerHTML = globeSvg;
-                screen.appendChild(globe);
-            }
-            let bgGlobe = document.getElementById('od-bg-globe');
-            if (!bgGlobe) {
-                bgGlobe = document.createElement('div');
-                bgGlobe.id = 'od-bg-globe';
-                bgGlobe.className = 'od-bg-globe';
-                bgGlobe.setAttribute('aria-hidden', 'true');
-                bgGlobe.innerHTML = globeSvg.replace(/odgGlow/g, 'odgGlowBg');
-                document.body.appendChild(bgGlobe);
-            }
-            let box = screen.querySelector('.od-bs-box');
-            if (!box) {
-                box = document.createElement('div');
-                box.className = 'od-bs-box';
-                screen.appendChild(box);
-            }
-            let deco = box.querySelector('.od-bs-deco');
-            if (!deco) {
-                deco = document.createElement('div');
-                deco.className = 'od-bs-deco';
-                deco.setAttribute('aria-hidden', 'true');
-                deco.innerHTML = '<span class="od-hud-corner tl"></span><span class="od-hud-corner tr"></span><span class="od-hud-corner bl"></span><span class="od-hud-corner br"></span>' +
-                    '<div class="od-hud-rail left"></div><div class="od-hud-rail right"></div>' +
-                    '<span class="od-hud-vlabel left">SIGINT</span><span class="od-hud-vlabel right">TRACE</span>' +
-                    '<div class="od-hud-scan"></div>';
-                box.insertBefore(deco, box.firstChild);
-            }
-            let brand = box.querySelector('.od-bs-brand');
-            if (!brand) {
-                brand = document.createElement('div');
-                brand.className = 'od-bs-brand';
-                const _lg = document.getElementById('od-logo-img');
-                let src = '';
-                if (_lg) {
-                    src = _lg.getAttribute('data-src') || _lg.src || '';
-                    if (!src && _lg.querySelector) {
-                        const im = _lg.querySelector('image');
-                        if (im) src = im.getAttribute('href') || im.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || '';
-                    }
-                }
-                let logoHtml = '';
-                if (_lg && _lg.cloneNode) {
-                    const clone = _lg.cloneNode(true);
-                    const idMap = {};
-                    clone.removeAttribute('id');
-                    clone.removeAttribute('tabindex');
-                    clone.setAttribute('aria-hidden', 'true');
-                    clone.setAttribute('class', 'od-bs-logo-svg');
-                    clone.querySelectorAll('[id]').forEach(function (n) { const old = n.id; idMap[old] = old + '-boot'; n.id = idMap[old]; });
-                    clone.querySelectorAll('[clip-path],[fill],[stroke],[mask],[filter]').forEach(function (n) {
-                        ['clip-path', 'fill', 'stroke', 'mask', 'filter'].forEach(function (attr) {
-                            const v = n.getAttribute(attr);
-                            if (v && v.indexOf('#') >= 0) n.setAttribute(attr, v.replace(/#([\w-]+)/g, function (m, id) { return idMap[id] ? '#' + idMap[id] : m; }));
-                        });
-                    });
-                    logoHtml = '<span class="od-bs-logo">' + clone.outerHTML + '</span>';
-                } else if (src) {
-                    logoHtml = '<img src="' + src + '" alt="Hugin">';
-                }
-                if (src) { try { box.style.setProperty('--od-boot-logo', 'url("' + src + '")'); } catch (e) {} }
-                brand.innerHTML = logoHtml +
-                    '<div class="od-bs-meta">HUGIN // OSINT CORE</div>' +
-                    '<div class="od-bs-ver"><span class="obc-dim">' + esc((typeof updT === 'function' ? updT('ver-updating') : 'MODULE INTEGRITY')) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + '</strong></div>' +
-                    '<div class="od-bs-badge-wrap"><div class="od-bs-badge"><i></i><span class="od-bs-badge-txt">SCANNING</span></div></div>';
-                box.appendChild(brand);
-
-                let ticks = '';
-                for (let t = 0; t < 36; t++) {
-                    const a = (t * 10) * Math.PI / 180;
-                    const r1 = 94, r2 = (t % 3 === 0) ? 86 : 90;
-                    ticks += '<line x1="' + (110 + Math.cos(a) * r1).toFixed(1) + '" y1="' + (110 + Math.sin(a) * r1).toFixed(1) + '" x2="' + (110 + Math.cos(a) * r2).toFixed(1) + '" y2="' + (110 + Math.sin(a) * r2).toFixed(1) + '" opacity="' + (t % 3 === 0 ? '.55' : '.22') + '"/>';
-                }
-                const stage = document.createElement('div');
-                stage.className = 'od-bs-stage';
-                stage.innerHTML =
-                    '<div class="od-bs-core" aria-hidden="true">' +
-                    '<svg class="od-core-svg" viewBox="0 0 220 220" fill="none">' +
-                    '<defs><linearGradient id="odbsRingGrad" gradientUnits="userSpaceOnUse" x1="110" y1="22" x2="110" y2="198">' +
-                    '<stop id="odbsRingStop0" offset="0" stop-color="#ff3b5c"/>' +
-                    '<stop id="odbsRingStop1" offset="1" stop-color="#ff3b5c"/>' +
-                    '</linearGradient></defs>' +
-                    '<circle class="od-core-dash" cx="110" cy="110" r="104"/>' +
-                    '<circle class="od-core-dash rev" cx="110" cy="110" r="99"/>' +
-                    '<circle class="od-core-ring-bg" cx="110" cy="110" r="88"/>' +
-                    '<circle class="od-bs-ring-fg" cx="110" cy="110" r="88" stroke="url(#odbsRingGrad)" stroke-dasharray="552.92" stroke-dashoffset="552.92" transform="rotate(-90 110 110)"/>' +
-                    '<g class="od-core-cross"><line x1="18" y1="110" x2="202" y2="110"/><line x1="110" y1="18" x2="110" y2="202"/></g>' +
-                    '<g class="od-core-ticks">' + ticks + '</g>' +
-                    '<g class="od-core-sweep"><line x1="110" y1="22" x2="110" y2="84" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".55"/></g>' +
-                    '</svg>' +
-                    '<div class="od-core-grid"></div>' +
-                    '<div class="od-core-orbit o1"><i></i><i></i><i></i></div>' +
-                    '<div class="od-core-orbit o2"><i></i><i></i></div>' +
-                    '<div class="od-core-scan"></div>' +
-                    '<div class="od-bs-ring"><span class="od-bs-ring-pct">0<small>%</small></span><span class="od-core-label">OSINT CORE</span><span class="od-core-sub">MODULE INTEGRITY</span></div>' +
-                    '</div>' +
-                    '<div class="od-bs-body"></div>';
-                box.appendChild(stage);
-
-                const footer = document.createElement('div');
-                footer.className = 'od-bs-footer';
-                footer.innerHTML =
-                    '<div class="obc-bar"><div class="obc-fill" style="width:0%"></div></div>' +
-                    '<div class="obc-foot"><span class="obc-foot-label">' + esc((typeof updT === 'function' ? updT('prog-step') : 'CHECKING')) + '</span>' +
-                    '<span class="obc-hud-right"><span class="obc-clock"></span><span class="obc-pct">0%</span><span class="obc-cursor">●</span></span></div>';
-                box.appendChild(footer);
-            }
-            let body = box.querySelector('.od-bs-body');
-            if (!body) {
-                body = document.createElement('div');
-                body.className = 'od-bs-body';
-                const stageEl = box.querySelector('.od-bs-stage');
-                (stageEl || box).appendChild(body);
-            }
-            return body;
-        }        window.odBootCardEl = odBootCardEl;
-

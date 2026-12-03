@@ -1,3 +1,119 @@
+        function odVpItems(data, action, dict) {
+            var out = [];
+            if (action === 'describe') {
+                out.push((dict['vp-user'] || 'Bruger') + ': ' + (data.emailAddress || data.userId || ''));
+                (data.workspaces || []).forEach(function (w) {
+                    out.push((dict['vp-workspace'] || 'Workspace') + ': ' + (w.name || w.id || '') + ' (id ' + w.id + ')');
+                });
+            } else if (action === 'list') {
+                var jobs = Array.isArray(data) ? data : (data.jobs || data.items || []);
+                jobs.forEach(function (j) {
+                    out.push((j.description || j.url || j.id || '') + ' | ' + (j.url || '') + ' | id ' + (j.id || '') + ' | ' + (j.active ? (dict['vp-active'] || 'aktiv') : (dict['vp-paused'] || 'pause')));
+                });
+            } else if (action === 'history') {
+                var changes = (data.changes || []).concat(data.history || []);
+                changes.slice(0, 30).forEach(function (h) {
+                    var detail = h.englishSummary || h.error_message || (h.diff ? JSON.stringify(h.diff) : '') || h.mode || '';
+                    out.push((h.created || '') + ' | ' + detail);
+                });
+            } else if (action === 'create') {
+                out.push(String(dict['vp-created'] || 'Overvågning oprettet: {id}').replace('{id}', (data.id || data.jobId || '')));
+            }
+            return out;
+        }
+        async function odVpRun(action) {
+            var dict = odSessDict();
+            var inputEl = document.getElementById('od-vp-input');
+            var wsEl = document.getElementById('api-visualping-workspace');
+            var input = inputEl ? (inputEl.value || '').trim() : '';
+            var ws = wsEl ? (wsEl.value || '').trim() : '';
+            var wsQuery = ws ? 'workspaceId=' + encodeURIComponent(ws) : '';
+            var target = '', method = 'GET', body = null;
+
+            if (action === 'describe') {
+                target = OD_VP_ACC + '/describe-user';
+            } else if (action === 'list') {
+                target = OD_VP_JOB + '/v2/jobs?' + (wsQuery ? wsQuery + '&' : '') + 'pageSize=50' + (input ? '&fullTextSearchFilter=' + encodeURIComponent(input) : '');
+            } else if (action === 'history') {
+                var id = (input.match(/\d+/) || [])[0];
+                if (!id) { odVpStatus(dict['vp-need-id'] || 'Angiv et job-ID (tal).'); return; }
+                target = OD_VP_JOB + '/v2/jobs/' + encodeURIComponent(id) + (wsQuery ? '?' + wsQuery : '');
+            } else if (action === 'create') {
+                if (!/^https?:\/\//i.test(input)) { odVpStatus(dict['vp-need-url'] || 'Angiv en gyldig http(s)-URL.'); return; }
+                body = { url: input, description: 'Hugin', active: true, interval: '1440', mode: 'ALL' };
+                var wsNum = parseInt(ws, 10);
+                if (!isNaN(wsNum)) body.workspaceId = wsNum;
+                target = OD_VP_JOB + '/v2/jobs';
+                method = 'POST';
+            } else { return; }
+
+            var data = await odVpRequest(method, target, body);
+            if (!data) return;
+            var items = odVpItems(data, action, dict);
+            rawApiItems = []; apiNoticeMsg = '';
+            items.forEach(function (txt) {
+                rawApiItems.push({
+                    html: '<div class="api-item"><strong>[Visualping]</strong><p>' + esc(txt) + '</p></div>',
+                    searchableText: 'Visualping ' + txt
+                });
+            });
+            renderFilteredResults();
+            updateDashboardChart('Visualping', items.length, 'api');
+            odCaseLog('Visualping', action, items.slice(0, 3).join(' | '));
+            odVpStatus(items.length
+                ? String(dict['vp-ok'] || 'Visualping: {n} resultater').replace('{n}', items.length)
+                : (dict['vp-noresults'] || 'Ingen resultater fra Visualping.'));
+        }
+        window.odVpRun = odVpRun;
+        /* v9.62-migrering: engangs-laesning af gamle localStorage-noegler, derefter fjernes localStorage helt */
+        (function () {
+            var o = null;
+            try { o = JSON.parse(odLsGet('od-api-keys') || 'null'); odLsDel('od-api-keys'); } catch (e) { }
+            if (o) OD_API_KEY_IDS.forEach(function (id) { var el = document.getElementById(id); if (el && typeof o[id] === 'string') el.value = o[id]; });
+        })();
+
+        async function odDeepSeekRun(queries, container, dict) {
+            var apiKey = ((document.getElementById('api-key-deepseek') || {}).value || '').trim();
+            if (!apiKey) { showApiNotice(dict["ds-nokey"] || "Mangler DeepSeek API-noegle"); return; }
+            container.style.display = 'block';
+            container.innerHTML = '<p style="color: var(--accent);">' + (dict["ds-thinking"] || "DeepSeek taenker...") + '</p>';
+            var sys = 'You are a senior OSINT analyst. The user gives Google dorks from a dork generator. Reply ONLY with a JSON object {"forslag":[...]} with 8-12 items, each {"t": short title, "q": a ready-to-run Google query, "w": one sentence explaining why this finds what standard searches miss}. Suggest non-obvious pivots: niche operators, alternative wording and synonyms, cached or archived sources, unusual file types, numeric ranges, related platforms and identifiers. Keep site: scoping from the input. Reply in the language of the input queries.';
+            var out = '';
+            try {
+                var res = await odFetch('https://api.deepseek.com/chat/completions', {
+                    method: 'POST',
+                    headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
+                    body: JSON.stringify({ model: 'deepseek-chat', messages: [ { role: 'system', content: sys }, { role: 'user', content: queries.join('\n') } ], temperature: 1.3, response_format: { type: 'json_object' } })
+                });
+                if (!res.ok) { pushApiError('deepseek', res.status); renderFilteredResults(); return; }
+                var data = await res.json();
+                out = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+            } catch (e) {
+                showApiNotice(dict["ds-net"] || "Netvaerksfejl mod api.deepseek.com");
+                return;
+            }
+            var arr = [];
+            try {
+                var j = JSON.parse(out.replace(/```json|```/g, '').trim());
+                if (Array.isArray(j)) arr = j;
+                else if (j && Array.isArray(j.forslag)) arr = j.forslag;
+                else { for (var k in j) { if (j[k] && Array.isArray(j[k])) { arr = j[k]; break; } } }
+            } catch (e) { }
+            if (!arr.length) { showApiNotice(dict["ds-parse"] || "Uventet format"); return; }
+            arr.forEach(function (it) {
+                if (!it) return;
+                var t = esc(String(it.t || '')), q = String(it.q || ''), w = esc(String(it.w || ''));
+                if (!q) return;
+                var url = buildEngineUrl('google', q) || ('https://www.google.com/search?q=' + encodeURIComponent(q));
+                var sq = q.replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; });
+                rawApiItems.push({
+                    html: '<div class="api-item"><a href="' + url + '" target="_blank" rel="noopener noreferrer">DeepSeek – ' + t + '</a><p><code>' + sq + '</code></p><p>' + w + '</p></div>',
+                    searchableText: t + ' ' + q + ' ' + w
+                });
+            });
+            renderFilteredResults();
+            updateDashboardChart('DeepSeek AI', arr.length, 'api');
+        }
         window.odDeepSeekRun = odDeepSeekRun;
 
         async function runAdvancedApiSearch() {
@@ -292,110 +408,4 @@
                 container.innerHTML = `<p style="color: #ef4444;">${esc(msg)}</p>`;
             }
         }
-
-        function filterApiResults() { renderFilteredResults(); }
-
-        function renderFilteredResults() {
-            const container = document.getElementById('api-results-container');
-            const filterInput = document.getElementById('api-filter-input');
-            const filterVal = filterInput ? filterInput.value.trim() : '';
-            const currentLang = document.getElementById('languageSelect').value;
-            const dict = translations[currentLang] || translations['en'];
-            const countEl = document.getElementById('api-filter-count');
-            container.innerHTML = '';
-
-            if (rawApiItems.length === 0) {
-                if (countEl) countEl.textContent = (dict['filter-count'] || 'Showing {shown} of {total} results').replace('{shown}', '0').replace('{total}', '0');
-                /* Bevar en evt. notice (f.eks. 'Mangler API-nøgle') i stedet for at overskrive den */
-                container.innerHTML = apiNoticeMsg
-                    ? `<p style="color: #f59e0b;">${esc(apiNoticeMsg)}</p>`
-                    : `<p style="color: #f59e0b;">${dict["no-results"] || 'Ingen resultater fundet.'}</p>`;
-                return;
-            }
-
-            let filtered = rawApiItems;
-            if (filterVal) {
-                try {
-                    const regex = new RegExp(filterVal, 'i');
-                    filtered = rawApiItems.filter(item => regex.test(item.searchableText));
-                } catch (err) {
-                    const lower = filterVal.toLowerCase();
-                    filtered = rawApiItems.filter(item => String(item.searchableText || '').toLowerCase().includes(lower));
-                }
-            }
-
-            if (countEl) {
-                const countText = (dict['filter-count'] || 'Showing {shown} of {total} results')
-                    .replace('{shown}', String(filtered.length)).replace('{total}', String(rawApiItems.length));
-                const matchText = (dict['filter-matches'] || '{matches} match the filter').replace('{matches}', String(filtered.length));
-                countEl.textContent = filterVal ? `${countText} · ${matchText}` : countText;
-            }
-            container.innerHTML = filtered.length
-                ? filtered.map(function(item){
-                    var base = item.html || '';
-                    var txt = String(item.searchableText || '').slice(0, 400);
-                    var urlM = base.match(/href="([^"]+)"/);
-                    var url = urlM ? urlM[1] : '';
-                    /* v9.354: jsAttr() escaper baade for JS-streng og HTML-attribut - foer
-                       sprængte et dobbelt-quote i en API-titel knapperne (og kunne injicere attributter) */
-                    var safeTxt = jsAttr(txt);
-                    var safeUrl = jsAttr(url);
-                    var btns = '<div class="od-api-actions">'
-                      + '<button type="button" onclick="huginSendToCase(\''+safeTxt+'\',\''+safeUrl+'\')">' + odCaseI18N('case-send',' Til sag') + '</button>'
-                      + '<button type="button" onclick="huginSendToGraph(\''+safeTxt+'\')">' + odCaseI18N('case-graph',' Til graf') + '</button>'
-                      + '</div>';
-                    if (base.indexOf('</div>') !== -1) return base.replace(/<\/div>\s*$/, btns + '</div>');
-                    return base + btns;
-                  }).join('')
-                : `<p style="color: #f59e0b;">${dict['filter-empty'] || 'Ingen resultater matcher filteret.'}</p>`;
-        }
-
-        let dashboardHistory = [];
-        let engineUsage = {};
-        let dashQueryUsage = {};
-        let dashChartType = 'bar';
-        let dashEngineChartInstance = null;
-        const DASH_STORE_KEY = 'hugin-dash-v1';
-
-        function getDashDict() {
-            const sel = document.getElementById('languageSelect');
-            const lang = sel ? sel.value : 'da';
-            return translations[lang] || translations['en'];
-        }
-
-        function dashTimeAgo(ts) {
-            const dict = getDashDict();
-            const diff = Math.max(0, Date.now() - (ts || Date.now()));
-            const min = Math.floor(diff / 60000);
-            if (min < 1) return dict['dash-ago-now'] || 'lige nu';
-            if (min < 60) return (dict['dash-ago-min'] || 'for {n} min siden').replace('{n}', String(min));
-            const h = Math.floor(min / 60);
-            if (h < 24) return (dict['dash-ago-hour'] || 'for {n} t siden').replace('{n}', String(h));
-            const d = Math.floor(h / 24);
-            return (dict['dash-ago-day'] || 'for {n} d siden').replace('{n}', String(d));
-        }
-
-        function saveDashStats() {
-            try {
-                odLsSet(DASH_STORE_KEY, JSON.stringify({
-                    history: dashboardHistory.slice(-50),
-                    engines: engineUsage,
-                    queries: dashQueryUsage,
-                    type: dashChartType
-                }));
-            } catch (e) { /* localStorage kan vaere utilgaengelig (f.eks. privat tilstand) */ }
-        }
-
-        function loadDashStats() {
-            try {
-                const raw = odLsGet(DASH_STORE_KEY);
-                if (!raw) return;
-                const d = JSON.parse(raw);
-                dashboardHistory = Array.isArray(d.history) ? d.history : [];
-                engineUsage = (d.engines && typeof d.engines === 'object') ? d.engines : {};
-                dashQueryUsage = (d.queries && typeof d.queries === 'object') ? d.queries : {};
-                if (['bar', 'line', 'pie'].indexOf(d.type) !== -1) dashChartType = d.type;
-            } catch (e) { /* ignorerer korrupt gemt data */ }
-        }
-        loadDashStats();
 

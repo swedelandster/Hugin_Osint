@@ -1,175 +1,3 @@
-        function buildUpdRows(r) {
-            const rows = [];
-            updSummary = '';
-            updBad = false;
-
-            rows.push(updRow('', 'Chart.js (CDN)',
-                r.chartVer ? updT('ok-latest') : updT('unknown'),
-                r.chartVer ? updT('latest') + r.chartVer : updT('no-ver')));
-            const leafletPinned = '1.9.4';
-            if (r.leafletVer && r.leafletVer !== leafletPinned) {
-                updSummary = updT('upd-avail') + 'Leaflet v' + leafletPinned + ' → v' + r.leafletVer;
-                rows.push(updRow('', 'Leaflet', updT('leaflet-upd'), updT('file-uses') + leafletPinned + ' · ' + updT('latest') + r.leafletVer + ' ' + updT('cosmetic')));
-            } else {
-                rows.push(updRow('', 'Leaflet', r.leafletVer ? updT('ok-updated') : updT('unknown'), 'v' + leafletPinned + (r.leafletVer ? ' · ' + updT('latest') + r.leafletVer : '')));
-            }
-
-            rows.push(updRow('', updT('esri-name'), r.esri ? updT('ok-tiles') : updT('no-reply'), updT('used-by-both')));
-            rows.push(updRow('', updT('osm-name'), r.osm ? updT('ok-tiles') : updT('blocked-down'), updT('fallback-only')));
-
-            rows.push(updRow('', updT('ipwho-name'), r.ipwho === 200 ? 'OK' : (r.ipwho === 0 ? updT('cors') : 'HTTP' + r.ipwho), updT('domain-ip'), r.ipwho === 0 ? 'https://ipwho.is/' : null));
-            rows.push(updRow('', updT('dns-name'), r.dns === 200 ? 'OK' : (r.dns === 0 ? updT('cors') : 'HTTP' + r.dns), updT('dns-detail'), r.dns === 0 ? 'https://dns.google/resolve?name=example.com&type=A' : null));
-
-            var crOk = r.crt.status === 200;
-            var crTxt, crSub;
-            if (r.crt.via === 'proxy') {
-                crTxt = crOk ? 'OK' : 'HTTP' + r.crt.status;
-                crSub = crOk ? updT('free-nokey') : updT('crt-unstable');
-            } else if (r.crt.via === 'nocors') {
-                crTxt = r.crt.status === 200 ? updT('api-reach') : updT('cors');
-                crSub = updT('crt-unstable');
-            } else {
-                crTxt = crOk ? 'OK' : (r.crt.status === 0 ? updT('cors') : ' HTTP' + r.crt.status);
-                crSub = crOk ? updT('free-nokey') : (r.crt.status === 0 ? updT('timeout') : updT('crt-unstable'));
-            }
-            rows.push(updRow('', updT('crt-name'), crTxt, crSub, null));
-            var wbTxt, wbSub;
-            if (r.wb.via === 'proxy') {
-                wbTxt = r.wb.status === 200 ? updT('wb-ok-proxy') : (r.wb.status === 503 ? updT('wb-down') : (r.wb.status === 0 ? updT('cors') : 'HTTP' + r.wb.status));
-            } else {
-                wbTxt = r.wb.status === 200 ? updT('wb-reach') : (r.wb.status === 503 ? updT('wb-down') : updT('cors'));
-            }
-            wbSub = r.wb.status === 200 ? updT('wb-proxy') : (r.wb.status === 503 ? '' : updT('wb-proxy'));
-            rows.push(updRow('', updT('wb-name'), wbTxt, wbSub, null));
-            var cnOk = r.censys.status === 401 || r.censys.status === 403 || r.censys.status === 200;
-            var cnTxt, cnSub = r.censys.status === 401 ? updT('pat') : '';
-            if (r.censys.via === 'proxy') { cnTxt = cnOk ? updT('ok-active') : (r.censys.status === 0 ? updT('cors') : 'HTTP' + r.censys.status); }
-            else if (r.censys.via === 'nocors') { cnTxt = r.censys.status === 200 ? updT('api-reach') : updT('cors'); cnSub = r.censys.status === 200 ? updT('pat') : ''; }
-            else { cnTxt = cnOk ? updT('ok-active') : 'HTTP' + r.censys.status; }
-            rows.push(updRow('', updT('censys-name'), cnTxt, cnSub, null));
-            var shOk = r.shodan.status === 401 || r.shodan.status === 403 || r.shodan.status === 200;
-            var shTxt, shSub = r.shodan.status === 401 ? updT('apikey') : '';
-            if (r.shodan.via === 'proxy') { shTxt = shOk ? updT('ok-active') : (r.shodan.status === 0 ? updT('cors') : 'HTTP' + r.shodan.status); }
-            else if (r.shodan.via === 'nocors') { shTxt = r.shodan.status === 200 ? updT('api-reach') : updT('cors'); shSub = r.shodan.status === 200 ? updT('apikey') : ''; }
-            else { shTxt = shOk ? updT('ok-active') : 'HTTP' + r.shodan.status; }
-            rows.push(updRow('', updT('shodan-name'), shTxt, shSub, null));
-            /* v9.68: de 9 nye API-udbydere - ens generisk statuslogik:
-               200 = OK, 401/403/400/422 = naaet men kraever noegle, 0 = CORS-blokering */
-            /* v9.69: valgfri API-udbydere: 2xx-4xx = endpoint svarer (404 er NORMAL respons
-               fra fx GreyNoise for usete IP'er); kun 5xx/netvaerksfejl er et problem - og kun
-               en GUL advarsel, ikke roedt banner (de er valgfrie tilbud, ikke kraevet infrastruktur) */
-            if (r.v968) {
-                const v968warn = [];
-                r.v968.forEach(function (a, ix) {
-                    const meta = OD_V968_APIS[ix];
-                    if (!meta || !a) return;
-                    const st = a.status;
-                    const naaet = st >= 200 && st < 500;
-                    const txt = st === 200 ? 'OK' : (naaet ? updT('ok-active') : (st === 0 ? updT('cors') : 'HTTP' + st));
-                    const sub = st === 200 ? (meta.fri ? updT('free-nokey') : '') : ((st === 401 || st === 403) ? updT('apikey') : '');
-                    rows.push(updRow('', meta.n, txt, sub, null));
-                    if (!naaet && st !== 0) v968warn.push(meta.n);
-                });
-                if (v968warn.length && !updSummary) updSummary = updT('v968-warn') + ' ' + v968warn.join(', ');
-            }
-            /* v9.202: eksterne AI-tjenester - raekke pr. gruppe + prikker paa knapperne */
-            if (r.ai && r.ai.length) {
-                window.odAiDots(r.ai);
-                var aiSvcs = aiSvcAll();
-                ['ai', 'df'].forEach(function (g) {
-                    var idxs = [];
-                    aiSvcs.forEach(function (sv, ix) { if (sv.g === g) idxs.push(ix); });
-                    var live = 0, down = [];
-                    idxs.forEach(function (ix) {
-                        if (r.ai[ix] && r.ai[ix].ok) live++;
-                        else if (r.ai[ix]) down.push(aiSvcs[ix].n);
-                    });
-                    var txt = updT('upd-ai-live').replace('%d', String(live)).replace('%n', String(idxs.length));
-                    if (down.length) txt += ' – ' + updT('upd-ai-down') + down.join(', ');
-                    rows.push(updRow(g === 'ai' ? '' : '', updT(g === 'ai' ? 'upd-ai-det-name' : 'upd-ai-df-name'), txt, updT('upd-ai-sub')));
-                });
-            }
-
-            /* /-vurdering: reelle fejl = fliser nede eller tjenester med HTTP-fejl (CORS-blokering tæller ikke) */
-            if (!r.esri) updBad = true;
-            if (r.ipwho !== 200 && r.ipwho !== 0) updBad = true;
-            if (r.dns !== 200 && r.dns !== 0) updBad = true;
-            /* v8.99: crt.sh er gratis og kendt ustabil (502/timeout under load) - giver advarsel i raekken, men goer ikke banneret roedt */
-            if (r.wb.via === 'proxy' && r.wb.status !== 200 && r.wb.status !== 0) updBad = true;
-            if (r.censys.via !== 'nocors' && r.censys.status !== 401 && r.censys.status !== 403 && r.censys.status !== 200 && r.censys.status !== 0) updBad = true;
-            if (r.shodan.via !== 'nocors' && r.shodan.status !== 401 && r.shodan.status !== 403 && r.shodan.status !== 200 && r.shodan.status !== 0) updBad = true;
-
-            /* v9.300: i18n-selvtjek - vises som almindelig sundhedsraekke */
-            var i18nRes = odI18nCheck();
-            rows.push(updRow('', updT('i18n-name'), i18nRes.ok ? updT('i18n-ok') : updT('i18n-bad'),
-                updT('i18n-detail').replace('{n}', i18nRes.dicts).replace('{k}', i18nRes.keys)));
-
-            return rows;
-        }
-
-        /* Banner (/) som genbruges ved både tjek og sprogskift */
-        function updVerdictHtml() {
-            const verdictOk = !updSummary && !updBad;
-            const verdictColor = verdictOk
-                ? 'rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);color:#22c55e;'
-                : (updSummary ? 'rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.5);color:#f59e0b;' : 'rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.5);color:#ef4444;');
-            const verdictText = updSummary || (updBad ? updT('issues') : updT('all-upd'));
-            return '<div style="margin-bottom:10px;padding:10px 12px;border-radius:8px;background:' + verdictColor +
-                '"><span style="font-size:16px;">' + (verdictOk? '': '') + '</span> ' + esc(verdictText) + '</div>';
-        }
-
-        /* Gengiv cachede resultater på det aktuelle sprog (bruges ved sprogskift – ingen nye kald) */
-        function rerenderUpdResults() {
-            if (!updLast) return;
-            const box = document.getElementById('upd-results');
-            if (!box || (box.innerHTML || '').indexOf('api-item') === -1) return;
-            if (typeof odLogoVerRender === 'function') odLogoVerRender(); /* v9.77: statuslinje paaa nyt sprog */
-            box.innerHTML = updVerdictHtml() + buildUpdRows(updLast).join('');
-        }
-        window.rerenderUpdResults = rerenderUpdResults;
-
-        /* v9.00: groent opdateret-symbol i headeren – koerer med baggrundstjekket */
-        /* v9.27: klokkeslaet altid i kolon-format - dansk locale viser prikker (21.27.16), der ligner et versionsnummer */
-        function odClock() {
-            const d = new Date();
-            const p = function (n) { return ('0' + n).slice(-2); };
-            return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
-        }
-        let updBadgeState = null;
-        let updBadgeTime = '';
-        /* v9.50d: logo-farvning, versionschip og flueben er fjernet fra soegesiden -
-           opdateringsstatus vises kun i boot-overlayet og Opdateringer-fanen. Funktionen beholdes som no-op. */
-        function updBadgeRender() {
-            const pill = document.getElementById('od-upd-pill');
-            if (pill) pill.style.display = 'none';
-        }
-        function updBadgeSet(state) {
-            updBadgeState = state;
-            if (state === 'ok') updBadgeTime = odClock();
-            updBadgeRender();
-        }
-        window.updBadgeRender = updBadgeRender;
-
-                window.kørOpdateringstjek = kørOpdateringstjek;
-
-        function gtStatus(msg){ const s = document.getElementById('gt-status'); if (s) s.textContent = msg; }
-        function gtD(k, fb){ try { const lg = document.getElementById('languageSelect'); const dict = (typeof translations !== 'undefined' && translations[(lg && lg.value) || 'da']) || (typeof translations !== 'undefined' && translations['en']) || {}; return dict[k] || fb; } catch (e) { return fb; } }
-
-        function gtEnsureOfflineMap(el) {
-            if (gtOfflineMap && gtOfflineMap.isConnected && el.contains(gtOfflineMap)) return gtOfflineMap;
-            el.textContent = ''; el.style.display = 'block';
-            const wrap = document.createElement('div');
-            wrap.className = 'gt-offline-map';
-            const note = document.createElement('div');
-            note.className = 'gt-offline-note';
-            note.textContent = gtD('gt-offline-map-note', 'Offline-visning: IP’er vises som punkter på et forenklet bredde/længde-gitter, fordi kortfliser ikke kunne hentes.');
-            wrap.appendChild(note);
-            el.appendChild(wrap);
-            gtOfflineMap = wrap;
-            gtStatus(gtD('gt-offline-status', 'Offline: kort kan ikke vises uden internet.'));
-            return wrap;
-        }
-
         function gtMakeBaseLayer(mode) {
             /* v9.390: tile.openstreetmap.org blokerer ofte lokale file://-sider ("Access blocked").
                OSM France-serveren er OSM-baseret, kræver ingen nøgle og tillader browserfliser. */
@@ -402,5 +230,201 @@
                 gtDownload('geo-results.csv', '\ufeff' + csv, 'text/csv');
             }
             gtStatus(gtD('gt-exported', 'Eksporteret {n} rækker.').replace('{n}', gtResults.length));
+        }
+
+        function gtClearMap() {
+            gtMarkers.forEach(m => m.remove()); gtMarkers.length = 0; gtResults.length = 0;
+            if (gtCircle) { gtCircle.remove(); gtCircle = null; }
+            if (gtRouteLine) { gtRouteLine.remove(); gtRouteLine = null; }
+            if (gtMap) gtMap.setView([20, 0], 2);
+            if (gtOfflineMap) gtOfflineMap.querySelectorAll('.gt-offline-pin').forEach(n => n.remove());
+            ['gt-details', 'gt-batch-out', 'gt-radius-out', 'gt-route-out'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ''; });
+            const ck = document.getElementById('gt-click-out');
+            if (ck) { try { const lg = document.getElementById('languageSelect'); const dict = (typeof translations !== 'undefined' && translations[(lg && lg.value) || 'da']) || (typeof translations !== 'undefined' && translations['en']) || {}; ck.textContent = dict['gt-click-hint'] || 'Klik på kortet for at hente koordinater og nærmeste adresse…'; } catch (e) { ck.textContent = ''; } }
+            gtStatus(gtD('gt-cleared', 'Kort og resultater ryddet.'));
+        }
+
+        async function gtRevDns() {
+            const input = document.getElementById('gt-revdns').value.trim();
+            const out = document.getElementById('gt-revdns-out');
+            if (!input) { out.textContent = gtD('gt-revdns-need', 'Indtast en IP-adresse.'); return; }
+            out.textContent = gtD('gt-revdns-looking', 'Slår PTR-record op…');
+            try {
+                const arpa = input.split('.').reverse().join('.') + '.in-addr.arpa';
+                const r = await odFetch('https://dns.google/resolve?name=' + encodeURIComponent(arpa) + '&type=PTR');
+                const d = await r.json();
+                const hosts = (d.Answer || []).filter(a => a.type === 12).map(a => a.data);
+                out.textContent = hosts.length ? hosts.join('\n') : gtD('gt-revdns-none', 'Ingen PTR-record fundet for {r}.').replace('{r}', input);
+            } catch (e) { out.textContent = 'Fejl: ' + e.message; }
+        }
+
+        function gtCidr() {
+            const input = document.getElementById('gt-cidr').value.trim();
+            const out = document.getElementById('gt-cidr-out');
+            const m = input.match(/^(?:\d{1,3}\.){3}\d{1,3}\/(\d{1,2})$/);
+            if (!m || +m[1] > 32) { out.textContent = 'Ugyldigt CIDR-format – brug f.eks. 192.168.1.0/24.'; return; }
+            const n = +m[1];
+            const parts = input.split('/')[0].split('.').map(Number);
+            if (parts.some(p => p > 255)) { out.textContent = 'Ugyldig IP-adresse.'; return; }
+            const ipInt = ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0;
+            const mask = n === 0 ? 0 : (0xffffffff << (32 - n)) >>> 0;
+            const network = (ipInt & mask) >>> 0;
+            const broadcast = (network | (~mask >>> 0)) >>> 0;
+            const intToIp = v => [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255].join('.');
+            const hostBits = 32 - n;
+            const hosts = n >= 31 ? (n === 32 ? 1 : 2) : Math.pow(2, hostBits) - 2;
+            const first = n >= 31 ? intToIp(network) : intToIp(network + 1);
+            const last = n >= 31 ? intToIp(broadcast) : intToIp(broadcast - 1);
+            out.textContent = [
+                gtD('gt-net-network', 'Netværk:   ') + intToIp(network) + '/' + n,
+                gtD('gt-net-mask', 'Subnetmaske: ') + intToIp(mask),
+                gtD('gt-net-first', 'Første host: ') + first,
+                gtD('gt-net-last', 'Sidste host:  ') + last,
+                gtD('gt-net-broadcast', 'Broadcast:  ') + intToIp(broadcast),
+                gtD('gt-net-hosts', 'Brugbare hosts: ') + hosts.toLocaleString('da-DK'),
+                gtD('gt-net-wildcard', 'Wildcard-maske: ') + intToIp((~mask) >>> 0)
+            ].join('\n');
+        }
+
+        function gtDistance() {
+            const parse = s => { const p = s.split(',').map(x => parseFloat(x.trim())); return (p.length === 2 && Number.isFinite(p[0]) && Number.isFinite(p[1])) ? p : null; };
+            const a = parse(document.getElementById('gt-dist-1').value);
+            const b = parse(document.getElementById('gt-dist-2').value);
+            const out = document.getElementById('gt-dist-out');
+            if (!a || !b) { out.textContent = 'Ugyldigt format – brug "lat,lon", f.eks. 55.6761,12.5683.'; return; }
+            const R = 6371;
+            const toRad = d => d * Math.PI / 180;
+            const dLat = toRad(b[0] - a[0]), dLon = toRad(b[1] - a[1]);
+            const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLon / 2) ** 2;
+            const km = 2 * R * Math.asin(Math.sqrt(h));
+            const mi = km * 0.621371, nm = km * 0.539957;
+            out.textContent = gtD('gt-dist', 'Afstand (great-circle):') + '\n' + km.toFixed(2) + ' km\n' + mi.toFixed(2) + ' miles\n' + nm.toFixed(2) + gtD('gt-dist-nm', ' sømil');
+        }
+
+        window.gtRefreshMap = () => { if (gtMap) gtMap.invalidateSize(); };
+
+        /* ===== v9.81: klik-opslag, morkt kortlag, radius og rute ===== */
+        function gtHavKm(a, b) {
+            const R = 6371, toRad = d => d * Math.PI / 180;
+            const dLat = toRad(b[0] - a[0]), dLon = toRad(b[1] - a[1]);
+            const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLon / 2) ** 2;
+            return 2 * R * Math.asin(Math.sqrt(h));
+        }
+
+        function gtDms(v, isLat) {
+            const dir = isLat ? (v >= 0 ? 'N' : 'S') : (v >= 0 ? gtD('gt-compass-e', 'Ø') : gtD('gt-compass-w', 'V'));
+            const av = Math.abs(v); let d = Math.floor(av);
+            let mFull = (av - d) * 60; let m = Math.floor(mFull);
+            let sec = (mFull - m) * 60;
+            if (sec >= 59.995) { sec = 0; m += 1; }
+            if (m >= 60) { m -= 60; d += 1; }
+            return d + '° ' + m + "' " + sec.toFixed(2) + '" ' + dir;
+        }
+
+        async function gtMapClick(e) {
+            const lat = e.latlng.lat, lon = e.latlng.lng;
+            const out = document.getElementById('gt-click-out');
+            if (!out) return;
+            out.textContent = 'Lat/Lon: ' + lat.toFixed(5) + ', ' + lon.toFixed(5) + '\nDMS: ' + gtDms(lat, true) + '  ' + gtDms(lon, false);
+            try {
+                const mk = L.marker([lat, lon]).addTo(gtMap).bindPopup('Klik: ' + lat.toFixed(5) + ', ' + lon.toFixed(5));
+                gtMarkers.push(mk);
+            } catch (mkErr) { /* kort kan vaere offline */ }
+            out.textContent += '\nAdresse: slår op…';
+            try {
+                const r = await odFetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon));
+                const d = await r.json();
+                out.textContent = out.textContent.replace('\nAdresse: slår op…', d && d.display_name ? '\nAdresse: ' + d.display_name : '\nAdresse: ingen fundet i Nominatim.');
+            } catch (geoErr) {
+                out.textContent = out.textContent.replace('\nAdresse: slår op…', '\nAdresse: kunne ikke hentes (offline?).');
+            }
+        }
+
+        function gtSyncBaseButtons() {
+            const esriBtn = document.getElementById('gt-esri-btn');
+            const osmBtn = document.getElementById('gt-osm-btn');
+            if (esriBtn) esriBtn.classList.toggle('selected', !gtDarkMode && gtBaseLayer === 'esri');
+            if (osmBtn) osmBtn.classList.toggle('selected', !gtDarkMode && gtBaseLayer === 'osm');
+        }
+        function gtSetBaseLayer(mode) {
+            const p = gtEnsureMap();
+            Promise.resolve(p).then(function () {
+                if (!gtMap) { gtStatus(gtD('gt-map-offline', 'Kortet kan ikke vises uden internet.')); return; }
+                if (gtDarkMode) {
+                    gtDarkMode = false;
+                    if (gtDarkLayer) gtMap.removeLayer(gtDarkLayer);
+                    const dBtn = document.getElementById('gt-dark-btn');
+                    if (dBtn) dBtn.classList.remove('selected');
+                }
+                if (gtMap.hasLayer(gtTileLayer)) gtMap.removeLayer(gtTileLayer);
+                gtBaseLayer = mode === 'osm' ? 'osm' : 'esri';
+                gtTileLayer = gtMakeBaseLayer(gtBaseLayer).addTo(gtMap);
+                gtSyncBaseButtons();
+                gtStatus(gtBaseLayer === 'osm'
+                    ? gtD('gt-osm', 'OpenStreetMap-kortlag slået til (fliser fra OSM France).')
+                    : gtD('gt-esri', 'Esri World Street Map slået til igen.'));
+            }).catch(function () { gtStatus(gtD('gt-map-offline', 'Kortet kan ikke vises uden internet.')); });
+        }
+        function gtUseOSM() { gtSetBaseLayer('osm'); }
+        function gtUseEsri() { gtSetBaseLayer('esri'); }
+
+        function gtToggleDark() {
+            const p = gtEnsureMap();
+            Promise.resolve(p).then(function () {
+                if (!gtMap) { gtStatus(gtD('gt-map-offline', 'Kortet kan ikke vises uden internet.')); return; }
+                gtDarkMode = !gtDarkMode;
+                const btn = document.getElementById('gt-dark-btn');
+                if (gtDarkMode) {
+                    if (!gtDarkLayer) gtDarkLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 16 });
+                    if (gtMap.hasLayer(gtTileLayer)) gtMap.removeLayer(gtTileLayer);
+                    gtDarkLayer.addTo(gtMap);
+                    if (btn) btn.classList.add('selected');
+                    gtSyncBaseButtons();
+                    gtStatus(gtD('gt-dark', 'Mørkt kortlag slået til (Esri Dark Gray).'));
+                } else {
+                    if (gtDarkLayer) gtMap.removeLayer(gtDarkLayer);
+                    gtTileLayer.addTo(gtMap);
+                    if (btn) btn.classList.remove('selected');
+                    gtSyncBaseButtons();
+                    gtStatus(gtBaseLayer === 'osm'
+                        ? gtD('gt-osm-back', 'Lyst OpenStreetMap-kortlag slået til igen.')
+                        : gtD('gt-light', 'Lyst kortlag slået til igen (Esri World Street Map).'));
+                }
+            }).catch(function () { gtStatus(gtD('gt-map-offline', 'Kortet kan ikke vises uden internet.')); });
+        }
+
+        async function gtRadius() {
+            const input = document.getElementById('gt-radius-target').value.trim();
+            const km = parseFloat(document.getElementById('gt-radius-km').value);
+            const out = document.getElementById('gt-radius-out');
+            if (!input) { out.textContent = gtD('gt-radius-need', 'Udfyld centrum (IP, domæne eller lat,lon).'); return; }
+            if (!Number.isFinite(km) || km <= 0) { out.textContent = gtD('gt-radius-bad', 'Angiv en gyldig radius i km.'); return; }
+            let lat, lon, label = input;
+            const ll = input.match(/^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/);
+            if (ll) { lat = +ll[1]; lon = +ll[2]; }
+            else {
+                out.textContent = gtD('gt-radius-looking', 'Slår centrum op…');
+                try { const d = await gtResolve(input); lat = Number(d.latitude); lon = Number(d.longitude); label = d.ip || input; }
+                catch (e) { out.textContent = 'Fejl: ' + e.message; return; }
+            }
+            if (!Number.isFinite(lat) || !Number.isFinite(lon)) { out.textContent = gtD('gt-center-fail', 'Kunne ikke fastslå centrum-koordinater.'); return; }
+            await gtEnsureMap();
+            if (!gtMap) { out.textContent = gtD('gt-map-offline', 'Kortet kan ikke vises uden internet.'); return; }
+            if (gtCircle) { gtCircle.remove(); gtCircle = null; }
+            gtCircle = L.circle([lat, lon], { radius: km * 1000, color: '#22d3ee', weight: 2, fillColor: '#22d3ee', fillOpacity: 0.12 }).addTo(gtMap);
+            gtMap.setView([lat, lon], Math.max(2, Math.min(13, 11 - Math.round(Math.log2(km)))));
+            const inside = gtResults
+                .filter(r => Number.isFinite(+r.latitude) && Number.isFinite(+r.longitude))
+                .map(r => ({ r, d: gtHavKm([lat, lon], [+r.latitude, +r.longitude]) }))
+                .filter(x => x.d <= km).sort((a, b) => a.d - b.d);
+            const lines = [gtD('gt-rad-center', 'Centrum: ') + label + ' (' + lat.toFixed(4) + ', ' + lon.toFixed(4) + ')', gtD('gt-rad-radius', 'Radius: ') + km + ' km', ''];
+            if (!gtResults.length) lines.push(gtD('gt-rad-none', 'Ingen lagrede resultater endnu – slå mål op (enkelt eller batch), og tegn radius igen.'));
+            else if (!inside.length) lines.push(gtD('gt-rad-outside', 'Ingen af de {n} lagrede resultater ligger inden for radiusen.').replace('{n}', gtResults.length));
+            else {
+                lines.push(gtD('gt-rad-inside', 'Inden for radiusen ({n} af {m}):').replace('{n}', inside.length).replace('{m}', gtResults.length));
+                inside.forEach(x => lines.push('  • ' + (x.r.target || x.r.ip || '—') + ' – ' + x.d.toFixed(1) + ' km'));
+            }
+            out.textContent = lines.join('\n');
+            gtStatus(gtD('gt-radius-drawn', 'Radius tegnet.'));
         }
 
