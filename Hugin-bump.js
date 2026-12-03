@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* horus-bump.js v1.2 - versionsbump + changelog-post + verifikation
-   Brug:  node horus-bump.js <fil.html> <nyVersion> <dansk-tekst> [en-tekst] [de] [es] [zh] [ru]
+/* Hugin-bump.js v1.2 - versionsbump + changelog-post + verifikation
+   Brug:  node Hugin-bump.js <fil.html> <nyVersion> <dansk-tekst> [en-tekst] [de] [es] [zh] [ru]
    - Bumper title/meta/HUGIN_VERSION til nyVersion (bevarer appnavn i <title>)
    - Indsaetter changelog-post forrest pr. sprog og trimmer til noejagtig 3 poster
    - Koerer node --check paa alle inline <script>-blokke og tjekker changelog
@@ -11,7 +11,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const [,, file, ver, ...texts] = process.argv;
-if (!file || !ver || !/^\d+\.\d+$/.test(ver)) { console.error('Brug: node horus-bump.js <fil.html> <X.YYY> <da-tekst> [en] [de] [es] [zh] [ru]'); process.exit(1); }
+if (!file || !ver || !/^\d+\.\d+$/.test(ver)) { console.error('Brug: node Hugin-bump.js <fil.html> <X.YYY> <da-tekst> [en] [de] [es] [zh] [ru]'); process.exit(1); }
 let s = fs.readFileSync(file, 'utf8');
 const langs = ['da','en','de','es','zh','ru'];
 const CL = {}; langs.forEach((l,i) => { CL[l] = texts[i] || texts[0]; });
@@ -103,7 +103,7 @@ let m;
 while ((m = re.exec(s))) blocks.push(m[1]);
 let ok = true;
 blocks.forEach((b, j) => {
-  const tmp = path.join(os.tmpdir(), 'horus-bump-' + j + '.js');
+  const tmp = path.join(os.tmpdir(), 'hugin-bump-' + j + '.js');
   fs.writeFileSync(tmp, b);
   try { execFileSync('node', ['--check', tmp], { stdio: 'pipe' }); }
   catch (e) { ok = false; console.error('SYNTAXFEJL i blok ' + (j + 1) + ': ' + String(e.stderr).slice(0, 200)); }

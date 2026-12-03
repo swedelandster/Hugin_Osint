@@ -1455,6 +1455,8 @@ details.card .od-detail-body { animation: od-fade-up .32s ease both; }
 .hc-custody-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:10.5px;border-bottom:1px solid rgba(148,163,184,.1);padding:5px 2px}
 .hc-custody-seq{font-weight:800;color:var(--accent)}
 .hc-custody-act{font-weight:700}
+.hc-custody-actor{font-size:10px;font-weight:700;color:var(--accent);background:rgba(var(--accent-rgb),.1);border:1px solid rgba(var(--accent-rgb),.28);border-radius:999px;padding:1px 7px}
+.hc-tag-warn{color:#f59e0b;border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.12)}
 .hc-custody-row small{color:var(--text-muted)}
 .hc-snapshot-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:10.5px;border-bottom:1px solid rgba(148,163,184,.1);padding:5px 2px}
 .hc-snapshot-row small{color:var(--text-muted)}

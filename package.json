@@ -9,7 +9,7 @@
     "test": "node build.js --check && node tests/static.js && node tests/e2e.js",
     "test:static": "node tests/static.js",
     "test:e2e": "node tests/e2e.js",
-    "bump": "node horus-bump.js Hugin.html"
+    "bump": "node Hugin-bump.js Hugin.html"
   },
   "devDependencies": {
     "playwright": "^1.65.2"

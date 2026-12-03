@@ -21,7 +21,7 @@ npm run sync         # re-extract Hugin.html -> src/ (after editing the HTML dir
 node build.js --check  # verify Hugin.html matches src/ byte-for-byte
 ```
 
-Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html` directly (or run `horus-bump.js`), run `npm run sync` afterwards so `src/` stays in step. `npm test` fails if the two drift apart.
+Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html` directly (or run `Hugin-bump.js`), run `npm run sync` afterwards so `src/` stays in step. `npm test` fails if the two drift apart.
 
 | Path | Contents |
 |---|---|
@@ -49,7 +49,7 @@ npm run test:static  # fast, no dependencies or browser
 ## Version bump
 
 ```bash
-node horus-bump.js Hugin.html 9.493 "dansk changelog" "english" "deutsch" "español" "中文" "русский"
+node Hugin-bump.js Hugin.html 9.493 "dansk changelog" "english" "deutsch" "español" "中文" "русский"
 ```
 
 Updates `<title>`, `<meta name="version">` and `HUGIN_VERSION`, prepends a changelog entry for all six languages, and verifies JS syntax.
@@ -62,5 +62,5 @@ Updates `<title>`, `<meta name="version">` and `HUGIN_VERSION`, prepends a chang
 | `src/` | editable source: shell, styles, js modules, vendor libs |
 | `build.js` / `tools/extract.js` | assemble / extract between `src/` and `Hugin.html` |
 | `tests/` | static + browser regression tests |
-| `horus-bump.js` | version + changelog helper (run `npm run sync` after) |
+| `Hugin-bump.js` | version + changelog helper (run `npm run sync` after) |
 | `.commandcode/design/` | design tokens for the loader surface |
