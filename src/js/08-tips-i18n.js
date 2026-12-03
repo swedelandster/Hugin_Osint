@@ -2179,6 +2179,70 @@
                     "全球公开可访问摄像头的图库——可在页面上按最新、评分、时区或摄像头类型浏览。搜索词不会被使用。",
                     "Галерея общедоступных камер: выбирайте на странице новые, по рейтингу, часовому поясу или типу камеры. Запрос не используется."
                 ],
+                "eng-bluesky": [
+                    "Bluesky-søgning i offentlige opslag og profiler.",
+                    "Bluesky search across public posts and profiles.",
+                    "Bluesky-Suche in öffentlichen Beiträgen und Profilen.",
+                    "Búsqueda en Bluesky en publicaciones y perfiles públicos.",
+                    "在 Bluesky 的公开帖子和个人资料中搜索。",
+                    "Поиск Bluesky по публичным постам и профилям."
+                ],
+                "eng-mastodon": [
+                    "Mastodon-søgning på mastodon.social (offentlige opslag).",
+                    "Mastodon search on mastodon.social (public posts).",
+                    "Mastodon-Suche auf mastodon.social (öffentliche Beiträge).",
+                    "Búsqueda en Mastodon en mastodon.social (publicaciones públicas).",
+                    "在 mastodon.social 搜索 Mastodon（公开帖子）。",
+                    "Поиск Mastodon на mastodon.social (публичные посты)."
+                ],
+                "eng-virustotal": [
+                    "VirusTotal: domæne, IP eller hash – filer, relationer og detektioner.",
+                    "VirusTotal: domain, IP or hash – files, relations and detections.",
+                    "VirusTotal: Domain, IP oder Hash – Dateien, Beziehungen und Erkennungen.",
+                    "VirusTotal: dominio, IP o hash: archivos, relaciones y detecciones.",
+                    "VirusTotal：域名、IP 或哈希——文件、关联与检测结果。",
+                    "VirusTotal: домен, IP или хеш — файлы, связи и детекции."
+                ],
+                "eng-opensanctions": [
+                    "OpenSanctions: sanktionerede personer, virksomheder og PEP-lister.",
+                    "OpenSanctions: sanctioned people, companies and PEP lists.",
+                    "OpenSanctions: sanktionierte Personen, Firmen und PEP-Listen.",
+                    "OpenSanctions: personas y empresas sancionadas y listas PEP.",
+                    "OpenSanctions：受制裁个人、公司和 PEP 名单。",
+                    "OpenSanctions: санкционные лица, компании и списки PEP."
+                ],
+                "eng-opencorporates": [
+                    "OpenCorporates: virksomhedsregistre på tværs af lande.",
+                    "OpenCorporates: company registries across countries.",
+                    "OpenCorporates: Handelsregister aus vielen Ländern.",
+                    "OpenCorporates: registros mercantiles de varios países.",
+                    "OpenCorporates：各国公司注册信息。",
+                    "OpenCorporates: реестры компаний разных стран."
+                ],
+                "eng-offshoreleaks": [
+                    "ICIJ Offshore Leaks: lækkede offshore-strukturer og ejerskab.",
+                    "ICIJ Offshore Leaks: leaked offshore structures and ownership.",
+                    "ICIJ Offshore Leaks: geleakte Offshore-Strukturen und Eigentum.",
+                    "ICIJ Offshore Leaks: estructuras offshore filtradas y propiedad.",
+                    "ICIJ Offshore Leaks：泄露的离岸结构与所有权。",
+                    "ICIJ Offshore Leaks: утечки об офшорных структурах и владельцах."
+                ],
+                "eng-courtlistener": [
+                    "CourtListener: retsafgørelser og domstolsdokumenter (US).",
+                    "CourtListener: court opinions and filings (US).",
+                    "CourtListener: Gerichtsurteile und Akten (US).",
+                    "CourtListener: sentencias y documentos judiciales (EE. UU.).",
+                    "CourtListener：美国法院判决与诉讼文件。",
+                    "CourtListener: судебные решения и документы (США)."
+                ],
+                "eng-edgar": [
+                    "SEC EDGAR: børsnoterede selskabers indberetninger (10-K/10-Q m.fl.).",
+                    "SEC EDGAR: public company filings (10-K/10-Q etc.).",
+                    "SEC EDGAR: Pflichtveröffentlichungen börsennotierter Firmen (10-K/10-Q u. a.).",
+                    "SEC EDGAR: presentaciones de empresas cotizadas (10-K/10-Q, etc.).",
+                    "SEC EDGAR：上市公司申报文件（10-K/10-Q 等）。",
+                    "SEC EDGAR: отчёты публичных компаний (10-K/10-Q и др.)."
+                ],
                 "vp-tip-title": [
                 "Visualping overvåger ændringer på websites. API-nøgle kræves. Direkte kald fra lokal fil blokeres af CORS – brug egen CORS-proxy under API & Proxy, som videresender Authorization-headeren.",
                 "Visualping monitors website changes. An API key is required. Direct calls from a local file are blocked by CORS - use your own CORS proxy under API & Proxy that forwards the Authorization header.",
@@ -2471,7 +2535,10 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
                 wappalyzer: 'eng-wappalyzer',
                 netcraft: 'eng-netcraft',
                 ghunt: 'eng-ghunt',
-                insecam: 'eng-insecam'
+                insecam: 'eng-insecam',
+                bluesky: 'eng-bluesky', mastodon: 'eng-mastodon', virustotal: 'eng-virustotal',
+                opensanctions: 'eng-opensanctions', opencorporates: 'eng-opencorporates',
+                offshoreleaks: 'eng-offshoreleaks', courtlistener: 'eng-courtlistener', edgar: 'eng-edgar'
             };
 
             const LANG_INDEX = { da: 0, en: 1, de: 2, es: 3, zh: 4, ru: 5 };

@@ -186,7 +186,15 @@
                 wappalyzer: `https://www.wappalyzer.com/lookup/${encodeURIComponent(((domainFromDork(query) || query || '').trim().replace(/^https?:\/\//, '').split('/')[0]) || query)}`,
                 netcraft: `https://sitereport.netcraft.com/?url=${encodeURIComponent(query)}`,
                 ghunt: `https://github.com/mxrch/GHunt`,
-                insecam: `http://www.insecam.org/en/bynew/`
+                insecam: `http://www.insecam.org/en/bynew/`,
+                bluesky: `https://bsky.app/search?q=${encoded}`,
+                mastodon: `https://mastodon.social/search?q=${encoded}`,
+                virustotal: `https://www.virustotal.com/gui/search/${encoded}`,
+                opensanctions: `https://www.opensanctions.org/search/?q=${encoded}`,
+                opencorporates: `https://opencorporates.com/companies?q=${encoded}`,
+                offshoreleaks: `https://offshoreleaks.icij.org/search?q=${encoded}`,
+                courtlistener: `https://www.courtlistener.com/?q=${encoded}`,
+                edgar: `https://www.sec.gov/edgar/search/#/q=${encoded}`
             };
             return urls[engine] || '';
         }
