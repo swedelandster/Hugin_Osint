@@ -1,3 +1,57 @@
+        function odToggleAnon() {
+            const panel = document.getElementById('anon-panel');
+            if (panel && panel.tagName === 'DETAILS') {
+                panel.open = !panel.open;
+                return;
+            }
+            const body = document.getElementById('anon-body');
+            const btn = document.getElementById('anon-toggle-btn');
+            const caret = document.getElementById('anon-caret');
+            if (!body) return;
+            const open = body.hasAttribute('hidden');
+            if (open) { body.removeAttribute('hidden'); if (caret) caret.classList.add('open'); }
+            else { body.setAttribute('hidden', ''); if (caret) caret.classList.remove('open'); }
+            if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            const miniBtn = document.querySelector('#anon-mini [aria-controls="anon-body"]');
+            if (miniBtn) miniBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) { odAnonTrackRender(); if (!odAnonLast) odAnonCheck(); }
+        }
+        document.addEventListener('DOMContentLoaded', function(){
+            var ap = document.getElementById('anon-panel');
+            if (ap && ap.tagName === 'DETAILS') {
+                ap.addEventListener('toggle', function(){
+                    var miniBtn = document.querySelector('#anon-mini [aria-controls="anon-body"]');
+                    if (miniBtn) miniBtn.setAttribute('aria-expanded', ap.open ? 'true' : 'false');
+                    if (ap.open) { odAnonTrackRender(); if (!odAnonLast) odAnonCheck(); }
+                });
+            }
+        });
+        async function odAnonCheck() {
+            const st = document.getElementById('anon-status');
+            const d = odAnonDict();
+            if (st) st.textContent = d['anon-checking'] || 'Tjekker din forbindelse…';
+            try {
+                const raw = await geoFetchJson('https://ipwho.is/');
+                const c = (raw && raw.connection) || {};
+                const rec = {
+                    ip: (raw && raw.ip) || '',
+                    city: (raw && raw.city) || '',
+                    country: ((raw && raw.country) || '') + ((raw && raw.country_code) ? ' (' + raw.country_code + ')' : ''),
+                    isp: c.isp || c.org || '',
+                    asn: c.asn ? 'AS' + c.asn : '',
+                    proxy: null, hosting: null, ts: Date.now()
+                };
+                /* VPN/proxy-detektion: ip-api.com (gratis, kun http) – fejler stille på https-hosting */
+                try {
+                    const pr = await geoFetchJson('http://ip-api.com/json/?fields=status,proxy,hosting');
+                    if (pr && pr.status === 'success') { rec.proxy = !!pr.proxy; rec.hosting = !!pr.hosting; }
+                } catch (e2) { /* detektion utilgængelig – proxy forbliver ukendt */ }
+                odAnonLast = rec;
+                odAnonRender();
+            } catch (e) {
+                if (st) st.textContent = d['anon-err'] || 'Kunne ikke hente din status – tjek din internetforbindelse.';
+            }
+        }
         function odAnonRender() {
             const st = document.getElementById('anon-status');
             const badge = document.getElementById('anon-badge');
@@ -382,39 +436,4 @@
                 img.onerror = function () { try { if (URL.revokeObjectURL) URL.revokeObjectURL(objURL); } catch (e5) {} };
                 img.src = objURL;
             } catch (e) { /* Blob/Image utilglaengelig */ }
-        }
-        window.aiELARun = aiELARun;
-
-        /* ===== v9.201: komplet lokal teknisk billedanalyse (EXIF, C2PA, spektrum, pHash, score, batch) ===== */
-        function aiScoreUpdate(dictIn) {
-            try {
-                var L = (document.getElementById('languageSelect') || {}).value || 'en';
-                var dict = dictIn || translations[L] || translations['en'];
-                var sc = window.__odScore = window.__odScore || {};
-                if (window.__odElas) { sc.elaMean = window.__odElas.mean; sc.elaHot = window.__odElas.hot; }
-                var cl = document.querySelectorAll('#ai-cl-list input[type=checkbox]');
-                var checked = 0; for (var i = 0; i < cl.length; i++) if (cl[i].checked) checked++;
-                sc.checklist = checked;
-                var pts = 0;
-                if (sc.verdict === 'ai') pts += 35; else if (sc.verdict === 'noexif') pts += 10;
-                if (sc.aiKw) pts += Math.min(20, sc.aiKw * 5);
-                if (sc.c2pa === false) pts += 10;
-                if (sc.exif === false) pts += 10;
-                if (typeof sc.elaHot === 'number' && sc.elaHot > 15) pts += 10;
-                pts += Math.min(12, checked * 3);
-                sc.score = Math.max(0, Math.min(100, pts));
-                var box = document.getElementById('ai-score-card');
-                if (box) {
-                    var col = sc.score < 30 ? '#4ade80' : sc.score < 65 ? '#fbbf24' : '#f87171';
-                    var lbl = sc.score < 30 ? (dict['ai-score-low'] || '') : sc.score < 65 ? (dict['ai-score-med'] || '') : (dict['ai-score-high'] || '');
-                    box.innerHTML =
-                        '<div style="border-top:1px dashed rgba(255,255,255,.15);padding-top:10px;color:var(--text);text-align:left;line-height:1.55;">' +
-                        '<div style="font-weight:700;color:var(--text);">' + (dict['ai-score-heading'] || 'AI-score') + ': <span style="color:' + col + ';">' + sc.score + '/100</span></div>' +
-                        '<div style="background:rgba(255,255,255,.08);border-radius:999px;height:8px;margin:8px 0;overflow:hidden;">' +
-                        '<div style="background:' + col + ';width:' + sc.score + '%;height:8px;border-radius:999px;"></div></div>' +
-                        '<div style="font-size:12px;color:' + col + ';text-align:left;">' + lbl + '</div>' +
-                        '<div style="font-size:11.5px;color:var(--text-muted,#8b96ad);margin-top:4px;font-style:italic;text-align:left;">' + (dict['ai-score-desc'] || '') + '</div>' +
-                        '</div>';
-                }
-            } catch (e) { /* scoreutil */ }
         }

@@ -1,3 +1,38 @@
+        window.aiELARun = aiELARun;
+
+        /* ===== v9.201: komplet lokal teknisk billedanalyse (EXIF, C2PA, spektrum, pHash, score, batch) ===== */
+        function aiScoreUpdate(dictIn) {
+            try {
+                var L = (document.getElementById('languageSelect') || {}).value || 'en';
+                var dict = dictIn || translations[L] || translations['en'];
+                var sc = window.__odScore = window.__odScore || {};
+                if (window.__odElas) { sc.elaMean = window.__odElas.mean; sc.elaHot = window.__odElas.hot; }
+                var cl = document.querySelectorAll('#ai-cl-list input[type=checkbox]');
+                var checked = 0; for (var i = 0; i < cl.length; i++) if (cl[i].checked) checked++;
+                sc.checklist = checked;
+                var pts = 0;
+                if (sc.verdict === 'ai') pts += 35; else if (sc.verdict === 'noexif') pts += 10;
+                if (sc.aiKw) pts += Math.min(20, sc.aiKw * 5);
+                if (sc.c2pa === false) pts += 10;
+                if (sc.exif === false) pts += 10;
+                if (typeof sc.elaHot === 'number' && sc.elaHot > 15) pts += 10;
+                pts += Math.min(12, checked * 3);
+                sc.score = Math.max(0, Math.min(100, pts));
+                var box = document.getElementById('ai-score-card');
+                if (box) {
+                    var col = sc.score < 30 ? '#4ade80' : sc.score < 65 ? '#fbbf24' : '#f87171';
+                    var lbl = sc.score < 30 ? (dict['ai-score-low'] || '') : sc.score < 65 ? (dict['ai-score-med'] || '') : (dict['ai-score-high'] || '');
+                    box.innerHTML =
+                        '<div style="border-top:1px dashed rgba(255,255,255,.15);padding-top:10px;color:var(--text);text-align:left;line-height:1.55;">' +
+                        '<div style="font-weight:700;color:var(--text);">' + (dict['ai-score-heading'] || 'AI-score') + ': <span style="color:' + col + ';">' + sc.score + '/100</span></div>' +
+                        '<div style="background:rgba(255,255,255,.08);border-radius:999px;height:8px;margin:8px 0;overflow:hidden;">' +
+                        '<div style="background:' + col + ';width:' + sc.score + '%;height:8px;border-radius:999px;"></div></div>' +
+                        '<div style="font-size:12px;color:' + col + ';text-align:left;">' + lbl + '</div>' +
+                        '<div style="font-size:11.5px;color:var(--text-muted,#8b96ad);margin-top:4px;font-style:italic;text-align:left;">' + (dict['ai-score-desc'] || '') + '</div>' +
+                        '</div>';
+                }
+            } catch (e) { /* scoreutil */ }
+        }
         window.aiScoreUpdate = aiScoreUpdate;
 
         function aiRevOpen(svc) {
@@ -364,99 +399,3 @@
             st.textContent = msg || '';
         }
 
-        function odUpscaleCard(title, src, meta, downloadName) {
-            var safeTitle = esc(title || '');
-            var safeSrc = esc(String(src || ''));
-            var safeMeta = esc(meta || '');
-            var name = esc(downloadName || 'upscaled.png');
-            return '<div style="background:var(--card,#10182b);border:1px solid var(--border,#ffffff1f);border-radius:10px;padding:10px;">'
-                + '<div style="font-size:12px;font-weight:700;margin-bottom:6px;">' + safeTitle + '</div>'
-                + '<img src="' + safeSrc + '" alt="" style="width:100%;height:auto;border-radius:8px;display:block;background:#0002;">'
-                + '<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">' + safeMeta + '</div>'
-                + '<a class="btn btn-secondary btn-sm" style="margin-top:8px;display:inline-flex;" href="' + safeSrc + '" download="' + name + '">Download</a>'
-                + '</div>';
-        }
-
-        function odCanvasUpscale(file, scale) {
-            return new Promise(function(resolve, reject) {
-                var url = URL.createObjectURL(file);
-                var img = new Image();
-                img.onload = function () {
-                    try {
-                        var w = Math.max(1, img.naturalWidth || img.width || 1);
-                        var h = Math.max(1, img.naturalHeight || img.height || 1);
-                        var cw = Math.max(1, Math.round(w * scale));
-                        var ch = Math.max(1, Math.round(h * scale));
-                        var c = document.createElement('canvas');
-                        c.width = cw; c.height = ch;
-                        var ctx = c.getContext('2d');
-                        ctx.imageSmoothingEnabled = true;
-                        if (ctx.imageSmoothingQuality) ctx.imageSmoothingQuality = 'high';
-                        ctx.drawImage(img, 0, 0, cw, ch);
-                        c.toBlob(function (blob) {
-                            URL.revokeObjectURL(url);
-                            if (!blob) { reject(new Error('Canvas export failed')); return; }
-                            var outUrl = URL.createObjectURL(blob);
-                            resolve({ url: outUrl, width: cw, height: ch, size: blob.size, mime: blob.type || 'image/png', name: (file.name.replace(/\.[^.]+$/, '') || 'image') + '-x' + scale + '-canvas.png' });
-                        }, 'image/png');
-                    } catch (e) { URL.revokeObjectURL(url); reject(e); }
-                };
-                img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Image load failed')); };
-                img.src = url;
-            });
-        }
-
-        async function odUpscaleRun() {
-            var inp = document.getElementById('up-input');
-            var out = document.getElementById('up-out');
-            var lang = (document.getElementById('languageSelect') || {}).value || 'da';
-            var dict = (window.translations && translations[lang]) || translations.da || translations.en || {};
-            var file = inp && inp.files && inp.files[0];
-            if (!file) { odUpscaleStatus(dict['up-no-file'] || 'Vælg et billede først.', true); return; }
-            var scale = parseInt(((document.getElementById('up-scale') || {}).value || '2'), 10) === 4 ? 4 : 2;
-            var mode = ((document.getElementById('up-mode') || {}).value || 'auto');
-            odUpscaleStatus(dict['up-working'] || 'Opskalerer…', false);
-            if (out) out.innerHTML = '';
-
-            var srcUrl = URL.createObjectURL(file);
-            var srcMeta = esc(file.name) + ' · ' + Math.round(file.size / 1024) + ' KB';
-            if (out) out.innerHTML += odUpscaleCard('Original', srcUrl, srcMeta, file.name);
-
-            async function doCanvas(reason) {
-                var r = await odCanvasUpscale(file, scale);
-                if (out) out.innerHTML += odUpscaleCard('Canvas ' + scale + '×', r.url, r.width + '×' + r.height + ' · ' + Math.round(r.size / 1024) + ' KB', r.name);
-                odUpscaleStatus((reason ? reason + ' ' : '') + (dict['up-canvas-ok'] || 'Canvas-opskalering fuldført (simpel, ingen AI-detaljer).'), false);
-            }
-
-            if (mode === 'canvas') {
-                try { await doCanvas(''); } catch (e) { odUpscaleStatus((dict['up-err'] || 'Opskalering fejlede.') + ' ' + esc(e && e.message ? e.message : String(e)), true); }
-                return;
-            }
-
-            try {
-                var base = (typeof odHoleheBase === 'function') ? odHoleheBase() : 'http://127.0.0.1:8666';
-                var url = base.replace(/\/+$/, '') + '/upscale?scale=' + encodeURIComponent(scale) + '&name=' + encodeURIComponent(file.name || 'image');
-                var resp = await fetch(url, { method: 'POST', mode: 'cors', cache: 'no-store', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file });
-                var data = await resp.json().catch(function () { return null; });
-                if (resp.ok && data && data.ok && data.image) {
-                    var meta = (data.output && data.output.width ? (data.output.width + '×' + data.output.height + ' · ') : '') + Math.round(((data.output && data.output.size) || 0) / 1024) + ' KB · ' + esc(data.backend || 'AI');
-                    var name = (file.name.replace(/\.[^.]+$/, '') || 'image') + '-x' + scale + '-ai.png';
-                    if (out) out.innerHTML += odUpscaleCard('AI ' + scale + '×', data.image, meta, name);
-                    odUpscaleStatus(dict['up-ai-ok'] || 'AI-opskalering fuldført lokalt.', false);
-                    return;
-                }
-                var msg = (data && (data.error || data.message)) || ('HTTP ' + resp.status);
-                if (mode === 'ai') {
-                    odUpscaleStatus((dict['up-err'] || 'Opskalering fejlede.') + ' ' + msg, true);
-                    return;
-                }
-                await doCanvas((dict['up-ai-missing'] || 'Lokal AI-upscaler ikke tilgængelig – bruger canvas-fallback.') + ' (' + msg + ')');
-            } catch (e) {
-                if (mode === 'ai') {
-                    odUpscaleStatus((dict['up-err'] || 'Opskalering fejlede.') + ' ' + (e && e.message ? e.message : String(e)), true);
-                    return;
-                }
-                try { await doCanvas(dict['up-ai-missing'] || 'Lokal AI-upscaler ikke tilgængelig – bruger canvas-fallback.'); }
-                catch (e2) { odUpscaleStatus((dict['up-err'] || 'Opskalering fejlede.') + ' ' + (e2 && e2.message ? e2.message : String(e2)), true); }
-            }
-        }

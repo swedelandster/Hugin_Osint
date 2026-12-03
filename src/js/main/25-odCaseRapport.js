@@ -375,33 +375,33 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.505","date":"2026-12-03","t":"App-lås krypterer sagsdata og historik i browseren, tre nye geospatiale motorer (Copernicus, NASA FIRMS, Overpass Turbo), badges for genvejs-/nøglemotorer og et liveness-værktøj til motor-URL’er."},
     {"v":"9.504","date":"2026-12-03","t":"Ny preset-søgning med risiko-/motor-filtre, favoritter og senest brugte over preset-vælgeren – den eksisterende kategoriliste er uændret."},
-    {"v":"9.503","date":"2026-12-03","t":"Otte nye OSINT-motorer (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) og risiko/motor-metadata under preset-vælgeren – også i preset-pakker."},
-    {"v":"9.502","date":"2026-12-03","t":"Fire nye preset-kategorier: Chronolocation & verifikation, Sanktioner & finansiel kriminalitet, Udbud & offentlige indkøb og Dokumentmetadata & billedspor – 27 nye presets (581 i alt), alle oversat på seks sprog."}
+    {"v":"9.503","date":"2026-12-03","t":"Otte nye OSINT-motorer (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) og risiko/motor-metadata under preset-vælgeren – også i preset-pakker."}
   ],
   "en": [
+    {"v":"9.505","date":"2026-12-03","t":"App lock encrypts case data and history in the browser, three new geospatial engines (Copernicus, NASA FIRMS, Overpass Turbo), badges for link-only/key engines, and a liveness tool for engine URLs."},
     {"v":"9.504","date":"2026-12-03","t":"New preset search with risk/engine filters, favorites and recently used above the preset selector – the existing category list is unchanged."},
-    {"v":"9.503","date":"2026-12-03","t":"Eight new OSINT engines (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) and risk/engine metadata below the preset selector – also in preset packs."},
-    {"v":"9.502","date":"2026-12-03","t":"Four new preset categories: Chronolocation & Verification, Sanctions & Financial Crime, Tenders & Public Procurement and Document Metadata & Image Traces – 27 new presets (581 in total), all translated into six languages."}
+    {"v":"9.503","date":"2026-12-03","t":"Eight new OSINT engines (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) and risk/engine metadata below the preset selector – also in preset packs."}
   ],
   "de": [
+    {"v":"9.505","date":"2026-12-03","t":"App-Sperre verschlüsselt Falldaten und Verlauf im Browser, drei neue Geospatial-Engines (Copernicus, NASA FIRMS, Overpass Turbo), Badges für Link-/Schlüssel-Engines und ein Liveness-Tool für Engine-URLs."},
     {"v":"9.504","date":"2026-12-03","t":"Neue Preset-Suche mit Risiko-/Engine-Filtern, Favoriten und Zuletzt-verwendet über der Preset-Auswahl – die Kategorieliste bleibt unverändert."},
-    {"v":"9.503","date":"2026-12-03","t":"Acht neue OSINT-Engines (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) und Risiko-/Engine-Metadaten unter der Preset-Auswahl – auch in Preset-Paketen."},
-    {"v":"9.502","date":"2026-12-03","t":"Vier neue Preset-Kategorien: Chronolokation & Verifikation, Sanktionen & Finanzkriminalität, Ausschreibungen & öffentliche Beschaffung sowie Dokumentmetadaten & Bildspuren – 27 neue Presets (581 insgesamt), alle in sechs Sprachen übersetzt."}
+    {"v":"9.503","date":"2026-12-03","t":"Acht neue OSINT-Engines (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) und Risiko-/Engine-Metadaten unter der Preset-Auswahl – auch in Preset-Paketen."}
   ],
   "es": [
+    {"v":"9.505","date":"2026-12-03","t":"El bloqueo de la app cifra los datos del caso y el historial en el navegador, tres motores geoespaciales nuevos (Copernicus, NASA FIRMS, Overpass Turbo), insignias de enlace/clave y una herramienta de comprobación de URL de motores."},
     {"v":"9.504","date":"2026-12-03","t":"Nueva búsqueda de presets con filtros de riesgo/motor, favoritos y usados recientemente sobre el selector; la lista de categorías no cambia."},
-    {"v":"9.503","date":"2026-12-03","t":"Ocho nuevos motores OSINT (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) y metadatos de riesgo/motor bajo el selector de presets, también en los paquetes."},
-    {"v":"9.502","date":"2026-12-03","t":"Cuatro nuevas categorías de presets: Cronolocalización y verificación, Sanciones y delitos financieros, Licitaciones y contratación pública y Metadatos de documentos y rastros de imagen: 27 presets nuevos (581 en total), traducidos a seis idiomas."}
+    {"v":"9.503","date":"2026-12-03","t":"Ocho nuevos motores OSINT (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) y metadatos de riesgo/motor bajo el selector de presets, también en los paquetes."}
   ],
   "zh": [
+    {"v":"9.505","date":"2026-12-03","t":"应用锁在浏览器中加密案件数据与历史，新增三个地理空间引擎（Copernicus、NASA FIRMS、Overpass Turbo），加入链接/密钥徽标，并提供引擎 URL 检测工具。"},
     {"v":"9.504","date":"2026-12-03","t":"在预设选择器上方新增预设搜索，支持风险/引擎筛选、收藏和最近使用——原类别列表保持不变。"},
-    {"v":"9.503","date":"2026-12-03","t":"八个新的 OSINT 引擎（Bluesky、Mastodon、VirusTotal、OpenSanctions、OpenCorporates、ICIJ Offshore Leaks、CourtListener、SEC EDGAR），以及预设选择器下方的风险/引擎元数据——预设包中也包含。"},
-    {"v":"9.502","date":"2026-12-03","t":"四个新的预设类别：时间定位与验证、制裁与金融犯罪、招标与公共采购、文档元数据与图像痕迹——新增 27 个预设（共 581 个），全部支持六种语言。"}
+    {"v":"9.503","date":"2026-12-03","t":"八个新的 OSINT 引擎（Bluesky、Mastodon、VirusTotal、OpenSanctions、OpenCorporates、ICIJ Offshore Leaks、CourtListener、SEC EDGAR），以及预设选择器下方的风险/引擎元数据——预设包中也包含。"}
   ],
   "ru": [
+    {"v":"9.505","date":"2026-12-03","t":"Блокировка приложения шифрует данные дел и историю в браузере, добавлены три геопространственных движка (Copernicus, NASA FIRMS, Overpass Turbo), значки ссылок/ключей и инструмент проверки URL движков."},
     {"v":"9.504","date":"2026-12-03","t":"Новый поиск пресетов с фильтрами риска/движка, избранным и недавними над выбором пресета — список категорий не изменён."},
-    {"v":"9.503","date":"2026-12-03","t":"Восемь новых OSINT-движков (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) и метаданные риска/движка под выбором пресета — также в пакетах пресетов."},
-    {"v":"9.502","date":"2026-12-03","t":"Четыре новые категории пресетов: хронолокация и верификация, санкции и финансовые преступления, тендеры и госзакупки, метаданные документов и следы изображений — 27 новых пресетов (всего 581), все переведены на шесть языков."}
+    {"v":"9.503","date":"2026-12-03","t":"Восемь новых OSINT-движков (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) и метаданные риска/движка под выбором пресета — также в пакетах пресетов."}
   ]
 };
