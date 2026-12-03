@@ -153,12 +153,12 @@
             return {risk:risk,engine:engine,group:grp};
         }
         window.odPresetMetaFromOption = odPresetMetaFromOption;
-        function odPresetMetaUpdate(){
+        function odPresetMetaUpdate(forcedLang){
             var sel=document.getElementById('dork-preset-category'), box=document.getElementById('od-preset-meta');
             if(!sel||!box) return;
             var opt=sel.options[sel.selectedIndex];
             if(!opt||!opt.value){ box.innerHTML=''; return; }
-            var lang=(document.getElementById('languageSelect')||{}).value||'da';
+            var lang=forcedLang||(document.getElementById('languageSelect')||{}).value||'da';
             var t=OD_PM_I18N[lang]||OD_PM_I18N.en;
             var m=odPresetMetaFromOption(opt);
             box.innerHTML='<span class="od-pm-lbl">'+odPmEsc(t.risk)+':</span><span class="od-pm-chip '+m.risk+'">'+odPmEsc(t[m.risk])+'</span>'+
