@@ -132,6 +132,39 @@
 
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', odSumCountsRefresh); else odSumCountsRefresh();
         window.addEventListener('load', function(){ try{ odSumCountsRefresh(); }catch(e){} });
+        /* v9.503: preset metadata - risiko + anbefalet motor */
+        var OD_PM_I18N = {
+            da:{risk:'Risiko',engine:'Anbefalet motor',low:'Lav',medium:'Medium',high:'Høj'},
+            en:{risk:'Risk',engine:'Recommended engine',low:'Low',medium:'Medium',high:'High'},
+            de:{risk:'Risiko',engine:'Empfohlene Engine',low:'Niedrig',medium:'Mittel',high:'Hoch'},
+            es:{risk:'Riesgo',engine:'Motor recomendado',low:'Bajo',medium:'Medio',high:'Alto'},
+            zh:{risk:'风险',engine:'建议引擎',low:'低',medium:'中',high:'高'},
+            ru:{risk:'Риск',engine:'Рекомендуемый движок',low:'Низкий',medium:'Средний',high:'Высокий'}
+        };
+        var OD_PM_RISK_HIGH = {'grp-secrets':1,'grp-db':1,'grp-login':1,'grp-files':1,'grp-crypto':1,'grp-dark':1,'grp-persons':1,'grp-phone':1,'grp-health':1};
+        var OD_PM_RISK_LOW = {'grp-office':1,'grp-archives':1,'grp-vuln':1,'grp-code':1,'grp-paste':1,'grp-dns':1,'grp-legal':1,'grp-mil':1,'grp-whistle':1,'grp-media':1,'grp-edu':1,'grp-academic':1,'grp-datasets':1,'grp-religion':1,'grp-geo':1,'grp-property':1,'grp-tender':1,'grp-chrono':1,'grp-meta':1,'grp-sanc':1};
+        var OD_PM_ENGINE = {'grp-secrets':'GitHub','grp-files':'PublicWWW','grp-cloud':'PublicWWW','grp-code':'GitHub','grp-vuln':'Exploit-DB','grp-db':'Google','grp-login':'Shodan','grp-recon':'Shodan','grp-iot':'Shodan','grp-social':'X (Twitter)','grp-mail':'Hunter.io','grp-dns':'CRT.sh','grp-dark':'Ahmia','grp-media':'Google Lens','grp-academic':'Google Scholar','grp-sanc':'OpenSanctions','grp-legal':'OpenCorporates','grp-phone':'Truecaller'};
+        function odPmEsc(v){ return (typeof esc==='function') ? esc(String(v)) : String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+        function odPresetMetaFromOption(opt){
+            if(!opt) return null;
+            var grp=''; var g=opt.parentElement; if(g&&g.tagName==='OPTGROUP') grp=g.getAttribute('data-group-key')||'';
+            var risk=opt.getAttribute('data-risk') || (OD_PM_RISK_HIGH[grp]?'high':(OD_PM_RISK_LOW[grp]?'low':'medium'));
+            var engine=opt.getAttribute('data-engine') || OD_PM_ENGINE[grp] || 'Google';
+            return {risk:risk,engine:engine,group:grp};
+        }
+        window.odPresetMetaFromOption = odPresetMetaFromOption;
+        function odPresetMetaUpdate(){
+            var sel=document.getElementById('dork-preset-category'), box=document.getElementById('od-preset-meta');
+            if(!sel||!box) return;
+            var opt=sel.options[sel.selectedIndex];
+            if(!opt||!opt.value){ box.innerHTML=''; return; }
+            var lang=(document.getElementById('languageSelect')||{}).value||'da';
+            var t=OD_PM_I18N[lang]||OD_PM_I18N.en;
+            var m=odPresetMetaFromOption(opt);
+            box.innerHTML='<span class="od-pm-lbl">'+odPmEsc(t.risk)+':</span><span class="od-pm-chip '+m.risk+'">'+odPmEsc(t[m.risk])+'</span>'+
+                '<span class="od-pm-sep">·</span><span class="od-pm-lbl">'+odPmEsc(t.engine)+':</span><span class="od-pm-eng">'+odPmEsc(m.engine)+'</span>';
+        }
+        window.odPresetMetaUpdate = odPresetMetaUpdate;
         function handleCategoryPreset(selectElement) {
             const val = selectElement.value;
             if (!val) return;
@@ -755,7 +788,10 @@
 
             }
             updateDork();
+            odPresetMetaUpdate();
         }
 
         /* ===== v9.501: PRESET-PAKKER – eksport/import af presets som JSON ===== */
         var OD_PRESET_PACK_KEY = 'hugin_preset_packs_v1';
+
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(odPresetMetaUpdate, 0); }); else setTimeout(odPresetMetaUpdate, 0);

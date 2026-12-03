@@ -6,7 +6,8 @@
             Array.prototype.forEach.call(sel.querySelectorAll('optgroup'),function(g){
                 var opts=[];
                 Array.prototype.forEach.call(g.querySelectorAll('option[value]:not([value=""])'),function(o){
-                    opts.push({value:o.getAttribute('value'),label:o.textContent.trim(),key:o.getAttribute('data-key')||''});
+                    var _m=(typeof window.odPresetMetaFromOption==='function')?window.odPresetMetaFromOption(o):null;
+                    opts.push({value:o.getAttribute('value'),label:o.textContent.trim(),key:o.getAttribute('data-key')||'',risk:_m?_m.risk:'',engine:_m?_m.engine:''});
                 });
                 if(opts.length) groups.push({label:g.getAttribute('label')||'',key:g.getAttribute('data-group-key')||'',options:opts});
             });
@@ -52,9 +53,9 @@
                             if(!o||!o.value) return;
                             var val='pack_'+String(o.value).replace(/[^\w-]/g,'_');
                             if(existing[val]) return;
-                            var opt=document.createElement('option'); opt.setAttribute('value',val); opt.textContent=o.label||o.value;
+                            var opt=document.createElement('option'); opt.setAttribute('value',val); opt.textContent=o.label||o.value; if(o.risk) opt.setAttribute('data-risk',o.risk); if(o.engine) opt.setAttribute('data-engine',o.engine);
                             grp.appendChild(opt); existing[val]=1; added++;
-                            packs.push({value:val,label:o.label||o.value,fields:o.fields||null});
+                            packs.push({value:val,label:o.label||o.value,fields:o.fields||null,risk:o.risk||'',engine:o.engine||''});
                         });
                     });
                     odPresetPacksSave(packs);
