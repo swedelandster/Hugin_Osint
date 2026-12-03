@@ -25,7 +25,7 @@ function serve() {
     const server = http.createServer((req, res) => {
       const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'Hugin.html';
       if (rel === '__version.json') {
-        const body = JSON.stringify({ v: '9.500', url: 'http://127.0.0.1:' + PORT + '/Hugin.html', note: 'e2e' });
+        const body = JSON.stringify({ v: '9.501', url: 'http://127.0.0.1:' + PORT + '/Hugin.html', note: 'e2e' });
         res.writeHead(200, { 'Content-Type': MIME['.json'] });
         return res.end(body);
       }
@@ -143,7 +143,7 @@ const pass = (m) => console.log('ok    ' + m);
         badgeClick: badge ? String(badge.getAttribute('onclick') || '') : ''
       };
     });
-    if (!vr.shown || vr.ver !== '9.500' || !/Hugin\.html/.test(vr.href || '')) fail('version register did not detect the newer build: ' + JSON.stringify(vr));
+    if (!vr.shown || vr.ver !== '9.501' || !/Hugin\.html/.test(vr.href || '')) fail('version register did not detect the newer build: ' + JSON.stringify(vr));
     else pass('version register detects newer GitHub build (v' + vr.ver + ')');
     if (!vr.badgeShown || !vr.badgeInLogo || !vr.badgeInsideFrame) fail('logo version badge is not visible inside the logo frame: ' + JSON.stringify(vr));
     else if (!vr.badgeText || vr.badgeText !== vr.badgeExpected) fail('logo version badge text is not the active-language reminder: ' + JSON.stringify(vr));
@@ -158,8 +158,8 @@ const pass = (m) => console.log('ok    ' + m);
     } catch (e) {
       fail('version download threw: ' + String(e.message || e).slice(0, 120));
     }
-    if (dlStatus && dlStatus.indexOf('Hugin-v9.500.html') < 0) fail('version download status did not name the file: ' + dlStatus.slice(0, 120));
-    else if (dlStatus) pass('version download starts with versioned filename (Hugin-v9.500.html)');
+    if (dlStatus && dlStatus.indexOf('Hugin-v9.501.html') < 0) fail('version download status did not name the file: ' + dlStatus.slice(0, 120));
+    else if (dlStatus) pass('version download starts with versioned filename (Hugin-v9.501.html)');
     await page.evaluate(() => {
       localStorage.removeItem('od-ver-reg-url');
       localStorage.removeItem('od-ver-reg-cache');
