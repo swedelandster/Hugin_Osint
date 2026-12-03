@@ -710,6 +710,15 @@
                 case 'sqlodbc': setPresetField('dork-intext','"Microsoft OLE DB Provider for SQL Server" OR "ODBC SQL Server Driver"'); break;
                 case 'sqlpg': setPresetField('dork-intext','"PostgreSQL query failed" OR "pg_query()"'); break;
                 case 'phperrors': setPresetField('dork-intext','"PHP Fatal error" OR "PHP Warning" OR "PHP Parse error"'); break;
+                case 'webshell': setPresetField('dork-intitle','index of'); setPresetField('dork-intext','c99 OR r57 OR wso'); setPresetField('dork-filetype','php'); break;
+                case 'c99shell': setPresetField('dork-intext','"c99shell" OR "r57shell" OR "WSO "'); break;
+                case 'uploadshell': setPresetField('dork-inurl','/uploads/'); setPresetField('dork-filetype','php'); setPresetField('dork-intitle','index of'); break;
+                case 'vulninstall': setPresetField('dork-inurl','install.php OR setup.php OR install/index.php'); break;
+                case 'vulnphpmyadmin': setPresetField('dork-inurl','/phpmyadmin/setup/ OR /pma/setup/'); break;
+                case 'vulnconfig': setPresetField('dork-filetype','config'); setPresetField('dork-intext','connectionString OR "appSettings"'); break;
+                case 'userlog': setPresetField('dork-filetype','log'); setPresetField('dork-intext','username password OR "login failed"'); break;
+                case 'passwdfile': setPresetField('dork-intitle','index of'); setPresetField('dork-intext','root:x:0:0: OR "passwd"'); break;
+                case 'webconfigcred': setPresetField('dork-filetype','config'); setPresetField('dork-intext','password= OR "connectionString"'); break;
                 case 'apachedefault': setPresetField('dork-intitle','"Apache2 Ubuntu Default Page" OR "Apache2 Debian Default Page"'); break;
                 case 'nginxdefault': setPresetField('dork-intitle','"Welcome to nginx!"'); break;
                 case 'iisdefault': setPresetField('dork-intitle','"IIS Windows Server"'); break;
