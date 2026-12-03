@@ -302,6 +302,15 @@
             "opt-api-graphql-introspection": {da:"GraphQL introspection", en:"GraphQL introspection", de:"GraphQL introspection", es:"GraphQL introspection", zh:"GraphQL introspection", ru:"GraphQL introspection"},
             "opt-mil-nato-doc": {da:"NATO RESTRICTED-dokumenter", en:"NATO RESTRICTED documents", de:"NATO RESTRICTED documents", es:"NATO RESTRICTED documents", zh:"NATO RESTRICTED documents", ru:"NATO RESTRICTED documents"},
             "opt-wb-openleaks": {da:"OpenLeaks", en:"OpenLeaks", de:"OpenLeaks", es:"OpenLeaks", zh:"OpenLeaks", ru:"OpenLeaks"}
+            "opt-webshell": {da:"Mistænkelige webshell-filer (defensiv)", en:"Suspicious webshell files (defensive)", de:"Verdächtige Webshell-Dateien (defensiv)", es:"Archivos webshell sospechosos (defensivo)", zh:"可疑 webshell 文件（防御性）", ru:"Подозрительные файлы webshell (оборонительно)"},
+            "opt-c99shell": {da:"C99/R57/WSO shell-fodspor", en:"C99/R57/WSO shell footprints", de:"C99/R57/WSO-Shell-Spuren", es:"Huellas de shells C99/R57/WSO", zh:"C99/R57/WSO shell 痕迹", ru:"Следы shell C99/R57/WSO"},
+            "opt-uploadshell": {da:"Uploads med eksekverbare scripts", en:"Uploads with executable scripts", de:"Uploads mit ausführbaren Skripten", es:"Subidas con scripts ejecutables", zh:"含可执行脚本的上传目录", ru:"Загрузки с исполняемыми скриптами"},
+            "opt-vulninstall": {da:"Gamle install/setup-scripts", en:"Old install/setup scripts", de:"Alte Install/Setup-Skripte", es:"Scripts antiguos de install/setup", zh:"旧的安装/设置脚本", ru:"Старые скрипты install/setup"},
+            "opt-vulnphpmyadmin": {da:"Eksponeret phpMyAdmin/setup", en:"Exposed phpMyAdmin/setup", de:"Exponiertes phpMyAdmin/setup", es:"phpMyAdmin/setup expuesto", zh:"暴露的 phpMyAdmin/setup", ru:"Открытый phpMyAdmin/setup"},
+            "opt-vulnconfig": {da:"Web.config / app.config eksponering", en:"Web.config / app.config exposure", de:"Web.config / app.config-Exponierung", es:"Exposición de Web.config / app.config", zh:"Web.config / app.config 暴露", ru:"Раскрытие Web.config / app.config"},
+            "opt-userlog": {da:"Logfiler med usernames/passwords", en:"Log files with usernames/passwords", de:"Logdateien mit Benutzernamen/Passwörtern", es:"Logs con usuarios/contraseñas", zh:"包含用户名/密码的日志文件", ru:"Логи с именами пользователей/паролями"},
+            "opt-passwdfile": {da:"Eksponerede passwd/shadow-filer", en:"Exposed passwd/shadow files", de:"Exponierte passwd/shadow-Dateien", es:"Archivos passwd/shadow expuestos", zh:"暴露的 passwd/shadow 文件", ru:"Открытые файлы passwd/shadow"},
+            "opt-webconfigcred": {da:"web.config med credentials", en:"web.config with credentials", de:"web.config mit Zugangsdaten", es:"web.config con credenciales", zh:"含凭据的 web.config", ru:"web.config с учётными данными"}
         };
         Object.keys(OD_PRESET_I18N2).forEach(function(k){
           L.forEach(function(l){ if (translations[l] && OD_PRESET_I18N2[k][l]) translations[l][k] = OD_PRESET_I18N2[k][l]; });

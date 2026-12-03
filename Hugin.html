@@ -13200,6 +13200,9 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
  <option value="htaccess" data-key="opt-htaccess">Eksponerede .htaccess-filer</option>
  <option value="usersql" data-key="opt-usersql">Bruger/SQL-dumps (users.sql)</option>
  <option value="usercsv" data-key="opt-usercsv">CSV med brugernavne/e-mails</option>
+ <option value="userlog" data-key="opt-userlog">Logfiler med usernames/passwords</option>
+ <option value="passwdfile" data-key="opt-passwdfile">Eksponerede passwd/shadow-filer</option>
+ <option value="webconfigcred" data-key="opt-webconfigcred">web.config med credentials</option>
 </optgroup>
 
  <optgroup label="Office & Dokumenter" data-group-key="grp-office">
@@ -13256,6 +13259,12 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
  <option value="sqlodbc" data-key="opt-sqlodbc">ODBC/MSSQL-fejlbeskeder</option>
  <option value="sqlpg" data-key="opt-sqlpg">PostgreSQL-fejlbeskeder</option>
  <option value="phperrors" data-key="opt-phperrors">PHP fatal/warning-fejl</option>
+ <option value="webshell" data-key="opt-webshell">Mistænkelige webshell-filer (defensiv)</option>
+ <option value="c99shell" data-key="opt-c99shell">C99/R57/W SO shell-fodspor</option>
+ <option value="uploadshell" data-key="opt-uploadshell">Uploads med eksekverbare scripts</option>
+ <option value="vulninstall" data-key="opt-vulninstall">Gamle install/setup-scripts</option>
+ <option value="vulnphpmyadmin" data-key="opt-vulnphpmyadmin">Eksponeret phpMyAdmin/setup</option>
+ <option value="vulnconfig" data-key="opt-vulnconfig">Web.config / app.config eksponering</option>
  <option value="owa" data-key="opt-owa">Outlook Web Access (OWA)</option>
  <option value="confluence" data-key="opt-confluence">Confluence / Atlassian</option>
  <option value="gitlab" data-key="opt-gitlab">Self-hosted GitLab</option>
@@ -17746,6 +17755,15 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
                 case 'sqlodbc': setPresetField('dork-intext','"Microsoft OLE DB Provider for SQL Server" OR "ODBC SQL Server Driver"'); break;
                 case 'sqlpg': setPresetField('dork-intext','"PostgreSQL query failed" OR "pg_query()"'); break;
                 case 'phperrors': setPresetField('dork-intext','"PHP Fatal error" OR "PHP Warning" OR "PHP Parse error"'); break;
+                case 'webshell': setPresetField('dork-intitle','index of'); setPresetField('dork-intext','c99 OR r57 OR wso'); setPresetField('dork-filetype','php'); break;
+                case 'c99shell': setPresetField('dork-intext','"c99shell" OR "r57shell" OR "WSO "'); break;
+                case 'uploadshell': setPresetField('dork-inurl','/uploads/'); setPresetField('dork-filetype','php'); setPresetField('dork-intitle','index of'); break;
+                case 'vulninstall': setPresetField('dork-inurl','install.php OR setup.php OR install/index.php'); break;
+                case 'vulnphpmyadmin': setPresetField('dork-inurl','/phpmyadmin/setup/ OR /pma/setup/'); break;
+                case 'vulnconfig': setPresetField('dork-filetype','config'); setPresetField('dork-intext','connectionString OR "appSettings"'); break;
+                case 'userlog': setPresetField('dork-filetype','log'); setPresetField('dork-intext','username password OR "login failed"'); break;
+                case 'passwdfile': setPresetField('dork-intitle','index of'); setPresetField('dork-intext','root:x:0:0: OR "passwd"'); break;
+                case 'webconfigcred': setPresetField('dork-filetype','config'); setPresetField('dork-intext','password= OR "connectionString"'); break;
                 case 'apachedefault': setPresetField('dork-intitle','"Apache2 Ubuntu Default Page" OR "Apache2 Debian Default Page"'); break;
                 case 'nginxdefault': setPresetField('dork-intitle','"Welcome to nginx!"'); break;
                 case 'iisdefault': setPresetField('dork-intitle','"IIS Windows Server"'); break;
@@ -27023,7 +27041,7 @@ function odMD5(str) {
                 "opt-dir": "Открытые каталоги (Index of /)", "opt-logs": "Публичные лог-файлы (.log)", "opt-sqldump": "SQL Database Dumps", "opt-archives": "Архивы бэкапов (.zip / .tar.gz)",
                 "opt-confidential": "Конфиденциальные PDF-документы", "opt-financial": "Финансовые таблицы и бюджеты", "opt-worddocs": "Чувствительные документы Word",
                 "opt-webcam": "Открытые веб-камеры / Потоки", "opt-ipcamera": "Интерфейс IP-камер", "opt-router": "Роутеры и файрволы", "opt-ha": "Home Assistant", "opt-mqtt": "MQTT Broker", "opt-nas": "NAS Устройства", "opt-printer": "Сетевые принтеры",
-                "opt-phpinfo": "Открытый phpinfo()", "opt-sqlext": "Ошибки SQL", "opt-sqlmysql": "Ошибки MySQL (Warning: mysql_)", "opt-sqlodbc": "Ошибки ODBC/MSSQL", "opt-sqlpg": "Ошибки PostgreSQL", "opt-phperrors": "Фатальные/предупреждающие ошибки PHP", "opt-owa": "Outlook Web Access (OWA)", "opt-confluence": "Confluence / Atlassian", "opt-gitlab": "Self-hosted GitLab", "opt-pastebin": "Утечки в Pastebin", "opt-pcap": "Сетевые дампы (.pcap)", "opt-p12": "Клиентские сертификаты (.p12 / .pfx)", "opt-idrsa": "SSH-ключи: id_rsa в листингах", "opt-emaillist": "Списки почты в файлах Excel (@gmail)", "opt-cv": "Резюме – общие (pdf, curriculum vitae)", "opt-opendir": "Открытые каталоги – медиа (фильмы / музыка)",
+                "opt-phpinfo": "Открытый phpinfo()", "opt-sqlext": "Ошибки SQL", "opt-sqlmysql": "Ошибки MySQL (Warning: mysql_)", "opt-sqlodbc": "Ошибки ODBC/MSSQL", "opt-sqlpg": "Ошибки PostgreSQL", "opt-phperrors": "Фатальные/предупреждающие ошибки PHP", "opt-webshell": "Подозрительные файлы webshell (оборонительно)", "opt-c99shell": "Следы shell C99/R57/WSO", "opt-uploadshell": "Загрузки с исполняемыми скриптами", "opt-vulninstall": "Старые скрипты install/setup", "opt-vulnphpmyadmin": "Открытый phpMyAdmin/setup", "opt-vulnconfig": "Раскрытие Web.config / app.config", "opt-userlog": "Логи с именами пользователей/паролями", "opt-passwdfile": "Открытые файлы passwd/shadow", "opt-webconfigcred": "web.config с учётными данными", "opt-owa": "Outlook Web Access (OWA)", "opt-confluence": "Confluence / Atlassian", "opt-gitlab": "Self-hosted GitLab", "opt-pastebin": "Утечки в Pastebin", "opt-pcap": "Сетевые дампы (.pcap)", "opt-p12": "Клиентские сертификаты (.p12 / .pfx)", "opt-idrsa": "SSH-ключи: id_rsa в листингах", "opt-emaillist": "Списки почты в файлах Excel (@gmail)", "opt-cv": "Резюме – общие (pdf, curriculum vitae)", "opt-opendir": "Открытые каталоги – медиа (фильмы / музыка)",
                 "adv-operators": "Расширенные операторы", "lbl-quick-ops": "Быстрые логические операторы",
                 "btn-op-wildcard": "Подстановочный знак (*)", "btn-op-around": "AROUND(3)", "btn-op-group": "Группировка ( )",
                 "lbl-inanchor": "Слова в тексте ссылки (inanchor:)", "ph-inanchor": "например, нажмите, скачать",
@@ -27594,9 +27612,33 @@ function odMD5(str) {
             "opt-geo-wikimapia": {da:"Wikimapia", en:"Wikimapia", de:"Wikimapia", es:"Wikimapia", zh:"Wikimapia", ru:"Wikimapia"},
             "opt-files-htpasswd": {da:"Eksponerede .htpasswd", en:"Exposed .htpasswd", de:"Exposed .htpasswd", es:"Exposed .htpasswd", zh:"Exposed .htpasswd", ru:"Exposed .htpasswd"},
             "opt-files-awscredentials": {da:"AWS-credentials-filer", en:"AWS credentials files", de:"AWS credentials files", es:"AWS credentials files", zh:"AWS credentials files", ru:"AWS credentials files"},
+            "opt-dirlisting": {da:"Mappe-lister (\"parent directory\")", en:"Directory listings (\"parent directory\")", de:"Verzeichnislisten (\"parent directory\")", es:"Listados de directorios (\"parent directory\")", zh:"目录列表（\"parent directory\"）", ru:"Листинги каталогов (\"parent directory\")"},
+            "opt-accesslog": {da:"Webserver access.log", en:"Web server access.log", de:"Webserver access.log", es:"access.log del servidor web", zh:"Web 服务器 access.log", ru:"access.log веб-сервера"},
+            "opt-errorlog": {da:"Webserver error.log", en:"Web server error.log", de:"Webserver error.log", es:"error.log del servidor web", zh:"Web 服务器 error.log", ru:"error.log веб-сервера"},
+            "opt-robotstxt": {da:"robots.txt (afslørede stier)", en:"robots.txt (disclosed paths)", de:"robots.txt (offengelegte Pfade)", es:"robots.txt (rutas reveladas)", zh:"robots.txt（暴露的路径）", ru:"robots.txt (раскрытые пути)"},
+            "opt-sitemapxml": {da:"sitemap.xml", en:"sitemap.xml", de:"sitemap.xml", es:"sitemap.xml", zh:"sitemap.xml", ru:"sitemap.xml"},
+            "opt-securitytxt": {da:"security.txt / .well-known", en:"security.txt / .well-known", de:"security.txt / .well-known", es:"security.txt / .well-known", zh:"security.txt / .well-known", ru:"security.txt / .well-known"},
+            "opt-installphp": {da:"Eksponerede install/setup-filer", en:"Exposed install/setup files", de:"Exponierte Install/Setup-Dateien", es:"Archivos install/setup expuestos", zh:"暴露的安装/设置文件", ru:"Открытые файлы install/setup"},
+            "opt-wpuploads": {da:"WordPress wp-content/uploads", en:"WordPress wp-content/uploads", de:"WordPress wp-content/uploads", es:"WordPress wp-content/uploads", zh:"WordPress wp-content/uploads", ru:"WordPress wp-content/uploads"},
+            "opt-htaccess": {da:"Eksponerede .htaccess-filer", en:"Exposed .htaccess files", de:"Exponierte .htaccess-Dateien", es:"Archivos .htaccess expuestos", zh:"暴露的 .htaccess 文件", ru:"Открытые файлы .htaccess"},
+            "opt-usersql": {da:"Bruger/SQL-dumps (users.sql)", en:"User/SQL dumps (users.sql)", de:"Benutzer/SQL-Dumps (users.sql)", es:"Volcados de usuarios/SQL (users.sql)", zh:"用户/SQL 转储（users.sql）", ru:"Дампы пользователей/SQL (users.sql)"},
+            "opt-usercsv": {da:"CSV med brugernavne/e-mails", en:"CSV with usernames/emails", de:"CSV mit Benutzernamen/E-Mails", es:"CSV con usuarios/correos", zh:"包含用户名/邮箱的 CSV", ru:"CSV с именами пользователей/email"},
+            "opt-sqlmysql": {da:"MySQL-fejlbeskeder (Warning: mysql_)", en:"MySQL error messages (Warning: mysql_)", de:"MySQL-Fehlermeldungen (Warning: mysql_)", es:"Errores MySQL (Warning: mysql_)", zh:"MySQL 错误信息（Warning: mysql_）", ru:"Ошибки MySQL (Warning: mysql_)"},
+            "opt-sqlodbc": {da:"ODBC/MSSQL-fejlbeskeder", en:"ODBC/MSSQL error messages", de:"ODBC/MSSQL-Fehlermeldungen", es:"Errores ODBC/MSSQL", zh:"ODBC/MSSQL 错误信息", ru:"Ошибки ODBC/MSSQL"},
+            "opt-sqlpg": {da:"PostgreSQL-fejlbeskeder", en:"PostgreSQL error messages", de:"PostgreSQL-Fehlermeldungen", es:"Errores PostgreSQL", zh:"PostgreSQL 错误信息", ru:"Ошибки PostgreSQL"},
+            "opt-phperrors": {da:"PHP fatal/warning-fejl", en:"PHP fatal/warning errors", de:"PHP Fatal/Warning-Fehler", es:"Errores PHP fatal/warning", zh:"PHP 致命/警告错误", ru:"Фатальные/предупреждающие ошибки PHP"},
             "opt-api-graphql-introspection": {da:"GraphQL introspection", en:"GraphQL introspection", de:"GraphQL introspection", es:"GraphQL introspection", zh:"GraphQL introspection", ru:"GraphQL introspection"},
             "opt-mil-nato-doc": {da:"NATO RESTRICTED-dokumenter", en:"NATO RESTRICTED documents", de:"NATO RESTRICTED documents", es:"NATO RESTRICTED documents", zh:"NATO RESTRICTED documents", ru:"NATO RESTRICTED documents"},
             "opt-wb-openleaks": {da:"OpenLeaks", en:"OpenLeaks", de:"OpenLeaks", es:"OpenLeaks", zh:"OpenLeaks", ru:"OpenLeaks"}
+            "opt-webshell": {da:"Mistænkelige webshell-filer (defensiv)", en:"Suspicious webshell files (defensive)", de:"Verdächtige Webshell-Dateien (defensiv)", es:"Archivos webshell sospechosos (defensivo)", zh:"可疑 webshell 文件（防御性）", ru:"Подозрительные файлы webshell (оборонительно)"},
+            "opt-c99shell": {da:"C99/R57/WSO shell-fodspor", en:"C99/R57/WSO shell footprints", de:"C99/R57/WSO-Shell-Spuren", es:"Huellas de shells C99/R57/WSO", zh:"C99/R57/WSO shell 痕迹", ru:"Следы shell C99/R57/WSO"},
+            "opt-uploadshell": {da:"Uploads med eksekverbare scripts", en:"Uploads with executable scripts", de:"Uploads mit ausführbaren Skripten", es:"Subidas con scripts ejecutables", zh:"含可执行脚本的上传目录", ru:"Загрузки с исполняемыми скриптами"},
+            "opt-vulninstall": {da:"Gamle install/setup-scripts", en:"Old install/setup scripts", de:"Alte Install/Setup-Skripte", es:"Scripts antiguos de install/setup", zh:"旧的安装/设置脚本", ru:"Старые скрипты install/setup"},
+            "opt-vulnphpmyadmin": {da:"Eksponeret phpMyAdmin/setup", en:"Exposed phpMyAdmin/setup", de:"Exponiertes phpMyAdmin/setup", es:"phpMyAdmin/setup expuesto", zh:"暴露的 phpMyAdmin/setup", ru:"Открытый phpMyAdmin/setup"},
+            "opt-vulnconfig": {da:"Web.config / app.config eksponering", en:"Web.config / app.config exposure", de:"Web.config / app.config-Exponierung", es:"Exposición de Web.config / app.config", zh:"Web.config / app.config 暴露", ru:"Раскрытие Web.config / app.config"},
+            "opt-userlog": {da:"Logfiler med usernames/passwords", en:"Log files with usernames/passwords", de:"Logdateien mit Benutzernamen/Passwörtern", es:"Logs con usuarios/contraseñas", zh:"包含用户名/密码的日志文件", ru:"Логи с именами пользователей/паролями"},
+            "opt-passwdfile": {da:"Eksponerede passwd/shadow-filer", en:"Exposed passwd/shadow files", de:"Exponierte passwd/shadow-Dateien", es:"Archivos passwd/shadow expuestos", zh:"暴露的 passwd/shadow 文件", ru:"Открытые файлы passwd/shadow"},
+            "opt-webconfigcred": {da:"web.config med credentials", en:"web.config with credentials", de:"web.config mit Zugangsdaten", es:"web.config con credenciales", zh:"含凭据的 web.config", ru:"web.config с учётными данными"}
         };
         Object.keys(OD_PRESET_I18N2).forEach(function(k){
           L.forEach(function(l){ if (translations[l] && OD_PRESET_I18N2[k][l]) translations[l][k] = OD_PRESET_I18N2[k][l]; });
