@@ -20,7 +20,7 @@
             function el(id) { return document.getElementById(id); }
             function lang() { try { var s = odLsGet('dork_engine_lang'); if (s) return s; } catch (e) { } var e = el('languageSelect'); return (e && e.value) || 'da'; }
             function t() { return T[lang()] || T.en; }
-            function esc(v) { return (typeof esc === 'function') ? esc(String(v)) : String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+            function esc(v) { if (typeof window.odEsc === 'function') return window.odEsc(String(v)); return String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
             function cfg() { try { var c = JSON.parse(odLsGet(CFG_KEY) || '{}'); return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; } }
             function saveCfg(c) { try { odLsSet(CFG_KEY, JSON.stringify(c)); } catch (e) { } }
             function provider() { return (el('ai-provider') || {}).value || 'deepseek'; }
