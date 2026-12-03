@@ -372,6 +372,11 @@
         const OD_CHANGELOG = {
   "da": [
     {
+      "v": "9.498",
+      "date": "2026-12-03",
+      "t": "Tilføjede 19 nye dork-presets: mappe-lister, access/error logs, robots/sitemap/security.txt, install-filer, wp-uploads, htaccess, bruger-SQL/CSV, MySQL/ODBC/PostgreSQL/PHP-fejl og Apache/Nginx/IIS-default/server-info. Tilføjede også defensiv GHDB-paritet: webshell-fodspor, upload/install/phpMyAdmin/config-eksponeringer, log/passwd/web.config credentials. Alle tekster på 6 sprog."
+    },
+    {
       "v": "9.497",
       "date": "2026-12-03",
       "t": "Nøgleboksen viser nu en tydelig advarsel om, at adgangskoden ikke kan gendannes, før den aktiveres, og tilbyder straks en krypteret backup. Backup kan eksporteres som fil og gendannes på en anden maskine med samme adgangskode; forkert kode eller ugyldig fil afvises uden at ødelægge den eksisterende nøgleboks. Alle tekster på 6 sprog."
@@ -380,14 +385,14 @@
       "v": "9.496",
       "date": "2026-12-03",
       "t": "Appen er opdelt i vedligeholdelige kildemoduler i src/ (12 CSS-filer, 21 JS-moduler, hovedappen i 26 navngivne dele, vendor-biblioteker separat) med en build-pipeline: npm run build samler Hugin.html byte-identisk, npm run sync trækker den ud igen, og npm test fejler hvis kilder og fil driver fra hinanden. Hugin.html er fortsat én portabel fil der kan åbnes direkte."
-    },
-    {
-      "v": "9.495",
-      "date": "2026-12-03",
-      "t": "Det lyse tema er fjernet helt: 177 lys-CSS-regler slettet, temaknappen og toggle-funktionen fjernet, og opsætnings-/snapshot-import tvinger mørkt tema. Appen har nu ét tema: mørkt. Dokumentationen er opdateret på alle 6 sprog."
     }
   ],
   "en": [
+    {
+      "v": "9.498",
+      "date": "2026-12-03",
+      "t": "Added 19 new dork presets: directory listings, access/error logs, robots/sitemap/security.txt, install files, wp-uploads, htaccess, user SQL/CSV, MySQL/ODBC/PostgreSQL/PHP errors, and Apache/Nginx/IIS default/server-info. Also added defensive GHDB parity: webshell footprints, upload/install/phpMyAdmin/config exposures, log/passwd/web.config credentials. All texts in 6 languages."
+    },
     {
       "v": "9.497",
       "date": "2026-12-03",
@@ -397,14 +402,14 @@
       "v": "9.496",
       "date": "2026-12-03",
       "t": "The app is split into maintainable source modules in src/ (12 CSS files, 21 JS modules, the main app in 26 named parts, vendor libraries separate) with a build pipeline: npm run build reassembles Hugin.html byte-identically, npm run sync extracts it again, and npm test fails if sources and file drift apart. Hugin.html remains one portable file that opens directly."
-    },
-    {
-      "v": "9.495",
-      "date": "2026-12-03",
-      "t": "The light theme is removed entirely: 177 light CSS rules deleted, the theme button and toggle function removed, and settings/snapshot import forces the dark theme. The app now has one theme: dark. Documentation updated in all 6 languages."
     }
   ],
   "de": [
+    {
+      "v": "9.498",
+      "date": "2026-12-03",
+      "t": "19 neue Dork-Presets hinzugefügt: Verzeichnislisten, Access/Error-Logs, robots/sitemap/security.txt, Install-Dateien, wp-uploads, htaccess, Benutzer-SQL/CSV, MySQL/ODBC/PostgreSQL/PHP-Fehler und Apache/Nginx/IIS-Standardseiten/server-info. Außerdem defensive GHDB-Parität: Webshell-Spuren, Upload/Install/phpMyAdmin/Config-Exponierungen, Log/passwd/web.config-Zugangsdaten. Alle Texte in 6 Sprachen."
+    },
     {
       "v": "9.497",
       "date": "2026-12-03",
@@ -414,14 +419,14 @@
       "v": "9.496",
       "date": "2026-12-03",
       "t": "Die App ist in wartbare Quellmodule in src/ aufgeteilt (12 CSS-Dateien, 21 JS-Module, die Haupt-App in 26 benannte Teile, Vendor-Bibliotheken separat) mit einer Build-Pipeline: npm run build setzt Hugin.html byte-identisch zusammen, npm run sync extrahiert sie wieder, und npm test schlägt fehl, wenn Quellen und Datei auseinanderlaufen. Hugin.html bleibt eine portable Datei, die sich direkt öffnen lässt."
-    },
-    {
-      "v": "9.495",
-      "date": "2026-12-03",
-      "t": "Das helle Design wurde vollständig entfernt: 177 helle CSS-Regeln gelöscht, Design-Schaltfläche und Umschaltfunktion entfernt, Einstellungs-/Snapshot-Import erzwingt das dunkle Design. Die App hat jetzt ein Design: dunkel. Dokumentation in allen 6 Sprachen aktualisiert."
     }
   ],
   "es": [
+    {
+      "v": "9.498",
+      "date": "2026-12-03",
+      "t": "Se añadieron 19 nuevos presets de dorks: listados de directorios, logs access/error, robots/sitemap/security.txt, archivos install, wp-uploads, htaccess, SQL/CSV de usuarios, errores MySQL/ODBC/PostgreSQL/PHP y páginas predeterminadas/server-info de Apache/Nginx/IIS. También se añadió paridad defensiva GHDB: huellas de webshell, exposiciones upload/install/phpMyAdmin/config, credenciales en logs/passwd/web.config. Todos los textos en 6 idiomas."
+    },
     {
       "v": "9.497",
       "date": "2026-12-03",
@@ -431,14 +436,14 @@
       "v": "9.496",
       "date": "2026-12-03",
       "t": "La aplicación se divide en módulos fuente mantenibles en src/ (12 archivos CSS, 21 módulos JS, la aplicación principal en 26 partes con nombre, bibliotecas vendor separadas) con una canalización de build: npm run build reensambla Hugin.html de forma idéntica byte a byte, npm run sync lo extrae de nuevo, y npm test falla si las fuentes y el archivo divergen. Hugin.html sigue siendo un único archivo portable que se abre directamente."
-    },
-    {
-      "v": "9.495",
-      "date": "2026-12-03",
-      "t": "El tema claro se ha eliminado por completo: 177 reglas CSS claras borradas, botón y función de cambio eliminados, y la importación de ajustes/instantáneas fuerza el tema oscuro. La aplicación tiene un solo tema: oscuro. Documentación actualizada en los 6 idiomas."
     }
   ],
   "zh": [
+    {
+      "v": "9.498",
+      "date": "2026-12-03",
+      "t": "新增 19 个 dork 预设：目录列表、access/error 日志、robots/sitemap/security.txt、安装文件、wp-uploads、htaccess、用户 SQL/CSV、MySQL/ODBC/PostgreSQL/PHP 错误，以及 Apache/Nginx/IIS 默认页面/server-info。还增加了防御性 GHDB 覆盖：webshell 痕迹、上传/安装/phpMyAdmin/配置暴露、日志/passwd/web.config 凭据。全部文本支持 6 种语言。"
+    },
     {
       "v": "9.497",
       "date": "2026-12-03",
@@ -448,14 +453,14 @@
       "v": "9.496",
       "date": "2026-12-03",
       "t": "应用已拆分为 src/ 中可维护的源码模块（12 个 CSS 文件、21 个 JS 模块、主应用拆为 26 个命名部分、vendor 库独立），并配有构建流水线：npm run build 逐字节一致地重组 Hugin.html，npm run sync 重新提取，npm test 在源码与文件不一致时失败。Hugin.html 仍是可直接打开的单一便携文件。"
-    },
-    {
-      "v": "9.495",
-      "date": "2026-12-03",
-      "t": "浅色主题已完全移除：删除177条浅色CSS规则，移除主题按钮和切换功能，设置/快照导入强制深色主题。应用现在只有一种主题：深色。文档已更新为全部6种语言。"
     }
   ],
   "ru": [
+    {
+      "v": "9.498",
+      "date": "2026-12-03",
+      "t": "Добавлено 19 новых пресетов dork: листинги каталогов, access/error логи, robots/sitemap/security.txt, файлы install, wp-uploads, htaccess, пользовательские SQL/CSV, ошибки MySQL/ODBC/PostgreSQL/PHP и страницы по умолчанию/server-info Apache/Nginx/IIS. Также добавлен оборонительный паритет GHDB: следы webshell, раскрытия upload/install/phpMyAdmin/config, учётные данные в log/passwd/web.config. Все тексты на 6 языках."
+    },
     {
       "v": "9.497",
       "date": "2026-12-03",
@@ -465,11 +470,6 @@
       "v": "9.496",
       "date": "2026-12-03",
       "t": "Приложение разделено на поддерживаемые исходные модули в src/ (12 CSS-файлов, 21 JS-модуль, основное приложение на 26 именованных частей, vendor-библиотеки отдельно) с конвейером сборки: npm run build собирает Hugin.html байт-в-байт, npm run sync извлекает его обратно, а npm test завершается ошибкой при расхождении источников и файла. Hugin.html остаётся одним портативным файлом, который открывается напрямую."
-    },
-    {
-      "v": "9.495",
-      "date": "2026-12-03",
-      "t": "Светлая тема полностью удалена: удалено 177 светлых CSS-правил, кнопка и функция переключения убраны, импорт настроек/снимков принудительно включает тёмную тему. У приложения одна тема: тёмная. Документация обновлена на всех 6 языках."
     }
   ]
 };
