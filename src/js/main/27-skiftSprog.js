@@ -55,7 +55,8 @@
                 if (dict[key]) el.setAttribute('title', dict[key]);
             });
             /* v9.204: kategorierne vises altid alfabetisk paa det aktive sprog */
-            tryStep('odSortPresets', function(){ odSortPresets(); });\n            tryStep('odPresetMetaUpdate', function(){ if(typeof window.odPresetMetaUpdate==='function') window.odPresetMetaUpdate(); });
+            tryStep('odSortPresets', function(){ odSortPresets(); });
+            tryStep('odPresetMetaUpdate', function(){ if(typeof window.odPresetMetaUpdate==='function') window.odPresetMetaUpdate(); });
             /* v9.207: versions-register-status foelger sproget (cache gen-anvendes uden nye kald) */
             tryStep('odVerReapply', function(){ var c = null; try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e2) {} if (c) verRegApply(c); });
             const output = document.getElementById('dork-output');
