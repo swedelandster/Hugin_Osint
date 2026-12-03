@@ -371,81 +371,57 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.500","date":"2026-12-03","t":"Ny version-badge inde i logo-rammen: Når GitHub har en nyere Hugin, vises “Ny version tilgængelig”, og et klik åbner opdateringsmodulet."},
     {"v":"9.499","date":"2026-12-03","t":"Tilføjet automatisk versionstjek mod GitHub og direkte download af ny Hugin-fil, så du let kan hente seneste version."},
     {
       "v": "9.498",
       "date": "2026-12-03",
       "t": "Tilføjede 19 nye dork-presets: mappe-lister, access/error logs, robots/sitemap/security.txt, install-filer, wp-uploads, htaccess, bruger-SQL/CSV, MySQL/ODBC/PostgreSQL/PHP-fejl og Apache/Nginx/IIS-default/server-info. Tilføjede også defensiv GHDB-paritet: webshell-fodspor, upload/install/phpMyAdmin/config-eksponeringer, log/passwd/web.config credentials. Alle tekster på 6 sprog."
-    },
-    {
-      "v": "9.497",
-      "date": "2026-12-03",
-      "t": "Nøgleboksen viser nu en tydelig advarsel om, at adgangskoden ikke kan gendannes, før den aktiveres, og tilbyder straks en krypteret backup. Backup kan eksporteres som fil og gendannes på en anden maskine med samme adgangskode; forkert kode eller ugyldig fil afvises uden at ødelægge den eksisterende nøgleboks. Alle tekster på 6 sprog."
     }
   ],
   "en": [
+    {"v":"9.500","date":"2026-12-03","t":"New version badge inside the logo frame: when GitHub has a newer Hugin, “New version available” appears, and clicking opens the update module."},
     {"v":"9.499","date":"2026-12-03","t":"Added automatic version checking against GitHub and direct download of the latest Hugin file, so updates are easy to grab."},
     {
       "v": "9.498",
       "date": "2026-12-03",
       "t": "Added 19 new dork presets: directory listings, access/error logs, robots/sitemap/security.txt, install files, wp-uploads, htaccess, user SQL/CSV, MySQL/ODBC/PostgreSQL/PHP errors, and Apache/Nginx/IIS default/server-info. Also added defensive GHDB parity: webshell footprints, upload/install/phpMyAdmin/config exposures, log/passwd/web.config credentials. All texts in 6 languages."
-    },
-    {
-      "v": "9.497",
-      "date": "2026-12-03",
-      "t": "The vault now shows a clear warning that the password cannot be recovered before enabling, and immediately offers an encrypted backup. The backup can be exported as a file and restored on another machine with the same password; a wrong password or invalid file is rejected without damaging the existing vault. All texts in 6 languages."
     }
   ],
   "de": [
+    {"v":"9.500","date":"2026-12-03","t":"Neue Versionsanzeige im Logo-Rahmen: Wenn GitHub eine neuere Hugin-Version hat, erscheint „Neue Version verfügbar“; ein Klick öffnet das Update-Modul."},
     {"v":"9.499","date":"2026-12-03","t":"Automatische Versionsprüfung über GitHub und direkter Download der neuesten Hugin-Datei hinzugefügt."},
     {
       "v": "9.498",
       "date": "2026-12-03",
       "t": "19 neue Dork-Presets hinzugefügt: Verzeichnislisten, Access/Error-Logs, robots/sitemap/security.txt, Install-Dateien, wp-uploads, htaccess, Benutzer-SQL/CSV, MySQL/ODBC/PostgreSQL/PHP-Fehler und Apache/Nginx/IIS-Standardseiten/server-info. Außerdem defensive GHDB-Parität: Webshell-Spuren, Upload/Install/phpMyAdmin/Config-Exponierungen, Log/passwd/web.config-Zugangsdaten. Alle Texte in 6 Sprachen."
-    },
-    {
-      "v": "9.497",
-      "date": "2026-12-03",
-      "t": "Der Vault zeigt vor der Aktivierung eine deutliche Warnung, dass das Passwort nicht wiederhergestellt werden kann, und bietet sofort ein verschlüsseltes Backup an. Das Backup kann als Datei exportiert und mit demselben Passwort auf einem anderen Rechner wiederhergestellt werden; falsches Passwort oder ungültige Datei werden abgelehnt, ohne den bestehenden Vault zu beschädigen. Alle Texte in 6 Sprachen."
     }
   ],
   "es": [
+    {"v":"9.500","date":"2026-12-03","t":"Nuevo indicador de versión dentro del marco del logotipo: cuando GitHub tiene una versión más reciente de Hugin, aparece «Nueva versión disponible» y al hacer clic se abre el módulo de actualización."},
     {"v":"9.499","date":"2026-12-03","t":"Se añadió la comprobación automática de versiones en GitHub y la descarga directa del archivo más reciente de Hugin."},
     {
       "v": "9.498",
       "date": "2026-12-03",
       "t": "Se añadieron 19 nuevos presets de dorks: listados de directorios, logs access/error, robots/sitemap/security.txt, archivos install, wp-uploads, htaccess, SQL/CSV de usuarios, errores MySQL/ODBC/PostgreSQL/PHP y páginas predeterminadas/server-info de Apache/Nginx/IIS. También se añadió paridad defensiva GHDB: huellas de webshell, exposiciones upload/install/phpMyAdmin/config, credenciales en logs/passwd/web.config. Todos los textos en 6 idiomas."
-    },
-    {
-      "v": "9.497",
-      "date": "2026-12-03",
-      "t": "El vault ahora muestra un aviso claro de que la contraseña no se puede recuperar antes de activarse, y ofrece de inmediato una copia cifrada. La copia puede exportarse como archivo y restaurarse en otra máquina con la misma contraseña; una contraseña incorrecta o un archivo inválido se rechazan sin dañar el vault existente. Todos los textos en 6 idiomas."
     }
   ],
   "zh": [
+    {"v":"9.500","date":"2026-12-03","t":"标志框内新增版本提示：当 GitHub 上有更新版 Hugin 时，会显示“新版本可用”，点击即可打开更新模块。"},
     {"v":"9.499","date":"2026-12-03","t":"新增针对 GitHub 的自动版本检查和最新版 Hugin 文件直接下载，方便获取更新。"},
     {
       "v": "9.498",
       "date": "2026-12-03",
       "t": "新增 19 个 dork 预设：目录列表、access/error 日志、robots/sitemap/security.txt、安装文件、wp-uploads、htaccess、用户 SQL/CSV、MySQL/ODBC/PostgreSQL/PHP 错误，以及 Apache/Nginx/IIS 默认页面/server-info。还增加了防御性 GHDB 覆盖：webshell 痕迹、上传/安装/phpMyAdmin/配置暴露、日志/passwd/web.config 凭据。全部文本支持 6 种语言。"
-    },
-    {
-      "v": "9.497",
-      "date": "2026-12-03",
-      "t": "保险库启用前现在会明确警告密码无法恢复，并立即提供加密备份。备份可导出为文件，并在另一台机器上用相同密码恢复；错误密码或无效文件会被拒绝，且不会损坏现有保险库。全部文本支持 6 种语言。"
     }
   ],
   "ru": [
+    {"v":"9.500","date":"2026-12-03","t":"Новый индикатор версии внутри рамки логотипа: если на GitHub есть более новая версия Hugin, появляется «Доступна новая версия», а нажатие открывает модуль обновления."},
     {"v":"9.499","date":"2026-12-03","t":"Добавлена автоматическая проверка версии на GitHub и прямая загрузка последнего файла Hugin."},
     {
       "v": "9.498",
       "date": "2026-12-03",
       "t": "Добавлено 19 новых пресетов dork: листинги каталогов, access/error логи, robots/sitemap/security.txt, файлы install, wp-uploads, htaccess, пользовательские SQL/CSV, ошибки MySQL/ODBC/PostgreSQL/PHP и страницы по умолчанию/server-info Apache/Nginx/IIS. Также добавлен оборонительный паритет GHDB: следы webshell, раскрытия upload/install/phpMyAdmin/config, учётные данные в log/passwd/web.config. Все тексты на 6 языках."
-    },
-    {
-      "v": "9.497",
-      "date": "2026-12-03",
-      "t": "Хранилище теперь перед включением показывает чёткое предупреждение о невозможности восстановления пароля и сразу предлагает зашифрованную резервную копию. Копию можно экспортировать в файл и восстановить на другой машине с тем же паролем; неверный пароль или некорректный файл отклоняются без повреждения существующего хранилища. Все тексты на 6 языках."
     }
   ]
 };

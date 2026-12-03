@@ -400,11 +400,3 @@
             document.getElementById('od-guide-frame').srcdoc = html;
             ov.style.display = 'flex';
         }
-        const OD_GUIDE_TIP = {"da": "Åbn guiden til Windows, macOS og Linux i en ny fane", "en": "Open the Windows, macOS and Linux guide in a new tab", "de": "Anleitung für Windows, macOS und Linux in neuem Tab öffnen", "es": "Abrir la guía de Windows, macOS y Linux en una pestaña nueva", "zh": "在新标签页中打开 Windows、macOS 和 Linux 指南", "ru": "Открыть руководство для Windows, macOS и Linux в новой вкладке"};
-        const OD_GUIDE_UI = {"da":{"t":"Server opsætning (quickguide)","n":"↗ Åbn i ny fane","c":"Luk"},"en":{"t":"Server setup (quick guide)","n":"↗ Open in new tab","c":"Close"},"de":{"t":"Server-Einrichtung (Schnellanleitung)","n":"↗ In neuem Tab öffnen","c":"Schließen"},"es":{"t":"Configuración del servidor (guía rápida)","n":"↗ Abrir en pestaña nueva","c":"Cerrar"},"zh":{"t":"服务器设置（快速指南）","n":"↗ 在新标签页中打开","c":"关闭"},"ru":{"t":"Настройка сервера (quickguide)","n":"↗ Открыть в новой вкладке","c":"Закрыть"}};
-        odDocNav(); odDocPanel();
-        odDocPrintTip(); /* v9.166: oversat tooltip paa print-knappen */
-        odGuideTip();
-        (function(){ var sel = document.getElementById('languageSelect'); if (sel) sel.addEventListener('change', odDocPrintTip); })();
-
-        /* ===== v9.168: SOCIALE DATA-TRAEK (Reddit / Mastodon / YouTube) ===== */
