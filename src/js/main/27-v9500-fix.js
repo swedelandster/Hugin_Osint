@@ -227,4 +227,9 @@ const UPD_I18N = {
                 return (await r.json()).version || null;
             } catch (e) { return null; }
         }
-
+        /* v9.500-fix: genopret boot-tjekket, så loaderen faktisk skrider frem og lukker. */
+        setTimeout(async function () {
+            if (typeof kørOpdateringstjek !== 'function') { try { odBootForceClose(); } catch (e) {} return; }
+            try { await kørOpdateringstjek(); } catch (e) {}
+            if (typeof odBootForceClose === 'function') setTimeout(odBootForceClose, 1600);
+        }, 1500);
