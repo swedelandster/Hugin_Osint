@@ -38,14 +38,13 @@
       const presets = Math.max(0, document.querySelectorAll('#dork-preset-category option').length - 1);
       const cats = document.querySelectorAll('#dork-preset-category optgroup').length;
       const langs = document.querySelectorAll('#languageSelect option').length;
-      const versions = (typeof OD_CHANGELOG !== 'undefined' && OD_CHANGELOG.da) ? OD_CHANGELOG.da.length : 0;
       const apis = document.querySelectorAll('#api-provider-select option').length;
       const tools = omCountTools();
       /* v9.217: Paneler & moduler – kurateret id-liste, kun id'er der findes i DOM taelles */
       const OM_PANEL_IDS = ['od-eml-card','od-soc-card','od-net-card','od-gs-card','gt-input','hc-search','er-node-form','od-case-card','od-sess-wrap'];
       const panels = OM_PANEL_IDS.filter(function(id){ return !!document.getElementById(id); }).length;
       set('om-n-engines', engines); set('om-n-presets', presets); set('om-n-cats', cats);
-      set('om-n-langs', langs); set('om-n-vers', versions); set('om-n-api', apis);
+      set('om-n-langs', langs); set('om-n-api', apis);
       const segs = [
         ['#4ade80', engines, 'om-s-engines'],
         ['#38bdf8', presets, 'om-s-presets'],
