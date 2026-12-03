@@ -883,6 +883,7 @@ window.huginCustodyVerifyUI=async function(){
   window.huginActorSet=function(v){try{localStorage.setItem(ACTORK,String(v||'').trim().slice(0,100));}catch(e){}notify(tr('actorSaved'),'success');};
   window.huginRetentionSet=function(v){var n=Math.max(0,Math.min(3650,Number(v)||0));try{localStorage.setItem(RETK,String(n));}catch(e){}notify(tr(n?'retentionSet':'retentionOff').replace('{n}',n),'success');};
   window.huginRetentionDays=retentionDays;
+  window.huginCaseReload=function(){load();render();};
   function retentionExpired(c){var d=retentionDays();if(!d)return false;var t=Date.parse(c.updatedAt||c.createdAt||0);if(!t)return false;return (Date.now()-t)>d*86400000;}
   window.huginRetentionList=function(){return state.cases.filter(retentionExpired).map(function(c){return {id:c.id,title:caseTitle(c),updatedAt:c.updatedAt};});};
   window.huginCaseAnonymize=async function(id){
