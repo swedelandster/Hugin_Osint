@@ -1932,6 +1932,11 @@ function odMD5(str) {
 ,
 "opt-kubeconfig":{"da": "Kubeconfig-filer", "en": "Kubeconfig files", "de": "Kubeconfig-Dateien", "es": "Archivos kubeconfig", "zh": "Kubeconfig 文件", "ru": "Файлы kubeconfig"},
 "opt-sonarqube":{"da": "SonarQube", "en": "SonarQube", "de": "SonarQube", "es": "SonarQube", "zh": "SonarQube", "ru": "SonarQube"},
+"opt-apachedefault":{"da": "Apache-defaultside", "en": "Apache default page", "de": "Apache-Standardseite", "es": "Página predeterminada de Apache", "zh": "Apache 默认页面", "ru": "Страница Apache по умолчанию"},
+"opt-nginxdefault":{"da": "Nginx-defaultside", "en": "Nginx default page", "de": "Nginx-Standardseite", "es": "Página predeterminada de Nginx", "zh": "Nginx 默认页面", "ru": "Страница Nginx по умолчанию"},
+"opt-iisdefault":{"da": "IIS Windows Server-defaultside", "en": "IIS Windows Server default page", "de": "IIS Windows Server-Standardseite", "es": "Página predeterminada de IIS Windows Server", "zh": "IIS Windows Server 默认页面", "ru": "Страница IIS Windows Server по умолчанию"},
+"opt-serverinfo":{"da": "Apache server-info/status", "en": "Apache server-info/status", "de": "Apache server-info/status", "es": "Apache server-info/status", "zh": "Apache server-info/status", "ru": "Apache server-info/status"},
+
 "opt-sentrydsn":{"da": "Sentry DSN i configs", "en": "Sentry DSN in configs", "de": "Sentry DSN in Konfigurationen", "es": "DSN de Sentry en configuraciones", "zh": "配置中的 Sentry DSN", "ru": "Sentry DSN в конфигах"},
 "opt-oci":{"da": "Oracle Cloud configs", "en": "Oracle Cloud configs", "de": "Oracle-Cloud-Konfigurationen", "es": "Configuraciones de Oracle Cloud", "zh": "Oracle Cloud 配置", "ru": "Конфиги Oracle Cloud"},
 "opt-wsdl":{"da": "WSDL-tjenester", "en": "WSDL services", "de": "WSDL-Dienste", "es": "Servicios WSDL", "zh": "WSDL 服务", "ru": "Сервисы WSDL"},
