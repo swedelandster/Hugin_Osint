@@ -24,6 +24,11 @@ function serve() {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'Hugin.html';
+      if (rel === '__version.json') {
+        const body = JSON.stringify({ v: '9.500', url: 'http://127.0.0.1:' + PORT + '/Hugin.html', note: 'e2e' });
+        res.writeHead(200, { 'Content-Type': MIME['.json'] });
+        return res.end(body);
+      }
       const file = path.join(ROOT, rel);
       if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
         res.writeHead(404); return res.end('not found');

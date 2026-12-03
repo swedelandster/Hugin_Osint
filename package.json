@@ -1,6 +1,6 @@
 {
   "name": "hugin-osint",
-  "version": "9.497.0",
+  "version": "9.499.0",
   "private": true,
   "description": "Hugin OSINT Engine - single-file offline OSINT app",
   "scripts": {
