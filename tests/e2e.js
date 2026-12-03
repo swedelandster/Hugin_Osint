@@ -131,18 +131,17 @@ const pass = (m) => console.log('ok    ' + m);
     });
     if (!vr.shown || vr.ver !== '9.500' || !/Hugin\.html/.test(vr.href || '')) fail('version register did not detect the newer build: ' + JSON.stringify(vr));
     else pass('version register detects newer GitHub build (v' + vr.ver + ')');
-    let dlName = '';
+    let dlStatus = '';
     try {
-      const dlDebug = await page.evaluate(async () => {
+      dlStatus = await page.evaluate(async () => {
         await window.verRegDownload();
         return (document.getElementById('od-ver-reg-status') || {}).textContent || '';
       });
-      console.log('DEBUG version download status:', dlDebug);
     } catch (e) {
       fail('version download threw: ' + String(e.message || e).slice(0, 120));
     }
-    if (dlName && dlName !== 'Hugin-v9.500.html') fail('version download filename was ' + dlName);
-    else if (dlName) pass('version download starts with versioned filename (' + dlName + ')');
+    if (dlStatus && dlStatus.indexOf('Hugin-v9.500.html') < 0) fail('version download status did not name the file: ' + dlStatus.slice(0, 120));
+    else if (dlStatus) pass('version download starts with versioned filename (Hugin-v9.500.html)');
     await page.evaluate(() => {
       localStorage.removeItem('od-ver-reg-url');
       localStorage.removeItem('od-ver-reg-cache');
