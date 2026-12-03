@@ -29,7 +29,7 @@
   function omFill(){
     try {
       const chip = document.getElementById('om-verchip');
-      if (chip && typeof OPENDORK_VERSION !== 'undefined') chip.textContent = 'v' + OPENDORK_VERSION;
+      if (chip && typeof HUGIN_VERSION !== 'undefined') chip.textContent = 'v' + HUGIN_VERSION;
       const set = function(id, v){ const el = document.getElementById(id); if (el) el.textContent = v; };
       /* v9.380: de 5 SearX-instanser under anonymitetspanelet taelles med som søgemotorer */
       const engineBtns = document.querySelectorAll('#search-engine-list .engine-btn').length;

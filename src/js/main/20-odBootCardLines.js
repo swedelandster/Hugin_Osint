@@ -130,7 +130,7 @@
                 if (src) { try { box.style.setProperty('--od-boot-logo', 'url("' + src + '")'); } catch (e) {} }
                 brand.innerHTML = logoHtml +
                     '<div class="od-bs-meta">HUGIN // OSINT CORE</div>' +
-                    '<div class="od-bs-ver"><span class="obc-dim">' + esc((typeof updT === 'function' ? updT('ver-updating') : 'MODULE INTEGRITY')) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(OPENDORK_VERSION || '')) + '</strong></div>' +
+                    '<div class="od-bs-ver"><span class="obc-dim">' + esc((typeof updT === 'function' ? updT('ver-updating') : 'MODULE INTEGRITY')) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + '</strong></div>' +
                     '<div class="od-bs-badge-wrap"><div class="od-bs-badge"><i></i><span class="od-bs-badge-txt">SCANNING</span></div></div>';
                 box.appendChild(brand);
 
@@ -307,7 +307,7 @@
                 screen.classList.remove('od-loading', 'od-ok', 'od-warn', 'od-bad');
                 screen.classList.add(ok ? 'od-ok' : (warn ? 'od-warn' : 'od-bad'));
                 const verEl = screen.querySelector('.od-bs-ver');
-                if (verEl) verEl.innerHTML = '<span class="obc-dim">' + esc(ok ? 'VERIFIED' : (warn ? 'WARNING' : 'FAILED')) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(OPENDORK_VERSION || '')) + '</strong>';
+                if (verEl) verEl.innerHTML = '<span class="obc-dim">' + esc(ok ? 'VERIFIED' : (warn ? 'WARNING' : 'FAILED')) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + '</strong>';
                 const badge = screen.querySelector('.od-bs-badge-txt');
                 if (badge) badge.textContent = ok ? 'ACCESS GRANTED' : (warn ? 'CHECK WARNINGS' : 'ACCESS DENIED');
                 try { if (window.odRingApply) window.odRingApply(ok || warn ? 100 : 0, true); if (window.odRingLock) window.odRingLock(true); } catch (e) {}
@@ -446,7 +446,7 @@
             var wrap = document.getElementById('od-logo-ver');
             var txt = document.getElementById('od-logo-ver-txt');
             if (!wrap || !txt) return;
-            var ver = (typeof OPENDORK_VERSION !== 'undefined') ? ('v' + OPENDORK_VERSION) : '';
+            var ver = (typeof HUGIN_VERSION !== 'undefined') ? ('v' + HUGIN_VERSION) : '';
             if (odVerCls) {
                 /* v9.355: versions- og opdateringstidspunkt vises i 10 sek. efter tjekket, derefter "OSINT Engine" */
                 if (!odLogoTagline && !odLogoTagTimer) {
@@ -476,7 +476,7 @@
         async function kørOpdateringstjek(fromButton) {
             const box = document.getElementById('upd-results');
             const verEl = document.getElementById('upd-version');
-            if (verEl) verEl.textContent = 'Hugin v' + OPENDORK_VERSION;
+            if (verEl) verEl.textContent = 'Hugin v' + HUGIN_VERSION;
             if (updIsRunning) {
                 /* Giv synlig feedback i stedet for at ignorere klikket stille */
                 const msgEl = document.getElementById('upd-running-msg');
@@ -627,7 +627,7 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
                 apiRes = await Promise.all([
                     checkApiSmart('https://crt.sh/?q=example.com&output=json', null, apiMs),
                     checkWayback(apiMs),
-                    checkApiSmart('https://api.platform.censys.io/v3/global/search/query', { method: 'POST', headers: { 'Authorization': 'Bearer opendork-test', 'Content-Type': 'application/json' }, body: '{"query":"host.names: example.com","page_size":1}' }),
+                    checkApiSmart('https://api.platform.censys.io/v3/global/search/query', { method: 'POST', headers: { 'Authorization': 'Bearer hugin-test', 'Content-Type': 'application/json' }, body: '{"query":"host.names: example.com","page_size":1}' }),
                     checkApiSmart('https://api.shodan.io/shodan/host/search?key=test&query=hostname:example.com'),
                     OD_V968_APIS.map(function (a) { return a.k === 'ripe' ? checkApiRetry(a.u, apiMs) : checkApiSmart(a.u, null, apiMs); })
                 ].reduce(function (flat, x) { return flat.concat(x); }, []));

@@ -355,7 +355,7 @@
         let dashQueryUsage = {};
         let dashChartType = 'bar';
         let dashEngineChartInstance = null;
-        const DASH_STORE_KEY = 'opendork-dash-v1';
+        const DASH_STORE_KEY = 'hugin-dash-v1';
 
         function getDashDict() {
             const sel = document.getElementById('languageSelect');

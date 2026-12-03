@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* horus-bump.js v1.2 - versionsbump + changelog-post + verifikation
    Brug:  node horus-bump.js <fil.html> <nyVersion> <dansk-tekst> [en-tekst] [de] [es] [zh] [ru]
-   - Bumper title/meta/OPENDORK_VERSION til nyVersion (bevarer appnavn i <title>)
+   - Bumper title/meta/HUGIN_VERSION til nyVersion (bevarer appnavn i <title>)
    - Indsaetter changelog-post forrest pr. sprog og trimmer til noejagtig 3 poster
    - Koerer node --check paa alle inline <script>-blokke og tjekker changelog
    Tekster angives i raekkefoelgen da en de es zh ru; mangler en tekst, genbruges den danske. */
@@ -20,7 +20,7 @@ if (!CL.da || CL.da.length < 40) { console.error('Changelog-teksten skal vaere m
 const verReps = [
   [/<title>([^<]*?)\s+v[\d.]+([^<]*)<\/title>/g, (m, pre, post) => '<title>' + pre + ' v' + ver + post + '</title>'],
   [/<meta name="version" content="[\d.]+">/g, '<meta name="version" content="' + ver + '">'],
-  [/const OPENDORK_VERSION = '[\d.]+';/g, "const OPENDORK_VERSION = '" + ver + "';"]
+  [/const HUGIN_VERSION = '[\d.]+';/g, "const HUGIN_VERSION = '" + ver + "';"]
 ];
 for (const [re, rep] of verReps) {
   const n = (s.match(re) || []).length;

@@ -360,14 +360,14 @@
         })();
 
         /* ===== OPDATERINGS- & SUNDHEDSTJEK (Update-tab) ===== */
-        const OPENDORK_VERSION = '9.496';
+        const HUGIN_VERSION = '9.496';
         /* v9.135: foerste gang en ny version aabnes, staar der 'Opdateret' (paa aktuelt sprog) i fanen ved siden af versionsnummeret */
         const OD_OPDATERET_I18N = { da: 'Opdateret', en: 'Updated', de: 'Aktualisiert', es: 'Actualizado', zh: '已更新', ru: 'Обновлено' };
-        var OD_NY_VER_I_DRIFT = odLsGet('od-version-seen') !== OPENDORK_VERSION;
+        var OD_NY_VER_I_DRIFT = odLsGet('od-version-seen') !== HUGIN_VERSION;
         function odTitelOpdateret() {
             var lang = (document.getElementById('languageSelect') || {}).value || odLsGet('dork_engine_lang') || (navigator.language || 'da').slice(0, 2);
-            document.title = 'Hugin v' + OPENDORK_VERSION + (OD_NY_VER_I_DRIFT ? ' · ' + (OD_OPDATERET_I18N[lang] || OD_OPDATERET_I18N.en) : '');
-            odLsSet('od-version-seen', OPENDORK_VERSION);
+            document.title = 'Hugin v' + HUGIN_VERSION + (OD_NY_VER_I_DRIFT ? ' · ' + (OD_OPDATERET_I18N[lang] || OD_OPDATERET_I18N.en) : '');
+            odLsSet('od-version-seen', HUGIN_VERSION);
         }
         odTitelOpdateret(); /* v9.114-behov: browsertitlen viser altid den koerte version, saaa en gammel fil afgoeres paa et blik */
         setTimeout(function () { if (typeof odLogoVerRender === 'function') odLogoVerRender(); }, 0); /* v9.77: vis version + 'Opdaterer…' under logoet fra start (udskudt: UPD_I18N deklareres senere i blokken) */

@@ -121,7 +121,7 @@ function stripBlocks(html) {
 (function version() {
   const title = (app.match(/<title>Hugin v([\d.]+)<\/title>/) || [])[1];
   const meta = (app.match(/<meta name="version" content="([\d.]+)">/) || [])[1];
-  const konst = (app.match(/const OPENDORK_VERSION = '([\d.]+)';/) || [])[1];
+  const konst = (app.match(/const HUGIN_VERSION = '([\d.]+)';/) || [])[1];
   if (!title || title !== meta || meta !== konst) fail('version mismatch: title=' + title + ' meta=' + meta + ' const=' + konst);
   else pass('version consistent (v' + title + ')');
 

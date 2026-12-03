@@ -61,7 +61,7 @@
         window.odDict = odDict;
 
         /* ===== v9.86: favorit-dorks ===== */
-        var OD_FAV_KEY = 'opendork-favoritter-v1';
+        var OD_FAV_KEY = 'hugin-favoritter-v1';
         function favLoad() { try { var a = JSON.parse(odLsGet(OD_FAV_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
         function favSave(a) { try { odLsSet(OD_FAV_KEY, JSON.stringify(a.slice(0, 50))); } catch (e) {} }
         function favAddFromOutput() {
@@ -129,7 +129,7 @@
  v9.92: pins gemmes som STABILE REFERENCER (card-id / overskriftens data-key) – ikke DOM-positioner.
  v1-lager (positions-uid'er) var skraevt: appen indsætter dynamisk indhold ved opstart, så indeks forskøv sig
            og gendannelse kunne flytte de forkerte moduler ind i fanen. Nyt lager (v2) starter tomt. */
-        var OD_USER_KEY = 'opendork-usertab-v2';
+        var OD_USER_KEY = 'hugin-usertab-v2';
         var odUserClearTmr = null;
         function odUserData() {
             try { var d = JSON.parse(odLsGet(OD_USER_KEY) || 'null'); if (d && Array.isArray(d.pins)) return d; } catch (e) {}
@@ -375,7 +375,7 @@
             if (typeof odToast === 'function') odToast(odUserDict('user-cleared') || 'Fanen er tømt – modulerne er sendt hjem', 'ok');
         }
         /* v9.95: Fane-sæt – gemte modulkombinationer til Min fane */
-        var OD_USER_PRESETS = 'opendork-usertab-presets-v1';
+        var OD_USER_PRESETS = 'hugin-usertab-presets-v1';
         var odUserPresetDelTmr = null;
         function odUserPresets() {
             try { var p = JSON.parse(odLsGet(OD_USER_PRESETS) || 'null'); if (p && Array.isArray(p.sets)) return p; } catch (e) {}

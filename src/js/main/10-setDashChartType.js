@@ -111,7 +111,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'opendork-dashboard.' + ext;
+            a.download = 'hugin-dashboard.' + ext;
             document.body.appendChild(a);
             a.click();
             setTimeout(() => { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 500);
@@ -174,7 +174,7 @@
             const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'opendork-opsaetning-' + new Date().toISOString().slice(0, 10) + '.json';
+            a.download = 'hugin-opsaetning-' + new Date().toISOString().slice(0, 10) + '.json';
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
         }
@@ -326,7 +326,7 @@
             const blob = new Blob([html], { type: 'text/html' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'opendork-rapport-' + now.toISOString().slice(0, 10) + '.html';
+            a.download = 'hugin-rapport-' + now.toISOString().slice(0, 10) + '.html';
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
         }

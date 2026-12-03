@@ -34,7 +34,7 @@
     var sessions=null;try{sessions=(typeof odGetSessions==='function')?odGetSessions():((safeParse(lsGet('od_sessions_v2'))||{}).data||{})}catch(e){}
     var activeId=null;try{if(typeof OD_ACTIVE_ID!=='undefined'&&typeof odLsGet==='function')activeId=odLsGet(OD_ACTIVE_ID)}catch(e){}
     var notes='';try{var n=document.getElementById('session-notes');if(n)notes=n.value}catch(e){}
-    var pkg={app:'HUGIN Investigation Package',version:1,hugin:(typeof OPENDORK_VERSION!=='undefined'?OPENDORK_VERSION:'9.231'),exportedAt:new Date().toISOString(),link:getLink(),activeSessionId:activeId,sessionNotes:notes,sessions:sessions,odCases:safeParse(lsGet('od-cases')),caseManagement:safeParse(lsGet('hugin_case_management_v1')),entityGraph:safeParse(lsGet('hugin_entity_graph_v1')),dashboard:safeParse(lsGet('opendork-dash-v1'))};
+    var pkg={app:'HUGIN Investigation Package',version:1,hugin:(typeof HUGIN_VERSION!=='undefined'?HUGIN_VERSION:'9.231'),exportedAt:new Date().toISOString(),link:getLink(),activeSessionId:activeId,sessionNotes:notes,sessions:sessions,odCases:safeParse(lsGet('od-cases')),caseManagement:safeParse(lsGet('hugin_case_management_v1')),entityGraph:safeParse(lsGet('hugin_entity_graph_v1')),dashboard:safeParse(lsGet('hugin-dash-v1'))};
     download(pkg,'hugin-undersoegelse-'+new Date().toISOString().slice(0,10)+'.json');
     toast(odCaseI18N('ext-invest-exported', 'Undersøgelsespakke eksporteret'),'success');
   };
@@ -47,7 +47,7 @@
       if(d.odCases)lsSet('od-cases',JSON.stringify(d.odCases));
       if(d.caseManagement)lsSet('hugin_case_management_v1',JSON.stringify(d.caseManagement));
       if(d.entityGraph)lsSet('hugin_entity_graph_v1',JSON.stringify(d.entityGraph));
-      if(d.dashboard)lsSet('opendork-dash-v1',JSON.stringify(d.dashboard));
+      if(d.dashboard)lsSet('hugin-dash-v1',JSON.stringify(d.dashboard));
       if(d.link)lsSet(LINK_KEY,JSON.stringify(d.link));
       if(d.sessionNotes){var n=document.getElementById('session-notes');if(n)n.value=d.sessionNotes}
       toast(odCaseI18N('ext-invest-imported', 'Undersøgelsespakke importeret – genindlæser…'),'success');

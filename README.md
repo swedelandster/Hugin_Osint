@@ -52,7 +52,7 @@ npm run test:static  # fast, no dependencies or browser
 node horus-bump.js Hugin.html 9.493 "dansk changelog" "english" "deutsch" "español" "中文" "русский"
 ```
 
-Updates `<title>`, `<meta name="version">` and `OPENDORK_VERSION`, prepends a changelog entry for all six languages, and verifies JS syntax.
+Updates `<title>`, `<meta name="version">` and `HUGIN_VERSION`, prepends a changelog entry for all six languages, and verifies JS syntax.
 
 ## Structure
 

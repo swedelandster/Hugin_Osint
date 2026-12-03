@@ -8,7 +8,7 @@
             /* v9.354: tjekket koeres nu FOERSTE gang panelet aabnes (ikke ved boot) */
             if (typeof updLast !== 'undefined' && !updLast && !updIsRunning && typeof kørOpdateringstjek === 'function') kørOpdateringstjek();
             var v = document.getElementById('od-foot-ver');
-            if (v && !v.textContent) v.textContent = 'v' + OPENDORK_VERSION;
+            if (v && !v.textContent) v.textContent = 'v' + HUGIN_VERSION;
         }
         function lukOmModal() {
             var m = document.getElementById('od-om-modal');
@@ -27,7 +27,7 @@
             }, 150);
         }
         (function () {
-            var v = document.getElementById('od-foot-ver'); if (v) v.textContent = 'v' + OPENDORK_VERSION;
+            var v = document.getElementById('od-foot-ver'); if (v) v.textContent = 'v' + HUGIN_VERSION;
             /* v9.50d: versionschippet findes ikke laengere - intet at saette op */
         })();
  

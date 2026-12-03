@@ -225,7 +225,7 @@
                 if (src) { try { box.style.setProperty('--od-boot-logo', 'url("' + src + '")'); } catch (e) {} }
                 brand.innerHTML = logoHtml +
                     '<div class="od-bs-meta">HUGIN // OSINT CORE</div>' +
-                    '<div class="od-bs-ver"><span class="obc-dim">' + esc((typeof updT === 'function' ? updT('ver-updating') : 'MODULE INTEGRITY')) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(OPENDORK_VERSION || '')) + '</strong></div>' +
+                    '<div class="od-bs-ver"><span class="obc-dim">' + esc((typeof updT === 'function' ? updT('ver-updating') : 'MODULE INTEGRITY')) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + '</strong></div>' +
                     '<div class="od-bs-badge-wrap"><div class="od-bs-badge"><i></i><span class="od-bs-badge-txt">SCANNING</span></div></div>';
                 box.appendChild(brand);
 
@@ -401,7 +401,7 @@
                 screen.classList.remove('od-loading', 'od-ok', 'od-warn', 'od-bad');
                 screen.classList.add(ok ? 'od-ok' : (warn ? 'od-warn' : 'od-bad'));
                 const verEl = screen.querySelector('.od-bs-ver');
-                if (verEl) verEl.innerHTML = '<span class="obc-dim">' + esc(ok ? 'VERIFIED' : (warn ? 'WARNING' : 'FAILED')) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(OPENDORK_VERSION || '')) + '</strong>';
+                if (verEl) verEl.innerHTML = '<span class="obc-dim">' + esc(ok ? 'VERIFIED' : (warn ? 'WARNING' : 'FAILED')) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + '</strong>';
                 const badge = screen.querySelector('.od-bs-badge-txt');
                 if (badge) badge.textContent = ok ? 'ACCESS GRANTED' : (warn ? 'CHECK WARNINGS' : 'ACCESS DENIED');
                 try { if (window.odRingApply) window.odRingApply(ok || warn ? 100 : 0, true); if (window.odRingLock) window.odRingLock(true); } catch (e) {}
