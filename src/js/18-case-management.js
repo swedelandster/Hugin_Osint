@@ -630,6 +630,27 @@ const I18N_EXT = {"findingType":{"da":"Type","en":"Type","de":"Typ","es":"Tipo",
     if(!arr.length)return '<div class="hc-empty-small">'+esc(tr('noSnapshots'))+'</div>';
     return arr.map(function(s){return '<div class="hc-snapshot-row"><span>'+esc(date(s.createdAt))+'</span><code>'+esc((s.sha256||'').slice(0,20))+'…</code><small>'+esc(String(s.size||0))+' B</small><button type="button" class="hc-mini" onclick="huginSnapshotVerify(\''+esc(s.id)+'\')">'+esc(tr('btnVerify'))+'</button></div>';}).join('');
   }
+  /* v9.501: audit-aktør + GDPR-panel */
+  function governancePanel(c){
+    var rd=retentionDays();
+    var expired=retentionExpired(c);
+    var actor=actorFor(c);
+    return '<div class="hc-int-row"><strong>'+esc(tr('secGovernance'))+':</strong> <span class="hc-int-val"><code>'+esc(actor||tr('actorNone'))+'</code>'+(c.anonymizedAt?' <span class="hc-tag">'+esc(tr('anonBadge'))+'</span>':'')+(expired?' <span class="hc-tag hc-tag-warn">'+esc(tr('retentionExpired'))+'</span>':'')+'</span></div>'
+      +'<div class="hc-int-row hc-int-sub">'
+      +'<input id="hc-actor" maxlength="100" placeholder="'+esc(tr('actorPh'))+'" value="'+esc(getActor())+'">'
+      +'<button type="button" class="hc-mini" onclick="huginActorSet(document.getElementById(\'hc-actor\').value)">'+esc(tr('actorSave'))+'</button>'
+      +'<select id="hc-retention" onchange="huginRetentionSet(this.value)">'
+      +'<option value="0"'+(rd===0?' selected':'')+'>'+esc(tr('retentionOffLbl'))+'</option>'
+      +'<option value="30"'+(rd===30?' selected':'')+'>30 '+esc(tr('days'))+'</option>'
+      +'<option value="90"'+(rd===90?' selected':'')+'>90 '+esc(tr('days'))+'</option>'
+      +'<option value="180"'+(rd===180?' selected':'')+'>180 '+esc(tr('days'))+'</option>'
+      +'<option value="365"'+(rd===365?' selected':'')+'>365 '+esc(tr('days'))+'</option>'
+      +'</select>'
+      +'<button type="button" class="hc-mini" onclick="huginCaseAnonymize()">'+esc(tr('btnAnonymize'))+'</button>'
+      +'<button type="button" class="hc-mini" onclick="huginCasePurge(\''+esc(c.id)+'\')">'+esc(tr('btnPurge'))+'</button>'
+      +'<button type="button" class="hc-mini" onclick="huginRetentionPurge()">'+esc(tr('btnRetentionPurge'))+'</button>'
+      +'</div>';
+  }
  function entryTs(x){
     const parts=[];
     const created=x.createdAt||x.addedAt;
