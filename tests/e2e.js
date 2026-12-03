@@ -114,6 +114,43 @@ const pass = (m) => console.log('ok    ' + m);
       if (window.odRingLock) window.odRingLock(true);
       return out;
     });
+
+    /* 3b. GitHub version register can fetch a newer version and start a download. */
+    const vr = await page.evaluate(async () => {
+      const el = document.getElementById('od-ver-reg-url');
+      el.value = 'http://127.0.0.1:' + location.port + '/__version.json';
+      await window.verRegFetch();
+      const dl = document.getElementById('od-ver-download');
+      const get = document.getElementById('od-ver-get');
+      return {
+        shown: !!dl && getComputedStyle(dl).display !== 'none',
+        ver: dl ? dl.getAttribute('data-ver') : null,
+        href: get ? get.getAttribute('href') : null,
+        status: (document.getElementById('od-ver-reg-status') || {}).textContent || ''
+      };
+    });
+    if (!vr.shown || vr.ver !== '9.500' || !/Hugin\.html/.test(vr.href || '')) fail('version register did not detect the newer build: ' + JSON.stringify(vr));
+    else pass('version register detects newer GitHub build (v' + vr.ver + ')');
+    let dlName = '';
+    try {
+      const [download] = await Promise.all([
+        page.waitForEvent('download', { timeout: 30000 }),
+        page.evaluate(() => { const b = document.getElementById('od-ver-download'); if (b) b.click(); })
+      ]);
+      dlName = download.suggestedFilename();
+    } catch (e) {
+      fail('version download did not start: ' + String(e.message || e).slice(0, 120));
+    }
+    if (dlName && dlName !== 'Hugin-v9.500.html') fail('version download filename was ' + dlName);
+    else if (dlName) pass('version download starts with versioned filename (' + dlName + ')');
+    await page.evaluate(() => {
+      localStorage.removeItem('od-ver-reg-url');
+      localStorage.removeItem('od-ver-reg-cache');
+      localStorage.removeItem('od-ver-reg-checked-at');
+      const el = document.getElementById('od-ver-reg-url');
+      if (el) el.value = el.getAttribute('data-od-default-url') || '';
+    });
+
     /* 4. Diagnostics runs and reports no failing check. */
     const diag = await page.evaluate(async () => {
       if (typeof window.odSysDiagRun !== 'function') return { missing: true };
