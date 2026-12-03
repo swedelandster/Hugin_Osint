@@ -1551,3 +1551,23 @@ body.light-theme .od-pf-risk.high{color:#b91c1c}
 .od-lock-err{min-height:18px;font-size:11.5px;color:#f87171;text-align:left}
 .od-lock .btn{width:100%;margin-top:6px;padding:10px}
 .od-lock .od-lock-warn{font-size:10.5px;color:#fbbf24;margin-top:12px;margin-bottom:0}
+
+/* v9.507: AI agent */
+.ai-agent-settings{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px}
+.ai-agent-settings label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--text-muted);font-weight:600}
+.ai-agent-settings input,.ai-agent-settings select{font-size:12.5px;padding:6px 8px;min-width:150px}
+.ai-agent-settings .ai-agent-check{flex-direction:row;align-items:center;gap:6px;font-size:12px}
+.ai-chat{height:380px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:12px;background:rgba(0,0,0,.18);display:flex;flex-direction:column;gap:10px}
+.ai-msg{display:flex;flex-direction:column;gap:3px;max-width:92%}
+.ai-msg.user{align-self:flex-end;align-items:flex-end}
+.ai-who{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+.ai-bubble{white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.5;padding:9px 12px;border-radius:10px;background:rgba(var(--accent-rgb),.08);border:1px solid rgba(var(--accent-rgb),.2);color:var(--text)}
+.ai-msg.user .ai-bubble{background:rgba(255,255,255,.06);border-color:var(--border)}
+.ai-tool,.ai-tool-res{font-family:var(--mono,monospace);font-size:11.5px;line-height:1.45;padding:7px 10px;border-radius:8px;border:1px dashed rgba(var(--accent-rgb),.3);color:var(--accent);white-space:pre-wrap;word-break:break-word;background:rgba(var(--accent-rgb),.04)}
+.ai-tool-res{color:var(--text-muted);border-style:solid;border-color:var(--border)}
+.ai-compose{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.ai-compose textarea{width:100%;resize:vertical;min-height:64px}
+.ai-compose-actions{display:flex;gap:8px;justify-content:flex-end}
+.ai-status{font-size:12px;color:var(--text-muted);margin-top:8px;min-height:16px}
+.ai-status.err{color:#f87171}.ai-status.warn{color:#fbbf24}.ai-status.ok{color:#4ade80}
+@media(max-width:700px){.ai-chat{height:300px}.ai-agent-settings label{flex:1 1 140px}.ai-agent-settings input,.ai-agent-settings select{min-width:0;width:100%}}

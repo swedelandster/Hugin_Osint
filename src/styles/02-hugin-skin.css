@@ -1,7 +1,7 @@
 
 /* ===== HUGIN CYBER UI v13 ===== */
 :root{--mono:'JetBrains Mono',ui-monospace,'Cascadia Code',Consolas,monospace;--tab:#22d3ee;
- --t-gen:#22d3ee;--t-geo:#60a5fa;--t-tools:#fbbf24;--t-api:#fb7185;--t-dash:#34d399;--t-om:#4ade80;--t-user:#94a3b8;
+ --t-gen:#22d3ee;--t-geo:#60a5fa;--t-tools:#fbbf24;--t-api:#fb7185;--t-dash:#34d399;--t-om:#4ade80;--t-user:#94a3b8;--t-ai:#c084fc;
  --bg:#04070d;--card:#0a101c;--bg-card:#0a101c;--accent:#22d3ee;--accent-rgb:34,211,238;--accent-btn:#0e7490;--accent-btn-hover:#0891b2;
  --text:#e8eef9;--text-muted:#8393ae;--border:rgba(110,150,220,.2);--cy-line:rgba(120,160,220,.15);--ba:62%}
 html{scroll-behavior:smooth}
@@ -83,6 +83,8 @@ body::after{content:"";position:fixed;top:-25%;right:-25%;bottom:-25%;left:-25%;
 .main-tabs li[data-key="tab-bc-id"]::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%275%27%20width%3D%2718%27%20height%3D%2714%27%20rx%3D%272%27/%3E%3Ccircle%20cx%3D%279%27%20cy%3D%2711%27%20r%3D%272%27/%3E%3Cpath%20d%3D%27M5.8%2016c.6-1.5%201.8-2.2%203.2-2.2s2.6.7%203.2%202.2M14.5%2010h3.5M14.5%2014h3.5%27/%3E%3C/svg%3E")}
 .main-tabs li[data-key="tab-api"]::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%278%27%20cy%3D%2715%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M11%2012l9-9M16%207l3%203M14%209l2%202%27/%3E%3C/svg%3E")}
 .main-tabs li[data-key="tab-dash"]::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2020V11M12%2020V4M19%2020v-6%27/%3E%3C/svg%3E")}
+.main-tabs li[data-key="tab-ai"]::before{content:"";width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.main-tabs li[data-key="tab-ai"]::before{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203l1.8%204.7L18.5%209l-4.7%201.8L12%2015.5l-1.8-4.7L5.5%209l4.7-1.3z%27/%3E%3Cpath%20d%3D%27M19%2015l.9%202.3L22%2018l-2.1.9L19%2021l-.9-2.1L16%2018l2.1-.7z%27/%3E%3C/svg%3E")}
 #generator-tab{--tab:var(--t-gen)}
 /* v9.327: Dork-kortenes titler venstrestilles ligesom i de andre kategorier */
 #generator-tab details.card > summary{justify-content:flex-start}
@@ -94,6 +96,7 @@ body::after{content:"";position:fixed;top:-25%;right:-25%;bottom:-25%;left:-25%;
 #dashboard-tab{--tab:var(--t-dash)}
 #om-tab{--tab:var(--t-om)}
 #user-tab{--tab:var(--t-user)}
+#ai-tab{--tab:var(--t-ai)}
 .main-tabs li[data-key="tab-gen"]{--tab:var(--t-gen)}
 .main-tabs li[data-key="tab-geo"]{--tab:var(--t-geo)}
 .main-tabs li[data-key="tab-tools"]{--tab:var(--t-tools)}
@@ -101,6 +104,7 @@ body::after{content:"";position:fixed;top:-25%;right:-25%;bottom:-25%;left:-25%;
 .main-tabs li[data-key="tab-api"]{--tab:var(--t-api)}
 .main-tabs li[data-key="tab-dash"]{--tab:var(--t-dash)}
 #tab-user-li{--tab:var(--t-user)}
+.main-tabs li[data-key="tab-ai"]{--tab:var(--t-ai)}
 
 .workspace{max-width:1480px;padding:26px 24px 46px;position:relative}
 .tab-content.active{animation:cyIn .3s ease}
