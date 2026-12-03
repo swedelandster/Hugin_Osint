@@ -10,6 +10,8 @@ const crypto = require('crypto');
 const ROOT = __dirname;
 const SRC = path.join(ROOT, 'src');
 const OUT = path.join(ROOT, 'Hugin.html');
+const VERSION_FILE = path.join(ROOT, 'hugin-version.json');
+const VERSION_URL = 'https://raw.githubusercontent.com/swedelandster/Hugin_Osint/main/Hugin.html';
 
 function build() {
   const manifest = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8'));
