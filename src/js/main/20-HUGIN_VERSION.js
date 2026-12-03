@@ -53,6 +53,39 @@
         }
         window.odRingApply = odRingApply;
         window.odRingLock = function(v){ odRingLocked = !!v; window.odRingLocked = odRingLocked; if (!v) { odRingLastPct = -1; window.odRingLastPct = -1; } };
+        /* v9.508: HUD-labels paa alle seks sprog */
+        var OD_HUD_I18N = {
+            da: { brand:'HUGIN // OSINT-KERNE', coreLabel:'OSINT-KERNE', coreSub:'MODUL-INTEGRITET', scanning:'SCANNER', verified:'VERIFICERET', warning:'ADVARSEL', failed:'FEJLET', granted:'ADGANG GIVET', checkWarnings:'TJEK ADVARSLER', denied:'ADGANG NÆGTET', nominal:'ALLE SYSTEMER NORMALE', review:'GENNEMSE NØDVENDIG', checkFailed:'TJEK FEJLEDE', complete:'FULDFØRT', completeWarn:'FULDFØRT MED ADVARSLER', completeErr:'FULDFØRT MED FEJL' },
+            en: { brand:'HUGIN // OSINT CORE', coreLabel:'OSINT CORE', coreSub:'MODULE INTEGRITY', scanning:'SCANNING', verified:'VERIFIED', warning:'WARNING', failed:'FAILED', granted:'ACCESS GRANTED', checkWarnings:'CHECK WARNINGS', denied:'ACCESS DENIED', nominal:'ALL SYSTEMS NOMINAL', review:'REVIEW REQUIRED', checkFailed:'CHECK FAILED', complete:'COMPLETE', completeWarn:'COMPLETE WITH WARNINGS', completeErr:'COMPLETE WITH ERRORS' },
+            de: { brand:'HUGIN // OSINT-KERN', coreLabel:'OSINT-KERN', coreSub:'MODULINTEGRITÄT', scanning:'SCANNT', verified:'VERIFIZIERT', warning:'WARNUNG', failed:'FEHLGESCHLAGEN', granted:'ZUGRIFF GEWÄHRT', checkWarnings:'WARNUNGEN PRÜFEN', denied:'ZUGRIFF VERWEIGERT', nominal:'ALLE SYSTEME NOMINAL', review:'PRÜFUNG ERFORDERLICH', checkFailed:'PRÜFUNG FEHLGESCHLAGEN', complete:'ABGESCHLOSSEN', completeWarn:'ABGESCHLOSSEN MIT WARNUNGEN', completeErr:'ABGESCHLOSSEN MIT FEHLERN' },
+            es: { brand:'HUGIN // NÚCLEO OSINT', coreLabel:'NÚCLEO OSINT', coreSub:'INTEGRIDAD DE MÓDULOS', scanning:'ESCANEANDO', verified:'VERIFICADO', warning:'ADVERTENCIA', failed:'FALLIDO', granted:'ACCESO CONCEDIDO', checkWarnings:'REVISAR AVISOS', denied:'ACCESO DENEGADO', nominal:'TODOS LOS SISTEMAS NORMALES', review:'REVISIÓN NECESARIA', checkFailed:'COMPROBACIÓN FALLIDA', complete:'COMPLETADO', completeWarn:'COMPLETADO CON AVISOS', completeErr:'COMPLETADO CON ERRORES' },
+            zh: { brand:'HUGIN // OSINT 核心', coreLabel:'OSINT 核心', coreSub:'模块完整性', scanning:'扫描中', verified:'已验证', warning:'警告', failed:'失败', granted:'访问已授予', checkWarnings:'检查警告', denied:'访问被拒绝', nominal:'所有系统正常', review:'需要复查', checkFailed:'检查失败', complete:'完成', completeWarn:'完成，有警告', completeErr:'完成，有错误' },
+            ru: { brand:'HUGIN // ЯДРО OSINT', coreLabel:'ЯДРО OSINT', coreSub:'ЦЕЛОСТНОСТЬ МОДУЛЕЙ', scanning:'СКАНИРОВАНИЕ', verified:'ПРОВЕРЕНО', warning:'ПРЕДУПРЕЖДЕНИЕ', failed:'ОШИБКА', granted:'ДОСТУП РАЗРЕШЁН', checkWarnings:'ПРОВЕРЬТЕ ПРЕДУПРЕЖДЕНИЯ', denied:'ДОСТУП ЗАПРЕЩЁН', nominal:'ВСЕ СИСТЕМЫ В НОРМЕ', review:'ТРЕБУЕТСЯ ПРОВЕРКА', checkFailed:'ПРОВЕРКА НЕ УДАЛАСЬ', complete:'ЗАВЕРШЕНО', completeWarn:'ЗАВЕРШЕНО С ПРЕДУПРЕЖДЕНИЯМИ', completeErr:'ЗАВЕРШЕНО С ОШИБКАМИ' }
+        };
+        function odHudLang() { try { var l = odLsGet('dork_engine_lang'); if (l) return l; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'da'; }
+        function odHudT() { return OD_HUD_I18N[odHudLang()] || OD_HUD_I18N.en; }
+        function odBootHudTranslate() {
+            var s = document.getElementById('od-bootscreen'); if (!s) return;
+            var d = odHudT();
+            var ok = s.classList.contains('od-ok'), warn = s.classList.contains('od-warn'), bad = s.classList.contains('od-bad');
+            var meta = s.querySelector('.od-bs-meta'); if (meta) meta.textContent = d.brand;
+            var label = s.querySelector('.od-core-label');
+            var sub = s.querySelector('.od-core-sub');
+            var badge = s.querySelector('.od-bs-badge-txt');
+            if (badge) badge.textContent = ok ? d.granted : (warn ? d.checkWarnings : (bad ? d.denied : d.scanning));
+            if (ok || warn || bad) {
+                var verEl = s.querySelector('.od-bs-ver');
+                if (verEl) verEl.innerHTML = '<span class="obc-dim">' + (ok ? d.verified : (warn ? d.warning : d.failed)) + '</span> <span class="od-bs-dot">·</span> <strong>v' + (typeof HUGIN_VERSION !== 'undefined' ? HUGIN_VERSION : '') + '</strong>';
+                if (label) label.textContent = ok ? d.verified : (warn ? d.warning : d.failed);
+                if (sub) sub.textContent = ok ? d.nominal : (warn ? d.review : d.checkFailed);
+                var foot = s.querySelector('.obc-foot-label');
+                if (foot) foot.textContent = ok ? d.complete : (warn ? d.completeWarn : d.completeErr);
+            } else {
+                if (label) label.textContent = d.coreLabel;
+                if (sub) sub.textContent = d.coreSub;
+            }
+        }
+        window.odBootHudTranslate = odBootHudTranslate;
         function odBootCardEl() {
             let screen = document.getElementById('od-bootscreen');
             if (!screen) {
@@ -130,9 +163,9 @@
                 }
                 if (src) { try { box.style.setProperty('--od-boot-logo', 'url("' + src + '")'); } catch (e) {} }
                 brand.innerHTML = logoHtml +
-                    '<div class="od-bs-meta">HUGIN // OSINT CORE</div>' +
-                    '<div class="od-bs-ver"><span class="obc-dim">' + esc((typeof updT === 'function' ? updT('ver-updating') : 'MODULE INTEGRITY')) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + '</strong></div>' +
-                    '<div class="od-bs-badge-wrap"><div class="od-bs-badge"><i></i><span class="od-bs-badge-txt">SCANNING</span></div></div>';
+                    '<div class="od-bs-meta">' + esc(odHudT().brand) + '</div>' +
+                    '<div class="od-bs-ver"><span class="obc-dim">' + esc((typeof updT === 'function' ? updT('ver-updating') : odHudT().coreSub) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + '</strong></div>' +
+                    '<div class="od-bs-badge-wrap"><div class="od-bs-badge"><i></i><span class="od-bs-badge-txt">' + esc(odHudT().scanning) + '</span></div></div>';
                 box.appendChild(brand);
 
                 let ticks = '';
@@ -162,7 +195,7 @@
                     '<div class="od-core-orbit o1"><i></i><i></i><i></i></div>' +
                     '<div class="od-core-orbit o2"><i></i><i></i></div>' +
                     '<div class="od-core-scan"></div>' +
-                    '<div class="od-bs-ring"><span class="od-bs-ring-pct">0<small>%</small></span><span class="od-core-label">OSINT CORE</span><span class="od-core-sub">MODULE INTEGRITY</span></div>' +
+                    '<div class="od-bs-ring"><span class="od-bs-ring-pct">0<small>%</small></span><span class="od-core-label">' + esc(odHudT().coreLabel) + '</span><span class="od-core-sub">' + esc(odHudT().coreSub) + '</span></div>' +
                     '</div>' +
                     '<div class="od-bs-body"></div>';
                 box.appendChild(stage);
@@ -254,7 +287,7 @@
                     clock.textContent = 'SYS ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
                 }
                 const badge = screen.querySelector('.od-bs-badge-txt');
-                if (badge) badge.textContent = 'SCANNING';
+                if (badge) badge.textContent = odHudT().scanning;
             }
             let firstOpen = -1;
             for (let i = 0; i < OD_BOOT_PHASES.length; i++) {
@@ -308,24 +341,24 @@
                 screen.classList.remove('od-loading', 'od-ok', 'od-warn', 'od-bad');
                 screen.classList.add(ok ? 'od-ok' : (warn ? 'od-warn' : 'od-bad'));
                 const verEl = screen.querySelector('.od-bs-ver');
-                if (verEl) verEl.innerHTML = '<span class="obc-dim">' + esc(ok ? 'VERIFIED' : (warn ? 'WARNING' : 'FAILED')) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + '</strong>';
+                if (verEl) verEl.innerHTML = '<span class="obc-dim">' + esc(ok ? odHudT().verified : (warn ? odHudT().warning : odHudT().failed)) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + '</strong>';
                 const badge = screen.querySelector('.od-bs-badge-txt');
-                if (badge) badge.textContent = ok ? 'ACCESS GRANTED' : (warn ? 'CHECK WARNINGS' : 'ACCESS DENIED');
+                if (badge) badge.textContent = ok ? odHudT().granted : (warn ? odHudT().checkWarnings : odHudT().denied);
                 try { if (window.odRingApply) window.odRingApply(ok || warn ? 100 : 0, true); if (window.odRingLock) window.odRingLock(true); } catch (e) {}
                 const fg = screen.querySelector('.od-bs-ring-fg');
                 if (fg) fg.style.strokeDashoffset = '0';
                 const rp = screen.querySelector('.od-bs-ring-pct');
                 if (rp) rp.innerHTML = '100<small>%</small>';
                 const label = screen.querySelector('.od-core-label');
-                if (label) label.textContent = ok ? 'VERIFIED' : (warn ? 'WARNING' : 'FAILED');
+                if (label) label.textContent = ok ? odHudT().verified : (warn ? odHudT().warning : odHudT().failed);
                 const sub = screen.querySelector('.od-core-sub');
-                if (sub) sub.textContent = ok ? 'ALL SYSTEMS NOMINAL' : (warn ? 'REVIEW REQUIRED' : 'CHECK FAILED');
+                if (sub) sub.textContent = ok ? odHudT().nominal : (warn ? odHudT().review : odHudT().checkFailed);
                 const fill = screen.querySelector('.obc-fill');
                 if (fill) fill.style.width = '100%';
                 const pctEl = screen.querySelector('.obc-pct');
                 if (pctEl) pctEl.textContent = '100%';
                 const foot = screen.querySelector('.obc-foot-label');
-                if (foot) foot.textContent = ok ? 'COMPLETE' : (warn ? 'COMPLETE WITH WARNINGS' : 'COMPLETE WITH ERRORS');
+                if (foot) foot.textContent = ok ? odHudT().complete : (warn ? odHudT().completeWarn : odHudT().completeErr);
             }
             const icon = cls === 'obc-ok'
                 ? '<svg class="obc-checksvg" viewBox="0 0 52 52" width="46" height="46" aria-hidden="true"><circle class="obc-c1" cx="26" cy="26" r="23" fill="none" stroke="currentColor" stroke-width="2.5"/><path class="obc-p1" d="M15 27l8 8 15-16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
