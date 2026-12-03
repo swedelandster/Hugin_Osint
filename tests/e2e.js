@@ -134,12 +134,18 @@ const pass = (m) => console.log('ok    ' + m);
         badgeText: badge ? String(badge.textContent || '').trim() : '',
         badgeExpected: expected,
         badgeInLogo: !!(badge && badge.closest && badge.closest('.od-logo-wrap')),
+        badgeInsideFrame: (() => {
+          const logo = document.getElementById('od-logo-img');
+          if (!badge || !logo) return false;
+          const b = badge.getBoundingClientRect(), l = logo.getBoundingClientRect();
+          return b.left >= l.left - 0.5 && b.right <= l.right + 0.5 && b.top >= l.top - 0.5 && b.bottom <= l.bottom + 0.5;
+        })(),
         badgeClick: badge ? String(badge.getAttribute('onclick') || '') : ''
       };
     });
     if (!vr.shown || vr.ver !== '9.500' || !/Hugin\.html/.test(vr.href || '')) fail('version register did not detect the newer build: ' + JSON.stringify(vr));
     else pass('version register detects newer GitHub build (v' + vr.ver + ')');
-    if (!vr.badgeShown || !vr.badgeInLogo) fail('logo version badge is not visible inside the logo frame: ' + JSON.stringify(vr));
+    if (!vr.badgeShown || !vr.badgeInLogo || !vr.badgeInsideFrame) fail('logo version badge is not visible inside the logo frame: ' + JSON.stringify(vr));
     else if (!vr.badgeText || vr.badgeText !== vr.badgeExpected) fail('logo version badge text is not the active-language reminder: ' + JSON.stringify(vr));
     else if (vr.badgeClick.indexOf('odOpenUpdateModule') < 0) fail('logo version badge does not open the update module');
     else pass('logo version badge shows "' + vr.badgeText + '" and opens updates');
