@@ -103,6 +103,11 @@ function splitMain(body) {
 
 function main() {
   const blocks = findBlocks();
+  /* Ryd gamle kildefiler, så forældede dele fra tidligere splits ikke efterlades og forvirrer buildet. */
+  for (const dir of ['styles', 'js', 'vendor']) {
+    const d = path.join(SRC, dir);
+    if (fs.existsSync(d)) fs.rmSync(d, { recursive: true, force: true });
+  }
   const manifest = [];
   let shell = '';
   let pos = 0;
