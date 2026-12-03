@@ -278,6 +278,47 @@ const pass = (m) => console.log('ok    ' + m);
     else if (!vault.wrongPwSafe || !vault.badFileSafe) fail('bad restore input damaged the vault: ' + JSON.stringify(vault));
     else pass('vault: warning, encrypted backup, clean restore, bad input rejected');
 
+    /* 5c. Governance: custody actor, retention expiry, GDPR anonymize + purge. */
+    const gov = await page.evaluate(async () => {
+      const out = {};
+      const f = (id) => document.getElementById(id);
+      const db = () => JSON.parse(localStorage.getItem('hugin_case_management_v1')).cases[0];
+      await window.huginCaseNew();
+      window.huginCaseField('owner', 'Alice');
+      await new Promise((r) => setTimeout(r, 60));
+      f('hc-finding-title').value = 'Gov fund'; f('hc-finding-type').value = 'ip'; f('hc-finding-value').value = '9.9.9.9';
+      f('hc-finding-desc').value = 'personal data';
+      await window.huginFindingAdd();
+      await new Promise((r) => setTimeout(r, 60));
+      out.actorInCustody = (db().custody || []).some((e) => e.actor === 'Alice');
+      out.chainOk = (await window.huginCustodyVerify(db())).ok;
+      window.huginActorSet('Bob');
+      out.actorStored = window.huginActorGet() === 'Bob';
+      window.huginRetentionSet(30);
+      out.retentionDays = window.huginRetentionDays();
+      const st = JSON.parse(localStorage.getItem('hugin_case_management_v1'));
+      st.cases[0].updatedAt = new Date(Date.now() - 40 * 86400000).toISOString();
+      localStorage.setItem('hugin_case_management_v1', JSON.stringify(st));
+      window.huginCaseReload();
+      out.expiredList = window.huginRetentionList().length;
+      window.confirm = () => true;
+      await window.huginCaseAnonymize(db().id);
+      await new Promise((r) => setTimeout(r, 60));
+      const c2 = db();
+      out.anonymized = c2.owner === '' && (c2.findings[0] || {}).description === '' && !!c2.anonymizedAt;
+      out.anonChainOk = (await window.huginCustodyVerify(c2)).ok;
+      await window.huginCasePurge(c2.id);
+      await new Promise((r) => setTimeout(r, 40));
+      out.purged = JSON.parse(localStorage.getItem('hugin_case_management_v1')).cases.length === 0;
+      window.huginRetentionSet(0);
+      return out;
+    });
+    if (!gov.actorInCustody || !gov.chainOk) fail('custody actor missing or chain broken: ' + JSON.stringify(gov));
+    else if (!gov.actorStored || gov.retentionDays !== 30 || gov.expiredList !== 1) fail('actor/retention broken: ' + JSON.stringify(gov));
+    else if (!gov.anonymized || !gov.anonChainOk) fail('GDPR anonymize broken: ' + JSON.stringify(gov));
+    else if (!gov.purged) fail('GDPR purge broken: ' + JSON.stringify(gov));
+    else pass('governance: custody actor, retention, anonymize + purge ok');
+
     /* 6a. Signing key can be exported, and an external fingerprint can be registered. */
     const trust = await page.evaluate(async () => {
       const out = {};
