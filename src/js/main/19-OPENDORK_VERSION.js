@@ -1,4 +1,4 @@
-        const OPENDORK_VERSION = '9.497';
+        const OPENDORK_VERSION = '9.498';
         /* v9.135: foerste gang en ny version aabnes, staar der 'Opdateret' (paa aktuelt sprog) i fanen ved siden af versionsnummeret */
         const OD_OPDATERET_I18N = { da: 'Opdateret', en: 'Updated', de: 'Aktualisiert', es: 'Actualizado', zh: '已更新', ru: 'Обновлено' };
         var OD_NY_VER_I_DRIFT = odLsGet('od-version-seen') !== OPENDORK_VERSION;
