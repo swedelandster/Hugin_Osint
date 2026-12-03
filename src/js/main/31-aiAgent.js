@@ -3,9 +3,13 @@
             'use strict';
             var CFG_KEY = 'od_agent_cfg_v1';
             var PROVIDERS = {
-                deepseek: { label: 'DeepSeek', base: 'https://api.deepseek.com', model: 'deepseek-chat', keyId: 'api-key-deepseek' },
-                openai: { label: 'OpenAI', base: 'https://api.openai.com/v1', model: 'gpt-4o-mini', keyId: 'api-key-openai' },
-                custom: { label: 'Custom', base: 'http://127.0.0.1:11434/v1', model: 'llama3.1', keyId: '' }
+                deepseek: { label: 'DeepSeek', base: 'https://api.deepseek.com', model: 'deepseek-chat', keyId: 'api-key-deepseek', needsKey: true, protocol: 'openai' },
+                openai: { label: 'OpenAI', base: 'https://api.openai.com/v1', model: 'gpt-4o-mini', keyId: 'api-key-openai', needsKey: true, protocol: 'openai' },
+                anthropic: { label: 'Anthropic', base: 'https://api.anthropic.com/v1', model: 'claude-sonnet-4-5', keyId: 'api-key-anthropic', needsKey: true, protocol: 'anthropic' },
+                openrouter: { label: 'OpenRouter', base: 'https://openrouter.ai/api/v1', model: 'openai/gpt-4o-mini', keyId: 'api-key-openrouter', needsKey: true, protocol: 'openai' },
+                groq: { label: 'Groq', base: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile', keyId: 'api-key-groq', needsKey: true, protocol: 'openai' },
+                ollama: { label: 'Ollama (local)', base: 'http://127.0.0.1:11434/v1', model: 'llama3.1', keyId: '', needsKey: false, protocol: 'openai' },
+                custom: { label: 'Custom', base: 'http://127.0.0.1:11434/v1', model: 'llama3.1', keyId: '', needsKey: false, protocol: 'openai' }
             };
             var T = {
                 da: { title: 'AI Agent', hint: 'Agenten kan bygge dorks, oprette sager, tilføje fund og noder i grafen.', provider: 'Udbyder', model: 'Model', endpoint: 'Endpoint', steps: 'Maks. trin', proxy: 'CORS-proxy', proxyWarn: 'Bruger proxy fra API-fanen – Authorization kan blive fjernet.', clear: 'Ryd samtale', send: 'Send', stop: 'Stop', placeholder: 'Skriv en opgave… fx “Byg en dork til PDF-filer på example.com og opret en sag.”', idle: 'Klar.', thinking: 'Tænker…', step: 'Trin', done: 'Færdig.', stopped: 'Stoppet.', error: 'Fejl', noKey: 'Mangler API-nøgle – åbn nøgleboksen under API & Proxy.', you: 'Dig', agent: 'Agent', tool: 'Værktøj', result: 'Resultat', maxSteps: 'Maks. antal trin er nået.' },
@@ -224,24 +228,71 @@
             function systemPrompt() {
                 return 'You are Hugin Agent, an OSINT assistant embedded in the Hugin app. Use the provided tools to build dorks, manage cases, add findings, and edit the entity graph. Prefer tools over describing actions. Never invent tool results. Be concise. When a task is done, summarize what changed.';
             }
-            async function callLLM(p, base, model, key, messages, useProxy) {
-                var url = String(base || '').replace(/\/+$/, '') + '/chat/completions';
-                var proxy = '';
-                try { proxy = ((el('api-proxy-url') || {}).value || '').trim(); } catch (e) { }
-                if (useProxy && proxy) url = proxy + encodeURIComponent(url);
-                var headers = { 'Content-Type': 'application/json' };
-                if (key) headers['Authorization'] = 'Bearer ' + key;
+            function postJSON(url, headers, body) {
                 abortCtl = new AbortController();
                 var tid = setTimeout(function () { try { abortCtl.abort(); } catch (e) { } }, 90000);
-                try {
-                    var res = await fetch(url, { method: 'POST', headers: headers, signal: abortCtl.signal, body: JSON.stringify({ model: model, messages: messages, tools: TOOLS, tool_choice: 'auto', temperature: 0.2 }) });
-                    if (!res.ok) { var body = ''; try { body = await res.text(); } catch (e) { } throw new Error('HTTP ' + res.status + (body ? ' – ' + body.slice(0, 200) : '')); }
-                    var data = await res.json();
-                    if (data && data.error) throw new Error(data.error.message || 'provider error');
-                    var msg = data && data.choices && data.choices[0] && data.choices[0].message;
-                    if (!msg) throw new Error('empty model response');
-                    return msg;
-                } finally { clearTimeout(tid); abortCtl = null; }
+                return fetch(url, { method: 'POST', headers: headers, signal: abortCtl.signal, body: JSON.stringify(body) }).then(function (res) {
+                    if (!res.ok) return res.text().catch(function () { return ''; }).then(function (txt) { throw new Error('HTTP ' + res.status + (txt ? ' – ' + txt.slice(0, 200) : '')); });
+                    return res.json();
+                }).finally(function () { clearTimeout(tid); abortCtl = null; });
+            }
+            function proxyURL(url, useProxy) {
+                var proxy = '';
+                try { proxy = ((el('api-proxy-url') || {}).value || '').trim(); } catch (e) { }
+                return (useProxy && proxy) ? proxy + encodeURIComponent(url) : url;
+            }
+            async function callOpenAI(base, model, key, messages, useProxy) {
+                var url = proxyURL(String(base || '').replace(/\/+$/, '') + '/chat/completions', useProxy);
+                var headers = { 'Content-Type': 'application/json' };
+                if (key) headers['Authorization'] = 'Bearer ' + key;
+                var data = await postJSON(url, headers, { model: model, messages: messages, tools: TOOLS, tool_choice: 'auto', temperature: 0.2 });
+                if (data && data.error) throw new Error(data.error.message || 'provider error');
+                var msg = data && data.choices && data.choices[0] && data.choices[0].message;
+                if (!msg) throw new Error('empty model response');
+                return msg;
+            }
+            function anthropicMessages(messages) {
+                var system = '', out = [], pending = [];
+                function flush() { if (pending.length) { out.push({ role: 'user', content: pending.slice() }); pending = []; } }
+                messages.forEach(function (m) {
+                    if (!m) return;
+                    if (m.role === 'system') { system += (system ? '\n\n' : '') + String(m.content || ''); return; }
+                    if (m.role === 'tool') { pending.push({ type: 'tool_result', tool_use_id: m.tool_call_id, content: String(m.content == null ? '' : m.content) }); return; }
+                    flush();
+                    if (m.role === 'assistant') {
+                        var blocks = [];
+                        if (m.content) blocks.push({ type: 'text', text: String(m.content) });
+                        (m.tool_calls || []).forEach(function (c) {
+                            var input = {};
+                            try { input = JSON.parse((c.function && c.function.arguments) || '{}'); } catch (e) { input = {}; }
+                            blocks.push({ type: 'tool_use', id: c.id, name: c.function && c.function.name, input: input });
+                        });
+                        out.push({ role: 'assistant', content: blocks.length ? blocks : String(m.content || '') });
+                    } else {
+                        out.push({ role: 'user', content: String(m.content == null ? '' : m.content) });
+                    }
+                });
+                flush();
+                return { system: system, messages: out };
+            }
+            async function callAnthropic(base, model, key, messages, useProxy) {
+                var url = proxyURL(String(base || '').replace(/\/+$/, '') + '/messages', useProxy);
+                var headers = { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' };
+                var conv = anthropicMessages(messages);
+                var tools = TOOLS.map(function (t) { return { name: t.function.name, description: t.function.description, input_schema: t.function.parameters }; });
+                var body = { model: model, max_tokens: 1200, messages: conv.messages, tools: tools };
+                if (conv.system) body.system = conv.system;
+                var data = await postJSON(url, headers, body);
+                if (data && data.error) throw new Error(data.error.message || 'provider error');
+                var blocks = (data && data.content) || [];
+                var text = blocks.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('\n');
+                var calls = blocks.filter(function (b) { return b.type === 'tool_use'; }).map(function (b) { return { id: b.id, type: 'function', function: { name: b.name, arguments: JSON.stringify(b.input || {}) } }; });
+                return { role: 'assistant', content: text || null, tool_calls: calls.length ? calls : undefined };
+            }
+            async function callLLM(p, base, model, key, messages, useProxy) {
+                var d = PROVIDERS[p] || PROVIDERS.deepseek;
+                if (d.protocol === 'anthropic') return callAnthropic(base, model, key, messages, useProxy);
+                return callOpenAI(base, model, key, messages, useProxy);
             }
             async function send() {
                 if (running) return;
@@ -259,7 +310,8 @@
                 var tr = t();
                 try {
                     var key = await getKey(p);
-                    if ((p === 'deepseek' || p === 'openai') && !key) throw new Error(tr.noKey);
+                    var _pd = PROVIDERS[p] || {};
+                    if (_pd.needsKey && !key) throw new Error(tr.noKey);
                     for (var step = 0; step < maxSteps; step++) {
                         status(tr.thinking + ' · ' + tr.step + ' ' + (step + 1) + '/' + maxSteps);
                         var msg = await callLLM(p, base, model, key, conversation, useProxy);

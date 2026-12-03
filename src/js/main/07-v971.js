@@ -181,7 +181,7 @@
         window.odFetch = odFetch;
 
         /* ===== v9.63: API-noegler - AES-GCM-krypteret fil, INGEN localStorage ===== */
-        var OD_API_KEY_IDS = ['api-proxy-url','api-key-github','api-key-shodan','api-key-censys','api-key-securitytrails','api-key-fofa','api-key-zoomeye','api-key-leakix','api-key-virustotal','api-key-deepseek','api-key-openai','api-key-googlecse','api-key-googlecse-cx','api-key-brave','api-key-hunter','api-key-hibp','api-key-dehashed','api-key-urlscan','api-key-greynoise','api-key-ipinfo','api-key-visualping','api-visualping-workspace'];
+        var OD_API_KEY_IDS = ['api-proxy-url','api-key-github','api-key-shodan','api-key-censys','api-key-securitytrails','api-key-fofa','api-key-zoomeye','api-key-leakix','api-key-virustotal','api-key-deepseek','api-key-openai','api-key-anthropic','api-key-openrouter','api-key-groq','api-key-googlecse','api-key-googlecse-cx','api-key-brave','api-key-hunter','api-key-hibp','api-key-dehashed','api-key-urlscan','api-key-greynoise','api-key-ipinfo','api-key-visualping','api-visualping-workspace'];
         function odKeysCollect() {
             var o = {};
             OD_API_KEY_IDS.forEach(function (id) { var el = document.getElementById(id); if (el) o[id] = el.value; });
