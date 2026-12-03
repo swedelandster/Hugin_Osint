@@ -12328,7 +12328,13 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
 @keyframes odHudGrid { to { background-position: 46px 46px, 46px 46px; } }
 @keyframes odHudScan { 0% { transform: translateY(0); } 100% { transform: translateY(calc(100vh + 360px)); } }
 .od-bs-globe { display: none !important; }
-#od-bg-globe { opacity: .18; }
+#od-bg-globe { opacity: .34; }
+#od-bg-globe .g-ring { stroke: rgba(34,211,238,.5); }
+#od-bg-globe .g-grid { stroke: rgba(34,211,238,.34); }
+#od-bg-globe .g-net { stroke: rgba(74,222,128,.7); }
+#od-bg-globe .g-net2 { stroke: rgba(34,211,238,.62); }
+#od-bg-globe .g-node { filter: drop-shadow(0 0 6px rgba(74,222,128,1)); }
+#od-bg-globe .g-node.c { filter: drop-shadow(0 0 6px rgba(34,211,238,1)); }
 .od-bs-box {
   position: relative; z-index: 1;
   width: 100vw; height: 100vh; max-width: none;
