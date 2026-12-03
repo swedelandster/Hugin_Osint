@@ -375,33 +375,33 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.503","date":"2026-12-03","t":"Otte nye OSINT-motorer (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) og risiko/motor-metadata under preset-vælgeren – også i preset-pakker."},
     {"v":"9.502","date":"2026-12-03","t":"Fire nye preset-kategorier: Chronolocation & verifikation, Sanktioner & finansiel kriminalitet, Udbud & offentlige indkøb og Dokumentmetadata & billedspor – 27 nye presets (581 i alt), alle oversat på seks sprog."},
-    {"v":"9.501","date":"2026-12-03","t":"Retter boot-loaderen: genopretter sundhedstjek-definitioner (UPD_I18N, odI18nCheck, opdaterings-hjælpere og tilstandsvariabler) der forsvandt under refaktorering, og genindfører automatisk tjek ved opstart, så loaderen viser reel fremdrift 0–100% og lukker med en dom i stedet for at hænge på 0%."},
-    {"v":"9.500","date":"2026-12-03","t":"Ny version-badge inde i logo-rammen: Når GitHub har en nyere Hugin, vises “Ny version tilgængelig”, og et klik åbner opdateringsmodulet."}
+    {"v":"9.501","date":"2026-12-03","t":"Retter boot-loaderen: genopretter sundhedstjek-definitioner (UPD_I18N, odI18nCheck, opdaterings-hjælpere og tilstandsvariabler) der forsvandt under refaktorering, og genindfører automatisk tjek ved opstart, så loaderen viser reel fremdrift 0–100% og lukker med en dom i stedet for at hænge på 0%."}
   ],
   "en": [
+    {"v":"9.503","date":"2026-12-03","t":"Eight new OSINT engines (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) and risk/engine metadata below the preset selector – also in preset packs."},
     {"v":"9.502","date":"2026-12-03","t":"Four new preset categories: Chronolocation & Verification, Sanctions & Financial Crime, Tenders & Public Procurement and Document Metadata & Image Traces – 27 new presets (581 in total), all translated into six languages."},
-    {"v":"9.501","date":"2026-12-03","t":"Fixes the boot loader: restores health-check definitions (UPD_I18N, odI18nCheck, update helpers and state variables) that were lost during refactoring, and reinstates the automatic boot check so the loader shows real 0–100% progress and closes with a verdict instead of hanging at 0%."},
-    {"v":"9.500","date":"2026-12-03","t":"New version badge inside the logo frame: when GitHub has a newer Hugin, “New version available” appears, and clicking opens the update module."}
+    {"v":"9.501","date":"2026-12-03","t":"Fixes the boot loader: restores health-check definitions (UPD_I18N, odI18nCheck, update helpers and state variables) that were lost during refactoring, and reinstates the automatic boot check so the loader shows real 0–100% progress and closes with a verdict instead of hanging at 0%."}
   ],
   "de": [
+    {"v":"9.503","date":"2026-12-03","t":"Acht neue OSINT-Engines (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) und Risiko-/Engine-Metadaten unter der Preset-Auswahl – auch in Preset-Paketen."},
     {"v":"9.502","date":"2026-12-03","t":"Vier neue Preset-Kategorien: Chronolokation & Verifikation, Sanktionen & Finanzkriminalität, Ausschreibungen & öffentliche Beschaffung sowie Dokumentmetadaten & Bildspuren – 27 neue Presets (581 insgesamt), alle in sechs Sprachen übersetzt."},
-    {"v":"9.501","date":"2026-12-03","t":"Behebt den Boot-Loader: stellt die beim Refactoring verlorenen Health-Check-Definitionen wieder her (UPD_I18N, odI18nCheck, Update-Helfer und Zustandsvariablen) und führt den automatischen Startcheck wieder ein, sodass der Loader echten Fortschritt 0–100% zeigt und mit einem Urteil schließt statt bei 0% zu hängen."},
-    {"v":"9.500","date":"2026-12-03","t":"Neue Versionsanzeige im Logo-Rahmen: Wenn GitHub eine neuere Hugin-Version hat, erscheint „Neue Version verfügbar“; ein Klick öffnet das Update-Modul."}
+    {"v":"9.501","date":"2026-12-03","t":"Behebt den Boot-Loader: stellt die beim Refactoring verlorenen Health-Check-Definitionen wieder her (UPD_I18N, odI18nCheck, Update-Helfer und Zustandsvariablen) und führt den automatischen Startcheck wieder ein, sodass der Loader echten Fortschritt 0–100% zeigt und mit einem Urteil schließt statt bei 0% zu hängen."}
   ],
   "es": [
+    {"v":"9.503","date":"2026-12-03","t":"Ocho nuevos motores OSINT (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) y metadatos de riesgo/motor bajo el selector de presets, también en los paquetes."},
     {"v":"9.502","date":"2026-12-03","t":"Cuatro nuevas categorías de presets: Cronolocalización y verificación, Sanciones y delitos financieros, Licitaciones y contratación pública y Metadatos de documentos y rastros de imagen: 27 presets nuevos (581 en total), traducidos a seis idiomas."},
-    {"v":"9.501","date":"2026-12-03","t":"Corrige el cargador de arranque: restaura las definiciones del chequeo de salud (UPD_I18N, odI18nCheck, helpers de actualización y variables de estado) perdidas durante la refactorización, y reintroduce el chequeo automático de arranque para que el cargador muestre progreso real 0–100% y cierre con un veredicto en vez de quedarse en 0%."},
-    {"v":"9.500","date":"2026-12-03","t":"Nuevo indicador de versión dentro del marco del logotipo: cuando GitHub tiene una versión más reciente de Hugin, aparece «Nueva versión disponible» y al hacer clic se abre el módulo de actualización."}
+    {"v":"9.501","date":"2026-12-03","t":"Corrige el cargador de arranque: restaura las definiciones del chequeo de salud (UPD_I18N, odI18nCheck, helpers de actualización y variables de estado) perdidas durante la refactorización, y reintroduce el chequeo automático de arranque para que el cargador muestre progreso real 0–100% y cierre con un veredicto en vez de quedarse en 0%."}
   ],
   "zh": [
+    {"v":"9.503","date":"2026-12-03","t":"八个新的 OSINT 引擎（Bluesky、Mastodon、VirusTotal、OpenSanctions、OpenCorporates、ICIJ Offshore Leaks、CourtListener、SEC EDGAR），以及预设选择器下方的风险/引擎元数据——预设包中也包含。"},
     {"v":"9.502","date":"2026-12-03","t":"四个新的预设类别：时间定位与验证、制裁与金融犯罪、招标与公共采购、文档元数据与图像痕迹——新增 27 个预设（共 581 个），全部支持六种语言。"},
-    {"v":"9.501","date":"2026-12-03","t":"修复启动加载器：恢复重构期间丢失的健康检查定义（UPD_I18N、odI18nCheck、更新辅助函数和状态变量），并重新引入启动自动检查，使加载器显示真实的 0–100% 进度并以结论关闭，而不是卡在 0%。"},
-    {"v":"9.500","date":"2026-12-03","t":"标志框内新增版本提示：当 GitHub 上有更新版 Hugin 时，会显示“新版本可用”，点击即可打开更新模块。"}
+    {"v":"9.501","date":"2026-12-03","t":"修复启动加载器：恢复重构期间丢失的健康检查定义（UPD_I18N、odI18nCheck、更新辅助函数和状态变量），并重新引入启动自动检查，使加载器显示真实的 0–100% 进度并以结论关闭，而不是卡在 0%。"}
   ],
   "ru": [
+    {"v":"9.503","date":"2026-12-03","t":"Восемь новых OSINT-движков (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) и метаданные риска/движка под выбором пресета — также в пакетах пресетов."},
     {"v":"9.502","date":"2026-12-03","t":"Четыре новые категории пресетов: хронолокация и верификация, санкции и финансовые преступления, тендеры и госзакупки, метаданные документов и следы изображений — 27 новых пресетов (всего 581), все переведены на шесть языков."},
-    {"v":"9.501","date":"2026-12-03","t":"Исправлен загрузочный экран: восстановлены утраченные при рефакторинге определения проверки работоспособности (UPD_I18N, odI18nCheck, вспомогательные функции и переменные состояния), и возвращена автоматическая проверка при запуске, чтобы экран показывал реальный прогресс 0–100% и закрывался с вердиктом, а не зависал на 0%."},
-    {"v":"9.500","date":"2026-12-03","t":"Новый индикатор версии внутри рамки логотипа: если на GitHub есть более новая версия Hugin, появляется «Доступна новая версия», а нажатие открывает модуль обновления."}
+    {"v":"9.501","date":"2026-12-03","t":"Исправлен загрузочный экран: восстановлены утраченные при рефакторинге определения проверки работоспособности (UPD_I18N, odI18nCheck, вспомогательные функции и переменные состояния), и возвращена автоматическая проверка при запуске, чтобы экран показывал реальный прогресс 0–100% и закрывался с вердиктом, а не зависал на 0%."}
   ]
 };

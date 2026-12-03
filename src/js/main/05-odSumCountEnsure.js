@@ -158,7 +158,8 @@
             if(!sel||!box) return;
             var opt=sel.options[sel.selectedIndex];
             if(!opt||!opt.value){ box.innerHTML=''; return; }
-            var lang=forcedLang||(document.getElementById('languageSelect')||{}).value||'da';
+            var _stored=(typeof odLsGet==='function')?odLsGet('dork_engine_lang'):'';
+            var lang=forcedLang||_stored||(document.getElementById('languageSelect')||{}).value||'da';
             var t=OD_PM_I18N[lang]||OD_PM_I18N.en;
             var m=odPresetMetaFromOption(opt);
             box.innerHTML='<span class="od-pm-lbl">'+odPmEsc(t.risk)+':</span><span class="od-pm-chip '+m.risk+'">'+odPmEsc(t[m.risk])+'</span>'+
