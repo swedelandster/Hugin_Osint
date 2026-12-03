@@ -15,9 +15,8 @@
             };
             function el(id) { return document.getElementById(id); }
             function lang() {
-                var l = (el('languageSelect') || {}).value || '';
-                if (l) return l;
-                try { return odLsGet('dork_engine_lang') || 'da'; } catch (e) { return 'da'; }
+                try { var stored = odLsGet('dork_engine_lang'); if (stored) return stored; } catch (e) { }
+                return (el('languageSelect') || {}).value || 'da';
             }
             function T() { return PF_I18N[lang()] || PF_I18N.en; }
             function lsGet(k, d) { try { var v = (typeof odLsGet === 'function') ? odLsGet(k) : localStorage.getItem(k); return v || d; } catch (e) { return d; } }
