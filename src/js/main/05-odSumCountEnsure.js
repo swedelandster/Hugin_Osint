@@ -725,7 +725,34 @@
                 case 'serverinfo': setPresetField('dork-inurl','/server-info OR /server-status'); setPresetField('dork-intitle','Apache'); break;
                 case 'api-graphql-introspection': setPresetField('dork-intext','__schema'); break;
                 case 'mil-nato-doc': setPresetField('dork-intext','NATO RESTRICTED'); break;
-                case 'wb-openleaks': setPresetField('dork-site','openleaks.org'); break;
+                case 'wb-openleaks': setPresetField('dork-site','openleaks.org'); break;                case 'chrono-sun': setPresetField('dork-intitle','sun position'); setPresetField('dork-filetype','pdf'); break;
+                case 'chrono-weather': setPresetField('dork-intext','weather archive'); setPresetField('dork-filetype','csv'); break;
+                case 'chrono-tide': setPresetField('dork-intext','tide table'); setPresetField('dork-filetype','pdf'); break;
+                case 'chrono-moon': setPresetField('dork-intext','moon phase'); setPresetField('dork-filetype','pdf'); break;
+                case 'chrono-exif': setPresetField('dork-intext','GPSLatitude'); setPresetField('dork-filetype','txt'); break;
+                case 'chrono-c2pa': setPresetField('dork-intext','c2pa'); setPresetField('dork-filetype','json'); break;
+                case 'chrono-suncalc': setPresetField('dork-intext','suncalc'); break;
+                case 'chrono-verify': setPresetField('dork-intext','Bellingcat'); setPresetField('dork-filetype','pdf'); break;
+                case 'sanc-ofac': setPresetField('dork-intext','Specially Designated Nationals'); break;
+                case 'sanc-opensanctions': setPresetField('dork-intext','OpenSanctions'); break;
+                case 'sanc-offshore': setPresetField('dork-intext','Offshore Leaks'); break;
+                case 'sanc-pep': setPresetField('dork-intext','politically exposed'); setPresetField('dork-filetype','pdf'); break;
+                case 'sanc-beneficial': setPresetField('dork-intext','beneficial owner'); setPresetField('dork-filetype','pdf'); break;
+                case 'sanc-shell': setPresetField('dork-intext','shell company'); setPresetField('dork-filetype','pdf'); break;
+                case 'sanc-edgar': setPresetField('dork-intext','10-K'); setPresetField('dork-filetype','pdf'); break;
+                case 'tender-ted': setPresetField('dork-inurl','ted.europa.eu'); break;
+                case 'tender-udbud': setPresetField('dork-inurl','udbud.dk'); break;
+                case 'tender-sam': setPresetField('dork-inurl','sam.gov'); break;
+                case 'tender-contract': setPresetField('dork-intext','contract award'); setPresetField('dork-filetype','pdf'); break;
+                case 'tender-rfp': setPresetField('dork-intext','request for proposal'); setPresetField('dork-filetype','pdf'); break;
+                case 'tender-award': setPresetField('dork-intitle','award notice'); setPresetField('dork-filetype','pdf'); break;
+                case 'meta-pdf': setPresetField('dork-intext','CreationDate'); setPresetField('dork-filetype','pdf'); break;
+                case 'meta-xmp': setPresetField('dork-intext','photoshop:City'); setPresetField('dork-filetype','xml'); break;
+                case 'meta-gps': setPresetField('dork-intext','GPSLongitude'); setPresetField('dork-filetype','txt'); break;
+                case 'meta-camera': setPresetField('dork-intext','ImageDescription'); setPresetField('dork-filetype','xml'); break;
+                case 'meta-exif': setPresetField('dork-intext','exif'); setPresetField('dork-filetype','json'); break;
+                case 'meta-c2pa': setPresetField('dork-intext','Content Credentials'); setPresetField('dork-filetype','json'); break;
+
             }
             updateDork();
         }
