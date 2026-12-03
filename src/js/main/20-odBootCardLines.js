@@ -225,14 +225,14 @@
                 try { if (window.odRingApply) window.odRingApply(100); } catch (e) {}
                 return;
             }
-            if (!odBootOverlayOn) return;
             const body = odBootCardEl();
             const screen = document.getElementById('od-bootscreen');
             const clamped = Math.max(0, Math.min(100, pct));
             if (screen) {
                 screen.classList.remove('obc-fade', 'od-ok', 'od-warn', 'od-bad');
                 screen.classList.add('obc-on', 'od-loading');
-                if (!odBootShownAt) odBootShownAt = Date.now();
+                odBootOverlayOn = true; window.odBootOverlayOn = true;
+                if (!odBootShownAt) { odBootShownAt = Date.now(); window.odBootShownAt = odBootShownAt; }
             }
             if (screen) {
                 const fg = screen.querySelector('.od-bs-ring-fg');
@@ -271,7 +271,7 @@
             if (!screen || !odBootOverlayOn) return;
             const minShow = 2600;
             const left = minShow - (Date.now() - (odBootShownAt || Date.now()));
-            if (left > 0) { if (!odBootClosePending) { odBootClosePending = true; setTimeout(function(){ odBootClosePending = false; odBootForceClose(); }, left); } return; }
+            if (left > 0) { if (!odBootClosePending) { odBootClosePending = true; window.odBootClosePending = true; setTimeout(function(){ odBootClosePending = false; window.odBootClosePending = false; odBootForceClose(); }, left); } return; }
             const box = screen.querySelector('.od-bs-box');
             screen.classList.add('obc-fade');
             setTimeout(function () {
@@ -279,7 +279,7 @@
                 if (box) { box.onclick = null; box.style.cursor = ''; }
                 const body = screen.querySelector('.od-bs-body');
                 if (body) body.innerHTML = '';
-                odBootOverlayOn = false;
+                odBootOverlayOn = false; window.odBootOverlayOn = false;
             }, 520);
         }
         window.odBootForceClose = odBootForceClose;
@@ -488,7 +488,7 @@
                 return;
             }
             updIsRunning = true;
-            odBootOverlayOn = !fromButton;
+            odBootOverlayOn = !fromButton; window.odBootOverlayOn = odBootOverlayOn;
             try { if (window.odRingLock) window.odRingLock(false); } catch (e) {}
             if (typeof updBadgeSet === 'function') updBadgeSet('run');
             const currentLang = document.getElementById('languageSelect').value;
