@@ -11602,6 +11602,10 @@ body.light-theme .od-pf-risk.low{color:#15803d}
 body.light-theme .od-pf-risk.medium{color:#b45309}
 body.light-theme .od-pf-risk.high{color:#b91c1c}
 @media(max-width:700px){.od-pf-item{grid-template-columns:18px minmax(0,1fr) auto}.od-pf-cat,.od-pf-engine{display:none}}
+
+.engine-btn{position:relative}
+.od-eng-badge{position:absolute;right:4px;bottom:3px;font-size:9px;line-height:1;padding:1px 3px;border-radius:4px;background:rgba(0,0,0,.5);color:#fbbf24;border:1px solid rgba(251,191,36,.55);pointer-events:none;font-family:ui-monospace,monospace}
+.od-eng-badge.link{color:#38bdf8;border-color:rgba(56,189,248,.55)}
 </style>
  <meta name="theme-color" content="#04070d">
  <!-- v9.476: Inter + JetBrains Mono inlinet (latin + cyrillic, SIL OFL) – ingen Google Fonts-kald -->
@@ -13008,6 +13012,9 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
 <button type="button" class="engine-btn cat-osint" data-engine="offshoreleaks" aria-pressed="false" onclick="toggleEngine('offshoreleaks', this)"><svg class="eng-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f87171" d="M6 2h8l4 4v16H6V2Zm7 1.5V7h3.5L13 3.5ZM8 10h8v2H8v-2Zm0 4h8v2H8v-2Z"/></svg>ICIJ Offshore Leaks</button>
 <button type="button" class="engine-btn cat-osint" data-engine="courtlistener" aria-pressed="false" onclick="toggleEngine('courtlistener', this)"><svg class="eng-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f87171" d="M12 2l2 3h4v2h-3l2 4H9l2-4H8V5h4l-2-3Zm-6 12h12v2H6v-2Zm-2 3h16v2H4v-2Z"/></svg>CourtListener</button>
 <button type="button" class="engine-btn cat-reg" data-engine="edgar" aria-pressed="false" onclick="toggleEngine('edgar', this)"><svg class="eng-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#94a3b8" d="M3 10l9-6 9 6H3Zm1 2h16v8H4v-8Zm3 2v4h2v-4H7Zm4 0v4h2v-4h-2Zm4 0v4h2v-4h-2Z"/></svg>SEC EDGAR</button>
+<button type="button" class="engine-btn cat-track" data-engine="copernicus" aria-pressed="false" onclick="toggleEngine('copernicus', this)"><svg class="eng-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fb923c" d="M4 16l8-4 8 4-8 4-8-4Zm2-5l6-3 6 3-6 3-6-3Zm4-4l2-1 2 1-2 1-2-1Z"/></svg>Copernicus Browser</button>
+<button type="button" class="engine-btn cat-track" data-engine="firms" aria-pressed="false" onclick="toggleEngine('firms', this)"><svg class="eng-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fb923c" d="M12 2c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 1-2 0-5 0-7Z"/></svg>NASA FIRMS</button>
+<button type="button" class="engine-btn cat-track" data-engine="overpass" aria-pressed="false" onclick="toggleEngine('overpass', this)"><svg class="eng-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fb923c" d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6 0v12m6-12v12M11 9l2 2-2 2"/></svg>Overpass Turbo</button>
 </div>
  </div>
  <div class="engine-toolbar">
@@ -17178,7 +17185,7 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
         }
         function odSumCountsRefresh(){
           try{ if(typeof odBcRender==='function') odBcRender(); }catch(e){}
-          odSumCountEnsure('od-dork-eng-count','#dork-gen-card > summary',function(){ var n=document.querySelectorAll('#search-engine-list .engine-btn').length; return n||152; });
+          odSumCountEnsure('od-dork-eng-count','#dork-gen-card > summary',function(){ var n=document.querySelectorAll('#search-engine-list .engine-btn').length; return n||155; });
           try{ odPresetCountUpdate(); }catch(e){}
           odSumCountEnsure('od-preset-count','#dork-preset-category',function(){ var sel=document.getElementById('dork-preset-category'); if(!sel) return '39/554'; var c=sel.querySelectorAll('optgroup').length,sub=sel.querySelectorAll('option[value]:not([value=""])').length; return c+'/'+sub; });
           var pcard=document.getElementById('dork-preset-category'); if(pcard){ var ps=pcard.closest('details.card'); if(ps){ var ph=ps.querySelector('summary'); var pb=document.getElementById('od-preset-count'); if(ph&&pb&&pb.parentElement!==ph) ph.appendChild(pb); } }
@@ -20732,7 +20739,10 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
                 opencorporates: `https://opencorporates.com/companies?q=${encoded}`,
                 offshoreleaks: `https://offshoreleaks.icij.org/search?q=${encoded}`,
                 courtlistener: `https://www.courtlistener.com/?q=${encoded}`,
-                edgar: `https://www.sec.gov/edgar/search/#/q=${encoded}`
+                edgar: `https://www.sec.gov/edgar/search/#/q=${encoded}`,
+                copernicus: `https://browser.dataspace.copernicus.eu/`,
+                firms: `https://firms.modaps.eosdis.nasa.gov/map/`,
+                overpass: `https://overpass-turbo.eu/`
             };
             return urls[engine] || '';
         }
@@ -28342,6 +28352,7 @@ function odMD5(str) {
             tryStep('odSortPresets', function(){ odSortPresets(); });
             tryStep('odPresetMetaUpdate', function(){ if(typeof window.odPresetMetaUpdate==='function') window.odPresetMetaUpdate(lang); });
             tryStep('odPresetFinderRender', function(){ if(typeof window.odPresetFinderRender==='function') window.odPresetFinderRender(); });
+            tryStep('odEngBadgePaint', function(){ if(typeof window.odEngBadgePaint==='function') window.odEngBadgePaint(); });
             /* v9.207: versions-register-status foelger sproget (cache gen-anvendes uden nye kald) */
             tryStep('odVerReapply', function(){ var c = null; try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e2) {} if (c) verRegApply(c); });
             const output = document.getElementById('dork-output');
@@ -28744,6 +28755,37 @@ const UPD_I18N = {
             }
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });
             else setTimeout(init, 0);
+        })();
+        /* v9.505: motor-badges - link-only og kraever konto/API-noegle */
+        (function () {
+            'use strict';
+            var LINK_ONLY = ['dnsdumpster','leakcheck','pimeyes','facecheck','search4faces','libraryofleaks','namechk','telemetr','marinetraffic','fleetmon','torproject','ghunt','deepseek','epieos','usersearch','onionsearchengine','tor66','hiddenwiki','insecam','tornodes','copernicus','firms','overpass'];
+            var AUTH = ['shodan','censys','securitytrails','fullhunt','netlas','onyphe','criminalip','intelx','dehashed','hunter','pimeyes','facecheck','search4faces','truecaller'];
+            var T = {
+                da:{link:'Bruger ikke din dork – åbner tjenesten',auth:'Kræver konto/API-nøgle for fuld brug'},
+                en:{link:'Does not use your dork – opens the service',auth:'Requires an account/API key for full use'},
+                de:{link:'Verwendet deinen Dork nicht – öffnet den Dienst',auth:'Vollständige Nutzung erfordert Konto/API-Schlüssel'},
+                es:{link:'No usa tu dork: abre el servicio',auth:'Requiere cuenta/clave API para uso completo'},
+                zh:{link:'不使用你的 dork——仅打开服务',auth:'完整使用需要账户/API 密钥'},
+                ru:{link:'Не использует dork — открывает сервис',auth:'Для полного доступа нужен аккаунт/API-ключ'}
+            };
+            function lang(){ try{ var s=odLsGet('dork_engine_lang'); if(s) return s; }catch(e){} var e=document.getElementById('languageSelect'); return (e&&e.value)||'da'; }
+            function dict(){ return T[lang()]||T.en; }
+            function paint(){
+                var d=dict();
+                document.querySelectorAll('#search-engine-list .engine-btn[data-engine]').forEach(function(b){
+                    var id=b.getAttribute('data-engine');
+                    var old=b.querySelectorAll('.od-eng-badge'); old.forEach(function(x){x.remove();});
+                    if(LINK_ONLY.indexOf(id)>=0){
+                        var s=document.createElement('span'); s.className='od-eng-badge link'; s.textContent='↗'; s.title=d.link; b.appendChild(s);
+                    } else if(AUTH.indexOf(id)>=0){
+                        var a=document.createElement('span'); a.className='od-eng-badge auth'; a.textContent='🔑'; a.title=d.auth; b.appendChild(a);
+                    }
+                });
+            }
+            window.odEngBadgePaint=paint;
+            if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(paint,0); });
+            else setTimeout(paint,0);
         })();
 </script>
 <script id="hugin-ext-v9231">
@@ -31102,6 +31144,30 @@ const UPD_I18N = {
                     "SEC EDGAR：上市公司申报文件（10-K/10-Q 等）。",
                     "SEC EDGAR: отчёты публичных компаний (10-K/10-Q и др.)."
                 ],
+                "eng-copernicus": [
+                    "Copernicus Browser: Sentinel-satellitbilleder – åbner tjenesten; dorken bruges ikke.",
+                    "Copernicus Browser: Sentinel satellite imagery – opens the service; the dork is not used.",
+                    "Copernicus Browser: Sentinel-Satellitenbilder – öffnet den Dienst; der Dork wird nicht verwendet.",
+                    "Copernicus Browser: imágenes Sentinel – abre el servicio; el dork no se usa.",
+                    "Copernicus Browser：Sentinel 卫星影像——打开服务；不使用 dork。",
+                    "Copernicus Browser: снимки Sentinel — открывает сервис; dork не используется."
+                ],
+                "eng-firms": [
+                    "NASA FIRMS: aktive brand- og varmepunkter – åbner kortet; dorken bruges ikke.",
+                    "NASA FIRMS: active fire and heat points – opens the map; the dork is not used.",
+                    "NASA FIRMS: aktive Feuer- und Wärmepunkte – öffnet die Karte; der Dork wird nicht verwendet.",
+                    "NASA FIRMS: focos de incendio y calor – abre el mapa; el dork no se usa.",
+                    "NASA FIRMS：活跃火点与热异常——打开地图；不使用 dork。",
+                    "NASA FIRMS: активные пожары и тепловые точки — открывает карту; dork не используется."
+                ],
+                "eng-overpass": [
+                    "Overpass Turbo: OpenStreetMap-forespørgsler – åbner værktøjet; dorken bruges ikke.",
+                    "Overpass Turbo: OpenStreetMap queries – opens the tool; the dork is not used.",
+                    "Overpass Turbo: OpenStreetMap-Abfragen – öffnet das Tool; der Dork wird nicht verwendet.",
+                    "Overpass Turbo: consultas de OpenStreetMap – abre la herramienta; el dork no se usa.",
+                    "Overpass Turbo：OpenStreetMap 查询——打开工具；不使用 dork。",
+                    "Overpass Turbo: запросы OpenStreetMap — открывает инструмент; dork не используется."
+                ],
                 "vp-tip-title": [
                 "Visualping overvåger ændringer på websites. API-nøgle kræves. Direkte kald fra lokal fil blokeres af CORS – brug egen CORS-proxy under API & Proxy, som videresender Authorization-headeren.",
                 "Visualping monitors website changes. An API key is required. Direct calls from a local file are blocked by CORS - use your own CORS proxy under API & Proxy that forwards the Authorization header.",
@@ -31397,7 +31463,8 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
                 insecam: 'eng-insecam',
                 bluesky: 'eng-bluesky', mastodon: 'eng-mastodon', virustotal: 'eng-virustotal',
                 opensanctions: 'eng-opensanctions', opencorporates: 'eng-opencorporates',
-                offshoreleaks: 'eng-offshoreleaks', courtlistener: 'eng-courtlistener', edgar: 'eng-edgar'
+                offshoreleaks: 'eng-offshoreleaks', courtlistener: 'eng-courtlistener', edgar: 'eng-edgar',
+                copernicus: 'eng-copernicus', firms: 'eng-firms', overpass: 'eng-overpass'
             };
 
             const LANG_INDEX = { da: 0, en: 1, de: 2, es: 3, zh: 4, ru: 5 };

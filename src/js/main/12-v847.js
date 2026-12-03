@@ -194,7 +194,10 @@
                 opencorporates: `https://opencorporates.com/companies?q=${encoded}`,
                 offshoreleaks: `https://offshoreleaks.icij.org/search?q=${encoded}`,
                 courtlistener: `https://www.courtlistener.com/?q=${encoded}`,
-                edgar: `https://www.sec.gov/edgar/search/#/q=${encoded}`
+                edgar: `https://www.sec.gov/edgar/search/#/q=${encoded}`,
+                copernicus: `https://browser.dataspace.copernicus.eu/`,
+                firms: `https://firms.modaps.eosdis.nasa.gov/map/`,
+                overpass: `https://overpass-turbo.eu/`
             };
             return urls[engine] || '';
         }

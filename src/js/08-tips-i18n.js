@@ -2243,6 +2243,30 @@
                     "SEC EDGAR：上市公司申报文件（10-K/10-Q 等）。",
                     "SEC EDGAR: отчёты публичных компаний (10-K/10-Q и др.)."
                 ],
+                "eng-copernicus": [
+                    "Copernicus Browser: Sentinel-satellitbilleder – åbner tjenesten; dorken bruges ikke.",
+                    "Copernicus Browser: Sentinel satellite imagery – opens the service; the dork is not used.",
+                    "Copernicus Browser: Sentinel-Satellitenbilder – öffnet den Dienst; der Dork wird nicht verwendet.",
+                    "Copernicus Browser: imágenes Sentinel – abre el servicio; el dork no se usa.",
+                    "Copernicus Browser：Sentinel 卫星影像——打开服务；不使用 dork。",
+                    "Copernicus Browser: снимки Sentinel — открывает сервис; dork не используется."
+                ],
+                "eng-firms": [
+                    "NASA FIRMS: aktive brand- og varmepunkter – åbner kortet; dorken bruges ikke.",
+                    "NASA FIRMS: active fire and heat points – opens the map; the dork is not used.",
+                    "NASA FIRMS: aktive Feuer- und Wärmepunkte – öffnet die Karte; der Dork wird nicht verwendet.",
+                    "NASA FIRMS: focos de incendio y calor – abre el mapa; el dork no se usa.",
+                    "NASA FIRMS：活跃火点与热异常——打开地图；不使用 dork。",
+                    "NASA FIRMS: активные пожары и тепловые точки — открывает карту; dork не используется."
+                ],
+                "eng-overpass": [
+                    "Overpass Turbo: OpenStreetMap-forespørgsler – åbner værktøjet; dorken bruges ikke.",
+                    "Overpass Turbo: OpenStreetMap queries – opens the tool; the dork is not used.",
+                    "Overpass Turbo: OpenStreetMap-Abfragen – öffnet das Tool; der Dork wird nicht verwendet.",
+                    "Overpass Turbo: consultas de OpenStreetMap – abre la herramienta; el dork no se usa.",
+                    "Overpass Turbo：OpenStreetMap 查询——打开工具；不使用 dork。",
+                    "Overpass Turbo: запросы OpenStreetMap — открывает инструмент; dork не используется."
+                ],
                 "vp-tip-title": [
                 "Visualping overvåger ændringer på websites. API-nøgle kræves. Direkte kald fra lokal fil blokeres af CORS – brug egen CORS-proxy under API & Proxy, som videresender Authorization-headeren.",
                 "Visualping monitors website changes. An API key is required. Direct calls from a local file are blocked by CORS - use your own CORS proxy under API & Proxy that forwards the Authorization header.",
@@ -2538,7 +2562,8 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
                 insecam: 'eng-insecam',
                 bluesky: 'eng-bluesky', mastodon: 'eng-mastodon', virustotal: 'eng-virustotal',
                 opensanctions: 'eng-opensanctions', opencorporates: 'eng-opencorporates',
-                offshoreleaks: 'eng-offshoreleaks', courtlistener: 'eng-courtlistener', edgar: 'eng-edgar'
+                offshoreleaks: 'eng-offshoreleaks', courtlistener: 'eng-courtlistener', edgar: 'eng-edgar',
+                copernicus: 'eng-copernicus', firms: 'eng-firms', overpass: 'eng-overpass'
             };
 
             const LANG_INDEX = { da: 0, en: 1, de: 2, es: 3, zh: 4, ru: 5 };

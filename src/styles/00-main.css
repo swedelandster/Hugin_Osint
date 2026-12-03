@@ -1534,3 +1534,7 @@ body.light-theme .od-pf-risk.low{color:#15803d}
 body.light-theme .od-pf-risk.medium{color:#b45309}
 body.light-theme .od-pf-risk.high{color:#b91c1c}
 @media(max-width:700px){.od-pf-item{grid-template-columns:18px minmax(0,1fr) auto}.od-pf-cat,.od-pf-engine{display:none}}
+
+.engine-btn{position:relative}
+.od-eng-badge{position:absolute;right:4px;bottom:3px;font-size:9px;line-height:1;padding:1px 3px;border-radius:4px;background:rgba(0,0,0,.5);color:#fbbf24;border:1px solid rgba(251,191,36,.55);pointer-events:none;font-family:ui-monospace,monospace}
+.od-eng-badge.link{color:#38bdf8;border-color:rgba(56,189,248,.55)}
