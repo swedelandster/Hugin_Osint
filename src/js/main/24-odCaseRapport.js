@@ -371,57 +371,33 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.501","date":"2026-12-03","t":"Retter boot-loaderen: genopretter sundhedstjek-definitioner (UPD_I18N, odI18nCheck, opdaterings-hjælpere og tilstandsvariabler) der forsvandt under refaktorering, og genindfører automatisk tjek ved opstart, så loaderen viser reel fremdrift 0–100% og lukker med en dom i stedet for at hænge på 0%."},
     {"v":"9.500","date":"2026-12-03","t":"Ny version-badge inde i logo-rammen: Når GitHub har en nyere Hugin, vises “Ny version tilgængelig”, og et klik åbner opdateringsmodulet."},
-    {"v":"9.499","date":"2026-12-03","t":"Tilføjet automatisk versionstjek mod GitHub og direkte download af ny Hugin-fil, så du let kan hente seneste version."},
-    {
-      "v": "9.498",
-      "date": "2026-12-03",
-      "t": "Tilføjede 19 nye dork-presets: mappe-lister, access/error logs, robots/sitemap/security.txt, install-filer, wp-uploads, htaccess, bruger-SQL/CSV, MySQL/ODBC/PostgreSQL/PHP-fejl og Apache/Nginx/IIS-default/server-info. Tilføjede også defensiv GHDB-paritet: webshell-fodspor, upload/install/phpMyAdmin/config-eksponeringer, log/passwd/web.config credentials. Alle tekster på 6 sprog."
-    }
+    {"v":"9.499","date":"2026-12-03","t":"Tilføjet automatisk versionstjek mod GitHub og direkte download af ny Hugin-fil, så du let kan hente seneste version."}
   ],
   "en": [
+    {"v":"9.501","date":"2026-12-03","t":"Fixes the boot loader: restores health-check definitions (UPD_I18N, odI18nCheck, update helpers and state variables) that were lost during refactoring, and reinstates the automatic boot check so the loader shows real 0–100% progress and closes with a verdict instead of hanging at 0%."},
     {"v":"9.500","date":"2026-12-03","t":"New version badge inside the logo frame: when GitHub has a newer Hugin, “New version available” appears, and clicking opens the update module."},
-    {"v":"9.499","date":"2026-12-03","t":"Added automatic version checking against GitHub and direct download of the latest Hugin file, so updates are easy to grab."},
-    {
-      "v": "9.498",
-      "date": "2026-12-03",
-      "t": "Added 19 new dork presets: directory listings, access/error logs, robots/sitemap/security.txt, install files, wp-uploads, htaccess, user SQL/CSV, MySQL/ODBC/PostgreSQL/PHP errors, and Apache/Nginx/IIS default/server-info. Also added defensive GHDB parity: webshell footprints, upload/install/phpMyAdmin/config exposures, log/passwd/web.config credentials. All texts in 6 languages."
-    }
+    {"v":"9.499","date":"2026-12-03","t":"Added automatic version checking against GitHub and direct download of the latest Hugin file, so updates are easy to grab."}
   ],
   "de": [
+    {"v":"9.501","date":"2026-12-03","t":"Behebt den Boot-Loader: stellt die beim Refactoring verlorenen Health-Check-Definitionen wieder her (UPD_I18N, odI18nCheck, Update-Helfer und Zustandsvariablen) und führt den automatischen Startcheck wieder ein, sodass der Loader echten Fortschritt 0–100% zeigt und mit einem Urteil schließt statt bei 0% zu hängen."},
     {"v":"9.500","date":"2026-12-03","t":"Neue Versionsanzeige im Logo-Rahmen: Wenn GitHub eine neuere Hugin-Version hat, erscheint „Neue Version verfügbar“; ein Klick öffnet das Update-Modul."},
-    {"v":"9.499","date":"2026-12-03","t":"Automatische Versionsprüfung über GitHub und direkter Download der neuesten Hugin-Datei hinzugefügt."},
-    {
-      "v": "9.498",
-      "date": "2026-12-03",
-      "t": "19 neue Dork-Presets hinzugefügt: Verzeichnislisten, Access/Error-Logs, robots/sitemap/security.txt, Install-Dateien, wp-uploads, htaccess, Benutzer-SQL/CSV, MySQL/ODBC/PostgreSQL/PHP-Fehler und Apache/Nginx/IIS-Standardseiten/server-info. Außerdem defensive GHDB-Parität: Webshell-Spuren, Upload/Install/phpMyAdmin/Config-Exponierungen, Log/passwd/web.config-Zugangsdaten. Alle Texte in 6 Sprachen."
-    }
+    {"v":"9.499","date":"2026-12-03","t":"Automatische Versionsprüfung über GitHub und direkter Download der neuesten Hugin-Datei hinzugefügt."}
   ],
   "es": [
+    {"v":"9.501","date":"2026-12-03","t":"Corrige el cargador de arranque: restaura las definiciones del chequeo de salud (UPD_I18N, odI18nCheck, helpers de actualización y variables de estado) perdidas durante la refactorización, y reintroduce el chequeo automático de arranque para que el cargador muestre progreso real 0–100% y cierre con un veredicto en vez de quedarse en 0%."},
     {"v":"9.500","date":"2026-12-03","t":"Nuevo indicador de versión dentro del marco del logotipo: cuando GitHub tiene una versión más reciente de Hugin, aparece «Nueva versión disponible» y al hacer clic se abre el módulo de actualización."},
-    {"v":"9.499","date":"2026-12-03","t":"Se añadió la comprobación automática de versiones en GitHub y la descarga directa del archivo más reciente de Hugin."},
-    {
-      "v": "9.498",
-      "date": "2026-12-03",
-      "t": "Se añadieron 19 nuevos presets de dorks: listados de directorios, logs access/error, robots/sitemap/security.txt, archivos install, wp-uploads, htaccess, SQL/CSV de usuarios, errores MySQL/ODBC/PostgreSQL/PHP y páginas predeterminadas/server-info de Apache/Nginx/IIS. También se añadió paridad defensiva GHDB: huellas de webshell, exposiciones upload/install/phpMyAdmin/config, credenciales en logs/passwd/web.config. Todos los textos en 6 idiomas."
-    }
+    {"v":"9.499","date":"2026-12-03","t":"Se añadió la comprobación automática de versiones en GitHub y la descarga directa del archivo más reciente de Hugin."}
   ],
   "zh": [
+    {"v":"9.501","date":"2026-12-03","t":"修复启动加载器：恢复重构期间丢失的健康检查定义（UPD_I18N、odI18nCheck、更新辅助函数和状态变量），并重新引入启动自动检查，使加载器显示真实的 0–100% 进度并以结论关闭，而不是卡在 0%。"},
     {"v":"9.500","date":"2026-12-03","t":"标志框内新增版本提示：当 GitHub 上有更新版 Hugin 时，会显示“新版本可用”，点击即可打开更新模块。"},
-    {"v":"9.499","date":"2026-12-03","t":"新增针对 GitHub 的自动版本检查和最新版 Hugin 文件直接下载，方便获取更新。"},
-    {
-      "v": "9.498",
-      "date": "2026-12-03",
-      "t": "新增 19 个 dork 预设：目录列表、access/error 日志、robots/sitemap/security.txt、安装文件、wp-uploads、htaccess、用户 SQL/CSV、MySQL/ODBC/PostgreSQL/PHP 错误，以及 Apache/Nginx/IIS 默认页面/server-info。还增加了防御性 GHDB 覆盖：webshell 痕迹、上传/安装/phpMyAdmin/配置暴露、日志/passwd/web.config 凭据。全部文本支持 6 种语言。"
-    }
+    {"v":"9.499","date":"2026-12-03","t":"新增针对 GitHub 的自动版本检查和最新版 Hugin 文件直接下载，方便获取更新。"}
   ],
   "ru": [
+    {"v":"9.501","date":"2026-12-03","t":"Исправлен загрузочный экран: восстановлены утраченные при рефакторинге определения проверки работоспособности (UPD_I18N, odI18nCheck, вспомогательные функции и переменные состояния), и возвращена автоматическая проверка при запуске, чтобы экран показывал реальный прогресс 0–100% и закрывался с вердиктом, а не зависал на 0%."},
     {"v":"9.500","date":"2026-12-03","t":"Новый индикатор версии внутри рамки логотипа: если на GitHub есть более новая версия Hugin, появляется «Доступна новая версия», а нажатие открывает модуль обновления."},
-    {"v":"9.499","date":"2026-12-03","t":"Добавлена автоматическая проверка версии на GitHub и прямая загрузка последнего файла Hugin."},
-    {
-      "v": "9.498",
-      "date": "2026-12-03",
-      "t": "Добавлено 19 новых пресетов dork: листинги каталогов, access/error логи, robots/sitemap/security.txt, файлы install, wp-uploads, htaccess, пользовательские SQL/CSV, ошибки MySQL/ODBC/PostgreSQL/PHP и страницы по умолчанию/server-info Apache/Nginx/IIS. Также добавлен оборонительный паритет GHDB: следы webshell, раскрытия upload/install/phpMyAdmin/config, учётные данные в log/passwd/web.config. Все тексты на 6 языках."
-    }
+    {"v":"9.499","date":"2026-12-03","t":"Добавлена автоматическая проверка версии на GitHub и прямая загрузка последнего файла Hugin."}
   ]
 };
