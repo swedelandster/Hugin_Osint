@@ -371,6 +371,7 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.499","date":"2026-12-03","t":"Tilføjet automatisk versionstjek mod GitHub og direkte download af ny Hugin-fil, så du let kan hente seneste version."},
     {
       "v": "9.498",
       "date": "2026-12-03",
@@ -380,14 +381,10 @@
       "v": "9.497",
       "date": "2026-12-03",
       "t": "Nøgleboksen viser nu en tydelig advarsel om, at adgangskoden ikke kan gendannes, før den aktiveres, og tilbyder straks en krypteret backup. Backup kan eksporteres som fil og gendannes på en anden maskine med samme adgangskode; forkert kode eller ugyldig fil afvises uden at ødelægge den eksisterende nøgleboks. Alle tekster på 6 sprog."
-    },
-    {
-      "v": "9.496",
-      "date": "2026-12-03",
-      "t": "Appen er opdelt i vedligeholdelige kildemoduler i src/ (12 CSS-filer, 21 JS-moduler, hovedappen i 26 navngivne dele, vendor-biblioteker separat) med en build-pipeline: npm run build samler Hugin.html byte-identisk, npm run sync trækker den ud igen, og npm test fejler hvis kilder og fil driver fra hinanden. Hugin.html er fortsat én portabel fil der kan åbnes direkte."
     }
   ],
   "en": [
+    {"v":"9.499","date":"2026-12-03","t":"Added automatic version checking against GitHub and direct download of the latest Hugin file, so updates are easy to grab."},
     {
       "v": "9.498",
       "date": "2026-12-03",
@@ -397,14 +394,10 @@
       "v": "9.497",
       "date": "2026-12-03",
       "t": "The vault now shows a clear warning that the password cannot be recovered before enabling, and immediately offers an encrypted backup. The backup can be exported as a file and restored on another machine with the same password; a wrong password or invalid file is rejected without damaging the existing vault. All texts in 6 languages."
-    },
-    {
-      "v": "9.496",
-      "date": "2026-12-03",
-      "t": "The app is split into maintainable source modules in src/ (12 CSS files, 21 JS modules, the main app in 26 named parts, vendor libraries separate) with a build pipeline: npm run build reassembles Hugin.html byte-identically, npm run sync extracts it again, and npm test fails if sources and file drift apart. Hugin.html remains one portable file that opens directly."
     }
   ],
   "de": [
+    {"v":"9.499","date":"2026-12-03","t":"Automatische Versionsprüfung über GitHub und direkter Download der neuesten Hugin-Datei hinzugefügt."},
     {
       "v": "9.498",
       "date": "2026-12-03",
@@ -414,14 +407,10 @@
       "v": "9.497",
       "date": "2026-12-03",
       "t": "Der Vault zeigt vor der Aktivierung eine deutliche Warnung, dass das Passwort nicht wiederhergestellt werden kann, und bietet sofort ein verschlüsseltes Backup an. Das Backup kann als Datei exportiert und mit demselben Passwort auf einem anderen Rechner wiederhergestellt werden; falsches Passwort oder ungültige Datei werden abgelehnt, ohne den bestehenden Vault zu beschädigen. Alle Texte in 6 Sprachen."
-    },
-    {
-      "v": "9.496",
-      "date": "2026-12-03",
-      "t": "Die App ist in wartbare Quellmodule in src/ aufgeteilt (12 CSS-Dateien, 21 JS-Module, die Haupt-App in 26 benannte Teile, Vendor-Bibliotheken separat) mit einer Build-Pipeline: npm run build setzt Hugin.html byte-identisch zusammen, npm run sync extrahiert sie wieder, und npm test schlägt fehl, wenn Quellen und Datei auseinanderlaufen. Hugin.html bleibt eine portable Datei, die sich direkt öffnen lässt."
     }
   ],
   "es": [
+    {"v":"9.499","date":"2026-12-03","t":"Se añadió la comprobación automática de versiones en GitHub y la descarga directa del archivo más reciente de Hugin."},
     {
       "v": "9.498",
       "date": "2026-12-03",
@@ -431,14 +420,10 @@
       "v": "9.497",
       "date": "2026-12-03",
       "t": "El vault ahora muestra un aviso claro de que la contraseña no se puede recuperar antes de activarse, y ofrece de inmediato una copia cifrada. La copia puede exportarse como archivo y restaurarse en otra máquina con la misma contraseña; una contraseña incorrecta o un archivo inválido se rechazan sin dañar el vault existente. Todos los textos en 6 idiomas."
-    },
-    {
-      "v": "9.496",
-      "date": "2026-12-03",
-      "t": "La aplicación se divide en módulos fuente mantenibles en src/ (12 archivos CSS, 21 módulos JS, la aplicación principal en 26 partes con nombre, bibliotecas vendor separadas) con una canalización de build: npm run build reensambla Hugin.html de forma idéntica byte a byte, npm run sync lo extrae de nuevo, y npm test falla si las fuentes y el archivo divergen. Hugin.html sigue siendo un único archivo portable que se abre directamente."
     }
   ],
   "zh": [
+    {"v":"9.499","date":"2026-12-03","t":"新增针对 GitHub 的自动版本检查和最新版 Hugin 文件直接下载，方便获取更新。"},
     {
       "v": "9.498",
       "date": "2026-12-03",
@@ -448,14 +433,10 @@
       "v": "9.497",
       "date": "2026-12-03",
       "t": "保险库启用前现在会明确警告密码无法恢复，并立即提供加密备份。备份可导出为文件，并在另一台机器上用相同密码恢复；错误密码或无效文件会被拒绝，且不会损坏现有保险库。全部文本支持 6 种语言。"
-    },
-    {
-      "v": "9.496",
-      "date": "2026-12-03",
-      "t": "应用已拆分为 src/ 中可维护的源码模块（12 个 CSS 文件、21 个 JS 模块、主应用拆为 26 个命名部分、vendor 库独立），并配有构建流水线：npm run build 逐字节一致地重组 Hugin.html，npm run sync 重新提取，npm test 在源码与文件不一致时失败。Hugin.html 仍是可直接打开的单一便携文件。"
     }
   ],
   "ru": [
+    {"v":"9.499","date":"2026-12-03","t":"Добавлена автоматическая проверка версии на GitHub и прямая загрузка последнего файла Hugin."},
     {
       "v": "9.498",
       "date": "2026-12-03",
@@ -465,79 +446,6 @@
       "v": "9.497",
       "date": "2026-12-03",
       "t": "Хранилище теперь перед включением показывает чёткое предупреждение о невозможности восстановления пароля и сразу предлагает зашифрованную резервную копию. Копию можно экспортировать в файл и восстановить на другой машине с тем же паролем; неверный пароль или некорректный файл отклоняются без повреждения существующего хранилища. Все тексты на 6 языках."
-    },
-    {
-      "v": "9.496",
-      "date": "2026-12-03",
-      "t": "Приложение разделено на поддерживаемые исходные модули в src/ (12 CSS-файлов, 21 JS-модуль, основное приложение на 26 именованных частей, vendor-библиотеки отдельно) с конвейером сборки: npm run build собирает Hugin.html байт-в-байт, npm run sync извлекает его обратно, а npm test завершается ошибкой при расхождении источников и файла. Hugin.html остаётся одним портативным файлом, который открывается напрямую."
     }
   ]
 };
-        const OD_CL_DETAIL = {};
-        function odClCol(str){
-            /* v8.45: [c:#hex]tekst[/c] -> farvet prik + farvet tekst (advarsels-skalaens farver) */
-            return String(str).replace(/\[c:(#[0-9a-fA-F]{6})\]([\s\S]*?)\[\/c\]/g, function(_, hex, txt){
-                return '<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + hex + ';"></i><b style="color:' + hex + ';">' + txt + '</b></span>';
-            });
-        }
-        function odRenderChangelog(){
-            var sel = document.getElementById('languageSelect');
-            var lang = (sel && OD_CHANGELOG[sel.value]) ? sel.value : 'da';
-            var list = OD_CHANGELOG[lang] || OD_CHANGELOG.da;
-            var dict = (sel && translations[sel.value]) || translations.da || {};
-            var box = document.getElementById('od-changelog');
-            if (!box) return;
-            var vnum = function (v) { var m = /v?(\d+)\.(\d+)/.exec(String(v || '')); return m ? (parseInt(m[1], 10) * 100 + parseInt(m[2], 10)) : 0; }; /* v9.206: 'v'-præfiks er nu valgfrit - både '9.205' og 'v9.164' tolkes korrekt */
-            /* v9.218: preview i changelog-listen - foerste 10 ord + '…mere'; den fulde tekst staar i detaljen (Klik for detaljer) */
-            var odClCut = function (t) {
-                var tt = String(t || '').trim().replace(/\s+/g, ' ');
-                var w = tt.split(' ');
-                if (w.length <= 10) return odClCol(tt);
-                return odClCol(w.slice(0, 10).join(' ').replace(/[,.;:…]\s*$/, '')) + ' <span style="font-style:normal;">…' + (dict['chlog-more'] || 'mere') + '</span>';
-            };
-            var item = function (e) {
-                var det = (typeof OD_CL_DETAIL !== 'undefined' && OD_CL_DETAIL[e.v]) || {};
-                var bullets = det[lang] || det.da || det.en || [];
-                var bl = bullets.length ? '<ul style="margin:6px 0 0 0;padding-left:18px;font-size:12.5px;color:var(--text-muted);">' + bullets.map(function (b) { return '<li style="margin:2px 0;">' + odClCol(b) + '</li>'; }).join('') + '</ul>' : '';
-                return '<div class="od-cl-item" style="padding:10px 0 10px 14px;border-bottom:1px solid rgba(148,163,184,.18);border-left:3px solid #4ade80;">'
-                    + '<b style="color:#4ade80;">' + e.v + '</b> <span style="color:var(--text-muted);font-size:11px;">' + odClCut(e.t) + '</span>'
-                    + '<span class="od-cl-arrow" title="Klik for detaljer" style="float:right;color:var(--text-muted);font-size:14px;padding:1px 10px;margin:-2px -10px;cursor:pointer;user-select:none;">&#9656;</span>'
-                    + '<div class="od-cl-detail" style="display:none;"><div style="font-size:13px;margin-top:2px;">' + odClCol(e.t) + '</div>' + bl + '</div></div>';
-            };
-            /* v9.107: listen viser udelukkende de 10 nyeste opdateringer; aeldre versioner samles i arkivet */
-            var sorted = list.slice().sort(function (a, b) { return vnum(b.v) - vnum(a.v); });
-            var recent = sorted.slice(0, 10), arch = sorted.slice(10);
-            var html = recent.map(item).join('');
-            if (arch.length) {
-                html += '<div class="od-cl-archhead" id="od-cl-archhead" style="padding:10px 0 8px 14px;cursor:pointer;color:var(--text-muted);font-size:12.5px;border-bottom:1px solid rgba(148,163,184,.18);" role="button" tabindex="0">&#9656; ' + (dict['chlog-archive'] || 'Arkiv') + ' (' + arch.length + ')</div>'
-                    + '<div id="od-cl-archbox" style="display:none;">' + arch.map(item).join('') + '</div>';
-            }
-            box.innerHTML = html;
-            box.querySelectorAll('.od-cl-arrow').forEach(function (arw) {
-                arw.onclick = function (ev) {
-                    if (ev) ev.stopPropagation();
-                    var it = arw.closest('.od-cl-item');
-                    if (!it) return;
-                    var d = it.querySelector('.od-cl-detail');
-                    var vis = d.style.display === 'none' || !d.style.display;
-                    d.style.display = vis ? 'block' : 'none';
-                    arw.innerHTML = vis ? '&#9662;' : '&#9656;';
-                };
-            });
-            var head = document.getElementById('od-cl-archhead');
-            if (head) {
-                var flip = function () {
-                    var b = document.getElementById('od-cl-archbox');
-                    var vis = b.style.display === 'none' || !b.style.display;
-                    b.style.display = vis ? 'block' : 'none';
-                    head.innerHTML = (vis ? '&#9662; ' : '&#9656; ') + (dict['chlog-archive'] || 'Arkiv') + ' (' + arch.length + ')';
-                };
-                head.onclick = flip;
-                head.onkeydown = function (ev) { if (ev && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); flip(); } };
-            }
-        }
-        /* ===== v9.19: sprog-auto-detektion ved opstart =====
-           1) Browser-/OS-sprog matchet mod de 6 understoettede sprog (da/en/de/es/zh/ru) -> bruges med det samme
-           2) Ingen af de 6 i browseren -> landekode via ipwho.is som sekundaert signal (lande med et af de 6 sprog)
-           3) Ingen match / fejl / offline -> engelsk (sidste default). Manuelt valg vinder altid. */
-        var OD_LANG_CC = { DK: 'da', DE: 'de', AT: 'de', CH: 'de', LI: 'de', ES: 'es', MX: 'es', AR: 'es', CL: 'es', CO: 'es', PE: 'es', RU: 'ru', BY: 'ru', KZ: 'ru', CN: 'zh', TW: 'zh', HK: 'zh', SG: 'zh' };
