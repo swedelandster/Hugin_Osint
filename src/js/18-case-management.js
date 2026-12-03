@@ -77,10 +77,16 @@ const I18N_EXT = {"findingType":{"da":"Type","en":"Type","de":"Typ","es":"Tipo",
     if(Array.isArray(d.cases))return {app:d.app,version:d.version,exportedAt:d.exportedAt,cases:d.cases};
     return {app:d.app,version:d.version,exportedAt:d.exportedAt,case:d.case};
   }
+  /* v9.501: audit-aktør – hvem udfører handlingen (sagsansvarlig eller global aktør) */
+  const ACTORK='hugin_actor_v1';
+  function getActor(){try{return String(localStorage.getItem(ACTORK)||'').trim();}catch(e){return '';}}
+  function actorFor(c){return String((c&&c.owner)||getActor()||'').trim().slice(0,100);}
   async function custodyAdd(c,action,detail){
     c.custody=Array.isArray(c.custody)?c.custody:[];
     var prev=c.custody.length?c.custody[c.custody.length-1].hash:'GENESIS';
+    var actor=actorFor(c);
     var body={seq:c.custody.length+1,ts:stamp(),action:String(action||''),detail:String(detail||'').slice(0,500),prevHash:prev};
+    if(actor)body.actor=actor;
     var hash=await sha256Hex(canon(body));
     c.custody.push(Object.assign({},body,{hash:hash}));
     return hash;
@@ -91,6 +97,7 @@ const I18N_EXT = {"findingType":{"da":"Type","en":"Type","de":"Typ","es":"Tipo",
       var e=arr[i];
       if(e.seq!==i+1||e.prevHash!==prev)return {ok:false,at:i+1,count:arr.length};
       var body={seq:e.seq,ts:e.ts,action:e.action,detail:e.detail,prevHash:e.prevHash};
+      if(e.actor)body.actor=e.actor;
       if(await sha256Hex(canon(body))!==e.hash)return {ok:false,at:i+1,count:arr.length};
       prev=e.hash;
     }
@@ -616,7 +623,7 @@ const I18N_EXT = {"findingType":{"da":"Type","en":"Type","de":"Typ","es":"Tipo",
   function custodyEntries(c){
     var arr=(c.custody||[]).slice().reverse();
     if(!arr.length)return '<div class="hc-empty-small">'+esc(tr('noCustody'))+'</div>';
-    return arr.map(function(e){return '<div class="hc-custody-row"><span class="hc-custody-seq">#'+esc(e.seq)+'</span><span class="hc-custody-act">'+esc(actLabel(e.action))+'</span><small>'+esc(date(e.ts))+' · '+esc(e.detail||'')+'</small><code>'+esc((e.hash||'').slice(0,20))+'…</code></div>';}).join('');
+    return arr.map(function(e){return '<div class="hc-custody-row"><span class="hc-custody-seq">#'+esc(e.seq)+'</span><span class="hc-custody-act">'+esc(actLabel(e.action))+'</span>'+(e.actor?'<span class="hc-custody-actor">'+esc(e.actor)+'</span>':'')+'<small>'+esc(date(e.ts))+' · '+esc(e.detail||'')+'</small><code>'+esc((e.hash||'').slice(0,20))+'…</code></div>';}).join('');
   }
   function snapshotEntries(c){
     var arr=(c.snapshots||[]).slice().reverse();
