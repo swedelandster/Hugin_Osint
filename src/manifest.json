@@ -184,7 +184,8 @@
    "js/main/23-geoLocString.js",
    "js/main/24-odCaseRapport.js",
    "js/main/25-OD_CL_DETAIL.js",
-   "js/main/26-skiftSprog.js"
+   "js/main/26-skiftSprog.js",
+   "js/main/27-v9500-fix.js"
   ]
  },
  {
