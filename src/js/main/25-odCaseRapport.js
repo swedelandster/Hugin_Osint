@@ -375,33 +375,33 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.506","date":"2026-12-03","t":"Baggrundsglobussen er synlig igen: opacity og stregfarver er gendannet, så den roterende wireframe-globus ses bag siderne."},
     {"v":"9.505","date":"2026-12-03","t":"App-lås krypterer sagsdata og historik i browseren, tre nye geospatiale motorer (Copernicus, NASA FIRMS, Overpass Turbo), badges for genvejs-/nøglemotorer og et liveness-værktøj til motor-URL’er."},
-    {"v":"9.504","date":"2026-12-03","t":"Ny preset-søgning med risiko-/motor-filtre, favoritter og senest brugte over preset-vælgeren – den eksisterende kategoriliste er uændret."},
-    {"v":"9.503","date":"2026-12-03","t":"Otte nye OSINT-motorer (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) og risiko/motor-metadata under preset-vælgeren – også i preset-pakker."}
+    {"v":"9.504","date":"2026-12-03","t":"Ny preset-søgning med risiko-/motor-filtre, favoritter og senest brugte over preset-vælgeren – den eksisterende kategoriliste er uændret."}
   ],
   "en": [
+    {"v":"9.506","date":"2026-12-03","t":"The background globe is visible again: opacity and stroke colours restored so the rotating wireframe globe shows behind the pages."},
     {"v":"9.505","date":"2026-12-03","t":"App lock encrypts case data and history in the browser, three new geospatial engines (Copernicus, NASA FIRMS, Overpass Turbo), badges for link-only/key engines, and a liveness tool for engine URLs."},
-    {"v":"9.504","date":"2026-12-03","t":"New preset search with risk/engine filters, favorites and recently used above the preset selector – the existing category list is unchanged."},
-    {"v":"9.503","date":"2026-12-03","t":"Eight new OSINT engines (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) and risk/engine metadata below the preset selector – also in preset packs."}
+    {"v":"9.504","date":"2026-12-03","t":"New preset search with risk/engine filters, favorites and recently used above the preset selector – the existing category list is unchanged."}
   ],
   "de": [
+    {"v":"9.506","date":"2026-12-03","t":"Der Hintergrundglobus ist wieder sichtbar: Deckkraft und Linienfarben wiederhergestellt, sodass der rotierende Wireframe-Globus hinter den Seiten erscheint."},
     {"v":"9.505","date":"2026-12-03","t":"App-Sperre verschlüsselt Falldaten und Verlauf im Browser, drei neue Geospatial-Engines (Copernicus, NASA FIRMS, Overpass Turbo), Badges für Link-/Schlüssel-Engines und ein Liveness-Tool für Engine-URLs."},
-    {"v":"9.504","date":"2026-12-03","t":"Neue Preset-Suche mit Risiko-/Engine-Filtern, Favoriten und Zuletzt-verwendet über der Preset-Auswahl – die Kategorieliste bleibt unverändert."},
-    {"v":"9.503","date":"2026-12-03","t":"Acht neue OSINT-Engines (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) und Risiko-/Engine-Metadaten unter der Preset-Auswahl – auch in Preset-Paketen."}
+    {"v":"9.504","date":"2026-12-03","t":"Neue Preset-Suche mit Risiko-/Engine-Filtern, Favoriten und Zuletzt-verwendet über der Preset-Auswahl – die Kategorieliste bleibt unverändert."}
   ],
   "es": [
+    {"v":"9.506","date":"2026-12-03","t":"El globo de fondo vuelve a ser visible: se restauraron la opacidad y los colores de línea para que el globo de wireframe gire detrás de las páginas."},
     {"v":"9.505","date":"2026-12-03","t":"El bloqueo de la app cifra los datos del caso y el historial en el navegador, tres motores geoespaciales nuevos (Copernicus, NASA FIRMS, Overpass Turbo), insignias de enlace/clave y una herramienta de comprobación de URL de motores."},
-    {"v":"9.504","date":"2026-12-03","t":"Nueva búsqueda de presets con filtros de riesgo/motor, favoritos y usados recientemente sobre el selector; la lista de categorías no cambia."},
-    {"v":"9.503","date":"2026-12-03","t":"Ocho nuevos motores OSINT (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) y metadatos de riesgo/motor bajo el selector de presets, también en los paquetes."}
+    {"v":"9.504","date":"2026-12-03","t":"Nueva búsqueda de presets con filtros de riesgo/motor, favoritos y usados recientemente sobre el selector; la lista de categorías no cambia."}
   ],
   "zh": [
+    {"v":"9.506","date":"2026-12-03","t":"背景地球重新可见：恢复了不透明度和线条颜色，旋转的线框地球再次显示在页面后方。"},
     {"v":"9.505","date":"2026-12-03","t":"应用锁在浏览器中加密案件数据与历史，新增三个地理空间引擎（Copernicus、NASA FIRMS、Overpass Turbo），加入链接/密钥徽标，并提供引擎 URL 检测工具。"},
-    {"v":"9.504","date":"2026-12-03","t":"在预设选择器上方新增预设搜索，支持风险/引擎筛选、收藏和最近使用——原类别列表保持不变。"},
-    {"v":"9.503","date":"2026-12-03","t":"八个新的 OSINT 引擎（Bluesky、Mastodon、VirusTotal、OpenSanctions、OpenCorporates、ICIJ Offshore Leaks、CourtListener、SEC EDGAR），以及预设选择器下方的风险/引擎元数据——预设包中也包含。"}
+    {"v":"9.504","date":"2026-12-03","t":"在预设选择器上方新增预设搜索，支持风险/引擎筛选、收藏和最近使用——原类别列表保持不变。"}
   ],
   "ru": [
+    {"v":"9.506","date":"2026-12-03","t":"Фоновый глобус снова виден: восстановлены прозрачность и цвета линий, вращающийся каркасный глобус отображается за страницами."},
     {"v":"9.505","date":"2026-12-03","t":"Блокировка приложения шифрует данные дел и историю в браузере, добавлены три геопространственных движка (Copernicus, NASA FIRMS, Overpass Turbo), значки ссылок/ключей и инструмент проверки URL движков."},
-    {"v":"9.504","date":"2026-12-03","t":"Новый поиск пресетов с фильтрами риска/движка, избранным и недавними над выбором пресета — список категорий не изменён."},
-    {"v":"9.503","date":"2026-12-03","t":"Восемь новых OSINT-движков (Bluesky, Mastodon, VirusTotal, OpenSanctions, OpenCorporates, ICIJ Offshore Leaks, CourtListener, SEC EDGAR) и метаданные риска/движка под выбором пресета — также в пакетах пресетов."}
+    {"v":"9.504","date":"2026-12-03","t":"Новый поиск пресетов с фильтрами риска/движка, избранным и недавними над выбором пресета — список категорий не изменён."}
   ]
 };
