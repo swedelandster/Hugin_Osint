@@ -14878,12 +14878,17 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
  <input type="file" id="od-cfg-import" accept=".json,application/json" style="display:none" onchange="importerOpsaetning(this)">
  <span id="upd-version" class="engine-selection-status" style="align-self:center;"></span>
  </div>
- <!-- v9.207: versions-register - samme moenster som AI-registeret -->
- <div style="margin-top:10px;">
- <input type="url" id="od-ver-reg-url" data-placeholder-key="ver-reg-ph" placeholder="https://raw.githubusercontent.com/hugin-osint/hugin/main/hugin-version.json" data-od-default-url="https://raw.githubusercontent.com/hugin-osint/hugin/main/hugin-version.json" style="width:100%;margin:4px 0;">
- <button type="button" class="btn btn-secondary btn-sm" onclick="verRegFetch()" data-key="ver-reg-btn">&#128260; Tjek efter ny Hugin</button>
- <a id="od-ver-get" class="btn btn-primary btn-sm" style="display:none;margin-left:8px;" target="_blank" rel="noopener" data-key="ver-get-btn">&#11015;&#65039; Hent seneste Hugin</a>
- <span id="od-ver-reg-status" style="font-size:12px;color:var(--text-muted);margin-left:8px;"></span>
+ <!-- v9.207 + v9.499: versions-register mod GitHub - tjek + direkte download -->
+ <div style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+ <input type="url" id="od-ver-reg-url" data-placeholder-key="ver-reg-ph" placeholder="https://raw.githubusercontent.com/swedelandster/Hugin_Osint/main/hugin-version.json" data-od-default-url="https://raw.githubusercontent.com/swedelandster/Hugin_Osint/main/hugin-version.json" style="flex:1 1 320px;min-width:220px;margin:4px 0;">
+ <button type="button" class="btn btn-secondary btn-sm" onclick="verRegFetch()" title="GitHub">
+ <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px;margin-right:6px;"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span data-key="ver-reg-btn">Tjek efter ny Hugin</span>
+ </button>
+ <button type="button" id="od-ver-download" class="btn btn-primary btn-sm" style="display:none;" onclick="verRegDownload()">
+ <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px;margin-right:6px;"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg><span data-key="ver-dl-btn">Hent seneste Hugin</span>
+ </button>
+ <a id="od-ver-get" class="btn btn-secondary btn-sm" style="display:none;" target="_blank" rel="noopener"><span data-key="ver-open-btn">📂 Åbn fil</span></a>
+ <span id="od-ver-reg-status" style="font-size:12px;color:var(--text-muted);flex:1 1 240px;"></span>
  </div>
  <div id="upd-progress-wrap" style="display:none;height:8px;background:rgba(148,163,184,.25);border-radius:99px;overflow:hidden;margin:10px 0;">
  <div id="upd-progress" style="width:0%;height:100%;background:linear-gradient(90deg,#3b82f6,#22c55e);border-radius:99px;transition:width .4s ease;"></div>
@@ -21692,8 +21697,8 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
         }
         window.aiRegFetch = aiRegFetch;
 
-        /* v9.207: versions-register - tjek om en nyere Hugin-fil findes (samme moenster som AI-registeret).
-           JSON-format: { "v": "9.208", "url": "https://.../hugin.html", "note": "valgfri" } */
+        /* v9.207 + v9.499: versions-register mod GitHub.
+           JSON-format: { "v": "9.499", "url": "https://.../Hugin.html", "note": "valgfri" } */
         function verRegValid(j) {
             return (j && typeof j === 'object' && typeof j.v === 'string' && /^v?\d+\.\d+$/.test(j.v) &&
                     typeof j.url === 'string' && /^https?:\/\//i.test(j.url))
@@ -21703,19 +21708,36 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
         window.verRegValid = verRegValid;
         function verNum(v) { var m = /v?(\d+)\.(\d+)/.exec(String(v || '')); return m ? (parseInt(m[1], 10) * 100 + parseInt(m[2], 10)) : 0; }
         window.verNum = verNum;
+        function verRegIsNewer(v) { return verNum(v) > verNum('v' + String(HUGIN_VERSION)); }
+        function verRegTarget(u, fresh) {
+            var target = String(u || '');
+            if (fresh) target += (target.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now();
+            var pu = document.getElementById('api-proxy-url');
+            var px = pu ? String(pu.value || '').trim() : '';
+            return px ? px + encodeURIComponent(target) : target;
+        }
+        function verRegDict() {
+            var L = (document.getElementById('languageSelect') || {}).value || 'da';
+            return (typeof translations !== 'undefined' && (translations[L] || translations.en)) || {};
+        }
         function verRegApply(j) {
             var st = document.getElementById('od-ver-reg-status');
             var get = document.getElementById('od-ver-get');
-            var L = (document.getElementById('languageSelect') || {}).value || 'en';
-            var dict = translations[L] || translations['en'];
-            var ny = verNum(j.v), cur = verNum('v' + HUGIN_VERSION);
+            var dl = document.getElementById('od-ver-download');
+            var dict = verRegDict();
+            var ny = verRegIsNewer(j.v);
+            if (dl) {
+                dl.style.display = ny ? 'inline-flex' : 'none';
+                if (ny) { dl.setAttribute('data-url', j.url); dl.setAttribute('data-ver', j.v); }
+            }
             if (get) {
-                if (ny > cur) { get.style.display = 'inline-block'; get.setAttribute('href', j.url); }
-                else { get.style.display = 'none'; }
+                get.style.display = ny ? 'inline-flex' : 'none';
+                if (ny) { get.setAttribute('href', j.url); get.setAttribute('title', j.url); }
             }
             if (st) {
-                if (ny > cur) st.textContent = ' ' + String(dict['ver-new-avail'] || '').replace('%v', String(j.v).replace(/^v/, '')) + (j.note ? ' \u00b7 ' + j.note : '');
-                else st.textContent = '\u2705 ' + (dict['ver-up-to-date'] || '');
+                st.textContent = ny
+                    ? (' ' + String(dict['ver-new-avail'] || '').replace('%v', String(j.v).replace(/^v/, '')) + (j.note ? ' · ' + j.note : ''))
+                    : String(dict['ver-up-to-date'] || '');
             }
         }
         window.verRegApply = verRegApply;
@@ -21723,39 +21745,75 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
             var st = document.getElementById('od-ver-reg-status');
             var uEl = document.getElementById('od-ver-reg-url');
             var u = uEl ? String(uEl.value || '').trim() : '';
-            var L = (document.getElementById('languageSelect') || {}).value || 'en';
-            var dict = translations[L] || translations['en'];
+            var dict = verRegDict();
             var status = function (t) { if (st) st.textContent = t; };
             if (!/^https?:\/\//i.test(u)) { status(dict['ver-reg-no-url'] || ''); return; }
             odLsSet('od-ver-reg-url', u);
-            status('\u23f3');
-            var pu = document.getElementById('api-proxy-url');
-            var px = pu ? String(pu.value || '').trim() : '';
-            var target = px ? px + encodeURIComponent(u) : u;
+            status(dict['ver-checking'] || '');
             try {
-                var resp = await odFetch(target);
+                var resp = await odFetch(verRegTarget(u, true), { cache: 'no-store' });
                 if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                var j = await resp.json();
-                var v = verRegValid(j);
+                var v = verRegValid(await resp.json());
                 if (!v) throw new Error('format');
                 odLsSet('od-ver-reg-cache', JSON.stringify(v));
+                odLsSet('od-ver-reg-checked-at', String(Date.now()));
                 verRegApply(v);
             } catch (e) {
                 status(dict['ver-reg-err'] || '');
             }
         }
         window.verRegFetch = verRegFetch;
-        /* v9.207: genskab URL + cache-status ved boot (som odAiRender) */
-        (function () {
-            var uEl = document.getElementById('od-ver-reg-url');
-            if (uEl && !uEl.value) {
-                var saved = odLsGet('od-ver-reg-url');
-                if (saved) uEl.value = saved;
-                else if (uEl.getAttribute('data-od-default-url')) uEl.value = uEl.getAttribute('data-od-default-url');
-            }
+        async function verRegDownload() {
+            var st = document.getElementById('od-ver-reg-status');
+            var dict = verRegDict();
+            var status = function (t) { if (st) st.textContent = t; };
             var c = null;
             try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e) {}
-            if (c) verRegApply(c);
+            if (!c) {
+                await verRegFetch();
+                try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e2) {}
+            }
+            if (!c) { status(dict['ver-reg-err'] || ''); return; }
+            if (!verRegIsNewer(c.v)) { status(dict['ver-up-to-date'] || ''); return; }
+            status(dict['ver-dl-wait'] || '');
+            try {
+                var resp = await odFetch(verRegTarget(c.url, false));
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                var blob = await resp.blob();
+                if (blob.size < 10000) throw new Error('too small');
+                var head = await blob.slice(0, 2048).text();
+                if (!/<(!doctype html|html)/i.test(head)) throw new Error('format');
+                var name = 'Hugin-v' + String(c.v).replace(/^v/, '') + '.html';
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url; a.download = name; a.style.display = 'none';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+                status(String(dict['ver-dl-ok'] || '').replace('%f', name));
+            } catch (e) {
+                status(dict['ver-dl-err'] || dict['ver-reg-err'] || '');
+            }
+        }
+        window.verRegDownload = verRegDownload;
+        /* genskab URL + cache-status ved boot; auto-tjek kun mod standard-GitHub-URL, max hver 6. time */
+        (function () {
+            var uEl = document.getElementById('od-ver-reg-url');
+            var def = uEl ? String(uEl.getAttribute('data-od-default-url') || '') : '';
+            var saved = odLsGet('od-ver-reg-url');
+            if (saved && /hugin-osint\/hugin/i.test(saved)) { saved = ''; odLsSet('od-ver-reg-url', ''); }
+            if (uEl && !uEl.value) uEl.value = saved || def;
+            var c = null;
+            try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e) {}
+            setTimeout(function () { if (c) verRegApply(c); }, 0);
+            setTimeout(function () {
+                try {
+                    var u = uEl ? String(uEl.value || '').trim() : '';
+                    if (!def || u !== def) return;
+                    var last = Number(odLsGet('od-ver-reg-checked-at') || 0);
+                    if (Date.now() - last < 6 * 60 * 60 * 1000) return;
+                    verRegFetch();
+                } catch (e2) {}
+            }, 1800);
         })();
         odAiRender();
 
@@ -27015,6 +27073,12 @@ function odMD5(str) {
 "ver-up-to-date":{"da": "du har den nyeste version", "en": "you have the latest version", "de": "du hast die neueste Version", "es": "tienes la versión más reciente", "zh": "你使用的是最新版本", "ru": "у вас последняя версия"},
 "ver-reg-no-url":{"da": "indtast en register-URL (https://…) – fx JSON med {\"v\":\"9.208\",\"url\":\"https://…/hugin.html\"}", "en": "enter a register URL (https://…) – e.g. JSON with {\"v\":\"9.208\",\"url\":\"https://…/hugin.html\"}", "de": "Register-URL eingeben (https://…) – z. B. JSON mit {\"v\":\"9.208\",\"url\":\"https://…/hugin.html\"}", "es": "introduce una URL de registro (https://…), p. ej. JSON con {\"v\":\"9.208\",\"url\":\"https://…/hugin.html\"}", "zh": "请输入注册表 URL（https://…），例如含 {\"v\":\"9.208\",\"url\":\"https://…/hugin.html\"} 的 JSON", "ru": "укажите URL реестра (https://…), напр. JSON с {\"v\":\"9.208\",\"url\":\"https://…/hugin.html\"}"},
 "ver-reg-err":{"da": "kunne ikke hente eller tolke registeret", "en": "could not fetch or parse the register", "de": "Register konnte nicht geladen oder gelesen werden", "es": "no se pudo obtener o interpretar el registro", "zh": "无法获取或解析注册表", "ru": "не удалось получить или разобрать реестр"},
+"ver-checking":{"da": "Tjekker GitHub…", "en": "Checking GitHub…", "de": "GitHub wird geprüft…", "es": "Comprobando GitHub…", "zh": "正在检查 GitHub…", "ru": "Проверка GitHub…"},
+"ver-dl-btn":{"da": "Hent seneste Hugin", "en": "Get latest Hugin", "de": "Neuesten Hugin laden", "es": "Descargar Hugin más reciente", "zh": "获取最新版 Hugin", "ru": "Скачать последнюю версию Hugin"},
+"ver-open-btn":{"da": "📂 Åbn fil", "en": "📂 Open file", "de": "📂 Datei öffnen", "es": "📂 Abrir archivo", "zh": "📂 打开文件", "ru": "📂 Открыть файл"},
+"ver-dl-wait":{"da": "Henter fil…", "en": "Downloading file…", "de": "Datei wird geladen…", "es": "Descargando archivo…", "zh": "正在下载文件…", "ru": "Загрузка файла…"},
+"ver-dl-ok":{"da": "Download startet – gem filen som %f", "en": "Download started – save the file as %f", "de": "Download gestartet – Datei als %f speichern", "es": "Descarga iniciada – guarda el archivo como %f", "zh": "已开始下载 – 请将文件保存为 %f", "ru": "Загрузка началась – сохраните файл как %f"},
+"ver-dl-err":{"da": "Kunne ikke hente filen fra GitHub", "en": "Could not download the file from GitHub", "de": "Datei konnte nicht von GitHub geladen werden", "es": "No se pudo descargar el archivo de GitHub", "zh": "无法从 GitHub 下载文件", "ru": "Не удалось скачать файл с GitHub"},
 "grp-vuln":{"da": "Sårbarheder & CVE/PoC", "en": "Vulnerabilities & CVE/PoC", "de": "Schwachstellen & CVE/PoC", "es": "Vulnerabilidades y CVE/PoC", "zh": "漏洞与 CVE/PoC", "ru": "Уязвимости и CVE/PoC"},
 "grp-code":{"da": "Kodehosting & Gists", "en": "Code hosting & gists", "de": "Code-Hosting & Gists", "es": "Alojamiento de código y gists", "zh": "代码托管与 Gist", "ru": "Хостинг кода и Gist"},
 "grp-paste":{"da": "Paste & midlertidig tekst", "en": "Paste & temporary text", "de": "Paste & temporärer Text", "es": "Paste y texto temporal", "zh": "Paste 与临时文本", "ru": "Paste и временный текст"},

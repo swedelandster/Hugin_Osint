@@ -127,8 +127,8 @@
         }
         window.aiRegFetch = aiRegFetch;
 
-        /* v9.207: versions-register - tjek om en nyere Hugin-fil findes (samme moenster som AI-registeret).
-           JSON-format: { "v": "9.208", "url": "https://.../hugin.html", "note": "valgfri" } */
+        /* v9.207 + v9.499: versions-register mod GitHub.
+           JSON-format: { "v": "9.499", "url": "https://.../Hugin.html", "note": "valgfri" } */
         function verRegValid(j) {
             return (j && typeof j === 'object' && typeof j.v === 'string' && /^v?\d+\.\d+$/.test(j.v) &&
                     typeof j.url === 'string' && /^https?:\/\//i.test(j.url))
@@ -138,19 +138,36 @@
         window.verRegValid = verRegValid;
         function verNum(v) { var m = /v?(\d+)\.(\d+)/.exec(String(v || '')); return m ? (parseInt(m[1], 10) * 100 + parseInt(m[2], 10)) : 0; }
         window.verNum = verNum;
+        function verRegIsNewer(v) { return verNum(v) > verNum('v' + String(HUGIN_VERSION)); }
+        function verRegTarget(u, fresh) {
+            var target = String(u || '');
+            if (fresh) target += (target.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now();
+            var pu = document.getElementById('api-proxy-url');
+            var px = pu ? String(pu.value || '').trim() : '';
+            return px ? px + encodeURIComponent(target) : target;
+        }
+        function verRegDict() {
+            var L = (document.getElementById('languageSelect') || {}).value || 'da';
+            return (typeof translations !== 'undefined' && (translations[L] || translations.en)) || {};
+        }
         function verRegApply(j) {
             var st = document.getElementById('od-ver-reg-status');
             var get = document.getElementById('od-ver-get');
-            var L = (document.getElementById('languageSelect') || {}).value || 'en';
-            var dict = translations[L] || translations['en'];
-            var ny = verNum(j.v), cur = verNum('v' + HUGIN_VERSION);
+            var dl = document.getElementById('od-ver-download');
+            var dict = verRegDict();
+            var ny = verRegIsNewer(j.v);
+            if (dl) {
+                dl.style.display = ny ? 'inline-flex' : 'none';
+                if (ny) { dl.setAttribute('data-url', j.url); dl.setAttribute('data-ver', j.v); }
+            }
             if (get) {
-                if (ny > cur) { get.style.display = 'inline-block'; get.setAttribute('href', j.url); }
-                else { get.style.display = 'none'; }
+                get.style.display = ny ? 'inline-flex' : 'none';
+                if (ny) { get.setAttribute('href', j.url); get.setAttribute('title', j.url); }
             }
             if (st) {
-                if (ny > cur) st.textContent = ' ' + String(dict['ver-new-avail'] || '').replace('%v', String(j.v).replace(/^v/, '')) + (j.note ? ' \u00b7 ' + j.note : '');
-                else st.textContent = '\u2705 ' + (dict['ver-up-to-date'] || '');
+                st.textContent = ny
+                    ? (' ' + String(dict['ver-new-avail'] || '').replace('%v', String(j.v).replace(/^v/, '')) + (j.note ? ' · ' + j.note : ''))
+                    : String(dict['ver-up-to-date'] || '');
             }
         }
         window.verRegApply = verRegApply;
@@ -158,39 +175,75 @@
             var st = document.getElementById('od-ver-reg-status');
             var uEl = document.getElementById('od-ver-reg-url');
             var u = uEl ? String(uEl.value || '').trim() : '';
-            var L = (document.getElementById('languageSelect') || {}).value || 'en';
-            var dict = translations[L] || translations['en'];
+            var dict = verRegDict();
             var status = function (t) { if (st) st.textContent = t; };
             if (!/^https?:\/\//i.test(u)) { status(dict['ver-reg-no-url'] || ''); return; }
             odLsSet('od-ver-reg-url', u);
-            status('\u23f3');
-            var pu = document.getElementById('api-proxy-url');
-            var px = pu ? String(pu.value || '').trim() : '';
-            var target = px ? px + encodeURIComponent(u) : u;
+            status(dict['ver-checking'] || '');
             try {
-                var resp = await odFetch(target);
+                var resp = await odFetch(verRegTarget(u, true), { cache: 'no-store' });
                 if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                var j = await resp.json();
-                var v = verRegValid(j);
+                var v = verRegValid(await resp.json());
                 if (!v) throw new Error('format');
                 odLsSet('od-ver-reg-cache', JSON.stringify(v));
+                odLsSet('od-ver-reg-checked-at', String(Date.now()));
                 verRegApply(v);
             } catch (e) {
                 status(dict['ver-reg-err'] || '');
             }
         }
         window.verRegFetch = verRegFetch;
-        /* v9.207: genskab URL + cache-status ved boot (som odAiRender) */
-        (function () {
-            var uEl = document.getElementById('od-ver-reg-url');
-            if (uEl && !uEl.value) {
-                var saved = odLsGet('od-ver-reg-url');
-                if (saved) uEl.value = saved;
-                else if (uEl.getAttribute('data-od-default-url')) uEl.value = uEl.getAttribute('data-od-default-url');
-            }
+        async function verRegDownload() {
+            var st = document.getElementById('od-ver-reg-status');
+            var dict = verRegDict();
+            var status = function (t) { if (st) st.textContent = t; };
             var c = null;
             try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e) {}
-            if (c) verRegApply(c);
+            if (!c) {
+                await verRegFetch();
+                try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e2) {}
+            }
+            if (!c) { status(dict['ver-reg-err'] || ''); return; }
+            if (!verRegIsNewer(c.v)) { status(dict['ver-up-to-date'] || ''); return; }
+            status(dict['ver-dl-wait'] || '');
+            try {
+                var resp = await odFetch(verRegTarget(c.url, false));
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                var blob = await resp.blob();
+                if (blob.size < 10000) throw new Error('too small');
+                var head = await blob.slice(0, 2048).text();
+                if (!/<(!doctype html|html)/i.test(head)) throw new Error('format');
+                var name = 'Hugin-v' + String(c.v).replace(/^v/, '') + '.html';
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url; a.download = name; a.style.display = 'none';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+                status(String(dict['ver-dl-ok'] || '').replace('%f', name));
+            } catch (e) {
+                status(dict['ver-dl-err'] || dict['ver-reg-err'] || '');
+            }
+        }
+        window.verRegDownload = verRegDownload;
+        /* genskab URL + cache-status ved boot; auto-tjek kun mod standard-GitHub-URL, max hver 6. time */
+        (function () {
+            var uEl = document.getElementById('od-ver-reg-url');
+            var def = uEl ? String(uEl.getAttribute('data-od-default-url') || '') : '';
+            var saved = odLsGet('od-ver-reg-url');
+            if (saved && /hugin-osint\/hugin/i.test(saved)) { saved = ''; odLsSet('od-ver-reg-url', ''); }
+            if (uEl && !uEl.value) uEl.value = saved || def;
+            var c = null;
+            try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e) {}
+            setTimeout(function () { if (c) verRegApply(c); }, 0);
+            setTimeout(function () {
+                try {
+                    var u = uEl ? String(uEl.value || '').trim() : '';
+                    if (!def || u !== def) return;
+                    var last = Number(odLsGet('od-ver-reg-checked-at') || 0);
+                    if (Date.now() - last < 6 * 60 * 60 * 1000) return;
+                    verRegFetch();
+                } catch (e2) {}
+            }, 1800);
         })();
         odAiRender();
 
