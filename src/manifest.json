@@ -1,0 +1,333 @@
+[
+ {
+  "slot": 0,
+  "type": "script",
+  "open": "<script id=\"hugin-errorlog\">",
+  "close": "</script>",
+  "files": [
+   "js/00-errorlog.js"
+  ]
+ },
+ {
+  "slot": 1,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "vendor/chart.umd.js"
+  ]
+ },
+ {
+  "slot": 2,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "vendor/cytoscape.min.js"
+  ]
+ },
+ {
+  "slot": 3,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "vendor/layout-base.js"
+  ]
+ },
+ {
+  "slot": 4,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "vendor/cose-base.js"
+  ]
+ },
+ {
+  "slot": 5,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "vendor/fcose.js"
+  ]
+ },
+ {
+  "slot": 6,
+  "type": "style",
+  "open": "<style>",
+  "close": "</style>",
+  "files": [
+   "styles/00-main.css"
+  ]
+ },
+ {
+  "slot": 7,
+  "type": "style",
+  "open": "<style id=\"hugin-local-fonts\">",
+  "close": "</style>",
+  "files": [
+   "vendor/fonts.css"
+  ]
+ },
+ {
+  "slot": 8,
+  "type": "style",
+  "open": "<style id=\"hugin-skin\">",
+  "close": "</style>",
+  "files": [
+   "styles/02-hugin-skin.css"
+  ]
+ },
+ {
+  "slot": 9,
+  "type": "style",
+  "open": "<style id=\"od-wb-chart-css\">",
+  "close": "</style>",
+  "files": [
+   "styles/03-od-wb-chart.css"
+  ]
+ },
+ {
+  "slot": 10,
+  "type": "style",
+  "open": "<style id=\"od-tools-compact-css\">",
+  "close": "</style>",
+  "files": [
+   "styles/04-od-tools-compact.css"
+  ]
+ },
+ {
+  "slot": 11,
+  "type": "style",
+  "open": "<style id=\"od-skin-cyber\">",
+  "close": "</style>",
+  "files": [
+   "styles/05-od-skin-cyber.css"
+  ]
+ },
+ {
+  "slot": 12,
+  "type": "style",
+  "open": "<style id=\"od-eng-compact\">",
+  "close": "</style>",
+  "files": [
+   "styles/06-od-eng-compact.css"
+  ]
+ },
+ {
+  "slot": 13,
+  "type": "style",
+  "open": "<style id=\"od-img-fix\">",
+  "close": "</style>",
+  "files": [
+   "styles/07-od-img-fix.css"
+  ]
+ },
+ {
+  "slot": 14,
+  "type": "style",
+  "open": "<style id=\"hugin-update-ui\">",
+  "close": "</style>",
+  "files": [
+   "styles/08-hugin-update-ui.css"
+  ]
+ },
+ {
+  "slot": 15,
+  "type": "style",
+  "open": "<style id=\"hugin-boot-visual-v9489\">",
+  "close": "</style>",
+  "files": [
+   "styles/09-hugin-boot-visual.css"
+  ]
+ },
+ {
+  "slot": 16,
+  "type": "style",
+  "open": "<style id=\"hugin-boot-gradient-fix\">",
+  "close": "</style>",
+  "files": [
+   "styles/10-hugin-boot-gradient-fix.css"
+  ]
+ },
+ {
+  "slot": 17,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "js/main/00-boot.js",
+   "js/main/01-odUserPresetSaveNow.js",
+   "js/main/02-odPalStopPulse.js",
+   "js/main/03-odSnapT.js",
+   "js/main/04-odCaseRender.js",
+   "js/main/05-odSumCountEnsure.js",
+   "js/main/06-resetForm.js",
+   "js/main/07-odSessDict.js",
+   "js/main/08-odKeysApplyTexts.js",
+   "js/main/09-filterApiResults.js",
+   "js/main/10-exportDashReport.js",
+   "js/main/11-v847.js",
+   "js/main/12-odAnonRender.js",
+   "js/main/13-aiScoreUpdate.js",
+   "js/main/14-odUpscaleRun.js",
+   "js/main/15-odGuideTip.js",
+   "js/main/16-v9382.js",
+   "js/main/17-odHoleheRemember.js",
+   "js/main/18-odBatchValues.js",
+   "js/main/19-v9300.js",
+   "js/main/20-updProgress.js",
+   "js/main/21-updVerdictHtml.js",
+   "js/main/22-gtSyncBaseButtons.js",
+   "js/main/23-tsOut.js",
+   "js/main/24-odCaseRapport.js",
+   "js/main/25-odSprogAnvend.js"
+  ]
+ },
+ {
+  "slot": 18,
+  "type": "script",
+  "open": "<script id=\"hugin-ext-v9231\">",
+  "close": "</script>",
+  "files": [
+   "js/07-ext-v9231.js"
+  ]
+ },
+ {
+  "slot": 19,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "js/08-tips-i18n.js"
+  ]
+ },
+ {
+  "slot": 20,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "js/09-tip-i18n-data.js"
+  ]
+ },
+ {
+  "slot": 21,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "js/10-warn-popup.js"
+  ]
+ },
+ {
+  "slot": 22,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "js/11-od-tips.js"
+  ]
+ },
+ {
+  "slot": 23,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "js/12-od-net.js"
+  ]
+ },
+ {
+  "slot": 24,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "js/13-om-stats.js"
+  ]
+ },
+ {
+  "slot": 25,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "js/14-om-modal.js"
+  ]
+ },
+ {
+  "slot": 26,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "js/15-dashboard-compare.js"
+  ]
+ },
+ {
+  "slot": 27,
+  "type": "script",
+  "open": "<script id=\"hugin-ui\">",
+  "close": "</script>",
+  "files": [
+   "js/16-hugin-ui.js"
+  ]
+ },
+ {
+  "slot": 28,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "js/17-entity-map.js"
+  ]
+ },
+ {
+  "slot": 29,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "js/18-case-management.js"
+  ]
+ },
+ {
+  "slot": 30,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "js/19-tooltip-clamp.js"
+  ]
+ },
+ {
+  "slot": 31,
+  "type": "style",
+  "open": "<style id=\"hugin-enc-ui\">",
+  "close": "</style>",
+  "files": [
+   "styles/11-hugin-enc-ui.css"
+  ]
+ },
+ {
+  "slot": 32,
+  "type": "script",
+  "open": "<script>",
+  "close": "</script>",
+  "files": [
+   "js/20-enc-ui.js"
+  ]
+ },
+ {
+  "slot": 33,
+  "type": "script",
+  "open": "<script id=\"hugin-sysdiag\">",
+  "close": "</script>",
+  "files": [
+   "js/21-sysdiag.js"
+  ]
+ }
+]

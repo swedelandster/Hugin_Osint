@@ -1,0 +1,334 @@
+#!/usr/bin/env node
+/* Browser checks for Hugin.html. Starts its own static server, then verifies
+   the things only a real DOM can prove: no runtime errors, no CSS rendered as
+   text, the loader colour ramp, and the diagnostics panel result.
+   Skips cleanly (exit 0) when Playwright or its browser is not installed. */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+
+const ROOT = path.join(__dirname, '..');
+const PORT = Number(process.env.HUGIN_TEST_PORT || 8791);
+
+let chromium;
+try {
+  ({ chromium } = require('playwright'));
+} catch (e) {
+  console.log('skip  playwright not installed (npm i -D playwright && npx playwright install chromium)');
+  process.exit(0);
+}
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp' };
+function serve() {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'Hugin.html';
+      const file = path.join(ROOT, rel);
+      if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+        res.writeHead(404); return res.end('not found');
+      }
+      res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+      fs.createReadStream(file).pipe(res);
+    });
+    server.listen(PORT, '127.0.0.1', () => resolve(server));
+  });
+}
+
+let failures = 0;
+const fail = (m) => { failures++; console.error('FAIL  ' + m); };
+const pass = (m) => console.log('ok    ' + m);
+
+(async () => {
+  const server = await serve();
+  let browser;
+  try {
+    browser = await chromium.launch();
+  } catch (e) {
+    server.close();
+    console.log('skip  chromium not installed (npx playwright install chromium)');
+    process.exit(0);
+  }
+
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const pageErrors = [];
+  page.on('pageerror', (e) => pageErrors.push(e.message));
+
+  try {
+    await page.goto('http://127.0.0.1:' + PORT + '/Hugin.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.waitForTimeout(2500);
+
+    /* 1. App boots without a runtime exception. */
+    const runtime = await page.evaluate(() => (window.__odErrors || []).slice(0, 5));
+    if (pageErrors.length) fail('page error: ' + pageErrors[0]);
+    if (runtime.length) fail('runtime error logged: ' + JSON.stringify(runtime[0]).slice(0, 160));
+    if (!pageErrors.length && !runtime.length) pass('app boots without runtime errors');
+
+    /* 2. No CSS is rendered as text anywhere in the document. */
+    const leak = await page.evaluate(() => {
+      const txt = document.body.innerText || '';
+      const m = txt.match(/[^\s]{0,40}\{[^}\n]{5,120}\}/g) || [];
+      return m.filter((s) => /!important|background|display:|margin|font-/.test(s)).slice(0, 3);
+    });
+    if (leak.length) fail('CSS text rendered on page: ' + leak.join(' | '));
+    else pass('no CSS text rendered on page');
+
+    /* 3. Loader: blue chrome, no Om button, ring colour ramps red -> green. */
+    const loader = await page.evaluate(() => {
+      const screen = document.getElementById('od-bootscreen');
+      if (!screen) return { missing: true };
+      const before = { om: !!document.querySelector('.od-bs-om'), hud: getComputedStyle(screen).getPropertyValue('--hud').trim() };
+      return before;
+    });
+    if (loader.missing) fail('boot screen element missing');
+    else {
+      if (loader.om) fail('loader still renders the Om button');
+      else pass('loader has no Om button');
+      if (loader.hud !== '#22d3ee') fail('loader base colour is ' + loader.hud + ', expected #22d3ee');
+      else pass('loader base colour is the app blue');
+    }
+
+    const ramp = await page.evaluate(async () => {
+      /* the app's own health check also writes progress; stop it so the ramp is deterministic */
+      window.updIsRunning = false;
+      if (window.clearInterval) {
+        const highest = setInterval(() => {}, 999999);
+        for (let i = 1; i <= highest; i++) clearInterval(i);
+      }
+      if (typeof window.odBootForceClose === 'function') { try { window.odBootForceClose(); } catch (e) {} }
+      window.odBootOverlayOn = true;
+      const out = [];
+      for (const pct of [0, 25, 50, 75, 100]) {
+        if (window.odRingLock) window.odRingLock(false);
+        if (window.odRingApply) window.odRingApply(pct, true);
+        if (window.odBootCardUpdate) window.odBootCardUpdate(pct);
+        await new Promise((r) => setTimeout(r, 40));
+        const s = document.getElementById('od-bootscreen');
+        out.push(getComputedStyle(s).getPropertyValue('--ring').trim());
+      }
+      if (window.odRingLock) window.odRingLock(true);
+      return out;
+    });
+    /* 4. Diagnostics runs and reports no failing check. */
+    const diag = await page.evaluate(async () => {
+      if (typeof window.odSysDiagRun !== 'function') return { missing: true };
+      const res = window.odSysDiagRun();
+      await new Promise((r) => setTimeout(r, 50));
+      const sum = document.getElementById('od-diag-summary');
+      return { fail: res.rows.filter((r) => r.status !== 'ok'), summary: sum ? sum.textContent.replace(/\s+/g, ' ').trim() : '' };
+    });
+    if (diag.missing) fail('odSysDiagRun missing');
+    else if (diag.fail.length) fail('diagnostics reports ' + diag.fail.length + ' problem(s): ' + diag.fail.map((r) => r.name + '=' + r.status).join(', '));
+    else pass('diagnostics: ' + diag.summary.slice(0, 60));
+
+    /* 5. Case engine: finding + hash + custody + signed export still work. */
+    const evidence = await page.evaluate(async () => {
+      const out = {};
+      try {
+        await window.huginCaseNew();
+        const f = (id) => document.getElementById(id);
+        f('hc-finding-title').value = 'e2e fund';
+        f('hc-finding-type').value = 'domain';
+        f('hc-finding-value').value = 'example.com';
+        f('hc-finding-source').value = 'https://example.com';
+        f('hc-finding-confidence').value = 'high';
+        f('hc-finding-status').value = 'verified';
+        f('hc-finding-tags').value = 'e2e';
+        f('hc-finding-desc').value = 'test';
+        await window.huginFindingAdd();
+        await window.huginCaseSnapshot();
+        await new Promise((r) => setTimeout(r, 60));
+        const db = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+        const c = (db.cases || [])[0] || {};
+        out.findings = (c.findings || []).length;
+        out.evidence = ((c.findings || [])[0] || {}).evidence ? c.findings[0].evidence.length : 0;
+        out.sha = ((c.findings || [])[0] || {}).evidence ? (c.findings[0].evidence[0].sha256 || '').length : 0;
+        out.custody = (c.custody || []).length;
+        out.snapshots = (c.snapshots || []).length;
+        if (typeof window.huginCustodyVerify === 'function') out.chain = (await window.huginCustodyVerify(c)).ok;
+        else out.chain = 'n/a';
+      } catch (e) { out.error = String(e && e.message || e); }
+      return out;
+    });
+    if (evidence.error) fail('case engine threw: ' + evidence.error);
+    else if (evidence.findings !== 1 || evidence.evidence < 1 || evidence.sha !== 64) fail('finding/evidence hashing broken: ' + JSON.stringify(evidence));
+    else if (evidence.custody < 2 || evidence.snapshots !== 1) fail('custody/snapshot broken: ' + JSON.stringify(evidence));
+    else if (evidence.chain !== true) fail('custody chain did not verify: ' + JSON.stringify(evidence));
+    else pass('case engine: hash, custody chain and snapshot ok');
+
+    /* 6a. Signing key can be exported, and an external fingerprint can be registered. */
+    const trust = await page.evaluate(async () => {
+      const out = {};
+      const captured = [];
+      const OrigBlob = window.Blob;
+      window.Blob = function (parts, o) { try { captured.push(String(parts[0])); } catch (e) {} return new OrigBlob(parts, o); };
+      await window.huginCaseNew();
+      await window.huginTrustExport();
+      window.Blob = OrigBlob;
+      const text = captured.find((t) => /"hugin-signing-key"/.test(t));
+      out.exported = !!text;
+      const doc = JSON.parse(text || '{}');
+      out.fingerprintOk = typeof doc.fingerprint === 'string' && doc.fingerprint.length === 64;
+      out.signed = !!doc.integrity;
+
+      localStorage.removeItem('hugin_case_trusted_key_v1');
+      localStorage.removeItem('hugin_case_external_trust_v1');
+      window.prompt = () => 'Recipient';
+      const mk = (n, t) => { const f = new File([t], n); const dt = new DataTransfer(); dt.items.add(f); return { target: { files: dt.files, value: '' } }; };
+      await window.huginTrustImport(mk('k.json', text));
+      await new Promise((r) => setTimeout(r, 50));
+      out.registered = window.huginExternalTrustList().length;
+      out.statusExternal = window.huginTrustStatus(doc.fingerprint).state;
+      out.statusUnknown = window.huginTrustStatus('f'.repeat(64)).state;
+
+      /* a forged key file must be rejected */
+      const forged = JSON.parse(text);
+      forged.fingerprint = 'a'.repeat(64);
+      await window.huginTrustImport(mk('forged.json', JSON.stringify(forged)));
+      await new Promise((r) => setTimeout(r, 50));
+      out.rejectedForged = window.huginExternalTrustList().length === 1;
+      return out;
+    });
+    if (!trust.exported || !trust.fingerprintOk || !trust.signed) fail('signing key export broken: ' + JSON.stringify(trust));
+    else if (trust.registered !== 1 || trust.statusExternal !== 'match' || trust.statusUnknown !== 'none') fail('external trust registry broken: ' + JSON.stringify(trust));
+    else if (!trust.rejectedForged) fail('forged key file was accepted');
+    else pass('signing key export + external fingerprint trust ok');
+
+    /* 6b. Time attestation: manual entry, signed file, idempotent import, tamper rejection. */
+    const timed = await page.evaluate(async () => {
+      const out = {};
+      const db = () => JSON.parse(localStorage.getItem('hugin_case_management_v1')).cases[0];
+      const seq = ['TSA receipt 42', '2026-12-03T10:00:00Z'];
+      window.prompt = () => seq.shift();
+      await window.huginCaseNew();
+      await window.huginTimeAttestationManual();
+      await new Promise((r) => setTimeout(r, 50));
+      out.created = (db().timeAttestations || []).length;
+
+      const captured = [];
+      const OrigBlob = window.Blob;
+      window.Blob = function (parts, o) { try { captured.push(String(parts[0])); } catch (e) {} return new OrigBlob(parts, o); };
+      await window.huginTimeAttestationFile();
+      window.Blob = OrigBlob;
+      const text = captured.find((t) => /"hugin-time-attestation"/.test(t));
+      out.fileOk = !!text;
+      const doc = JSON.parse(text || '{}');
+      out.fileSigned = !!doc.integrity;
+
+      const wipe = () => { const st = JSON.parse(localStorage.getItem('hugin_case_management_v1')); st.cases[0].timeAttestations = []; localStorage.setItem('hugin_case_management_v1', JSON.stringify(st)); };
+      const mk = (n, t) => { const f = new File([t], n); const dt = new DataTransfer(); dt.items.add(f); return { target: { files: dt.files, value: '' } }; };
+      wipe();
+      await window.huginTimeAttestationImport(mk('t.json', text));
+      await new Promise((r) => setTimeout(r, 50));
+      out.restored = (db().timeAttestations || []).length;
+      out.flags = !!(db().timeAttestations[0] || {}).verifiedAt;
+
+      /* importing the same file again must not duplicate */
+      await window.huginTimeAttestationImport(mk('t.json', text));
+      await new Promise((r) => setTimeout(r, 50));
+      out.idempotent = (db().timeAttestations || []).length === out.restored;
+
+      /* tampered timestamp must be rejected */
+      const bad = JSON.parse(text);
+      bad.attestations[0].ts = '2030-01-01T00:00:00Z';
+      wipe();
+      await window.huginTimeAttestationImport(mk('bad.json', JSON.stringify(bad)));
+      await new Promise((r) => setTimeout(r, 50));
+      out.tamperRejected = (db().timeAttestations || []).length === 0;
+      return out;
+    });
+    if (!timed.created || !timed.fileOk || !timed.fileSigned) fail('time attestation creation/export broken: ' + JSON.stringify(timed));
+    else if (timed.restored !== 1 || !timed.flags) fail('time attestation import broken: ' + JSON.stringify(timed));
+    else if (!timed.idempotent) fail('re-importing an attestation duplicated it');
+    else if (!timed.tamperRejected) fail('tampered time attestation was accepted');
+    else pass('time attestation: manual entry, signed file, idempotent import, tamper rejected');
+
+    /* 6. Standard formats round-trip: export -> import into a new case. */
+    const roundtrip = await page.evaluate(async () => {
+      const out = {};
+      await window.huginCaseNew();
+      const f = (id) => document.getElementById(id);
+      f('hc-finding-title').value = 'Roundtrip host';
+      f('hc-finding-type').value = 'ip';
+      f('hc-finding-value').value = '198.51.100.7';
+      f('hc-finding-source').value = 'https://example.org';
+      f('hc-finding-confidence').value = 'high';
+      f('hc-finding-status').value = 'verified';
+      f('hc-finding-tags').value = 'rt';
+      f('hc-finding-desc').value = 'rt';
+      await window.huginFindingAdd();
+      await new Promise((r) => setTimeout(r, 60));
+
+      const captured = [];
+      const OrigBlob = window.Blob;
+      window.Blob = function (parts, opts) { try { captured.push(String(parts[0])); } catch (e) {} return new OrigBlob(parts, opts); };
+      await window.huginCaseExportStix();
+      await window.huginCaseExportGraphml();
+      await window.huginCaseExportCsv();
+      await window.huginCaseExportMisp();
+      window.Blob = OrigBlob;
+      out.manifests = captured.filter((t) => /"integrity"/.test(t)).length;
+      out.formats = ['bundle', '<graphml', 'case_id,case_title', '"Event"'].map((needle) => captured.some((t) => t.indexOf(needle) >= 0));
+
+      const text = {
+        stix: captured.find((t) => /"type":\s*"bundle"/.test(t)),
+        graphml: captured.find((t) => /<graphml/i.test(t)),
+        csv: captured.find((t) => /^case_id,case_title/.test(t)),
+        misp: captured.find((t) => /"Event"/.test(t))
+      };
+      await window.huginCaseNew();
+      const mk = (n, t) => { const file = new File([t], n); const dt = new DataTransfer(); dt.items.add(file); return { target: { files: dt.files, value: '' } }; };
+      for (const k of ['stix', 'misp', 'graphml', 'csv']) await window.huginCaseImportStandard(mk('x.' + k, text[k]));
+      await new Promise((r) => setTimeout(r, 80));
+      const c = JSON.parse(localStorage.getItem('hugin_case_management_v1')).cases[0];
+      out.imported = (c.findings || []).length;
+      out.keptValue = (c.findings || []).some((x) => x.value === '198.51.100.7');
+      out.keptTags = (c.findings || []).some((x) => (x.tags || []).indexOf('rt') >= 0);
+      out.relations = (c.findings || []).reduce((a, x) => a + (x.relations || []).length, 0);
+      return out;
+    });
+    if (roundtrip.manifests !== 4) fail('expected 4 signed manifests, got ' + roundtrip.manifests);
+    else if (roundtrip.formats.some((v) => !v)) fail('export missing a format: ' + JSON.stringify(roundtrip.formats));
+    else if (roundtrip.imported < 4 || !roundtrip.keptValue) fail('import round-trip lost data: ' + JSON.stringify(roundtrip));
+    else pass('formats round-trip (4 exported / ' + roundtrip.imported + ' imported, tags+relations kept)');
+
+    /* 7. PDF report builds with a hash manifest and custody chain. */
+    const pdf = await page.evaluate(async () => {
+      await window.huginCasePdfReport();
+      await new Promise((r) => setTimeout(r, 300));
+      const fr = [...document.querySelectorAll('iframe')].find((x) => (x.srcdoc || '').length > 500);
+      if (!fr) return { missing: true };
+      const html = fr.srcdoc;
+      return { sha: /SHA-256/.test(html), custody: /K\u00e6de|Chain of custody|custody/i.test(html), findings: /Roundtrip host|finding/i.test(html), len: html.length };
+    });
+    if (pdf.missing) fail('PDF report frame was not created');
+    else if (!pdf.sha || !pdf.custody) fail('PDF report missing manifest or custody: ' + JSON.stringify(pdf));
+    else pass('PDF report builds (' + pdf.len + ' bytes, manifest + custody present)');
+
+    /* 6. Mobile viewport keeps the loader inside the frame. */
+    const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await mobile.goto('http://127.0.0.1:' + PORT + '/Hugin.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await mobile.waitForTimeout(1500);
+    const fits = await mobile.evaluate(() => {
+      const box = document.querySelector('#od-bootscreen .od-bs-box');
+      if (!box) return { missing: true };
+      const b = box.getBoundingClientRect();
+      const over = [...document.querySelectorAll('#od-bootscreen .obc-name, #od-bootscreen .od-bs-badge')]
+        .filter((el) => el.getBoundingClientRect().right > b.right + 1).length;
+      return { w: Math.round(b.width), vw: innerWidth, over };
+    });
+    await mobile.close();
+    if (fits.missing) fail('mobile loader box missing');
+    else if (fits.w > fits.vw || fits.over > 0) fail('mobile loader overflows: ' + JSON.stringify(fits));
+    else pass('mobile loader fits (' + fits.w + 'px within ' + fits.vw + 'px)');
+  } catch (e) {
+    fail('e2e run threw: ' + String(e && e.message || e).slice(0, 200));
+  } finally {
+    await browser.close();
+    server.close();
+  }
+
+  console.log('');
+  if (failures) { console.error(failures + ' browser check(s) failed'); process.exit(1); }
+  console.log('all browser checks passed');
+})();

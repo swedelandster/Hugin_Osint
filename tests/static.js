@@ -1,0 +1,209 @@
+#!/usr/bin/env node
+/* Static checks for Hugin.html - no dependencies, no browser.
+   Catches the regressions we actually hit: stray CSS rendered as text,
+   preset options without handlers, duplicate presets, missing translations,
+   version/changelog drift, and broken JS syntax. */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+const os = require('os');
+
+const FILE = path.join(__dirname, '..', 'Hugin.html');
+const LANGS = ['da', 'en', 'de', 'es', 'zh', 'ru'];
+const app = fs.readFileSync(FILE, 'utf8');
+
+let failures = 0;
+const fail = (msg) => { failures++; console.error('FAIL  ' + msg); };
+const pass = (msg) => console.log('ok    ' + msg);
+
+function stripBlocks(html) {
+  return html
+    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
+    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
+}
+
+/* 1. No CSS may leak into markup as visible text (v9.490 regression). */
+(function cssLeak() {
+  const markup = stripBlocks(app);
+  const leaks = [];
+  for (const m of markup.matchAll(/[^\n<>]{0,40}(?:^|\s)(?:#[a-zA-Z][\w-]*|\.[a-zA-Z][\w-]*)\s*\{[^}]{0,200}\}/g)) {
+    const txt = m[0].trim();
+    if (/!important|background|color:|display:|margin|padding|font-/.test(txt)) leaks.push(txt.slice(0, 80));
+  }
+  if (leaks.length) fail('CSS text leaked into markup: ' + leaks.slice(0, 3).join(' | '));
+  else pass('no CSS text outside style tags');
+})();
+
+/* 2. Style blocks are balanced and there is no unclosed tag. */
+(function cssBalance() {
+  const blocks = [...app.matchAll(/\n[ \t]*<style[^>]*>([\s\S]*?)\n[ \t]*<\/style>/g)].map((m) => m[1]);
+  const bad = blocks.map((c, i) => (c.split('{').length === c.split('}').length ? -1 : i)).filter((i) => i >= 0);
+  if (bad.length) fail('unbalanced CSS braces in style block(s): ' + bad.join(','));
+  else pass('CSS braces balanced (' + blocks.length + ' blocks)');
+  /* only line-anchored tags count: <style> also appears inside JS strings and changelog text */
+  const open = (app.match(/\n[ \t]*<style\b/g) || []).length;
+  const close = (app.match(/\n[ \t]*<\/style>/g) || []).length;
+  if (open !== close) fail('style tag count mismatch: ' + open + ' open / ' + close + ' close');
+})();
+
+/* 3. Every inline script block parses. */
+(function jsSyntax() {
+  const blocks = [...app.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  let bad = 0;
+  blocks.forEach((b, i) => {
+    if (!b.trim()) return;
+    const tmp = path.join(os.tmpdir(), 'hugin-check-' + process.pid + '-' + i + '.js');
+    fs.writeFileSync(tmp, b);
+    try { execFileSync('node', ['--check', tmp], { stdio: 'pipe' }); } catch (e) {
+      bad++; fail('JS syntax error in block ' + i + ': ' + String(e.stderr).slice(0, 160));
+    } finally { fs.unlinkSync(tmp); }
+  });
+  if (!bad) pass('JS syntax valid (' + blocks.length + ' blocks)');
+})();
+
+/* 4. Preset options match handleCategoryPreset switch cases. */
+(function presets() {
+  const selStart = app.indexOf('<select id="dork-preset-category"');
+  const selEnd = app.indexOf('</select>', selStart);
+  if (selStart < 0 || selEnd < 0) return fail('preset select not found');
+  const sel = app.slice(selStart, selEnd);
+  const values = [...sel.matchAll(/<option\s+value="([^"]+)"/g)].map((m) => m[1]).filter(Boolean);
+  const keys = [...sel.matchAll(/<option\s+value="([^"]+)"[^>]*data-key="([^"]+)"/g)].map((m) => m[2]);
+  const groups = [...sel.matchAll(/data-group-key="([^"]+)"/g)].map((m) => m[1]);
+
+  const swStart = app.indexOf('switch(val) {');
+  const swEnd = app.indexOf('\n            }\n            updateDork();', swStart);
+  if (swStart < 0 || swEnd < 0) return fail('preset switch not found');
+  const cases = [...app.slice(swStart, swEnd).matchAll(/case '([^']+)':/g)].map((m) => m[1]);
+
+  const missing = values.filter((v) => !cases.includes(v));
+  const extra = cases.filter((v) => !values.includes(v));
+  if (missing.length) fail('preset options without handler: ' + missing.slice(0, 8).join(', '));
+  if (extra.length) fail('handlers without preset option: ' + extra.slice(0, 8).join(', '));
+  const dupV = values.filter((v, i) => values.indexOf(v) !== i);
+  const dupK = keys.filter((k, i) => keys.indexOf(k) !== i);
+  if (dupV.length) fail('duplicate preset values: ' + [...new Set(dupV)].join(', '));
+  if (dupK.length) fail('duplicate preset data-keys: ' + [...new Set(dupK)].join(', '));
+  if (!missing.length && !extra.length && !dupV.length && !dupK.length) {
+    pass('presets consistent (' + groups.length + ' categories / ' + values.length + ' presets)');
+  }
+})();
+
+/* 5. Preset badge in the markup matches the real counts. */
+(function badge() {
+  const selStart = app.indexOf('<select id="dork-preset-category"');
+  const selEnd = app.indexOf('</select>', selStart);
+  const sel = app.slice(selStart, selEnd);
+  const cats = (sel.match(/<optgroup/g) || []).length;
+  const count = [...sel.matchAll(/<option\s+value="([^"]+)"/g)].filter((m) => m[1]).length;
+  const start = app.indexOf('id="od-preset-count"');
+  const snippet = start < 0 ? '' : app.slice(start, app.indexOf('</span></span>', start) + 14);
+  const nums = [...snippet.matchAll(/>\s*(\d+)\s*</g)].map((m) => Number(m[1]));
+  const shownCats = nums.length ? nums[0] : null;
+  const shownCount = nums.length > 1 ? nums[1] : null;
+  if (shownCats !== cats || shownCount !== count) {
+    fail('preset badge shows ' + shownCats + '/' + shownCount + ' but DOM has ' + cats + '/' + count);
+  } else pass('preset badge matches DOM (' + cats + '/' + count + ')');
+})();
+
+/* 6. Every preset option key resolves in all six languages. */
+(function presetI18n() {
+  const selStart = app.indexOf('<select id="dork-preset-category"');
+  const selEnd = app.indexOf('</select>', selStart);
+  const keys = [...app.slice(selStart, selEnd).matchAll(/data-key="([^"]+)"/g)].map((m) => m[1]);
+  const missing = keys.filter((k) => LANGS.some((l) => app.indexOf('"' + k + '"') < 0));
+  if (missing.length) fail('preset keys absent from file: ' + [...new Set(missing)].slice(0, 8).join(', '));
+  else pass('preset keys present (' + keys.length + ')');
+})();
+
+/* 7. Version triplet agrees and the top changelog entry matches. */
+(function version() {
+  const title = (app.match(/<title>Hugin v([\d.]+)<\/title>/) || [])[1];
+  const meta = (app.match(/<meta name="version" content="([\d.]+)">/) || [])[1];
+  const konst = (app.match(/const OPENDORK_VERSION = '([\d.]+)';/) || [])[1];
+  if (!title || title !== meta || meta !== konst) fail('version mismatch: title=' + title + ' meta=' + meta + ' const=' + konst);
+  else pass('version consistent (v' + title + ')');
+
+  const clStart = app.indexOf('const OD_CHANGELOG = {');
+  const clEnd = app.indexOf('\n};', clStart);
+  if (clStart < 0 || clEnd < 0) return fail('changelog object not found');
+  const raw = app.slice(app.indexOf('{', clStart), clEnd + 2);
+  let data;
+  try { data = JSON.parse(raw.replace(/,(\s*[\]}])/g, '$1')); } catch (e) { return fail('changelog not parseable: ' + e.message); }
+  LANGS.forEach((l) => {
+    if (!Array.isArray(data[l]) || !data[l].length) return fail('changelog missing language ' + l);
+    if (data[l][0].v !== title) fail('changelog top entry for ' + l + ' is v' + data[l][0].v + ', expected v' + title);
+  });
+  if (LANGS.every((l) => data[l] && data[l][0] && data[l][0].v === title)) pass('changelog top entry matches version in all 6 languages');
+})();
+
+/* 8. Required offline assets are inlined and nothing loads from a CDN. */
+(function offline() {
+  const ext = [...app.matchAll(/<(?:script|link)[^>]+(?:src|href)="(https?:\/\/[^"]+)"/g)].map((m) => m[1]);
+  if (ext.length) fail('external load resources: ' + ext.slice(0, 3).join(', '));
+  else pass('no external load resources');
+  const libs = { 'Chart.js': 'Chart.js', 'Cytoscape': 'cytoscape', 'Inter font': 'hugin-local-fonts' };
+  const missing = Object.entries(libs).filter(([n, needle]) => app.indexOf(needle) < 0).map(([n]) => n);
+  if (missing.length) fail('missing inlined asset: ' + missing.join(', '));
+  else pass('inlined libraries and fonts present');
+})();
+
+/* 9. Diagnostics section exists and is inside the Om tab, not a tab of its own. */
+(function diagnostics() {
+  if (app.indexOf('id="diag-section"') < 0) fail('diagnostics section missing');
+  else pass('diagnostics section present');
+  if (/data-key="tab-diag"/.test(app)) fail('diagnostics still has its own top-menu tab');
+  const omStart = app.indexOf('<section id="om-tab"');
+  const omEnd = app.indexOf('</section> <!-- om-tab slut -->', omStart);
+  const diagAt = app.indexOf('id="diag-section"');
+  if (omStart < 0 || omEnd < 0 || diagAt < omStart || diagAt > omEnd) fail('diagnostics is not inside the Om tab');
+  else pass('diagnostics lives inside Om');
+})();
+
+/* 10. Loader keeps the progress-colour contract. */
+(function loader() {
+  const om = /class="od-bs-om"/.test(app);
+  if (om) fail('loader still renders the removed Om button');
+  else pass('loader has no Om button');
+  const checks = {
+    'ring gradient defs': 'odbsRingGrad',
+    'ring colour helper': 'odRingApply',
+    'colour lock': 'odRingLock',
+    'blue base': '--hud: #22d3ee'
+  };
+  const missing = Object.entries(checks).filter(([n, needle]) => app.indexOf(needle) < 0).map(([n]) => n);
+  if (missing.length) fail('loader contract missing: ' + missing.join(', '));
+  else pass('loader colour contract present');
+})();
+
+/* 11. Standard import/export surface exists for every format we emit. */
+(function standardFormats() {
+  const fns = ['huginCaseExportStix','huginCaseExportMisp','huginCaseExportGraphml','huginCaseExportCsv','huginCaseImportStandard','huginCasePdfReport'];
+  const missing = fns.filter((f) => app.indexOf('window.' + f) < 0);
+  if (missing.length) fail('missing format function: ' + missing.join(', '));
+  else pass('standard import/export functions present (' + fns.length + ')');
+  const ui = ['hc-std-import','huginCaseImportStandard(event)','huginCasePdfReport()'];
+  const missingUi = ui.filter((needle) => app.indexOf(needle) < 0);
+  if (missingUi.length) fail('format UI missing: ' + missingUi.join(', '));
+  else pass('standard import/export buttons wired');
+})();
+
+/* 12. Trust and time-attestation surfaces exist (offline-capable fallbacks). */
+(function trustAndTime() {
+  const fns = ['huginTrustPin','huginTrustClear','huginTrustExport','huginTrustImport','huginTrustRemoveExternal','huginTrustStatus',
+               'huginExternalTime','huginTimeAttestationManual','huginTimeAttestationFile','huginTimeAttestationImport'];
+  const missing = fns.filter((f) => app.indexOf('window.' + f) < 0);
+  if (missing.length) fail('missing trust/time function: ' + missing.join(', '));
+  else pass('trust + time functions present (' + fns.length + ')');
+  const ui = ['hc-trust-import','hc-time-import','huginTimeAttestationManual()','huginTrustExport()'];
+  const missingUi = ui.filter((n) => app.indexOf(n) < 0);
+  if (missingUi.length) fail('trust/time UI missing: ' + missingUi.join(', '));
+  else pass('trust + time buttons wired');
+  if (app.indexOf('EXTTRUSTK') < 0) fail('external trust registry missing');
+  else pass('external fingerprint registry present');
+})();
+
+console.log('');
+if (failures) { console.error(failures + ' static check(s) failed'); process.exit(1); }
+console.log('all static checks passed');

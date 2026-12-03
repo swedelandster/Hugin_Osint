@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+/* horus-bump.js v1.2 - versionsbump + changelog-post + verifikation
+   Brug:  node horus-bump.js <fil.html> <nyVersion> <dansk-tekst> [en-tekst] [de] [es] [zh] [ru]
+   - Bumper title/meta/OPENDORK_VERSION til nyVersion (bevarer appnavn i <title>)
+   - Indsaetter changelog-post forrest pr. sprog og trimmer til noejagtig 3 poster
+   - Koerer node --check paa alle inline <script>-blokke og tjekker changelog
+   Tekster angives i raekkefoelgen da en de es zh ru; mangler en tekst, genbruges den danske. */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+const { execFileSync } = require('child_process');
+const [,, file, ver, ...texts] = process.argv;
+if (!file || !ver || !/^\d+\.\d+$/.test(ver)) { console.error('Brug: node horus-bump.js <fil.html> <X.YYY> <da-tekst> [en] [de] [es] [zh] [ru]'); process.exit(1); }
+let s = fs.readFileSync(file, 'utf8');
+const langs = ['da','en','de','es','zh','ru'];
+const CL = {}; langs.forEach((l,i) => { CL[l] = texts[i] || texts[0]; });
+if (!CL.da || CL.da.length < 40) { console.error('Changelog-teksten skal vaere mindst 40 tegn.'); process.exit(1); }
+/* 1) versionstriplet */
+const verReps = [
+  [/<title>([^<]*?)\s+v[\d.]+([^<]*)<\/title>/g, (m, pre, post) => '<title>' + pre + ' v' + ver + post + '</title>'],
+  [/<meta name="version" content="[\d.]+">/g, '<meta name="version" content="' + ver + '">'],
+  [/const OPENDORK_VERSION = '[\d.]+';/g, "const OPENDORK_VERSION = '" + ver + "';"]
+];
+for (const [re, rep] of verReps) {
+  const n = (s.match(re) || []).length;
+  if (n !== 1) { console.error('FEJL: versionstreng fundet ' + n + ' gange for ' + re.source); process.exit(1); }
+  s = s.replace(re, typeof rep === 'function' ? rep : () => rep);
+}
+/* 2) changelog: post forrest + trim til noejagtig 3 */
+const clA = s.indexOf('const OD_CHANGELOG = {');
+if (clA < 0) { console.error('FEJL: OD_CHANGELOG ikke fundet.'); process.exit(1); }
+function findLangArray(str, lang, from) {
+  const key = '"' + lang + '"';
+  let i = str.indexOf(key, from);
+  while (i >= 0) {
+    let j = i + key.length;
+    while (j < str.length && /\s/.test(str[j])) j++;
+    if (str[j] === ':') {
+      j++;
+      while (j < str.length && /\s/.test(str[j])) j++;
+      if (str[j] === '[') return { keyIdx: i, arrIdx: j };
+    }
+    i = str.indexOf(key, i + key.length);
+  }
+  return null;
+}
+function parseArray(str, arrIdx) {
+  let depth = 0, inStr = false, esc = false;
+  for (let i = arrIdx; i < str.length; i++) {
+    const ch = str[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (ch === '\\') esc = true;
+      else if (ch === '"') inStr = false;
+    } else {
+      if (ch === '"') inStr = true;
+      else if (ch === '[') depth++;
+      else if (ch === ']') { depth--; if (depth === 0) return { start: arrIdx, end: i + 1, body: str.slice(arrIdx + 1, i) }; }
+    }
+  }
+  return null;
+}
+function splitObjects(body) {
+  const objs = [];
+  let i = 0;
+  while (i < body.length) {
+    if (body[i] === '{') {
+      let depth = 0, inStr = false, esc = false, start = i;
+      for (; i < body.length; i++) {
+        const ch = body[i];
+        if (inStr) {
+          if (esc) esc = false;
+          else if (ch === '\\') esc = true;
+          else if (ch === '"') inStr = false;
+        } else {
+          if (ch === '"') inStr = true;
+          else if (ch === '{') depth++;
+          else if (ch === '}') { depth--; if (depth === 0) { objs.push(body.slice(start, i + 1)); i++; break; } }
+        }
+      }
+    } else i++;
+  }
+  return objs;
+}
+const today = new Date().toISOString().slice(0, 10);
+for (const lang of langs) {
+  const loc = findLangArray(s, lang, clA);
+  if (!loc) { console.error('FEJL: changelog-anker for ' + lang); process.exit(1); }
+  const arr = parseArray(s, loc.arrIdx);
+  if (!arr) { console.error('FEJL: changelog-array-slutning for ' + lang); process.exit(1); }
+  const objs = splitObjects(arr.body);
+  const entryObj = JSON.stringify({ v: ver, date: today, t: CL[lang] });
+  const next = [entryObj].concat(objs).slice(0, 3);
+  const formatted = '\n    ' + next.join(',\n    ') + '\n  ';
+  s = s.slice(0, arr.start) + '[' + formatted + ']' + s.slice(arr.end);
+}
+fs.writeFileSync(file, s);
+/* 3) verifikation */
+const blocks = [];
+const re = /<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g;
+let m;
+while ((m = re.exec(s))) blocks.push(m[1]);
+let ok = true;
+blocks.forEach((b, j) => {
+  const tmp = path.join(os.tmpdir(), 'horus-bump-' + j + '.js');
+  fs.writeFileSync(tmp, b);
+  try { execFileSync('node', ['--check', tmp], { stdio: 'pipe' }); }
+  catch (e) { ok = false; console.error('SYNTAXFEJL i blok ' + (j + 1) + ': ' + String(e.stderr).slice(0, 200)); }
+  fs.unlinkSync(tmp);
+});
+const data = JSON.parse(s.slice(s.indexOf('{', clA), s.indexOf('};', clA) + 1).replace(/,(\s*[\]}])/g, '$1'));
+for (const lang of langs) {
+  const vs = data[lang].map(e => e.v);
+  if (vs[0] !== ver || vs.length !== 3) { ok = false; console.error('CHANGELOG FEJL ' + lang + ': ' + JSON.stringify(vs)); }
+}
+console.log((ok ? 'OK' : 'FEJL') + ': ' + path.basename(file) + ' er nu v' + ver + ' (' + blocks.length + ' blokke tjekket, changelog 3 poster x 6 sprog)');
+process.exit(ok ? 0 : 1);

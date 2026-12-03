@@ -1,0 +1,109 @@
+
+/* HUGIN v9.231 extensions: undersøgelsespakke, send-til-sag/graf, motor-badges */
+(function(){
+  'use strict';
+  var LINK_KEY='hugin_invest_link_v1';
+  var API_ENGINES={shodan:1,censys:1,github:1,virustotal:1,wayback:1,crtsh:1,hibp:1,securitytrails:1,fofa:1,zoomeye:1,leakix:1,greynoise:1,ipinfo:1,urlscan:1,dehashed:1,hunter:1,abuseipdb:1};
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+  function toast(m,t){if(window.odToast)odToast(m,t||'success')}
+  function safeParse(s){try{return JSON.parse(s)}catch(e){return null}}
+  function download(obj,name){var blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1500)}
+  function getLink(){return safeParse(lsGet(LINK_KEY))||{caseId:null,sessionId:null,sessionName:null,graphLinked:false,updatedAt:null}}
+  function setLink(L){L.updatedAt=new Date().toISOString();lsSet(LINK_KEY,JSON.stringify(L));renderMeta()}
+  function graphStats(){try{var d=safeParse(lsGet('hugin_entity_graph_v1'))||{};return{nodes:(d.nodes||[]).length,edges:(d.edges||[]).length}}catch(e){return{nodes:0,edges:0}}}
+  function sessionName(id){try{if(typeof odGetSessions==='function'){var map=odGetSessions();if(map&&map[id])return map[id].navn||id}}catch(e){}return id||'—'}
+  function renderMeta(){
+    var el=document.getElementById('od-invest-meta');if(!el)return;
+    var L=getLink(),g=graphStats(),parts=[];
+    if(L.sessionName||L.sessionId)parts.push('Session: '+(L.sessionName||L.sessionId));
+    if(L.caseId)parts.push('Sag: '+String(L.caseId).slice(-8));
+    parts.push('Graf: '+g.nodes+'/'+g.edges);
+    if(L.graphLinked)parts.push('koblet');
+    el.textContent=parts.join(' · ')||'—';
+  }
+  window.huginInvestLinkActive=function(){
+    var sid=null;try{if(typeof OD_ACTIVE_ID!=='undefined'&&typeof odLsGet==='function')sid=odLsGet(OD_ACTIVE_ID)}catch(e){}
+    if(!sid)sid=lsGet('od_active_id_v2');
+    var L=getLink();L.sessionId=sid;L.sessionName=sessionName(sid);L.graphLinked=true;setLink(L);
+    toast(odCaseI18N('ext-invest-linked', 'Undersøgelseskontekst koblet'),'success');
+  };
+  window.huginInvestUnlink=function(){lsDel(LINK_KEY);renderMeta();toast('Kobling fjernet','success')};
+  window.huginInvestExport=function(){
+    var sessions=null;try{sessions=(typeof odGetSessions==='function')?odGetSessions():((safeParse(lsGet('od_sessions_v2'))||{}).data||{})}catch(e){}
+    var activeId=null;try{if(typeof OD_ACTIVE_ID!=='undefined'&&typeof odLsGet==='function')activeId=odLsGet(OD_ACTIVE_ID)}catch(e){}
+    var notes='';try{var n=document.getElementById('session-notes');if(n)notes=n.value}catch(e){}
+    var pkg={app:'HUGIN Investigation Package',version:1,hugin:(typeof OPENDORK_VERSION!=='undefined'?OPENDORK_VERSION:'9.231'),exportedAt:new Date().toISOString(),link:getLink(),activeSessionId:activeId,sessionNotes:notes,sessions:sessions,odCases:safeParse(lsGet('od-cases')),caseManagement:safeParse(lsGet('hugin_case_management_v1')),entityGraph:safeParse(lsGet('hugin_entity_graph_v1')),dashboard:safeParse(lsGet('opendork-dash-v1'))};
+    download(pkg,'hugin-undersoegelse-'+new Date().toISOString().slice(0,10)+'.json');
+    toast(odCaseI18N('ext-invest-exported', 'Undersøgelsespakke eksporteret'),'success');
+  };
+  window.huginInvestImport=function(ev){
+    var f=ev&&ev.target&&ev.target.files&&ev.target.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){try{
+      var d=JSON.parse(r.result);if(!d||(d.app!=='HUGIN Investigation Package'&&d.app!=='hugin'))throw Error('format');
+      if(d.sessions){try{if(typeof odSaveAllSessions==='function')odSaveAllSessions(d.sessions);else lsSet('od_sessions_v2',JSON.stringify({v:1,data:d.sessions}))}catch(e){lsSet('od_sessions_v2',JSON.stringify({v:1,data:d.sessions}))}}
+      if(d.odCases)lsSet('od-cases',JSON.stringify(d.odCases));
+      if(d.caseManagement)lsSet('hugin_case_management_v1',JSON.stringify(d.caseManagement));
+      if(d.entityGraph)lsSet('hugin_entity_graph_v1',JSON.stringify(d.entityGraph));
+      if(d.dashboard)lsSet('opendork-dash-v1',JSON.stringify(d.dashboard));
+      if(d.link)lsSet(LINK_KEY,JSON.stringify(d.link));
+      if(d.sessionNotes){var n=document.getElementById('session-notes');if(n)n.value=d.sessionNotes}
+      toast(odCaseI18N('ext-invest-imported', 'Undersøgelsespakke importeret – genindlæser…'),'success');
+      setTimeout(function(){location.reload()},1200);
+    }catch(err){toast(odCaseI18N('ext-invest-import-fail', 'Kunne ikke importere pakke'),'error')}try{ev.target.value=''}catch(e){}};
+    r.readAsText(f);
+  };
+  window.huginSendToCase=function(text,url){
+    text=String(text||'').trim();url=String(url||'').trim();
+    if(!text&&!url){toast(odCaseI18N('case-nothing','Intet at sende'),'warn');return}
+    try{
+      var raw=safeParse(lsGet('hugin_case_management_v1'))||{version:1,cases:[]};
+      var cases=raw.cases||[],L=getLink(),c=null;
+      if(L.caseId)c=cases.find(function(x){return x.id===L.caseId});
+      if(!c)c=cases.find(function(x){return x.status==='open'})||cases[0];
+      if(!c){c={id:'case_'+Date.now().toString(36),title:'API-fund',status:'open',priority:'normal',summary:'',owner:'',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),notes:[],links:[],findings:[]};cases.unshift(c);L.caseId=c.id;setLink(L)}
+      c.findings=c.findings||[];c.findings.push({id:'entry_'+Date.now().toString(36),title:text.slice(0,180)||'API-resultat',description:text,createdAt:new Date().toISOString()});
+      if(url){c.links=c.links||[];c.links.push({id:'entry_'+Date.now().toString(36)+'l',title:text.slice(0,80)||'Kilde',url:url,createdAt:new Date().toISOString()})}
+      c.updatedAt=new Date().toISOString();
+      raw.cases=cases.map(function(x){return x.id===c.id?c:x});
+      if(!cases.some(function(x){return x.id===c.id}))raw.cases.unshift(c);
+      lsSet('hugin_case_management_v1',JSON.stringify(raw));
+      if(typeof window.huginCaseRender==='function')window.huginCaseRender();
+      try{if(typeof odCaseLog==='function')odCaseLog('API→sag',text.slice(0,200),url)}catch(e){}
+      toast(odCaseI18N('case-sent','Sendt til sag'),'success');
+    }catch(e){toast(odCaseI18N('ext-case-save-fail', 'Kunne ikke gemme i sag'),'warn')}
+  };
+  window.huginSendToGraph=function(text){
+    text=String(text||'').trim();if(!text){toast(odCaseI18N('case-nothing','Intet at sende'),'warn');return}
+    var type='other';
+    if(/^\d{1,3}(?:\.\d{1,3}){3}$/.test(text))type='ip';
+    else if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text))type='email';
+    else if(/(?:[a-z0-9-]+\.)+[a-z]{2,}/i.test(text)&&text.indexOf(' ')===-1)type='domain';
+    try{
+      var d=safeParse(lsGet('hugin_entity_graph_v1'))||{version:1,nodes:[],edges:[]};
+      d.nodes=d.nodes||[];var name=text.split(/\s+/)[0].slice(0,180);
+      if(d.nodes.some(function(n){return String(n.name).toLowerCase()===name.toLowerCase()})){toast('Enheden findes allerede','warn');return}
+      d.nodes.push({id:'er_'+Date.now().toString(36),name:name,type:type,notes:'Fra API '+new Date().toISOString().slice(0,19),createdAt:new Date().toISOString()});
+      lsSet('hugin_entity_graph_v1',JSON.stringify(d));
+      if(typeof window.huginERRender==='function')window.huginERRender();
+      toast(odCaseI18N('ext-graph-added', 'Tilføjet til forbindelsesgraf'),'success');
+    }catch(e){toast(odCaseI18N('ext-graph-add-fail', 'Kunne ikke tilføje til graf'),'error')}
+  };
+  /* v9.368: eksterne sider der åbnes uden søgeord – badge LINK */
+  var LINK_ONLY={dnsdumpster:1,leakcheck:1,viewdns:1,pimeyes:1,facecheck:1,search4faces:1,telemetr:1,libraryofleaks:1,namechk:1,deepseek:1,epieos:1,usersearch:1,onionsearchengine:1,tor66:1,hiddenwiki:1,torproject:1,marinetraffic:1,fleetmon:1,tornodes:1,ghunt:1,insecam:1};
+  function badgeEngines(){
+    var list=document.getElementById('search-engine-list');if(!list)return;
+    list.querySelectorAll('.engine-btn[data-engine]').forEach(function(btn){
+      if(btn.querySelector('.eng-type-badge'))return;
+      var eng=btn.getAttribute('data-engine')||'',isApi=!!API_ENGINES[eng],isLink=!isApi&&!!LINK_ONLY[eng];
+      btn.classList.add(isApi?'eng-api':(isLink?'eng-link-only':'eng-url-only'));
+      var b=document.createElement('span');b.className='eng-type-badge';b.textContent=isApi?'API':(isLink?'LINK':'URL');
+      /* v9.374: ingen nativ title på badgen – den giver en ustyret/transparent tooltip. Motorens egen tooltip forklarer typen. */
+      btn.appendChild(b);
+    });
+  }
+  function init(){badgeEngines();renderMeta()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();

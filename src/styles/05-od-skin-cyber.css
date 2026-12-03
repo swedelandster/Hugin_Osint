@@ -1,0 +1,102 @@
+
+:root,body{
+  --sk-bg:#040814;--sk-panel:#080f1e;--sk-panel2:#0d1628;--sk-line:#1b2a44;--sk-line2:#2a3c5c;
+  --sk-lime:#4ea8ff;--sk-cyan:#ff5cf0;--sk-text:#dbe8ff;--sk-muted:#7d90b5;
+  --bg:#040814;--card:#080f1e;--bg-card:#080f1e;
+  --accent:#4ea8ff;--accent-rgb:78,168,255;--accent-btn:#0b5f78;--accent-btn-hover:#0e7490;
+  --text:#dbe8ff;--text-muted:#7d90b5;--border:#1b2a44;--cy-line:#1b2a44;
+  --t-gen:#4ea8ff;--t-geo:#ff5cf0;--t-tools:#ffc857;
+  --t-api:#ff6b8a;--t-dash:#4dffb8;--t-om:#4ea8ff;--t-user:#9ab0d0;
+  --mono:'JetBrains Mono',ui-monospace,'Cascadia Code',Consolas,monospace;
+}
+body{font-family:var(--mono);background-color:var(--sk-bg);
+  background-image:linear-gradient(rgba(255,92,240,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,92,240,.035) 1px,transparent 1px);background-size:32px 32px}
+body::before{background:repeating-linear-gradient(0deg,rgba(78,168,255,.022) 0 1px,transparent 1px 4px);opacity:.5;-webkit-mask-image:none;mask-image:none}
+body::after{background:radial-gradient(55% 42% at 14% 0%,rgba(78,168,255,.075),transparent 70%),radial-gradient(50% 38% at 86% 8%,rgba(255,92,240,.06),transparent 70%);animation:none}
+::selection{background:rgba(78,168,255,.28)}
+*::-webkit-scrollbar-thumb{background:#22406b;border-radius:0;border:0}
+.topbar{background:#060b16;background-image:none;border:0;border-bottom:2px solid #4ea8ff;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#od-logo-img{opacity:.95}
+.main-tabs,.main-tabs li{border-radius:0}
+.main-tabs{background:#070d1a;border:1px solid #1b2a44;padding:3px;gap:0}
+.main-tabs li{font-size:11px;letter-spacing:.09em;padding:8px 13px;color:#7d90b5}
+.main-tabs li.active{background:#101c31;color:#4ea8ff;border-radius:0;box-shadow:none;text-shadow:none}
+.main-tabs li:hover{background:#0d1628;color:#dbe8ff}
+.cy-banner{--card:#080f1e;--text:#dbe8ff;color:#dbe8ff;border:1px solid #1b2a44;border-left:3px solid var(--tab);border-radius:0;
+  background:#080f1e;background-image:repeating-linear-gradient(90deg,rgba(78,168,255,.028) 0 1px,transparent 1px 16px);box-shadow:none}
+.cy-kick{color:#4ea8ff}
+.cy-title{background:none;-webkit-text-fill-color:#4ea8ff;color:#4ea8ff;text-shadow:0 0 16px rgba(78,168,255,.2)}
+.cy-bars i{background:var(--tab);border-radius:0;opacity:.65}
+.card{border:1px solid #1b2a44;border-radius:0;background:#080f1e;background-image:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.card:hover{box-shadow:inset 0 0 0 1px rgba(78,168,255,.2)}
+.card::before,.card::after{content:"";position:absolute;width:10px;height:10px;pointer-events:none;z-index:2}
+.card::before{top:-1px;left:-1px;border-top:2px solid var(--tab);border-left:2px solid var(--tab)}
+.card::after{right:-1px;bottom:-1px;border-right:2px solid var(--tab);border-bottom:2px solid var(--tab)}
+.card h3{font-size:12px;letter-spacing:.14em;color:#4ea8ff;border-bottom:1px solid #1b2a44}
+.card h3::before{content:"›";width:auto;height:auto;background:none;box-shadow:none;color:var(--tab);font-size:16px;margin-right:8px}
+.card h3::after{width:34px;height:1px;box-shadow:none}
+.card.card-accent-cyan,.card.card-accent-green,.card.card-accent-blue,.card.card-accent-purple{--tab:#4ea8ff}
+.btn{border-radius:0;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.btn-primary{background:#0b5f78;background-image:none;color:#fff;border:1px solid #0b5f78;box-shadow:none}
+.btn-primary:hover{background:#0e7490;box-shadow:none}
+.btn-secondary,.od-menu-select{background:#0d1628;color:#dbe8ff;border:1px solid #2a3c5c;border-radius:0;box-shadow:none}
+.btn-secondary:hover{background:rgba(78,168,255,.08);box-shadow:inset 0 0 0 1px #4ea8ff}
+input,textarea,select,pre{border-radius:0!important;font-family:var(--mono)}
+input,textarea,select{background:#050a14!important;color:#dbe8ff!important;border:1px solid #2a3c5c!important}
+input:focus,textarea:focus,select:focus{border-color:#4ea8ff!important;box-shadow:0 0 0 2px rgba(78,168,255,.14)!important}
+option{background:#080f1e;color:#dbe8ff}
+#dork-quick,#dork-quick:hover,#dork-quick:focus{background:#050a14!important;color:#4ea8ff!important;border:1px solid #2a3c5c!important;border-left:3px solid #4ea8ff!important;border-radius:0!important;box-shadow:none!important}
+#dork-quick:focus{border-color:#4ea8ff!important;box-shadow:0 0 0 2px rgba(78,168,255,.18)!important}
+#dork-quick::placeholder{color:#7d90b5!important}
+.dork-tips{border-radius:0;border-left:3px solid var(--tab);background:#0d1628}
+#od-tool-nav,.od-local-tabs{border:0;border-bottom:1px solid #1b2a44;border-radius:0;background:transparent;padding:0 0 8px}
+#od-tool-nav button,.od-local-tabs button{border:1px solid #2a3c5c;border-radius:0;background:#080f1e;color:#7d90b5;font-family:var(--mono);font-size:11px;text-transform:uppercase}
+#od-tool-nav button.od-tool-active,.od-local-tabs button.od-local-active{background:rgba(78,168,255,.1);border-color:#4ea8ff;color:#4ea8ff;box-shadow:none}
+table th{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#4ea8ff;border-bottom:1px solid #2a3c5c}
+table td{border-bottom:1px solid #1b2a44}
+tbody tr:nth-child(even){background:rgba(255,255,255,.015)}
+.od-wb-grid{stroke:rgba(255,92,240,.14)}
+.od-wb-bar{fill:rgba(78,168,255,.5)}
+.od-wb-sel{fill:#4ea8ff}
+html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important;font-family:var(--mono)!important}
+
+/* v9.341: understregningen styres af JS-klasser, ikke :has() / ::after.
+   Virker derfor i alle browsere (ogsaa uden :has) og uden forsinkelse. */
+.main-tabs li { box-shadow: none; transition: background .18s ease, color .18s ease; }
+/* CSS-fallback hvis JS ikke koerer */
+.main-tabs li:hover, .main-tabs li.active { box-shadow: inset 0 -3px 0 var(--accent); }
+.main-tabs li.od-ul-off { box-shadow: none !important; }
+.main-tabs li.od-ul-on { box-shadow: inset 0 -3px 0 var(--accent) !important; }
+/* v9.341: ingen 1px-linje under faneraekken - den saa ud som en tynd rest-understregning */
+.main-tabs{ border-bottom: 0; }
+/* v9.342: skjul menuens egne scrollbars */
+.main-tabs { scrollbar-width: none; }
+.main-tabs::-webkit-scrollbar { display: none; }
+/* v9.468: fanetooltips vises nu under fanen med samme faste stil som resten af topbaren */
+.main-tabs .has-tip[data-tip]:hover::after,
+.main-tabs .has-tip[data-tip]:focus-visible::after { bottom: auto; top: calc(100% + 10px); }
+.main-tabs .has-tip[data-tip]:hover::before,
+.main-tabs .has-tip[data-tip]:focus-visible::before { bottom: auto; top: calc(100% + 4px); border-top-color: transparent; border-bottom-color: var(--accent); }
+/* v9.468: fanens ikon deler ::before med tooltip-pilen - bevar ikonet og spring pilen over */
+.main-tabs li[data-key].has-tip[data-tip]:hover::before,
+.main-tabs li[data-key].has-tip[data-tip]:focus-visible::before {
+  content: "" !important;
+  position: static !important;
+  width: 16px !important; height: 16px !important;
+  background: currentColor !important;
+  -webkit-mask: var(--ic) center/contain no-repeat !important;
+  mask: var(--ic) center/contain no-repeat !important;
+  border: 0 !important;
+}
+.main-tabs li:not([data-key]).has-tip[data-tip]:hover::before,
+.main-tabs li:not([data-key]).has-tip[data-tip]:focus-visible::before { content: none !important; }
+/* v9.295: grøn serverknap i værktøjsnavigationen – tydelig før brug af lokale services */
+#od-tool-nav .od-srv-toggle{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:700;letter-spacing:.03em;border-color:#15803d;background:#15803d;color:#fff;box-shadow:0 0 0 1px rgba(22,163,74,.22),0 4px 14px -6px rgba(22,163,74,.8)}
+#od-tool-nav .od-srv-toggle::before{content:"";width:8px;height:8px;border-radius:50%;background:#dcfce7;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+#od-tool-nav .od-srv-toggle:hover{background:#166534;border-color:#166534;color:#fff}
+#od-tool-nav .od-srv-toggle.od-srv-on{background:#dc2626;border-color:#dc2626;color:#fff;box-shadow:0 0 0 1px rgba(220,38,38,.22),0 4px 14px -6px rgba(220,38,38,.8)}
+#od-tool-nav .od-srv-toggle.od-srv-on::before{background:#fecaca;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+#od-tool-nav .od-srv-toggle.od-srv-on:hover{background:#b91c1c;border-color:#b91c1c;color:#fff}
+#od-tool-nav .od-srv-toggle.od-srv-busy{background:#f59e0b;border-color:#f59e0b;color:#1c1917;box-shadow:none}
+#od-tool-nav .od-srv-toggle.od-srv-busy::before{background:#fff;animation:odSrvPulse 1s ease-in-out infinite}
+@keyframes odSrvPulse{50%{opacity:.25}}
