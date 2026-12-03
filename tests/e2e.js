@@ -122,15 +122,27 @@ const pass = (m) => console.log('ok    ' + m);
       await window.verRegFetch();
       const dl = document.getElementById('od-ver-download');
       const get = document.getElementById('od-ver-get');
+      const badge = document.getElementById('od-ver-logo-badge');
+      const lang = (document.getElementById('languageSelect') || {}).value || 'da';
+      const expected = (typeof translations !== 'undefined' && translations[lang] && translations[lang]['ver-logo-badge']) || '';
       return {
         shown: !!dl && getComputedStyle(dl).display !== 'none',
         ver: dl ? dl.getAttribute('data-ver') : null,
         href: get ? get.getAttribute('href') : null,
-        status: (document.getElementById('od-ver-reg-status') || {}).textContent || ''
+        status: (document.getElementById('od-ver-reg-status') || {}).textContent || '',
+        badgeShown: !!badge && getComputedStyle(badge).display !== 'none',
+        badgeText: badge ? String(badge.textContent || '').trim() : '',
+        badgeExpected: expected,
+        badgeInLogo: !!(badge && badge.closest && badge.closest('.od-logo-wrap')),
+        badgeClick: badge ? String(badge.getAttribute('onclick') || '') : ''
       };
     });
     if (!vr.shown || vr.ver !== '9.500' || !/Hugin\.html/.test(vr.href || '')) fail('version register did not detect the newer build: ' + JSON.stringify(vr));
     else pass('version register detects newer GitHub build (v' + vr.ver + ')');
+    if (!vr.badgeShown || !vr.badgeInLogo) fail('logo version badge is not visible inside the logo frame: ' + JSON.stringify(vr));
+    else if (!vr.badgeText || vr.badgeText !== vr.badgeExpected) fail('logo version badge text is not the active-language reminder: ' + JSON.stringify(vr));
+    else if (vr.badgeClick.indexOf('odOpenUpdateModule') < 0) fail('logo version badge does not open the update module');
+    else pass('logo version badge shows "' + vr.badgeText + '" and opens updates');
     let dlStatus = '';
     try {
       dlStatus = await page.evaluate(async () => {

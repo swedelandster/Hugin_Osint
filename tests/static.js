@@ -162,6 +162,28 @@ function stripBlocks(html) {
   const vr = vrStart >= 0 && vrEnd > vrStart ? app.slice(vrStart, vrEnd) : '';
   if (/[\u2705\u23f3\u{1F504}\u{2B07}]/u.test(vr)) fail('version register still uses coloured emoji status icons');
   else pass('version register uses no coloured emoji status icons');
+
+  const badgeAt = app.indexOf('id="od-ver-logo-badge"');
+  if (badgeAt < 0) fail('logo version badge missing');
+  else {
+    const badge = app.slice(badgeAt, badgeAt + 800);
+    if (!/class="od-ver-logo-badge"/.test(badge)) fail('logo version badge has no style class');
+    else if (!/data-key="ver-logo-badge"/.test(badge)) fail('logo version badge has no translation key');
+    else if (!/data-key-title="upd-title"/.test(badge)) fail('logo version badge has no translated tooltip');
+    else if (!/onclick="odOpenUpdateModule\(\)"/.test(badge)) fail('logo version badge does not open the update module');
+    else pass('logo version badge wired inside logo frame');
+  }
+  const badgeKeyAt = app.indexOf('"ver-logo-badge":');
+  if (badgeKeyAt < 0) fail('logo version badge translation missing');
+  else {
+    const lineEnd = app.indexOf('\n', badgeKeyAt);
+    const line = app.slice(badgeKeyAt, lineEnd < 0 ? undefined : lineEnd);
+    const missing = LANGS.filter((l) => line.indexOf('"' + l + '"') < 0);
+    if (missing.length) fail('logo version badge translations missing: ' + missing.join(', '));
+    else pass('logo version badge translated in all 6 languages');
+  }
+  if (app.indexOf("var badge = document.getElementById('od-ver-logo-badge')") < 0) fail('logo version badge is never toggled by the version check');
+  else pass('logo version badge follows version check result');
 })();
 
 /* 8. Required offline assets are inlined and nothing loads from a CDN. */
