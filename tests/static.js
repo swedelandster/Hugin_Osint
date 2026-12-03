@@ -138,6 +138,32 @@ function stripBlocks(html) {
   if (LANGS.every((l) => data[l] && data[l][0] && data[l][0].v === title)) pass('changelog top entry matches version in all 6 languages');
 })();
 
+/* 7b. GitHub version register + download path. */
+(function githubUpdate() {
+  let reg = null;
+  try { reg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'hugin-version.json'), 'utf8')); }
+  catch (e) { fail('hugin-version.json missing or invalid: ' + e.message); }
+  const title = (app.match(/<title>Hugin v([\d.]+)<\/title>/) || [])[1];
+  if (reg) {
+    if (reg.v !== title) fail('version register v=' + reg.v + ' but app is v' + title);
+    if (!/^https:\/\/raw\.githubusercontent\.com\/swedelandster\/Hugin_Osint\/main\/Hugin\.html$/.test(reg.url || '')) fail('version register URL is not the canonical raw Hugin.html');
+    if (reg.v === title && reg.url) pass('version register matches app (' + reg.v + ')');
+  }
+  const urlEl = app.indexOf('id="od-ver-reg-url"');
+  const defaultUrl = urlEl >= 0 ? (app.slice(urlEl, urlEl + 1200).match(/data-od-default-url="([^"]+)"/) || [])[1] : null;
+  if (!defaultUrl || defaultUrl.indexOf('swedelandster/Hugin_Osint/main/hugin-version.json') < 0) fail('version register default URL is not the GitHub repo');
+  else pass('version register default URL points to GitHub repo');
+  const hasFetch = app.indexOf('window.verRegFetch = verRegFetch') >= 0;
+  const hasDl = app.indexOf('window.verRegDownload = verRegDownload') >= 0;
+  if (!hasFetch || !hasDl) fail('version check/download functions missing');
+  else pass('version check and download functions wired');
+  const vrStart = app.indexOf('id="od-ver-reg-url"');
+  const vrEnd = app.indexOf('id="upd-progress-wrap"', vrStart);
+  const vr = vrStart >= 0 && vrEnd > vrStart ? app.slice(vrStart, vrEnd) : '';
+  if (/[\u2705\u23f3\u{1F504}\u{2B07}]/u.test(vr)) fail('version register still uses coloured emoji status icons');
+  else pass('version register uses no coloured emoji status icons');
+})();
+
 /* 8. Required offline assets are inlined and nothing loads from a CDN. */
 (function offline() {
   const ext = [...app.matchAll(/<(?:script|link)[^>]+(?:src|href)="(https?:\/\/[^"]+)"/g)].map((m) => m[1]);
