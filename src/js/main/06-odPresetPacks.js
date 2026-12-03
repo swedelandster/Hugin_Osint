@@ -60,6 +60,7 @@
                     });
                     odPresetPacksSave(packs);
                     try{ odPresetCountUpdate(); }catch(e){}
+                    try{ if(typeof window.odPresetFinderRefresh==='function') window.odPresetFinderRefresh(); }catch(e){}
                     if(typeof odToast==='function') odToast(odPresetPackT('packImported').replace('{n}',added),'ok');
                 }catch(e){ if(typeof odToast==='function') odToast(odPresetPackT('packBadFile'),'err'); }
                 input.value='';

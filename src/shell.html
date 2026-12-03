@@ -398,6 +398,17 @@
  <input type="checkbox" id="preset-additive">
  <span data-key="lbl-preset-add">Tilføj til nuværende dork (kombinér presets)</span>
  </label>
+ <div class="od-pf" id="od-preset-finder">
+ <div class="od-pf-row">
+ <input type="text" id="od-pf-search" autocomplete="off" spellcheck="false" placeholder="Søg i presets…"/>
+ <select id="od-pf-risk" aria-label="Risiko"><option value="">Risiko</option><option value="low">Lav</option><option value="medium">Medium</option><option value="high">Høj</option></select>
+ <select id="od-pf-engine" aria-label="Motor"><option value="">Motor</option></select>
+ <button type="button" id="od-pf-fav" class="od-pf-toggle" aria-pressed="false" title="Kun favoritter">★</button>
+ </div>
+ <div class="od-pf-chips" id="od-pf-recent"></div>
+ <div class="od-pf-results" id="od-pf-results" role="listbox" aria-label="Preset-resultater"></div>
+ <div class="od-pf-empty" id="od-pf-empty" hidden></div>
+ </div>
  <select id="dork-preset-category" onchange="handleCategoryPreset(this)">
  <option value="" data-key="opt-select-preset">Vælg en kategori-preset...</option>
 
