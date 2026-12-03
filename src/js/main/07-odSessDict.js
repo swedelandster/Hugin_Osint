@@ -312,6 +312,7 @@
         async function odVaultEnable() {
             var dict = odSessDict();
             if (odVaultEnabled()) { if (!odVaultPass) odVaultUnlock(); return; }
+            if (!window.confirm(dict['vault-enable-warn'] || 'ADVARSEL: Adgangskoden kan IKKE gendannes. Glemmer du den, er API-nøgler og signaturnøgle tabt for altid. Tag en backup, lige efter nøgleboksen er aktiveret. Fortsæt?')) return;
             var p1 = window.prompt(dict['vault-pw'] || 'Vælg adgangskode til vault (min. 8 tegn):');
             if (!p1) return;
             if (p1.length < 8) { notifyVault(dict['vault-short'] || 'Adgangskoden skal være mindst 8 tegn'); return; }
@@ -324,6 +325,42 @@
             try { localStorage.removeItem('od_api_keys_browser'); localStorage.removeItem(OD_VAULT_SIGNK); } catch (e) {}
             odVaultTouch(); odVaultSync(); odKeysDirtySet(false); if(typeof odKeysPersistSync==='function')odKeysPersistSync();
             notifyVault(dict['vault-enabled'] || 'Krypteret vault aktiveret');
+            if (window.confirm(dict['vault-backup-offer'] || 'Tag en krypteret backup af nøgleboksen nu? Den kan gendannes på en anden maskine med samme adgangskode.')) odVaultBackupExport();
+        }
+        function odVaultBackupExport() {
+            var dict = odSessDict();
+            var raw = null; try { raw = localStorage.getItem(OD_VAULT_KEY); } catch (e) {}
+            if (!raw) { notifyVault(dict['vault-empty'] || 'Ingen vault fundet'); return; }
+            var doc = { type: 'hugin-vault-backup', version: 1, exportedAt: new Date().toISOString(), vault: JSON.parse(raw) };
+            var blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
+            var u = URL.createObjectURL(blob), a = document.createElement('a');
+            a.href = u; a.download = 'hugin-noegleboks-backup.json'; document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+            notifyVault(dict['vault-backup-saved'] || 'Krypteret backup gemt – opbevar den sikkert');
+        }
+        async function odVaultBackupImport(ev) {
+            var dict = odSessDict();
+            var f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+            if (!f) return;
+            try {
+                var doc = JSON.parse(await f.text());
+                if (!doc || doc.type !== 'hugin-vault-backup' || !doc.vault || !doc.vault.salt || !doc.vault.iv || !doc.vault.payload) throw new Error('format');
+                if (odVaultEnabled() && !window.confirm(dict['vault-backup-overwrite'] || 'Der findes allerede en nøgleboks i denne browser. Erstat den med backuppen?')) return;
+                var pw = window.prompt(dict['vault-unlock-pw'] || 'Adgangskode til vault:');
+                if (!pw) return;
+                var data = await odCryptDecryptState(doc.vault, pw);
+                localStorage.setItem(OD_VAULT_KEY, JSON.stringify(doc.vault));
+                localStorage.setItem(OD_VAULT_META, JSON.stringify({ enabled: true, autoLockMin: odVaultAutoLockMin() }));
+                try { localStorage.removeItem('od_api_keys_browser'); localStorage.removeItem(OD_VAULT_SIGNK); } catch (e) {}
+                odVaultPass = pw;
+                odVaultSigningKey = data.signingKey || null;
+                var o = data.noegler || {};
+                OD_API_KEY_IDS.forEach(function (id) { var el = document.getElementById(id); if (el && typeof o[id] === 'string') el.value = o[id]; });
+                if (typeof odVpSyncKey === 'function') odVpSyncKey('api');
+                if (typeof odCustomApiRestore === 'function') odCustomApiRestore(data.egneApi || []);
+                odVaultTouch(); odVaultSync(); odKeysDirtySet(false); if(typeof odKeysPersistSync==='function')odKeysPersistSync();
+                notifyVault(dict['vault-backup-restored'] || 'Backup gendannet – nøgleboksen er åben');
+            } catch (e) { notifyVault(e && e.message === 'format' ? (dict['vault-backup-badfile'] || 'Filen er ikke en Hugin-nøgleboks-backup') : (dict['vault-wrong'] || 'Forkert adgangskode')); }
         }
         async function odVaultUnlock() {
             var dict = odSessDict();
@@ -364,46 +401,3 @@
             odVaultPass = null; odVaultSigningKey = null; clearTimeout(odVaultTimer); clearTimeout(odVaultSaveTmr);
             odVaultSync(); if(typeof odKeysPersistSync==='function')odKeysPersistSync(); notifyVault(dict['vault-disabled'] || 'Vault slået fra');
         }
-        function odVaultToggle() {
-            if (!odVaultEnabled()) { odVaultEnable(); return; }
-            if (odVaultPass) { odVaultLock(); } else { odVaultUnlock(); }
-        }
-        function odVaultSync() {
-            var dict = odSessDict();
-            var btn = document.getElementById('od-keys-vault-btn');
-            var sel = document.getElementById('od-vault-lock-min');
-            if (sel) sel.value = String(odVaultAutoLockMin());
-            if (!btn) return;
-            var on = odVaultEnabled();
-            btn.classList.toggle('od-vault-on', on);
-            btn.classList.toggle('od-vault-open', !!(on && odVaultPass));
-            btn.textContent = !on ? (dict['vault-off'] || 'Vault: fra') : (odVaultPass ? (dict['vault-open'] || 'Vault: åben') : (dict['vault-locked'] || 'Vault: låst'));
-            btn.title = dict['vault-auto-lock'] ? (dict['vault-auto-lock'] + ': ' + odVaultAutoLockMin() + ' min') : 'Krypteret nøgleboks';
-            var off=document.getElementById('od-keys-vault-disable'); if(off){off.style.display=on?'inline-flex':'none';off.textContent=dict['vault-disable']||'Slå fra';}
-        }
-        window.odVaultEnabled = odVaultEnabled;
-        window.odVaultGetSigningKey = function () { return odVaultSigningKey; };
-        window.odVaultSetSigningKey = function (pair) { odVaultSigningKey = pair; if (odVaultEnabled() && odVaultPass) odVaultSaveNow().catch(function () {}); };
-        window.odVaultToggle = odVaultToggle;
-        window.odVaultEnable = odVaultEnable;
-        window.odVaultUnlock = odVaultUnlock;
-        window.odVaultDisable = odVaultDisable;
-        window.odVaultLock = odVaultLock;
-        window.odVaultSetAutoLock = odVaultSetAutoLock;
-        window.odVaultSync = odVaultSync;
-        (function () {
-            function init() {
-                var root = document.getElementById('api-tab');
-                if (!root) return;
-                root.addEventListener('input', function (e) {
-                    if (e.target && (e.target.id === 'api-proxy-url' || e.target.id.indexOf('api-key-') === 0)) odKeysPersistSave();
-                }, true);
-                root.addEventListener('change', function (e) {
-                    if (e.target && (e.target.id === 'api-proxy-url' || e.target.id.indexOf('api-key-') === 0)) odKeysPersistSave();
-                }, true);
-                root.addEventListener('click', function () { setTimeout(odKeysPersistSave, 0); }, true);
-            }
-            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-            else init();
-        })();
-

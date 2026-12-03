@@ -156,6 +156,69 @@ const pass = (m) => console.log('ok    ' + m);
     else if (evidence.chain !== true) fail('custody chain did not verify: ' + JSON.stringify(evidence));
     else pass('case engine: hash, custody chain and snapshot ok');
 
+    /* 5b. Vault: irreversible-password warning, encrypted backup, restore on a clean store. */
+    const vault = await page.evaluate(async () => {
+      const out = {};
+      const f = (id) => document.getElementById(id);
+      localStorage.removeItem('hugin_keys_vault_v1');
+      localStorage.removeItem('hugin_keys_vault_meta_v1');
+      if (f('api-key-virustotal')) f('api-key-virustotal').value = 'VT-TEST-123';
+      const origConfirm = window.confirm, origPrompt = window.prompt;
+
+      /* declining the warning must abort */
+      const seen = [];
+      window.confirm = (m) => { seen.push(m); return false; };
+      window.prompt = () => 'vaultpass123';
+      await window.odVaultEnable();
+      out.warnFirst = /IKKE gendannes|cannot be recovered|NICHT wiederhergestellt|NO se puede recuperar|无法恢复|НЕВОЗМОЖНО/i.test(seen[0] || '');
+      out.declineAborts = !window.odVaultEnabled();
+
+      /* accept warning + backup offer */
+      let answers = [true, true];
+      window.confirm = () => (answers.length ? answers.shift() : true);
+      const prompts = ['vaultpass123', 'vaultpass123'];
+      window.prompt = () => prompts.shift();
+      const captured = [];
+      const OrigBlob = window.Blob;
+      window.Blob = function (parts, o) { try { captured.push(String(parts[0])); } catch (e) {} return new OrigBlob(parts, o); };
+      await window.odVaultEnable();
+      window.Blob = OrigBlob;
+      out.enabled = window.odVaultEnabled();
+      const text = captured.find((t) => /"hugin-vault-backup"/.test(t));
+      out.backupEncrypted = !!text && !text.includes('VT-TEST-123');
+
+      /* wipe (new machine) and restore */
+      localStorage.removeItem('hugin_keys_vault_v1');
+      localStorage.removeItem('hugin_keys_vault_meta_v1');
+      window.prompt = () => 'vaultpass123';
+      window.confirm = () => true;
+      const mk = (t) => { const fi = new File([t], 'b.json'); const dt = new DataTransfer(); dt.items.add(fi); return { target: { files: dt.files, value: '' } }; };
+      await window.odVaultBackupImport(mk(text));
+      await new Promise((r) => setTimeout(r, 60));
+      out.restored = window.odVaultEnabled() && f('api-key-virustotal') && f('api-key-virustotal').value === 'VT-TEST-123';
+
+      /* wrong password and bad file must not destroy the vault */
+      const before = localStorage.getItem('hugin_keys_vault_v1');
+      window.prompt = () => 'wrongpass999';
+      await window.odVaultBackupImport(mk(text));
+      out.wrongPwSafe = localStorage.getItem('hugin_keys_vault_v1') === before;
+      await window.odVaultBackupImport(mk('{"type":"nope"}'));
+      out.badFileSafe = localStorage.getItem('hugin_keys_vault_v1') === before;
+
+      /* clean up so later tests see no vault */
+      window.odVaultLock('silent');
+      localStorage.removeItem('hugin_keys_vault_v1');
+      localStorage.removeItem('hugin_keys_vault_meta_v1');
+      window.odVaultSync();
+      window.confirm = origConfirm; window.prompt = origPrompt;
+      return out;
+    });
+    if (!vault.warnFirst || !vault.declineAborts) fail('vault enable warning missing or ignored: ' + JSON.stringify(vault));
+    else if (!vault.enabled || !vault.backupEncrypted) fail('vault backup missing or not encrypted: ' + JSON.stringify(vault));
+    else if (!vault.restored) fail('vault restore on clean store failed: ' + JSON.stringify(vault));
+    else if (!vault.wrongPwSafe || !vault.badFileSafe) fail('bad restore input damaged the vault: ' + JSON.stringify(vault));
+    else pass('vault: warning, encrypted backup, clean restore, bad input rejected');
+
     /* 6a. Signing key can be exported, and an external fingerprint can be registered. */
     const trust = await page.evaluate(async () => {
       const out = {};

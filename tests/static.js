@@ -204,6 +204,20 @@ function stripBlocks(html) {
   else pass('external fingerprint registry present');
 })();
 
+/* 13. Vault safety: irreversible-password warning + encrypted backup surface. */
+(function vaultSafety() {
+  const fns = ['odVaultBackupExport', 'odVaultBackupImport'];
+  const missing = fns.filter((f) => app.indexOf('window.' + f) < 0);
+  if (missing.length) fail('missing vault backup function: ' + missing.join(', '));
+  else pass('vault backup functions present');
+  const ui = ['od-keys-vault-backup', 'od-keys-vault-restore', 'od-vault-restore-file'];
+  const missingUi = ui.filter((n) => app.indexOf(n) < 0);
+  if (missingUi.length) fail('vault backup UI missing: ' + missingUi.join(', '));
+  else pass('vault backup buttons wired');
+  if (app.indexOf('vault-enable-warn') < 0 || app.indexOf('hugin-vault-backup') < 0) fail('vault warning or backup format missing');
+  else pass('vault enable warning + backup format present');
+})();
+
 console.log('');
 if (failures) { console.error(failures + ' static check(s) failed'); process.exit(1); }
 console.log('all static checks passed');
