@@ -156,6 +156,11 @@
             var dl = document.getElementById('od-ver-download');
             var dict = verRegDict();
             var ny = verRegIsNewer(j.v);
+            var badge = document.getElementById('od-ver-logo-badge');
+            if (badge) {
+                badge.style.display = ny ? 'inline-flex' : 'none';
+                if (ny) badge.setAttribute('data-ver', j.v);
+            }
             if (dl) {
                 dl.style.display = ny ? 'inline-flex' : 'none';
                 if (ny) { dl.setAttribute('data-url', j.url); dl.setAttribute('data-ver', j.v); }

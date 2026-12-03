@@ -10974,6 +10974,11 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
    Logoet står altid i sit normale neon-look - helt statisk (v9.50f). */
 /* v9.34→v9.50d: flueben-badge (.od-logo-check + odcheck-pop) er fjernet fra topbaren - dom staar kun i boot-overlayet */
 .od-logo-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
+/* v9.500: diskret badge INDE I logo-rammen naar GitHub har en nyere Hugin */
+.od-ver-logo-badge { position:absolute; right:4px; bottom:3px; z-index:6; display:none; align-items:center; gap:4px; max-width:calc(100% - 8px); padding:2px 6px; border:1px solid rgba(74,222,128,.72); border-radius:4px; background:rgba(2,6,23,.94); color:#86efac; font:600 clamp(7px,1.55vw,9px)/1.25 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; letter-spacing:.02em; white-space:nowrap; box-shadow:0 0 0 1px rgba(2,6,23,.65),0 0 14px rgba(34,197,94,.28); cursor:pointer; }
+.od-ver-logo-badge::before { content:''; width:5px; height:5px; border-radius:50%; flex:0 0 auto; background:#22c55e; box-shadow:0 0 8px rgba(34,197,94,.95); }
+.od-ver-logo-badge:hover, .od-ver-logo-badge:focus-visible { color:#dcfce7; border-color:#4ade80; outline:none; background:rgba(6,18,31,.98); }
+@media (max-width: 560px) { .od-ver-logo-badge { right:2px; bottom:2px; padding:1px 4px; } }
         /* v9.50c: keyframes odlogo-pulse fjernet - logoet blinker ikke laengere ved opdatering */
         /* v9.50d: doed reduced-motion-regel for #od-logo-img.od-upd-red fjernet sammen med klassen */
 /* v9.07: opstart-status under logoet - "opdaterer logo og maskiner" */
@@ -12706,7 +12711,7 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
          fill="none" stroke="currentColor" stroke-width="1">
      HUGIN:OSINT
    </text>
- </svg></span>
+ </svg><button type="button" id="od-ver-logo-badge" class="od-ver-logo-badge" style="display:none;" onclick="odOpenUpdateModule()" data-key="ver-logo-badge" data-key-title="upd-title" aria-live="polite">Ny version tilgængelig</button></span>
  <!-- v9.50d: versionschip og flueben-badge fjernet fra topbaren -->
  <!-- v9.77: version + opdateringsstatus vises ALTID her, lige under logoet -->
             
@@ -21726,6 +21731,11 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
             var dl = document.getElementById('od-ver-download');
             var dict = verRegDict();
             var ny = verRegIsNewer(j.v);
+            var badge = document.getElementById('od-ver-logo-badge');
+            if (badge) {
+                badge.style.display = ny ? 'inline-flex' : 'none';
+                if (ny) badge.setAttribute('data-ver', j.v);
+            }
             if (dl) {
                 dl.style.display = ny ? 'inline-flex' : 'none';
                 if (ny) { dl.setAttribute('data-url', j.url); dl.setAttribute('data-ver', j.v); }
@@ -27070,6 +27080,7 @@ function odMD5(str) {
 "ver-reg-btn":{"da": " Tjek efter ny Hugin", "en": " Check for new Hugin", "de": " Nach neuer Hugin suchen", "es": " Buscar nuevo Hugin", "zh": " 检查新版 Hugin", "ru": " Проверить новую версию Hugin"},
 "ver-get-btn":{"da": " Hent seneste Hugin", "en": " Get latest Hugin", "de": " Neuesten Hugin laden", "es": " Descargar Hugin más reciente", "zh": " 获取最新版 Hugin", "ru": " Скачать последнюю версию Hugin"},
 "ver-new-avail":{"da": "ny version %v tilgængelig!", "en": "new version %v available!", "de": "neue Version %v verfügbar!", "es": "¡nueva versión %v disponible!", "zh": "新版本 %v 可用！", "ru": "доступна новая версия %v!"},
+"ver-logo-badge":{"da": "Ny version tilgængelig", "en": "New version available", "de": "Neue Version verfügbar", "es": "Nueva versión disponible", "zh": "新版本可用", "ru": "Доступна новая версия"},
 "ver-up-to-date":{"da": "du har den nyeste version", "en": "you have the latest version", "de": "du hast die neueste Version", "es": "tienes la versión más reciente", "zh": "你使用的是最新版本", "ru": "у вас последняя версия"},
 "ver-reg-no-url":{"da": "indtast en register-URL (https://…) – fx JSON med {\"v\":\"9.208\",\"url\":\"https://…/hugin.html\"}", "en": "enter a register URL (https://…) – e.g. JSON with {\"v\":\"9.208\",\"url\":\"https://…/hugin.html\"}", "de": "Register-URL eingeben (https://…) – z. B. JSON mit {\"v\":\"9.208\",\"url\":\"https://…/hugin.html\"}", "es": "introduce una URL de registro (https://…), p. ej. JSON con {\"v\":\"9.208\",\"url\":\"https://…/hugin.html\"}", "zh": "请输入注册表 URL（https://…），例如含 {\"v\":\"9.208\",\"url\":\"https://…/hugin.html\"} 的 JSON", "ru": "укажите URL реестра (https://…), напр. JSON с {\"v\":\"9.208\",\"url\":\"https://…/hugin.html\"}"},
 "ver-reg-err":{"da": "kunne ikke hente eller tolke registeret", "en": "could not fetch or parse the register", "de": "Register konnte nicht geladen oder gelesen werden", "es": "no se pudo obtener o interpretar el registro", "zh": "无法获取或解析注册表", "ru": "не удалось получить или разобрать реестр"},
