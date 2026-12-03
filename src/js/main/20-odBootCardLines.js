@@ -1,5 +1,11 @@
         var odBootOverlayOn = window.odBootOverlayOn || false, odBootShownAt = window.odBootShownAt || 0, odBootClosePending = window.odBootClosePending || false;
         window.odBootOverlayOn = odBootOverlayOn; window.odBootShownAt = odBootShownAt; window.odBootClosePending = odBootClosePending;
+        var updT = (typeof window.updT === 'function') ? window.updT : function(key){
+            var lang = (document.getElementById('languageSelect') || {}).value || 'da';
+            var d = (window.UPD_I18N && (window.UPD_I18N[lang] || window.UPD_I18N.en)) || {};
+            return d[key] || (window.UPD_I18N && window.UPD_I18N.en && window.UPD_I18N.en[key]) || (typeof translations !== 'undefined' && translations[lang] && translations[lang][key]) || (typeof translations !== 'undefined' && translations.en && translations.en[key]) || key;
+        };
+        window.updT = updT;
         const OD_BOOT_PHASES = window.OD_BOOT_PHASES || [
             { p: 40,  k: 'phase-libs', c: 'Chart.js / Leaflet' },
             { p: 60,  k: 'phase-map',  c: 'Esri / OSM' },
