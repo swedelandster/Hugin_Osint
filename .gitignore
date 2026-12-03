@@ -1,2 +1,4 @@
 node_modules/
 package-lock.json
+*.webm
+!Hugin_OSINT_promo.mp4
