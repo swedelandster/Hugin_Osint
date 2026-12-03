@@ -301,7 +301,7 @@
             "opt-phperrors": {da:"PHP fatal/warning-fejl", en:"PHP fatal/warning errors", de:"PHP Fatal/Warning-Fehler", es:"Errores PHP fatal/warning", zh:"PHP 致命/警告错误", ru:"Фатальные/предупреждающие ошибки PHP"},
             "opt-api-graphql-introspection": {da:"GraphQL introspection", en:"GraphQL introspection", de:"GraphQL introspection", es:"GraphQL introspection", zh:"GraphQL introspection", ru:"GraphQL introspection"},
             "opt-mil-nato-doc": {da:"NATO RESTRICTED-dokumenter", en:"NATO RESTRICTED documents", de:"NATO RESTRICTED documents", es:"NATO RESTRICTED documents", zh:"NATO RESTRICTED documents", ru:"NATO RESTRICTED documents"},
-            "opt-wb-openleaks": {da:"OpenLeaks", en:"OpenLeaks", de:"OpenLeaks", es:"OpenLeaks", zh:"OpenLeaks", ru:"OpenLeaks"}
+            "opt-wb-openleaks": {da:"OpenLeaks", en:"OpenLeaks", de:"OpenLeaks", es:"OpenLeaks", zh:"OpenLeaks", ru:"OpenLeaks"},
             "opt-webshell": {da:"Mistænkelige webshell-filer (defensiv)", en:"Suspicious webshell files (defensive)", de:"Verdächtige Webshell-Dateien (defensiv)", es:"Archivos webshell sospechosos (defensivo)", zh:"可疑 webshell 文件（防御性）", ru:"Подозрительные файлы webshell (оборонительно)"},
             "opt-c99shell": {da:"C99/R57/WSO shell-fodspor", en:"C99/R57/WSO shell footprints", de:"C99/R57/WSO-Shell-Spuren", es:"Huellas de shells C99/R57/WSO", zh:"C99/R57/WSO shell 痕迹", ru:"Следы shell C99/R57/WSO"},
             "opt-uploadshell": {da:"Uploads med eksekverbare scripts", en:"Uploads with executable scripts", de:"Uploads mit ausführbaren Skripten", es:"Subidas con scripts ejecutables", zh:"含可执行脚本的上传目录", ru:"Загрузки с исполняемыми скриптами"},
