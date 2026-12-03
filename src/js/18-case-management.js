@@ -855,7 +855,46 @@ window.huginCustodyVerifyUI=async function(){
    window.huginCaseCapture(b.getAttribute('data-case-src')||'',b.getAttribute('data-case-q')||'',b.getAttribute('data-case-title')||'',b.getAttribute('data-case-url')||'',true);
    }catch(e){}
  });
- function init(){const cb=$('hc-auto-capture');if(cb)cb.checked=capOn();load();translateStatic();render();const sel=$('languageSelect');if(sel)sel.addEventListener('change',onLangChange);const tab=$('case-tab');if(tab&&window.MutationObserver)new MutationObserver(()=>{if(tab.classList.contains('active'))render();}).observe(tab,{attributes:true,attributeFilter:['class']});}
+  /* v9.501: GDPR – retention, anonymisering og udrensning */
+  const RETK='hugin_retention_days_v1';
+  function retentionDays(){try{var n=Number(localStorage.getItem(RETK)||0);return (n>0&&n<=3650)?n:0;}catch(e){return 0;}}
+  window.huginActorGet=function(){return getActor();};
+  window.huginActorSet=function(v){try{localStorage.setItem(ACTORK,String(v||'').trim().slice(0,100));}catch(e){}notify(tr('actorSaved'),'success');};
+  window.huginRetentionSet=function(v){var n=Math.max(0,Math.min(3650,Number(v)||0));try{localStorage.setItem(RETK,String(n));}catch(e){}notify(tr(n?'retentionSet':'retentionOff').replace('{n}',n),'success');};
+  window.huginRetentionDays=retentionDays;
+  function retentionExpired(c){var d=retentionDays();if(!d)return false;var t=Date.parse(c.updatedAt||c.createdAt||0);if(!t)return false;return (Date.now()-t)>d*86400000;}
+  window.huginRetentionList=function(){return state.cases.filter(retentionExpired).map(function(c){return {id:c.id,title:caseTitle(c),updatedAt:c.updatedAt};});};
+  window.huginCaseAnonymize=async function(id){
+    var c=state.cases.find(function(x){return x.id===id;})||current();if(!c)return;
+    if(!window.confirm(tr('anonConfirm')))return;
+    c.owner='';c.summary='';
+    (c.notes||[]).forEach(function(n){n.text='['+tr('redacted')+']';n.title='';});
+    (c.links||[]).forEach(function(l){l.title='';l.url='';});
+    (c.findings||[]).forEach(function(f){
+      f.title='['+tr('redacted')+']';f.description='';f.value='';f.source='';f.url='';f.tags=[];
+      (f.evidence||[]).forEach(function(e){delete e.dataUrl;delete e.value;});
+    });
+    (c.snapshots||[]).forEach(function(s){delete s.data;delete s.dataUrl;});
+    c.anonymizedAt=stamp();c.updatedAt=stamp();
+    try{await custodyAdd(c,'case.anonymize',tr('redacted'));}catch(e){}
+    save();render();notify(tr('anonDone'),'success');
+  };
+  window.huginCasePurge=async function(id){
+    var c=state.cases.find(function(x){return x.id===id;});if(!c)return;
+    if(!window.confirm(tr('purgeConfirm')))return;
+    state.cases=state.cases.filter(function(x){return x.id!==id;});
+    if(state.selected===id)state.selected=state.cases[0]?state.cases[0].id:null;
+    save();render();notify(tr('purgeDone'),'success');
+  };
+  window.huginRetentionPurge=async function(){
+    var list=window.huginRetentionList();
+    if(!list.length){notify(tr('retentionNone'),'warn');return;}
+    if(!window.confirm(tr('retentionPurgeConfirm').replace('{n}',list.length)))return;
+    for(var i=0;i<list.length;i++){await window.huginCasePurge(list[i].id);}
+    notify(tr('retentionPurged').replace('{n}',list.length),'success');
+  };
+
+  function init(){const cb=$('hc-auto-capture');if(cb)cb.checked=capOn();load();translateStatic();render();const sel=$('languageSelect');if(sel)sel.addEventListener('change',onLangChange);const tab=$('case-tab');if(tab&&window.MutationObserver)new MutationObserver(()=>{if(tab.classList.contains('active'))render();}).observe(tab,{attributes:true,attributeFilter:['class']});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 
