@@ -286,6 +286,9 @@
                     const d = new Date();
                     clock.textContent = 'SYS ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
                 }
+                const metaEl = screen.querySelector('.od-bs-meta'); if (metaEl) metaEl.textContent = odHudT().brand;
+                const labEl = screen.querySelector('.od-core-label'); if (labEl) labEl.textContent = odHudT().coreLabel;
+                const subEl = screen.querySelector('.od-core-sub'); if (subEl) subEl.textContent = odHudT().coreSub;
                 const badge = screen.querySelector('.od-bs-badge-txt');
                 if (badge) badge.textContent = odHudT().scanning;
             }
