@@ -10,6 +10,11 @@ const http = require('http');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = Number(process.env.HUGIN_TEST_PORT || 8791);
+let NEWER = '9.999';
+try {
+  const _cur = (fs.readFileSync(path.join(ROOT, 'Hugin.html'), 'utf8').match(/const HUGIN_VERSION = '([\d.]+)';/) || [])[1];
+  if (_cur) { const _p = _cur.split('.'); NEWER = _p[0] + '.' + (Number(_p[1]) + 1); }
+} catch (e) { }
 
 let chromium;
 try {
