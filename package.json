@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node build.js",
     "sync": "node tools/extract.js",
-    "test": "node build.js --check && node tests/static.js && node tests/e2e.js && node tests/agent.js && node tests/agentv2.js && node tests/v9510.js && node tests/liveosint.js && node tests/presethealth.js && node tests/mobilea11y.js && node tests/casetools.js && node tests/v9521.js && node tests/v9522.js && node tests/v9523.js",
+    "test": "node build.js --check && node tests/static.js && node tests/e2e.js && node tests/agent.js && node tests/agentv2.js && node tests/v9510.js && node tests/liveosint.js && node tests/presethealth.js && node tests/mobilea11y.js && node tests/casetools.js && node tests/v9521.js && node tests/v9522.js && node tests/v9523.js && node tests/quality.js && node tests/visual.js",
     "test:static": "node tests/static.js",
     "test:e2e": "node tests/e2e.js",
     "bump": "node Hugin-bump.js Hugin.html",
@@ -20,7 +20,9 @@
     "test:cases": "node tests/casetools.js",
     "test:9521": "node tests/v9521.js",
     "test:9522": "node tests/v9522.js",
-    "test:9523": "node tests/v9523.js"
+    "test:9523": "node tests/v9523.js",
+    "test:quality": "node tests/quality.js",
+    "test:visual": "node tests/visual.js"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",

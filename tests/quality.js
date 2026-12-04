@@ -5,9 +5,17 @@
 'use strict';
 const path = require('path');
 const fs = require('fs');
+const cp = require('child_process');
 const FILE = path.join(__dirname, '..', 'Hugin.html');
 const MAX_BYTES = 5.5 * 1024 * 1024;
 (async () => {
+  for (const f of ['desktop/main.js', 'desktop/preload.js', 'desktop/copy-app.js']) {
+    try { cp.execFileSync(process.execPath, ['--check', path.join(__dirname, '..', f)]); } catch (e) { console.error('fail  desktop syntax: ' + f); process.exit(1); }
+  }
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'desktop', 'package.json'), 'utf8'));
+    if (!pkg.build || !pkg.build.fileAssociations || !pkg.build.fileAssociations.some((a) => a.ext === 'hugin')) { console.error('fail  desktop .hugin association missing'); process.exit(1); }
+  } catch (e) { console.error('fail  desktop package.json invalid'); process.exit(1); }
   const size = fs.existsSync(FILE) ? fs.statSync(FILE).size : 0;
   if (!size) { console.error('Hugin.html missing – run npm run build'); process.exit(1); }
   if (size > MAX_BYTES) { console.error('fail  performance budget: Hugin.html is ' + Math.round(size / 1024) + ' KB (max 5632 KB)'); process.exit(1); }
