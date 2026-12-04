@@ -1707,3 +1707,9 @@ body.light-theme .od-pf-risk.high{color:#b91c1c}
 
 /* v9.521: agent prompt library */
 .ai-prompt-select{max-width:240px;min-width:140px}
+
+/* v9.523: chronolocation */
+.od-chrono-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.od-chrono-grid label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--text-muted,#94a3b8)}
+.od-chrono-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.od-chrono-out{white-space:pre-wrap;font-size:12px;max-height:260px;overflow:auto;margin:6px 0 0}
