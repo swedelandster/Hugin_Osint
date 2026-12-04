@@ -36,11 +36,11 @@ async function main() {
       { properties: { mag: 6.2, place: 'Live C', time: Date.now(), url: 'https://usgs/c' }, geometry: { coordinates: [140, -30, 20] } }
     ] };
     var wildfire = { events: [
-      { id: 'wf1', title: 'Fire One', categories: [{ title: 'Wildfires' }], sources: [{ url: 'https://eonet/1' }], geometry: [{ date: '2026-12-01', type: 'Point', coordinates: [-120, 38] }] },
-      { id: 'wf2', title: 'Fire Two', categories: [{ title: 'Wildfires' }], sources: [{ url: 'https://eonet/2' }], geometry: [{ date: '2026-12-02', type: 'Point', coordinates: [25, -10] }] }
+      { id: 'wf1', title: 'Fire One', categories: [{ title: 'Wildfires' }], sources: [{ url: 'https://eonet/1' }], geometry: [{ date: new Date(Date.now() - 3600e3).toISOString(), type: 'Point', coordinates: [-120, 38] }] },
+      { id: 'wf2', title: 'Fire Two', categories: [{ title: 'Wildfires' }], sources: [{ url: 'https://eonet/2' }], geometry: [{ date: new Date(Date.now() - 7200e3).toISOString(), type: 'Point', coordinates: [25, -10] }] }
     ] };
-    var storm = { events: [{ id: 'st1', title: 'Storm One', categories: [{ title: 'Severe Storms' }], sources: [{ url: 'https://eonet/3' }], geometry: [{ date: '2026-12-03', type: 'Point', coordinates: [130, 20] }] }] };
-    var volc = { events: [{ id: 'vo1', title: 'Volcano One', categories: [{ title: 'Volcanoes' }], sources: [{ url: 'https://eonet/4' }], geometry: [{ date: '2026-12-04', type: 'Point', coordinates: [15, 40] }] }] };
+    var storm = { events: [{ id: 'st1', title: 'Storm One', categories: [{ title: 'Severe Storms' }], sources: [{ url: 'https://eonet/3' }], geometry: [{ date: new Date(Date.now() - 10800e3).toISOString(), type: 'Point', coordinates: [130, 20] }] }] };
+    var volc = { events: [{ id: 'vo1', title: 'Volcano One', categories: [{ title: 'Volcanoes' }], sources: [{ url: 'https://eonet/4' }], geometry: [{ date: new Date(Date.now() - 14400e3).toISOString(), type: 'Point', coordinates: [15, 40] }] }] };
     var tfl = [
       { id: 'cam1', commonName: 'Cam One', lat: 51.5, lon: -0.12, additionalProperties: [{ key: 'imageUrl', value: 'https://img/1.jpg' }, { key: 'videoUrl', value: 'https://vid/1.mp4' }] },
       { id: 'cam2', commonName: 'Cam Two', lat: 51.51, lon: -0.1, additionalProperties: [{ key: 'imageUrl', value: 'https://img/2.jpg' }] },
