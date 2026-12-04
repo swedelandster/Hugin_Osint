@@ -1637,3 +1637,44 @@ body.light-theme .od-pf-risk.high{color:#b91c1c}
 .od-pm-health.ok{color:#4ade80}
 .od-pm-health.dead{color:#f87171}
 .od-pm-health.unknown{color:#94a3b8}
+
+/* v9.519: mobile layout + accessibility */
+.skip-link{position:fixed;left:12px;top:-70px;z-index:2147483000;background:#02222c;color:#eaffff;border:1px solid #22d3ee;border-radius:6px;padding:10px 14px;font-size:13px;text-decoration:none;transition:top .15s}
+.skip-link:focus{top:12px}
+:focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media (max-width:900px){
+  .topbar{flex-wrap:wrap;gap:8px;padding:10px 12px}
+  .topbar-controls{flex-wrap:wrap;gap:6px}
+  .main-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+  .main-tabs li{flex:0 0 auto;white-space:nowrap;font-size:12px;padding:8px 10px}
+  .workspace{padding:12px}
+  .grid-2{grid-template-columns:1fr!important}
+  .card{padding:14px}
+  .od-tool-nav,.od-live-actions{overflow-x:auto;flex-wrap:wrap}
+  .od-live-grid{grid-template-columns:1fr 1fr}
+  .od-live-row input{flex:1 1 100%}
+  .ai-agent-settings{grid-template-columns:1fr 1fr!important}
+  .ai-agent-settings label{min-width:0}
+  .ai-chat{height:45vh}
+  .ai-agent-extra{gap:6px}
+  .ai-task{flex-wrap:wrap}
+  .ai-task-txt{white-space:normal;flex-basis:100%}
+  .od-enc-box{width:min(92vw,430px)!important;max-height:90vh;overflow:auto}
+  .od-lock-box{width:min(92vw,420px)!important}
+  #gt-map{height:280px!important}
+  .hc-layout,.hc-form-grid{grid-template-columns:1fr!important}
+  table{display:block;overflow-x:auto;max-width:100%}
+  pre,textarea{max-width:100%}
+  .site-footer{position:static}
+}
+@media (max-width:600px){
+  .main-tabs li{font-size:11px;padding:7px 8px}
+  .ai-agent-settings{grid-template-columns:1fr!important}
+  .od-live-grid{grid-template-columns:1fr}
+  .od-pf-row{flex-wrap:wrap}
+  .od-pf-row input{flex:1 1 100%}
+  .topbar-logo-slot{gap:6px}
+}

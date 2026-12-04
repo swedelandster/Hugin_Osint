@@ -192,7 +192,9 @@
       "js/main/34-liveOsint.js",
       "js/main/35-toolMoves.js",
       "js/main/36-presetHealth.js",
-      "js/main/37-presetHealthData.js"
+      "js/main/37-presetHealthData.js",
+      "js/main/38-a11y.js",
+      "js/main/40-pwa.js"
     ]
   },
   {
