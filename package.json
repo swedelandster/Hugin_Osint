@@ -23,7 +23,10 @@
     "test:9523": "node tests/v9523.js"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "clean-css": "^5.3.3",
-    "playwright": "^1.65.2"
+    "pixelmatch": "^8.0.0",
+    "playwright": "^1.65.2",
+    "pngjs": "^7.0.0"
   }
 }
