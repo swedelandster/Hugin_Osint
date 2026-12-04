@@ -29357,28 +29357,94 @@ const UPD_I18N = {
             function systemPrompt() {
                 return 'You are Hugin Agent, an OSINT assistant embedded in the Hugin app. Use the provided tools to build dorks, manage cases, add findings, and edit the entity graph. Prefer tools over describing actions. Never invent tool results. Be concise. When a task is done, summarize what changed.';
             }
-            function postJSON(url, headers, body) {
-                abortCtl = new AbortController();
-                var tid = setTimeout(function () { try { abortCtl.abort(); } catch (e) { } }, 90000);
-                return fetch(url, { method: 'POST', headers: headers, signal: abortCtl.signal, body: JSON.stringify(body) }).then(function (res) {
-                    if (!res.ok) return res.text().catch(function () { return ''; }).then(function (txt) { throw new Error('HTTP ' + res.status + (txt ? ' – ' + txt.slice(0, 200) : '')); });
-                    return res.json();
-                }).finally(function () { clearTimeout(tid); abortCtl = null; });
+            function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+            function mkHttpError(status, txt, retryAfter) {
+                var e = new Error('HTTP ' + status + (txt ? ' – ' + txt.slice(0, 200) : ''));
+                e.status = status; e.retryable = (status === 429 || status >= 500);
+                if (retryAfter) e.retryAfter = retryAfter;
+                return e;
             }
             function proxyURL(url, useProxy) {
                 var proxy = '';
                 try { proxy = ((el('api-proxy-url') || {}).value || '').trim(); } catch (e) { }
                 return (useProxy && proxy) ? proxy + encodeURIComponent(url) : url;
             }
-            async function callOpenAI(base, model, key, messages, useProxy) {
-                var url = proxyURL(String(base || '').replace(/\/+$/, '') + '/chat/completions', useProxy);
-                var headers = { 'Content-Type': 'application/json' };
-                if (key) headers['Authorization'] = 'Bearer ' + key;
-                var data = await postJSON(url, headers, { model: model, messages: messages, tools: TOOLS, tool_choice: 'auto', temperature: 0.2 });
+            async function withRetry(fn, label) {
+                var delays = [1000, 2500, 5000];
+                for (var attempt = 0; ; attempt++) {
+                    try { return await fn(); }
+                    catch (e) {
+                        var retryable = !userStopped && e && (e.retryable || e.name === 'AbortError');
+                        if (!retryable || attempt >= delays.length) throw e;
+                        var wait = e.retryAfter ? Number(e.retryAfter) * 1000 : delays[attempt];
+                        status((tx().retrying || 'Retrying') + ' · ' + label + ' (' + (attempt + 1) + '/' + delays.length + ')', 'warn');
+                        await sleep(wait);
+                    }
+                }
+            }
+            async function fetchSSE(url, headers, body) {
+                abortCtl = new AbortController();
+                var tid = setTimeout(function () { try { abortCtl.abort(); } catch (e) { } }, 120000);
+                try {
+                    var res = await fetch(url, { method: 'POST', headers: headers, signal: abortCtl.signal, body: JSON.stringify(body) });
+                    if (!res.ok) { var txt = ''; try { txt = await res.text(); } catch (e) { } throw mkHttpError(res.status, txt, res.headers && res.headers.get('retry-after')); }
+                    return { res: res, done: function () { clearTimeout(tid); abortCtl = null; } };
+                } catch (e) { clearTimeout(tid); abortCtl = null; throw e; }
+            }
+            async function readSSE(res, onData) {
+                if (!res.body || !res.body.getReader) return;
+                var reader = res.body.getReader(); var dec = new TextDecoder(); var buf = '';
+                while (true) {
+                    var r = await reader.read(); if (r.done) break;
+                    buf += dec.decode(r.value, { stream: true });
+                    var parts = buf.split('\n'); buf = parts.pop();
+                    for (var i = 0; i < parts.length; i++) {
+                        var line = parts[i].trim();
+                        if (!line || line.indexOf('data:') !== 0) continue;
+                        var data = line.slice(5).trim();
+                        if (data === '[DONE]') return;
+                        var obj = null; try { obj = JSON.parse(data); } catch (e) { continue; }
+                        onData(obj);
+                    }
+                }
+            }
+            function normalizeOpenAI(data, onText) {
                 if (data && data.error) throw new Error(data.error.message || 'provider error');
                 var msg = data && data.choices && data.choices[0] && data.choices[0].message;
                 if (!msg) throw new Error('empty model response');
+                if (msg.content && onText) onText(msg.content);
+                msg._usage = data.usage || null;
                 return msg;
+            }
+            async function callOpenAI(base, model, key, messages, useProxy, opts) {
+                opts = opts || {};
+                var url = proxyURL(String(base || '').replace(/\/+$/, '') + '/chat/completions', useProxy);
+                var headers = { 'Content-Type': 'application/json' };
+                if (key) headers['Authorization'] = 'Bearer ' + key;
+                var body = { model: model, messages: messages, tools: TOOLS, tool_choice: 'auto', temperature: 0.2, max_tokens: opts.maxTokens || 1200, stream: true };
+                var out = await withRetry(function () { return fetchSSE(url, headers, body); }, 'openai');
+                var ct = ((out.res.headers && out.res.headers.get('content-type')) || '').toLowerCase();
+                try {
+                    if (ct.indexOf('application/json') >= 0) return normalizeOpenAI(await out.res.json(), opts.onText);
+                    var content = '', calls = [], usage = null;
+                    await readSSE(out.res, function (data) {
+                        if (data.usage) usage = data.usage;
+                        var ch = data.choices && data.choices[0]; if (!ch) return;
+                        var d = ch.delta || {};
+                        if (d.content) { content += d.content; if (opts.onText) opts.onText(content); }
+                        if (d.tool_calls) d.tool_calls.forEach(function (tc) {
+                            var idx = tc.index || 0;
+                            if (!calls[idx]) calls[idx] = { id: '', type: 'function', function: { name: '', arguments: '' } };
+                            if (tc.id) calls[idx].id = tc.id;
+                            if (tc.function) { if (tc.function.name) calls[idx].function.name += tc.function.name; if (tc.function.arguments) calls[idx].function.arguments += tc.function.arguments; }
+                        });
+                    });
+                    var msg = { role: 'assistant', content: content || null };
+                    var clean = calls.filter(Boolean).map(function (c) { if (!c.id) c.id = 'call_' + Math.random().toString(36).slice(2); return c; });
+                    if (clean.length) msg.tool_calls = clean;
+                    msg._usage = usage;
+                    return msg;
+                } finally { out.done(); }
             }
             function anthropicMessages(messages) {
                 var system = '', out = [], pending = [];
@@ -29404,24 +29470,55 @@ const UPD_I18N = {
                 flush();
                 return { system: system, messages: out };
             }
-            async function callAnthropic(base, model, key, messages, useProxy) {
+            function normalizeAnthropic(data, onText) {
+                if (data && data.error) throw new Error(data.error.message || 'provider error');
+                var blocks = (data && data.content) || [];
+                var text = blocks.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('\n');
+                if (text && onText) onText(text);
+                var calls = blocks.filter(function (b) { return b.type === 'tool_use'; }).map(function (b) { return { id: b.id, type: 'function', function: { name: b.name, arguments: JSON.stringify(b.input || {}) } }; });
+                return { role: 'assistant', content: text || null, tool_calls: calls.length ? calls : undefined, _usage: data && data.usage || null };
+            }
+            async function callAnthropic(base, model, key, messages, useProxy, opts) {
+                opts = opts || {};
                 var url = proxyURL(String(base || '').replace(/\/+$/, '') + '/messages', useProxy);
                 var headers = { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' };
                 var conv = anthropicMessages(messages);
                 var tools = TOOLS.map(function (t) { return { name: t.function.name, description: t.function.description, input_schema: t.function.parameters }; });
-                var body = { model: model, max_tokens: 1200, messages: conv.messages, tools: tools };
+                var body = { model: model, max_tokens: opts.maxTokens || 1200, messages: conv.messages, tools: tools, stream: true };
                 if (conv.system) body.system = conv.system;
-                var data = await postJSON(url, headers, body);
-                if (data && data.error) throw new Error(data.error.message || 'provider error');
-                var blocks = (data && data.content) || [];
-                var text = blocks.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('\n');
-                var calls = blocks.filter(function (b) { return b.type === 'tool_use'; }).map(function (b) { return { id: b.id, type: 'function', function: { name: b.name, arguments: JSON.stringify(b.input || {}) } }; });
-                return { role: 'assistant', content: text || null, tool_calls: calls.length ? calls : undefined };
+                var out = await withRetry(function () { return fetchSSE(url, headers, body); }, 'anthropic');
+                var ct = ((out.res.headers && out.res.headers.get('content-type')) || '').toLowerCase();
+                try {
+                    if (ct.indexOf('application/json') >= 0) return normalizeAnthropic(await out.res.json(), opts.onText);
+                    var blocks = {}, order = [], text = '', usage = null;
+                    await readSSE(out.res, function (ev) {
+                        if (!ev || !ev.type) return;
+                        if (ev.type === 'content_block_start') {
+                            var b = ev.content_block || {};
+                            blocks[ev.index] = { type: b.type, text: b.text || '', id: b.id || '', name: b.name || '', json: '' };
+                            order.push(ev.index);
+                            if (b.type === 'text' && b.text) { text += b.text; if (opts.onText) opts.onText(text); }
+                        } else if (ev.type === 'content_block_delta') {
+                            var blk = blocks[ev.index]; if (!blk) return;
+                            var d = ev.delta || {};
+                            if (d.type === 'text_delta') { blk.text += d.text || ''; text += d.text || ''; if (opts.onText) opts.onText(text); }
+                            else if (d.type === 'input_json_delta') { blk.json += d.partial_json || ''; }
+                        } else if (ev.type === 'message_delta') { if (ev.usage) usage = ev.usage; }
+                        else if (ev.type === 'message_start' && ev.message && ev.message.usage) { usage = ev.message.usage; }
+                    });
+                    var calls = [];
+                    order.forEach(function (i) {
+                        var blk = blocks[i]; if (!blk || blk.type !== 'tool_use') return;
+                        var input = {}; try { input = JSON.parse(blk.json || '{}'); } catch (e) { input = {}; }
+                        calls.push({ id: blk.id || ('call_' + Math.random().toString(36).slice(2)), type: 'function', function: { name: blk.name, arguments: JSON.stringify(input) } });
+                    });
+                    return { role: 'assistant', content: text || null, tool_calls: calls.length ? calls : undefined, _usage: usage };
+                } finally { out.done(); }
             }
-            async function callLLM(p, base, model, key, messages, useProxy) {
+            async function callLLM(p, base, model, key, messages, useProxy, opts) {
                 var d = PROVIDERS[p] || PROVIDERS.deepseek;
-                if (d.protocol === 'anthropic') return callAnthropic(base, model, key, messages, useProxy);
-                return callOpenAI(base, model, key, messages, useProxy);
+                if (d.protocol === 'anthropic') return callAnthropic(base, model, key, messages, useProxy, opts);
+                return callOpenAI(base, model, key, messages, useProxy, opts);
             }
             async function send() {
                 if (running) return;
