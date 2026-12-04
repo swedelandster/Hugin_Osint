@@ -161,6 +161,7 @@
         }
 
         function renderDashboard() {
+            if (!document.getElementById('dashboard-tab') || !document.getElementById('dashboard-tab').classList.contains('active')) return;
             const H = dashHistSlice();
             const dict = getDashDict();
             const canvas = document.getElementById('osintChart');
