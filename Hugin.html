@@ -30340,7 +30340,9 @@ window.OD_ENGINE_HEALTH = {};
     var n = String(name || '').trim().toLowerCase(); if (!n) return '';
     var btns = document.querySelectorAll('#search-engine-list .engine-btn[data-engine]');
     for (var i = 0; i < btns.length; i++) {
-      if ((btns[i].textContent || '').trim().toLowerCase() === n) return btns[i].getAttribute('data-engine');
+      var c = btns[i].cloneNode(true);
+      c.querySelectorAll('.eng-type-badge,.eng-health-badge').forEach(function (x) { x.remove(); });
+      if ((c.textContent || '').trim().replace(/\s+/g, ' ').toLowerCase() === n) return btns[i].getAttribute('data-engine');
     }
     return '';
   }
