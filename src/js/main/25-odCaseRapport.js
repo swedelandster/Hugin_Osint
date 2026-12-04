@@ -375,33 +375,105 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
-    {"v":"9.509","date":"2026-12-04","t":"Værktøjsgodkendelse i AI-agenten (Spørg/Auto), auto-lock/re-lock af sagsdata efter inaktivitet eller skjult fane, og synlig fuld backup/gendannelse i API-fanen."},
-    {"v":"9.508","date":"2026-12-04","t":"Opdaterings-HUD'ens labels er nu oversat på alle seks sprog: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED og COMPLETE-varianterne."},
-    {"v":"9.507","date":"2026-12-03","t":"Ny AI-agent-fane med værktøjskald: byg dorks, opret sager, tilføj fund og grafnoder. Udbydere: DeepSeek, OpenAI, Anthropic (native), OpenRouter, Groq, Ollama og custom."}
+    {
+      "v": "9.510",
+      "date": "2026-12-04",
+      "t": "AI-agenten streamer svar, gemmer samtalen (krypteret med app-låsen), har token-budget og prøver automatisk igen ved 429/timeout. App-lås: standard 10 min og lås ved skjult fane. CI-tjek markerer døde kilder."
+    },
+    {
+      "v": "9.509",
+      "date": "2026-12-04",
+      "t": "Værktøjsgodkendelse i AI-agenten (Spørg/Auto), auto-lock/re-lock af sagsdata efter inaktivitet eller skjult fane, og synlig fuld backup/gendannelse i API-fanen."
+    },
+    {
+      "v": "9.508",
+      "date": "2026-12-04",
+      "t": "Opdaterings-HUD'ens labels er nu oversat på alle seks sprog: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED og COMPLETE-varianterne."
+    }
   ],
   "en": [
-    {"v":"9.509","date":"2026-12-04","t":"Tool approval in the AI agent (Ask/Auto), auto-lock/re-lock of case data after inactivity or a hidden tab, and a visible full backup/restore in the API tab."},
-    {"v":"9.508","date":"2026-12-04","t":"The update HUD labels are now translated into all six languages: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED and the COMPLETE variants."},
-    {"v":"9.507","date":"2026-12-03","t":"New AI Agent tab with tool calling: build dorks, create cases, add findings and graph nodes. Providers: DeepSeek, OpenAI, Anthropic (native), OpenRouter, Groq, Ollama and custom."}
+    {
+      "v": "9.510",
+      "date": "2026-12-04",
+      "t": "The AI agent streams replies, persists the chat (encrypted with the app lock), enforces a token budget and retries on 429/timeout. App lock defaults to 10 min and lock-on-hide. CI checks mark dead engine sources."
+    },
+    {
+      "v": "9.509",
+      "date": "2026-12-04",
+      "t": "Tool approval in the AI agent (Ask/Auto), auto-lock/re-lock of case data after inactivity or a hidden tab, and a visible full backup/restore in the API tab."
+    },
+    {
+      "v": "9.508",
+      "date": "2026-12-04",
+      "t": "The update HUD labels are now translated into all six languages: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED and the COMPLETE variants."
+    }
   ],
   "de": [
-    {"v":"9.509","date":"2026-12-04","t":"Werkzeugfreigabe im KI-Agenten (Fragen/Auto), Auto-Sperre/erneutes Sperren der Falldaten nach Inaktivität oder verborgenem Tab sowie sichtbare vollständige Sicherung/Wiederherstellung im API-Tab."},
-    {"v":"9.508","date":"2026-12-04","t":"Die Labels des Update-HUDs sind jetzt in allen sechs Sprachen übersetzt: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED und die COMPLETE-Varianten."},
-    {"v":"9.507","date":"2026-12-03","t":"Neuer KI-Agent-Tab mit Werkzeugaufrufen: Dorks bauen, Fälle erstellen, Funde und Graph-Knoten hinzufügen. Anbieter: DeepSeek, OpenAI, Anthropic (native), OpenRouter, Groq, Ollama und Custom."}
+    {
+      "v": "9.510",
+      "date": "2026-12-04",
+      "t": "Der KI-Agent streamt Antworten, speichert den Chat (mit der App-Sperre verschlüsselt), hat ein Token-Budget und wiederholt bei 429/Timeout. App-Sperre: Standard 10 Min. und Sperren beim Ausblenden. CI prüft Motoren und markiert tote Quellen."
+    },
+    {
+      "v": "9.509",
+      "date": "2026-12-04",
+      "t": "Werkzeugfreigabe im KI-Agenten (Fragen/Auto), Auto-Sperre/erneutes Sperren der Falldaten nach Inaktivität oder verborgenem Tab sowie sichtbare vollständige Sicherung/Wiederherstellung im API-Tab."
+    },
+    {
+      "v": "9.508",
+      "date": "2026-12-04",
+      "t": "Die Labels des Update-HUDs sind jetzt in allen sechs Sprachen übersetzt: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED und die COMPLETE-Varianten."
+    }
   ],
   "es": [
-    {"v":"9.509","date":"2026-12-04","t":"Aprobación de herramientas en el agente IA (Preguntar/Auto), bloqueo y rebloqueo de datos tras inactividad o pestaña oculta, y copia/restauración completa visible en la pestaña API."},
-    {"v":"9.508","date":"2026-12-04","t":"Las etiquetas del HUD de actualización ya están traducidas a los seis idiomas: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED y las variantes COMPLETE."},
-    {"v":"9.507","date":"2026-12-03","t":"Nueva pestaña Agente IA con llamadas a herramientas: crear dorks, casos, hallazgos y nodos del grafo. Proveedores: DeepSeek, OpenAI, Anthropic (nativo), OpenRouter, Groq, Ollama y custom."}
+    {
+      "v": "9.510",
+      "date": "2026-12-04",
+      "t": "El agente IA transmite respuestas en streaming, guarda el chat (cifrado con el bloqueo), aplica un presupuesto de tokens y reintenta ante 429/timeout. Bloqueo: 10 min por defecto y al ocultar la pestaña. La CI marca fuentes muertas."
+    },
+    {
+      "v": "9.509",
+      "date": "2026-12-04",
+      "t": "Aprobación de herramientas en el agente IA (Preguntar/Auto), bloqueo y rebloqueo de datos tras inactividad o pestaña oculta, y copia/restauración completa visible en la pestaña API."
+    },
+    {
+      "v": "9.508",
+      "date": "2026-12-04",
+      "t": "Las etiquetas del HUD de actualización ya están traducidas a los seis idiomas: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED y las variantes COMPLETE."
+    }
   ],
   "zh": [
-    {"v":"9.509","date":"2026-12-04","t":"AI 智能体的工具批准（询问/自动）、闲置或标签页隐藏后自动锁定并重新加密案件数据，以及 API 标签页中可见的完整备份与恢复。"},
-    {"v":"9.508","date":"2026-12-04","t":"更新 HUD 的标签现已支持六种语言：SCANNING/ACCESS GRANTED、OSINT CORE/MODULE INTEGRITY、VERIFIED/WARNING/FAILED 以及 COMPLETE 系列。"},
-    {"v":"9.507","date":"2026-12-03","t":"新增 AI 智能体标签页，支持工具调用：构建 dork、创建案件、添加发现与图节点。提供方：DeepSeek、OpenAI、Anthropic（原生）、OpenRouter、Groq、Ollama 与自定义。"}
+    {
+      "v": "9.510",
+      "date": "2026-12-04",
+      "t": "AI 智能体现在流式输出、保存对话（由应用锁加密）、限制令牌预算，并在 429/超时时自动重试。应用锁默认 10 分钟并在标签页隐藏时锁定。CI 检查会标记失效的引擎来源。"
+    },
+    {
+      "v": "9.509",
+      "date": "2026-12-04",
+      "t": "AI 智能体的工具批准（询问/自动）、闲置或标签页隐藏后自动锁定并重新加密案件数据，以及 API 标签页中可见的完整备份与恢复。"
+    },
+    {
+      "v": "9.508",
+      "date": "2026-12-04",
+      "t": "更新 HUD 的标签现已支持六种语言：SCANNING/ACCESS GRANTED、OSINT CORE/MODULE INTEGRITY、VERIFIED/WARNING/FAILED 以及 COMPLETE 系列。"
+    }
   ],
   "ru": [
-    {"v":"9.509","date":"2026-12-04","t":"Подтверждение инструментов в AI-агенте (Спрашивать/Авто), автоблокировка и повторное шифрование данных дел после простоя или скрытия вкладки, а также видимая полная резервная копия и восстановление на вкладке API."},
-    {"v":"9.508","date":"2026-12-04","t":"Метки HUD обновления теперь переведены на шесть языков: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED и варианты COMPLETE."},
-    {"v":"9.507","date":"2026-12-03","t":"Новая вкладка AI-агента с вызовом инструментов: dork, дела, находки и узлы графа. Провайдеры: DeepSeek, OpenAI, Anthropic (нативно), OpenRouter, Groq, Ollama и custom."}
+    {
+      "v": "9.510",
+      "date": "2026-12-04",
+      "t": "ИИ-агент теперь стримит ответы, сохраняет чат (шифруется блокировкой), ограничивает бюджет токенов и повторяет запрос при 429/таймауте. Блокировка: 10 мин по умолчанию и при скрытии вкладки. CI отмечает мёртвые источники."
+    },
+    {
+      "v": "9.509",
+      "date": "2026-12-04",
+      "t": "Подтверждение инструментов в AI-агенте (Спрашивать/Авто), автоблокировка и повторное шифрование данных дел после простоя или скрытия вкладки, а также видимая полная резервная копия и восстановление на вкладке API."
+    },
+    {
+      "v": "9.508",
+      "date": "2026-12-04",
+      "t": "Метки HUD обновления теперь переведены на шесть языков: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED и варианты COMPLETE."
+    }
   ]
 };
