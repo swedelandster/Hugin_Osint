@@ -9,7 +9,7 @@ const cp = require('child_process');
 const FILE = path.join(__dirname, '..', 'Hugin.html');
 const MAX_BYTES = 5.5 * 1024 * 1024;
 (async () => {
-  for (const f of ['desktop/main.js', 'desktop/preload.js', 'desktop/copy-app.js']) {
+  for (const f of ['desktop/main.js', 'desktop/preload.js', 'desktop/copy-app.js', 'desktop/sync-app.js']) {
     try { cp.execFileSync(process.execPath, ['--check', path.join(__dirname, '..', f)]); } catch (e) { console.error('fail  desktop syntax: ' + f); process.exit(1); }
   }
   try {

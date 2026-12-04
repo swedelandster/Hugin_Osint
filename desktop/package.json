@@ -6,8 +6,9 @@
   "main": "main.js",
   "scripts": {
     "prepare-app": "node copy-app.js",
-    "start": "npm run prepare-app && electron .",
-    "dist": "npm run prepare-app && electron-builder"
+    "start": "npm run prepare-app && npm run sync-app && electron .",
+    "dist": "npm run prepare-app && npm run sync-app && electron-builder",
+    "sync-app": "node sync-app.js"
   },
   "devDependencies": {
     "electron": "^33.0.0",
