@@ -376,6 +376,11 @@
         const OD_CHANGELOG = {
   "da": [
     {
+      "v": "9.525",
+      "date": "2026-12-04",
+      "t": "Test & kvalitet: visuelle regressionstests, axe WCAG A/AA og performance-budget i CI. Desktop: Electron-wrapper med .hugin-filassociation, direkte backup-gendannelse og valgfri auto-update."
+    },
+    {
       "v": "9.524",
       "date": "2026-12-04",
       "t": "“＋ Ny sag” i sagslisten står nu på én linje direkte efter “Undersøgelser” og wrapper ikke længere."
@@ -384,14 +389,14 @@
       "v": "9.523",
       "date": "2026-12-04",
       "t": "Chronolocation-beregnere (sol/skygge, tidevand, afstand/retning), sagsopgaver med todo/doing/done-tavle, rapportskabeloner med redaction/ekshibitnumre, CSV/JSON bulk-import og endpoint-sync samt dork-overvågning med hash-diff."
-    },
-    {
-      "v": "9.522",
-      "date": "2026-12-04",
-      "t": "Leaflet er nu bundlet direkte i HTML-filen (ingen unpkg/CDN), Chart.js og Cytoscape indlæses først ved brug, og CSS minificeres i buildet – hurtigere opstart og ægte offline Geo-kerne."
     }
   ],
   "en": [
+    {
+      "v": "9.525",
+      "date": "2026-12-04",
+      "t": "Test & quality: visual regression tests, axe WCAG A/AA and performance budgets in CI. Desktop: Electron wrapper with .hugin file association, direct backup restore and optional auto-update."
+    },
     {
       "v": "9.524",
       "date": "2026-12-04",
@@ -401,14 +406,14 @@
       "v": "9.523",
       "date": "2026-12-04",
       "t": "Chronolocation calculators (sun/shadow, tide, distance/bearing), case tasks with a todo/doing/done board, report templates with redaction/exhibit numbers, CSV/JSON bulk import and endpoint sync, plus dork watchlists with hash diff."
-    },
-    {
-      "v": "9.522",
-      "date": "2026-12-04",
-      "t": "Leaflet is now bundled directly in the HTML file (no unpkg/CDN), Chart.js and Cytoscape execute only when used, and CSS is minified in the build – faster startup and a truly offline Geo core."
     }
   ],
   "de": [
+    {
+      "v": "9.525",
+      "date": "2026-12-04",
+      "t": "Test & Qualität: visuelle Regressionstests, axe WCAG A/AA und Performance-Budgets in CI. Desktop: Electron-Wrapper mit .hugin-Dateizuordnung, direkter Backup-Wiederherstellung und optionalem Auto-Update."
+    },
     {
       "v": "9.524",
       "date": "2026-12-04",
@@ -418,14 +423,14 @@
       "v": "9.523",
       "date": "2026-12-04",
       "t": "Chronolocation-Rechner (Sonne/Schatten, Gezeiten, Distanz/Richtung), Fallaufgaben mit Todo/Doing/Done-Board, Berichtsvorlagen mit Schwärzung/Beweisnummern, CSV/JSON-Massenimport und Endpoint-Sync sowie Dork-Überwachung mit Hash-Diff."
-    },
-    {
-      "v": "9.522",
-      "date": "2026-12-04",
-      "t": "Leaflet ist jetzt direkt in der HTML-Datei gebündelt (kein unpkg/CDN), Chart.js und Cytoscape laden erst bei Nutzung, CSS wird im Build minimiert – schnellerer Start und echter Offline-Geo-Kern."
     }
   ],
   "es": [
+    {
+      "v": "9.525",
+      "date": "2026-12-04",
+      "t": "Pruebas y calidad: regresión visual, axe WCAG A/AA y presupuesto de rendimiento en CI. Escritorio: wrapper Electron con asociación .hugin, restauración directa y autoactualización opcional."
+    },
     {
       "v": "9.524",
       "date": "2026-12-04",
@@ -435,14 +440,14 @@
       "v": "9.523",
       "date": "2026-12-04",
       "t": "Calculadoras de cronolocalización (sol/sombra, mareas, distancia/rumbo), tareas con tablero todo/doing/done, plantillas con ocultación/números de prueba, importación CSV/JSON y sync por endpoint, y vigilancia de dorks con hash."
-    },
-    {
-      "v": "9.522",
-      "date": "2026-12-04",
-      "t": "Leaflet ahora está incluido en el HTML (sin unpkg/CDN), Chart.js y Cytoscape solo se ejecutan al usarse, y el CSS se minifica en el build: inicio más rápido y Geo realmente offline."
     }
   ],
   "zh": [
+    {
+      "v": "9.525",
+      "date": "2026-12-04",
+      "t": "测试与质量：CI 中新增视觉回归、axe WCAG A/AA 和性能预算。桌面：Electron 封装，支持 .hugin 文件关联、直接恢复备份和可选自动更新。"
+    },
     {
       "v": "9.524",
       "date": "2026-12-04",
@@ -452,14 +457,14 @@
       "v": "9.523",
       "date": "2026-12-04",
       "t": "时空定位计算器（太阳/阴影、潮汐、距离/方位）、带 todo/doing/done 看板的案件任务、支持遮盖/证据编号的报告模板、CSV/JSON 批量导入与 endpoint 同步，以及带哈希差异的 dork 监控。"
-    },
-    {
-      "v": "9.522",
-      "date": "2026-12-04",
-      "t": "Leaflet 现已直接打包进 HTML（不再使用 unpkg/CDN），Chart.js 和 Cytoscape 仅在使用时执行，CSS 在构建时压缩——启动更快，Geo 核心真正离线。"
     }
   ],
   "ru": [
+    {
+      "v": "9.525",
+      "date": "2026-12-04",
+      "t": "Тесты и качество: визуальные регрессии, axe WCAG A/AA и бюджет производительности в CI. Desktop: обёртка Electron со связью .hugin, восстановлением копий и автообновлением."
+    },
     {
       "v": "9.524",
       "date": "2026-12-04",
@@ -469,11 +474,6 @@
       "v": "9.523",
       "date": "2026-12-04",
       "t": "Калькуляторы хронолокации (солнце/тень, приливы, расстояние/азимут), задачи дела с доской todo/doing/done, шаблоны отчётов со скрытием/номерами доказательств, импорт CSV/JSON и endpoint-синхронизация, а также мониторинг дорков с хеш-диффом."
-    },
-    {
-      "v": "9.522",
-      "date": "2026-12-04",
-      "t": "Leaflet теперь встроен прямо в HTML (без unpkg/CDN), Chart.js и Cytoscape загружаются только при использовании, CSS минифицируется при сборке — быстрее старт и настоящий офлайн-Geo."
     }
   ]
 };

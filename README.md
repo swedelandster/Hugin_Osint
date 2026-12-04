@@ -16,6 +16,8 @@ Single-file OSINT app. `Hugin.html` runs offline in a browser: no CDN, all libra
 - **Image analysis** — local C2PA/EXIF/AI-signature/ELA checks, nothing uploaded.
 - **Mobile, accessibility & PWA** — single-column layout below 900 px with a horizontally scrollable tab bar, skip link, keyboard tabs and focus traps, reduced-motion support, and an installable PWA with offline caching when served over http(s).
 - **Performance** — CSS is minified at build time, Leaflet is bundled locally, and Chart.js/Cytoscape are only executed when their tabs are opened.
+- **Quality** — CI runs visual regression baselines for six tabs, an axe WCAG A/AA audit and performance budgets (size, DOMContentLoaded, load, JS heap).
+- **Desktop** — an Electron wrapper in `desktop/` opens the same app, associates `.hugin` backups, restores them directly and supports optional auto-update.
 - **Monitoring** — save dork searches with an engine and interval; each check compares a SHA-256 hash and flags “Changed!” (browser notification optional).
 - **Offline & i18n** — one portable HTML file with Chart.js, Cytoscape, fcose and Leaflet bundled (no CDN), six languages (da/en/de/es/zh/ru) and a single dark theme.
 
