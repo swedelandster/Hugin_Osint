@@ -101,14 +101,16 @@
     list.querySelectorAll('.engine-btn[data-engine]').forEach(function(btn){
       var eng=btn.getAttribute('data-engine')||'';
       var dead=health[eng]==='MISSING';
-      if(dead)btn.classList.add('eng-dead');
+      btn.classList.toggle('eng-dead',dead);
+      var hb=btn.querySelector('.eng-health-badge');
+      if(dead&&!hb){var h=document.createElement('span');h.className='eng-health-badge';h.textContent='✕';h.title=deadTxt();btn.appendChild(h);}
+      else if(!dead&&hb){hb.remove();}
       if(btn.querySelector('.eng-type-badge'))return;
       var isApi=!!API_ENGINES[eng],isLink=!isApi&&!!LINK_ONLY[eng];
       btn.classList.add(isApi?'eng-api':(isLink?'eng-link-only':'eng-url-only'));
       var b=document.createElement('span');b.className='eng-type-badge';b.textContent=isApi?'API':(isLink?'LINK':'URL');
       /* v9.374: ingen nativ title på badgen – den giver en ustyret/transparent tooltip. Motorens egen tooltip forklarer typen. */
       btn.appendChild(b);
-      if(dead){var h=document.createElement('span');h.className='eng-health-badge';h.textContent='✕';h.title=deadTxt();btn.appendChild(h);}
     });
   }
   window.odEngBadgePaint=badgeEngines;
