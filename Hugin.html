@@ -33529,11 +33529,11 @@ var OD_ENC_T = {
     ext=ext.concat(css);
     add(rows,'deps',T('diag-check-ext'),ext.length?'fail':'ok',ext.length?T('diag-ext-bad')+top(ext,8):T('diag-ok'));
     var libs=[];
-    if(typeof window.Chart==='undefined')libs.push('Chart.js');
-    if(typeof window.cytoscape==='undefined')libs.push('Cytoscape.js');
-    if(typeof window.layoutBase==='undefined')libs.push('layout-base');
-    if(typeof window.coseBase==='undefined')libs.push('cose-base');
-    if(typeof window.cytoscapeFcose==='undefined')libs.push('cytoscape-fcose');
+    if(typeof window.Chart==='undefined'&&!document.getElementById('od-vendor-chart'))libs.push('Chart.js');
+    if(typeof window.cytoscape==='undefined'&&!document.getElementById('od-vendor-cyto'))libs.push('Cytoscape.js');
+    if(typeof window.layoutBase==='undefined'&&!document.getElementById('od-vendor-layout'))libs.push('layout-base');
+    if(typeof window.coseBase==='undefined'&&!document.getElementById('od-vendor-cose'))libs.push('cose-base');
+    if(typeof window.cytoscapeFcose==='undefined'&&!document.getElementById('od-vendor-fcose'))libs.push('cytoscape-fcose');
     add(rows,'deps',T('diag-check-libs'),libs.length?'fail':'ok',libs.length?T('diag-libs-bad')+libs.join(', '):T('diag-ok'));
     var ff=0;
     try{ for(var k=0;k<document.styleSheets.length;k++){ var rr=null;try{rr=document.styleSheets[k].cssRules;}catch(e){} if(!rr)continue; for(var q=0;q<rr.length;q++){ if(rr[q].type===5)ff++; } } }catch(e){}
