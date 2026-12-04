@@ -329,6 +329,8 @@
                 var bgLbl = el('ai-lbl-budget'); if (bgLbl) bgLbl.textContent = tx().budget;
                 var axx = ax();
                 set('ai-usage-reset', axx.resetUsage); set('ai-export-md', axx.exportMd); set('ai-export-json', axx.exportJson);
+                set('ai-lbl-daily', axx.daily); set('ai-lbl-webhook', axx.webhook); set('ai-lbl-notify', axx.notify);
+                set('ai-prompt-use', axx.usePrompt); set('ai-prompt-save', axx.savePrompt); set('ai-prompt-del', axx.delPrompt); promptsRender();
                 set('ai-tasks-title', axx.tasks); set('ai-task-add', axx.add);
                 var tn = el('ai-tasks-note'); if (tn) tn.textContent = axx.tasksNote;
                 var tp = el('ai-task-prompt'); if (tp) tp.placeholder = axx.taskPrompt;
@@ -526,12 +528,12 @@
             };
             function tx() { return TX[lang()] || TX.en; }
             var AX = {
-                da: { tasks:'Planlagte opgaver', taskPrompt:'Prompt der skal køre på skema…', taskEvery:'Interval', add:'Tilføj', runNow:'Kør nu', pause:'Pause', resume:'Aktivér', del:'Slet', next:'Næste', now:'nu', tasksNote:'Kører kun, mens appen er åben. Opgaver deler samtalen med dig.', noTasks:'Ingen planlagte opgaver.', usage:'{t} tokens · {r} kørsler · ~${c}', resetUsage:'Nulstil forbrug', exportMd:'Eksportér .md', exportJson:'Eksportér .json', scheduled:'Planlagt opgave', chatEmpty:'Samtalen er tom.', taskAdded:'Opgave tilføjet.' },
-                en: { tasks:'Scheduled tasks', taskPrompt:'Prompt to run on a schedule…', taskEvery:'Interval', add:'Add', runNow:'Run now', pause:'Pause', resume:'Enable', del:'Delete', next:'Next', now:'now', tasksNote:'Runs only while the app is open. Tasks share this conversation.', noTasks:'No scheduled tasks.', usage:'{t} tokens · {r} runs · ~${c}', resetUsage:'Reset usage', exportMd:'Export .md', exportJson:'Export .json', scheduled:'Scheduled task', chatEmpty:'The conversation is empty.', taskAdded:'Task added.' },
-                de: { tasks:'Geplante Aufgaben', taskPrompt:'Prompt für den Zeitplan…', taskEvery:'Intervall', add:'Hinzufügen', runNow:'Jetzt ausführen', pause:'Pause', resume:'Aktivieren', del:'Löschen', next:'Nächste', now:'jetzt', tasksNote:'Läuft nur, solange die App offen ist. Aufgaben teilen sich diesen Chat.', noTasks:'Keine geplanten Aufgaben.', usage:'{t} Tokens · {r} Läufe · ~${c}', resetUsage:'Verbrauch zurücksetzen', exportMd:'.md exportieren', exportJson:'.json exportieren', scheduled:'Geplante Aufgabe', chatEmpty:'Der Chat ist leer.', taskAdded:'Aufgabe hinzugefügt.' },
-                es: { tasks:'Tareas programadas', taskPrompt:'Prompt para ejecutar según un horario…', taskEvery:'Intervalo', add:'Añadir', runNow:'Ejecutar ahora', pause:'Pausar', resume:'Activar', del:'Eliminar', next:'Siguiente', now:'ahora', tasksNote:'Solo se ejecuta mientras la app está abierta. Las tareas comparten esta conversación.', noTasks:'No hay tareas programadas.', usage:'{t} tokens · {r} ejecuciones · ~${c}', resetUsage:'Restablecer consumo', exportMd:'Exportar .md', exportJson:'Exportar .json', scheduled:'Tarea programada', chatEmpty:'La conversación está vacía.', taskAdded:'Tarea añadida.' },
-                zh: { tasks:'计划任务', taskPrompt:'按计划运行的提示词…', taskEvery:'间隔', add:'添加', runNow:'立即运行', pause:'暂停', resume:'启用', del:'删除', next:'下次', now:'现在', tasksNote:'仅在应用打开时运行。任务共享此对话。', noTasks:'没有计划任务。', usage:'{t} 个令牌 · {r} 次运行 · ~${c}', resetUsage:'重置用量', exportMd:'导出 .md', exportJson:'导出 .json', scheduled:'计划任务', chatEmpty:'对话为空。', taskAdded:'任务已添加。' },
-                ru: { tasks:'Запланированные задачи', taskPrompt:'Промпт по расписанию…', taskEvery:'Интервал', add:'Добавить', runNow:'Запустить', pause:'Пауза', resume:'Включить', del:'Удалить', next:'Далее', now:'сейчас', tasksNote:'Работает только при открытом приложении. Задачи используют этот чат.', noTasks:'Нет запланированных задач.', usage:'{t} токенов · {r} запусков · ~${c}', resetUsage:'Сбросить расход', exportMd:'Экспорт .md', exportJson:'Экспорт .json', scheduled:'Запланированная задача', chatEmpty:'Чат пуст.', taskAdded:'Задача добавлена.' }
+                da: { tasks:'Planlagte opgaver', taskPrompt:'Prompt der skal køre på skema…', taskEvery:'Interval', add:'Tilføj', runNow:'Kør nu', pause:'Pause', resume:'Aktivér', del:'Slet', next:'Næste', now:'nu', tasksNote:'Kører kun, mens appen er åben. Opgaver deler samtalen med dig.', noTasks:'Ingen planlagte opgaver.', usage:'{t} tokens · {r} kørsler · ~${c}', resetUsage:'Nulstil forbrug', exportMd:'Eksportér .md', exportJson:'Eksportér .json', scheduled:'Planlagt opgave', chatEmpty:'Samtalen er tom.', taskAdded:'Opgave tilføjet.', daily:'Dagligt token-loft', webhook:'Opgave-webhook', notify:'Notificér når en opgave er færdig', prompts:'Prompts…', usePrompt:'Brug', savePrompt:'Gem prompt', delPrompt:'Slet', noPrompts:'Ingen gemte prompts.', promptSaved:'Prompt gemt.', dailyHit:'Dagligt token-loft nået – stopper.', taskDone:'Opgave færdig', today:'i dag' },
+                en: { tasks:'Scheduled tasks', taskPrompt:'Prompt to run on a schedule…', taskEvery:'Interval', add:'Add', runNow:'Run now', pause:'Pause', resume:'Enable', del:'Delete', next:'Next', now:'now', tasksNote:'Runs only while the app is open. Tasks share this conversation.', noTasks:'No scheduled tasks.', usage:'{t} tokens · {r} runs · ~${c}', resetUsage:'Reset usage', exportMd:'Export .md', exportJson:'Export .json', scheduled:'Scheduled task', chatEmpty:'The conversation is empty.', taskAdded:'Task added.', daily:'Daily token cap', webhook:'Task webhook', notify:'Notify when a task completes', prompts:'Prompts…', usePrompt:'Use', savePrompt:'Save prompt', delPrompt:'Delete', noPrompts:'No saved prompts.', promptSaved:'Prompt saved.', dailyHit:'Daily token cap reached – stopping.', taskDone:'Task complete', today:'today' },
+                de: { tasks:'Geplante Aufgaben', taskPrompt:'Prompt für den Zeitplan…', taskEvery:'Intervall', add:'Hinzufügen', runNow:'Jetzt ausführen', pause:'Pause', resume:'Aktivieren', del:'Löschen', next:'Nächste', now:'jetzt', tasksNote:'Läuft nur, solange die App offen ist. Aufgaben teilen sich diesen Chat.', noTasks:'Keine geplanten Aufgaben.', usage:'{t} Tokens · {r} Läufe · ~${c}', resetUsage:'Verbrauch zurücksetzen', exportMd:'.md exportieren', exportJson:'.json exportieren', scheduled:'Geplante Aufgabe', chatEmpty:'Der Chat ist leer.', taskAdded:'Aufgabe hinzugefügt.', daily:'Tägliches Token-Limit', webhook:'Aufgaben-Webhook', notify:'Benachrichtigen, wenn eine Aufgabe fertig ist', prompts:'Prompts…', usePrompt:'Verwenden', savePrompt:'Prompt speichern', delPrompt:'Löschen', noPrompts:'Keine gespeicherten Prompts.', promptSaved:'Prompt gespeichert.', dailyHit:'Tägliches Token-Limit erreicht – Abbruch.', taskDone:'Aufgabe fertig', today:'heute' },
+                es: { tasks:'Tareas programadas', taskPrompt:'Prompt para ejecutar según un horario…', taskEvery:'Intervalo', add:'Añadir', runNow:'Ejecutar ahora', pause:'Pausar', resume:'Activar', del:'Eliminar', next:'Siguiente', now:'ahora', tasksNote:'Solo se ejecuta mientras la app está abierta. Las tareas comparten esta conversación.', noTasks:'No hay tareas programadas.', usage:'{t} tokens · {r} ejecuciones · ~${c}', resetUsage:'Restablecer consumo', exportMd:'Exportar .md', exportJson:'Exportar .json', scheduled:'Tarea programada', chatEmpty:'La conversación está vacía.', taskAdded:'Tarea añadida.', daily:'Límite diario de tokens', webhook:'Webhook de tareas', notify:'Notificar al completar una tarea', prompts:'Prompts…', usePrompt:'Usar', savePrompt:'Guardar prompt', delPrompt:'Eliminar', noPrompts:'No hay prompts guardados.', promptSaved:'Prompt guardado.', dailyHit:'Límite diario de tokens alcanzado: deteniendo.', taskDone:'Tarea completada', today:'hoy' },
+                zh: { tasks:'计划任务', taskPrompt:'按计划运行的提示词…', taskEvery:'间隔', add:'添加', runNow:'立即运行', pause:'暂停', resume:'启用', del:'删除', next:'下次', now:'现在', tasksNote:'仅在应用打开时运行。任务共享此对话。', noTasks:'没有计划任务。', usage:'{t} 个令牌 · {r} 次运行 · ~${c}', resetUsage:'重置用量', exportMd:'导出 .md', exportJson:'导出 .json', scheduled:'计划任务', chatEmpty:'对话为空。', taskAdded:'任务已添加。', daily:'每日令牌上限', webhook:'任务 Webhook', notify:'任务完成时通知', prompts:'提示词…', usePrompt:'使用', savePrompt:'保存提示词', delPrompt:'删除', noPrompts:'没有保存的提示词。', promptSaved:'提示词已保存。', dailyHit:'已达到每日令牌上限——停止。', taskDone:'任务完成', today:'今天' },
+                ru: { tasks:'Запланированные задачи', taskPrompt:'Промпт по расписанию…', taskEvery:'Интервал', add:'Добавить', runNow:'Запустить', pause:'Пауза', resume:'Включить', del:'Удалить', next:'Далее', now:'сейчас', tasksNote:'Работает только при открытом приложении. Задачи используют этот чат.', noTasks:'Нет запланированных задач.', usage:'{t} токенов · {r} запусков · ~${c}', resetUsage:'Сбросить расход', exportMd:'Экспорт .md', exportJson:'Экспорт .json', scheduled:'Запланированная задача', chatEmpty:'Чат пуст.', taskAdded:'Задача добавлена.', daily:'Дневной лимит токенов', webhook:'Webhook задач', notify:'Уведомлять о завершении задачи', prompts:'Промпты…', usePrompt:'Использовать', savePrompt:'Сохранить промпт', delPrompt:'Удалить', noPrompts:'Нет сохранённых промптов.', promptSaved:'Промпт сохранён.', dailyHit:'Дневной лимит токенов достигнут — остановка.', taskDone:'Задача выполнена', today:'сегодня' }
             };
             function ax() { return AX[lang()] || AX.en; }
             var CHAT_KEY = 'od_agent_chat_v1';
@@ -757,6 +759,9 @@
                 var maxTokens = Math.max(64, Math.min(8000, parseInt((el('ai-maxtok') || {}).value, 10) || 1200));
                 var budget = Math.max(500, parseInt((el('ai-budget') || {}).value, 10) || 20000);
                 var tokensUsed = 0;
+                var dailyCap = Math.max(0, parseInt((el('ai-daily') || {}).value, 10) || 0);
+                var dayStart = usageLoad().dayTokens;
+                if (dailyCap && dayStart >= dailyCap) { status(ax().dailyHit, 'warn'); return; }
                 var runIn = 0, runOut = 0;
                 var limitMsg = '';
                 var autoAll = false;
@@ -785,6 +790,7 @@
                         else if (live) { if (live.parentNode) live.parentNode.removeChild(live); live = null; }
                         conversation.push(msg); saveChat();
                         var calls = msg.tool_calls || [];
+                        if (dailyCap && (dayStart + tokensUsed) >= dailyCap) { limitMsg = ax().dailyHit; break; }
                         if (tokensUsed >= budget) { limitMsg = tx().budgetHit; break; }
                         if (!calls.length) break;
                         for (var i = 0; i < calls.length; i++) {
@@ -826,7 +832,7 @@
             function tasksLoad() { try { var a = JSON.parse(localStorage.getItem(TASK_KEY) || '[]'); agentTasks = Array.isArray(a) ? a : []; } catch (e) { agentTasks = []; } }
             function tasksSave() { try { localStorage.setItem(TASK_KEY, JSON.stringify(agentTasks)); } catch (e) { } }
             function fmtN(n) { return Number(n || 0).toLocaleString(); }
-            function usageLoad() { try { var o = JSON.parse(localStorage.getItem(USAGE_KEY) || '{}') || {}; return { in: Number(o.in) || 0, out: Number(o.out) || 0, total: Number(o.total) || 0, runs: Number(o.runs) || 0, cost: Number(o.cost) || 0 }; } catch (e) { return { in:0, out:0, total:0, runs:0, cost:0 }; } }
+            function usageLoad() { try { var o = JSON.parse(localStorage.getItem(USAGE_KEY) || '{}') || {}; var today = new Date().toISOString().slice(0, 10); var day = o.day === today ? today : today; var dt = o.day === today ? (Number(o.dayTokens) || 0) : 0; return { in: Number(o.in) || 0, out: Number(o.out) || 0, total: Number(o.total) || 0, runs: Number(o.runs) || 0, cost: Number(o.cost) || 0, day: day, dayTokens: dt }; } catch (e) { return { in:0, out:0, total:0, runs:0, cost:0, day:new Date().toISOString().slice(0,10), dayTokens:0 }; } }
             function usageSave(u) { try { localStorage.setItem(USAGE_KEY, JSON.stringify(u)); } catch (e) { } }
             function priceFor(model) {
                 var m = String(model || '').toLowerCase();
@@ -841,7 +847,10 @@
             }
             function recordUsage(pin, pout, model) {
                 if (!pin && !pout) return;
-                var u = usageLoad(); u.in += pin; u.out += pout; u.total += pin + pout; u.runs += 1;
+                var u = usageLoad(); var today = new Date().toISOString().slice(0, 10);
+                u.in += pin; u.out += pout; u.total += pin + pout; u.runs += 1;
+                if (u.day !== today) { u.day = today; u.dayTokens = 0; }
+                u.dayTokens += pin + pout;
                 var pr = priceFor(model); u.cost += (pin / 1e6) * pr.in + (pout / 1e6) * pr.out;
                 usageSave(u); renderUsage();
             }
@@ -849,7 +858,8 @@
                 var e = el('ai-usage'); if (!e) return;
                 var u = usageLoad();
                 var costTxt = (u.cost > 0 && u.cost < 0.0001) ? u.cost.toFixed(6) : u.cost.toFixed(4);
-                e.textContent = ax().usage.replace('{t}', fmtN(u.total)).replace('{r}', u.runs).replace('{c}', costTxt);
+                var cap = Math.max(0, parseInt((el('ai-daily') || {}).value, 10) || 0);
+                e.textContent = ax().usage.replace('{t}', fmtN(u.total)).replace('{r}', u.runs).replace('{c}', costTxt) + (cap ? ' · ' + ax().today + ' ' + fmtN(u.dayTokens) + '/' + fmtN(cap) : '');
             }
             function renderTasks() {
                 var box = el('ai-task-list'); if (!box) return;
@@ -874,7 +884,8 @@
                 if (running || !t) return;
                 t.lastRun = Date.now(); t.nextAt = Date.now() + t.every * 60000; tasksSave(); renderTasks();
                 status(ax().scheduled + ' · ' + t.prompt.slice(0, 48), 'warn');
-                send('⏱ ' + t.prompt);
+                var p = send('⏱ ' + t.prompt);
+                if (p && p.then) p.then(function () { taskNotify(t); });
             }
             function checkTasks() {
                 if (running || document.hidden) return;
@@ -912,6 +923,34 @@
                 });
                 downloadText('hugin-agent-' + stamp + '.md', lines.join('\n'), 'text/markdown');
             }
+            var PROMPT_KEY = 'od_agent_prompts_v1';
+            function promptsLoad() { try { var a = JSON.parse(localStorage.getItem(PROMPT_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+            function promptsSave(a) { try { localStorage.setItem(PROMPT_KEY, JSON.stringify(a.slice(0, 40))); } catch (e) { } }
+            function promptsRender() {
+                var sel = el('ai-prompt-select'); if (!sel) return;
+                var list = promptsLoad();
+                sel.innerHTML = '<option value="">' + escA(ax().prompts) + '</option>' + list.map(function (p) { return '<option value="' + escA(p.id) + '">' + escA(p.title || p.text) + '</option>'; }).join('');
+            }
+            function promptSave() {
+                var inp = el('ai-input'); var text = inp ? inp.value.trim() : ''; if (!text) return;
+                var list = promptsLoad(); list.unshift({ id: 'p' + Date.now().toString(36), title: text.replace(/\s+/g, ' ').slice(0, 60), text: text });
+                promptsSave(list); promptsRender(); status(ax().promptSaved, 'ok');
+            }
+            function promptUse() {
+                var sel = el('ai-prompt-select'); if (!sel || !sel.value) return;
+                var p = promptsLoad().find(function (x) { return x.id === sel.value; }); if (!p) return;
+                var inp = el('ai-input'); if (inp) { inp.value = p.text; inp.focus(); }
+            }
+            function promptDelete() {
+                var sel = el('ai-prompt-select'); if (!sel || !sel.value) return;
+                promptsSave(promptsLoad().filter(function (x) { return x.id !== sel.value; })); promptsRender();
+            }
+            function taskNotify(t) {
+                var notify = !!(el('ai-notify') && el('ai-notify').checked);
+                var hook = ((el('ai-webhook') || {}).value || '').trim();
+                if (notify && 'Notification' in window && Notification.permission === 'granted') { try { new Notification('Hugin – ' + ax().taskDone, { body: t.prompt.slice(0, 120) }); } catch (e) { } }
+                if (hook) { try { fetch(hook, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ app: 'Hugin', task: t.prompt, at: new Date().toISOString() }) }).catch(function () { }); } catch (e) { } }
+            }
             function init() {
                 if (!el('ai-chat')) return;
                 var c = cfg();
@@ -925,9 +964,14 @@
                 if (el('ai-steps')) el('ai-steps').value = c.steps || 6;
                 if (el('ai-maxtok')) el('ai-maxtok').value = c.maxtok || 1200;
                 if (el('ai-budget')) el('ai-budget').value = c.budget || 20000;
+                if (el('ai-daily')) el('ai-daily').value = c.daily || 0;
+                if (el('ai-webhook')) el('ai-webhook').value = c.webhook || '';
                 if (el('ai-proxy')) el('ai-proxy').checked = !!c.proxy;
+                if (el('ai-notify')) el('ai-notify').checked = !!c.notify;
                 if (el('ai-approve')) el('ai-approve').value = c.approve || 'ask';
-                ['ai-model', 'ai-endpoint', 'ai-steps', 'ai-maxtok', 'ai-budget', 'ai-proxy', 'ai-approve'].forEach(function (id) { var e = el(id); if (e) e.addEventListener('change', saveSettings); });
+                ['ai-model', 'ai-endpoint', 'ai-steps', 'ai-maxtok', 'ai-budget', 'ai-daily', 'ai-webhook', 'ai-proxy', 'ai-notify', 'ai-approve'].forEach(function (id) { var e = el(id); if (e) e.addEventListener('change', saveSettings); });
+                if (el('ai-notify')) el('ai-notify').addEventListener('change', function () { if (el('ai-notify').checked && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (e) { } } });
+                promptsRender();
                 loadChat(); renderHistory();
                 tasksLoad(); renderUsage(); renderTasks();
                 if (el('ai-send')) el('ai-send').addEventListener('click', function () { send(); });
@@ -935,7 +979,10 @@
                 if (el('ai-clear')) el('ai-clear').addEventListener('click', clear);
                 if (el('ai-export-md')) el('ai-export-md').addEventListener('click', function () { exportChat('md'); });
                 if (el('ai-export-json')) el('ai-export-json').addEventListener('click', function () { exportChat('json'); });
-                if (el('ai-usage-reset')) el('ai-usage-reset').addEventListener('click', function () { usageSave({ in:0, out:0, total:0, runs:0, cost:0 }); renderUsage(); });
+                if (el('ai-usage-reset')) el('ai-usage-reset').addEventListener('click', function () { usageSave({ in:0, out:0, total:0, runs:0, cost:0, day:new Date().toISOString().slice(0,10), dayTokens:0 }); renderUsage(); });
+                if (el('ai-prompt-use')) el('ai-prompt-use').addEventListener('click', promptUse);
+                if (el('ai-prompt-save')) el('ai-prompt-save').addEventListener('click', promptSave);
+                if (el('ai-prompt-del')) el('ai-prompt-del').addEventListener('click', promptDelete);
                 if (el('ai-task-add')) el('ai-task-add').addEventListener('click', addTask);
                 var tl = el('ai-task-list');
                 if (tl) tl.addEventListener('click', function (e) {
@@ -954,7 +1001,7 @@
                 applyLang(); setBusy(false);
             }
             function saveSettings() {
-                saveCfg({ provider: provider(), model: (el('ai-model') || {}).value || '', base: (el('ai-endpoint') || {}).value || '', steps: parseInt((el('ai-steps') || {}).value, 10) || 6, maxtok: parseInt((el('ai-maxtok') || {}).value, 10) || 1200, budget: parseInt((el('ai-budget') || {}).value, 10) || 20000, proxy: !!(el('ai-proxy') && el('ai-proxy').checked), approve: (el('ai-approve') || {}).value || 'ask' });
+                saveCfg({ provider: provider(), model: (el('ai-model') || {}).value || '', base: (el('ai-endpoint') || {}).value || '', steps: parseInt((el('ai-steps') || {}).value, 10) || 6, daily: parseInt((el('ai-daily') || {}).value, 10) || 0, webhook: ((el('ai-webhook') || {}).value || '').trim(), notify: !!(el('ai-notify') && el('ai-notify').checked), maxtok: parseInt((el('ai-maxtok') || {}).value, 10) || 1200, budget: parseInt((el('ai-budget') || {}).value, 10) || 20000, proxy: !!(el('ai-proxy') && el('ai-proxy').checked), approve: (el('ai-approve') || {}).value || 'ask' });
             }
             window.odAgentIsRunning = function () { return !!running; };
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });
