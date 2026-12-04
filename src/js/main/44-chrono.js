@@ -20,7 +20,7 @@
     var eps=(23.439-0.0000004*n)*Math.PI/180;
     var dec=Math.asin(Math.sin(eps)*Math.sin(lam));
     var ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam));
-    var gmst=(280.46061837+360.98564736629*(jd-2451545)+0.000387933*n*n)%360;
+    var T=(jd-2451545)/36525, gmst=(280.46061837+360.98564736629*(jd-2451545)+0.000387933*T*T)%360;
     var ha=((gmst+lon-ra*180/Math.PI)+540)%360-180, latr=lat*Math.PI/180;
     var el=Math.asin(Math.sin(latr)*Math.sin(dec)+Math.cos(latr)*Math.cos(dec)*Math.cos(ha*Math.PI/180));
     var az=Math.atan2(-Math.sin(ha*Math.PI/180),Math.tan(dec)*Math.cos(latr)-Math.sin(latr)*Math.cos(ha*Math.PI/180))*180/Math.PI;
