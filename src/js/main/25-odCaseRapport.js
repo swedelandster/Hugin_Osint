@@ -376,6 +376,11 @@
         const OD_CHANGELOG = {
   "da": [
     {
+      "v": "9.511",
+      "date": "2026-12-04",
+      "t": "Dokumentationen er opdateret og dækker nu alle funktioner: 581 presets i 43 kategorier, 155 motorer med API/URL/LINK-badges, AI-agentens streaming og token-budget, app-lås, fuld backup og krypteret eksport."
+    },
+    {
       "v": "9.510",
       "date": "2026-12-04",
       "t": "AI-agenten streamer svar, gemmer samtalen (krypteret med app-låsen), har token-budget og prøver automatisk igen ved 429/timeout. App-lås: standard 10 min og lås ved skjult fane. CI-tjek markerer døde kilder."
@@ -384,14 +389,14 @@
       "v": "9.509",
       "date": "2026-12-04",
       "t": "Værktøjsgodkendelse i AI-agenten (Spørg/Auto), auto-lock/re-lock af sagsdata efter inaktivitet eller skjult fane, og synlig fuld backup/gendannelse i API-fanen."
-    },
-    {
-      "v": "9.508",
-      "date": "2026-12-04",
-      "t": "Opdaterings-HUD'ens labels er nu oversat på alle seks sprog: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED og COMPLETE-varianterne."
     }
   ],
   "en": [
+    {
+      "v": "9.511",
+      "date": "2026-12-04",
+      "t": "Documentation updated to cover every feature: 581 presets across 43 categories, 155 engines with API/URL/LINK badges, AI-agent streaming and token budget, app lock, full backup and encrypted export."
+    },
     {
       "v": "9.510",
       "date": "2026-12-04",
@@ -401,14 +406,14 @@
       "v": "9.509",
       "date": "2026-12-04",
       "t": "Tool approval in the AI agent (Ask/Auto), auto-lock/re-lock of case data after inactivity or a hidden tab, and a visible full backup/restore in the API tab."
-    },
-    {
-      "v": "9.508",
-      "date": "2026-12-04",
-      "t": "The update HUD labels are now translated into all six languages: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED and the COMPLETE variants."
     }
   ],
   "de": [
+    {
+      "v": "9.511",
+      "date": "2026-12-04",
+      "t": "Dokumentation aktualisiert und deckt jetzt alle Funktionen ab: 581 Presets in 43 Kategorien, 155 Motoren mit API/URL/LINK-Badges, KI-Agent-Streaming und Token-Budget, App-Sperre, vollständiges Backup und verschlüsselter Export."
+    },
     {
       "v": "9.510",
       "date": "2026-12-04",
@@ -418,14 +423,14 @@
       "v": "9.509",
       "date": "2026-12-04",
       "t": "Werkzeugfreigabe im KI-Agenten (Fragen/Auto), Auto-Sperre/erneutes Sperren der Falldaten nach Inaktivität oder verborgenem Tab sowie sichtbare vollständige Sicherung/Wiederherstellung im API-Tab."
-    },
-    {
-      "v": "9.508",
-      "date": "2026-12-04",
-      "t": "Die Labels des Update-HUDs sind jetzt in allen sechs Sprachen übersetzt: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED und die COMPLETE-Varianten."
     }
   ],
   "es": [
+    {
+      "v": "9.511",
+      "date": "2026-12-04",
+      "t": "Documentación actualizada para cubrir todas las funciones: 581 presets en 43 categorías, 155 motores con insignias API/URL/LINK, streaming y presupuesto de tokens del agente, bloqueo, copia completa y exportación cifrada."
+    },
     {
       "v": "9.510",
       "date": "2026-12-04",
@@ -435,14 +440,14 @@
       "v": "9.509",
       "date": "2026-12-04",
       "t": "Aprobación de herramientas en el agente IA (Preguntar/Auto), bloqueo y rebloqueo de datos tras inactividad o pestaña oculta, y copia/restauración completa visible en la pestaña API."
-    },
-    {
-      "v": "9.508",
-      "date": "2026-12-04",
-      "t": "Las etiquetas del HUD de actualización ya están traducidas a los seis idiomas: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED y las variantes COMPLETE."
     }
   ],
   "zh": [
+    {
+      "v": "9.511",
+      "date": "2026-12-04",
+      "t": "文档已更新并覆盖所有功能：43 个类别中的 581 个预设、155 个带 API/URL/LINK 徽章的引擎、AI 智能体流式输出与令牌预算、应用锁、完整备份和加密导出。"
+    },
     {
       "v": "9.510",
       "date": "2026-12-04",
@@ -452,14 +457,14 @@
       "v": "9.509",
       "date": "2026-12-04",
       "t": "AI 智能体的工具批准（询问/自动）、闲置或标签页隐藏后自动锁定并重新加密案件数据，以及 API 标签页中可见的完整备份与恢复。"
-    },
-    {
-      "v": "9.508",
-      "date": "2026-12-04",
-      "t": "更新 HUD 的标签现已支持六种语言：SCANNING/ACCESS GRANTED、OSINT CORE/MODULE INTEGRITY、VERIFIED/WARNING/FAILED 以及 COMPLETE 系列。"
     }
   ],
   "ru": [
+    {
+      "v": "9.511",
+      "date": "2026-12-04",
+      "t": "Документация обновлена и охватывает все функции: 581 пресет в 43 категориях, 155 движков с бейджами API/URL/LINK, стриминг и бюджет токенов ИИ-агента, блокировка, полная резервная копия и зашифрованный экспорт."
+    },
     {
       "v": "9.510",
       "date": "2026-12-04",
@@ -469,11 +474,6 @@
       "v": "9.509",
       "date": "2026-12-04",
       "t": "Подтверждение инструментов в AI-агенте (Спрашивать/Авто), автоблокировка и повторное шифрование данных дел после простоя или скрытия вкладки, а также видимая полная резервная копия и восстановление на вкладке API."
-    },
-    {
-      "v": "9.508",
-      "date": "2026-12-04",
-      "t": "Метки HUD обновления теперь переведены на шесть языков: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED и варианты COMPLETE."
     }
   ]
 };

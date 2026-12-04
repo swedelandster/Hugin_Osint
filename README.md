@@ -2,6 +2,21 @@
 
 Single-file OSINT app. `Hugin.html` runs offline in a browser: no CDN, all libraries and fonts inlined. The file is **built from `src/`** but stays fully portable — you can still copy just `Hugin.html` anywhere and open it.
 
+## Features
+
+- **Dork generator** — operators (`site:`, `filetype:`, `inurl:`, exclusions, OR), target parameters, batch mode and a sandbox that confirms URLs before opening.
+- **155 engines** — 12 colour-coded categories with API/URL/LINK badges, a key badge for engines that need an account, and dead-source marking from the scheduled liveness check.
+- **581 presets / 43 categories** — preset finder with search, risk and engine filters, favourites, recents, and preset packs that carry risk/engine metadata.
+- **AI agent** — DeepSeek, OpenAI, Anthropic, OpenRouter, Groq, Ollama and custom endpoints; 13 tools; streaming replies; per-call approval; saved history; token budget and automatic retries on 429/timeout.
+- **Case management** — findings, notes, sources, snapshots, SHA-256 custody chain, retention/GDPR tools, signing key trust, PDF reports and STIX/MISP/GraphML/CSV exchange.
+- **Entity graph** — people, domains, IPs, emails and organisations; SVG or Cytoscape layouts, Cypher export, Neo4j/Memgraph sync and GraphML.
+- **Encryption** — optional AES-256-GCM + PBKDF2-SHA-256 (150,000 iterations) on every text export, automatic decryption on import, and an encrypted API-key vault.
+- **App lock** — password-encrypts case data; 10-minute idle and hidden-tab auto-lock, best-effort lock on close, and full backup/restore from the API tab.
+- **Geo & image analysis** — IP/domain lookup, interactive map, and local C2PA/EXIF/AI-signature/ELA checks.
+- **Offline & i18n** — one portable HTML file with no CDN or telemetry, six languages (da/en/de/es/zh/ru) and a single dark theme.
+
+The in-app **Documentation** tab contains a complete feature overview plus a per-module reference in all six languages.
+
 ## Run
 
 Open `Hugin.html` directly, or serve the folder:
@@ -27,9 +42,9 @@ Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html`
 |---|---|
 | `src/shell.html` | HTML skeleton with `<!--HUGIN-BUILD:n-->` slots |
 | `src/manifest.json` | slot order, original tags, file lists |
-| `src/styles/` | the 12 CSS blocks, one file each |
+| `src/styles/` | the 11 CSS blocks, one file each |
 | `src/js/` | app modules (tips, case management, entity map, …) |
-| `src/js/main/` | the main app script split into 26 named parts |
+| `src/js/main/` | the main app script split into 31 named parts |
 | `src/vendor/` | Chart.js, Cytoscape, fcose + deps, embedded fonts |
 | `tools/extract.js` | lossless HTML → src extractor (`npm run sync`) |
 | `build.js` | src → HTML assembler (`npm run build`) |
@@ -38,7 +53,7 @@ Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html`
 
 ```bash
 npm install          # only needed for the browser tests
-npm test             # build consistency + static checks + Playwright end-to-end
+npm test             # build check + static + e2e + agent + v9.510 feature tests
 npm run test:static  # fast, no dependencies or browser
 ```
 
@@ -46,10 +61,12 @@ npm run test:static  # fast, no dependencies or browser
 
 `tests/e2e.js` starts its own server and drives Chromium: boot without runtime errors, no CSS rendered as text, loader colour ramp (red → amber → green), diagnostics result, evidence hashing + custody chain + snapshots, STIX/MISP/GraphML/CSV round-trip, PDF report, and the mobile loader fitting the viewport. It skips (exit 0) when Playwright or Chromium is missing.
 
+`tests/agent.js` covers tool approval + the Anthropic adapter. `tests/v9510.js` covers SSE streaming, chat persistence, token budget, 429 retry, lock defaults and engine-health badges.
+
 ## Version bump
 
 ```bash
-node Hugin-bump.js Hugin.html 9.493 "dansk changelog" "english" "deutsch" "español" "中文" "русский"
+node Hugin-bump.js Hugin.html 9.511 "dansk changelog" "english" "deutsch" "español" "中文" "русский"
 ```
 
 Updates `<title>`, `<meta name="version">` and `HUGIN_VERSION`, prepends a changelog entry for all six languages, and verifies JS syntax.
@@ -64,3 +81,4 @@ Updates `<title>`, `<meta name="version">` and `HUGIN_VERSION`, prepends a chang
 | `tests/` | static + browser regression tests |
 | `Hugin-bump.js` | version + changelog helper (run `npm run sync` after) |
 | `.commandcode/design/` | design tokens for the loader surface |
+| `promo/` | rendered promo video + poster (not part of the app build) |
