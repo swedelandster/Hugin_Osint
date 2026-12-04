@@ -41,6 +41,15 @@ async function main() {
     ] };
     var storm = { events: [{ id: 'st1', title: 'Storm One', categories: [{ title: 'Severe Storms' }], sources: [{ url: 'https://eonet/3' }], geometry: [{ date: '2026-12-03', type: 'Point', coordinates: [130, 20] }] }] };
     var volc = { events: [{ id: 'vo1', title: 'Volcano One', categories: [{ title: 'Volcanoes' }], sources: [{ url: 'https://eonet/4' }], geometry: [{ date: '2026-12-04', type: 'Point', coordinates: [15, 40] }] }] };
+    var tfl = [
+      { id: 'cam1', commonName: 'Cam One', lat: 51.5, lon: -0.12, additionalProperties: [{ key: 'imageUrl', value: 'https://img/1.jpg' }, { key: 'videoUrl', value: 'https://vid/1.mp4' }] },
+      { id: 'cam2', commonName: 'Cam Two', lat: 51.51, lon: -0.1, additionalProperties: [{ key: 'imageUrl', value: 'https://img/2.jpg' }] },
+      { id: 'cam3', commonName: 'Cam Three', lat: 51.49, lon: -0.14, additionalProperties: [] }
+    ];
+    var flights = { states: [
+      ['abc123', 'TEST1  ', 'Denmark', 0, 0, 12.6, 55.7, 10000, false, 220, 90],
+      ['def456', 'TEST2  ', 'Sweden', 0, 0, 12.7, 55.8, 9000, false, 210, 80]
+    ] };
     var realFetch = window.fetch;
     window.fetch = function (u, o) {
       u = String(u);
@@ -48,6 +57,8 @@ async function main() {
       if (u.indexOf('category=wildfires') >= 0) return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(wildfire); } });
       if (u.indexOf('category=severeStorms') >= 0) return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(storm); } });
       if (u.indexOf('category=volcanoes') >= 0) return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(volc); } });
+      if (u.indexOf('api.tfl.gov.uk') >= 0) return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(tfl); } });
+      try { if (decodeURIComponent(u).indexOf('opensky-network.org') >= 0) return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(flights); } }); } catch (e) {}
       return realFetch.call(window, u, o);
     };
 
@@ -59,18 +70,23 @@ async function main() {
     if (document.getElementById('od-osiris-url').value !== 'https://osirisai.live') fail('OSIRIS default URL wrong');
     if (!document.querySelector('button[data-layer="quakes"]')) fail('layer toggles missing');
 
+    document.getElementById('api-proxy-url').value = 'http://proxy.test/?u=';
+    var px = document.getElementById('od-live-proxy'); if (px) { px.checked = true; px.dispatchEvent(new Event('change', { bubbles: true })); }
     async function click(k) { var b = document.querySelector('.od-live-btn[data-layer="' + k + '"]'); if (!b) { fail('missing ' + k); return; } b.click(); await wait(700); }
-    await click('quakes'); await click('wildfires'); await click('weather'); await click('conflicts');
+    await click('quakes'); await click('wildfires'); await click('weather'); await click('conflicts'); await click('flights'); await click('cctv');
 
     var c = function (k) { var e = document.getElementById('od-live-n-' + k); return e ? e.textContent : '?'; };
     if (c('quakes') !== '3') fail('quake count ' + c('quakes'));
     if (c('wildfires') !== '2') fail('wildfire count ' + c('wildfires'));
     if (c('weather') !== '2') fail('weather count ' + c('weather'));
     if (c('conflicts') !== '15') fail('conflict count ' + c('conflicts'));
-    if ((document.getElementById('od-live-count') || {}).textContent !== '22') fail('total count wrong');
-    if (document.querySelectorAll('.od-live-btn.on').length !== 4) fail('active layer state wrong');
+    if (c('flights') !== '2') fail('flight count ' + c('flights'));
+    if (c('cctv') !== '3') fail('cctv count ' + c('cctv'));
+    if ((document.getElementById('od-live-count') || {}).textContent !== '27') fail('total count wrong');
+    if (document.querySelectorAll('.od-live-btn.on').length !== 6) fail('active layer state wrong');
+    if (!document.getElementById('od-live-time')) fail('time filter missing');
     if (!/Updated/.test((document.getElementById('od-live-status') || {}).textContent || '')) fail('status not updated');
-    out.counts = { quakes: c('quakes'), wildfires: c('wildfires'), weather: c('weather'), conflicts: c('conflicts'), total: (document.getElementById('od-live-count') || {}).textContent };
+    out.counts = { quakes: c('quakes'), wildfires: c('wildfires'), weather: c('weather'), conflicts: c('conflicts'), flights: c('flights'), cctv: c('cctv'), total: (document.getElementById('od-live-count') || {}).textContent };
     return out;
   });
 
