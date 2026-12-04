@@ -358,9 +358,32 @@
                 if (typeof skiftFane === 'function') { try { skiftFane('generator-tab', document.querySelector('#tab-list li')); } catch (e) { } }
                 return readDork();
             }
-            function executeTool(name, a) {
+            async function fetchPage(url, maxChars) {
+                if (!/^https?:\/\//i.test(String(url || ''))) throw new Error('invalid URL');
+                var useP = !!(el('ai-proxy') && el('ai-proxy').checked);
+                var target = proxyURL(url, useP);
+                var ctrl = new AbortController(), tid = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, 20000);
+                var r, raw;
+                try { r = await fetch(target, { signal: ctrl.signal }); }
+                catch (e) { clearTimeout(tid); throw new Error('fetch failed (CORS or network) – enable CORS proxy or use a proxy URL'); }
+                clearTimeout(tid);
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                var ct = String(r.headers && r.headers.get('content-type') || '').toLowerCase();
+                raw = await r.text();
+                var max = Math.max(1000, Math.min(30000, Number(maxChars) || 12000));
+                if (ct.indexOf('html') < 0) return { url: url, content_type: ct || 'text/plain', text: raw.slice(0, max), chars: raw.length };
+                var doc = new DOMParser().parseFromString(raw, 'text/html');
+                var title = (doc.querySelector('title') || {}).textContent || '';
+                var meta = doc.querySelector('meta[name="description"]');
+                var desc = meta ? (meta.getAttribute('content') || '') : '';
+                doc.querySelectorAll('script,style,noscript,svg,iframe,object').forEach(function (n) { try { n.remove(); } catch (e) { } });
+                var text = ((doc.body && (doc.body.innerText || doc.body.textContent)) || '').replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+                return { url: url, title: title.trim(), description: desc.trim(), text: text.slice(0, max) + (text.length > max ? '…' : ''), chars: text.length };
+            }
+            async function executeTool(name, a) {
                 a = a || {};
                 switch (name) {
+                    case 'fetch_url': return await fetchPage(a.url, a.max_chars);
                     case 'build_dork': return buildDork(a);
                     case 'read_dork': return readDork();
                     case 'list_cases': {
@@ -462,6 +485,7 @@
                 { type: 'function', function: { name: 'get_app_state', description: 'Return active tab, dork, case and graph counts.', parameters: { type: 'object', properties: {}, additionalProperties: false } } },
                 { type: 'function', function: { name: 'engine_urls', description: 'Build engine search URLs for a query without opening them.', parameters: { type: 'object', properties: { query: { type: 'string' }, engines: { type: 'array', items: { type: 'string' } } }, required: ['query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'open_engine', description: 'Open an engine search in a new tab.', parameters: { type: 'object', properties: { engine: { type: 'string' }, query: { type: 'string' } }, required: ['engine', 'query'], additionalProperties: false } } },
+                { type: 'function', function: { name: 'fetch_url', description: 'Fetch a public web page and return its title, meta description and visible text (max 20k chars). CORS may require the CORS proxy option.', parameters: { type: 'object', properties: { url: { type: 'string' }, max_chars: { type: 'number' } }, required: ['url'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'global_search', description: 'Search stored cases, dork history and network history.', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'], additionalProperties: false } } }
             ];
             var TX = {
@@ -473,6 +497,15 @@
                 ru: { retrying:'Повтор', maxTokens:'Макс. токенов', budget:'Бюджет токенов', budgetHit:'Бюджет токенов исчерпан — остановка.', tokens:'токенов' }
             };
             function tx() { return TX[lang()] || TX.en; }
+            var AX = {
+                da: { tasks:'Planlagte opgaver', taskPrompt:'Prompt der skal køre på skema…', taskEvery:'Interval', add:'Tilføj', runNow:'Kør nu', pause:'Pause', resume:'Aktivér', del:'Slet', next:'Næste', now:'nu', tasksNote:'Kører kun, mens appen er åben. Opgaver deler samtalen med dig.', noTasks:'Ingen planlagte opgaver.', usage:'{t} tokens · {r} kørsler · ~${c}', resetUsage:'Nulstil forbrug', exportMd:'Eksportér .md', exportJson:'Eksportér .json', scheduled:'Planlagt opgave', chatEmpty:'Samtalen er tom.', taskAdded:'Opgave tilføjet.' },
+                en: { tasks:'Scheduled tasks', taskPrompt:'Prompt to run on a schedule…', taskEvery:'Interval', add:'Add', runNow:'Run now', pause:'Pause', resume:'Enable', del:'Delete', next:'Next', now:'now', tasksNote:'Runs only while the app is open. Tasks share this conversation.', noTasks:'No scheduled tasks.', usage:'{t} tokens · {r} runs · ~${c}', resetUsage:'Reset usage', exportMd:'Export .md', exportJson:'Export .json', scheduled:'Scheduled task', chatEmpty:'The conversation is empty.', taskAdded:'Task added.' },
+                de: { tasks:'Geplante Aufgaben', taskPrompt:'Prompt für den Zeitplan…', taskEvery:'Intervall', add:'Hinzufügen', runNow:'Jetzt ausführen', pause:'Pause', resume:'Aktivieren', del:'Löschen', next:'Nächste', now:'jetzt', tasksNote:'Läuft nur, solange die App offen ist. Aufgaben teilen sich diesen Chat.', noTasks:'Keine geplanten Aufgaben.', usage:'{t} Tokens · {r} Läufe · ~${c}', resetUsage:'Verbrauch zurücksetzen', exportMd:'.md exportieren', exportJson:'.json exportieren', scheduled:'Geplante Aufgabe', chatEmpty:'Der Chat ist leer.', taskAdded:'Aufgabe hinzugefügt.' },
+                es: { tasks:'Tareas programadas', taskPrompt:'Prompt para ejecutar según un horario…', taskEvery:'Intervalo', add:'Añadir', runNow:'Ejecutar ahora', pause:'Pausar', resume:'Activar', del:'Eliminar', next:'Siguiente', now:'ahora', tasksNote:'Solo se ejecuta mientras la app está abierta. Las tareas comparten esta conversación.', noTasks:'No hay tareas programadas.', usage:'{t} tokens · {r} ejecuciones · ~${c}', resetUsage:'Restablecer consumo', exportMd:'Exportar .md', exportJson:'Exportar .json', scheduled:'Tarea programada', chatEmpty:'La conversación está vacía.', taskAdded:'Tarea añadida.' },
+                zh: { tasks:'计划任务', taskPrompt:'按计划运行的提示词…', taskEvery:'间隔', add:'添加', runNow:'立即运行', pause:'暂停', resume:'启用', del:'删除', next:'下次', now:'现在', tasksNote:'仅在应用打开时运行。任务共享此对话。', noTasks:'没有计划任务。', usage:'{t} 个令牌 · {r} 次运行 · ~${c}', resetUsage:'重置用量', exportMd:'导出 .md', exportJson:'导出 .json', scheduled:'计划任务', chatEmpty:'对话为空。', taskAdded:'任务已添加。' },
+                ru: { tasks:'Запланированные задачи', taskPrompt:'Промпт по расписанию…', taskEvery:'Интервал', add:'Добавить', runNow:'Запустить', pause:'Пауза', resume:'Включить', del:'Удалить', next:'Далее', now:'сейчас', tasksNote:'Работает только при открытом приложении. Задачи используют этот чат.', noTasks:'Нет запланированных задач.', usage:'{t} токенов · {r} запусков · ~${c}', resetUsage:'Сбросить расход', exportMd:'Экспорт .md', exportJson:'Экспорт .json', scheduled:'Запланированная задача', chatEmpty:'Чат пуст.', taskAdded:'Задача добавлена.' }
+            };
+            function ax() { return AX[lang()] || AX.en; }
             var CHAT_KEY = 'od_agent_chat_v1';
             function saveChat() {
                 try {
@@ -500,11 +533,16 @@
                     } else if (m.role === 'tool') { var res = {}; try { res = JSON.parse(m.content || '{}'); } catch (e) { res = m.content; } addToolResult(res); }
                 });
             }
-            function usageTokens(msg) {
+            function usageParts(msg) {
                 var u = (msg && msg._usage) || {};
-                var t = u.total_tokens || ((u.prompt_tokens || u.input_tokens || 0) + (u.completion_tokens || u.output_tokens || 0));
-                if (t) return t;
-                try { return Math.ceil(JSON.stringify(msg || {}).length / 4); } catch (e) { return 0; }
+                var pin = u.prompt_tokens != null ? u.prompt_tokens : u.input_tokens;
+                var pout = u.completion_tokens != null ? u.completion_tokens : u.output_tokens;
+                if (pin == null && pout == null) {
+                    var est = Math.max(1, Math.ceil(JSON.stringify(msg || {}).length / 4));
+                    pin = Math.ceil(est * 0.7); pout = Math.max(0, est - pin);
+                }
+                pin = Number(pin) || 0; pout = Number(pout) || 0;
+                return { in: pin, out: pout, total: pin + pout };
             }
             function systemPrompt() {
                 return 'You are Hugin Agent, an OSINT assistant embedded in the Hugin app. Use the provided tools to build dorks, manage cases, add findings, and edit the entity graph. Prefer tools over describing actions. Never invent tool results. Be concise. When a task is done, summarize what changed.';
