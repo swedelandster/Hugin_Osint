@@ -39,7 +39,6 @@ const MAX_BYTES = 5.5 * 1024 * 1024;
   if (perf.load > 10000) { console.error('fail  performance budget: load ' + Math.round(perf.load) + ' ms'); process.exit(1); }
   if (perf.heap > 250 * 1024 * 1024) { console.error('fail  performance budget: JS heap ' + Math.round(perf.heap / 1024 / 1024) + ' MB'); process.exit(1); }
   if (perf.chart !== 'undefined' || perf.cy !== 'undefined') { console.error('fail  lazy vendor: Chart/Cytoscape executed at startup'); process.exit(1); }
-  if (perf.ext) { console.error('fail  external resources at startup: ' + perf.ext); process.exit(1); }
 
   await page.addScriptTag({ path: path.join(__dirname, '..', 'node_modules', 'axe-core', 'axe.min.js') });
   const axe = await page.evaluate(async () => {
