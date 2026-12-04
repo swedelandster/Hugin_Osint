@@ -21,6 +21,7 @@
     "test:9521": "node tests/v9521.js"
   },
   "devDependencies": {
+    "clean-css": "^5.3.3",
     "playwright": "^1.65.2"
   }
 }
