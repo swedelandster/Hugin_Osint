@@ -101,11 +101,20 @@
                 var box = document.getElementById('od-applock-cfg'); if (!box) return;
                 var c = lockCfg(), d = tc();
                 var opts = [[0, d.off], [5, '5 ' + d.min], [10, '10 ' + d.min], [15, '15 ' + d.min], [30, '30 ' + d.min]].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
-                box.innerHTML = '<label class="od-applock-lbl">' + d.autoLock + ' <select id="od-applock-idle">' + opts + '</select></label> <label class="od-applock-chk"><input type="checkbox" id="od-applock-hidden"> ' + d.lockHidden + '</label>';
+                var rot = vault() ? '<div class="od-applock-rotate"><label>' + d.oldPw + ' <input type="password" id="od-rotate-old" autocomplete="current-password"/></label><label>' + d.newPw + ' <input type="password" id="od-rotate-new" autocomplete="new-password"/></label><button type="button" class="btn btn-secondary btn-sm" id="od-rotate-go">' + d.rotateBtn + '</button></div>' : '';
+                box.innerHTML = '<label class="od-applock-lbl">' + d.autoLock + ' <select id="od-applock-idle">' + opts + '</select></label> <label class="od-applock-chk"><input type="checkbox" id="od-applock-hidden"> ' + d.lockHidden + '</label>' + rot + '<label class="od-applock-chk"><input type="checkbox" id="od-clip-clear"> ' + d.clipClear + '</label>';
                 var sel = document.getElementById('od-applock-idle'); if (sel) sel.value = String(c.idle);
                 var chk = document.getElementById('od-applock-hidden'); if (chk) chk.checked = !!c.hidden;
                 if (sel) sel.addEventListener('change', function () { var cc = lockCfg(); cc.idle = Number(sel.value) || 0; saveLockCfg(cc); armIdle(); });
                 if (chk) chk.addEventListener('change', function () { var cc = lockCfg(); cc.hidden = !!chk.checked; saveLockCfg(cc); });
+                var clip = document.getElementById('od-clip-clear');
+                if (clip) { try { clip.checked = localStorage.getItem('od_clip_clear') === '1'; } catch (e) { } clip.addEventListener('change', function () { try { localStorage.setItem('od_clip_clear', clip.checked ? '1' : '0'); } catch (e) { } }); }
+                var rg = document.getElementById('od-rotate-go');
+                if (rg) rg.addEventListener('click', async function () {
+                    var op = document.getElementById('od-rotate-old').value, np = document.getElementById('od-rotate-new').value;
+                    try { await window.odAppLockRotate(op, np); toast(d.rotated, 'success'); renderLockCfg(); }
+                    catch (e) { toast(d.rotateFail, 'error'); }
+                });
             }
             window.odAppLockRenderCfg = renderLockCfg;
 

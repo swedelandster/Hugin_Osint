@@ -11770,6 +11770,11 @@ body.light-theme .od-pf-risk.high{color:#b91c1c}
 .od-ge-item b{font:500 10px 'DejaVu Sans Mono',monospace;color:#22d3ee;text-transform:uppercase;min-width:52px}
 .od-ge-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .od-ge-empty{font-size:12px;color:var(--text-muted,#94a3b8);margin:6px 0}
+
+/* v9.521: app-lock key rotation */
+.od-applock-rotate{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:10px 0;padding:10px;border:1px solid rgba(34,211,238,.22);border-radius:8px;background:rgba(2,10,16,.35)}
+.od-applock-rotate label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--text-muted,#94a3b8)}
+.od-applock-rotate input{min-width:180px}
 </style>
  <meta name="theme-color" content="#04070d">
  <!-- v9.476: Inter + JetBrains Mono inlinet (latin + cyrillic, SIL OFL) – ingen Google Fonts-kald -->
@@ -29255,11 +29260,20 @@ const UPD_I18N = {
                 var box = document.getElementById('od-applock-cfg'); if (!box) return;
                 var c = lockCfg(), d = tc();
                 var opts = [[0, d.off], [5, '5 ' + d.min], [10, '10 ' + d.min], [15, '15 ' + d.min], [30, '30 ' + d.min]].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
-                box.innerHTML = '<label class="od-applock-lbl">' + d.autoLock + ' <select id="od-applock-idle">' + opts + '</select></label> <label class="od-applock-chk"><input type="checkbox" id="od-applock-hidden"> ' + d.lockHidden + '</label>';
+                var rot = vault() ? '<div class="od-applock-rotate"><label>' + d.oldPw + ' <input type="password" id="od-rotate-old" autocomplete="current-password"/></label><label>' + d.newPw + ' <input type="password" id="od-rotate-new" autocomplete="new-password"/></label><button type="button" class="btn btn-secondary btn-sm" id="od-rotate-go">' + d.rotateBtn + '</button></div>' : '';
+                box.innerHTML = '<label class="od-applock-lbl">' + d.autoLock + ' <select id="od-applock-idle">' + opts + '</select></label> <label class="od-applock-chk"><input type="checkbox" id="od-applock-hidden"> ' + d.lockHidden + '</label>' + rot + '<label class="od-applock-chk"><input type="checkbox" id="od-clip-clear"> ' + d.clipClear + '</label>';
                 var sel = document.getElementById('od-applock-idle'); if (sel) sel.value = String(c.idle);
                 var chk = document.getElementById('od-applock-hidden'); if (chk) chk.checked = !!c.hidden;
                 if (sel) sel.addEventListener('change', function () { var cc = lockCfg(); cc.idle = Number(sel.value) || 0; saveLockCfg(cc); armIdle(); });
                 if (chk) chk.addEventListener('change', function () { var cc = lockCfg(); cc.hidden = !!chk.checked; saveLockCfg(cc); });
+                var clip = document.getElementById('od-clip-clear');
+                if (clip) { try { clip.checked = localStorage.getItem('od_clip_clear') === '1'; } catch (e) { } clip.addEventListener('change', function () { try { localStorage.setItem('od_clip_clear', clip.checked ? '1' : '0'); } catch (e) { } }); }
+                var rg = document.getElementById('od-rotate-go');
+                if (rg) rg.addEventListener('click', async function () {
+                    var op = document.getElementById('od-rotate-old').value, np = document.getElementById('od-rotate-new').value;
+                    try { await window.odAppLockRotate(op, np); toast(d.rotated, 'success'); renderLockCfg(); }
+                    catch (e) { toast(d.rotateFail, 'error'); }
+                });
             }
             window.odAppLockRenderCfg = renderLockCfg;
 
@@ -30729,6 +30743,28 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
   }
   window.odCaseToolsRender = renderAll;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+/* v9.521: opt-in clipboard auto-clear after 60 seconds. */
+(function () {
+  'use strict';
+  if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') return;
+  var orig = navigator.clipboard.writeText.bind(navigator.clipboard), wrapped = false;
+  try {
+    navigator.clipboard.writeText = function (text) {
+      return orig(text).then(function (r) {
+        try {
+          if (localStorage.getItem('od_clip_clear') === '1' && String(text || '').length) {
+            setTimeout(function () {
+              try { if (localStorage.getItem('od_clip_clear') === '1' && document.hasFocus()) orig(''); } catch (e) { }
+            }, 60000);
+          }
+        } catch (e) { }
+        return r;
+      });
+    };
+    wrapped = true;
+  } catch (e) { }
+  window.odClipboardWrapped = wrapped;
 })();
 </script>
 <script id="hugin-ext-v9231">
