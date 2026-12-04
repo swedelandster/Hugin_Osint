@@ -45,6 +45,7 @@
     document.getElementById('od-sync-send').addEventListener('click',async function(){var c=active();if(!c){status(t('none'));return;}var url=document.getElementById('od-sync-url').value.trim();if(!url){status(t('failed'));return;}var key=document.getElementById('od-sync-key').value;try{var r=await fetch(url,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},key?{'Authorization':'Bearer '+key}:{}),body:JSON.stringify({app:'Hugin',case:c})});status(r.ok?t('sent'):t('failed'));}catch(e){status(t('failed'));}});
     renderTasks();
     window.odCaseExtraRender=function(){renderTasks();};
+    window.odCaseExtraApplyLang=function(){var el=document.getElementById('od-case-extra-card');if(el){el.remove();card();}};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',card);else card();
 })();
