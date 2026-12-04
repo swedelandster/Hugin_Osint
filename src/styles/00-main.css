@@ -1728,3 +1728,16 @@ body.light-theme .od-pf-risk.high{color:#b91c1c}
 .od-task-item select{font-size:10.5px}
 .od-extra-status{font-size:12px;color:var(--text-muted,#94a3b8);min-height:16px;margin-top:6px}
 @media(max-width:700px){.od-task-board{grid-template-columns:1fr}}
+
+/* v9.523: watchlist */
+.od-watch-form{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.od-watch-form input{flex:1 1 240px}
+.od-watch-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.od-watch-item{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid rgba(148,163,184,.2);border-radius:6px;padding:7px 9px;background:rgba(2,10,16,.35)}
+.od-watch-item>div{flex:1;min-width:180px}
+.od-watch-item small{display:block;color:var(--text-muted,#94a3b8);font-size:10.5px}
+.od-watch-state{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted,#94a3b8)}
+.od-watch-state.changed{color:#f87171;font-weight:700}
+.od-watch-state.same{color:#4ade80}
+.od-watch-state.error{color:#fbbf24}
+.od-watch-hint{font-size:11px;color:var(--text-muted,#64748b);margin:4px 0 0}
