@@ -29861,7 +29861,8 @@ const UPD_I18N = {
             function renderUsage() {
                 var e = el('ai-usage'); if (!e) return;
                 var u = usageLoad();
-                e.textContent = ax().usage.replace('{t}', fmtN(u.total)).replace('{r}', u.runs).replace('{c}', u.cost.toFixed(4));
+                var costTxt = (u.cost > 0 && u.cost < 0.0001) ? u.cost.toFixed(6) : u.cost.toFixed(4);
+                e.textContent = ax().usage.replace('{t}', fmtN(u.total)).replace('{r}', u.runs).replace('{c}', costTxt);
             }
             function renderTasks() {
                 var box = el('ai-task-list'); if (!box) return;
