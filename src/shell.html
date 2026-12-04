@@ -2440,7 +2440,10 @@
  <label><span id="ai-lbl-approve">Tools</span><select id="ai-approve"><option value="ask">Ask</option><option value="auto">Auto</option></select></label>
  <label><span id="ai-lbl-maxtok">Max tokens</span><input type="number" id="ai-maxtok" min="64" max="8000" value="1200"/></label>
  <label><span id="ai-lbl-budget">Token budget</span><input type="number" id="ai-budget" min="500" max="200000" value="20000"/></label>
+ <label><span id="ai-lbl-daily">Daily token cap</span><input type="number" id="ai-daily" min="0" max="10000000" value="0"/></label>
+ <label><span id="ai-lbl-webhook">Task webhook</span><input type="url" id="ai-webhook" placeholder="https://…"/></label>
  <label class="ai-agent-check"><input type="checkbox" id="ai-proxy"/><span id="ai-lbl-proxy">CORS proxy</span></label>
+ <label class="ai-agent-check"><input type="checkbox" id="ai-notify"/><span id="ai-lbl-notify">Notify when a task completes</span></label>
  <button type="button" id="ai-clear" class="btn btn-secondary btn-sm">Clear chat</button>
  </div>
  <div class="ai-agent-extra">
@@ -2448,6 +2451,10 @@
   <button type="button" id="ai-usage-reset" class="btn btn-secondary btn-sm">Reset usage</button>
   <button type="button" id="ai-export-md" class="btn btn-secondary btn-sm">Export .md</button>
   <button type="button" id="ai-export-json" class="btn btn-secondary btn-sm">Export .json</button>
+  <select id="ai-prompt-select" class="ai-prompt-select"><option value="">Prompts…</option></select>
+  <button type="button" id="ai-prompt-use" class="btn btn-secondary btn-sm">Use</button>
+  <button type="button" id="ai-prompt-save" class="btn btn-secondary btn-sm">Save prompt</button>
+  <button type="button" id="ai-prompt-del" class="btn btn-secondary btn-sm">Delete</button>
  </div>
  <details id="ai-tasks-card" class="ai-tasks">
   <summary><span id="ai-tasks-title">Scheduled tasks</span></summary>
