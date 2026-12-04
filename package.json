@@ -6,13 +6,14 @@
   "scripts": {
     "build": "node build.js",
     "sync": "node tools/extract.js",
-    "test": "node build.js --check && node tests/static.js && node tests/e2e.js && node tests/agent.js && node tests/v9510.js",
+    "test": "node build.js --check && node tests/static.js && node tests/e2e.js && node tests/agent.js && node tests/v9510.js && node tests/liveosint.js",
     "test:static": "node tests/static.js",
     "test:e2e": "node tests/e2e.js",
     "bump": "node Hugin-bump.js Hugin.html",
     "check:engines": "node tools/check-engines.js",
     "test:agent": "node tests/agent.js",
-    "test:v9510": "node tests/v9510.js"
+    "test:v9510": "node tests/v9510.js",
+    "test:live": "node tests/liveosint.js"
   },
   "devDependencies": {
     "playwright": "^1.65.2"
