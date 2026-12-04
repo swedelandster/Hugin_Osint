@@ -9,13 +9,24 @@
     zh: { title:'实时 OSINT 图层', intro:'地图上的实时图层。开启图层后，标记会从数据源加载。', osirisTitle:'OSIRIS', osirisHint:'打开完整的 OSIRIS 仪表盘（航班、CCTV、冲突、新闻等）。实时站点无法嵌入，因此会在新标签页打开。若自行托管 OSIRIS，可填写本地地址。', open:'打开 OSIRIS', flightsNote:'航班和卫星需要代理或 OSIRIS；CCTV、地震、野火和天气可直接加载。', layers:'图层', quakes:'地震', wildfires:'野火', weather:'极端天气', conflicts:'冲突区域', flights:'航班', cctv:'CCTV（伦敦）', refresh:'刷新', auto:'自动刷新', off:'关闭', min:'分钟', time:'时间范围', h1:'1 小时', h24:'24 小时', d7:'7 天', proxy:'使用 CORS 代理', proxyHint:'航班（OpenSky）需要 API 与代理中的 CORS 代理。CCTV、地震、野火和天气可直接加载。', noProxy:'航班需要 CORS 代理——请在 API 与代理中设置。', updated:'已更新 {t}', loading:'加载中', ready:'就绪——请开启图层。', none:'当前没有数据。', error:'无法获取', export:'导出 GeoJSON', attribution:'数据源：USGS · NASA EONET · TfL JamCams · OpenSky · OSIRIS 冲突区域（MIT）。底图：Esri/OSM。', mapOffline:'无法显示地图——数据仍会加载并可导出。', source:'来源', magnitude:'震级', depth:'深度', severity:'严重程度', high:'高', elevated:'升高', count:'{n} 个点', flightAlt:'高度', flightSpeed:'速度', camera:'摄像头', openStream:'打开视频流' },
     ru: { title:'Живые слои OSINT', intro:'Живые слои прямо на карте. Включите слой, и маркеры загрузятся из источника.', osirisTitle:'OSIRIS', osirisHint:'Открыть полную панель OSIRIS (рейсы, CCTV, конфликты, новости и др.). Живой сайт нельзя встроить, поэтому он открывается в новой вкладке. При самостоятельном хостинге укажите локальный адрес.', open:'Открыть OSIRIS', flightsNote:'Рейсы и спутники требуют прокси или OSIRIS; CCTV, землетрясения, пожары и погода загружаются напрямую.', layers:'Слои', quakes:'Землетрясения', wildfires:'Пожары', weather:'Экстремальная погода', conflicts:'Зоны конфликтов', flights:'Рейсы', cctv:'CCTV (Лондон)', refresh:'Обновить', auto:'Автообновление', off:'Выкл.', min:'мин', time:'Интервал', h1:'1 час', h24:'24 часа', d7:'7 дней', proxy:'Использовать CORS-прокси', proxyHint:'Рейсам (OpenSky) нужен CORS-прокси из API и прокси. CCTV, землетрясения, пожары и погода загружаются напрямую.', noProxy:'Рейсам нужен CORS-прокси — настройте его в API и прокси.', updated:'Обновлено {t}', loading:'Загрузка', ready:'Готово — включите слой.', none:'Сейчас нет данных.', error:'Не удалось загрузить', export:'Экспорт GeoJSON', attribution:'Источники: USGS · NASA EONET · TfL JamCams · OpenSky · зоны конфликтов OSIRIS (MIT). Тайлы: Esri/OSM.', mapOffline:'Карта недоступна — данные всё равно загружаются и доступны для экспорта.', source:'Источник', magnitude:'Магнитуда', depth:'Глубина', severity:'Серьёзность', high:'Высокая', elevated:'Повышенная', count:'{n} точек', flightAlt:'Высота', flightSpeed:'Скорость', camera:'Камера', openStream:'Открыть поток' }
   };
-  var LAYERS = ['quakes', 'wildfires', 'weather', 'conflicts', 'flights', 'cctv'];
+  var EXTRA = {
+    da:{iss:'ISS (live)',cctv_ca:'CCTV (Californien)',saveCase:'Gem til sag',loadCase:'Indlæs fra sag',noCase:'Ingen aktiv sag.',saved:'Lag gemt i sagen.',loaded:'Lag indlæst fra sagen.',noSaved:'Ingen gemte lag til denne sag.'},
+    en:{iss:'ISS (live)',cctv_ca:'CCTV (California)',saveCase:'Save to case',loadCase:'Load from case',noCase:'No active case.',saved:'Layers saved to the case.',loaded:'Layers loaded from the case.',noSaved:'No saved layers for this case.'},
+    de:{iss:'ISS (live)',cctv_ca:'CCTV (Kalifornien)',saveCase:'Im Fall speichern',loadCase:'Aus Fall laden',noCase:'Kein aktiver Fall.',saved:'Layer im Fall gespeichert.',loaded:'Layer aus dem Fall geladen.',noSaved:'Keine gespeicherten Layer für diesen Fall.'},
+    es:{iss:'ISS (en vivo)',cctv_ca:'CCTV (California)',saveCase:'Guardar en caso',loadCase:'Cargar del caso',noCase:'No hay caso activo.',saved:'Capas guardadas en el caso.',loaded:'Capas cargadas del caso.',noSaved:'No hay capas guardadas para este caso.'},
+    zh:{iss:'ISS（实时）',cctv_ca:'CCTV（加利福尼亚）',saveCase:'保存到案件',loadCase:'从案件加载',noCase:'没有活动案件。',saved:'图层已保存到案件。',loaded:'已从案件加载图层。',noSaved:'此案件没有保存的图层。'},
+    ru:{iss:'МКС (онлайн)',cctv_ca:'CCTV (Калифорния)',saveCase:'Сохранить в дело',loadCase:'Загрузить из дела',noCase:'Нет активного дела.',saved:'Слои сохранены в деле.',loaded:'Слои загружены из дела.',noSaved:'Для этого дела нет сохранённых слоёв.'}
+  };
+  var LAYERS = ['quakes', 'wildfires', 'weather', 'conflicts', 'flights', 'cctv', 'cctv_ca', 'iss'];
   var STORE = 'od_live_layers_v1', URLKEY = 'od_osiris_url';
-  var state = {}, groups = {}, counts = { quakes:0, wildfires:0, weather:0, conflicts:0, flights:0, cctv:0 }, data = [], timer = null, refreshMin = 10, timeRange = 24, useProxy = false, bound = false, zoomBound = false, zoomTimer = null;
+  var state = {}, groups = {}, counts = { quakes:0, wildfires:0, weather:0, conflicts:0, flights:0, cctv:0, cctv_ca:0, iss:0 }, data = [], timer = null, refreshMin = 10, timeRange = 24, useProxy = false, bound = false, zoomBound = false, zoomTimer = null;
   var USGS = 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/';
   var QUAKE_FEED = { 1: 'all_hour.geojson', 24: '2.5_day.geojson', 168: '4.5_week.geojson' };
   var EONET_URL = 'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=100&category=';
   var CCTV_URL = 'https://api.tfl.gov.uk/Place/Type/JamCam';
+  var CALTRANS_URL = 'https://cwwp2.dot.ca.gov/data/d3/cctv/cctvStatusD03.json';
+  var ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544';
+  var CASE_STATE = 'od_live_case_state_v1';
   var ZONES = [
     ['Ukraine', 49.0, 32.0, 'high'], ['Gaza', 31.4, 34.4, 'high'], ['Sudan', 15.5, 30.5, 'high'], ['Myanmar', 19.8, 96.0, 'high'],
     ['DRC', -2.5, 23.0, 'high'], ['Yemen', 15.5, 48.0, 'high'], ['Syria', 35.0, 38.5, 'high'], ['Lebanon', 33.9, 35.9, 'high'],
@@ -23,7 +34,7 @@
     ['Korean DMZ', 38.0, 127.0, 'elevated'], ['Iraq', 33.0, 44.0, 'elevated'], ['Ethiopia', 9.0, 40.0, 'elevated']
   ];
   function lang() { try { var s = localStorage.getItem('dork_engine_lang'); if (s && D[s]) return s; } catch (e) {} var e = document.getElementById('languageSelect'); return (e && D[e.value]) ? e.value : 'da'; }
-  function t(k) { var d = D[lang()] || D.en; return d[k] == null ? (D.en[k] || k) : d[k]; }
+  function t(k) { var e = EXTRA[lang()] || {}; if (e[k] != null) return e[k]; var d = D[lang()] || D.en; return d[k] == null ? (D.en[k] || k) : d[k]; }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]; }); }
   function loadState() { try { var o = JSON.parse(localStorage.getItem(STORE) || '{}'); LAYERS.forEach(function (k) { state[k] = !!o[k]; }); refreshMin = Number(o.refresh) || 0; timeRange = [1,24,168].indexOf(Number(o.time)) >= 0 ? Number(o.time) : 24; useProxy = !!o.proxy; } catch (e) { LAYERS.forEach(function (k) { state[k] = false; }); } }
   function saveState() { try { var o = {}; LAYERS.forEach(function (k) { o[k] = !!state[k]; }); o.refresh = refreshMin; o.time = timeRange; o.proxy = useProxy; localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) {} }
@@ -50,7 +61,9 @@
       '<label class="od-live-auto">' + esc(t('time')) + ' <select id="od-live-time">' +
       [[1,t('h1')],[24,t('h24')],[168,t('d7')]].map(function (x) { return '<option value="' + x[0] + '"' + (timeRange === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></label>' +
       '<label class="od-live-auto od-live-proxy"><input type="checkbox" id="od-live-proxy"' + (useProxy ? ' checked' : '') + '/> ' + esc(t('proxy')) + '</label>' +
-      '<button type="button" class="btn btn-secondary btn-sm" id="od-live-export">' + esc(t('export')) + '</button></div>' +
+      '<button type="button" class="btn btn-secondary btn-sm" id="od-live-export">' + esc(t('export')) + '</button>' +
+      '<button type="button" class="btn btn-secondary btn-sm" id="od-live-save">' + esc(t('saveCase')) + '</button>' +
+      '<button type="button" class="btn btn-secondary btn-sm" id="od-live-load">' + esc(t('loadCase')) + '</button></div>' +
       '<p class="od-live-note">' + esc(t('proxyHint')) + '</p>' +
       '<div id="od-live-status" class="od-live-status"></div><p class="od-live-note">' + esc(t('attribution')) + '</p>';
     paintCounts();
@@ -62,6 +75,8 @@
     var tm = els('od-live-time'); if (tm) tm.addEventListener('change', function () { timeRange = Number(tm.value) || 24; saveState(); ['quakes', 'wildfires', 'weather'].forEach(function (k) { if (state[k]) loadLayer(k).catch(function (e) { status(t('error') + ': ' + (e && e.message || e), 'err'); }); }); });
     var px = els('od-live-proxy'); if (px) px.addEventListener('change', function () { useProxy = !!px.checked; saveState(); if (state.flights) loadLayer('flights').catch(function (e) { status(t('error') + ': ' + (e && e.message || e), 'err'); }); });
     var ex = els('od-live-export'); if (ex) ex.addEventListener('click', exportGeoJSON);
+    var sv = els('od-live-save'); if (sv) sv.addEventListener('click', saveToCase);
+    var ld = els('od-live-load'); if (ld) ld.addEventListener('click', loadFromCase);
     status(data.length ? t('updated').replace('{t}', new Date().toLocaleTimeString()) : t('ready'));
   }
   function paintCounts() {
@@ -138,6 +153,45 @@
     var url = 'https://opensky-network.org/api/states/all?lamin=' + b.getSouth().toFixed(3) + '&lomin=' + b.getWest().toFixed(3) + '&lamax=' + b.getNorth().toFixed(3) + '&lomax=' + b.getEast().toFixed(3);
     return flightFeatures(await fetchJSON(maybeProxy(url)));
   }
+  function caltransFeatures(j) {
+    var out = [];
+    ((j && j.data) || []).forEach(function (row) {
+      var c = row && row.cctv; if (!c || !c.location) return;
+      if (String(c.inService) === 'false') return;
+      var lat = Number(c.location.latitude), lon = Number(c.location.longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+      var img = (c.imageData && c.imageData.static && c.imageData.static.currentImageURL) || '';
+      var vid = (c.imageData && c.imageData.streamingVideoURL) || '';
+      out.push(pointFeature('cctv_ca', lat, lon, { title: c.location.locationName || c.location.nearbyPlace || 'Camera', image: img, video: vid, camera: 'Caltrans ' + (c.location.district || '') }));
+    });
+    return out;
+  }
+  async function issFeatures() {
+    var j = await fetchJSON(ISS_URL);
+    var lat = Number(j.latitude), lon = Number(j.longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return [];
+    return [pointFeature('iss', lat, lon, { title: 'ISS', alt: j.altitude, speed: j.velocity, url: 'https://wheretheiss.at/' })];
+  }
+  function caseId() { try { return localStorage.getItem('od-case-active') || ''; } catch (e) { return ''; } }
+  function saveToCase() {
+    var id = caseId(); if (!id) { status(t('noCase'), 'warn'); return; }
+    var st = { layers: {}, time: timeRange, refresh: refreshMin, proxy: useProxy };
+    LAYERS.forEach(function (k) { st.layers[k] = !!state[k]; });
+    try { if (gtMap && gtMap.getCenter) { var c = gtMap.getCenter(); st.center = [c.lat, c.lng]; st.zoom = gtMap.getZoom(); } } catch (e) { }
+    var all = {}; try { all = JSON.parse(localStorage.getItem(CASE_STATE) || '{}'); } catch (e) { }
+    all[id] = st; try { localStorage.setItem(CASE_STATE, JSON.stringify(all)); } catch (e) { }
+    status(t('saved'));
+  }
+  async function loadFromCase() {
+    var id = caseId(); if (!id) { status(t('noCase'), 'warn'); return; }
+    var all = {}; try { all = JSON.parse(localStorage.getItem(CASE_STATE) || '{}'); } catch (e) { }
+    var st = all[id]; if (!st) { status(t('noSaved'), 'warn'); return; }
+    timeRange = [1,24,168].indexOf(Number(st.time)) >= 0 ? Number(st.time) : 24; refreshMin = Number(st.refresh) || 0; useProxy = !!st.proxy;
+    LAYERS.forEach(function (k) { state[k] = !!(st.layers && st.layers[k]); });
+    saveState(); render(); await ensureMap();
+    if (gtMap && st.center && st.zoom && gtMap.setView) { try { gtMap.setView(st.center, st.zoom); } catch (e) { } }
+    await loadAll(true); status(t('loaded'));
+  }
   function popup(f) {
     var p = f.properties, h = '<b>' + esc(p.title) + '</b>';
     if (p.mag != null) h += '<br>' + esc(t('magnitude')) + ': ' + esc(p.mag) + (p.depth != null ? ' · ' + esc(t('depth')) + ': ' + esc(p.depth) + ' km' : '');
@@ -147,6 +201,7 @@
     if (p.alt != null) h += '<br>' + esc(t('flightAlt')) + ': ' + esc(Math.round(p.alt)) + ' m';
     if (p.speed != null) h += ' · ' + esc(t('flightSpeed')) + ': ' + esc(Math.round(p.speed * 3.6)) + ' km/h';
     if (p.camera) h += '<br><small>' + esc(t('camera')) + ': ' + esc(p.camera) + '</small>';
+    if (p.speed != null && !p.speedUnit) h += '<br>' + esc(t('flightSpeed')) + ': ' + esc(Math.round(p.speed)) + ' m/s';
     if (p.date) h += '<br><small>' + esc(String(p.date).slice(0, 10)) + '</small>';
     if (p.image) h += '<br><img src="' + esc(p.image) + '" alt="" loading="lazy" style="width:220px;max-width:100%;border-radius:5px;margin-top:8px"/>';
     if (p.video) h += '<br><a href="' + esc(p.video) + '" target="_blank" rel="noopener">' + esc(t('openStream')) + ' ↗</a>';
@@ -159,7 +214,7 @@
     if (!window.L || !gtMap) return false;
     if (groups[layer]) { try { gtMap.removeLayer(groups[layer]); } catch (e) {} }
     groups[layer] = L.layerGroup().addTo(gtMap);
-    var z = gtMap.getZoom(), clusterable = (layer === 'cctv' || layer === 'flights');
+    var z = gtMap.getZoom(), clusterable = (layer === 'cctv' || layer === 'cctv_ca' || layer === 'flights');
     var cell = !clusterable ? 0 : z >= 9 ? 0 : z >= 7 ? 0.5 : z >= 5 ? 2 : 8;
     var buckets = {}, singles = [];
     if (cell > 0) {
@@ -184,7 +239,7 @@
       L.marker([c[1], c[0]], { icon: planeIcon() }).bindPopup(popup(f)).addTo(groups[layer]);
       return;
     }
-    var col = layer === 'quakes' ? (p.mag >= 6 ? '#ff3b5c' : p.mag >= 4.5 ? '#fbbf24' : '#3dff9a') : layer === 'wildfires' ? '#ff6b35' : layer === 'weather' ? '#a78bfa' : layer === 'cctv' ? '#22d3ee' : (p.severity === 'high' ? '#ff3b5c' : '#fbbf24');
+    var col = layer === 'quakes' ? (p.mag >= 6 ? '#ff3b5c' : p.mag >= 4.5 ? '#fbbf24' : '#3dff9a') : layer === 'wildfires' ? '#ff6b35' : layer === 'weather' ? '#a78bfa' : layer === 'cctv' ? '#22d3ee' : layer === 'cctv_ca' ? '#f59e0b' : layer === 'iss' ? '#e879f9' : (p.severity === 'high' ? '#ff3b5c' : '#fbbf24');
     var rad = layer === 'quakes' ? Math.max(4, Math.min(12, (Number(p.mag) || 2.5) * 1.7)) : layer === 'conflicts' ? 9 : layer === 'cctv' ? 6 : 6;
     L.circleMarker([c[1], c[0]], { radius: rad, color: col, weight: 1.5, fillColor: col, fillOpacity: 0.45 }).bindPopup(popup(f)).addTo(groups[layer]);
   }
@@ -200,6 +255,8 @@
       feats = eonetFeatures(a, 'weather').concat(eonetFeatures(b, 'weather'));
     } else if (layer === 'conflicts') feats = conflictFeatures();
     else if (layer === 'cctv') feats = cctvFeatures(await fetchJSON(CCTV_URL));
+    else if (layer === 'cctv_ca') feats = caltransFeatures(await fetchJSON(CALTRANS_URL));
+    else if (layer === 'iss') feats = await issFeatures();
     else if (layer === 'flights') feats = await fetchFlights();
     counts[layer] = feats.length;
     data = data.filter(function (f) { return f.properties.layer !== layer; }).concat(feats);
