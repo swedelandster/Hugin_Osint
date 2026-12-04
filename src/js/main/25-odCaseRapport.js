@@ -375,33 +375,33 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.509","date":"2026-12-04","t":"Værktøjsgodkendelse i AI-agenten (Spørg/Auto), auto-lock/re-lock af sagsdata efter inaktivitet eller skjult fane, og synlig fuld backup/gendannelse i API-fanen."},
     {"v":"9.508","date":"2026-12-04","t":"Opdaterings-HUD'ens labels er nu oversat på alle seks sprog: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED og COMPLETE-varianterne."},
-    {"v":"9.507","date":"2026-12-03","t":"Ny AI-agent-fane med værktøjskald: byg dorks, opret sager, tilføj fund og grafnoder. Udbydere: DeepSeek, OpenAI, Anthropic (native), OpenRouter, Groq, Ollama og custom."},
-    {"v":"9.506","date":"2026-12-03","t":"Baggrundsglobussen er synlig igen: opacity og stregfarver er gendannet, så den roterende wireframe-globus ses bag siderne."}
+    {"v":"9.507","date":"2026-12-03","t":"Ny AI-agent-fane med værktøjskald: byg dorks, opret sager, tilføj fund og grafnoder. Udbydere: DeepSeek, OpenAI, Anthropic (native), OpenRouter, Groq, Ollama og custom."}
   ],
   "en": [
+    {"v":"9.509","date":"2026-12-04","t":"Tool approval in the AI agent (Ask/Auto), auto-lock/re-lock of case data after inactivity or a hidden tab, and a visible full backup/restore in the API tab."},
     {"v":"9.508","date":"2026-12-04","t":"The update HUD labels are now translated into all six languages: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED and the COMPLETE variants."},
-    {"v":"9.507","date":"2026-12-03","t":"New AI Agent tab with tool calling: build dorks, create cases, add findings and graph nodes. Providers: DeepSeek, OpenAI, Anthropic (native), OpenRouter, Groq, Ollama and custom."},
-    {"v":"9.506","date":"2026-12-03","t":"The background globe is visible again: opacity and stroke colours restored so the rotating wireframe globe shows behind the pages."}
+    {"v":"9.507","date":"2026-12-03","t":"New AI Agent tab with tool calling: build dorks, create cases, add findings and graph nodes. Providers: DeepSeek, OpenAI, Anthropic (native), OpenRouter, Groq, Ollama and custom."}
   ],
   "de": [
+    {"v":"9.509","date":"2026-12-04","t":"Werkzeugfreigabe im KI-Agenten (Fragen/Auto), Auto-Sperre/erneutes Sperren der Falldaten nach Inaktivität oder verborgenem Tab sowie sichtbare vollständige Sicherung/Wiederherstellung im API-Tab."},
     {"v":"9.508","date":"2026-12-04","t":"Die Labels des Update-HUDs sind jetzt in allen sechs Sprachen übersetzt: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED und die COMPLETE-Varianten."},
-    {"v":"9.507","date":"2026-12-03","t":"Neuer KI-Agent-Tab mit Werkzeugaufrufen: Dorks bauen, Fälle erstellen, Funde und Graph-Knoten hinzufügen. Anbieter: DeepSeek, OpenAI, Anthropic (native), OpenRouter, Groq, Ollama und Custom."},
-    {"v":"9.506","date":"2026-12-03","t":"Der Hintergrundglobus ist wieder sichtbar: Deckkraft und Linienfarben wiederhergestellt, sodass der rotierende Wireframe-Globus hinter den Seiten erscheint."}
+    {"v":"9.507","date":"2026-12-03","t":"Neuer KI-Agent-Tab mit Werkzeugaufrufen: Dorks bauen, Fälle erstellen, Funde und Graph-Knoten hinzufügen. Anbieter: DeepSeek, OpenAI, Anthropic (native), OpenRouter, Groq, Ollama und Custom."}
   ],
   "es": [
+    {"v":"9.509","date":"2026-12-04","t":"Aprobación de herramientas en el agente IA (Preguntar/Auto), bloqueo y rebloqueo de datos tras inactividad o pestaña oculta, y copia/restauración completa visible en la pestaña API."},
     {"v":"9.508","date":"2026-12-04","t":"Las etiquetas del HUD de actualización ya están traducidas a los seis idiomas: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED y las variantes COMPLETE."},
-    {"v":"9.507","date":"2026-12-03","t":"Nueva pestaña Agente IA con llamadas a herramientas: crear dorks, casos, hallazgos y nodos del grafo. Proveedores: DeepSeek, OpenAI, Anthropic (nativo), OpenRouter, Groq, Ollama y custom."},
-    {"v":"9.506","date":"2026-12-03","t":"El globo de fondo vuelve a ser visible: se restauraron la opacidad y los colores de línea para que el globo de wireframe gire detrás de las páginas."}
+    {"v":"9.507","date":"2026-12-03","t":"Nueva pestaña Agente IA con llamadas a herramientas: crear dorks, casos, hallazgos y nodos del grafo. Proveedores: DeepSeek, OpenAI, Anthropic (nativo), OpenRouter, Groq, Ollama y custom."}
   ],
   "zh": [
+    {"v":"9.509","date":"2026-12-04","t":"AI 智能体的工具批准（询问/自动）、闲置或标签页隐藏后自动锁定并重新加密案件数据，以及 API 标签页中可见的完整备份与恢复。"},
     {"v":"9.508","date":"2026-12-04","t":"更新 HUD 的标签现已支持六种语言：SCANNING/ACCESS GRANTED、OSINT CORE/MODULE INTEGRITY、VERIFIED/WARNING/FAILED 以及 COMPLETE 系列。"},
-    {"v":"9.507","date":"2026-12-03","t":"新增 AI 智能体标签页，支持工具调用：构建 dork、创建案件、添加发现与图节点。提供方：DeepSeek、OpenAI、Anthropic（原生）、OpenRouter、Groq、Ollama 与自定义。"},
-    {"v":"9.506","date":"2026-12-03","t":"背景地球重新可见：恢复了不透明度和线条颜色，旋转的线框地球再次显示在页面后方。"}
+    {"v":"9.507","date":"2026-12-03","t":"新增 AI 智能体标签页，支持工具调用：构建 dork、创建案件、添加发现与图节点。提供方：DeepSeek、OpenAI、Anthropic（原生）、OpenRouter、Groq、Ollama 与自定义。"}
   ],
   "ru": [
+    {"v":"9.509","date":"2026-12-04","t":"Подтверждение инструментов в AI-агенте (Спрашивать/Авто), автоблокировка и повторное шифрование данных дел после простоя или скрытия вкладки, а также видимая полная резервная копия и восстановление на вкладке API."},
     {"v":"9.508","date":"2026-12-04","t":"Метки HUD обновления теперь переведены на шесть языков: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED и варианты COMPLETE."},
-    {"v":"9.507","date":"2026-12-03","t":"Новая вкладка AI-агента с вызовом инструментов: dork, дела, находки и узлы графа. Провайдеры: DeepSeek, OpenAI, Anthropic (нативно), OpenRouter, Groq, Ollama и custom."},
-    {"v":"9.506","date":"2026-12-03","t":"Фоновый глобус снова виден: восстановлены прозрачность и цвета линий, вращающийся каркасный глобус отображается за страницами."}
+    {"v":"9.507","date":"2026-12-03","t":"Новая вкладка AI-агента с вызовом инструментов: dork, дела, находки и узлы графа. Провайдеры: DeepSeek, OpenAI, Anthropic (нативно), OpenRouter, Groq, Ollama и custom."}
   ]
 };
