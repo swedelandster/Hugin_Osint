@@ -24169,7 +24169,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
                 if (src) { try { box.style.setProperty('--od-boot-logo', 'url("' + src + '")'); } catch (e) {} }
                 brand.innerHTML = logoHtml +
                     '<div class="od-bs-meta">' + esc(odHudT().brand) + '</div>' +
-                    '<div class="od-bs-ver"><span class="obc-dim">' + esc((typeof updT === 'function' ? updT('ver-updating') : odHudT().coreSub) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + '</strong></div>' +
+                    '<div class="od-bs-ver"><span class="obc-dim">' + esc((typeof updT === 'function' ? updT('ver-updating') : odHudT().coreSub)) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + '</strong></div>' +
                     '<div class="od-bs-badge-wrap"><div class="od-bs-badge"><i></i><span class="od-bs-badge-txt">' + esc(odHudT().scanning) + '</span></div></div>';
                 box.appendChild(brand);
 
