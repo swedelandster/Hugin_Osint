@@ -376,6 +376,11 @@
         const OD_CHANGELOG = {
   "da": [
     {
+      "v": "9.512",
+      "date": "2026-12-04",
+      "t": "Geo-fanen har fået live OSINT-lag: jordskælv (USGS), naturbrande og ekstremvejr (NASA EONET), konfliktzoner samt et OSIRIS-kort, der åbner det fulde dashboard. Lagene kan auto-opdatere og eksporteres som GeoJSON."
+    },
+    {
       "v": "9.511",
       "date": "2026-12-04",
       "t": "Dokumentationen er opdateret og dækker nu alle funktioner: 581 presets i 43 kategorier, 155 motorer med API/URL/LINK-badges, AI-agentens streaming og token-budget, app-lås, fuld backup og krypteret eksport."
@@ -384,14 +389,14 @@
       "v": "9.510",
       "date": "2026-12-04",
       "t": "AI-agenten streamer svar, gemmer samtalen (krypteret med app-låsen), har token-budget og prøver automatisk igen ved 429/timeout. App-lås: standard 10 min og lås ved skjult fane. CI-tjek markerer døde kilder."
-    },
-    {
-      "v": "9.509",
-      "date": "2026-12-04",
-      "t": "Værktøjsgodkendelse i AI-agenten (Spørg/Auto), auto-lock/re-lock af sagsdata efter inaktivitet eller skjult fane, og synlig fuld backup/gendannelse i API-fanen."
     }
   ],
   "en": [
+    {
+      "v": "9.512",
+      "date": "2026-12-04",
+      "t": "The Geo tab now has live OSINT layers: earthquakes (USGS), wildfires and severe weather (NASA EONET), conflict zones, and an OSIRIS card that opens the full dashboard. Layers auto-refresh and export as GeoJSON."
+    },
     {
       "v": "9.511",
       "date": "2026-12-04",
@@ -401,14 +406,14 @@
       "v": "9.510",
       "date": "2026-12-04",
       "t": "The AI agent streams replies, persists the chat (encrypted with the app lock), enforces a token budget and retries on 429/timeout. App lock defaults to 10 min and lock-on-hide. CI checks mark dead engine sources."
-    },
-    {
-      "v": "9.509",
-      "date": "2026-12-04",
-      "t": "Tool approval in the AI agent (Ask/Auto), auto-lock/re-lock of case data after inactivity or a hidden tab, and a visible full backup/restore in the API tab."
     }
   ],
   "de": [
+    {
+      "v": "9.512",
+      "date": "2026-12-04",
+      "t": "Der Geo-Tab hat jetzt Live-OSINT-Layer: Erdbeben (USGS), Waldbrände und Unwetter (NASA EONET), Konfliktzonen sowie eine OSIRIS-Karte, die das vollständige Dashboard öffnet. Layer aktualisieren automatisch und exportieren als GeoJSON."
+    },
     {
       "v": "9.511",
       "date": "2026-12-04",
@@ -418,14 +423,14 @@
       "v": "9.510",
       "date": "2026-12-04",
       "t": "Der KI-Agent streamt Antworten, speichert den Chat (mit der App-Sperre verschlüsselt), hat ein Token-Budget und wiederholt bei 429/Timeout. App-Sperre: Standard 10 Min. und Sperren beim Ausblenden. CI prüft Motoren und markiert tote Quellen."
-    },
-    {
-      "v": "9.509",
-      "date": "2026-12-04",
-      "t": "Werkzeugfreigabe im KI-Agenten (Fragen/Auto), Auto-Sperre/erneutes Sperren der Falldaten nach Inaktivität oder verborgenem Tab sowie sichtbare vollständige Sicherung/Wiederherstellung im API-Tab."
     }
   ],
   "es": [
+    {
+      "v": "9.512",
+      "date": "2026-12-04",
+      "t": "La pestaña Geo incluye capas OSINT en vivo: terremotos (USGS), incendios y clima extremo (NASA EONET), zonas de conflicto y una tarjeta OSIRIS que abre el panel completo. Las capas se actualizan solas y exportan a GeoJSON."
+    },
     {
       "v": "9.511",
       "date": "2026-12-04",
@@ -435,14 +440,14 @@
       "v": "9.510",
       "date": "2026-12-04",
       "t": "El agente IA transmite respuestas en streaming, guarda el chat (cifrado con el bloqueo), aplica un presupuesto de tokens y reintenta ante 429/timeout. Bloqueo: 10 min por defecto y al ocultar la pestaña. La CI marca fuentes muertas."
-    },
-    {
-      "v": "9.509",
-      "date": "2026-12-04",
-      "t": "Aprobación de herramientas en el agente IA (Preguntar/Auto), bloqueo y rebloqueo de datos tras inactividad o pestaña oculta, y copia/restauración completa visible en la pestaña API."
     }
   ],
   "zh": [
+    {
+      "v": "9.512",
+      "date": "2026-12-04",
+      "t": "地理标签页新增实时 OSINT 图层：地震（USGS）、野火与极端天气（NASA EONET）、冲突区域，以及可打开完整仪表盘的 OSIRIS 卡片。图层可自动刷新并导出为 GeoJSON。"
+    },
     {
       "v": "9.511",
       "date": "2026-12-04",
@@ -452,14 +457,14 @@
       "v": "9.510",
       "date": "2026-12-04",
       "t": "AI 智能体现在流式输出、保存对话（由应用锁加密）、限制令牌预算，并在 429/超时时自动重试。应用锁默认 10 分钟并在标签页隐藏时锁定。CI 检查会标记失效的引擎来源。"
-    },
-    {
-      "v": "9.509",
-      "date": "2026-12-04",
-      "t": "AI 智能体的工具批准（询问/自动）、闲置或标签页隐藏后自动锁定并重新加密案件数据，以及 API 标签页中可见的完整备份与恢复。"
     }
   ],
   "ru": [
+    {
+      "v": "9.512",
+      "date": "2026-12-04",
+      "t": "Во вкладке «Гео» появились живые слои OSINT: землетрясения (USGS), пожары и экстремальная погода (NASA EONET), зоны конфликтов и карточка OSIRIS с полной панелью. Слои обновляются автоматически и экспортируются в GeoJSON."
+    },
     {
       "v": "9.511",
       "date": "2026-12-04",
@@ -469,11 +474,6 @@
       "v": "9.510",
       "date": "2026-12-04",
       "t": "ИИ-агент теперь стримит ответы, сохраняет чат (шифруется блокировкой), ограничивает бюджет токенов и повторяет запрос при 429/таймауте. Блокировка: 10 мин по умолчанию и при скрытии вкладки. CI отмечает мёртвые источники."
-    },
-    {
-      "v": "9.509",
-      "date": "2026-12-04",
-      "t": "Подтверждение инструментов в AI-агенте (Спрашивать/Авто), автоблокировка и повторное шифрование данных дел после простоя или скрытия вкладки, а также видимая полная резервная копия и восстановление на вкладке API."
     }
   ]
 };
