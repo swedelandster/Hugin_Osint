@@ -376,6 +376,11 @@
         const OD_CHANGELOG = {
   "da": [
     {
+      "v": "9.518",
+      "date": "2026-12-04",
+      "t": "Presets viser nu sidst verificeret og markerer døde motorer; CI validerer alle 581 presets efter motor-tjekket og opdaterer health-kortet."
+    },
+    {
       "v": "9.517",
       "date": "2026-12-04",
       "t": "AI-agenten har fået web-fetch (fetch_url), planlagte opgaver, eksport af samtalen som .md/.json og en token-/omkostningsmåler. Agenten har nu 14 værktøjer."
@@ -384,14 +389,14 @@
       "v": "9.516",
       "date": "2026-12-04",
       "t": "Live-lagene er udvidet med fly (OpenSky via CORS-proxy), London CCTV (TfL JamCams, 889 kameraer) samt tidsvindue 1t/24t/7d, proxy-kontakt og markør-clustering."
-    },
-    {
-      "v": "9.515",
-      "date": "2026-12-04",
-      "t": "Fejlplacerede værktøjer er flyttet: DNS/RDAP, URL-analyse og Trussels-omdømme ligger nu i Netværk & domæne; sociale medier og Email-Scan/holehe ligger nu i Identitet & batch. De tomme underfaner i Hurtige Værktøjer er fjernet."
     }
   ],
   "en": [
+    {
+      "v": "9.518",
+      "date": "2026-12-04",
+      "t": "Presets now show last verified and mark dead engines; CI validates all 581 presets after the engine check and refreshes the health map."
+    },
     {
       "v": "9.517",
       "date": "2026-12-04",
@@ -401,14 +406,14 @@
       "v": "9.516",
       "date": "2026-12-04",
       "t": "Live layers expanded with flights (OpenSky via CORS proxy), London CCTV (TfL JamCams, 889 cameras), a 1h/24h/7d time window, proxy toggle and marker clustering."
-    },
-    {
-      "v": "9.515",
-      "date": "2026-12-04",
-      "t": "Misplaced tools moved: DNS/RDAP, URL analysis and Threat reputation now live in Network & Domain; social media and Email-Scan/holehe now live in Identity & Batch. The empty Quick Tools sub-tabs were removed."
     }
   ],
   "de": [
+    {
+      "v": "9.518",
+      "date": "2026-12-04",
+      "t": "Presets zeigen jetzt „zuletzt verifiziert“ und markieren tote Engines; CI prüft alle 581 Presets nach dem Motor-Check und aktualisiert die Health-Map."
+    },
     {
       "v": "9.517",
       "date": "2026-12-04",
@@ -418,14 +423,14 @@
       "v": "9.516",
       "date": "2026-12-04",
       "t": "Live-Layer erweitert: Flüge (OpenSky über CORS-Proxy), London-CCTV (TfL JamCams, 889 Kameras), Zeitfenster 1h/24h/7d, Proxy-Schalter und Marker-Clustering."
-    },
-    {
-      "v": "9.515",
-      "date": "2026-12-04",
-      "t": "Falsch platzierte Werkzeuge verschoben: DNS/RDAP, URL-Analyse und Bedrohungsreputation jetzt unter Netzwerk & Domain; soziale Medien und Email-Scan/holehe jetzt unter Identität & Batch. Die leeren Untertabs der Schnellwerkzeuge wurden entfernt."
     }
   ],
   "es": [
+    {
+      "v": "9.518",
+      "date": "2026-12-04",
+      "t": "Los presets muestran la última verificación y marcan motores caídos; la CI valida los 581 presets tras el chequeo de motores y actualiza el mapa de salud."
+    },
     {
       "v": "9.517",
       "date": "2026-12-04",
@@ -435,14 +440,14 @@
       "v": "9.516",
       "date": "2026-12-04",
       "t": "Capas en vivo ampliadas con vuelos (OpenSky vía proxy CORS), CCTV de Londres (TfL JamCams, 889 cámaras), ventana de 1h/24h/7d, conmutador de proxy y clustering de marcadores."
-    },
-    {
-      "v": "9.515",
-      "date": "2026-12-04",
-      "t": "Herramientas mal ubicadas movidas: DNS/RDAP, análisis de URL y reputación de amenazas ahora en Red y dominio; redes sociales y Email-Scan/holehe en Identidad y lote. Se eliminaron las subpestañas vacías de Herramientas rápidas."
     }
   ],
   "zh": [
+    {
+      "v": "9.518",
+      "date": "2026-12-04",
+      "t": "预设现在显示最后验证时间并标记失效引擎；CI 在引擎检查后验证全部 581 个预设并刷新健康数据。"
+    },
     {
       "v": "9.517",
       "date": "2026-12-04",
@@ -452,14 +457,14 @@
       "v": "9.516",
       "date": "2026-12-04",
       "t": "实时图层新增航班（OpenSky，经 CORS 代理）、伦敦 CCTV（TfL JamCams，889 个摄像头）、1 小时/24 小时/7 天时间窗、代理开关和标记聚合。"
-    },
-    {
-      "v": "9.515",
-      "date": "2026-12-04",
-      "t": "已移动错位的工具：DNS/RDAP、URL 分析和威胁声誉现位于“网络与域名”；社交媒体和 Email-Scan/holehe 现位于“身份与批量”。快速工具中的空子标签页已移除。"
     }
   ],
   "ru": [
+    {
+      "v": "9.518",
+      "date": "2026-12-04",
+      "t": "Пресеты показывают дату последней проверки и отмечают недоступные движки; CI проверяет все 581 пресета после проверки движков и обновляет карту состояния."
+    },
     {
       "v": "9.517",
       "date": "2026-12-04",
@@ -469,11 +474,6 @@
       "v": "9.516",
       "date": "2026-12-04",
       "t": "Живые слои расширены: рейсы (OpenSky через CORS-прокси), CCTV Лондона (TfL JamCams, 889 камер), окно 1ч/24ч/7д, переключатель прокси и кластеризация маркеров."
-    },
-    {
-      "v": "9.515",
-      "date": "2026-12-04",
-      "t": "Перемещены неправильно размещённые инструменты: DNS/RDAP, анализ URL и репутация угроз теперь в «Сеть и домен»; соцсети и Email-Scan/holehe — в «Идентичность и пакет». Пустые подвкладки быстрых инструментов удалены."
     }
   ]
 };

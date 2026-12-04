@@ -6,7 +6,7 @@ Single-file OSINT app. `Hugin.html` runs offline in a browser: no CDN, all libra
 
 - **Dork generator** — operators (`site:`, `filetype:`, `inurl:`, exclusions, OR), target parameters, batch mode and a sandbox that confirms URLs before opening.
 - **155 engines** — 12 colour-coded categories with API/URL/LINK badges, a key badge for engines that need an account, and dead-source marking from the scheduled liveness check.
-- **581 presets / 43 categories** — preset finder with search, risk and engine filters, favourites, recents, and preset packs that carry risk/engine metadata.
+- **581 presets / 43 categories** — preset finder with search, risk and engine filters, favourites, recents, preset packs that carry risk/engine metadata, plus last-verified dates and dead-engine marks refreshed by CI (`tools/check-presets.js`).
 - **AI agent** — DeepSeek, OpenAI, Anthropic, OpenRouter, Groq, Ollama and custom endpoints; 14 tools incl. `fetch_url`; streaming replies; per-call approval; saved history; token budget; usage/cost meter; scheduled tasks; chat export (.md/.json) and automatic retries on 429/timeout.
 - **Case management** — findings, notes, sources, snapshots, SHA-256 custody chain, retention/GDPR tools, signing key trust, PDF reports and STIX/MISP/GraphML/CSV exchange.
 - **Entity graph** — people, domains, IPs, emails and organisations; SVG or Cytoscape layouts, Cypher export, Neo4j/Memgraph sync and GraphML.
