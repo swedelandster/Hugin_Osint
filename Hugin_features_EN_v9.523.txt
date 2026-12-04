@@ -1,0 +1,346 @@
+HUGIN OSINT – COMPLETE FEATURE LIST
+Version: 9.523
+Date: 2026-12-04
+File: Hugin.html (single-file, offline core)
+
+Purpose: one portable HTML file for OSINT work with dorking, presets, live data,
+case management, graph analysis, encryption and an AI agent. No backend, no telemetry.
+
+====================================================================
+0. GLOBAL FEATURES (top bar and the whole app)
+====================================================================
+- 6 languages: Danish, English, German, Spanish, Chinese and Russian.
+- Dark theme as the only theme.
+- Logo version/update badge; fullscreen boot/update HUD with module, library,
+  map-tile, geolocation and API checks (red -> green).
+- “Send latest finding to active case” from the top bar.
+- Snapshot button (saves a snapshot of the app state).
+- Memo/notes (Ctrl+Alt+N) in a movable panel.
+- App lock: encrypts case data, sessions, history and keys with a password.
+- Language selector with six languages.
+- Documentation/About button.
+- “Open/close all cards” (⇕) and collapsible cards.
+- Command palette (Ctrl+K / Cmd+K) for tabs, buttons and functions.
+- Session history and favourite dorks in Dork Generator.
+- Automatic logging of dorks, API calls, tools, geo lookups and AI analyses
+  to the active case.
+- PWA: installable with offline caching via service worker when served over
+  http(s). Opening the file directly still works without a service worker.
+- Bundled libraries: Chart.js, Cytoscape, fcose and Leaflet (no CDN).
+- Chart.js/Cytoscape execute only when their tabs are opened; CSS is minified in the build.
+- Mobile layout below 900 px: single column, horizontally scrollable tabs,
+  adapted modals, cards and AI chat.
+- Accessibility: skip link, role=tab + arrow keys, focus ring, focus traps in
+  encryption/lock modals and reduced motion (prefers-reduced-motion).
+- Export encryption: every text export can be encrypted with AES-256-GCM +
+  PBKDF2-SHA-256 (150,000 iterations, unique salt). Import decrypts automatically.
+- KDF metadata (v2, algorithm, iteration count) is written into encrypted files.
+- Full backup/restore of all browser stores from the API tab.
+- Auto-lock after 10 minutes of inactivity and when the tab is hidden;
+  best-effort lock on close.
+- App-lock key rotation and optional clipboard auto-clear after 60 seconds.
+- Diagnostics: presets, translations, counters, dependencies, offline,
+  tooltip contrast, runtime errors and core functions.
+- No external load resources in the app itself (map tiles/live data excepted).
+
+====================================================================
+1. DORK GENERATOR (tab “Dork Generator”)
+====================================================================
+Purpose: build, filter, run and save dorks against 155 search engines.
+
+Search field and execution
+- Dork field with free text and Enter shortcut.
+- Single and batch mode (one target per line).
+- Subdomain toggle (site:*.domain).
+- Sandbox: shows URLs and asks for confirmation before opening.
+- Copy dork(s), share link, save dork, copy as cURL.
+- Export as .txt and .json (with optional encryption).
+- Batch search, search selected engines and reset all parameters.
+- Anonymity panel: shows IP/status and searches through selected engines.
+
+Engine wall – 155 engines in 12 categories
+- General search (19), Cyberspace & attack surface (15), Code & archives (8),
+  Leaked data & OSINT (30), DNS/email/network (8), Regional (10),
+  Images & reverse image (11), Tor & darknet (6), Profiles & social media (27),
+  Transport & live tracking (11), Threat Intel & IP reputation (5),
+  Web technology & surveillance (5).
+- API/URL/LINK badges on every engine.
+- 🔑 badge for engines that require an account/API key.
+- Red ✕ for dead sources (404/410) from CI liveness checks.
+- Free-text engine search, category filter, select all/clear, engine chips.
+- Engines open one tab per selected engine.
+
+Target parameters
+- Domain (site:), exclude domain (-site:), exclude in URL (-inurl:),
+  exclude in title (-intitle:), exclude in text (-intext:),
+  file type (filetype:) and exclude file type.
+- OR alternatives, quotes and free-text keywords.
+
+Advanced operators
+- AND, OR, NOT (-), wildcard (*), AROUND(3) and grouping ( ).
+- Number range, after/before date, allintitle/allinurl/allintext.
+- Exclusion fields for intitle/intext.
+
+Presets – 581 presets in 43 categories
+- Preset selector grouped by category (43 groups).
+- Preset Finder: search, risk filter, engine filter, favourites and recents.
+- Preset metadata: risk level (Low/Medium/High) and recommended engine.
+- Last verified per preset + red mark when the engine is dead (CI).
+- Preset packs: export/import with risk and engine metadata.
+- “Add to current dork” to stack presets.
+- Categories cover social media, breaches, files, login, cloud, code,
+  DNS, domains, IP, email, phone, crypto, sanctions, procurement, document metadata,
+  chronolocation, darknet, transport, images, public data and more.
+
+History and favourites
+- Session history with reload.
+- Favourite dorks.
+- Automatic storage in localStorage.
+
+====================================================================
+2. GEO LOCATION
+====================================================================
+- IP/domain lookup with fallback chain (ipwho.is, freeipapi, ip-api, ipapi.co).
+- “My own IP”.
+- Corroboration through a secondary provider.
+- Interactive Esri/OpenStreetMap map, dark map layer, click for coordinates/address.
+- Map layers: Esri and OpenStreetMap; automatic fallback on tile errors.
+- Batch geolocation (one IP/domain per line).
+- Reverse DNS (PTR).
+- CIDR calculator.
+- Distance between two coordinates.
+- Radius tool and route/distance.
+- Export geo results as CSV/JSON.
+
+Live OSINT layers (8 layers)
+- Earthquakes (USGS, M2.5+).
+- Wildfires (NASA EONET).
+- Severe weather (EONET severe storms + volcanoes).
+- Conflict zones (15 zones, OSIRIS list, MIT).
+- Flights (OpenSky via CORS proxy).
+- CCTV London (TfL JamCams, 889 cameras).
+- CCTV California (Caltrans district 3).
+- ISS in real time (wheretheiss.at).
+- Time window: 1 hour / 24 hours / 7 days.
+- Auto-refresh: off / 5 / 10 / 15 min.
+- Proxy toggle for flights.
+- Marker clustering at low zoom, popups with image/stream/source.
+- Save/load layers, time window, proxy and map position per case.
+- GeoJSON export of all active layers.
+- OSIRIS launcher: opens osirisai.live or a self-hosted instance.
+
+Chronolocation calculators
+- Solar elevation, azimuth and shadow length from date/time/coordinates/object height.
+- Tides via Open-Meteo Marine (next 24 hours + time zone).
+- Distance and bearing between two points.
+- Solar calculation runs locally; tides require internet.
+
+====================================================================
+3. NETWORK & DOMAIN
+====================================================================
+- Domain checks and domain tools without an API key.
+- Visualping: website change monitoring (API key/workspace).
+- OSINT Timestamp Decoder: URLs, Snowflake, Unix, Chrome/WebKit, FILETIME,
+  pasted text; copy/export CSV.
+- Threat reputation: VirusTotal, IBM X-Force, SecurityHeaders, urlscan.io,
+  Defender TI, deps.dev.
+- DNS and RDAP/WHOIS lookup.
+- URL analysis.
+- Automatic logging to the active case.
+
+====================================================================
+4. IMAGES & METADATA
+====================================================================
+- AI image analysis (local): C2PA Content Credentials, EXIF/XMP,
+  AI signatures and metadata.
+- Manual artefact checklist.
+- Batch analysis of multiple images.
+- Image upscaling (local AI or canvas fallback).
+- ELA – Error Level Analysis.
+- Nothing is uploaded; analysis runs locally.
+
+====================================================================
+5. IDENTITY & BATCH
+====================================================================
+- Identity and network lookup through free services.
+- Social media data pulls: Reddit, Mastodon, YouTube, Bluesky, Lemmy,
+  Hacker News, Stack Exchange, GitHub, Telegram, DISQUS, Threads, Pinterest.
+- Quick links to 15 platforms (Facebook, Instagram, TikTok, WhatsApp,
+  Messenger, Snapchat, WeChat, QQ, Douyin, Kuaishou, Sina Weibo, LinkedIn,
+  X, Discord, Quora).
+- YouTube channel lookup (public channel).
+- Email-Scan: Gravatar, breach databases, OSINT searches, social/paste searches.
+- holehe – registration checks via a local server.
+- maigret and sherlock – usernames via a local server.
+- Batch scan and CSV export.
+- Results can be sent to a case.
+
+====================================================================
+6. API & PROXY SETUP
+====================================================================
+- API keys (8 fields): Shodan, Censys, FOFA, ZoomEye, GitHub, LeakIX,
+  SecurityTrails, NumLookup and more.
+- API providers and live API calls.
+- CORS proxy and proxy preview.
+- Result filter and CDN fallback (20 sec.).
+- Custom APIs (custom endpoints).
+- IP & Network – quick pivot.
+- Encrypted key vault: API keys, custom APIs and signing key.
+- Full backup & restore: download everything as a file (optional encryption) and restore.
+- App-lock and auto-lock settings, key rotation and clipboard clearing.
+- API keys can be stored locally or in the encrypted vault.
+
+====================================================================
+7. QUICK TOOLS
+====================================================================
+Sub-tabs: Text & encoding, Local tools and Burner email.
+(Network and identity tools have moved to their proper tabs.)
+
+Text & encoding
+- Text Input/Output: defang/refang, sort lines, remove duplicates, statistics,
+  copy result.
+- Encoder/Decoder/JWT: URL, Base64, JWT, hex, HTML, ROT13, Punycode.
+- RegEx Extractor: IP, email, subdomains, URLs, IPv6, CIDR, MAC, hashes,
+  JWT, API keys, UUID, Base64, file paths, phone numbers, dates, IBAN,
+  Bitcoin, .onion, ETH, coordinates, CVE + custom regex.
+- RegEx/Filter.
+- Unix Timestamp conversion.
+- Hash generator: SHA-256/384/512, SHA-1, MD5.
+
+Local tools
+- theHarvester (local installation).
+- exiftool – file metadata.
+- Wayback timeline.
+- Batch/CSV tools.
+
+Other
+- Burner email.
+- Dork watchlist:
+  save dork + engine + interval (manual/15 min/1 hour/24 hours),
+  SHA-256 hash comparison, “Changed!” marking and optional notifications.
+  Requires a CORS proxy for engines that block direct calls.
+
+====================================================================
+8. RELATIONSHIP GRAPH
+====================================================================
+- Map people, domains, IPs, emails and organisations.
+- SVG and Cytoscape layouts (fcose).
+- Add entity, connect entities, select entity, delete entity/multiple/all.
+- Search/filter in the graph.
+- Export JSON, Cypher and GraphML.
+- Neo4j/Memgraph sync via HTTP/Cypher.
+- Auto-extract entities from the active case or all cases:
+  emails, IPs, domains, @handles, crypto addresses, hashes and case owner;
+  select and add with one click, existing nodes are skipped.
+- Analyse IPs in the graph (geo/ISP).
+- Import graph data.
+
+====================================================================
+9. LIVE DASHBOARD & STATISTICS
+====================================================================
+- Global search.
+- KPIs and live statistics.
+- Search-engine usage.
+- Distribution by category.
+- Top 5 searches.
+- Recent searches.
+- Data import & comparison.
+- Personal setup.
+- Export the dashboard as a standalone HTML report.
+- Charts are created only when the tab opens (performance).
+
+====================================================================
+10. CASE MANAGEMENT
+====================================================================
+- Cases with title, status, priority, owner and summary.
+- Case search, statistics (cases/active/closed).
+- Findings with type, value, source, confidence, status, tags and relations.
+- Notes and sources/links.
+- Custody chain: SHA-256 per finding, chain verification, snapshots.
+- Signing key (ECDSA P-256), key trust/fingerprint and offline timestamps.
+- External time and time attestation.
+- Import/export: JSON, STIX 2.1, MISP, GraphML, CSV.
+- PDF report.
+- Retention/GDPR: anonymisation, purge and rules.
+- Timeline: findings, notes, sources, custody and snapshots chronologically.
+- Merge cases with de-duplication (custody chain is not merged).
+- Tasks per case: title, assignee, due date and todo/doing/done board.
+- Report templates: Standard, Brief and Technical.
+- Redaction of personal data and automatic exhibit numbers (E-01, E-02 …).
+- Bulk CSV/JSON import into findings or graph.
+- Endpoint sync: POST the entire case as JSON with an API key.
+- Everything is stored locally in the browser.
+
+====================================================================
+11. AI AGENT
+====================================================================
+Providers (7)
+- DeepSeek, OpenAI, Anthropic (native), OpenRouter, Groq, Ollama (local) and Custom.
+- Model, endpoint, max steps, max tokens, token budget and daily token cap.
+- CORS proxy supported.
+
+14 tools
+- build_dork, read_dork
+- list_cases, create_case, add_finding, add_case_note
+- graph_add_node, graph_add_edge, list_graph
+- get_app_state, engine_urls, open_engine, global_search
+- fetch_url (fetches a public web page as text via CORS proxy)
+
+Agent features
+- Streaming replies (SSE) with live updates.
+- Tool approval: Ask / Auto / Approve all; rejected calls are returned to the model.
+- Saved conversation history, restored after reload and covered by the app lock.
+- Token and cost meter (input/output, runs, estimate).
+- Automatic retry on 429/5xx/timeout with backoff.
+- Prompt library: save, use and delete prompts.
+- Scheduled tasks: 15 min / 1 h / 6 h / 24 h, run now, pause, delete.
+- Browser notification and/or webhook (JSON POST) when a task completes.
+- Export the conversation as .md or .json through the encryption prompt.
+- Clear conversation.
+
+====================================================================
+12. MY TAB (user-defined)
+====================================================================
+- Move modules to “My tab” with the pin button.
+- Rename the tab.
+- Move modules back again.
+- Custom order/content is stored locally.
+
+====================================================================
+13. ABOUT / DOCUMENTATION / DIAGNOSTICS
+====================================================================
+- App in numbers: engines, presets, categories, languages and more.
+- App contents and feature overview.
+- Updates & health check (libraries, map tiles, geolocation, APIs).
+- System diagnostics with OK/warning/error per area.
+- Documentation with 18 sections in all six languages, search and print.
+- “All features – overview” in the documentation.
+- Changelog for all languages (3 latest entries).
+
+====================================================================
+14. DATA, SECURITY AND PRIVACY
+====================================================================
+- Everything runs locally in the browser; no backend or telemetry.
+- Cases, notes, findings, graph and settings are stored in localStorage.
+- App lock and vault encrypt data with AES-256-GCM + PBKDF2-SHA-256.
+- Auto-lock: 10 min inactivity + hidden tab (configurable 5/10/15/30 min).
+- Key rotation and KDF metadata.
+- Export encryption with a unique salt and 150,000 iterations.
+- Backup/restore of all data.
+- No CDN in the app; Leaflet, Chart.js, Cytoscape and fonts are bundled.
+- Live map tiles and live layers require internet; the rest works offline.
+- PWA installation and offline cache when served over http(s).
+
+====================================================================
+15. TESTING AND QUALITY (developer section)
+====================================================================
+- npm test: build consistency, static checks, e2e, agent, live layers,
+  preset health, mobile/accessibility/PWA, case tools and v9.5xx tests.
+- Engine liveness in CI with dead-link marking.
+- Preset health in CI (581 presets, verified date + dead engines).
+- Regression tests for layout, streaming, encryption, rotation, import and more.
+- Build: src/ -> Hugin.html with CSS minification and lazy vendor blocks.
+
+====================================================================
+END OF FEATURE LIST – Hugin v9.523
+====================================================================
