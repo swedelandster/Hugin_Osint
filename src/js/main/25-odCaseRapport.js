@@ -376,6 +376,11 @@
         const OD_CHANGELOG = {
   "da": [
     {
+      "v": "9.515",
+      "date": "2026-12-04",
+      "t": "Fejlplacerede værktøjer er flyttet: DNS/RDAP, URL-analyse og Trussels-omdømme ligger nu i Netværk & domæne; sociale medier og Email-Scan/holehe ligger nu i Identitet & batch. De tomme underfaner i Hurtige Værktøjer er fjernet."
+    },
+    {
       "v": "9.514",
       "date": "2026-12-04",
       "t": "Hash Generator er flyttet nederst i Hurtige Værktøjer, så tekstværktøjerne står samlet og RegEx/Unix-layoutet forbliver stabilt."
@@ -384,14 +389,14 @@
       "v": "9.513",
       "date": "2026-12-04",
       "t": "Regex/Filter-blokken i Hurtige Værktøjer bliver ikke længere skubbet ned, når Unix Timestamp åbnes – de to blokke deler nu række på tværs af layoutet."
-    },
-    {
-      "v": "9.512",
-      "date": "2026-12-04",
-      "t": "Geo-fanen har fået live OSINT-lag: jordskælv (USGS), naturbrande og ekstremvejr (NASA EONET), konfliktzoner samt et OSIRIS-kort, der åbner det fulde dashboard. Lagene kan auto-opdatere og eksporteres som GeoJSON."
     }
   ],
   "en": [
+    {
+      "v": "9.515",
+      "date": "2026-12-04",
+      "t": "Misplaced tools moved: DNS/RDAP, URL analysis and Threat reputation now live in Network & Domain; social media and Email-Scan/holehe now live in Identity & Batch. The empty Quick Tools sub-tabs were removed."
+    },
     {
       "v": "9.514",
       "date": "2026-12-04",
@@ -401,14 +406,14 @@
       "v": "9.513",
       "date": "2026-12-04",
       "t": "The RegEx / Filter block in Quick Tools no longer jumps down when Unix Timestamp is opened – the two blocks now share a row."
-    },
-    {
-      "v": "9.512",
-      "date": "2026-12-04",
-      "t": "The Geo tab now has live OSINT layers: earthquakes (USGS), wildfires and severe weather (NASA EONET), conflict zones, and an OSIRIS card that opens the full dashboard. Layers auto-refresh and export as GeoJSON."
     }
   ],
   "de": [
+    {
+      "v": "9.515",
+      "date": "2026-12-04",
+      "t": "Falsch platzierte Werkzeuge verschoben: DNS/RDAP, URL-Analyse und Bedrohungsreputation jetzt unter Netzwerk & Domain; soziale Medien und Email-Scan/holehe jetzt unter Identität & Batch. Die leeren Untertabs der Schnellwerkzeuge wurden entfernt."
+    },
     {
       "v": "9.514",
       "date": "2026-12-04",
@@ -418,14 +423,14 @@
       "v": "9.513",
       "date": "2026-12-04",
       "t": "Der RegEx-/Filter-Block in den Schnellwerkzeugen springt nicht mehr nach unten, wenn Unix Timestamp geöffnet wird – beide Blöcke teilen sich jetzt eine Zeile."
-    },
-    {
-      "v": "9.512",
-      "date": "2026-12-04",
-      "t": "Der Geo-Tab hat jetzt Live-OSINT-Layer: Erdbeben (USGS), Waldbrände und Unwetter (NASA EONET), Konfliktzonen sowie eine OSIRIS-Karte, die das vollständige Dashboard öffnet. Layer aktualisieren automatisch und exportieren als GeoJSON."
     }
   ],
   "es": [
+    {
+      "v": "9.515",
+      "date": "2026-12-04",
+      "t": "Herramientas mal ubicadas movidas: DNS/RDAP, análisis de URL y reputación de amenazas ahora en Red y dominio; redes sociales y Email-Scan/holehe en Identidad y lote. Se eliminaron las subpestañas vacías de Herramientas rápidas."
+    },
     {
       "v": "9.514",
       "date": "2026-12-04",
@@ -435,14 +440,14 @@
       "v": "9.513",
       "date": "2026-12-04",
       "t": "El bloque RegEx / Filter de Herramientas rápidas ya no baja al abrir Unix Timestamp: ambos bloques comparten fila."
-    },
-    {
-      "v": "9.512",
-      "date": "2026-12-04",
-      "t": "La pestaña Geo incluye capas OSINT en vivo: terremotos (USGS), incendios y clima extremo (NASA EONET), zonas de conflicto y una tarjeta OSIRIS que abre el panel completo. Las capas se actualizan solas y exportan a GeoJSON."
     }
   ],
   "zh": [
+    {
+      "v": "9.515",
+      "date": "2026-12-04",
+      "t": "已移动错位的工具：DNS/RDAP、URL 分析和威胁声誉现位于“网络与域名”；社交媒体和 Email-Scan/holehe 现位于“身份与批量”。快速工具中的空子标签页已移除。"
+    },
     {
       "v": "9.514",
       "date": "2026-12-04",
@@ -452,14 +457,14 @@
       "v": "9.513",
       "date": "2026-12-04",
       "t": "打开 Unix Timestamp 时，快速工具中的 RegEx / Filter 区块不再下移——两个区块现在位于同一行。"
-    },
-    {
-      "v": "9.512",
-      "date": "2026-12-04",
-      "t": "地理标签页新增实时 OSINT 图层：地震（USGS）、野火与极端天气（NASA EONET）、冲突区域，以及可打开完整仪表盘的 OSIRIS 卡片。图层可自动刷新并导出为 GeoJSON。"
     }
   ],
   "ru": [
+    {
+      "v": "9.515",
+      "date": "2026-12-04",
+      "t": "Перемещены неправильно размещённые инструменты: DNS/RDAP, анализ URL и репутация угроз теперь в «Сеть и домен»; соцсети и Email-Scan/holehe — в «Идентичность и пакет». Пустые подвкладки быстрых инструментов удалены."
+    },
     {
       "v": "9.514",
       "date": "2026-12-04",
@@ -469,11 +474,6 @@
       "v": "9.513",
       "date": "2026-12-04",
       "t": "Блок RegEx / Filter в быстрых инструментах больше не сдвигается вниз при открытии Unix Timestamp — теперь они находятся в одной строке."
-    },
-    {
-      "v": "9.512",
-      "date": "2026-12-04",
-      "t": "Во вкладке «Гео» появились живые слои OSINT: землетрясения (USGS), пожары и экстремальная погода (NASA EONET), зоны конфликтов и карточка OSIRIS с полной панелью. Слои обновляются автоматически и экспортируются в GeoJSON."
     }
   ]
 };

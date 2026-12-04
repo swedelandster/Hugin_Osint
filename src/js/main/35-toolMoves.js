@@ -8,6 +8,17 @@
     if (!net || !id || !tools) return;
     var netGrid = net.querySelector('.grid-2');
     var idGrid = id.querySelector('.grid-2');
+    var emlCard = cardOf('od-eml-card');
+    if (emlCard) {
+      var h4 = emlCard.querySelector('h4');
+      if (h4 && !emlCard.querySelector('h3')) {
+        var h3 = document.createElement('h3');
+        h3.innerHTML = h4.innerHTML;
+        var key = h4.getAttribute('data-soc-key');
+        if (key) h3.setAttribute('data-soc-key', key);
+        h4.replaceWith(h3);
+      }
+    }
     var moves = [
       [cardOf('rep-target'), netGrid],
       [cardOf('dns-input'), netGrid],

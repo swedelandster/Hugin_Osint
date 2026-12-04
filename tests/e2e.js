@@ -473,6 +473,19 @@ const pass = (m) => console.log('ok    ' + m);
     else if (!pdf.sha || !pdf.custody) fail('PDF report missing manifest or custody: ' + JSON.stringify(pdf));
     else pass('PDF report builds (' + pdf.len + ' bytes, manifest + custody present)');
 
+    /* 5c2. Misplaced Quick Tools now live in Network / Identity tabs. */
+    const moved = await page.evaluate(() => {
+      const has = (tab, id) => !!document.querySelector('#' + tab + ' #' + id);
+      return {
+        net: has('bc-net-tab', 'rep-target') && has('bc-net-tab', 'dns-input') && has('bc-net-tab', 'url-analyzer-input'),
+        id: has('bc-id-tab', 'od-soc-card') && has('bc-id-tab', 'od-eml-card'),
+        gone: !document.querySelector('#tools-tab #dns-input') && !document.querySelector('#tools-tab #od-soc-card'),
+        nav: !document.querySelector('#od-tool-nav [data-od-tool-group="net"]') && !document.querySelector('#od-tool-nav [data-od-tool-group="id"]')
+      };
+    });
+    if (!(moved.net && moved.id && moved.gone && moved.nav)) fail('Quick Tools move incomplete: ' + JSON.stringify(moved));
+    else pass('Quick Tools: network and identity tools moved to their tabs');
+
     /* 5d. Quick Tools: opening Unix Timestamp must not move RegEx / Filter. */
     const qt = await page.evaluate(async () => {
       const tools = document.querySelector('li[data-key="tab-tools"]');
