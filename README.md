@@ -15,7 +15,8 @@ Single-file OSINT app. `Hugin.html` runs offline in a browser: no CDN, all libra
 - **Geo & live layers** — IP/domain lookup, interactive Esri/OSM map, keyless live layers (USGS earthquakes, NASA EONET wildfires/severe weather), TfL London and Caltrans California CCTV, OpenSky flights via CORS proxy, live ISS, a 1h/24h/7d time window, per-case saved layers, marker clustering, GeoJSON export and an OSIRIS dashboard launcher.
 - **Image analysis** — local C2PA/EXIF/AI-signature/ELA checks, nothing uploaded.
 - **Mobile, accessibility & PWA** — single-column layout below 900 px with a horizontally scrollable tab bar, skip link, keyboard tabs and focus traps, reduced-motion support, and an installable PWA with offline caching when served over http(s).
-- **Offline & i18n** — one portable HTML file with no CDN or telemetry, six languages (da/en/de/es/zh/ru) and a single dark theme.
+- **Performance** — CSS is minified at build time, Leaflet is bundled locally, and Chart.js/Cytoscape are only executed when their tabs are opened.
+- **Offline & i18n** — one portable HTML file with Chart.js, Cytoscape, fcose and Leaflet bundled (no CDN), six languages (da/en/de/es/zh/ru) and a single dark theme.
 
 The in-app **Documentation** tab contains a complete feature overview plus a per-module reference in all six languages.
 

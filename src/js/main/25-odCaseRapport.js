@@ -376,6 +376,11 @@
         const OD_CHANGELOG = {
   "da": [
     {
+      "v": "9.522",
+      "date": "2026-12-04",
+      "t": "Leaflet er nu bundlet direkte i HTML-filen (ingen unpkg/CDN), Chart.js og Cytoscape indlæses først ved brug, og CSS minificeres i buildet – hurtigere opstart og ægte offline Geo-kerne."
+    },
+    {
       "v": "9.521",
       "date": "2026-12-04",
       "t": "Live-lagene har fået ISS og California-CCTV samt gem/indlæs pr. sag; app-låsen understøtter nøglerotation og KDF-metadata, og udklipsholderen kan ryddes automatisk; agenten har fået prompt-bibliotek, dagligt token-loft og notifikation/webhook ved planlagte opgaver."
@@ -384,14 +389,14 @@
       "v": "9.520",
       "date": "2026-12-04",
       "t": "Sagsfanen har fået en kronologisk tidslinje og sagsfletning med dubletfjernelse; graffanen kan auto-udtrække emails, IP’er, domæner, handles, krypto, hashes og personer fra sager og tilføje dem med ét klik."
-    },
-    {
-      "v": "9.519",
-      "date": "2026-12-04",
-      "t": "Mobilvenligt layout med scrollbare faner og 1-kolonne kort; accessibility med skip-link, tastaturnavigation, fokusfælder og reduced motion; PWA/offline-cache via service worker på http(s); dashboard-charts renderes først, når fanen åbnes."
     }
   ],
   "en": [
+    {
+      "v": "9.522",
+      "date": "2026-12-04",
+      "t": "Leaflet is now bundled directly in the HTML file (no unpkg/CDN), Chart.js and Cytoscape execute only when used, and CSS is minified in the build – faster startup and a truly offline Geo core."
+    },
     {
       "v": "9.521",
       "date": "2026-12-04",
@@ -401,14 +406,14 @@
       "v": "9.520",
       "date": "2026-12-04",
       "t": "The case tab now has a chronological timeline and case merging with de-duplication; the graph tab can auto-extract emails, IPs, domains, handles, crypto, hashes and people from cases and add them in one click."
-    },
-    {
-      "v": "9.519",
-      "date": "2026-12-04",
-      "t": "Mobile layout with scrollable tabs and single-column cards; accessibility with skip link, keyboard tabs, focus traps and reduced motion; PWA/offline cache via service worker on http(s); dashboard charts render only when the tab opens."
     }
   ],
   "de": [
+    {
+      "v": "9.522",
+      "date": "2026-12-04",
+      "t": "Leaflet ist jetzt direkt in der HTML-Datei gebündelt (kein unpkg/CDN), Chart.js und Cytoscape laden erst bei Nutzung, CSS wird im Build minimiert – schnellerer Start und echter Offline-Geo-Kern."
+    },
     {
       "v": "9.521",
       "date": "2026-12-04",
@@ -418,14 +423,14 @@
       "v": "9.520",
       "date": "2026-12-04",
       "t": "Der Fall-Tab hat jetzt eine chronologische Zeitlinie und Fall-Zusammenführung mit Duplikatbereinigung; der Graph-Tab extrahiert E-Mails, IPs, Domains, Handles, Krypto, Hashes und Personen aus Fällen und fügt sie mit einem Klick hinzu."
-    },
-    {
-      "v": "9.519",
-      "date": "2026-12-04",
-      "t": "Mobiles Layout mit scrollbarer Tab-Leiste und einspaltigen Karten; Accessibility mit Skip-Link, Tastatur-Tabs, Fokusfallen und Reduced Motion; PWA/Offline-Cache per Service Worker auf http(s); Dashboard-Charts erst beim Öffnen des Tabs."
     }
   ],
   "es": [
+    {
+      "v": "9.522",
+      "date": "2026-12-04",
+      "t": "Leaflet ahora está incluido en el HTML (sin unpkg/CDN), Chart.js y Cytoscape solo se ejecutan al usarse, y el CSS se minifica en el build: inicio más rápido y Geo realmente offline."
+    },
     {
       "v": "9.521",
       "date": "2026-12-04",
@@ -435,14 +440,14 @@
       "v": "9.520",
       "date": "2026-12-04",
       "t": "La pestaña de casos incluye una cronología y fusión con eliminación de duplicados; el grafo extrae automáticamente emails, IP, dominios, handles, cripto, hashes y personas de los casos y los añade con un clic."
-    },
-    {
-      "v": "9.519",
-      "date": "2026-12-04",
-      "t": "Diseño móvil con pestañas desplazables y tarjetas en una columna; accesibilidad con enlace de salto, pestañas por teclado, trampas de foco y movimiento reducido; PWA/caché offline con service worker en http(s); gráficos del panel solo al abrir la pestaña."
     }
   ],
   "zh": [
+    {
+      "v": "9.522",
+      "date": "2026-12-04",
+      "t": "Leaflet 现已直接打包进 HTML（不再使用 unpkg/CDN），Chart.js 和 Cytoscape 仅在使用时执行，CSS 在构建时压缩——启动更快，Geo 核心真正离线。"
+    },
     {
       "v": "9.521",
       "date": "2026-12-04",
@@ -452,14 +457,14 @@
       "v": "9.520",
       "date": "2026-12-04",
       "t": "案件标签页新增时间线和去重合并；关系图可从案件中自动提取邮箱、IP、域名、账号、加密地址、哈希和人物，并一键添加。"
-    },
-    {
-      "v": "9.519",
-      "date": "2026-12-04",
-      "t": "移动端布局支持滚动标签栏和单列卡片；无障碍改进包括跳转链接、键盘标签页、焦点陷阱和减少动态效果；通过 http(s) 提供时支持 PWA/service worker 离线缓存；仪表盘图表仅在打开标签页时渲染。"
     }
   ],
   "ru": [
+    {
+      "v": "9.522",
+      "date": "2026-12-04",
+      "t": "Leaflet теперь встроен прямо в HTML (без unpkg/CDN), Chart.js и Cytoscape загружаются только при использовании, CSS минифицируется при сборке — быстрее старт и настоящий офлайн-Geo."
+    },
     {
       "v": "9.521",
       "date": "2026-12-04",
@@ -469,11 +474,6 @@
       "v": "9.520",
       "date": "2026-12-04",
       "t": "Во вкладке дел появились хронология и объединение с удалением дублей; граф автоматически извлекает email, IP, домены, handle, крипто, хэши и людей из дел и добавляет их одним щелчком."
-    },
-    {
-      "v": "9.519",
-      "date": "2026-12-04",
-      "t": "Мобильная версия с прокручиваемыми вкладками и одноколоночными карточками; доступность: skip-link, вкладки с клавиатуры, ловушки фокуса и reduced motion; PWA/офлайн-кэш через service worker на http(s); графики панели создаются при открытии вкладки."
     }
   ]
 };
