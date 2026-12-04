@@ -28961,7 +28961,7 @@ const UPD_I18N = {
                 ru: { autoLock:'Автоблокировка', off:'Выкл.', min:'мин', lockHidden:'Блокировать при скрытии вкладки' }
             };
             function tc() { return TC[lang()] || TC.en; }
-            function lockCfg() { try { var c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); return { idle: c.idle == null ? 15 : Number(c.idle) || 0, hidden: !!c.hidden }; } catch (e) { return { idle: 15, hidden: false }; } }
+            function lockCfg() { try { var c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); return { idle: c.idle == null ? 10 : Number(c.idle) || 0, hidden: c.hidden == null ? true : !!c.hidden }; } catch (e) { return { idle: 10, hidden: true }; } }
             function saveLockCfg(c) { try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) { } }
             function sessionPass() { try { return sessionStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; } }
             function setSessionPass(p) { try { if (p) sessionStorage.setItem(PASS_KEY, p); else sessionStorage.removeItem(PASS_KEY); } catch (e) { } }
@@ -28976,6 +28976,7 @@ const UPD_I18N = {
                 if (activityBound) return; activityBound = true;
                 ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, armIdle, { passive: true, capture: true }); });
                 document.addEventListener('visibilitychange', function () { if (document.hidden && lockCfg().hidden) relockNow(true); });
+                window.addEventListener('pagehide', function () { if (sessionPass() && !relocking) { try { relockNow(false); } catch (e) { } } });
             }
             async function relockNow(showScreen) {
                 if (relocking) return false;
