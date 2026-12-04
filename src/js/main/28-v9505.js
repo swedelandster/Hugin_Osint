@@ -160,6 +160,16 @@
                 ru: { title: 'AI-агент', hint: 'Агент умеет строить dork, создавать дела, добавлять находки и узлы графа.', provider: 'Провайдер', model: 'Модель', endpoint: 'Endpoint', steps: 'Макс. шагов', proxy: 'CORS-прокси', proxyWarn: 'Использует прокси из вкладки API — заголовок Authorization может быть удалён.', clear: 'Очистить чат', send: 'Отправить', stop: 'Стоп', placeholder: 'Опишите задачу… например «Построй dork для PDF на example.com и создай дело».', idle: 'Готов.', thinking: 'Думает…', step: 'Шаг', done: 'Готово.', stopped: 'Остановлено.', error: 'Ошибка', noKey: 'Нет API-ключа — откройте хранилище в API и прокси.', you: 'Вы', agent: 'Агент', tool: 'Инструмент', result: 'Результат', maxSteps: 'Достигнут лимит шагов.' }
             };
             var conversation = [];
+            var TA = {
+                da: { tools:'Værktøjer', ask:'Spørg', auto:'Auto', approve:'Godkend', reject:'Afvis', approveAll:'Godkend alle', approveHint:'Agenten vil køre', idleLocked:'Låst efter inaktivitet' },
+                en: { tools:'Tools', ask:'Ask', auto:'Auto', approve:'Approve', reject:'Reject', approveAll:'Approve all', approveHint:'The agent wants to run', idleLocked:'Locked after inactivity' },
+                de: { tools:'Werkzeuge', ask:'Fragen', auto:'Auto', approve:'Genehmigen', reject:'Ablehnen', approveAll:'Alle genehmigen', approveHint:'Der Agent möchte ausführen', idleLocked:'Nach Inaktivität gesperrt' },
+                es: { tools:'Herramientas', ask:'Preguntar', auto:'Auto', approve:'Aprobar', reject:'Rechazar', approveAll:'Aprobar todo', approveHint:'El agente quiere ejecutar', idleLocked:'Bloqueado por inactividad' },
+                zh: { tools:'工具', ask:'询问', auto:'自动', approve:'批准', reject:'拒绝', approveAll:'全部批准', approveHint:'智能体想要运行', idleLocked:'因闲置而锁定' },
+                ru: { tools:'Инструменты', ask:'Спрашивать', auto:'Авто', approve:'Разрешить', reject:'Отклонить', approveAll:'Разрешить все', approveHint:'Агент хочет выполнить', idleLocked:'Заблокировано после простоя' }
+            };
+            function ta() { return TA[lang()] || TA.en; }
+            var pendingApproval = null;
             var running = false, abortCtl = null;
             function el(id) { return document.getElementById(id); }
             function lang() { try { var s = odLsGet('dork_engine_lang'); if (s) return s; } catch (e) { } var e = el('languageSelect'); return (e && e.value) || 'da'; }
