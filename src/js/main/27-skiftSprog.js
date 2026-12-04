@@ -15,6 +15,7 @@
             tryStep('renderDashboard', function(){ if (typeof renderDashboard === 'function') renderDashboard(); });
             tryStep('odDocNav', function(){ if (typeof odDocNav === 'function') odDocNav(); });
             tryStep('odLiveApplyLang', function(){ if (typeof window.odLiveApplyLang === 'function') window.odLiveApplyLang(); });
+            tryStep('odCaseToolsRender', function(){ if (typeof window.odCaseToolsRender === 'function') window.odCaseToolsRender(); });
             tryStep('odDocPanel', function(){ if (typeof odDocPanel === 'function') odDocPanel(); });
             tryStep('odGuideTip', function(){ if (typeof odGuideTip === 'function') odGuideTip(); }); /* v9.335: oversat tooltip paa quickguide-knappen */
             tryStep('odTitelOpdateret', function(){ if (typeof odTitelOpdateret === 'function') odTitelOpdateret(); });

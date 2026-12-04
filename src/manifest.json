@@ -194,7 +194,8 @@
       "js/main/36-presetHealth.js",
       "js/main/37-presetHealthData.js",
       "js/main/38-a11y.js",
-      "js/main/40-pwa.js"
+      "js/main/40-pwa.js",
+      "js/main/41-caseTools.js"
     ]
   },
   {
