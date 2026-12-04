@@ -1,3 +1,25 @@
+        window.updBadgeRender = updBadgeRender;
+
+                window.kørOpdateringstjek = kørOpdateringstjek;
+
+        function gtStatus(msg){ const s = document.getElementById('gt-status'); if (s) s.textContent = msg; }
+        function gtD(k, fb){ try { const lg = document.getElementById('languageSelect'); const dict = (typeof translations !== 'undefined' && translations[(lg && lg.value) || 'da']) || (typeof translations !== 'undefined' && translations['en']) || {}; return dict[k] || fb; } catch (e) { return fb; } }
+
+        function gtEnsureOfflineMap(el) {
+            if (gtOfflineMap && gtOfflineMap.isConnected && el.contains(gtOfflineMap)) return gtOfflineMap;
+            el.textContent = ''; el.style.display = 'block';
+            const wrap = document.createElement('div');
+            wrap.className = 'gt-offline-map';
+            const note = document.createElement('div');
+            note.className = 'gt-offline-note';
+            note.textContent = gtD('gt-offline-map-note', 'Offline-visning: IP’er vises som punkter på et forenklet bredde/længde-gitter, fordi kortfliser ikke kunne hentes.');
+            wrap.appendChild(note);
+            el.appendChild(wrap);
+            gtOfflineMap = wrap;
+            gtStatus(gtD('gt-offline-status', 'Offline: kort kan ikke vises uden internet.'));
+            return wrap;
+        }
+
         function gtMakeBaseLayer(mode) {
             /* v9.390: tile.openstreetmap.org blokerer ofte lokale file://-sider ("Access blocked").
                OSM France-serveren er OSM-baseret, kræver ingen nøgle og tillader browserfliser. */

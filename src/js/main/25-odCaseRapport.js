@@ -375,33 +375,33 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.508","date":"2026-12-04","t":"Opdaterings-HUD'ens labels er nu oversat på alle seks sprog: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED og COMPLETE-varianterne."},
     {"v":"9.507","date":"2026-12-03","t":"Ny AI-agent-fane med værktøjskald: byg dorks, opret sager, tilføj fund og grafnoder. Udbydere: DeepSeek, OpenAI, Anthropic (native), OpenRouter, Groq, Ollama og custom."},
-    {"v":"9.506","date":"2026-12-03","t":"Baggrundsglobussen er synlig igen: opacity og stregfarver er gendannet, så den roterende wireframe-globus ses bag siderne."},
-    {"v":"9.505","date":"2026-12-03","t":"App-lås krypterer sagsdata og historik i browseren, tre nye geospatiale motorer (Copernicus, NASA FIRMS, Overpass Turbo), badges for genvejs-/nøglemotorer og et liveness-værktøj til motor-URL’er."}
+    {"v":"9.506","date":"2026-12-03","t":"Baggrundsglobussen er synlig igen: opacity og stregfarver er gendannet, så den roterende wireframe-globus ses bag siderne."}
   ],
   "en": [
+    {"v":"9.508","date":"2026-12-04","t":"The update HUD labels are now translated into all six languages: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED and the COMPLETE variants."},
     {"v":"9.507","date":"2026-12-03","t":"New AI Agent tab with tool calling: build dorks, create cases, add findings and graph nodes. Providers: DeepSeek, OpenAI, Anthropic (native), OpenRouter, Groq, Ollama and custom."},
-    {"v":"9.506","date":"2026-12-03","t":"The background globe is visible again: opacity and stroke colours restored so the rotating wireframe globe shows behind the pages."},
-    {"v":"9.505","date":"2026-12-03","t":"App lock encrypts case data and history in the browser, three new geospatial engines (Copernicus, NASA FIRMS, Overpass Turbo), badges for link-only/key engines, and a liveness tool for engine URLs."}
+    {"v":"9.506","date":"2026-12-03","t":"The background globe is visible again: opacity and stroke colours restored so the rotating wireframe globe shows behind the pages."}
   ],
   "de": [
+    {"v":"9.508","date":"2026-12-04","t":"Die Labels des Update-HUDs sind jetzt in allen sechs Sprachen übersetzt: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED und die COMPLETE-Varianten."},
     {"v":"9.507","date":"2026-12-03","t":"Neuer KI-Agent-Tab mit Werkzeugaufrufen: Dorks bauen, Fälle erstellen, Funde und Graph-Knoten hinzufügen. Anbieter: DeepSeek, OpenAI, Anthropic (native), OpenRouter, Groq, Ollama und Custom."},
-    {"v":"9.506","date":"2026-12-03","t":"Der Hintergrundglobus ist wieder sichtbar: Deckkraft und Linienfarben wiederhergestellt, sodass der rotierende Wireframe-Globus hinter den Seiten erscheint."},
-    {"v":"9.505","date":"2026-12-03","t":"App-Sperre verschlüsselt Falldaten und Verlauf im Browser, drei neue Geospatial-Engines (Copernicus, NASA FIRMS, Overpass Turbo), Badges für Link-/Schlüssel-Engines und ein Liveness-Tool für Engine-URLs."}
+    {"v":"9.506","date":"2026-12-03","t":"Der Hintergrundglobus ist wieder sichtbar: Deckkraft und Linienfarben wiederhergestellt, sodass der rotierende Wireframe-Globus hinter den Seiten erscheint."}
   ],
   "es": [
+    {"v":"9.508","date":"2026-12-04","t":"Las etiquetas del HUD de actualización ya están traducidas a los seis idiomas: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED y las variantes COMPLETE."},
     {"v":"9.507","date":"2026-12-03","t":"Nueva pestaña Agente IA con llamadas a herramientas: crear dorks, casos, hallazgos y nodos del grafo. Proveedores: DeepSeek, OpenAI, Anthropic (nativo), OpenRouter, Groq, Ollama y custom."},
-    {"v":"9.506","date":"2026-12-03","t":"El globo de fondo vuelve a ser visible: se restauraron la opacidad y los colores de línea para que el globo de wireframe gire detrás de las páginas."},
-    {"v":"9.505","date":"2026-12-03","t":"El bloqueo de la app cifra los datos del caso y el historial en el navegador, tres motores geoespaciales nuevos (Copernicus, NASA FIRMS, Overpass Turbo), insignias de enlace/clave y una herramienta de comprobación de URL de motores."}
+    {"v":"9.506","date":"2026-12-03","t":"El globo de fondo vuelve a ser visible: se restauraron la opacidad y los colores de línea para que el globo de wireframe gire detrás de las páginas."}
   ],
   "zh": [
+    {"v":"9.508","date":"2026-12-04","t":"更新 HUD 的标签现已支持六种语言：SCANNING/ACCESS GRANTED、OSINT CORE/MODULE INTEGRITY、VERIFIED/WARNING/FAILED 以及 COMPLETE 系列。"},
     {"v":"9.507","date":"2026-12-03","t":"新增 AI 智能体标签页，支持工具调用：构建 dork、创建案件、添加发现与图节点。提供方：DeepSeek、OpenAI、Anthropic（原生）、OpenRouter、Groq、Ollama 与自定义。"},
-    {"v":"9.506","date":"2026-12-03","t":"背景地球重新可见：恢复了不透明度和线条颜色，旋转的线框地球再次显示在页面后方。"},
-    {"v":"9.505","date":"2026-12-03","t":"应用锁在浏览器中加密案件数据与历史，新增三个地理空间引擎（Copernicus、NASA FIRMS、Overpass Turbo），加入链接/密钥徽标，并提供引擎 URL 检测工具。"}
+    {"v":"9.506","date":"2026-12-03","t":"背景地球重新可见：恢复了不透明度和线条颜色，旋转的线框地球再次显示在页面后方。"}
   ],
   "ru": [
+    {"v":"9.508","date":"2026-12-04","t":"Метки HUD обновления теперь переведены на шесть языков: SCANNING/ACCESS GRANTED, OSINT CORE/MODULE INTEGRITY, VERIFIED/WARNING/FAILED и варианты COMPLETE."},
     {"v":"9.507","date":"2026-12-03","t":"Новая вкладка AI-агента с вызовом инструментов: dork, дела, находки и узлы графа. Провайдеры: DeepSeek, OpenAI, Anthropic (нативно), OpenRouter, Groq, Ollama и custom."},
-    {"v":"9.506","date":"2026-12-03","t":"Фоновый глобус снова виден: восстановлены прозрачность и цвета линий, вращающийся каркасный глобус отображается за страницами."},
-    {"v":"9.505","date":"2026-12-03","t":"Блокировка приложения шифрует данные дел и историю в браузере, добавлены три геопространственных движка (Copernicus, NASA FIRMS, Overpass Turbo), значки ссылок/ключей и инструмент проверки URL движков."}
+    {"v":"9.506","date":"2026-12-03","t":"Фоновый глобус снова виден: восстановлены прозрачность и цвета линий, вращающийся каркасный глобус отображается за страницами."}
   ]
 };

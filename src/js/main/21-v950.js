@@ -1,3 +1,23 @@
+        /* v9.50: boot faerdig - dom vises kun i overlay-boksen; topbar-bootlog er fjernet */
+        /* v9.69: liste over tjenester med reelle fejl - vises i boot-overlayet under dommen,
+           sá dommen aldrig star alene med en reference til tekst der ikke findes der */
+        function updProblemList() {
+            const out = [];
+            if (!updLast) return out;
+            if (!updLast.esri) out.push('Esri-fliser');
+            if (updLast.ipwho !== 200 && updLast.ipwho !== 0) out.push('ipwho.is');
+            if (updLast.dns !== 200 && updLast.dns !== 0) out.push('dns.google');
+            if (updLast.wb && updLast.wb.via === 'proxy' && updLast.wb.status !== 200 && updLast.wb.status !== 0) out.push('Wayback Machine');
+            if (updLast.censys && updLast.censys.via !== 'nocors' && [401, 403, 200, 0].indexOf(updLast.censys.status) === -1) out.push('Censys');
+            if (updLast.shodan && updLast.shodan.via !== 'nocors' && [401, 403, 200, 0].indexOf(updLast.shodan.status) === -1) out.push('Shodan');
+            (updLast.v968 || []).forEach(function (a, ix) {
+                const meta = OD_V968_APIS[ix];
+                if (!meta || !a) return;
+                const st = a.status;
+                if (!(st >= 200 && st < 500) && st !== 0) out.push(meta.n);
+            });
+            return out;
+        }
         window.updProblemList = updProblemList;
         function odBootFinish(okState) {
             let cls = 'obc-ok', msg = '' + updT('all-upd') + ' · ' + odClock();
@@ -380,25 +400,3 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
             if (state === 'ok') updBadgeTime = odClock();
             updBadgeRender();
         }
-        window.updBadgeRender = updBadgeRender;
-
-                window.kørOpdateringstjek = kørOpdateringstjek;
-
-        function gtStatus(msg){ const s = document.getElementById('gt-status'); if (s) s.textContent = msg; }
-        function gtD(k, fb){ try { const lg = document.getElementById('languageSelect'); const dict = (typeof translations !== 'undefined' && translations[(lg && lg.value) || 'da']) || (typeof translations !== 'undefined' && translations['en']) || {}; return dict[k] || fb; } catch (e) { return fb; } }
-
-        function gtEnsureOfflineMap(el) {
-            if (gtOfflineMap && gtOfflineMap.isConnected && el.contains(gtOfflineMap)) return gtOfflineMap;
-            el.textContent = ''; el.style.display = 'block';
-            const wrap = document.createElement('div');
-            wrap.className = 'gt-offline-map';
-            const note = document.createElement('div');
-            note.className = 'gt-offline-note';
-            note.textContent = gtD('gt-offline-map-note', 'Offline-visning: IP’er vises som punkter på et forenklet bredde/længde-gitter, fordi kortfliser ikke kunne hentes.');
-            wrap.appendChild(note);
-            el.appendChild(wrap);
-            gtOfflineMap = wrap;
-            gtStatus(gtD('gt-offline-status', 'Offline: kort kan ikke vises uden internet.'));
-            return wrap;
-        }
-

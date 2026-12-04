@@ -1,4 +1,4 @@
-        const HUGIN_VERSION = '9.507';
+        const HUGIN_VERSION = '9.508';
         var odBootOverlayOn = window.odBootOverlayOn || false, odBootShownAt = window.odBootShownAt || 0, odBootClosePending = window.odBootClosePending || false;
         window.odBootOverlayOn = odBootOverlayOn; window.odBootShownAt = odBootShownAt; window.odBootClosePending = odBootClosePending;
         var updT = (typeof window.updT === 'function') ? window.updT : function(key){
@@ -429,24 +429,4 @@
                     }
                 }
             }
-        }
-        /* v9.50: boot faerdig - dom vises kun i overlay-boksen; topbar-bootlog er fjernet */
-        /* v9.69: liste over tjenester med reelle fejl - vises i boot-overlayet under dommen,
-           sá dommen aldrig star alene med en reference til tekst der ikke findes der */
-        function updProblemList() {
-            const out = [];
-            if (!updLast) return out;
-            if (!updLast.esri) out.push('Esri-fliser');
-            if (updLast.ipwho !== 200 && updLast.ipwho !== 0) out.push('ipwho.is');
-            if (updLast.dns !== 200 && updLast.dns !== 0) out.push('dns.google');
-            if (updLast.wb && updLast.wb.via === 'proxy' && updLast.wb.status !== 200 && updLast.wb.status !== 0) out.push('Wayback Machine');
-            if (updLast.censys && updLast.censys.via !== 'nocors' && [401, 403, 200, 0].indexOf(updLast.censys.status) === -1) out.push('Censys');
-            if (updLast.shodan && updLast.shodan.via !== 'nocors' && [401, 403, 200, 0].indexOf(updLast.shodan.status) === -1) out.push('Shodan');
-            (updLast.v968 || []).forEach(function (a, ix) {
-                const meta = OD_V968_APIS[ix];
-                if (!meta || !a) return;
-                const st = a.status;
-                if (!(st >= 200 && st < 500) && st !== 0) out.push(meta.n);
-            });
-            return out;
         }
