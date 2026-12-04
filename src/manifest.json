@@ -11,7 +11,7 @@
   {
     "slot": 1,
     "type": "script",
-    "open": "<script>",
+    "open": "<script type=\"text/plain\" id=\"od-vendor-chart\">",
     "close": "</script>",
     "files": [
       "vendor/chart.umd.js"
@@ -20,7 +20,7 @@
   {
     "slot": 2,
     "type": "script",
-    "open": "<script>",
+    "open": "<script type=\"text/plain\" id=\"od-vendor-cyto\">",
     "close": "</script>",
     "files": [
       "vendor/cytoscape.min.js"
@@ -29,7 +29,7 @@
   {
     "slot": 3,
     "type": "script",
-    "open": "<script>",
+    "open": "<script type=\"text/plain\" id=\"od-vendor-layout\">",
     "close": "</script>",
     "files": [
       "vendor/layout-base.js"
@@ -38,7 +38,7 @@
   {
     "slot": 4,
     "type": "script",
-    "open": "<script>",
+    "open": "<script type=\"text/plain\" id=\"od-vendor-cose\">",
     "close": "</script>",
     "files": [
       "vendor/cose-base.js"
@@ -47,7 +47,7 @@
   {
     "slot": 5,
     "type": "script",
-    "open": "<script>",
+    "open": "<script type=\"text/plain\" id=\"od-vendor-fcose\">",
     "close": "</script>",
     "files": [
       "vendor/fcose.js"
@@ -59,7 +59,8 @@
     "open": "<style>",
     "close": "</style>",
     "files": [
-      "styles/00-main.css"
+      "styles/00-main.css",
+      "vendor/leaflet.css"
     ]
   },
   {
@@ -158,6 +159,8 @@
     "open": "<script>",
     "close": "</script>",
     "files": [
+      "vendor/leaflet.js",
+      "vendor/leaflet-icons.js",
       "js/main/00-boot.js",
       "js/main/01-odUserPresetSaveNow.js",
       "js/main/02-odPalStopPulse.js",
@@ -196,7 +199,8 @@
       "js/main/38-a11y.js",
       "js/main/40-pwa.js",
       "js/main/41-caseTools.js",
-      "js/main/42-clipboard.js"
+      "js/main/42-clipboard.js",
+      "js/main/43-lazy-vendor.js"
     ]
   },
   {

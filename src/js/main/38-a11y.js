@@ -66,7 +66,10 @@
     var li = e.target && e.target.closest ? e.target.closest('#tab-list li') : null;
     if (!li) return;
     if (String(li.getAttribute('onclick') || '').indexOf('dashboard-tab') < 0) return;
-    setTimeout(function () { try { if (typeof window.renderDashboard === 'function') window.renderDashboard(); } catch (err) { } }, 90);
+    setTimeout(function () {
+      var run = function () { try { if (typeof window.renderDashboard === 'function') window.renderDashboard(); } catch (err) { } };
+      if (typeof window.odLoadVendor === 'function') window.odLoadVendor('chart').then(run, run); else run();
+    }, 90);
   }
   ready(function () { initSkip(); initTabs(); labels(); document.addEventListener('keydown', trap); document.addEventListener('click', lazyDashboard); });
 })();

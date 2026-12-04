@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+let CleanCSS = null; try { CleanCSS = require('clean-css'); } catch (e) { }
 
 const ROOT = __dirname;
 const SRC = path.join(ROOT, 'src');
@@ -25,6 +26,12 @@ function build() {
     html = html.replace(token, () => replacement);
   }
   if (/<!--HUGIN-BUILD:\d+-->/.test(html)) throw new Error('unreplaced build slot remains');
+  if (CleanCSS) {
+    const cleaner = new CleanCSS({ level: 1 });
+    html = html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/g, function (m, attrs, css) {
+      try { return '<style' + attrs + '>' + cleaner.minify(css).styles + '</style>'; } catch (e) { return m; }
+    });
+  }
   return html;
 }
 
