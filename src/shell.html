@@ -2427,6 +2427,24 @@
  <label class="ai-agent-check"><input type="checkbox" id="ai-proxy"/><span id="ai-lbl-proxy">CORS proxy</span></label>
  <button type="button" id="ai-clear" class="btn btn-secondary btn-sm">Clear chat</button>
  </div>
+ <div class="ai-agent-extra">
+  <div id="ai-usage" class="ai-usage"></div>
+  <button type="button" id="ai-usage-reset" class="btn btn-secondary btn-sm">Reset usage</button>
+  <button type="button" id="ai-export-md" class="btn btn-secondary btn-sm">Export .md</button>
+  <button type="button" id="ai-export-json" class="btn btn-secondary btn-sm">Export .json</button>
+ </div>
+ <details id="ai-tasks-card" class="ai-tasks">
+  <summary><span id="ai-tasks-title">Scheduled tasks</span></summary>
+  <div class="ai-tasks-body">
+   <div class="ai-task-form">
+    <input type="text" id="ai-task-prompt" maxlength="500" placeholder="Prompt to run on a schedule…"/>
+    <select id="ai-task-every"><option value="15">15 min</option><option value="60" selected>1 h</option><option value="360">6 h</option><option value="1440">24 h</option></select>
+    <button type="button" id="ai-task-add" class="btn btn-primary btn-sm">Add</button>
+   </div>
+   <div id="ai-task-list" class="ai-task-list"></div>
+   <p id="ai-tasks-note" class="ai-tasks-note"></p>
+  </div>
+ </details>
  <div id="ai-chat" class="ai-chat" role="log" aria-live="polite"></div>
  <div class="ai-compose">
  <textarea id="ai-input" rows="3"></textarea>

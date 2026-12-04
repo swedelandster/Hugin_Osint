@@ -1611,3 +1611,20 @@ body.light-theme .od-pf-risk.high{color:#b91c1c}
 .od-live-cluster{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(34,211,238,.18);border:1px solid rgba(34,211,238,.75);color:#eaffff;font:600 12px 'DejaVu Sans Mono',monospace;box-shadow:0 0 14px rgba(34,211,238,.45),inset 0 0 12px rgba(34,211,238,.2)}
 .od-live-plane{width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:#7ff3ff;font-size:15px;text-shadow:0 0 8px rgba(34,211,238,.9)}
 .od-live-proxy{white-space:nowrap}
+
+/* v9.517: agent usage, export and scheduled tasks */
+.ai-agent-extra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}
+.ai-usage{flex:1 1 260px;font:500 12px 'DejaVu Sans Mono',monospace;color:var(--text-muted,#94a3b8);letter-spacing:.02em}
+.ai-tasks{margin:10px 0 12px;border:1px solid rgba(34,211,238,.22);border-radius:8px;background:rgba(6,20,30,.35)}
+.ai-tasks>summary{cursor:pointer;padding:9px 12px;font-size:12.5px;font-weight:600;color:var(--accent,#22d3ee);letter-spacing:.06em}
+.ai-tasks-body{padding:0 12px 12px}
+.ai-task-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.ai-task-form input{flex:1 1 260px;min-width:180px}
+.ai-task-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.ai-task{display:flex;gap:10px;align-items:center;border:1px solid rgba(148,163,184,.22);border-radius:6px;padding:7px 9px;background:rgba(2,10,16,.45)}
+.ai-task-txt{flex:1;font-size:12.5px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-task-meta{font-size:10.5px;color:var(--text-muted,#94a3b8);white-space:nowrap}
+.ai-task-actions{display:flex;gap:4px}
+.ai-task-actions button{font-size:11px;padding:3px 7px}
+.ai-task.off{opacity:.55}
+.ai-tasks-note{font-size:11px;color:var(--text-muted,#64748b);margin:4px 0 0}
