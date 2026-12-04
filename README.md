@@ -8,8 +8,8 @@ Single-file OSINT app. `Hugin.html` runs offline in a browser: no CDN, all libra
 - **155 engines** — 12 colour-coded categories with API/URL/LINK badges, a key badge for engines that need an account, and dead-source marking from the scheduled liveness check.
 - **581 presets / 43 categories** — preset finder with search, risk and engine filters, favourites, recents, preset packs that carry risk/engine metadata, plus last-verified dates and dead-engine marks refreshed by CI (`tools/check-presets.js`).
 - **AI agent** — DeepSeek, OpenAI, Anthropic, OpenRouter, Groq, Ollama and custom endpoints; 14 tools incl. `fetch_url`; streaming replies; per-call approval; saved history; token budget; usage/cost meter; scheduled tasks; chat export (.md/.json) and automatic retries on 429/timeout.
-- **Case management** — findings, notes, sources, snapshots, SHA-256 custody chain, retention/GDPR tools, signing key trust, PDF reports and STIX/MISP/GraphML/CSV exchange.
-- **Entity graph** — people, domains, IPs, emails and organisations; SVG or Cytoscape layouts, Cypher export, Neo4j/Memgraph sync and GraphML.
+- **Case management** — findings, notes, sources, snapshots, SHA-256 custody chain, a chronological timeline, case merging with de-duplication, retention/GDPR tools, signing key trust, PDF reports and STIX/MISP/GraphML/CSV exchange.
+- **Entity graph** — people, domains, IPs, emails and organisations; SVG or Cytoscape layouts, Cypher export, Neo4j/Memgraph sync, GraphML and one-click auto-extraction of entities from cases.
 - **Encryption** — optional AES-256-GCM + PBKDF2-SHA-256 (150,000 iterations) on every text export, automatic decryption on import, and an encrypted API-key vault.
 - **App lock** — password-encrypts case data; 10-minute idle and hidden-tab auto-lock, best-effort lock on close, and full backup/restore from the API tab.
 - **Geo & live layers** — IP/domain lookup, interactive Esri/OSM map, keyless live layers (USGS earthquakes, NASA EONET wildfires/severe weather), TfL London CCTV, OpenSky flights via CORS proxy, a 1h/24h/7d time window, marker clustering, GeoJSON export and an OSIRIS dashboard launcher.

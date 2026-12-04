@@ -376,6 +376,11 @@
         const OD_CHANGELOG = {
   "da": [
     {
+      "v": "9.520",
+      "date": "2026-12-04",
+      "t": "Sagsfanen har fået en kronologisk tidslinje og sagsfletning med dubletfjernelse; graffanen kan auto-udtrække emails, IP’er, domæner, handles, krypto, hashes og personer fra sager og tilføje dem med ét klik."
+    },
+    {
       "v": "9.519",
       "date": "2026-12-04",
       "t": "Mobilvenligt layout med scrollbare faner og 1-kolonne kort; accessibility med skip-link, tastaturnavigation, fokusfælder og reduced motion; PWA/offline-cache via service worker på http(s); dashboard-charts renderes først, når fanen åbnes."
@@ -384,14 +389,14 @@
       "v": "9.518",
       "date": "2026-12-04",
       "t": "Presets viser nu sidst verificeret og markerer døde motorer; CI validerer alle 581 presets efter motor-tjekket og opdaterer health-kortet."
-    },
-    {
-      "v": "9.517",
-      "date": "2026-12-04",
-      "t": "AI-agenten har fået web-fetch (fetch_url), planlagte opgaver, eksport af samtalen som .md/.json og en token-/omkostningsmåler. Agenten har nu 14 værktøjer."
     }
   ],
   "en": [
+    {
+      "v": "9.520",
+      "date": "2026-12-04",
+      "t": "The case tab now has a chronological timeline and case merging with de-duplication; the graph tab can auto-extract emails, IPs, domains, handles, crypto, hashes and people from cases and add them in one click."
+    },
     {
       "v": "9.519",
       "date": "2026-12-04",
@@ -401,14 +406,14 @@
       "v": "9.518",
       "date": "2026-12-04",
       "t": "Presets now show last verified and mark dead engines; CI validates all 581 presets after the engine check and refreshes the health map."
-    },
-    {
-      "v": "9.517",
-      "date": "2026-12-04",
-      "t": "The AI agent now has web fetch (fetch_url), scheduled tasks, chat export as .md/.json and a token/cost meter. The agent now has 14 tools."
     }
   ],
   "de": [
+    {
+      "v": "9.520",
+      "date": "2026-12-04",
+      "t": "Der Fall-Tab hat jetzt eine chronologische Zeitlinie und Fall-Zusammenführung mit Duplikatbereinigung; der Graph-Tab extrahiert E-Mails, IPs, Domains, Handles, Krypto, Hashes und Personen aus Fällen und fügt sie mit einem Klick hinzu."
+    },
     {
       "v": "9.519",
       "date": "2026-12-04",
@@ -418,14 +423,14 @@
       "v": "9.518",
       "date": "2026-12-04",
       "t": "Presets zeigen jetzt „zuletzt verifiziert“ und markieren tote Engines; CI prüft alle 581 Presets nach dem Motor-Check und aktualisiert die Health-Map."
-    },
-    {
-      "v": "9.517",
-      "date": "2026-12-04",
-      "t": "Der KI-Agent hat jetzt Web-Fetch (fetch_url), geplante Aufgaben, Chat-Export als .md/.json und eine Token-/Kostenanzeige. Der Agent hat nun 14 Werkzeuge."
     }
   ],
   "es": [
+    {
+      "v": "9.520",
+      "date": "2026-12-04",
+      "t": "La pestaña de casos incluye una cronología y fusión con eliminación de duplicados; el grafo extrae automáticamente emails, IP, dominios, handles, cripto, hashes y personas de los casos y los añade con un clic."
+    },
     {
       "v": "9.519",
       "date": "2026-12-04",
@@ -435,14 +440,14 @@
       "v": "9.518",
       "date": "2026-12-04",
       "t": "Los presets muestran la última verificación y marcan motores caídos; la CI valida los 581 presets tras el chequeo de motores y actualiza el mapa de salud."
-    },
-    {
-      "v": "9.517",
-      "date": "2026-12-04",
-      "t": "El agente IA ahora incluye web fetch (fetch_url), tareas programadas, exportación del chat como .md/.json y un medidor de tokens/costes. Ahora tiene 14 herramientas."
     }
   ],
   "zh": [
+    {
+      "v": "9.520",
+      "date": "2026-12-04",
+      "t": "案件标签页新增时间线和去重合并；关系图可从案件中自动提取邮箱、IP、域名、账号、加密地址、哈希和人物，并一键添加。"
+    },
     {
       "v": "9.519",
       "date": "2026-12-04",
@@ -452,14 +457,14 @@
       "v": "9.518",
       "date": "2026-12-04",
       "t": "预设现在显示最后验证时间并标记失效引擎；CI 在引擎检查后验证全部 581 个预设并刷新健康数据。"
-    },
-    {
-      "v": "9.517",
-      "date": "2026-12-04",
-      "t": "AI 智能体现已支持网页抓取（fetch_url）、计划任务、对话导出为 .md/.json，以及令牌/费用计。现共有 14 个工具。"
     }
   ],
   "ru": [
+    {
+      "v": "9.520",
+      "date": "2026-12-04",
+      "t": "Во вкладке дел появились хронология и объединение с удалением дублей; граф автоматически извлекает email, IP, домены, handle, крипто, хэши и людей из дел и добавляет их одним щелчком."
+    },
     {
       "v": "9.519",
       "date": "2026-12-04",
@@ -469,11 +474,6 @@
       "v": "9.518",
       "date": "2026-12-04",
       "t": "Пресеты показывают дату последней проверки и отмечают недоступные движки; CI проверяет все 581 пресета после проверки движков и обновляет карту состояния."
-    },
-    {
-      "v": "9.517",
-      "date": "2026-12-04",
-      "t": "У ИИ-агента появились веб-загрузка (fetch_url), задачи по расписанию, экспорт чата в .md/.json и счётчик токенов/затрат. Теперь 14 инструментов."
     }
   ]
 };
