@@ -543,6 +543,7 @@
                 var u = (msg && msg._usage) || {};
                 var pin = u.prompt_tokens != null ? u.prompt_tokens : u.input_tokens;
                 var pout = u.completion_tokens != null ? u.completion_tokens : u.output_tokens;
+                if (pin == null && pout == null && u.total_tokens != null) { pin = Math.ceil(Number(u.total_tokens) * 0.7); pout = Math.max(0, Number(u.total_tokens) - pin); }
                 if (pin == null && pout == null) {
                     var est = Math.max(1, Math.ceil(JSON.stringify(msg || {}).length / 4));
                     pin = Math.ceil(est * 0.7); pout = Math.max(0, est - pin);
