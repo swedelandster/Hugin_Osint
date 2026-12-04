@@ -761,7 +761,7 @@
                 var tokensUsed = 0;
                 var dailyCap = Math.max(0, parseInt((el('ai-daily') || {}).value, 10) || 0);
                 var dayStart = usageLoad().dayTokens;
-                if (dailyCap && dayStart >= dailyCap) { status(ax().dailyHit, 'warn'); return; }
+                if (dailyCap && dayStart >= dailyCap) { status(ax().dailyHit, 'warn'); setBusy(false); return; }
                 var runIn = 0, runOut = 0;
                 var limitMsg = '';
                 var autoAll = false;
