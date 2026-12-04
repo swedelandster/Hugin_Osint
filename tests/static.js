@@ -218,9 +218,9 @@ function stripBlocks(html) {
     'ring gradient defs': 'odbsRingGrad',
     'ring colour helper': 'odRingApply',
     'colour lock': 'odRingLock',
-    'blue base': '--hud: #22d3ee'
+    'blue base': /--hud:\s*#22d3ee/
   };
-  const missing = Object.entries(checks).filter(([n, needle]) => app.indexOf(needle) < 0).map(([n]) => n);
+  const missing = Object.entries(checks).filter(([n, needle]) => needle instanceof RegExp ? !needle.test(app) : app.indexOf(needle) < 0).map(([n]) => n);
   if (missing.length) fail('loader contract missing: ' + missing.join(', '));
   else pass('loader colour contract present');
 })();

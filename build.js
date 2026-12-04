@@ -29,7 +29,7 @@ function build() {
   if (CleanCSS) {
     const cleaner = new CleanCSS({ level: 1 });
     html = html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/g, function (m, attrs, css) {
-      try { return '<style' + attrs + '>' + cleaner.minify(css).styles + '</style>'; } catch (e) { return m; }
+      try { return '<style' + attrs + '>' + cleaner.minify(css).styles + '\n </style>'; } catch (e) { return m; }
     });
   }
   return html;
