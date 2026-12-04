@@ -12176,6 +12176,9 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
 .od-memo-actions button{font-size:11px;padding:5px 8px}
 .od-memo-hint,.od-memo-status{font-size:11px;color:var(--text-muted);margin:8px 0 0}
 .od-memo-status{min-height:15px;color:var(--accent,#38bdf8)}
+
+.engine-btn.eng-dead{opacity:.55}
+.engine-btn.eng-dead .eng-health-badge{position:absolute;top:-6px;right:-6px;min-width:14px;height:14px;line-height:14px;border-radius:50%;background:#7f1d1d;color:#fecaca;font-size:9px;font-weight:700;text-align:center;padding:0 2px;box-shadow:0 0 0 1px rgba(255,59,92,.55)}
 </style>
 
 <style id="od-img-fix">/* OD IMG FIX */
@@ -29717,6 +29720,8 @@ const UPD_I18N = {
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(render, 0); });
             else setTimeout(render, 0);
         })();
+/* updated by tools/check-engines.js --write-src; empty until first CI run */
+window.OD_ENGINE_HEALTH = {};
 </script>
 <script id="hugin-ext-v9231">
 /* HUGIN v9.231 extensions: undersøgelsespakke, send-til-sag/graf, motor-badges */
@@ -29813,17 +29818,25 @@ const UPD_I18N = {
   };
   /* v9.368: eksterne sider der åbnes uden søgeord – badge LINK */
   var LINK_ONLY={dnsdumpster:1,leakcheck:1,viewdns:1,pimeyes:1,facecheck:1,search4faces:1,telemetr:1,libraryofleaks:1,namechk:1,deepseek:1,epieos:1,usersearch:1,onionsearchengine:1,tor66:1,hiddenwiki:1,torproject:1,marinetraffic:1,fleetmon:1,tornodes:1,ghunt:1,insecam:1};
+  var DEAD_T={da:'Død kilde (404/410)',en:'Dead source (404/410)',de:'Tote Quelle (404/410)',es:'Fuente muerta (404/410)',zh:'失效来源 (404/410)',ru:'Мёртвый источник (404/410)'};
+  function deadTxt(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&DEAD_T[s])return DEAD_T[s];var e=document.getElementById('languageSelect');if(e&&DEAD_T[e.value])return DEAD_T[e.value];}catch(err){}return DEAD_T.da;}
   function badgeEngines(){
     var list=document.getElementById('search-engine-list');if(!list)return;
+    var health=window.OD_ENGINE_HEALTH||{};
     list.querySelectorAll('.engine-btn[data-engine]').forEach(function(btn){
+      var eng=btn.getAttribute('data-engine')||'';
+      var dead=health[eng]==='MISSING';
+      if(dead)btn.classList.add('eng-dead');
       if(btn.querySelector('.eng-type-badge'))return;
-      var eng=btn.getAttribute('data-engine')||'',isApi=!!API_ENGINES[eng],isLink=!isApi&&!!LINK_ONLY[eng];
+      var isApi=!!API_ENGINES[eng],isLink=!isApi&&!!LINK_ONLY[eng];
       btn.classList.add(isApi?'eng-api':(isLink?'eng-link-only':'eng-url-only'));
       var b=document.createElement('span');b.className='eng-type-badge';b.textContent=isApi?'API':(isLink?'LINK':'URL');
       /* v9.374: ingen nativ title på badgen – den giver en ustyret/transparent tooltip. Motorens egen tooltip forklarer typen. */
       btn.appendChild(b);
+      if(dead){var h=document.createElement('span');h.className='eng-health-badge';h.textContent='✕';h.title=deadTxt();btn.appendChild(h);}
     });
   }
+  window.odEngBadgePaint=badgeEngines;
   function init(){badgeEngines();renderMeta()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

@@ -58,3 +58,6 @@
 .od-memo-actions button{font-size:11px;padding:5px 8px}
 .od-memo-hint,.od-memo-status{font-size:11px;color:var(--text-muted);margin:8px 0 0}
 .od-memo-status{min-height:15px;color:var(--accent,#38bdf8)}
+
+.engine-btn.eng-dead{opacity:.55}
+.engine-btn.eng-dead .eng-health-badge{position:absolute;top:-6px;right:-6px;min-width:14px;height:14px;line-height:14px;border-radius:50%;background:#7f1d1d;color:#fecaca;font-size:9px;font-weight:700;text-align:center;padding:0 2px;box-shadow:0 0 0 1px rgba(255,59,92,.55)}

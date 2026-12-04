@@ -1,0 +1,42 @@
+name: Engine health
+
+on:
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Build
+        run: node build.js
+      - name: Check engines
+        run: node tools/check-engines.js --concurrency 8 --write-src --fail-missing --json engine-health.json
+      - name: Commit health report
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/js/main/33-engineHealth.js engine-health.json
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "chore: engine health report"
+          git push
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-health
+          path: engine-health.json
+          if-no-files-found: warn
