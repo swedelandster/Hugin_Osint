@@ -577,7 +577,7 @@
                 var out = await withRetry(function () { return fetchSSE(url, headers, body); }, 'openai');
                 var ct = ((out.res.headers && out.res.headers.get('content-type')) || '').toLowerCase();
                 try {
-                    if (ct.indexOf('application/json') >= 0) return normalizeOpenAI(await out.res.json(), opts.onText);
+                    if (!out.res.body || ct.indexOf('application/json') >= 0) return normalizeOpenAI(await out.res.json(), opts.onText);
                     var content = '', calls = [], usage = null;
                     await readSSE(out.res, function (data) {
                         if (data.usage) usage = data.usage;
@@ -641,7 +641,7 @@
                 var out = await withRetry(function () { return fetchSSE(url, headers, body); }, 'anthropic');
                 var ct = ((out.res.headers && out.res.headers.get('content-type')) || '').toLowerCase();
                 try {
-                    if (ct.indexOf('application/json') >= 0) return normalizeAnthropic(await out.res.json(), opts.onText);
+                    if (!out.res.body || ct.indexOf('application/json') >= 0) return normalizeAnthropic(await out.res.json(), opts.onText);
                     var blocks = {}, order = [], text = '', usage = null;
                     await readSSE(out.res, function (ev) {
                         if (!ev || !ev.type) return;
