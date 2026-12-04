@@ -15163,6 +15163,8 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
  <label><span id="ai-lbl-endpoint">Endpoint</span><input type="text" id="ai-endpoint" autocomplete="off" spellcheck="false"/></label>
  <label><span id="ai-lbl-steps">Max steps</span><input type="number" id="ai-steps" min="1" max="12" value="6"/></label>
  <label><span id="ai-lbl-approve">Tools</span><select id="ai-approve"><option value="ask">Ask</option><option value="auto">Auto</option></select></label>
+ <label><span id="ai-lbl-maxtok">Max tokens</span><input type="number" id="ai-maxtok" min="64" max="8000" value="1200"/></label>
+ <label><span id="ai-lbl-budget">Token budget</span><input type="number" id="ai-budget" min="500" max="200000" value="20000"/></label>
  <label class="ai-agent-check"><input type="checkbox" id="ai-proxy"/><span id="ai-lbl-proxy">CORS proxy</span></label>
  <button type="button" id="ai-clear" class="btn btn-secondary btn-sm">Clear chat</button>
  </div>
@@ -29127,7 +29129,7 @@ const UPD_I18N = {
             };
             function ta() { return TA[lang()] || TA.en; }
             var pendingApproval = null;
-            var running = false, abortCtl = null;
+            var running = false, abortCtl = null, userStopped = false;
             function el(id) { return document.getElementById(id); }
             function lang() { try { var s = odLsGet('dork_engine_lang'); if (s) return s; } catch (e) { } var e = el('languageSelect'); return (e && e.value) || 'da'; }
             function t() { return T[lang()] || T.en; }
@@ -29195,6 +29197,8 @@ const UPD_I18N = {
                 var stp = el('ai-stop'); if (stp) stp.textContent = tr.stop;
                 var px = el('ai-proxy'); if (px) px.title = tr.proxyWarn;
                 var apLbl = el('ai-lbl-approve'); if (apLbl) apLbl.textContent = ta().tools;
+                var mtLbl = el('ai-lbl-maxtok'); if (mtLbl) mtLbl.textContent = tx().maxTokens;
+                var bgLbl = el('ai-lbl-budget'); if (bgLbl) bgLbl.textContent = tx().budget;
                 var apSel = el('ai-approve');
                 if (apSel && apSel.options.length >= 2) { apSel.options[0].textContent = ta().ask; apSel.options[1].textContent = ta().auto; }
                 if (!running) status(tr.idle);
@@ -29354,6 +29358,48 @@ const UPD_I18N = {
                 { type: 'function', function: { name: 'open_engine', description: 'Open an engine search in a new tab.', parameters: { type: 'object', properties: { engine: { type: 'string' }, query: { type: 'string' } }, required: ['engine', 'query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'global_search', description: 'Search stored cases, dork history and network history.', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'], additionalProperties: false } } }
             ];
+            var TX = {
+                da: { retrying:'Prøver igen', maxTokens:'Maks. tokens', budget:'Token-budget', budgetHit:'Token-budget nået – stopper.', tokens:'tokens' },
+                en: { retrying:'Retrying', maxTokens:'Max tokens', budget:'Token budget', budgetHit:'Token budget reached – stopping.', tokens:'tokens' },
+                de: { retrying:'Erneuter Versuch', maxTokens:'Max. Tokens', budget:'Token-Budget', budgetHit:'Token-Budget erreicht – Abbruch.', tokens:'Tokens' },
+                es: { retrying:'Reintentando', maxTokens:'Tokens máx.', budget:'Presupuesto de tokens', budgetHit:'Presupuesto de tokens alcanzado: deteniendo.', tokens:'tokens' },
+                zh: { retrying:'重试中', maxTokens:'最大令牌数', budget:'令牌预算', budgetHit:'已达到令牌预算——停止。', tokens:'tokens' },
+                ru: { retrying:'Повтор', maxTokens:'Макс. токенов', budget:'Бюджет токенов', budgetHit:'Бюджет токенов исчерпан — остановка.', tokens:'токенов' }
+            };
+            function tx() { return TX[lang()] || TX.en; }
+            var CHAT_KEY = 'od_agent_chat_v1';
+            function saveChat() {
+                try {
+                    var list = conversation.filter(function (m) { return m && m.role !== 'system'; }).slice(-60).map(function (m) {
+                        var c = { role: m.role, content: m.content };
+                        if (typeof c.content === 'string' && c.content.length > 4000) c.content = c.content.slice(0, 4000) + '…';
+                        if (m.tool_calls) c.tool_calls = m.tool_calls.map(function (t) { return { id: t.id, type: t.type, function: { name: t.function && t.function.name, arguments: String((t.function && t.function.arguments) || '').slice(0, 2000) } }; });
+                        if (m.tool_call_id) c.tool_call_id = m.tool_call_id;
+                        return c;
+                    });
+                    odLsSet(CHAT_KEY, JSON.stringify(list));
+                } catch (e) { }
+            }
+            function loadChat() {
+                try { var a = JSON.parse(odLsGet(CHAT_KEY) || '[]'); if (Array.isArray(a) && a.length) conversation = [{ role: 'system', content: systemPrompt() }].concat(a); } catch (e) { }
+            }
+            function renderHistory() {
+                if (!el('ai-chat')) return;
+                conversation.forEach(function (m) {
+                    if (!m || m.role === 'system') return;
+                    if (m.role === 'user') addMsg('user', m.content || '');
+                    else if (m.role === 'assistant') {
+                        if (m.content) addMsg('assistant', m.content);
+                        (m.tool_calls || []).forEach(function (c) { var args = {}; try { args = JSON.parse((c.function && c.function.arguments) || '{}'); } catch (e) { } addTool(c.function && c.function.name || '?', args); });
+                    } else if (m.role === 'tool') { var res = {}; try { res = JSON.parse(m.content || '{}'); } catch (e) { res = m.content; } addToolResult(res); }
+                });
+            }
+            function usageTokens(msg) {
+                var u = (msg && msg._usage) || {};
+                var t = u.total_tokens || ((u.prompt_tokens || u.input_tokens || 0) + (u.completion_tokens || u.output_tokens || 0));
+                if (t) return t;
+                try { return Math.ceil(JSON.stringify(msg || {}).length / 4); } catch (e) { return 0; }
+            }
             function systemPrompt() {
                 return 'You are Hugin Agent, an OSINT assistant embedded in the Hugin app. Use the provided tools to build dorks, manage cases, add findings, and edit the entity graph. Prefer tools over describing actions. Never invent tool results. Be concise. When a task is done, summarize what changed.';
             }
@@ -29522,11 +29568,12 @@ const UPD_I18N = {
             }
             async function send() {
                 if (running) return;
+                userStopped = false;
                 var inp = el('ai-input'); var text = inp ? inp.value.trim() : '';
                 if (!text) return;
                 addMsg('user', text); if (inp) inp.value = '';
                 if (!conversation.length) conversation.push({ role: 'system', content: systemPrompt() });
-                conversation.push({ role: 'user', content: text });
+                conversation.push({ role: 'user', content: text }); saveChat();
                 setBusy(true);
                 var p = provider();
                 var base = (el('ai-endpoint') || {}).value || (PROVIDERS[p] || {}).base || '';
@@ -29534,6 +29581,9 @@ const UPD_I18N = {
                 var maxSteps = Math.max(1, Math.min(12, parseInt((el('ai-steps') || {}).value, 10) || 6));
                 var useProxy = !!(el('ai-proxy') && el('ai-proxy').checked);
                 var approveMode = (el('ai-approve') || {}).value || 'ask';
+                var maxTokens = Math.max(64, Math.min(8000, parseInt((el('ai-maxtok') || {}).value, 10) || 1200));
+                var budget = Math.max(500, parseInt((el('ai-budget') || {}).value, 10) || 20000);
+                var tokensUsed = 0;
                 var autoAll = false;
                 var tr = t();
                 try {
@@ -29542,9 +29592,23 @@ const UPD_I18N = {
                     if (_pd.needsKey && !key) throw new Error(tr.noKey);
                     for (var step = 0; step < maxSteps; step++) {
                         status(tr.thinking + ' · ' + tr.step + ' ' + (step + 1) + '/' + maxSteps);
-                        var msg = await callLLM(p, base, model, key, conversation, useProxy);
-                        conversation.push(msg);
-                        if (msg.content) addMsg('assistant', msg.content);
+                        var live = null;
+                        function onText(txt) {
+                            if (!live) {
+                                live = document.createElement('div'); live.className = 'ai-msg assistant';
+                                var who = document.createElement('div'); who.className = 'ai-who'; who.textContent = t().agent;
+                                var bub = document.createElement('div'); bub.className = 'ai-bubble';
+                                live.appendChild(who); live.appendChild(bub);
+                                var chatEl = el('ai-chat'); if (chatEl) chatEl.appendChild(live);
+                            }
+                            var bb = live.querySelector('.ai-bubble'); if (bb) bb.textContent = txt;
+                            scroll();
+                        }
+                        var msg = await callLLM(p, base, model, key, conversation, useProxy, { onText: onText, maxTokens: maxTokens });
+                        var used = usageTokens(msg); tokensUsed += used; try { delete msg._usage; } catch (e) { }
+                        if (msg.content) { if (live) { var lb = live.querySelector('.ai-bubble'); if (lb) lb.textContent = msg.content; live = null; } else addMsg('assistant', msg.content); }
+                        else if (live) { if (live.parentNode) live.parentNode.removeChild(live); live = null; }
+                        conversation.push(msg); saveChat();
                         var calls = msg.tool_calls || [];
                         if (!calls.length) break;
                         for (var i = 0; i < calls.length; i++) {
@@ -29559,21 +29623,23 @@ const UPD_I18N = {
                             if (!approved) result = { error: 'rejected by user' };
                             else { try { result = executeTool(fn, args); } catch (e) { result = { error: String(e.message || e) }; } }
                             addToolResult(result);
-                            conversation.push({ role: 'tool', tool_call_id: c.id, content: JSON.stringify(result) });
+                            conversation.push({ role: 'tool', tool_call_id: c.id, content: JSON.stringify(result) }); saveChat();
                             if (!running) break;
                         }
+                        if (tokensUsed >= budget) { status(tx().budgetHit, 'warn'); break; }
                         if (step === maxSteps - 1) status(tr.maxSteps, 'warn');
                     }
-                    if (!running) status(tr.stopped); else status(tr.done);
+                    if (!running) status(tr.stopped); else status(tr.done + ' · ' + tokensUsed + ' ' + tx().tokens);
                 } catch (e) {
                     var m = String(e && e.message || e);
                     if (e && e.name === 'AbortError') { addMsg('assistant', tr.stopped); status(tr.stopped, 'warn'); }
                     else { addMsg('assistant', tr.error + ': ' + m); status(tr.error, 'err'); }
                 } finally { setBusy(false); }
             }
-            function stop() { running = false; if (pendingApproval) { try { pendingApproval(); } catch (e) { } pendingApproval = null; } if (abortCtl) { try { abortCtl.abort(); } catch (e) { } } setBusy(false); status(t().stopped, 'warn'); }
+            function stop() { running = false; userStopped = true; if (pendingApproval) { try { pendingApproval(); } catch (e) { } pendingApproval = null; } if (abortCtl) { try { abortCtl.abort(); } catch (e) { } } setBusy(false); status(t().stopped, 'warn'); }
             function clear() {
-                conversation = []; var c = el('ai-chat'); if (c) c.innerHTML = '';
+                conversation = []; try { localStorage.removeItem(CHAT_KEY); } catch (e) { }
+                var c = el('ai-chat'); if (c) c.innerHTML = '';
                 status(t().cleared || t().idle);
             }
             function init() {
@@ -29587,9 +29653,12 @@ const UPD_I18N = {
                 if (el('ai-model')) el('ai-model').value = c.model || (PROVIDERS[prov ? prov.value : 'deepseek'] || {}).model || '';
                 if (el('ai-endpoint')) el('ai-endpoint').value = c.base || (PROVIDERS[prov ? prov.value : 'deepseek'] || {}).base || '';
                 if (el('ai-steps')) el('ai-steps').value = c.steps || 6;
+                if (el('ai-maxtok')) el('ai-maxtok').value = c.maxtok || 1200;
+                if (el('ai-budget')) el('ai-budget').value = c.budget || 20000;
                 if (el('ai-proxy')) el('ai-proxy').checked = !!c.proxy;
                 if (el('ai-approve')) el('ai-approve').value = c.approve || 'ask';
-                ['ai-model', 'ai-endpoint', 'ai-steps', 'ai-proxy', 'ai-approve'].forEach(function (id) { var e = el(id); if (e) e.addEventListener('change', saveSettings); });
+                ['ai-model', 'ai-endpoint', 'ai-steps', 'ai-maxtok', 'ai-budget', 'ai-proxy', 'ai-approve'].forEach(function (id) { var e = el(id); if (e) e.addEventListener('change', saveSettings); });
+                loadChat(); renderHistory();
                 if (el('ai-send')) el('ai-send').addEventListener('click', send);
                 if (el('ai-stop')) el('ai-stop').addEventListener('click', stop);
                 if (el('ai-clear')) el('ai-clear').addEventListener('click', clear);
@@ -29598,7 +29667,7 @@ const UPD_I18N = {
                 applyLang(); setBusy(false);
             }
             function saveSettings() {
-                saveCfg({ provider: provider(), model: (el('ai-model') || {}).value || '', base: (el('ai-endpoint') || {}).value || '', steps: parseInt((el('ai-steps') || {}).value, 10) || 6, proxy: !!(el('ai-proxy') && el('ai-proxy').checked), approve: (el('ai-approve') || {}).value || 'ask' });
+                saveCfg({ provider: provider(), model: (el('ai-model') || {}).value || '', base: (el('ai-endpoint') || {}).value || '', steps: parseInt((el('ai-steps') || {}).value, 10) || 6, maxtok: parseInt((el('ai-maxtok') || {}).value, 10) || 1200, budget: parseInt((el('ai-budget') || {}).value, 10) || 20000, proxy: !!(el('ai-proxy') && el('ai-proxy').checked), approve: (el('ai-approve') || {}).value || 'ask' });
             }
             window.odAgentIsRunning = function () { return !!running; };
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });
