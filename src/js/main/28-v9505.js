@@ -54,6 +54,59 @@
             };
             function ta() { return TA[lang()] || TA.en; }
             var pendingApproval = null;
+            var PASS_KEY = 'hugin_app_lock_pass_session';
+            var CFG_KEY = 'hugin_app_lock_cfg_v1';
+            var idleTimer = null, activityBound = false, relocking = false;
+            var TC = {
+                da: { autoLock:'Auto-lås', off:'Fra', min:'min', lockHidden:'Lås når fanen forlades' },
+                en: { autoLock:'Auto-lock', off:'Off', min:'min', lockHidden:'Lock when the tab is hidden' },
+                de: { autoLock:'Automatisch sperren', off:'Aus', min:'Min.', lockHidden:'Sperren, wenn der Tab verborgen ist' },
+                es: { autoLock:'Bloqueo automático', off:'Desactivado', min:'min', lockHidden:'Bloquear al ocultar la pestaña' },
+                zh: { autoLock:'自动锁定', off:'关闭', min:'分钟', lockHidden:'隐藏标签页时锁定' },
+                ru: { autoLock:'Автоблокировка', off:'Выкл.', min:'мин', lockHidden:'Блокировать при скрытии вкладки' }
+            };
+            function tc() { return TC[lang()] || TC.en; }
+            function lockCfg() { try { var c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); return { idle: c.idle == null ? 15 : Number(c.idle) || 0, hidden: !!c.hidden }; } catch (e) { return { idle: 15, hidden: false }; } }
+            function saveLockCfg(c) { try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) { } }
+            function sessionPass() { try { return sessionStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; } }
+            function setSessionPass(p) { try { if (p) sessionStorage.setItem(PASS_KEY, p); else sessionStorage.removeItem(PASS_KEY); } catch (e) { } }
+            function stopIdleTimer() { if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; } }
+            function armIdle() {
+                stopIdleTimer();
+                var c = lockCfg();
+                if (!c.idle || !sessionPass()) return;
+                idleTimer = setTimeout(function () { relockNow(true); }, c.idle * 60000);
+            }
+            function bindActivity() {
+                if (activityBound) return; activityBound = true;
+                ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, armIdle, { passive: true, capture: true }); });
+                document.addEventListener('visibilitychange', function () { if (document.hidden && lockCfg().hidden) relockNow(true); });
+            }
+            async function relockNow(showScreen) {
+                if (relocking) return false;
+                var pw = sessionPass(); if (!pw) return false;
+                if (window.odAgentIsRunning && window.odAgentIsRunning()) { armIdle(); return false; }
+                relocking = true;
+                try {
+                    await window.odAppLockLockWithPassword(pw);
+                    setSessionPass(''); stopIdleTimer();
+                    if (showScreen !== false) showLock('idle');
+                    return true;
+                } catch (e) { armIdle(); return false; }
+                finally { relocking = false; }
+            }
+            window.odAppLockRelockNow = relockNow;
+            function renderLockCfg() {
+                var box = document.getElementById('od-applock-cfg'); if (!box) return;
+                var c = lockCfg(), d = tc();
+                var opts = [[0, d.off], [5, '5 ' + d.min], [10, '10 ' + d.min], [15, '15 ' + d.min], [30, '30 ' + d.min]].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
+                box.innerHTML = '<label class="od-applock-lbl">' + d.autoLock + ' <select id="od-applock-idle">' + opts + '</select></label> <label class="od-applock-chk"><input type="checkbox" id="od-applock-hidden"> ' + d.lockHidden + '</label>';
+                var sel = document.getElementById('od-applock-idle'); if (sel) sel.value = String(c.idle);
+                var chk = document.getElementById('od-applock-hidden'); if (chk) chk.checked = !!c.hidden;
+                if (sel) sel.addEventListener('change', function () { var cc = lockCfg(); cc.idle = Number(sel.value) || 0; saveLockCfg(cc); armIdle(); });
+                if (chk) chk.addEventListener('change', function () { var cc = lockCfg(); cc.hidden = !!chk.checked; saveLockCfg(cc); });
+            }
+            window.odAppLockRenderCfg = renderLockCfg;
 
             function toast(msg, type) { if (window.odToast) odToast(msg, type || 'info'); else window.alert(msg); }
             function vault() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
@@ -79,6 +132,7 @@
                 if (!keys.length) throw new Error('empty');
                 keys.forEach(function (k) { localStorage.setItem(k, map[k]); });
                 localStorage.removeItem(KEY);
+                setSessionPass(pw);
                 return keys.length;
             };
             function logoHtml() {
@@ -96,7 +150,7 @@
                 });
                 return '<span class="od-lock-logo">' + c.outerHTML + '</span>';
             }
-            function showLock() {
+            function showLock(reason) {
                 if (document.getElementById('od-lock-screen')) return;
                 var t = d();
                 var w = document.createElement('div');
@@ -109,6 +163,11 @@
                     '<button type="button" class="btn btn-primary" id="od-lock-go">' + t.unlock + '</button>' +
                     '<p class="od-lock-warn">' + t.nowarn + '</p></div>';
                 document.body.appendChild(w);
+                if (reason === 'idle') {
+                    var note = document.createElement('p'); note.className = 'od-lock-note'; note.textContent = ta().idleLocked;
+                    var boxEl = w.querySelector('.od-lock-box'); var inpEl = w.querySelector('input');
+                    if (boxEl) boxEl.insertBefore(note, inpEl);
+                }
                 var pw = document.getElementById('od-lock-pw'), err = document.getElementById('od-lock-err'), go = document.getElementById('od-lock-go');
                 function submit() {
                     err.textContent = ''; go.disabled = true;
@@ -130,11 +189,16 @@
                 var p2 = window.prompt(t.pw2); if (p1 !== p2) { toast(t.mismatch, 'err'); return; }
                 try {
                     var n = await window.odAppLockLockWithPassword(p1);
+                    setSessionPass('');
                     toast(t.locked.replace('{n}', n), 'ok');
                     setTimeout(function () { location.reload(); }, 700);
                 } catch (e) { toast(t.noData === 'x' ? t.fail : (e && e.message === 'empty' ? t.noData : t.fail), 'err'); }
             };
-            function boot() { if (vault()) showLock(); }
+            function boot() {
+                renderLockCfg(); bindActivity();
+                if (vault()) showLock();
+                else if (sessionPass()) armIdle();
+            }
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
             else setTimeout(boot, 0);
         })();
