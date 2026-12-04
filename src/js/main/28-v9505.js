@@ -44,6 +44,17 @@
             };
             function lang() { try { var s = odLsGet('dork_engine_lang'); if (s) return s; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'da'; }
             function d() { return T[lang()] || T.en; }
+            var TA = {
+                da: { tools:'Værktøjer', ask:'Spørg', auto:'Auto', approve:'Godkend', reject:'Afvis', approveAll:'Godkend alle', approveHint:'Agenten vil køre', idleLocked:'Låst efter inaktivitet' },
+                en: { tools:'Tools', ask:'Ask', auto:'Auto', approve:'Approve', reject:'Reject', approveAll:'Approve all', approveHint:'The agent wants to run', idleLocked:'Locked after inactivity' },
+                de: { tools:'Werkzeuge', ask:'Fragen', auto:'Auto', approve:'Genehmigen', reject:'Ablehnen', approveAll:'Alle genehmigen', approveHint:'Der Agent möchte ausführen', idleLocked:'Nach Inaktivität gesperrt' },
+                es: { tools:'Herramientas', ask:'Preguntar', auto:'Auto', approve:'Aprobar', reject:'Rechazar', approveAll:'Aprobar todo', approveHint:'El agente quiere ejecutar', idleLocked:'Bloqueado por inactividad' },
+                zh: { tools:'工具', ask:'询问', auto:'自动', approve:'批准', reject:'拒绝', approveAll:'全部批准', approveHint:'智能体想要运行', idleLocked:'因闲置而锁定' },
+                ru: { tools:'Инструменты', ask:'Спрашивать', auto:'Авто', approve:'Разрешить', reject:'Отклонить', approveAll:'Разрешить все', approveHint:'Агент хочет выполнить', idleLocked:'Заблокировано после простоя' }
+            };
+            function ta() { return TA[lang()] || TA.en; }
+            var pendingApproval = null;
+
             function toast(msg, type) { if (window.odToast) odToast(msg, type || 'info'); else window.alert(msg); }
             function vault() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
             window.odAppLockIsLocked = function () { return !!vault(); };
@@ -180,6 +191,25 @@
                 d.textContent = '← ' + t().result + ': ' + txt;
                 chat.appendChild(d); scroll();
             }
+            function askApproval(fn, args, setAutoAll) {
+                return new Promise(function (resolve) {
+                    var chat = el('ai-chat'); if (!chat) { resolve(true); return; }
+                    var tr = ta();
+                    var card = document.createElement('div'); card.className = 'ai-approval';
+                    var txt = document.createElement('div'); txt.className = 'ai-approval-txt';
+                    txt.textContent = tr.approveHint + ': ' + fn + '  ' + JSON.stringify(args || {});
+                    card.appendChild(txt);
+                    var row = document.createElement('div'); row.className = 'ai-approval-actions';
+                    function done(v, all) { pendingApproval = null; if (card.parentNode) card.parentNode.removeChild(card); if (all && setAutoAll) setAutoAll(); resolve(v); }
+                    function mk(label, cls, val, all) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm ' + (cls || ''); b.textContent = label; b.onclick = function () { done(val, all); }; return b; }
+                    row.appendChild(mk(tr.approve, 'btn-success', true, false));
+                    row.appendChild(mk(tr.reject, 'btn-secondary', false, false));
+                    row.appendChild(mk(tr.approveAll, 'btn-secondary', true, true));
+                    card.appendChild(row);
+                    chat.appendChild(card); scroll();
+                    pendingApproval = function () { done(false, false); };
+                });
+            }
             function setBusy(b) {
                 running = b;
                 var send = el('ai-send'), stop = el('ai-stop');
@@ -197,6 +227,9 @@
                 var snd = el('ai-send'); if (snd) snd.textContent = tr.send;
                 var stp = el('ai-stop'); if (stp) stp.textContent = tr.stop;
                 var px = el('ai-proxy'); if (px) px.title = tr.proxyWarn;
+                var apLbl = el('ai-lbl-approve'); if (apLbl) apLbl.textContent = ta().tools;
+                var apSel = el('ai-approve');
+                if (apSel && apSel.options.length >= 2) { apSel.options[0].textContent = ta().ask; apSel.options[1].textContent = ta().auto; }
                 if (!running) status(tr.idle);
             }
             window.odAgentTranslate = applyLang;
@@ -436,6 +469,8 @@
                 var model = (el('ai-model') || {}).value || (PROVIDERS[p] || {}).model || '';
                 var maxSteps = Math.max(1, Math.min(12, parseInt((el('ai-steps') || {}).value, 10) || 6));
                 var useProxy = !!(el('ai-proxy') && el('ai-proxy').checked);
+                var approveMode = (el('ai-approve') || {}).value || 'ask';
+                var autoAll = false;
                 var tr = t();
                 try {
                     var key = await getKey(p);
@@ -454,10 +489,14 @@
                             var args = {};
                             try { args = JSON.parse((c.function && c.function.arguments) || '{}'); } catch (e) { args = {}; }
                             addTool(fn, args);
+                            var approved = true;
+                            if (approveMode === 'ask' && !autoAll) approved = await askApproval(fn, args, function () { autoAll = true; });
                             var result;
-                            try { result = executeTool(fn, args); } catch (e) { result = { error: String(e.message || e) }; }
+                            if (!approved) result = { error: 'rejected by user' };
+                            else { try { result = executeTool(fn, args); } catch (e) { result = { error: String(e.message || e) }; } }
                             addToolResult(result);
                             conversation.push({ role: 'tool', tool_call_id: c.id, content: JSON.stringify(result) });
+                            if (!running) break;
                         }
                         if (step === maxSteps - 1) status(tr.maxSteps, 'warn');
                     }
@@ -468,7 +507,7 @@
                     else { addMsg('assistant', tr.error + ': ' + m); status(tr.error, 'err'); }
                 } finally { setBusy(false); }
             }
-            function stop() { running = false; if (abortCtl) { try { abortCtl.abort(); } catch (e) { } } setBusy(false); status(t().stopped, 'warn'); }
+            function stop() { running = false; if (pendingApproval) { try { pendingApproval(); } catch (e) { } pendingApproval = null; } if (abortCtl) { try { abortCtl.abort(); } catch (e) { } } setBusy(false); status(t().stopped, 'warn'); }
             function clear() {
                 conversation = []; var c = el('ai-chat'); if (c) c.innerHTML = '';
                 status(t().cleared || t().idle);
@@ -485,7 +524,8 @@
                 if (el('ai-endpoint')) el('ai-endpoint').value = c.base || (PROVIDERS[prov ? prov.value : 'deepseek'] || {}).base || '';
                 if (el('ai-steps')) el('ai-steps').value = c.steps || 6;
                 if (el('ai-proxy')) el('ai-proxy').checked = !!c.proxy;
-                ['ai-model', 'ai-endpoint', 'ai-steps', 'ai-proxy'].forEach(function (id) { var e = el(id); if (e) e.addEventListener('change', saveSettings); });
+                if (el('ai-approve')) el('ai-approve').value = c.approve || 'ask';
+                ['ai-model', 'ai-endpoint', 'ai-steps', 'ai-proxy', 'ai-approve'].forEach(function (id) { var e = el(id); if (e) e.addEventListener('change', saveSettings); });
                 if (el('ai-send')) el('ai-send').addEventListener('click', send);
                 if (el('ai-stop')) el('ai-stop').addEventListener('click', stop);
                 if (el('ai-clear')) el('ai-clear').addEventListener('click', clear);
@@ -494,8 +534,9 @@
                 applyLang(); setBusy(false);
             }
             function saveSettings() {
-                saveCfg({ provider: provider(), model: (el('ai-model') || {}).value || '', base: (el('ai-endpoint') || {}).value || '', steps: parseInt((el('ai-steps') || {}).value, 10) || 6, proxy: !!(el('ai-proxy') && el('ai-proxy').checked) });
+                saveCfg({ provider: provider(), model: (el('ai-model') || {}).value || '', base: (el('ai-endpoint') || {}).value || '', steps: parseInt((el('ai-steps') || {}).value, 10) || 6, proxy: !!(el('ai-proxy') && el('ai-proxy').checked), approve: (el('ai-approve') || {}).value || 'ask' });
             }
+            window.odAgentIsRunning = function () { return !!running; };
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });
             else setTimeout(init, 0);
         })();
