@@ -689,6 +689,7 @@
                 var maxTokens = Math.max(64, Math.min(8000, parseInt((el('ai-maxtok') || {}).value, 10) || 1200));
                 var budget = Math.max(500, parseInt((el('ai-budget') || {}).value, 10) || 20000);
                 var tokensUsed = 0;
+                var limitMsg = '';
                 var autoAll = false;
                 var tr = t();
                 try {
@@ -731,10 +732,12 @@
                             conversation.push({ role: 'tool', tool_call_id: c.id, content: JSON.stringify(result) }); saveChat();
                             if (!running) break;
                         }
-                        if (tokensUsed >= budget) { status(tx().budgetHit, 'warn'); break; }
-                        if (step === maxSteps - 1) status(tr.maxSteps, 'warn');
+                        if (tokensUsed >= budget) { limitMsg = tx().budgetHit; break; }
+                        if (step === maxSteps - 1) limitMsg = tr.maxSteps;
                     }
-                    if (!running) status(tr.stopped); else status(tr.done + ' · ' + tokensUsed + ' ' + tx().tokens);
+                    if (!running) status(tr.stopped);
+                    else if (limitMsg) status(limitMsg, 'warn');
+                    else status(tr.done + ' · ' + tokensUsed + ' ' + tx().tokens);
                 } catch (e) {
                     var m = String(e && e.message || e);
                     if (e && e.name === 'AbortError') { addMsg('assistant', tr.stopped); status(tr.stopped, 'warn'); }
