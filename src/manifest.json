@@ -190,7 +190,9 @@
       "js/main/29-v9509.js",
       "js/main/33-engineHealth.js",
       "js/main/34-liveOsint.js",
-      "js/main/35-toolMoves.js"
+      "js/main/35-toolMoves.js",
+      "js/main/36-presetHealth.js",
+      "js/main/37-presetHealthData.js"
     ]
   },
   {
