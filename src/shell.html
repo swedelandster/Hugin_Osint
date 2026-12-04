@@ -2084,6 +2084,14 @@
  <div class="hc-welcome"><div class="hc-welcome-icon">⌕</div><h3 data-hc-i18n="welcomeTitle">Dit undersøgelsesarkiv</h3><p data-hc-i18n="welcomeText">Opret en sag for at samle formål, status, noter, links og dokumenterede fund. Data gemmes lokalt i browseren.</p><button class="btn btn-success" type="button" onclick="huginCaseNew()" data-hc-i18n="welcomeBtnFirst">Opret første sag</button></div>
  </div>
  </div>
+ <details class="card" id="od-case-timeline-card">
+  <summary><span>⏱ <span id="od-ct-timeline-title">Tidslinje</span></span></summary>
+  <div id="od-case-timeline" class="od-case-timeline"></div>
+ </details>
+ <details class="card" id="od-case-merge-card">
+  <summary><span>⇄ <span id="od-ct-merge-title">Flet sager</span></span></summary>
+  <div id="od-case-merge-body" class="od-case-merge"></div>
+ </details>
  <p class="hc-privacy" data-hc-i18n="privacy">Privatliv: Sager gemmes kun lokalt i denne browser. Eksportér regelmæssigt en JSON-sikkerhedskopi, hvis du vil flytte eller arkivere dine sager.</p>
  </section>
 
@@ -2094,6 +2102,10 @@
  <div><div class="er-kicker"><span data-er-i18n="kicker">INTELLIGENSGRAF</span></div><h2 data-er-i18n="heading">Kortlægning af enhedsforbindelser</h2><p data-er-i18n="intro">Saml personer, domæner, IP-adresser, e-mails og organisationer i ét visuelt netværk. Opret forbindelser, og undersøg hvordan enheder hænger sammen.</p></div>
  <div class="er-stats"><div><strong id="er-node-count">0</strong><span data-er-i18n="entities">Enheder</span></div><div><strong id="er-edge-count">0</strong><span data-er-i18n="relations">Relationer</span></div></div>
  </div>
+ <details class="card" id="od-graph-extract-card">
+  <summary><span>✦ <span id="od-ge-title">Auto-udtræk enheder</span></span></summary>
+  <div id="od-graph-extract-body" class="od-graph-extract"></div>
+ </details>
  <div class="er-layout">
  <div class="er-main-col">
  <div class="card er-graph-card">
