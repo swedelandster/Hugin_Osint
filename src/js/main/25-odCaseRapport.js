@@ -376,6 +376,11 @@
         const OD_CHANGELOG = {
   "da": [
     {
+      "v": "9.523",
+      "date": "2026-12-04",
+      "t": "Chronolocation-beregnere (sol/skygge, tidevand, afstand/retning), sagsopgaver med todo/doing/done-tavle, rapportskabeloner med redaction/ekshibitnumre, CSV/JSON bulk-import og endpoint-sync samt dork-overvågning med hash-diff."
+    },
+    {
       "v": "9.522",
       "date": "2026-12-04",
       "t": "Leaflet er nu bundlet direkte i HTML-filen (ingen unpkg/CDN), Chart.js og Cytoscape indlæses først ved brug, og CSS minificeres i buildet – hurtigere opstart og ægte offline Geo-kerne."
@@ -384,14 +389,14 @@
       "v": "9.521",
       "date": "2026-12-04",
       "t": "Live-lagene har fået ISS og California-CCTV samt gem/indlæs pr. sag; app-låsen understøtter nøglerotation og KDF-metadata, og udklipsholderen kan ryddes automatisk; agenten har fået prompt-bibliotek, dagligt token-loft og notifikation/webhook ved planlagte opgaver."
-    },
-    {
-      "v": "9.520",
-      "date": "2026-12-04",
-      "t": "Sagsfanen har fået en kronologisk tidslinje og sagsfletning med dubletfjernelse; graffanen kan auto-udtrække emails, IP’er, domæner, handles, krypto, hashes og personer fra sager og tilføje dem med ét klik."
     }
   ],
   "en": [
+    {
+      "v": "9.523",
+      "date": "2026-12-04",
+      "t": "Chronolocation calculators (sun/shadow, tide, distance/bearing), case tasks with a todo/doing/done board, report templates with redaction/exhibit numbers, CSV/JSON bulk import and endpoint sync, plus dork watchlists with hash diff."
+    },
     {
       "v": "9.522",
       "date": "2026-12-04",
@@ -401,14 +406,14 @@
       "v": "9.521",
       "date": "2026-12-04",
       "t": "Live layers gained the ISS and California CCTV plus per-case save/load; app lock supports key rotation and KDF metadata, and the clipboard can auto-clear; the agent gained a prompt library, daily token cap and task notification/webhook."
-    },
-    {
-      "v": "9.520",
-      "date": "2026-12-04",
-      "t": "The case tab now has a chronological timeline and case merging with de-duplication; the graph tab can auto-extract emails, IPs, domains, handles, crypto, hashes and people from cases and add them in one click."
     }
   ],
   "de": [
+    {
+      "v": "9.523",
+      "date": "2026-12-04",
+      "t": "Chronolocation-Rechner (Sonne/Schatten, Gezeiten, Distanz/Richtung), Fallaufgaben mit Todo/Doing/Done-Board, Berichtsvorlagen mit Schwärzung/Beweisnummern, CSV/JSON-Massenimport und Endpoint-Sync sowie Dork-Überwachung mit Hash-Diff."
+    },
     {
       "v": "9.522",
       "date": "2026-12-04",
@@ -418,14 +423,14 @@
       "v": "9.521",
       "date": "2026-12-04",
       "t": "Live-Layer um ISS und Kalifornien-CCTV sowie Speichern/Laden pro Fall erweitert; die App-Sperre unterstützt Schlüsselrotation und KDF-Metadaten, die Zwischenablage kann automatisch geleert werden; der Agent hat Prompt-Bibliothek, Tageslimit und Aufgaben-Webhook erhalten."
-    },
-    {
-      "v": "9.520",
-      "date": "2026-12-04",
-      "t": "Der Fall-Tab hat jetzt eine chronologische Zeitlinie und Fall-Zusammenführung mit Duplikatbereinigung; der Graph-Tab extrahiert E-Mails, IPs, Domains, Handles, Krypto, Hashes und Personen aus Fällen und fügt sie mit einem Klick hinzu."
     }
   ],
   "es": [
+    {
+      "v": "9.523",
+      "date": "2026-12-04",
+      "t": "Calculadoras de cronolocalización (sol/sombra, mareas, distancia/rumbo), tareas con tablero todo/doing/done, plantillas con ocultación/números de prueba, importación CSV/JSON y sync por endpoint, y vigilancia de dorks con hash."
+    },
     {
       "v": "9.522",
       "date": "2026-12-04",
@@ -435,14 +440,14 @@
       "v": "9.521",
       "date": "2026-12-04",
       "t": "Las capas en vivo incluyen la ISS y CCTV de California, con guardado/carga por caso; el bloqueo admite rotación de claves y metadatos KDF, y el portapapeles puede borrarse solo; el agente añade biblioteca de prompts, límite diario y webhook de tareas."
-    },
-    {
-      "v": "9.520",
-      "date": "2026-12-04",
-      "t": "La pestaña de casos incluye una cronología y fusión con eliminación de duplicados; el grafo extrae automáticamente emails, IP, dominios, handles, cripto, hashes y personas de los casos y los añade con un clic."
     }
   ],
   "zh": [
+    {
+      "v": "9.523",
+      "date": "2026-12-04",
+      "t": "时空定位计算器（太阳/阴影、潮汐、距离/方位）、带 todo/doing/done 看板的案件任务、支持遮盖/证据编号的报告模板、CSV/JSON 批量导入与 endpoint 同步，以及带哈希差异的 dork 监控。"
+    },
     {
       "v": "9.522",
       "date": "2026-12-04",
@@ -452,14 +457,14 @@
       "v": "9.521",
       "date": "2026-12-04",
       "t": "实时图层新增 ISS 和加州 CCTV，并支持按案件保存/加载；应用锁支持密钥轮换和 KDF 元数据，剪贴板可自动清空；智能体新增提示词库、每日令牌上限和任务 Webhook。"
-    },
-    {
-      "v": "9.520",
-      "date": "2026-12-04",
-      "t": "案件标签页新增时间线和去重合并；关系图可从案件中自动提取邮箱、IP、域名、账号、加密地址、哈希和人物，并一键添加。"
     }
   ],
   "ru": [
+    {
+      "v": "9.523",
+      "date": "2026-12-04",
+      "t": "Калькуляторы хронолокации (солнце/тень, приливы, расстояние/азимут), задачи дела с доской todo/doing/done, шаблоны отчётов со скрытием/номерами доказательств, импорт CSV/JSON и endpoint-синхронизация, а также мониторинг дорков с хеш-диффом."
+    },
     {
       "v": "9.522",
       "date": "2026-12-04",
@@ -469,11 +474,6 @@
       "v": "9.521",
       "date": "2026-12-04",
       "t": "В живые слои добавлены МКС и CCTV Калифорнии, сохранение/загрузка по делу; блокировка поддерживает смену ключа и метаданные KDF, буфер можно очищать автоматически; у агента появились библиотека промптов, дневной лимит и webhook задач."
-    },
-    {
-      "v": "9.520",
-      "date": "2026-12-04",
-      "t": "Во вкладке дел появились хронология и объединение с удалением дублей; граф автоматически извлекает email, IP, домены, handle, крипто, хэши и людей из дел и добавляет их одним щелчком."
     }
   ]
 };
