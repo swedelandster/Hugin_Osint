@@ -11696,6 +11696,15 @@ body.light-theme .od-pf-risk.high{color:#b91c1c}
 .ai-task-actions button{font-size:11px;padding:3px 7px}
 .ai-task.off{opacity:.55}
 .ai-tasks-note{font-size:11px;color:var(--text-muted,#64748b);margin:4px 0 0}
+
+/* v9.518: preset health */
+.od-preset-health{font-size:11px;color:var(--text-muted,#94a3b8);margin:6px 0 2px;min-height:14px}
+.od-pf-health{color:#f87171;font-size:10px;margin-right:2px}
+.od-pf-item.dead .od-pf-label{color:#fca5a5}
+.od-pm-health{font-size:11px;font-weight:600}
+.od-pm-health.ok{color:#4ade80}
+.od-pm-health.dead{color:#f87171}
+.od-pm-health.unknown{color:#94a3b8}
 </style>
  <meta name="theme-color" content="#04070d">
  <!-- v9.476: Inter + JetBrains Mono inlinet (latin + cyrillic, SIL OFL) – ingen Google Fonts-kald -->
@@ -13204,6 +13213,7 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
  <div class="od-pf-chips" id="od-pf-recent"></div>
  <div class="od-pf-results" id="od-pf-results" role="listbox" aria-label="Preset-resultater"></div>
  <div class="od-pf-empty" id="od-pf-empty" hidden></div>
+ <div id="od-preset-health" class="od-preset-health"></div>
  </div>
  <select id="dork-preset-category" onchange="handleCategoryPreset(this)">
  <option value="" data-key="opt-select-preset">Vælg en kategori-preset...</option>
@@ -17460,12 +17470,12 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
         window.addEventListener('load', function(){ try{ odSumCountsRefresh(); }catch(e){} });
         /* v9.503: preset metadata - risiko + anbefalet motor */
         var OD_PM_I18N = {
-            da:{risk:'Risiko',engine:'Anbefalet motor',low:'Lav',medium:'Medium',high:'Høj'},
-            en:{risk:'Risk',engine:'Recommended engine',low:'Low',medium:'Medium',high:'High'},
-            de:{risk:'Risiko',engine:'Empfohlene Engine',low:'Niedrig',medium:'Mittel',high:'Hoch'},
-            es:{risk:'Riesgo',engine:'Motor recomendado',low:'Bajo',medium:'Medio',high:'Alto'},
-            zh:{risk:'风险',engine:'建议引擎',low:'低',medium:'中',high:'高'},
-            ru:{risk:'Риск',engine:'Рекомендуемый движок',low:'Низкий',medium:'Средний',high:'Высокий'}
+            da:{risk:'Risiko',engine:'Anbefalet motor',low:'Lav',medium:'Medium',high:'Høj',verified:'Verificeret',dead:'Død motor',unverified:'Ikke verificeret'},
+            en:{risk:'Risk',engine:'Recommended engine',low:'Low',medium:'Medium',high:'High',verified:'Verified',dead:'Dead engine',unverified:'Not verified'},
+            de:{risk:'Risiko',engine:'Empfohlene Engine',low:'Niedrig',medium:'Mittel',high:'Hoch',verified:'Verifiziert',dead:'Tote Engine',unverified:'Nicht verifiziert'},
+            es:{risk:'Riesgo',engine:'Motor recomendado',low:'Bajo',medium:'Medio',high:'Alto',verified:'Verificado',dead:'Motor caído',unverified:'Sin verificar'},
+            zh:{risk:'风险',engine:'建议引擎',low:'低',medium:'中',high:'高',verified:'已验证',dead:'引擎失效',unverified:'未验证'},
+            ru:{risk:'Риск',engine:'Рекомендуемый движок',low:'Низкий',medium:'Средний',high:'Высокий',verified:'Проверено',dead:'Движок недоступен',unverified:'Не проверено'}
         };
         var OD_PM_RISK_HIGH = {'grp-secrets':1,'grp-db':1,'grp-login':1,'grp-files':1,'grp-crypto':1,'grp-dark':1,'grp-persons':1,'grp-phone':1,'grp-health':1};
         var OD_PM_RISK_LOW = {'grp-office':1,'grp-archives':1,'grp-vuln':1,'grp-code':1,'grp-paste':1,'grp-dns':1,'grp-legal':1,'grp-mil':1,'grp-whistle':1,'grp-media':1,'grp-edu':1,'grp-academic':1,'grp-datasets':1,'grp-religion':1,'grp-geo':1,'grp-property':1,'grp-tender':1,'grp-chrono':1,'grp-meta':1,'grp-sanc':1};
@@ -17488,8 +17498,14 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
             var lang=forcedLang||_stored||(document.getElementById('languageSelect')||{}).value||'da';
             var t=OD_PM_I18N[lang]||OD_PM_I18N.en;
             var m=odPresetMetaFromOption(opt);
-            box.innerHTML='<span class="od-pm-lbl">'+odPmEsc(t.risk)+':</span><span class="od-pm-chip '+m.risk+'">'+odPmEsc(t[m.risk])+'</span>'+
+            var html='<span class="od-pm-lbl">'+odPmEsc(t.risk)+':</span><span class="od-pm-chip '+m.risk+'">'+odPmEsc(t[m.risk])+'</span>'+
                 '<span class="od-pm-sep">·</span><span class="od-pm-lbl">'+odPmEsc(t.engine)+':</span><span class="od-pm-eng">'+odPmEsc(m.engine)+'</span>';
+            var h=(typeof window.odPresetHealth==='function')?window.odPresetHealth(opt.value,m.engine):null;
+            if(h){
+                var txt=h.state==='dead'?t.dead:(h.state==='ok'&&h.checkedAt?t.verified+' '+h.checkedAt.slice(0,10):(h.state==='ok'?t.verified:t.unverified));
+                html+='<span class="od-pm-sep">·</span><span class="od-pm-health '+h.state+'">'+odPmEsc(txt)+'</span>';
+            }
+            box.innerHTML=html;
         }
         window.odPresetMetaUpdate = odPresetMetaUpdate;
         function handleCategoryPreset(selectElement) {
@@ -28899,6 +28915,22 @@ const UPD_I18N = {
                 return (el('languageSelect') || {}).value || 'da';
             }
             function T() { return PF_I18N[lang()] || PF_I18N.en; }
+            var PF_HEALTH = {
+                da:{dead:'døde',verified:'verificeret',unverified:'ikke verificeret'},
+                en:{dead:'dead',verified:'verified',unverified:'not verified'},
+                de:{dead:'tot',verified:'verifiziert',unverified:'nicht verifiziert'},
+                es:{dead:'caídos',verified:'verificado',unverified:'sin verificar'},
+                zh:{dead:'失效',verified:'已验证',unverified:'未验证'},
+                ru:{dead:'недоступно',verified:'проверено',unverified:'не проверено'}
+            };
+            function HT() { return PF_HEALTH[lang()] || PF_HEALTH.en; }
+            function updateHealth() {
+                var box = el('od-preset-health'); if (!box) return;
+                var list = all(), dead = 0;
+                list.forEach(function (it) { var h = (typeof window.odPresetHealth === 'function') ? window.odPresetHealth(it.value, it.engine) : null; if (h && h.state === 'dead') dead++; });
+                var sm = (typeof window.odPresetHealthSummary === 'function') ? window.odPresetHealthSummary() : { checkedAt:'' };
+                box.textContent = list.length + ' presets · ' + dead + ' ' + HT().dead + ' · ' + (sm.checkedAt ? HT().verified + ' ' + String(sm.checkedAt).slice(0, 10) : HT().unverified);
+            }
             function lsGet(k, d) { try { var v = (typeof odLsGet === 'function') ? odLsGet(k) : localStorage.getItem(k); return v || d; } catch (e) { return d; } }
             function lsSet(k, v) { try { if (typeof odLsSet === 'function') odLsSet(k, v); else localStorage.setItem(k, v); } catch (e) { } }
             function arr(k) { try { var a = JSON.parse(lsGet(k, '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -28952,6 +28984,7 @@ const UPD_I18N = {
                 var risk = el('od-pf-risk').value || '';
                 var engine = el('od-pf-engine').value || '';
                 var favOnly = el('od-pf-fav').getAttribute('aria-pressed') === 'true';
+                updateHealth();
                 var fav = arr(PF_FAV), favSet = {};
                 fav.forEach(function (v) { favSet[v] = 1; });
                 var list = all().filter(function (it) {
@@ -28972,7 +29005,10 @@ const UPD_I18N = {
                 var html = '';
                 for (var k = 0; k < list.length; k++) {
                     var it = list[k], f = !!favSet[it.value];
-                    html += '<button type="button" class="od-pf-item" role="option" data-pf-val="' + esc(it.value) + '">' +
+                    var hh = (typeof window.odPresetHealth === 'function') ? window.odPresetHealth(it.value, it.engine) : null;
+                    var isDead = !!(hh && hh.state === 'dead');
+                    html += '<button type="button" class="od-pf-item' + (isDead ? ' dead' : '') + '" role="option" data-pf-val="' + esc(it.value) + '">' +
+                        (isDead ? '<span class="od-pf-health" title="' + esc(HT().dead + ' · ' + it.engine) + '">✕</span>' : '') +
                         '<span class="od-pf-star' + (f ? ' on' : '') + '" data-pf-fav="' + esc(it.value) + '" title="' + esc(f ? T().unfav : T().favOne) + '">' + (f ? '★' : '☆') + '</span>' +
                         '<span class="od-pf-label">' + esc(it.label) + '</span>' +
                         '<span class="od-pf-cat">' + esc(it.group) + '</span>' +
@@ -30296,6 +30332,36 @@ window.OD_ENGINE_HEALTH = {};
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', move); else move();
 })();
+/* v9.518: preset health – last verified + dead-engine marks from CI. */
+(function () {
+  'use strict';
+  function data() { return window.OD_PRESET_HEALTH || { checkedAt:'', counts:{}, presets:{} }; }
+  function engineId(name) {
+    var n = String(name || '').trim().toLowerCase(); if (!n) return '';
+    var btns = document.querySelectorAll('#search-engine-list .engine-btn[data-engine]');
+    for (var i = 0; i < btns.length; i++) {
+      if ((btns[i].textContent || '').trim().toLowerCase() === n) return btns[i].getAttribute('data-engine');
+    }
+    return '';
+  }
+  function health(value, engine) {
+    var d = data(), e = d.presets && d.presets[String(value || '')];
+    var state = e && e.state ? String(e.state).toUpperCase() : '';
+    var id = engineId(engine);
+    var eh = (window.OD_ENGINE_HEALTH || {})[id] || '';
+    if (eh === 'MISSING' || eh === 'EMPTY' || state === 'DEAD_ENGINE') state = 'DEAD_ENGINE';
+    else if (!state) state = d.checkedAt ? 'OK' : 'UNKNOWN';
+    return { state: state === 'DEAD_ENGINE' ? 'dead' : state === 'OK' ? 'ok' : 'unknown', checkedAt: (e && e.checkedAt) || d.checkedAt || '', engine: engine || '', engineId: id };
+  }
+  function summary() {
+    var d = data(), dead = Number(d.counts && d.counts.dead) || 0;
+    return { checkedAt: d.checkedAt || '', dead: dead, total: Number(d.counts && d.counts.total) || 0 };
+  }
+  window.odPresetHealth = health;
+  window.odPresetHealthSummary = summary;
+})();
+/* generated by tools/check-presets.js --write-src; empty until first run */
+window.OD_PRESET_HEALTH = {"checkedAt":"","counts":{"total":0,"dead":0},"presets":{}};
 </script>
 <script id="hugin-ext-v9231">
 /* HUGIN v9.231 extensions: undersøgelsespakke, send-til-sag/graf, motor-badges */

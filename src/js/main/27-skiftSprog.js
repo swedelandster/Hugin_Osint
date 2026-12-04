@@ -332,6 +332,22 @@ const UPD_I18N = {
                 return (el('languageSelect') || {}).value || 'da';
             }
             function T() { return PF_I18N[lang()] || PF_I18N.en; }
+            var PF_HEALTH = {
+                da:{dead:'døde',verified:'verificeret',unverified:'ikke verificeret'},
+                en:{dead:'dead',verified:'verified',unverified:'not verified'},
+                de:{dead:'tot',verified:'verifiziert',unverified:'nicht verifiziert'},
+                es:{dead:'caídos',verified:'verificado',unverified:'sin verificar'},
+                zh:{dead:'失效',verified:'已验证',unverified:'未验证'},
+                ru:{dead:'недоступно',verified:'проверено',unverified:'не проверено'}
+            };
+            function HT() { return PF_HEALTH[lang()] || PF_HEALTH.en; }
+            function updateHealth() {
+                var box = el('od-preset-health'); if (!box) return;
+                var list = all(), dead = 0;
+                list.forEach(function (it) { var h = (typeof window.odPresetHealth === 'function') ? window.odPresetHealth(it.value, it.engine) : null; if (h && h.state === 'dead') dead++; });
+                var sm = (typeof window.odPresetHealthSummary === 'function') ? window.odPresetHealthSummary() : { checkedAt:'' };
+                box.textContent = list.length + ' presets · ' + dead + ' ' + HT().dead + ' · ' + (sm.checkedAt ? HT().verified + ' ' + String(sm.checkedAt).slice(0, 10) : HT().unverified);
+            }
             function lsGet(k, d) { try { var v = (typeof odLsGet === 'function') ? odLsGet(k) : localStorage.getItem(k); return v || d; } catch (e) { return d; } }
             function lsSet(k, v) { try { if (typeof odLsSet === 'function') odLsSet(k, v); else localStorage.setItem(k, v); } catch (e) { } }
             function arr(k) { try { var a = JSON.parse(lsGet(k, '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -385,6 +401,7 @@ const UPD_I18N = {
                 var risk = el('od-pf-risk').value || '';
                 var engine = el('od-pf-engine').value || '';
                 var favOnly = el('od-pf-fav').getAttribute('aria-pressed') === 'true';
+                updateHealth();
                 var fav = arr(PF_FAV), favSet = {};
                 fav.forEach(function (v) { favSet[v] = 1; });
                 var list = all().filter(function (it) {
@@ -405,7 +422,10 @@ const UPD_I18N = {
                 var html = '';
                 for (var k = 0; k < list.length; k++) {
                     var it = list[k], f = !!favSet[it.value];
-                    html += '<button type="button" class="od-pf-item" role="option" data-pf-val="' + esc(it.value) + '">' +
+                    var hh = (typeof window.odPresetHealth === 'function') ? window.odPresetHealth(it.value, it.engine) : null;
+                    var isDead = !!(hh && hh.state === 'dead');
+                    html += '<button type="button" class="od-pf-item' + (isDead ? ' dead' : '') + '" role="option" data-pf-val="' + esc(it.value) + '">' +
+                        (isDead ? '<span class="od-pf-health" title="' + esc(HT().dead + ' · ' + it.engine) + '">✕</span>' : '') +
                         '<span class="od-pf-star' + (f ? ' on' : '') + '" data-pf-fav="' + esc(it.value) + '" title="' + esc(f ? T().unfav : T().favOne) + '">' + (f ? '★' : '☆') + '</span>' +
                         '<span class="od-pf-label">' + esc(it.label) + '</span>' +
                         '<span class="od-pf-cat">' + esc(it.group) + '</span>' +

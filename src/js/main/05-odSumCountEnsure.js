@@ -134,12 +134,12 @@
         window.addEventListener('load', function(){ try{ odSumCountsRefresh(); }catch(e){} });
         /* v9.503: preset metadata - risiko + anbefalet motor */
         var OD_PM_I18N = {
-            da:{risk:'Risiko',engine:'Anbefalet motor',low:'Lav',medium:'Medium',high:'Høj'},
-            en:{risk:'Risk',engine:'Recommended engine',low:'Low',medium:'Medium',high:'High'},
-            de:{risk:'Risiko',engine:'Empfohlene Engine',low:'Niedrig',medium:'Mittel',high:'Hoch'},
-            es:{risk:'Riesgo',engine:'Motor recomendado',low:'Bajo',medium:'Medio',high:'Alto'},
-            zh:{risk:'风险',engine:'建议引擎',low:'低',medium:'中',high:'高'},
-            ru:{risk:'Риск',engine:'Рекомендуемый движок',low:'Низкий',medium:'Средний',high:'Высокий'}
+            da:{risk:'Risiko',engine:'Anbefalet motor',low:'Lav',medium:'Medium',high:'Høj',verified:'Verificeret',dead:'Død motor',unverified:'Ikke verificeret'},
+            en:{risk:'Risk',engine:'Recommended engine',low:'Low',medium:'Medium',high:'High',verified:'Verified',dead:'Dead engine',unverified:'Not verified'},
+            de:{risk:'Risiko',engine:'Empfohlene Engine',low:'Niedrig',medium:'Mittel',high:'Hoch',verified:'Verifiziert',dead:'Tote Engine',unverified:'Nicht verifiziert'},
+            es:{risk:'Riesgo',engine:'Motor recomendado',low:'Bajo',medium:'Medio',high:'Alto',verified:'Verificado',dead:'Motor caído',unverified:'Sin verificar'},
+            zh:{risk:'风险',engine:'建议引擎',low:'低',medium:'中',high:'高',verified:'已验证',dead:'引擎失效',unverified:'未验证'},
+            ru:{risk:'Риск',engine:'Рекомендуемый движок',low:'Низкий',medium:'Средний',high:'Высокий',verified:'Проверено',dead:'Движок недоступен',unverified:'Не проверено'}
         };
         var OD_PM_RISK_HIGH = {'grp-secrets':1,'grp-db':1,'grp-login':1,'grp-files':1,'grp-crypto':1,'grp-dark':1,'grp-persons':1,'grp-phone':1,'grp-health':1};
         var OD_PM_RISK_LOW = {'grp-office':1,'grp-archives':1,'grp-vuln':1,'grp-code':1,'grp-paste':1,'grp-dns':1,'grp-legal':1,'grp-mil':1,'grp-whistle':1,'grp-media':1,'grp-edu':1,'grp-academic':1,'grp-datasets':1,'grp-religion':1,'grp-geo':1,'grp-property':1,'grp-tender':1,'grp-chrono':1,'grp-meta':1,'grp-sanc':1};
@@ -162,8 +162,14 @@
             var lang=forcedLang||_stored||(document.getElementById('languageSelect')||{}).value||'da';
             var t=OD_PM_I18N[lang]||OD_PM_I18N.en;
             var m=odPresetMetaFromOption(opt);
-            box.innerHTML='<span class="od-pm-lbl">'+odPmEsc(t.risk)+':</span><span class="od-pm-chip '+m.risk+'">'+odPmEsc(t[m.risk])+'</span>'+
+            var html='<span class="od-pm-lbl">'+odPmEsc(t.risk)+':</span><span class="od-pm-chip '+m.risk+'">'+odPmEsc(t[m.risk])+'</span>'+
                 '<span class="od-pm-sep">·</span><span class="od-pm-lbl">'+odPmEsc(t.engine)+':</span><span class="od-pm-eng">'+odPmEsc(m.engine)+'</span>';
+            var h=(typeof window.odPresetHealth==='function')?window.odPresetHealth(opt.value,m.engine):null;
+            if(h){
+                var txt=h.state==='dead'?t.dead:(h.state==='ok'&&h.checkedAt?t.verified+' '+h.checkedAt.slice(0,10):(h.state==='ok'?t.verified:t.unverified));
+                html+='<span class="od-pm-sep">·</span><span class="od-pm-health '+h.state+'">'+odPmEsc(txt)+'</span>';
+            }
+            box.innerHTML=html;
         }
         window.odPresetMetaUpdate = odPresetMetaUpdate;
         function handleCategoryPreset(selectElement) {
