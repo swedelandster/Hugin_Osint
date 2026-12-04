@@ -1,0 +1,345 @@
+HUGIN OSINT – KOMPLET FEATURELISTE
+Version: 9.523
+Dato: 2026-12-04
+Fil: Hugin.html (single-file, offline kerne)
+
+Formål: én portable HTML-fil til OSINT-arbejde med dorking, presets, live data,
+sagsstyring, grafananalyse, kryptering og AI-agent. Ingen backend, ingen telemetri.
+
+====================================================================
+0. GLOBALE FUNKTIONER (topbar og hele appen)
+====================================================================
+- 6 sprog: dansk, engelsk, tysk, spansk, kinesisk og russisk.
+- Mørkt tema som eneste tema.
+- Logo-version og opdateringsbadge; fuldskærms boot/update-HUD med modul-,
+  bibliotek-, kortflise-, geolokation- og API-tjek (rød -> grøn).
+- “Send seneste fund til aktiv sag” fra topbaren.
+- Snapshot-knap (gemmer øjebliksbillede af appens tilstand).
+- Huskeliste/noter (Ctrl+Alt+N) i et flytbart panel.
+- App-lås: krypterer sagsdata, sessioner, historik og nøgler med adgangskode.
+- Sprogvælger med 6 sprog.
+- Dokumentation/Om-knap.
+- “Åbn/luk alle kort” (⇕) og sammenklappelige kort.
+- Kommando-palette (Ctrl+K / Cmd+K) til faner, knapper og funktioner.
+- Session-historik og favorit-dorks i Dork Generator.
+- Automatisk logning af dorks, API-kald, værktøjer, geo-opslag og AI-analyser
+  til den aktive sag.
+- PWA: installerbar og offline-cache via service worker, når appen køres via
+  http(s). Direkte filåbning virker uden service worker.
+- Bundlede biblioteker: Chart.js, Cytoscape, fcose og Leaflet (ingen CDN).
+- Chart.js/Cytoscape indlæses først, når deres faner åbnes; CSS minificeres i build.
+- Mobilvenligt layout under 900 px: én kolonne, vandret scrollbare faner,
+  tilpassede modaler, kort og AI-chat.
+- Accessibility: skip-link, role=tab + piletaster, fokusring, fokusfælde i
+  krypterings-/låsemodaler og reduceret bevægelse (prefers-reduced-motion).
+- Eksportkryptering: alle teksteksporter kan krypteres med AES-256-GCM +
+  PBKDF2-SHA-256 (150.000 iterationer, unikt salt). Import dekrypterer automatisk.
+- KDF-metadata (v2, algoritme, iterationer) skrives i krypterede filer.
+- Fuld backup/gendannelse af alle browserlagre fra API-fanen.
+- Automatisk lås efter 10 min inaktivitet og ved skjult fane; best-effort ved luk.
+- Nøglerotation for app-låsen og valgfri auto-rydning af udklipsholder efter 60 sek.
+- Diagnostics: presets, oversættelser, tællere, afhængigheder, offline,
+  tooltip-kontrast, runtime-fejl og kernfunktioner.
+- Ingen eksterne load-ressourcer i selve appen (kortfliser/live-data undtaget).
+
+====================================================================
+1. DORK GENERATOR (fanen “Dork Generator”)
+====================================================================
+Formål: byg, filtrer, kør og gem dorks mod 155 søgemaskiner.
+
+Søgefelt og kørsel
+- Dork-felt med fritekst og Enter-genvej.
+- Single- og batch-tilstand (ét mål pr. linje).
+- Underdomæne-toggle (site:*.domæne).
+- Sandbox: viser URL’er og kræver bekræftelse, før der åbnes.
+- Kopiér dork(s), del-link, gem dork, kopiér som cURL.
+- Eksportér som .txt og .json (med valgfri kryptering).
+- Batch-søgning, søg i valgte motorer og reset af alle parametre.
+- Anonymitetspanel: viser IP/status og søger via valgte motorer.
+
+Motorvæg – 155 motorer i 12 kategorier
+- Generel søgning (19), Cyberspace & angrebsflade (15), Kode & arkiver (8),
+  Lækkede data & OSINT (30), DNS/e-mail/netværk (8), Regional (10),
+  Billeder & reverse image (11), Tor & darknet (6), Profiler & sociale medier (27),
+  Transport & live tracking (11), Threat Intel & IP-omdømme (5),
+  Web-teknologi & overvågning (5).
+- API/URL/LINK-badges på hver motor.
+- 🔑-badge for motorer, der kræver konto/API-nøgle.
+- Rød ✕ for døde kilder (404/410) fra CI-liveness-tjek.
+- Fritekstsøgning i motorer, kategorifilter, vælg alle/ryd valg, motor-chips.
+- Motorer åbner ét faneblad pr. valgt motor.
+
+Målparametre
+- Domæne (site:), ekskludér domæne (-site:), ekskludér i URL (-inurl:),
+  ekskludér i titel (-intitle:), ekskludér i tekst (-intext:),
+  filtype (filetype:) og ekskludér filtype.
+- OR-alternativer, citater og fritekst-nøgleord.
+
+Avancerede operatorer
+- AND, OR, NOT (-), wildcard (*), AROUND(3) og gruppering ( ).
+- Nummerinterval, efter/før-dato, allintitle/allinurl/allintext.
+- Ekskluderingsfelter for intitle/intext.
+
+Presets – 581 presets i 43 kategorier
+- Preset-vælger grupperet efter kategori (43 grupper).
+- Preset Finder: søgning, risiko-filter, motor-filter, favoritter og senest brugte.
+- Preset-metadata: risikoniveau (Lav/Medium/Høj) og anbefalet motor.
+- Sidst verificeret pr. preset + rød markering ved død motor (CI).
+- Preset-pakker: eksport/import med risiko- og motormetadata.
+- “Tilføj til nuværende dork” for at stacke presets.
+- Kategorier dækker bl.a. sociale medier, breaches, filer, login, cloud, kode,
+  DNS, domæner, IP, e-mail, telefon, krypto, sanktioner, udbud, dokumentmetadata,
+  chronolocation, darknet, transport, billeder, offentlige data m.m.
+
+Historik og favoritter
+- Session-historik med genindlæsning.
+- Favorit-dorks.
+- Automatisk lagring i localStorage.
+
+====================================================================
+2. GEO LOKATION
+====================================================================
+- IP/domæne-opslag med fallback-kæde (ipwho.is, freeipapi, ip-api, ipapi.co).
+- “Min egen IP”.
+- Korroborering via sekundær provider.
+- Interaktivt Esri/OpenStreetMap-kort, mørkt kortlag, klik for koordinater/adresse.
+- Kortlag: Esri og OpenStreetMap; automatisk fallback ved flisefejl.
+- Batch-geolokation (én IP/domæne pr. linje).
+- Reverse DNS (PTR).
+- CIDR-beregner.
+- Afstand mellem to koordinater.
+- Radius-værktøj og rute/afstand.
+- Eksportér geo-resultater som CSV/JSON.
+
+Live OSINT-lag (8 lag)
+- Jordskælv (USGS, M2.5+).
+- Naturbrande (NASA EONET).
+- Ekstremvejr (EONET severe storms + volcanoes).
+- Konfliktzoner (15 zoner, OSIRIS-liste, MIT).
+- Fly (OpenSky via CORS-proxy).
+- CCTV London (TfL JamCams, 889 kameraer).
+- CCTV Californien (Caltrans distrikt 3).
+- ISS i realtid (wheretheiss.at).
+- Tidsvindue: 1 time / 24 timer / 7 dage.
+- Auto-opdatering: fra / 5 / 10 / 15 min.
+- Proxy-kontakt til fly.
+- Markør-clustering ved lav zoom, popups med billede/stream/kilde.
+- Gem/indlæs lag, tidsvindue, proxy og kortposition pr. sag.
+- GeoJSON-eksport af alle aktive lag.
+- OSIRIS-launcher: åbner osirisai.live eller selvhostet instans.
+
+Chronolocation-beregnere
+- Solhøjde, azimut og skyggelængde ud fra dato/tid/koordinater/objekthøjde.
+- Tidevand via Open-Meteo Marine (næste 24 timer + tidszone).
+- Afstand og retning (bearing) mellem to punkter.
+- Solberegning kører lokalt; tidevand kræver internet.
+
+====================================================================
+3. NETVÆRK & DOMÆNE
+====================================================================
+- Domænetjek og domæneværktøjer uden API-nøgle.
+- Visualping: websideovervågning (API-nøgle/workspace).
+- OSINT Timestamp-dekoder: URL’er, Snowflake, Unix, Chrome/WebKit, FILETIME,
+  indsatte tekster; kopiér/eksportér CSV.
+- Trussels-omdømme: VirusTotal, IBM X-Force, SecurityHeaders, urlscan.io,
+  Defender TI, deps.dev.
+- DNS- og RDAP/WHOIS-opslag.
+- URL-analyse.
+- Automatisk logning til aktiv sag.
+
+====================================================================
+4. BILLEDER & METADATA
+====================================================================
+- AI-billedanalyse (lokalt): C2PA Content Credentials, EXIF/XMP,
+  AI-signaturer og metadata.
+- Manuel artefakt-tjekliste.
+- Batch-analyse af flere billeder.
+- Billedopskalering (lokal AI eller canvas-fallback).
+- ELA – Error Level Analysis.
+- Intet uploades; analysen kører lokalt.
+
+====================================================================
+5. IDENTITET & BATCH
+====================================================================
+- Identitets- og netværksopslag via gratis tjenester.
+- Sociale medier data-træk: Reddit, Mastodon, YouTube, Bluesky, Lemmy,
+  Hacker News, Stack Exchange, GitHub, Telegram, DISQUS, Threads, Pinterest.
+- Hurtige links til 15 platforme (Facebook, Instagram, TikTok, WhatsApp,
+  Messenger, Snapchat, WeChat, QQ, Douyin, Kuaishou, Sina Weibo, LinkedIn,
+  X, Discord, Quora).
+- YouTube-kanalopslag (offentlig kanal).
+- Email-Scan: Gravatar, breach-databaser, OSINT-søgninger, sociale/paste-søgninger.
+- holehe – registreringstjek via lokal server.
+- maigret og sherlock – brugernavne via lokal server.
+- Batch-scan og CSV-eksport.
+- Resultater kan sendes til sag.
+
+====================================================================
+6. API & PROXY OPSÆTNING
+====================================================================
+- API-nøgler (8 felter): Shodan, Censys, FOFA, ZoomEye, GitHub, LeakIX,
+  SecurityTrails, NumLookup m.fl.
+- API-udbydere og live API-kald.
+- CORS-proxy og proxy-preview.
+- Resultatfilter og CDN-fallback (20 sek.).
+- Egne API’er (custom endpoints).
+- IP & Netværk – hurtigpivot.
+- Krypteret nøgleboks/vault: API-nøgler, egne API’er og signaturnøgle.
+- Fuld backup & gendannelse: download alt som fil (valgfri kryptering) og gendan.
+- App-lås og auto-lock indstillinger, nøglerotation og clipboard-rydning.
+- API-nøgler kan gemmes lokalt eller i krypteret vault.
+
+====================================================================
+7. HURTIGE VÆRKTØJER
+====================================================================
+Underfaner: Tekst & kodning, Lokale værktøjer og Burner email.
+(Netværks- og identitetsværktøjer er flyttet til deres rigtige faner.)
+
+Tekst & kodning
+- Tekst Input/Output: defang/refang, sortering, fjern dubletter, statistik,
+  kopiér resultat.
+- Encoder/Decoder/JWT: URL, Base64, JWT, hex, HTML, ROT13, Punycode.
+- RegEx Extractor: IP, e-mail, subdomæner, URL’er, IPv6, CIDR, MAC, hashes,
+  JWT, API-nøgler, UUID, Base64, filstier, telefonnumre, datoer, IBAN,
+  Bitcoin, .onion, ETH, koordinater, CVE + egen regex.
+- RegEx/Filter.
+- Unix Timestamp-konvertering.
+- Hash-generator: SHA-256/384/512, SHA-1, MD5.
+
+Lokale værktøjer
+- theHarvester (lokal installation).
+- exiftool – filmetadata.
+- Wayback-tidslinje.
+- Batch/CSV-værktøjer.
+
+Andet
+- Burner email.
+- Dork-overvågning/watchlist:
+  gem dork + motor + interval (manuel/15 min/1 t/24 t),
+  hash-sammenligning (SHA-256), “Ændret!”-markering og valgfri notifikation.
+  Kræver CORS-proxy for motorer, der blokerer direkte kald.
+
+====================================================================
+8. FORBINDELSESGRAF
+====================================================================
+- Kortlæg personer, domæner, IP’er, emails og organisationer.
+- SVG- og Cytoscape-layout (fcose).
+- Tilføj enhed, forbind enheder, vælg enhed, slet enhed/flere/alle.
+- Søgning/filtrering i grafen.
+- Eksportér JSON, Cypher og GraphML.
+- Neo4j/Memgraph-sync via HTTP/Cypher.
+- Auto-udtræk enheder fra aktiv sag eller alle sager:
+  emails, IP’er, domæner, @handles, krypto-adresser, hashes og sagsejer;
+  vælg og tilføj med ét klik, eksisterende noder springes over.
+- Analysér IP’er i grafen (geo/ISP).
+- Import af grafdata.
+
+====================================================================
+9. LIVE DASHBOARD & STATISTIK
+====================================================================
+- Global søgning.
+- KPI’er og live statistik.
+- Søgemaskine-forbrug.
+- Fordeling pr. kategori.
+- Top 5 søgninger.
+- Seneste søgninger.
+- Import & sammenligning af data.
+- Personlig opsætning.
+- Eksport af dashboard som selvstændig HTML-rapport.
+- Grafer oprettes først, når fanen åbnes (performance).
+
+====================================================================
+10. SAGSSTYRING
+====================================================================
+- Sager med titel, status, prioritet, ejer og resumé.
+- Søgning i sager, statistik (sager/aktive/afsluttede).
+- Fund med type, værdi, kilde, konfidens, status, tags og relationer.
+- Noter og kilder/links.
+- Beviskæde: SHA-256 pr. fund, kædeverifikation, snapshots.
+- Signaturnøgle (ECDSA P-256), nøgle-tillid/fingeraftryk og offline tidsstempler.
+- Ekstern tid og tidsattestering.
+- Import/eksport: JSON, STIX 2.1, MISP, GraphML, CSV.
+- PDF-rapport.
+- Retention/GDPR: anonymisering, sletning og regler.
+- Tidslinje: fund, noter, kilder, beviskæde og snapshots kronologisk.
+- Flet sager med dubletfjernelse (beviskæde flettes ikke).
+- Opgaver pr. sag: titel, ansvarlig, frist og todo/doing/done-tavle.
+- Rapportskabeloner: Standard, Kort og Teknisk.
+- Redaction af personoplysninger og automatiske exhibitnumre (E-01, E-02 …).
+- Bulk-import af CSV/JSON til fund eller graf.
+- Endpoint-sync: POST af hele sagen som JSON med API-nøgle.
+- Alt gemmes lokalt i browseren.
+
+====================================================================
+11. AI AGENT
+====================================================================
+Udbydere (7)
+- DeepSeek, OpenAI, Anthropic (native), OpenRouter, Groq, Ollama (lokal) og Custom.
+- Model, endpoint, maks. trin, maks. tokens, token-budget og dagligt token-loft.
+- CORS-proxy understøttet.
+
+14 værktøjer
+- build_dork, read_dork
+- list_cases, create_case, add_finding, add_case_note
+- graph_add_node, graph_add_edge, list_graph
+- get_app_state, engine_urls, open_engine, global_search
+- fetch_url (henter offentlig webside som tekst via CORS-proxy)
+
+Agentfunktioner
+- Streaming af svar (SSE) med live-opdatering.
+- Værktøjsgodkendelse: Spørg / Auto / Godkend alle; afviste kald sendes tilbage.
+- Gemt samtalehistorik, gendannes efter reload og indgår i app-låsen.
+- Token- og omkostningsmåler (input/output, kørsler, estimat).
+- Automatisk retry ved 429/5xx/timeout med backoff.
+- Prompt-bibliotek: gem, brug og slet prompts.
+- Planlagte opgaver: 15 min / 1 t / 6 t / 24 t, kør nu, pause, slet.
+- Browser-notifikation og/eller webhook (JSON POST), når en opgave er færdig.
+- Eksport af samtale som .md eller .json gennem krypteringsprompten.
+- Ryd samtale.
+
+====================================================================
+12. MIN FANE (Brugerdefineret)
+====================================================================
+- Flyt moduler til “Min fane” med pin-knappen.
+- Omdøb fanen.
+- Moduler kan flyttes tilbage igen.
+- Brugerdefineret rækkefølge/indhold gemmes lokalt.
+
+====================================================================
+13. OM / DOKUMENTATION / DIAGNOSTICS
+====================================================================
+- App i tal: motorer, presets, kategorier, sprog m.m.
+- Appens indhold og featureoversigt.
+- Opdateringer & Sundhedstjek (biblioteker, kortfliser, geolokation, API’er).
+- Systemdiagnostik med OK/advarsel/fejl pr. område.
+- Dokumentation med 18 sektioner på alle 6 sprog, søgning og print.
+- “Alle funktioner – overblik” i dokumentationen.
+- Changelog for alle sprog (3 nyeste poster).
+
+====================================================================
+14. DATA, SIKKERHED OG PRIVATLIV
+====================================================================
+- Alt kører lokalt i browseren; ingen backend eller telemetri.
+- Sager, noter, fund, graf og indstillinger gemmes i localStorage.
+- App-lås og vault krypterer data med AES-256-GCM + PBKDF2-SHA-256.
+- Auto-lock: 10 min inaktivitet + skjult fane (kan ændres 5/10/15/30 min).
+- Nøglerotation og KDF-metadata.
+- Eksportkryptering med unikt salt og 150.000 iterationer.
+- Backup/gendannelse af alle data.
+- Ingen CDN i appen; Leaflet, Chart.js, Cytoscape og fonte er bundlede.
+- Live-kortfliser og live-lag kræver internet; resten virker offline.
+- PWA-installation og offline-cache når appen serveres via http(s).
+
+====================================================================
+15. TEST OG KVALITET (udviklerdel)
+====================================================================
+- npm test: build-konsistens, statiske tjek, e2e, agent, live-lag,
+  preset-sundhed, mobil/accessibility/PWA, sagsværktøjer og v9.5xx-tests.
+- Motor-liveness i CI med dead-link-markering.
+- Preset-sundhed i CI (581 presets, verificeret dato + døde motorer).
+- Regressionstests for layout, streaming, kryptering, rotation, import m.m.
+- Build: src/ -> Hugin.html med CSS-minificering og lazy vendor-blokke.
+
+====================================================================
+SLUT PÅ FEATURELISTE – Hugin v9.523
+====================================================================
