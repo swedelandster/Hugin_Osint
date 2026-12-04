@@ -376,6 +376,11 @@
         const OD_CHANGELOG = {
   "da": [
     {
+      "v": "9.517",
+      "date": "2026-12-04",
+      "t": "AI-agenten har fået web-fetch (fetch_url), planlagte opgaver, eksport af samtalen som .md/.json og en token-/omkostningsmåler. Agenten har nu 14 værktøjer."
+    },
+    {
       "v": "9.516",
       "date": "2026-12-04",
       "t": "Live-lagene er udvidet med fly (OpenSky via CORS-proxy), London CCTV (TfL JamCams, 889 kameraer) samt tidsvindue 1t/24t/7d, proxy-kontakt og markør-clustering."
@@ -384,14 +389,14 @@
       "v": "9.515",
       "date": "2026-12-04",
       "t": "Fejlplacerede værktøjer er flyttet: DNS/RDAP, URL-analyse og Trussels-omdømme ligger nu i Netværk & domæne; sociale medier og Email-Scan/holehe ligger nu i Identitet & batch. De tomme underfaner i Hurtige Værktøjer er fjernet."
-    },
-    {
-      "v": "9.514",
-      "date": "2026-12-04",
-      "t": "Hash Generator er flyttet nederst i Hurtige Værktøjer, så tekstværktøjerne står samlet og RegEx/Unix-layoutet forbliver stabilt."
     }
   ],
   "en": [
+    {
+      "v": "9.517",
+      "date": "2026-12-04",
+      "t": "The AI agent now has web fetch (fetch_url), scheduled tasks, chat export as .md/.json and a token/cost meter. The agent now has 14 tools."
+    },
     {
       "v": "9.516",
       "date": "2026-12-04",
@@ -401,14 +406,14 @@
       "v": "9.515",
       "date": "2026-12-04",
       "t": "Misplaced tools moved: DNS/RDAP, URL analysis and Threat reputation now live in Network & Domain; social media and Email-Scan/holehe now live in Identity & Batch. The empty Quick Tools sub-tabs were removed."
-    },
-    {
-      "v": "9.514",
-      "date": "2026-12-04",
-      "t": "Hash Generator moved to the bottom of Quick Tools, keeping the text tools together and the RegEx/Unix layout stable."
     }
   ],
   "de": [
+    {
+      "v": "9.517",
+      "date": "2026-12-04",
+      "t": "Der KI-Agent hat jetzt Web-Fetch (fetch_url), geplante Aufgaben, Chat-Export als .md/.json und eine Token-/Kostenanzeige. Der Agent hat nun 14 Werkzeuge."
+    },
     {
       "v": "9.516",
       "date": "2026-12-04",
@@ -418,14 +423,14 @@
       "v": "9.515",
       "date": "2026-12-04",
       "t": "Falsch platzierte Werkzeuge verschoben: DNS/RDAP, URL-Analyse und Bedrohungsreputation jetzt unter Netzwerk & Domain; soziale Medien und Email-Scan/holehe jetzt unter Identität & Batch. Die leeren Untertabs der Schnellwerkzeuge wurden entfernt."
-    },
-    {
-      "v": "9.514",
-      "date": "2026-12-04",
-      "t": "Der Hash-Generator ist ans Ende der Schnellwerkzeuge verschoben – die Textwerkzeuge bleiben zusammen und das RegEx-/Unix-Layout stabil."
     }
   ],
   "es": [
+    {
+      "v": "9.517",
+      "date": "2026-12-04",
+      "t": "El agente IA ahora incluye web fetch (fetch_url), tareas programadas, exportación del chat como .md/.json y un medidor de tokens/costes. Ahora tiene 14 herramientas."
+    },
     {
       "v": "9.516",
       "date": "2026-12-04",
@@ -435,14 +440,14 @@
       "v": "9.515",
       "date": "2026-12-04",
       "t": "Herramientas mal ubicadas movidas: DNS/RDAP, análisis de URL y reputación de amenazas ahora en Red y dominio; redes sociales y Email-Scan/holehe en Identidad y lote. Se eliminaron las subpestañas vacías de Herramientas rápidas."
-    },
-    {
-      "v": "9.514",
-      "date": "2026-12-04",
-      "t": "Hash Generator se ha movido al final de Herramientas rápidas, manteniendo juntas las herramientas de texto y estable el diseño RegEx/Unix."
     }
   ],
   "zh": [
+    {
+      "v": "9.517",
+      "date": "2026-12-04",
+      "t": "AI 智能体现已支持网页抓取（fetch_url）、计划任务、对话导出为 .md/.json，以及令牌/费用计。现共有 14 个工具。"
+    },
     {
       "v": "9.516",
       "date": "2026-12-04",
@@ -452,14 +457,14 @@
       "v": "9.515",
       "date": "2026-12-04",
       "t": "已移动错位的工具：DNS/RDAP、URL 分析和威胁声誉现位于“网络与域名”；社交媒体和 Email-Scan/holehe 现位于“身份与批量”。快速工具中的空子标签页已移除。"
-    },
-    {
-      "v": "9.514",
-      "date": "2026-12-04",
-      "t": "Hash Generator 已移至快速工具底部，使文本工具集中排列，并保持 RegEx/Unix 布局稳定。"
     }
   ],
   "ru": [
+    {
+      "v": "9.517",
+      "date": "2026-12-04",
+      "t": "У ИИ-агента появились веб-загрузка (fetch_url), задачи по расписанию, экспорт чата в .md/.json и счётчик токенов/затрат. Теперь 14 инструментов."
+    },
     {
       "v": "9.516",
       "date": "2026-12-04",
@@ -469,11 +474,6 @@
       "v": "9.515",
       "date": "2026-12-04",
       "t": "Перемещены неправильно размещённые инструменты: DNS/RDAP, анализ URL и репутация угроз теперь в «Сеть и домен»; соцсети и Email-Scan/holehe — в «Идентичность и пакет». Пустые подвкладки быстрых инструментов удалены."
-    },
-    {
-      "v": "9.514",
-      "date": "2026-12-04",
-      "t": "Генератор хэшей перенесён в конец быстрых инструментов — текстовые инструменты собраны вместе, а раскладка RegEx/Unix остаётся стабильной."
     }
   ]
 };
