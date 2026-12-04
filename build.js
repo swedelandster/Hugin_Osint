@@ -28,9 +28,12 @@ function build() {
   if (/<!--HUGIN-BUILD:\d+-->/.test(html)) throw new Error('unreplaced build slot remains');
   if (CleanCSS) {
     const cleaner = new CleanCSS({ level: 1 });
-    html = html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/g, function (m, attrs, css) {
+    const minifyStyles = (chunk) => chunk.replace(/<style([^>]*)>([\s\S]*?)<\/style>/g, function (m, attrs, css) {
       try { return '<style' + attrs + '>' + cleaner.minify(css).styles + '\n </style>'; } catch (e) { return m; }
     });
+    html = html.split(/(<script\b[\s\S]*?<\/script>)/i).map(function (part) {
+      return /^<script\b/i.test(part) ? part : minifyStyles(part);
+    }).join('');
   }
   return html;
 }
