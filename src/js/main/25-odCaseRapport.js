@@ -376,6 +376,11 @@
         const OD_CHANGELOG = {
   "da": [
     {
+      "v": "9.516",
+      "date": "2026-12-04",
+      "t": "Live-lagene er udvidet med fly (OpenSky via CORS-proxy), London CCTV (TfL JamCams, 889 kameraer) samt tidsvindue 1t/24t/7d, proxy-kontakt og markør-clustering."
+    },
+    {
       "v": "9.515",
       "date": "2026-12-04",
       "t": "Fejlplacerede værktøjer er flyttet: DNS/RDAP, URL-analyse og Trussels-omdømme ligger nu i Netværk & domæne; sociale medier og Email-Scan/holehe ligger nu i Identitet & batch. De tomme underfaner i Hurtige Værktøjer er fjernet."
@@ -384,14 +389,14 @@
       "v": "9.514",
       "date": "2026-12-04",
       "t": "Hash Generator er flyttet nederst i Hurtige Værktøjer, så tekstværktøjerne står samlet og RegEx/Unix-layoutet forbliver stabilt."
-    },
-    {
-      "v": "9.513",
-      "date": "2026-12-04",
-      "t": "Regex/Filter-blokken i Hurtige Værktøjer bliver ikke længere skubbet ned, når Unix Timestamp åbnes – de to blokke deler nu række på tværs af layoutet."
     }
   ],
   "en": [
+    {
+      "v": "9.516",
+      "date": "2026-12-04",
+      "t": "Live layers expanded with flights (OpenSky via CORS proxy), London CCTV (TfL JamCams, 889 cameras), a 1h/24h/7d time window, proxy toggle and marker clustering."
+    },
     {
       "v": "9.515",
       "date": "2026-12-04",
@@ -401,14 +406,14 @@
       "v": "9.514",
       "date": "2026-12-04",
       "t": "Hash Generator moved to the bottom of Quick Tools, keeping the text tools together and the RegEx/Unix layout stable."
-    },
-    {
-      "v": "9.513",
-      "date": "2026-12-04",
-      "t": "The RegEx / Filter block in Quick Tools no longer jumps down when Unix Timestamp is opened – the two blocks now share a row."
     }
   ],
   "de": [
+    {
+      "v": "9.516",
+      "date": "2026-12-04",
+      "t": "Live-Layer erweitert: Flüge (OpenSky über CORS-Proxy), London-CCTV (TfL JamCams, 889 Kameras), Zeitfenster 1h/24h/7d, Proxy-Schalter und Marker-Clustering."
+    },
     {
       "v": "9.515",
       "date": "2026-12-04",
@@ -418,14 +423,14 @@
       "v": "9.514",
       "date": "2026-12-04",
       "t": "Der Hash-Generator ist ans Ende der Schnellwerkzeuge verschoben – die Textwerkzeuge bleiben zusammen und das RegEx-/Unix-Layout stabil."
-    },
-    {
-      "v": "9.513",
-      "date": "2026-12-04",
-      "t": "Der RegEx-/Filter-Block in den Schnellwerkzeugen springt nicht mehr nach unten, wenn Unix Timestamp geöffnet wird – beide Blöcke teilen sich jetzt eine Zeile."
     }
   ],
   "es": [
+    {
+      "v": "9.516",
+      "date": "2026-12-04",
+      "t": "Capas en vivo ampliadas con vuelos (OpenSky vía proxy CORS), CCTV de Londres (TfL JamCams, 889 cámaras), ventana de 1h/24h/7d, conmutador de proxy y clustering de marcadores."
+    },
     {
       "v": "9.515",
       "date": "2026-12-04",
@@ -435,14 +440,14 @@
       "v": "9.514",
       "date": "2026-12-04",
       "t": "Hash Generator se ha movido al final de Herramientas rápidas, manteniendo juntas las herramientas de texto y estable el diseño RegEx/Unix."
-    },
-    {
-      "v": "9.513",
-      "date": "2026-12-04",
-      "t": "El bloque RegEx / Filter de Herramientas rápidas ya no baja al abrir Unix Timestamp: ambos bloques comparten fila."
     }
   ],
   "zh": [
+    {
+      "v": "9.516",
+      "date": "2026-12-04",
+      "t": "实时图层新增航班（OpenSky，经 CORS 代理）、伦敦 CCTV（TfL JamCams，889 个摄像头）、1 小时/24 小时/7 天时间窗、代理开关和标记聚合。"
+    },
     {
       "v": "9.515",
       "date": "2026-12-04",
@@ -452,14 +457,14 @@
       "v": "9.514",
       "date": "2026-12-04",
       "t": "Hash Generator 已移至快速工具底部，使文本工具集中排列，并保持 RegEx/Unix 布局稳定。"
-    },
-    {
-      "v": "9.513",
-      "date": "2026-12-04",
-      "t": "打开 Unix Timestamp 时，快速工具中的 RegEx / Filter 区块不再下移——两个区块现在位于同一行。"
     }
   ],
   "ru": [
+    {
+      "v": "9.516",
+      "date": "2026-12-04",
+      "t": "Живые слои расширены: рейсы (OpenSky через CORS-прокси), CCTV Лондона (TfL JamCams, 889 камер), окно 1ч/24ч/7д, переключатель прокси и кластеризация маркеров."
+    },
     {
       "v": "9.515",
       "date": "2026-12-04",
@@ -469,11 +474,6 @@
       "v": "9.514",
       "date": "2026-12-04",
       "t": "Генератор хэшей перенесён в конец быстрых инструментов — текстовые инструменты собраны вместе, а раскладка RegEx/Unix остаётся стабильной."
-    },
-    {
-      "v": "9.513",
-      "date": "2026-12-04",
-      "t": "Блок RegEx / Filter в быстрых инструментах больше не сдвигается вниз при открытии Unix Timestamp — теперь они находятся в одной строке."
     }
   ]
 };

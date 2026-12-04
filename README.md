@@ -12,7 +12,7 @@ Single-file OSINT app. `Hugin.html` runs offline in a browser: no CDN, all libra
 - **Entity graph** — people, domains, IPs, emails and organisations; SVG or Cytoscape layouts, Cypher export, Neo4j/Memgraph sync and GraphML.
 - **Encryption** — optional AES-256-GCM + PBKDF2-SHA-256 (150,000 iterations) on every text export, automatic decryption on import, and an encrypted API-key vault.
 - **App lock** — password-encrypts case data; 10-minute idle and hidden-tab auto-lock, best-effort lock on close, and full backup/restore from the API tab.
-- **Geo & live layers** — IP/domain lookup, interactive Esri/OSM map, keyless live layers (USGS earthquakes, NASA EONET wildfires/severe weather), static OSIRIS conflict zones, GeoJSON export and an OSIRIS dashboard launcher.
+- **Geo & live layers** — IP/domain lookup, interactive Esri/OSM map, keyless live layers (USGS earthquakes, NASA EONET wildfires/severe weather), TfL London CCTV, OpenSky flights via CORS proxy, a 1h/24h/7d time window, marker clustering, GeoJSON export and an OSIRIS dashboard launcher.
 - **Image analysis** — local C2PA/EXIF/AI-signature/ELA checks, nothing uploaded.
 - **Offline & i18n** — one portable HTML file with no CDN or telemetry, six languages (da/en/de/es/zh/ru) and a single dark theme.
 
