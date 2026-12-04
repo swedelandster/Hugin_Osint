@@ -14489,6 +14489,17 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
  <button class="btn btn-secondary btn-sm" onclick="analyzeURL()" data-key="analyze-button">Analyze URL</button>
  <pre id="url-analyzer-output" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;font-size:12px;"></pre>
  </div>
+ </div>
+        
+
+ <div class="grid-2 od-grid-single" style="margin-top:20px;">
+<div class="card" data-od-tool-group="text">
+ <h3 data-key="regex-title">RegEx / Filter</h3>
+ <div class="form-group">
+ <input type="text" id="api-filter-input" data-placeholder-key="ph-filter" placeholder="Filtrér resultater..." oninput="filterApiResults()"/>
+ <small id="api-filter-count" aria-live="polite" style="display:block; margin-top:7px; color:var(--text-muted); font-size:12px;">Viser 0 af 0 resultater</small>
+ </div>
+ </div>
  <div class="card" data-od-tool-group="text">
  <h3 data-key="ts-heading"> Unix Timestamp</h3>
  <div class="form-group">
@@ -14502,17 +14513,6 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
  <option value="tsNow" data-key="ts-now">Nu → Unix</option>
  </select></div>
  <pre id="ts-output" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;font-size:12px;"></pre>
- </div>
- </div>
-        
-
- <div class="grid-2 od-grid-single" style="margin-top:20px;">
-<div class="card" data-od-tool-group="text">
- <h3 data-key="regex-title">RegEx / Filter</h3>
- <div class="form-group">
- <input type="text" id="api-filter-input" data-placeholder-key="ph-filter" placeholder="Filtrér resultater..." oninput="filterApiResults()"/>
- <small id="api-filter-count" aria-live="polite" style="display:block; margin-top:7px; color:var(--text-muted); font-size:12px;">Viser 0 af 0 resultater</small>
- </div>
  </div>
  <!-- v9.168: Sociale data-traek - offentlige API'er direkte i appen -->
  <div class="card" data-od-tool-group="id" id="od-soc-card">
