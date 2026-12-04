@@ -1,0 +1,26 @@
+{
+  "name": "hugin-osint-desktop",
+  "version": "9.525.0",
+  "private": true,
+  "description": "Hugin OSINT desktop wrapper",
+  "main": "main.js",
+  "scripts": {
+    "prepare-app": "node copy-app.js",
+    "start": "npm run prepare-app && electron .",
+    "dist": "npm run prepare-app && electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "dk.hugin.osint",
+    "productName": "Hugin OSINT",
+    "files": ["main.js", "preload.js", "Hugin.html", "icon-192.png", "icon-512.png"],
+    "fileAssociations": [{ "ext": "hugin", "name": "Hugin backup", "description": "Hugin OSINT backup", "role": "Viewer" }],
+    "linux": { "target": ["AppImage", "deb"], "category": "Utility", "icon": "icon-512.png" },
+    "win": { "target": "nsis", "icon": "icon-512.png" },
+    "mac": { "target": "dmg", "category": "public.app-category.utilities" },
+    "publish": [{ "provider": "generic", "url": "https://example.com/hugin-updates/" }]
+  }
+}
