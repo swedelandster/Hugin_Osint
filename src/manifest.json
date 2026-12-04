@@ -201,7 +201,8 @@
       "js/main/41-caseTools.js",
       "js/main/42-clipboard.js",
       "js/main/43-lazy-vendor.js",
-      "js/main/44-chrono.js"
+      "js/main/44-chrono.js",
+      "js/main/45-caseExtra.js"
     ]
   },
   {
