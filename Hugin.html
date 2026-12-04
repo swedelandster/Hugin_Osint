@@ -29341,6 +29341,12 @@ const UPD_I18N = {
                 var apLbl = el('ai-lbl-approve'); if (apLbl) apLbl.textContent = ta().tools;
                 var mtLbl = el('ai-lbl-maxtok'); if (mtLbl) mtLbl.textContent = tx().maxTokens;
                 var bgLbl = el('ai-lbl-budget'); if (bgLbl) bgLbl.textContent = tx().budget;
+                var axx = ax();
+                set('ai-usage-reset', axx.resetUsage); set('ai-export-md', axx.exportMd); set('ai-export-json', axx.exportJson);
+                set('ai-tasks-title', axx.tasks); set('ai-task-add', axx.add);
+                var tn = el('ai-tasks-note'); if (tn) tn.textContent = axx.tasksNote;
+                var tp = el('ai-task-prompt'); if (tp) tp.placeholder = axx.taskPrompt;
+                renderUsage(); renderTasks();
                 var apSel = el('ai-approve');
                 if (apSel && apSel.options.length >= 2) { apSel.options[0].textContent = ta().ask; apSel.options[1].textContent = ta().auto; }
                 if (!running) status(tr.idle);
@@ -29746,12 +29752,12 @@ const UPD_I18N = {
                 if (d.protocol === 'anthropic') return callAnthropic(base, model, key, messages, useProxy, opts);
                 return callOpenAI(base, model, key, messages, useProxy, opts);
             }
-            async function send() {
+            async function send(forcedText) {
                 if (running) return;
                 userStopped = false;
-                var inp = el('ai-input'); var text = inp ? inp.value.trim() : '';
+                var inp = el('ai-input'); var text = forcedText ? String(forcedText).trim() : (inp ? inp.value.trim() : '');
                 if (!text) return;
-                addMsg('user', text); if (inp) inp.value = '';
+                addMsg('user', text); if (inp && !forcedText) inp.value = '';
                 if (!conversation.length) conversation.push({ role: 'system', content: systemPrompt() });
                 conversation.push({ role: 'user', content: text }); saveChat();
                 setBusy(true);
@@ -29764,6 +29770,7 @@ const UPD_I18N = {
                 var maxTokens = Math.max(64, Math.min(8000, parseInt((el('ai-maxtok') || {}).value, 10) || 1200));
                 var budget = Math.max(500, parseInt((el('ai-budget') || {}).value, 10) || 20000);
                 var tokensUsed = 0;
+                var runIn = 0, runOut = 0;
                 var limitMsg = '';
                 var autoAll = false;
                 var tr = t();
@@ -29786,7 +29793,7 @@ const UPD_I18N = {
                             scroll();
                         }
                         var msg = await callLLM(p, base, model, key, conversation, useProxy, { onText: onText, maxTokens: maxTokens });
-                        var used = usageTokens(msg); tokensUsed += used; try { delete msg._usage; } catch (e) { }
+                        var up = usageParts(msg); tokensUsed += up.total; runIn += up.in; runOut += up.out; try { delete msg._usage; } catch (e) { }
                         if (msg.content) { if (live) { var lb = live.querySelector('.ai-bubble'); if (lb) lb.textContent = msg.content; live = null; } else addMsg('assistant', msg.content); }
                         else if (live) { if (live.parentNode) live.parentNode.removeChild(live); live = null; }
                         conversation.push(msg); saveChat();
@@ -29803,13 +29810,14 @@ const UPD_I18N = {
                             if (approveMode === 'ask' && !autoAll) approved = await askApproval(fn, args, function () { autoAll = true; });
                             var result;
                             if (!approved) result = { error: 'rejected by user' };
-                            else { try { result = executeTool(fn, args); } catch (e) { result = { error: String(e.message || e) }; } }
+                            else { try { result = await executeTool(fn, args); } catch (e) { result = { error: String(e.message || e) }; } }
                             addToolResult(result);
                             conversation.push({ role: 'tool', tool_call_id: c.id, content: JSON.stringify(result) }); saveChat();
                             if (!running) break;
                         }
                         if (step === maxSteps - 1) limitMsg = tr.maxSteps;
                     }
+                    if (runIn || runOut) recordUsage(runIn, runOut, model);
                     if (!running) status(tr.stopped);
                     else if (limitMsg) status(limitMsg, 'warn');
                     else status(tr.done + ' · ' + tokensUsed + ' ' + tx().tokens);
@@ -29824,6 +29832,97 @@ const UPD_I18N = {
                 conversation = []; try { localStorage.removeItem(CHAT_KEY); } catch (e) { }
                 var c = el('ai-chat'); if (c) c.innerHTML = '';
                 status(t().cleared || t().idle);
+            }
+            var TASK_KEY = 'od_agent_tasks_v1', USAGE_KEY = 'od_agent_usage_v1';
+            var agentTasks = [];
+            function escA(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]; }); }
+            function tasksLoad() { try { var a = JSON.parse(localStorage.getItem(TASK_KEY) || '[]'); agentTasks = Array.isArray(a) ? a : []; } catch (e) { agentTasks = []; } }
+            function tasksSave() { try { localStorage.setItem(TASK_KEY, JSON.stringify(agentTasks)); } catch (e) { } }
+            function fmtN(n) { return Number(n || 0).toLocaleString(); }
+            function usageLoad() { try { var o = JSON.parse(localStorage.getItem(USAGE_KEY) || '{}') || {}; return { in: Number(o.in) || 0, out: Number(o.out) || 0, total: Number(o.total) || 0, runs: Number(o.runs) || 0, cost: Number(o.cost) || 0 }; } catch (e) { return { in:0, out:0, total:0, runs:0, cost:0 }; } }
+            function usageSave(u) { try { localStorage.setItem(USAGE_KEY, JSON.stringify(u)); } catch (e) { } }
+            function priceFor(model) {
+                var m = String(model || '').toLowerCase();
+                var table = [
+                    ['gpt-4o-mini', 0.15, 0.60], ['gpt-4o', 2.5, 10], ['o1', 15, 60], ['o3', 10, 40],
+                    ['claude-3-5-haiku', 0.8, 4], ['claude-3-5-sonnet', 3, 15], ['claude-3-opus', 15, 75], ['claude', 3, 15],
+                    ['gemini-1.5-flash', 0.075, 0.30], ['gemini-1.5-pro', 1.25, 5], ['gemini', 0.5, 1.5],
+                    ['deepseek', 0.27, 1.10], ['llama', 0, 0], ['mixtral', 0.24, 0.24], ['qwen', 0.2, 0.6]
+                ];
+                for (var i = 0; i < table.length; i++) if (m.indexOf(table[i][0]) >= 0) return { in: table[i][1], out: table[i][2] };
+                return { in: 0, out: 0 };
+            }
+            function recordUsage(pin, pout, model) {
+                if (!pin && !pout) return;
+                var u = usageLoad(); u.in += pin; u.out += pout; u.total += pin + pout; u.runs += 1;
+                var pr = priceFor(model); u.cost += (pin / 1e6) * pr.in + (pout / 1e6) * pr.out;
+                usageSave(u); renderUsage();
+            }
+            function renderUsage() {
+                var e = el('ai-usage'); if (!e) return;
+                var u = usageLoad();
+                e.textContent = ax().usage.replace('{t}', fmtN(u.total)).replace('{r}', u.runs).replace('{c}', u.cost.toFixed(4));
+            }
+            function renderTasks() {
+                var box = el('ai-task-list'); if (!box) return;
+                if (!agentTasks.length) { box.innerHTML = '<div class="ai-task-meta">' + escA(ax().noTasks) + '</div>'; return; }
+                box.innerHTML = agentTasks.map(function (t) {
+                    var left = Math.max(0, Math.round((t.nextAt - Date.now()) / 60000));
+                    var every = t.every >= 1440 ? Math.round(t.every / 1440) + 'd' : t.every >= 60 ? Math.round(t.every / 60) + 'h' : t.every + 'min';
+                    var next = t.enabled ? (ax().next + ' ' + (left <= 0 ? ax().now : left + ' min')) : ax().pause;
+                    return '<div class="ai-task ' + (t.enabled ? '' : 'off') + '"><div class="ai-task-txt" title="' + escA(t.prompt) + '">' + escA(t.prompt) + '</div><div class="ai-task-meta">' + every + ' · ' + escA(next) + '</div><div class="ai-task-actions"><button type="button" data-task-act="run" data-id="' + escA(t.id) + '" title="' + escA(ax().runNow) + '">▶</button><button type="button" data-task-act="toggle" data-id="' + escA(t.id) + '" title="' + escA(t.enabled ? ax().pause : ax().resume) + '">' + (t.enabled ? '⏸' : '▶︎') + '</button><button type="button" data-task-act="del" data-id="' + escA(t.id) + '" title="' + escA(ax().del) + '">✕</button></div></div>';
+                }).join('');
+            }
+            function addTask() {
+                var p = el('ai-task-prompt'), sel = el('ai-task-every');
+                var prompt = p ? p.value.trim() : '';
+                if (!prompt) return;
+                var every = Math.max(5, Number(sel && sel.value) || 60);
+                agentTasks.push({ id: 't' + Date.now().toString(36), prompt: prompt, every: every, enabled: true, nextAt: Date.now() + every * 60000, lastRun: null });
+                if (p) p.value = '';
+                tasksSave(); renderTasks(); status(ax().taskAdded, 'ok');
+            }
+            function runTask(t) {
+                if (running || !t) return;
+                t.lastRun = Date.now(); t.nextAt = Date.now() + t.every * 60000; tasksSave(); renderTasks();
+                status(ax().scheduled + ' · ' + t.prompt.slice(0, 48), 'warn');
+                send('⏱ ' + t.prompt);
+            }
+            function checkTasks() {
+                if (running || document.hidden) return;
+                var now = Date.now();
+                var due = agentTasks.filter(function (t) { return t && t.enabled && t.nextAt <= now; }).sort(function (a, b) { return a.nextAt - b.nextAt; });
+                if (due.length) runTask(due[0]);
+            }
+            function downloadText(name, text, type) {
+                try {
+                    var a = document.createElement('a');
+                    a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' }));
+                    a.download = name; a.click();
+                    setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) { } }, 2000);
+                } catch (e) { }
+            }
+            function exportChat(fmt) {
+                var msgs = conversation.filter(function (m) { return m && m.role !== 'system'; });
+                if (!msgs.length) { status(ax().chatEmpty, 'warn'); return; }
+                var stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+                if (fmt === 'json') {
+                    var data = msgs.map(function (m) { return { role: m.role, content: m.content, tool_calls: m.tool_calls || undefined, tool_call_id: m.tool_call_id }; });
+                    downloadText('hugin-agent-' + stamp + '.json', JSON.stringify({ app: 'Hugin AI Agent', exportedAt: new Date().toISOString(), messages: data }, null, 2), 'application/json');
+                    return;
+                }
+                var lines = ['# Hugin AI Agent', '', 'Exported: ' + new Date().toISOString(), ''];
+                msgs.forEach(function (m) {
+                    if (m.role === 'user') lines.push('## You', '', String(m.content || ''), '');
+                    else if (m.role === 'assistant') {
+                        lines.push('## Agent', '', String(m.content || ''), '');
+                        (m.tool_calls || []).forEach(function (c) { lines.push('- Tool: `' + ((c.function && c.function.name) || '?') + '` `' + String((c.function && c.function.arguments) || '') + '`'); });
+                        if ((m.tool_calls || []).length) lines.push('');
+                    } else if (m.role === 'tool') {
+                        lines.push('### Tool result', '', '```json', String(m.content || '').slice(0, 8000), '```', '');
+                    }
+                });
+                downloadText('hugin-agent-' + stamp + '.md', lines.join('\n'), 'text/markdown');
             }
             function init() {
                 if (!el('ai-chat')) return;
@@ -29842,9 +29941,26 @@ const UPD_I18N = {
                 if (el('ai-approve')) el('ai-approve').value = c.approve || 'ask';
                 ['ai-model', 'ai-endpoint', 'ai-steps', 'ai-maxtok', 'ai-budget', 'ai-proxy', 'ai-approve'].forEach(function (id) { var e = el(id); if (e) e.addEventListener('change', saveSettings); });
                 loadChat(); renderHistory();
-                if (el('ai-send')) el('ai-send').addEventListener('click', send);
+                tasksLoad(); renderUsage(); renderTasks();
+                if (el('ai-send')) el('ai-send').addEventListener('click', function () { send(); });
                 if (el('ai-stop')) el('ai-stop').addEventListener('click', stop);
                 if (el('ai-clear')) el('ai-clear').addEventListener('click', clear);
+                if (el('ai-export-md')) el('ai-export-md').addEventListener('click', function () { exportChat('md'); });
+                if (el('ai-export-json')) el('ai-export-json').addEventListener('click', function () { exportChat('json'); });
+                if (el('ai-usage-reset')) el('ai-usage-reset').addEventListener('click', function () { usageSave({ in:0, out:0, total:0, runs:0, cost:0 }); renderUsage(); });
+                if (el('ai-task-add')) el('ai-task-add').addEventListener('click', addTask);
+                var tl = el('ai-task-list');
+                if (tl) tl.addEventListener('click', function (e) {
+                    var b = e.target.closest('[data-task-act]'); if (!b) return;
+                    var id = b.getAttribute('data-id');
+                    var t = agentTasks.find(function (x) { return x.id === id; }); if (!t) return;
+                    var act = b.getAttribute('data-task-act');
+                    if (act === 'run') runTask(t);
+                    else if (act === 'toggle') { t.enabled = !t.enabled; if (t.enabled) t.nextAt = Date.now() + t.every * 60000; tasksSave(); renderTasks(); }
+                    else if (act === 'del') { agentTasks = agentTasks.filter(function (x) { return x.id !== id; }); tasksSave(); renderTasks(); }
+                });
+                setInterval(checkTasks, 30000);
+                setTimeout(checkTasks, 8000);
                 var inp = el('ai-input');
                 if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } });
                 applyLang(); setBusy(false);
