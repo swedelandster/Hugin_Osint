@@ -122,7 +122,11 @@
     renderAll();
     var w = document.getElementById('hc-workspace');
     if (w && window.MutationObserver) new MutationObserver(function () { timeline(activeCase()); }).observe(w, { childList: true });
-    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.hc-case-item')) setTimeout(function () { timeline(activeCase()); mergeBody(); }, 60); });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest) return;
+      if (e.target.closest('.hc-case-item')) setTimeout(function () { timeline(activeCase()); mergeBody(); }, 60);
+      else if (e.target.closest('li[data-case-tab]')) setTimeout(renderAll, 120);
+    });
   }
   window.odCaseToolsRender = renderAll;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
