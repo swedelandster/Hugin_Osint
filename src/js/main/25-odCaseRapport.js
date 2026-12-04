@@ -376,6 +376,11 @@
         const OD_CHANGELOG = {
   "da": [
     {
+      "v": "9.519",
+      "date": "2026-12-04",
+      "t": "Mobilvenligt layout med scrollbare faner og 1-kolonne kort; accessibility med skip-link, tastaturnavigation, fokusfælder og reduced motion; PWA/offline-cache via service worker på http(s); dashboard-charts renderes først, når fanen åbnes."
+    },
+    {
       "v": "9.518",
       "date": "2026-12-04",
       "t": "Presets viser nu sidst verificeret og markerer døde motorer; CI validerer alle 581 presets efter motor-tjekket og opdaterer health-kortet."
@@ -384,14 +389,14 @@
       "v": "9.517",
       "date": "2026-12-04",
       "t": "AI-agenten har fået web-fetch (fetch_url), planlagte opgaver, eksport af samtalen som .md/.json og en token-/omkostningsmåler. Agenten har nu 14 værktøjer."
-    },
-    {
-      "v": "9.516",
-      "date": "2026-12-04",
-      "t": "Live-lagene er udvidet med fly (OpenSky via CORS-proxy), London CCTV (TfL JamCams, 889 kameraer) samt tidsvindue 1t/24t/7d, proxy-kontakt og markør-clustering."
     }
   ],
   "en": [
+    {
+      "v": "9.519",
+      "date": "2026-12-04",
+      "t": "Mobile layout with scrollable tabs and single-column cards; accessibility with skip link, keyboard tabs, focus traps and reduced motion; PWA/offline cache via service worker on http(s); dashboard charts render only when the tab opens."
+    },
     {
       "v": "9.518",
       "date": "2026-12-04",
@@ -401,14 +406,14 @@
       "v": "9.517",
       "date": "2026-12-04",
       "t": "The AI agent now has web fetch (fetch_url), scheduled tasks, chat export as .md/.json and a token/cost meter. The agent now has 14 tools."
-    },
-    {
-      "v": "9.516",
-      "date": "2026-12-04",
-      "t": "Live layers expanded with flights (OpenSky via CORS proxy), London CCTV (TfL JamCams, 889 cameras), a 1h/24h/7d time window, proxy toggle and marker clustering."
     }
   ],
   "de": [
+    {
+      "v": "9.519",
+      "date": "2026-12-04",
+      "t": "Mobiles Layout mit scrollbarer Tab-Leiste und einspaltigen Karten; Accessibility mit Skip-Link, Tastatur-Tabs, Fokusfallen und Reduced Motion; PWA/Offline-Cache per Service Worker auf http(s); Dashboard-Charts erst beim Öffnen des Tabs."
+    },
     {
       "v": "9.518",
       "date": "2026-12-04",
@@ -418,14 +423,14 @@
       "v": "9.517",
       "date": "2026-12-04",
       "t": "Der KI-Agent hat jetzt Web-Fetch (fetch_url), geplante Aufgaben, Chat-Export als .md/.json und eine Token-/Kostenanzeige. Der Agent hat nun 14 Werkzeuge."
-    },
-    {
-      "v": "9.516",
-      "date": "2026-12-04",
-      "t": "Live-Layer erweitert: Flüge (OpenSky über CORS-Proxy), London-CCTV (TfL JamCams, 889 Kameras), Zeitfenster 1h/24h/7d, Proxy-Schalter und Marker-Clustering."
     }
   ],
   "es": [
+    {
+      "v": "9.519",
+      "date": "2026-12-04",
+      "t": "Diseño móvil con pestañas desplazables y tarjetas en una columna; accesibilidad con enlace de salto, pestañas por teclado, trampas de foco y movimiento reducido; PWA/caché offline con service worker en http(s); gráficos del panel solo al abrir la pestaña."
+    },
     {
       "v": "9.518",
       "date": "2026-12-04",
@@ -435,14 +440,14 @@
       "v": "9.517",
       "date": "2026-12-04",
       "t": "El agente IA ahora incluye web fetch (fetch_url), tareas programadas, exportación del chat como .md/.json y un medidor de tokens/costes. Ahora tiene 14 herramientas."
-    },
-    {
-      "v": "9.516",
-      "date": "2026-12-04",
-      "t": "Capas en vivo ampliadas con vuelos (OpenSky vía proxy CORS), CCTV de Londres (TfL JamCams, 889 cámaras), ventana de 1h/24h/7d, conmutador de proxy y clustering de marcadores."
     }
   ],
   "zh": [
+    {
+      "v": "9.519",
+      "date": "2026-12-04",
+      "t": "移动端布局支持滚动标签栏和单列卡片；无障碍改进包括跳转链接、键盘标签页、焦点陷阱和减少动态效果；通过 http(s) 提供时支持 PWA/service worker 离线缓存；仪表盘图表仅在打开标签页时渲染。"
+    },
     {
       "v": "9.518",
       "date": "2026-12-04",
@@ -452,14 +457,14 @@
       "v": "9.517",
       "date": "2026-12-04",
       "t": "AI 智能体现已支持网页抓取（fetch_url）、计划任务、对话导出为 .md/.json，以及令牌/费用计。现共有 14 个工具。"
-    },
-    {
-      "v": "9.516",
-      "date": "2026-12-04",
-      "t": "实时图层新增航班（OpenSky，经 CORS 代理）、伦敦 CCTV（TfL JamCams，889 个摄像头）、1 小时/24 小时/7 天时间窗、代理开关和标记聚合。"
     }
   ],
   "ru": [
+    {
+      "v": "9.519",
+      "date": "2026-12-04",
+      "t": "Мобильная версия с прокручиваемыми вкладками и одноколоночными карточками; доступность: skip-link, вкладки с клавиатуры, ловушки фокуса и reduced motion; PWA/офлайн-кэш через service worker на http(s); графики панели создаются при открытии вкладки."
+    },
     {
       "v": "9.518",
       "date": "2026-12-04",
@@ -469,11 +474,6 @@
       "v": "9.517",
       "date": "2026-12-04",
       "t": "У ИИ-агента появились веб-загрузка (fetch_url), задачи по расписанию, экспорт чата в .md/.json и счётчик токенов/затрат. Теперь 14 инструментов."
-    },
-    {
-      "v": "9.516",
-      "date": "2026-12-04",
-      "t": "Живые слои расширены: рейсы (OpenSky через CORS-прокси), CCTV Лондона (TfL JamCams, 889 камер), окно 1ч/24ч/7д, переключатель прокси и кластеризация маркеров."
     }
   ]
 };
