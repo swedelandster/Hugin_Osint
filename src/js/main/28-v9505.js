@@ -58,12 +58,12 @@
             var CFG_KEY = 'hugin_app_lock_cfg_v1';
             var idleTimer = null, activityBound = false, relocking = false;
             var TC = {
-                da: { autoLock:'Auto-lås', off:'Fra', min:'min', lockHidden:'Lås når fanen forlades' },
-                en: { autoLock:'Auto-lock', off:'Off', min:'min', lockHidden:'Lock when the tab is hidden' },
-                de: { autoLock:'Automatisch sperren', off:'Aus', min:'Min.', lockHidden:'Sperren, wenn der Tab verborgen ist' },
-                es: { autoLock:'Bloqueo automático', off:'Desactivado', min:'min', lockHidden:'Bloquear al ocultar la pestaña' },
-                zh: { autoLock:'自动锁定', off:'关闭', min:'分钟', lockHidden:'隐藏标签页时锁定' },
-                ru: { autoLock:'Автоблокировка', off:'Выкл.', min:'мин', lockHidden:'Блокировать при скрытии вкладки' }
+                da: { autoLock:'Auto-lås', off:'Fra', min:'min', lockHidden:'Lås når fanen forlades', rotate:'Skift adgangskode', oldPw:'Nuværende adgangskode', newPw:'Ny adgangskode (min. 8)', rotateBtn:'Skift', rotated:'Adgangskode skiftet.', rotateFail:'Kunne ikke skifte adgangskode.', clipClear:'Ryd udklipsholder efter 60 sek.' },
+                en: { autoLock:'Auto-lock', off:'Off', min:'min', lockHidden:'Lock when the tab is hidden', rotate:'Change password', oldPw:'Current password', newPw:'New password (min. 8)', rotateBtn:'Change', rotated:'Password changed.', rotateFail:'Could not change the password.', clipClear:'Clear clipboard after 60 sec.' },
+                de: { autoLock:'Automatisch sperren', off:'Aus', min:'Min.', lockHidden:'Sperren, wenn der Tab verborgen ist', rotate:'Passwort ändern', oldPw:'Aktuelles Passwort', newPw:'Neues Passwort (min. 8)', rotateBtn:'Ändern', rotated:'Passwort geändert.', rotateFail:'Passwort konnte nicht geändert werden.', clipClear:'Zwischenablage nach 60 Sek. leeren' },
+                es: { autoLock:'Bloqueo automático', off:'Desactivado', min:'min', lockHidden:'Bloquear al ocultar la pestaña', rotate:'Cambiar contraseña', oldPw:'Contraseña actual', newPw:'Nueva contraseña (mín. 8)', rotateBtn:'Cambiar', rotated:'Contraseña cambiada.', rotateFail:'No se pudo cambiar la contraseña.', clipClear:'Borrar el portapapeles tras 60 s' },
+                zh: { autoLock:'自动锁定', off:'关闭', min:'分钟', lockHidden:'隐藏标签页时锁定', rotate:'更改密码', oldPw:'当前密码', newPw:'新密码（至少 8 位）', rotateBtn:'更改', rotated:'密码已更改。', rotateFail:'无法更改密码。', clipClear:'60 秒后清空剪贴板' },
+                ru: { autoLock:'Автоблокировка', off:'Выкл.', min:'мин', lockHidden:'Блокировать при скрытии вкладки', rotate:'Сменить пароль', oldPw:'Текущий пароль', newPw:'Новый пароль (мин. 8)', rotateBtn:'Сменить', rotated:'Пароль изменён.', rotateFail:'Не удалось сменить пароль.', clipClear:'Очищать буфер обмена через 60 с' }
             };
             function tc() { return TC[lang()] || TC.en; }
             function lockCfg() { try { var c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); return { idle: c.idle == null ? 10 : Number(c.idle) || 0, hidden: c.hidden == null ? true : !!c.hidden }; } catch (e) { return { idle: 10, hidden: true }; } }
@@ -119,7 +119,7 @@
                 var env = await odCryptEncryptState(map, pw);
                 var chk = await odCryptDecryptState(env, pw);
                 if (!chk || Object.keys(chk).length !== n) throw new Error('verify');
-                var out = { krypteret: true, at: Date.now(), keys: Object.keys(map), salt: env.salt, iv: env.iv, payload: env.payload };
+                var out = { v: 2, krypteret: true, at: Date.now(), alg: 'AES-GCM', kdf: env.kdf || 'PBKDF2-SHA-256', iter: env.iter || 150000, keys: Object.keys(map), salt: env.salt, iv: env.iv, payload: env.payload };
                 localStorage.setItem(KEY, JSON.stringify(out));
                 var rb = null; try { rb = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
                 if (!rb || rb.payload !== out.payload) throw new Error('store');
@@ -180,6 +180,19 @@
                 pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
                 setTimeout(function () { pw.focus(); }, 60);
             }
+            window.odAppLockRotate = async function (oldPw, newPw) {
+                var v = vault(); if (!v) throw new Error('no-vault');
+                if (!newPw || String(newPw).length < 8) throw new Error('short');
+                var map = await odCryptDecryptState(v, oldPw);
+                if (!map || !Object.keys(map).length) throw new Error('empty');
+                var env = await odCryptEncryptState(map, newPw);
+                var chk = await odCryptDecryptState(env, newPw);
+                if (!chk || Object.keys(chk).length !== Object.keys(map).length) throw new Error('verify');
+                var out = { v: 2, krypteret: true, at: Date.now(), alg: 'AES-GCM', kdf: env.kdf || 'PBKDF2-SHA-256', iter: env.iter || 150000, keys: Object.keys(map), salt: env.salt, iv: env.iv, payload: env.payload };
+                localStorage.setItem(KEY, JSON.stringify(out));
+                if (sessionPass()) setSessionPass(newPw);
+                return true;
+            };
             window.odAppLockShow = showLock;
             window.odAppLockRun = async function () {
                 var t = d();

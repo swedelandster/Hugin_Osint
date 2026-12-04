@@ -81,19 +81,22 @@
         }
         function odB64(u8) { let t = ''; for (let i = 0; i < u8.length; i++) t += String.fromCharCode(u8[i]); return btoa(t); }
         function odB64d(str) { const t = atob(str); const u8 = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u8[i] = t.charCodeAt(i); return u8; }
-        async function odCryptKey(pass, salt) {
+        async function odCryptKey(pass, salt, iter) {
+            const rounds = Math.max(10000, Math.min(1000000, Number(iter) || 150000));
             const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
-            return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 150000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+            return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: rounds, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
         }
         async function odCryptEncryptState(state, pass) {
             const salt = crypto.getRandomValues(new Uint8Array(16));
             const iv = crypto.getRandomValues(new Uint8Array(12));
-            const key = await odCryptKey(pass, salt);
+            const iter = 150000;
+            const key = await odCryptKey(pass, salt, iter);
             const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(state)));
-            return { krypteret: true, salt: odB64(salt), iv: odB64(iv), payload: odB64(new Uint8Array(ct)) };
+            return { v: 2, krypteret: true, alg: 'AES-GCM', kdf: 'PBKDF2-SHA-256', iter: iter, salt: odB64(salt), iv: odB64(iv), payload: odB64(new Uint8Array(ct)) };
         }
         async function odCryptDecryptState(en, pass) {
-            const key = await odCryptKey(pass, odB64d(en.salt));
+            if (en.kdf && en.kdf !== 'PBKDF2-SHA-256') throw new Error('unsupported KDF: ' + en.kdf);
+            const key = await odCryptKey(pass, odB64d(en.salt), en.iter);
             const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: odB64d(en.iv) }, key, odB64d(en.payload));
             return JSON.parse(new TextDecoder().decode(pt));
         }

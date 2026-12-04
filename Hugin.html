@@ -18741,19 +18741,22 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
         }
         function odB64(u8) { let t = ''; for (let i = 0; i < u8.length; i++) t += String.fromCharCode(u8[i]); return btoa(t); }
         function odB64d(str) { const t = atob(str); const u8 = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u8[i] = t.charCodeAt(i); return u8; }
-        async function odCryptKey(pass, salt) {
+        async function odCryptKey(pass, salt, iter) {
+            const rounds = Math.max(10000, Math.min(1000000, Number(iter) || 150000));
             const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
-            return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 150000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+            return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: rounds, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
         }
         async function odCryptEncryptState(state, pass) {
             const salt = crypto.getRandomValues(new Uint8Array(16));
             const iv = crypto.getRandomValues(new Uint8Array(12));
-            const key = await odCryptKey(pass, salt);
+            const iter = 150000;
+            const key = await odCryptKey(pass, salt, iter);
             const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(state)));
-            return { krypteret: true, salt: odB64(salt), iv: odB64(iv), payload: odB64(new Uint8Array(ct)) };
+            return { v: 2, krypteret: true, alg: 'AES-GCM', kdf: 'PBKDF2-SHA-256', iter: iter, salt: odB64(salt), iv: odB64(iv), payload: odB64(new Uint8Array(ct)) };
         }
         async function odCryptDecryptState(en, pass) {
-            const key = await odCryptKey(pass, odB64d(en.salt));
+            if (en.kdf && en.kdf !== 'PBKDF2-SHA-256') throw new Error('unsupported KDF: ' + en.kdf);
+            const key = await odCryptKey(pass, odB64d(en.salt), en.iter);
             const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: odB64d(en.iv) }, key, odB64d(en.payload));
             return JSON.parse(new TextDecoder().decode(pt));
         }
@@ -29209,12 +29212,12 @@ const UPD_I18N = {
             var CFG_KEY = 'hugin_app_lock_cfg_v1';
             var idleTimer = null, activityBound = false, relocking = false;
             var TC = {
-                da: { autoLock:'Auto-lås', off:'Fra', min:'min', lockHidden:'Lås når fanen forlades' },
-                en: { autoLock:'Auto-lock', off:'Off', min:'min', lockHidden:'Lock when the tab is hidden' },
-                de: { autoLock:'Automatisch sperren', off:'Aus', min:'Min.', lockHidden:'Sperren, wenn der Tab verborgen ist' },
-                es: { autoLock:'Bloqueo automático', off:'Desactivado', min:'min', lockHidden:'Bloquear al ocultar la pestaña' },
-                zh: { autoLock:'自动锁定', off:'关闭', min:'分钟', lockHidden:'隐藏标签页时锁定' },
-                ru: { autoLock:'Автоблокировка', off:'Выкл.', min:'мин', lockHidden:'Блокировать при скрытии вкладки' }
+                da: { autoLock:'Auto-lås', off:'Fra', min:'min', lockHidden:'Lås når fanen forlades', rotate:'Skift adgangskode', oldPw:'Nuværende adgangskode', newPw:'Ny adgangskode (min. 8)', rotateBtn:'Skift', rotated:'Adgangskode skiftet.', rotateFail:'Kunne ikke skifte adgangskode.', clipClear:'Ryd udklipsholder efter 60 sek.' },
+                en: { autoLock:'Auto-lock', off:'Off', min:'min', lockHidden:'Lock when the tab is hidden', rotate:'Change password', oldPw:'Current password', newPw:'New password (min. 8)', rotateBtn:'Change', rotated:'Password changed.', rotateFail:'Could not change the password.', clipClear:'Clear clipboard after 60 sec.' },
+                de: { autoLock:'Automatisch sperren', off:'Aus', min:'Min.', lockHidden:'Sperren, wenn der Tab verborgen ist', rotate:'Passwort ändern', oldPw:'Aktuelles Passwort', newPw:'Neues Passwort (min. 8)', rotateBtn:'Ändern', rotated:'Passwort geändert.', rotateFail:'Passwort konnte nicht geändert werden.', clipClear:'Zwischenablage nach 60 Sek. leeren' },
+                es: { autoLock:'Bloqueo automático', off:'Desactivado', min:'min', lockHidden:'Bloquear al ocultar la pestaña', rotate:'Cambiar contraseña', oldPw:'Contraseña actual', newPw:'Nueva contraseña (mín. 8)', rotateBtn:'Cambiar', rotated:'Contraseña cambiada.', rotateFail:'No se pudo cambiar la contraseña.', clipClear:'Borrar el portapapeles tras 60 s' },
+                zh: { autoLock:'自动锁定', off:'关闭', min:'分钟', lockHidden:'隐藏标签页时锁定', rotate:'更改密码', oldPw:'当前密码', newPw:'新密码（至少 8 位）', rotateBtn:'更改', rotated:'密码已更改。', rotateFail:'无法更改密码。', clipClear:'60 秒后清空剪贴板' },
+                ru: { autoLock:'Автоблокировка', off:'Выкл.', min:'мин', lockHidden:'Блокировать при скрытии вкладки', rotate:'Сменить пароль', oldPw:'Текущий пароль', newPw:'Новый пароль (мин. 8)', rotateBtn:'Сменить', rotated:'Пароль изменён.', rotateFail:'Не удалось сменить пароль.', clipClear:'Очищать буфер обмена через 60 с' }
             };
             function tc() { return TC[lang()] || TC.en; }
             function lockCfg() { try { var c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); return { idle: c.idle == null ? 10 : Number(c.idle) || 0, hidden: c.hidden == null ? true : !!c.hidden }; } catch (e) { return { idle: 10, hidden: true }; } }
@@ -29270,7 +29273,7 @@ const UPD_I18N = {
                 var env = await odCryptEncryptState(map, pw);
                 var chk = await odCryptDecryptState(env, pw);
                 if (!chk || Object.keys(chk).length !== n) throw new Error('verify');
-                var out = { krypteret: true, at: Date.now(), keys: Object.keys(map), salt: env.salt, iv: env.iv, payload: env.payload };
+                var out = { v: 2, krypteret: true, at: Date.now(), alg: 'AES-GCM', kdf: env.kdf || 'PBKDF2-SHA-256', iter: env.iter || 150000, keys: Object.keys(map), salt: env.salt, iv: env.iv, payload: env.payload };
                 localStorage.setItem(KEY, JSON.stringify(out));
                 var rb = null; try { rb = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
                 if (!rb || rb.payload !== out.payload) throw new Error('store');
@@ -29331,6 +29334,19 @@ const UPD_I18N = {
                 pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
                 setTimeout(function () { pw.focus(); }, 60);
             }
+            window.odAppLockRotate = async function (oldPw, newPw) {
+                var v = vault(); if (!v) throw new Error('no-vault');
+                if (!newPw || String(newPw).length < 8) throw new Error('short');
+                var map = await odCryptDecryptState(v, oldPw);
+                if (!map || !Object.keys(map).length) throw new Error('empty');
+                var env = await odCryptEncryptState(map, newPw);
+                var chk = await odCryptDecryptState(env, newPw);
+                if (!chk || Object.keys(chk).length !== Object.keys(map).length) throw new Error('verify');
+                var out = { v: 2, krypteret: true, at: Date.now(), alg: 'AES-GCM', kdf: env.kdf || 'PBKDF2-SHA-256', iter: env.iter || 150000, keys: Object.keys(map), salt: env.salt, iv: env.iv, payload: env.payload };
+                localStorage.setItem(KEY, JSON.stringify(out));
+                if (sessionPass()) setSessionPass(newPw);
+                return true;
+            };
             window.odAppLockShow = showLock;
             window.odAppLockRun = async function () {
                 var t = d();
