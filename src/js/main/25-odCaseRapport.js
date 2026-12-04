@@ -376,6 +376,11 @@
         const OD_CHANGELOG = {
   "da": [
     {
+      "v": "9.514",
+      "date": "2026-12-04",
+      "t": "Hash Generator er flyttet nederst i Hurtige Værktøjer, så tekstværktøjerne står samlet og RegEx/Unix-layoutet forbliver stabilt."
+    },
+    {
       "v": "9.513",
       "date": "2026-12-04",
       "t": "Regex/Filter-blokken i Hurtige Værktøjer bliver ikke længere skubbet ned, når Unix Timestamp åbnes – de to blokke deler nu række på tværs af layoutet."
@@ -384,14 +389,14 @@
       "v": "9.512",
       "date": "2026-12-04",
       "t": "Geo-fanen har fået live OSINT-lag: jordskælv (USGS), naturbrande og ekstremvejr (NASA EONET), konfliktzoner samt et OSIRIS-kort, der åbner det fulde dashboard. Lagene kan auto-opdatere og eksporteres som GeoJSON."
-    },
-    {
-      "v": "9.511",
-      "date": "2026-12-04",
-      "t": "Dokumentationen er opdateret og dækker nu alle funktioner: 581 presets i 43 kategorier, 155 motorer med API/URL/LINK-badges, AI-agentens streaming og token-budget, app-lås, fuld backup og krypteret eksport."
     }
   ],
   "en": [
+    {
+      "v": "9.514",
+      "date": "2026-12-04",
+      "t": "Hash Generator moved to the bottom of Quick Tools, keeping the text tools together and the RegEx/Unix layout stable."
+    },
     {
       "v": "9.513",
       "date": "2026-12-04",
@@ -401,14 +406,14 @@
       "v": "9.512",
       "date": "2026-12-04",
       "t": "The Geo tab now has live OSINT layers: earthquakes (USGS), wildfires and severe weather (NASA EONET), conflict zones, and an OSIRIS card that opens the full dashboard. Layers auto-refresh and export as GeoJSON."
-    },
-    {
-      "v": "9.511",
-      "date": "2026-12-04",
-      "t": "Documentation updated to cover every feature: 581 presets across 43 categories, 155 engines with API/URL/LINK badges, AI-agent streaming and token budget, app lock, full backup and encrypted export."
     }
   ],
   "de": [
+    {
+      "v": "9.514",
+      "date": "2026-12-04",
+      "t": "Der Hash-Generator ist ans Ende der Schnellwerkzeuge verschoben – die Textwerkzeuge bleiben zusammen und das RegEx-/Unix-Layout stabil."
+    },
     {
       "v": "9.513",
       "date": "2026-12-04",
@@ -418,14 +423,14 @@
       "v": "9.512",
       "date": "2026-12-04",
       "t": "Der Geo-Tab hat jetzt Live-OSINT-Layer: Erdbeben (USGS), Waldbrände und Unwetter (NASA EONET), Konfliktzonen sowie eine OSIRIS-Karte, die das vollständige Dashboard öffnet. Layer aktualisieren automatisch und exportieren als GeoJSON."
-    },
-    {
-      "v": "9.511",
-      "date": "2026-12-04",
-      "t": "Dokumentation aktualisiert und deckt jetzt alle Funktionen ab: 581 Presets in 43 Kategorien, 155 Motoren mit API/URL/LINK-Badges, KI-Agent-Streaming und Token-Budget, App-Sperre, vollständiges Backup und verschlüsselter Export."
     }
   ],
   "es": [
+    {
+      "v": "9.514",
+      "date": "2026-12-04",
+      "t": "Hash Generator se ha movido al final de Herramientas rápidas, manteniendo juntas las herramientas de texto y estable el diseño RegEx/Unix."
+    },
     {
       "v": "9.513",
       "date": "2026-12-04",
@@ -435,14 +440,14 @@
       "v": "9.512",
       "date": "2026-12-04",
       "t": "La pestaña Geo incluye capas OSINT en vivo: terremotos (USGS), incendios y clima extremo (NASA EONET), zonas de conflicto y una tarjeta OSIRIS que abre el panel completo. Las capas se actualizan solas y exportan a GeoJSON."
-    },
-    {
-      "v": "9.511",
-      "date": "2026-12-04",
-      "t": "Documentación actualizada para cubrir todas las funciones: 581 presets en 43 categorías, 155 motores con insignias API/URL/LINK, streaming y presupuesto de tokens del agente, bloqueo, copia completa y exportación cifrada."
     }
   ],
   "zh": [
+    {
+      "v": "9.514",
+      "date": "2026-12-04",
+      "t": "Hash Generator 已移至快速工具底部，使文本工具集中排列，并保持 RegEx/Unix 布局稳定。"
+    },
     {
       "v": "9.513",
       "date": "2026-12-04",
@@ -452,14 +457,14 @@
       "v": "9.512",
       "date": "2026-12-04",
       "t": "地理标签页新增实时 OSINT 图层：地震（USGS）、野火与极端天气（NASA EONET）、冲突区域，以及可打开完整仪表盘的 OSIRIS 卡片。图层可自动刷新并导出为 GeoJSON。"
-    },
-    {
-      "v": "9.511",
-      "date": "2026-12-04",
-      "t": "文档已更新并覆盖所有功能：43 个类别中的 581 个预设、155 个带 API/URL/LINK 徽章的引擎、AI 智能体流式输出与令牌预算、应用锁、完整备份和加密导出。"
     }
   ],
   "ru": [
+    {
+      "v": "9.514",
+      "date": "2026-12-04",
+      "t": "Генератор хэшей перенесён в конец быстрых инструментов — текстовые инструменты собраны вместе, а раскладка RegEx/Unix остаётся стабильной."
+    },
     {
       "v": "9.513",
       "date": "2026-12-04",
@@ -469,11 +474,6 @@
       "v": "9.512",
       "date": "2026-12-04",
       "t": "Во вкладке «Гео» появились живые слои OSINT: землетрясения (USGS), пожары и экстремальная погода (NASA EONET), зоны конфликтов и карточка OSIRIS с полной панелью. Слои обновляются автоматически и экспортируются в GeoJSON."
-    },
-    {
-      "v": "9.511",
-      "date": "2026-12-04",
-      "t": "Документация обновлена и охватывает все функции: 581 пресет в 43 категориях, 155 движков с бейджами API/URL/LINK, стриминг и бюджет токенов ИИ-агента, блокировка, полная резервная копия и зашифрованный экспорт."
     }
   ]
 };

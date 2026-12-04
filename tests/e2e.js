@@ -487,11 +487,14 @@ const pass = (m) => console.log('ok    ' + m);
       unix.open = true;
       await new Promise((r) => setTimeout(r, 900));
       const after = re.getBoundingClientRect().top + window.scrollY;
+      const hash = cards.find((c) => /Hash Generator/i.test(c.textContent || ''));
+      const hashTop = hash ? hash.getBoundingClientRect().top + window.scrollY : null;
       unix.open = false;
-      return { before, after, delta: Math.abs(after - before) };
+      return { before, after, delta: Math.abs(after - before), hashTop };
     });
     if (!qt.skip && qt.delta > 2) fail('RegEx / Filter moves when Unix Timestamp opens: ' + JSON.stringify(qt));
-    else if (!qt.skip) pass('Quick Tools: RegEx / Filter stays put when Unix opens');
+    else if (!qt.skip && qt.hashTop != null && qt.hashTop < qt.after - 2) fail('Hash Generator is not at the bottom: ' + JSON.stringify(qt));
+    else if (!qt.skip) pass('Quick Tools: RegEx stays put and Hash Generator is at the bottom');
 
     /* 6. Mobile viewport keeps the loader inside the frame. */
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
