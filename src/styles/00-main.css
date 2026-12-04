@@ -1585,3 +1585,24 @@ body.light-theme .od-pf-risk.high{color:#b91c1c}
 .od-backup-ui h4{margin:0 0 6px;font-size:13px;color:var(--accent)}
 .od-backup-row{display:flex;gap:8px;flex-wrap:wrap}
 .od-backup-hint{font-size:11.5px;color:var(--text-muted);margin:6px 0 0}
+
+/* v9.512: live OSINT layers + OSIRIS launcher */
+#od-live-card .od-live-intro{margin:4px 0 12px;font-size:12.5px;color:var(--text-muted,#94a3b8)}
+.od-live-block{border:1px solid rgba(34,211,238,.22);background:rgba(8,24,34,.45);border-radius:8px;padding:10px 12px;margin:10px 0}
+.od-live-h{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent,#22d3ee);font-weight:600;margin:4px 0 6px}
+.od-live-block p{margin:4px 0;font-size:12px;color:var(--text-muted,#94a3b8);line-height:1.45}
+.od-live-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.od-live-row input{flex:1 1 260px;min-width:200px}
+.od-live-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px;margin:8px 0 4px}
+.od-live-btn{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid rgba(148,163,184,.3);border-radius:6px;background:rgba(2,10,16,.55);color:var(--text,#e2e8f0);font-size:12.5px;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.od-live-btn:hover{border-color:rgba(34,211,238,.6)}
+.od-live-btn.on{border-color:#22d3ee;background:rgba(34,211,238,.13);box-shadow:0 0 14px rgba(34,211,238,.18)}
+.od-live-dot{width:8px;height:8px;border-radius:50%;background:#64748b;box-shadow:0 0 8px rgba(100,116,139,.6);flex:0 0 auto}
+.od-live-btn.on .od-live-dot{background:#22d3ee;box-shadow:0 0 10px rgba(34,211,238,.9)}
+.od-live-n{margin-left:auto;font-variant-numeric:tabular-nums;font-size:11px;color:var(--text-muted,#94a3b8);border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:1px 7px;min-width:24px;text-align:center}
+.od-live-btn.on .od-live-n{color:#22d3ee;border-color:rgba(34,211,238,.45)}
+.od-live-auto{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted,#94a3b8)}
+.od-live-status{font-size:12px;color:var(--text-muted,#94a3b8);margin:8px 0;min-height:16px}
+.od-live-status.err{color:#f87171}
+.od-live-note{font-size:11px;color:var(--text-muted,#64748b);line-height:1.45;margin:6px 0 0}
+.od-live-actions{margin-top:6px}

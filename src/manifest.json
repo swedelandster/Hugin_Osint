@@ -188,7 +188,8 @@
       "js/main/27-skiftSprog.js",
       "js/main/28-v9505.js",
       "js/main/29-v9509.js",
-      "js/main/33-engineHealth.js"
+      "js/main/33-engineHealth.js",
+      "js/main/34-liveOsint.js"
     ]
   },
   {
