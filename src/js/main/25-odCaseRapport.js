@@ -376,6 +376,11 @@
         const OD_CHANGELOG = {
   "da": [
     {
+      "v": "9.513",
+      "date": "2026-12-04",
+      "t": "Regex/Filter-blokken i Hurtige Værktøjer bliver ikke længere skubbet ned, når Unix Timestamp åbnes – de to blokke deler nu række på tværs af layoutet."
+    },
+    {
       "v": "9.512",
       "date": "2026-12-04",
       "t": "Geo-fanen har fået live OSINT-lag: jordskælv (USGS), naturbrande og ekstremvejr (NASA EONET), konfliktzoner samt et OSIRIS-kort, der åbner det fulde dashboard. Lagene kan auto-opdatere og eksporteres som GeoJSON."
@@ -384,14 +389,14 @@
       "v": "9.511",
       "date": "2026-12-04",
       "t": "Dokumentationen er opdateret og dækker nu alle funktioner: 581 presets i 43 kategorier, 155 motorer med API/URL/LINK-badges, AI-agentens streaming og token-budget, app-lås, fuld backup og krypteret eksport."
-    },
-    {
-      "v": "9.510",
-      "date": "2026-12-04",
-      "t": "AI-agenten streamer svar, gemmer samtalen (krypteret med app-låsen), har token-budget og prøver automatisk igen ved 429/timeout. App-lås: standard 10 min og lås ved skjult fane. CI-tjek markerer døde kilder."
     }
   ],
   "en": [
+    {
+      "v": "9.513",
+      "date": "2026-12-04",
+      "t": "The RegEx / Filter block in Quick Tools no longer jumps down when Unix Timestamp is opened – the two blocks now share a row."
+    },
     {
       "v": "9.512",
       "date": "2026-12-04",
@@ -401,14 +406,14 @@
       "v": "9.511",
       "date": "2026-12-04",
       "t": "Documentation updated to cover every feature: 581 presets across 43 categories, 155 engines with API/URL/LINK badges, AI-agent streaming and token budget, app lock, full backup and encrypted export."
-    },
-    {
-      "v": "9.510",
-      "date": "2026-12-04",
-      "t": "The AI agent streams replies, persists the chat (encrypted with the app lock), enforces a token budget and retries on 429/timeout. App lock defaults to 10 min and lock-on-hide. CI checks mark dead engine sources."
     }
   ],
   "de": [
+    {
+      "v": "9.513",
+      "date": "2026-12-04",
+      "t": "Der RegEx-/Filter-Block in den Schnellwerkzeugen springt nicht mehr nach unten, wenn Unix Timestamp geöffnet wird – beide Blöcke teilen sich jetzt eine Zeile."
+    },
     {
       "v": "9.512",
       "date": "2026-12-04",
@@ -418,14 +423,14 @@
       "v": "9.511",
       "date": "2026-12-04",
       "t": "Dokumentation aktualisiert und deckt jetzt alle Funktionen ab: 581 Presets in 43 Kategorien, 155 Motoren mit API/URL/LINK-Badges, KI-Agent-Streaming und Token-Budget, App-Sperre, vollständiges Backup und verschlüsselter Export."
-    },
-    {
-      "v": "9.510",
-      "date": "2026-12-04",
-      "t": "Der KI-Agent streamt Antworten, speichert den Chat (mit der App-Sperre verschlüsselt), hat ein Token-Budget und wiederholt bei 429/Timeout. App-Sperre: Standard 10 Min. und Sperren beim Ausblenden. CI prüft Motoren und markiert tote Quellen."
     }
   ],
   "es": [
+    {
+      "v": "9.513",
+      "date": "2026-12-04",
+      "t": "El bloque RegEx / Filter de Herramientas rápidas ya no baja al abrir Unix Timestamp: ambos bloques comparten fila."
+    },
     {
       "v": "9.512",
       "date": "2026-12-04",
@@ -435,14 +440,14 @@
       "v": "9.511",
       "date": "2026-12-04",
       "t": "Documentación actualizada para cubrir todas las funciones: 581 presets en 43 categorías, 155 motores con insignias API/URL/LINK, streaming y presupuesto de tokens del agente, bloqueo, copia completa y exportación cifrada."
-    },
-    {
-      "v": "9.510",
-      "date": "2026-12-04",
-      "t": "El agente IA transmite respuestas en streaming, guarda el chat (cifrado con el bloqueo), aplica un presupuesto de tokens y reintenta ante 429/timeout. Bloqueo: 10 min por defecto y al ocultar la pestaña. La CI marca fuentes muertas."
     }
   ],
   "zh": [
+    {
+      "v": "9.513",
+      "date": "2026-12-04",
+      "t": "打开 Unix Timestamp 时，快速工具中的 RegEx / Filter 区块不再下移——两个区块现在位于同一行。"
+    },
     {
       "v": "9.512",
       "date": "2026-12-04",
@@ -452,14 +457,14 @@
       "v": "9.511",
       "date": "2026-12-04",
       "t": "文档已更新并覆盖所有功能：43 个类别中的 581 个预设、155 个带 API/URL/LINK 徽章的引擎、AI 智能体流式输出与令牌预算、应用锁、完整备份和加密导出。"
-    },
-    {
-      "v": "9.510",
-      "date": "2026-12-04",
-      "t": "AI 智能体现在流式输出、保存对话（由应用锁加密）、限制令牌预算，并在 429/超时时自动重试。应用锁默认 10 分钟并在标签页隐藏时锁定。CI 检查会标记失效的引擎来源。"
     }
   ],
   "ru": [
+    {
+      "v": "9.513",
+      "date": "2026-12-04",
+      "t": "Блок RegEx / Filter в быстрых инструментах больше не сдвигается вниз при открытии Unix Timestamp — теперь они находятся в одной строке."
+    },
     {
       "v": "9.512",
       "date": "2026-12-04",
@@ -469,11 +474,6 @@
       "v": "9.511",
       "date": "2026-12-04",
       "t": "Документация обновлена и охватывает все функции: 581 пресет в 43 категориях, 155 движков с бейджами API/URL/LINK, стриминг и бюджет токенов ИИ-агента, блокировка, полная резервная копия и зашифрованный экспорт."
-    },
-    {
-      "v": "9.510",
-      "date": "2026-12-04",
-      "t": "ИИ-агент теперь стримит ответы, сохраняет чат (шифруется блокировкой), ограничивает бюджет токенов и повторяет запрос при 429/таймауте. Блокировка: 10 мин по умолчанию и при скрытии вкладки. CI отмечает мёртвые источники."
     }
   ]
 };

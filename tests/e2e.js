@@ -473,6 +473,26 @@ const pass = (m) => console.log('ok    ' + m);
     else if (!pdf.sha || !pdf.custody) fail('PDF report missing manifest or custody: ' + JSON.stringify(pdf));
     else pass('PDF report builds (' + pdf.len + ' bytes, manifest + custody present)');
 
+    /* 5d. Quick Tools: opening Unix Timestamp must not move RegEx / Filter. */
+    const qt = await page.evaluate(async () => {
+      const tools = document.querySelector('li[data-key="tab-tools"]');
+      if (!tools) return { skip: true };
+      tools.click();
+      await new Promise((r) => setTimeout(r, 400));
+      const cards = Array.from(document.querySelectorAll('#tools-tab .card'));
+      const unix = cards.find((c) => /Unix Timestamp/i.test(c.textContent || ''));
+      const re = cards.find((c) => /RegEx \/ Filter/i.test(c.textContent || ''));
+      if (!unix || !re) return { skip: true };
+      const before = re.getBoundingClientRect().top;
+      unix.open = true;
+      await new Promise((r) => setTimeout(r, 350));
+      const after = re.getBoundingClientRect().top;
+      unix.open = false;
+      return { before, after, delta: Math.abs(after - before) };
+    });
+    if (!qt.skip && qt.delta > 2) fail('RegEx / Filter moves when Unix Timestamp opens: ' + JSON.stringify(qt));
+    else if (!qt.skip) pass('Quick Tools: RegEx / Filter stays put when Unix opens');
+
     /* 6. Mobile viewport keeps the loader inside the frame. */
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await mobile.goto('http://127.0.0.1:' + PORT + '/Hugin.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
