@@ -11648,6 +11648,11 @@ body.light-theme .od-pf-risk.high{color:#b91c1c}
 .od-applock-cfg select{font-size:12px;padding:4px 6px}
 .od-applock-chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .od-lock-note{font-size:11.5px;color:#fbbf24;margin:-4px 0 10px}
+
+.od-backup-ui{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.od-backup-ui h4{margin:0 0 6px;font-size:13px;color:var(--accent)}
+.od-backup-row{display:flex;gap:8px;flex-wrap:wrap}
+.od-backup-hint{font-size:11.5px;color:var(--text-muted);margin:6px 0 0}
 </style>
  <meta name="theme-color" content="#04070d">
  <!-- v9.476: Inter + JetBrains Mono inlinet (latin + cyrillic, SIL OFL) – ingen Google Fonts-kald -->
@@ -14156,6 +14161,7 @@ html,body{background-color:var(--sk-bg)!important;color:var(--sk-text)!important
  <span id="od-keys-status" style="font-size:12px;color:var(--text-muted);"></span>
  </div>
  <div id="od-applock-cfg" class="od-applock-cfg"></div>
+ <div id="od-backup-ui" class="od-backup-ui"></div>
  <div class="grid-2" style="margin-top: 10px;">
  <select id="api-provider-select">
  <option value="github" data-key="api-opt-github">GitHub Code Search API</option>
@@ -28481,6 +28487,7 @@ function odMD5(str) {
             tryStep('odAgentTranslate', function(){ if(typeof window.odAgentTranslate==='function') window.odAgentTranslate(); });
             tryStep('odBootHudTranslate', function(){ if(typeof window.odBootHudTranslate==='function') window.odBootHudTranslate(); });
             tryStep('odAppLockRenderCfg', function(){ if(typeof window.odAppLockRenderCfg==='function') window.odAppLockRenderCfg(); });
+            tryStep('odBackupRender', function(){ if(typeof window.odBackupRender==='function') window.odBackupRender(); });
             /* v9.207: versions-register-status foelger sproget (cache gen-anvendes uden nye kald) */
             tryStep('odVerReapply', function(){ var c = null; try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e2) {} if (c) verRegApply(c); });
             const output = document.getElementById('dork-output');
@@ -29499,6 +29506,46 @@ const UPD_I18N = {
             window.odAgentIsRunning = function () { return !!running; };
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });
             else setTimeout(init, 0);
+        })();
+        /* v9.509: synlig fuld backup & gendannelse */
+        (function () {
+            'use strict';
+            var T = {
+                da: { title: 'Fuld backup & gendannelse', backup: 'Download fuld backup', restore: 'Gendan backup', hint: 'Backup indeholder alle data i browseren. Du kan vælge kryptering ved download. Gendannelse overskriver alle nuværende data.', warn: 'Gendannelse overskriver alle nuværende data. Fortsæt?', empty: 'Backup-funktionen er ikke tilgængelig.' },
+                en: { title: 'Full backup & restore', backup: 'Download full backup', restore: 'Restore backup', hint: 'The backup contains all browser data. You can choose encryption when downloading. Restoring overwrites all current data.', warn: 'Restoring overwrites all current data. Continue?', empty: 'Backup function is not available.' },
+                de: { title: 'Vollständige Sicherung & Wiederherstellung', backup: 'Vollständige Sicherung herunterladen', restore: 'Sicherung wiederherstellen', hint: 'Die Sicherung enthält alle Browserdaten. Beim Herunterladen kann Verschlüsselung gewählt werden. Wiederherstellen überschreibt alle aktuellen Daten.', warn: 'Wiederherstellen überschreibt alle aktuellen Daten. Fortfahren?', empty: 'Sicherungsfunktion nicht verfügbar.' },
+                es: { title: 'Copia completa y restauración', backup: 'Descargar copia completa', restore: 'Restaurar copia', hint: 'La copia contiene todos los datos del navegador. Puedes elegir cifrado al descargar. Restaurar sobrescribe todos los datos actuales.', warn: 'Restaurar sobrescribe todos los datos actuales. ¿Continuar?', empty: 'La función de copia no está disponible.' },
+                zh: { title: '完整备份与恢复', backup: '下载完整备份', restore: '恢复备份', hint: '备份包含浏览器中的所有数据。下载时可选择加密。恢复将覆盖所有当前数据。', warn: '恢复将覆盖所有当前数据。是否继续？', empty: '备份功能不可用。' },
+                ru: { title: 'Полная резервная копия и восстановление', backup: 'Скачать полную копию', restore: 'Восстановить копию', hint: 'Копия содержит все данные браузера. При скачивании можно выбрать шифрование. Восстановление перезапишет все текущие данные.', warn: 'Восстановление перезапишет все текущие данные. Продолжить?', empty: 'Функция резервного копирования недоступна.' }
+            };
+            function lang() { try { var s = odLsGet('dork_engine_lang'); if (s) return s; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'da'; }
+            function t() { return T[lang()] || T.en; }
+            function render() {
+                var box = document.getElementById('od-backup-ui'); if (!box) return;
+                var d = t();
+                box.innerHTML = '<h4>' + d.title + '</h4>' +
+                    '<div class="od-backup-row"><button type="button" class="btn btn-sm btn-secondary" id="od-bak-full">' + d.backup + '</button>' +
+                    '<button type="button" class="btn btn-sm btn-secondary" id="od-bak-restore">' + d.restore + '</button>' +
+                    '<input type="file" id="od-bak-file" accept=".json,application/json" hidden></div>' +
+                    '<p class="od-backup-hint">' + d.hint + '</p>';
+                var full = document.getElementById('od-bak-full');
+                if (full) full.addEventListener('click', function () {
+                    if (typeof window.odFullBackup === 'function') window.odFullBackup();
+                    else if (window.odToast) odToast(d.empty, 'err');
+                });
+                var btn = document.getElementById('od-bak-restore');
+                var file = document.getElementById('od-bak-file');
+                if (btn && file) btn.addEventListener('click', function () {
+                    if (!window.confirm(d.warn)) return;
+                    file.click();
+                });
+                if (file) file.addEventListener('change', function () {
+                    if (typeof window.odFullRestore === 'function') window.odFullRestore(this);
+                });
+            }
+            window.odBackupRender = render;
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(render, 0); });
+            else setTimeout(render, 0);
         })();
 </script>
 <script id="hugin-ext-v9231">

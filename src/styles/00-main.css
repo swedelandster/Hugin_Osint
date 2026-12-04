@@ -1580,3 +1580,8 @@ body.light-theme .od-pf-risk.high{color:#b91c1c}
 .od-applock-cfg select{font-size:12px;padding:4px 6px}
 .od-applock-chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .od-lock-note{font-size:11.5px;color:#fbbf24;margin:-4px 0 10px}
+
+.od-backup-ui{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.od-backup-ui h4{margin:0 0 6px;font-size:13px;color:var(--accent)}
+.od-backup-row{display:flex;gap:8px;flex-wrap:wrap}
+.od-backup-hint{font-size:11.5px;color:var(--text-muted);margin:6px 0 0}
