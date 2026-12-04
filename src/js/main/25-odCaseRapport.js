@@ -376,6 +376,11 @@
         const OD_CHANGELOG = {
   "da": [
     {
+      "v": "9.521",
+      "date": "2026-12-04",
+      "t": "Live-lagene har fået ISS og California-CCTV samt gem/indlæs pr. sag; app-låsen understøtter nøglerotation og KDF-metadata, og udklipsholderen kan ryddes automatisk; agenten har fået prompt-bibliotek, dagligt token-loft og notifikation/webhook ved planlagte opgaver."
+    },
+    {
       "v": "9.520",
       "date": "2026-12-04",
       "t": "Sagsfanen har fået en kronologisk tidslinje og sagsfletning med dubletfjernelse; graffanen kan auto-udtrække emails, IP’er, domæner, handles, krypto, hashes og personer fra sager og tilføje dem med ét klik."
@@ -384,14 +389,14 @@
       "v": "9.519",
       "date": "2026-12-04",
       "t": "Mobilvenligt layout med scrollbare faner og 1-kolonne kort; accessibility med skip-link, tastaturnavigation, fokusfælder og reduced motion; PWA/offline-cache via service worker på http(s); dashboard-charts renderes først, når fanen åbnes."
-    },
-    {
-      "v": "9.518",
-      "date": "2026-12-04",
-      "t": "Presets viser nu sidst verificeret og markerer døde motorer; CI validerer alle 581 presets efter motor-tjekket og opdaterer health-kortet."
     }
   ],
   "en": [
+    {
+      "v": "9.521",
+      "date": "2026-12-04",
+      "t": "Live layers gained the ISS and California CCTV plus per-case save/load; app lock supports key rotation and KDF metadata, and the clipboard can auto-clear; the agent gained a prompt library, daily token cap and task notification/webhook."
+    },
     {
       "v": "9.520",
       "date": "2026-12-04",
@@ -401,14 +406,14 @@
       "v": "9.519",
       "date": "2026-12-04",
       "t": "Mobile layout with scrollable tabs and single-column cards; accessibility with skip link, keyboard tabs, focus traps and reduced motion; PWA/offline cache via service worker on http(s); dashboard charts render only when the tab opens."
-    },
-    {
-      "v": "9.518",
-      "date": "2026-12-04",
-      "t": "Presets now show last verified and mark dead engines; CI validates all 581 presets after the engine check and refreshes the health map."
     }
   ],
   "de": [
+    {
+      "v": "9.521",
+      "date": "2026-12-04",
+      "t": "Live-Layer um ISS und Kalifornien-CCTV sowie Speichern/Laden pro Fall erweitert; die App-Sperre unterstützt Schlüsselrotation und KDF-Metadaten, die Zwischenablage kann automatisch geleert werden; der Agent hat Prompt-Bibliothek, Tageslimit und Aufgaben-Webhook erhalten."
+    },
     {
       "v": "9.520",
       "date": "2026-12-04",
@@ -418,14 +423,14 @@
       "v": "9.519",
       "date": "2026-12-04",
       "t": "Mobiles Layout mit scrollbarer Tab-Leiste und einspaltigen Karten; Accessibility mit Skip-Link, Tastatur-Tabs, Fokusfallen und Reduced Motion; PWA/Offline-Cache per Service Worker auf http(s); Dashboard-Charts erst beim Öffnen des Tabs."
-    },
-    {
-      "v": "9.518",
-      "date": "2026-12-04",
-      "t": "Presets zeigen jetzt „zuletzt verifiziert“ und markieren tote Engines; CI prüft alle 581 Presets nach dem Motor-Check und aktualisiert die Health-Map."
     }
   ],
   "es": [
+    {
+      "v": "9.521",
+      "date": "2026-12-04",
+      "t": "Las capas en vivo incluyen la ISS y CCTV de California, con guardado/carga por caso; el bloqueo admite rotación de claves y metadatos KDF, y el portapapeles puede borrarse solo; el agente añade biblioteca de prompts, límite diario y webhook de tareas."
+    },
     {
       "v": "9.520",
       "date": "2026-12-04",
@@ -435,14 +440,14 @@
       "v": "9.519",
       "date": "2026-12-04",
       "t": "Diseño móvil con pestañas desplazables y tarjetas en una columna; accesibilidad con enlace de salto, pestañas por teclado, trampas de foco y movimiento reducido; PWA/caché offline con service worker en http(s); gráficos del panel solo al abrir la pestaña."
-    },
-    {
-      "v": "9.518",
-      "date": "2026-12-04",
-      "t": "Los presets muestran la última verificación y marcan motores caídos; la CI valida los 581 presets tras el chequeo de motores y actualiza el mapa de salud."
     }
   ],
   "zh": [
+    {
+      "v": "9.521",
+      "date": "2026-12-04",
+      "t": "实时图层新增 ISS 和加州 CCTV，并支持按案件保存/加载；应用锁支持密钥轮换和 KDF 元数据，剪贴板可自动清空；智能体新增提示词库、每日令牌上限和任务 Webhook。"
+    },
     {
       "v": "9.520",
       "date": "2026-12-04",
@@ -452,14 +457,14 @@
       "v": "9.519",
       "date": "2026-12-04",
       "t": "移动端布局支持滚动标签栏和单列卡片；无障碍改进包括跳转链接、键盘标签页、焦点陷阱和减少动态效果；通过 http(s) 提供时支持 PWA/service worker 离线缓存；仪表盘图表仅在打开标签页时渲染。"
-    },
-    {
-      "v": "9.518",
-      "date": "2026-12-04",
-      "t": "预设现在显示最后验证时间并标记失效引擎；CI 在引擎检查后验证全部 581 个预设并刷新健康数据。"
     }
   ],
   "ru": [
+    {
+      "v": "9.521",
+      "date": "2026-12-04",
+      "t": "В живые слои добавлены МКС и CCTV Калифорнии, сохранение/загрузка по делу; блокировка поддерживает смену ключа и метаданные KDF, буфер можно очищать автоматически; у агента появились библиотека промптов, дневной лимит и webhook задач."
+    },
     {
       "v": "9.520",
       "date": "2026-12-04",
@@ -469,11 +474,6 @@
       "v": "9.519",
       "date": "2026-12-04",
       "t": "Мобильная версия с прокручиваемыми вкладками и одноколоночными карточками; доступность: skip-link, вкладки с клавиатуры, ловушки фокуса и reduced motion; PWA/офлайн-кэш через service worker на http(s); графики панели создаются при открытии вкладки."
-    },
-    {
-      "v": "9.518",
-      "date": "2026-12-04",
-      "t": "Пресеты показывают дату последней проверки и отмечают недоступные движки; CI проверяет все 581 пресета после проверки движков и обновляет карту состояния."
     }
   ]
 };
