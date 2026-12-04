@@ -4,9 +4,12 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
-const TXT = path.join(ROOT, 'Hugin_features.txt');
-const OUT = path.join(ROOT, 'Hugin_features_v9.523.pdf');
-const STABLE = path.join(ROOT, 'Hugin_features.pdf');
+const ARGS = process.argv.slice(2);
+const EN = ARGS.includes('--en');
+const POS = ARGS.filter((a) => !a.startsWith('--'));
+const TXT = path.resolve(ROOT, POS[0] || 'Hugin_features.txt');
+const OUT = path.resolve(ROOT, POS[1] || (EN ? 'Hugin_features_EN_v9.523.pdf' : 'Hugin_features_v9.523.pdf'));
+const STABLE = path.join(ROOT, EN ? 'Hugin_features_EN.pdf' : 'Hugin_features.pdf');
 const HTML = path.join(ROOT, '.features-pdf.html');
 
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
@@ -47,18 +50,18 @@ function bodyHtml(lines) {
 const cover = `<section class="cover">
   <div class="cover-kicker">HUGIN // OSINT FIELD TERMINAL</div>
   <div class="cover-logo">HUGIN:OSINT</div>
-  <h1>Komplet featureliste</h1>
-  <p class="cover-sub">Alle faner, værktøjer og funktioner i Hugin OSINT</p>
-  <div class="cover-meta">Version 9.523 &nbsp;·&nbsp; 2026-12-04 &nbsp;·&nbsp; ${sections.length} sektioner</div>
+  <h1>${EN ? 'Complete feature list' : 'Komplet featureliste'}</h1>
+  <p class="cover-sub">${EN ? 'All tabs, tools and features in Hugin OSINT' : 'Alle faner, værktøjer og funktioner i Hugin OSINT'}</p>
+  <div class="cover-meta">Version 9.523 &nbsp;·&nbsp; 2026-12-04 &nbsp;·&nbsp; ${sections.length} ${EN ? 'sections' : 'sektioner'}</div>
   <div class="cover-line"></div>
-  <p class="cover-note">Single-file OSINT-app · offline kerne · 155 motorer · 581 presets · 14 AI-værktøjer</p>
+  <p class="cover-note">${EN ? 'Single-file OSINT app · offline core · 155 engines · 581 presets · 14 AI tools' : 'Single-file OSINT-app · offline kerne · 155 motorer · 581 presets · 14 AI-værktøjer'}</p>
 </section>`;
 
-const toc = `<section class="toc"><h2>Indhold</h2><ol>${sections.map((s) => `<li><a href="#${s.id}">${esc(s.title.replace(/^\d+\.\s*/, ''))}</a></li>`).join('')}</ol></section>`;
+const toc = `<section class="toc"><h2>${EN ? 'Contents' : 'Indhold'}</h2><ol>${sections.map((s) => `<li><a href="#${s.id}">${esc(s.title.replace(/^\d+\.\s*/, ''))}</a></li>`).join('')}</ol></section>`;
 
 const body = sections.map((s) => `<section class="doc-section" id="${s.id}"><h2>${esc(s.title)}</h2>${bodyHtml(s.body)}</section>`).join('');
 
-const html = `<!doctype html><html lang="da"><head><meta charset="utf-8"/><title>Hugin OSINT – Featureliste v9.523</title>
+const html = `<!doctype html><html lang="${EN ? 'en' : 'da'}"><head><meta charset="utf-8"/><title>${EN ? 'Hugin OSINT – Feature List v9.523' : 'Hugin OSINT – Featureliste v9.523'}</title>
 <style>
 @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
 * { box-sizing: border-box; }
@@ -96,8 +99,8 @@ fs.writeFileSync(HTML, html);
   await page.pdf({
     path: OUT, format: 'A4', printBackground: true,
     displayHeaderFooter: true, margin: { top: '18mm', bottom: '20mm', left: '16mm', right: '16mm' },
-    headerTemplate: '<div style="font:8px \'DejaVu Sans\';width:100%;padding:0 16mm;color:#94a3b8;display:flex;justify-content:space-between"><span>HUGIN OSINT · Featureliste</span><span>v9.523</span></div>',
-    footerTemplate: '<div style="font:8px \'DejaVu Sans\';width:100%;padding:0 16mm;color:#94a3b8;display:flex;justify-content:space-between"><span>Hugin OSINT</span><span>Side <span class="pageNumber"></span> af <span class="totalPages"></span></span></div>'
+    headerTemplate: '<div style="font:8px \'DejaVu Sans\';width:100%;padding:0 16mm;color:#94a3b8;display:flex;justify-content:space-between"><span>HUGIN OSINT · ' + (EN ? 'Feature list' : 'Featureliste') + '</span><span>v9.523</span></div>',
+    footerTemplate: '<div style="font:8px \'DejaVu Sans\';width:100%;padding:0 16mm;color:#94a3b8;display:flex;justify-content:space-between"><span>Hugin OSINT</span><span>' + (EN ? 'Page' : 'Side') + ' <span class="pageNumber"></span> ' + (EN ? 'of' : 'af') + ' <span class="totalPages"></span></span></div>'
   });
   await browser.close();
   fs.copyFileSync(OUT, STABLE);
