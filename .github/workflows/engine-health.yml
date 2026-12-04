@@ -24,12 +24,15 @@ jobs:
         run: node build.js
       - name: Check engines
         run: node tools/check-engines.js --concurrency 8 --write-src --fail-missing --json engine-health.json
-      - name: Commit health report
-        if: success()
+      - name: Check presets
+        if: always()
+        run: node tools/check-presets.js --write-src --json preset-health.json
+      - name: Commit health reports
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/js/main/33-engineHealth.js engine-health.json
+          git add src/js/main/33-engineHealth.js src/js/main/37-presetHealthData.js engine-health.json preset-health.json
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "chore: engine health report"
           git push

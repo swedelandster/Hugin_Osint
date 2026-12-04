@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node build.js",
     "sync": "node tools/extract.js",
-    "test": "node build.js --check && node tests/static.js && node tests/e2e.js && node tests/agent.js && node tests/agentv2.js && node tests/v9510.js && node tests/liveosint.js",
+    "test": "node build.js --check && node tests/static.js && node tests/e2e.js && node tests/agent.js && node tests/agentv2.js && node tests/v9510.js && node tests/liveosint.js && node tests/presethealth.js",
     "test:static": "node tests/static.js",
     "test:e2e": "node tests/e2e.js",
     "bump": "node Hugin-bump.js Hugin.html",
@@ -14,7 +14,8 @@
     "test:agent": "node tests/agent.js",
     "test:v9510": "node tests/v9510.js",
     "test:live": "node tests/liveosint.js",
-    "test:agent2": "node tests/agentv2.js"
+    "test:agent2": "node tests/agentv2.js",
+    "test:presets": "node tests/presethealth.js"
   },
   "devDependencies": {
     "playwright": "^1.65.2"
