@@ -376,6 +376,11 @@
         const OD_CHANGELOG = {
   "da": [
     {
+      "v": "9.524",
+      "date": "2026-12-04",
+      "t": "“＋ Ny sag” i sagslisten står nu på én linje direkte efter “Undersøgelser” og wrapper ikke længere."
+    },
+    {
       "v": "9.523",
       "date": "2026-12-04",
       "t": "Chronolocation-beregnere (sol/skygge, tidevand, afstand/retning), sagsopgaver med todo/doing/done-tavle, rapportskabeloner med redaction/ekshibitnumre, CSV/JSON bulk-import og endpoint-sync samt dork-overvågning med hash-diff."
@@ -384,14 +389,14 @@
       "v": "9.522",
       "date": "2026-12-04",
       "t": "Leaflet er nu bundlet direkte i HTML-filen (ingen unpkg/CDN), Chart.js og Cytoscape indlæses først ved brug, og CSS minificeres i buildet – hurtigere opstart og ægte offline Geo-kerne."
-    },
-    {
-      "v": "9.521",
-      "date": "2026-12-04",
-      "t": "Live-lagene har fået ISS og California-CCTV samt gem/indlæs pr. sag; app-låsen understøtter nøglerotation og KDF-metadata, og udklipsholderen kan ryddes automatisk; agenten har fået prompt-bibliotek, dagligt token-loft og notifikation/webhook ved planlagte opgaver."
     }
   ],
   "en": [
+    {
+      "v": "9.524",
+      "date": "2026-12-04",
+      "t": "“＋ New case” in the case list now stays on one line directly after “Investigations” and no longer wraps."
+    },
     {
       "v": "9.523",
       "date": "2026-12-04",
@@ -401,14 +406,14 @@
       "v": "9.522",
       "date": "2026-12-04",
       "t": "Leaflet is now bundled directly in the HTML file (no unpkg/CDN), Chart.js and Cytoscape execute only when used, and CSS is minified in the build – faster startup and a truly offline Geo core."
-    },
-    {
-      "v": "9.521",
-      "date": "2026-12-04",
-      "t": "Live layers gained the ISS and California CCTV plus per-case save/load; app lock supports key rotation and KDF metadata, and the clipboard can auto-clear; the agent gained a prompt library, daily token cap and task notification/webhook."
     }
   ],
   "de": [
+    {
+      "v": "9.524",
+      "date": "2026-12-04",
+      "t": "„＋ Neuer Fall“ in der Fallliste steht jetzt einzeilig direkt nach „Untersuchungen“ und bricht nicht mehr um."
+    },
     {
       "v": "9.523",
       "date": "2026-12-04",
@@ -418,14 +423,14 @@
       "v": "9.522",
       "date": "2026-12-04",
       "t": "Leaflet ist jetzt direkt in der HTML-Datei gebündelt (kein unpkg/CDN), Chart.js und Cytoscape laden erst bei Nutzung, CSS wird im Build minimiert – schnellerer Start und echter Offline-Geo-Kern."
-    },
-    {
-      "v": "9.521",
-      "date": "2026-12-04",
-      "t": "Live-Layer um ISS und Kalifornien-CCTV sowie Speichern/Laden pro Fall erweitert; die App-Sperre unterstützt Schlüsselrotation und KDF-Metadaten, die Zwischenablage kann automatisch geleert werden; der Agent hat Prompt-Bibliothek, Tageslimit und Aufgaben-Webhook erhalten."
     }
   ],
   "es": [
+    {
+      "v": "9.524",
+      "date": "2026-12-04",
+      "t": "“＋ Nuevo caso” en la lista de casos ahora queda en una línea justo después de “Investigaciones” y ya no se parte."
+    },
     {
       "v": "9.523",
       "date": "2026-12-04",
@@ -435,14 +440,14 @@
       "v": "9.522",
       "date": "2026-12-04",
       "t": "Leaflet ahora está incluido en el HTML (sin unpkg/CDN), Chart.js y Cytoscape solo se ejecutan al usarse, y el CSS se minifica en el build: inicio más rápido y Geo realmente offline."
-    },
-    {
-      "v": "9.521",
-      "date": "2026-12-04",
-      "t": "Las capas en vivo incluyen la ISS y CCTV de California, con guardado/carga por caso; el bloqueo admite rotación de claves y metadatos KDF, y el portapapeles puede borrarse solo; el agente añade biblioteca de prompts, límite diario y webhook de tareas."
     }
   ],
   "zh": [
+    {
+      "v": "9.524",
+      "date": "2026-12-04",
+      "t": "案件列表中的“＋ 新建案件”现在紧接“调查”后单行显示，不再换行。"
+    },
     {
       "v": "9.523",
       "date": "2026-12-04",
@@ -452,14 +457,14 @@
       "v": "9.522",
       "date": "2026-12-04",
       "t": "Leaflet 现已直接打包进 HTML（不再使用 unpkg/CDN），Chart.js 和 Cytoscape 仅在使用时执行，CSS 在构建时压缩——启动更快，Geo 核心真正离线。"
-    },
-    {
-      "v": "9.521",
-      "date": "2026-12-04",
-      "t": "实时图层新增 ISS 和加州 CCTV，并支持按案件保存/加载；应用锁支持密钥轮换和 KDF 元数据，剪贴板可自动清空；智能体新增提示词库、每日令牌上限和任务 Webhook。"
     }
   ],
   "ru": [
+    {
+      "v": "9.524",
+      "date": "2026-12-04",
+      "t": "«＋ Новое дело» в списке дел теперь стоит в одну строку сразу после «Расследования» и больше не переносится."
+    },
     {
       "v": "9.523",
       "date": "2026-12-04",
@@ -469,11 +474,6 @@
       "v": "9.522",
       "date": "2026-12-04",
       "t": "Leaflet теперь встроен прямо в HTML (без unpkg/CDN), Chart.js и Cytoscape загружаются только при использовании, CSS минифицируется при сборке — быстрее старт и настоящий офлайн-Geo."
-    },
-    {
-      "v": "9.521",
-      "date": "2026-12-04",
-      "t": "В живые слои добавлены МКС и CCTV Калифорнии, сохранение/загрузка по делу; блокировка поддерживает смену ключа и метаданные KDF, буфер можно очищать автоматически; у агента появились библиотека промптов, дневной лимит и webhook задач."
     }
   ]
 };
