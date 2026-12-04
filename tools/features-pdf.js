@@ -57,7 +57,7 @@ const cover = `<section class="cover">
   <p class="cover-note">${EN ? 'Single-file OSINT app · offline core · 155 engines · 581 presets · 14 AI tools' : 'Single-file OSINT-app · offline kerne · 155 motorer · 581 presets · 14 AI-værktøjer'}</p>
 </section>`;
 
-const toc = `<section class="toc"><h2>${EN ? 'Contents' : 'Indhold'}</h2><ol>${sections.map((s) => `<li><a href="#${s.id}">${esc(s.title.replace(/^\d+\.\s*/, ''))}</a></li>`).join('')}</ol></section>`;
+const toc = `<section class="toc"><h2>${EN ? 'Contents' : 'Indhold'}</h2><ol start="0">${sections.map((s) => `<li><a href="#${s.id}">${esc(s.title.replace(/^\d+\.\s*/, ''))}</a></li>`).join('')}</ol></section>`;
 
 const body = sections.map((s) => `<section class="doc-section" id="${s.id}"><h2>${esc(s.title)}</h2>${bodyHtml(s.body)}</section>`).join('');
 
