@@ -23,7 +23,7 @@
     if (!c) { box.innerHTML = '<div class="od-ge-empty">' + esc(t('noEvents')) + '</div>'; return; }
     var ev = [];
     function add(at, type, title, detail) { var ts = Date.parse(at || ''); if (!isFinite(ts)) ts = Date.parse(c.updatedAt || '') || Date.now(); ev.push({ ts: ts, at: at, type: type, title: title || '', detail: detail || '' }); }
-    add(c.createdAt, 'created', t('created'), c.title || '');
+    add(c.createdAt, 'created', c.title || t('created'), '');
     (c.findings || []).forEach(function (f) { add(f.createdAt, 'finding', f.title || t('finding'), [f.value, f.source].filter(Boolean).join(' · ')); });
     (c.notes || []).forEach(function (n) { add(n.createdAt, 'note', t('note'), n.text || ''); });
     (c.links || []).forEach(function (l) { add(l.createdAt, 'link', l.title || t('link'), l.url || ''); });
@@ -86,7 +86,7 @@
     var m;
     RX.email.lastIndex = 0; while ((m = RX.email.exec(text))) push('email', m[0]);
     RX.ip.lastIndex = 0; while ((m = RX.ip.exec(text))) { var p = m[0].split('.'); if (p.every(function (x) { return +x <= 255; })) push('ip', m[0]); }
-    RX.url.lastIndex = 0; while ((m = RX.url.exec(text))) push('url', m[0].replace(/[),.;]+$/, ''));
+    RX.url.lastIndex = 0; while ((m = RX.url.exec(text))) { try { var u = new URL(m[0].replace(/[),.;]+$/, '')); push('domain', u.hostname.replace(/^www\./i, '')); } catch (e) { } }
     RX.handle.lastIndex = 0; while ((m = RX.handle.exec(text))) push('handle', '@' + m[0].replace(/^[^@]*@/, ''));
     RX.crypto.lastIndex = 0; while ((m = RX.crypto.exec(text))) push('crypto', m[0]);
     RX.domain.lastIndex = 0; while ((m = RX.domain.exec(text))) { var d = m[0].replace(/^www\./i, ''); if (!/\.(?:png|jpe?g|gif|webp|pdf|html?|js|css|json|xml|txt)$/i.test(d)) push('domain', d); }
