@@ -226,9 +226,11 @@
          når MITRE mangler felterne. Begge er gratis og CORS-venlige. */
       var pair = await Promise.allSettled([
         odFetch('https://cveawg.mitre.org/api/cve/' + encodeURIComponent(id)),
-        odFetch('https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=' + encodeURIComponent(id))
+        odFetch('https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=' + encodeURIComponent(id)),
+        odFetch('https://api.first.org/data/v1/epss?cve=' + encodeURIComponent(id)),
+        odFetch('https://vulnerability.circl.lu/api/vulnerability/' + encodeURIComponent(id))
       ]);
-      var mitre = null, nvd = null;
+      var mitre = null, nvd = null, epss = null, kev = null;
       if (pair[0].status === 'fulfilled') {
         var mr = pair[0].value;
         if (mr.ok) { try { mitre = await mr.json(); } catch (e) {} }
@@ -237,6 +239,17 @@
         try {
           var nj = await pair[1].value.json();
           if (nj && nj.vulnerabilities && nj.vulnerabilities.length) nvd = nj.vulnerabilities[0].cve;
+        } catch (e) {}
+      }
+      if (pair[2].status === 'fulfilled' && pair[2].value.ok) {
+        try { var ej = await pair[2].value.json(); if (ej && ej.data && ej.data.length) epss = ej.data[0]; } catch (e) {}
+      }
+      if (pair[3].status === 'fulfilled' && pair[3].value.ok) {
+        try {
+          var cj = await pair[3].value.json();
+          ((cj && cj.containers && cj.containers.adp) || []).forEach(function (a) {
+            (a.other || []).forEach(function (o) { if (o && o.type === 'kev' && o.content && !kev) kev = o.content; });
+          });
         } catch (e) {}
       }
       if (!mitre && !nvd) { setOut('od-cve-out', id + '\n\n' + T('tool-none', 'No data found.')); return; }
@@ -290,9 +303,12 @@
       if (st || pub) out.push('State: ' + st + (pub ? ' · Published: ' + String(pub).slice(0, 10) : ''));
       out.push('CVSS: ' + (cvss ? cvss.score + ' ' + cvss.severity + ' (v' + cvss.version + ')' : '–'));
       if (cvss && cvss.vector) out.push('Vector: ' + cvss.vector);
+      if (epss) out.push('EPSS: ' + (Number(epss.epss) * 100).toFixed(1) + '%' + (epss.percentile != null ? ' (percentile ' + (Number(epss.percentile) * 100).toFixed(1) + '%)' : '') + (epss.date ? ' · ' + epss.date : ''));
       if (cwes.length) out.push('CWE: ' + cwes.filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', '));
       if (nvd && nvd.cisaExploitAdd) {
         out.push('CISA KEV: ' + (nvd.cisaVulnerabilityName || 'Known exploited') + ' · added ' + String(nvd.cisaExploitAdd).slice(0, 10) + (nvd.cisaActionDue ? ' · action due ' + String(nvd.cisaActionDue).slice(0, 10) : ''));
+      } else if (kev && kev.dateAdded) {
+        out.push('CISA KEV: Known exploited · added ' + String(kev.dateAdded).slice(0, 10));
       }
       if (desc) out.push('', desc);
       if (refs.length) { out.push('', 'References (' + refs.length + '):'); refs.forEach(function (u) { out.push('- ' + u); }); }
