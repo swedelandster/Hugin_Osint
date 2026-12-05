@@ -391,7 +391,7 @@ function stripBlocks(html) {
   if (missingEndpoints.length) fail('threat map endpoints missing: ' + missingEndpoints.join(', '));
   else pass('threat map endpoints wired');
 
-  const keys = ['tm-heading', 'tm-hint', 'tm-window', 'tm-window-7', 'tm-window-30', 'tm-window-90', 'tm-btn', 'tm-clear', 'tm-loading', 'tm-done', 'tm-partial', 'tm-ransom', 'tm-days', 'tm-countries', 'tm-groups', 'tm-map', 'tm-total', 'tm-new', 'tm-ransom-use', 'tm-cve', 'tm-packages', 'tm-unknown-country'];
+  const keys = ['tm-heading', 'tm-hint', 'tm-window', 'tm-window-7', 'tm-window-30', 'tm-window-90', 'tm-run', 'tm-clear', 'tm-loading', 'tm-done', 'tm-partial', 'tm-ransom', 'tm-days', 'tm-countries', 'tm-groups', 'tm-map', 'tm-total', 'tm-new', 'tm-ransom-use', 'tm-cve', 'tm-packages', 'tm-unknown-country'];
   const badKeys = keys.filter((k) => (app.split('"' + k + '":').length - 1) !== LANGS.length);
   if (badKeys.length) fail('threat map translations not in all 6 languages: ' + badKeys.join(', '));
   else pass('threat map translations present in all 6 languages');
