@@ -335,7 +335,135 @@
     } catch (e) { setOut('od-ct-out', errText(e)); }
   }
 
+  /* ---------- ASN & BGP-routing (RIPEstat) ---------- */
+  function normAsn(v) {
+    var m = String(v).trim().match(/^(?:as)?\s*(\d{1,10})$/i);
+    return m ? 'AS' + m[1] : null;
+  }
+  async function odAsnLookup() {
+    var inp = el('od-asn-input');
+    if (!inp) return;
+    var raw = inp.value.trim();
+    if (!raw) { setOut('od-asn-out', T('tool-need-input', 'Enter a value first.')); return; }
+    var asn = normAsn(raw);
+    var ip = (!asn && (isIPv4(raw) || isIPv6(raw))) ? raw : null;
+    if (!asn && !ip) { setOut('od-asn-out', T('tool-bad-input', 'Invalid input.')); return; }
+    setOut('od-asn-out', T('tool-loading', 'Looking up…'));
+    try {
+      var lines = [];
+      var targetAsn = asn;
+      if (ip) {
+        lines.push('IP: ' + ip);
+        var pref = await jsonOf('https://stat.ripe.net/data/prefix-overview/data.json?resource=' + encodeURIComponent(ip));
+        var pd = pref && pref.status !== 'error' ? pref.data : null;
+        if (pd) {
+          if (pd.resource) lines.push('Prefix: ' + pd.resource + (pd.announced === true ? ' (announced)' : pd.announced === false ? ' (not announced)' : ''));
+          if (pd.asns && pd.asns.length) {
+            targetAsn = 'AS' + pd.asns[0].asn;
+            pd.asns.forEach(function (a) { lines.push('ASN: AS' + a.asn + (a.holder ? ' – ' + a.holder : '')); });
+          } else {
+            lines.push('ASN: ' + T('tool-none', 'No data found.'));
+          }
+          if (pd.block && pd.block.resource) lines.push('Block: ' + pd.block.resource + (pd.block.desc ? ' – ' + pd.block.desc : ''));
+          if (pd.related_prefixes && pd.related_prefixes.length) lines.push('Related prefixes: ' + pd.related_prefixes.join(', '));
+        }
+      }
+      if (targetAsn) {
+        var ar = await jsonOf('https://stat.ripe.net/data/as-overview/data.json?resource=' + encodeURIComponent(targetAsn));
+        var ad = ar && ar.status !== 'error' ? ar.data : null;
+        if (ad) {
+          if (!ip) lines.push('ASN: ' + targetAsn);
+          if (ad.holder) lines.push('Holder: ' + ad.holder);
+          if (ad.announced !== undefined) lines.push('Announced: ' + (ad.announced ? 'yes' : 'no'));
+          if (ad.block && ad.block.resource) lines.push('Block: ' + ad.block.resource + (ad.block.desc ? ' – ' + ad.block.desc : ''));
+        }
+        var nr = await jsonOf('https://stat.ripe.net/data/asn-neighbours/data.json?resource=' + encodeURIComponent(targetAsn));
+        var nd = nr && nr.status !== 'error' ? nr.data : null;
+        if (nd && nd.neighbour_counts) {
+          var c = nd.neighbour_counts;
+          lines.push('Neighbours: ' + (c.unique != null ? c.unique + ' unique' : '') + ((c.left != null || c.right != null) ? ' (left ' + (c.left || 0) + ', right ' + (c.right || 0) + ')' : ''));
+        }
+        if (nd && nd.neighbours && nd.neighbours.length) {
+          var top = nd.neighbours.slice().sort(function (a, b) { return (b.power || 0) - (a.power || 0); }).slice(0, 10);
+          lines.push('', 'Top neighbours:');
+          top.forEach(function (n) { lines.push('- AS' + n.asn + ' · ' + n.type + ' · power ' + (n.power != null ? n.power : '?')); });
+        }
+      }
+      if (!lines.length) { setOut('od-asn-out', T('tool-none', 'No data found.')); return; }
+      setOut('od-asn-out', lines.join('\n'));
+    } catch (e) { setOut('od-asn-out', errText(e)); }
+  }
+
+  /* ---------- LEI / virksomhedsopslag (GLEIF) ---------- */
+  function gleifName(name) {
+    if (!name) return '';
+    if (typeof name === 'string') return name;
+    return name.name || '';
+  }
+  function gleifAddress(a) {
+    if (!a) return '';
+    var parts = [];
+    (a.addressLines || []).forEach(function (x) { if (x) parts.push(x); });
+    var tail = [a.postalCode, a.city, a.region, a.country].filter(Boolean).join(' ');
+    if (tail) parts.push(tail);
+    return parts.join(', ');
+  }
+  function leiRows(records, single) {
+    var out = [];
+    records.forEach(function (rec) {
+      var at = (rec && rec.attributes) || {};
+      var e = at.entity || {};
+      out.push(gleifName(e.legalName) || '(unknown)');
+      out.push('LEI: ' + (at.lei || rec.id || '–'));
+      var meta = [];
+      if (e.status) meta.push('Status: ' + e.status);
+      if (e.jurisdiction) meta.push('Jurisdiction: ' + e.jurisdiction);
+      if (e.legalForm && (e.legalForm.other || e.legalForm.id)) meta.push('Legal form: ' + (e.legalForm.other || e.legalForm.id));
+      if (meta.length) out.push(meta.join(' · '));
+      var addr = gleifAddress(e.legalAddress);
+      if (addr) out.push('Address: ' + addr);
+      if (e.registeredAs) out.push('Registered as: ' + e.registeredAs);
+      var reg = at.registration || {};
+      if (reg.status || reg.lastUpdateDate) out.push('Registration: ' + [reg.status, reg.lastUpdateDate ? 'updated ' + String(reg.lastUpdateDate).slice(0, 10) : ''].filter(Boolean).join(' · '));
+      out.push('');
+    });
+    return out;
+  }
+  async function odLeiLookup() {
+    var inp = el('od-lei-input');
+    if (!inp) return;
+    var q = inp.value.trim();
+    if (!q) { setOut('od-lei-out', T('tool-need-input', 'Enter a value first.')); return; }
+    setOut('od-lei-out', T('tool-loading', 'Looking up…'));
+    try {
+      var single = /^[0-9A-Z]{20}$/i.test(q);
+      var url = single
+        ? 'https://api.gleif.org/api/v1/lei-records/' + encodeURIComponent(q.toUpperCase())
+        : 'https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=' + encodeURIComponent(q) + '&page%5Bsize%5D=5';
+      var r = await odFetch(url);
+      if (r.status === 404) { setOut('od-lei-out', q + '\n\n' + T('tool-none', 'No data found.')); return; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var d = await r.json();
+      var rows = single ? (d && d.data ? [d.data] : []) : ((d && d.data) || []);
+      if (!rows.length && !single) {
+        var r2 = await odFetch('https://api.gleif.org/api/v1/lei-records?filter%5Bfulltext%5D=' + encodeURIComponent(q) + '&page%5Bsize%5D=5');
+        if (r2.ok) { var d2 = await r2.json(); rows = (d2 && d2.data) || []; d = d2; }
+      }
+      if (!rows.length) { setOut('od-lei-out', T('tool-none', 'No data found.')); return; }
+      var out = [];
+      if (!single) {
+        var total = (d.meta && d.meta.pagination && d.meta.pagination.total) || rows.length;
+        out.push(T('lei-count', 'Found {n} LEI records (showing {m}):').replace('{n}', String(total)).replace('{m}', String(rows.length)));
+        out.push('');
+      }
+      out = out.concat(leiRows(rows, single));
+      setOut('od-lei-out', out.join('\n').replace(/\n+$/, ''));
+    } catch (e) { setOut('od-lei-out', errText(e)); }
+  }
+
   window.odIpIntel = odIpIntel;
   window.odCveLookup = odCveLookup;
   window.odCtSubdomains = odCtSubdomains;
+  window.odAsnLookup = odAsnLookup;
+  window.odLeiLookup = odLeiLookup;
 })();
