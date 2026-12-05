@@ -75,6 +75,7 @@
     var t = ensureTip();
     t.textContent = el.getAttribute('data-tip') || '';
     t.style.display = 'block';
+    t.style.transition = 'opacity .12s ease';
     t.style.opacity = '0';
     place(el);
     void t.offsetWidth; /* tving layout, saa fade-in virker */
@@ -83,7 +84,7 @@
 
   function hide() {
     if (cur) { cur.removeAttribute('data-od-tip-portal'); cur = null; }
-    if (tip) tip.style.opacity = '0';
+    if (tip) { tip.style.transition = 'none'; tip.style.opacity = '0'; }
   }
 
   if (canHover) {
