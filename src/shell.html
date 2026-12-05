@@ -1955,6 +1955,14 @@
  <option value="90" data-key="tm-window-90">90 dage</option>
  </select>
  </div>
+ <div class="form-group">
+ <label for="od-threatmap-sector" data-key="tm-sector">Sektor</label>
+ <select id="od-threatmap-sector" class="btn btn-secondary btn-sm od-menu-select" onchange="odThreatMapRun()"><option value="" data-key="tm-all">Alle</option></select>
+ </div>
+ <div class="form-group">
+ <label for="od-threatmap-country" data-key="tm-country-filter">Land</label>
+ <select id="od-threatmap-country" class="btn btn-secondary btn-sm od-menu-select" onchange="odThreatMapRun()"><option value="" data-key="tm-all">Alle</option></select>
+ </div>
  <div class="btn-group">
  <button type="button" class="btn btn-secondary btn-sm" onclick="odThreatMapRun()" data-key="tm-run">Indlæs trusselskort</button>
  <button type="button" class="btn btn-secondary btn-sm" onclick="odThreatMapClear()" data-key="tm-clear">Ryd</button>
@@ -2314,6 +2322,7 @@
  <div class="hc-list-head"><h3 data-hc-i18n="listTitle">Undersøgelser</h3><button class="btn btn-success btn-sm" type="button" onclick="huginCaseNew()" data-hc-i18n="btnNew">＋ Ny sag</button></div>
  <input id="hc-search" type="search" placeholder="Søg i sager…" data-hc-i18n-placeholder="searchPh" oninput="huginCaseRender()">
  <label class="hc-auto" for="hc-auto-capture"><input type="checkbox" id="hc-auto-capture" checked onchange="huginCaseCaptureToggle(this.checked)"><span data-hc-i18n="autoCapture">Send søgninger til aktiv sag</span></label>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="huginCaseSendAll()" data-hc-i18n="sendAll">Send alle resultater</button>
  <div id="hc-list" class="hc-list"><div class="hc-empty-small" data-hc-i18n="emptyList">Ingen sager endnu. Opret en sag for at begynde.</div></div>
  </aside>
  <div class="hc-workspace card" id="hc-workspace">

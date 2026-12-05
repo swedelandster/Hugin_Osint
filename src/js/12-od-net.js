@@ -674,13 +674,27 @@
         .map(function (g) { return tmEsc(g) + ' (' + groups[g] + ')'; }).join(', ');
       var radius = Math.min(28, 5 + Math.sqrt(arr.length) * 3);
       L.circleMarker(ll, { radius: radius, color: '#f87171', weight: 1, fillColor: '#f87171', fillOpacity: 0.35 })
-        .bindPopup('<b>' + tmEsc(code) + '</b> &middot; ' + arr.length + '<br>' + top)
+        .bindPopup('<b>' + tmEsc(code) + '</b> &middot; ' + arr.length + '<br>' + top
+          + '<br><button type="button" class="btn btn-secondary btn-sm" onclick="odThreatMapFilterCountry(\'' + tmEsc(code) + '\')">' + tmEsc(T('tm-country-filter', 'Land')) + ': ' + tmEsc(code) + '</button>')
         .addTo(tmLayer);
       pts.push(ll);
     });
     if (pts.length) { try { map.fitBounds(pts, { padding: [20, 20], maxZoom: 5 }); } catch (e) {} }
     return pts.length;
   }
+  function tmFillSelect(id, values, allLabel) {
+    var sel = el(id);
+    if (!sel) return;
+    var cur = sel.value;
+    sel.innerHTML = '<option value="">' + tmEsc(allLabel) + '</option>' + values.map(function (v) { return '<option value="' + tmEsc(v) + '">' + tmEsc(v) + '</option>'; }).join('');
+    sel.value = (cur && values.indexOf(cur) >= 0) ? cur : '';
+  }
+  function odThreatMapFilterCountry(code) {
+    var sel = el('od-threatmap-country');
+    if (sel) sel.value = String(code || '');
+    odThreatMapRun();
+  }
+  window.odThreatMapFilterCountry = odThreatMapFilterCountry;
   function odThreatMapClear() {
     var out = el('od-threatmap-out'); if (out) out.textContent = '';
     var st = el('od-threatmap-status'); if (st) st.textContent = '';
@@ -712,15 +726,32 @@
     /* Ransomware-krav */
     var byCountry = {}, groupCount = {};
     if (Array.isArray(ransom)) {
+      var claims = [];
       ransom.forEach(function (v) {
         var t = Date.parse(v.discovered || '');
         if (!(t >= from)) return;
-        var c = String(v.country || '').toUpperCase() || '??';
-        var g = tmStrip(v.group_name) || '?';
-        (byCountry[c] = byCountry[c] || []).push({ group: g, title: tmStrip(v.post_title), activity: v.activity });
-        groupCount[g] = (groupCount[g] || 0) + 1;
+        claims.push({
+          country: String(v.country || '').toUpperCase() || '??',
+          group: tmStrip(v.group_name) || '?',
+          title: tmStrip(v.post_title),
+          activity: String(v.activity || ''),
+          ts: t
+        });
       });
-      var total = Object.keys(byCountry).reduce(function (a, c) { return a + byCountry[c].length; }, 0);
+      var sectors = claims.map(function (c) { return c.activity; }).filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
+      var countries = claims.map(function (c) { return c.country; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
+      tmFillSelect('od-threatmap-sector', sectors, T('tm-all', 'Alle'));
+      tmFillSelect('od-threatmap-country', countries, T('tm-all', 'Alle'));
+      var sectorSel = (el('od-threatmap-sector') || {}).value || '';
+      var countrySel = (el('od-threatmap-country') || {}).value || '';
+      var filtered = claims.filter(function (c) {
+        return (!sectorSel || c.activity === sectorSel) && (!countrySel || c.country === countrySel);
+      });
+      filtered.forEach(function (c) {
+        (byCountry[c.country] = byCountry[c.country] || []).push({ group: c.group, title: c.title, activity: c.activity });
+        groupCount[c.group] = (groupCount[c.group] || 0) + 1;
+      });
+      var total = filtered.length;
       var markers = tmDrawCountries(byCountry);
       lines.push(T('tm-ransom', 'Ransomware-krav') + ' (' + days + ' ' + T('tm-days', 'dage') + '): ' + total + ' · ' + Object.keys(byCountry).length + ' ' + T('tm-countries', 'lande'));
       var topC = Object.keys(byCountry).sort(function (a, b) { return byCountry[b].length - byCountry[a].length; }).slice(0, 12);
@@ -728,6 +759,11 @@
       var topG = Object.keys(groupCount).sort(function (a, b) { return groupCount[b] - groupCount[a]; }).slice(0, 10);
       if (topG.length) lines.push('  ' + T('tm-groups', 'Grupper') + ': ' + topG.map(function (g) { return g + ' (' + groupCount[g] + ')'; }).join(' · '));
       if (markers) lines.push('  ' + T('tm-map', 'Kort') + ': ' + markers + ' ' + T('tm-countries', 'lande'));
+      var newest = filtered.slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 8);
+      if (newest.length) {
+        lines.push('  ' + T('tm-latest', 'Seneste krav') + ':');
+        newest.forEach(function (c) { lines.push('  ' + new Date(c.ts).toISOString().slice(0, 10) + ' · ' + c.country + ' · ' + c.group + ' · ' + (c.title || '').slice(0, 60)); });
+      }
       lines.push('');
     }
 
