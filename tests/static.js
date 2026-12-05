@@ -341,6 +341,22 @@ function stripBlocks(html) {
   else pass('Overpass translations present in all 6 languages');
 })();
 
+/* 10. Engine category select-all button. */
+(function engineCategorySelect() {
+  const surface = ['id="eng-cat-select"', 'id="eng-cat-all-btn"', 'function odSelectEngineCategory', 'function odUpdateEngineCatBtn', 'window.odSelectEngineCategory', 'window.odUpdateEngineCatBtn', 'onchange="odUpdateEngineCatBtn()"'];
+  const missing = surface.filter((n) => app.indexOf(n) < 0);
+  if (missing.length) fail('Engine category selector missing: ' + missing.join(', '));
+  else pass('Engine category selector and select-all button present');
+
+  const keys = ['eng-cat-none', 'btn-engine-cat-all'];
+  const badKeys = keys.filter((k) => (app.split('"' + k + '":').length - 1) !== LANGS.length);
+  if (badKeys.length) fail('Engine category translations not in all 6 languages: ' + badKeys.join(', '));
+  else pass('Engine category translations present in all 6 languages');
+
+  if (/\.eng-cat-all\.all\{[^}]*#4ade80/.test(app) && /\.eng-cat-all\.none\{[^}]*#f87171/.test(app)) pass('Engine category button has green all / red none states');
+  else fail('Engine category button colour states missing');
+})();
+
 console.log('');
 if (failures) { console.error(failures + ' static check(s) failed'); process.exit(1); }
 console.log('all static checks passed');

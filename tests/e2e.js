@@ -702,6 +702,32 @@ const pass = (m) => console.log('ok    ' + m);
     if (!overpassOk) fail('Overpass templates/exports failed: ' + JSON.stringify(overpass).slice(0, 700));
     else pass('Overpass card: 20 templates, CSV and GeoJSON exports render canned results');
 
+    /* 5f. Engine category select-all: green when all, red when none. */
+    const engCat = await page.evaluate(() => {
+      const collapse = document.getElementById('eng-collapse');
+      if (collapse && collapse.hasAttribute('hidden') && typeof toggleEngineWall === 'function') toggleEngineWall();
+      if (typeof clearEngineSelection === 'function') clearEngineSelection();
+      const sel = document.getElementById('eng-cat-select');
+      const btn = document.getElementById('eng-cat-all-btn');
+      if (!sel || !btn) return { missing: true };
+      sel.value = 'cyber';
+      if (typeof odUpdateEngineCatBtn === 'function') odUpdateEngineCatBtn();
+      const initial = btn.className;
+      if (typeof odSelectEngineCategory === 'function') odSelectEngineCategory();
+      const cyber = [...document.querySelectorAll('#search-engine-list .engine-btn.cat-cyber')];
+      const allSelected = cyber.length > 0 && cyber.every((b) => b.getAttribute('aria-pressed') === 'true');
+      const green = btn.classList.contains('all');
+      const count = document.getElementById('eng-count').textContent;
+      if (typeof odSelectEngineCategory === 'function') odSelectEngineCategory();
+      const noneSelected = cyber.every((b) => b.getAttribute('aria-pressed') === 'false');
+      const red = btn.classList.contains('none');
+      if (typeof clearEngineSelection === 'function') clearEngineSelection();
+      return { missing: false, n: cyber.length, initial, allSelected, green, count, noneSelected, red };
+    });
+    const engCatOk = !engCat.missing && engCat.n > 0 && engCat.allSelected && engCat.green && engCat.noneSelected && engCat.red && /\d+\/\d+/.test(engCat.count);
+    if (!engCatOk) fail('engine category select-all failed: ' + JSON.stringify(engCat).slice(0, 500));
+    else pass('engine category select-all: ' + engCat.n + ' cyber engines, green when all / red when none');
+
     /* 6. Mobile viewport keeps the loader inside the frame. */
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await mobile.goto('http://127.0.0.1:' + PORT + '/Hugin.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
