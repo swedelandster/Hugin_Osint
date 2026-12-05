@@ -405,6 +405,22 @@ function stripBlocks(html) {
   else pass('generic send-to-case button for tool outputs');
 })();
 
+/* 14. RDAP tool, output exports and batch send. */
+(function remainingTools() {
+  if ((app.split('id="od-rdap-card"').length - 1) !== 1) fail('RDAP card missing or duplicated');
+  else pass('RDAP card present');
+
+  const surface = ['function odRdapLookup', 'window.odRdapLookup', 'https://rdap.org/', 'od-case-csv-btn', 'od-case-json-btn', 'huginCaseSendAll', '"sendAll":', '"sendAllDone":'];
+  const missing = surface.filter((n) => app.indexOf(n) < 0);
+  if (missing.length) fail('RDAP/export/batch-send missing: ' + missing.join(', '));
+  else pass('RDAP lookup, CSV/JSON export and batch send present');
+
+  const keys = ['rdap-heading', 'rdap-hint', 'rdap-label', 'rdap-ph', 'rdap-btn', 'tm-sector', 'tm-country-filter', 'tm-latest'];
+  const badKeys = keys.filter((k) => (app.split('"' + k + '":').length - 1) !== LANGS.length);
+  if (badKeys.length) fail('RDAP/threat-map translations not in all 6 languages: ' + badKeys.join(', '));
+  else pass('RDAP and threat-map filter translations present in all 6 languages');
+})();
+
 console.log('');
 if (failures) { console.error(failures + ' static check(s) failed'); process.exit(1); }
 console.log('all static checks passed');
