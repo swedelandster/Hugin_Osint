@@ -375,33 +375,33 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.537","date":"2026-12-05","t":"Fjernet den lille 'Anonymitet før søgning'-bjælke ved søgemotorerne, da den fulde anonymitetssektion allerede findes nederst på siden."},
     {"v":"9.536","date":"2026-12-05","t":"Ny kategori-vælger i søgemotorerne: vælg alle motorer i en kategori med ét klik – knappen er grøn når alle er valgt og rød når ingen er valgt."},
-    {"v":"9.535","date":"2026-12-05","t":"26 nye søgemotorer (182 i alt): GDELT, arXiv, Semantic Scholar, OpenAlex, PubMed, Tumblr, Flickr, Vimeo, Substack, Medium, Quora, Hacker News, Companies House, GLEIF, OpenSecrets, Snusbase, Hybrid Analysis, ANY.RUN, MXToolbox, Common Crawl, Etherscan, Equasis, Kagi, You.com, Swisscows og Torch."},
-    {"v":"9.534","date":"2026-12-05","t":"38 nye OSINT-presets (665 i alt): virksomhedsregistre (SEC EDGAR, Brønnøysund, KVK, Handelsregister, ICIJ, OpenSecrets, LittleSis, UniCourt, USPTO), host- og trusselsøgning (FOFA, ZoomEye, GreyNoise, AbuseIPDB, Netlas, ANY.RUN), billedverifikation (TinEye, FotoForensics, InVID, PimEyes), arkiver (archive.ph, Memento), Maigret/PhoneInfoga, Tumblr, Flickr, Strava, Crunchbase, HackerOne, FlightAware og Equasis."}
+    {"v":"9.535","date":"2026-12-05","t":"26 nye søgemotorer (182 i alt): GDELT, arXiv, Semantic Scholar, OpenAlex, PubMed, Tumblr, Flickr, Vimeo, Substack, Medium, Quora, Hacker News, Companies House, GLEIF, OpenSecrets, Snusbase, Hybrid Analysis, ANY.RUN, MXToolbox, Common Crawl, Etherscan, Equasis, Kagi, You.com, Swisscows og Torch."}
   ],
   "en": [
+    {"v":"9.537","date":"2026-12-05","t":"Removed the small 'Anonymity before search' bar next to the search engines, since the full anonymity section already exists at the bottom of the page."},
     {"v":"9.536","date":"2026-12-05","t":"New category picker in the search engines: select all engines in a category with one click – the button turns green when all are selected and red when none are selected."},
-    {"v":"9.535","date":"2026-12-05","t":"26 new search engines (182 total): GDELT, arXiv, Semantic Scholar, OpenAlex, PubMed, Tumblr, Flickr, Vimeo, Substack, Medium, Quora, Hacker News, Companies House, GLEIF, OpenSecrets, Snusbase, Hybrid Analysis, ANY.RUN, MXToolbox, Common Crawl, Etherscan, Equasis, Kagi, You.com, Swisscows and Torch."},
-    {"v":"9.534","date":"2026-12-05","t":"38 new OSINT presets (665 total): company registers (SEC EDGAR, Brønnøysund, KVK, Handelsregister, ICIJ, OpenSecrets, LittleSis, UniCourt, USPTO), host and threat search (FOFA, ZoomEye, GreyNoise, AbuseIPDB, Netlas, ANY.RUN), image verification (TinEye, FotoForensics, InVID, PimEyes), archives (archive.ph, Memento), Maigret/PhoneInfoga, Tumblr, Flickr, Strava, Crunchbase, HackerOne, FlightAware and Equasis."}
+    {"v":"9.535","date":"2026-12-05","t":"26 new search engines (182 total): GDELT, arXiv, Semantic Scholar, OpenAlex, PubMed, Tumblr, Flickr, Vimeo, Substack, Medium, Quora, Hacker News, Companies House, GLEIF, OpenSecrets, Snusbase, Hybrid Analysis, ANY.RUN, MXToolbox, Common Crawl, Etherscan, Equasis, Kagi, You.com, Swisscows and Torch."}
   ],
   "de": [
+    {"v":"9.537","date":"2026-12-05","t":"Kleine Leiste „Anonymität vor der Suche“ bei den Suchmaschinen entfernt, da der vollständige Anonymitätsbereich bereits unten auf der Seite steht."},
     {"v":"9.536","date":"2026-12-05","t":"Neue Kategorie-Auswahl bei den Suchmaschinen: alle Motoren einer Kategorie mit einem Klick auswählen – der Button wird grün, wenn alle ausgewählt sind, und rot, wenn keine ausgewählt ist."},
-    {"v":"9.535","date":"2026-12-05","t":"26 neue Suchmaschinen (182 insgesamt): GDELT, arXiv, Semantic Scholar, OpenAlex, PubMed, Tumblr, Flickr, Vimeo, Substack, Medium, Quora, Hacker News, Companies House, GLEIF, OpenSecrets, Snusbase, Hybrid Analysis, ANY.RUN, MXToolbox, Common Crawl, Etherscan, Equasis, Kagi, You.com, Swisscows und Torch."},
-    {"v":"9.534","date":"2026-12-05","t":"38 neue OSINT-Presets (665 insgesamt): Firmenregister (SEC EDGAR, Brønnøysund, KVK, Handelsregister, ICIJ, OpenSecrets, LittleSis, UniCourt, USPTO), Host- und Bedrohungssuche (FOFA, ZoomEye, GreyNoise, AbuseIPDB, Netlas, ANY.RUN), Bildverifikation (TinEye, FotoForensics, InVID, PimEyes), Archive (archive.ph, Memento), Maigret/PhoneInfoga, Tumblr, Flickr, Strava, Crunchbase, HackerOne, FlightAware und Equasis."}
+    {"v":"9.535","date":"2026-12-05","t":"26 neue Suchmaschinen (182 insgesamt): GDELT, arXiv, Semantic Scholar, OpenAlex, PubMed, Tumblr, Flickr, Vimeo, Substack, Medium, Quora, Hacker News, Companies House, GLEIF, OpenSecrets, Snusbase, Hybrid Analysis, ANY.RUN, MXToolbox, Common Crawl, Etherscan, Equasis, Kagi, You.com, Swisscows und Torch."}
   ],
   "es": [
+    {"v":"9.537","date":"2026-12-05","t":"Eliminada la pequeña barra «Anonimato antes de buscar» junto a los motores, ya que la sección completa de anonimato está al final de la página."},
     {"v":"9.536","date":"2026-12-05","t":"Nuevo selector de categoría en los motores de búsqueda: selecciona todos los motores de una categoría con un clic – el botón se pone verde cuando todos están seleccionados y rojo cuando no hay ninguno."},
-    {"v":"9.535","date":"2026-12-05","t":"26 motores de búsqueda nuevos (182 en total): GDELT, arXiv, Semantic Scholar, OpenAlex, PubMed, Tumblr, Flickr, Vimeo, Substack, Medium, Quora, Hacker News, Companies House, GLEIF, OpenSecrets, Snusbase, Hybrid Analysis, ANY.RUN, MXToolbox, Common Crawl, Etherscan, Equasis, Kagi, You.com, Swisscows y Torch."},
-    {"v":"9.534","date":"2026-12-05","t":"38 presets OSINT nuevos (665 en total): registros mercantiles (SEC EDGAR, Brønnøysund, KVK, Handelsregister, ICIJ, OpenSecrets, LittleSis, UniCourt, USPTO), búsqueda de hosts y amenazas (FOFA, ZoomEye, GreyNoise, AbuseIPDB, Netlas, ANY.RUN), verificación de imágenes (TinEye, FotoForensics, InVID, PimEyes), archivos (archive.ph, Memento), Maigret/PhoneInfoga, Tumblr, Flickr, Strava, Crunchbase, HackerOne, FlightAware y Equasis."}
+    {"v":"9.535","date":"2026-12-05","t":"26 motores de búsqueda nuevos (182 en total): GDELT, arXiv, Semantic Scholar, OpenAlex, PubMed, Tumblr, Flickr, Vimeo, Substack, Medium, Quora, Hacker News, Companies House, GLEIF, OpenSecrets, Snusbase, Hybrid Analysis, ANY.RUN, MXToolbox, Common Crawl, Etherscan, Equasis, Kagi, You.com, Swisscows y Torch."}
   ],
   "zh": [
+    {"v":"9.537","date":"2026-12-05","t":"移除搜索引擎旁的小型“搜索前匿名”栏，因为页面底部已有完整的匿名设置。"},
     {"v":"9.536","date":"2026-12-05","t":"搜索引擎新增类别选择器：一键选中某个类别的全部引擎——全部选中时按钮为绿色，未选中时为红色。"},
-    {"v":"9.535","date":"2026-12-05","t":"新增 26 个搜索引擎（共 182 个）：GDELT、arXiv、Semantic Scholar、OpenAlex、PubMed、Tumblr、Flickr、Vimeo、Substack、Medium、Quora、Hacker News、Companies House、GLEIF、OpenSecrets、Snusbase、Hybrid Analysis、ANY.RUN、MXToolbox、Common Crawl、Etherscan、Equasis、Kagi、You.com、Swisscows 和 Torch。"},
-    {"v":"9.534","date":"2026-12-05","t":"新增 38 个 OSINT 预设（共 665 个）：企业注册（SEC EDGAR、Brønnøysund、KVK、Handelsregister、ICIJ、OpenSecrets、LittleSis、UniCourt、USPTO）、主机与威胁搜索（FOFA、ZoomEye、GreyNoise、AbuseIPDB、Netlas、ANY.RUN）、图像验证（TinEye、FotoForensics、InVID、PimEyes）、存档（archive.ph、Memento）、Maigret/PhoneInfoga、Tumblr、Flickr、Strava、Crunchbase、HackerOne、FlightAware 与 Equasis。"}
+    {"v":"9.535","date":"2026-12-05","t":"新增 26 个搜索引擎（共 182 个）：GDELT、arXiv、Semantic Scholar、OpenAlex、PubMed、Tumblr、Flickr、Vimeo、Substack、Medium、Quora、Hacker News、Companies House、GLEIF、OpenSecrets、Snusbase、Hybrid Analysis、ANY.RUN、MXToolbox、Common Crawl、Etherscan、Equasis、Kagi、You.com、Swisscows 和 Torch。"}
   ],
   "ru": [
+    {"v":"9.537","date":"2026-12-05","t":"Убрана небольшая панель «Анонимность перед поиском» рядом с поисковиками, так как полный раздел анонимности уже есть внизу страницы."},
     {"v":"9.536","date":"2026-12-05","t":"Новый выбор категории в поисковых системах: выберите все движки категории одним щелчком — кнопка становится зелёной, когда выбраны все, и красной, когда не выбрано ни одного."},
-    {"v":"9.535","date":"2026-12-05","t":"26 новых поисковых систем (всего 182): GDELT, arXiv, Semantic Scholar, OpenAlex, PubMed, Tumblr, Flickr, Vimeo, Substack, Medium, Quora, Hacker News, Companies House, GLEIF, OpenSecrets, Snusbase, Hybrid Analysis, ANY.RUN, MXToolbox, Common Crawl, Etherscan, Equasis, Kagi, You.com, Swisscows и Torch."},
-    {"v":"9.534","date":"2026-12-05","t":"38 новых OSINT-пресетов (всего 665): реестры компаний (SEC EDGAR, Brønnøysund, KVK, Handelsregister, ICIJ, OpenSecrets, LittleSis, UniCourt, USPTO), поиск хостов и угроз (FOFA, ZoomEye, GreyNoise, AbuseIPDB, Netlas, ANY.RUN), проверка изображений (TinEye, FotoForensics, InVID, PimEyes), архивы (archive.ph, Memento), Maigret/PhoneInfoga, Tumblr, Flickr, Strava, Crunchbase, HackerOne, FlightAware и Equasis."}
+    {"v":"9.535","date":"2026-12-05","t":"26 новых поисковых систем (всего 182): GDELT, arXiv, Semantic Scholar, OpenAlex, PubMed, Tumblr, Flickr, Vimeo, Substack, Medium, Quora, Hacker News, Companies House, GLEIF, OpenSecrets, Snusbase, Hybrid Analysis, ANY.RUN, MXToolbox, Common Crawl, Etherscan, Equasis, Kagi, You.com, Swisscows и Torch."}
   ]
 };
