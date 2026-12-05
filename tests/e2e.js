@@ -562,6 +562,11 @@ const pass = (m) => console.log('ok    ' + m);
     await page.evaluate(() => { window.scrollTo(0, 0); });
     await page.waitForTimeout(400);
     await page.evaluate(() => {
+      const src = document.querySelector('[data-od-tip-portal]');
+      if (src) src.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, cancelable: true, view: window, relatedTarget: null }));
+    });
+    await page.waitForTimeout(300);
+    await page.evaluate(() => {
       document.querySelector('#om-open-btn').dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
     });
     await page.waitForTimeout(400);
