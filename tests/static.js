@@ -291,6 +291,32 @@ function stripBlocks(html) {
   else pass('IOC translations present in all 6 languages');
 })();
 
+/* 8. Key-free in-app OSINT tools (IP / CVE / certificate transparency). */
+(function keyFreeOsintTools() {
+  const cards = ['od-ipintel-card', 'od-cve-card', 'od-ct-card'];
+  const badCards = cards.filter((id) => (app.split('id="' + id + '"').length - 1) !== 1);
+  if (badCards.length) fail('OSINT tool card IDs missing or duplicated: ' + badCards.join(', '));
+  else pass('OSINT tool cards present (IP, CVE, certificate transparency)');
+
+  const surface = ['function odIpIntel', 'function odCveLookup', 'function odCtSubdomains', 'window.odIpIntel', 'window.odCveLookup', 'window.odCtSubdomains'];
+  const missingSurface = surface.filter((n) => app.indexOf(n) < 0);
+  if (missingSurface.length) fail('OSINT tool handlers missing: ' + missingSurface.join(', '));
+  else pass('OSINT tool handlers present');
+
+  const endpoints = ['https://internetdb.shodan.io/', 'https://ipwho.is/', 'https://cveawg.mitre.org/api/cve/', 'https://crt.sh/?q='];
+  const missingEndpoints = endpoints.filter((n) => app.indexOf(n) < 0);
+  if (missingEndpoints.length) fail('OSINT tool endpoints missing: ' + missingEndpoints.join(', '));
+  else pass('OSINT tool endpoints wired');
+
+  if (app.indexOf('data-od-tool-group="intel"') < 0) fail('OSINT tool group button missing');
+  else pass('OSINT tool group button present');
+
+  const keys = ['tgrp-intel', 'ipintel-heading', 'ipintel-hint', 'ipintel-label', 'ipintel-ph', 'ipintel-btn', 'cve-heading', 'cve-hint', 'cve-label', 'cve-ph', 'cve-btn', 'ct-heading', 'ct-hint', 'ct-label', 'ct-ph', 'ct-btn', 'ct-count', 'ct-more', 'tool-need-input', 'tool-bad-input', 'tool-loading', 'tool-error', 'tool-none'];
+  const badKeys = keys.filter((k) => (app.split('"' + k + '":').length - 1) !== LANGS.length);
+  if (badKeys.length) fail('OSINT tool translations not in all 6 languages: ' + badKeys.join(', '));
+  else pass('OSINT tool translations present in all 6 languages');
+})();
+
 console.log('');
 if (failures) { console.error(failures + ' static check(s) failed'); process.exit(1); }
 console.log('all static checks passed');
