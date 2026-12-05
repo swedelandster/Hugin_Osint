@@ -401,7 +401,7 @@
  </details>
 
  <details class="card">
- <summary><span data-key="presets-cat">Presets Efter Kategori</span><span class="od-sum-count od-pc-split" id="od-preset-count"><span class="od-pc-cats">43</span><span class="od-pc-sep">/</span><span class="od-pc-presets">627</span></span></summary>
+ <summary><span data-key="presets-cat">Presets Efter Kategori</span><span class="od-sum-count od-pc-split" id="od-preset-count"><span class="od-pc-cats">43</span><span class="od-pc-sep">/</span><span class="od-pc-presets">665</span></span></summary>
  <div class="form-group" style="margin-top: 15px;">
  <label class="radio-inline-group" style="margin-bottom: 12px; cursor: pointer;">
  <input type="checkbox" id="preset-additive">
@@ -677,6 +677,13 @@
  <option value="username-namechk" data-key="opt-username-namechk">Brugernavn: Namechk</option>
  <option value="username-sherlock" data-key="opt-username-sherlock">Brugernavn: Sherlock</option>
  <option value="username-blackbird" data-key="opt-username-blackbird">Brugernavn: Blackbird</option>
+ <option value="rec-fofa" data-key="opt-rec-fofa">FOFA</option>
+ <option value="rec-zoomeye" data-key="opt-rec-zoomeye">ZoomEye</option>
+ <option value="rec-greynoise" data-key="opt-rec-greynoise">GreyNoise</option>
+ <option value="rec-abuseipdb" data-key="opt-rec-abuseipdb">AbuseIPDB</option>
+ <option value="rec-netlas" data-key="opt-rec-netlas">Netlas</option>
+ <option value="rec-anyrun" data-key="opt-rec-anyrun">ANY.RUN</option>
+ <option value="rec-hybridanalysis" data-key="opt-rec-hybridanalysis">Hybrid Analysis</option>
 </optgroup>
 
  <optgroup label="IoT & Kameraer / Enheder" data-group-key="grp-iot">
@@ -742,6 +749,11 @@
  <option value="medium" data-key="opt-medium">Medium</option>
  <option value="hackernews" data-key="opt-hackernews">Hacker News</option>
  <option value="stackoverflow" data-key="opt-stackoverflow">Stack Overflow users</option>
+ <option value="soc-tumblr" data-key="opt-soc-tumblr">Tumblr</option>
+ <option value="soc-flickr" data-key="opt-soc-flickr">Flickr</option>
+ <option value="soc-strava" data-key="opt-soc-strava">Strava</option>
+ <option value="soc-crunchbase" data-key="opt-soc-crunchbase">Crunchbase</option>
+ <option value="soc-hackerone" data-key="opt-soc-hackerone">HackerOne</option>
 </optgroup>
  <optgroup label="E-mail & identiteter" data-group-key="grp-mail">
  <option value="mail-csv" data-key="opt-mail-csv">E-mail-lister i CSV-filer (@gmail)</option>
@@ -872,6 +884,8 @@
  <option value="trans-opensky" data-key="opt-trans-opensky">OpenSky Network</option>
  <option value="trans-adsb" data-key="opt-trans-adsb">ADS-B Exchange</option>
  <option value="trans-shipspotting" data-key="opt-trans-shipspotting">ShipSpotting</option>
+ <option value="trans-flightaware" data-key="opt-trans-flightaware">FlightAware</option>
+ <option value="trans-equasis" data-key="opt-trans-equasis">Equasis</option>
 </optgroup>
  <optgroup label="Nummerplader & køretøjer" data-group-key="grp-plate">
  <option value="plate-format" data-key="opt-plate-format">Internationale pladeformater</option>
@@ -952,6 +966,9 @@
  <option value="per-scholar" data-key="opt-per-scholar">Google Scholar-profiler</option>
  <option value="per-whitepages" data-key="opt-per-whitepages">Whitepages</option>
  <option value="per-truepeoplesearch" data-key="opt-per-truepeoplesearch">TruePeopleSearch</option>
+ <option value="per-gravatar" data-key="opt-per-gravatar">Gravatar</option>
+ <option value="per-maigret" data-key="opt-per-maigret">Maigret</option>
+ <option value="per-phoneinfoga" data-key="opt-per-phoneinfoga">PhoneInfoga</option>
 </optgroup>
  <optgroup label="Telefon & numre" data-group-key="grp-phone">
  <option value="ph-xlsx" data-key="opt-ph-xlsx">Telefonlister (Excel)</option>
@@ -974,6 +991,7 @@
  <option value="prop-idealista" data-key="opt-prop-idealista">Idealista-opslag</option>
  <option value="prop-boligsiden" data-key="opt-prop-boligsiden">Boligsiden-opslag</option>
  <option value="prop-finn" data-key="opt-prop-finn">Finn.no-opslag</option>
+ <option value="prop-uklandregistry" data-key="opt-prop-uklandregistry">UK Land Registry</option>
 </optgroup>
  <optgroup label="Offentlige data" data-group-key="grp-datasets">
  <option value="ds-census" data-key="opt-ds-census">Folketællinger (CSV)</option>
@@ -1024,6 +1042,8 @@
   <option value="wayback" data-key="opt-wayback">Wayback Machine</option>
  <option value="ar-commoncrawl" data-key="opt-ar-commoncrawl">Common Crawl-indeks</option>
  <option value="ar-archive-today" data-key="opt-ar-archive-today">archive.today</option>
+ <option value="arch-archiveph" data-key="opt-arch-archiveph">archive.ph</option>
+ <option value="arch-memento" data-key="opt-arch-memento">Memento Time Travel</option>
 </optgroup>
                             
  <optgroup label="Sårbarheder & CVE/PoC" data-group-key="grp-vuln">
@@ -1054,6 +1074,7 @@
   <option value="code-sourcegraph" data-key="opt-code-sourcegraph">Sourcegraph-kode</option>
  <option value="code-grepapp" data-key="opt-code-grepapp">grep.app-kodesøgning</option>
  <option value="code-huggingface" data-key="opt-code-huggingface">Hugging Face-modeller</option>
+ <option value="code-publicwww" data-key="opt-code-publicwww">PublicWWW</option>
 </optgroup>
  <optgroup label="Paste & midlertidig tekst" data-group-key="grp-paste">
  <option value="paste-pastebin" data-key="opt-paste-pastebin">Pastebin med adgangskoder</option>
@@ -1064,6 +1085,8 @@
   <option value="paste-pasteee" data-key="opt-paste-pasteee">paste.ee</option>
  <option value="paste-dpaste" data-key="opt-paste-dpaste">dpaste</option>
  <option value="paste-0x0" data-key="opt-paste-0x0">0x0.st</option>
+ <option value="paste-privatebin" data-key="opt-paste-privatebin">PrivateBin</option>
+ <option value="paste-ghostbin" data-key="opt-paste-ghostbin">Ghostbin</option>
 </optgroup>
  <optgroup label="Domæner, DNS & certifikater" data-group-key="grp-dns">
  <option value="dns-crtsh-subs" data-key="opt-dns-crtsh-subs">Certifikat-transparens (underdomæner)</option>
@@ -1097,6 +1120,17 @@
  <option value="legal-eurlex" data-key="opt-legal-eurlex">EUR-Lex</option>
  <option value="legal-case-law" data-key="opt-legal-case-law">FindLaw Case Law</option>
  <option value="legal-pacer" data-key="opt-legal-pacer">PACER-domstolsdokumenter</option>
+ <option value="legal-secedgar" data-key="opt-legal-secedgar">SEC EDGAR</option>
+ <option value="legal-bronnoysund" data-key="opt-legal-bronnoysund">Brønnøysundregistrene</option>
+ <option value="legal-kvk" data-key="opt-legal-kvk">KVK (Netherlands)</option>
+ <option value="legal-handelsregister" data-key="opt-legal-handelsregister">Handelsregister (Germany)</option>
+ <option value="legal-icij" data-key="opt-legal-icij">ICIJ Offshore Leaks</option>
+ <option value="legal-openownership" data-key="opt-legal-openownership">OpenOwnership</option>
+ <option value="legal-opensecrets" data-key="opt-legal-opensecrets">OpenSecrets</option>
+ <option value="legal-littlesis" data-key="opt-legal-littlesis">LittleSis</option>
+ <option value="legal-propublica" data-key="opt-legal-propublica">ProPublica Nonprofit Explorer</option>
+ <option value="legal-unicourt" data-key="opt-legal-unicourt">UniCourt</option>
+ <option value="legal-uspto" data-key="opt-legal-uspto">USPTO Patents</option>
 </optgroup>
  <optgroup label="Beskedplatforme" data-group-key="grp-chat">
  <option value="chat-telegram" data-key="opt-chat-telegram">Telegram (t.me)</option>
@@ -1148,6 +1182,10 @@
  <option value="meta-camera" data-key="opt-meta-camera">Kamera &amp; beskrivelser</option>
  <option value="meta-exif" data-key="opt-meta-exif">EXIF i JSON</option>
  <option value="meta-c2pa" data-key="opt-meta-c2pa">Content Credentials (C2PA)</option>
+ <option value="meta-tineye" data-key="opt-meta-tineye">TinEye</option>
+ <option value="meta-fotoforensics" data-key="opt-meta-fotoforensics">FotoForensics</option>
+ <option value="meta-invid" data-key="opt-meta-invid">InVID</option>
+ <option value="meta-pimeyes" data-key="opt-meta-pimeyes">PimEyes</option>
  </optgroup>
  </select>
  <div id="od-preset-meta" class="od-preset-meta" aria-live="polite"></div>

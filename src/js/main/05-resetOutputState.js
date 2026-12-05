@@ -76,7 +76,7 @@
           try{ if(typeof odBcRender==='function') odBcRender(); }catch(e){}
           odSumCountEnsure('od-dork-eng-count','#dork-gen-card > summary',function(){ var n=document.querySelectorAll('#search-engine-list .engine-btn').length; return n||155; });
           try{ odPresetCountUpdate(); }catch(e){}
-          odSumCountEnsure('od-preset-count','#dork-preset-category',function(){ var sel=document.getElementById('dork-preset-category'); if(!sel) return '43/627'; var c=sel.querySelectorAll('optgroup').length,sub=sel.querySelectorAll('option[value]:not([value=""])').length; return c+'/'+sub; });
+          odSumCountEnsure('od-preset-count','#dork-preset-category',function(){ var sel=document.getElementById('dork-preset-category'); if(!sel) return '43/665'; var c=sel.querySelectorAll('optgroup').length,sub=sel.querySelectorAll('option[value]:not([value=""])').length; return c+'/'+sub; });
           var pcard=document.getElementById('dork-preset-category'); if(pcard){ var ps=pcard.closest('details.card'); if(ps){ var ph=ps.querySelector('summary'); var pb=document.getElementById('od-preset-count'); if(ph&&pb&&pb.parentElement!==ph) ph.appendChild(pb); } }
           odSumCountEnsure('gt-overpass-count','#geo-card-overpass > summary',function(){ var os=document.getElementById('gt-overpass-tpl'); return os?os.querySelectorAll('option').length:8; });
           odSumCountEnsure('gt-map-layer-count',null,function(){ var n=0; if(document.getElementById('gt-esri-btn')) n++; if(document.getElementById('gt-osm-btn')) n++; return n||2; });
@@ -848,6 +848,44 @@
                 case 'meta-camera': setPresetField('dork-intext','ImageDescription'); setPresetField('dork-filetype','xml'); break;
                 case 'meta-exif': setPresetField('dork-intext','exif'); setPresetField('dork-filetype','json'); break;
                 case 'meta-c2pa': setPresetField('dork-intext','Content Credentials'); setPresetField('dork-filetype','json'); break;
+                case 'legal-secedgar': setPresetField('dork-site','sec.gov'); setPresetField('dork-inurl','edgar'); break;
+                case 'legal-bronnoysund': setPresetField('dork-site','brreg.no'); break;
+                case 'legal-kvk': setPresetField('dork-site','kvk.nl'); break;
+                case 'legal-handelsregister': setPresetField('dork-site','handelsregister.de'); break;
+                case 'legal-icij': setPresetField('dork-site','offshoreleaks.icij.org'); break;
+                case 'legal-openownership': setPresetField('dork-site','openownership.org'); break;
+                case 'legal-opensecrets': setPresetField('dork-site','opensecrets.org'); break;
+                case 'legal-littlesis': setPresetField('dork-site','littlesis.org'); break;
+                case 'legal-propublica': setPresetField('dork-site','projects.propublica.org'); break;
+                case 'legal-unicourt': setPresetField('dork-site','unicourt.com'); break;
+                case 'legal-uspto': setPresetField('dork-site','ppubs.uspto.gov'); break;
+                case 'rec-fofa': setPresetField('dork-site','fofa.info'); break;
+                case 'rec-zoomeye': setPresetField('dork-site','zoomeye.org'); break;
+                case 'rec-greynoise': setPresetField('dork-site','viz.greynoise.io'); break;
+                case 'rec-abuseipdb': setPresetField('dork-site','abuseipdb.com'); break;
+                case 'rec-netlas': setPresetField('dork-site','netlas.io'); break;
+                case 'rec-anyrun': setPresetField('dork-site','app.any.run'); break;
+                case 'rec-hybridanalysis': setPresetField('dork-site','hybrid-analysis.com'); break;
+                case 'code-publicwww': setPresetField('dork-site','publicwww.com'); break;
+                case 'paste-privatebin': setPresetField('dork-intitle','PrivateBin'); break;
+                case 'paste-ghostbin': setPresetField('dork-site','ghostbin.com'); break;
+                case 'arch-archiveph': setPresetField('dork-site','archive.ph'); break;
+                case 'arch-memento': setPresetField('dork-site','timetravel.mementoweb.org'); break;
+                case 'meta-tineye': setPresetField('dork-site','tineye.com'); break;
+                case 'meta-fotoforensics': setPresetField('dork-site','fotoforensics.com'); break;
+                case 'meta-invid': setPresetField('dork-site','invid-project.eu'); break;
+                case 'meta-pimeyes': setPresetField('dork-site','pimeyes.com'); break;
+                case 'per-gravatar': setPresetField('dork-site','gravatar.com'); break;
+                case 'per-maigret': setPresetField('dork-site','github.com'); setPresetField('dork-keywords','maigret osint'); break;
+                case 'per-phoneinfoga': setPresetField('dork-site','github.com'); setPresetField('dork-keywords','phoneinfoga'); break;
+                case 'soc-tumblr': setPresetField('dork-site','tumblr.com'); break;
+                case 'soc-flickr': setPresetField('dork-site','flickr.com'); break;
+                case 'soc-strava': setPresetField('dork-site','strava.com'); break;
+                case 'soc-crunchbase': setPresetField('dork-site','crunchbase.com'); break;
+                case 'soc-hackerone': setPresetField('dork-site','hackerone.com'); break;
+                case 'trans-flightaware': setPresetField('dork-site','flightaware.com'); break;
+                case 'trans-equasis': setPresetField('dork-site','equasis.org'); break;
+                case 'prop-uklandregistry': setPresetField('dork-site','search-property-information.service.gov.uk'); break;
                 case 'gitcredentials': setPresetField('dork-inurl','.git-credentials'); setPresetField('dork-intext','https://'); break;
                 case 'dockerconfig': setPresetField('dork-inurl','.docker/config.json'); setPresetField('dork-intext','auths'); break;
                 case 'pypirc': setPresetField('dork-inurl','.pypirc'); setPresetField('dork-intext','pypi-'); break;
