@@ -397,6 +397,14 @@ function stripBlocks(html) {
   else pass('threat map translations present in all 6 languages');
 })();
 
+/* 13. Generic "send to case" button on tool outputs. */
+(function sendToCase() {
+  const surface = ['od-case-send-btn', 'huginCaseCapture', 'pre[id$="-out"]'];
+  const missing = surface.filter((n) => app.indexOf(n) < 0);
+  if (missing.length) fail('generic send-to-case missing: ' + missing.join(', '));
+  else pass('generic send-to-case button for tool outputs');
+})();
+
 console.log('');
 if (failures) { console.error(failures + ' static check(s) failed'); process.exit(1); }
 console.log('all static checks passed');

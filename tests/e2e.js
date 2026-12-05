@@ -678,6 +678,26 @@ const pass = (m) => console.log('ok    ' + m);
       && osint.ct.indexOf('a.example.com') >= 0 && osint.ct.indexOf('b.example.com') >= 0
       && osint.asn.indexOf('Prefix: 8.8.8.0/24 (announced)') >= 0 && osint.asn.indexOf('Holder: GOOGLE - Google LLC') >= 0 && osint.asn.indexOf('Neighbours: 3 unique') >= 0 && osint.asn.indexOf('power 10') >= 0
       && osint.lei.indexOf('Apple Inc.') >= 0 && osint.lei.indexOf('LEI: HWUPKR0MPOU8FGXBT394') >= 0 && osint.lei.indexOf('Jurisdiction: US-CA') >= 0 && osint.lei.indexOf('Address: 1 Apple Park Way, 95014 Cupertino US-CA US') >= 0;
+
+    /* 5d-1. Generic send-to-case button on tool outputs. */
+    const sendCase = await page.evaluate(async () => {
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const pre = document.getElementById('od-ipintel-out');
+      const btn = pre ? pre.previousElementSibling : null;
+      const total = document.querySelectorAll('.od-case-send-btn').length;
+      const KEY = 'hugin_case_management_v1', ACT = 'od-case-active';
+      const prev = localStorage.getItem(KEY), prevAct = localStorage.getItem(ACT);
+      const count = () => ((JSON.parse(localStorage.getItem(KEY) || '{}').cases) || []).reduce((a, c) => a + ((c.findings || []).length), 0);
+      const before = count();
+      if (btn && btn.classList.contains('od-case-send-btn')) btn.click();
+      await sleep(1500);
+      const after = count();
+      if (prev === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, prev);
+      if (prevAct === null) localStorage.removeItem(ACT); else localStorage.setItem(ACT, prevAct);
+      return { hasBtn: !!(btn && btn.classList.contains('od-case-send-btn')), total, before, after, text: pre ? pre.textContent.slice(0, 60) : '' };
+    });
+    if (!sendCase.hasBtn || sendCase.total < 20 || !(sendCase.after > sendCase.before)) fail('generic send-to-case failed: ' + JSON.stringify(sendCase));
+    else pass('generic send-to-case button on tool outputs (' + sendCase.total + ' outputs)');
     if (!osintOk) fail('new OSINT tools did not render canned results: ' + JSON.stringify(osint).slice(0, 600));
     else pass('new OSINT tools: group reachable, cards visible, canned results rendered');
 

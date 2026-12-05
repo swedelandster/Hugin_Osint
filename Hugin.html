@@ -29080,6 +29080,52 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
   function init(){badgeEngines();renderMeta()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* v9.544: generisk "Til sag" paa alle vaerktoejs-output (pre[id$="-out"] og gt-details).
+   Knappen tilfoejes automatisk, saa nye vaerktoejer ogsaa faar funktionen. */
+(function () {
+  'use strict';
+  function t(k, f) { try { return (window.odCaseI18N ? window.odCaseI18N(k, f) : f) || f; } catch (e) { return f; } }
+  function toolName(pre) {
+    var card = pre.closest ? pre.closest('.card') : null;
+    var head = card ? card.querySelector('h3, summary') : null;
+    var name = head ? String(head.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    return (name || pre.id || 'Tool').slice(0, 60);
+  }
+  function attach(root) {
+    (root || document).querySelectorAll('pre[id$="-out"], pre#gt-details').forEach(function (pre) {
+      if (pre.dataset.caseBtn || pre.id === 'gt-batch-out') return;
+      pre.dataset.caseBtn = '1';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-secondary btn-sm od-case-send-btn';
+      btn.textContent = t('case-send', 'Til sag');
+      btn.setAttribute('data-case-title-key', 'case-send');
+      btn.addEventListener('click', function () {
+        var txt = String(pre.textContent || '').trim();
+        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
+        var first = txt.split('\n')[0].slice(0, 200);
+        var ok = false;
+        try { ok = window.huginCaseCapture ? window.huginCaseCapture(toolName(pre), first, txt.slice(0, 9000), '', true) : false; } catch (e) { ok = false; }
+        if (window.odToast) odToast(ok ? t('case-sent', 'Sendt til sag') : t('ext-case-save-fail', 'Kunne ikke gemme i sag'), ok ? 'success' : 'warn');
+      });
+      pre.parentNode.insertBefore(btn, pre);
+    });
+  }
+  function once() { attach(document); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', once); else once();
+  var pending = false;
+  try {
+    new MutationObserver(function () {
+      if (pending) return; pending = true;
+      setTimeout(function () { pending = false; attach(document); }, 300);
+    }).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
+  var ls = document.getElementById('languageSelect');
+  if (ls) ls.addEventListener('change', function () {
+    document.querySelectorAll('.od-case-send-btn').forEach(function (b) { b.textContent = t('case-send', 'Til sag'); });
+  });
+})();
 </script>
  <!-- ===== TOOLTIP SYSTEM (alle sprog / all languages) ===== -->
  <script>
