@@ -1,3 +1,127 @@
+        window.updateEngineSelectionStatus = updateEngineSelectionStatus;
+        (function odEngCountLive() {
+            var scheduled = false;
+            function tick() { scheduled = false; try { updateEngineSelectionStatus(); } catch (e) {} }
+            function schedule() {
+                if (scheduled) return; scheduled = true;
+                if (typeof requestAnimationFrame === 'function') requestAnimationFrame(tick); else setTimeout(tick, 0);
+            }
+            function bind() {
+                var list = document.getElementById('search-engine-list');
+                if (list && !list._odEngCountBound) {
+                    list._odEngCountBound = true;
+                    list.addEventListener('click', schedule, true);
+                    try { new MutationObserver(schedule).observe(list, { attributes: true, attributeFilter: ['class', 'aria-pressed', 'hidden'], subtree: true, childList: true }); } catch (e) {}
+                }
+                var leg = document.getElementById('engine-legend');
+                if (leg && !leg._odEngCountBound) { leg._odEngCountBound = true; leg.addEventListener('click', schedule, true); }
+                var inp = document.getElementById('engine-search');
+                if (inp && !inp._odEngCountBound) { inp._odEngCountBound = true; inp.addEventListener('input', schedule); }
+                schedule();
+            }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+            setTimeout(bind, 400); setTimeout(schedule, 900);
+        })();
+
+        function toggleEngineWall() {
+            const c = document.getElementById('eng-collapse');
+            const btn = document.getElementById('eng-collapse-btn');
+            if (!c) return;
+            const open = c.hasAttribute('hidden');
+            if (open) c.removeAttribute('hidden'); else c.setAttribute('hidden', '');
+            if (btn) {
+                btn.classList.toggle('open', open);
+                const tg = btn.querySelector('.eng-collapse-toggle');
+                if (tg) tg.setAttribute('aria-expanded', String(open));
+            }
+            if (open) { const se = document.getElementById('engine-search'); if (se) setTimeout(function(){ se.focus(); }, 60); }
+        }
+        window.toggleEngineWall = toggleEngineWall;
+
+        /* ===== v9.291: kompakt motorvaeg - alle motorer samles i 12 lukbare kategorier ===== */
+        (function () {
+            var CATS = [
+                ['gen','#22d3ee'], ['cyber','#a78bfa'], ['code','#4ade80'], ['osint','#f87171'],
+                ['dns','#fbbf24'], ['reg','#94a3b8'], ['img','#fb7185'], ['tor','#d946ef'],
+                ['social','#2dd4bf'], ['track','#fb923c'], ['threat','#60a5fa'], ['tech','#38bdf8']
+            ];
+            function groups() { return [].slice.call(document.querySelectorAll('#search-engine-list .od-eng-cat')); }
+            function activeCat() {
+                var a = document.querySelector('#engine-legend .lg-item.active');
+                var m = a && (a.getAttribute('onclick') || '').match(/filterEnginesByCat\('([^']+)'/);
+                return m ? m[1] : '';
+            }
+            function sync(o) {
+                o = o || {};
+                var inp = document.getElementById('engine-search');
+                var q = (typeof o.q === 'string') ? o.q : (inp ? (inp.value || '') : '');
+                var ac = activeCat();
+                var filtering = !!(q || ac);
+                groups().forEach(function (d) {
+                    var all = [].slice.call(d.querySelectorAll('.engine-btn'));
+                    var vis = all.filter(function (b) {
+                        return !b.classList.contains('search-hide') && !b.classList.contains('cat-hide');
+                    });
+                    var sel = all.filter(function (b) { return b.classList.contains('selected'); }).length;
+                    var n = d.querySelector('.od-eng-n');
+                    if (n) n.textContent = sel ? sel + '/' + all.length : String(all.length);
+                    d.hidden = filtering && !vis.length;
+                    if (o.reset) d.open = d.getAttribute('data-od-cat') === 'gen';
+                    if (o.openMatches && q && vis.length) d.open = true;
+                    if (o.openMatches && ac) d.open = d.getAttribute('data-od-cat') === ac;
+                });
+            }
+            window.odEngSyncGroups = sync;
+            function init() {
+                var list = document.getElementById('search-engine-list');
+                if (!list || list.getAttribute('data-od-grouped') === '1') return;
+                var btns = [].slice.call(list.querySelectorAll('.engine-btn'));
+                if (!btns.length) return;
+                var byCat = {};
+                CATS.forEach(function (c) {
+                    var d = document.createElement('details');
+                    d.className = 'od-eng-cat';
+                    d.setAttribute('data-od-cat', c[0]);
+                    d.style.setProperty('--cat', c[1]);
+                    var sm = document.createElement('summary');
+                    sm.innerHTML = '<i class="od-eng-dot"></i><span class="od-eng-lbl" data-key="cat-' + c[0] + '"></span><span class="od-eng-n">0</span>';
+                    var grid = document.createElement('div');
+                    grid.className = 'od-eng-grid';
+                    d.appendChild(sm); d.appendChild(grid); list.appendChild(d);
+                    byCat[c[0]] = d;
+                    d.addEventListener('toggle', function () {
+                        try { odLsSet('od_eng_open_' + c[0], d.open ? '1' : '0'); } catch (e) {}
+                    });
+                });
+                btns.forEach(function (b) {
+                    var cat = '';
+                    CATS.some(function (c) {
+                        if (b.classList.contains('cat-' + c[0])) { cat = c[0]; return true; }
+                        return false;
+                    });
+                    var d = byCat[cat] || byCat.gen;
+                    d.querySelector('.od-eng-grid').appendChild(b);
+                });
+                CATS.forEach(function (c) {
+                    var d = byCat[c[0]];
+                    d.open = false; /* v9.357: søgemaskine-grupperne er lukkede ved opstart */
+                });
+                list.setAttribute('data-od-grouped', '1');
+                /* nye overskrifter straks oversaette - skiftSprog opdaterer dem senere via [data-key] */
+                try {
+                    var lg = document.documentElement.getAttribute('lang') || 'da';
+                    var dict = Object.assign({}, translations['en'] || {}, translations['da'] || {}, translations[lg] || {});
+                    list.querySelectorAll('.od-eng-lbl[data-key]').forEach(function (el) {
+                        var k = el.getAttribute('data-key');
+                        if (dict[k]) el.textContent = dict[k];
+                    });
+                } catch (e) {}
+                sync();
+            }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+            else init();
+        })();
+
         /* v8.47: MD5 til Gravatar-opslag (e-mail-hash) - Web Crypto har ikke MD5, derfor en kompakt RFC 1321-implementering
            med K-tabellen beregnet via Math.sin (undgaar 64 haandskrevne konstanter); testet mod kendte MD5-vektorer */
         function odMd5(str) {
@@ -274,149 +398,3 @@
             if (engine) { engineUsage[engine] = (engineUsage[engine] || 0) + 1; }
             window.open(url, '_blank', 'noopener,noreferrer');
         }
-        function odSbxShow(items, dict) {
-            odSbxClose();
-            var d = dict || translations[document.getElementById('languageSelect').value] || translations.en;
-            var o = document.createElement('div');
-            o.className = 'od-sbx-overlay';
-            o.id = 'od-sbx-overlay';
-            var rows = items.map(function (it, i) {
-                return '<div class="od-sbx-item"><div class="od-sbx-eng">' + esc(it.label) + '</div>'
-                    + '<div class="od-sbx-url" id="od-sbx-url-' + i + '">' + esc(it.url) + '</div>'
-                    + '<div class="od-sbx-rowopen"><button type="button" data-sbx-i="' + i + '">' + esc(d['sbx-open'] || 'Åbn nu') + '</button></div></div>';
-            }).join('');
-            o.innerHTML = '<div class="od-sbx-box" role="dialog" aria-modal="true">'
-                + '<h3>' + esc(d['sbx-title'] || 'Sandbox-preview') + '</h3>'
-                + '<p class="od-sbx-hint">' + esc(d['sbx-hint'] || '') + '</p>'
-                + rows
-                + '<div class="od-sbx-actions">'
-                + '<button type="button" class="od-sbx-go" data-sbx-all="1">' + esc(d['sbx-open-all'] || 'Åbn alle') + '</button>'
-                + '<button type="button" data-sbx-copy="1">' + esc(d['sbx-copy'] || 'Kopiér alle links') + '</button>'
-                + '<button type="button" data-sbx-close="1">' + esc(d['sbx-close'] || 'Luk') + '</button>'
-                + '</div></div>';
-            document.body.appendChild(o);
-            o.addEventListener('click', function (e) {
-                var b = e.target.closest ? e.target.closest('button') : null;
-                if (!b) { if (e.target === o) odSbxClose(); return; }
-                if (b.hasAttribute('data-sbx-close')) { odSbxClose(); return; }
-                if (b.hasAttribute('data-sbx-copy')) {
-                    var txt = items.map(function (it) { return it.url; }).join('\n');
-                    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt);
-                    else { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (er) {} ta.remove(); }
-                    b.textContent = (d['sbx-copied'] || 'Kopieret!');
-                    return;
-                }
-                if (b.hasAttribute('data-sbx-all')) { items.forEach(function (it) { odSbxOpenUrl(it.url, it.engine, it.label); }); return; }
-                var i = parseInt(b.getAttribute('data-sbx-i'), 10);
-                if (!isNaN(i) && items[i]) odSbxOpenUrl(items[i].url, items[i].engine, items[i].label);
-            });
-        }
-        /* ===== v9.281: Anonym tilstand - sporingsfrie motorer + valgfri SearX-instans ===== */
-        var OD_ANON_MODE_KEY = 'od-anon-mode-v1';
-        function odAnonModeOn() { var t = document.getElementById('od-anon-mode'); return !!(t && t.checked); }
-        function odSearxInstance() { var s = document.getElementById('od-searx-instance'); return (s && s.value && s.value.indexOf('https://') === 0) ? s.value : ''; }
-        function odAnonModePersist() { try { odLsSet(OD_ANON_MODE_KEY, JSON.stringify({ on: odAnonModeOn(), inst: odSearxInstance() })); } catch (e) {} }
-        function odAnonModeApply() {
-            var btns = document.querySelectorAll('#search-engine-list .engine-btn');
-            var anySel = false;
-            Array.prototype.forEach.call(btns, function (b) {
-                var eng = b.getAttribute('data-engine') || '';
-                var low = (typeof OD_TRACK_LOW !== 'undefined') && (OD_TRACK_LOW.indexOf(eng) !== -1);
-                if (odAnonModeOn() && !low) {
-                    b.disabled = true;
-                    try { selectedSearchEngines.delete(eng); } catch (e) {}
-                    b.classList.remove('selected');
-                    b.setAttribute('aria-pressed', 'false');
-                } else { b.disabled = false; }
-                if (selectedSearchEngines.has(eng)) anySel = true;
-            });
-            if (odAnonModeOn() && !anySel) {
-                var ddg = document.querySelector('#search-engine-list .engine-btn[data-engine="duckduckgo"]');
-                if (ddg) { selectedSearchEngines.add('duckduckgo'); ddg.classList.add('selected'); ddg.setAttribute('aria-pressed', 'true'); }
-            }
-            if (typeof updateEngineSelectionStatus === 'function') updateEngineSelectionStatus();
-        }
-        function odAnonModeSet(on) {
-            var d = odAnonDict();
-            odAnonModeApply();
-            odAnonModePersist();
-            if (typeof odToast === 'function') odToast(d[on ? 'anon-mode-on' : 'anon-mode-off'] || (on ? 'Anonym tilstand slået til' : 'Anonym tilstand slået fra'), on ? 'ok' : 'warn');
-            if (on) {
-                odAnonEnsure().then(function () {
-                    if (odAnonLast && odAnonLast.proxy === false && typeof odToast === 'function') odToast(d['anon-mode-warn'] || 'Ingen VPN/proxy fundet', 'warn');
-                }).catch(function () {});
-            }
-        }
-        function odAnonModeRestore() {
-            var p = null;
-            try { p = JSON.parse(odLsGet(OD_ANON_MODE_KEY) || 'null'); } catch (e) { p = null; }
-            if (!p) return;
-            var t = document.getElementById('od-anon-mode');
-            if (t && p.on) { t.checked = true; odAnonModeApply(); }
-            var s = document.getElementById('od-searx-instance');
-            if (s && p.inst) { var has = false; Array.prototype.forEach.call(s.options, function (o) { if (o.value === p.inst) has = true; }); if (has) s.value = p.inst; }
-        }
-        setTimeout(odAnonModeRestore, 0);
-
-        function launchDorksForEngines(enginesIn, queries, dict) {
-            var engines = enginesIn;
-            const labels = getEngineLabels();
-            /* v9.281: anonym tilstand - filtrer til sporingsfrie motorer eller rundt gennem SearX-instans */
-            if (odAnonModeOn()) {
-                if (odSearxInstance()) { engines = ['searxproxy']; }
-                else {
-                    engines = engines.filter(function (e) { return (typeof OD_TRACK_LOW !== 'undefined') && (OD_TRACK_LOW.indexOf(e) !== -1); });
-                    if (!engines.length) { odToast(odAnonDict()['anon-mode-none'] || 'Vaelg en sporingsfri motor eller en SearX-instans.', 'warn'); return { labels: labels, linkCount: 0 }; }
-                }
-            }
-
-            const launchLinks = document.getElementById('engine-launch-links');
-            launchLinks.innerHTML = '';
-
-            /* v8.60: Sandbox-mode – aabn intet, vis preview i stedet */
-            if (odSandboxOn()) {
-                const sbxItems = [];
-                engines.forEach(engine => {
-                    const engineLabel = labels[engine] || engine;
-                    queries.forEach(query => {
-                        const u = buildEngineUrl(engine, query);
-                        if (u) sbxItems.push({ engine: engine, label: engineLabel, url: u });
-                    });
-                });
-                odSbxShow(sbxItems, dict);
-                return { labels: labels, linkCount: sbxItems.length };
-            }
-
-            let launched = 0;
-            let linkCount = 0;
-
-            // Keep window.open in the direct click call path so browsers are
-            // more likely to allow the requested tabs. A visible link is also
-            // created for every engine/query pair if popups are blocked.
-            engines.forEach(engine => {
-                const engineLabel = labels[engine] || engine;
-                queries.forEach((query, queryIndex) => {
-                    const url = buildEngineUrl(engine, query);
-                    if (!url) return;
-
-                    engineUsage[engine] = (engineUsage[engine] || 0) + 1;
-                    window.open(url, '_blank', 'noopener,noreferrer');
-                    launched++; // Count launch attempts; noopener makes window.open return null in some browsers.
-
-                    const link = document.createElement('a');
-                    link.href = url;
-                    link.target = '_blank';
-                    link.rel = 'noopener noreferrer';
-                    link.textContent = queries.length > 1
-                        ? `${engineLabel} · Dork ${queryIndex + 1}`
-                        : engineLabel;
-                    launchLinks.appendChild(link);
-                    linkCount++;
-                });
-            });
-
-            return { launched, linkCount, labels };
-        }
-
-        /* ===== v8.74: Anonymitet før søgning ===== */
-        var odAnonLast = null; /* {ip,city,country,isp,asn,proxy,hosting,ts} */

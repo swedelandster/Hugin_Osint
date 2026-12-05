@@ -1,3 +1,149 @@
+        function odSbxShow(items, dict) {
+            odSbxClose();
+            var d = dict || translations[document.getElementById('languageSelect').value] || translations.en;
+            var o = document.createElement('div');
+            o.className = 'od-sbx-overlay';
+            o.id = 'od-sbx-overlay';
+            var rows = items.map(function (it, i) {
+                return '<div class="od-sbx-item"><div class="od-sbx-eng">' + esc(it.label) + '</div>'
+                    + '<div class="od-sbx-url" id="od-sbx-url-' + i + '">' + esc(it.url) + '</div>'
+                    + '<div class="od-sbx-rowopen"><button type="button" data-sbx-i="' + i + '">' + esc(d['sbx-open'] || 'Åbn nu') + '</button></div></div>';
+            }).join('');
+            o.innerHTML = '<div class="od-sbx-box" role="dialog" aria-modal="true">'
+                + '<h3>' + esc(d['sbx-title'] || 'Sandbox-preview') + '</h3>'
+                + '<p class="od-sbx-hint">' + esc(d['sbx-hint'] || '') + '</p>'
+                + rows
+                + '<div class="od-sbx-actions">'
+                + '<button type="button" class="od-sbx-go" data-sbx-all="1">' + esc(d['sbx-open-all'] || 'Åbn alle') + '</button>'
+                + '<button type="button" data-sbx-copy="1">' + esc(d['sbx-copy'] || 'Kopiér alle links') + '</button>'
+                + '<button type="button" data-sbx-close="1">' + esc(d['sbx-close'] || 'Luk') + '</button>'
+                + '</div></div>';
+            document.body.appendChild(o);
+            o.addEventListener('click', function (e) {
+                var b = e.target.closest ? e.target.closest('button') : null;
+                if (!b) { if (e.target === o) odSbxClose(); return; }
+                if (b.hasAttribute('data-sbx-close')) { odSbxClose(); return; }
+                if (b.hasAttribute('data-sbx-copy')) {
+                    var txt = items.map(function (it) { return it.url; }).join('\n');
+                    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt);
+                    else { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (er) {} ta.remove(); }
+                    b.textContent = (d['sbx-copied'] || 'Kopieret!');
+                    return;
+                }
+                if (b.hasAttribute('data-sbx-all')) { items.forEach(function (it) { odSbxOpenUrl(it.url, it.engine, it.label); }); return; }
+                var i = parseInt(b.getAttribute('data-sbx-i'), 10);
+                if (!isNaN(i) && items[i]) odSbxOpenUrl(items[i].url, items[i].engine, items[i].label);
+            });
+        }
+        /* ===== v9.281: Anonym tilstand - sporingsfrie motorer + valgfri SearX-instans ===== */
+        var OD_ANON_MODE_KEY = 'od-anon-mode-v1';
+        function odAnonModeOn() { var t = document.getElementById('od-anon-mode'); return !!(t && t.checked); }
+        function odSearxInstance() { var s = document.getElementById('od-searx-instance'); return (s && s.value && s.value.indexOf('https://') === 0) ? s.value : ''; }
+        function odAnonModePersist() { try { odLsSet(OD_ANON_MODE_KEY, JSON.stringify({ on: odAnonModeOn(), inst: odSearxInstance() })); } catch (e) {} }
+        function odAnonModeApply() {
+            var btns = document.querySelectorAll('#search-engine-list .engine-btn');
+            var anySel = false;
+            Array.prototype.forEach.call(btns, function (b) {
+                var eng = b.getAttribute('data-engine') || '';
+                var low = (typeof OD_TRACK_LOW !== 'undefined') && (OD_TRACK_LOW.indexOf(eng) !== -1);
+                if (odAnonModeOn() && !low) {
+                    b.disabled = true;
+                    try { selectedSearchEngines.delete(eng); } catch (e) {}
+                    b.classList.remove('selected');
+                    b.setAttribute('aria-pressed', 'false');
+                } else { b.disabled = false; }
+                if (selectedSearchEngines.has(eng)) anySel = true;
+            });
+            if (odAnonModeOn() && !anySel) {
+                var ddg = document.querySelector('#search-engine-list .engine-btn[data-engine="duckduckgo"]');
+                if (ddg) { selectedSearchEngines.add('duckduckgo'); ddg.classList.add('selected'); ddg.setAttribute('aria-pressed', 'true'); }
+            }
+            if (typeof updateEngineSelectionStatus === 'function') updateEngineSelectionStatus();
+        }
+        function odAnonModeSet(on) {
+            var d = odAnonDict();
+            odAnonModeApply();
+            odAnonModePersist();
+            if (typeof odToast === 'function') odToast(d[on ? 'anon-mode-on' : 'anon-mode-off'] || (on ? 'Anonym tilstand slået til' : 'Anonym tilstand slået fra'), on ? 'ok' : 'warn');
+            if (on) {
+                odAnonEnsure().then(function () {
+                    if (odAnonLast && odAnonLast.proxy === false && typeof odToast === 'function') odToast(d['anon-mode-warn'] || 'Ingen VPN/proxy fundet', 'warn');
+                }).catch(function () {});
+            }
+        }
+        function odAnonModeRestore() {
+            var p = null;
+            try { p = JSON.parse(odLsGet(OD_ANON_MODE_KEY) || 'null'); } catch (e) { p = null; }
+            if (!p) return;
+            var t = document.getElementById('od-anon-mode');
+            if (t && p.on) { t.checked = true; odAnonModeApply(); }
+            var s = document.getElementById('od-searx-instance');
+            if (s && p.inst) { var has = false; Array.prototype.forEach.call(s.options, function (o) { if (o.value === p.inst) has = true; }); if (has) s.value = p.inst; }
+        }
+        setTimeout(odAnonModeRestore, 0);
+
+        function launchDorksForEngines(enginesIn, queries, dict) {
+            var engines = enginesIn;
+            const labels = getEngineLabels();
+            /* v9.281: anonym tilstand - filtrer til sporingsfrie motorer eller rundt gennem SearX-instans */
+            if (odAnonModeOn()) {
+                if (odSearxInstance()) { engines = ['searxproxy']; }
+                else {
+                    engines = engines.filter(function (e) { return (typeof OD_TRACK_LOW !== 'undefined') && (OD_TRACK_LOW.indexOf(e) !== -1); });
+                    if (!engines.length) { odToast(odAnonDict()['anon-mode-none'] || 'Vaelg en sporingsfri motor eller en SearX-instans.', 'warn'); return { labels: labels, linkCount: 0 }; }
+                }
+            }
+
+            const launchLinks = document.getElementById('engine-launch-links');
+            launchLinks.innerHTML = '';
+
+            /* v8.60: Sandbox-mode – aabn intet, vis preview i stedet */
+            if (odSandboxOn()) {
+                const sbxItems = [];
+                engines.forEach(engine => {
+                    const engineLabel = labels[engine] || engine;
+                    queries.forEach(query => {
+                        const u = buildEngineUrl(engine, query);
+                        if (u) sbxItems.push({ engine: engine, label: engineLabel, url: u });
+                    });
+                });
+                odSbxShow(sbxItems, dict);
+                return { labels: labels, linkCount: sbxItems.length };
+            }
+
+            let launched = 0;
+            let linkCount = 0;
+
+            // Keep window.open in the direct click call path so browsers are
+            // more likely to allow the requested tabs. A visible link is also
+            // created for every engine/query pair if popups are blocked.
+            engines.forEach(engine => {
+                const engineLabel = labels[engine] || engine;
+                queries.forEach((query, queryIndex) => {
+                    const url = buildEngineUrl(engine, query);
+                    if (!url) return;
+
+                    engineUsage[engine] = (engineUsage[engine] || 0) + 1;
+                    window.open(url, '_blank', 'noopener,noreferrer');
+                    launched++; // Count launch attempts; noopener makes window.open return null in some browsers.
+
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = queries.length > 1
+                        ? `${engineLabel} · Dork ${queryIndex + 1}`
+                        : engineLabel;
+                    launchLinks.appendChild(link);
+                    linkCount++;
+                });
+            });
+
+            return { launched, linkCount, labels };
+        }
+
+        /* ===== v8.74: Anonymitet før søgning ===== */
+        var odAnonLast = null; /* {ip,city,country,isp,asn,proxy,hosting,ts} */
         function odAnonDict() {
             const el = document.getElementById('languageSelect');
             const lang = el ? el.value : 'da';
@@ -256,189 +402,4 @@
             const dc = s.match(/::/g); if (dc && dc.length > 1) return false;
             if (!parts.every(p => p === '' || /^[0-9A-Fa-f]{1,4}$/.test(p))) return false;
             return /::/.test(s) || parts.some(p => /^[0-9A-Fa-f]{3,4}$/.test(p));
-        }
-        function isNotDateLike(m) {
-            if (/^\d{4}-\d{2}-\d{2}$/.test(m) || /^\d{2}\.\d{2}\.\d{4}$/.test(m)) return false;
-            /* v9.289-fix: afvis også årstal-agtige strenge (fx CVE-2024-1234 / 2024-1234) */
-            if (/^(?:19|20)\d{2}[-.]\d{1,4}$/.test(m)) return false;
-            if (!m.includes('+') && m.replace(/\D/g, '').length > 8) return false;
-            return true;
-        }
-        const EXTRACTOR_TOOLS = {
-            extractURLs:      [/\bhttps?:\/\/[^\s"'<>\\]+/gi, "msg-no-match"],
-            extractIPv6:      [/\b[A-Fa-f0-9:]*:[A-Fa-f0-9:]*\b/g, "msg-no-match", isValidIPv6],
-            extractCIDRs:     [/\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\/(?:[0-9]|[12][0-9]|3[0-2])\b/g, "msg-no-match"],
-            extractMACs:      [/\b[0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5}\b|\b[0-9A-Fa-f]{2}(?:-[0-9A-Fa-f]{2}){5}\b/g, "msg-no-match"],
-            extractHashes:    [/\b[A-Fa-f0-9]{32}\b|\b[A-Fa-f0-9]{40}\b|\b[A-Fa-f0-9]{64}\b|\b[A-Fa-f0-9]{128}\b/g, "msg-no-match"],
-            extractJWTs:      [/\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\b/g, "msg-no-match"],
-            extractAPIKeys:   [/\b(?:AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\-]{35}|xox[baprs]-[0-9A-Za-z\-]{10,}|ghp_[0-9A-Za-z]{36}|gho_[0-9A-Za-z]{36}|sk_live_[0-9a-zA-Z]{24,}|sk-[0-9a-zA-Z]{20,})\b/g, "msg-no-match"],
-            extractUUIDs:     [/\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b/g, "msg-no-match"],
-            extractBase64:    [/\b[A-Za-z0-9+\/]{24,}={0,2}\b/g, "msg-no-match"],
-            extractPaths:     [/(?<=^|[\s"'=(])(?:[A-Za-z]:\\[\w.\-]+(?:\\[\w.\-]+)*|\/[A-Za-z][\w.\-]*(?:\/[\w.\-]+)*|~\/[\w.\-]+(?:\/[\w.\-]+)*)/g, "msg-no-match"],
-            extractPhones:    [/\b(?:\+\d{1,3}[ .-]?)?(?:\d{2}[ .-]?){3}\d{2}\b|\+\d{1,3}[ .-]?(?:\d[ .-]?){7,12}\d\b/g, "msg-no-match", isNotDateLike],
-            extractDates:     [/\b\d{4}-\d{2}-\d{2}\b|\b\d{2}\/\d{2}\/\d{4}\b|\b\d{2}\.\d{2}\.\d{4}\b|\b\d{4}\/\d{2}\/\d{2}\b/g, "msg-no-match"],
-            extractIBANs:     [/\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b/g, "msg-no-match"],
-            extractBitcoin:   [/\b(?:bc1[a-z0-9]{20,39}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})\b/g, "msg-no-match"],
-            extractOnion:     [/\b[a-z2-7]{16,56}\.onion\b/gi, "msg-no-match"],
-            extractETH:       [/\b0x[a-fA-F0-9]{40}\b/g, "msg-no-match"],
-            extractCoords:    [/-?\d{1,3}\.\d{1,8},\s*-?\d{1,3}\.\d{1,8}/g, "msg-no-match"],
-            extractCVE:       [/\bCVE-\d{4}-\d{4,7}\b/gi, "msg-no-match"]
-        };
-
-        /* ===== AI-billedanalyse: lokal C2PA/EXIF/metadata-scanning ===== */
-        const AI_IMG_KEYWORDS = ['made with google ai', 'c2pa', 'jumbf', 'dall-e', 'dall·e', 'midjourney',
-            'stable diffusion', 'adobe firefly', 'firefly', 'openai', 'gemini', 'imagen', 'craiyon', 'runwayml',
-            'flux.1', 'synthid', 'contentcredentials', 'adobe stock id'];
-
-        function analyzeImageBytes(bytes) {
-            // ASCII-scan af bytes som latin1-streng
-            let str = '';
-            const CH = 8192;
-            for (let i = 0; i < bytes.length; i += CH) {
-                str += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
-            }
-            const lower = str.toLowerCase();
-            const found = AI_IMG_KEYWORDS.filter(k => lower.includes(k));
-            const hasExif = str.includes('Exif\u0000') || str.startsWith('Exif\u0000\u004d\u004d');
-            const hasJumbf = lower.includes('jumbf');
-            const hasC2pa = lower.includes('c2pa');
-            const hasXmp = lower.includes('http://ns.adobe.com/xap') || lower.includes('<x:xmpmeta') || lower.includes('ns.adobe.com');
-            const isJpeg = bytes[0] === 0xFF && bytes[1] === 0xD8;
-            const isPng = bytes[0] === 0x89 && bytes[1] === 0x50;
-            const isWebp = str.startsWith('RIFF') && lower.includes('webp');
-            return {
-                size: bytes.length, type: isJpeg ? 'JPEG' : isPng ? 'PNG' : isWebp ? 'WebP' : 'andet',
-                hasExif, hasJumbf, hasC2pa, hasXmp,
-                aiKeywords: found.filter(k => ['c2pa','jumbf','synthid','contentcredentials'].indexOf(k) < 0),
-                credKeywords: found.filter(k => ['c2pa','jumbf','synthid','contentcredentials'].indexOf(k) >= 0),
-                verdict: (hasC2pa || hasJumbf || found.length) ? 'ai' : (!hasExif && !hasXmp) ? 'noexif' : (hasExif || hasXmp) ? 'clean' : 'noexif'
-            };
-        }
-
-        function checkAIImage(input) {
-            const currentLang = document.getElementById('languageSelect').value;
-            const dict = translations[currentLang] || translations.en;
-            const box = document.getElementById('ai-img-result');
-            const file = input.files && input.files[0];
-            if (!file) { box.innerHTML = ''; return; }
-            const reader = new FileReader();
-            reader.onload = () => {
-                const r = analyzeImageBytes(new Uint8Array(reader.result));
-                aiImgRender(dict, r, box);
-                aiELARun(dict, box, reader.result);
-                aiExtraRun(dict, box, reader.result, null);
-            };
-            reader.readAsArrayBuffer(file);
-        }
-        window.checkAIImage = checkAIImage;
-
-        /* v9.82: faelles render af billedresultat (fil + URL) */
-        function aiImgRender(dict, r, box) {
-            const kb = (r.size / 1024).toFixed(0);
-            const verdictKey = r.verdict === 'ai' ? 'ai-img-verdict-ai' : r.verdict === 'noexif' ? 'ai-img-verdict-noexif' : 'ai-img-verdict-clean';
-            const color = r.verdict === 'ai' ? '#f87171' : r.verdict === 'noexif' ? '#fbbf24' : '#4ade80';
-            const row = (k, v) => '<div>' + (dict[k] || k) + ' <b>' + v + '</b></div>';
-            box.innerHTML =
-                    '<div style="background:var(--card,#10182b);border:1px solid var(--border,#ffffff1f);border-radius:10px;padding:12px 14px;color:var(--text);text-align:left;line-height:1.55;">' +
-                    '<div style="font-weight:700;color:' + color + ';">' + (dict[verdictKey] || verdictKey) + '</div>' +
-                    '<div style="margin-top:6px;color:var(--text);">' +
-                    row('ai-img-type', r.type) +
-                    row('ai-img-size', kb + ' KB') +
-                    row('ai-img-exif', r.hasExif ? (dict['lbl-yes'] || 'Ja') : (dict['lbl-no'] || 'Nej')) +
-                    row('ai-img-c2pa', (r.hasC2pa || r.hasJumbf) ? (dict['lbl-yes'] || 'Ja') : (dict['lbl-no'] || 'Nej')) +
-                    (r.credKeywords.length ? row('ai-img-kw', r.credKeywords.join(', ')) : '') +
-                    (r.aiKeywords.length ? row('ai-img-kw', r.aiKeywords.join(', ')) : '') +
-                    '</div>' +
-                    '<div style="font-size:12px;color:var(--text-muted,#8b96ad);margin-top:8px;font-style:italic;text-align:left;">' + (dict['ai-img-note'] || '') + '</div>' +
-                    '</div>';
-        }
-        window.aiImgRender = aiImgRender;
-
-        /* v9.82: billedanalyse direkte fra URL (via CORS-proxy fra API & Proxy-fanen) */
-        async function checkAIImageUrl() {
-            const url = (document.getElementById('ai-img-url').value || '').trim();
-            const box = document.getElementById('ai-img-result');
-            const currentLang = document.getElementById('languageSelect').value;
-            const dict = translations[currentLang] || translations.en;
-            if (!url) { box.innerHTML = '<p style="font-size:13px;color:var(--danger,#f87171);">Inds\u00e6t en billed-URL.</p>'; return; }
-            if (!/^https?:\/\//i.test(url)) { box.innerHTML = '<p style="font-size:13px;color:var(--danger,#f87171);">Ugyldig URL \u2013 brug http:// eller https://.</p>'; return; }
-            box.innerHTML = '<p style="font-size:13px;">Henter billedet\u2026</p>';
-            const proxyEl = document.getElementById('api-proxy-url');
-            const proxy = (proxyEl && proxyEl.value) ? proxyEl.value.trim() : '';
-            const target = proxy ? proxy + encodeURIComponent(url) : url;
-            try {
-                const resp = await odFetch(target);
-                if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                const buf = await resp.arrayBuffer();
-                const r = analyzeImageBytes(new Uint8Array(buf));
-                aiImgRender(dict, r, box);
-                aiELARun(dict, box, buf);
-                aiExtraRun(dict, box, buf, url);
-            } catch (e) {
-                box.innerHTML = '<p style="font-size:13px;color:var(--danger,#f87171);">Kunne ikke hente billedet: ' + esc(e.message || e) + (proxy? '': ' \u2013 pr\u00f8v en CORS-proxy i API & Proxy-fanen.') + '</p>';
-            }
-        }
-        window.checkAIImageUrl = checkAIImageUrl;
-
-        /* v9.200: lokal ELA (Error Level Analysis) - JPEG-gemmeafvigelse viser redigeringszoner, 100% lokalt */
-        function aiELARun(dict, box, arrayBuf) {
-            try {
-                var objURL = (typeof URL !== 'undefined' && URL.createObjectURL) ? URL.createObjectURL(new Blob([arrayBuf], { type: 'image/*' })) : null;
-                if (!objURL) return;
-                var img = new Image();
-                img.onload = function () {
-                    try { if (URL.revokeObjectURL) URL.revokeObjectURL(objURL); } catch (e2) {}
-                    try {
-                        var MAX = 700;
-                        var scale = Math.min(1, MAX / Math.max(img.width || 1, img.height || 1));
-                        var w = Math.max(1, Math.round((img.width || MAX) * scale));
-                        var h = Math.max(1, Math.round((img.height || MAX) * scale));
-                        var c1 = document.createElement('canvas'); c1.width = w; c1.height = h;
-                        var ctx1 = c1.getContext('2d'); ctx1.drawImage(img, 0, 0, w, h);
-                        var orig = ctx1.getImageData(0, 0, w, h).data;
-                        var jpegUrl = c1.toDataURL('image/jpeg', 0.90);
-                        var img2 = new Image();
-                        img2.onload = function () {
-                            try {
-                                var c2 = document.createElement('canvas'); c2.width = w; c2.height = h;
-                                var ctx2 = c2.getContext('2d'); ctx2.drawImage(img2, 0, 0, w, h);
-                                var comp = ctx2.getImageData(0, 0, w, h).data;
-                                var out = ctx1.createImageData(w, h), o = out.data;
-                                var sum = 0, hot = 0, n = w * h;
-                                for (var i = 0; i < n; i++) {
-                                    var p = i * 4;
-                                    var d1 = orig[p] - comp[p], d2 = orig[p+1] - comp[p+1], d3 = orig[p+2] - comp[p+2];
-                                    var d = (Math.abs(d1) + Math.abs(d2) + Math.abs(d3)) / 3;
-                                    sum += d;
-                                    if (d > 12) hot++;
-                                    var a = d > 11 ? Math.min(255, Math.round((d - 11) * 16)) : Math.round(d * 3);
-                                    o[p] = a; o[p+1] = a; o[p+2] = a; o[p+3] = 255;
-                                }
-                                ctx1.putImageData(out, 0, 0);
-                                var mean = (sum / n).toFixed(2);
-                                var hotPct = (100 * hot / n).toFixed(1);
-                                window.__odElas = { mean: parseFloat(mean), hot: parseFloat(hotPct) };
-                                aiScoreUpdate(dict);
-                                var elaUrl = c1.toDataURL('image/png');
-                                var wrap = document.createElement('div');
-                                wrap.style.cssText = 'margin-top:12px;border-top:1px dashed rgba(255,255,255,.15);padding-top:10px;';
-                                wrap.innerHTML =
-                                    '<div style="font-weight:700;margin-bottom:4px;">' + (dict['ai-ela-title'] || 'ELA') + '</div>' +
-                                    '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;">' +
-                                    '<img src="' + elaUrl + '" alt="ELA" style="max-width:100%;width:280px;border:1px solid rgba(255,255,255,.15);border-radius:8px;">' +
-                                    '<div style="flex:1 1 180px;min-width:170px;font-size:12.5px;">' +
-                                    '<div>' + (dict['ai-ela-mean'] || 'Gennemsnitligt fejlniveau') + ': <b>' + mean + '</b></div>' +
-                                    '<div>' + (dict['ai-ela-pct'] || 'Pixler over tvaerskel') + ': <b>' + hotPct + ' %</b></div>' +
-                                    '<div style="color:var(--text-muted,#8b96ad);margin-top:6px;font-style:italic;">' + (dict['ai-ela-note'] || '') + '</div>' +
-                                    '</div></div>';
-                                box.appendChild(wrap);
-                            } catch (e3) { /* canvas utilglaengelig */ }
-                        };
-                        img2.onerror = function () {};
-                        img2.src = jpegUrl;
-                    } catch (e4) { /* canvas utilglaengelig */ }
-                };
-                img.onerror = function () { try { if (URL.revokeObjectURL) URL.revokeObjectURL(objURL); } catch (e5) {} };
-                img.src = objURL;
-            } catch (e) { /* Blob/Image utilglaengelig */ }
         }

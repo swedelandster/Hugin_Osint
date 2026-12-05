@@ -1,97 +1,3 @@
-        function odWaybackTipMove(e, wrap, tip){
-            var r = wrap.getBoundingClientRect();
-            var x = e.clientX - r.left + 12, y = e.clientY - r.top - 30;
-            x = Math.max(6, Math.min(x, r.width - tip.offsetWidth - 6));
-            y = Math.max(4, Math.min(y, r.height - tip.offsetHeight - 4));
-            tip.style.left = x + 'px'; tip.style.top = y + 'px';
-        }
-        function odWaybackTips(){
-            var wrap = document.getElementById('od-wb-chart-wrap');
-            if (!wrap) return;
-            var tip = wrap.querySelector('.od-wb-tip');
-            if (!tip) return;
-            wrap.querySelectorAll('[data-tip]').forEach(function(el){
-                el.addEventListener('mouseenter', function(e){ tip.textContent = el.getAttribute('data-tip') || ''; tip.style.display = 'block'; odWaybackTipMove(e, wrap, tip); });
-                el.addEventListener('mousemove', function(e){ odWaybackTipMove(e, wrap, tip); });
-                el.addEventListener('mouseleave', function(){ tip.style.display = 'none'; });
-                if (el.getAttribute('data-year')) el.addEventListener('click', function(){
-                    odWaybackYear(el.getAttribute('data-year'));
-                });
-            });
-        }
-        function odWaybackRender(j){
-            var out = document.getElementById('od-wb-out');
-            if (!out) return;
-            out.style.display = 'block';
-            var html = '<p style="margin:0 0 6px;"><b>' + esc(j.target) + '</b> — ' + esc(socT('wb-snapshots')) + ': ' + j.count;
-            if (j.first) html += ' · ' + esc(socT('wb-first')) + ': ' + esc(j.first);
-            if (j.last) html += ' · ' + esc(socT('wb-last')) + ': ' + esc(j.last);
-            html += '</p>';
-            html += '<button type="button" class="od-case-cap" style="margin-left:10px;" data-case-capture="1" data-case-src="Wayback" data-case-q="' + esc(j.target) + '" data-case-title="' + esc(socT('wb-snapshots')) + ': ' + j.count + '" data-case-url="' + esc('https://web.archive.org/web/*/' + String(j.target || '')) + '"></button>';
-            if (!j.count) { out.innerHTML = html + '<p style="font-size:12px;color:var(--text-muted);">' + esc(socT('wb-none')) + '</p>'; return; }
-            var snaps = (j.snapshots || []).filter(function(x){ return !OD_WB_FILTER || String(x.date || '').slice(0, 4) === OD_WB_FILTER; });
-            html += '<div id="od-wb-chart-wrap" style="position:relative;">';
-            html += '<p style="margin:6px 0 3px;font-size:12px;"><b>' + esc(socT('wb-years')) + '</b>' +
-                (OD_WB_FILTER ? ' · <button type="button" class="btn btn-sm" onclick="odWaybackClearYear()">' + esc(socT('wb-all-years')) + '</button>' : '') + '</p>';
-            html += odWaybackYearsChart(j.years || [], OD_WB_FILTER);
-            html += '<p style="margin:8px 0 3px;font-size:12px;"><b>' + esc(socT('wb-timeline')) + '</b> (' + snaps.length + ') · <span style="color:var(--accent);">● 200</span> <span style="color:#f59e0b;">● ≠200</span></p>';
-            html += odWaybackDots(snaps);
-            html += '<p style="margin:8px 0 3px;font-size:12px;"><b>' + esc(socT('wb-types')) + '</b></p>' + odWaybackTypes(j.types);
-            html += '<p style="margin:6px 0 0;font-size:11px;color:var(--text-muted);">' + esc(socT('wb-chart-hint')) + '</p>';
-            html += '<div class="od-wb-tip" style="display:none;"></div></div>';
-            out.innerHTML = html;
-            odWaybackTips();
-        }
-
-        var OD_BATCH_ROWS = [], OD_BATCH_BUSY = false;
-        function odBatchValues(){
-            var el = document.getElementById('od-batch-input');
-            var raw = ((el && el.value) || '').split(/[\r\n,;]+/).map(function(x){ return x.trim(); }).filter(Boolean);
-            var seen = {}, out = [];
-            raw.forEach(function(x){ var k = x.toLowerCase(); if (!seen[k]) { seen[k] = 1; out.push(x); } });
-            return out.slice(0, 100);
-        }
-        function odBatchStartUrl(mode, val){
-            if (mode === 'email') return odHoleheBase() + '/scan?email=' + encodeURIComponent(val);
-            if (mode === 'domain') return odHoleheBase() + '/domain_scan?domain=' + encodeURIComponent(val);
-            return odHoleheBase() + '/user_scan?tool=' + encodeURIComponent(mode === 'maigret' ? 'maigret' : 'sherlock') + '&username=' + encodeURIComponent(val);
-        }
-        async function odBatchRun(){
-            if (OD_BATCH_BUSY) return;
-            var vals = odBatchValues();
-            if (!vals.length) { odToast(socT('batch-empty'), 'warn'); return; }
-            var mode = ((document.getElementById('od-batch-mode') || {}).value) || 'email';
-            var s = document.getElementById('od-batch-status'), out = document.getElementById('od-batch-out');
-            OD_BATCH_BUSY = true; OD_BATCH_ROWS = [];
-            if (s) s.textContent = socT('batch-wait').replace('{n}', vals.length);
-            if (out) { out.style.display = 'block'; out.innerHTML = ''; }
-            for (var i = 0; i < vals.length; i++) {
-                var v = vals[i];
-                if (s) s.textContent = socT('batch-progress').replace('{n}', i + 1).replace('{m}', vals.length).replace('{v}', v);
-                var row = { target: v, tool: mode, found: '', checked: '', state: '', detail: '' };
-                try {
-                    var j = await (await fetch(odBatchStartUrl(mode, v), { mode: 'cors', cache: 'no-store' })).json();
-                    if (!j || !j.ok || !j.job) { row.state = socT('batch-fail'); row.detail = (j && j.error) || ''; }
-                    else {
-                        var st = null;
-                        for (var tries = 0; tries < 400; tries++) {
-                            await new Promise(function(r){ setTimeout(r, 1200); });
-                            st = await (await fetch(odHoleheBase() + '/job?id=' + encodeURIComponent(j.job) + '&t=' + tries, { mode: 'cors', cache: 'no-store' })).json();
-                            if (st && st.done) break;
-                        }
-                        if (!st) { row.state = socT('batch-fail'); }
-                        else {
-                            var hits = (st.results || []).filter(function(r){ return r.status === 'yes' || r.status === 'maybe'; });
-                            row.found = hits.length; row.checked = st.checked || 0; row.state = socT('batch-ok');
-                            row.detail = hits.slice(0, 20).map(function(r){ return r.site || r.value || ''; }).filter(Boolean).join(' | ');
-                        }
-                    }
-                } catch (e) { row.state = socT('batch-fail'); row.detail = String(e); }
-                OD_BATCH_ROWS.push(row); odBatchRender();
-            }
-            OD_BATCH_BUSY = false;
-            if (s) s.textContent = socT('batch-done').replace('{n}', OD_BATCH_ROWS.filter(function(r){ return r.state === socT('batch-ok'); }).length).replace('{m}', vals.length);
-        }
         function odBatchRender(){
             var out = document.getElementById('od-batch-out');
             if (!out) return;
@@ -406,3 +312,90 @@
         })();
 
         /* ===== OPDATERINGS- & SUNDHEDSTJEK (Update-tab) ===== */
+        const HUGIN_VERSION = '9.536';
+        var odBootOverlayOn = window.odBootOverlayOn || false, odBootShownAt = window.odBootShownAt || 0, odBootClosePending = window.odBootClosePending || false;
+        window.odBootOverlayOn = odBootOverlayOn; window.odBootShownAt = odBootShownAt; window.odBootClosePending = odBootClosePending;
+        var updT = (typeof window.updT === 'function') ? window.updT : function(key){
+            var lang = (document.getElementById('languageSelect') || {}).value || 'da';
+            var d = (window.UPD_I18N && (window.UPD_I18N[lang] || window.UPD_I18N.en)) || {};
+            return d[key] || (window.UPD_I18N && window.UPD_I18N.en && window.UPD_I18N.en[key]) || (typeof translations !== 'undefined' && translations[lang] && translations[lang][key]) || (typeof translations !== 'undefined' && translations.en && translations.en[key]) || key;
+        };
+        window.updT = updT;
+        const OD_BOOT_PHASES = window.OD_BOOT_PHASES || [
+            { p: 40,  k: 'phase-libs', c: 'Chart.js / Leaflet' },
+            { p: 60,  k: 'phase-map',  c: 'Esri / OSM' },
+            { p: 80,  k: 'phase-geo',  c: 'ipwho.is / dns.google' },
+            { p: 101, k: 'phase-api',  c: 'crt.sh / Wayback / Censys / Shodan + 9 API' }
+        ];
+        window.OD_BOOT_PHASES = OD_BOOT_PHASES;
+        function odRingHue(pct){
+            var p = Math.max(0, Math.min(100, Number(pct) || 0)) / 100;
+            var from = [255,59,92], mid = [255,176,32], to = [61,255,154];
+            var a, b, t;
+            if (p <= 0.5) { a = from; b = mid; t = p / 0.5; } else { a = mid; b = to; t = (p - 0.5) / 0.5; }
+            var c = a.map(function(v, i){ return Math.round(v + (b[i] - v) * t); });
+            return { css: 'rgb(' + c.join(',') + ')', rgb: c.join(','), pct: Math.round(p * 100) };
+        }
+        var odRingLocked = window.odRingLocked || false, odRingLastPct = (typeof window.odRingLastPct==='number') ? window.odRingLastPct : -1;
+        function odRingApply(pct, force){
+            if (odRingLocked && !force) return;
+            if (!force && odRingLastPct > pct) pct = odRingLastPct;
+            odRingLastPct = pct; window.odRingLastPct = pct;
+            var scr = document.getElementById('od-bootscreen');
+            if (scr) {
+                var c = odRingHue(pct);
+                scr.style.setProperty('--ring', c.css);
+                scr.style.setProperty('--ring-rgb', c.rgb);
+                var s0 = scr.querySelector('#odbsRingStop0'), s1 = scr.querySelector('#odbsRingStop1');
+                if (s0) s0.setAttribute('stop-color', c.css);
+                if (s1) s1.setAttribute('stop-color', c.css);
+                var fg = scr.querySelector('.od-bs-ring-fg');
+                if (fg) fg.style.stroke = 'url(#odbsRingGrad)';
+                var pctEl = scr.querySelector('.od-bs-ring-pct');
+                if (pctEl) pctEl.style.color = '';
+                scr.style.setProperty('--hud-ring-color', c.css);
+            }
+            var cc2 = odRingHue(pct);
+            var footFill = document.querySelector('#od-bootscreen .obc-fill');
+            if (footFill) { footFill.style.setProperty('background', cc2.css, 'important'); footFill.style.setProperty('box-shadow', '0 0 18px rgba(' + cc2.rgb + ',.6)', 'important'); }
+            var footPct = document.querySelector('#od-bootscreen .obc-pct');
+            if (footPct) footPct.style.setProperty('color', cc2.css, 'important');
+            var pctBig = document.querySelector('#od-bootscreen .od-bs-ring-pct small');
+            if (pctBig) pctBig.style.setProperty('color', cc2.css, 'important');
+            var dots = document.querySelectorAll('#od-bootscreen .od-core-orbit i');
+            dots.forEach(function(d){ d.style.setProperty('background', cc2.css, 'important'); d.style.setProperty('box-shadow', '0 0 10px ' + cc2.css + ',0 0 24px rgba(' + cc2.rgb + ',.62)', 'important'); });
+        }
+        window.odRingApply = odRingApply;
+        window.odRingLock = function(v){ odRingLocked = !!v; window.odRingLocked = odRingLocked; if (!v) { odRingLastPct = -1; window.odRingLastPct = -1; } };
+        /* v9.508: HUD-labels paa alle seks sprog */
+        var OD_HUD_I18N = {
+            da: { brand:'HUGIN // OSINT-KERNE', coreLabel:'OSINT-KERNE', coreSub:'MODUL-INTEGRITET', scanning:'SCANNER', verified:'VERIFICERET', warning:'ADVARSEL', failed:'FEJLET', granted:'ADGANG GIVET', checkWarnings:'TJEK ADVARSLER', denied:'ADGANG NÆGTET', nominal:'ALLE SYSTEMER NORMALE', review:'GENNEMSE NØDVENDIG', checkFailed:'TJEK FEJLEDE', complete:'FULDFØRT', completeWarn:'FULDFØRT MED ADVARSLER', completeErr:'FULDFØRT MED FEJL' },
+            en: { brand:'HUGIN // OSINT CORE', coreLabel:'OSINT CORE', coreSub:'MODULE INTEGRITY', scanning:'SCANNING', verified:'VERIFIED', warning:'WARNING', failed:'FAILED', granted:'ACCESS GRANTED', checkWarnings:'CHECK WARNINGS', denied:'ACCESS DENIED', nominal:'ALL SYSTEMS NOMINAL', review:'REVIEW REQUIRED', checkFailed:'CHECK FAILED', complete:'COMPLETE', completeWarn:'COMPLETE WITH WARNINGS', completeErr:'COMPLETE WITH ERRORS' },
+            de: { brand:'HUGIN // OSINT-KERN', coreLabel:'OSINT-KERN', coreSub:'MODULINTEGRITÄT', scanning:'SCANNT', verified:'VERIFIZIERT', warning:'WARNUNG', failed:'FEHLGESCHLAGEN', granted:'ZUGRIFF GEWÄHRT', checkWarnings:'WARNUNGEN PRÜFEN', denied:'ZUGRIFF VERWEIGERT', nominal:'ALLE SYSTEME NOMINAL', review:'PRÜFUNG ERFORDERLICH', checkFailed:'PRÜFUNG FEHLGESCHLAGEN', complete:'ABGESCHLOSSEN', completeWarn:'ABGESCHLOSSEN MIT WARNUNGEN', completeErr:'ABGESCHLOSSEN MIT FEHLERN' },
+            es: { brand:'HUGIN // NÚCLEO OSINT', coreLabel:'NÚCLEO OSINT', coreSub:'INTEGRIDAD DE MÓDULOS', scanning:'ESCANEANDO', verified:'VERIFICADO', warning:'ADVERTENCIA', failed:'FALLIDO', granted:'ACCESO CONCEDIDO', checkWarnings:'REVISAR AVISOS', denied:'ACCESO DENEGADO', nominal:'TODOS LOS SISTEMAS NORMALES', review:'REVISIÓN NECESARIA', checkFailed:'COMPROBACIÓN FALLIDA', complete:'COMPLETADO', completeWarn:'COMPLETADO CON AVISOS', completeErr:'COMPLETADO CON ERRORES' },
+            zh: { brand:'HUGIN // OSINT 核心', coreLabel:'OSINT 核心', coreSub:'模块完整性', scanning:'扫描中', verified:'已验证', warning:'警告', failed:'失败', granted:'访问已授予', checkWarnings:'检查警告', denied:'访问被拒绝', nominal:'所有系统正常', review:'需要复查', checkFailed:'检查失败', complete:'完成', completeWarn:'完成，有警告', completeErr:'完成，有错误' },
+            ru: { brand:'HUGIN // ЯДРО OSINT', coreLabel:'ЯДРО OSINT', coreSub:'ЦЕЛОСТНОСТЬ МОДУЛЕЙ', scanning:'СКАНИРОВАНИЕ', verified:'ПРОВЕРЕНО', warning:'ПРЕДУПРЕЖДЕНИЕ', failed:'ОШИБКА', granted:'ДОСТУП РАЗРЕШЁН', checkWarnings:'ПРОВЕРЬТЕ ПРЕДУПРЕЖДЕНИЯ', denied:'ДОСТУП ЗАПРЕЩЁН', nominal:'ВСЕ СИСТЕМЫ В НОРМЕ', review:'ТРЕБУЕТСЯ ПРОВЕРКА', checkFailed:'ПРОВЕРКА НЕ УДАЛАСЬ', complete:'ЗАВЕРШЕНО', completeWarn:'ЗАВЕРШЕНО С ПРЕДУПРЕЖДЕНИЯМИ', completeErr:'ЗАВЕРШЕНО С ОШИБКАМИ' }
+        };
+        function odHudLang() { try { var l = odLsGet('dork_engine_lang'); if (l) return l; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'da'; }
+        function odHudT() { return OD_HUD_I18N[odHudLang()] || OD_HUD_I18N.en; }
+        function odBootHudTranslate() {
+            var s = document.getElementById('od-bootscreen'); if (!s) return;
+            var d = odHudT();
+            var ok = s.classList.contains('od-ok'), warn = s.classList.contains('od-warn'), bad = s.classList.contains('od-bad');
+            var meta = s.querySelector('.od-bs-meta'); if (meta) meta.textContent = d.brand;
+            var label = s.querySelector('.od-core-label');
+            var sub = s.querySelector('.od-core-sub');
+            var badge = s.querySelector('.od-bs-badge-txt');
+            if (badge) badge.textContent = ok ? d.granted : (warn ? d.checkWarnings : (bad ? d.denied : d.scanning));
+            if (ok || warn || bad) {
+                var verEl = s.querySelector('.od-bs-ver');
+                if (verEl) verEl.innerHTML = '<span class="obc-dim">' + (ok ? d.verified : (warn ? d.warning : d.failed)) + '</span> <span class="od-bs-dot">·</span> <strong>v' + (typeof HUGIN_VERSION !== 'undefined' ? HUGIN_VERSION : '') + '</strong>';
+                if (label) label.textContent = ok ? d.verified : (warn ? d.warning : d.failed);
+                if (sub) sub.textContent = ok ? d.nominal : (warn ? d.review : d.checkFailed);
+                var foot = s.querySelector('.obc-foot-label');
+                if (foot) foot.textContent = ok ? d.complete : (warn ? d.completeWarn : d.completeErr);
+            } else {
+                if (label) label.textContent = d.coreLabel;
+                if (sub) sub.textContent = d.coreSub;
+            }
+        }

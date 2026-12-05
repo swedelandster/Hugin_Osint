@@ -1,3 +1,188 @@
+        function isNotDateLike(m) {
+            if (/^\d{4}-\d{2}-\d{2}$/.test(m) || /^\d{2}\.\d{2}\.\d{4}$/.test(m)) return false;
+            /* v9.289-fix: afvis også årstal-agtige strenge (fx CVE-2024-1234 / 2024-1234) */
+            if (/^(?:19|20)\d{2}[-.]\d{1,4}$/.test(m)) return false;
+            if (!m.includes('+') && m.replace(/\D/g, '').length > 8) return false;
+            return true;
+        }
+        const EXTRACTOR_TOOLS = {
+            extractURLs:      [/\bhttps?:\/\/[^\s"'<>\\]+/gi, "msg-no-match"],
+            extractIPv6:      [/\b[A-Fa-f0-9:]*:[A-Fa-f0-9:]*\b/g, "msg-no-match", isValidIPv6],
+            extractCIDRs:     [/\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\/(?:[0-9]|[12][0-9]|3[0-2])\b/g, "msg-no-match"],
+            extractMACs:      [/\b[0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5}\b|\b[0-9A-Fa-f]{2}(?:-[0-9A-Fa-f]{2}){5}\b/g, "msg-no-match"],
+            extractHashes:    [/\b[A-Fa-f0-9]{32}\b|\b[A-Fa-f0-9]{40}\b|\b[A-Fa-f0-9]{64}\b|\b[A-Fa-f0-9]{128}\b/g, "msg-no-match"],
+            extractJWTs:      [/\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\b/g, "msg-no-match"],
+            extractAPIKeys:   [/\b(?:AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|AIza[0-9A-Za-z_\-]{35}|xox[baprs]-[0-9A-Za-z\-]{10,}|ghp_[0-9A-Za-z]{36}|gho_[0-9A-Za-z]{36}|sk_live_[0-9a-zA-Z]{24,}|sk-[0-9a-zA-Z]{20,})\b/g, "msg-no-match"],
+            extractUUIDs:     [/\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b/g, "msg-no-match"],
+            extractBase64:    [/\b[A-Za-z0-9+\/]{24,}={0,2}\b/g, "msg-no-match"],
+            extractPaths:     [/(?<=^|[\s"'=(])(?:[A-Za-z]:\\[\w.\-]+(?:\\[\w.\-]+)*|\/[A-Za-z][\w.\-]*(?:\/[\w.\-]+)*|~\/[\w.\-]+(?:\/[\w.\-]+)*)/g, "msg-no-match"],
+            extractPhones:    [/\b(?:\+\d{1,3}[ .-]?)?(?:\d{2}[ .-]?){3}\d{2}\b|\+\d{1,3}[ .-]?(?:\d[ .-]?){7,12}\d\b/g, "msg-no-match", isNotDateLike],
+            extractDates:     [/\b\d{4}-\d{2}-\d{2}\b|\b\d{2}\/\d{2}\/\d{4}\b|\b\d{2}\.\d{2}\.\d{4}\b|\b\d{4}\/\d{2}\/\d{2}\b/g, "msg-no-match"],
+            extractIBANs:     [/\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b/g, "msg-no-match"],
+            extractBitcoin:   [/\b(?:bc1[a-z0-9]{20,39}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})\b/g, "msg-no-match"],
+            extractOnion:     [/\b[a-z2-7]{16,56}\.onion\b/gi, "msg-no-match"],
+            extractETH:       [/\b0x[a-fA-F0-9]{40}\b/g, "msg-no-match"],
+            extractCoords:    [/-?\d{1,3}\.\d{1,8},\s*-?\d{1,3}\.\d{1,8}/g, "msg-no-match"],
+            extractCVE:       [/\bCVE-\d{4}-\d{4,7}\b/gi, "msg-no-match"]
+        };
+
+        /* ===== AI-billedanalyse: lokal C2PA/EXIF/metadata-scanning ===== */
+        const AI_IMG_KEYWORDS = ['made with google ai', 'c2pa', 'jumbf', 'dall-e', 'dall·e', 'midjourney',
+            'stable diffusion', 'adobe firefly', 'firefly', 'openai', 'gemini', 'imagen', 'craiyon', 'runwayml',
+            'flux.1', 'synthid', 'contentcredentials', 'adobe stock id'];
+
+        function analyzeImageBytes(bytes) {
+            // ASCII-scan af bytes som latin1-streng
+            let str = '';
+            const CH = 8192;
+            for (let i = 0; i < bytes.length; i += CH) {
+                str += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+            }
+            const lower = str.toLowerCase();
+            const found = AI_IMG_KEYWORDS.filter(k => lower.includes(k));
+            const hasExif = str.includes('Exif\u0000') || str.startsWith('Exif\u0000\u004d\u004d');
+            const hasJumbf = lower.includes('jumbf');
+            const hasC2pa = lower.includes('c2pa');
+            const hasXmp = lower.includes('http://ns.adobe.com/xap') || lower.includes('<x:xmpmeta') || lower.includes('ns.adobe.com');
+            const isJpeg = bytes[0] === 0xFF && bytes[1] === 0xD8;
+            const isPng = bytes[0] === 0x89 && bytes[1] === 0x50;
+            const isWebp = str.startsWith('RIFF') && lower.includes('webp');
+            return {
+                size: bytes.length, type: isJpeg ? 'JPEG' : isPng ? 'PNG' : isWebp ? 'WebP' : 'andet',
+                hasExif, hasJumbf, hasC2pa, hasXmp,
+                aiKeywords: found.filter(k => ['c2pa','jumbf','synthid','contentcredentials'].indexOf(k) < 0),
+                credKeywords: found.filter(k => ['c2pa','jumbf','synthid','contentcredentials'].indexOf(k) >= 0),
+                verdict: (hasC2pa || hasJumbf || found.length) ? 'ai' : (!hasExif && !hasXmp) ? 'noexif' : (hasExif || hasXmp) ? 'clean' : 'noexif'
+            };
+        }
+
+        function checkAIImage(input) {
+            const currentLang = document.getElementById('languageSelect').value;
+            const dict = translations[currentLang] || translations.en;
+            const box = document.getElementById('ai-img-result');
+            const file = input.files && input.files[0];
+            if (!file) { box.innerHTML = ''; return; }
+            const reader = new FileReader();
+            reader.onload = () => {
+                const r = analyzeImageBytes(new Uint8Array(reader.result));
+                aiImgRender(dict, r, box);
+                aiELARun(dict, box, reader.result);
+                aiExtraRun(dict, box, reader.result, null);
+            };
+            reader.readAsArrayBuffer(file);
+        }
+        window.checkAIImage = checkAIImage;
+
+        /* v9.82: faelles render af billedresultat (fil + URL) */
+        function aiImgRender(dict, r, box) {
+            const kb = (r.size / 1024).toFixed(0);
+            const verdictKey = r.verdict === 'ai' ? 'ai-img-verdict-ai' : r.verdict === 'noexif' ? 'ai-img-verdict-noexif' : 'ai-img-verdict-clean';
+            const color = r.verdict === 'ai' ? '#f87171' : r.verdict === 'noexif' ? '#fbbf24' : '#4ade80';
+            const row = (k, v) => '<div>' + (dict[k] || k) + ' <b>' + v + '</b></div>';
+            box.innerHTML =
+                    '<div style="background:var(--card,#10182b);border:1px solid var(--border,#ffffff1f);border-radius:10px;padding:12px 14px;color:var(--text);text-align:left;line-height:1.55;">' +
+                    '<div style="font-weight:700;color:' + color + ';">' + (dict[verdictKey] || verdictKey) + '</div>' +
+                    '<div style="margin-top:6px;color:var(--text);">' +
+                    row('ai-img-type', r.type) +
+                    row('ai-img-size', kb + ' KB') +
+                    row('ai-img-exif', r.hasExif ? (dict['lbl-yes'] || 'Ja') : (dict['lbl-no'] || 'Nej')) +
+                    row('ai-img-c2pa', (r.hasC2pa || r.hasJumbf) ? (dict['lbl-yes'] || 'Ja') : (dict['lbl-no'] || 'Nej')) +
+                    (r.credKeywords.length ? row('ai-img-kw', r.credKeywords.join(', ')) : '') +
+                    (r.aiKeywords.length ? row('ai-img-kw', r.aiKeywords.join(', ')) : '') +
+                    '</div>' +
+                    '<div style="font-size:12px;color:var(--text-muted,#8b96ad);margin-top:8px;font-style:italic;text-align:left;">' + (dict['ai-img-note'] || '') + '</div>' +
+                    '</div>';
+        }
+        window.aiImgRender = aiImgRender;
+
+        /* v9.82: billedanalyse direkte fra URL (via CORS-proxy fra API & Proxy-fanen) */
+        async function checkAIImageUrl() {
+            const url = (document.getElementById('ai-img-url').value || '').trim();
+            const box = document.getElementById('ai-img-result');
+            const currentLang = document.getElementById('languageSelect').value;
+            const dict = translations[currentLang] || translations.en;
+            if (!url) { box.innerHTML = '<p style="font-size:13px;color:var(--danger,#f87171);">Inds\u00e6t en billed-URL.</p>'; return; }
+            if (!/^https?:\/\//i.test(url)) { box.innerHTML = '<p style="font-size:13px;color:var(--danger,#f87171);">Ugyldig URL \u2013 brug http:// eller https://.</p>'; return; }
+            box.innerHTML = '<p style="font-size:13px;">Henter billedet\u2026</p>';
+            const proxyEl = document.getElementById('api-proxy-url');
+            const proxy = (proxyEl && proxyEl.value) ? proxyEl.value.trim() : '';
+            const target = proxy ? proxy + encodeURIComponent(url) : url;
+            try {
+                const resp = await odFetch(target);
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const buf = await resp.arrayBuffer();
+                const r = analyzeImageBytes(new Uint8Array(buf));
+                aiImgRender(dict, r, box);
+                aiELARun(dict, box, buf);
+                aiExtraRun(dict, box, buf, url);
+            } catch (e) {
+                box.innerHTML = '<p style="font-size:13px;color:var(--danger,#f87171);">Kunne ikke hente billedet: ' + esc(e.message || e) + (proxy? '': ' \u2013 pr\u00f8v en CORS-proxy i API & Proxy-fanen.') + '</p>';
+            }
+        }
+        window.checkAIImageUrl = checkAIImageUrl;
+
+        /* v9.200: lokal ELA (Error Level Analysis) - JPEG-gemmeafvigelse viser redigeringszoner, 100% lokalt */
+        function aiELARun(dict, box, arrayBuf) {
+            try {
+                var objURL = (typeof URL !== 'undefined' && URL.createObjectURL) ? URL.createObjectURL(new Blob([arrayBuf], { type: 'image/*' })) : null;
+                if (!objURL) return;
+                var img = new Image();
+                img.onload = function () {
+                    try { if (URL.revokeObjectURL) URL.revokeObjectURL(objURL); } catch (e2) {}
+                    try {
+                        var MAX = 700;
+                        var scale = Math.min(1, MAX / Math.max(img.width || 1, img.height || 1));
+                        var w = Math.max(1, Math.round((img.width || MAX) * scale));
+                        var h = Math.max(1, Math.round((img.height || MAX) * scale));
+                        var c1 = document.createElement('canvas'); c1.width = w; c1.height = h;
+                        var ctx1 = c1.getContext('2d'); ctx1.drawImage(img, 0, 0, w, h);
+                        var orig = ctx1.getImageData(0, 0, w, h).data;
+                        var jpegUrl = c1.toDataURL('image/jpeg', 0.90);
+                        var img2 = new Image();
+                        img2.onload = function () {
+                            try {
+                                var c2 = document.createElement('canvas'); c2.width = w; c2.height = h;
+                                var ctx2 = c2.getContext('2d'); ctx2.drawImage(img2, 0, 0, w, h);
+                                var comp = ctx2.getImageData(0, 0, w, h).data;
+                                var out = ctx1.createImageData(w, h), o = out.data;
+                                var sum = 0, hot = 0, n = w * h;
+                                for (var i = 0; i < n; i++) {
+                                    var p = i * 4;
+                                    var d1 = orig[p] - comp[p], d2 = orig[p+1] - comp[p+1], d3 = orig[p+2] - comp[p+2];
+                                    var d = (Math.abs(d1) + Math.abs(d2) + Math.abs(d3)) / 3;
+                                    sum += d;
+                                    if (d > 12) hot++;
+                                    var a = d > 11 ? Math.min(255, Math.round((d - 11) * 16)) : Math.round(d * 3);
+                                    o[p] = a; o[p+1] = a; o[p+2] = a; o[p+3] = 255;
+                                }
+                                ctx1.putImageData(out, 0, 0);
+                                var mean = (sum / n).toFixed(2);
+                                var hotPct = (100 * hot / n).toFixed(1);
+                                window.__odElas = { mean: parseFloat(mean), hot: parseFloat(hotPct) };
+                                aiScoreUpdate(dict);
+                                var elaUrl = c1.toDataURL('image/png');
+                                var wrap = document.createElement('div');
+                                wrap.style.cssText = 'margin-top:12px;border-top:1px dashed rgba(255,255,255,.15);padding-top:10px;';
+                                wrap.innerHTML =
+                                    '<div style="font-weight:700;margin-bottom:4px;">' + (dict['ai-ela-title'] || 'ELA') + '</div>' +
+                                    '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;">' +
+                                    '<img src="' + elaUrl + '" alt="ELA" style="max-width:100%;width:280px;border:1px solid rgba(255,255,255,.15);border-radius:8px;">' +
+                                    '<div style="flex:1 1 180px;min-width:170px;font-size:12.5px;">' +
+                                    '<div>' + (dict['ai-ela-mean'] || 'Gennemsnitligt fejlniveau') + ': <b>' + mean + '</b></div>' +
+                                    '<div>' + (dict['ai-ela-pct'] || 'Pixler over tvaerskel') + ': <b>' + hotPct + ' %</b></div>' +
+                                    '<div style="color:var(--text-muted,#8b96ad);margin-top:6px;font-style:italic;">' + (dict['ai-ela-note'] || '') + '</div>' +
+                                    '</div></div>';
+                                box.appendChild(wrap);
+                            } catch (e3) { /* canvas utilglaengelig */ }
+                        };
+                        img2.onerror = function () {};
+                        img2.src = jpegUrl;
+                    } catch (e4) { /* canvas utilglaengelig */ }
+                };
+                img.onerror = function () { try { if (URL.revokeObjectURL) URL.revokeObjectURL(objURL); } catch (e5) {} };
+                img.src = objURL;
+            } catch (e) { /* Blob/Image utilglaengelig */ }
+        }
         window.aiELARun = aiELARun;
 
         /* ===== v9.201: komplet lokal teknisk billedanalyse (EXIF, C2PA, spektrum, pHash, score, batch) ===== */
@@ -218,184 +403,3 @@
                 });
             });
         }
-        window.aiFreqCalc = aiFreqCalc;
-
-        function aiFreqRun(dict, box, arrayBuf) {
-            aiFreqCalc(arrayBuf).then(function (fr) {
-                if (!fr) return;
-                var wrap = document.createElement('div');
-                wrap.style.cssText = 'margin-top:12px;border-top:1px dashed rgba(255,255,255,.15);padding-top:10px;';
-                wrap.innerHTML =
-                    '<div style="font-weight:700;margin-bottom:4px;">' + (dict['ai-freq-title'] || 'Spektrum') + '</div>' +
-                    '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;">' +
-                    '<img src="' + fr.url + '" alt="spectrum" style="width:180px;height:180px;image-rendering:pixelated;border:1px solid rgba(255,255,255,.15);border-radius:8px;">' +
-                    '<div style="flex:1 1 180px;min-width:170px;font-size:12px;color:var(--text-muted,#8b96ad);font-style:italic;">' + (dict['ai-freq-note'] || '') + '</div>' +
-                    '</div>';
-                box.appendChild(wrap);
-            });
-        }
-        window.aiFreqRun = aiFreqRun;
-
-        /* pHash: 32x32 DCT-II, 8x8 lavfrekvens vs median -> 64-bit hex */
-        function aiPhashCalc(arrayBuf) {
-            return new Promise(function (resolve) {
-                aiDecode(arrayBuf, function (img) {
-                    if (!img) return resolve(null);
-                    try {
-                        var n = 32, g = aiGray(img, n);
-                        var C = new Float64Array(n * n), v0, y, x, k, sum, cc;
-                        /* rows: DCT-II i x */
-                        var T1 = new Float64Array(n * n);
-                        for (y = 0; y < n; y++) {
-                            for (x = 0; x < n; x++) {
-                                sum = 0;
-                                for (k = 0; k < n; k++) sum += g[y * n + k] * Math.cos(Math.PI * (2 * k + 1) * x / (2 * n));
-                                T1[y * n + x] = sum;
-                            }
-                        }
-                        /* cols: DCT-II i y */
-                        for (x = 0; x < n; x++) {
-                            for (y = 0; y < n; y++) {
-                                sum = 0;
-                                for (k = 0; k < n; k++) sum += T1[k * n + x] * Math.cos(Math.PI * (2 * k + 1) * y / (2 * n));
-                                C[y * n + x] = sum;
-                            }
-                        }
-                        var vals = [];
-                        for (y = 0; y < 8; y++) for (x = 0; x < 8; x++) vals.push(C[y * n + x]);
-                        var srt = vals.slice().sort(function (a, b) { return a - b; });
-                        var med = (srt[31] + srt[32]) / 2;
-                        var hex = '', nib = 0, bits = 0;
-                        for (var i3 = 0; i3 < 64; i3++) {
-                            nib = (nib << 1) | (vals[i3] > med ? 1 : 0); bits++;
-                            if (bits === 4) { hex += '0123456789abcdef'[nib]; nib = 0; bits = 0; }
-                        }
-                        resolve(hex);
-                    } catch (e) { resolve(null); }
-                });
-            });
-        }
-        window.aiPhashCalc = aiPhashCalc;
-
-        function aiPhashRun(dict, box, arrayBuf) {
-            aiPhashCalc(arrayBuf).then(function (hex) {
-                if (!hex) return;
-                const wrap = document.createElement('div');
-                wrap.style.cssText = 'margin-top:12px;border-top:1px dashed rgba(255,255,255,.15);padding-top:10px;';
-                wrap.innerHTML =
-                    '<div style="font-weight:700;margin-bottom:4px;">' + (dict['ai-phash-title'] || 'pHash') + '</div>' +
-                    '<div style="font-family:monospace;font-size:14px;letter-spacing:1px;">' + hex + '</div>' +
-                    '<div style="font-size:12px;color:var(--text-muted,#8b96ad);margin-top:4px;font-style:italic;">' + (dict['ai-phash-note'] || '') + '</div>';
-                box.appendChild(wrap);
-            });
-        }
-        window.aiPhashRun = aiPhashRun;
-
-        /* Hurtig-ELA metrics (til batch; ingen visualisering) */
-        function aiElaQuick(arrayBuf) {
-            return new Promise(function (resolve) {
-                aiDecode(arrayBuf, function (img) {
-                    if (!img) return resolve(null);
-                    try {
-                        var MAX = 320;
-                        var scale = Math.min(1, MAX / Math.max(img.width || 1, img.height || 1));
-                        var w = Math.max(1, Math.round((img.width || MAX) * scale)), h = Math.max(1, Math.round((img.height || MAX) * scale));
-                        var c1 = document.createElement('canvas'); c1.width = w; c1.height = h;
-                        var ctx1 = c1.getContext('2d'); ctx1.drawImage(img, 0, 0, w, h);
-                        var orig = ctx1.getImageData(0, 0, w, h).data;
-                        var ju = c1.toDataURL('image/jpeg', 0.90);
-                        var img2 = new Image();
-                        img2.onload = function () {
-                            try {
-                                var c2 = document.createElement('canvas'); c2.width = w; c2.height = h;
-                                var ctx2 = c2.getContext('2d'); ctx2.drawImage(img2, 0, 0, w, h);
-                                var comp = ctx2.getImageData(0, 0, w, h).data;
-                                var sum = 0, hot = 0, n = w * h;
-                                for (var i = 0; i < n; i++) {
-                                    var p = i * 4;
-                                    var d = (Math.abs(orig[p] - comp[p]) + Math.abs(orig[p+1] - comp[p+1]) + Math.abs(orig[p+2] - comp[p+2])) / 3;
-                                    sum += d; if (d > 12) hot++;
-                                }
-                                resolve({ mean: +(sum / n).toFixed(2), hotPct: +(100 * hot / n).toFixed(1) });
-                            } catch (e3) { resolve(null); }
-                        };
-                        img2.onerror = function () { resolve(null); };
-                        img2.src = ju;
-                    } catch (e) { resolve(null); }
-                });
-            });
-        }
-        window.aiElaQuick = aiElaQuick;
-
-        /* Faelles koordinator: koeres fra checkAIImage/checkAIImageUrl efter ELA */
-        function aiExtraRun(dict, box, arrayBuf, url) {
-            try {
-                window.__odScore = window.__odScore || {};
-                var u8 = new Uint8Array(arrayBuf);
-                var r = analyzeImageBytes(u8);
-                window.__odScore.verdict = r.verdict;
-                window.__odScore.aiKw = (r.aiKeywords || []).length;
-                aiEXIFRun(dict, box, u8);
-                aiC2PARun(dict, box, u8);
-                aiFreqRun(dict, box, arrayBuf);
-                aiPhashRun(dict, box, arrayBuf);
-                aiScoreUpdate(dict);
-            } catch (e) { /* lokal analyse */ }
-        }
-        window.aiExtraRun = aiExtraRun;
-
-        /* Batch-analyse: fil for fil lokalt (metadata + ELA-metrics + pHash) */
-        async function aiBatchRun(input) {
-            var out = document.getElementById('ai-batch-out');
-            var files = Array.prototype.slice.call((input.files || []));
-            if (!files.length) { out.innerHTML = ''; return; }
-            var L = (document.getElementById('languageSelect') || {}).value || 'en';
-            var dict = translations[L] || translations['en'];
-            var H = function (k) { return dict[k] || k; };
-            out.innerHTML = '<p style="font-size:12.5px;">&#8987; ' + esc(String(files.length)) + '…</p>';
-            var rows = [];
-            var all = [];
-            for (var i = 0; i < files.length; i++) {
-                var f = files[i];
-                try {
-                    var buf = await f.arrayBuffer();
-                    var u8 = new Uint8Array(buf);
-                    var r = analyzeImageBytes(u8);
-                    var ex = aiExifParse(u8);
-                    var verKey = r.verdict === 'ai' ? 'ai-img-verdict-ai' : r.verdict === 'noexif' ? 'ai-img-verdict-noexif' : 'ai-img-verdict-clean';
-                    var verCol = r.verdict === 'ai' ? '#f87171' : r.verdict === 'noexif' ? '#fbbf24' : '#4ade80';
-                    var ela = await aiElaQuick(buf);
-                    var ph = await aiPhashCalc(buf);
-                    all.push({
-                        name: f.name, size: f.size, exif: ex ? (ex.make || ex.model || ex.dt || 'ja') : '',
-                        c2pa: !!(r.hasC2pa || r.hasJumbf), ver: (dict[verKey] || verKey), verCol: verCol,
-                        ela: ela ? (ela.mean + ' / ' + ela.hotPct + '%') : '-', phash: ph || '-'
-                    });
-                } catch (e) { all.push({ name: f.name, size: 0, exif: '?', c2pa: false, ver: 'error', verCol: '#f87171', ela: '-', phash: '-' }); }
-                rows.push('<tr><td>' + esc(String(f.name)) + '</td><td style="text-align:right;">' + (f.size / 1024).toFixed(0) + '</td><td>' + esc(String(all[all.length - 1].exif)) + '</td><td>' + (all[all.length - 1].c2pa? '&#9989;': '&#8211;') + '</td><td style="color:' + all[all.length - 1].verCol + ';">' + esc(String(all[all.length - 1].ver)) + '</td><td>' + esc(String(all[all.length - 1].ela)) + '</td><td style="font-family:monospace;">' + esc(String(all[all.length - 1].phash)) + '</td></tr>');
-                out.innerHTML = '<table style="border-collapse:collapse;width:100%;min-width:640px;">' +
-                    '<thead><tr style="text-align:left;color:var(--text-muted,#8b96ad);">' +
-                    '<th>' + H('ai-bc-name') + '</th><th>KB</th><th>EXIF</th><th>C2PA</th><th>' + H('ai-bc-verdict') + '</th><th>' + H('ai-bc-ela') + '</th><th>' + H('ai-bc-phash') + '</th></tr></thead>' +
-                    '<tbody>' + rows.join('') + '</tbody></table>';
-            }
-        }
-        window.aiBatchRun = aiBatchRun;
-
-        /* ===== Lokal billed-opskalering: AI via Hugin-server, fallback til canvas ===== */
-        function odUpscaleClear() {
-            var out = document.getElementById('up-out');
-            var st = document.getElementById('up-status');
-            if (out) out.innerHTML = '';
-            if (st) st.textContent = '';
-            var inp = document.getElementById('up-input');
-            if (inp) inp.value = '';
-        }
-        window.odUpscaleClear = odUpscaleClear;
-
-        function odUpscaleStatus(msg, isErr) {
-            var st = document.getElementById('up-status');
-            if (!st) return;
-            st.style.color = isErr ? '#f87171' : 'var(--text-muted)';
-            st.textContent = msg || '';
-        }
-

@@ -1,3 +1,184 @@
+        window.aiFreqCalc = aiFreqCalc;
+
+        function aiFreqRun(dict, box, arrayBuf) {
+            aiFreqCalc(arrayBuf).then(function (fr) {
+                if (!fr) return;
+                var wrap = document.createElement('div');
+                wrap.style.cssText = 'margin-top:12px;border-top:1px dashed rgba(255,255,255,.15);padding-top:10px;';
+                wrap.innerHTML =
+                    '<div style="font-weight:700;margin-bottom:4px;">' + (dict['ai-freq-title'] || 'Spektrum') + '</div>' +
+                    '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;">' +
+                    '<img src="' + fr.url + '" alt="spectrum" style="width:180px;height:180px;image-rendering:pixelated;border:1px solid rgba(255,255,255,.15);border-radius:8px;">' +
+                    '<div style="flex:1 1 180px;min-width:170px;font-size:12px;color:var(--text-muted,#8b96ad);font-style:italic;">' + (dict['ai-freq-note'] || '') + '</div>' +
+                    '</div>';
+                box.appendChild(wrap);
+            });
+        }
+        window.aiFreqRun = aiFreqRun;
+
+        /* pHash: 32x32 DCT-II, 8x8 lavfrekvens vs median -> 64-bit hex */
+        function aiPhashCalc(arrayBuf) {
+            return new Promise(function (resolve) {
+                aiDecode(arrayBuf, function (img) {
+                    if (!img) return resolve(null);
+                    try {
+                        var n = 32, g = aiGray(img, n);
+                        var C = new Float64Array(n * n), v0, y, x, k, sum, cc;
+                        /* rows: DCT-II i x */
+                        var T1 = new Float64Array(n * n);
+                        for (y = 0; y < n; y++) {
+                            for (x = 0; x < n; x++) {
+                                sum = 0;
+                                for (k = 0; k < n; k++) sum += g[y * n + k] * Math.cos(Math.PI * (2 * k + 1) * x / (2 * n));
+                                T1[y * n + x] = sum;
+                            }
+                        }
+                        /* cols: DCT-II i y */
+                        for (x = 0; x < n; x++) {
+                            for (y = 0; y < n; y++) {
+                                sum = 0;
+                                for (k = 0; k < n; k++) sum += T1[k * n + x] * Math.cos(Math.PI * (2 * k + 1) * y / (2 * n));
+                                C[y * n + x] = sum;
+                            }
+                        }
+                        var vals = [];
+                        for (y = 0; y < 8; y++) for (x = 0; x < 8; x++) vals.push(C[y * n + x]);
+                        var srt = vals.slice().sort(function (a, b) { return a - b; });
+                        var med = (srt[31] + srt[32]) / 2;
+                        var hex = '', nib = 0, bits = 0;
+                        for (var i3 = 0; i3 < 64; i3++) {
+                            nib = (nib << 1) | (vals[i3] > med ? 1 : 0); bits++;
+                            if (bits === 4) { hex += '0123456789abcdef'[nib]; nib = 0; bits = 0; }
+                        }
+                        resolve(hex);
+                    } catch (e) { resolve(null); }
+                });
+            });
+        }
+        window.aiPhashCalc = aiPhashCalc;
+
+        function aiPhashRun(dict, box, arrayBuf) {
+            aiPhashCalc(arrayBuf).then(function (hex) {
+                if (!hex) return;
+                const wrap = document.createElement('div');
+                wrap.style.cssText = 'margin-top:12px;border-top:1px dashed rgba(255,255,255,.15);padding-top:10px;';
+                wrap.innerHTML =
+                    '<div style="font-weight:700;margin-bottom:4px;">' + (dict['ai-phash-title'] || 'pHash') + '</div>' +
+                    '<div style="font-family:monospace;font-size:14px;letter-spacing:1px;">' + hex + '</div>' +
+                    '<div style="font-size:12px;color:var(--text-muted,#8b96ad);margin-top:4px;font-style:italic;">' + (dict['ai-phash-note'] || '') + '</div>';
+                box.appendChild(wrap);
+            });
+        }
+        window.aiPhashRun = aiPhashRun;
+
+        /* Hurtig-ELA metrics (til batch; ingen visualisering) */
+        function aiElaQuick(arrayBuf) {
+            return new Promise(function (resolve) {
+                aiDecode(arrayBuf, function (img) {
+                    if (!img) return resolve(null);
+                    try {
+                        var MAX = 320;
+                        var scale = Math.min(1, MAX / Math.max(img.width || 1, img.height || 1));
+                        var w = Math.max(1, Math.round((img.width || MAX) * scale)), h = Math.max(1, Math.round((img.height || MAX) * scale));
+                        var c1 = document.createElement('canvas'); c1.width = w; c1.height = h;
+                        var ctx1 = c1.getContext('2d'); ctx1.drawImage(img, 0, 0, w, h);
+                        var orig = ctx1.getImageData(0, 0, w, h).data;
+                        var ju = c1.toDataURL('image/jpeg', 0.90);
+                        var img2 = new Image();
+                        img2.onload = function () {
+                            try {
+                                var c2 = document.createElement('canvas'); c2.width = w; c2.height = h;
+                                var ctx2 = c2.getContext('2d'); ctx2.drawImage(img2, 0, 0, w, h);
+                                var comp = ctx2.getImageData(0, 0, w, h).data;
+                                var sum = 0, hot = 0, n = w * h;
+                                for (var i = 0; i < n; i++) {
+                                    var p = i * 4;
+                                    var d = (Math.abs(orig[p] - comp[p]) + Math.abs(orig[p+1] - comp[p+1]) + Math.abs(orig[p+2] - comp[p+2])) / 3;
+                                    sum += d; if (d > 12) hot++;
+                                }
+                                resolve({ mean: +(sum / n).toFixed(2), hotPct: +(100 * hot / n).toFixed(1) });
+                            } catch (e3) { resolve(null); }
+                        };
+                        img2.onerror = function () { resolve(null); };
+                        img2.src = ju;
+                    } catch (e) { resolve(null); }
+                });
+            });
+        }
+        window.aiElaQuick = aiElaQuick;
+
+        /* Faelles koordinator: koeres fra checkAIImage/checkAIImageUrl efter ELA */
+        function aiExtraRun(dict, box, arrayBuf, url) {
+            try {
+                window.__odScore = window.__odScore || {};
+                var u8 = new Uint8Array(arrayBuf);
+                var r = analyzeImageBytes(u8);
+                window.__odScore.verdict = r.verdict;
+                window.__odScore.aiKw = (r.aiKeywords || []).length;
+                aiEXIFRun(dict, box, u8);
+                aiC2PARun(dict, box, u8);
+                aiFreqRun(dict, box, arrayBuf);
+                aiPhashRun(dict, box, arrayBuf);
+                aiScoreUpdate(dict);
+            } catch (e) { /* lokal analyse */ }
+        }
+        window.aiExtraRun = aiExtraRun;
+
+        /* Batch-analyse: fil for fil lokalt (metadata + ELA-metrics + pHash) */
+        async function aiBatchRun(input) {
+            var out = document.getElementById('ai-batch-out');
+            var files = Array.prototype.slice.call((input.files || []));
+            if (!files.length) { out.innerHTML = ''; return; }
+            var L = (document.getElementById('languageSelect') || {}).value || 'en';
+            var dict = translations[L] || translations['en'];
+            var H = function (k) { return dict[k] || k; };
+            out.innerHTML = '<p style="font-size:12.5px;">&#8987; ' + esc(String(files.length)) + '…</p>';
+            var rows = [];
+            var all = [];
+            for (var i = 0; i < files.length; i++) {
+                var f = files[i];
+                try {
+                    var buf = await f.arrayBuffer();
+                    var u8 = new Uint8Array(buf);
+                    var r = analyzeImageBytes(u8);
+                    var ex = aiExifParse(u8);
+                    var verKey = r.verdict === 'ai' ? 'ai-img-verdict-ai' : r.verdict === 'noexif' ? 'ai-img-verdict-noexif' : 'ai-img-verdict-clean';
+                    var verCol = r.verdict === 'ai' ? '#f87171' : r.verdict === 'noexif' ? '#fbbf24' : '#4ade80';
+                    var ela = await aiElaQuick(buf);
+                    var ph = await aiPhashCalc(buf);
+                    all.push({
+                        name: f.name, size: f.size, exif: ex ? (ex.make || ex.model || ex.dt || 'ja') : '',
+                        c2pa: !!(r.hasC2pa || r.hasJumbf), ver: (dict[verKey] || verKey), verCol: verCol,
+                        ela: ela ? (ela.mean + ' / ' + ela.hotPct + '%') : '-', phash: ph || '-'
+                    });
+                } catch (e) { all.push({ name: f.name, size: 0, exif: '?', c2pa: false, ver: 'error', verCol: '#f87171', ela: '-', phash: '-' }); }
+                rows.push('<tr><td>' + esc(String(f.name)) + '</td><td style="text-align:right;">' + (f.size / 1024).toFixed(0) + '</td><td>' + esc(String(all[all.length - 1].exif)) + '</td><td>' + (all[all.length - 1].c2pa? '&#9989;': '&#8211;') + '</td><td style="color:' + all[all.length - 1].verCol + ';">' + esc(String(all[all.length - 1].ver)) + '</td><td>' + esc(String(all[all.length - 1].ela)) + '</td><td style="font-family:monospace;">' + esc(String(all[all.length - 1].phash)) + '</td></tr>');
+                out.innerHTML = '<table style="border-collapse:collapse;width:100%;min-width:640px;">' +
+                    '<thead><tr style="text-align:left;color:var(--text-muted,#8b96ad);">' +
+                    '<th>' + H('ai-bc-name') + '</th><th>KB</th><th>EXIF</th><th>C2PA</th><th>' + H('ai-bc-verdict') + '</th><th>' + H('ai-bc-ela') + '</th><th>' + H('ai-bc-phash') + '</th></tr></thead>' +
+                    '<tbody>' + rows.join('') + '</tbody></table>';
+            }
+        }
+        window.aiBatchRun = aiBatchRun;
+
+        /* ===== Lokal billed-opskalering: AI via Hugin-server, fallback til canvas ===== */
+        function odUpscaleClear() {
+            var out = document.getElementById('up-out');
+            var st = document.getElementById('up-status');
+            if (out) out.innerHTML = '';
+            if (st) st.textContent = '';
+            var inp = document.getElementById('up-input');
+            if (inp) inp.value = '';
+        }
+        window.odUpscaleClear = odUpscaleClear;
+
+        function odUpscaleStatus(msg, isErr) {
+            var st = document.getElementById('up-status');
+            if (!st) return;
+            st.style.color = isErr ? '#f87171' : 'var(--text-muted)';
+            st.textContent = msg || '';
+        }
+
         function odUpscaleCard(title, src, meta, downloadName) {
             var safeTitle = esc(title || '');
             var safeSrc = esc(String(src || ''));
@@ -221,229 +402,3 @@
                 status(dict['ai-reg-err'] || '');
             }
         }
-        window.aiRegFetch = aiRegFetch;
-
-        /* v9.207 + v9.499: versions-register mod GitHub.
-           JSON-format: { "v": "9.499", "url": "https://.../Hugin.html", "note": "valgfri" } */
-        function verRegValid(j) {
-            return (j && typeof j === 'object' && typeof j.v === 'string' && /^v?\d+\.\d+$/.test(j.v) &&
-                    typeof j.url === 'string' && /^https?:\/\//i.test(j.url))
-                ? { v: j.v, url: j.url, note: (typeof j.note === 'string' ? j.note.slice(0, 200) : '') }
-                : null;
-        }
-        window.verRegValid = verRegValid;
-        function verNum(v) { var m = /v?(\d+)\.(\d+)/.exec(String(v || '')); return m ? (parseInt(m[1], 10) * 100 + parseInt(m[2], 10)) : 0; }
-        window.verNum = verNum;
-        function verRegIsNewer(v) { return verNum(v) > verNum('v' + String(HUGIN_VERSION)); }
-        function verRegTarget(u, fresh) {
-            var target = String(u || '');
-            if (fresh) target += (target.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now();
-            var pu = document.getElementById('api-proxy-url');
-            var px = pu ? String(pu.value || '').trim() : '';
-            return px ? px + encodeURIComponent(target) : target;
-        }
-        function verRegDict() {
-            var L = (document.getElementById('languageSelect') || {}).value || 'da';
-            return (typeof translations !== 'undefined' && (translations[L] || translations.en)) || {};
-        }
-        function verRegApply(j) {
-            var st = document.getElementById('od-ver-reg-status');
-            var get = document.getElementById('od-ver-get');
-            var dl = document.getElementById('od-ver-download');
-            var dict = verRegDict();
-            var ny = verRegIsNewer(j.v);
-            var badge = document.getElementById('od-ver-logo-badge');
-            if (badge) {
-                badge.style.display = ny ? 'inline-flex' : 'none';
-                if (ny) badge.setAttribute('data-ver', j.v);
-            }
-            if (dl) {
-                dl.style.display = ny ? 'inline-flex' : 'none';
-                if (ny) { dl.setAttribute('data-url', j.url); dl.setAttribute('data-ver', j.v); }
-            }
-            if (get) {
-                get.style.display = ny ? 'inline-flex' : 'none';
-                if (ny) { get.setAttribute('href', j.url); get.setAttribute('title', j.url); }
-            }
-            if (st) {
-                st.textContent = ny
-                    ? (' ' + String(dict['ver-new-avail'] || '').replace('%v', String(j.v).replace(/^v/, '')) + (j.note ? ' · ' + j.note : ''))
-                    : String(dict['ver-up-to-date'] || '');
-            }
-        }
-        window.verRegApply = verRegApply;
-        async function verRegFetch() {
-            var st = document.getElementById('od-ver-reg-status');
-            var uEl = document.getElementById('od-ver-reg-url');
-            var u = uEl ? String(uEl.value || '').trim() : '';
-            var dict = verRegDict();
-            var status = function (t) { if (st) st.textContent = t; };
-            if (!/^https?:\/\//i.test(u)) { status(dict['ver-reg-no-url'] || ''); return; }
-            odLsSet('od-ver-reg-url', u);
-            status(dict['ver-checking'] || '');
-            try {
-                var resp = await odFetch(verRegTarget(u, true), { cache: 'no-store' });
-                if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                var v = verRegValid(await resp.json());
-                if (!v) throw new Error('format');
-                odLsSet('od-ver-reg-cache', JSON.stringify(v));
-                odLsSet('od-ver-reg-checked-at', String(Date.now()));
-                verRegApply(v);
-            } catch (e) {
-                status(dict['ver-reg-err'] || '');
-            }
-        }
-        window.verRegFetch = verRegFetch;
-        async function verRegDownload() {
-            var st = document.getElementById('od-ver-reg-status');
-            var dict = verRegDict();
-            var status = function (t) { if (st) st.textContent = t; };
-            var c = null;
-            try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e) {}
-            if (!c) {
-                await verRegFetch();
-                try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e2) {}
-            }
-            if (!c) { status(dict['ver-reg-err'] || ''); return; }
-            if (!verRegIsNewer(c.v)) { status(dict['ver-up-to-date'] || ''); return; }
-            status(dict['ver-dl-wait'] || '');
-            try {
-                var resp = await odFetch(verRegTarget(c.url, false));
-                if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                var blob = await resp.blob();
-                if (blob.size < 10000) throw new Error('too small');
-                var head = await blob.slice(0, 2048).text();
-                if (!/<(!doctype html|html)/i.test(head)) throw new Error('format');
-                var name = 'Hugin-v' + String(c.v).replace(/^v/, '') + '.html';
-                var url = URL.createObjectURL(blob);
-                var a = document.createElement('a');
-                a.href = url; a.download = name; a.style.display = 'none';
-                document.body.appendChild(a); a.click(); a.remove();
-                setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-                status(String(dict['ver-dl-ok'] || '').replace('%f', name));
-            } catch (e) {
-                status(dict['ver-dl-err'] || dict['ver-reg-err'] || '');
-            }
-        }
-        window.verRegDownload = verRegDownload;
-        /* genskab URL + cache-status ved boot; auto-tjek kun mod standard-GitHub-URL, max hver 6. time */
-        (function () {
-            var uEl = document.getElementById('od-ver-reg-url');
-            var def = uEl ? String(uEl.getAttribute('data-od-default-url') || '') : '';
-            var saved = odLsGet('od-ver-reg-url');
-            if (saved && /hugin-osint\/hugin/i.test(saved)) { saved = ''; odLsSet('od-ver-reg-url', ''); }
-            if (uEl && !uEl.value) uEl.value = saved || def;
-            var c = null;
-            try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e) {}
-            setTimeout(function () { if (c) verRegApply(c); }, 0);
-            setTimeout(function () {
-                try {
-                    var u = uEl ? String(uEl.value || '').trim() : '';
-                    if (!def || u !== def) return;
-                    var last = Number(odLsGet('od-ver-reg-checked-at') || 0);
-                    if (Date.now() - last < 6 * 60 * 60 * 1000) return;
-                    verRegFetch();
-                } catch (e2) {}
-            }, 1800);
-        })();
-        odAiRender();
-
-        function runTool(action) {
-            const input = document.getElementById('tool-input').value;
-            const output = document.getElementById('tool-output');
-            const currentLang = document.getElementById('languageSelect').value;
-            const dict = translations[currentLang] || translations['en'];
-
-            try {
-                odCaseLog('Værktøj', action, input.slice(0, 600));
-                if (action === 'urlEncode') {
-                    output.value = encodeURIComponent(input);
-                } else if (action === 'urlDecode') {
-                    output.value = decodeURIComponent(input);
-                } else if (action === 'base64Encode') {
-                    output.value = b64EncodeUnicode(input);
-                } else if (action === 'base64Decode') {
-                    output.value = b64DecodeUnicode(input.trim());
-                } else if (action === 'jwtDecode') {
-                    const parts = input.trim().split('.');
-                    if (parts.length < 2) { output.value = dict["msg-invalid-jwt"] || "Ugyldigt JWT-format."; return; }
-                    const decode = (str) => b64DecodeUnicode(str.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - str.length % 4) % 4));
-                    output.value = `HEADER:\n${JSON.stringify(JSON.parse(decode(parts[0])), null, 2)}\n\nPAYLOAD:\n${JSON.stringify(JSON.parse(decode(parts[1])), null, 2)}`;
-                } else if (action === 'extractIPs') {
-                    const ipRegex = /\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b/g;
-                    const matches = input.match(ipRegex) || [];
-                    const uniqueMatches = [...new Set(matches)];
-                    output.value = uniqueMatches.length > 0 
-                        ? uniqueMatches.join('\n') 
-                        : (dict["msg-no-ips"] || "Ingen IP-adresser fundet.");
-                } else if (action === 'extractEmails') {
-                    const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-                    const matches = input.match(emailRegex) || [];
-                    const uniqueMatches = [...new Set(matches)];
-                    output.value = uniqueMatches.length > 0 
-                        ? uniqueMatches.join('\n') 
-                        : (dict["msg-no-emails"] || "Ingen e-mailadresser fundet.");
-                } else if (action === 'extractSubdomains') {
-                    const domainRegex = /\b(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,6}\b/g;
-                    const matches = input.match(domainRegex) || [];
-                    const uniqueMatches = [...new Set(matches)];
-                    output.value = uniqueMatches.length > 0 
-                        ? uniqueMatches.join('\n') 
-                        : (dict["msg-no-subs"] || "Ingen subdomæner eller domæner fundet.");
-                } else if (action === 'hexEncode') {
-                    output.value = Array.from(new TextEncoder().encode(input)).map(b => b.toString(16).padStart(2, '0')).join('');
-                } else if (action === 'hexDecode') {
-                    const hex = input.trim().replace(/0x/gi, '').replace(/[\s,]/g, '');
-                    if (!hex || /[^0-9a-fA-F]/.test(hex) || hex.length % 2) { output.value = dict["msg-error"] || 'Ugyldig hex-streng.'; return; }
-                    const bytes = new Uint8Array((hex.match(/.{2}/g) || []).map(h => parseInt(h, 16)));
-                    output.value = new TextDecoder().decode(bytes);
-                } else if (action === 'htmlEncode') {
-                    output.value = input.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-                } else if (action === 'htmlDecode') {
-                    output.value = input.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
-                } else if (action === 'rot13') {
-                    output.value = input.replace(/[a-zA-Z]/g, c => { const b = c <= 'Z' ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - b + 13) % 26 + b); });
-                } else if (action === 'punycode') {
-                    output.value = input.split(/[\s\n]+/).filter(Boolean).map(t => {
-                        try { return new URL(/^[a-z]+:\/\//i.test(t) ? t : 'http://' + t).hostname; }
-                        catch (e) { return t; }
-                    }).join('\n');
-                } else if (action === 'defang') {
-                    output.value = input.replace(/\bhttps?:\/\/[^\s"'<>]+/gi, u => u.replace(/http/gi, 'hxxp').replace(/:/g, '[:]').replace(/\./g, '[.]'));
-                } else if (action === 'refang') {
-                    output.value = input.replace(/\[\.\]|\(\.\)/g, '.').replace(/\[:\]|\(:\)/g, ':').replace(/hxxp/gi, 'http');
-                } else if (action === 'sortLines') {
-                    output.value = input.split('\n').map(l => l.trim()).filter(Boolean).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })).join('\n');
-                } else if (action === 'dedupeLines') {
-                    output.value = [...new Set(input.split('\n').map(l => l.trim()).filter(Boolean))].join('\n');
-                } else if (action === 'stats') {
-                    const words = (input.match(/\S+/g) || []).length;
-                    const lines = input.split('\n');
-                    const nonEmpty = lines.filter(l => l.trim());
-                    output.value = (dict["st-chars"] || 'Tegn') + ': ' + input.length + ' (' + (dict["st-chars-ns"] || 'uden mellemrum') + ': ' + input.replace(/\s/g, '').length + ')\n'
-                        + (dict["st-words"] || 'Ord') + ': ' + words + '\n'
-                        + (dict["st-lines"] || 'Linjer') + ': ' + lines.length + ' (' + (dict["st-uniq"] || 'unikke') + ': ' + new Set(nonEmpty).size + ')';
-                } else if (action === 'extractCustom') {
-                    const pattern = document.getElementById('tool-custom-regex').value.trim();
-                    if (!pattern) { output.value = (dict["msg-no-match"] || "Ingen match fundet."); return; }
-                    const re = new RegExp(pattern.replace(/^\/(.*)\/[a-z]*$/, '$1'), 'g');
-                    const matches = input.match(re) || [];
-                    const uniqueMatches = [...new Set(matches)];
-                    output.value = uniqueMatches.length > 0
-                        ? uniqueMatches.join('\n')
-                        : (dict["msg-no-match"] || "Ingen match fundet.");
-                } else if (EXTRACTOR_TOOLS[action]) {
-                    const [re, emptyMsg, filterFn] = EXTRACTOR_TOOLS[action];
-                    const matches = input.match(re) || [];
-                    let uniqueMatches = [...new Set(matches)];
-                    if (filterFn) uniqueMatches = uniqueMatches.filter(filterFn);
-                    output.value = uniqueMatches.length > 0
-                        ? uniqueMatches.join('\n')
-                        : (dict[emptyMsg] || dict["msg-no-match"] || "Ingen match fundet.");
-                }
-            } catch (e) { 
-                output.value = (dict["msg-error"] || "Fejl: ") + e.message; 
-            }
-        }
-
-        /* ===== GEO-LOKATION SEKTION ===== */

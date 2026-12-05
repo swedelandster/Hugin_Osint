@@ -1,81 +1,3 @@
-        /* v9.50: boot faerdig - dom vises kun i overlay-boksen; topbar-bootlog er fjernet */
-        /* v9.69: liste over tjenester med reelle fejl - vises i boot-overlayet under dommen,
-           sá dommen aldrig star alene med en reference til tekst der ikke findes der */
-        function updProblemList() {
-            const out = [];
-            if (!updLast) return out;
-            if (!updLast.esri) out.push('Esri-fliser');
-            if (updLast.ipwho !== 200 && updLast.ipwho !== 0) out.push('ipwho.is');
-            if (updLast.dns !== 200 && updLast.dns !== 0) out.push('dns.google');
-            if (updLast.wb && updLast.wb.via === 'proxy' && updLast.wb.status !== 200 && updLast.wb.status !== 0) out.push('Wayback Machine');
-            if (updLast.censys && updLast.censys.via !== 'nocors' && [401, 403, 200, 0].indexOf(updLast.censys.status) === -1) out.push('Censys');
-            if (updLast.shodan && updLast.shodan.via !== 'nocors' && [401, 403, 200, 0].indexOf(updLast.shodan.status) === -1) out.push('Shodan');
-            (updLast.v968 || []).forEach(function (a, ix) {
-                const meta = OD_V968_APIS[ix];
-                if (!meta || !a) return;
-                const st = a.status;
-                if (!(st >= 200 && st < 500) && st !== 0) out.push(meta.n);
-            });
-            return out;
-        }
-        window.updProblemList = updProblemList;
-        function odBootFinish(okState) {
-            let cls = 'obc-ok', msg = '' + updT('all-upd') + ' · ' + odClock();
-            if (updSummary) { cls = 'obc-warn'; msg = '' + updSummary; }
-            else if (!okState) { cls = 'obc-bad'; msg = '' + updT('issues'); }
-            let extra = '';
-            if (cls !== 'obc-ok') {
-                const probs = updProblemList();
-                if (probs.length) extra = probs.map(function (n) { return '<div>• ' + esc(n) + '</div>'; }).join('');
-            }
-            try {
-                var _scr = document.getElementById('od-bootscreen');
-                if (_scr) _scr.classList.remove('od-loading');
-                if (window.odRingApply) window.odRingApply(cls === 'obc-bad' ? 0 : 100, true);
-                if (window.odRingLock) window.odRingLock(true);
-            } catch (e) {}
-            odBootCardFinish(okState, cls, msg, extra);
-            /* v9.77: opdater statuslinjen under logoet */
-            odVerCls = (cls === 'obc-warn') ? 'warn' : ((cls === 'obc-bad') ? 'bad' : 'ok');
-            odLogoVerRender();
-        }
-        /* v9.77: versions- og opdateringsstatus under logoet - altid synlig, genbruger opdateringstjekkets domme */
-        var odVerCls = null; /* null = boot/optjek i gang, ellers 'ok' | 'warn' | 'bad' */
-        function odVerMsg() {
-            if (odVerCls === 'warn') return (typeof updSummary !== 'undefined' && updSummary) ? updSummary : updT('issues');
-            if (odVerCls === 'bad') return updT('issues');
-            return updT('all-upd') + ' · ' + (typeof odClock === 'function' ? odClock() : '');
-        }
-        var odLogoTagline = false, odLogoTagTimer = null;
-        function odLogoVerRender() {
-            var wrap = document.getElementById('od-logo-ver');
-            var txt = document.getElementById('od-logo-ver-txt');
-            if (!wrap || !txt) return;
-            var ver = (typeof HUGIN_VERSION !== 'undefined') ? ('v' + HUGIN_VERSION) : '';
-            if (odVerCls) {
-                /* v9.355: versions- og opdateringstidspunkt vises i 10 sek. efter tjekket, derefter "OSINT Engine" */
-                if (!odLogoTagline && !odLogoTagTimer) {
-                    odLogoTagTimer = setTimeout(function () { odLogoTagline = true; odLogoVerRender(); }, 10000);
-                }
-                wrap.title = odVerMsg();
-                if (odLogoTagline) {
-                    txt.textContent = 'OSINT Engine - Made in Denmark';
-                    wrap.className = 'od-logo-ver od-ver-' + odVerCls + ' od-ver-tag';
-                } else {
-                    txt.textContent = ver + ' · ' + odVerMsg();
-                    wrap.className = 'od-logo-ver od-ver-' + odVerCls;
-                }
-            } else if (typeof updIsRunning !== 'undefined' && updIsRunning) {
-                txt.textContent = ver + ' · ' + updT('ver-updating');
-                wrap.className = 'od-logo-ver od-ver-busy';
-                wrap.title = updT('ver-updating');
-            } else {
-                /* v9.354: intet automatisk tjek ved boot -> vis kun version, ikke en evig "Opdaterer..." */
-                txt.textContent = ver;
-                wrap.className = 'od-logo-ver od-ver-idle';
-                wrap.title = updT('upd-title');
-            }
-        }
         window.odLogoVerRender = odLogoVerRender;
 
         async function kørOpdateringstjek(fromButton) {
@@ -400,3 +322,111 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
             if (state === 'ok') updBadgeTime = odClock();
             updBadgeRender();
         }
+        window.updBadgeRender = updBadgeRender;
+
+                window.kørOpdateringstjek = kørOpdateringstjek;
+
+        function gtStatus(msg){ const s = document.getElementById('gt-status'); if (s) s.textContent = msg; }
+        function gtD(k, fb){ try { const lg = document.getElementById('languageSelect'); const dict = (typeof translations !== 'undefined' && translations[(lg && lg.value) || 'da']) || (typeof translations !== 'undefined' && translations['en']) || {}; return dict[k] || fb; } catch (e) { return fb; } }
+
+        function gtEnsureOfflineMap(el) {
+            if (gtOfflineMap && gtOfflineMap.isConnected && el.contains(gtOfflineMap)) return gtOfflineMap;
+            el.textContent = ''; el.style.display = 'block';
+            const wrap = document.createElement('div');
+            wrap.className = 'gt-offline-map';
+            const note = document.createElement('div');
+            note.className = 'gt-offline-note';
+            note.textContent = gtD('gt-offline-map-note', 'Offline-visning: IP’er vises som punkter på et forenklet bredde/længde-gitter, fordi kortfliser ikke kunne hentes.');
+            wrap.appendChild(note);
+            el.appendChild(wrap);
+            gtOfflineMap = wrap;
+            gtStatus(gtD('gt-offline-status', 'Offline: kort kan ikke vises uden internet.'));
+            return wrap;
+        }
+
+        function gtMakeBaseLayer(mode) {
+            /* v9.390: tile.openstreetmap.org blokerer ofte lokale file://-sider ("Access blocked").
+               OSM France-serveren er OSM-baseret, kræver ingen nøgle og tillader browserfliser. */
+            if (mode === 'osm') return L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors, tiles &copy; OSM France',
+                subdomains: 'abc', maxZoom: 19
+            });
+            return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles &copy; Esri', maxZoom: 18
+            });
+        }
+
+        async function gtEnsureMap() {
+            const el = document.getElementById('gt-map');
+            try { await loadLeaflet(); }
+            catch (lfErr) {
+                return gtEnsureOfflineMap(el);
+            }
+            if (gtOfflineMap) { gtOfflineMap.remove(); gtOfflineMap = null; }
+            if (!gtMap) {
+                /* v9.346: hvis containeren tidligere er initialiseret af Leaflet, ryddes den gamle markoer foer genbrug */
+                if (el._leaflet_id) { try { delete el._leaflet_id; } catch (e) {} }
+                el.textContent = ''; el.style.display = 'block';
+                gtMap = L.map(el).setView([20, 0], 2);
+                gtMap.on('click', function (ev) { if (typeof gtMapClick === 'function') gtMapClick(ev); });
+                /* v9.389: Esri er stadig standard, men OSM kan vælges direkte knappen herunder */
+                gtTileLayer = gtMakeBaseLayer(gtBaseLayer).addTo(gtMap);
+                gtSyncBaseButtons();
+                let tileErrors = 0, switched = false;
+                gtMap.on('tileerror', () => {
+                    tileErrors++;
+                    if (tileErrors >= 3 && !switched) {
+                        switched = true;
+                        const next = gtBaseLayer === 'esri' ? 'osm' : 'esri';
+                        gtBaseLayer = next;
+                        gtMap.removeLayer(gtTileLayer);
+                        gtTileLayer = gtMakeBaseLayer(next).addTo(gtMap);
+                        gtSyncBaseButtons();
+                        gtStatus(next === 'osm'
+                            ? gtD('gt-tiles-fallback', 'Esri-fliser fejlede – skiftede automatisk til OpenStreetMap-kort.')
+                            : gtD('gt-osm-fallback', 'OpenStreetMap-fliser fejlede – skiftede automatisk tilbage til Esri-kort.'));
+                    }
+                });
+            }
+            setTimeout(() => gtMap && gtMap.invalidateSize(), 150);
+            return gtMap;
+        }
+
+        function gtAddMarker(data, label) {
+            const lat = Number(data.latitude), lon = Number(data.longitude);
+            if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+            if (gtMap) {
+                const m = L.marker([lat, lon]).addTo(gtMap)
+                    .bindPopup('<b>' + esc(label) + '</b><br>' + esc([data.city, data.country].filter(Boolean).join(', ')));
+                gtMarkers.push(m);
+                if (gtMarkers.length > 1) gtMap.fitBounds(gtMarkers.map(x => x.getLatLng()), { padding: [25, 25] });
+                else gtMap.setView([lat, lon], 5);
+                return;
+            }
+            if (!gtOfflineMap) return;
+            const pin = document.createElement('div');
+            pin.className = 'gt-offline-pin';
+            pin.style.left = ((lon + 180) / 360 * 100).toFixed(3) + '%';
+            pin.style.top = ((90 - lat) / 180 * 100).toFixed(3) + '%';
+            const dot = document.createElement('span'); dot.className = 'gt-offline-dot';
+            const lab = document.createElement('span'); lab.className = 'gt-offline-label';
+            lab.textContent = String(label || data.ip || '—') + ' · ' + lat.toFixed(2) + ', ' + lon.toFixed(2);
+            pin.appendChild(dot); pin.appendChild(lab);
+            pin.title = [label, data.city, data.country, lat.toFixed(4) + ', ' + lon.toFixed(4)].filter(Boolean).join(' · ');
+            gtOfflineMap.appendChild(pin);
+        }
+
+        async function gtResolve(input) {
+            let ip = input;
+            if (!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(input) && !input.includes(':')) {
+                const dns = await odFetch('https://dns.google/resolve?name=' + encodeURIComponent(input) + '&type=A');
+                if (!dns.ok) throw new Error('Domain resolution failed');
+                const d = await dns.json();
+                ip = (d.Answer || []).find(a => a.type === 1)?.data;
+                if (!ip) throw new Error('No public IPv4 address found for this domain');
+            }
+            const response = { ok: true };
+            const data = await geoLookupIp(ip);
+            return data;
+        }
+

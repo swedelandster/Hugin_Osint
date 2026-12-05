@@ -1,93 +1,3 @@
-        function odHoleheToggleServer(){
-            var c = odHoleheControlBase();
-            var s = document.getElementById('od-holehe-status');
-            if (s) s.textContent = socT('hh-ping-wait');
-            odHoleheSetBusy(true, 'hh-ping-wait');
-            fetch(c + '/status', { mode: 'cors', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(cj){
-                var p = (cj && cj.worker) ? '/stop' : '/start';
-                if (s) s.textContent = p === '/start' ? socT('hh-starting') : socT('hh-stopping');
-                odHoleheSetBusy(true, p === '/start' ? 'hh-starting' : 'hh-stopping');
-                return fetch(c + p, { mode: 'cors', cache: 'no-store' }).then(function(r){ return r.json(); });
-            }).then(function(j){
-                var running = !!(j && j.worker);
-                odHoleheSetToggle(running);
-                if (s) s.textContent = running ? socT('hh-started') : socT('hh-stopped');
-            }).catch(function(){ odHoleheSetBusy(false); if (s) s.textContent = socT('hh-toggle-err'); });
-        }
-        function odHoleheStart(){
-            var el = document.getElementById('od-eml-input');
-            var em = ((el && el.value) || '').trim().toLowerCase();
-            if (!odEmlValid(em)) { odToast(socT('eml-invalid'), 'warn'); return; }
-            var u = odHoleheBase();
-            var s = document.getElementById('od-holehe-status');
-            if (OD_HH_POLL) { clearInterval(OD_HH_POLL); OD_HH_POLL = null; }
-            if (OD_USER_POLL) { clearInterval(OD_USER_POLL); OD_USER_POLL = null; }
-            OD_USER_LAST = null;
-            if (s) s.textContent = socT('hh-start');
-            fetch(u + '/scan?email=' + encodeURIComponent(em), { mode: 'cors', cache: 'no-store' })
-                .then(function(r){ return r.json(); })
-                .then(function(j){
-                    if (!j || !j.ok || !j.job) { if (s) s.textContent = (j && j.error) ? socT('hh-err') : socT('hh-err'); return; }
-                    var out = document.getElementById('od-holehe-out');
-                    if (out) { out.style.display = 'block'; out.innerHTML = '<p>\u23f3 ' + esc(socT('hh-run')) + '</p>'; }
-                    var tick = 0;
-                    OD_HH_POLL = setInterval(function(){
-                        tick++;
-                        fetch(u + '/job?id=' + encodeURIComponent(j.job) + '&t=' + tick, { mode: 'cors', cache: 'no-store' })
-                            .then(function(r){ return r.json(); })
-                            .then(function(st){ odHoleheRender(u, j.job, em, st); })
-                            .catch(function(){ clearInterval(OD_HH_POLL); OD_HH_POLL = null;
-                                var s2 = document.getElementById('od-holehe-status');
-                                if (s2) s2.textContent = socT('hh-err'); });
-                    }, 1300);
-                })
-                .catch(function(){ if (s) s.textContent = socT('hh-err'); });
-        }
-        function odHoleheRender(u, jid, em, st){
-            var s = document.getElementById('od-holehe-status');
-            var out = document.getElementById('od-holehe-out');
-            if (!st || !st.ok) { if (s) s.textContent = socT('hh-err'); return; }
-            odHoleheRemember(st); /* v9.289-fix: husk sidste job, saa knappen "vis kun registrerede" kan re-rendre */
-            var dir = OD_HH_ONLY === true;
-            var yes = st.results.filter(function(r){ return r.status === 'yes'; });
-            var rows = [];
-            yes.forEach(function(r){ rows.push('<div style="padding:2px 0;">\u2705 <b>' + esc(r.site) + '</b> <span style="color:#4ade80;">' + socT('hh-reg') + '</span></div>'); });
-            if (!dir) {
-                st.results.filter(function(r){ return r.status === 'no'; }).forEach(function(r){
-                    rows.push('<div style="padding:2px 0;color:var(--text-muted);">\u274c ' + esc(r.site) + ' <span style="opacity:.7;">' + socT('hh-noreg') + '</span></div>');
-                });
-            }
-            var head = st.done
-                ? (' ' + esc(em) + ' \u2014 ' + socT('hh-done').replace('{y}', yes.length).replace('{n}', st.checked) + (st.timedout ? ' \u26a0 ' + socT('hh-timeout') : ''))
-                : ('\u23f3 ' + socT('hh-run').replace('{n}', st.checked) + ' \u00b7 ' + esc(String(st.elapsed)) + ' s');
-            var headHtml = '<p style="margin:0 0 6px;">' + head +
-                ' <button type="button" class="btn btn-sm" style="margin-left:8px;" onclick="OD_HH_ONLY=!OD_HH_ONLY;odHoleheRefresh()">' + (dir? socT('hh-all'): socT('hh-only')) + '</button></p>';
-            if (st.error) headHtml += '<p style="color:#f87171;font-size:12px;">\u26a0 ' + esc(st.error) + '</p>';
-            if (st.done && st.checked === 0 && !st.error) headHtml += '<p style="color:var(--text-muted);font-size:12px;">\u2139 ' + socT('hh-empty') + '</p>';
-            if (s) s.textContent = '';
-            if (out) { out.style.display = 'block'; out.innerHTML = headHtml + rows.join(''); }
-            if (st.done && OD_HH_POLL) { clearInterval(OD_HH_POLL); OD_HH_POLL = null; }
-        }
-        var OD_HH_LAST = null;
-        function odHoleheRemember(st){ OD_HH_LAST = st; }
-        function odHoleheRefresh(){
-            if (OD_USER_LAST) { odUserRender(OD_USER_LAST.tool, OD_USER_LAST.target, OD_USER_LAST.st); return; }
-            if (OD_HH_LAST) odHoleheRender('', '', OD_HH_LAST.email || '', OD_HH_LAST);
-        }
-        function odHoleheGet(){
-            var txt = OD_HOLEHE_SRV;
-            var blob;
-            try { blob = new Blob([txt], { type: 'text/x-python' }); }
-            catch (e) { blob = new Blob([txt]); }
-            var a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'hugin-holehe-server.py';
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
-            odToast(socT('hh-got'), 'ok');
-        }
-
         /* v9.291: maigret + sherlock via samme lokale server */
         var OD_USER_POLL = null;
         var OD_USER_LAST = null;
@@ -423,4 +333,98 @@
                 out += '<a href="' + esc(p.s.url || '') + '" target="_blank" rel="noopener noreferrer" data-tip="' + esc(tip) + '"><circle class="' + cls + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3"><title>' + esc(tip) + '</title></circle></a>';
             });
             return out + '</svg>';
+        }
+        function odWaybackTipMove(e, wrap, tip){
+            var r = wrap.getBoundingClientRect();
+            var x = e.clientX - r.left + 12, y = e.clientY - r.top - 30;
+            x = Math.max(6, Math.min(x, r.width - tip.offsetWidth - 6));
+            y = Math.max(4, Math.min(y, r.height - tip.offsetHeight - 4));
+            tip.style.left = x + 'px'; tip.style.top = y + 'px';
+        }
+        function odWaybackTips(){
+            var wrap = document.getElementById('od-wb-chart-wrap');
+            if (!wrap) return;
+            var tip = wrap.querySelector('.od-wb-tip');
+            if (!tip) return;
+            wrap.querySelectorAll('[data-tip]').forEach(function(el){
+                el.addEventListener('mouseenter', function(e){ tip.textContent = el.getAttribute('data-tip') || ''; tip.style.display = 'block'; odWaybackTipMove(e, wrap, tip); });
+                el.addEventListener('mousemove', function(e){ odWaybackTipMove(e, wrap, tip); });
+                el.addEventListener('mouseleave', function(){ tip.style.display = 'none'; });
+                if (el.getAttribute('data-year')) el.addEventListener('click', function(){
+                    odWaybackYear(el.getAttribute('data-year'));
+                });
+            });
+        }
+        function odWaybackRender(j){
+            var out = document.getElementById('od-wb-out');
+            if (!out) return;
+            out.style.display = 'block';
+            var html = '<p style="margin:0 0 6px;"><b>' + esc(j.target) + '</b> — ' + esc(socT('wb-snapshots')) + ': ' + j.count;
+            if (j.first) html += ' · ' + esc(socT('wb-first')) + ': ' + esc(j.first);
+            if (j.last) html += ' · ' + esc(socT('wb-last')) + ': ' + esc(j.last);
+            html += '</p>';
+            html += '<button type="button" class="od-case-cap" style="margin-left:10px;" data-case-capture="1" data-case-src="Wayback" data-case-q="' + esc(j.target) + '" data-case-title="' + esc(socT('wb-snapshots')) + ': ' + j.count + '" data-case-url="' + esc('https://web.archive.org/web/*/' + String(j.target || '')) + '"></button>';
+            if (!j.count) { out.innerHTML = html + '<p style="font-size:12px;color:var(--text-muted);">' + esc(socT('wb-none')) + '</p>'; return; }
+            var snaps = (j.snapshots || []).filter(function(x){ return !OD_WB_FILTER || String(x.date || '').slice(0, 4) === OD_WB_FILTER; });
+            html += '<div id="od-wb-chart-wrap" style="position:relative;">';
+            html += '<p style="margin:6px 0 3px;font-size:12px;"><b>' + esc(socT('wb-years')) + '</b>' +
+                (OD_WB_FILTER ? ' · <button type="button" class="btn btn-sm" onclick="odWaybackClearYear()">' + esc(socT('wb-all-years')) + '</button>' : '') + '</p>';
+            html += odWaybackYearsChart(j.years || [], OD_WB_FILTER);
+            html += '<p style="margin:8px 0 3px;font-size:12px;"><b>' + esc(socT('wb-timeline')) + '</b> (' + snaps.length + ') · <span style="color:var(--accent);">● 200</span> <span style="color:#f59e0b;">● ≠200</span></p>';
+            html += odWaybackDots(snaps);
+            html += '<p style="margin:8px 0 3px;font-size:12px;"><b>' + esc(socT('wb-types')) + '</b></p>' + odWaybackTypes(j.types);
+            html += '<p style="margin:6px 0 0;font-size:11px;color:var(--text-muted);">' + esc(socT('wb-chart-hint')) + '</p>';
+            html += '<div class="od-wb-tip" style="display:none;"></div></div>';
+            out.innerHTML = html;
+            odWaybackTips();
+        }
+
+        var OD_BATCH_ROWS = [], OD_BATCH_BUSY = false;
+        function odBatchValues(){
+            var el = document.getElementById('od-batch-input');
+            var raw = ((el && el.value) || '').split(/[\r\n,;]+/).map(function(x){ return x.trim(); }).filter(Boolean);
+            var seen = {}, out = [];
+            raw.forEach(function(x){ var k = x.toLowerCase(); if (!seen[k]) { seen[k] = 1; out.push(x); } });
+            return out.slice(0, 100);
+        }
+        function odBatchStartUrl(mode, val){
+            if (mode === 'email') return odHoleheBase() + '/scan?email=' + encodeURIComponent(val);
+            if (mode === 'domain') return odHoleheBase() + '/domain_scan?domain=' + encodeURIComponent(val);
+            return odHoleheBase() + '/user_scan?tool=' + encodeURIComponent(mode === 'maigret' ? 'maigret' : 'sherlock') + '&username=' + encodeURIComponent(val);
+        }
+        async function odBatchRun(){
+            if (OD_BATCH_BUSY) return;
+            var vals = odBatchValues();
+            if (!vals.length) { odToast(socT('batch-empty'), 'warn'); return; }
+            var mode = ((document.getElementById('od-batch-mode') || {}).value) || 'email';
+            var s = document.getElementById('od-batch-status'), out = document.getElementById('od-batch-out');
+            OD_BATCH_BUSY = true; OD_BATCH_ROWS = [];
+            if (s) s.textContent = socT('batch-wait').replace('{n}', vals.length);
+            if (out) { out.style.display = 'block'; out.innerHTML = ''; }
+            for (var i = 0; i < vals.length; i++) {
+                var v = vals[i];
+                if (s) s.textContent = socT('batch-progress').replace('{n}', i + 1).replace('{m}', vals.length).replace('{v}', v);
+                var row = { target: v, tool: mode, found: '', checked: '', state: '', detail: '' };
+                try {
+                    var j = await (await fetch(odBatchStartUrl(mode, v), { mode: 'cors', cache: 'no-store' })).json();
+                    if (!j || !j.ok || !j.job) { row.state = socT('batch-fail'); row.detail = (j && j.error) || ''; }
+                    else {
+                        var st = null;
+                        for (var tries = 0; tries < 400; tries++) {
+                            await new Promise(function(r){ setTimeout(r, 1200); });
+                            st = await (await fetch(odHoleheBase() + '/job?id=' + encodeURIComponent(j.job) + '&t=' + tries, { mode: 'cors', cache: 'no-store' })).json();
+                            if (st && st.done) break;
+                        }
+                        if (!st) { row.state = socT('batch-fail'); }
+                        else {
+                            var hits = (st.results || []).filter(function(r){ return r.status === 'yes' || r.status === 'maybe'; });
+                            row.found = hits.length; row.checked = st.checked || 0; row.state = socT('batch-ok');
+                            row.detail = hits.slice(0, 20).map(function(r){ return r.site || r.value || ''; }).filter(Boolean).join(' | ');
+                        }
+                    }
+                } catch (e) { row.state = socT('batch-fail'); row.detail = String(e); }
+                OD_BATCH_ROWS.push(row); odBatchRender();
+            }
+            OD_BATCH_BUSY = false;
+            if (s) s.textContent = socT('batch-done').replace('{n}', OD_BATCH_ROWS.filter(function(r){ return r.state === socT('batch-ok'); }).length).replace('{m}', vals.length);
         }

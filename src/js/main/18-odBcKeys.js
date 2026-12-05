@@ -1,96 +1,3 @@
-        function socT(k){ var el = document.getElementById('languageSelect'); var L = (el && el.value) || 'da'; return (OD_SOC_I18N[k] && OD_SOC_I18N[k][L]) || (OD_SOC_I18N[k] && OD_SOC_I18N[k].da) || ''; }
-        function odSocApply(){
-            document.querySelectorAll('[data-soc-key]').forEach(function(el){
-              var v = socT(el.getAttribute('data-soc-key'));
-              var badge = el.querySelector('.od-sum-count');
-              if (badge) { Array.from(el.childNodes).forEach(function(n){ if(n!==badge) n.remove(); }); el.insertBefore(document.createTextNode(v), badge); }
-              else el.textContent = v;
-            });
-            document.querySelectorAll('[data-soc-ph]').forEach(function(el){ el.placeholder = socT(el.getAttribute('data-soc-ph')); });
-            document.querySelectorAll('[data-soc-title]').forEach(function(el){ el.title = socT(el.getAttribute('data-soc-title')); });
-            if (typeof odBcRender === 'function') odBcRender();
-            if (typeof odHoleheSetToggle === 'function') odHoleheSetToggle(typeof OD_HH_WORKER_ON !== 'undefined' && OD_HH_WORKER_ON);
-            if (typeof OD_YT_LAST !== 'undefined' && OD_YT_LAST && typeof odYoutubeRender === 'function') odYoutubeRender(OD_YT_LAST);
-            if (typeof OD_TH_LAST !== 'undefined' && OD_TH_LAST && typeof odDomainRender === 'function') odDomainRender(OD_TH_LAST.domain, OD_TH_LAST.st);
-            if (typeof OD_EXIF_LAST !== 'undefined' && OD_EXIF_LAST && typeof odExifRender === 'function') odExifRender(OD_EXIF_LAST);
-            if (typeof OD_WB_LAST !== 'undefined' && OD_WB_LAST && typeof odWaybackRender === 'function') odWaybackRender(OD_WB_LAST);
-            if (typeof OD_BATCH_ROWS !== 'undefined' && OD_BATCH_ROWS.length && typeof odBatchRender === 'function') odBatchRender();
-            if (typeof odSocSetLast === 'function') odSocSetLast(odSocLastSrc());
-        }
-        /* v9.299: husk senest valgte kilde + 15 hurtige links */
-        var OD_SOC_SRC = ['reddit','mastodon','youtube','bluesky','lemmy','hn','se','github','telegram','disqus','threads','pinterest'];
-        var OD_SOC_LINKS = {
-            facebook: function(q){ return 'https://www.facebook.com/search/top?q=' + encodeURIComponent(q); },
-            instagram: function(q){ return 'https://www.instagram.com/explore/search/keyword/?q=' + encodeURIComponent(q); },
-            tiktok: function(q){ return 'https://www.tiktok.com/search?q=' + encodeURIComponent(q); },
-            whatsapp: function(){ return 'https://web.whatsapp.com/'; },
-            messenger: function(){ return 'https://www.messenger.com/'; },
-            snapchat: function(){ return 'https://www.snapchat.com/'; },
-            wechat: function(){ return 'https://web.wechat.com/'; },
-            qq: function(){ return 'https://im.qq.com/'; },
-            douyin: function(q){ return 'https://www.douyin.com/search/' + encodeURIComponent(q); },
-            kuaishou: function(q){ return 'https://www.kuaishou.com/search/video?searchKey=' + encodeURIComponent(q); },
-            weibo: function(q){ return 'https://s.weibo.com/weibo?q=' + encodeURIComponent(q); },
-            linkedin: function(q){ return 'https://www.linkedin.com/search/results/all/?keywords=' + encodeURIComponent(q); },
-            x: function(q){ return 'https://x.com/search?q=' + encodeURIComponent(q); },
-            discord: function(){ return 'https://discord.com/app'; },
-            quora: function(q){ return 'https://www.quora.com/search?q=' + encodeURIComponent(q); }
-        };
-        function odSocLastSrc(){ var v = odLsGet('od-soc-last'); return OD_SOC_SRC.indexOf(v) >= 0 ? v : 'reddit'; }
-        function odSocSetLast(src){
-            if (OD_SOC_SRC.indexOf(src) < 0) return;
-            odLsSet('od-soc-last', src);
-            var el = document.getElementById('od-soc-last');
-            if (el){
-                var b = document.querySelector('[data-soc-src="' + src + '"]');
-                el.textContent = socT('last-src').replace('{src}', (b && b.textContent || src));
-            }
-        }
-        function odSocQuickLink(el){
-            var k = el && el.getAttribute('data-social-link');
-            var fn = OD_SOC_LINKS[k];
-            if (!fn) return;
-            var q = ((document.getElementById('od-soc-q') || {}).value || '').trim();
-            var noQuery = ['whatsapp','messenger','snapchat','wechat','qq','discord'];
-            if (!q && noQuery.indexOf(k) < 0) { odToast(socT('need-q'), 'warn'); return; }
-            window.open(fn(q), '_blank', 'noopener');
-            odCaseLog('Sociale data', 'link: ' + k, q);
-        }
-        /* v9.382: midlertidig e-mail – åbner 10minutemail.com uden at bruge søgefeltet */
-        function odOpenTempMail() {
-            window.open('https://10minutemail.com/', '_blank', 'noopener,noreferrer');
-            odCaseLog('Hurtige værktøjer', '10minutemail.com', '');
-        }
-        /* v9.344: Bellingcat no-API værktøjer – placeret efter fagområde, ikke i én stor liste */
-        var OD_BC_TOOLS = {
-          idn:         { g:'net', need:true,  ph:'bc-ph-domain', u:function(){ return 'https://holdintegrity.com/checker'; } },
-          icann:       { g:'net', need:true,  ph:'bc-ph-domain', u:function(q){ return 'https://lookup.icann.org/lookup?q=' + encodeURIComponent(q); } },
-          whatcms:     { g:'net', need:true,  ph:'bc-ph-domain', u:function(q){ return 'https://whatcms.org/?url=' + encodeURIComponent(q); } },
-          suncalc:     { g:'geo', need:false, ph:'bc-ph-place',  u:function(q){
-                           var m = q && q.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
-                           if (!m) return 'https://www.suncalc.org/';
-                           var d = new Date(), p2 = function(n){ return String(n).padStart(2, '0'); };
-                           var ds = d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate());
-                           return 'https://www.suncalc.org/#/' + m[1] + ',' + m[2] + ',3/' + ds + '/12:00/1/3';
-                         } },
-          liveuamap:   { g:'geo', need:false, ph:'bc-ph-place',  u:function(){ return 'https://liveuamap.com/'; } },
-          geohints:    { g:'geo', need:false, ph:'bc-ph-place',  u:function(){ return 'https://geohints.com/'; } },
-          mapchecking: { g:'geo', need:false, ph:'bc-ph-place',  u:function(){ return 'https://www.mapchecking.com/'; } },
-          overpass:    { g:'geo', need:true,  ph:'bc-ph-place',  u:function(q){ return 'https://overpass-turbo.eu/?w=' + encodeURIComponent(q); } },
-          spot:        { g:'geo', need:false, ph:'bc-ph-place',  u:function(){ return 'https://www.findthatspot.io/'; } },
-          quickgeo:    { g:'geo', need:false, ph:'bc-ph-place',  u:function(){ return 'https://cybdetective.com/quickgeolocationsearch.html'; } },
-          orbtrack:    { g:'geo', need:false, ph:'bc-ph-place',  u:function(){ return 'https://www.orbtrack.org/'; } },
-          forensically:{ g:'img', need:false, ph:'bc-ph-place',  u:function(){ return 'https://29a.ch/photo-forensics/#forensic-magnifier'; } },
-          rootabout:   { g:'img', need:false, ph:'bc-ph-place',  u:function(){ return 'http://rootabout.com/'; } },
-          jimpl:       { g:'img', need:false, ph:'bc-ph-place',  u:function(){ return 'https://jimpl.com/'; } },
-          namevariants:{ g:'id',  need:true,  ph:'bc-ph-id',     u:function(){ return 'https://bellingcat.github.io/name-variant-search/'; } },
-          telegago:    { g:'id',  need:true,  ph:'bc-ph-id',     u:function(q){ return 'https://cse.google.com/cse?cx=006368593537057042503:efxu7xprihg&q=' + encodeURIComponent(q); } },
-          redditmetis: { g:'id',  need:true,  ph:'bc-ph-id',     u:function(q){ return 'https://redditmetis.com/user/' + encodeURIComponent(String(q).replace(/^u\//i, '').replace(/^@/, '').replace(/^\//, '').trim()); } },
-          bskyfollow:  { g:'id',  need:true,  ph:'bc-ph-id',     u:function(){ return 'https://bsky-follow-finder.theo.io/'; } },
-          socialscan:  { g:'id',  need:false, ph:'bc-ph-email', u:function(){ return 'https://github.com/pyupio/socialscan'; } },
-          deadtrap:    { g:'id',  need:false, ph:'bc-ph-phone', u:function(){ return 'https://github.com/kaan-44/DeadTrap'; } }
-        };
-        var OD_BC_GROUPS = ['net', 'geo', 'img', 'id'];
         function odBcKeys(g){
           return Object.keys(OD_BC_TOOLS).filter(function(k){ return OD_BC_TOOLS[k].g === g; });
         }
@@ -412,3 +319,93 @@
                 if (s) s.textContent = (j && j.ok) ? socT('hh-ping-ok') + (j.holehe ? '' : ' ' + socT('hh-ping-nokey')) : socT('hh-err');
             }).catch(function(){ odHoleheSetBusy(false); if (s) s.textContent = socT('hh-toggle-err'); });
         }
+        function odHoleheToggleServer(){
+            var c = odHoleheControlBase();
+            var s = document.getElementById('od-holehe-status');
+            if (s) s.textContent = socT('hh-ping-wait');
+            odHoleheSetBusy(true, 'hh-ping-wait');
+            fetch(c + '/status', { mode: 'cors', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(cj){
+                var p = (cj && cj.worker) ? '/stop' : '/start';
+                if (s) s.textContent = p === '/start' ? socT('hh-starting') : socT('hh-stopping');
+                odHoleheSetBusy(true, p === '/start' ? 'hh-starting' : 'hh-stopping');
+                return fetch(c + p, { mode: 'cors', cache: 'no-store' }).then(function(r){ return r.json(); });
+            }).then(function(j){
+                var running = !!(j && j.worker);
+                odHoleheSetToggle(running);
+                if (s) s.textContent = running ? socT('hh-started') : socT('hh-stopped');
+            }).catch(function(){ odHoleheSetBusy(false); if (s) s.textContent = socT('hh-toggle-err'); });
+        }
+        function odHoleheStart(){
+            var el = document.getElementById('od-eml-input');
+            var em = ((el && el.value) || '').trim().toLowerCase();
+            if (!odEmlValid(em)) { odToast(socT('eml-invalid'), 'warn'); return; }
+            var u = odHoleheBase();
+            var s = document.getElementById('od-holehe-status');
+            if (OD_HH_POLL) { clearInterval(OD_HH_POLL); OD_HH_POLL = null; }
+            if (OD_USER_POLL) { clearInterval(OD_USER_POLL); OD_USER_POLL = null; }
+            OD_USER_LAST = null;
+            if (s) s.textContent = socT('hh-start');
+            fetch(u + '/scan?email=' + encodeURIComponent(em), { mode: 'cors', cache: 'no-store' })
+                .then(function(r){ return r.json(); })
+                .then(function(j){
+                    if (!j || !j.ok || !j.job) { if (s) s.textContent = (j && j.error) ? socT('hh-err') : socT('hh-err'); return; }
+                    var out = document.getElementById('od-holehe-out');
+                    if (out) { out.style.display = 'block'; out.innerHTML = '<p>\u23f3 ' + esc(socT('hh-run')) + '</p>'; }
+                    var tick = 0;
+                    OD_HH_POLL = setInterval(function(){
+                        tick++;
+                        fetch(u + '/job?id=' + encodeURIComponent(j.job) + '&t=' + tick, { mode: 'cors', cache: 'no-store' })
+                            .then(function(r){ return r.json(); })
+                            .then(function(st){ odHoleheRender(u, j.job, em, st); })
+                            .catch(function(){ clearInterval(OD_HH_POLL); OD_HH_POLL = null;
+                                var s2 = document.getElementById('od-holehe-status');
+                                if (s2) s2.textContent = socT('hh-err'); });
+                    }, 1300);
+                })
+                .catch(function(){ if (s) s.textContent = socT('hh-err'); });
+        }
+        function odHoleheRender(u, jid, em, st){
+            var s = document.getElementById('od-holehe-status');
+            var out = document.getElementById('od-holehe-out');
+            if (!st || !st.ok) { if (s) s.textContent = socT('hh-err'); return; }
+            odHoleheRemember(st); /* v9.289-fix: husk sidste job, saa knappen "vis kun registrerede" kan re-rendre */
+            var dir = OD_HH_ONLY === true;
+            var yes = st.results.filter(function(r){ return r.status === 'yes'; });
+            var rows = [];
+            yes.forEach(function(r){ rows.push('<div style="padding:2px 0;">\u2705 <b>' + esc(r.site) + '</b> <span style="color:#4ade80;">' + socT('hh-reg') + '</span></div>'); });
+            if (!dir) {
+                st.results.filter(function(r){ return r.status === 'no'; }).forEach(function(r){
+                    rows.push('<div style="padding:2px 0;color:var(--text-muted);">\u274c ' + esc(r.site) + ' <span style="opacity:.7;">' + socT('hh-noreg') + '</span></div>');
+                });
+            }
+            var head = st.done
+                ? (' ' + esc(em) + ' \u2014 ' + socT('hh-done').replace('{y}', yes.length).replace('{n}', st.checked) + (st.timedout ? ' \u26a0 ' + socT('hh-timeout') : ''))
+                : ('\u23f3 ' + socT('hh-run').replace('{n}', st.checked) + ' \u00b7 ' + esc(String(st.elapsed)) + ' s');
+            var headHtml = '<p style="margin:0 0 6px;">' + head +
+                ' <button type="button" class="btn btn-sm" style="margin-left:8px;" onclick="OD_HH_ONLY=!OD_HH_ONLY;odHoleheRefresh()">' + (dir? socT('hh-all'): socT('hh-only')) + '</button></p>';
+            if (st.error) headHtml += '<p style="color:#f87171;font-size:12px;">\u26a0 ' + esc(st.error) + '</p>';
+            if (st.done && st.checked === 0 && !st.error) headHtml += '<p style="color:var(--text-muted);font-size:12px;">\u2139 ' + socT('hh-empty') + '</p>';
+            if (s) s.textContent = '';
+            if (out) { out.style.display = 'block'; out.innerHTML = headHtml + rows.join(''); }
+            if (st.done && OD_HH_POLL) { clearInterval(OD_HH_POLL); OD_HH_POLL = null; }
+        }
+        var OD_HH_LAST = null;
+        function odHoleheRemember(st){ OD_HH_LAST = st; }
+        function odHoleheRefresh(){
+            if (OD_USER_LAST) { odUserRender(OD_USER_LAST.tool, OD_USER_LAST.target, OD_USER_LAST.st); return; }
+            if (OD_HH_LAST) odHoleheRender('', '', OD_HH_LAST.email || '', OD_HH_LAST);
+        }
+        function odHoleheGet(){
+            var txt = OD_HOLEHE_SRV;
+            var blob;
+            try { blob = new Blob([txt], { type: 'text/x-python' }); }
+            catch (e) { blob = new Blob([txt]); }
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'hugin-holehe-server.py';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+            odToast(socT('hh-got'), 'ok');
+        }
+
