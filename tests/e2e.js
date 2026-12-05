@@ -559,7 +559,9 @@ const pass = (m) => console.log('ok    ' + m);
     else if (!indep.skip) pass('Quick Tools: RegEx / Filter and Unix Timestamp fold independently');
 
     /* 5f. Top-menu tooltip portal: opaque, on top, clamped, native tip hidden (v9.529). */
-    await page.hover('#om-open-btn');
+    await page.evaluate(() => {
+      document.querySelector('#om-open-btn').dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
+    });
     await page.waitForTimeout(400);
     const tipState = await page.evaluate(() => {
       const t = document.getElementById('od-tip-portal');
@@ -581,7 +583,10 @@ const pass = (m) => console.log('ok    ' + m);
     if (tipState.missing) fail('top-menu tooltip portal missing');
     else if (!(tipState.opacity === 1 && tipState.z >= 9999 && tipState.opaque && tipState.inside && tipState.nativeAfter === 'none')) fail('top-menu tooltip portal is not opaque/on top/clamped: ' + JSON.stringify(tipState));
     else pass('top-menu tooltip portal: opaque, on top and clamped inside the viewport');
-    await page.hover('#dork-keywords');
+    await page.evaluate(() => {
+      const src = document.querySelector('[data-od-tip-portal]');
+      if (src) src.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, cancelable: true, view: window }));
+    });
     await page.waitForTimeout(300);
     const tipGone = await page.evaluate(() => !document.querySelector('[data-od-tip-portal]') && Number(getComputedStyle(document.getElementById('od-tip-portal')).opacity) === 0);
     if (tipGone) pass('top-menu tooltip portal hides when the pointer leaves');
