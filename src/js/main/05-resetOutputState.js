@@ -76,7 +76,7 @@
           try{ if(typeof odBcRender==='function') odBcRender(); }catch(e){}
           odSumCountEnsure('od-dork-eng-count','#dork-gen-card > summary',function(){ var n=document.querySelectorAll('#search-engine-list .engine-btn').length; return n||155; });
           try{ odPresetCountUpdate(); }catch(e){}
-          odSumCountEnsure('od-preset-count','#dork-preset-category',function(){ var sel=document.getElementById('dork-preset-category'); if(!sel) return '39/554'; var c=sel.querySelectorAll('optgroup').length,sub=sel.querySelectorAll('option[value]:not([value=""])').length; return c+'/'+sub; });
+          odSumCountEnsure('od-preset-count','#dork-preset-category',function(){ var sel=document.getElementById('dork-preset-category'); if(!sel) return '43/627'; var c=sel.querySelectorAll('optgroup').length,sub=sel.querySelectorAll('option[value]:not([value=""])').length; return c+'/'+sub; });
           var pcard=document.getElementById('dork-preset-category'); if(pcard){ var ps=pcard.closest('details.card'); if(ps){ var ph=ps.querySelector('summary'); var pb=document.getElementById('od-preset-count'); if(ph&&pb&&pb.parentElement!==ph) ph.appendChild(pb); } }
           odSumCountEnsure('gt-overpass-count','#geo-card-overpass > summary',function(){ var os=document.getElementById('gt-overpass-tpl'); return os?os.querySelectorAll('option').length:8; });
           odSumCountEnsure('gt-map-layer-count',null,function(){ var n=0; if(document.getElementById('gt-esri-btn')) n++; if(document.getElementById('gt-osm-btn')) n++; return n||2; });
@@ -848,6 +848,52 @@
                 case 'meta-camera': setPresetField('dork-intext','ImageDescription'); setPresetField('dork-filetype','xml'); break;
                 case 'meta-exif': setPresetField('dork-intext','exif'); setPresetField('dork-filetype','json'); break;
                 case 'meta-c2pa': setPresetField('dork-intext','Content Credentials'); setPresetField('dork-filetype','json'); break;
+                case 'gitcredentials': setPresetField('dork-inurl','.git-credentials'); setPresetField('dork-intext','https://'); break;
+                case 'dockerconfig': setPresetField('dork-inurl','.docker/config.json'); setPresetField('dork-intext','auths'); break;
+                case 'pypirc': setPresetField('dork-inurl','.pypirc'); setPresetField('dork-intext','pypi-'); break;
+                case 'supabase': setPresetField('dork-intext','service_role'); setPresetField('dork-keywords','supabase'); break;
+                case 'vaulttoken': setPresetField('dork-intext','hvs.'); break;
+                case 'datadog': setPresetField('dork-intext','datadog_api_key'); break;
+                case 'vercel': setPresetField('dork-inurl','.vercel'); break;
+                case 'netlify': setPresetField('dork-intext','NETLIFY_AUTH_TOKEN'); break;
+                case 'appsettings': setPresetField('dork-filetype','json'); setPresetField('dork-intext','ConnectionStrings'); break;
+                case 'wasabi': setPresetField('dork-inurl','wasabisys.com'); break;
+                case 'scaleway': setPresetField('dork-inurl','scw.cloud'); break;
+                case 'linode': setPresetField('dork-inurl','linodeobjects.com'); break;
+                case 'sqlite': setPresetField('dork-filetype','sqlite'); break;
+                case 'mdb': setPresetField('dork-filetype','mdb'); break;
+                case 'msg': setPresetField('dork-filetype','msg'); break;
+                case 'olm': setPresetField('dork-filetype','olm'); break;
+                case 'parquet': setPresetField('dork-filetype','parquet'); break;
+                case 'pptx': setPresetField('dork-filetype','pptx'); break;
+                case 'odt': setPresetField('dork-filetype','odt'); break;
+                case 'epub': setPresetField('dork-filetype','epub'); break;
+                case 'minio': setPresetField('dork-intitle','MinIO'); break;
+                case 'truenas': setPresetField('dork-intitle','TrueNAS'); break;
+                case 'opnsense': setPresetField('dork-intitle','OPNsense'); break;
+                case 'fortigate': setPresetField('dork-intitle','FortiGate'); break;
+                case 'mikrotik': setPresetField('dork-intitle','MikroTik'); break;
+                case 'webmin': setPresetField('dork-intitle','Webmin'); break;
+                case 'ilo': setPresetField('dork-intitle','iLO'); break;
+                case 'idrac': setPresetField('dork-intitle','iDRAC'); break;
+                case 'nextcloud': setPresetField('dork-intitle','Nextcloud'); break;
+                case 'mattermost': setPresetField('dork-intitle','Mattermost'); break;
+                case 'rocketchat': setPresetField('dork-intitle','Rocket.Chat'); break;
+                case 'zammad': setPresetField('dork-intitle','Zammad'); break;
+                case 'odoo': setPresetField('dork-intitle','Odoo'); break;
+                case 'prestashop': setPresetField('dork-intitle','PrestaShop'); break;
+                case 'wazuh': setPresetField('dork-intitle','Wazuh'); break;
+                case 'prometheus': setPresetField('dork-intitle','Prometheus'); break;
+                case 'n8n': setPresetField('dork-intitle','n8n'); break;
+                case 'modbus': setPresetField('dork-intext','modbus'); break;
+                case 's7': setPresetField('dork-intext','S7-1200'); break;
+                case 'bacnet': setPresetField('dork-intext','bacnet'); break;
+                case 'nostr': setPresetField('dork-intext','npub1'); break;
+                case 'keybase': setPresetField('dork-site','keybase.io'); break;
+                case 'substack': setPresetField('dork-site','substack.com'); break;
+                case 'medium': setPresetField('dork-site','medium.com'); break;
+                case 'hackernews': setPresetField('dork-site','news.ycombinator.com'); break;
+                case 'stackoverflow': setPresetField('dork-site','stackoverflow.com'); setPresetField('dork-inurl','/users/'); break;
 
             }
             updateDork();

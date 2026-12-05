@@ -401,7 +401,7 @@
  </details>
 
  <details class="card">
- <summary><span data-key="presets-cat">Presets Efter Kategori</span><span class="od-sum-count od-pc-split" id="od-preset-count"><span class="od-pc-cats">43</span><span class="od-pc-sep">/</span><span class="od-pc-presets">581</span></span></summary>
+ <summary><span data-key="presets-cat">Presets Efter Kategori</span><span class="od-sum-count od-pc-split" id="od-preset-count"><span class="od-pc-cats">43</span><span class="od-pc-sep">/</span><span class="od-pc-presets">627</span></span></summary>
  <div class="form-group" style="margin-top: 15px;">
  <label class="radio-inline-group" style="margin-bottom: 12px; cursor: pointer;">
  <input type="checkbox" id="preset-additive">
@@ -446,6 +446,10 @@
  <option value="cloud-b2" data-key="opt-cloud-b2">Backblaze B2</option>
  <option value="cloud-oss" data-key="opt-cloud-oss">Alibaba OSS-buckets</option>
  <option value="cloud-heroku" data-key="opt-cloud-heroku">Heroku-config med nøgler</option>
+ <option value="appsettings" data-key="opt-appsettings">appsettings.json (ConnectionStrings)</option>
+ <option value="wasabi" data-key="opt-wasabi">Wasabi Object Storage</option>
+ <option value="scaleway" data-key="opt-scaleway">Scaleway Object Storage</option>
+ <option value="linode" data-key="opt-linode">Linode Object Storage</option>
 </optgroup>
 
  <optgroup label="API & Endpoints" data-group-key="grp-api">
@@ -501,6 +505,14 @@
  <option value="sec-mailgun" data-key="opt-sec-mailgun">Mailgun API-nøgler</option>
  <option value="sec-mailchimp" data-key="opt-sec-mailchimp">Mailchimp API-nøgler</option>
  <option value="sec-square" data-key="opt-sec-square">Square access-tokens</option>
+ <option value="gitcredentials" data-key="opt-gitcredentials">Git Credentials (.git-credentials)</option>
+ <option value="dockerconfig" data-key="opt-dockerconfig">Docker config.json (auths)</option>
+ <option value="pypirc" data-key="opt-pypirc">.pypirc (PyPI token)</option>
+ <option value="supabase" data-key="opt-supabase">Supabase service_role</option>
+ <option value="vaulttoken" data-key="opt-vaulttoken">HashiCorp Vault token (hvs.)</option>
+ <option value="datadog" data-key="opt-datadog">Datadog API key</option>
+ <option value="vercel" data-key="opt-vercel">Vercel project (.vercel)</option>
+ <option value="netlify" data-key="opt-netlify">Netlify auth token</option>
 </optgroup>
 
  <optgroup label="Database & CMS" data-group-key="grp-db">
@@ -572,6 +584,23 @@
  <option value="login-rancher" data-key="opt-login-rancher">Rancher-dashboards</option>
  <option value="login-guacamole" data-key="opt-login-guacamole">Apache Guacamole</option>
  <option value="login-vault" data-key="opt-login-vault">HashiCorp Vault UI</option>
+ <option value="minio" data-key="opt-minio">MinIO console</option>
+ <option value="truenas" data-key="opt-truenas">TrueNAS</option>
+ <option value="opnsense" data-key="opt-opnsense">OPNsense</option>
+ <option value="fortigate" data-key="opt-fortigate">FortiGate</option>
+ <option value="mikrotik" data-key="opt-mikrotik">MikroTik</option>
+ <option value="webmin" data-key="opt-webmin">Webmin</option>
+ <option value="ilo" data-key="opt-ilo">HPE iLO</option>
+ <option value="idrac" data-key="opt-idrac">Dell iDRAC</option>
+ <option value="nextcloud" data-key="opt-nextcloud">Nextcloud</option>
+ <option value="mattermost" data-key="opt-mattermost">Mattermost</option>
+ <option value="rocketchat" data-key="opt-rocketchat">Rocket.Chat</option>
+ <option value="zammad" data-key="opt-zammad">Zammad</option>
+ <option value="odoo" data-key="opt-odoo">Odoo</option>
+ <option value="prestashop" data-key="opt-prestashop">PrestaShop</option>
+ <option value="wazuh" data-key="opt-wazuh">Wazuh</option>
+ <option value="prometheus" data-key="opt-prometheus">Prometheus</option>
+ <option value="n8n" data-key="opt-n8n">n8n</option>
 </optgroup>
 
  <optgroup label="Eksponerede Filer & Backups" data-group-key="grp-files">
@@ -600,6 +629,11 @@
  <option value="userlog" data-key="opt-userlog">Logfiler med usernames/passwords</option>
  <option value="passwdfile" data-key="opt-passwdfile">Eksponerede passwd/shadow-filer</option>
  <option value="webconfigcred" data-key="opt-webconfigcred">web.config med credentials</option>
+ <option value="sqlite" data-key="opt-sqlite">SQLite database</option>
+ <option value="mdb" data-key="opt-mdb">Access database (.mdb)</option>
+ <option value="msg" data-key="opt-msg">Outlook mail (.msg)</option>
+ <option value="olm" data-key="opt-olm">Outlook archive (.olm)</option>
+ <option value="parquet" data-key="opt-parquet">Parquet dataset</option>
 </optgroup>
 
  <optgroup label="Office & Dokumenter" data-group-key="grp-office">
@@ -608,6 +642,9 @@
  <option value="worddocs" data-key="opt-worddocs">Følsomme Word Dokumenter (.docx)</option>
  <option value="xlsxpass" data-key="opt-xlsxpass">Adgangskoder i regneark</option>
  <option value="pptconf" data-key="opt-pptconf">Fortrolige præsentationer</option>
+ <option value="pptx" data-key="opt-pptx">PowerPoint (.pptx)</option>
+ <option value="odt" data-key="opt-odt">OpenDocument (.odt)</option>
+ <option value="epub" data-key="opt-epub">E-book (.epub)</option>
  </optgroup>
 
  <optgroup label="Recon & Threat Intelligence" data-group-key="grp-recon">
@@ -699,6 +736,12 @@
  <option value="soc-youtube" data-key="opt-soc-youtube">YouTube-kanaler</option>
  <option value="soc-twitch" data-key="opt-soc-twitch">Twitch-kanaler</option>
  <option value="soc-snapchat" data-key="opt-soc-snapchat">Snapchat-profiler</option>
+ <option value="nostr" data-key="opt-nostr">Nostr (npub1)</option>
+ <option value="keybase" data-key="opt-keybase">Keybase</option>
+ <option value="substack" data-key="opt-substack">Substack</option>
+ <option value="medium" data-key="opt-medium">Medium</option>
+ <option value="hackernews" data-key="opt-hackernews">Hacker News</option>
+ <option value="stackoverflow" data-key="opt-stackoverflow">Stack Overflow users</option>
 </optgroup>
  <optgroup label="E-mail & identiteter" data-group-key="grp-mail">
  <option value="mail-csv" data-key="opt-mail-csv">E-mail-lister i CSV-filer (@gmail)</option>
@@ -945,6 +988,9 @@
  <option value="inf-permit" data-key="opt-inf-permit">Byggetilladelser</option>
  <option value="inf-scada" data-key="opt-inf-scada">SCADA-paneler</option>
  <option value="inf-water" data-key="opt-inf-water">Spildevandsrapporter</option>
+ <option value="modbus" data-key="opt-modbus">Modbus</option>
+ <option value="s7" data-key="opt-s7">Siemens S7</option>
+ <option value="bacnet" data-key="opt-bacnet">BACnet</option>
  </optgroup>
  <optgroup label="Forskning & videnskab" data-group-key="grp-academic">
  <option value="ac-paper" data-key="opt-ac-paper">Forskningsartikler</option>
