@@ -309,7 +309,7 @@ const UPD_I18N = {
                 return (await r.json()).version || null;
             } catch (e) { return null; }
         }
-        /* v9.528: luk boot lokalt uden netværkskald. Det fulde tjek kører først,
+        /* v9.546: luk boot lokalt uden netværkskald. Det fulde tjek kører først,
            når brugeren åbner opdateringspanelet eller trykker "Kør tjek nu". */
         setTimeout(function () {
             try {
