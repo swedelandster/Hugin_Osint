@@ -1784,6 +1784,26 @@
  <button type="button" class="btn btn-secondary btn-sm" onclick="odCtSubdomains()" data-key="ct-btn">Find underdomæner</button>
  <pre id="od-ct-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
  </div>
+ <div class="card" id="od-asn-card" data-od-tool-group="intel">
+ <h3 data-key="asn-heading">ASN &amp; BGP-routing</h3>
+ <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="asn-hint">Annonceret prefix, ASN, holder og nabonetværk via RIPEstat – gratis og uden nøgle.</p>
+ <div class="form-group">
+ <label for="od-asn-input" data-key="asn-label">IP-adresse eller AS-nummer</label>
+ <input id="od-asn-input" type="text" data-placeholder-key="asn-ph" placeholder="8.8.8.8 eller AS15169" onkeydown="if(event.key==='Enter')odAsnLookup()"/>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odAsnLookup()" data-key="asn-btn">Slå routing op</button>
+ <pre id="od-asn-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
+ </div>
+ <div class="card" id="od-lei-card" data-od-tool-group="intel">
+ <h3 data-key="lei-heading">LEI / virksomhedsopslag</h3>
+ <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="lei-hint">Juridiske enheder og LEI-koder fra GLEIF – status, jurisdiktion, adresse og registreringsnummer, gratis og uden nøgle.</p>
+ <div class="form-group">
+ <label for="od-lei-input" data-key="lei-label">Virksomhedsnavn eller LEI</label>
+ <input id="od-lei-input" type="text" data-placeholder-key="lei-ph" placeholder="Apple Inc. eller HWUPKR0MPOU8FGXBT394" onkeydown="if(event.key==='Enter')odLeiLookup()"/>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odLeiLookup()" data-key="lei-btn">Slå virksomhed op</button>
+ <pre id="od-lei-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
+ </div>
  <!-- v9.168: Sociale data-traek - offentlige API'er direkte i appen -->
  <div class="card" data-od-tool-group="id" id="od-soc-card">
  <h3 data-soc-key="title">Sociale medier data-træk</h3>
