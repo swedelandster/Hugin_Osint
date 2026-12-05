@@ -130,8 +130,8 @@
     return (name || pre.id || 'Tool').slice(0, 60);
   }
   function attach(root) {
-    (root || document).querySelectorAll('pre[id$="-out"], pre#gt-details').forEach(function (pre) {
-      if (pre.dataset.caseBtn || pre.id === 'gt-batch-out') return;
+    (root || document).querySelectorAll('pre[id$="-out"], pre#gt-details, div[id$="-out"]').forEach(function (pre) {
+      if (pre.dataset.caseBtn || pre.id === 'gt-batch-out' || pre.id === 'up-out') return;
       pre.dataset.caseBtn = '1';
       var btn = document.createElement('button');
       btn.type = 'button';
