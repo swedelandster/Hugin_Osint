@@ -2593,8 +2593,8 @@
  <!-- v9.166: udskriv hele dokumentationen uden grafik -->
  <button type="button" id="od-doc-print" class="transparent-control" onclick="odDocPrint()" aria-label="Udskriv" title="Udskriv hele dokumentationen i et let læseligt format" style="margin:10px 0 2px 6px;"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M6 17H4v-6h16v6h-2M7 14h10v7H7z"/></svg></button>
  <button type="button" id="od-doc-guide" class="transparent-control" onclick="odOpenServerGuide()" data-key-title="doc-guide-title" title="Åbn serveropsætning / quickguide" style="margin:10px 0 2px 6px;"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg> <span data-key="doc-guide">Server opsætning</span></button>
- <a href="HUGIN_Quickguide_Server.html" target="_blank" rel="noopener" class="transparent-control" data-key-title="doc-guide-open-title" title="Åbn quickguide-filen direkte" style="margin:10px 0 2px 6px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;">↗ <span data-key="doc-guide-file">Quickguide-fil</span></a>
- <a href="HUGIN_Python_Installation.html" target="_blank" rel="noopener" class="transparent-control" data-key-title="doc-py-title" title="Åbn Python-installationsguide" style="margin:10px 0 2px 6px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;"> <span data-key="doc-py-file">Python-installation</span></a>
+ <button type="button" class="transparent-control" onclick="odOpenServerGuide()" data-key-title="doc-guide-open-title" title="Åbn quickguide-filen direkte" style="margin:10px 0 2px 6px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;">↗ <span data-key="doc-guide-file">Quickguide-fil</span></button>
+ <button type="button" class="transparent-control" onclick="odOpenServerGuide('python')" data-key-title="doc-py-title" title="Åbn Python-installationsguide" style="margin:10px 0 2px 6px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;"> <span data-key="doc-py-file">Python-installation</span></button>
  <div class="od-doc-layout">
  <nav id="od-doc-nav" class="od-doc-nav"></nav>
  <div id="od-doc-panel"></div>
@@ -2693,7 +2693,7 @@
  <footer class="site-footer">
  <div class="footer-content">
  <nav class="footer-nav" aria-label="Footer">
- <a href="HUGIN_Python_Installation.html" target="_blank" rel="noopener" class="footer-nav-btn" style="text-decoration:none;"> <span data-key="doc-py-file">Python-installation</span></a>
+ <button type="button" class="footer-nav-btn" onclick="odOpenServerGuide('python')"> <span data-key="doc-py-file">Python-installation</span></button>
  <button type="button" class="footer-nav-btn" onclick="odOpenServerGuide()"> <span data-key="doc-guide">Server opsætning</span></button>
  <button type="button" class="footer-nav-btn" onclick="aabnOmModal()">ℹ <span data-key="footer-om">Dokumentation</span> <span id="od-foot-ver"></span></button>
  </nav>
