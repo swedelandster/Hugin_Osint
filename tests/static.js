@@ -317,6 +317,30 @@ function stripBlocks(html) {
   else pass('OSINT tool translations present in all 6 languages');
 })();
 
+/* 9. Overpass card: expanded templates and CSV / GeoJSON export. */
+(function overpassExports() {
+  const tplKeys = ['pharmacy', 'school', 'university', 'bank', 'fuel', 'supermarket', 'railway', 'bus', 'library', 'museum', 'worship', 'fire'];
+  const missingTpl = tplKeys.filter((k) => app.indexOf('data-key="gt-overpass-tpl-' + k + '"') < 0);
+  if (missingTpl.length) fail('Overpass template options missing: ' + missingTpl.join(', '));
+  else pass('Overpass templates expanded (' + (8 + tplKeys.length) + ')');
+
+  const surface = ['function gtOverpassExportCSV', 'function gtOverpassExportGeoJSON', 'window.gtOverpassExportCSV', 'window.gtOverpassExportGeoJSON', 'function gtOverpassRows'];
+  const missingSurface = surface.filter((n) => app.indexOf(n) < 0);
+  if (missingSurface.length) fail('Overpass export handlers missing: ' + missingSurface.join(', '));
+  else pass('Overpass CSV/GeoJSON export handlers present');
+
+  const buttons = ['data-key="gt-overpass-export-csv"', 'data-key="gt-overpass-export-json"'];
+  const missingButtons = buttons.filter((n) => app.indexOf(n) < 0);
+  if (missingButtons.length) fail('Overpass export buttons missing');
+  else pass('Overpass export buttons wired');
+
+  const keys = ['gt-overpass-export-csv', 'gt-overpass-export-json', 'gt-overpass-export-empty', 'gt-overpass-export-done']
+    .concat(tplKeys.map((k) => 'gt-overpass-tpl-' + k));
+  const badKeys = keys.filter((k) => (app.split('"' + k + '":').length - 1) !== LANGS.length);
+  if (badKeys.length) fail('Overpass translations not in all 6 languages: ' + badKeys.join(', '));
+  else pass('Overpass translations present in all 6 languages');
+})();
+
 console.log('');
 if (failures) { console.error(failures + ' static check(s) failed'); process.exit(1); }
 console.log('all static checks passed');

@@ -654,6 +654,54 @@ const pass = (m) => console.log('ok    ' + m);
     if (!osintOk) fail('new OSINT tools did not render canned results: ' + JSON.stringify(osint).slice(0, 600));
     else pass('new OSINT tools: group reachable, cards visible, canned results rendered');
 
+    /* 5e. Overpass card: templates, CSV and GeoJSON export. */
+    const overpass = await page.evaluate(() => {
+      const select = document.getElementById('gt-overpass-tpl');
+      const options = select ? [...select.options].map((o) => o.value) : [];
+      const fns = ['gtOverpassExportCSV', 'gtOverpassExportGeoJSON'].every((n) => typeof window[n] === 'function');
+      const captured = [];
+      const realDownload = window.gtDownload;
+      window.gtDownload = (name, content, mime) => captured.push({ name, content, mime });
+      window.gtOverpassLastElements = [
+        { type: 'node', id: 101, lat: 55.6761, lon: 12.5683, tags: { name: 'Test Pub', amenity: 'pub', 'addr:street': 'Testvej', 'addr:housenumber': '1', 'addr:city': 'København' } },
+        { type: 'way', id: 202, center: { lat: 55.68, lon: 12.57 }, tags: { name: 'Test Cafe', amenity: 'cafe' } },
+        { type: 'node', id: 303, tags: { name: 'No Coordinates' } }
+      ];
+      window.gtOverpassExportCSV();
+      const csvStatus = (document.getElementById('gt-overpass-status') || {}).textContent || '';
+      window.gtOverpassExportGeoJSON();
+      const geojsonStatus = (document.getElementById('gt-overpass-status') || {}).textContent || '';
+      window.gtDownload = realDownload;
+      let geo = null;
+      try { geo = JSON.parse(captured[1].content); } catch (e) {}
+      return {
+        options,
+        fns,
+        captured: captured.map((c) => ({ name: c.name, mime: c.mime })),
+        csv: captured[0] ? captured[0].content : '',
+        csvStatus,
+        geo,
+        geojsonStatus
+      };
+    });
+    const overpassOk = overpass.fns
+      && overpass.options.length === 20
+      && overpass.options.indexOf('amenity=pharmacy') >= 0
+      && overpass.options.indexOf('amenity=fire_station') >= 0
+      && overpass.captured.length === 2
+      && overpass.captured[0].name.endsWith('.csv') && overpass.captured[1].name.endsWith('.geojson')
+      && overpass.csv.indexOf('"name","type","id","lat","lon","address"') === 0
+      && overpass.csv.indexOf('"Test Pub","node","101","55.6761","12.5683","Testvej 1 København"') >= 0
+      && overpass.csv.indexOf('No Coordinates') >= 0
+      && overpass.geo && overpass.geo.type === 'FeatureCollection' && overpass.geo.features.length === 2
+      && overpass.geo.features[0].geometry.coordinates[0] === 12.5683
+      && overpass.geo.features[0].geometry.coordinates[1] === 55.6761
+      && overpass.geo.features[0].properties.name === 'Test Pub'
+      && overpass.geo.features[1].properties.osm_type === 'way'
+      && overpass.csvStatus.indexOf('3') >= 0 && overpass.geojsonStatus.indexOf('2') >= 0;
+    if (!overpassOk) fail('Overpass templates/exports failed: ' + JSON.stringify(overpass).slice(0, 700));
+    else pass('Overpass card: 20 templates, CSV and GeoJSON exports render canned results');
+
     /* 6. Mobile viewport keeps the loader inside the frame. */
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await mobile.goto('http://127.0.0.1:' + PORT + '/Hugin.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
