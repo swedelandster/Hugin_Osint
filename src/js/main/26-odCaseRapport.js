@@ -375,33 +375,33 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.539","date":"2026-12-05","t":"Dokumentation-knappen åbner nu panelet med det samme uden at starte et opdateringstjek, der kunne hænge på 100%. Boot-overlayet kan heller ikke længere genåbnes af et manuelt opdateringstjek."},
     {"v":"9.538","date":"2026-12-05","t":"De nederste guide-knapper virker igen: Python-installation og Server opsætning åbner den indlejrede quickguide i stedet for manglende HTML-filer, og Python-knappen scroller direkte til Python-afsnittet. Dokumentation åbner fortsat Om-panelet."},
-    {"v":"9.537","date":"2026-12-05","t":"Fjernet den lille 'Anonymitet før søgning'-bjælke ved søgemotorerne, da den fulde anonymitetssektion allerede findes nederst på siden."},
-    {"v":"9.536","date":"2026-12-05","t":"Ny kategori-vælger i søgemotorerne: vælg alle motorer i en kategori med ét klik – knappen er grøn når alle er valgt og rød når ingen er valgt."}
+    {"v":"9.537","date":"2026-12-05","t":"Fjernet den lille 'Anonymitet før søgning'-bjælke ved søgemotorerne, da den fulde anonymitetssektion allerede findes nederst på siden."}
   ],
   "en": [
+    {"v":"9.539","date":"2026-12-05","t":"The Documentation button now opens the panel immediately without starting an update check that could hang at 100%. The boot overlay can no longer be reopened by a manual update check."},
     {"v":"9.538","date":"2026-12-05","t":"The bottom guide buttons work again: Python installation and Server setup open the embedded quick guide instead of missing HTML files, and the Python button scrolls straight to the Python section. Documentation still opens the About panel."},
-    {"v":"9.537","date":"2026-12-05","t":"Removed the small 'Anonymity before search' bar next to the search engines, since the full anonymity section already exists at the bottom of the page."},
-    {"v":"9.536","date":"2026-12-05","t":"New category picker in the search engines: select all engines in a category with one click – the button turns green when all are selected and red when none are selected."}
+    {"v":"9.537","date":"2026-12-05","t":"Removed the small 'Anonymity before search' bar next to the search engines, since the full anonymity section already exists at the bottom of the page."}
   ],
   "de": [
+    {"v":"9.539","date":"2026-12-05","t":"Die Dokumentations-Schaltfläche öffnet das Panel jetzt sofort, ohne eine Aktualisierungsprüfung zu starten, die bei 100 % hängen konnte. Das Boot-Overlay kann durch eine manuelle Prüfung nicht mehr erneut geöffnet werden."},
     {"v":"9.538","date":"2026-12-05","t":"Die unteren Guide-Schaltflächen funktionieren wieder: Python-Installation und Server-Einrichtung öffnen die eingebettete Schnellanleitung statt fehlender HTML-Dateien, und die Python-Schaltfläche springt direkt zum Python-Abschnitt. Dokumentation öffnet weiterhin das Über-Panel."},
-    {"v":"9.537","date":"2026-12-05","t":"Kleine Leiste „Anonymität vor der Suche“ bei den Suchmaschinen entfernt, da der vollständige Anonymitätsbereich bereits unten auf der Seite steht."},
-    {"v":"9.536","date":"2026-12-05","t":"Neue Kategorie-Auswahl bei den Suchmaschinen: alle Motoren einer Kategorie mit einem Klick auswählen – der Button wird grün, wenn alle ausgewählt sind, und rot, wenn keine ausgewählt ist."}
+    {"v":"9.537","date":"2026-12-05","t":"Kleine Leiste „Anonymität vor der Suche“ bei den Suchmaschinen entfernt, da der vollständige Anonymitätsbereich bereits unten auf der Seite steht."}
   ],
   "es": [
+    {"v":"9.539","date":"2026-12-05","t":"El botón de Documentación abre ahora el panel de inmediato sin iniciar una comprobación de actualizaciones que podía quedarse en 100%. La capa de arranque ya no puede reabrirse por una comprobación manual."},
     {"v":"9.538","date":"2026-12-05","t":"Los botones inferiores de guía vuelven a funcionar: Instalación de Python y Configuración del servidor abren la guía rápida integrada en lugar de archivos HTML inexistentes, y el botón de Python va directo a la sección de Python. Documentación sigue abriendo el panel Acerca de."},
-    {"v":"9.537","date":"2026-12-05","t":"Eliminada la pequeña barra «Anonimato antes de buscar» junto a los motores, ya que la sección completa de anonimato está al final de la página."},
-    {"v":"9.536","date":"2026-12-05","t":"Nuevo selector de categoría en los motores de búsqueda: selecciona todos los motores de una categoría con un clic – el botón se pone verde cuando todos están seleccionados y rojo cuando no hay ninguno."}
+    {"v":"9.537","date":"2026-12-05","t":"Eliminada la pequeña barra «Anonimato antes de buscar» junto a los motores, ya que la sección completa de anonimato está al final de la página."}
   ],
   "zh": [
+    {"v":"9.539","date":"2026-12-05","t":"“文档”按钮现在立即打开面板，不再启动可能卡在 100% 的更新检查。手动检查也不会再重新打开启动遮罩。"},
     {"v":"9.538","date":"2026-12-05","t":"底部的指南按钮恢复正常：Python 安装与服务器设置改为打开内置快速指南，而不是缺失的 HTML 文件；Python 按钮会直接滚动到 Python 部分。文档仍打开关于面板。"},
-    {"v":"9.537","date":"2026-12-05","t":"移除搜索引擎旁的小型“搜索前匿名”栏，因为页面底部已有完整的匿名设置。"},
-    {"v":"9.536","date":"2026-12-05","t":"搜索引擎新增类别选择器：一键选中某个类别的全部引擎——全部选中时按钮为绿色，未选中时为红色。"}
+    {"v":"9.537","date":"2026-12-05","t":"移除搜索引擎旁的小型“搜索前匿名”栏，因为页面底部已有完整的匿名设置。"}
   ],
   "ru": [
+    {"v":"9.539","date":"2026-12-05","t":"Кнопка «Документация» теперь сразу открывает панель, не запуская проверку обновлений, которая могла зависать на 100%. Загрузочный оверлей больше не открывается заново при ручной проверке."},
     {"v":"9.538","date":"2026-12-05","t":"Нижние кнопки руководства снова работают: установка Python и настройка сервера открывают встроенное руководство вместо отсутствующих HTML-файлов, а кнопка Python прокручивает прямо к разделу Python. Документация по-прежнему открывает панель «О программе»."},
-    {"v":"9.537","date":"2026-12-05","t":"Убрана небольшая панель «Анонимность перед поиском» рядом с поисковиками, так как полный раздел анонимности уже есть внизу страницы."},
-    {"v":"9.536","date":"2026-12-05","t":"Новый выбор категории в поисковых системах: выберите все движки категории одним щелчком — кнопка становится зелёной, когда выбраны все, и красной, когда не выбрано ни одного."}
+    {"v":"9.537","date":"2026-12-05","t":"Убрана небольшая панель «Анонимность перед поиском» рядом с поисковиками, так как полный раздел анонимности уже есть внизу страницы."}
   ]
 };
