@@ -672,6 +672,7 @@ const pass = (m) => console.log('ok    ' + m);
       };
     });
     const osintOk = osint.fns && osint.cards.every((c) => c.visible)
+      && osint.moved.every((m) => m.inNetTab && m.grouped === false && m.visible)
       && osint.ip.indexOf('ASN: AS12345') >= 0 && osint.ip.indexOf('Ports: 80, 443') >= 0
       && osint.cve.indexOf('CVSS: 9.8 CRITICAL') >= 0 && osint.cve.indexOf('Canned description') >= 0 && osint.cve.indexOf('CISA KEV: Canned KEV') >= 0
       && osint.ct.indexOf('a.example.com') >= 0 && osint.ct.indexOf('b.example.com') >= 0
