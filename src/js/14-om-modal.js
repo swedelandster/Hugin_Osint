@@ -6,7 +6,7 @@
             m.classList.add('od-open');
             document.body.style.overflow = 'hidden';
             /* v9.354: tjekket koeres nu FOERSTE gang panelet aabnes (ikke ved boot) */
-            if (typeof updLast !== 'undefined' && !updLast && !updIsRunning && typeof kørOpdateringstjek === 'function') kørOpdateringstjek();
+            if (typeof updLast !== 'undefined' && !updLast && !updIsRunning && typeof kørOpdateringstjek === 'function') kørOpdateringstjek(true);
             var v = document.getElementById('od-foot-ver');
             if (v && !v.textContent) v.textContent = 'v' + HUGIN_VERSION;
         }
