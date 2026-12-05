@@ -160,6 +160,8 @@
            FASE-skift; ellers rettes bare bjaelkebredde og procenttal i ro. */
         var odBcPhaseKey = null;
         function odBootCardUpdate(pct) {
+            /* v9.539: knap-triggered opdateringstjek maa ikke genaabne boot-overlayet */
+            if (!odBootOverlayOn) return;
             if (pct >= 100) {
                 var _s = document.getElementById('od-bootscreen');
                 if (_s) {
