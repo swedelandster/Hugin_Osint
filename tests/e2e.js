@@ -604,11 +604,25 @@ const pass = (m) => console.log('ok    ' + m);
       const groupBtn = document.querySelector('#od-tool-nav [data-od-tool-group="intel"]');
       if (groupBtn) groupBtn.click();
       await sleep(250);
-      const ids = ['od-ipintel-card', 'od-cve-card', 'od-ct-card', 'od-asn-card', 'od-lei-card'];
+      const ids = ['od-cve-card', 'od-lei-card', 'od-threatmap-card'];
       const cards = ids.map((id) => {
         const el = document.getElementById(id);
         return el ? { id, visible: !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' } : { id, missing: true };
       });
+      const movedIds = ['od-ipintel-card', 'od-ct-card', 'od-asn-card'];
+      const moved = movedIds.map((id) => {
+        const el = document.getElementById(id);
+        return { id, inNetTab: !!document.querySelector('#bc-net-tab #' + id), grouped: el ? el.hasAttribute('data-od-tool-group') : null };
+      });
+      const netTab = document.querySelector('li[data-key="tab-bc-net"]');
+      if (netTab) netTab.click();
+      await sleep(400);
+      moved.forEach((m) => {
+        const el = document.getElementById(m.id);
+        m.visible = el ? (!el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' && el.offsetHeight > 0) : false;
+      });
+      if (toolsTab) toolsTab.click();
+      await sleep(300);
       const fns = ['odIpIntel', 'odCveLookup', 'odCtSubdomains', 'odAsnLookup', 'odLeiLookup'].every((n) => typeof window[n] === 'function');
       const realFetch = window.odFetch;
       window.odFetch = async (url) => {
@@ -646,6 +660,7 @@ const pass = (m) => console.log('ok    ' + m);
       window.odFetch = realFetch;
       return {
         cards,
+        moved,
         fns,
         ip: document.getElementById('od-ipintel-out').textContent,
         cve: document.getElementById('od-cve-out').textContent,
