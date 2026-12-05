@@ -841,6 +841,19 @@ window.huginCustodyVerifyUI=async function(){
    window.huginCaseCapture('Geo',txt.split('\n')[0].slice(0,200),txt.slice(0,900),'',true);
    notify(tt('case-sent','Sendt til sag'),'success');return true;
  };
+ window.huginCaseSendAll=function(){
+   const skip={'gt-batch-out':1,'up-out':1};
+   let n=0;
+   document.querySelectorAll('pre[id$="-out"], pre#gt-details, div[id$="-out"]').forEach(function(o){
+     if(skip[o.id])return;
+     const txt=String(o.textContent||'').trim();if(!txt)return;
+     const card=o.closest('.card'),head=card?card.querySelector('h3, summary'):null;
+     const src=((head?head.textContent:o.id)||'Tool').replace(/\s+/g,' ').trim().slice(0,60);
+     try{if(window.huginCaseCapture(src,txt.split('\n')[0].slice(0,200),txt.slice(0,9000),'',true))n++;}catch(e){}
+   });
+   notify(tt('sendAllDone','{n} resultater sendt til sag').replace('{n}',n),n?'success':'warn');
+   return n;
+ };
  window.huginCaseActiveId=function(){const id=linkLoad().caseId;if(id&&state.cases.some(x=>x.id===id))return id;const c=current();return c?c.id:null;};
  window.huginCaseNoteAdd=function(text){const c=current();if(!c)return false;const v=String(text||'').trim();if(!v)return false;const now=stamp();c.notes=c.notes||[];c.notes.push({id:'entry_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,5),text:v.slice(0,5000),createdAt:now,addedAt:now});c.updatedAt=now;save();render();return true;};
  window.huginCaseSetActive=function(id,title){if(!id)return;syncActive(id);if(title){const L=linkLoad();L.sessionName=String(title).slice(0,120);linkSave(L);}if(state.selected!==id){state.selected=id;if($('case-tab')&&$('case-tab').classList.contains('active'))render();}};
