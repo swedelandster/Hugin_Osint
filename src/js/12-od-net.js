@@ -501,6 +501,66 @@
   }
 
 
+  /* ---------- RDAP / WHOIS ---------- */
+  function rdapVcardName(ent) {
+    var arr = ent && ent.vcardArray && ent.vcardArray[1];
+    if (!Array.isArray(arr)) return '';
+    for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i][0] === 'fn' && arr[i][3]) return String(arr[i][3]);
+    return '';
+  }
+  function rdapEntityNames(list, role) {
+    var out = [];
+    (list || []).forEach(function (e) {
+      if (role && (e.roles || []).indexOf(role) < 0) return;
+      var n = rdapVcardName(e);
+      if (n && out.indexOf(n) < 0) out.push(n);
+    });
+    return out;
+  }
+  function rdapEvent(d, action) {
+    var e = (d.events || []).filter(function (x) { return x && x.eventAction === action; })[0];
+    return e && e.eventDate ? String(e.eventDate).slice(0, 10) : '';
+  }
+  async function odRdapLookup() {
+    var inp = el('od-rdap-input');
+    if (!inp) return;
+    var raw = inp.value.trim().replace(/^https?:\/\//i, '').split('/')[0].split('?')[0];
+    if (!raw) { setOut('od-rdap-out', T('tool-need-input', 'Enter a value first.')); return; }
+    var ip = isIPv4(raw) || isIPv6(raw);
+    if (!ip && !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(raw)) { setOut('od-rdap-out', T('tool-bad-input', 'Invalid input.')); return; }
+    setOut('od-rdap-out', T('tool-loading', 'Looking up…'));
+    try {
+      var r = await odFetch('https://rdap.org/' + (ip ? 'ip/' : 'domain/') + encodeURIComponent(raw));
+      if (r.status === 404) { setOut('od-rdap-out', raw + '\n\n' + T('tool-none', 'No data found.')); return; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var d = await r.json();
+      var out = [];
+      if (ip) {
+        out.push('IP: ' + (d.startAddress || '') + (d.endAddress ? ' - ' + d.endAddress : ''));
+        if (d.name) out.push('Name: ' + d.name);
+        if (d.handle) out.push('Handle: ' + d.handle);
+        if (d.country) out.push('Country: ' + d.country);
+        if (d.type) out.push('Type: ' + d.type);
+        var orgs = rdapEntityNames(d.entities);
+        if (orgs.length) out.push('Org: ' + orgs.slice(0, 3).join(', '));
+        var cre = rdapEvent(d, 'registration'); if (cre) out.push('Registered: ' + cre);
+        var upd = rdapEvent(d, 'last changed'); if (upd) out.push('Updated: ' + upd);
+      } else {
+        out.push('Domain: ' + String(d.ldhName || raw).toUpperCase());
+        if ((d.status || []).length) out.push('Status: ' + d.status.join(', '));
+        var reg = rdapEntityNames(d.entities, 'registrar');
+        if (reg.length) out.push('Registrar: ' + reg.join(', '));
+        var cr = rdapEvent(d, 'registration'); if (cr) out.push('Registered: ' + cr);
+        var ex = rdapEvent(d, 'expiration'); if (ex) out.push('Expires: ' + ex);
+        var lu = rdapEvent(d, 'last changed') || rdapEvent(d, 'last update of RDAP database'); if (lu) out.push('Updated: ' + lu);
+        var ns = (d.nameservers || []).map(function (n) { return n.ldhName; }).filter(Boolean);
+        if (ns.length) { out.push('Nameservers (' + ns.length + '):'); ns.forEach(function (n) { out.push('- ' + n); }); }
+        if (d.secureDNS) out.push('DNSSEC: ' + (d.secureDNS.delegationSigned ? 'signed' : 'unsigned'));
+      }
+      setOut('od-rdap-out', out.join('\n'));
+    } catch (e) { setOut('od-rdap-out', errText(e)); }
+  }
+
   /* ---------- Pakke-sårbarheder (OSV) ---------- */
   var OSV_ECOSYSTEMS = { npm: 'npm', pypi: 'PyPI', python: 'PyPI', pip: 'PyPI', go: 'Go', golang: 'Go', maven: 'Maven', nuget: 'NuGet', packagist: 'Packagist', composer: 'Packagist', rubygems: 'RubyGems', gem: 'RubyGems', cargo: 'crates.io', 'crates.io': 'crates.io', rust: 'crates.io', hex: 'Hex', pub: 'Pub', dart: 'Pub' };
   function osvParse(raw) {
@@ -736,6 +796,7 @@
   window.odAsnLookup = odAsnLookup;
   window.odLeiLookup = odLeiLookup;
   window.odOsvLookup = odOsvLookup;
+  window.odRdapLookup = odRdapLookup;
   window.odThreatMapRun = odThreatMapRun;
   window.odThreatMapClear = odThreatMapClear;
 })();
