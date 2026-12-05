@@ -676,6 +676,22 @@ const pass = (m) => console.log('ok    ' + m);
     if (!tmOk) fail('threat map did not render canned results: ' + JSON.stringify({ tm: (osint.tm || '').slice(0, 500), markers: osint.tmMarkers }));
     else pass('threat map: ransomware countries on map, KEV, CVE/EPSS and malicious packages');
 
+    /* 5d-3. Certificate Transparency falls back to Cert Spotter when crt.sh fails. */
+    const ctFallback = await page.evaluate(async () => {
+      const real = window.odFetch;
+      window.odFetch = async (url) => {
+        if (url.indexOf('crt.sh') >= 0) throw new TypeError('Failed to fetch');
+        if (url.indexOf('certspotter') >= 0) return { ok: true, status: 200, json: async () => [{ dns_names: ['x.example.com', '*.y.example.com'] }] };
+        return { ok: true, status: 200, json: async () => ({}) };
+      };
+      document.getElementById('od-ct-input').value = 'example.com';
+      await window.odCtSubdomains();
+      window.odFetch = real;
+      return document.getElementById('od-ct-out').textContent;
+    });
+    if (ctFallback.indexOf('Cert Spotter') < 0 || ctFallback.indexOf('x.example.com') < 0 || ctFallback.indexOf('y.example.com') < 0) fail('CT fallback failed: ' + ctFallback.slice(0, 300));
+    else pass('Certificate Transparency falls back to Cert Spotter when crt.sh fails');
+
     /* 5e. Overpass card: templates, CSV and GeoJSON export. */
     const overpass = await page.evaluate(() => {
       const select = document.getElementById('gt-overpass-tpl');
