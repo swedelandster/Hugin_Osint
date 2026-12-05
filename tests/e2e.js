@@ -622,6 +622,14 @@ const pass = (m) => console.log('ok    ' + m);
         else if (url.indexOf('as-overview') >= 0) body = { status: 'ok', data: { type: 'as', resource: '15169', holder: 'GOOGLE - Google LLC', announced: true, block: { resource: '13312-15359', desc: 'Assigned by ARIN' } } };
         else if (url.indexOf('asn-neighbours') >= 0) body = { status: 'ok', data: { neighbour_counts: { left: 1, right: 2, unique: 3 }, neighbours: [{ asn: 3356, type: 'left', power: 10 }] } };
         else if (url.indexOf('gleif.org') >= 0) body = { meta: { pagination: { total: 1 } }, data: [{ id: 'HWUPKR0MPOU8FGXBT394', attributes: { lei: 'HWUPKR0MPOU8FGXBT394', entity: { legalName: { name: 'Apple Inc.', language: 'en' }, status: 'ACTIVE', jurisdiction: 'US-CA', legalForm: { id: 'H1UM', other: null }, legalAddress: { addressLines: ['1 Apple Park Way'], city: 'Cupertino', region: 'US-CA', country: 'US', postalCode: '95014' }, registeredAs: '806592' }, registration: { status: 'ISSUED', lastUpdateDate: '2026-03-03T16:34:33Z' } } }] };
+        else if (url.indexOf('raw.githubusercontent.com') >= 0) body = { catalogVersion: '2026.12.04', vulnerabilities: [{ cveID: 'CVE-2026-0001', vendorProject: 'Acme', product: 'Router', dateAdded: new Date().toISOString().slice(0, 10), knownRansomwareCampaignUse: 'Known' }, { cveID: 'CVE-2020-0002', vendorProject: 'Old', product: 'Thing', dateAdded: '2020-01-01', knownRansomwareCampaignUse: 'Unknown' }] };
+        else if (url.indexOf('ransom.privtools.eu') >= 0) body = [
+          { post_title: 'A Corp', group_name: "<a href='/group/alpha/'>Alpha</a>", discovered: new Date().toISOString(), country: 'US', activity: 'Technology' },
+          { post_title: 'B GmbH', group_name: 'Beta', discovered: new Date().toISOString(), country: 'DE', activity: 'Manufacturing' },
+          { post_title: 'Old Victim', group_name: 'Gamma', discovered: '2020-01-01T00:00:00Z', country: 'FR', activity: 'Retail' }
+        ];
+        else if (url.indexOf('api.first.org') >= 0) body = { data: [{ cve: 'CVE-2020-0001', epss: '0.42', percentile: '0.9' }] };
+        else if (url.indexOf('api.github.com/advisories') >= 0) body = [{ ghsa_id: 'GHSA-test-0000', summary: 'Malicious package test', severity: 'critical', published_at: '2026-12-01T00:00:00Z' }];
         return { ok: true, status: 200, json: async () => body };
       };
       document.getElementById('od-ipintel-input').value = '8.8.8.8';
@@ -634,6 +642,7 @@ const pass = (m) => console.log('ok    ' + m);
       await window.odCtSubdomains();
       await window.odAsnLookup();
       await window.odLeiLookup();
+      await window.odThreatMapRun();
       window.odFetch = realFetch;
       return {
         cards,
@@ -642,7 +651,9 @@ const pass = (m) => console.log('ok    ' + m);
         cve: document.getElementById('od-cve-out').textContent,
         ct: document.getElementById('od-ct-out').textContent,
         asn: document.getElementById('od-asn-out').textContent,
-        lei: document.getElementById('od-lei-out').textContent
+        lei: document.getElementById('od-lei-out').textContent,
+        tm: document.getElementById('od-threatmap-out').textContent,
+        tmMarkers: document.querySelectorAll('#od-threatmap-map .leaflet-interactive').length
       };
     });
     const osintOk = osint.fns && osint.cards.every((c) => c.visible)
