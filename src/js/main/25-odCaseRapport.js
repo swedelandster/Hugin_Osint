@@ -375,33 +375,33 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.530","date":"2026-12-05","t":"Nye nøglefri OSINT-værktøjer: IP Intelligence (Shodan InternetDB + ipwho.is), CVE-opslag (MITRE) og Certificate Transparency (crt.sh) — samlet i en ny OSINT-opslag-gruppe under Hurtige Værktøjer."},
     {"v":"9.529","date":"2026-12-05","t":"Topmenu-tooltips vises nu i et fast, uigennemsigtigt lag over alt og holdes inde på skærmen. RegEx / Filter og Unix Timestamp kan foldes uafhængigt, og gamle pins/fane-sæt bevares."},
-    {"v":"9.528","date":"2026-12-05","t":"Layout: Email Scan-kortet i Identitet & batch flugter nu med de to andre kort."},
-    {"v":"9.527","date":"2026-12-05","t":"Fejlrettelser: sagsfanen holder sig under topbaren, den aktive fane scrolles synligt i fanebjælken, og opstarten laver ikke længere eksterne API-kald — boot lukker lokalt, mens fuldt tjek kører på knap. Desuden er undersøgelsespakke-knapperne nu oversat i alle seks sprog."}
+    {"v":"9.528","date":"2026-12-05","t":"Layout: Email Scan-kortet i Identitet & batch flugter nu med de to andre kort."}
   ],
   "en": [
+    {"v":"9.530","date":"2026-12-05","t":"New key-free OSINT tools: IP Intelligence (Shodan InternetDB + ipwho.is), CVE lookup (MITRE) and Certificate Transparency (crt.sh) — collected in a new OSINT lookups group under Quick Tools."},
     {"v":"9.529","date":"2026-12-05","t":"Top-menu tooltips now render in a fixed, opaque layer above everything and stay inside the screen. RegEx / Filter and Unix Timestamp fold independently, and old pins/tab sets are preserved."},
-    {"v":"9.528","date":"2026-12-05","t":"Layout: the Email Scan card in Identity & batch now aligns with the other two cards."},
-    {"v":"9.527","date":"2026-12-05","t":"Bug fixes: the case tab stays clear of the sticky top bar, the active tab is scrolled into view, and startup no longer makes external API calls — boot closes locally while the full check runs on demand. The investigation-package buttons are now translated into all six languages."}
+    {"v":"9.528","date":"2026-12-05","t":"Layout: the Email Scan card in Identity & batch now aligns with the other two cards."}
   ],
   "de": [
+    {"v":"9.530","date":"2026-12-05","t":"Neue schlüsselfreie OSINT-Werkzeuge: IP-Intelligence (Shodan InternetDB + ipwho.is), CVE-Abfrage (MITRE) und Certificate Transparency (crt.sh) — gesammelt in einer neuen OSINT-Abfragen-Gruppe unter Schnellwerkzeuge."},
     {"v":"9.529","date":"2026-12-05","t":"Topmenü-Tooltips erscheinen jetzt in einer festen, undurchsichtigen Ebene über allem und bleiben im Bildschirm. RegEx / Filter und Unix Timestamp lassen sich unabhängig aufklappen; alte Pins/Tab-Sets bleiben erhalten."},
-    {"v":"9.528","date":"2026-12-05","t":"Layout: Die Email-Scan-Karte unter Identität & Batch ist jetzt an den anderen beiden Karten ausgerichtet."},
-    {"v":"9.527","date":"2026-12-05","t":"Fehlerbehebungen: Die Fallansicht bleibt unter der Sticky-Topbar, die aktive Registerkarte wird sichtbar gescrollt, und der Start macht keine externen API-Aufrufe mehr — Boot schließt lokal, der volle Check läuft auf Knopfdruck. Die Ermittlungspaket-Schaltflächen sind jetzt in alle sechs Sprachen übersetzt."}
+    {"v":"9.528","date":"2026-12-05","t":"Layout: Die Email-Scan-Karte unter Identität & Batch ist jetzt an den anderen beiden Karten ausgerichtet."}
   ],
   "es": [
+    {"v":"9.530","date":"2026-12-05","t":"Nuevas herramientas OSINT sin clave: Inteligencia IP (Shodan InternetDB + ipwho.is), consulta CVE (MITRE) y transparencia de certificados (crt.sh), reunidas en un nuevo grupo Consultas OSINT en Herramientas rápidas."},
     {"v":"9.529","date":"2026-12-05","t":"Los tooltips del menú superior ahora se muestran en una capa fija y opaca por encima de todo y permanecen dentro de la pantalla. RegEx / Filter y Unix Timestamp se pliegan de forma independiente, y se conservan los pines/conjuntos de pestañas anteriores."},
-    {"v":"9.528","date":"2026-12-05","t":"Diseño: la tarjeta Escaneo de email en Identidad y lote ahora se alinea con las otras dos tarjetas."},
-    {"v":"9.527","date":"2026-12-05","t":"Correcciones: la pestaña de casos queda bajo la barra superior fija, la pestaña activa se desplaza a la vista y el inicio ya no hace llamadas API externas: el arranque cierra localmente y la comprobación completa se ejecuta a demanda. Los botones del paquete de investigación ahora están traducidos a los seis idiomas."}
+    {"v":"9.528","date":"2026-12-05","t":"Diseño: la tarjeta Escaneo de email en Identidad y lote ahora se alinea con las otras dos tarjetas."}
   ],
   "zh": [
+    {"v":"9.530","date":"2026-12-05","t":"新增无需密钥的 OSINT 工具：IP 情报（Shodan InternetDB + ipwho.is）、CVE 查询（MITRE）和证书透明度（crt.sh），集中放在快速工具下的新 OSINT 查询组中。"},
     {"v":"9.529","date":"2026-12-05","t":"顶部菜单提示现在显示在固定、不透明的图层中，始终位于最上层并保持在屏幕内。RegEx / Filter 与 Unix Timestamp 可独立展开，旧的固定项和标签页组会保留。"},
-    {"v":"9.528","date":"2026-12-05","t":"布局：身份与批量中的邮箱扫描卡片现在与其他两张卡片对齐。"},
-    {"v":"9.527","date":"2026-12-05","t":"修复：案件标签不再被固定顶栏遮挡，活动标签会自动滚入视野；启动不再发起外部 API 调用，启动画面本地关闭，完整检查改为按需运行。调查包按钮现已翻译为全部六种语言。"}
+    {"v":"9.528","date":"2026-12-05","t":"布局：身份与批量中的邮箱扫描卡片现在与其他两张卡片对齐。"}
   ],
   "ru": [
+    {"v":"9.530","date":"2026-12-05","t":"Новые OSINT-инструменты без ключей: IP-разведка (Shodan InternetDB + ipwho.is), поиск CVE (MITRE) и прозрачность сертификатов (crt.sh) — собраны в новой группе OSINT-запросы в разделе быстрых инструментов."},
     {"v":"9.529","date":"2026-12-05","t":"Подсказки верхнего меню теперь отображаются в фиксированном непрозрачном слое поверх всего и остаются в пределах экрана. RegEx / Filter и Unix Timestamp сворачиваются независимо, а старые закрепления и наборы вкладок сохраняются."},
-    {"v":"9.528","date":"2026-12-05","t":"Макет: карточка сканирования email в «Личность и пакет» теперь выровнена с двумя другими."},
-    {"v":"9.527","date":"2026-12-05","t":"Исправления: вкладка дел больше не уходит под закреплённую верхнюю панель, активная вкладка прокручивается в видимую область, а запуск больше не делает внешних API-запросов — загрузка закрывается локально, полная проверка запускается по кнопке. Кнопки пакета расследования теперь переведены на все шесть языков."}
+    {"v":"9.528","date":"2026-12-05","t":"Макет: карточка сканирования email в «Личность и пакет» теперь выровнена с двумя другими."}
   ]
 };
