@@ -2304,7 +2304,7 @@
  </div>
  <div class="grid-2 od-grid-single">
  <details class="card" id="geo-card-overpass" data-od-tool-group="geo" style="text-align:left !important;">
- <summary class="has-tip" data-tip=""><span data-key="geo-sec-overpass"> Overpass / OSM-forespørgsel</span><span class="od-sum-count" id="gt-overpass-count">8</span></summary>
+ <summary class="has-tip" data-tip=""><span data-key="geo-sec-overpass"> Overpass / OSM-forespørgsel</span><span class="od-sum-count" id="gt-overpass-count">20</span></summary>
  <div style="margin-top:10px;">
  <p style="font-size:11px;color:var(--text-muted);margin-bottom:8px;" data-key="gt-overpass-hint">Kør OpenStreetMap-forespørgsler via Overpass API. Skriv et kort søgeord/sted, vælg en skabelon, eller indsæt en Overpass-forespørgsel. Resultater kan åbnes i Overpass Turbo.</p>
  <div class="form-group">
@@ -2322,6 +2322,18 @@
  <option value="man_made=surveillance" data-key="gt-overpass-tpl-cctv">Overvågning/CCTV</option>
  <option value="tourism=hotel" data-key="gt-overpass-tpl-hotel">Hoteller</option>
  <option value="aeroway=aerodrome" data-key="gt-overpass-tpl-airport">Lufthavne</option>
+ <option value="amenity=pharmacy" data-key="gt-overpass-tpl-pharmacy">Apoteker (amenity=pharmacy)</option>
+ <option value="amenity=school" data-key="gt-overpass-tpl-school">Skoler (amenity=school)</option>
+ <option value="amenity=university" data-key="gt-overpass-tpl-university">Universiteter (amenity=university)</option>
+ <option value="amenity=bank" data-key="gt-overpass-tpl-bank">Banker (amenity=bank)</option>
+ <option value="amenity=fuel" data-key="gt-overpass-tpl-fuel">Tankstationer (amenity=fuel)</option>
+ <option value="amenity=supermarket" data-key="gt-overpass-tpl-supermarket">Supermarkeder (amenity=supermarket)</option>
+ <option value="railway=station" data-key="gt-overpass-tpl-railway">Togstationer (railway=station)</option>
+ <option value="highway=bus_stop" data-key="gt-overpass-tpl-bus">Busstoppesteder (highway=bus_stop)</option>
+ <option value="amenity=library" data-key="gt-overpass-tpl-library">Biblioteker (amenity=library)</option>
+ <option value="tourism=museum" data-key="gt-overpass-tpl-museum">Museer (tourism=museum)</option>
+ <option value="amenity=place_of_worship" data-key="gt-overpass-tpl-worship">Religiøse steder (amenity=place_of_worship)</option>
+ <option value="amenity=fire_station" data-key="gt-overpass-tpl-fire">Brandstationer (amenity=fire_station)</option>
  </select>
  </div>
  <div class="form-group">
@@ -2332,6 +2344,8 @@
  <button type="button" class="btn btn-primary btn-sm" onclick="gtOverpassRun()" data-key="gt-overpass-run">Kør forespørgsel</button>
  <button type="button" class="btn btn-secondary btn-sm" onclick="gtOverpassBuild()" data-key="gt-overpass-build">Byg forespørgsel</button>
  <button type="button" class="btn btn-secondary btn-sm" onclick="gtOverpassOpen()" data-key="gt-overpass-open">Åbn i Overpass Turbo</button>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="gtOverpassExportCSV()" data-key="gt-overpass-export-csv">Eksportér CSV</button>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="gtOverpassExportGeoJSON()" data-key="gt-overpass-export-json">Eksportér GeoJSON</button>
  </div>
  <div id="gt-overpass-status" class="small-muted" aria-live="polite" style="margin-top:8px;"></div>
  <pre id="gt-overpass-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
