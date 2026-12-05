@@ -604,40 +604,53 @@ const pass = (m) => console.log('ok    ' + m);
       const groupBtn = document.querySelector('#od-tool-nav [data-od-tool-group="intel"]');
       if (groupBtn) groupBtn.click();
       await sleep(250);
-      const ids = ['od-ipintel-card', 'od-cve-card', 'od-ct-card'];
+      const ids = ['od-ipintel-card', 'od-cve-card', 'od-ct-card', 'od-asn-card', 'od-lei-card'];
       const cards = ids.map((id) => {
         const el = document.getElementById(id);
         return el ? { id, visible: !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' } : { id, missing: true };
       });
-      const fns = ['odIpIntel', 'odCveLookup', 'odCtSubdomains'].every((n) => typeof window[n] === 'function');
+      const fns = ['odIpIntel', 'odCveLookup', 'odCtSubdomains', 'odAsnLookup', 'odLeiLookup'].every((n) => typeof window[n] === 'function');
       const realFetch = window.odFetch;
       window.odFetch = async (url) => {
         let body = {};
         if (url.indexOf('internetdb') >= 0) body = { ports: [80, 443], hostnames: ['h.test'], vulns: ['CVE-2020-0001'] };
         else if (url.indexOf('ipwho.is') >= 0) body = { success: true, city: 'Testby', country: 'Danmark', country_code: 'DK', connection: { asn: 12345, org: 'Test Org' }, timezone: { id: 'Europe/Copenhagen', utc: '+01:00' } };
         else if (url.indexOf('cveawg') >= 0) body = { cveMetadata: { state: 'PUBLISHED', datePublished: '2020-01-01T00:00:00.000Z' }, containers: { cna: { descriptions: [{ lang: 'en', value: 'Canned description' }], metrics: [{ cvssV3_1: { baseScore: 9.8, baseSeverity: 'CRITICAL', vectorString: 'CVSS:3.1/AV:N' } }], problemTypes: [{ descriptions: [{ cweId: 'CWE-79' }] }], references: [{ url: 'https://example.test/ref' }] } } };
+        else if (url.indexOf('services.nvd.nist.gov') >= 0) body = { vulnerabilities: [{ cve: { id: 'CVE-2020-0001', vulnStatus: 'Analyzed', published: '2020-01-01T00:00:00.000', descriptions: [{ lang: 'en', value: 'Canned NVD description' }], metrics: { cvssMetricV31: [{ cvssData: { version: '3.1', baseScore: 9.8, baseSeverity: 'CRITICAL', vectorString: 'CVSS:3.1/AV:N' } }] }, weaknesses: [{ description: [{ value: 'CWE-79' }] }], references: [{ url: 'https://example.test/nvd' }], cisaExploitAdd: '2022-01-01', cisaVulnerabilityName: 'Canned KEV' } }] };
         else if (url.indexOf('crt.sh') >= 0) body = [{ name_value: 'a.example.com\n*.b.example.com' }, { name_value: 'example.com' }];
+        else if (url.indexOf('prefix-overview') >= 0) body = { status: 'ok', data: { resource: '8.8.8.0/24', announced: true, asns: [{ asn: 15169, holder: 'Google LLC' }], block: { resource: '8.0.0.0/8', desc: 'Administered by ARIN' }, related_prefixes: ['8.0.0.0/9'] } };
+        else if (url.indexOf('as-overview') >= 0) body = { status: 'ok', data: { type: 'as', resource: '15169', holder: 'GOOGLE - Google LLC', announced: true, block: { resource: '13312-15359', desc: 'Assigned by ARIN' } } };
+        else if (url.indexOf('asn-neighbours') >= 0) body = { status: 'ok', data: { neighbour_counts: { left: 1, right: 2, unique: 3 }, neighbours: [{ asn: 3356, type: 'left', power: 10 }] } };
+        else if (url.indexOf('gleif.org') >= 0) body = { meta: { pagination: { total: 1 } }, data: [{ id: 'HWUPKR0MPOU8FGXBT394', attributes: { lei: 'HWUPKR0MPOU8FGXBT394', entity: { legalName: { name: 'Apple Inc.', language: 'en' }, status: 'ACTIVE', jurisdiction: 'US-CA', legalForm: { id: 'H1UM', other: null }, legalAddress: { addressLines: ['1 Apple Park Way'], city: 'Cupertino', region: 'US-CA', country: 'US', postalCode: '95014' }, registeredAs: '806592' }, registration: { status: 'ISSUED', lastUpdateDate: '2026-03-03T16:34:33Z' } } }] };
         return { ok: true, status: 200, json: async () => body };
       };
       document.getElementById('od-ipintel-input').value = '8.8.8.8';
       document.getElementById('od-cve-input').value = 'CVE-2020-0001';
       document.getElementById('od-ct-input').value = 'example.com';
+      document.getElementById('od-asn-input').value = '8.8.8.8';
+      document.getElementById('od-lei-input').value = 'Apple Inc.';
       await window.odIpIntel();
       await window.odCveLookup();
       await window.odCtSubdomains();
+      await window.odAsnLookup();
+      await window.odLeiLookup();
       window.odFetch = realFetch;
       return {
         cards,
         fns,
         ip: document.getElementById('od-ipintel-out').textContent,
         cve: document.getElementById('od-cve-out').textContent,
-        ct: document.getElementById('od-ct-out').textContent
+        ct: document.getElementById('od-ct-out').textContent,
+        asn: document.getElementById('od-asn-out').textContent,
+        lei: document.getElementById('od-lei-out').textContent
       };
     });
     const osintOk = osint.fns && osint.cards.every((c) => c.visible)
       && osint.ip.indexOf('ASN: AS12345') >= 0 && osint.ip.indexOf('Ports: 80, 443') >= 0
-      && osint.cve.indexOf('CVSS: 9.8 CRITICAL') >= 0 && osint.cve.indexOf('Canned description') >= 0
-      && osint.ct.indexOf('a.example.com') >= 0 && osint.ct.indexOf('b.example.com') >= 0;
+      && osint.cve.indexOf('CVSS: 9.8 CRITICAL') >= 0 && osint.cve.indexOf('Canned description') >= 0 && osint.cve.indexOf('CISA KEV: Canned KEV') >= 0
+      && osint.ct.indexOf('a.example.com') >= 0 && osint.ct.indexOf('b.example.com') >= 0
+      && osint.asn.indexOf('Prefix: 8.8.8.0/24 (announced)') >= 0 && osint.asn.indexOf('Holder: GOOGLE - Google LLC') >= 0 && osint.asn.indexOf('Neighbours: 3 unique') >= 0 && osint.asn.indexOf('power 10') >= 0
+      && osint.lei.indexOf('Apple Inc.') >= 0 && osint.lei.indexOf('LEI: HWUPKR0MPOU8FGXBT394') >= 0 && osint.lei.indexOf('Jurisdiction: US-CA') >= 0 && osint.lei.indexOf('Address: 1 Apple Park Way, 95014 Cupertino US-CA US') >= 0;
     if (!osintOk) fail('new OSINT tools did not render canned results: ' + JSON.stringify(osint).slice(0, 600));
     else pass('new OSINT tools: group reachable, cards visible, canned results rendered');
 
