@@ -375,33 +375,33 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.531","date":"2026-12-05","t":"Netværk & domæne: alle værktøjskort står nu to og to side om side, og OSINT Timestamp-dekoderen er flyttet ned som fuldbredde nederst i fanen."},
     {"v":"9.530","date":"2026-12-05","t":"Nye nøglefri OSINT-værktøjer: IP Intelligence (Shodan InternetDB + ipwho.is), CVE-opslag (MITRE) og Certificate Transparency (crt.sh) — samlet i en ny OSINT-opslag-gruppe under Hurtige Værktøjer."},
-    {"v":"9.529","date":"2026-12-05","t":"Topmenu-tooltips vises nu i et fast, uigennemsigtigt lag over alt og holdes inde på skærmen. RegEx / Filter og Unix Timestamp kan foldes uafhængigt, og gamle pins/fane-sæt bevares."},
-    {"v":"9.528","date":"2026-12-05","t":"Layout: Email Scan-kortet i Identitet & batch flugter nu med de to andre kort."}
+    {"v":"9.529","date":"2026-12-05","t":"Topmenu-tooltips vises nu i et fast, uigennemsigtigt lag over alt og holdes inde på skærmen. RegEx / Filter og Unix Timestamp kan foldes uafhængigt, og gamle pins/fane-sæt bevares."}
   ],
   "en": [
+    {"v":"9.531","date":"2026-12-05","t":"Network & domain: all tool cards now sit side by side in two columns, and the OSINT Timestamp decoder has moved to a full-width row at the bottom of the tab."},
     {"v":"9.530","date":"2026-12-05","t":"New key-free OSINT tools: IP Intelligence (Shodan InternetDB + ipwho.is), CVE lookup (MITRE) and Certificate Transparency (crt.sh) — collected in a new OSINT lookups group under Quick Tools."},
-    {"v":"9.529","date":"2026-12-05","t":"Top-menu tooltips now render in a fixed, opaque layer above everything and stay inside the screen. RegEx / Filter and Unix Timestamp fold independently, and old pins/tab sets are preserved."},
-    {"v":"9.528","date":"2026-12-05","t":"Layout: the Email Scan card in Identity & batch now aligns with the other two cards."}
+    {"v":"9.529","date":"2026-12-05","t":"Top-menu tooltips now render in a fixed, opaque layer above everything and stay inside the screen. RegEx / Filter and Unix Timestamp fold independently, and old pins/tab sets are preserved."}
   ],
   "de": [
+    {"v":"9.531","date":"2026-12-05","t":"Netzwerk & Domain: Alle Werkzeugkarten stehen jetzt zweispaltig nebeneinander, und der OSINT-Timestamp-Decoder ist als vollbreite Zeile ganz unten in der Registerkarte."},
     {"v":"9.530","date":"2026-12-05","t":"Neue schlüsselfreie OSINT-Werkzeuge: IP-Intelligence (Shodan InternetDB + ipwho.is), CVE-Abfrage (MITRE) und Certificate Transparency (crt.sh) — gesammelt in einer neuen OSINT-Abfragen-Gruppe unter Schnellwerkzeuge."},
-    {"v":"9.529","date":"2026-12-05","t":"Topmenü-Tooltips erscheinen jetzt in einer festen, undurchsichtigen Ebene über allem und bleiben im Bildschirm. RegEx / Filter und Unix Timestamp lassen sich unabhängig aufklappen; alte Pins/Tab-Sets bleiben erhalten."},
-    {"v":"9.528","date":"2026-12-05","t":"Layout: Die Email-Scan-Karte unter Identität & Batch ist jetzt an den anderen beiden Karten ausgerichtet."}
+    {"v":"9.529","date":"2026-12-05","t":"Topmenü-Tooltips erscheinen jetzt in einer festen, undurchsichtigen Ebene über allem und bleiben im Bildschirm. RegEx / Filter und Unix Timestamp lassen sich unabhängig aufklappen; alte Pins/Tab-Sets bleiben erhalten."}
   ],
   "es": [
+    {"v":"9.531","date":"2026-12-05","t":"Red y dominio: todas las tarjetas de herramientas ahora se muestran en dos columnas, y el decodificador OSINT Timestamp se ha movido a una fila de ancho completo al final de la pestaña."},
     {"v":"9.530","date":"2026-12-05","t":"Nuevas herramientas OSINT sin clave: Inteligencia IP (Shodan InternetDB + ipwho.is), consulta CVE (MITRE) y transparencia de certificados (crt.sh), reunidas en un nuevo grupo Consultas OSINT en Herramientas rápidas."},
-    {"v":"9.529","date":"2026-12-05","t":"Los tooltips del menú superior ahora se muestran en una capa fija y opaca por encima de todo y permanecen dentro de la pantalla. RegEx / Filter y Unix Timestamp se pliegan de forma independiente, y se conservan los pines/conjuntos de pestañas anteriores."},
-    {"v":"9.528","date":"2026-12-05","t":"Diseño: la tarjeta Escaneo de email en Identidad y lote ahora se alinea con las otras dos tarjetas."}
+    {"v":"9.529","date":"2026-12-05","t":"Los tooltips del menú superior ahora se muestran en una capa fija y opaca por encima de todo y permanecen dentro de la pantalla. RegEx / Filter y Unix Timestamp se pliegan de forma independiente, y se conservan los pines/conjuntos de pestañas anteriores."}
   ],
   "zh": [
+    {"v":"9.531","date":"2026-12-05","t":"网络与域名：所有工具卡片现在按两列并排显示，OSINT 时间戳解码器已移至标签页底部的整行位置。"},
     {"v":"9.530","date":"2026-12-05","t":"新增无需密钥的 OSINT 工具：IP 情报（Shodan InternetDB + ipwho.is）、CVE 查询（MITRE）和证书透明度（crt.sh），集中放在快速工具下的新 OSINT 查询组中。"},
-    {"v":"9.529","date":"2026-12-05","t":"顶部菜单提示现在显示在固定、不透明的图层中，始终位于最上层并保持在屏幕内。RegEx / Filter 与 Unix Timestamp 可独立展开，旧的固定项和标签页组会保留。"},
-    {"v":"9.528","date":"2026-12-05","t":"布局：身份与批量中的邮箱扫描卡片现在与其他两张卡片对齐。"}
+    {"v":"9.529","date":"2026-12-05","t":"顶部菜单提示现在显示在固定、不透明的图层中，始终位于最上层并保持在屏幕内。RegEx / Filter 与 Unix Timestamp 可独立展开，旧的固定项和标签页组会保留。"}
   ],
   "ru": [
+    {"v":"9.531","date":"2026-12-05","t":"Сеть и домен: все карточки инструментов теперь стоят рядом в две колонки, а декодер OSINT Timestamp перенесён в полноширинную строку внизу вкладки."},
     {"v":"9.530","date":"2026-12-05","t":"Новые OSINT-инструменты без ключей: IP-разведка (Shodan InternetDB + ipwho.is), поиск CVE (MITRE) и прозрачность сертификатов (crt.sh) — собраны в новой группе OSINT-запросы в разделе быстрых инструментов."},
-    {"v":"9.529","date":"2026-12-05","t":"Подсказки верхнего меню теперь отображаются в фиксированном непрозрачном слое поверх всего и остаются в пределах экрана. RegEx / Filter и Unix Timestamp сворачиваются независимо, а старые закрепления и наборы вкладок сохраняются."},
-    {"v":"9.528","date":"2026-12-05","t":"Макет: карточка сканирования email в «Личность и пакет» теперь выровнена с двумя другими."}
+    {"v":"9.529","date":"2026-12-05","t":"Подсказки верхнего меню теперь отображаются в фиксированном непрозрачном слое поверх всего и остаются в пределах экрана. RegEx / Filter и Unix Timestamp сворачиваются независимо, а старые закрепления и наборы вкладок сохраняются."}
   ]
 };
