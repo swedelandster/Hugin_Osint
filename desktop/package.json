@@ -1,6 +1,6 @@
 {
   "name": "hugin-osint-desktop",
-  "version": "9.525.0",
+  "version": "9.527.0",
   "private": true,
   "description": "Hugin OSINT desktop wrapper",
   "main": "main.js",
@@ -11,8 +11,8 @@
     "sync-app": "node sync-app.js"
   },
   "devDependencies": {
-    "electron": "^33.0.0",
-    "electron-builder": "^25.0.0"
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "dk.hugin.osint",
