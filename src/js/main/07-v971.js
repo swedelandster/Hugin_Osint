@@ -176,9 +176,13 @@
         /* ===== v8.13: fetch med 20 sek. timeout ===== */
         async function odFetch(url, opts) {
             const ctrl = new AbortController();
-            const tid = setTimeout(function () { ctrl.abort(); }, 20000);
+            const o = opts || {};
+            const ms = Number(o.timeout) > 0 ? Number(o.timeout) : 20000;
+            const tid = setTimeout(function () { ctrl.abort(); }, ms);
             try {
-                return await fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal }));
+                const init = Object.assign({}, o, { signal: ctrl.signal });
+                delete init.timeout;
+                return await fetch(url, init);
             } finally { clearTimeout(tid); }
         }
         window.odFetch = odFetch;

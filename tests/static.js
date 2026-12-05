@@ -303,7 +303,7 @@ function stripBlocks(html) {
   if (missingSurface.length) fail('OSINT tool handlers missing: ' + missingSurface.join(', '));
   else pass('OSINT tool handlers present');
 
-  const endpoints = ['https://internetdb.shodan.io/', 'https://ipwho.is/', 'https://cveawg.mitre.org/api/cve/', 'https://services.nvd.nist.gov/rest/json/cves/2.0', 'https://crt.sh/?q=', 'https://stat.ripe.net/data/', 'https://api.gleif.org/api/v1/lei-records'];
+  const endpoints = ['https://internetdb.shodan.io/', 'https://ipwho.is/', 'https://cveawg.mitre.org/api/cve/', 'https://services.nvd.nist.gov/rest/json/cves/2.0', 'https://crt.sh/?q=', 'https://api.certspotter.com/', 'https://stat.ripe.net/data/', 'https://api.gleif.org/api/v1/lei-records'];
   const missingEndpoints = endpoints.filter((n) => app.indexOf(n) < 0);
   if (missingEndpoints.length) fail('OSINT tool endpoints missing: ' + missingEndpoints.join(', '));
   else pass('OSINT tool endpoints wired');
@@ -311,7 +311,7 @@ function stripBlocks(html) {
   if (app.indexOf('data-od-tool-group="intel"') < 0) fail('OSINT tool group button missing');
   else pass('OSINT tool group button present');
 
-  const keys = ['tgrp-intel', 'ipintel-heading', 'ipintel-hint', 'ipintel-label', 'ipintel-ph', 'ipintel-btn', 'cve-heading', 'cve-hint', 'cve-label', 'cve-ph', 'cve-btn', 'ct-heading', 'ct-hint', 'ct-label', 'ct-ph', 'ct-btn', 'ct-count', 'ct-more', 'asn-heading', 'asn-hint', 'asn-label', 'asn-ph', 'asn-btn', 'lei-heading', 'lei-hint', 'lei-label', 'lei-ph', 'lei-btn', 'lei-count', 'tool-need-input', 'tool-bad-input', 'tool-loading', 'tool-error', 'tool-none'];
+  const keys = ['tgrp-intel', 'ipintel-heading', 'ipintel-hint', 'ipintel-label', 'ipintel-ph', 'ipintel-btn', 'cve-heading', 'cve-hint', 'cve-label', 'cve-ph', 'cve-btn', 'ct-heading', 'ct-hint', 'ct-label', 'ct-ph', 'ct-btn', 'ct-count', 'ct-more', 'ct-fallback', 'asn-heading', 'asn-hint', 'asn-label', 'asn-ph', 'asn-btn', 'lei-heading', 'lei-hint', 'lei-label', 'lei-ph', 'lei-btn', 'lei-count', 'tool-need-input', 'tool-bad-input', 'tool-loading', 'tool-error', 'tool-none'];
   const badKeys = keys.filter((k) => (app.split('"' + k + '":').length - 1) !== LANGS.length);
   if (badKeys.length) fail('OSINT tool translations not in all 6 languages: ' + badKeys.join(', '));
   else pass('OSINT tool translations present in all 6 languages');

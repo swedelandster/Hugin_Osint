@@ -302,10 +302,7 @@
 
   /* ---------- Certificate Transparency ---------- */
   async function ctFetch(url, ms) {
-    var ctrl = new AbortController();
-    var tid = setTimeout(function () { ctrl.abort(); }, ms);
-    try { return await fetch(url, { signal: ctrl.signal }); }
-    finally { clearTimeout(tid); }
+    return odFetch(url, { timeout: ms });
   }
   function ctCollect(seen, domain, names) {
     names.forEach(function (n) {
