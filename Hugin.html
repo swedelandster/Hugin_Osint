@@ -27934,6 +27934,10 @@ window.OD_ENGINE_HEALTH = {};
       c.removeAttribute('data-od-hidden');
       parent.appendChild(c);
     });
+    /* v9.531: OSINT Timestamp skal altid stå nederst i Netværk & domæne,
+       efter de flyttede kort, så de øvrige kort står side om side. */
+    var tsdec = document.getElementById('od-tsdec-card');
+    if (tsdec && tsdec.parentNode) tsdec.parentNode.appendChild(tsdec);
     document.querySelectorAll('#od-tool-nav [data-od-tool-group="net"], #od-tool-nav [data-od-tool-group="id"]').forEach(function (b) { b.remove(); });
     var active = document.querySelector('#od-tool-nav .od-tool-active');
     if (!active) { var first = document.querySelector('#od-tool-nav [data-od-tool-group]'); if (first) first.classList.add('od-tool-active'); }
