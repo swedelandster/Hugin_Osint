@@ -182,7 +182,7 @@
    "js/main/21-v950.js",
    "js/main/22-updBadgeRender.js",
    "js/main/23-gtRoute.js",
-   "js/main/24-odTsDecParseDateString.js",
+   "js/main/24-tsEncode.js",
    "js/main/25-odCaseRapport.js",
    "js/main/26-OD_CL_DETAIL.js",
    "js/main/27-skiftSprog.js",

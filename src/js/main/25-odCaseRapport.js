@@ -375,33 +375,33 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.532","date":"2026-12-05","t":"Nye OSINT-værktøjer: ASN & BGP-routing via RIPEstat og LEI/virksomhedsopslag via GLEIF, plus CVE-berigelse fra NVD/CISA KEV. Overpass-kortet har fået 20 skabeloner og eksport til CSV/GeoJSON."},
     {"v":"9.531","date":"2026-12-05","t":"Netværk & domæne: alle værktøjskort står nu to og to side om side, og OSINT Timestamp-dekoderen er flyttet ned som fuldbredde nederst i fanen."},
-    {"v":"9.530","date":"2026-12-05","t":"Nye nøglefri OSINT-værktøjer: IP Intelligence (Shodan InternetDB + ipwho.is), CVE-opslag (MITRE) og Certificate Transparency (crt.sh) — samlet i en ny OSINT-opslag-gruppe under Hurtige Værktøjer."},
-    {"v":"9.529","date":"2026-12-05","t":"Topmenu-tooltips vises nu i et fast, uigennemsigtigt lag over alt og holdes inde på skærmen. RegEx / Filter og Unix Timestamp kan foldes uafhængigt, og gamle pins/fane-sæt bevares."}
+    {"v":"9.530","date":"2026-12-05","t":"Nye nøglefri OSINT-værktøjer: IP Intelligence (Shodan InternetDB + ipwho.is), CVE-opslag (MITRE) og Certificate Transparency (crt.sh) — samlet i en ny OSINT-opslag-gruppe under Hurtige Værktøjer."}
   ],
   "en": [
+    {"v":"9.532","date":"2026-12-05","t":"New OSINT tools: ASN & BGP routing via RIPEstat and LEI/company lookup via GLEIF, plus CVE enrichment from NVD/CISA KEV. The Overpass card now has 20 templates and CSV/GeoJSON export."},
     {"v":"9.531","date":"2026-12-05","t":"Network & domain: all tool cards now sit side by side in two columns, and the OSINT Timestamp decoder has moved to a full-width row at the bottom of the tab."},
-    {"v":"9.530","date":"2026-12-05","t":"New key-free OSINT tools: IP Intelligence (Shodan InternetDB + ipwho.is), CVE lookup (MITRE) and Certificate Transparency (crt.sh) — collected in a new OSINT lookups group under Quick Tools."},
-    {"v":"9.529","date":"2026-12-05","t":"Top-menu tooltips now render in a fixed, opaque layer above everything and stay inside the screen. RegEx / Filter and Unix Timestamp fold independently, and old pins/tab sets are preserved."}
+    {"v":"9.530","date":"2026-12-05","t":"New key-free OSINT tools: IP Intelligence (Shodan InternetDB + ipwho.is), CVE lookup (MITRE) and Certificate Transparency (crt.sh) — collected in a new OSINT lookups group under Quick Tools."}
   ],
   "de": [
+    {"v":"9.532","date":"2026-12-05","t":"Neue OSINT-Werkzeuge: ASN- & BGP-Routing über RIPEstat und LEI/Firmensuche über GLEIF, dazu CVE-Anreicherung aus NVD/CISA KEV. Die Overpass-Karte bietet jetzt 20 Vorlagen und CSV/GeoJSON-Export."},
     {"v":"9.531","date":"2026-12-05","t":"Netzwerk & Domain: Alle Werkzeugkarten stehen jetzt zweispaltig nebeneinander, und der OSINT-Timestamp-Decoder ist als vollbreite Zeile ganz unten in der Registerkarte."},
-    {"v":"9.530","date":"2026-12-05","t":"Neue schlüsselfreie OSINT-Werkzeuge: IP-Intelligence (Shodan InternetDB + ipwho.is), CVE-Abfrage (MITRE) und Certificate Transparency (crt.sh) — gesammelt in einer neuen OSINT-Abfragen-Gruppe unter Schnellwerkzeuge."},
-    {"v":"9.529","date":"2026-12-05","t":"Topmenü-Tooltips erscheinen jetzt in einer festen, undurchsichtigen Ebene über allem und bleiben im Bildschirm. RegEx / Filter und Unix Timestamp lassen sich unabhängig aufklappen; alte Pins/Tab-Sets bleiben erhalten."}
+    {"v":"9.530","date":"2026-12-05","t":"Neue schlüsselfreie OSINT-Werkzeuge: IP-Intelligence (Shodan InternetDB + ipwho.is), CVE-Abfrage (MITRE) und Certificate Transparency (crt.sh) — gesammelt in einer neuen OSINT-Abfragen-Gruppe unter Schnellwerkzeuge."}
   ],
   "es": [
+    {"v":"9.532","date":"2026-12-05","t":"Nuevas herramientas OSINT: enrutamiento ASN y BGP vía RIPEstat y búsqueda de empresas/LEI vía GLEIF, además de enriquecimiento CVE desde NVD/CISA KEV. La tarjeta Overpass ahora tiene 20 plantillas y exportación CSV/GeoJSON."},
     {"v":"9.531","date":"2026-12-05","t":"Red y dominio: todas las tarjetas de herramientas ahora se muestran en dos columnas, y el decodificador OSINT Timestamp se ha movido a una fila de ancho completo al final de la pestaña."},
-    {"v":"9.530","date":"2026-12-05","t":"Nuevas herramientas OSINT sin clave: Inteligencia IP (Shodan InternetDB + ipwho.is), consulta CVE (MITRE) y transparencia de certificados (crt.sh), reunidas en un nuevo grupo Consultas OSINT en Herramientas rápidas."},
-    {"v":"9.529","date":"2026-12-05","t":"Los tooltips del menú superior ahora se muestran en una capa fija y opaca por encima de todo y permanecen dentro de la pantalla. RegEx / Filter y Unix Timestamp se pliegan de forma independiente, y se conservan los pines/conjuntos de pestañas anteriores."}
+    {"v":"9.530","date":"2026-12-05","t":"Nuevas herramientas OSINT sin clave: Inteligencia IP (Shodan InternetDB + ipwho.is), consulta CVE (MITRE) y transparencia de certificados (crt.sh), reunidas en un nuevo grupo Consultas OSINT en Herramientas rápidas."}
   ],
   "zh": [
+    {"v":"9.532","date":"2026-12-05","t":"新增 OSINT 工具：通过 RIPEstat 查询 ASN 与 BGP 路由、通过 GLEIF 查询 LEI/企业信息，并补充 NVD/CISA KEV 的 CVE 数据。Overpass 卡片现支持 20 个模板及 CSV/GeoJSON 导出。"},
     {"v":"9.531","date":"2026-12-05","t":"网络与域名：所有工具卡片现在按两列并排显示，OSINT 时间戳解码器已移至标签页底部的整行位置。"},
-    {"v":"9.530","date":"2026-12-05","t":"新增无需密钥的 OSINT 工具：IP 情报（Shodan InternetDB + ipwho.is）、CVE 查询（MITRE）和证书透明度（crt.sh），集中放在快速工具下的新 OSINT 查询组中。"},
-    {"v":"9.529","date":"2026-12-05","t":"顶部菜单提示现在显示在固定、不透明的图层中，始终位于最上层并保持在屏幕内。RegEx / Filter 与 Unix Timestamp 可独立展开，旧的固定项和标签页组会保留。"}
+    {"v":"9.530","date":"2026-12-05","t":"新增无需密钥的 OSINT 工具：IP 情报（Shodan InternetDB + ipwho.is）、CVE 查询（MITRE）和证书透明度（crt.sh），集中放在快速工具下的新 OSINT 查询组中。"}
   ],
   "ru": [
+    {"v":"9.532","date":"2026-12-05","t":"Новые OSINT-инструменты: маршрутизация ASN и BGP через RIPEstat и поиск компаний/LEI через GLEIF, а также обогащение CVE данными NVD/CISA KEV. В карточке Overpass теперь 20 шаблонов и экспорт CSV/GeoJSON."},
     {"v":"9.531","date":"2026-12-05","t":"Сеть и домен: все карточки инструментов теперь стоят рядом в две колонки, а декодер OSINT Timestamp перенесён в полноширинную строку внизу вкладки."},
-    {"v":"9.530","date":"2026-12-05","t":"Новые OSINT-инструменты без ключей: IP-разведка (Shodan InternetDB + ipwho.is), поиск CVE (MITRE) и прозрачность сертификатов (crt.sh) — собраны в новой группе OSINT-запросы в разделе быстрых инструментов."},
-    {"v":"9.529","date":"2026-12-05","t":"Подсказки верхнего меню теперь отображаются в фиксированном непрозрачном слое поверх всего и остаются в пределах экрана. RegEx / Filter и Unix Timestamp сворачиваются независимо, а старые закрепления и наборы вкладок сохраняются."}
+    {"v":"9.530","date":"2026-12-05","t":"Новые OSINT-инструменты без ключей: IP-разведка (Shodan InternetDB + ipwho.is), поиск CVE (MITRE) и прозрачность сертификатов (crt.sh) — собраны в новой группе OSINT-запросы в разделе быстрых инструментов."}
   ]
 };
