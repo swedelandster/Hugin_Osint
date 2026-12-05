@@ -376,6 +376,27 @@ function stripBlocks(html) {
   else pass('Documentation button opens the panel without starting an update check');
 })();
 
+/* 12. Global Hack Map lite: ransomware map + KEV + CVE/EPSS + malicious packages. */
+(function threatMap() {
+  if ((app.split('id="od-threatmap-card"').length - 1) !== 1) fail('threat map card missing or duplicated');
+  else pass('threat map card present');
+
+  const surface = ['function odThreatMapRun', 'function odThreatMapClear', 'window.odThreatMapRun', 'window.odThreatMapClear', 'TM_CENTROIDS'];
+  const missing = surface.filter((n) => app.indexOf(n) < 0);
+  if (missing.length) fail('threat map handlers missing: ' + missing.join(', '));
+  else pass('threat map handlers present');
+
+  const endpoints = ['https://raw.githubusercontent.com/aboutcode-org/aboutcode-mirror-kev/', 'https://ransom.privtools.eu/assets/recent.json', 'https://api.first.org/data/v1/epss', 'https://api.github.com/advisories'];
+  const missingEndpoints = endpoints.filter((n) => app.indexOf(n) < 0);
+  if (missingEndpoints.length) fail('threat map endpoints missing: ' + missingEndpoints.join(', '));
+  else pass('threat map endpoints wired');
+
+  const keys = ['tm-heading', 'tm-hint', 'tm-window', 'tm-window-7', 'tm-window-30', 'tm-window-90', 'tm-btn', 'tm-clear', 'tm-loading', 'tm-done', 'tm-partial', 'tm-ransom', 'tm-days', 'tm-countries', 'tm-groups', 'tm-map', 'tm-total', 'tm-new', 'tm-ransom-use', 'tm-cve', 'tm-packages', 'tm-unknown-country'];
+  const badKeys = keys.filter((k) => (app.split('"' + k + '":').length - 1) !== LANGS.length);
+  if (badKeys.length) fail('threat map translations not in all 6 languages: ' + badKeys.join(', '));
+  else pass('threat map translations present in all 6 languages');
+})();
+
 console.log('');
 if (failures) { console.error(failures + ' static check(s) failed'); process.exit(1); }
 console.log('all static checks passed');

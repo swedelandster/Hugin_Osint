@@ -665,6 +665,17 @@ const pass = (m) => console.log('ok    ' + m);
     if (!osintOk) fail('new OSINT tools did not render canned results: ' + JSON.stringify(osint).slice(0, 600));
     else pass('new OSINT tools: group reachable, cards visible, canned results rendered');
 
+    /* 5d-2. Threat map (lite): ransomware map, KEV, CVE/EPSS and malicious packages. */
+    const tmOk = osint.tm
+      && osint.tm.indexOf('Ransomware-krav') >= 0 && osint.tm.indexOf('US 1') >= 0 && osint.tm.indexOf('DE 1') >= 0
+      && osint.tm.indexOf('Old Victim') < 0
+      && osint.tm.indexOf('CISA KEV (2026.12.04)') >= 0 && osint.tm.indexOf('CVE-2026-0001') >= 0
+      && osint.tm.indexOf('CVSS 9.8') >= 0 && osint.tm.indexOf('EPSS 42.0%') >= 0
+      && osint.tm.indexOf('GHSA-test-0000') >= 0 && osint.tm.indexOf('Malicious package test') >= 0
+      && osint.tmMarkers > 0;
+    if (!tmOk) fail('threat map did not render canned results: ' + JSON.stringify({ tm: (osint.tm || '').slice(0, 500), markers: osint.tmMarkers }));
+    else pass('threat map: ransomware countries on map, KEV, CVE/EPSS and malicious packages');
+
     /* 5e. Overpass card: templates, CSV and GeoJSON export. */
     const overpass = await page.evaluate(() => {
       const select = document.getElementById('gt-overpass-tpl');
