@@ -357,6 +357,18 @@ function stripBlocks(html) {
   else fail('Engine category button colour states missing');
 })();
 
+/* 11. Guide buttons open the embedded quickguide instead of missing files. */
+(function guideButtons() {
+  const missing = ['HUGIN_Python_Installation.html', 'HUGIN_Quickguide_Server.html'].filter((n) => app.indexOf(n) >= 0);
+  if (missing.length) fail('links to missing guide files: ' + missing.join(', '));
+  else pass('no links to missing guide files');
+
+  const surface = ["odOpenServerGuide('python')", 'onclick="odOpenServerGuide()"', 'id="od-py-start"'];
+  const absent = surface.filter((n) => app.indexOf(n) < 0);
+  if (absent.length) fail('embedded guide entry points missing: ' + absent.join(', '));
+  else pass('footer/doc guide buttons open the embedded quickguide');
+})();
+
 console.log('');
 if (failures) { console.error(failures + ' static check(s) failed'); process.exit(1); }
 console.log('all static checks passed');

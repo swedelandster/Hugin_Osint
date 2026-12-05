@@ -12651,8 +12651,8 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <!-- v9.166: udskriv hele dokumentationen uden grafik -->
  <button type="button" id="od-doc-print" class="transparent-control" onclick="odDocPrint()" aria-label="Udskriv" title="Udskriv hele dokumentationen i et let læseligt format" style="margin:10px 0 2px 6px;"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M6 17H4v-6h16v6h-2M7 14h10v7H7z"/></svg></button>
  <button type="button" id="od-doc-guide" class="transparent-control" onclick="odOpenServerGuide()" data-key-title="doc-guide-title" title="Åbn serveropsætning / quickguide" style="margin:10px 0 2px 6px;"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg> <span data-key="doc-guide">Server opsætning</span></button>
- <a href="HUGIN_Quickguide_Server.html" target="_blank" rel="noopener" class="transparent-control" data-key-title="doc-guide-open-title" title="Åbn quickguide-filen direkte" style="margin:10px 0 2px 6px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;">↗ <span data-key="doc-guide-file">Quickguide-fil</span></a>
- <a href="HUGIN_Python_Installation.html" target="_blank" rel="noopener" class="transparent-control" data-key-title="doc-py-title" title="Åbn Python-installationsguide" style="margin:10px 0 2px 6px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;"> <span data-key="doc-py-file">Python-installation</span></a>
+ <button type="button" class="transparent-control" onclick="odOpenServerGuide()" data-key-title="doc-guide-open-title" title="Åbn quickguide-filen direkte" style="margin:10px 0 2px 6px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;">↗ <span data-key="doc-guide-file">Quickguide-fil</span></button>
+ <button type="button" class="transparent-control" onclick="odOpenServerGuide('python')" data-key-title="doc-py-title" title="Åbn Python-installationsguide" style="margin:10px 0 2px 6px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;"> <span data-key="doc-py-file">Python-installation</span></button>
  <div class="od-doc-layout">
  <nav id="od-doc-nav" class="od-doc-nav"></nav>
  <div id="od-doc-panel"></div>
@@ -12751,7 +12751,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <footer class="site-footer">
  <div class="footer-content">
  <nav class="footer-nav" aria-label="Footer">
- <a href="HUGIN_Python_Installation.html" target="_blank" rel="noopener" class="footer-nav-btn" style="text-decoration:none;"> <span data-key="doc-py-file">Python-installation</span></a>
+ <button type="button" class="footer-nav-btn" onclick="odOpenServerGuide('python')"> <span data-key="doc-py-file">Python-installation</span></button>
  <button type="button" class="footer-nav-btn" onclick="odOpenServerGuide()"> <span data-key="doc-guide">Server opsætning</span></button>
  <button type="button" class="footer-nav-btn" onclick="aabnOmModal()">ℹ <span data-key="footer-om">Dokumentation</span> <span id="od-foot-ver"></span></button>
  </nav>
@@ -20195,20 +20195,26 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
             try { var el = document.getElementById('languageSelect'); if (el && el.value) lg = el.value; } catch(e) {}
             if (b) b.title = OD_GUIDE_TIP[lg] || OD_GUIDE_TIP.da || '';
         }
-        function odOpenServerGuide(){
+        function odOpenServerGuide(anchor){
             var lg = 'da';
             try { var el = document.getElementById('languageSelect'); if (el && el.value) lg = el.value; } catch(e) {}
             var html = (typeof OD_SERVER_GUIDE_HTML === 'string') ? OD_SERVER_GUIDE_HTML : '';
             /* v9.354: guiden har sprogpladsholder - den blev foer aldrig udfyldt */
             html = html.replace(/__LANG__/g, lg);
             if (!html) { if (typeof odToast === 'function') odToast('Quickguide ikke tilgængelig', 'err'); return; }
+            /* Python-knappen aabner samme guide, men scroller til Python-installationen */
+            var guideHash = '';
+            if (anchor === 'python') {
+                html = html.replace(/<h3>([^<]*Python[^<]*)<\/h3>/i, '<h3 id="od-py-start">$1</h3>');
+                if (html.indexOf('id="od-py-start"') >= 0) guideHash = '#od-py-start';
+            }
             function openTab(){
                 var w = null;
                 try { w = window.open('', '_blank'); } catch(e) {}
                 if (!w) return false;
                 try {
                     var u = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
-                    w.location.href = u;
+                    w.location.href = u + guideHash;
                     setTimeout(function(){ try { URL.revokeObjectURL(u); } catch(e){} }, 120000);
                 } catch(e) { try { w.document.open(); w.document.write(html); w.document.close(); } catch(e2){} }
                 return true;
@@ -20258,6 +20264,10 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
             document.getElementById('od-guide-newtab').textContent = t.n;
             document.getElementById('od-guide-close').textContent = t.c;
             document.getElementById('od-guide-frame').srcdoc = html;
+            if (guideHash) {
+                var gf = document.getElementById('od-guide-frame');
+                gf.onload = function(){ try { var el2 = gf.contentDocument.getElementById('od-py-start'); if (el2) el2.scrollIntoView(); } catch(e){} };
+            }
             ov.style.display = 'flex';
         }
         const OD_GUIDE_TIP = {"da": "Åbn guiden til Windows, macOS og Linux i en ny fane", "en": "Open the Windows, macOS and Linux guide in a new tab", "de": "Anleitung für Windows, macOS und Linux in neuem Tab öffnen", "es": "Abrir la guía de Windows, macOS y Linux en una pestaña nueva", "zh": "在新标签页中打开 Windows、macOS 和 Linux 指南", "ru": "Открыть руководство для Windows, macOS и Linux в новой вкладке"};
