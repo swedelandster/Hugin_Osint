@@ -645,6 +645,7 @@ const pass = (m) => console.log('ok    ' + m);
         else if (url.indexOf('api.first.org') >= 0) body = { data: [{ cve: 'CVE-2020-0001', epss: '0.42', percentile: '0.9' }] };
         else if (url.indexOf('api.github.com/advisories') >= 0) body = [{ ghsa_id: 'GHSA-test-0000', summary: 'Malicious package test', severity: 'critical', published_at: '2026-12-01T00:00:00Z' }];
         else if (url.indexOf('api.osv.dev') >= 0) body = { vulns: [{ id: 'GHSA-test-0001', aliases: ['CVE-2020-0001'], summary: 'Canned OSV vuln', database_specific: { severity: 'HIGH' }, affected: [{ ranges: [{ events: [{ introduced: '0' }, { fixed: '1.2.3' }] }] }], references: [{ url: 'https://example.test/osv' }], modified: '2026-01-01T00:00:00Z' }] };
+        else if (url.indexOf('rdap.org') >= 0) body = { ldhName: 'EXAMPLE.COM', status: ['active'], events: [{ eventAction: 'registration', eventDate: '1995-08-14T04:00:00Z' }, { eventAction: 'expiration', eventDate: '2027-08-13T04:00:00Z' }, { eventAction: 'last changed', eventDate: '2026-08-14T07:01:38Z' }], nameservers: [{ ldhName: 'A.IANA-SERVERS.NET' }, { ldhName: 'B.IANA-SERVERS.NET' }], secureDNS: { delegationSigned: true }, entities: [{ roles: ['registrar'], vcardArray: ['vcard', [['fn', {}, 'text', 'Example Registrar']]] }] };
         return { ok: true, status: 200, json: async () => body };
       };
       document.getElementById('od-ipintel-input').value = '8.8.8.8';
@@ -653,12 +654,19 @@ const pass = (m) => console.log('ok    ' + m);
       document.getElementById('od-asn-input').value = '8.8.8.8';
       document.getElementById('od-lei-input').value = 'Apple Inc.';
       document.getElementById('od-osv-input').value = 'npm:lodash@4.17.20';
+      document.getElementById('od-rdap-input').value = 'example.com';
       await window.odIpIntel();
       await window.odCveLookup();
       await window.odCtSubdomains();
       await window.odAsnLookup();
       await window.odLeiLookup();
       await window.odOsvLookup();
+      await window.odRdapLookup();
+      await window.odThreatMapRun();
+      document.getElementById('od-threatmap-sector').value = 'Technology';
+      await window.odThreatMapRun();
+      const tmSector = document.getElementById('od-threatmap-out').textContent;
+      document.getElementById('od-threatmap-sector').value = '';
       await window.odThreatMapRun();
       window.odFetch = realFetch;
       return {
@@ -671,6 +679,8 @@ const pass = (m) => console.log('ok    ' + m);
         asn: document.getElementById('od-asn-out').textContent,
         lei: document.getElementById('od-lei-out').textContent,
         osv: document.getElementById('od-osv-out').textContent,
+        rdap: document.getElementById('od-rdap-out').textContent,
+        tmSector,
         tm: document.getElementById('od-threatmap-out').textContent,
         tmMarkers: document.querySelectorAll('#od-threatmap-map .leaflet-interactive').length
       };
@@ -691,20 +701,45 @@ const pass = (m) => console.log('ok    ' + m);
       const btn = row ? row.querySelector('.od-case-send-btn') : null;
       const hasGraph = !!(row && row.querySelector('.od-case-graph-btn'));
       const hasCopy = !!(row && row.querySelector('.od-case-copy-btn'));
+      const files = [];
+      const realDl = window.gtDownload;
+      window.gtDownload = (name, content, mime) => files.push({ name, content, mime });
       const total = document.querySelectorAll('.od-case-send-btn').length;
       const KEY = 'hugin_case_management_v1', ACT = 'od-case-active';
       const prev = localStorage.getItem(KEY), prevAct = localStorage.getItem(ACT);
       const count = () => ((JSON.parse(localStorage.getItem(KEY) || '{}').cases) || []).reduce((a, c) => a + ((c.findings || []).length), 0);
       const before = count();
       if (btn) btn.click();
+      const csvBtn = row ? row.querySelector('.od-case-csv-btn') : null;
+      const jsonBtn = row ? row.querySelector('.od-case-json-btn') : null;
+      if (csvBtn) csvBtn.click();
+      if (jsonBtn) jsonBtn.click();
+      window.gtDownload = realDl;
       await sleep(1500);
       const after = count();
       if (prev === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, prev);
       if (prevAct === null) localStorage.removeItem(ACT); else localStorage.setItem(ACT, prevAct);
-      return { hasBtn: !!btn, hasGraph, hasCopy, total, before, after, text: pre ? pre.textContent.slice(0, 60) : '' };
+      return { hasBtn: !!btn, hasGraph, hasCopy, total, before, after, files: files.map((f) => ({ name: f.name, mime: f.mime, head: f.content.slice(0, 90) })), text: pre ? pre.textContent.slice(0, 60) : '' };
     });
-    if (!sendCase.hasBtn || !sendCase.hasGraph || !sendCase.hasCopy || sendCase.total < 20 || !(sendCase.after > sendCase.before)) fail('generic send-to-case failed: ' + JSON.stringify(sendCase));
-    else pass('generic send-to-case button on tool outputs (' + sendCase.total + ' outputs)');
+    const expOk = sendCase.files && sendCase.files.length === 2 && /\.csv$/.test(sendCase.files[0].name) && sendCase.files[0].head.indexOf('line') === 0 && /\.json$/.test(sendCase.files[1].name) && sendCase.files[1].head.indexOf('"tool"') >= 0;
+    if (!sendCase.hasBtn || !sendCase.hasGraph || !sendCase.hasCopy || !expOk || sendCase.total < 20 || !(sendCase.after > sendCase.before)) fail('generic send-to-case failed: ' + JSON.stringify(sendCase));
+    else pass('generic action row on tool outputs: case, graph, copy, CSV and JSON (' + sendCase.total + ' outputs)');
+
+    /* 5d-1b. Batch send every filled output to the active case. */
+    const batchSend = await page.evaluate(async () => {
+      const KEY = 'hugin_case_management_v1', ACT = 'od-case-active';
+      const prev = localStorage.getItem(KEY), prevAct = localStorage.getItem(ACT);
+      const count = () => ((JSON.parse(localStorage.getItem(KEY) || '{}').cases) || []).reduce((a, c) => a + ((c.findings || []).length), 0);
+      const before = count();
+      const fn = typeof window.huginCaseSendAll === 'function';
+      const sent = fn ? window.huginCaseSendAll() : 0;
+      const after = count();
+      if (prev === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, prev);
+      if (prevAct === null) localStorage.removeItem(ACT); else localStorage.setItem(ACT, prevAct);
+      return { fn, sent, before, after };
+    });
+    if (!batchSend.fn || batchSend.sent < 2 || batchSend.after < batchSend.before + batchSend.sent) fail('batch send-all failed: ' + JSON.stringify(batchSend));
+    else pass('batch send-all adds every filled output to the case (' + batchSend.sent + ')');
     if (!osintOk) fail('new OSINT tools did not render canned results: ' + JSON.stringify(osint).slice(0, 600));
     else pass('new OSINT tools: group reachable, cards visible, canned results rendered');
 
@@ -714,6 +749,13 @@ const pass = (m) => console.log('ok    ' + m);
       && osint.osv.indexOf('HIGH') >= 0 && osint.osv.indexOf('https://example.test/osv') >= 0;
     if (!osvOk) fail('OSV lookup failed: ' + JSON.stringify((osint.osv || '').slice(0, 300)));
     else pass('OSV package lookup: vulns, aliases, severity, fixed version and references');
+    const rdapOk = osint.rdap && osint.rdap.indexOf('Domain: EXAMPLE.COM') >= 0 && osint.rdap.indexOf('Registrar: Example Registrar') >= 0
+      && osint.rdap.indexOf('Registered: 1995-08-14') >= 0 && osint.rdap.indexOf('Expires: 2027-08-13') >= 0
+      && osint.rdap.indexOf('Nameservers (2)') >= 0 && osint.rdap.indexOf('DNSSEC: signed') >= 0;
+    if (!rdapOk) fail('RDAP lookup failed: ' + JSON.stringify((osint.rdap || '').slice(0, 300)));
+    else pass('RDAP lookup: domain, registrar, dates, nameservers and DNSSEC');
+    if (osint.tmSector.indexOf('US 1') < 0 || osint.tmSector.indexOf('DE 1') >= 0) fail('threat map sector filter failed: ' + (osint.tmSector || '').slice(0, 300));
+    else pass('threat map sector filter narrows the list');
     if (osint.cve.indexOf('EPSS: 42.0%') < 0) fail('CVE card missing EPSS enrichment');
     else pass('CVE card shows EPSS probability');
 
