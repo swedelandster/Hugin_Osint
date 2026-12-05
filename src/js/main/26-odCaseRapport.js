@@ -375,33 +375,33 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.545","date":"2026-12-05","t":"Nyt: handlingsrække på alle værktøjsresultater med 'Til sag', 'Til graf' og 'Kopiér'; nyt OSV-værktøj til pakke-sårbarheder (npm, PyPI, Go, Maven, NuGet m.fl.); CVE-kortet beriges nu med EPSS-sandsynlighed og CISA KEV via CIRCL."},
     {"v":"9.544","date":"2026-12-05","t":"Generisk 'Til sag'-knap på alle værktøjsresultater: 28 output-felter (IP, CVE, CT, ASN, LEI, trusselskort, Geo, DNS, Overpass, IOC, timestamp m.fl.) kan nu sendes direkte til den aktive sag med ét klik – knappen tilføjes automatisk, også til fremtidige værktøjer."},
-    {"v":"9.543","date":"2026-12-05","t":"Ensartet navngivning af OSINT-værktøjerne: Certificate Transparency og IP Intelligence hedder nu det samme i alle 6 sprog, mens den lokale forklaringstekst under hvert værktøj fortsat er oversat."},
-    {"v":"9.542","date":"2026-12-05","t":"IP Intelligence, ASN & BGP-routing og Certificate Transparency er flyttet fra OSINT-opslag til Netværk & domæne-fanen, hvor de hører tematisk hjemme. CVE-opslag, LEI og Global Hack Map – lite bliver i OSINT-opslag."}
+    {"v":"9.543","date":"2026-12-05","t":"Ensartet navngivning af OSINT-værktøjerne: Certificate Transparency og IP Intelligence hedder nu det samme i alle 6 sprog, mens den lokale forklaringstekst under hvert værktøj fortsat er oversat."}
   ],
   "en": [
+    {"v":"9.545","date":"2026-12-05","t":"New: an action row on every tool result with 'To case', 'To graph' and 'Copy'; a new OSV tool for package vulnerabilities (npm, PyPI, Go, Maven, NuGet and more); the CVE card is now enriched with EPSS probability and CISA KEV via CIRCL."},
     {"v":"9.544","date":"2026-12-05","t":"Generic 'To case' button on every tool result: 28 output fields (IP, CVE, CT, ASN, LEI, threat map, Geo, DNS, Overpass, IOC, timestamp and more) can now be sent straight to the active case in one click – the button is added automatically, including for future tools."},
-    {"v":"9.543","date":"2026-12-05","t":"Consistent naming for the OSINT tools: Certificate Transparency and IP Intelligence now use the same name in all 6 languages, while the local explanatory text under each tool stays translated."},
-    {"v":"9.542","date":"2026-12-05","t":"IP Intelligence, ASN & BGP routing and Certificate Transparency moved from OSINT lookups to the Network & domain tab, where they belong thematically. CVE lookup, LEI and Global Hack Map – lite stay in OSINT lookups."}
+    {"v":"9.543","date":"2026-12-05","t":"Consistent naming for the OSINT tools: Certificate Transparency and IP Intelligence now use the same name in all 6 languages, while the local explanatory text under each tool stays translated."}
   ],
   "de": [
+    {"v":"9.545","date":"2026-12-05","t":"Neu: Aktionszeile bei allen Werkzeugergebnissen mit „Zum Fall“, „Zum Graph“ und „Kopieren“; neues OSV-Werkzeug für Paket-Schwachstellen (npm, PyPI, Go, Maven, NuGet u. a.); die CVE-Karte wird jetzt mit EPSS-Wahrscheinlichkeit und CISA KEV über CIRCL angereichert."},
     {"v":"9.544","date":"2026-12-05","t":"Generische Schaltfläche „Zum Fall“ bei allen Werkzeugergebnissen: 28 Ausgabefelder (IP, CVE, CT, ASN, LEI, Bedrohungskarte, Geo, DNS, Overpass, IOC, Zeitstempel u. a.) lassen sich jetzt mit einem Klick direkt an den aktiven Fall senden – die Schaltfläche wird automatisch ergänzt, auch bei künftigen Werkzeugen."},
-    {"v":"9.543","date":"2026-12-05","t":"Einheitliche Benennung der OSINT-Werkzeuge: Certificate Transparency und IP Intelligence heißen jetzt in allen 6 Sprachen gleich, während der erklärende Text unter jedem Werkzeug weiterhin übersetzt wird."},
-    {"v":"9.542","date":"2026-12-05","t":"IP Intelligence, ASN- & BGP-Routing und Certificate Transparency wurden von OSINT-Abfragen in den Tab Netzwerk & Domain verschoben, wo sie thematisch hingehören. CVE-Abfrage, LEI und Global Hack Map – lite bleiben bei OSINT-Abfragen."}
+    {"v":"9.543","date":"2026-12-05","t":"Einheitliche Benennung der OSINT-Werkzeuge: Certificate Transparency und IP Intelligence heißen jetzt in allen 6 Sprachen gleich, während der erklärende Text unter jedem Werkzeug weiterhin übersetzt wird."}
   ],
   "es": [
+    {"v":"9.545","date":"2026-12-05","t":"Nuevo: fila de acciones en todos los resultados con «Al caso», «Al grafo» y «Copiar»; nueva herramienta OSV para vulnerabilidades de paquetes (npm, PyPI, Go, Maven, NuGet y más); la tarjeta CVE se enriquece con probabilidad EPSS y CISA KEV vía CIRCL."},
     {"v":"9.544","date":"2026-12-05","t":"Botón genérico «Al caso» en todos los resultados de herramientas: 28 campos de salida (IP, CVE, CT, ASN, LEI, mapa de amenazas, Geo, DNS, Overpass, IOC, marca de tiempo y más) se pueden enviar ahora al caso activo con un clic – el botón se añade automáticamente, también para futuras herramientas."},
-    {"v":"9.543","date":"2026-12-05","t":"Nomenclatura coherente de las herramientas OSINT: Certificate Transparency e IP Intelligence usan ahora el mismo nombre en los 6 idiomas, mientras que el texto explicativo bajo cada herramienta sigue traducido."},
-    {"v":"9.542","date":"2026-12-05","t":"IP Intelligence, enrutamiento ASN y BGP y Certificate Transparency se han movido de búsquedas OSINT a la pestaña Red y dominio, donde encajan temáticamente. La búsqueda de CVE, LEI y Global Hack Map – lite permanecen en búsquedas OSINT."}
+    {"v":"9.543","date":"2026-12-05","t":"Nomenclatura coherente de las herramientas OSINT: Certificate Transparency e IP Intelligence usan ahora el mismo nombre en los 6 idiomas, mientras que el texto explicativo bajo cada herramienta sigue traducido."}
   ],
   "zh": [
+    {"v":"9.545","date":"2026-12-05","t":"新增：所有工具结果的操作行，含“保存到案件”“加入关系图”和“复制”；新的 OSV 工具用于软件包漏洞（npm、PyPI、Go、Maven、NuGet 等）；CVE 卡片现在通过 CIRCL 补充 EPSS 概率与 CISA KEV。"},
     {"v":"9.544","date":"2026-12-05","t":"所有工具结果新增通用“保存到案件”按钮：28 个输出字段（IP、CVE、CT、ASN、LEI、威胁地图、Geo、DNS、Overpass、IOC、时间戳等）现在可一键发送到当前案件——按钮会自动添加，未来工具也同样适用。"},
-    {"v":"9.543","date":"2026-12-05","t":"OSINT 工具命名统一：Certificate Transparency 与 IP Intelligence 在 6 种语言中使用相同名称，而每个工具下方的说明文字仍保持本地化翻译。"},
-    {"v":"9.542","date":"2026-12-05","t":"IP Intelligence、ASN 与 BGP 路由以及 Certificate Transparency 已从 OSINT 查询移至“网络与域名”标签页，更符合其主题。CVE 查询、LEI 和 Global Hack Map – lite 仍留在 OSINT 查询。"}
+    {"v":"9.543","date":"2026-12-05","t":"OSINT 工具命名统一：Certificate Transparency 与 IP Intelligence 在 6 种语言中使用相同名称，而每个工具下方的说明文字仍保持本地化翻译。"}
   ],
   "ru": [
+    {"v":"9.545","date":"2026-12-05","t":"Новое: строка действий у всех результатов инструментов с кнопками «В дело», «В граф» и «Копировать»; новый инструмент OSV для уязвимостей пакетов (npm, PyPI, Go, Maven, NuGet и др.); карточка CVE теперь обогащается вероятностью EPSS и CISA KEV через CIRCL."},
     {"v":"9.544","date":"2026-12-05","t":"Универсальная кнопка «В дело» для всех результатов инструментов: 28 полей вывода (IP, CVE, CT, ASN, LEI, карта угроз, Geo, DNS, Overpass, IOC, метка времени и др.) теперь одним щелчком отправляются в активное дело — кнопка добавляется автоматически, в том числе для будущих инструментов."},
-    {"v":"9.543","date":"2026-12-05","t":"Единые названия OSINT-инструментов: Certificate Transparency и IP Intelligence теперь одинаково называются на всех 6 языках, а пояснительный текст под инструментом по-прежнему переводится."},
-    {"v":"9.542","date":"2026-12-05","t":"IP Intelligence, маршрутизация ASN и BGP, а также Certificate Transparency перенесены из OSINT-запросов во вкладку «Сеть и домен», где им место по теме. Поиск CVE, LEI и Global Hack Map – lite остаются в OSINT-запросах."}
+    {"v":"9.543","date":"2026-12-05","t":"Единые названия OSINT-инструментов: Certificate Transparency и IP Intelligence теперь одинаково называются на всех 6 языках, а пояснительный текст под инструментом по-прежнему переводится."}
   ]
 };
