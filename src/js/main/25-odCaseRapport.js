@@ -375,33 +375,33 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.534","date":"2026-12-05","t":"38 nye OSINT-presets (665 i alt): virksomhedsregistre (SEC EDGAR, Brønnøysund, KVK, Handelsregister, ICIJ, OpenSecrets, LittleSis, UniCourt, USPTO), host- og trusselsøgning (FOFA, ZoomEye, GreyNoise, AbuseIPDB, Netlas, ANY.RUN), billedverifikation (TinEye, FotoForensics, InVID, PimEyes), arkiver (archive.ph, Memento), Maigret/PhoneInfoga, Tumblr, Flickr, Strava, Crunchbase, HackerOne, FlightAware og Equasis."},
     {"v":"9.533","date":"2026-12-05","t":"46 nye presets (627 i alt): .git-credentials, Docker-configs, Supabase/Vault/Datadog-nøgler, SQLite/MDB/MSG/Parquet, MinIO, TrueNAS, OPNsense, FortiGate, Webmin, iLO/iDRAC, Nextcloud, Mattermost, Wazuh, Prometheus, Modbus/S7/BACnet, Nostr, Keybase m.fl."},
-    {"v":"9.532","date":"2026-12-05","t":"Nye OSINT-værktøjer: ASN & BGP-routing via RIPEstat og LEI/virksomhedsopslag via GLEIF, plus CVE-berigelse fra NVD/CISA KEV. Overpass-kortet har fået 20 skabeloner og eksport til CSV/GeoJSON."},
-    {"v":"9.531","date":"2026-12-05","t":"Netværk & domæne: alle værktøjskort står nu to og to side om side, og OSINT Timestamp-dekoderen er flyttet ned som fuldbredde nederst i fanen."}
+    {"v":"9.532","date":"2026-12-05","t":"Nye OSINT-værktøjer: ASN & BGP-routing via RIPEstat og LEI/virksomhedsopslag via GLEIF, plus CVE-berigelse fra NVD/CISA KEV. Overpass-kortet har fået 20 skabeloner og eksport til CSV/GeoJSON."}
   ],
   "en": [
+    {"v":"9.534","date":"2026-12-05","t":"38 new OSINT presets (665 total): company registers (SEC EDGAR, Brønnøysund, KVK, Handelsregister, ICIJ, OpenSecrets, LittleSis, UniCourt, USPTO), host and threat search (FOFA, ZoomEye, GreyNoise, AbuseIPDB, Netlas, ANY.RUN), image verification (TinEye, FotoForensics, InVID, PimEyes), archives (archive.ph, Memento), Maigret/PhoneInfoga, Tumblr, Flickr, Strava, Crunchbase, HackerOne, FlightAware and Equasis."},
     {"v":"9.533","date":"2026-12-05","t":"46 new presets (627 total): .git-credentials, Docker configs, Supabase/Vault/Datadog keys, SQLite/MDB/MSG/Parquet, MinIO, TrueNAS, OPNsense, FortiGate, Webmin, iLO/iDRAC, Nextcloud, Mattermost, Wazuh, Prometheus, Modbus/S7/BACnet, Nostr, Keybase and more."},
-    {"v":"9.532","date":"2026-12-05","t":"New OSINT tools: ASN & BGP routing via RIPEstat and LEI/company lookup via GLEIF, plus CVE enrichment from NVD/CISA KEV. The Overpass card now has 20 templates and CSV/GeoJSON export."},
-    {"v":"9.531","date":"2026-12-05","t":"Network & domain: all tool cards now sit side by side in two columns, and the OSINT Timestamp decoder has moved to a full-width row at the bottom of the tab."}
+    {"v":"9.532","date":"2026-12-05","t":"New OSINT tools: ASN & BGP routing via RIPEstat and LEI/company lookup via GLEIF, plus CVE enrichment from NVD/CISA KEV. The Overpass card now has 20 templates and CSV/GeoJSON export."}
   ],
   "de": [
+    {"v":"9.534","date":"2026-12-05","t":"38 neue OSINT-Presets (665 insgesamt): Firmenregister (SEC EDGAR, Brønnøysund, KVK, Handelsregister, ICIJ, OpenSecrets, LittleSis, UniCourt, USPTO), Host- und Bedrohungssuche (FOFA, ZoomEye, GreyNoise, AbuseIPDB, Netlas, ANY.RUN), Bildverifikation (TinEye, FotoForensics, InVID, PimEyes), Archive (archive.ph, Memento), Maigret/PhoneInfoga, Tumblr, Flickr, Strava, Crunchbase, HackerOne, FlightAware und Equasis."},
     {"v":"9.533","date":"2026-12-05","t":"46 neue Presets (627 insgesamt): .git-credentials, Docker-Configs, Supabase/Vault/Datadog-Schlüssel, SQLite/MDB/MSG/Parquet, MinIO, TrueNAS, OPNsense, FortiGate, Webmin, iLO/iDRAC, Nextcloud, Mattermost, Wazuh, Prometheus, Modbus/S7/BACnet, Nostr, Keybase u. a."},
-    {"v":"9.532","date":"2026-12-05","t":"Neue OSINT-Werkzeuge: ASN- & BGP-Routing über RIPEstat und LEI/Firmensuche über GLEIF, dazu CVE-Anreicherung aus NVD/CISA KEV. Die Overpass-Karte bietet jetzt 20 Vorlagen und CSV/GeoJSON-Export."},
-    {"v":"9.531","date":"2026-12-05","t":"Netzwerk & Domain: Alle Werkzeugkarten stehen jetzt zweispaltig nebeneinander, und der OSINT-Timestamp-Decoder ist als vollbreite Zeile ganz unten in der Registerkarte."}
+    {"v":"9.532","date":"2026-12-05","t":"Neue OSINT-Werkzeuge: ASN- & BGP-Routing über RIPEstat und LEI/Firmensuche über GLEIF, dazu CVE-Anreicherung aus NVD/CISA KEV. Die Overpass-Karte bietet jetzt 20 Vorlagen und CSV/GeoJSON-Export."}
   ],
   "es": [
+    {"v":"9.534","date":"2026-12-05","t":"38 presets OSINT nuevos (665 en total): registros mercantiles (SEC EDGAR, Brønnøysund, KVK, Handelsregister, ICIJ, OpenSecrets, LittleSis, UniCourt, USPTO), búsqueda de hosts y amenazas (FOFA, ZoomEye, GreyNoise, AbuseIPDB, Netlas, ANY.RUN), verificación de imágenes (TinEye, FotoForensics, InVID, PimEyes), archivos (archive.ph, Memento), Maigret/PhoneInfoga, Tumblr, Flickr, Strava, Crunchbase, HackerOne, FlightAware y Equasis."},
     {"v":"9.533","date":"2026-12-05","t":"46 presets nuevos (627 en total): .git-credentials, configs de Docker, claves de Supabase/Vault/Datadog, SQLite/MDB/MSG/Parquet, MinIO, TrueNAS, OPNsense, FortiGate, Webmin, iLO/iDRAC, Nextcloud, Mattermost, Wazuh, Prometheus, Modbus/S7/BACnet, Nostr, Keybase y más."},
-    {"v":"9.532","date":"2026-12-05","t":"Nuevas herramientas OSINT: enrutamiento ASN y BGP vía RIPEstat y búsqueda de empresas/LEI vía GLEIF, además de enriquecimiento CVE desde NVD/CISA KEV. La tarjeta Overpass ahora tiene 20 plantillas y exportación CSV/GeoJSON."},
-    {"v":"9.531","date":"2026-12-05","t":"Red y dominio: todas las tarjetas de herramientas ahora se muestran en dos columnas, y el decodificador OSINT Timestamp se ha movido a una fila de ancho completo al final de la pestaña."}
+    {"v":"9.532","date":"2026-12-05","t":"Nuevas herramientas OSINT: enrutamiento ASN y BGP vía RIPEstat y búsqueda de empresas/LEI vía GLEIF, además de enriquecimiento CVE desde NVD/CISA KEV. La tarjeta Overpass ahora tiene 20 plantillas y exportación CSV/GeoJSON."}
   ],
   "zh": [
+    {"v":"9.534","date":"2026-12-05","t":"新增 38 个 OSINT 预设（共 665 个）：企业注册（SEC EDGAR、Brønnøysund、KVK、Handelsregister、ICIJ、OpenSecrets、LittleSis、UniCourt、USPTO）、主机与威胁搜索（FOFA、ZoomEye、GreyNoise、AbuseIPDB、Netlas、ANY.RUN）、图像验证（TinEye、FotoForensics、InVID、PimEyes）、存档（archive.ph、Memento）、Maigret/PhoneInfoga、Tumblr、Flickr、Strava、Crunchbase、HackerOne、FlightAware 与 Equasis。"},
     {"v":"9.533","date":"2026-12-05","t":"新增 46 个预设（共 627 个）：.git-credentials、Docker 配置、Supabase/Vault/Datadog 密钥、SQLite/MDB/MSG/Parquet、MinIO、TrueNAS、OPNsense、FortiGate、Webmin、iLO/iDRAC、Nextcloud、Mattermost、Wazuh、Prometheus、Modbus/S7/BACnet、Nostr、Keybase 等。"},
-    {"v":"9.532","date":"2026-12-05","t":"新增 OSINT 工具：通过 RIPEstat 查询 ASN 与 BGP 路由、通过 GLEIF 查询 LEI/企业信息，并补充 NVD/CISA KEV 的 CVE 数据。Overpass 卡片现支持 20 个模板及 CSV/GeoJSON 导出。"},
-    {"v":"9.531","date":"2026-12-05","t":"网络与域名：所有工具卡片现在按两列并排显示，OSINT 时间戳解码器已移至标签页底部的整行位置。"}
+    {"v":"9.532","date":"2026-12-05","t":"新增 OSINT 工具：通过 RIPEstat 查询 ASN 与 BGP 路由、通过 GLEIF 查询 LEI/企业信息，并补充 NVD/CISA KEV 的 CVE 数据。Overpass 卡片现支持 20 个模板及 CSV/GeoJSON 导出。"}
   ],
   "ru": [
+    {"v":"9.534","date":"2026-12-05","t":"38 новых OSINT-пресетов (всего 665): реестры компаний (SEC EDGAR, Brønnøysund, KVK, Handelsregister, ICIJ, OpenSecrets, LittleSis, UniCourt, USPTO), поиск хостов и угроз (FOFA, ZoomEye, GreyNoise, AbuseIPDB, Netlas, ANY.RUN), проверка изображений (TinEye, FotoForensics, InVID, PimEyes), архивы (archive.ph, Memento), Maigret/PhoneInfoga, Tumblr, Flickr, Strava, Crunchbase, HackerOne, FlightAware и Equasis."},
     {"v":"9.533","date":"2026-12-05","t":"46 новых пресетов (всего 627): .git-credentials, конфиги Docker, ключи Supabase/Vault/Datadog, SQLite/MDB/MSG/Parquet, MinIO, TrueNAS, OPNsense, FortiGate, Webmin, iLO/iDRAC, Nextcloud, Mattermost, Wazuh, Prometheus, Modbus/S7/BACnet, Nostr, Keybase и др."},
-    {"v":"9.532","date":"2026-12-05","t":"Новые OSINT-инструменты: маршрутизация ASN и BGP через RIPEstat и поиск компаний/LEI через GLEIF, а также обогащение CVE данными NVD/CISA KEV. В карточке Overpass теперь 20 шаблонов и экспорт CSV/GeoJSON."},
-    {"v":"9.531","date":"2026-12-05","t":"Сеть и домен: все карточки инструментов теперь стоят рядом в две колонки, а декодер OSINT Timestamp перенесён в полноширинную строку внизу вкладки."}
+    {"v":"9.532","date":"2026-12-05","t":"Новые OSINT-инструменты: маршрутизация ASN и BGP через RIPEstat и поиск компаний/LEI через GLEIF, а также обогащение CVE данными NVD/CISA KEV. В карточке Overpass теперь 20 шаблонов и экспорт CSV/GeoJSON."}
   ]
 };
