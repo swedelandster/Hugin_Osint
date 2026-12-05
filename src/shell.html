@@ -1589,6 +1589,7 @@
  <nav class="od-tool-nav" id="od-tool-nav" aria-label="Værktøjsgrupper">
  <button type="button" data-od-tool-group="text" data-soc-key="tgrp-text">Tekst &amp; kodning</button>
  <button type="button" data-od-tool-group="net" data-soc-key="tgrp-net">Netværk &amp; domæne</button>
+ <button type="button" data-od-tool-group="intel" data-key="tgrp-intel">OSINT-opslag</button>
  <button type="button" data-od-tool-group="id" data-soc-key="tgrp-id">Identitet &amp; batch</button>
  <button type="button" data-od-tool-group="local" data-soc-key="tgrp-local">Lokale værktøjer</button>
  <button type="button" id="od-tempmail-btn" onclick="odOpenTempMail()" data-soc-key="tm-btn">Burner email</button>
@@ -1753,7 +1754,7 @@
  </div>
 
  <!-- v9.529: nøglefri in-app OSINT-værktøjer – IP, CVE og certifikat-transparens -->
- <div class="card" id="od-ipintel-card" data-od-tool-group="net">
+ <div class="card" id="od-ipintel-card" data-od-tool-group="intel">
  <h3 data-key="ipintel-heading">IP Intelligence</h3>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="ipintel-hint">Porte, værtsnavne, CPE'er og kendte sårbarheder via Shodan InternetDB samt geo/ASN via ipwho.is – gratis og uden nøgle.</p>
  <div class="form-group">
@@ -1763,7 +1764,7 @@
  <button type="button" class="btn btn-secondary btn-sm" onclick="odIpIntel()" data-key="ipintel-btn">Slå IP op</button>
  <pre id="od-ipintel-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
  </div>
- <div class="card" id="od-cve-card" data-od-tool-group="net">
+ <div class="card" id="od-cve-card" data-od-tool-group="intel">
  <h3 data-key="cve-heading">CVE-opslag</h3>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="cve-hint">Beskrivelse, CVSS-score, CWE og referencer fra MITRE CVE Services – gratis og uden nøgle.</p>
  <div class="form-group">
@@ -1773,7 +1774,7 @@
  <button type="button" class="btn btn-secondary btn-sm" onclick="odCveLookup()" data-key="cve-btn">Slå CVE op</button>
  <pre id="od-cve-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
  </div>
- <div class="card" id="od-ct-card" data-od-tool-group="net">
+ <div class="card" id="od-ct-card" data-od-tool-group="intel">
  <h3 data-key="ct-heading">Certificate Transparency</h3>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="ct-hint">Læser offentlige certifikatlogfiler via crt.sh og viser unikke underdomæner – gratis og uden nøgle.</p>
  <div class="form-group">

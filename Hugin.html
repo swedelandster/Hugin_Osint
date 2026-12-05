@@ -11647,6 +11647,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <nav class="od-tool-nav" id="od-tool-nav" aria-label="Værktøjsgrupper">
  <button type="button" data-od-tool-group="text" data-soc-key="tgrp-text">Tekst &amp; kodning</button>
  <button type="button" data-od-tool-group="net" data-soc-key="tgrp-net">Netværk &amp; domæne</button>
+ <button type="button" data-od-tool-group="intel" data-key="tgrp-intel">OSINT-opslag</button>
  <button type="button" data-od-tool-group="id" data-soc-key="tgrp-id">Identitet &amp; batch</button>
  <button type="button" data-od-tool-group="local" data-soc-key="tgrp-local">Lokale værktøjer</button>
  <button type="button" id="od-tempmail-btn" onclick="odOpenTempMail()" data-soc-key="tm-btn">Burner email</button>
@@ -11811,7 +11812,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  </div>
 
  <!-- v9.529: nøglefri in-app OSINT-værktøjer – IP, CVE og certifikat-transparens -->
- <div class="card" id="od-ipintel-card" data-od-tool-group="net">
+ <div class="card" id="od-ipintel-card" data-od-tool-group="intel">
  <h3 data-key="ipintel-heading">IP Intelligence</h3>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="ipintel-hint">Porte, værtsnavne, CPE'er og kendte sårbarheder via Shodan InternetDB samt geo/ASN via ipwho.is – gratis og uden nøgle.</p>
  <div class="form-group">
@@ -11821,7 +11822,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <button type="button" class="btn btn-secondary btn-sm" onclick="odIpIntel()" data-key="ipintel-btn">Slå IP op</button>
  <pre id="od-ipintel-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
  </div>
- <div class="card" id="od-cve-card" data-od-tool-group="net">
+ <div class="card" id="od-cve-card" data-od-tool-group="intel">
  <h3 data-key="cve-heading">CVE-opslag</h3>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="cve-hint">Beskrivelse, CVSS-score, CWE og referencer fra MITRE CVE Services – gratis og uden nøgle.</p>
  <div class="form-group">
@@ -11831,7 +11832,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <button type="button" class="btn btn-secondary btn-sm" onclick="odCveLookup()" data-key="cve-btn">Slå CVE op</button>
  <pre id="od-cve-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
  </div>
- <div class="card" id="od-ct-card" data-od-tool-group="net">
+ <div class="card" id="od-ct-card" data-od-tool-group="intel">
  <h3 data-key="ct-heading">Certificate Transparency</h3>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="ct-hint">Læser offentlige certifikatlogfiler via crt.sh og viser unikke underdomæner – gratis og uden nøgle.</p>
  <div class="form-group">
@@ -23464,6 +23465,7 @@ function odMD5(str) {
                 "url-heading": "URL-analyse",
                 "url-label": "URL der skal analyseres",
                 "analyze-button": "Analyser URL",
+                "tgrp-intel": "OSINT-opslag",
                 "tool-need-input": "Indtast en værdi først.",
                 "tool-bad-input": "Inputtet ser ikke gyldigt ud til dette værktøj.",
                 "tool-loading": "Slår op…",
@@ -23736,6 +23738,7 @@ function odMD5(str) {
                 "url-heading": "URL Analyzer",
                 "url-label": "URL to analyze",
                 "analyze-button": "Analyze URL",
+                "tgrp-intel": "OSINT lookups",
                 "tool-need-input": "Enter a value first.",
                 "tool-bad-input": "The input does not look valid for this tool.",
                 "tool-loading": "Looking up…",
@@ -24008,6 +24011,7 @@ function odMD5(str) {
                 "url-heading": "URL-Analyse",
                 "url-label": "Zu analysierende URL",
                 "analyze-button": "URL analysieren",
+                "tgrp-intel": "OSINT-Abfragen",
                 "tool-need-input": "Geben Sie zuerst einen Wert ein.",
                 "tool-bad-input": "Die Eingabe scheint für dieses Werkzeug ungültig zu sein.",
                 "tool-loading": "Abfrage läuft…",
@@ -24280,6 +24284,7 @@ function odMD5(str) {
                 "url-heading": "Analizador de URL",
                 "url-label": "URL para analizar",
                 "analyze-button": "Analizar URL",
+                "tgrp-intel": "Consultas OSINT",
                 "tool-need-input": "Introduce un valor primero.",
                 "tool-bad-input": "La entrada no parece válida para esta herramienta.",
                 "tool-loading": "Consultando…",
@@ -24552,6 +24557,7 @@ function odMD5(str) {
                 "url-heading": "URL 分析器",
                 "url-label": "要分析的 URL",
                 "analyze-button": "分析 URL",
+                "tgrp-intel": "OSINT 查询",
                 "tool-need-input": "请先输入一个值。",
                 "tool-bad-input": "该输入对此工具似乎无效。",
                 "tool-loading": "正在查询…",
@@ -24825,6 +24831,7 @@ function odMD5(str) {
                 "url-heading": "Анализатор URL",
                 "url-label": "URL для анализа",
                 "analyze-button": "Анализировать URL",
+                "tgrp-intel": "OSINT-запросы",
                 "tool-need-input": "Сначала введите значение.",
                 "tool-bad-input": "Ввод не выглядит корректным для этого инструмента.",
                 "tool-loading": "Идёт запрос…",
