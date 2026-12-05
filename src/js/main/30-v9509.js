@@ -361,6 +361,9 @@ window.OD_ENGINE_HEALTH = {};
       [cardOf('rep-target'), netGrid],
       [cardOf('dns-input'), netGrid],
       [cardOf('url-analyzer-input'), netGrid],
+      [document.getElementById('od-ipintel-card'), netGrid],
+      [document.getElementById('od-ct-card'), netGrid],
+      [document.getElementById('od-asn-card'), netGrid],
       [document.getElementById('od-soc-card'), idGrid],
       [cardOf('od-eml-card'), idGrid]
     ];
