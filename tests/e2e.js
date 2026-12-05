@@ -559,6 +559,8 @@ const pass = (m) => console.log('ok    ' + m);
     else if (!indep.skip) pass('Quick Tools: RegEx / Filter and Unix Timestamp fold independently');
 
     /* 5f. Top-menu tooltip portal: opaque, on top, clamped, native tip hidden (v9.529). */
+    await page.evaluate(() => { window.scrollTo(0, 0); });
+    await page.waitForTimeout(400);
     await page.evaluate(() => {
       document.querySelector('#om-open-btn').dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
     });
