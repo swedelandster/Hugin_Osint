@@ -461,9 +461,179 @@
     } catch (e) { setOut('od-lei-out', errText(e)); }
   }
 
+
+  /* ---------- Global Hack Map lite: ransomware + CISA KEV + kritiske CVE'er/EPSS + skadelige pakker ---------- */
+  var TM_CENTROIDS = {"AW":[12.5,-69.97],"AF":[33,65],"AO":[-12.5,18.5],"AI":[18.25,-63.17],"AX":[60.12,19.9],"AL":[41,20],"AD":[42.5,1.5],"AE":[24,54],"AR":[-34,-64],"AM":[40,45],"AS":[-14.33,-170],"TF":[-49.25,69.17],"AG":[17.05,-61.8],"AU":[-27,133],"AT":[47.33,13.33],"AZ":[40.5,47.5],"BI":[-3.5,30],"BE":[50.83,4],"BJ":[9.5,2.25],"BF":[13,-2],"BD":[24,90],"BG":[43,25],"BH":[26,50.55],"BS":[24.25,-76],"BA":[44,18],"BL":[18.5,-63.42],"SH":[-15.95,-5.72],"BY":[53,28],"BZ":[17.25,-88.75],"BM":[32.33,-64.75],"BO":[-17,-65],"BQ":[12.18,-68.25],"BR":[-10,-55],"BB":[13.17,-59.53],"BN":[4.5,114.67],"BT":[27.5,90.5],"BV":[-54.43,3.4],"BW":[-22,24],"CF":[7,21],"CA":[60,-95],"CC":[-12.5,96.83],"CH":[47,8],"CL":[-30,-71],"CN":[35,105],"CI":[8,-5],"CM":[6,12],"CD":[0,25],"CG":[-1,15],"CK":[-21.23,-159.77],"CO":[4,-72],"KM":[-12.17,44.25],"CV":[16,-24],"CR":[10,-84],"CU":[21.5,-80],"CW":[12.12,-68.93],"CX":[-10.5,105.67],"KY":[19.5,-80.5],"CY":[35,33],"CZ":[49.75,15.5],"DE":[51,9],"DJ":[11.5,43],"DM":[15.42,-61.33],"DK":[56,10],"DO":[19,-70.67],"DZ":[28,3],"EC":[-2,-77.5],"EG":[27,30],"ER":[15,39],"EH":[24.5,-13],"ES":[40,-4],"EE":[59,26],"ET":[8,38],"FI":[64,26],"FJ":[-18,175],"FK":[-51.75,-59],"FR":[46,2],"FO":[62,-7],"FM":[6.92,158.25],"GA":[-1,11.75],"GB":[54,-2],"GE":[42,43.5],"GG":[49.47,-2.58],"GH":[8,-2],"GI":[36.13,-5.35],"GN":[11,-10],"GP":[16.25,-61.58],"GM":[13.47,-16.57],"GW":[12,-15],"GQ":[2,10],"GR":[39,22],"GD":[12.12,-61.67],"GL":[72,-40],"GT":[15.5,-90.25],"GF":[4,-53],"GU":[13.47,144.78],"GY":[5,-59],"HK":[22.27,114.19],"HM":[-53.1,72.52],"HN":[15,-86.5],"HR":[45.17,15.5],"HT":[19,-72.42],"HU":[47,20],"ID":[-5,120],"IM":[54.25,-4.5],"IN":[20,77],"IO":[-6,71.5],"IE":[53,-8],"IR":[32,53],"IQ":[33,44],"IS":[65,-18],"IL":[31.47,35.13],"IT":[42.83,12.83],"JM":[18.25,-77.5],"JE":[49.25,-2.17],"JO":[31,36],"JP":[36,138],"KZ":[48,68],"KE":[1,38],"KG":[41,75],"KH":[13,105],"KI":[1.42,173],"KN":[17.33,-62.75],"KR":[37,127.5],"XK":[42.67,21.17],"KW":[29.5,45.75],"LA":[18,105],"LB":[33.83,35.83],"LR":[6.5,-9.5],"LY":[25,17],"LC":[13.88,-60.97],"LI":[47.27,9.53],"LK":[7,81],"LS":[-29.5,28.5],"LT":[56,24],"LU":[49.75,6.17],"LV":[57,25],"MO":[22.17,113.55],"MF":[18.08,-63.95],"MA":[32,-5],"MC":[43.73,7.4],"MD":[47,29],"MG":[-20,47],"MV":[3.25,73],"MX":[23,-102],"MH":[9,168],"MK":[41.83,22],"ML":[17,-4],"MT":[35.83,14.58],"MM":[22,98],"ME":[42.5,19.3],"MN":[46,105],"MP":[15.2,145.75],"MZ":[-18.25,35],"MR":[20,-12],"MS":[16.75,-62.2],"MQ":[14.67,-61],"MU":[-20.28,57.55],"MW":[-13.5,34],"MY":[2.5,112.5],"YT":[-12.83,45.17],"NA":[-22,17],"NC":[-21.5,165.5],"NE":[16,8],"NF":[-29.03,167.95],"NG":[10,8],"NI":[13,-85],"NU":[-19.03,-169.87],"NL":[52.5,5.75],"NO":[62,10],"NP":[28,84],"NR":[-0.53,166.92],"NZ":[-41,174],"OM":[21,57],"PK":[30,70],"PA":[9,-80],"PN":[-25.07,-130.1],"PE":[-10,-76],"PH":[13,122],"PW":[7.5,134.5],"PG":[-6,147],"PL":[52,20],"PR":[18.25,-66.5],"KP":[40,127],"PT":[39.5,-8],"PY":[-23,-58],"PS":[31.9,35.2],"PF":[-15,-140],"QA":[25.5,51.25],"RE":[-21.15,55.5],"RO":[46,25],"RU":[60,100],"RW":[-2,30],"SA":[25,45],"SD":[15,30],"SN":[14,-14],"SG":[1.37,103.8],"GS":[-54.5,-37],"SJ":[78,20],"SB":[-8,159],"SL":[8.5,-11.5],"SV":[13.83,-88.92],"SM":[43.77,12.42],"SO":[10,49],"PM":[46.83,-56.33],"RS":[44,21],"SS":[7,30],"ST":[1,7],"SR":[4,-56],"SK":[48.67,19.5],"SI":[46.12,14.82],"SE":[62,15],"SZ":[-26.5,31.5],"SX":[18.03,-63.05],"SC":[-4.58,55.67],"SY":[35,38],"TC":[21.75,-71.58],"TD":[15,19],"TG":[8,1.17],"TH":[15,100],"TJ":[39,71],"TK":[-9,-172],"TM":[40,60],"TL":[-8.83,125.92],"TO":[-20,-175],"TT":[11,-61],"TN":[34,9],"TR":[39,35],"TV":[-8,178],"TW":[23.5,121],"TZ":[-6,35],"UG":[1,32],"UA":[49,32],"UM":[19.3,166.63],"UY":[-33,-56],"US":[38,-97],"UZ":[41,64],"VA":[41.9,12.45],"VC":[13.25,-61.2],"VE":[8,-66],"VG":[18.43,-64.62],"VI":[18.35,-64.93],"VN":[16.17,107.83],"VU":[-16,167],"WF":[-13.3,-176.2],"WS":[-13.58,-172.33],"YE":[15,48],"ZA":[-29,24],"ZM":[-15,30],"ZW":[-20,30]};
+  var TM_KEV_URL = 'https://raw.githubusercontent.com/aboutcode-org/aboutcode-mirror-kev/main/known_exploited_vulnerabilities.json';
+  var TM_RANSOM_URL = 'https://ransom.privtools.eu/assets/recent.json';
+  var TM_GH_URL = 'https://api.github.com/advisories?type=malware&per_page=20';
+  var tmMap = null, tmLayer = null;
+  function tmEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function tmStrip(v) { return String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
+  function tmDays() { var sel = el('od-threatmap-window'); return sel ? Math.max(1, Math.min(120, Number(sel.value) || 30)) : 30; }
+  function tmDate(ms) { return new Date(ms).toISOString().slice(0, 10); }
+  function tmCacheGet(key, ttl) {
+    try { var o = JSON.parse(localStorage.getItem(key) || 'null'); if (o && o.ts && Date.now() - o.ts < ttl) return o.data; } catch (e) {}
+    return null;
+  }
+  function tmCacheSet(key, data) { try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data: data })); } catch (e) {} }
+  async function tmGetJson(url, cacheKey, ttl) {
+    if (cacheKey) { var cached = tmCacheGet(cacheKey, ttl); if (cached) return cached; }
+    var r = await odFetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var j = await r.json();
+    if (cacheKey) tmCacheSet(cacheKey, j);
+    return j;
+  }
+  function tmEnsureMap() {
+    var box = el('od-threatmap-map');
+    if (!box || !window.L) return null;
+    box.style.display = 'block';
+    if (!tmMap) {
+      box.textContent = '';
+      tmMap = L.map(box).setView([20, 0], 2);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 18 }).addTo(tmMap);
+      tmLayer = L.layerGroup().addTo(tmMap);
+    }
+    setTimeout(function () { try { tmMap.invalidateSize(); } catch (e) {} }, 150);
+    return tmMap;
+  }
+  function tmDrawCountries(byCountry) {
+    var map = tmEnsureMap();
+    if (!map) return 0;
+    tmLayer.clearLayers();
+    var pts = [];
+    Object.keys(byCountry).forEach(function (code) {
+      var ll = TM_CENTROIDS[code];
+      if (!ll || code === 'AQ') return;
+      var arr = byCountry[code];
+      var groups = {};
+      arr.forEach(function (v) { groups[v.group] = (groups[v.group] || 0) + 1; });
+      var top = Object.keys(groups).sort(function (a, b) { return groups[b] - groups[a]; }).slice(0, 5)
+        .map(function (g) { return tmEsc(g) + ' (' + groups[g] + ')'; }).join(', ');
+      var radius = Math.min(28, 5 + Math.sqrt(arr.length) * 3);
+      L.circleMarker(ll, { radius: radius, color: '#f87171', weight: 1, fillColor: '#f87171', fillOpacity: 0.35 })
+        .bindPopup('<b>' + tmEsc(code) + '</b> &middot; ' + arr.length + '<br>' + top)
+        .addTo(tmLayer);
+      pts.push(ll);
+    });
+    if (pts.length) { try { map.fitBounds(pts, { padding: [20, 20], maxZoom: 5 }); } catch (e) {} }
+    return pts.length;
+  }
+  function odThreatMapClear() {
+    var out = el('od-threatmap-out'); if (out) out.textContent = '';
+    var st = el('od-threatmap-status'); if (st) st.textContent = '';
+    if (tmLayer) tmLayer.clearLayers();
+    var box = el('od-threatmap-map'); if (box) box.style.display = 'none';
+  }
+  async function odThreatMapRun() {
+    var out = el('od-threatmap-out'), st = el('od-threatmap-status');
+    if (out) out.textContent = '';
+    if (st) st.textContent = T('tm-loading', 'Henter trusselsdata…');
+    var days = tmDays();
+    var from = Date.now() - days * 864e5;
+    var iso = new Date(from).toISOString().slice(0, 19) + '.000';
+    var isoEnd = new Date().toISOString().slice(0, 19) + '.000';
+    var nvdUrl = 'https://services.nvd.nist.gov/rest/json/cves/2.0?pubStartDate=' + encodeURIComponent(iso) + '&pubEndDate=' + encodeURIComponent(isoEnd) + '&cvssV3Severity=CRITICAL&resultsPerPage=50';
+    var res = await Promise.allSettled([
+      tmGetJson(TM_KEV_URL, 'od_tm_kev_v1', 6 * 3600e3),
+      tmGetJson(TM_RANSOM_URL, 'od_tm_ransom_v1', 15 * 60e3),
+      tmGetJson(nvdUrl, null, 0),
+      tmGetJson(TM_GH_URL, 'od_tm_gh_v1', 6 * 3600e3)
+    ]);
+    var kev = res[0].status === 'fulfilled' ? res[0].value : null;
+    var ransom = res[1].status === 'fulfilled' ? res[1].value : null;
+    var nvd = res[2].status === 'fulfilled' ? res[2].value : null;
+    var gh = res[3].status === 'fulfilled' ? res[3].value : null;
+    var failed = ['KEV', 'Ransomware', 'NVD', 'GitHub'].filter(function (n, i) { return res[i].status !== 'fulfilled'; });
+    var lines = [];
+
+    /* Ransomware-krav */
+    var byCountry = {}, groupCount = {};
+    if (Array.isArray(ransom)) {
+      ransom.forEach(function (v) {
+        var t = Date.parse(v.discovered || '');
+        if (!(t >= from)) return;
+        var c = String(v.country || '').toUpperCase() || '??';
+        var g = tmStrip(v.group_name) || '?';
+        (byCountry[c] = byCountry[c] || []).push({ group: g, title: tmStrip(v.post_title), activity: v.activity });
+        groupCount[g] = (groupCount[g] || 0) + 1;
+      });
+      var total = Object.keys(byCountry).reduce(function (a, c) { return a + byCountry[c].length; }, 0);
+      var markers = tmDrawCountries(byCountry);
+      lines.push(T('tm-ransom', 'Ransomware-krav') + ' (' + days + ' ' + T('tm-days', 'dage') + '): ' + total + ' · ' + Object.keys(byCountry).length + ' ' + T('tm-countries', 'lande'));
+      var topC = Object.keys(byCountry).sort(function (a, b) { return byCountry[b].length - byCountry[a].length; }).slice(0, 12);
+      if (topC.length) lines.push('  ' + topC.map(function (c) { return (c === '??' ? T('tm-unknown-country', 'Ukendt') : c) + ' ' + byCountry[c].length; }).join(' · '));
+      var topG = Object.keys(groupCount).sort(function (a, b) { return groupCount[b] - groupCount[a]; }).slice(0, 10);
+      if (topG.length) lines.push('  ' + T('tm-groups', 'Grupper') + ': ' + topG.map(function (g) { return g + ' (' + groupCount[g] + ')'; }).join(' · '));
+      if (markers) lines.push('  ' + T('tm-map', 'Kort') + ': ' + markers + ' ' + T('tm-countries', 'lande'));
+      lines.push('');
+    }
+
+    /* CISA KEV */
+    if (kev && Array.isArray(kev.vulnerabilities)) {
+      var all = kev.vulnerabilities;
+      var recent = all.filter(function (v) { return (v.dateAdded || '') >= tmDate(from); })
+        .sort(function (a, b) { return String(b.dateAdded).localeCompare(String(a.dateAdded)); });
+      var shown = recent.length ? recent : all.slice().sort(function (a, b) { return String(b.dateAdded).localeCompare(String(a.dateAdded)); }).slice(0, 10);
+      lines.push('CISA KEV (' + (kev.catalogVersion || '?') + '): ' + all.length + ' ' + T('tm-total', 'i alt') + ' · ' + recent.length + ' ' + T('tm-new', 'nye') + ' ' + days + ' ' + T('tm-days', 'dage'));
+      shown.slice(0, 12).forEach(function (v) {
+        lines.push('  ' + v.cveID + ' · ' + v.vendorProject + ' ' + v.product + ' · ' + v.dateAdded + (v.knownRansomwareCampaignUse === 'Known' ? ' · ' + T('tm-ransom-use', 'ransomware') : ''));
+      });
+      lines.push('');
+    }
+
+    /* Kritiske CVE'er + EPSS */
+    var cveRows = [];
+    if (nvd && Array.isArray(nvd.vulnerabilities)) {
+      nvd.vulnerabilities.forEach(function (x) {
+        var c = x.cve || {};
+        var m = (c.metrics && (c.metrics.cvssMetricV31 || c.metrics.cvssMetricV30 || c.metrics.cvssMetricV2)) || [];
+        var sc = m[0] && m[0].cvssData ? m[0].cvssData.baseScore : '';
+        var desc = (c.descriptions || []).filter(function (d) { return d.lang === 'en'; })[0];
+        cveRows.push({ id: c.id, score: sc, desc: desc ? desc.value : '' });
+      });
+    }
+    var epss = {};
+    if (cveRows.length) {
+      try {
+        var ids = cveRows.map(function (r) { return r.id; }).slice(0, 40);
+        var e = await tmGetJson('https://api.first.org/data/v1/epss?cve=' + ids.join(','), 'od_tm_epss_v1', 3600e3);
+        (e.data || []).forEach(function (x) { epss[x.cve] = x.epss; });
+      } catch (e) {}
+    }
+    if (cveRows.length) {
+      lines.push(T('tm-cve', 'Kritiske CVE\'er') + ' (' + days + ' ' + T('tm-days', 'dage') + '): ' + (nvd.totalResults || cveRows.length));
+      cveRows.slice(0, 15).forEach(function (r) {
+        var p = epss[r.id] != null ? Number(epss[r.id]) : null;
+        lines.push('  ' + r.id + ' · CVSS ' + (r.score || '?') + (p != null ? ' · EPSS ' + (p * 100).toFixed(1) + '%' : '') + (r.desc ? ' · ' + r.desc.slice(0, 110) : ''));
+      });
+      lines.push('');
+    }
+
+    /* Skadelige pakker */
+    if (Array.isArray(gh) && gh.length) {
+      lines.push(T('tm-packages', 'Skadelige pakker') + ' (GitHub Advisory): ' + gh.length);
+      gh.slice(0, 12).forEach(function (a) {
+        lines.push('  ' + (a.ghsa_id || '?') + ' · ' + (a.summary || '') + (a.published_at ? ' · ' + String(a.published_at).slice(0, 10) : ''));
+      });
+      lines.push('');
+    } else if (gh && gh.message) {
+      lines.push(T('tm-packages', 'Skadelige pakker') + ': ' + gh.message);
+    }
+
+    if (!lines.length) lines.push(T('tool-none', 'No data found.'));
+    if (out) out.textContent = lines.join('\n').replace(/\n+$/, '');
+    if (st) st.textContent = failed.length
+      ? T('tm-partial', 'Kunne ikke hente: ') + failed.join(', ') + ' – ' + T('tm-partial-hint', 'prøv igen eller tjek CORS-proxy.')
+      : T('tm-done', 'Færdig') + ' · ' + new Date().toLocaleTimeString();
+  }
+
   window.odIpIntel = odIpIntel;
   window.odCveLookup = odCveLookup;
   window.odCtSubdomains = odCtSubdomains;
   window.odAsnLookup = odAsnLookup;
   window.odLeiLookup = odLeiLookup;
+  window.odThreatMapRun = odThreatMapRun;
+  window.odThreatMapClear = odThreatMapClear;
 })();
