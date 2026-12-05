@@ -535,6 +535,58 @@ const pass = (m) => console.log('ok    ' + m);
     else if (!qt.skip && qt.hashTop != null && qt.hashTop < qt.after - 2) fail('Hash Generator is not at the bottom: ' + JSON.stringify(qt));
     else if (!qt.skip) pass('Quick Tools: RegEx stays put and Hash Generator is at the bottom');
 
+    /* 5e. RegEx / Filter and Unix Timestamp fold independently (v9.529). */
+    const indep = await page.evaluate(async () => {
+      const tools = document.querySelector('li[data-key="tab-tools"]');
+      if (!tools) return { skip: true };
+      tools.click();
+      await new Promise((r) => setTimeout(r, 1200));
+      const rx = document.getElementById('od-regex-card');
+      const ts = document.getElementById('od-ts-card');
+      if (!rx || !ts || rx.tagName !== 'DETAILS' || ts.tagName !== 'DETAILS') return { skip: true, ids: [!!rx, !!ts] };
+      const click = (d) => d.querySelector('summary').click();
+      const states = [];
+      const snap = (label) => states.push([label, rx.open, ts.open]);
+      rx.open = false; ts.open = false; snap('start');
+      click(rx); await new Promise((r) => setTimeout(r, 120)); snap('rx-on');
+      click(ts); await new Promise((r) => setTimeout(r, 120)); snap('ts-on');
+      click(rx); await new Promise((r) => setTimeout(r, 120)); snap('rx-off');
+      click(ts); await new Promise((r) => setTimeout(r, 120)); snap('ts-off');
+      return { states };
+    });
+    const indepWant = [['start', false, false], ['rx-on', true, false], ['ts-on', true, true], ['rx-off', false, true], ['ts-off', false, false]];
+    if (!indep.skip && JSON.stringify(indep.states) !== JSON.stringify(indepWant)) fail('RegEx / Unix Timestamp do not fold independently: ' + JSON.stringify(indep.states));
+    else if (!indep.skip) pass('Quick Tools: RegEx / Filter and Unix Timestamp fold independently');
+
+    /* 5f. Top-menu tooltip portal: opaque, on top, clamped, native tip hidden (v9.529). */
+    await page.hover('#om-open-btn');
+    await page.waitForTimeout(400);
+    const tipState = await page.evaluate(() => {
+      const t = document.getElementById('od-tip-portal');
+      if (!t) return { missing: true };
+      const cs = getComputedStyle(t);
+      const r = t.getBoundingClientRect();
+      const src = document.querySelector('[data-od-tip-portal]');
+      const bg = cs.backgroundColor.match(/rgba?\(([^)]+)\)/);
+      const parts = bg ? bg[1].split(',').map((x) => Number(x.trim())) : [];
+      const opaque = parts.length < 4 || parts[3] === 1;
+      return {
+        opacity: Number(cs.opacity),
+        z: Number(cs.zIndex),
+        opaque,
+        inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
+        nativeAfter: src ? getComputedStyle(src, '::after').display : 'missing'
+      };
+    });
+    if (tipState.missing) fail('top-menu tooltip portal missing');
+    else if (!(tipState.opacity === 1 && tipState.z >= 9999 && tipState.opaque && tipState.inside && tipState.nativeAfter === 'none')) fail('top-menu tooltip portal is not opaque/on top/clamped: ' + JSON.stringify(tipState));
+    else pass('top-menu tooltip portal: opaque, on top and clamped inside the viewport');
+    await page.hover('#dork-keywords');
+    await page.waitForTimeout(300);
+    const tipGone = await page.evaluate(() => !document.querySelector('[data-od-tip-portal]') && Number(getComputedStyle(document.getElementById('od-tip-portal')).opacity) === 0);
+    if (tipGone) pass('top-menu tooltip portal hides when the pointer leaves');
+    else fail('top-menu tooltip portal stays visible after mouse leave');
+
     /* 6. Mobile viewport keeps the loader inside the frame. */
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await mobile.goto('http://127.0.0.1:' + PORT + '/Hugin.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
