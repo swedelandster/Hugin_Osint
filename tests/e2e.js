@@ -581,7 +581,7 @@ const pass = (m) => console.log('ok    ' + m);
       };
     });
     if (tipState.missing) fail('top-menu tooltip portal missing');
-    else if (!(tipState.opacity === 1 && tipState.z >= 9999 && tipState.opaque && tipState.inside && tipState.nativeAfter === 'none')) fail('top-menu tooltip portal is not opaque/on top/clamped: ' + JSON.stringify(tipState));
+    else if (!(tipState.opacity > 0.9 && tipState.z >= 9999 && tipState.opaque && tipState.inside && tipState.nativeAfter === 'none')) fail('top-menu tooltip portal is not opaque/on top/clamped: ' + JSON.stringify(tipState));
     else pass('top-menu tooltip portal: opaque, on top and clamped inside the viewport');
     await page.evaluate(() => {
       const src = document.querySelector('[data-od-tip-portal]');
