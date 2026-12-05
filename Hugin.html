@@ -23877,7 +23877,7 @@ function odMD5(str) {
                 "ct-btn": "Find underdomæner",
                 "ct-hint": "Læser offentlige certifikatlogfiler via crt.sh og viser unikke underdomæner – gratis og uden nøgle.",
                 "ct-count": "Fundet {n} unikke værtsnavne:",
-                "ct-more": "… og {n} flere (vises ikke)",
+                "ct-more": "… og {n} flere (vises ikke)", "ct-fallback": "crt.sh svarede ikke – brugte Cert Spotter i stedet.",
                 "asn-heading": "ASN & BGP-routing",
                 "asn-label": "IP-adresse eller AS-nummer",
                 "asn-ph": "8.8.8.8 eller AS15169",
@@ -24161,7 +24161,7 @@ function odMD5(str) {
                 "ct-btn": "Find subdomains",
                 "ct-hint": "Reads public certificate logs via crt.sh and lists unique subdomains – free and key-free.",
                 "ct-count": "Found {n} unique hostnames:",
-                "ct-more": "… and {n} more (not shown)",
+                "ct-more": "… and {n} more (not shown)", "ct-fallback": "crt.sh did not answer – used Cert Spotter instead.",
                 "asn-heading": "ASN & BGP routing",
                 "asn-label": "IP address or AS number",
                 "asn-ph": "8.8.8.8 or AS15169",
@@ -24445,7 +24445,7 @@ function odMD5(str) {
                 "ct-btn": "Subdomains finden",
                 "ct-hint": "Liest öffentliche Zertifikatsprotokolle über crt.sh und listet eindeutige Subdomains – kostenlos und ohne Schlüssel.",
                 "ct-count": "{n} eindeutige Hostnamen gefunden:",
-                "ct-more": "… und {n} weitere (nicht angezeigt)",
+                "ct-more": "… und {n} weitere (nicht angezeigt)", "ct-fallback": "crt.sh antwortete nicht – stattdessen Cert Spotter verwendet.",
                 "asn-heading": "ASN & BGP-Routing",
                 "asn-label": "IP-Adresse oder AS-Nummer",
                 "asn-ph": "8.8.8.8 oder AS15169",
@@ -24729,7 +24729,7 @@ function odMD5(str) {
                 "ct-btn": "Buscar subdominios",
                 "ct-hint": "Lee registros públicos de certificados vía crt.sh y muestra subdominios únicos – gratis y sin clave.",
                 "ct-count": "Se encontraron {n} nombres de host únicos:",
-                "ct-more": "… y {n} más (no mostrados)",
+                "ct-more": "… y {n} más (no mostrados)", "ct-fallback": "crt.sh no respondió – se usó Cert Spotter en su lugar.",
                 "asn-heading": "ASN y enrutamiento BGP",
                 "asn-label": "Dirección IP o número AS",
                 "asn-ph": "8.8.8.8 o AS15169",
@@ -25013,7 +25013,7 @@ function odMD5(str) {
                 "ct-btn": "查找子域名",
                 "ct-hint": "通过 crt.sh 读取公开证书日志并列出唯一子域名 – 免费且无需密钥。",
                 "ct-count": "找到 {n} 个唯一主机名：",
-                "ct-more": "… 另有 {n} 个未显示",
+                "ct-more": "… 另有 {n} 个未显示", "ct-fallback": "crt.sh 无响应——改用 Cert Spotter。",
                 "asn-heading": "ASN 与 BGP 路由",
                 "asn-label": "IP 地址或 AS 号",
                 "asn-ph": "8.8.8.8 或 AS15169",
@@ -25298,7 +25298,7 @@ function odMD5(str) {
                 "ct-btn": "Найти поддомены",
                 "ct-hint": "Читает публичные журналы сертификатов через crt.sh и показывает уникальные поддомены – бесплатно и без ключа.",
                 "ct-count": "Найдено уникальных имён хостов: {n}",
-                "ct-more": "… и ещё {n} (не показаны)",
+                "ct-more": "… и ещё {n} (не показаны)", "ct-fallback": "crt.sh не ответил — использован Cert Spotter.",
                 "asn-heading": "ASN и BGP-маршрутизация",
                 "asn-label": "IP-адрес или номер AS",
                 "asn-ph": "8.8.8.8 или AS15169",
@@ -32523,6 +32523,21 @@ try {
   }
 
   /* ---------- Certificate Transparency ---------- */
+  async function ctFetch(url, ms) {
+    var ctrl = new AbortController();
+    var tid = setTimeout(function () { ctrl.abort(); }, ms);
+    try { return await fetch(url, { signal: ctrl.signal }); }
+    finally { clearTimeout(tid); }
+  }
+  function ctCollect(seen, domain, names) {
+    names.forEach(function (n) {
+      n = String(n || '').trim().toLowerCase().replace(/^\*\./, '').replace(/\.$/, '');
+      if (!n) return;
+      if (n !== domain && n.slice(-(domain.length + 1)) !== '.' + domain) return;
+      if (!/^[a-z0-9._-]+$/.test(n)) return;
+      seen[n] = 1;
+    });
+  }
   async function odCtSubdomains() {
     var inp = el('od-ct-input');
     if (!inp) return;
@@ -32531,30 +32546,41 @@ try {
     var domain = raw.replace(/^https?:\/\//i, '').split('/')[0].split('?')[0].split('#')[0].toLowerCase().replace(/^www\./, '').replace(/\.$/, '');
     if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)) { setOut('od-ct-out', T('tool-bad-input', 'Invalid input.')); return; }
     setOut('od-ct-out', T('tool-loading', 'Looking up…'));
+    var seen = Object.create(null);
+    var source = 'crt.sh', errors = [];
     try {
-      var r = await odFetch('https://crt.sh/?q=' + encodeURIComponent('%.' + domain) + '&output=json');
+      /* crt.sh kan vaere meget langsom (30-60 s paa store domaener) - derfor egen, laengere timeout */
+      var r = await ctFetch('https://crt.sh/?q=' + encodeURIComponent('%.' + domain) + '&output=json', 65000);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       var rows = await r.json();
       if (!Array.isArray(rows)) throw new Error('Unexpected response');
-      var seen = Object.create(null);
       rows.forEach(function (row) {
         if (!row || !row.name_value) return;
-        String(row.name_value).split('\n').forEach(function (n) {
-          n = n.trim().toLowerCase().replace(/^\*\./, '').replace(/\.$/, '');
-          if (!n) return;
-          if (n !== domain && n.slice(-(domain.length + 1)) !== '.' + domain) return;
-          if (!/^[a-z0-9._-]+$/.test(n)) return;
-          seen[n] = 1;
-        });
+        ctCollect(seen, domain, String(row.name_value).split('\n'));
       });
-      var list = Object.keys(seen).sort();
-      if (!list.length) { setOut('od-ct-out', T('tool-none', 'No data found.')); return; }
-      var CAP = 1000;
-      var shown = list.slice(0, CAP);
-      var out = T('ct-count', 'Found {n} unique hostnames:').replace('{n}', String(list.length)) + '\n\n' + shown.join('\n');
-      if (list.length > CAP) out += '\n\n' + T('ct-more', '… and {n} more (not shown)').replace('{n}', String(list.length - CAP));
-      setOut('od-ct-out', out);
-    } catch (e) { setOut('od-ct-out', errText(e)); }
+    } catch (e) {
+      errors.push('crt.sh: ' + ((e && e.message) || e));
+      source = 'Cert Spotter';
+      try {
+        var r2 = await ctFetch('https://api.certspotter.com/v1/issuances?domain=' + encodeURIComponent(domain) + '&include_subdomains=true&expand=dns_names', 20000);
+        if (!r2.ok) throw new Error('HTTP ' + r2.status);
+        var rows2 = await r2.json();
+        if (!Array.isArray(rows2)) throw new Error('Unexpected response');
+        rows2.forEach(function (row) { if (row && row.dns_names) ctCollect(seen, domain, row.dns_names); });
+      } catch (e2) {
+        errors.push('Cert Spotter: ' + ((e2 && e2.message) || e2));
+        setOut('od-ct-out', T('tool-error', 'Lookup failed: ') + errors.join(' | '));
+        return;
+      }
+    }
+    var list = Object.keys(seen).sort();
+    if (!list.length) { setOut('od-ct-out', T('tool-none', 'No data found.')); return; }
+    var CAP = 1000;
+    var shown = list.slice(0, CAP);
+    var out = (source === 'crt.sh' ? '' : T('ct-fallback', 'crt.sh did not answer – used Cert Spotter instead.') + '\n\n')
+      + T('ct-count', 'Found {n} unique hostnames:').replace('{n}', String(list.length)) + '\n\n' + shown.join('\n');
+    if (list.length > CAP) out += '\n\n' + T('ct-more', '… and {n} more (not shown)').replace('{n}', String(list.length - CAP));
+    setOut('od-ct-out', out);
   }
 
   /* ---------- ASN & BGP-routing (RIPEstat) ---------- */

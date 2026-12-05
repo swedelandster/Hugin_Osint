@@ -301,6 +301,21 @@
   }
 
   /* ---------- Certificate Transparency ---------- */
+  async function ctFetch(url, ms) {
+    var ctrl = new AbortController();
+    var tid = setTimeout(function () { ctrl.abort(); }, ms);
+    try { return await fetch(url, { signal: ctrl.signal }); }
+    finally { clearTimeout(tid); }
+  }
+  function ctCollect(seen, domain, names) {
+    names.forEach(function (n) {
+      n = String(n || '').trim().toLowerCase().replace(/^\*\./, '').replace(/\.$/, '');
+      if (!n) return;
+      if (n !== domain && n.slice(-(domain.length + 1)) !== '.' + domain) return;
+      if (!/^[a-z0-9._-]+$/.test(n)) return;
+      seen[n] = 1;
+    });
+  }
   async function odCtSubdomains() {
     var inp = el('od-ct-input');
     if (!inp) return;
@@ -309,30 +324,41 @@
     var domain = raw.replace(/^https?:\/\//i, '').split('/')[0].split('?')[0].split('#')[0].toLowerCase().replace(/^www\./, '').replace(/\.$/, '');
     if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)) { setOut('od-ct-out', T('tool-bad-input', 'Invalid input.')); return; }
     setOut('od-ct-out', T('tool-loading', 'Looking up…'));
+    var seen = Object.create(null);
+    var source = 'crt.sh', errors = [];
     try {
-      var r = await odFetch('https://crt.sh/?q=' + encodeURIComponent('%.' + domain) + '&output=json');
+      /* crt.sh kan vaere meget langsom (30-60 s paa store domaener) - derfor egen, laengere timeout */
+      var r = await ctFetch('https://crt.sh/?q=' + encodeURIComponent('%.' + domain) + '&output=json', 65000);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       var rows = await r.json();
       if (!Array.isArray(rows)) throw new Error('Unexpected response');
-      var seen = Object.create(null);
       rows.forEach(function (row) {
         if (!row || !row.name_value) return;
-        String(row.name_value).split('\n').forEach(function (n) {
-          n = n.trim().toLowerCase().replace(/^\*\./, '').replace(/\.$/, '');
-          if (!n) return;
-          if (n !== domain && n.slice(-(domain.length + 1)) !== '.' + domain) return;
-          if (!/^[a-z0-9._-]+$/.test(n)) return;
-          seen[n] = 1;
-        });
+        ctCollect(seen, domain, String(row.name_value).split('\n'));
       });
-      var list = Object.keys(seen).sort();
-      if (!list.length) { setOut('od-ct-out', T('tool-none', 'No data found.')); return; }
-      var CAP = 1000;
-      var shown = list.slice(0, CAP);
-      var out = T('ct-count', 'Found {n} unique hostnames:').replace('{n}', String(list.length)) + '\n\n' + shown.join('\n');
-      if (list.length > CAP) out += '\n\n' + T('ct-more', '… and {n} more (not shown)').replace('{n}', String(list.length - CAP));
-      setOut('od-ct-out', out);
-    } catch (e) { setOut('od-ct-out', errText(e)); }
+    } catch (e) {
+      errors.push('crt.sh: ' + ((e && e.message) || e));
+      source = 'Cert Spotter';
+      try {
+        var r2 = await ctFetch('https://api.certspotter.com/v1/issuances?domain=' + encodeURIComponent(domain) + '&include_subdomains=true&expand=dns_names', 20000);
+        if (!r2.ok) throw new Error('HTTP ' + r2.status);
+        var rows2 = await r2.json();
+        if (!Array.isArray(rows2)) throw new Error('Unexpected response');
+        rows2.forEach(function (row) { if (row && row.dns_names) ctCollect(seen, domain, row.dns_names); });
+      } catch (e2) {
+        errors.push('Cert Spotter: ' + ((e2 && e2.message) || e2));
+        setOut('od-ct-out', T('tool-error', 'Lookup failed: ') + errors.join(' | '));
+        return;
+      }
+    }
+    var list = Object.keys(seen).sort();
+    if (!list.length) { setOut('od-ct-out', T('tool-none', 'No data found.')); return; }
+    var CAP = 1000;
+    var shown = list.slice(0, CAP);
+    var out = (source === 'crt.sh' ? '' : T('ct-fallback', 'crt.sh did not answer – used Cert Spotter instead.') + '\n\n')
+      + T('ct-count', 'Found {n} unique hostnames:').replace('{n}', String(list.length)) + '\n\n' + shown.join('\n');
+    if (list.length > CAP) out += '\n\n' + T('ct-more', '… and {n} more (not shown)').replace('{n}', String(list.length - CAP));
+    setOut('od-ct-out', out);
   }
 
   /* ---------- ASN & BGP-routing (RIPEstat) ---------- */
