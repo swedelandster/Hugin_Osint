@@ -278,6 +278,43 @@
             updateEngineSelectionStatus();
         }
 
+        /* Vælg/fravælg alle motorer i den kategori der står i kategori-vælgeren.
+           Knappen er grøn når alle er valgt, rød når ingen er valgt. */
+        function odUpdateEngineCatBtn() {
+            const sel = document.getElementById('eng-cat-select');
+            const btn = document.getElementById('eng-cat-all-btn');
+            if (!btn) return;
+            btn.classList.remove('all', 'none', 'some');
+            const cat = sel ? sel.value : '';
+            if (!cat) { btn.setAttribute('aria-pressed', 'false'); btn.title = ''; return; }
+            const btns = Array.from(document.querySelectorAll('#search-engine-list .engine-btn.cat-' + cat));
+            if (!btns.length) { btn.setAttribute('aria-pressed', 'false'); btn.title = ''; return; }
+            const on = btns.filter(b => b.classList.contains('selected') || b.getAttribute('aria-pressed') === 'true').length;
+            const state = on === 0 ? 'none' : (on === btns.length ? 'all' : 'some');
+            btn.classList.add(state);
+            btn.setAttribute('aria-pressed', String(state === 'all'));
+            btn.title = on + '/' + btns.length;
+        }
+        window.odUpdateEngineCatBtn = odUpdateEngineCatBtn;
+
+        function odSelectEngineCategory() {
+            const sel = document.getElementById('eng-cat-select');
+            const cat = sel ? sel.value : '';
+            if (!cat) { if (sel) sel.focus(); return; }
+            const btns = Array.from(document.querySelectorAll('#search-engine-list .engine-btn.cat-' + cat));
+            if (!btns.length) return;
+            const allOn = btns.every(b => b.classList.contains('selected') || b.getAttribute('aria-pressed') === 'true');
+            btns.forEach(b => {
+                if (b.disabled) return;
+                const on = !allOn;
+                b.classList.toggle('selected', on);
+                b.setAttribute('aria-pressed', String(on));
+                if (on) selectedSearchEngines.add(b.dataset.engine); else selectedSearchEngines.delete(b.dataset.engine);
+            });
+            updateEngineSelectionStatus();
+        }
+        window.odSelectEngineCategory = odSelectEngineCategory;
+
         /* Kategori-filter: vis kun motorer i den valgte kategori (klik igen = vis alle) */
         function filterEnginesByCat(cat, el) {
             const items = document.querySelectorAll('#engine-legend .lg-item');
@@ -359,6 +396,7 @@
                 } else { ec.textContent = ''; ec.title = ''; }
             }
             if (window.odEngSyncGroups) window.odEngSyncGroups();
+            odUpdateEngineCatBtn();
         }
         window.updateEngineSelectionStatus = updateEngineSelectionStatus;
         (function odEngCountLive() {
@@ -391,7 +429,11 @@
             if (!c) return;
             const open = c.hasAttribute('hidden');
             if (open) c.removeAttribute('hidden'); else c.setAttribute('hidden', '');
-            if (btn) { btn.setAttribute('aria-expanded', String(open)); btn.classList.toggle('open', open); }
+            if (btn) {
+                btn.classList.toggle('open', open);
+                const tg = btn.querySelector('.eng-collapse-toggle');
+                if (tg) tg.setAttribute('aria-expanded', String(open));
+            }
             if (open) { const se = document.getElementById('engine-search'); if (se) setTimeout(function(){ se.focus(); }, 60); }
         }
         window.toggleEngineWall = toggleEngineWall;
