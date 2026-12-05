@@ -595,6 +595,52 @@ const pass = (m) => console.log('ok    ' + m);
     if (tipGone.ok) pass('top-menu tooltip portal hides when the pointer leaves');
     else fail('top-menu tooltip portal stays visible after mouse leave: ' + JSON.stringify(tipGone));
 
+    /* 5d. New key-free OSINT tools: group reachable and canned results render. */
+    const osint = await page.evaluate(async () => {
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const toolsTab = document.querySelector('li[data-key="tab-tools"]');
+      if (toolsTab) toolsTab.click();
+      await sleep(400);
+      const groupBtn = document.querySelector('#od-tool-nav [data-od-tool-group="intel"]');
+      if (groupBtn) groupBtn.click();
+      await sleep(250);
+      const ids = ['od-ipintel-card', 'od-cve-card', 'od-ct-card'];
+      const cards = ids.map((id) => {
+        const el = document.getElementById(id);
+        return el ? { id, visible: !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' } : { id, missing: true };
+      });
+      const fns = ['odIpIntel', 'odCveLookup', 'odCtSubdomains'].every((n) => typeof window[n] === 'function');
+      const realFetch = window.odFetch;
+      window.odFetch = async (url) => {
+        let body = {};
+        if (url.indexOf('internetdb') >= 0) body = { ports: [80, 443], hostnames: ['h.test'], vulns: ['CVE-2020-0001'] };
+        else if (url.indexOf('ipwho.is') >= 0) body = { success: true, city: 'Testby', country: 'Danmark', country_code: 'DK', connection: { asn: 12345, org: 'Test Org' }, timezone: { id: 'Europe/Copenhagen', utc: '+01:00' } };
+        else if (url.indexOf('cveawg') >= 0) body = { cveMetadata: { state: 'PUBLISHED', datePublished: '2020-01-01T00:00:00.000Z' }, containers: { cna: { descriptions: [{ lang: 'en', value: 'Canned description' }], metrics: [{ cvssV3_1: { baseScore: 9.8, baseSeverity: 'CRITICAL', vectorString: 'CVSS:3.1/AV:N' } }], problemTypes: [{ descriptions: [{ cweId: 'CWE-79' }] }], references: [{ url: 'https://example.test/ref' }] } } };
+        else if (url.indexOf('crt.sh') >= 0) body = [{ name_value: 'a.example.com\n*.b.example.com' }, { name_value: 'example.com' }];
+        return { ok: true, status: 200, json: async () => body };
+      };
+      document.getElementById('od-ipintel-input').value = '8.8.8.8';
+      document.getElementById('od-cve-input').value = 'CVE-2020-0001';
+      document.getElementById('od-ct-input').value = 'example.com';
+      await window.odIpIntel();
+      await window.odCveLookup();
+      await window.odCtSubdomains();
+      window.odFetch = realFetch;
+      return {
+        cards,
+        fns,
+        ip: document.getElementById('od-ipintel-out').textContent,
+        cve: document.getElementById('od-cve-out').textContent,
+        ct: document.getElementById('od-ct-out').textContent
+      };
+    });
+    const osintOk = osint.fns && osint.cards.every((c) => c.visible)
+      && osint.ip.indexOf('ASN: AS12345') >= 0 && osint.ip.indexOf('Ports: 80, 443') >= 0
+      && osint.cve.indexOf('CVSS: 9.8 CRITICAL') >= 0 && osint.cve.indexOf('Canned description') >= 0
+      && osint.ct.indexOf('a.example.com') >= 0 && osint.ct.indexOf('b.example.com') >= 0;
+    if (!osintOk) fail('new OSINT tools did not render canned results: ' + JSON.stringify(osint).slice(0, 600));
+    else pass('new OSINT tools: group reachable, cards visible, canned results rendered');
+
     /* 6. Mobile viewport keeps the loader inside the frame. */
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await mobile.goto('http://127.0.0.1:' + PORT + '/Hugin.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
