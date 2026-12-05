@@ -868,7 +868,7 @@
                 case 'rec-hybridanalysis': setPresetField('dork-site','hybrid-analysis.com'); break;
                 case 'code-publicwww': setPresetField('dork-site','publicwww.com'); break;
                 case 'paste-privatebin': setPresetField('dork-intitle','PrivateBin'); break;
-                case 'paste-ghostbin': setPresetField('dork-site','ghostbin.com'); break;
+                case 'paste-termbin': setPresetField('dork-site','termbin.com'); break;
                 case 'arch-archiveph': setPresetField('dork-site','archive.ph'); break;
                 case 'arch-memento': setPresetField('dork-site','timetravel.mementoweb.org'); break;
                 case 'meta-tineye': setPresetField('dork-site','tineye.com'); break;
