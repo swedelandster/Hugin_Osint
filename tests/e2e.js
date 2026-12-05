@@ -728,6 +728,27 @@ const pass = (m) => console.log('ok    ' + m);
     if (!engCatOk) fail('engine category select-all failed: ' + JSON.stringify(engCat).slice(0, 500));
     else pass('engine category select-all: ' + engCat.n + ' cyber engines, green when all / red when none');
 
+    /* 5g. Documentation button opens the panel without starting an update check. */
+    const docBtn = await page.evaluate(async () => {
+      const btn = document.querySelector('footer button[onclick="aabnOmModal()"]');
+      if (!btn) return { missing: true };
+      btn.click();
+      await new Promise((r) => setTimeout(r, 400));
+      const m = document.getElementById('od-om-modal');
+      const bs = document.getElementById('od-bootscreen');
+      const out = {
+        open: !!(m && m.classList.contains('od-open')),
+        visible: !!(m && m.offsetHeight),
+        boot: !!(bs && bs.offsetHeight),
+        running: typeof updIsRunning !== 'undefined' && updIsRunning
+      };
+      if (typeof lukOmModal === 'function') lukOmModal();
+      return out;
+    });
+    const docBtnOk = !docBtn.missing && docBtn.open && docBtn.visible && !docBtn.boot && !docBtn.running;
+    if (!docBtnOk) fail('Documentation button failed: ' + JSON.stringify(docBtn));
+    else pass('Documentation button opens the panel immediately, no update overlay');
+
     /* 6. Mobile viewport keeps the loader inside the frame. */
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await mobile.goto('http://127.0.0.1:' + PORT + '/Hugin.html', { waitUntil: 'domcontentloaded', timeout: 60000 });

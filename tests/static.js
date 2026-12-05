@@ -367,6 +367,13 @@ function stripBlocks(html) {
   const absent = surface.filter((n) => app.indexOf(n) < 0);
   if (absent.length) fail('embedded guide entry points missing: ' + absent.join(', '));
   else pass('footer/doc guide buttons open the embedded quickguide');
+
+  const omStart = app.indexOf('function aabnOmModal');
+  const omEnd = app.indexOf('function lukOmModal');
+  const omFn = omStart >= 0 && omEnd > omStart ? app.slice(omStart, omEnd) : '';
+  if (!omFn) fail('aabnOmModal not found');
+  else if (omFn.indexOf('kørOpdateringstjek') >= 0) fail('Documentation button still starts an update check');
+  else pass('Documentation button opens the panel without starting an update check');
 })();
 
 console.log('');
