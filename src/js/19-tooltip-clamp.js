@@ -16,3 +16,88 @@
   document.addEventListener('mouseover', function (e) { var el = pick(e); if (el) clampTip(el); }, true);
   document.addEventListener('focusin', function (e) { var el = pick(e); if (el) clampTip(el); }, true);
 })();
+
+/* v9.529: top-menu tooltips renderes i et fast lag (portal) i stedet for ::after.
+   Det giver fuldt uigennemsigtig baggrund, hoejere z-index end alt andet og ingen
+   afklipning fra .main-tabs/overflow eller sticky topbar. */
+(function () {
+  'use strict';
+  var canHover = !window.matchMedia || window.matchMedia('(hover: hover)').matches;
+  var tip = null, cur = null;
+
+  function ensureTip() {
+    if (tip && tip.parentNode) return tip;
+    tip = document.createElement('div');
+    tip.id = 'od-tip-portal';
+    tip.setAttribute('role', 'tooltip');
+    tip.style.cssText = 'position:fixed;z-index:2147483000;box-sizing:border-box;' +
+      'max-width:300px;min-width:120px;width:max-content;' +
+      'background:#16181d;color:#fff;border:1px solid var(--accent,#22d3ee);' +
+      'border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.45;' +
+      'box-shadow:0 12px 32px rgba(0,0,0,.9);pointer-events:none;' +
+      'opacity:0;transition:opacity .12s ease;';
+    document.body.appendChild(tip);
+    return tip;
+  }
+
+  /* Kun top-menuen bruger portalen; resten beholder de lette CSS-tooltips. */
+  function sourceOf(e) {
+    var t = e.target;
+    if (!t || !t.closest) return null;
+    var el = t.closest('.has-tip[data-tip]');
+    if (!el || !el.closest('.topbar')) return null;
+    if (!(el.getAttribute('data-tip') || '').trim()) return null;
+    return el;
+  }
+
+  function place(el) {
+    var t = ensureTip();
+    var vw = document.documentElement.clientWidth || window.innerWidth || 0;
+    var vh = document.documentElement.clientHeight || window.innerHeight || 0;
+    var r = el.getBoundingClientRect();
+    var tw = t.offsetWidth, th = t.offsetHeight;
+    var left = Math.round(r.left + r.width / 2 - tw / 2);
+    left = Math.max(8, Math.min(left, vw - tw - 8));
+    var top = Math.round(r.bottom + 10);
+    var below = top + th <= vh - 8;
+    if (!below) top = Math.round(r.top - th - 10);
+    top = Math.max(8, Math.min(top, vh - th - 8));
+    t.style.left = left + 'px';
+    t.style.top = top + 'px';
+    t.setAttribute('data-od-tip-below', below ? '1' : '0');
+  }
+
+  function show(el) {
+    if (cur === el) { place(el); return; }
+    hide();
+    cur = el;
+    el.setAttribute('data-od-tip-portal', '1');
+    var t = ensureTip();
+    t.textContent = el.getAttribute('data-tip') || '';
+    t.style.display = 'block';
+    t.style.opacity = '0';
+    place(el);
+    void t.offsetWidth; /* tving layout, saa fade-in virker */
+    t.style.opacity = '1';
+  }
+
+  function hide() {
+    if (cur) { cur.removeAttribute('data-od-tip-portal'); cur = null; }
+    if (tip) tip.style.opacity = '0';
+  }
+
+  if (canHover) {
+    document.addEventListener('mouseover', function (e) { var el = sourceOf(e); if (el) show(el); }, true);
+    document.addEventListener('mouseout', function (e) {
+      if (!cur) return;
+      var to = e.relatedTarget;
+      if (to && cur.contains(to)) return;
+      hide();
+    }, true);
+  }
+  document.addEventListener('focusin', function (e) { var el = sourceOf(e); if (el) show(el); }, true);
+  document.addEventListener('focusout', function (e) { if (cur && e.target === cur) hide(); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); }, true);
+  window.addEventListener('scroll', function () { if (cur) hide(); }, true);
+  window.addEventListener('resize', function () { if (cur) place(cur); });
+})();
