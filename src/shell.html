@@ -1934,6 +1934,16 @@
  <button type="button" class="btn btn-secondary btn-sm" onclick="odLeiLookup()" data-key="lei-btn">Slå virksomhed op</button>
  <pre id="od-lei-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
  </div>
+ <div class="card" id="od-osv-card" data-od-tool-group="intel">
+ <h3 data-key="osv-heading">Pakke-sårbarheder (OSV)</h3>
+ <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="osv-hint">Slå en pakke og version op i OSVs database (GitHub Advisory, PyPA, RustSec m.fl.) – viser sårbarheder og rettede versioner, gratis og uden nøgle.</p>
+ <div class="form-group">
+ <label for="od-osv-input" data-key="osv-label">Pakke og version</label>
+ <input id="od-osv-input" type="text" data-placeholder-key="osv-ph" placeholder="npm:lodash@4.17.20 eller PyPI:requests@2.31.0" onkeydown="if(event.key==='Enter')odOsvLookup()"/>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odOsvLookup()" data-key="osv-btn">Slå pakke op</button>
+ <pre id="od-osv-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
+ </div>
  <div class="card" id="od-threatmap-card" data-od-tool-group="intel">
  <h3 data-key="tm-heading">Global Hack Map – lite</h3>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="tm-hint">Live trusselsbillede fra åbne kilder: ransomware-krav på verdenskortet, CISA KEV, kritiske CVE'er med EPSS og skadelige pakker – gratis og uden nøgle.</p>
