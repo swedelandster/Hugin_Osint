@@ -137,6 +137,20 @@
     b.setAttribute('data-case-title-key', key);
     return b;
   }
+  function slug(v) { return String(v || 'output').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'output'; }
+  function download(name, content, mime) {
+    try {
+      if (typeof window.gtDownload === 'function') { window.gtDownload(name, content, mime); return true; }
+    } catch (e) {}
+    try {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 1500);
+      return true;
+    } catch (e2) { return false; }
+  }
   function copyText(txt) {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt).then(function () { return true; }, function () { return false; });
@@ -159,6 +173,8 @@
       var send = mkBtn('od-case-send-btn', 'case-send', 'Til sag');
       var graph = mkBtn('od-case-graph-btn', 'case-graph', 'Til graf');
       var copy = mkBtn('od-case-copy-btn', 'trustCopy', 'Kopiér');
+      var csvBtn = mkBtn('od-case-csv-btn', 'exportCsv', 'CSV');
+      var jsonBtn = mkBtn('od-case-json-btn', 'exportJson', 'JSON');
       send.addEventListener('click', function () {
         var txt = String(pre.textContent || '').trim();
         if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
@@ -180,7 +196,21 @@
           if (window.odToast) odToast(ok ? t('outCopied', 'Resultat kopieret') : t('ext-case-save-fail', 'Kunne ikke gemme i sag'), ok ? 'success' : 'warn');
         });
       });
-      row.appendChild(send); row.appendChild(graph); row.appendChild(copy);
+      csvBtn.addEventListener('click', function () {
+        var txt = String(pre.textContent || '').trim();
+        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
+        var csv = 'line\n' + txt.split('\n').map(function (l) { return '"' + l.replace(/"/g, '""') + '"'; }).join('\n');
+        var name = 'hugin-' + slug(toolName(pre)) + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+        if (download(name, csv, 'text/csv;charset=utf-8')) { if (window.odToast) odToast(t('exportDone', 'Eksporteret') + ': ' + name, 'success'); }
+      });
+      jsonBtn.addEventListener('click', function () {
+        var txt = String(pre.textContent || '').trim();
+        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
+        var data = { tool: toolName(pre), exportedAt: new Date().toISOString(), text: txt };
+        var name = 'hugin-' + slug(toolName(pre)) + '-' + new Date().toISOString().slice(0, 10) + '.json';
+        if (download(name, JSON.stringify(data, null, 2), 'application/json')) { if (window.odToast) odToast(t('exportDone', 'Eksporteret') + ': ' + name, 'success'); }
+      });
+      row.appendChild(send); row.appendChild(graph); row.appendChild(copy); row.appendChild(csvBtn); row.appendChild(jsonBtn);
       pre.parentNode.insertBefore(row, pre);
     });
   }
