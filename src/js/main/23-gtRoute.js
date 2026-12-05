@@ -21,6 +21,7 @@
             }).catch(function () { out.textContent = gtD('gt-map-offline', 'Kortet kan ikke vises uden internet.'); });
         }
         /* Overpass / OSM query helper */
+        var gtOverpassLastElements = [];
         function gtOverpassStatus(msg) { var el = document.getElementById('gt-overpass-status'); if (el) el.textContent = msg || ''; }
         function gtOverpassEscapeRegex(s) { return String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
         function gtOverpassTplToTag(tpl) {
@@ -48,6 +49,7 @@
             var qbox = document.getElementById('gt-overpass-query');
             var query = (qbox && qbox.value.trim()) ? qbox.value.trim() : gtOverpassBuild();
             if (qbox && !qbox.value.trim()) qbox.value = query;
+            gtOverpassLastElements = [];
             gtOverpassStatus(gtD('gt-overpass-running', 'Kører Overpass-forespørgsel…'));
             if (out) out.textContent = '';
             try {
@@ -59,6 +61,7 @@
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 var json = await res.json();
                 var els = Array.isArray(json.elements) ? json.elements : [];
+                gtOverpassLastElements = els;
                 var lines = [gtD('gt-overpass-found', 'Resultater: ') + els.length];
                 var shown = els.slice(0, 40).map(function (el, i) {
                     var tags = el.tags || {};
