@@ -46,21 +46,27 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     const lr = li.getBoundingClientRect();
     const ws = document.getElementById('hc-workspace');
     const actions = [...document.querySelectorAll('.hc-toolbar .hc-actions button')].map((b) => b.textContent.trim());
+    document.querySelector('li[data-key="tab-bc-id"]').click();
+    const grid = document.querySelector('#bc-id-tab > .grid-2');
+    const idCards = [...grid.querySelectorAll(':scope > .card')];
+    const tops = idCards.map((e) => Math.round(e.getBoundingClientRect().top));
     return {
       label: li.textContent.trim(),
       tabVisible: lr.left >= br.left - 1 && lr.right <= br.right + 1,
       scrollLeft: bar.scrollLeft,
       scrollMargin: parseFloat(getComputedStyle(ws).scrollMarginTop) || 0,
       actions,
-      i18nOk: actions[0] === 'Investigation package' && actions[1] === 'Import package'
+      i18nOk: actions[0] === 'Investigation package' && actions[1] === 'Import package',
+      identityTops: tops,
+      identityAligned: tops.length >= 3 && Math.abs(tops[1] - tops[2]) < 2
     };
   });
-  const ok = bootClosed && bootMs < 6000 && apiCalls.length === 0 && result.tabVisible && result.scrollMargin >= 100 && result.i18nOk && !errors.length;
+  const ok = bootClosed && bootMs < 6000 && apiCalls.length === 0 && result.tabVisible && result.scrollMargin >= 100 && result.i18nOk && result.identityAligned && !errors.length;
   if (!ok) {
     console.error('FAIL v9.527', JSON.stringify({ bootMs, bootClosed, apiCalls, result, errors }, null, 2));
     await browser.close();
     process.exit(1);
   }
-  console.log('ok    boot closes locally (' + bootMs + ' ms), active tab visible, case scroll offset ' + result.scrollMargin + 'px, package bar translated');
+  console.log('ok    boot closes locally (' + bootMs + ' ms), active tab visible, case scroll offset ' + result.scrollMargin + 'px, package bar translated, identity cards aligned');
   await browser.close();
 })();
