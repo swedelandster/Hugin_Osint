@@ -118,8 +118,8 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 
-/* v9.544: generisk "Til sag" paa alle vaerktoejs-output (pre[id$="-out"] og gt-details).
-   Knappen tilfoejes automatisk, saa nye vaerktoejer ogsaa faar funktionen. */
+/* v9.544: generisk handlingsraekke ("Til sag", "Til graf", "Kopiér") paa alle vaerktoejs-output.
+   Raekken tilfoejes automatisk, saa nye vaerktoejer ogsaa faar funktionerne. */
 (function () {
   'use strict';
   function t(k, f) { try { return (window.odCaseI18N ? window.odCaseI18N(k, f) : f) || f; } catch (e) { return f; } }
@@ -129,16 +129,37 @@
     var name = head ? String(head.textContent || '').replace(/\s+/g, ' ').trim() : '';
     return (name || pre.id || 'Tool').slice(0, 60);
   }
+  function mkBtn(cls, key, fallback) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn btn-secondary btn-sm ' + cls;
+    b.textContent = t(key, fallback);
+    b.setAttribute('data-case-title-key', key);
+    return b;
+  }
+  function copyText(txt) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt).then(function () { return true; }, function () { return false; });
+    } catch (e) {}
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return Promise.resolve(ok);
+    } catch (e2) { return Promise.resolve(false); }
+  }
   function attach(root) {
     (root || document).querySelectorAll('pre[id$="-out"], pre#gt-details, div[id$="-out"]').forEach(function (pre) {
       if (pre.dataset.caseBtn || pre.id === 'gt-batch-out' || pre.id === 'up-out') return;
       pre.dataset.caseBtn = '1';
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn btn-secondary btn-sm od-case-send-btn';
-      btn.textContent = t('case-send', 'Til sag');
-      btn.setAttribute('data-case-title-key', 'case-send');
-      btn.addEventListener('click', function () {
+      var row = document.createElement('div');
+      row.className = 'od-tool-out-actions';
+      var send = mkBtn('od-case-send-btn', 'case-send', 'Til sag');
+      var graph = mkBtn('od-case-graph-btn', 'case-graph', 'Til graf');
+      var copy = mkBtn('od-case-copy-btn', 'trustCopy', 'Kopiér');
+      send.addEventListener('click', function () {
         var txt = String(pre.textContent || '').trim();
         if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
         var first = txt.split('\n')[0].slice(0, 200);
@@ -146,7 +167,21 @@
         try { ok = window.huginCaseCapture ? window.huginCaseCapture(toolName(pre), first, txt.slice(0, 9000), '', true) : false; } catch (e) { ok = false; }
         if (window.odToast) odToast(ok ? t('case-sent', 'Sendt til sag') : t('ext-case-save-fail', 'Kunne ikke gemme i sag'), ok ? 'success' : 'warn');
       });
-      pre.parentNode.insertBefore(btn, pre);
+      graph.addEventListener('click', function () {
+        var txt = String(pre.textContent || '').trim();
+        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
+        var first = txt.split('\n').filter(function (l) { return l.trim(); })[0] || txt;
+        try { if (window.huginSendToGraph) window.huginSendToGraph(first.trim()); } catch (e) {}
+      });
+      copy.addEventListener('click', function () {
+        var txt = String(pre.textContent || '').trim();
+        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
+        copyText(txt).then(function (ok) {
+          if (window.odToast) odToast(ok ? t('outCopied', 'Resultat kopieret') : t('ext-case-save-fail', 'Kunne ikke gemme i sag'), ok ? 'success' : 'warn');
+        });
+      });
+      row.appendChild(send); row.appendChild(graph); row.appendChild(copy);
+      pre.parentNode.insertBefore(row, pre);
     });
   }
   function once() { attach(document); }
@@ -160,6 +195,10 @@
   } catch (e) {}
   var ls = document.getElementById('languageSelect');
   if (ls) ls.addEventListener('change', function () {
-    document.querySelectorAll('.od-case-send-btn').forEach(function (b) { b.textContent = t('case-send', 'Til sag'); });
+    document.querySelectorAll('.od-tool-out-actions').forEach(function (row) {
+      var b = row.querySelector('.od-case-send-btn'); if (b) b.textContent = t('case-send', 'Til sag');
+      b = row.querySelector('.od-case-graph-btn'); if (b) b.textContent = t('case-graph', 'Til graf');
+      b = row.querySelector('.od-case-copy-btn'); if (b) b.textContent = t('trustCopy', 'Kopiér');
+    });
   });
 })();
