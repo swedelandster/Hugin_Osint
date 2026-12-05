@@ -164,10 +164,30 @@
  </div>
 <div id="dork-tips" class="dork-tips" style="display:none"></div>
 <button type="button" id="od-tips-on" class="tips-on-btn" style="display:none" onclick="odToggleTipsOn()" title="Vis tips"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3z"/></svg></button>
-<button type="button" class="eng-collapse-head" id="eng-collapse-btn" onclick="toggleEngineWall()" aria-expanded="false" aria-controls="eng-collapse">
+<div class="eng-collapse-head" id="eng-collapse-btn">
+ <button type="button" class="eng-collapse-toggle" onclick="toggleEngineWall()" aria-expanded="false" aria-controls="eng-collapse">
  <span data-key="lbl-search-engines">Søgemaskiner – vælg én eller flere:</span>
- <span class="eng-head-right"><span id="eng-count" class="eng-count"></span><span class="eng-caret" id="eng-caret">▸</span></span>
  </button>
+ <span class="eng-head-right">
+ <select id="eng-cat-select" class="eng-cat-select" aria-label="Kategori">
+ <option value="" data-key="eng-cat-none">Kategori…</option>
+ <option value="gen" data-key="cat-gen">Generel søgning</option>
+ <option value="cyber" data-key="cat-cyber">Cyberspace &amp; angrebsflade</option>
+ <option value="code" data-key="cat-code">Kode &amp; arkiver</option>
+ <option value="osint" data-key="cat-osint">Lækkede data &amp; OSINT</option>
+ <option value="dns" data-key="cat-dns">DNS, e-mail &amp; netværk</option>
+ <option value="reg" data-key="cat-reg">Regionale søgere</option>
+ <option value="img" data-key="cat-img">Billeder &amp; reverse image</option>
+ <option value="tor" data-key="cat-tor">Tor &amp; darknet</option>
+ <option value="social" data-key="cat-social">Profiler &amp; sociale medier</option>
+ <option value="track" data-key="cat-track">Transport &amp; live tracking</option>
+ <option value="threat" data-key="cat-threat">Threat Intel &amp; IP-omdømme</option>
+ <option value="tech" data-key="cat-tech">Web-teknologi &amp; overvågning</option>
+ </select>
+ <button type="button" class="eng-cat-all" id="eng-cat-all-btn" onclick="odSelectEngineCategory()" aria-pressed="false" data-key="btn-engine-cat-all">Vælg alle</button>
+ <span id="eng-count" class="eng-count"></span><span class="eng-caret" id="eng-caret">▸</span>
+ </span>
+ </div>
  <div class="eng-collapse" id="eng-collapse" hidden>
  <div class="engine-legend" id="engine-legend"><span class="lg-item lg-reset" onclick="resetEngineFilter()" role="button" tabindex="0"><span data-key="cat-all">Alle / nulstil</span></span><span class="lg-item" onclick="filterEnginesByCat('gen', this)"><i class="lg-dot" style="--c:#22d3ee"></i><span data-key="cat-gen">Generel søgning</span></span><span class="lg-item" onclick="filterEnginesByCat('cyber', this)"><i class="lg-dot" style="--c:#a78bfa"></i><span data-key="cat-cyber">Cyberspace & angrebsflade</span></span><span class="lg-item" onclick="filterEnginesByCat('code', this)"><i class="lg-dot" style="--c:#4ade80"></i><span data-key="cat-code">Kode & arkiver</span></span><span class="lg-item" onclick="filterEnginesByCat('osint', this)"><i class="lg-dot" style="--c:#f87171"></i><span data-key="cat-osint">Lækkede data & OSINT</span></span><span class="lg-item" onclick="filterEnginesByCat('dns', this)"><i class="lg-dot" style="--c:#fbbf24"></i><span data-key="cat-dns">DNS, e-mail & netværk</span></span><span class="lg-item" onclick="filterEnginesByCat('reg', this)"><i class="lg-dot" style="--c:#94a3b8"></i><span data-key="cat-reg">Regionale søgere</span></span><span class="lg-item" onclick="filterEnginesByCat('img', this)"><i class="lg-dot" style="--c:#fb7185"></i><span data-key="cat-img">Billeder & reverse image</span></span><span class="lg-item" onclick="filterEnginesByCat('tor', this)"><i class="lg-dot" style="--c:#d946ef"></i><span data-key="cat-tor">Tor & darknet</span></span><span class="lg-item" onclick="filterEnginesByCat('social', this)"><i class="lg-dot" style="--c:#2dd4bf"></i><span data-key="cat-social">Profiler & sociale medier</span></span><span class="lg-item" onclick="filterEnginesByCat('track', this)"><i class="lg-dot" style="--c:#fb923c"></i><span data-key="cat-track">Transport &amp; live tracking</span></span><span class="lg-item" onclick="filterEnginesByCat('threat', this)"><i class="lg-dot" style="--c:#60a5fa"></i><span data-key="cat-threat">Threat Intel &amp; IP-omdømme</span></span><span class="lg-item" onclick="filterEnginesByCat('tech', this)"><i class="lg-dot" style="--c:#38bdf8"></i><span data-key="cat-tech">Web-teknologi &amp; overvågning</span></span></div><div class="lg-hint" data-key="cat-filter-hint">Klik på en kategori for at filtrere – klik igen for at vise alle.</div>
  <div class="eng-search-wrap">
