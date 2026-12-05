@@ -375,33 +375,33 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.542","date":"2026-12-05","t":"IP Intelligence, ASN & BGP-routing og Certificate Transparency er flyttet fra OSINT-opslag til Netværk & domæne-fanen, hvor de hører tematisk hjemme. CVE-opslag, LEI og Global Hack Map – lite bliver i OSINT-opslag."},
     {"v":"9.541","date":"2026-12-05","t":"Certificate Transparency rettet: crt.sh får nu op til 65 sekunder i stedet for 20, og hvis crt.sh fejler eller er nede, hentes underdomænerne fra Cert Spotter i stedet. Fejlen 'Failed to fetch' skyldtes, at crt.sh ofte svarer efter mere end 20 sekunder."},
-    {"v":"9.540","date":"2026-12-05","t":"Global Hack Map – lite: nyt trusselskort med ransomware-krav på verdenskortet, CISA KEV, kritiske CVE'er med EPSS og skadelige pakker fra GitHub Advisory – alle via åbne, nøglefri kilder."},
-    {"v":"9.539","date":"2026-12-05","t":"Dokumentation-knappen åbner nu panelet med det samme uden at starte et opdateringstjek, der kunne hænge på 100%. Boot-overlayet kan heller ikke længere genåbnes af et manuelt opdateringstjek."}
+    {"v":"9.540","date":"2026-12-05","t":"Global Hack Map – lite: nyt trusselskort med ransomware-krav på verdenskortet, CISA KEV, kritiske CVE'er med EPSS og skadelige pakker fra GitHub Advisory – alle via åbne, nøglefri kilder."}
   ],
   "en": [
+    {"v":"9.542","date":"2026-12-05","t":"IP Intelligence, ASN & BGP routing and Certificate Transparency moved from OSINT lookups to the Network & domain tab, where they belong thematically. CVE lookup, LEI and Global Hack Map – lite stay in OSINT lookups."},
     {"v":"9.541","date":"2026-12-05","t":"Certificate Transparency fixed: crt.sh now gets up to 65 seconds instead of 20, and if crt.sh fails or is down, subdomains are fetched from Cert Spotter instead. The 'Failed to fetch' error was caused by crt.sh often answering after more than 20 seconds."},
-    {"v":"9.540","date":"2026-12-05","t":"Global Hack Map – lite: a new threat map with ransomware claims on the world map, CISA KEV, critical CVEs with EPSS and malicious packages from the GitHub Advisory Database – all from open, key-free sources."},
-    {"v":"9.539","date":"2026-12-05","t":"The Documentation button now opens the panel immediately without starting an update check that could hang at 100%. The boot overlay can no longer be reopened by a manual update check."}
+    {"v":"9.540","date":"2026-12-05","t":"Global Hack Map – lite: a new threat map with ransomware claims on the world map, CISA KEV, critical CVEs with EPSS and malicious packages from the GitHub Advisory Database – all from open, key-free sources."}
   ],
   "de": [
+    {"v":"9.542","date":"2026-12-05","t":"IP Intelligence, ASN- & BGP-Routing und Certificate Transparency wurden von OSINT-Abfragen in den Tab Netzwerk & Domain verschoben, wo sie thematisch hingehören. CVE-Abfrage, LEI und Global Hack Map – lite bleiben bei OSINT-Abfragen."},
     {"v":"9.541","date":"2026-12-05","t":"Certificate Transparency repariert: crt.sh bekommt jetzt bis zu 65 Sekunden statt 20, und wenn crt.sh fehlschlägt oder nicht erreichbar ist, werden die Subdomänen stattdessen von Cert Spotter geholt. Der Fehler „Failed to fetch“ entstand, weil crt.sh oft erst nach über 20 Sekunden antwortet."},
-    {"v":"9.540","date":"2026-12-05","t":"Global Hack Map – lite: neue Bedrohungskarte mit Ransomware-Ansprüchen auf der Weltkarte, CISA KEV, kritischen CVEs mit EPSS und schädlichen Paketen aus der GitHub Advisory Database – alles aus offenen Quellen ohne Schlüssel."},
-    {"v":"9.539","date":"2026-12-05","t":"Die Dokumentations-Schaltfläche öffnet das Panel jetzt sofort, ohne eine Aktualisierungsprüfung zu starten, die bei 100 % hängen konnte. Das Boot-Overlay kann durch eine manuelle Prüfung nicht mehr erneut geöffnet werden."}
+    {"v":"9.540","date":"2026-12-05","t":"Global Hack Map – lite: neue Bedrohungskarte mit Ransomware-Ansprüchen auf der Weltkarte, CISA KEV, kritischen CVEs mit EPSS und schädlichen Paketen aus der GitHub Advisory Database – alles aus offenen Quellen ohne Schlüssel."}
   ],
   "es": [
+    {"v":"9.542","date":"2026-12-05","t":"IP Intelligence, enrutamiento ASN y BGP y Certificate Transparency se han movido de búsquedas OSINT a la pestaña Red y dominio, donde encajan temáticamente. La búsqueda de CVE, LEI y Global Hack Map – lite permanecen en búsquedas OSINT."},
     {"v":"9.541","date":"2026-12-05","t":"Certificate Transparency corregido: crt.sh ahora tiene hasta 65 segundos en lugar de 20, y si crt.sh falla o no responde, los subdominios se obtienen de Cert Spotter. El error «Failed to fetch» se debía a que crt.sh suele responder después de más de 20 segundos."},
-    {"v":"9.540","date":"2026-12-05","t":"Global Hack Map – lite: nuevo mapa de amenazas con reclamaciones de ransomware en el mapa mundial, CISA KEV, CVE críticas con EPSS y paquetes maliciosos de GitHub Advisory – todo desde fuentes abiertas y sin clave."},
-    {"v":"9.539","date":"2026-12-05","t":"El botón de Documentación abre ahora el panel de inmediato sin iniciar una comprobación de actualizaciones que podía quedarse en 100%. La capa de arranque ya no puede reabrirse por una comprobación manual."}
+    {"v":"9.540","date":"2026-12-05","t":"Global Hack Map – lite: nuevo mapa de amenazas con reclamaciones de ransomware en el mapa mundial, CISA KEV, CVE críticas con EPSS y paquetes maliciosos de GitHub Advisory – todo desde fuentes abiertas y sin clave."}
   ],
   "zh": [
+    {"v":"9.542","date":"2026-12-05","t":"IP Intelligence、ASN 与 BGP 路由以及 Certificate Transparency 已从 OSINT 查询移至“网络与域名”标签页，更符合其主题。CVE 查询、LEI 和 Global Hack Map – lite 仍留在 OSINT 查询。"},
     {"v":"9.541","date":"2026-12-05","t":"Certificate Transparency 已修复：crt.sh 的超时从 20 秒提高到 65 秒；若 crt.sh 失败或不可用，则改从 Cert Spotter 获取子域名。“Failed to fetch” 是因为 crt.sh 经常在 20 秒后才响应。"},
-    {"v":"9.540","date":"2026-12-05","t":"Global Hack Map – lite：新增威胁地图，在世界地图上显示勒索软件声明、CISA KEV、带 EPSS 的严重 CVE，以及来自 GitHub Advisory 的恶意软件包——全部使用开放、无需密钥的来源。"},
-    {"v":"9.539","date":"2026-12-05","t":"“文档”按钮现在立即打开面板，不再启动可能卡在 100% 的更新检查。手动检查也不会再重新打开启动遮罩。"}
+    {"v":"9.540","date":"2026-12-05","t":"Global Hack Map – lite：新增威胁地图，在世界地图上显示勒索软件声明、CISA KEV、带 EPSS 的严重 CVE，以及来自 GitHub Advisory 的恶意软件包——全部使用开放、无需密钥的来源。"}
   ],
   "ru": [
+    {"v":"9.542","date":"2026-12-05","t":"IP Intelligence, маршрутизация ASN и BGP, а также Certificate Transparency перенесены из OSINT-запросов во вкладку «Сеть и домен», где им место по теме. Поиск CVE, LEI и Global Hack Map – lite остаются в OSINT-запросах."},
     {"v":"9.541","date":"2026-12-05","t":"Certificate Transparency исправлено: crt.sh теперь получает до 65 секунд вместо 20, а при сбое или недоступности crt.sh поддомены берутся из Cert Spotter. Ошибка «Failed to fetch» возникала потому, что crt.sh часто отвечает дольше 20 секунд."},
-    {"v":"9.540","date":"2026-12-05","t":"Global Hack Map – lite: новая карта угроз с заявлениями ransomware на карте мира, CISA KEV, критическими CVE с EPSS и вредоносными пакетами из GitHub Advisory — всё из открытых источников без ключей."},
-    {"v":"9.539","date":"2026-12-05","t":"Кнопка «Документация» теперь сразу открывает панель, не запуская проверку обновлений, которая могла зависать на 100%. Загрузочный оверлей больше не открывается заново при ручной проверке."}
+    {"v":"9.540","date":"2026-12-05","t":"Global Hack Map – lite: новая карта угроз с заявлениями ransomware на карте мира, CISA KEV, критическими CVE с EPSS и вредоносными пакетами из GitHub Advisory — всё из открытых источников без ключей."}
   ]
 };
