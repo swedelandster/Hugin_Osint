@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* v9.527: boot without external API calls, visible active tab and case scroll offset. */
+/* v9.528: boot without external API calls, visible active tab and case scroll offset. */
 'use strict';
 const path = require('path');
 const fs = require('fs');
@@ -63,7 +63,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   });
   const ok = bootClosed && bootMs < 6000 && apiCalls.length === 0 && result.tabVisible && result.scrollMargin >= 100 && result.i18nOk && result.identityAligned && !errors.length;
   if (!ok) {
-    console.error('FAIL v9.527', JSON.stringify({ bootMs, bootClosed, apiCalls, result, errors }, null, 2));
+    console.error('FAIL v9.528', JSON.stringify({ bootMs, bootClosed, apiCalls, result, errors }, null, 2));
     await browser.close();
     process.exit(1);
   }
