@@ -1,3 +1,8 @@
+        function odAnonDict() {
+            const el = document.getElementById('languageSelect');
+            const lang = el ? el.value : 'da';
+            return (typeof translations !== 'undefined' && (translations[lang] || translations.en)) || {};
+        }
         function odToggleAnon() {
             const panel = document.getElementById('anon-panel');
             if (panel && panel.tagName === 'DETAILS') {

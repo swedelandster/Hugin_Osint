@@ -420,8 +420,3 @@
 
         /* ===== v8.74: Anonymitet før søgning ===== */
         var odAnonLast = null; /* {ip,city,country,isp,asn,proxy,hosting,ts} */
-        function odAnonDict() {
-            const el = document.getElementById('languageSelect');
-            const lang = el ? el.value : 'da';
-            return (typeof translations !== 'undefined' && (translations[lang] || translations.en)) || {};
-        }
