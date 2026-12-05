@@ -11809,6 +11809,38 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  </select></div>
  <pre id="hash-output" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;font-size:12px;"></pre>
  </div>
+
+ <!-- v9.529: nøglefri in-app OSINT-værktøjer – IP, CVE og certifikat-transparens -->
+ <div class="card" id="od-ipintel-card" data-od-tool-group="net">
+ <h3 data-key="ipintel-heading">IP Intelligence</h3>
+ <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="ipintel-hint">Porte, værtsnavne, CPE'er og kendte sårbarheder via Shodan InternetDB samt geo/ASN via ipwho.is – gratis og uden nøgle.</p>
+ <div class="form-group">
+ <label for="od-ipintel-input" data-key="ipintel-label">IP-adresse</label>
+ <input id="od-ipintel-input" type="text" data-placeholder-key="ipintel-ph" placeholder="8.8.8.8" onkeydown="if(event.key==='Enter')odIpIntel()"/>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odIpIntel()" data-key="ipintel-btn">Slå IP op</button>
+ <pre id="od-ipintel-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
+ </div>
+ <div class="card" id="od-cve-card" data-od-tool-group="net">
+ <h3 data-key="cve-heading">CVE-opslag</h3>
+ <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="cve-hint">Beskrivelse, CVSS-score, CWE og referencer fra MITRE CVE Services – gratis og uden nøgle.</p>
+ <div class="form-group">
+ <label for="od-cve-input" data-key="cve-label">CVE-id</label>
+ <input id="od-cve-input" type="text" data-placeholder-key="cve-ph" placeholder="CVE-2021-44228" onkeydown="if(event.key==='Enter')odCveLookup()"/>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odCveLookup()" data-key="cve-btn">Slå CVE op</button>
+ <pre id="od-cve-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
+ </div>
+ <div class="card" id="od-ct-card" data-od-tool-group="net">
+ <h3 data-key="ct-heading">Certificate Transparency</h3>
+ <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="ct-hint">Læser offentlige certifikatlogfiler via crt.sh og viser unikke underdomæner – gratis og uden nøgle.</p>
+ <div class="form-group">
+ <label for="od-ct-input" data-key="ct-label">Domæne</label>
+ <input id="od-ct-input" type="text" data-placeholder-key="ct-ph" placeholder="example.com" onkeydown="if(event.key==='Enter')odCtSubdomains()"/>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odCtSubdomains()" data-key="ct-btn">Find underdomæner</button>
+ <pre id="od-ct-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
+ </div>
  <!-- v9.168: Sociale data-traek - offentlige API'er direkte i appen -->
  <div class="card" data-od-tool-group="id" id="od-soc-card">
  <h3 data-soc-key="title">Sociale medier data-træk</h3>
@@ -23432,6 +23464,28 @@ function odMD5(str) {
                 "url-heading": "URL-analyse",
                 "url-label": "URL der skal analyseres",
                 "analyze-button": "Analyser URL",
+                "tool-need-input": "Indtast en værdi først.",
+                "tool-bad-input": "Inputtet ser ikke gyldigt ud til dette værktøj.",
+                "tool-loading": "Slår op…",
+                "tool-error": "Opslaget fejlede: ",
+                "tool-none": "Ingen data fundet.",
+                "ipintel-heading": "IP Intelligence",
+                "ipintel-label": "IP-adresse",
+                "ipintel-ph": "8.8.8.8",
+                "ipintel-btn": "Slå IP op",
+                "ipintel-hint": "Porte, værtsnavne, CPE'er og kendte sårbarheder via Shodan InternetDB samt geo/ASN via ipwho.is – gratis og uden nøgle.",
+                "cve-heading": "CVE-opslag",
+                "cve-label": "CVE-id",
+                "cve-ph": "CVE-2021-44228",
+                "cve-btn": "Slå CVE op",
+                "cve-hint": "Beskrivelse, CVSS-score, CWE og referencer fra MITRE CVE Services – gratis og uden nøgle.",
+                "ct-heading": "Certificate Transparency",
+                "ct-label": "Domæne",
+                "ct-ph": "example.com",
+                "ct-btn": "Find underdomæner",
+                "ct-hint": "Læser offentlige certifikatlogfiler via crt.sh og viser unikke underdomæner – gratis og uden nøgle.",
+                "ct-count": "Fundet {n} unikke værtsnavne:",
+                "ct-more": "… og {n} flere (vises ikke)",
 
                 "ph-domain-list": "example.com (ét domæne pr. linje)", 
                 "ph-exclude": "f.eks. github.com, stackoverflow.com", 
@@ -23682,6 +23736,28 @@ function odMD5(str) {
                 "url-heading": "URL Analyzer",
                 "url-label": "URL to analyze",
                 "analyze-button": "Analyze URL",
+                "tool-need-input": "Enter a value first.",
+                "tool-bad-input": "The input does not look valid for this tool.",
+                "tool-loading": "Looking up…",
+                "tool-error": "Lookup failed: ",
+                "tool-none": "No data found.",
+                "ipintel-heading": "IP Intelligence",
+                "ipintel-label": "IP address",
+                "ipintel-ph": "8.8.8.8",
+                "ipintel-btn": "Look up IP",
+                "ipintel-hint": "Ports, hostnames, CPEs and known vulnerabilities via Shodan InternetDB plus geo/ASN via ipwho.is – free and key-free.",
+                "cve-heading": "CVE Lookup",
+                "cve-label": "CVE ID",
+                "cve-ph": "CVE-2021-44228",
+                "cve-btn": "Look up CVE",
+                "cve-hint": "Description, CVSS score, CWE and references from MITRE CVE Services – free and key-free.",
+                "ct-heading": "Certificate Transparency",
+                "ct-label": "Domain",
+                "ct-ph": "example.com",
+                "ct-btn": "Find subdomains",
+                "ct-hint": "Reads public certificate logs via crt.sh and lists unique subdomains – free and key-free.",
+                "ct-count": "Found {n} unique hostnames:",
+                "ct-more": "… and {n} more (not shown)",
 
                 "ph-domain-list": "example.com (one domain per line)", 
                 "ph-exclude": "e.g. github.com, stackoverflow.com", 
@@ -23932,6 +24008,28 @@ function odMD5(str) {
                 "url-heading": "URL-Analyse",
                 "url-label": "Zu analysierende URL",
                 "analyze-button": "URL analysieren",
+                "tool-need-input": "Geben Sie zuerst einen Wert ein.",
+                "tool-bad-input": "Die Eingabe scheint für dieses Werkzeug ungültig zu sein.",
+                "tool-loading": "Abfrage läuft…",
+                "tool-error": "Abfrage fehlgeschlagen: ",
+                "tool-none": "Keine Daten gefunden.",
+                "ipintel-heading": "IP-Intelligence",
+                "ipintel-label": "IP-Adresse",
+                "ipintel-ph": "8.8.8.8",
+                "ipintel-btn": "IP abfragen",
+                "ipintel-hint": "Ports, Hostnamen, CPEs und bekannte Schwachstellen über Shodan InternetDB sowie Geo/ASN über ipwho.is – kostenlos und ohne Schlüssel.",
+                "cve-heading": "CVE-Abfrage",
+                "cve-label": "CVE-ID",
+                "cve-ph": "CVE-2021-44228",
+                "cve-btn": "CVE abfragen",
+                "cve-hint": "Beschreibung, CVSS-Score, CWE und Referenzen von MITRE CVE Services – kostenlos und ohne Schlüssel.",
+                "ct-heading": "Certificate Transparency",
+                "ct-label": "Domain",
+                "ct-ph": "example.com",
+                "ct-btn": "Subdomains finden",
+                "ct-hint": "Liest öffentliche Zertifikatsprotokolle über crt.sh und listet eindeutige Subdomains – kostenlos und ohne Schlüssel.",
+                "ct-count": "{n} eindeutige Hostnamen gefunden:",
+                "ct-more": "… und {n} weitere (nicht angezeigt)",
 
                 "ph-domain-list": "example.com (eine Domain pro Zeile)", 
                 "ph-exclude": "z. B. github.com, stackoverflow.com", 
@@ -24182,6 +24280,28 @@ function odMD5(str) {
                 "url-heading": "Analizador de URL",
                 "url-label": "URL para analizar",
                 "analyze-button": "Analizar URL",
+                "tool-need-input": "Introduce un valor primero.",
+                "tool-bad-input": "La entrada no parece válida para esta herramienta.",
+                "tool-loading": "Consultando…",
+                "tool-error": "La consulta falló: ",
+                "tool-none": "No se encontraron datos.",
+                "ipintel-heading": "Inteligencia IP",
+                "ipintel-label": "Dirección IP",
+                "ipintel-ph": "8.8.8.8",
+                "ipintel-btn": "Consultar IP",
+                "ipintel-hint": "Puertos, nombres de host, CPE y vulnerabilidades conocidas vía Shodan InternetDB, más geo/ASN vía ipwho.is – gratis y sin clave.",
+                "cve-heading": "Consulta CVE",
+                "cve-label": "ID CVE",
+                "cve-ph": "CVE-2021-44228",
+                "cve-btn": "Consultar CVE",
+                "cve-hint": "Descripción, puntuación CVSS, CWE y referencias de MITRE CVE Services – gratis y sin clave.",
+                "ct-heading": "Transparencia de certificados",
+                "ct-label": "Dominio",
+                "ct-ph": "example.com",
+                "ct-btn": "Buscar subdominios",
+                "ct-hint": "Lee registros públicos de certificados vía crt.sh y muestra subdominios únicos – gratis y sin clave.",
+                "ct-count": "Se encontraron {n} nombres de host únicos:",
+                "ct-more": "… y {n} más (no mostrados)",
 
                 "ph-domain-list": "example.com (un dominio por línea)", 
                 "ph-exclude": "p. ej. github.com, stackoverflow.com", 
@@ -24432,6 +24552,28 @@ function odMD5(str) {
                 "url-heading": "URL 分析器",
                 "url-label": "要分析的 URL",
                 "analyze-button": "分析 URL",
+                "tool-need-input": "请先输入一个值。",
+                "tool-bad-input": "该输入对此工具似乎无效。",
+                "tool-loading": "正在查询…",
+                "tool-error": "查询失败：",
+                "tool-none": "未找到数据。",
+                "ipintel-heading": "IP 情报",
+                "ipintel-label": "IP 地址",
+                "ipintel-ph": "8.8.8.8",
+                "ipintel-btn": "查询 IP",
+                "ipintel-hint": "通过 Shodan InternetDB 获取端口、主机名、CPE 和已知漏洞，并通过 ipwho.is 获取地理位置/ASN – 免费且无需密钥。",
+                "cve-heading": "CVE 查询",
+                "cve-label": "CVE 编号",
+                "cve-ph": "CVE-2021-44228",
+                "cve-btn": "查询 CVE",
+                "cve-hint": "来自 MITRE CVE Services 的描述、CVSS 评分、CWE 和参考链接 – 免费且无需密钥。",
+                "ct-heading": "证书透明度",
+                "ct-label": "域名",
+                "ct-ph": "example.com",
+                "ct-btn": "查找子域名",
+                "ct-hint": "通过 crt.sh 读取公开证书日志并列出唯一子域名 – 免费且无需密钥。",
+                "ct-count": "找到 {n} 个唯一主机名：",
+                "ct-more": "… 另有 {n} 个未显示",
 
                 "ph-domain-list": "example.com（每行一个域名）", 
                 "ph-exclude": "例如 github.com, stackoverflow.com", 
@@ -24683,6 +24825,28 @@ function odMD5(str) {
                 "url-heading": "Анализатор URL",
                 "url-label": "URL для анализа",
                 "analyze-button": "Анализировать URL",
+                "tool-need-input": "Сначала введите значение.",
+                "tool-bad-input": "Ввод не выглядит корректным для этого инструмента.",
+                "tool-loading": "Идёт запрос…",
+                "tool-error": "Запрос не удался: ",
+                "tool-none": "Данные не найдены.",
+                "ipintel-heading": "IP-разведка",
+                "ipintel-label": "IP-адрес",
+                "ipintel-ph": "8.8.8.8",
+                "ipintel-btn": "Проверить IP",
+                "ipintel-hint": "Порты, имена хостов, CPE и известные уязвимости через Shodan InternetDB, а также гео/ASN через ipwho.is – бесплатно и без ключа.",
+                "cve-heading": "Поиск CVE",
+                "cve-label": "ID CVE",
+                "cve-ph": "CVE-2021-44228",
+                "cve-btn": "Найти CVE",
+                "cve-hint": "Описание, оценка CVSS, CWE и ссылки из MITRE CVE Services – бесплатно и без ключа.",
+                "ct-heading": "Прозрачность сертификатов",
+                "ct-label": "Домен",
+                "ct-ph": "example.com",
+                "ct-btn": "Найти поддомены",
+                "ct-hint": "Читает публичные журналы сертификатов через crt.sh и показывает уникальные поддомены – бесплатно и без ключа.",
+                "ct-count": "Найдено уникальных имён хостов: {n}",
+                "ct-more": "… и ещё {n} (не показаны)",
 
                 "ph-domain-list": "example.com (один домен в каждой строке)", 
                 "ph-exclude": "например, github.com, stackoverflow.com", 
@@ -31510,6 +31674,173 @@ try {
     if (val){ const ni = document.getElementById('od-net-input'); if (ni){ ni.value = val; ni.focus(); } }
   });
   histRender();
+})();
+
+/* v9.529: nøglefri in-app OSINT-værktøjer – IP Intelligence, CVE-opslag og
+   Certificate Transparency. Alle tre bruger gratis, CORS-venlige API'er og
+   skriver rent tekst til deres <pre>, så intet eksternt data bliver HTML. */
+(function () {
+  'use strict';
+
+  function lang() {
+    var el = document.getElementById('languageSelect');
+    return (el && el.value) || 'da';
+  }
+  function T(key, fallback) {
+    try {
+      if (typeof translations !== 'undefined' && translations) {
+        var L = lang();
+        var v = (translations[L] && translations[L][key]) || (translations.da && translations.da[key]) || (translations.en && translations.en[key]);
+        if (v) return v;
+      }
+    } catch (e) {}
+    return fallback == null ? key : fallback;
+  }
+  function el(id) { return document.getElementById(id); }
+  function setOut(id, text) { var o = el(id); if (o) o.textContent = text; }
+  function errText(e) { return T('tool-error', 'Lookup failed: ') + ((e && e.message) || e || ''); }
+  function isIPv4(v) {
+    var p = String(v).split('.');
+    if (p.length !== 4) return false;
+    for (var i = 0; i < 4; i++) { if (!/^\d{1,3}$/.test(p[i]) || Number(p[i]) > 255) return false; }
+    return true;
+  }
+  function isIPv6(v) { return String(v).indexOf(':') >= 0 && /^[0-9a-fA-F:.]+$/.test(v); }
+  function jsonOf(url) {
+    return odFetch(url).then(function (r) { return r.ok ? r.json() : null; });
+  }
+
+  /* ---------- IP Intelligence ---------- */
+  async function odIpIntel() {
+    var inp = el('od-ipintel-input');
+    if (!inp) return;
+    var ip = inp.value.trim();
+    if (!ip) { setOut('od-ipintel-out', T('tool-need-input', 'Enter a value first.')); return; }
+    if (!isIPv4(ip) && !isIPv6(ip)) { setOut('od-ipintel-out', T('tool-bad-input', 'Invalid input.')); return; }
+    setOut('od-ipintel-out', T('tool-loading', 'Looking up…'));
+    try {
+      var res = await Promise.allSettled([
+        jsonOf('https://internetdb.shodan.io/' + encodeURIComponent(ip)),
+        jsonOf('https://ipwho.is/' + encodeURIComponent(ip))
+      ]);
+      var db = res[0].status === 'fulfilled' ? res[0].value : null;
+      var geo = res[1].status === 'fulfilled' ? res[1].value : null;
+      var lines = ['IP: ' + ip];
+      if (geo && geo.success !== false) {
+        var loc = [geo.city, geo.region, geo.country].filter(Boolean).join(', ');
+        var cc = geo.country_code ? ' (' + geo.country_code + ')' : '';
+        if (loc || cc) lines.push('Geo: ' + loc + cc);
+        var conn = geo.connection || {};
+        if (conn.asn) lines.push('ASN: AS' + conn.asn + (conn.org ? ' – ' + conn.org : ''));
+        if (conn.isp && conn.isp !== conn.org) lines.push('ISP: ' + conn.isp);
+        var tz = geo.timezone || {};
+        if (tz.id) lines.push('TZ: ' + tz.id + (tz.utc ? ' (UTC' + tz.utc + ')' : ''));
+      } else if (geo && geo.success === false) {
+        lines.push('Geo: ' + (geo.message || T('tool-none', 'No data found.')));
+      }
+      if (db) {
+        lines.push('Ports: ' + ((db.ports && db.ports.length) ? db.ports.join(', ') : T('tool-none', 'No data found.')));
+        if (db.hostnames && db.hostnames.length) lines.push('Hostnames: ' + db.hostnames.join(', '));
+        if (db.cpes && db.cpes.length) lines.push('CPEs: ' + db.cpes.join(', '));
+        if (db.tags && db.tags.length) lines.push('Tags: ' + db.tags.join(', '));
+        if (db.vulns && db.vulns.length) lines.push('Vulns: ' + db.vulns.join(', '));
+      } else {
+        lines.push('InternetDB: ' + T('tool-none', 'No data found.'));
+      }
+      if (lines.length <= 2 && (!db || !db.ports || !db.ports.length) && (!geo || geo.success === false)) {
+        setOut('od-ipintel-out', T('tool-none', 'No data found.'));
+      } else {
+        setOut('od-ipintel-out', lines.join('\n'));
+      }
+    } catch (e) { setOut('od-ipintel-out', errText(e)); }
+  }
+
+  /* ---------- CVE-opslag ---------- */
+  function normCve(raw) {
+    var m = String(raw).match(/(\d{4})[-_ ]?(\d{4,})/);
+    return m ? 'CVE-' + m[1] + '-' + m[2] : null;
+  }
+  async function odCveLookup() {
+    var inp = el('od-cve-input');
+    if (!inp) return;
+    var raw = inp.value.trim();
+    if (!raw) { setOut('od-cve-out', T('tool-need-input', 'Enter a value first.')); return; }
+    var id = normCve(raw);
+    if (!id) { setOut('od-cve-out', T('tool-bad-input', 'Invalid input.')); return; }
+    setOut('od-cve-out', T('tool-loading', 'Looking up…'));
+    try {
+      var r = await odFetch('https://cveawg.mitre.org/api/cve/' + encodeURIComponent(id));
+      if (r.status === 404) { setOut('od-cve-out', id + '\n\n' + T('tool-none', 'No data found.')); return; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var d = await r.json();
+      var meta = d.cveMetadata || {};
+      var cna = (d.containers && d.containers.cna) || {};
+      var desc = '';
+      (cna.descriptions || []).forEach(function (x) {
+        if (!desc && (x.lang || '').toLowerCase() === 'en') desc = x.value || '';
+      });
+      if (!desc && cna.descriptions && cna.descriptions.length) desc = cna.descriptions[0].value || '';
+      var cvss = null;
+      (cna.metrics || []).forEach(function (m) {
+        if (cvss) return;
+        var v = m.cvssV3_1 || m.cvssV3_0 || m.cvssV4_0 || m.cvssV2_0;
+        if (v) cvss = { score: v.baseScore, severity: v.baseSeverity || '', vector: v.vectorString || '', version: m.cvssV4_0 ? '4.0' : m.cvssV3_1 ? '3.1' : m.cvssV3_0 ? '3.0' : '2.0' };
+      });
+      var cwes = [];
+      (cna.problemTypes || []).forEach(function (p) {
+        (p.descriptions || []).forEach(function (x) { if (x.cweId) cwes.push(x.cweId); else if (x.description) cwes.push(x.description); });
+      });
+      var refs = (cna.references || []).map(function (x) { return x.url; }).filter(Boolean);
+      var out = [id];
+      var st = meta.state || '';
+      if (st || meta.datePublished) out.push('State: ' + st + (meta.datePublished ? ' · Published: ' + meta.datePublished : ''));
+      out.push('CVSS: ' + (cvss ? cvss.score + ' ' + cvss.severity + ' (v' + cvss.version + ')' : '–'));
+      if (cvss && cvss.vector) out.push('Vector: ' + cvss.vector);
+      if (cwes.length) out.push('CWE: ' + cwes.filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', '));
+      if (desc) out.push('', desc);
+      if (refs.length) { out.push('', 'References (' + refs.length + '):'); refs.forEach(function (u) { out.push('- ' + u); }); }
+      setOut('od-cve-out', out.join('\n'));
+    } catch (e) { setOut('od-cve-out', errText(e)); }
+  }
+
+  /* ---------- Certificate Transparency ---------- */
+  async function odCtSubdomains() {
+    var inp = el('od-ct-input');
+    if (!inp) return;
+    var raw = inp.value.trim();
+    if (!raw) { setOut('od-ct-out', T('tool-need-input', 'Enter a value first.')); return; }
+    var domain = raw.replace(/^https?:\/\//i, '').split('/')[0].split('?')[0].split('#')[0].toLowerCase().replace(/^www\./, '').replace(/\.$/, '');
+    if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)) { setOut('od-ct-out', T('tool-bad-input', 'Invalid input.')); return; }
+    setOut('od-ct-out', T('tool-loading', 'Looking up…'));
+    try {
+      var r = await odFetch('https://crt.sh/?q=' + encodeURIComponent('%.' + domain) + '&output=json');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var rows = await r.json();
+      if (!Array.isArray(rows)) throw new Error('Unexpected response');
+      var seen = Object.create(null);
+      rows.forEach(function (row) {
+        if (!row || !row.name_value) return;
+        String(row.name_value).split('\n').forEach(function (n) {
+          n = n.trim().toLowerCase().replace(/^\*\./, '').replace(/\.$/, '');
+          if (!n) return;
+          if (n !== domain && n.slice(-(domain.length + 1)) !== '.' + domain) return;
+          if (!/^[a-z0-9._-]+$/.test(n)) return;
+          seen[n] = 1;
+        });
+      });
+      var list = Object.keys(seen).sort();
+      if (!list.length) { setOut('od-ct-out', T('tool-none', 'No data found.')); return; }
+      var CAP = 1000;
+      var shown = list.slice(0, CAP);
+      var out = T('ct-count', 'Found {n} unique hostnames:').replace('{n}', String(list.length)) + '\n\n' + shown.join('\n');
+      if (list.length > CAP) out += '\n\n' + T('ct-more', '… and {n} more (not shown)').replace('{n}', String(list.length - CAP));
+      setOut('od-ct-out', out);
+    } catch (e) { setOut('od-ct-out', errText(e)); }
+  }
+
+  window.odIpIntel = odIpIntel;
+  window.odCveLookup = odCveLookup;
+  window.odCtSubdomains = odCtSubdomains;
 })();
 </script>
 <script>

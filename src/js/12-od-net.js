@@ -128,3 +128,170 @@
   });
   histRender();
 })();
+
+/* v9.529: nøglefri in-app OSINT-værktøjer – IP Intelligence, CVE-opslag og
+   Certificate Transparency. Alle tre bruger gratis, CORS-venlige API'er og
+   skriver rent tekst til deres <pre>, så intet eksternt data bliver HTML. */
+(function () {
+  'use strict';
+
+  function lang() {
+    var el = document.getElementById('languageSelect');
+    return (el && el.value) || 'da';
+  }
+  function T(key, fallback) {
+    try {
+      if (typeof translations !== 'undefined' && translations) {
+        var L = lang();
+        var v = (translations[L] && translations[L][key]) || (translations.da && translations.da[key]) || (translations.en && translations.en[key]);
+        if (v) return v;
+      }
+    } catch (e) {}
+    return fallback == null ? key : fallback;
+  }
+  function el(id) { return document.getElementById(id); }
+  function setOut(id, text) { var o = el(id); if (o) o.textContent = text; }
+  function errText(e) { return T('tool-error', 'Lookup failed: ') + ((e && e.message) || e || ''); }
+  function isIPv4(v) {
+    var p = String(v).split('.');
+    if (p.length !== 4) return false;
+    for (var i = 0; i < 4; i++) { if (!/^\d{1,3}$/.test(p[i]) || Number(p[i]) > 255) return false; }
+    return true;
+  }
+  function isIPv6(v) { return String(v).indexOf(':') >= 0 && /^[0-9a-fA-F:.]+$/.test(v); }
+  function jsonOf(url) {
+    return odFetch(url).then(function (r) { return r.ok ? r.json() : null; });
+  }
+
+  /* ---------- IP Intelligence ---------- */
+  async function odIpIntel() {
+    var inp = el('od-ipintel-input');
+    if (!inp) return;
+    var ip = inp.value.trim();
+    if (!ip) { setOut('od-ipintel-out', T('tool-need-input', 'Enter a value first.')); return; }
+    if (!isIPv4(ip) && !isIPv6(ip)) { setOut('od-ipintel-out', T('tool-bad-input', 'Invalid input.')); return; }
+    setOut('od-ipintel-out', T('tool-loading', 'Looking up…'));
+    try {
+      var res = await Promise.allSettled([
+        jsonOf('https://internetdb.shodan.io/' + encodeURIComponent(ip)),
+        jsonOf('https://ipwho.is/' + encodeURIComponent(ip))
+      ]);
+      var db = res[0].status === 'fulfilled' ? res[0].value : null;
+      var geo = res[1].status === 'fulfilled' ? res[1].value : null;
+      var lines = ['IP: ' + ip];
+      if (geo && geo.success !== false) {
+        var loc = [geo.city, geo.region, geo.country].filter(Boolean).join(', ');
+        var cc = geo.country_code ? ' (' + geo.country_code + ')' : '';
+        if (loc || cc) lines.push('Geo: ' + loc + cc);
+        var conn = geo.connection || {};
+        if (conn.asn) lines.push('ASN: AS' + conn.asn + (conn.org ? ' – ' + conn.org : ''));
+        if (conn.isp && conn.isp !== conn.org) lines.push('ISP: ' + conn.isp);
+        var tz = geo.timezone || {};
+        if (tz.id) lines.push('TZ: ' + tz.id + (tz.utc ? ' (UTC' + tz.utc + ')' : ''));
+      } else if (geo && geo.success === false) {
+        lines.push('Geo: ' + (geo.message || T('tool-none', 'No data found.')));
+      }
+      if (db) {
+        lines.push('Ports: ' + ((db.ports && db.ports.length) ? db.ports.join(', ') : T('tool-none', 'No data found.')));
+        if (db.hostnames && db.hostnames.length) lines.push('Hostnames: ' + db.hostnames.join(', '));
+        if (db.cpes && db.cpes.length) lines.push('CPEs: ' + db.cpes.join(', '));
+        if (db.tags && db.tags.length) lines.push('Tags: ' + db.tags.join(', '));
+        if (db.vulns && db.vulns.length) lines.push('Vulns: ' + db.vulns.join(', '));
+      } else {
+        lines.push('InternetDB: ' + T('tool-none', 'No data found.'));
+      }
+      if (lines.length <= 2 && (!db || !db.ports || !db.ports.length) && (!geo || geo.success === false)) {
+        setOut('od-ipintel-out', T('tool-none', 'No data found.'));
+      } else {
+        setOut('od-ipintel-out', lines.join('\n'));
+      }
+    } catch (e) { setOut('od-ipintel-out', errText(e)); }
+  }
+
+  /* ---------- CVE-opslag ---------- */
+  function normCve(raw) {
+    var m = String(raw).match(/(\d{4})[-_ ]?(\d{4,})/);
+    return m ? 'CVE-' + m[1] + '-' + m[2] : null;
+  }
+  async function odCveLookup() {
+    var inp = el('od-cve-input');
+    if (!inp) return;
+    var raw = inp.value.trim();
+    if (!raw) { setOut('od-cve-out', T('tool-need-input', 'Enter a value first.')); return; }
+    var id = normCve(raw);
+    if (!id) { setOut('od-cve-out', T('tool-bad-input', 'Invalid input.')); return; }
+    setOut('od-cve-out', T('tool-loading', 'Looking up…'));
+    try {
+      var r = await odFetch('https://cveawg.mitre.org/api/cve/' + encodeURIComponent(id));
+      if (r.status === 404) { setOut('od-cve-out', id + '\n\n' + T('tool-none', 'No data found.')); return; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var d = await r.json();
+      var meta = d.cveMetadata || {};
+      var cna = (d.containers && d.containers.cna) || {};
+      var desc = '';
+      (cna.descriptions || []).forEach(function (x) {
+        if (!desc && (x.lang || '').toLowerCase() === 'en') desc = x.value || '';
+      });
+      if (!desc && cna.descriptions && cna.descriptions.length) desc = cna.descriptions[0].value || '';
+      var cvss = null;
+      (cna.metrics || []).forEach(function (m) {
+        if (cvss) return;
+        var v = m.cvssV3_1 || m.cvssV3_0 || m.cvssV4_0 || m.cvssV2_0;
+        if (v) cvss = { score: v.baseScore, severity: v.baseSeverity || '', vector: v.vectorString || '', version: m.cvssV4_0 ? '4.0' : m.cvssV3_1 ? '3.1' : m.cvssV3_0 ? '3.0' : '2.0' };
+      });
+      var cwes = [];
+      (cna.problemTypes || []).forEach(function (p) {
+        (p.descriptions || []).forEach(function (x) { if (x.cweId) cwes.push(x.cweId); else if (x.description) cwes.push(x.description); });
+      });
+      var refs = (cna.references || []).map(function (x) { return x.url; }).filter(Boolean);
+      var out = [id];
+      var st = meta.state || '';
+      if (st || meta.datePublished) out.push('State: ' + st + (meta.datePublished ? ' · Published: ' + meta.datePublished : ''));
+      out.push('CVSS: ' + (cvss ? cvss.score + ' ' + cvss.severity + ' (v' + cvss.version + ')' : '–'));
+      if (cvss && cvss.vector) out.push('Vector: ' + cvss.vector);
+      if (cwes.length) out.push('CWE: ' + cwes.filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', '));
+      if (desc) out.push('', desc);
+      if (refs.length) { out.push('', 'References (' + refs.length + '):'); refs.forEach(function (u) { out.push('- ' + u); }); }
+      setOut('od-cve-out', out.join('\n'));
+    } catch (e) { setOut('od-cve-out', errText(e)); }
+  }
+
+  /* ---------- Certificate Transparency ---------- */
+  async function odCtSubdomains() {
+    var inp = el('od-ct-input');
+    if (!inp) return;
+    var raw = inp.value.trim();
+    if (!raw) { setOut('od-ct-out', T('tool-need-input', 'Enter a value first.')); return; }
+    var domain = raw.replace(/^https?:\/\//i, '').split('/')[0].split('?')[0].split('#')[0].toLowerCase().replace(/^www\./, '').replace(/\.$/, '');
+    if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)) { setOut('od-ct-out', T('tool-bad-input', 'Invalid input.')); return; }
+    setOut('od-ct-out', T('tool-loading', 'Looking up…'));
+    try {
+      var r = await odFetch('https://crt.sh/?q=' + encodeURIComponent('%.' + domain) + '&output=json');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var rows = await r.json();
+      if (!Array.isArray(rows)) throw new Error('Unexpected response');
+      var seen = Object.create(null);
+      rows.forEach(function (row) {
+        if (!row || !row.name_value) return;
+        String(row.name_value).split('\n').forEach(function (n) {
+          n = n.trim().toLowerCase().replace(/^\*\./, '').replace(/\.$/, '');
+          if (!n) return;
+          if (n !== domain && n.slice(-(domain.length + 1)) !== '.' + domain) return;
+          if (!/^[a-z0-9._-]+$/.test(n)) return;
+          seen[n] = 1;
+        });
+      });
+      var list = Object.keys(seen).sort();
+      if (!list.length) { setOut('od-ct-out', T('tool-none', 'No data found.')); return; }
+      var CAP = 1000;
+      var shown = list.slice(0, CAP);
+      var out = T('ct-count', 'Found {n} unique hostnames:').replace('{n}', String(list.length)) + '\n\n' + shown.join('\n');
+      if (list.length > CAP) out += '\n\n' + T('ct-more', '… and {n} more (not shown)').replace('{n}', String(list.length - CAP));
+      setOut('od-ct-out', out);
+    } catch (e) { setOut('od-ct-out', errText(e)); }
+  }
+
+  window.odIpIntel = odIpIntel;
+  window.odCveLookup = odCveLookup;
+  window.odCtSubdomains = odCtSubdomains;
+})();
