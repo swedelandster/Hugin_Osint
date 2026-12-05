@@ -96,7 +96,47 @@
             var url = 'https://overpass-turbo.eu/?Q=' + encodeURIComponent(query);
             window.open(url, '_blank', 'noopener');
         }
+        function gtOverpassRows() {
+            return (gtOverpassLastElements || []).map(function (el) {
+                var tags = el.tags || {};
+                var lat = el.lat != null ? el.lat : (el.center && el.center.lat);
+                var lon = el.lon != null ? el.lon : (el.center && el.center.lon);
+                return {
+                    name: tags.name || tags['name:en'] || tags.brand || tags.operator || '',
+                    type: el.type || '',
+                    id: el.id != null ? el.id : '',
+                    lat: (lat != null && isFinite(lat)) ? Number(lat) : '',
+                    lon: (lon != null && isFinite(lon)) ? Number(lon) : '',
+                    address: [tags['addr:street'], tags['addr:housenumber'], tags['addr:postcode'], tags['addr:city']].filter(Boolean).join(' '),
+                    tags: tags
+                };
+            });
+        }
+        function gtOverpassExportCSV() {
+            var rows = gtOverpassRows();
+            if (!rows.length) { gtOverpassStatus(gtD('gt-overpass-export-empty', 'Ingen resultater at eksportere – kør en forespørgsel først.')); return; }
+            var cols = ['name', 'type', 'id', 'lat', 'lon', 'address'];
+            var quote = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+            var csv = [cols.join(',')].concat(rows.map(function (r) {
+                return cols.map(function (c) { return quote(r[c]); }).join(',');
+            })).join('\n');
+            gtDownload('overpass-results-' + new Date().toISOString().slice(0, 10) + '.csv', '\ufeff' + csv, 'text/csv;charset=utf-8');
+            gtOverpassStatus(gtD('gt-overpass-export-done', 'Eksporterede {n} resultater.').replace('{n}', rows.length));
+        }
+        function gtOverpassExportGeoJSON() {
+            var rows = gtOverpassRows();
+            if (!rows.length) { gtOverpassStatus(gtD('gt-overpass-export-empty', 'Ingen resultater at eksportere – kør en forespørgsel først.')); return; }
+            var features = rows.filter(function (r) { return r.lat !== '' && r.lon !== ''; }).map(function (r) {
+                var props = { osm_type: r.type, osm_id: r.id, name: r.name, address: r.address };
+                Object.keys(r.tags || {}).forEach(function (k) { if (!(k in props)) props[k] = r.tags[k]; });
+                return { type: 'Feature', geometry: { type: 'Point', coordinates: [r.lon, r.lat] }, properties: props };
+            });
+            var fc = { type: 'FeatureCollection', features: features };
+            gtDownload('overpass-results-' + new Date().toISOString().slice(0, 10) + '.geojson', JSON.stringify(fc, null, 2), 'application/geo+json');
+            gtOverpassStatus(gtD('gt-overpass-export-done', 'Eksporterede {n} resultater.').replace('{n}', features.length));
+        }
         window.gtOverpassBuild = gtOverpassBuild; window.gtOverpassRun = gtOverpassRun; window.gtOverpassOpen = gtOverpassOpen;
+        window.gtOverpassExportCSV = gtOverpassExportCSV; window.gtOverpassExportGeoJSON = gtOverpassExportGeoJSON;
         window.gtMapClick = gtMapClick; window.gtToggleDark = gtToggleDark; window.gtUseOSM = gtUseOSM; window.gtUseEsri = gtUseEsri; window.gtRadius = gtRadius; window.gtRoute = gtRoute;
 
         let geoMapInstance = null;
