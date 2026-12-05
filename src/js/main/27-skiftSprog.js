@@ -309,12 +309,15 @@ const UPD_I18N = {
                 return (await r.json()).version || null;
             } catch (e) { return null; }
         }
-        /* v9.500-fix: genopret boot-tjekket, så loaderen faktisk skrider frem og lukker. */
-        setTimeout(async function () {
-            if (typeof kørOpdateringstjek !== 'function') { try { odBootForceClose(); } catch (e) {} return; }
-            try { await kørOpdateringstjek(); } catch (e) {}
-            if (typeof odBootForceClose === 'function') setTimeout(odBootForceClose, 1600);
-        }, 1500);
+        /* v9.527: luk boot lokalt uden netværkskald. Det fulde tjek kører først,
+           når brugeren åbner opdateringspanelet eller trykker "Kør tjek nu". */
+        setTimeout(function () {
+            try {
+                if (typeof odBootFinish === 'function') odBootFinish(true);
+                else if (typeof odBootForceClose === 'function') odBootForceClose();
+            } catch (e) {}
+            if (typeof odBootForceClose === 'function') setTimeout(odBootForceClose, 900);
+        }, 3500);
         /* v9.504: preset finder - soegning, risiko/motor-filtre, favoritter og senest brugte */
         (function () {
             'use strict';

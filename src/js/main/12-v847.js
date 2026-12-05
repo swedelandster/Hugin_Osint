@@ -56,6 +56,7 @@
                 github: `https://github.com/search?q=${encoded}&type=code`,
                 wayback: `https://web.archive.org/web/*/${encodeURIComponent(query)}`,
                 crtsh: `https://crt.sh/?q=${encoded}`,
+                dnsviz: `https://dnsviz.net/d/${encodeURIComponent(domainFromDork(query))}/dnssec/`,
                 binaryedge: `https://bgp.he.net/${/\d+\.\d+\.\d+\.\d+/.test(query) ? 'ip/' + encoded : 'dns/' + encodeURIComponent(domainFromDork(query))}`,
                 fofa: `https://en.fofa.info/result?qbase64=${encodeURIComponent(fofaBase64)}`,
                 zoomeye: `https://www.zoomeye.ai/?q=${encoded}`,

@@ -164,7 +164,7 @@ const pass = (m) => console.log('ok    ' + m);
       fail('version download threw: ' + String(e.message || e).slice(0, 120));
     }
     if (dlStatus && dlStatus.indexOf('Hugin-v' + NEWER + '.html') < 0) fail('version download status did not name the file: ' + dlStatus.slice(0, 120));
-    else if (dlStatus) pass('version download starts with versioned filename (Hugin-v9.502.html)');
+    else if (dlStatus) pass('version download starts with versioned filename (Hugin-v' + NEWER + '.html)');
     await page.evaluate(() => {
       localStorage.removeItem('od-ver-reg-url');
       localStorage.removeItem('od-ver-reg-cache');
@@ -485,6 +485,32 @@ const pass = (m) => console.log('ok    ' + m);
     });
     if (!(moved.net && moved.id && moved.gone && moved.nav)) fail('Quick Tools move incomplete: ' + JSON.stringify(moved));
     else pass('Quick Tools: network and identity tools moved to their tabs');
+
+    /* 5c3. IOC pivot classifies a selector and links the matching engines. */
+    const ioc = await page.evaluate(async () => {
+      const tab = document.querySelector('li[data-key="tab-bc-net"]');
+      if (!tab) return { skip: true };
+      tab.click();
+      await new Promise((r) => setTimeout(r, 1200));
+      const inp = document.getElementById('od-ioc-input');
+      const run = document.querySelector('#bc-net-tab button[onclick="odIocPivotRun()"]');
+      if (!inp || !run) return { skip: true, missing: true };
+      inp.value = 'example.com';
+      run.click();
+      await new Promise((r) => setTimeout(r, 250));
+      const out = document.getElementById('od-ioc-out');
+      const links = out ? Array.from(out.querySelectorAll('a[href]')).map((a) => a.href) : [];
+      const type = out && out.querySelector('b') ? out.querySelector('b').textContent : '';
+      return {
+        n: links.length,
+        crt: links.some((h) => h.indexOf('crt.sh') >= 0),
+        dnsviz: links.some((h) => h.indexOf('dnsviz.net/d/example.com') >= 0),
+        type: type
+      };
+    });
+    if (ioc.skip) { if (ioc.missing) fail('IOC pivot card not reachable in the Network tab'); }
+    else if (ioc.n > 0 && ioc.crt && ioc.dnsviz) pass('IOC pivot: selector classified and engines linked (' + ioc.type + ')');
+    else fail('IOC pivot output incomplete: ' + JSON.stringify(ioc));
 
     /* 5d. Quick Tools: opening Unix Timestamp must not move RegEx / Filter. */
     const qt = await page.evaluate(async () => {

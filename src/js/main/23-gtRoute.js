@@ -258,7 +258,23 @@
                     try { const r=await odFetch('https://dns.google/resolve?name='+encodeURIComponent(domain)+'&type='+type); const j=await r.json(); return type+':\n'+((j.Answer||[]).map(a=>a.data).join('\n')||'No records'); }
                     catch(e){return type+': lookup failed';}
                 }));
-                out.textContent=results.join('\n\n');
+                /* v9.526: DNSSEC-status – AD-flag fra resolveren plus DS/DNSKEY-poster */
+                let dnssec='DNSSEC:\nAD (validated by resolver): ?\nDS: check failed\nDNSKEY: check failed';
+                try {
+                    const rq=async type=>{ const r=await odFetch('https://dns.google/resolve?name='+encodeURIComponent(domain)+'&type='+type+'&do=1'); return r.json(); };
+                    const ds=await rq('DS'), dk=await rq('DNSKEY');
+                    const dsLines=(ds.Answer||[]).map(a=>a.data).filter(function(t){ return /^\d+\s+\d+\s+\d+\s/.test(String(t).trim()); });
+                    const dkLines=(dk.Answer||[]).map(a=>a.data).filter(function(t){ return /^\d+\s+\d+\s+\d+\s/.test(String(t).trim()); });
+                    const algs=[];
+                    dkLines.forEach(function(t){
+                        const f=String(t).trim().split(/\s+/);
+                        if(algs.indexOf(f[2])<0) algs.push(f[2]);
+                    });
+                    dnssec='DNSSEC:\nAD (validated by resolver): '+((ds.AD||dk.AD)?'yes':'no')
+                        +'\nDS: '+(dsLines.length?dsLines.join('\n    '):'none')
+                        +'\nDNSKEY: '+(dkLines.length?dkLines.length+' key(s) · algorithm(s): '+algs.join(', '):'none');
+                } catch(e){}
+                out.textContent=results.join('\n\n')+'\n\n'+dnssec;
             } catch(e){out.textContent='DNS error: '+e.message;}
         }
         async function lookupRDAP() {

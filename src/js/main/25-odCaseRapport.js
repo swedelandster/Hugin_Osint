@@ -375,6 +375,8 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.527","date":"2026-12-05","t":"Fejlrettelser: sagsfanen holder sig under topbaren, den aktive fane scrolles synligt i fanebjælken, og opstarten laver ikke længere eksterne API-kald — boot lukker lokalt, mens fuldt tjek kører på knap. Desuden er undersøgelsespakke-knapperne nu oversat i alle seks sprog."},
+    {"v":"9.526","date":"2026-12-04","t":"Nye OSINT-værktøjer: DNSViz-motor, DNSSEC-status (AD, DS, DNSKEY) i DNS-opslaget, IOC Pivot der klassificerer selectors og peger på de rette værktøjer, samt links til Social Scan og Dead Trap."},
     {
       "v": "9.525",
       "date": "2026-12-04",
@@ -384,14 +386,11 @@
       "v": "9.524",
       "date": "2026-12-04",
       "t": "“＋ Ny sag” i sagslisten står nu på én linje direkte efter “Undersøgelser” og wrapper ikke længere."
-    },
-    {
-      "v": "9.523",
-      "date": "2026-12-04",
-      "t": "Chronolocation-beregnere (sol/skygge, tidevand, afstand/retning), sagsopgaver med todo/doing/done-tavle, rapportskabeloner med redaction/ekshibitnumre, CSV/JSON bulk-import og endpoint-sync samt dork-overvågning med hash-diff."
     }
   ],
   "en": [
+    {"v":"9.527","date":"2026-12-05","t":"Bug fixes: the case tab stays clear of the sticky top bar, the active tab is scrolled into view, and startup no longer makes external API calls — boot closes locally while the full check runs on demand. The investigation-package buttons are now translated into all six languages."},
+    {"v":"9.526","date":"2026-12-04","t":"New OSINT tools: DNSViz engine, DNSSEC status (AD, DS, DNSKEY) in the DNS lookup, IOC Pivot that classifies selectors and points to the right tools, plus links to Social Scan and Dead Trap."},
     {
       "v": "9.525",
       "date": "2026-12-04",
@@ -401,14 +400,11 @@
       "v": "9.524",
       "date": "2026-12-04",
       "t": "“＋ New case” in the case list now stays on one line directly after “Investigations” and no longer wraps."
-    },
-    {
-      "v": "9.523",
-      "date": "2026-12-04",
-      "t": "Chronolocation calculators (sun/shadow, tide, distance/bearing), case tasks with a todo/doing/done board, report templates with redaction/exhibit numbers, CSV/JSON bulk import and endpoint sync, plus dork watchlists with hash diff."
     }
   ],
   "de": [
+    {"v":"9.527","date":"2026-12-05","t":"Fehlerbehebungen: Die Fallansicht bleibt unter der Sticky-Topbar, die aktive Registerkarte wird sichtbar gescrollt, und der Start macht keine externen API-Aufrufe mehr — Boot schließt lokal, der volle Check läuft auf Knopfdruck. Die Ermittlungspaket-Schaltflächen sind jetzt in alle sechs Sprachen übersetzt."},
+    {"v":"9.526","date":"2026-12-04","t":"Neue OSINT-Werkzeuge: DNSViz-Engine, DNSSEC-Status (AD, DS, DNSKEY) im DNS-Lookup, IOC-Pivot zur Klassifizierung von Selektoren mit passenden Werkzeugen sowie Links zu Social Scan und Dead Trap."},
     {
       "v": "9.525",
       "date": "2026-12-04",
@@ -418,14 +414,11 @@
       "v": "9.524",
       "date": "2026-12-04",
       "t": "„＋ Neuer Fall“ in der Fallliste steht jetzt einzeilig direkt nach „Untersuchungen“ und bricht nicht mehr um."
-    },
-    {
-      "v": "9.523",
-      "date": "2026-12-04",
-      "t": "Chronolocation-Rechner (Sonne/Schatten, Gezeiten, Distanz/Richtung), Fallaufgaben mit Todo/Doing/Done-Board, Berichtsvorlagen mit Schwärzung/Beweisnummern, CSV/JSON-Massenimport und Endpoint-Sync sowie Dork-Überwachung mit Hash-Diff."
     }
   ],
   "es": [
+    {"v":"9.527","date":"2026-12-05","t":"Correcciones: la pestaña de casos queda bajo la barra superior fija, la pestaña activa se desplaza a la vista y el inicio ya no hace llamadas API externas: el arranque cierra localmente y la comprobación completa se ejecuta a demanda. Los botones del paquete de investigación ahora están traducidos a los seis idiomas."},
+    {"v":"9.526","date":"2026-12-04","t":"Nuevas herramientas OSINT: motor DNSViz, estado DNSSEC (AD, DS, DNSKEY) en la consulta DNS, IOC Pivot que clasifica selectores y apunta a las herramientas adecuadas, y enlaces a Social Scan y Dead Trap."},
     {
       "v": "9.525",
       "date": "2026-12-04",
@@ -435,14 +428,11 @@
       "v": "9.524",
       "date": "2026-12-04",
       "t": "“＋ Nuevo caso” en la lista de casos ahora queda en una línea justo después de “Investigaciones” y ya no se parte."
-    },
-    {
-      "v": "9.523",
-      "date": "2026-12-04",
-      "t": "Calculadoras de cronolocalización (sol/sombra, mareas, distancia/rumbo), tareas con tablero todo/doing/done, plantillas con ocultación/números de prueba, importación CSV/JSON y sync por endpoint, y vigilancia de dorks con hash."
     }
   ],
   "zh": [
+    {"v":"9.527","date":"2026-12-05","t":"修复：案件标签不再被固定顶栏遮挡，活动标签会自动滚入视野；启动不再发起外部 API 调用，启动画面本地关闭，完整检查改为按需运行。调查包按钮现已翻译为全部六种语言。"},
+    {"v":"9.526","date":"2026-12-04","t":"新增 OSINT 工具：DNSViz 搜索引擎、DNS 查询中的 DNSSEC 状态（AD、DS、DNSKEY）、可对选择器分类并指向合适工具的 IOC Pivot，以及 Social Scan 和 Dead Trap 链接。"},
     {
       "v": "9.525",
       "date": "2026-12-04",
@@ -452,14 +442,11 @@
       "v": "9.524",
       "date": "2026-12-04",
       "t": "案件列表中的“＋ 新建案件”现在紧接“调查”后单行显示，不再换行。"
-    },
-    {
-      "v": "9.523",
-      "date": "2026-12-04",
-      "t": "时空定位计算器（太阳/阴影、潮汐、距离/方位）、带 todo/doing/done 看板的案件任务、支持遮盖/证据编号的报告模板、CSV/JSON 批量导入与 endpoint 同步，以及带哈希差异的 dork 监控。"
     }
   ],
   "ru": [
+    {"v":"9.527","date":"2026-12-05","t":"Исправления: вкладка дел больше не уходит под закреплённую верхнюю панель, активная вкладка прокручивается в видимую область, а запуск больше не делает внешних API-запросов — загрузка закрывается локально, полная проверка запускается по кнопке. Кнопки пакета расследования теперь переведены на все шесть языков."},
+    {"v":"9.526","date":"2026-12-04","t":"Новые инструменты OSINT: движок DNSViz, статус DNSSEC (AD, DS, DNSKEY) в DNS-запросе, IOC Pivot с классификацией селекторов и подсказками нужных инструментов, а также ссылки на Social Scan и Dead Trap."},
     {
       "v": "9.525",
       "date": "2026-12-04",
@@ -469,11 +456,6 @@
       "v": "9.524",
       "date": "2026-12-04",
       "t": "«＋ Новое дело» в списке дел теперь стоит в одну строку сразу после «Расследования» и больше не переносится."
-    },
-    {
-      "v": "9.523",
-      "date": "2026-12-04",
-      "t": "Калькуляторы хронолокации (солнце/тень, приливы, расстояние/азимут), задачи дела с доской todo/doing/done, шаблоны отчётов со скрытием/номерами доказательств, импорт CSV/JSON и endpoint-синхронизация, а также мониторинг дорков с хеш-диффом."
     }
   ]
 };

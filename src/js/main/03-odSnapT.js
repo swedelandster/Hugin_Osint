@@ -141,6 +141,17 @@
         window.odSnapToggle = odSnapToggle;
         window.odSnapImportFile = odSnapImportFile;
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', odSnapBuildMenu); else odSnapBuildMenu();
+        function odTabsReveal(element) {
+            try {
+                var bar = element && element.closest ? element.closest('.main-tabs') : null;
+                if (!bar) return;
+                var left = element.offsetLeft;
+                var right = left + element.offsetWidth;
+                if (left < bar.scrollLeft) bar.scrollLeft = Math.max(0, left - 8);
+                else if (right > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = right - bar.clientWidth + 8;
+            } catch (e) {}
+        }
+        window.odTabsReveal = odTabsReveal;
         function skiftFane(faneId, element) {
             try {
                 var maalFane = document.getElementById(faneId);
@@ -155,6 +166,8 @@
                 if (element && element.classList) {
                     element.classList.add('active');
                     element.setAttribute('aria-selected', 'true');
+                    odTabsReveal(element);
+                    setTimeout(function () { odTabsReveal(element); }, 0);
                 }
                 if (faneId === 'geo-tab') { setTimeout(function () { try { Promise.resolve(gtEnsureMap()).then(function () { if (window.gtRefreshMap) gtRefreshMap(); }).catch(function () {}); } catch (e) {} }, 150); }
                 if (faneId === 'er-map-tab') { setTimeout(function () { if (window.huginERRender) window.huginERRender(); }, 80); }

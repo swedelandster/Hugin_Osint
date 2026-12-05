@@ -266,6 +266,31 @@ function stripBlocks(html) {
   else pass('vault enable warning + backup format present');
 })();
 
+/* 14. IOC pivot + DNSViz engine + DNSSEC surface (v9.526). */
+(function iocPivotSurface() {
+  if (app.indexOf('data-engine="dnsviz"') < 0) fail('DNSViz engine button missing');
+  else pass('DNSViz engine button present');
+  if (app.indexOf('dnsviz: `https://dnsviz.net/d/') < 0) fail('DNSViz engine URL missing');
+  else pass('DNSViz engine URL wired');
+  if (app.indexOf('DNSSEC:\\nAD (validated by resolver)') < 0) fail('DNSSEC status block missing in DNS lookup');
+  else pass('DNSSEC status block wired into DNS lookup');
+  const ioc = ['id="od-ioc-input"', 'function odIocPivotRun', 'function odIocClassify', 'window.odIocPivotRun'];
+  const missingIoc = ioc.filter((n) => app.indexOf(n) < 0);
+  if (missingIoc.length) fail('IOC pivot surface missing: ' + missingIoc.join(', '));
+  else pass('IOC pivot card, classifier and runner present');
+  const links = ['https://github.com/pyupio/socialscan', 'https://github.com/kaan-44/DeadTrap', 'socialscan:', 'deadtrap:'];
+  const missingLinks = links.filter((n) => app.indexOf(n) < 0);
+  if (missingLinks.length) fail('Social Scan / Dead Trap links missing: ' + missingLinks.join(', '));
+  else pass('Social Scan and Dead Trap links present');
+  const iocKeys = ['ioc-title', 'ioc-desc', 'ioc-run', 'ioc-t-ip', 'ioc-t-domain', 'ioc-t-email', 'ioc-t-hash', 'ioc-t-phone', 'bc-opt-socialscan', 'bc-opt-deadtrap'];
+  const badKeys = iocKeys.filter((k) => {
+    const m = app.match(new RegExp("'" + k + "': \\{[^}]*\\}"));
+    return !m || !['da:', 'en:', 'de:', 'es:', 'zh:', 'ru:'].every((l) => m[0].indexOf(l) >= 0);
+  });
+  if (badKeys.length) fail('IOC translations incomplete: ' + badKeys.join(', '));
+  else pass('IOC translations present in all 6 languages');
+})();
+
 console.log('');
 if (failures) { console.error(failures + ' static check(s) failed'); process.exit(1); }
 console.log('all static checks passed');

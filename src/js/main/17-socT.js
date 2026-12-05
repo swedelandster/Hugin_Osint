@@ -86,7 +86,9 @@
           namevariants:{ g:'id',  need:true,  ph:'bc-ph-id',     u:function(){ return 'https://bellingcat.github.io/name-variant-search/'; } },
           telegago:    { g:'id',  need:true,  ph:'bc-ph-id',     u:function(q){ return 'https://cse.google.com/cse?cx=006368593537057042503:efxu7xprihg&q=' + encodeURIComponent(q); } },
           redditmetis: { g:'id',  need:true,  ph:'bc-ph-id',     u:function(q){ return 'https://redditmetis.com/user/' + encodeURIComponent(String(q).replace(/^u\//i, '').replace(/^@/, '').replace(/^\//, '').trim()); } },
-          bskyfollow:  { g:'id',  need:true,  ph:'bc-ph-id',     u:function(){ return 'https://bsky-follow-finder.theo.io/'; } }
+          bskyfollow:  { g:'id',  need:true,  ph:'bc-ph-id',     u:function(){ return 'https://bsky-follow-finder.theo.io/'; } },
+          socialscan:  { g:'id',  need:false, ph:'bc-ph-email', u:function(){ return 'https://github.com/pyupio/socialscan'; } },
+          deadtrap:    { g:'id',  need:false, ph:'bc-ph-phone', u:function(){ return 'https://github.com/kaan-44/DeadTrap'; } }
         };
         var OD_BC_GROUPS = ['net', 'geo', 'img', 'id'];
         function odBcKeys(g){
