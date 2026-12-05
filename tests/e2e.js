@@ -588,9 +588,12 @@ const pass = (m) => console.log('ok    ' + m);
       if (src) src.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, cancelable: true, view: window }));
     });
     await page.waitForTimeout(300);
-    const tipGone = await page.evaluate(() => !document.querySelector('[data-od-tip-portal]') && Number(getComputedStyle(document.getElementById('od-tip-portal')).opacity) === 0);
-    if (tipGone) pass('top-menu tooltip portal hides when the pointer leaves');
-    else fail('top-menu tooltip portal stays visible after mouse leave');
+    const tipGone = await page.evaluate(() => {
+      const p = document.getElementById('od-tip-portal');
+      return { ok: !document.querySelector('[data-od-tip-portal]') && Number(getComputedStyle(p).opacity) === 0, src: !!document.querySelector('[data-od-tip-portal]'), opacity: p ? getComputedStyle(p).opacity : null };
+    });
+    if (tipGone.ok) pass('top-menu tooltip portal hides when the pointer leaves');
+    else fail('top-menu tooltip portal stays visible after mouse leave: ' + JSON.stringify(tipGone));
 
     /* 6. Mobile viewport keeps the loader inside the frame. */
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
