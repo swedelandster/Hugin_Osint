@@ -644,6 +644,7 @@ const pass = (m) => console.log('ok    ' + m);
         ];
         else if (url.indexOf('api.first.org') >= 0) body = { data: [{ cve: 'CVE-2020-0001', epss: '0.42', percentile: '0.9' }] };
         else if (url.indexOf('api.github.com/advisories') >= 0) body = [{ ghsa_id: 'GHSA-test-0000', summary: 'Malicious package test', severity: 'critical', published_at: '2026-12-01T00:00:00Z' }];
+        else if (url.indexOf('api.osv.dev') >= 0) body = { vulns: [{ id: 'GHSA-test-0001', aliases: ['CVE-2020-0001'], summary: 'Canned OSV vuln', database_specific: { severity: 'HIGH' }, affected: [{ ranges: [{ events: [{ introduced: '0' }, { fixed: '1.2.3' }] }] }], references: [{ url: 'https://example.test/osv' }], modified: '2026-01-01T00:00:00Z' }] };
         return { ok: true, status: 200, json: async () => body };
       };
       document.getElementById('od-ipintel-input').value = '8.8.8.8';
@@ -651,11 +652,13 @@ const pass = (m) => console.log('ok    ' + m);
       document.getElementById('od-ct-input').value = 'example.com';
       document.getElementById('od-asn-input').value = '8.8.8.8';
       document.getElementById('od-lei-input').value = 'Apple Inc.';
+      document.getElementById('od-osv-input').value = 'npm:lodash@4.17.20';
       await window.odIpIntel();
       await window.odCveLookup();
       await window.odCtSubdomains();
       await window.odAsnLookup();
       await window.odLeiLookup();
+      await window.odOsvLookup();
       await window.odThreatMapRun();
       window.odFetch = realFetch;
       return {
@@ -667,6 +670,7 @@ const pass = (m) => console.log('ok    ' + m);
         ct: document.getElementById('od-ct-out').textContent,
         asn: document.getElementById('od-asn-out').textContent,
         lei: document.getElementById('od-lei-out').textContent,
+        osv: document.getElementById('od-osv-out').textContent,
         tm: document.getElementById('od-threatmap-out').textContent,
         tmMarkers: document.querySelectorAll('#od-threatmap-map .leaflet-interactive').length
       };
@@ -683,23 +687,35 @@ const pass = (m) => console.log('ok    ' + m);
     const sendCase = await page.evaluate(async () => {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const pre = document.getElementById('od-ipintel-out');
-      const btn = pre ? pre.previousElementSibling : null;
+      const row = pre ? pre.previousElementSibling : null;
+      const btn = row ? row.querySelector('.od-case-send-btn') : null;
+      const hasGraph = !!(row && row.querySelector('.od-case-graph-btn'));
+      const hasCopy = !!(row && row.querySelector('.od-case-copy-btn'));
       const total = document.querySelectorAll('.od-case-send-btn').length;
       const KEY = 'hugin_case_management_v1', ACT = 'od-case-active';
       const prev = localStorage.getItem(KEY), prevAct = localStorage.getItem(ACT);
       const count = () => ((JSON.parse(localStorage.getItem(KEY) || '{}').cases) || []).reduce((a, c) => a + ((c.findings || []).length), 0);
       const before = count();
-      if (btn && btn.classList.contains('od-case-send-btn')) btn.click();
+      if (btn) btn.click();
       await sleep(1500);
       const after = count();
       if (prev === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, prev);
       if (prevAct === null) localStorage.removeItem(ACT); else localStorage.setItem(ACT, prevAct);
-      return { hasBtn: !!(btn && btn.classList.contains('od-case-send-btn')), total, before, after, text: pre ? pre.textContent.slice(0, 60) : '' };
+      return { hasBtn: !!btn, hasGraph, hasCopy, total, before, after, text: pre ? pre.textContent.slice(0, 60) : '' };
     });
-    if (!sendCase.hasBtn || sendCase.total < 20 || !(sendCase.after > sendCase.before)) fail('generic send-to-case failed: ' + JSON.stringify(sendCase));
+    if (!sendCase.hasBtn || !sendCase.hasGraph || !sendCase.hasCopy || sendCase.total < 20 || !(sendCase.after > sendCase.before)) fail('generic send-to-case failed: ' + JSON.stringify(sendCase));
     else pass('generic send-to-case button on tool outputs (' + sendCase.total + ' outputs)');
     if (!osintOk) fail('new OSINT tools did not render canned results: ' + JSON.stringify(osint).slice(0, 600));
     else pass('new OSINT tools: group reachable, cards visible, canned results rendered');
+
+    /* 5d-2. OSV package lookup and EPSS enrichment of the CVE card. */
+    const osvOk = osint.osv && osint.osv.indexOf('Package: npm:lodash@4.17.20') >= 0 && osint.osv.indexOf('GHSA-test-0001') >= 0
+      && osint.osv.indexOf('CVE-2020-0001') >= 0 && osint.osv.indexOf('Fixed: 1.2.3') >= 0
+      && osint.osv.indexOf('HIGH') >= 0 && osint.osv.indexOf('https://example.test/osv') >= 0;
+    if (!osvOk) fail('OSV lookup failed: ' + JSON.stringify((osint.osv || '').slice(0, 300)));
+    else pass('OSV package lookup: vulns, aliases, severity, fixed version and references');
+    if (osint.cve.indexOf('EPSS: 42.0%') < 0) fail('CVE card missing EPSS enrichment');
+    else pass('CVE card shows EPSS probability');
 
     /* 5d-2. Threat map (lite): ransomware map, KEV, CVE/EPSS and malicious packages. */
     const tmOk = osint.tm
