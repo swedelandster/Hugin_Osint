@@ -121,7 +121,7 @@
         }
 
         /* ===== v8.77: Hvem logger og sporer dig? ===== */
-        const OD_TRACK_LOW = ['startpage','searxng','mojeek','duckduckgo','ecosia','qwant','metager','marginalia','brave'];
+        const OD_TRACK_LOW = ['startpage','searxng','mojeek','duckduckgo','ecosia','qwant','metager','marginalia','brave','kagi','swisscows'];
         const OD_TRACK_HIGH = ['google','bing','yahoo','yahoojp','yandex','baidu','mailru','rambler','sogou','naver','seznam','ask','shenma','360'];
         function odTrackLevel(engine) {
             if (OD_TRACK_LOW.indexOf(engine) !== -1) return 'low';

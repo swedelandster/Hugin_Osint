@@ -250,6 +250,214 @@
                     "独立小众网搜索引擎——找到被 Google 深埋的页面。",
                     "Независимый поиск по «малому вебу» — находит то, что Google забывает."
                 ],
+                "eng-gdelt": [
+                    "Globalt nyheds- og event-arkiv – find hændelser og mediedækning via GDELT.",
+                    "Global news and event archive – find incidents and media coverage via GDELT.",
+                    "Globales Nachrichten- und Ereignisarchiv – Ereignisse und Medienberichte über GDELT.",
+                    "Archivo global de noticias y eventos – encuentra incidentes y cobertura mediática vía GDELT.",
+                    "全球新闻与事件档案——通过 GDELT 查找事件和媒体报道。",
+                    "Глобальный архив новостей и событий — находите инциденты и освещение в СМИ через GDELT."
+                ],
+                "eng-arxiv": [
+                    "Forskningsartikler og preprints inden for fysik, matematik, datalogi og mere.",
+                    "Research papers and preprints in physics, maths, computer science and more.",
+                    "Forschungsarbeiten und Preprints aus Physik, Mathematik, Informatik und mehr.",
+                    "Artículos y preprints de física, matemáticas, informática y más.",
+                    "物理、数学、计算机科学等领域的论文与预印本。",
+                    "Статьи и препринты по физике, математике, информатике и другим наукам."
+                ],
+                "eng-semanticscholar": [
+                    "Akademisk søgning med citationer og sammenhænge på tværs af millioner af artikler.",
+                    "Academic search with citations and connections across millions of papers.",
+                    "Akademische Suche mit Zitationen und Verknüpfungen über Millionen von Arbeiten.",
+                    "Búsqueda académica con citas y conexiones entre millones de artículos.",
+                    "跨数百万论文的学术搜索，含引用与关联。",
+                    "Академический поиск с цитированиями и связями между миллионами работ."
+                ],
+                "eng-openalex": [
+                    "Åbent indeks over forskere, institutioner og publikationer – god til at kortlægge et felt.",
+                    "Open index of researchers, institutions and publications – good for mapping a field.",
+                    "Offener Index von Forschern, Institutionen und Publikationen – gut zum Kartieren eines Feldes.",
+                    "Índice abierto de investigadores, instituciones y publicaciones – útil para mapear un campo.",
+                    "研究者、机构与出版物的开放索引——适合梳理一个领域。",
+                    "Открытый индекс исследователей, организаций и публикаций — удобно для обзора области."
+                ],
+                "eng-pubmed": [
+                    "Biomedicinske artikler fra PubMed med forfattere, tidsskrifter og kliniske studier.",
+                    "Biomedical papers from PubMed with authors, journals and clinical trials.",
+                    "Biomedizinische Arbeiten aus PubMed mit Autoren, Zeitschriften und Studien.",
+                    "Artículos biomédicos de PubMed con autores, revistas y ensayos clínicos.",
+                    "PubMed 生物医学论文，含作者、期刊与临床试验。",
+                    "Биомедицинские статьи PubMed с авторами, журналами и клиническими исследованиями."
+                ],
+                "eng-tumblr": [
+                    "Blogindlæg og medier på Tumblr – find brugernavne og emner.",
+                    "Tumblr blog posts and media – find usernames and topics.",
+                    "Tumblr-Blogposts und Medien – Benutzernamen und Themen finden.",
+                    "Entradas y medios de Tumblr – encuentra usuarios y temas.",
+                    "Tumblr 博客与媒体——查找用户名和话题。",
+                    "Посты и медиа Tumblr — поиск имён пользователей и тем."
+                ],
+                "eng-flickr": [
+                    "Offentlige billeder på Flickr med metadata, tags og geolokation.",
+                    "Public Flickr photos with metadata, tags and geolocation.",
+                    "Öffentliche Flickr-Fotos mit Metadaten, Tags und Geolokation.",
+                    "Fotos públicas de Flickr con metadatos, etiquetas y geolocalización.",
+                    "Flickr 公开照片，含元数据、标签和地理位置。",
+                    "Публичные фото Flickr с метаданными, тегами и геолокацией."
+                ],
+                "eng-vimeo": [
+                    "Videoer og profiler på Vimeo – søg efter uploadere og emner.",
+                    "Videos and profiles on Vimeo – search uploaders and topics.",
+                    "Videos und Profile auf Vimeo – Uploader und Themen suchen.",
+                    "Vídeos y perfiles en Vimeo – busca subidores y temas.",
+                    "Vimeo 视频与个人资料——搜索上传者和主题。",
+                    "Видео и профили Vimeo — поиск авторов и тем."
+                ],
+                "eng-substack": [
+                    "Nyhedsbreve og forfattere på Substack – find publikationer og indlæg.",
+                    "Newsletters and writers on Substack – find publications and posts.",
+                    "Newsletter und Autoren auf Substack – Publikationen und Beiträge finden.",
+                    "Newsletters y autores en Substack – encuentra publicaciones y entradas.",
+                    "Substack 上的 Newsletter 与作者——查找出版物和文章。",
+                    "Рассылки и авторы Substack — поиск публикаций и постов."
+                ],
+                "eng-medium": [
+                    "Blogindlæg og forfattere på Medium – god til tekniske og analytiske emner.",
+                    "Blog posts and writers on Medium – good for technical and analytical topics.",
+                    "Blogbeiträge und Autoren auf Medium – gut für technische und analytische Themen.",
+                    "Entradas y autores en Medium – útil para temas técnicos y analíticos.",
+                    "Medium 博客与作者——适合技术与分析话题。",
+                    "Посты и авторы Medium — хорошо для технических и аналитических тем."
+                ],
+                "eng-quora": [
+                    "Spørgsmål og svar på Quora – find diskussioner om personer, virksomheder og emner.",
+                    "Questions and answers on Quora – find discussions about people, companies and topics.",
+                    "Fragen und Antworten auf Quora – Diskussionen zu Personen, Firmen und Themen.",
+                    "Preguntas y respuestas en Quora – encuentra debates sobre personas, empresas y temas.",
+                    "Quora 问答——查找关于人物、公司和话题的讨论。",
+                    "Вопросы и ответы Quora — обсуждения людей, компаний и тем."
+                ],
+                "eng-hackernews": [
+                    "Hacker News via Algolia – søg i kommentarer og historik for tekniske emner.",
+                    "Hacker News via Algolia – search comments and history for technical topics.",
+                    "Hacker News über Algolia – Kommentare und Verlauf zu technischen Themen.",
+                    "Hacker News vía Algolia – busca comentarios e historial sobre temas técnicos.",
+                    "通过 Algolia 搜索 Hacker News 的评论与历史。",
+                    "Hacker News через Algolia — поиск по комментариям и истории."
+                ],
+                "eng-companieshouse": [
+                    "Det britiske selskabsregister – direktører, regnskaber og registrerede adresser.",
+                    "The UK company register – directors, filings and registered addresses.",
+                    "Britische Firmenregister – Direktoren, Jahresabschlüsse und Adressen.",
+                    "Registro de sociedades británico – directores, cuentas y domicilios.",
+                    "英国公司注册库——董事、申报文件与注册地址。",
+                    "Британский реестр компаний — директора, отчётность и адреса."
+                ],
+                "eng-gleif": [
+                    "GLEIF LEI-register – juridiske enheder, ejerskab og adresse på tværs af lande.",
+                    "GLEIF LEI register – legal entities, ownership and addresses across countries.",
+                    "GLEIF-LEI-Register – juristische Personen, Eigentum und Adressen länderübergreifend.",
+                    "Registro LEI de GLEIF – entidades legales, propiedad y direcciones entre países.",
+                    "GLEIF LEI 注册库——跨国的法人实体、所有权与地址。",
+                    "Реестр LEI GLEIF — юридические лица, собственность и адреса по странам."
+                ],
+                "eng-opensecrets": [
+                    "Penge i amerikansk politik – donorere, lobbyisme og kongresmedlemmers finansiering.",
+                    "Money in US politics – donors, lobbying and members' funding.",
+                    "Geld in der US-Politik – Spender, Lobbyismus und Finanzierung.",
+                    "Dinero en la política estadounidense – donantes, cabildeo y financiación.",
+                    "美国政治资金——捐赠者、游说与议员资金。",
+                    "Деньги в политике США — доноры, лобби и финансирование."
+                ],
+                "eng-snusbase": [
+                    "Breach-søgetjeneste (kræver konto) – slå e-mail, brugernavn og domæne op i læk.",
+                    "Breach search service (account required) – look up email, username and domain leaks.",
+                    "Breach-Suche (Konto nötig) – E-Mail, Benutzername und Domain in Leaks suchen.",
+                    "Servicio de búsqueda de filtraciones (requiere cuenta) – busca correo, usuario y dominio.",
+                    "数据泄露搜索服务（需账号）——查询邮箱、用户名和域名。",
+                    "Поиск по утечкам (нужен аккаунт) — email, логин и домен."
+                ],
+                "eng-hybridanalysis": [
+                    "Sandbox-analyser af malware – filhash, netværksindikatorer og rapporter.",
+                    "Sandbox malware analysis – file hashes, network indicators and reports.",
+                    "Sandbox-Malware-Analyse – Dateihashes, Netzwerkindikatoren und Berichte.",
+                    "Análisis de malware en sandbox – hashes, indicadores de red e informes.",
+                    "恶意软件沙箱分析——文件哈希、网络指标与报告。",
+                    "Песочница для анализа вредоносов — хэши, сетевые индикаторы и отчёты."
+                ],
+                "eng-anyrun": [
+                    "Interaktive malware-sandboxes og offentlige analyser – kræver konto til fuld adgang.",
+                    "Interactive malware sandboxes and public analyses – account required for full access.",
+                    "Interaktive Malware-Sandboxes und öffentliche Analysen – Vollzugriff nur mit Konto.",
+                    "Sandboxes interactivos de malware y análisis públicos – se requiere cuenta para acceso completo.",
+                    "交互式恶意软件沙箱与公开分析——完整访问需账号。",
+                    "Интерактивные песочницы и публичные анализы — полный доступ по аккаунту."
+                ],
+                "eng-mxtoolbox": [
+                    "DNS-, MX-, SPF- og blacklist-checks for et domæne – hurtig teknisk diagnosticering.",
+                    "DNS, MX, SPF and blacklist checks for a domain – quick technical diagnostics.",
+                    "DNS-, MX-, SPF- und Blacklist-Checks für eine Domain – schnelle Diagnose.",
+                    "Comprobaciones DNS, MX, SPF y listas negras de un dominio – diagnóstico rápido.",
+                    "域名的 DNS、MX、SPF 与黑名单检查——快速技术诊断。",
+                    "Проверка DNS, MX, SPF и чёрных списков домена — быстрая диагностика."
+                ],
+                "eng-commoncrawl": [
+                    "Common Crawl-indekset – find historiske kopier af en URL i åbne webarkiver.",
+                    "The Common Crawl index – find historical copies of a URL in open web archives.",
+                    "Common-Crawl-Index – historische Kopien einer URL in offenen Webarchiven.",
+                    "Índice de Common Crawl – copias históricas de una URL en archivos abiertos.",
+                    "Common Crawl 索引——在开放网页存档中查找 URL 的历史副本。",
+                    "Индекс Common Crawl — исторические копии URL в открытых архивах."
+                ],
+                "eng-etherscan": [
+                    "Ethereum-blokudforsker – adresser, transaktioner og kontraktinteraktioner.",
+                    "Ethereum block explorer – addresses, transactions and contract interactions.",
+                    "Ethereum-Block-Explorer – Adressen, Transaktionen und Vertragsinteraktionen.",
+                    "Explorador de bloques Ethereum – direcciones, transacciones y contratos.",
+                    "以太坊区块浏览器——地址、交易与合约交互。",
+                    "Обозреватель Ethereum — адреса, транзакции и контракты."
+                ],
+                "eng-equasis": [
+                    "Skibsregister med rederi, ejer, IMO-nummer og inspektionshistorik (kræver konto).",
+                    "Ship register with operator, owner, IMO number and inspection history (account required).",
+                    "Schiffsregister mit Reederei, Eigentümer, IMO-Nummer und Inspektionen (Konto nötig).",
+                    "Registro de buques con operador, propietario, número IMO e inspecciones (requiere cuenta).",
+                    "船舶登记——运营方、船东、IMO 号与检查记录（需账号）。",
+                    "Реестр судов — оператор, владелец, номер IMO и проверки (нужен аккаунт)."
+                ],
+                "eng-kagi": [
+                    "Betalt, annoncefri søgemaskine med egne indeks og kraftige operatorer.",
+                    "Paid, ad-free search engine with its own index and powerful operators.",
+                    "Bezahlte, werbefreie Suchmaschine mit eigenem Index und starken Operatoren.",
+                    "Buscador de pago sin anuncios con índice propio y operadores potentes.",
+                    "付费无广告搜索引擎，拥有自有索引和强大运算符。",
+                    "Платный поиск без рекламы с собственным индексом и операторами."
+                ],
+                "eng-youcom": [
+                    "AI-assisteret søgning og research – kombinerer webkilder i et svar.",
+                    "AI-assisted search and research – combines web sources into an answer.",
+                    "KI-gestützte Suche und Recherche – kombiniert Webquellen zu einer Antwort.",
+                    "Búsqueda e investigación asistidas por IA – combina fuentes web en una respuesta.",
+                    "AI 辅助搜索与研究——将网络来源整合为答案。",
+                    "ИИ-поиск и исследование — объединяет веб-источники в ответ."
+                ],
+                "eng-swisscows": [
+                    "Schweizisk privatlivssøgemaskine – ingen sporing eller søgehistorik.",
+                    "Swiss privacy search engine – no tracking or search history.",
+                    "Schweizer Datenschutz-Suchmaschine – kein Tracking, keine Historie.",
+                    "Buscador suizo centrado en privacidad – sin rastreo ni historial.",
+                    "瑞士隐私搜索引擎——无追踪、无搜索历史。",
+                    "Швейцарский приватный поисковик — без отслеживания и истории."
+                ],
+                "eng-torch": [
+                    "Stor ufiltreret Tor-søgemaskine – åbnes i Tor Browser via .onion.",
+                    "Large unfiltered Tor search engine – open in Tor Browser via .onion.",
+                    "Große ungefilterte Tor-Suchmaschine – im Tor Browser über .onion öffnen.",
+                    "Gran buscador Tor sin filtros – ábrelo en Tor Browser vía .onion.",
+                    "大型未过滤 Tor 搜索引擎——通过 .onion 在 Tor Browser 中打开。",
+                    "Большой Tor-поисковик без фильтров — открывайте в Tor Browser через .onion."
+                ],
                 "eng-mojeek": [
                     "Uafhængig søgemaskine med egen crawler – ingen sporing.",
                     "Independent engine with its own crawler – no tracking.",
@@ -2529,7 +2737,7 @@
                 urlscan: 'eng-urlscan', intelx: 'eng-intelx', fullhunt: 'eng-fullhunt',
                 publicwww: 'eng-publicwww', grepapp: 'eng-grepapp', dnsdumpster: 'eng-dnsdumpster',
                 wigle: 'eng-wigle', hunter: 'eng-hunter',
-                startpage: 'eng-startpage', archivetoday: 'eng-archivetoday', hibp: 'eng-hibp', leakcheck: 'eng-leakcheck', xsearch: 'eng-xsearch', quake: 'eng-quake', sourcegraph: 'eng-sourcegraph', viewdns: 'eng-viewdns', socialsearcher: 'eng-socialsearcher', truecaller: 'eng-truecaller', marginalia: 'eng-marginalia',
+                startpage: 'eng-startpage', archivetoday: 'eng-archivetoday', hibp: 'eng-hibp', leakcheck: 'eng-leakcheck', xsearch: 'eng-xsearch', quake: 'eng-quake', sourcegraph: 'eng-sourcegraph', viewdns: 'eng-viewdns', socialsearcher: 'eng-socialsearcher', truecaller: 'eng-truecaller', marginalia: 'eng-marginalia', gdelt: 'eng-gdelt', arxiv: 'eng-arxiv', semanticscholar: 'eng-semanticscholar', openalex: 'eng-openalex', pubmed: 'eng-pubmed', tumblr: 'eng-tumblr', flickr: 'eng-flickr', vimeo: 'eng-vimeo', substack: 'eng-substack', medium: 'eng-medium', quora: 'eng-quora', hackernews: 'eng-hackernews', companieshouse: 'eng-companieshouse', gleif: 'eng-gleif', opensecrets: 'eng-opensecrets', snusbase: 'eng-snusbase', hybridanalysis: 'eng-hybridanalysis', anyrun: 'eng-anyrun', mxtoolbox: 'eng-mxtoolbox', commoncrawl: 'eng-commoncrawl', etherscan: 'eng-etherscan', equasis: 'eng-equasis', kagi: 'eng-kagi', youcom: 'eng-youcom', swisscows: 'eng-swisscows', torch: 'eng-torch',
                 mojeek: 'eng-mojeek', brave: 'eng-brave', ecosia: 'eng-ecosia', qwant: 'eng-qwant', metager: 'eng-metager', searxng: 'eng-searxng', ask: 'eng-ask', yahoo: 'eng-yahoo', yahoojp: 'eng-yahoojp', seznam: 'eng-seznam', naver: 'eng-naver', gitlab: 'eng-gitlab', searchcode: 'eng-searchcode',
                 ripestat: 'eng-ripestat', ipinfo: 'eng-ipinfo', securitytrails: 'eng-securitytrails',
 tineye: 'eng-tineye', googlelens: 'eng-googlelens', yandeximg: 'eng-yandeximg', bingvisual: 'eng-bingvisual', baiduimg: 'eng-baiduimg', imgops: 'eng-imgops', karmadecay: 'eng-karmadecay', pimeyes: 'eng-pimeyes',
