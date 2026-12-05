@@ -191,6 +191,15 @@
             if (!ref) return null;
             var cards = odUserCards();
             for (var i = 0; i < cards.length; i++) { if (odUserRef(cards[i]) === ref) return cards[i]; }
+            /* v9.529: bagudkompatibilitet - kort der senere har faaet et id kan stadig
+               findes via den gamle 'key:'-reference fra pins og gemte fane-saet. */
+            if (ref.indexOf('key:') === 0) {
+                var k = ref.slice(4);
+                for (var j = 0; j < cards.length; j++) {
+                    var h = cards[j].querySelector('h3[data-key], summary [data-key]');
+                    if (h && h.getAttribute('data-key') === k) return cards[j];
+                }
+            }
             return null;
         }
         /* v9.98: hjem = den faktiske forælder ved pin-tid (fx details.om-subsection med id), ikke bare sektionen */
