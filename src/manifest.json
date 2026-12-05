@@ -159,11 +159,11 @@
   "close": "</script>",
   "files": [
    "js/main/00-boot.js",
-   "js/main/01-odUserPresetSaveNow.js",
+   "js/main/01-odUserPresetRender.js",
    "js/main/02-odPalStopPulse.js",
    "js/main/03-odSnapT.js",
    "js/main/04-odCaseRender.js",
-   "js/main/05-odSumCountEnsure.js",
+   "js/main/05-resetOutputState.js",
    "js/main/06-odPresetPacks.js",
    "js/main/07-v971.js",
    "js/main/08-odVaultBackupExport.js",

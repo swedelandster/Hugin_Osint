@@ -1,3 +1,19 @@
+        function odUserPresetRender() {
+            var sel = document.getElementById('od-user-preset-sel'); if (!sel) return;
+            var keep = sel.value;
+            var p = odUserPresets();
+            sel.innerHTML = '';
+            var o0 = document.createElement('option');
+            o0.value = ''; o0.textContent = odUserDict('user-preset-none') || '– Fane-sæt –';
+            sel.appendChild(o0);
+            p.sets.forEach(function (st) {
+                var o = document.createElement('option');
+                o.value = st.name; o.textContent = st.name + ' (' + st.pins.length + ')';
+                sel.appendChild(o);
+            });
+            if (keep && p.sets.some(function (st) { return st.name === keep; })) sel.value = keep;
+            else sel.value = '';
+        }
         function odUserPresetSaveNow() {
             var inp = document.getElementById('od-user-preset-name');
             var sel = document.getElementById('od-user-preset-sel');

@@ -1,3 +1,59 @@
+        function resetOutputState(healthBox, resultBox) {
+            resultBox.removeAttribute('data-active');
+            resultBox.hidden = true;
+            setHealthTooltip(healthBox, []);
+            const currentLang = document.getElementById('languageSelect').value;
+            const dict = translations[currentLang] || translations['en'];
+            healthBox.innerText = dict["status-waiting"] || "Status: Afventer input";
+            /* v9.49: ryd inline-farven, så .od-waiting's røde puls vises */
+            healthBox.style.color = "";
+            healthBox.classList.add("od-waiting");
+            resultBox.innerText = dict["default-result"] || "Indtast søgekriterier...";
+        }
+
+        function setPresetField(id, value) {
+            const field = document.getElementById(id);
+            const additive = document.getElementById('preset-additive').checked;
+            const current = field.value.trim();
+            if (additive && current) {
+                const tokens = current.split(/\s+/);
+                if (!tokens.includes(value)) field.value = `${current} ${value}`;
+            } else {
+                field.value = value;
+            }
+        }
+
+        var OD_PRESET_SEEN_KEY = 'od-preset-count-seen-v1';
+        function odPresetBadgeRender(cats, subs){
+          var b=document.getElementById('od-preset-count'); if(!b) return;
+          b.innerHTML='<span class="od-pc-cats">'+cats+'</span><span class="od-pc-sep">/</span><span class="od-pc-presets">'+subs+'</span>';
+          b.classList.add('od-pc-split');
+          b.setAttribute('aria-label', cats+' / '+subs);
+          var seen=0; try{ seen=parseInt(odLsGet(OD_PRESET_SEEN_KEY)||'0',10)||0; }catch(e){}
+          b.classList.toggle('od-pc-new', subs>seen);
+        }
+        function odPresetSeenMark(){
+          var sel=document.getElementById('dork-preset-category'); if(!sel) return;
+          var subs=sel.querySelectorAll('option[value]:not([value=""])').length;
+          try{ odLsSet(OD_PRESET_SEEN_KEY, String(subs)); }catch(e){}
+          var b=document.getElementById('od-preset-count'); if(b) b.classList.remove('od-pc-new');
+        }
+        function odPresetBadgeInit(){
+          var sel=document.getElementById('dork-preset-category'); if(!sel || sel.getAttribute('data-od-pc-bound')==='1') return;
+          sel.setAttribute('data-od-pc-bound','1');
+          var card=sel.closest('details.card');
+          if(card) card.addEventListener('toggle', function(){ if(card.open) odPresetSeenMark(); });
+          sel.addEventListener('change', odPresetSeenMark);
+          sel.addEventListener('focus', odPresetSeenMark);
+          if(card && card.open) odPresetSeenMark();
+        }
+        function odPresetCountUpdate(){
+          var sel=document.getElementById('dork-preset-category'); if(!sel) return;
+          var cats=sel.querySelectorAll('optgroup').length;
+          var subs=sel.querySelectorAll('option[value]:not([value=""])').length;
+          odPresetBadgeRender(cats,subs);
+          odPresetBadgeInit();
+        }
         function odSumCountEnsure(id, hostSel, getN){
           var b=document.getElementById(id);
           var host=hostSel ? document.querySelector(hostSel) : (b?b.parentElement:null);

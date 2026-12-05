@@ -1,3 +1,57 @@
+        function odCaseRender() {
+            var l = odCases(); var akt = odLsGet('od-case-active');
+            var listEl = document.getElementById('od-case-list');
+            var detEl = document.getElementById('od-case-detail');
+            var selEl = document.getElementById('od-case-sel');
+            var statEl = document.getElementById('od-case-status');
+            if (!listEl || !detEl) return;
+            /* v9.138: dropdown + statuslabel i load/save-stil */
+            if (selEl) {
+                selEl.innerHTML = l.map(function (c) {
+                    return '<option value="' + esc(c.id) + '"' + (c.id === akt ? ' selected' : '') + '>' + esc(c.navn) + (c.maal? ' (' + esc(c.maal) + ')': '') + ' [' + c.log.length + ']</option>';
+                }).join('');
+            }
+            if (statEl) {
+                var a = odCaseFind(akt);
+                statEl.textContent = a ? ' ' + a.navn + (a.maal ? ' ·  ' + a.maal : '') + ' (' + a.log.length + ')' : odCaseI18N('case-none', 'Ingen sag valgt.');
+            }
+            if (!l.length) { listEl.innerHTML = ''; detEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">' + esc(odCaseI18N('case-none', 'Ingen sag valgt.')) + '</p>'; return; }
+            listEl.innerHTML = l.map(function (c) {
+                var erAktiv = c.id === akt;
+                return '<div style="border:1px solid var(--border,#334155);border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;' + (erAktiv ? 'background:var(--bg-card,#111a2e);' : '') + '">'
+                    + '<strong style="font-size:13px;">' + esc(c.navn) + '</strong>'
+                    + (erAktiv ? ' <span style="font-size:11px;color:var(--ok,#22c55e);">' + esc(odCaseI18N('case-active', ' Aktiv')) + '</span>' : '')
+                    + (c.maal ? ' <span style="font-size:12px;color:var(--text-muted);">' + esc(c.maal) + '</span>' : '')
+                    + ' <span style="font-size:12px;color:var(--text-muted);">' + c.log.length + '</span>'
+                    + '<span style="flex:1;"></span>'
+                    + (erAktiv ? '' : '<button type="button" class="dash-btn" style="font-size:11px;" data-odc-akt="' + c.id + '">' + esc(odCaseI18N('case-activate', 'Gør aktiv')) + '</button>')
+                    + '<button type="button" class="dash-btn" style="font-size:11px;" data-odc-slet="' + c.id + '">' + esc(odCaseI18N('case-del-btn', ' Slet opsætning')) + '</button>'
+                    + '</div>';
+            }).join('');
+            Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-akt]'), function (b) { b.onclick = function () { odCaseAktiver(b.getAttribute('data-odc-akt')); }; });
+            Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-slet]'), function (b) { b.onclick = function () { odCaseSletArm(b.getAttribute('data-odc-slet'), b); }; });
+            var c = odCaseFind(akt);
+            if (!c) { detEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">' + esc(odCaseI18N('case-none', 'Ingen sag valgt.')) + '</p>'; return; }
+            var logVis = odCaseLogFilter ? c.log.filter(function (e) { return e.kilde === odCaseLogFilter; }) : c.log;
+            var logHtml = logVis.length ? logVis.map(function (e) {
+                var d = new Date(e.ts); var tid = d.toISOString().slice(0, 16).replace('T', ' ');
+                return '<div style="border-left:2px solid var(--accent,#0e7490);padding:4px 8px;margin-bottom:4px;font-size:12px;">'
+                    + '<span style="color:var(--text-muted);">' + esc(tid) + '</span> <strong>[' + esc(e.kilde) + ']</strong> ' + esc(e.tekst)
+                    + (e.detalje ? '<details style="margin-top:2px;"><summary style="display:flex;align-items:center;gap:8px;justify-content:flex-start; cursor:pointer;color:var(--text-muted);">…</summary><pre style="white-space:pre-wrap;word-break:break-all;margin:4px 0;">' + esc(e.detalje) + '</pre></details>' : '')
+                    + '</div>';
+            }).join('') : '<p style="color:var(--text-muted);font-size:12px;">' + esc(odCaseI18N('case-log-empty', 'Ingen hændelser logget endnu.')) + '</p>';
+            var logFilterHtml = (function(){ var ks = []; c.log.forEach(function (e) { var k = e.kilde || ''; if (k && ks.indexOf(k) < 0) ks.push(k); }); if (!ks.length) return ''; var opts = '<option value="">' + esc(odCaseI18N('case-log-all', 'Alle kilder')) + '</option>' + ks.map(function (k) { return '<option value="' + esc(k) + '"' + (k === odCaseLogFilter ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join(''); return '<div style="margin:6px 0 4px;"><label style="font-size:12px;color:var(--text-muted);margin-right:6px;">' + esc(odCaseI18N('case-log-filter', 'Filtrér pr. kilde:')) + '</label><select onchange="odCaseLogFilterSet(this.value)" style="font-size:12px;padding:2px 6px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;">' + opts + '</select></div>'; })();
+            detEl.innerHTML = '<div style="border-top:1px solid var(--border,#334155);padding-top:10px;">'
+                + '<div style="font-size:13px;font-weight:600;margin-bottom:6px;">' + esc(odCaseI18N('case-target', 'Mål')) + ': ' + esc(c.maal || '-') + '</div>'
+                + '<textarea onchange="odCaseNoterGem(this.value)" placeholder="' + esc(odCaseI18N('case-notes', 'Noter')) + '" style="width:100%;min-height:54px;font-size:12px;padding:6px 8px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;box-sizing:border-box;">' + esc(c.noter || '') + '</textarea>'
+                + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">'
+                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseEksport()" data-key="case-export"> ' + esc(odCaseI18N('case-export', 'Eksportér sag (JSON)')) + '</button>'
+                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseRapport()" data-key="case-report">' + esc(odCaseI18N('case-report', 'Rapport (Markdown)')) + '</button>'
+                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseRydLog()" data-key="case-clear-log">' + esc(odCaseI18N('case-clear-log', 'Ryd log')) + '</button>'
+                + '</div>'
+                + logFilterHtml + '<div style="font-size:13px;font-weight:600;margin:6px 0;">' + esc(odCaseI18N('case-log', 'Hændelseslog')) + ' (' + logVis.length + '/' + c.log.length + ')</div>'
+                + logHtml + '</div>';
+        }
         window.odCaseRender = odCaseRender;
         setTimeout(odCaseRender, 0); /* v9.136: sag-fanen er klar fra start; udskudt som odLogoVerRender, fordi translations deklareres senere i blokken */
         /* ===== v9.139: SAG-DIAGNOSTIK - hvis felterne er 'doede' i browseren, ses aarsagen her som toast ===== */
@@ -345,59 +399,3 @@
             }
         }
 
-        function resetOutputState(healthBox, resultBox) {
-            resultBox.removeAttribute('data-active');
-            resultBox.hidden = true;
-            setHealthTooltip(healthBox, []);
-            const currentLang = document.getElementById('languageSelect').value;
-            const dict = translations[currentLang] || translations['en'];
-            healthBox.innerText = dict["status-waiting"] || "Status: Afventer input";
-            /* v9.49: ryd inline-farven, så .od-waiting's røde puls vises */
-            healthBox.style.color = "";
-            healthBox.classList.add("od-waiting");
-            resultBox.innerText = dict["default-result"] || "Indtast søgekriterier...";
-        }
-
-        function setPresetField(id, value) {
-            const field = document.getElementById(id);
-            const additive = document.getElementById('preset-additive').checked;
-            const current = field.value.trim();
-            if (additive && current) {
-                const tokens = current.split(/\s+/);
-                if (!tokens.includes(value)) field.value = `${current} ${value}`;
-            } else {
-                field.value = value;
-            }
-        }
-
-        var OD_PRESET_SEEN_KEY = 'od-preset-count-seen-v1';
-        function odPresetBadgeRender(cats, subs){
-          var b=document.getElementById('od-preset-count'); if(!b) return;
-          b.innerHTML='<span class="od-pc-cats">'+cats+'</span><span class="od-pc-sep">/</span><span class="od-pc-presets">'+subs+'</span>';
-          b.classList.add('od-pc-split');
-          b.setAttribute('aria-label', cats+' / '+subs);
-          var seen=0; try{ seen=parseInt(odLsGet(OD_PRESET_SEEN_KEY)||'0',10)||0; }catch(e){}
-          b.classList.toggle('od-pc-new', subs>seen);
-        }
-        function odPresetSeenMark(){
-          var sel=document.getElementById('dork-preset-category'); if(!sel) return;
-          var subs=sel.querySelectorAll('option[value]:not([value=""])').length;
-          try{ odLsSet(OD_PRESET_SEEN_KEY, String(subs)); }catch(e){}
-          var b=document.getElementById('od-preset-count'); if(b) b.classList.remove('od-pc-new');
-        }
-        function odPresetBadgeInit(){
-          var sel=document.getElementById('dork-preset-category'); if(!sel || sel.getAttribute('data-od-pc-bound')==='1') return;
-          sel.setAttribute('data-od-pc-bound','1');
-          var card=sel.closest('details.card');
-          if(card) card.addEventListener('toggle', function(){ if(card.open) odPresetSeenMark(); });
-          sel.addEventListener('change', odPresetSeenMark);
-          sel.addEventListener('focus', odPresetSeenMark);
-          if(card && card.open) odPresetSeenMark();
-        }
-        function odPresetCountUpdate(){
-          var sel=document.getElementById('dork-preset-category'); if(!sel) return;
-          var cats=sel.querySelectorAll('optgroup').length;
-          var subs=sel.querySelectorAll('option[value]:not([value=""])').length;
-          odPresetBadgeRender(cats,subs);
-          odPresetBadgeInit();
-        }

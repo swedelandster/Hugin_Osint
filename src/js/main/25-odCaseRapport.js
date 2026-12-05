@@ -375,93 +375,33 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.529","date":"2026-12-05","t":"Topmenu-tooltips vises nu i et fast, uigennemsigtigt lag over alt og holdes inde på skærmen. RegEx / Filter og Unix Timestamp kan foldes uafhængigt, og gamle pins/fane-sæt bevares."},
     {"v":"9.528","date":"2026-12-05","t":"Layout: Email Scan-kortet i Identitet & batch flugter nu med de to andre kort."},
-    {"v":"9.527","date":"2026-12-05","t":"Fejlrettelser: sagsfanen holder sig under topbaren, den aktive fane scrolles synligt i fanebjælken, og opstarten laver ikke længere eksterne API-kald — boot lukker lokalt, mens fuldt tjek kører på knap. Desuden er undersøgelsespakke-knapperne nu oversat i alle seks sprog."},
-    {"v":"9.526","date":"2026-12-04","t":"Nye OSINT-værktøjer: DNSViz-motor, DNSSEC-status (AD, DS, DNSKEY) i DNS-opslaget, IOC Pivot der klassificerer selectors og peger på de rette værktøjer, samt links til Social Scan og Dead Trap."},
-    {
-      "v": "9.525",
-      "date": "2026-12-04",
-      "t": "Test & kvalitet: visuelle regressionstests, axe WCAG A/AA og performance-budget i CI. Desktop: Electron-wrapper med .hugin-filassociation, direkte backup-gendannelse og valgfri auto-update."
-    },
-    {
-      "v": "9.524",
-      "date": "2026-12-04",
-      "t": "“＋ Ny sag” i sagslisten står nu på én linje direkte efter “Undersøgelser” og wrapper ikke længere."
-    }
+    {"v":"9.527","date":"2026-12-05","t":"Fejlrettelser: sagsfanen holder sig under topbaren, den aktive fane scrolles synligt i fanebjælken, og opstarten laver ikke længere eksterne API-kald — boot lukker lokalt, mens fuldt tjek kører på knap. Desuden er undersøgelsespakke-knapperne nu oversat i alle seks sprog."}
   ],
   "en": [
+    {"v":"9.529","date":"2026-12-05","t":"Top-menu tooltips now render in a fixed, opaque layer above everything and stay inside the screen. RegEx / Filter and Unix Timestamp fold independently, and old pins/tab sets are preserved."},
     {"v":"9.528","date":"2026-12-05","t":"Layout: the Email Scan card in Identity & batch now aligns with the other two cards."},
-    {"v":"9.527","date":"2026-12-05","t":"Bug fixes: the case tab stays clear of the sticky top bar, the active tab is scrolled into view, and startup no longer makes external API calls — boot closes locally while the full check runs on demand. The investigation-package buttons are now translated into all six languages."},
-    {"v":"9.526","date":"2026-12-04","t":"New OSINT tools: DNSViz engine, DNSSEC status (AD, DS, DNSKEY) in the DNS lookup, IOC Pivot that classifies selectors and points to the right tools, plus links to Social Scan and Dead Trap."},
-    {
-      "v": "9.525",
-      "date": "2026-12-04",
-      "t": "Test & quality: visual regression tests, axe WCAG A/AA and performance budgets in CI. Desktop: Electron wrapper with .hugin file association, direct backup restore and optional auto-update."
-    },
-    {
-      "v": "9.524",
-      "date": "2026-12-04",
-      "t": "“＋ New case” in the case list now stays on one line directly after “Investigations” and no longer wraps."
-    }
+    {"v":"9.527","date":"2026-12-05","t":"Bug fixes: the case tab stays clear of the sticky top bar, the active tab is scrolled into view, and startup no longer makes external API calls — boot closes locally while the full check runs on demand. The investigation-package buttons are now translated into all six languages."}
   ],
   "de": [
+    {"v":"9.529","date":"2026-12-05","t":"Topmenü-Tooltips erscheinen jetzt in einer festen, undurchsichtigen Ebene über allem und bleiben im Bildschirm. RegEx / Filter und Unix Timestamp lassen sich unabhängig aufklappen; alte Pins/Tab-Sets bleiben erhalten."},
     {"v":"9.528","date":"2026-12-05","t":"Layout: Die Email-Scan-Karte unter Identität & Batch ist jetzt an den anderen beiden Karten ausgerichtet."},
-    {"v":"9.527","date":"2026-12-05","t":"Fehlerbehebungen: Die Fallansicht bleibt unter der Sticky-Topbar, die aktive Registerkarte wird sichtbar gescrollt, und der Start macht keine externen API-Aufrufe mehr — Boot schließt lokal, der volle Check läuft auf Knopfdruck. Die Ermittlungspaket-Schaltflächen sind jetzt in alle sechs Sprachen übersetzt."},
-    {"v":"9.526","date":"2026-12-04","t":"Neue OSINT-Werkzeuge: DNSViz-Engine, DNSSEC-Status (AD, DS, DNSKEY) im DNS-Lookup, IOC-Pivot zur Klassifizierung von Selektoren mit passenden Werkzeugen sowie Links zu Social Scan und Dead Trap."},
-    {
-      "v": "9.525",
-      "date": "2026-12-04",
-      "t": "Test & Qualität: visuelle Regressionstests, axe WCAG A/AA und Performance-Budgets in CI. Desktop: Electron-Wrapper mit .hugin-Dateizuordnung, direkter Backup-Wiederherstellung und optionalem Auto-Update."
-    },
-    {
-      "v": "9.524",
-      "date": "2026-12-04",
-      "t": "„＋ Neuer Fall“ in der Fallliste steht jetzt einzeilig direkt nach „Untersuchungen“ und bricht nicht mehr um."
-    }
+    {"v":"9.527","date":"2026-12-05","t":"Fehlerbehebungen: Die Fallansicht bleibt unter der Sticky-Topbar, die aktive Registerkarte wird sichtbar gescrollt, und der Start macht keine externen API-Aufrufe mehr — Boot schließt lokal, der volle Check läuft auf Knopfdruck. Die Ermittlungspaket-Schaltflächen sind jetzt in alle sechs Sprachen übersetzt."}
   ],
   "es": [
+    {"v":"9.529","date":"2026-12-05","t":"Los tooltips del menú superior ahora se muestran en una capa fija y opaca por encima de todo y permanecen dentro de la pantalla. RegEx / Filter y Unix Timestamp se pliegan de forma independiente, y se conservan los pines/conjuntos de pestañas anteriores."},
     {"v":"9.528","date":"2026-12-05","t":"Diseño: la tarjeta Escaneo de email en Identidad y lote ahora se alinea con las otras dos tarjetas."},
-    {"v":"9.527","date":"2026-12-05","t":"Correcciones: la pestaña de casos queda bajo la barra superior fija, la pestaña activa se desplaza a la vista y el inicio ya no hace llamadas API externas: el arranque cierra localmente y la comprobación completa se ejecuta a demanda. Los botones del paquete de investigación ahora están traducidos a los seis idiomas."},
-    {"v":"9.526","date":"2026-12-04","t":"Nuevas herramientas OSINT: motor DNSViz, estado DNSSEC (AD, DS, DNSKEY) en la consulta DNS, IOC Pivot que clasifica selectores y apunta a las herramientas adecuadas, y enlaces a Social Scan y Dead Trap."},
-    {
-      "v": "9.525",
-      "date": "2026-12-04",
-      "t": "Pruebas y calidad: regresión visual, axe WCAG A/AA y presupuesto de rendimiento en CI. Escritorio: wrapper Electron con asociación .hugin, restauración directa y autoactualización opcional."
-    },
-    {
-      "v": "9.524",
-      "date": "2026-12-04",
-      "t": "“＋ Nuevo caso” en la lista de casos ahora queda en una línea justo después de “Investigaciones” y ya no se parte."
-    }
+    {"v":"9.527","date":"2026-12-05","t":"Correcciones: la pestaña de casos queda bajo la barra superior fija, la pestaña activa se desplaza a la vista y el inicio ya no hace llamadas API externas: el arranque cierra localmente y la comprobación completa se ejecuta a demanda. Los botones del paquete de investigación ahora están traducidos a los seis idiomas."}
   ],
   "zh": [
+    {"v":"9.529","date":"2026-12-05","t":"顶部菜单提示现在显示在固定、不透明的图层中，始终位于最上层并保持在屏幕内。RegEx / Filter 与 Unix Timestamp 可独立展开，旧的固定项和标签页组会保留。"},
     {"v":"9.528","date":"2026-12-05","t":"布局：身份与批量中的邮箱扫描卡片现在与其他两张卡片对齐。"},
-    {"v":"9.527","date":"2026-12-05","t":"修复：案件标签不再被固定顶栏遮挡，活动标签会自动滚入视野；启动不再发起外部 API 调用，启动画面本地关闭，完整检查改为按需运行。调查包按钮现已翻译为全部六种语言。"},
-    {"v":"9.526","date":"2026-12-04","t":"新增 OSINT 工具：DNSViz 搜索引擎、DNS 查询中的 DNSSEC 状态（AD、DS、DNSKEY）、可对选择器分类并指向合适工具的 IOC Pivot，以及 Social Scan 和 Dead Trap 链接。"},
-    {
-      "v": "9.525",
-      "date": "2026-12-04",
-      "t": "测试与质量：CI 中新增视觉回归、axe WCAG A/AA 和性能预算。桌面：Electron 封装，支持 .hugin 文件关联、直接恢复备份和可选自动更新。"
-    },
-    {
-      "v": "9.524",
-      "date": "2026-12-04",
-      "t": "案件列表中的“＋ 新建案件”现在紧接“调查”后单行显示，不再换行。"
-    }
+    {"v":"9.527","date":"2026-12-05","t":"修复：案件标签不再被固定顶栏遮挡，活动标签会自动滚入视野；启动不再发起外部 API 调用，启动画面本地关闭，完整检查改为按需运行。调查包按钮现已翻译为全部六种语言。"}
   ],
   "ru": [
+    {"v":"9.529","date":"2026-12-05","t":"Подсказки верхнего меню теперь отображаются в фиксированном непрозрачном слое поверх всего и остаются в пределах экрана. RegEx / Filter и Unix Timestamp сворачиваются независимо, а старые закрепления и наборы вкладок сохраняются."},
     {"v":"9.528","date":"2026-12-05","t":"Макет: карточка сканирования email в «Личность и пакет» теперь выровнена с двумя другими."},
-    {"v":"9.527","date":"2026-12-05","t":"Исправления: вкладка дел больше не уходит под закреплённую верхнюю панель, активная вкладка прокручивается в видимую область, а запуск больше не делает внешних API-запросов — загрузка закрывается локально, полная проверка запускается по кнопке. Кнопки пакета расследования теперь переведены на все шесть языков."},
-    {"v":"9.526","date":"2026-12-04","t":"Новые инструменты OSINT: движок DNSViz, статус DNSSEC (AD, DS, DNSKEY) в DNS-запросе, IOC Pivot с классификацией селекторов и подсказками нужных инструментов, а также ссылки на Social Scan и Dead Trap."},
-    {
-      "v": "9.525",
-      "date": "2026-12-04",
-      "t": "Тесты и качество: визуальные регрессии, axe WCAG A/AA и бюджет производительности в CI. Desktop: обёртка Electron со связью .hugin, восстановлением копий и автообновлением."
-    },
-    {
-      "v": "9.524",
-      "date": "2026-12-04",
-      "t": "«＋ Новое дело» в списке дел теперь стоит в одну строку сразу после «Расследования» и больше не переносится."
-    }
+    {"v":"9.527","date":"2026-12-05","t":"Исправления: вкладка дел больше не уходит под закреплённую верхнюю панель, активная вкладка прокручивается в видимую область, а запуск больше не делает внешних API-запросов — загрузка закрывается локально, полная проверка запускается по кнопке. Кнопки пакета расследования теперь переведены на все шесть языков."}
   ]
 };
