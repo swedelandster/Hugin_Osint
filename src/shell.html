@@ -1751,6 +1751,38 @@
  </select></div>
  <pre id="hash-output" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;font-size:12px;"></pre>
  </div>
+
+ <!-- v9.529: nøglefri in-app OSINT-værktøjer – IP, CVE og certifikat-transparens -->
+ <div class="card" id="od-ipintel-card" data-od-tool-group="net">
+ <h3 data-key="ipintel-heading">IP Intelligence</h3>
+ <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="ipintel-hint">Porte, værtsnavne, CPE'er og kendte sårbarheder via Shodan InternetDB samt geo/ASN via ipwho.is – gratis og uden nøgle.</p>
+ <div class="form-group">
+ <label for="od-ipintel-input" data-key="ipintel-label">IP-adresse</label>
+ <input id="od-ipintel-input" type="text" data-placeholder-key="ipintel-ph" placeholder="8.8.8.8" onkeydown="if(event.key==='Enter')odIpIntel()"/>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odIpIntel()" data-key="ipintel-btn">Slå IP op</button>
+ <pre id="od-ipintel-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
+ </div>
+ <div class="card" id="od-cve-card" data-od-tool-group="net">
+ <h3 data-key="cve-heading">CVE-opslag</h3>
+ <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="cve-hint">Beskrivelse, CVSS-score, CWE og referencer fra MITRE CVE Services – gratis og uden nøgle.</p>
+ <div class="form-group">
+ <label for="od-cve-input" data-key="cve-label">CVE-id</label>
+ <input id="od-cve-input" type="text" data-placeholder-key="cve-ph" placeholder="CVE-2021-44228" onkeydown="if(event.key==='Enter')odCveLookup()"/>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odCveLookup()" data-key="cve-btn">Slå CVE op</button>
+ <pre id="od-cve-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
+ </div>
+ <div class="card" id="od-ct-card" data-od-tool-group="net">
+ <h3 data-key="ct-heading">Certificate Transparency</h3>
+ <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="ct-hint">Læser offentlige certifikatlogfiler via crt.sh og viser unikke underdomæner – gratis og uden nøgle.</p>
+ <div class="form-group">
+ <label for="od-ct-input" data-key="ct-label">Domæne</label>
+ <input id="od-ct-input" type="text" data-placeholder-key="ct-ph" placeholder="example.com" onkeydown="if(event.key==='Enter')odCtSubdomains()"/>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odCtSubdomains()" data-key="ct-btn">Find underdomæner</button>
+ <pre id="od-ct-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
+ </div>
  <!-- v9.168: Sociale data-traek - offentlige API'er direkte i appen -->
  <div class="card" data-od-tool-group="id" id="od-soc-card">
  <h3 data-soc-key="title">Sociale medier data-træk</h3>
