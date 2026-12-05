@@ -335,20 +335,26 @@
             try { var el = document.getElementById('languageSelect'); if (el && el.value) lg = el.value; } catch(e) {}
             if (b) b.title = OD_GUIDE_TIP[lg] || OD_GUIDE_TIP.da || '';
         }
-        function odOpenServerGuide(){
+        function odOpenServerGuide(anchor){
             var lg = 'da';
             try { var el = document.getElementById('languageSelect'); if (el && el.value) lg = el.value; } catch(e) {}
             var html = (typeof OD_SERVER_GUIDE_HTML === 'string') ? OD_SERVER_GUIDE_HTML : '';
             /* v9.354: guiden har sprogpladsholder - den blev foer aldrig udfyldt */
             html = html.replace(/__LANG__/g, lg);
             if (!html) { if (typeof odToast === 'function') odToast('Quickguide ikke tilgængelig', 'err'); return; }
+            /* Python-knappen aabner samme guide, men scroller til Python-installationen */
+            var guideHash = '';
+            if (anchor === 'python') {
+                html = html.replace(/<h3>([^<]*Python[^<]*)<\/h3>/i, '<h3 id="od-py-start">$1</h3>');
+                if (html.indexOf('id="od-py-start"') >= 0) guideHash = '#od-py-start';
+            }
             function openTab(){
                 var w = null;
                 try { w = window.open('', '_blank'); } catch(e) {}
                 if (!w) return false;
                 try {
                     var u = URL.createObjectURL(new Blob([html], {type:'text/html;charset=utf-8'}));
-                    w.location.href = u;
+                    w.location.href = u + guideHash;
                     setTimeout(function(){ try { URL.revokeObjectURL(u); } catch(e){} }, 120000);
                 } catch(e) { try { w.document.open(); w.document.write(html); w.document.close(); } catch(e2){} }
                 return true;
@@ -398,5 +404,9 @@
             document.getElementById('od-guide-newtab').textContent = t.n;
             document.getElementById('od-guide-close').textContent = t.c;
             document.getElementById('od-guide-frame').srcdoc = html;
+            if (guideHash) {
+                var gf = document.getElementById('od-guide-frame');
+                gf.onload = function(){ try { var el2 = gf.contentDocument.getElementById('od-py-start'); if (el2) el2.scrollIntoView(); } catch(e){} };
+            }
             ov.style.display = 'flex';
         }
