@@ -222,21 +222,40 @@
     if (!id) { setOut('od-cve-out', T('tool-bad-input', 'Invalid input.')); return; }
     setOut('od-cve-out', T('tool-loading', 'Looking up…'));
     try {
-      var r = await odFetch('https://cveawg.mitre.org/api/cve/' + encodeURIComponent(id));
-      if (r.status === 404) { setOut('od-cve-out', id + '\n\n' + T('tool-none', 'No data found.')); return; }
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      var d = await r.json();
-      var meta = d.cveMetadata || {};
-      var cna = (d.containers && d.containers.cna) || {};
+      /* MITRE leverer CVE-teksten; NVD supplerer CVSS, CWE og CISA KEV,
+         når MITRE mangler felterne. Begge er gratis og CORS-venlige. */
+      var pair = await Promise.allSettled([
+        odFetch('https://cveawg.mitre.org/api/cve/' + encodeURIComponent(id)),
+        odFetch('https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=' + encodeURIComponent(id))
+      ]);
+      var mitre = null, nvd = null;
+      if (pair[0].status === 'fulfilled') {
+        var mr = pair[0].value;
+        if (mr.ok) { try { mitre = await mr.json(); } catch (e) {} }
+      }
+      if (pair[1].status === 'fulfilled' && pair[1].value.ok) {
+        try {
+          var nj = await pair[1].value.json();
+          if (nj && nj.vulnerabilities && nj.vulnerabilities.length) nvd = nj.vulnerabilities[0].cve;
+        } catch (e) {}
+      }
+      if (!mitre && !nvd) { setOut('od-cve-out', id + '\n\n' + T('tool-none', 'No data found.')); return; }
+      var meta = (mitre && mitre.cveMetadata) || {};
+      var cna = (mitre && mitre.containers && mitre.containers.cna) || {};
       var desc = '';
       (cna.descriptions || []).forEach(function (x) {
         if (!desc && (x.lang || '').toLowerCase() === 'en') desc = x.value || '';
       });
       if (!desc && cna.descriptions && cna.descriptions.length) desc = cna.descriptions[0].value || '';
+      if (!desc && nvd) {
+        (nvd.descriptions || []).forEach(function (x) {
+          if (!desc && (x.lang || '').toLowerCase() === 'en') desc = x.value || '';
+        });
+      }
       var cvss = null;
       var allMetrics = [];
       (cna.metrics || []).forEach(function (m) { allMetrics.push(m); });
-      ((d.containers && d.containers.adp) || []).forEach(function (a) {
+      ((mitre && mitre.containers && mitre.containers.adp) || []).forEach(function (a) {
         (a.metrics || []).forEach(function (m) { allMetrics.push(m); });
       });
       allMetrics.forEach(function (m) {
@@ -244,17 +263,37 @@
         var v = m.cvssV3_1 || m.cvssV3_0 || m.cvssV4_0 || m.cvssV2_0;
         if (v) cvss = { score: v.baseScore, severity: v.baseSeverity || '', vector: v.vectorString || '', version: m.cvssV4_0 ? '4.0' : m.cvssV3_1 ? '3.1' : m.cvssV3_0 ? '3.0' : '2.0' };
       });
+      if (!cvss && nvd && nvd.metrics) {
+        var nvdKeys = ['cvssMetricV40', 'cvssMetricV31', 'cvssMetricV30', 'cvssMetricV2'];
+        for (var mi = 0; mi < nvdKeys.length && !cvss; mi++) {
+          var arr = nvd.metrics[nvdKeys[mi]] || [];
+          if (arr.length && arr[0].cvssData) {
+            var cd = arr[0].cvssData;
+            cvss = { score: cd.baseScore, severity: cd.baseSeverity || arr[0].baseSeverity || '', vector: cd.vectorString || '', version: cd.version || '3.1' };
+          }
+        }
+      }
       var cwes = [];
       (cna.problemTypes || []).forEach(function (p) {
         (p.descriptions || []).forEach(function (x) { if (x.cweId) cwes.push(x.cweId); else if (x.description) cwes.push(x.description); });
       });
+      if (!cwes.length && nvd) {
+        (nvd.weaknesses || []).forEach(function (w) {
+          (w.description || []).forEach(function (x) { if (x.value) cwes.push(x.value); });
+        });
+      }
       var refs = (cna.references || []).map(function (x) { return x.url; }).filter(Boolean);
+      if (!refs.length && nvd) refs = (nvd.references || []).map(function (x) { return x.url; }).filter(Boolean).slice(0, 20);
       var out = [id];
-      var st = meta.state || '';
-      if (st || meta.datePublished) out.push('State: ' + st + (meta.datePublished ? ' · Published: ' + meta.datePublished : ''));
+      var st = meta.state || (nvd && nvd.vulnStatus) || '';
+      var pub = meta.datePublished || (nvd && nvd.published) || '';
+      if (st || pub) out.push('State: ' + st + (pub ? ' · Published: ' + String(pub).slice(0, 10) : ''));
       out.push('CVSS: ' + (cvss ? cvss.score + ' ' + cvss.severity + ' (v' + cvss.version + ')' : '–'));
       if (cvss && cvss.vector) out.push('Vector: ' + cvss.vector);
       if (cwes.length) out.push('CWE: ' + cwes.filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', '));
+      if (nvd && nvd.cisaExploitAdd) {
+        out.push('CISA KEV: ' + (nvd.cisaVulnerabilityName || 'Known exploited') + ' · added ' + String(nvd.cisaExploitAdd).slice(0, 10) + (nvd.cisaActionDue ? ' · action due ' + String(nvd.cisaActionDue).slice(0, 10) : ''));
+      }
       if (desc) out.push('', desc);
       if (refs.length) { out.push('', 'References (' + refs.length + '):'); refs.forEach(function (u) { out.push('- ' + u); }); }
       setOut('od-cve-out', out.join('\n'));
