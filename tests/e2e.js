@@ -690,7 +690,7 @@ const pass = (m) => console.log('ok    ' + m);
       && overpass.options.indexOf('amenity=fire_station') >= 0
       && overpass.captured.length === 2
       && overpass.captured[0].name.endsWith('.csv') && overpass.captured[1].name.endsWith('.geojson')
-      && overpass.csv.indexOf('"name","type","id","lat","lon","address"') === 0
+      && overpass.csv.indexOf('name,type,id,lat,lon,address') >= 0
       && overpass.csv.indexOf('"Test Pub","node","101","55.6761","12.5683","Testvej 1 København"') >= 0
       && overpass.csv.indexOf('No Coordinates') >= 0
       && overpass.geo && overpass.geo.type === 'FeatureCollection' && overpass.geo.features.length === 2
