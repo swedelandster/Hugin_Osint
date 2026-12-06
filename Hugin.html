@@ -14352,8 +14352,14 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
         }
         function odUiModeApply(mode, opts) {
             var m = (mode === 'advanced') ? 'advanced' : 'basic';
+            var prev = '';
+            try { prev = document.documentElement.getAttribute('data-ui-mode') || (document.body && document.body.getAttribute('data-ui-mode')) || ''; } catch (e) {}
             try { document.documentElement.setAttribute('data-ui-mode', m); } catch (e) {}
             try { if (document.body) document.body.setAttribute('data-ui-mode', m); } catch (e) {}
+            // Når der skiftes til basis, luk alle åbne blokke
+            if (m === 'basic' && prev !== 'basic' && !(opts && opts.noStore)) {
+                try { document.querySelectorAll('details[open]').forEach(function(d){ d.open = false; d.removeAttribute('open'); }); } catch (e) {}
+            }
             var bBasic = document.getElementById('od-ui-mode-basic');
             var bAdv = document.getElementById('od-ui-mode-adv');
             var wrap = document.getElementById('od-ui-mode');
