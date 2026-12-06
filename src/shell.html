@@ -1539,12 +1539,12 @@
  <input type="date" id="dork-before" oninput="updateDork()"/>
  </div>
  </div>
- <div class="form-group">
+ <div class="form-group" data-ui="adv">
  <label data-key="lbl-exclwords">Negativt nøgleord (-term)</label>
  <input type="text" id="dork-exclude-words" data-placeholder-key="ph-exclwords" placeholder="f.eks. test, demo, skabelon" oninput="updateDork()"/>
  <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;" data-key="exclwords-hint">Flere værdier adskilles med komma eller mellemrum – hver værdi bliver ét led med minus foran (f.eks. -demo). Rammer hele dorken, i modsætning til -intext:.</p>
  </div>
- <div class="grid-2">
+ <div class="grid-2" data-ui="adv">
  <div class="form-group">
  <label data-key="lbl-imgsize">Billedstørrelse (imgsize:)</label>
  <input type="text" id="dork-imgsize" list="od-imgsize-list" data-placeholder-key="ph-imgsize" placeholder="f.eks. large, medium, 12mp" oninput="updateDork()"/>
