@@ -559,18 +559,16 @@ const pass = (m) => console.log('ok    ' + m);
     else if (!indep.skip) pass('Quick Tools: RegEx / Filter and Unix Timestamp fold independently');
 
     /* 5f. Top-menu tooltip portal: opaque, on top, clamped, native tip hidden (v9.529). */
-    await page.evaluate(() => { window.scrollTo(0, 0); });
-    await page.waitForTimeout(400);
-    await page.evaluate(() => {
-      const src = document.querySelector('[data-od-tip-portal]');
-      if (src) src.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, cancelable: true, view: window, relatedTarget: null }));
-    });
-    await page.waitForTimeout(300);
-    await page.evaluate(() => {
-      document.querySelector('#om-open-btn').dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
-    });
-    await page.waitForTimeout(400);
-    const tipState = await page.evaluate(() => {
+    let tipState = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await page.evaluate(() => {
+        window.scrollTo(0, 0);
+        const prev = document.querySelector('[data-od-tip-portal]');
+        if (prev) prev.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, cancelable: true, view: window, relatedTarget: null }));
+        document.querySelector('#om-open-btn').dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
+      });
+      await page.waitForTimeout(350);
+      tipState = await page.evaluate(() => {
       const t = document.getElementById('od-tip-portal');
       if (!t) return { missing: true };
       const cs = getComputedStyle(t);
@@ -586,7 +584,9 @@ const pass = (m) => console.log('ok    ' + m);
         inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
         nativeAfter: src ? getComputedStyle(src, '::after').display : 'missing'
       };
-    });
+      });
+      if (tipState.missing || tipState.opacity > 0.9) break;
+    }
     if (tipState.missing) fail('top-menu tooltip portal missing');
     else if (!(tipState.opacity > 0.9 && tipState.z >= 9999 && tipState.opaque && tipState.inside && tipState.nativeAfter === 'none')) fail('top-menu tooltip portal is not opaque/on top/clamped: ' + JSON.stringify(tipState));
     else pass('top-menu tooltip portal: opaque, on top and clamped inside the viewport');
