@@ -152,6 +152,56 @@
             } catch (e) {}
         }
         window.odTabsReveal = odTabsReveal;
+
+        var OD_UI_MODE_KEY = 'hugin_ui_mode';
+        function odUiModeGet() {
+            try { var v = localStorage.getItem(OD_UI_MODE_KEY); if (v === 'basic' || v === 'advanced') return v; } catch (e) {}
+            return 'basic';
+        }
+        function odUiModeT(key, fallback) {
+            try {
+                var lang = (localStorage.getItem('dork_engine_lang') || (document.getElementById('languageSelect') || {}).value || 'da');
+                var D = (typeof OD_TRANSLATIONS !== 'undefined' && OD_TRANSLATIONS) ? OD_TRANSLATIONS : (window.OD_TRANSLATIONS || {});
+                var d = D[lang] || D.da || {};
+                if (d && d[key]) return d[key];
+            } catch (e) {}
+            return fallback;
+        }
+        function odUiModeApply(mode, opts) {
+            var m = (mode === 'advanced') ? 'advanced' : 'basic';
+            try { document.documentElement.setAttribute('data-ui-mode', m); } catch (e) {}
+            try { if (document.body) document.body.setAttribute('data-ui-mode', m); } catch (e) {}
+            var btn = document.getElementById('od-ui-mode-btn');
+            if (btn) {
+                var isAdv = m === 'advanced';
+                btn.textContent = isAdv ? odUiModeT('ui-mode-adv', 'Avanceret') : odUiModeT('ui-mode-basic', 'Basis');
+                btn.setAttribute('aria-pressed', isAdv ? 'true' : 'false');
+                btn.title = odUiModeT('ui-mode-title', 'Skift mellem Basis og Avanceret visning');
+                btn.classList.toggle('od-ui-mode-adv', isAdv);
+            }
+            var banner = document.getElementById('od-basic-banner');
+            if (banner) banner.style.display = (m === 'basic') ? 'block' : 'none';
+            // If active tab is hidden in basic mode, switch to generator
+            if (m === 'basic') {
+                try {
+                    var active = document.querySelector('.main-tabs li.active');
+                    if (active && active.getAttribute('data-ui') === 'adv') {
+                        var gen = document.querySelector('.main-tabs li[data-key="tab-gen"]');
+                        if (gen) skiftFane('generator-tab', gen);
+                    }
+                } catch (e) {}
+            }
+            if (!(opts && opts.noStore)) {
+                try { localStorage.setItem(OD_UI_MODE_KEY, m); } catch (e) {}
+            }
+        }
+        function odUiModeToggle() {
+            odUiModeApply(odUiModeGet() === 'advanced' ? 'basic' : 'advanced');
+        }
+        window.odUiModeToggle = odUiModeToggle;
+        window.odUiModeApply = odUiModeApply;
+        window.odUiModeGet = odUiModeGet;
+
         function skiftFane(faneId, element) {
             try {
                 var maalFane = document.getElementById(faneId);
