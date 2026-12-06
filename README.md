@@ -86,5 +86,3 @@ Updates `<title>`, `<meta name="version">` and `HUGIN_VERSION`, prepends a chang
 | `build.js` / `tools/extract.js` | assemble / extract between `src/` and `Hugin.html` |
 | `tests/` | static + browser regression tests |
 | `Hugin-bump.js` | version + changelog helper (run `npm run sync` after) |
-| `.commandcode/design/` | design tokens for the loader surface |
-| `promo/` | rendered promo video + poster (not part of the app build) |
