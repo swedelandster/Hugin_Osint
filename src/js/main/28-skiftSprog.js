@@ -472,23 +472,24 @@ const UPD_I18N = {
             function init() {
                 if (!el('od-pf-search')) return;
                 syncLabels(); renderRiskOptions(); renderEngineOptions(); renderRecents(); render();
-                el('od-pf-search').addEventListener('input', render);
+                el('od-pf-search').addEventListener('input', function(){ render(); if(typeof window.odPresetResetStateSync==='function') window.odPresetResetStateSync(); });
                 el('od-pf-search').addEventListener('keydown', function (e) {
                     if (e.key === 'Enter' && shown.length) { e.preventDefault(); apply(shown[0].value); }
-                    else if (e.key === 'Escape') { el('od-pf-search').value = ''; render(); }
+                    else if (e.key === 'Escape') { el('od-pf-search').value = ''; render(); if(typeof window.odPresetResetStateSync==='function') window.odPresetResetStateSync(); }
                 });
-                el('od-pf-risk').addEventListener('change', render);
-                el('od-pf-engine').addEventListener('change', render);
+                el('od-pf-risk').addEventListener('change', function(){ render(); if(typeof window.odPresetResetStateSync==='function') window.odPresetResetStateSync(); });
+                el('od-pf-engine').addEventListener('change', function(){ render(); if(typeof window.odPresetResetStateSync==='function') window.odPresetResetStateSync(); });
                 el('od-pf-fav').addEventListener('click', function () {
                     var b = el('od-pf-fav'), on = b.getAttribute('aria-pressed') === 'true';
                     b.setAttribute('aria-pressed', on ? 'false' : 'true');
                     b.classList.toggle('on', !on);
                     render();
+                    if(typeof window.odPresetResetStateSync==='function') window.odPresetResetStateSync();
                 });
                 el('od-pf-results').addEventListener('click', onClick);
                 el('od-pf-recent').addEventListener('click', onClick);
                 var sel = el('dork-preset-category');
-                if (sel) sel.addEventListener('change', function () { if (sel.value) { remember(sel.value); renderRecents(); } });
+                if (sel) sel.addEventListener('change', function () { if (sel.value) { remember(sel.value); renderRecents(); } if(typeof window.odPresetResetStateSync==='function') window.odPresetResetStateSync(); });
                 window.odPresetFinderRender = function () { syncLabels(); renderRiskOptions(); renderEngineOptions(); renderRecents(); render(); };
                 window.odPresetFinderRefresh = function () { try { renderEngineOptions(); renderRecents(); render(); } catch (e) { } };
                 window.odPresetFinderReset = function () {
