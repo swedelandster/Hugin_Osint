@@ -11,6 +11,7 @@
             tryStep('odTooltips', function(){ if (typeof window.odApplyTooltips === 'function') window.odApplyTooltips(lang); });
             tryStep('odFoldAllSync', function(){ if (typeof window.odFoldAllSync === 'function') window.odFoldAllSync(); });
             tryStep('rerenderUpdResults', function(){ if (typeof rerenderUpdResults === 'function') rerenderUpdResults(); });
+            tryStep('odUiModeApply', function(){ if (typeof odUiModeApply === 'function' && typeof odUiModeGet === 'function') odUiModeApply(odUiModeGet(), { noStore: true }); });
             tryStep('updBadgeRender', function(){ if (typeof updBadgeRender === 'function') updBadgeRender(); });
             tryStep('renderDashboard', function(){ if (typeof renderDashboard === 'function') renderDashboard(); });
             tryStep('odDocNav', function(){ if (typeof odDocNav === 'function') odDocNav(); });
