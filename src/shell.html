@@ -145,6 +145,10 @@
  <!-- v9.315: hele Dork-generatoren er et sammenklappeligt kort -->
  <details class="card" id="dork-gen-card">
  <summary title="/"><span data-key="quick-title">Dork-felt &amp; søgning</span><span class="od-sum-count" id="od-dork-eng-count">144</span></summary>
+ <div id="od-basic-banner" class="od-basic-banner" style="display:none">
+   <div class="od-basic-banner-t" data-key="basic-banner-title">Basis-visning</div>
+   <div class="od-basic-banner-b" data-key="basic-banner-body">Viser kun kerneflowet: søg, vælg presets/motorer, generér og gem til sag. Skift til Avanceret for alle værktøjer.</div>
+ </div>
  <div class="form-group">
  <input type="text" id="dork-quick" data-placeholder-key="ph-quick" placeholder="Søg eller byg din Dork – skriv f.eks. OSINT og tryk Enter (Google som standard)…" oninput="applyQuickSearch(this.value)" onkeydown="handleQuickSearchKey(event)"/>
  <button type="button" id="od-sandbox-toggle" class="od-sandbox-btn" aria-pressed="false" onclick="odSandboxToggle()" title="Sandbox"><span class="od-sbx-ic"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 7.5-7 10-4-2.5-7-5-7-10V6z"/></svg></span><span data-key="sbx-label">Sandbox: vis URL&#39;er og bekr&#230;ft, f&#248;r der åbnes</span><span class="od-sandbox-state" id="od-sandbox-state">Fra</span></button>
@@ -1364,7 +1368,7 @@
  </details>
  </div>
 
- <div>
+ <div data-ui="adv">
  <details class="card">
  <summary><span data-key="adv-operators">Avancerede Operatorer</span></summary>
  <div style="margin-top: 15px;">
