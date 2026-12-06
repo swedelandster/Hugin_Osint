@@ -472,6 +472,7 @@ const UPD_I18N = {
             function init() {
                 if (!el('od-pf-search')) return;
                 syncLabels(); renderRiskOptions(); renderEngineOptions(); renderRecents(); render();
+                if(typeof window.odPresetResetStateSync==='function') window.odPresetResetStateSync();
                 el('od-pf-search').addEventListener('input', function(){ render(); if(typeof window.odPresetResetStateSync==='function') window.odPresetResetStateSync(); });
                 el('od-pf-search').addEventListener('keydown', function (e) {
                     if (e.key === 'Enter' && shown.length) { e.preventDefault(); apply(shown[0].value); }
