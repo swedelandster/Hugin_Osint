@@ -161,8 +161,9 @@
         function odUiModeT(key, fallback) {
             try {
                 var lang = (localStorage.getItem('dork_engine_lang') || (document.getElementById('languageSelect') || {}).value || 'da');
-                var D = (typeof OD_TRANSLATIONS !== 'undefined' && OD_TRANSLATIONS) ? OD_TRANSLATIONS : (window.OD_TRANSLATIONS || {});
-                var d = D[lang] || D.da || {};
+                var D = (typeof OD_TRANSLATIONS !== 'undefined' && OD_TRANSLATIONS) ? OD_TRANSLATIONS
+                      : (window.OD_TRANSLATIONS || (typeof translations !== 'undefined' && translations) || {});
+                var d = D[lang] || D.da || D.en || {};
                 if (d && d[key]) return d[key];
             } catch (e) {}
             return fallback;
