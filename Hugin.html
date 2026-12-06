@@ -10166,6 +10166,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <option value="ru">RU</option>
  </select>
  </span>
+ <button type="button" id="od-ui-mode-btn" class="transparent-control od-ui-mode-btn" onclick="odUiModeToggle()" aria-pressed="false" title="Basis/Avanceret">Basis</button>
  <button type="button" id="om-open-btn" class="transparent-control" onclick="aabnOmModal()" aria-label="Dokumentation"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
  </div>
  </div>
@@ -10189,7 +10190,6 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
 
  <!-- v9.162: Åbn/Luk-alt-knap flyttet ud af fanerækken - svæver på fanerækkens linje, flugter under om-knappen -->
  <button type="button" id="od-foldall-btn" class="transparent-control od-foldall-float" onclick="odFoldAllToggle()">⇕</button>
- <button type="button" id="od-ui-mode-btn" class="transparent-control od-ui-mode-btn" onclick="odUiModeToggle()" aria-pressed="false" title="Basis/Avanceret">Basis</button>
 
 </header>
 
@@ -11570,11 +11570,11 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <input type="text" id="dork-or" data-placeholder-key="ph-or" placeholder="password, passwd eller filetype:pdf, filetype:docx" oninput="updateDork()"/>
  <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;" data-key="or-hint">Almindelige termer citeres automatisk: "a" OR "b". Termer med: (fx filetype:pdf) citeres ikke – så kan du OR-kombinere operatorer og filtyper.</p>
  </div>
- <div class="form-group">
+ <div class="form-group" data-ui="adv">
  <label data-key="lbl-inanchor">Ord i ankertekst (inanchor:)</label>
  <input type="text" id="dork-inanchor" data-placeholder-key="ph-inanchor" placeholder="f.eks. klik her, download" oninput="updateDork()"/>
  </div>
- <div class="form-group">
+ <div class="form-group" data-ui="adv">
  <label data-key="lbl-allin">Allin-operatorer (skal stå først i dorken)</label>
  <div class="grid-2">
  <div class="form-group"><label data-key="lbl-allintitle">allintitle:</label><input type="text" id="dork-allintitle" data-placeholder-key="ph-allintitle" placeholder="f.eks. index of" oninput="updateDork()"/></div>
@@ -11583,7 +11583,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <div class="form-group"><label data-key="lbl-allintext">allintext:</label><input type="text" id="dork-allintext" data-placeholder-key="ph-allintext" placeholder="f.eks. DB_PASSWORD" oninput="updateDork()"/></div>
  <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;" data-key="allin-hint">Bemærk: En allin-operator skal stå først, og alle efterfølgende søgeord tolkes derefter som titel-/URL-/tekst-termer. Brug kun én ad gangen.</p>
  </div>
- <div class="form-group">
+ <div class="form-group" data-ui="adv">
  <label data-key="lbl-numrange">Nummerområde (numrange:)</label>
  <input type="text" id="dork-numrange" data-placeholder-key="ph-numrange" placeholder="f.eks. 2019-2024 eller 1-100" oninput="updateDork()"/>
  </div>
