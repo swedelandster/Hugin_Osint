@@ -115,22 +115,23 @@
  <!-- v9.48: NEDRE NAVRAEKKE - faneblade paa fuld bredde -->
 
  <ul class="main-tabs" id="tab-list" role="tablist" aria-label="Hugin faner">
- <li class="active" onclick="skiftFane('generator-tab', this)" data-key="tab-gen">Dork Generator</li>
- <li onclick="skiftFane('geo-tab', this); setTimeout(()=>window.gtRefreshMap&&gtRefreshMap(),150)" data-key="tab-geo">Geo Lokation</li>
- <li onclick="skiftFane('bc-net-tab', this)" data-key="tab-bc-net">Netværk &amp; domæne</li>
- <li onclick="skiftFane('bc-img-tab', this)" data-key="tab-bc-img">Billeder &amp; metadata</li>
- <li onclick="skiftFane('bc-id-tab', this)" data-key="tab-bc-id">Identitet &amp; batch</li>
- <li onclick="skiftFane('api-tab', this)" data-key="tab-api">API & Proxy Opsætning</li>
- <li onclick="skiftFane('tools-tab', this)" data-key="tab-tools">Hurtige Værktøjer</li>
- <li onclick="skiftFane('er-map-tab', this); setTimeout(()=>window.huginERRender&&window.huginERRender(),80)" data-er-i18n="tab"> Forbindelsesgraf</li>
- <li onclick="skiftFane('dashboard-tab', this)" data-key="tab-dash">Live Dashboard & Statistik</li>
- <li onclick="skiftFane('case-tab', this); setTimeout(()=>window.huginCaseRender&&window.huginCaseRender(),60)" data-case-tab data-hc-i18n="navTab"> Sagsstyring</li>
- <li onclick="skiftFane('ai-tab', this)" data-key="tab-ai">AI Agent</li>
- <li onclick="skiftFane('user-tab', this)" id="tab-user-li"></li>
+ <li class="active" onclick="skiftFane('generator-tab', this)" data-key="tab-gen" data-ui="basic">Dork Generator</li>
+ <li onclick="skiftFane('geo-tab', this); setTimeout(()=>window.gtRefreshMap&&gtRefreshMap(),150)" data-key="tab-geo" data-ui="adv">Geo Lokation</li>
+ <li onclick="skiftFane('bc-net-tab', this)" data-key="tab-bc-net" data-ui="adv">Netværk &amp; domæne</li>
+ <li onclick="skiftFane('bc-img-tab', this)" data-key="tab-bc-img" data-ui="adv">Billeder &amp; metadata</li>
+ <li onclick="skiftFane('bc-id-tab', this)" data-key="tab-bc-id" data-ui="adv">Identitet &amp; batch</li>
+ <li onclick="skiftFane('api-tab', this)" data-key="tab-api" data-ui="adv">API & Proxy Opsætning</li>
+ <li onclick="skiftFane('tools-tab', this)" data-key="tab-tools" data-ui="adv">Hurtige Værktøjer</li>
+ <li onclick="skiftFane('er-map-tab', this); setTimeout(()=>window.huginERRender&&window.huginERRender(),80)" data-er-i18n="tab" data-ui="adv"> Forbindelsesgraf</li>
+ <li onclick="skiftFane('dashboard-tab', this)" data-key="tab-dash" data-ui="adv">Live Dashboard & Statistik</li>
+ <li onclick="skiftFane('case-tab', this); setTimeout(()=>window.huginCaseRender&&window.huginCaseRender(),60)" data-case-tab data-hc-i18n="navTab" data-ui="basic"> Sagsstyring</li>
+ <li onclick="skiftFane('ai-tab', this)" data-key="tab-ai" data-ui="adv">AI Agent</li>
+ <li onclick="skiftFane('user-tab', this)" id="tab-user-li" data-ui="adv"></li>
  </ul>
 
  <!-- v9.162: Åbn/Luk-alt-knap flyttet ud af fanerækken - svæver på fanerækkens linje, flugter under om-knappen -->
  <button type="button" id="od-foldall-btn" class="transparent-control od-foldall-float" onclick="odFoldAllToggle()">⇕</button>
+ <button type="button" id="od-ui-mode-btn" class="transparent-control od-ui-mode-btn" onclick="odUiModeToggle()" aria-pressed="false" title="Basis/Avanceret">Basis</button>
 
 </header>
 
