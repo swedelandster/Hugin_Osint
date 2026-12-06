@@ -491,6 +491,15 @@ const UPD_I18N = {
                 if (sel) sel.addEventListener('change', function () { if (sel.value) { remember(sel.value); renderRecents(); } });
                 window.odPresetFinderRender = function () { syncLabels(); renderRiskOptions(); renderEngineOptions(); renderRecents(); render(); };
                 window.odPresetFinderRefresh = function () { try { renderEngineOptions(); renderRecents(); render(); } catch (e) { } };
+                window.odPresetFinderReset = function () {
+                    try {
+                        var s = el('od-pf-search'); if (s) s.value = '';
+                        var r = el('od-pf-risk'); if (r) r.value = '';
+                        var en = el('od-pf-engine'); if (en) en.value = '';
+                        var b = el('od-pf-fav'); if (b) { b.setAttribute('aria-pressed','false'); b.classList.remove('on'); }
+                        syncLabels(); renderRiskOptions(); renderEngineOptions(); renderRecents(); render();
+                    } catch (e) { }
+                };
             }
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });
             else setTimeout(init, 0);
