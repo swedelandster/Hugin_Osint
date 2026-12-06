@@ -280,12 +280,14 @@
 
         /* Vælg/fravælg alle motorer i den kategori der står i kategori-vælgeren.
            Knappen er grøn når alle er valgt, rød når ingen er valgt. */
+        var OD_ENG_CAT_COLORS = { gen:'#22d3ee', cyber:'#a78bfa', code:'#4ade80', osint:'#f87171', dns:'#fbbf24', reg:'#94a3b8', img:'#fb7185', tor:'#d946ef', social:'#2dd4bf', track:'#fb923c', threat:'#60a5fa', tech:'#38bdf8' };
         function odUpdateEngineCatBtn() {
             const sel = document.getElementById('eng-cat-select');
             const btn = document.getElementById('eng-cat-all-btn');
             if (!btn) return;
             btn.classList.remove('all', 'none', 'some');
             const cat = sel ? sel.value : '';
+            if (sel) { const col = cat ? (OD_ENG_CAT_COLORS[cat] || '') : ''; sel.style.color = col; sel.style.borderColor = col || ''; }
             if (!cat) { btn.setAttribute('aria-pressed', 'false'); btn.title = ''; return; }
             const btns = Array.from(document.querySelectorAll('#search-engine-list .engine-btn.cat-' + cat));
             if (!btns.length) { btn.setAttribute('aria-pressed', 'false'); btn.title = ''; return; }
