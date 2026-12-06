@@ -287,7 +287,11 @@
             if (!btn) return;
             btn.classList.remove('all', 'none', 'some');
             const cat = sel ? sel.value : '';
-            if (sel) { const col = cat ? (OD_ENG_CAT_COLORS[cat] || '') : ''; sel.style.color = col; sel.style.borderColor = col || ''; }
+            if (sel) {
+                const col = cat ? (OD_ENG_CAT_COLORS[cat] || '') : '';
+                if (col) { sel.classList.add('od-cat-on'); sel.style.setProperty('--eng-cat-color', col); }
+                else { sel.classList.remove('od-cat-on'); sel.style.removeProperty('--eng-cat-color'); }
+            }
             if (!cat) { btn.setAttribute('aria-pressed', 'false'); btn.title = ''; return; }
             const btns = Array.from(document.querySelectorAll('#search-engine-list .engine-btn.cat-' + cat));
             if (!btns.length) { btn.setAttribute('aria-pressed', 'false'); btn.title = ''; return; }
