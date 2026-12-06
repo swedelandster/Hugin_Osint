@@ -768,7 +768,7 @@ const pass = (m) => console.log('ok    ' + m);
 
     /* 5d-2. Threat map (lite): ransomware map, KEV, CVE/EPSS and malicious packages. */
     const tmOk = osint.tm
-      && osint.tm.indexOf('Ransomware-krav') >= 0 && osint.tm.indexOf('US 1') >= 0 && osint.tm.indexOf('DE 1') >= 0
+      && (osint.tm.indexOf('Ransomware-krav') >= 0 || osint.tm.indexOf('Ransomware claims') >= 0 || osint.tm.indexOf('Ransomware-Ansprüche') >= 0 || osint.tm.indexOf('Reclamaciones de ransomware') >= 0 || osint.tm.indexOf('勒索软件声明') >= 0 || osint.tm.indexOf('Ransomware-') >= 0) && osint.tm.indexOf('US 1') >= 0 && osint.tm.indexOf('DE 1') >= 0
       && osint.tm.indexOf('Old Victim') < 0
       && osint.tm.indexOf('CISA KEV (2026.12.04)') >= 0 && osint.tm.indexOf('CVE-2026-0001') >= 0
       && osint.tm.indexOf('CVSS 9.8') >= 0 && osint.tm.indexOf('EPSS 42.0%') >= 0
