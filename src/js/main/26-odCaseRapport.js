@@ -393,18 +393,15 @@
     {"v":"9.554","date":"2026-12-07","t":"Nueva vista Básico/Avanzado bajo el logo: Básico muestra solo el flujo principal (Generador de dorks + Gestión de casos) y cierra los bloques abiertos al cambiar, mientras Avanzado muestra todas las herramientas. El control marca claramente el estado activo, recuerda la elección y sigue el idioma. Presets ahora tiene «Restablecer todos los presets», que se pone rojo cuando hay un preset/filtro activo."},
     {"v":"9.553","date":"2026-12-06","t":"Eliminada la pequeña barra «Anonimato antes de buscar» del generador de dorks (se conserva la sección completa de anonimato al final de la pestaña). El intento anterior fue sobrescrito por una sincronización; ahora el cambio está verificado en el archivo compilado."},
     {"v":"9.552","date":"2026-12-06","t":"Eliminada la pequeña barra «Anonimato antes de buscar» del generador de dorks; se conserva la sección completa de anonimato al final de la página."}
-  
   ],
   "zh": [
     {"v":"9.554","date":"2026-12-07","t":"徽标下新增基础/高级视图：基础仅显示核心流程（Dork 生成器 + 案件管理），切换时会关闭已展开的区块；高级显示所有工具。控件清楚标示当前状态、记住选择并跟随语言。预设新增“重置所有预设”，当有预设/筛选激活时会变红。"},
     {"v":"9.553","date":"2026-12-06","t":"已移除 dork 生成器中的“搜索前匿名”小栏（保留标签页底部的完整匿名设置）。上次修改被同步覆盖；现在已在构建文件中验证。"},
     {"v":"9.552","date":"2026-12-06","t":"已移除 dork 生成器中的“搜索前匿名”小栏；页面底部的完整匿名设置保留。"}
-  
   ],
   "ru": [
     {"v":"9.554","date":"2026-12-07","t":"Новый вид Базовый/Расширенный под логотипом: Базовый показывает только основной поток (Генератор dork + Управление делами) и закрывает открытые блоки при переключении, а Расширенный — все инструменты. Переключатель ясно показывает активное состояние, запоминает выбор и следует языку. В пресетах появилась кнопка «Сбросить все пресеты», она краснеет при активном пресете/фильтре."},
     {"v":"9.553","date":"2026-12-06","t":"Убрана небольшая панель «Анонимность перед поиском» в генераторе дорков (полный раздел анонимности внизу вкладки сохранён). Предыдущая попытка была перезаписана синхронизацией — теперь изменение проверено в собранном файле."},
     {"v":"9.552","date":"2026-12-06","t":"Убрана небольшая панель «Анонимность перед поиском» в генераторе дорков; полный раздел анонимности внизу страницы сохранён."}
-  
   ]
 };
