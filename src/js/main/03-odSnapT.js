@@ -156,7 +156,7 @@
         var OD_UI_MODE_KEY = 'hugin_ui_mode';
         function odUiModeGet() {
             try { var v = localStorage.getItem(OD_UI_MODE_KEY); if (v === 'basic' || v === 'advanced') return v; } catch (e) {}
-            return 'advanced';
+            return 'basic';
         }
         function odUiModeT(key, fallback) {
             try {
