@@ -375,33 +375,33 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.553","date":"2026-12-06","t":"Fjernet den lille 'Anonymitet før søgning'-bjælke i dork-generatoren (den fulde anonymitetssektion nederst i fanen er bevaret). Forrige forsøg blev overskrevet af en synkronisering – nu er ændringen verificeret i den byggede fil."},
     {"v":"9.552","date":"2026-12-06","t":"Fjernet den lille 'Anonymitet før søgning'-bjælke i dork-generatoren; den fulde anonymitetssektion nederst på siden er bevaret."},
-    {"v":"9.551","date":"2026-12-06","t":"Rettelse til kategori-farverne: den valgte kategori farver nu også selve feltet, når dropdownen er lukket – en generel select-regel overskrev tidligere farven. Nu vises kategoriens farve i tekst, kant og baggrund."},
-    {"v":"9.550","date":"2026-12-06","t":"Kategori-vælgeren ved søgemotorerne viser nu samme farver som kategorilegenden: hver kategori i dropdownen har sin farve, og det valgte felt skifter til kategoriens farve (cyan for generel, lilla for cyberspace osv.)."}
+    {"v":"9.551","date":"2026-12-06","t":"Rettelse til kategori-farverne: den valgte kategori farver nu også selve feltet, når dropdownen er lukket – en generel select-regel overskrev tidligere farven. Nu vises kategoriens farve i tekst, kant og baggrund."}
   ],
   "en": [
+    {"v":"9.553","date":"2026-12-06","t":"Removed the small 'Anonymity before searching' bar in the dork generator (the full anonymity section at the bottom of the tab is kept). The previous attempt was overwritten by a sync – the change is now verified in the built file."},
     {"v":"9.552","date":"2026-12-06","t":"Removed the small 'Anonymity before searching' bar in the dork generator; the full anonymity section at the bottom of the page is kept."},
-    {"v":"9.551","date":"2026-12-06","t":"Fix for the category colours: the chosen category now also colours the control itself when the dropdown is closed – a generic select rule previously overrode the colour. The category colour now shows in text, border and background."},
-    {"v":"9.550","date":"2026-12-06","t":"The category picker by the search engines now uses the same colours as the category legend: each dropdown category has its colour, and the selected control takes the category colour (cyan for general, purple for cyberspace, etc.)."}
+    {"v":"9.551","date":"2026-12-06","t":"Fix for the category colours: the chosen category now also colours the control itself when the dropdown is closed – a generic select rule previously overrode the colour. The category colour now shows in text, border and background."}
   ],
   "de": [
+    {"v":"9.553","date":"2026-12-06","t":"Kleine Leiste „Anonymität vor der Suche“ im Dork-Generator entfernt (der vollständige Anonymitätsbereich unten im Tab bleibt). Der vorherige Versuch wurde von einer Synchronisierung überschrieben – die Änderung ist jetzt in der gebauten Datei verifiziert."},
     {"v":"9.552","date":"2026-12-06","t":"Kleine Leiste „Anonymität vor der Suche“ im Dork-Generator entfernt; der vollständige Anonymitätsbereich unten auf der Seite bleibt erhalten."},
-    {"v":"9.551","date":"2026-12-06","t":"Korrektur der Kategoriefarben: Die gewählte Kategorie färbt jetzt auch das Feld selbst, wenn das Dropdown geschlossen ist – eine allgemeine Select-Regel hatte die Farbe zuvor überschrieben. Jetzt erscheint die Kategoriefarbe in Text, Rahmen und Hintergrund."},
-    {"v":"9.550","date":"2026-12-06","t":"Die Kategorie-Auswahl bei den Suchmaschinen nutzt jetzt dieselben Farben wie die Legende: Jede Kategorie im Dropdown hat ihre Farbe, und das ausgewählte Feld übernimmt die Kategoriefarbe (Cyan für Allgemein, Lila für Cyberspace usw.)."}
+    {"v":"9.551","date":"2026-12-06","t":"Korrektur der Kategoriefarben: Die gewählte Kategorie färbt jetzt auch das Feld selbst, wenn das Dropdown geschlossen ist – eine allgemeine Select-Regel hatte die Farbe zuvor überschrieben. Jetzt erscheint die Kategoriefarbe in Text, Rahmen und Hintergrund."}
   ],
   "es": [
+    {"v":"9.553","date":"2026-12-06","t":"Eliminada la pequeña barra «Anonimato antes de buscar» del generador de dorks (se conserva la sección completa de anonimato al final de la pestaña). El intento anterior fue sobrescrito por una sincronización; ahora el cambio está verificado en el archivo compilado."},
     {"v":"9.552","date":"2026-12-06","t":"Eliminada la pequeña barra «Anonimato antes de buscar» del generador de dorks; se conserva la sección completa de anonimato al final de la página."},
-    {"v":"9.551","date":"2026-12-06","t":"Corrección de los colores de categoría: la categoría elegida ahora colorea también el control cuando el desplegable está cerrado – una regla genérica de select anulaba antes el color. Ahora el color aparece en texto, borde y fondo."},
-    {"v":"9.550","date":"2026-12-06","t":"El selector de categoría de los motores usa ahora los mismos colores que la leyenda: cada categoría del desplegable tiene su color y el control seleccionado toma el color de la categoría (cian para general, morado para ciberseguridad, etc.)."}
+    {"v":"9.551","date":"2026-12-06","t":"Corrección de los colores de categoría: la categoría elegida ahora colorea también el control cuando el desplegable está cerrado – una regla genérica de select anulaba antes el color. Ahora el color aparece en texto, borde y fondo."}
   ],
   "zh": [
+    {"v":"9.553","date":"2026-12-06","t":"已移除 dork 生成器中的“搜索前匿名”小栏（保留标签页底部的完整匿名设置）。上次修改被同步覆盖；现在已在构建文件中验证。"},
     {"v":"9.552","date":"2026-12-06","t":"已移除 dork 生成器中的“搜索前匿名”小栏；页面底部的完整匿名设置保留。"},
-    {"v":"9.551","date":"2026-12-06","t":"类别颜色修复：下拉菜单关闭时，所选类别现在也会给控件本身着色——此前通用的 select 规则覆盖了颜色。现在文字、边框和背景都会显示类别颜色。"},
-    {"v":"9.550","date":"2026-12-06","t":"搜索引擎的类别选择器现在与类别图例颜色一致：下拉菜单中每个类别都有自己的颜色，选中后控件也会显示该类别颜色（通用为青色、网络空间为紫色等）。"}
+    {"v":"9.551","date":"2026-12-06","t":"类别颜色修复：下拉菜单关闭时，所选类别现在也会给控件本身着色——此前通用的 select 规则覆盖了颜色。现在文字、边框和背景都会显示类别颜色。"}
   ],
   "ru": [
+    {"v":"9.553","date":"2026-12-06","t":"Убрана небольшая панель «Анонимность перед поиском» в генераторе дорков (полный раздел анонимности внизу вкладки сохранён). Предыдущая попытка была перезаписана синхронизацией — теперь изменение проверено в собранном файле."},
     {"v":"9.552","date":"2026-12-06","t":"Убрана небольшая панель «Анонимность перед поиском» в генераторе дорков; полный раздел анонимности внизу страницы сохранён."},
-    {"v":"9.551","date":"2026-12-06","t":"Исправление цветов категорий: выбранная категория теперь окрашивает и сам элемент при закрытом списке — раньше общее правило для select перекрывало цвет. Теперь цвет категории виден в тексте, рамке и фоне."},
-    {"v":"9.550","date":"2026-12-06","t":"Выбор категории у поисковых систем теперь совпадает по цветам с легендой: каждая категория в списке имеет свой цвет, а выбранный элемент окрашивается в цвет категории (голубой для общего поиска, фиолетовый для киберпространства и т. д.)."}
+    {"v":"9.551","date":"2026-12-06","t":"Исправление цветов категорий: выбранная категория теперь окрашивает и сам элемент при закрытом списке — раньше общее правило для select перекрывало цвет. Теперь цвет категории виден в тексте, рамке и фоне."}
   ]
 };
