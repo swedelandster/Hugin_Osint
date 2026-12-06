@@ -228,6 +228,28 @@
             box.innerHTML=html;
         }
         window.odPresetMetaUpdate = odPresetMetaUpdate;
+        function odPresetResetAll() {
+            try {
+                var sel = document.getElementById('dork-preset-category');
+                if (sel) { sel.value = ''; sel.selectedIndex = 0; }
+                var add = document.getElementById('preset-additive'); if (add) add.checked = false;
+                var s = document.getElementById('od-pf-search'); if (s) { s.value = ''; s.dispatchEvent(new Event('input', {bubbles:true})); }
+                var r = document.getElementById('od-pf-risk'); if (r) r.value = '';
+                var e = document.getElementById('od-pf-engine'); if (e) e.value = '';
+                var fav = document.getElementById('od-pf-fav'); if (fav) { fav.classList.remove('active'); fav.setAttribute('aria-pressed','false'); }
+                var res = document.getElementById('od-pf-results'); if (res) res.innerHTML = '';
+                var empty = document.getElementById('od-pf-empty'); if (empty) { empty.hidden = true; empty.textContent = ''; }
+                var recent = document.getElementById('od-pf-recent'); if (recent) recent.innerHTML = '';
+                var meta = document.getElementById('od-preset-meta'); if (meta) meta.innerHTML = '';
+                if (typeof odPresetMetaUpdate === 'function') odPresetMetaUpdate();
+                if (typeof updateDork === 'function') updateDork();
+                // refresh preset finder internal state if present
+                if (typeof window.odPresetFinderReset === 'function') window.odPresetFinderReset();
+                else if (typeof window.odPresetFinderRender === 'function') window.odPresetFinderRender();
+            } catch (err) { console.warn('odPresetResetAll failed', err); }
+        }
+        window.odPresetResetAll = odPresetResetAll;
+
         function handleCategoryPreset(selectElement) {
             const val = selectElement.value;
             if (!val) return;
