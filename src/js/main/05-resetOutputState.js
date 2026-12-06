@@ -209,11 +209,23 @@
             return {risk:risk,engine:engine,group:grp};
         }
         window.odPresetMetaFromOption = odPresetMetaFromOption;
+        function odPresetResetStateSync(){
+            var sel=document.getElementById('dork-preset-category');
+            var add=document.getElementById('preset-additive');
+            var s=document.getElementById('od-pf-search');
+            var r=document.getElementById('od-pf-risk');
+            var e=document.getElementById('od-pf-engine');
+            var fav=document.getElementById('od-pf-fav');
+            var active = !!((sel && sel.value) || (add && add.checked) || (s && s.value && s.value.trim()) || (r && r.value) || (e && e.value) || (fav && fav.getAttribute('aria-pressed') === 'true'));
+            var btn=document.getElementById('od-preset-reset-btn');
+            if(btn){ btn.classList.toggle('od-preset-reset-active', active); }
+        }
+        window.odPresetResetStateSync = odPresetResetStateSync;
         function odPresetMetaUpdate(forcedLang){
             var sel=document.getElementById('dork-preset-category'), box=document.getElementById('od-preset-meta');
-            if(!sel||!box) return;
+            if(!sel||!box) { odPresetResetStateSync(); return; }
             var opt=sel.options[sel.selectedIndex];
-            if(!opt||!opt.value){ box.innerHTML=''; return; }
+            if(!opt||!opt.value){ box.innerHTML=''; odPresetResetStateSync(); return; }
             var _stored=(typeof odLsGet==='function')?odLsGet('dork_engine_lang'):'';
             var lang=forcedLang||_stored||(document.getElementById('languageSelect')||{}).value||'da';
             var t=OD_PM_I18N[lang]||OD_PM_I18N.en;
@@ -226,6 +238,7 @@
                 html+='<span class="od-pm-sep">·</span><span class="od-pm-health '+h.state+'">'+odPmEsc(txt)+'</span>';
             }
             box.innerHTML=html;
+            odPresetResetStateSync();
         }
         window.odPresetMetaUpdate = odPresetMetaUpdate;
         function odPresetResetAll() {
@@ -246,6 +259,7 @@
                 // refresh preset finder internal state if present
                 if (typeof window.odPresetFinderReset === 'function') window.odPresetFinderReset();
                 else if (typeof window.odPresetFinderRender === 'function') window.odPresetFinderRender();
+                if (typeof odPresetResetStateSync === 'function') odPresetResetStateSync();
             } catch (err) { console.warn('odPresetResetAll failed', err); }
         }
         window.odPresetResetAll = odPresetResetAll;
