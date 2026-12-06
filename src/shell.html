@@ -453,10 +453,13 @@
  <details class="card">
  <summary><span data-key="presets-cat">Presets Efter Kategori</span><span class="od-sum-count od-pc-split" id="od-preset-count"><span class="od-pc-cats">43</span><span class="od-pc-sep">/</span><span class="od-pc-presets">793</span></span></summary>
  <div class="form-group" style="margin-top: 15px;">
- <label class="radio-inline-group" style="margin-bottom: 12px; cursor: pointer;">
+ <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+ <label class="radio-inline-group" style="margin:0; cursor: pointer;">
  <input type="checkbox" id="preset-additive">
  <span data-key="lbl-preset-add">Tilføj til nuværende dork (kombinér presets)</span>
  </label>
+ <button type="button" class="btn btn-secondary btn-sm" id="od-preset-reset-btn" onclick="odPresetResetAll()" data-key="btn-preset-reset">Nulstil alle presets</button>
+ </div>
  <div class="od-pf" id="od-preset-finder">
  <div class="od-pf-row">
  <input type="text" id="od-pf-search" autocomplete="off" spellcheck="false" placeholder="Søg i presets…"/>
