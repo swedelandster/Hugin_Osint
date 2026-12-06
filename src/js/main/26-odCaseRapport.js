@@ -375,31 +375,37 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.548","date":"2026-12-06","t":"Presets: 86 nye presets tilføjet på tværs af alle 43 kategorier (665 → 751) – bl.a. .gov-datakilder, CVE/NVD-opslag, krypto-scannere og nye login-/IoT-overflader."},
     {"v":"9.547","date":"2026-12-05","t":"AI Agent-layout rettet: afkrydsningsfelterne (CORS proxy og Notificer) står nu tættere på deres tekst og flugter med Opgave-webhook-feltet, og 'Ryd samtale' er flyttet ned til handlingsrækken sammen med de øvrige knapper."},
     {"v":"9.546","date":"2026-12-05","t":"Nyt: RDAP/WHOIS-værktøj til domæner og IP'er, CSV/JSON-eksport på alle værktøjsresultater, 'Send alle resultater' til sagen og filtre for sektor og land i trusselskortet – plus seneste ransomware-krav med datoer."},
     {"v":"9.545","date":"2026-12-05","t":"Nyt: handlingsrække på alle værktøjsresultater med 'Til sag', 'Til graf' og 'Kopiér'; nyt OSV-værktøj til pakke-sårbarheder (npm, PyPI, Go, Maven, NuGet m.fl.); CVE-kortet beriges nu med EPSS-sandsynlighed og CISA KEV via CIRCL."}
   ],
   "en": [
+    {"v":"9.548","date":"2026-12-06","t":"Presets: 86 new presets added across all 43 categories (665 → 751) – including .gov data sources, CVE/NVD lookups, crypto scanners and new login/IoT surfaces."},
     {"v":"9.547","date":"2026-12-05","t":"AI Agent layout fixed: the checkboxes (CORS proxy and Notify) now sit closer to their labels and align with the Task webhook field, and 'Clear chat' moved down to the action row with the other buttons."},
     {"v":"9.546","date":"2026-12-05","t":"New: an RDAP/WHOIS tool for domains and IPs, CSV/JSON export on every tool result, 'Send all results' to the case, and sector/country filters in the threat map – plus the latest ransomware claims with dates."},
     {"v":"9.545","date":"2026-12-05","t":"New: an action row on every tool result with 'To case', 'To graph' and 'Copy'; a new OSV tool for package vulnerabilities (npm, PyPI, Go, Maven, NuGet and more); the CVE card is now enriched with EPSS probability and CISA KEV via CIRCL."}
   ],
   "de": [
+    {"v":"9.548","date":"2026-12-06","t":"Presets: 86 neue Presets in allen 43 Kategorien ergänzt (665 → 751) – u. a. .gov-Datenquellen, CVE/NVD-Abfragen, Krypto-Scanner und neue Login-/IoT-Oberflächen."},
     {"v":"9.547","date":"2026-12-05","t":"AI-Agent-Layout korrigiert: Die Kontrollkästchen (CORS-Proxy und Benachrichtigen) stehen jetzt näher an ihrem Text und fluchten mit dem Aufgaben-Webhook-Feld; „Chat leeren“ ist in die Aktionszeile zu den anderen Schaltflächen gewandert."},
     {"v":"9.546","date":"2026-12-05","t":"Neu: RDAP/WHOIS-Werkzeug für Domains und IPs, CSV/JSON-Export bei allen Werkzeugergebnissen, „Alle Ergebnisse senden“ an den Fall und Sektor-/Länderfilter in der Bedrohungskarte – dazu die neuesten Ransomware-Ansprüche mit Datum."},
     {"v":"9.545","date":"2026-12-05","t":"Neu: Aktionszeile bei allen Werkzeugergebnissen mit „Zum Fall“, „Zum Graph“ und „Kopieren“; neues OSV-Werkzeug für Paket-Schwachstellen (npm, PyPI, Go, Maven, NuGet u. a.); die CVE-Karte wird jetzt mit EPSS-Wahrscheinlichkeit und CISA KEV über CIRCL angereichert."}
   ],
   "es": [
+    {"v":"9.548","date":"2026-12-06","t":"Presets: 86 nuevos presets añadidos en las 43 categorías (665 → 751), incluidas fuentes de datos .gov, consultas CVE/NVD, escáneres cripto y nuevas superficies de acceso/IoT."},
     {"v":"9.547","date":"2026-12-05","t":"Diseño del AI Agent corregido: las casillas (proxy CORS y Notificar) quedan más cerca de su texto y alineadas con el campo webhook de tareas, y «Borrar conversación» pasa a la fila de acciones con los demás botones."},
     {"v":"9.546","date":"2026-12-05","t":"Nuevo: herramienta RDAP/WHOIS para dominios e IP, exportación CSV/JSON en todos los resultados, «Enviar todos los resultados» al caso y filtros de sector/país en el mapa de amenazas – además de las últimas reclamaciones de ransomware con fechas."},
     {"v":"9.545","date":"2026-12-05","t":"Nuevo: fila de acciones en todos los resultados con «Al caso», «Al grafo» y «Copiar»; nueva herramienta OSV para vulnerabilidades de paquetes (npm, PyPI, Go, Maven, NuGet y más); la tarjeta CVE se enriquece con probabilidad EPSS y CISA KEV vía CIRCL."}
   ],
   "zh": [
+    {"v":"9.548","date":"2026-12-06","t":"预设：在全部 43 个类别中新增 86 个预设（665 → 751）——包括 .gov 数据源、CVE/NVD 查询、加密扫描器以及新的登录/IoT 界面。"},
     {"v":"9.547","date":"2026-12-05","t":"AI 智能体布局修复：复选框（CORS 代理与通知）更贴近文字，并与任务 webhook 字段对齐；“清空对话”已移到操作行，与其他按钮在一起。"},
     {"v":"9.546","date":"2026-12-05","t":"新增：面向域名和 IP 的 RDAP/WHOIS 工具、所有工具结果的 CSV/JSON 导出、“发送全部结果”到案件，以及威胁地图的行业/国家筛选——并显示带日期的最新勒索软件声明。"},
     {"v":"9.545","date":"2026-12-05","t":"新增：所有工具结果的操作行，含“保存到案件”“加入关系图”和“复制”；新的 OSV 工具用于软件包漏洞（npm、PyPI、Go、Maven、NuGet 等）；CVE 卡片现在通过 CIRCL 补充 EPSS 概率与 CISA KEV。"}
   ],
   "ru": [
+    {"v":"9.548","date":"2026-12-06","t":"Пресеты: 86 новых пресетов добавлено во все 43 категории (665 → 751) — включая источники .gov, запросы CVE/NVD, криптосканеры и новые поверхности входа/IoT."},
     {"v":"9.547","date":"2026-12-05","t":"Исправлена раскладка AI Agent: флажки (CORS-прокси и уведомления) теперь ближе к тексту и выровнены с полем webhook задач, а «Очистить чат» перенесена в строку действий к остальным кнопкам."},
     {"v":"9.546","date":"2026-12-05","t":"Новое: инструмент RDAP/WHOIS для доменов и IP, экспорт CSV/JSON для всех результатов, «Отправить все результаты» в дело и фильтры по сектору/стране в карте угроз — плюс последние заявления ransomware с датами."},
     {"v":"9.545","date":"2026-12-05","t":"Новое: строка действий у всех результатов инструментов с кнопками «В дело», «В граф» и «Копировать»; новый инструмент OSV для уязвимостей пакетов (npm, PyPI, Go, Maven, NuGet и др.); карточка CVE теперь обогащается вероятностью EPSS и CISA KEV через CIRCL."}
