@@ -1512,11 +1512,11 @@
  <input type="text" id="dork-or" data-placeholder-key="ph-or" placeholder="password, passwd eller filetype:pdf, filetype:docx" oninput="updateDork()"/>
  <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;" data-key="or-hint">Almindelige termer citeres automatisk: "a" OR "b". Termer med: (fx filetype:pdf) citeres ikke – så kan du OR-kombinere operatorer og filtyper.</p>
  </div>
- <div class="form-group">
+ <div class="form-group" data-ui="adv">
  <label data-key="lbl-inanchor">Ord i ankertekst (inanchor:)</label>
  <input type="text" id="dork-inanchor" data-placeholder-key="ph-inanchor" placeholder="f.eks. klik her, download" oninput="updateDork()"/>
  </div>
- <div class="form-group">
+ <div class="form-group" data-ui="adv">
  <label data-key="lbl-allin">Allin-operatorer (skal stå først i dorken)</label>
  <div class="grid-2">
  <div class="form-group"><label data-key="lbl-allintitle">allintitle:</label><input type="text" id="dork-allintitle" data-placeholder-key="ph-allintitle" placeholder="f.eks. index of" oninput="updateDork()"/></div>
@@ -1525,7 +1525,7 @@
  <div class="form-group"><label data-key="lbl-allintext">allintext:</label><input type="text" id="dork-allintext" data-placeholder-key="ph-allintext" placeholder="f.eks. DB_PASSWORD" oninput="updateDork()"/></div>
  <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;" data-key="allin-hint">Bemærk: En allin-operator skal stå først, og alle efterfølgende søgeord tolkes derefter som titel-/URL-/tekst-termer. Brug kun én ad gangen.</p>
  </div>
- <div class="form-group">
+ <div class="form-group" data-ui="adv">
  <label data-key="lbl-numrange">Nummerområde (numrange:)</label>
  <input type="text" id="dork-numrange" data-placeholder-key="ph-numrange" placeholder="f.eks. 2019-2024 eller 1-100" oninput="updateDork()"/>
  </div>
