@@ -375,19 +375,19 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.554","date":"2026-12-07","t":"Ny Basis/Avanceret-visning under logoet: Basis viser kun kerneflowet (Dork Generator + Sagsstyring) og lukker åbne blokke ved skift, mens Avanceret viser alle værktøjer. Knappen markerer aktiv tilstand tydeligt, husker valget og følger sproget. Presets har nu ‘Nulstil alle presets’, som bliver rød når et preset/filter er aktivt."},
     {"v":"9.553","date":"2026-12-06","t":"Fjernet den lille 'Anonymitet før søgning'-bjælke i dork-generatoren (den fulde anonymitetssektion nederst i fanen er bevaret). Forrige forsøg blev overskrevet af en synkronisering – nu er ændringen verificeret i den byggede fil."},
-    {"v":"9.552","date":"2026-12-06","t":"Fjernet den lille 'Anonymitet før søgning'-bjælke i dork-generatoren; den fulde anonymitetssektion nederst på siden er bevaret."},
-    {"v":"9.551","date":"2026-12-06","t":"Rettelse til kategori-farverne: den valgte kategori farver nu også selve feltet, når dropdownen er lukket – en generel select-regel overskrev tidligere farven. Nu vises kategoriens farve i tekst, kant og baggrund."}
+    {"v":"9.552","date":"2026-12-06","t":"Fjernet den lille 'Anonymitet før søgning'-bjælke i dork-generatoren; den fulde anonymitetssektion nederst på siden er bevaret."}
   ],
   "en": [
+    {"v":"9.554","date":"2026-12-07","t":"New Basic/Advanced view under the logo: Basic shows only the core flow (Dork Generator + Case Management) and closes open sections when switching, while Advanced shows all tools. The control clearly marks the active state, remembers the choice and follows the language. Presets now has ‘Reset all presets’, which turns red when a preset/filter is active."},
     {"v":"9.553","date":"2026-12-06","t":"Removed the small 'Anonymity before searching' bar in the dork generator (the full anonymity section at the bottom of the tab is kept). The previous attempt was overwritten by a sync – the change is now verified in the built file."},
-    {"v":"9.552","date":"2026-12-06","t":"Removed the small 'Anonymity before searching' bar in the dork generator; the full anonymity section at the bottom of the page is kept."},
-    {"v":"9.551","date":"2026-12-06","t":"Fix for the category colours: the chosen category now also colours the control itself when the dropdown is closed – a generic select rule previously overrode the colour. The category colour now shows in text, border and background."}
+    {"v":"9.552","date":"2026-12-06","t":"Removed the small 'Anonymity before searching' bar in the dork generator; the full anonymity section at the bottom of the page is kept."}
   ],
   "de": [
+    {"v":"9.554","date":"2026-12-07","t":"Neue Ansicht Basis/Erweitert unter dem Logo: Basis zeigt nur den Kernablauf (Dork-Generator + Fallverwaltung) und schließt beim Umschalten offene Blöcke, während Erweitert alle Werkzeuge zeigt. Die Steuerung markiert den aktiven Zustand klar, merkt sich die Wahl und folgt der Sprache. Presets hat jetzt „Alle Presets zurücksetzen“, rot wenn ein Preset/Filter aktiv ist."},
     {"v":"9.553","date":"2026-12-06","t":"Kleine Leiste „Anonymität vor der Suche“ im Dork-Generator entfernt (der vollständige Anonymitätsbereich unten im Tab bleibt). Der vorherige Versuch wurde von einer Synchronisierung überschrieben – die Änderung ist jetzt in der gebauten Datei verifiziert."},
-    {"v":"9.552","date":"2026-12-06","t":"Kleine Leiste „Anonymität vor der Suche“ im Dork-Generator entfernt; der vollständige Anonymitätsbereich unten auf der Seite bleibt erhalten."},
-    {"v":"9.551","date":"2026-12-06","t":"Korrektur der Kategoriefarben: Die gewählte Kategorie färbt jetzt auch das Feld selbst, wenn das Dropdown geschlossen ist – eine allgemeine Select-Regel hatte die Farbe zuvor überschrieben. Jetzt erscheint die Kategoriefarbe in Text, Rahmen und Hintergrund."}
+    {"v":"9.552","date":"2026-12-06","t":"Kleine Leiste „Anonymität vor der Suche“ im Dork-Generator entfernt; der vollständige Anonymitätsbereich unten auf der Seite bleibt erhalten."}
   ],
   "es": [
     {"v":"9.553","date":"2026-12-06","t":"Eliminada la pequeña barra «Anonimato antes de buscar» del generador de dorks (se conserva la sección completa de anonimato al final de la pestaña). El intento anterior fue sobrescrito por una sincronización; ahora el cambio está verificado en el archivo compilado."},
