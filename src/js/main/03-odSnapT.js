@@ -172,14 +172,14 @@
             var m = (mode === 'advanced') ? 'advanced' : 'basic';
             try { document.documentElement.setAttribute('data-ui-mode', m); } catch (e) {}
             try { if (document.body) document.body.setAttribute('data-ui-mode', m); } catch (e) {}
-            var btn = document.getElementById('od-ui-mode-btn');
-            if (btn) {
-                var isAdv = m === 'advanced';
-                btn.textContent = isAdv ? odUiModeT('ui-mode-adv', 'Avanceret') : odUiModeT('ui-mode-basic', 'Basis');
-                btn.setAttribute('aria-pressed', isAdv ? 'true' : 'false');
-                btn.title = odUiModeT('ui-mode-title', 'Skift mellem Basis og Avanceret visning');
-                btn.classList.toggle('od-ui-mode-adv', isAdv);
-            }
+            var bBasic = document.getElementById('od-ui-mode-basic');
+            var bAdv = document.getElementById('od-ui-mode-adv');
+            var wrap = document.getElementById('od-ui-mode');
+            var labelBasic = odUiModeT('ui-mode-basic', 'Basis');
+            var labelAdv = odUiModeT('ui-mode-adv', 'Avanceret');
+            if (bBasic) { bBasic.textContent = labelBasic; bBasic.setAttribute('aria-pressed', m === 'basic' ? 'true' : 'false'); bBasic.classList.toggle('active', m === 'basic'); }
+            if (bAdv) { bAdv.textContent = labelAdv; bAdv.setAttribute('aria-pressed', m === 'advanced' ? 'true' : 'false'); bAdv.classList.toggle('active', m === 'advanced'); }
+            if (wrap) { wrap.title = odUiModeT('ui-mode-title', 'Skift mellem Basis og Avanceret visning'); wrap.setAttribute('aria-label', odUiModeT('ui-mode-title', 'Skift mellem Basis og Avanceret visning')); }
             var banner = document.getElementById('od-basic-banner');
             if (banner) banner.style.display = (m === 'basic') ? 'block' : 'none';
             // If active tab is hidden in basic mode, switch to generator
