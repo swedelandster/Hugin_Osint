@@ -852,6 +852,8 @@ const pass = (m) => console.log('ok    ' + m);
       sel.value = 'cyber';
       if (typeof odUpdateEngineCatBtn === 'function') odUpdateEngineCatBtn();
       const initial = btn.className;
+      const optColor = (sel.querySelector('option[value=\"cyber\"]') || {}).style ? sel.querySelector('option[value=\"cyber\"]').style.color : '';
+      const selColor = sel.style.color;
       if (typeof odSelectEngineCategory === 'function') odSelectEngineCategory();
       const cyber = [...document.querySelectorAll('#search-engine-list .engine-btn.cat-cyber')];
       const allSelected = cyber.length > 0 && cyber.every((b) => b.getAttribute('aria-pressed') === 'true');
@@ -861,11 +863,14 @@ const pass = (m) => console.log('ok    ' + m);
       const noneSelected = cyber.every((b) => b.getAttribute('aria-pressed') === 'false');
       const red = btn.classList.contains('none');
       if (typeof clearEngineSelection === 'function') clearEngineSelection();
-      return { missing: false, n: cyber.length, initial, allSelected, green, count, noneSelected, red };
+      sel.value = '';
+      if (typeof odUpdateEngineCatBtn === 'function') odUpdateEngineCatBtn();
+      const resetColor = sel.style.color;
+      return { missing: false, n: cyber.length, initial, allSelected, green, count, noneSelected, red, optColor, selColor, resetColor };
     });
-    const engCatOk = !engCat.missing && engCat.n > 0 && engCat.allSelected && engCat.green && engCat.noneSelected && engCat.red && /\d+\/\d+/.test(engCat.count);
+    const engCatOk = !engCat.missing && engCat.n > 0 && engCat.allSelected && engCat.green && engCat.noneSelected && engCat.red && /\d+\/\d+/.test(engCat.count) && !!engCat.optColor && !!engCat.selColor && engCat.resetColor === '';
     if (!engCatOk) fail('engine category select-all failed: ' + JSON.stringify(engCat).slice(0, 500));
-    else pass('engine category select-all: ' + engCat.n + ' cyber engines, green when all / red when none');
+    else pass('engine category select-all: ' + engCat.n + ' cyber engines, category colour, green when all / red when none');
 
     /* 5g. Documentation button opens the panel without starting an update check. */
     const docBtn = await page.evaluate(async () => {
