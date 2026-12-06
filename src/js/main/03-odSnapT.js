@@ -209,13 +209,7 @@
             try {
                 var maalFane = document.getElementById(faneId);
                 if (!maalFane) { if (typeof odToast === 'function') odToast(odCaseI18N('case-err-tab', 'Fanen findes ikke: ') + faneId, 'warn'); return; }
-                // Basic/Advanced: block switching to advanced-only tabs in basic mode
-                try {
-                    var _uiMode = odUiModeGet ? odUiModeGet() : 'basic';
-                    if (_uiMode === 'basic' && element && element.getAttribute && element.getAttribute('data-ui') === 'adv') {
-                        return;
-                    }
-                } catch (e) {}
+                // Basic/Advanced: tabs are hidden via CSS in basic mode; allow programmatic switches.
                 document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
                 document.querySelectorAll('.main-tabs li').forEach(function(t){
                     t.classList.remove('active');
