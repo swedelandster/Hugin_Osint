@@ -76,7 +76,7 @@
           try{ if(typeof odBcRender==='function') odBcRender(); }catch(e){}
           odSumCountEnsure('od-dork-eng-count','#dork-gen-card > summary',function(){ var n=document.querySelectorAll('#search-engine-list .engine-btn').length; return n||155; });
           try{ odPresetCountUpdate(); }catch(e){}
-          odSumCountEnsure('od-preset-count','#dork-preset-category',function(){ var sel=document.getElementById('dork-preset-category'); if(!sel) return '43/665'; var c=sel.querySelectorAll('optgroup').length,sub=sel.querySelectorAll('option[value]:not([value=""])').length; return c+'/'+sub; });
+          odSumCountEnsure('od-preset-count','#dork-preset-category',function(){ var sel=document.getElementById('dork-preset-category'); if(!sel) return '43/793'; var c=sel.querySelectorAll('optgroup').length,sub=sel.querySelectorAll('option[value]:not([value=""])').length; return c+'/'+sub; });
           var pcard=document.getElementById('dork-preset-category'); if(pcard){ var ps=pcard.closest('details.card'); if(ps){ var ph=ps.querySelector('summary'); var pb=document.getElementById('od-preset-count'); if(ph&&pb&&pb.parentElement!==ph) ph.appendChild(pb); } }
           odSumCountEnsure('gt-overpass-count','#geo-card-overpass > summary',function(){ var os=document.getElementById('gt-overpass-tpl'); return os?os.querySelectorAll('option').length:8; });
           odSumCountEnsure('gt-map-layer-count',null,function(){ var n=0; if(document.getElementById('gt-esri-btn')) n++; if(document.getElementById('gt-osm-btn')) n++; return n||2; });
@@ -1019,6 +1019,48 @@
                 case 'tender-bidnet': setPresetField('dork-site','bidnet.com'); break;
                 case 'meta-jpeg-comment': setPresetField('dork-intext','JPEG comment'); break;
                 case 'meta-png-text': setPresetField('dork-intext','tEXt chunk'); break;
+                case 'rl-vatican': setPresetField('dork-site','asv.vatican.va'); break;
+                case 'rl-missionary': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','missionary archive'); break;
+                case 'fin-swift': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','MT103'); break;
+                case 'fin-audit': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','auditor\'s report'); break;
+                case 'edu-transcripts': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','official transcript'); break;
+                case 'edu-diplomas': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','diploma'); break;
+                case 'edu-student-records': setPresetField('dork-filetype','xlsx'); setPresetField('dork-intext','student id'); break;
+                case 'ac-openalex': setPresetField('dork-site','openalex.org'); break;
+                case 'ac-zenodo': setPresetField('dork-site','zenodo.org'); break;
+                case 'ac-osf': setPresetField('dork-site','osf.io'); break;
+                case 'ac-biorxiv': setPresetField('dork-site','biorxiv.org'); break;
+                case 'ac-figshare': setPresetField('dork-site','figshare.com'); break;
+                case 'he-ema': setPresetField('dork-site','ema.europa.eu'); break;
+                case 'he-dailymed': setPresetField('dork-site','dailymed.nlm.nih.gov'); break;
+                case 'ds-uk': setPresetField('dork-site','data.gov.uk'); break;
+                case 'ds-fr': setPresetField('dork-site','data.gouv.fr'); break;
+                case 'ds-de': setPresetField('dork-site','govdata.de'); break;
+                case 'tender-uk': setPresetField('dork-site','contractsfinder.service.gov.uk'); break;
+                case 'tender-canada': setPresetField('dork-site','buyandsell.gc.ca'); break;
+                case 'sanc-uk-ofsi': setPresetField('dork-site','gov.uk'); setPresetField('dork-intext','OFSI consolidated list'); break;
+                case 'sanc-swiss': setPresetField('dork-site','seco.admin.ch'); break;
+                case 'legal-sweden': setPresetField('dork-site','bolagsverket.se'); break;
+                case 'legal-finland': setPresetField('dork-site','prh.fi'); break;
+                case 'legal-france': setPresetField('dork-site','infogreffe.fr'); break;
+                case 'legal-spain': setPresetField('dork-site','registradores.org'); break;
+                case 'sec-groq': setPresetField('dork-intext','gsk_'); break;
+                case 'sec-openrouter': setPresetField('dork-intext','sk-or-'); break;
+                case 'sec-replicate': setPresetField('dork-intext','r8_'); break;
+                case 'sec-perplexity': setPresetField('dork-intext','pplx-'); break;
+                case 'sec-ed25519': setPresetField('dork-inurl','id_ed25519'); break;
+                case 'per-spokeo': setPresetField('dork-site','spokeo.com'); break;
+                case 'per-fastpeoplesearch': setPresetField('dork-site','fastpeoplesearch.com'); break;
+                case 'per-radaris': setPresetField('dork-site','radaris.com'); break;
+                case 'prop-realtor': setPresetField('dork-site','realtor.com'); break;
+                case 'prop-trulia': setPresetField('dork-site','trulia.com'); break;
+                case 'chat-zulip': setPresetField('dork-intitle','Zulip'); break;
+                case 'chat-guilded': setPresetField('dork-site','guilded.gg'); break;
+                case 'meta-docx-props': setPresetField('dork-filetype','docx'); setPresetField('dork-intext','dc:creator'); break;
+                case 'meta-pdf-attach': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','/EmbeddedFile'); break;
+                case 'inf-oilgas': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','oil and gas permit'); break;
+                case 'inf-mining': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','mining permit'); break;
+                case 'wb-hushline': setPresetField('dork-site','hushline.app'); break;
             }
             updateDork();
             odPresetMetaUpdate();

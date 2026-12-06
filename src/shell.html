@@ -447,7 +447,7 @@
  </details>
 
  <details class="card">
- <summary><span data-key="presets-cat">Presets Efter Kategori</span><span class="od-sum-count od-pc-split" id="od-preset-count"><span class="od-pc-cats">43</span><span class="od-pc-sep">/</span><span class="od-pc-presets">751</span></span></summary>
+ <summary><span data-key="presets-cat">Presets Efter Kategori</span><span class="od-sum-count od-pc-split" id="od-preset-count"><span class="od-pc-cats">43</span><span class="od-pc-sep">/</span><span class="od-pc-presets">793</span></span></summary>
  <div class="form-group" style="margin-top: 15px;">
  <label class="radio-inline-group" style="margin-bottom: 12px; cursor: pointer;">
  <input type="checkbox" id="preset-additive">
@@ -565,6 +565,11 @@
  <option value="netlify" data-key="opt-netlify">Netlify auth token</option>
  <option value="sec-google-api" data-key="opt-sec-google-api">Google API-nøgler</option>
  <option value="sec-aws-session" data-key="opt-sec-aws-session">AWS session tokens</option>
+ <option value="sec-groq" data-key="opt-sec-groq">Groq API-nøgler</option>
+ <option value="sec-openrouter" data-key="opt-sec-openrouter">OpenRouter-nøgler</option>
+ <option value="sec-replicate" data-key="opt-sec-replicate">Replicate-tokens</option>
+ <option value="sec-perplexity" data-key="opt-sec-perplexity">Perplexity-nøgler</option>
+ <option value="sec-ed25519" data-key="opt-sec-ed25519">SSH-nøgler: id_ed25519</option>
 </optgroup>
 
  <optgroup label="Database & CMS" data-group-key="grp-db">
@@ -864,7 +869,9 @@
  <option value="fin-board" data-key="opt-fin-board">Bestyrelsesmateriale</option>
  <option value="fin-annualreports" data-key="opt-fin-annualreports">Årsrapporter</option>
  <option value="fin-prospectus" data-key="opt-fin-prospectus">Prospekter</option>
- </optgroup>
+  <option value="fin-swift" data-key="opt-fin-swift">SWIFT MT103</option>
+ <option value="fin-audit" data-key="opt-fin-audit">Revisionsrapporter</option>
+</optgroup>
  <optgroup label="Uddannelse & akademisk" data-group-key="grp-edu">
  <option value="edu-site" data-key="opt-edu-site">Universitetsdokumenter (.edu)</option>
  <option value="edu-theses" data-key="opt-edu-theses">Speciale- og ph.d.-afhandlinger</option>
@@ -874,7 +881,10 @@
  <option value="edu-grant" data-key="opt-edu-grant">Bevillingsansøgninger</option>
  <option value="edu-syllabus" data-key="opt-edu-syllabus">Kursusbeskrivelser</option>
  <option value="edu-repository" data-key="opt-edu-repository">Universitets-repositorier</option>
- </optgroup>
+  <option value="edu-transcripts" data-key="opt-edu-transcripts">Karakterudskrifter (PDF)</option>
+ <option value="edu-diplomas" data-key="opt-edu-diplomas">Diplomer (PDF)</option>
+ <option value="edu-student-records" data-key="opt-edu-student-records">Studenterlister (xlsx)</option>
+</optgroup>
  <optgroup label="Medier, musik & video" data-group-key="grp-media">
  <option value="med-music" data-key="opt-med-music">Frit tilgængelig musik (MP3)</option>
  <option value="med-index" data-key="opt-med-index">Åbne mapper – film (mp4 i indholdet)</option>
@@ -1036,6 +1046,7 @@
   <option value="wb-openleaks" data-key="opt-wb-openleaks">OpenLeaks</option>
  <option value="wb-icj" data-key="opt-wb-icj">ICIJ-projekter</option>
  <option value="wb-occrp" data-key="opt-wb-occrp">OCCRP-undersøgelser</option>
+ <option value="wb-hushline" data-key="opt-wb-hushline">Hushline</option>
 </optgroup>
  <optgroup label="Webcams & overvågning" data-group-key="grp-webcams">
  <option value="wc-index" data-key="opt-wc-index">Åbne webcam-mapper</option>
@@ -1065,6 +1076,9 @@
  <option value="per-phoneinfoga" data-key="opt-per-phoneinfoga">PhoneInfoga</option>
  <option value="per-linkedin-people" data-key="opt-per-linkedin-people">LinkedIn-profiler</option>
  <option value="per-whitepages-reverse" data-key="opt-per-whitepages-reverse">Omvendt telefonopslag</option>
+ <option value="per-spokeo" data-key="opt-per-spokeo">Spokeo</option>
+ <option value="per-fastpeoplesearch" data-key="opt-per-fastpeoplesearch">FastPeopleSearch</option>
+ <option value="per-radaris" data-key="opt-per-radaris">Radaris</option>
 </optgroup>
  <optgroup label="Telefon & numre" data-group-key="grp-phone">
  <option value="ph-xlsx" data-key="opt-ph-xlsx">Telefonlister (Excel)</option>
@@ -1092,6 +1106,8 @@
  <option value="prop-uklandregistry" data-key="opt-prop-uklandregistry">UK Land Registry</option>
  <option value="prop-redfin" data-key="opt-prop-redfin">Redfin (USA)</option>
  <option value="prop-seeking-alpha" data-key="opt-prop-seeking-alpha">Seeking Alpha ejendomme</option>
+ <option value="prop-realtor" data-key="opt-prop-realtor">Realtor.com</option>
+ <option value="prop-trulia" data-key="opt-prop-trulia">Trulia</option>
 </optgroup>
  <optgroup label="Offentlige data" data-group-key="grp-datasets">
  <option value="ds-census" data-key="opt-ds-census">Folketællinger (CSV)</option>
@@ -1102,6 +1118,9 @@
  <option value="ds-europa" data-key="opt-ds-europa">EU Open Data Portal</option>
  <option value="ds-worldbank" data-key="opt-ds-worldbank">World Bank Open Data</option>
  <option value="ds-opendata-dk" data-key="opt-ds-opendata-dk">Open Data DK</option>
+ <option value="ds-uk" data-key="opt-ds-uk">data.gov.uk</option>
+ <option value="ds-fr" data-key="opt-ds-fr">data.gouv.fr</option>
+ <option value="ds-de" data-key="opt-ds-de">GovData.de</option>
 </optgroup>
  <optgroup label="Miljø & infrastruktur" data-group-key="grp-infra">
  <option value="inf-eia" data-key="opt-inf-eia">Miljøvurderinger (VVM)</option>
@@ -1113,7 +1132,9 @@
  <option value="bacnet" data-key="opt-bacnet">BACnet</option>
  <option value="inf-waterquality" data-key="opt-inf-waterquality">Vandkvalitet (CSV)</option>
  <option value="inf-emissions" data-key="opt-inf-emissions">Emissionsopgørelser</option>
- </optgroup>
+  <option value="inf-oilgas" data-key="opt-inf-oilgas">Olie- og gastilladelser</option>
+ <option value="inf-mining" data-key="opt-inf-mining">Minedriftstilladelser</option>
+</optgroup>
  <optgroup label="Forskning & videnskab" data-group-key="grp-academic">
  <option value="ac-paper" data-key="opt-ac-paper">Forskningsartikler</option>
  <option value="ac-preprint" data-key="opt-ac-preprint">Preprints</option>
@@ -1124,6 +1145,11 @@
  <option value="ac-ssrn" data-key="opt-ac-ssrn">SSRN-preprints</option>
  <option value="ac-patents-scholar" data-key="opt-ac-patents-scholar">Google Scholar-patenter</option>
  <option value="ac-doi-missing" data-key="opt-ac-doi-missing">DOI-artikler (PDF)</option>
+ <option value="ac-openalex" data-key="opt-ac-openalex">OpenAlex</option>
+ <option value="ac-zenodo" data-key="opt-ac-zenodo">Zenodo</option>
+ <option value="ac-osf" data-key="opt-ac-osf">OSF</option>
+ <option value="ac-biorxiv" data-key="opt-ac-biorxiv">bioRxiv</option>
+ <option value="ac-figshare" data-key="opt-ac-figshare">Figshare</option>
 </optgroup>
  <optgroup label="Religion & foreninger" data-group-key="grp-religion">
  <option value="rl-member" data-key="opt-rl-member">Medlemslister (Excel)</option>
@@ -1132,7 +1158,9 @@
  <option value="rl-foundation" data-key="opt-rl-foundation">Fonds- og stiftelsesdokumenter</option>
  <option value="rl-churchregisters" data-key="opt-rl-churchregisters">Kirkebogsarkiver</option>
  <option value="rl-charity" data-key="opt-rl-charity">Velgørenheds-årsrapporter</option>
- </optgroup>
+  <option value="rl-vatican" data-key="opt-rl-vatican">Vatikanarkivet (ASV)</option>
+ <option value="rl-missionary" data-key="opt-rl-missionary">Missionsarkiver</option>
+</optgroup>
  <optgroup label="Sundhedsdata" data-group-key="grp-health">
  <option value="he-trial" data-key="opt-he-trial">Kliniske forsøg</option>
  <option value="he-dicom" data-key="opt-he-dicom">DICOM-billeder</option>
@@ -1143,6 +1171,8 @@
  <option value="he-fda" data-key="opt-he-fda">FDA-godkendelser</option>
  <option value="he-cdc" data-key="opt-he-cdc">CDC-data</option>
  <option value="he-who" data-key="opt-he-who">WHO-udbrudsrapporter</option>
+ <option value="he-ema" data-key="opt-he-ema">EMA</option>
+ <option value="he-dailymed" data-key="opt-he-dailymed">DailyMed</option>
 </optgroup>
  <optgroup label="Arkiver & Usenet" data-group-key="grp-archives">
  <option value="ar-listserv" data-key="opt-ar-listserv">LISTSERV-arkiver</option>
@@ -1253,6 +1283,10 @@
  <option value="legal-uspto" data-key="opt-legal-uspto">USPTO Patents</option>
  <option value="legal-courtlistener2" data-key="opt-legal-courtlistener2">CourtListener-afgørelser</option>
  <option value="legal-fca" data-key="opt-legal-fca">FCA-register (UK)</option>
+ <option value="legal-sweden" data-key="opt-legal-sweden">Bolagsverket (SE)</option>
+ <option value="legal-finland" data-key="opt-legal-finland">PRH (FI)</option>
+ <option value="legal-france" data-key="opt-legal-france">Infogreffe (FR)</option>
+ <option value="legal-spain" data-key="opt-legal-spain">Registradores (ES)</option>
 </optgroup>
  <optgroup label="Beskedplatforme" data-group-key="grp-chat">
  <option value="chat-telegram" data-key="opt-chat-telegram">Telegram (t.me)</option>
@@ -1267,6 +1301,8 @@
  <option value="chat-element" data-key="opt-chat-element">Element-klienter</option>
  <option value="chat-discord-servers" data-key="opt-chat-discord-servers">Discord-serverlister</option>
  <option value="chat-mumble" data-key="opt-chat-mumble">Mumble-servere</option>
+ <option value="chat-zulip" data-key="opt-chat-zulip">Zulip</option>
+ <option value="chat-guilded" data-key="opt-chat-guilded">Guilded</option>
 </optgroup>
  
  <optgroup label="Chronolocation &amp; verifikation" data-group-key="grp-chrono">
@@ -1292,7 +1328,9 @@
  <option value="sanc-edgar" data-key="opt-sanc-edgar">SEC EDGAR 10-K</option>
  <option value="sanc-un-sc" data-key="opt-sanc-un-sc">FN’s Sikkerhedsråds sanktioner</option>
  <option value="sanc-fincen" data-key="opt-sanc-fincen">FinCEN-rådgivning</option>
- </optgroup>
+  <option value="sanc-uk-ofsi" data-key="opt-sanc-uk-ofsi">OFSI-sanktionslisten (UK)</option>
+ <option value="sanc-swiss" data-key="opt-sanc-swiss">SECO-sanktioner (CH)</option>
+</optgroup>
 
  <optgroup label="Udbud &amp; offentlige indkøb" data-group-key="grp-tender">
  <option value="tender-ted" data-key="opt-tender-ted">TED (EU-udbud)</option>
@@ -1303,7 +1341,9 @@
  <option value="tender-award" data-key="opt-tender-award">Award notices</option>
  <option value="tender-contracts-finder" data-key="opt-tender-contracts-finder">Kontraktbekendtgørelser</option>
  <option value="tender-bidnet" data-key="opt-tender-bidnet">BidNet (USA)</option>
- </optgroup>
+  <option value="tender-uk" data-key="opt-tender-uk">UK Contracts Finder</option>
+ <option value="tender-canada" data-key="opt-tender-canada">Canada Buyandsell</option>
+</optgroup>
 
  <optgroup label="Dokumentmetadata &amp; billedspor" data-group-key="grp-meta">
  <option value="meta-pdf" data-key="opt-meta-pdf">PDF-metadata</option>
@@ -1318,7 +1358,9 @@
  <option value="meta-pimeyes" data-key="opt-meta-pimeyes">PimEyes</option>
  <option value="meta-jpeg-comment" data-key="opt-meta-jpeg-comment">JPEG-kommentarer</option>
  <option value="meta-png-text" data-key="opt-meta-png-text">PNG tekstchunks</option>
- </optgroup>
+  <option value="meta-docx-props" data-key="opt-meta-docx-props">Office-dokumentegenskaber</option>
+ <option value="meta-pdf-attach" data-key="opt-meta-pdf-attach">PDF-vedhæftninger</option>
+</optgroup>
  </select>
  <div id="od-preset-meta" class="od-preset-meta" aria-live="polite"></div>
  </div>
