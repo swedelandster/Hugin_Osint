@@ -263,6 +263,13 @@
             } catch (err) { console.warn('odPresetResetAll failed', err); }
         }
         window.odPresetResetAll = odPresetResetAll;
+        document.addEventListener('DOMContentLoaded', function(){
+            var add = document.getElementById('preset-additive');
+            if (add) add.addEventListener('change', odPresetResetStateSync);
+            var sel = document.getElementById('dork-preset-category');
+            if (sel) sel.addEventListener('change', odPresetResetStateSync);
+            odPresetResetStateSync();
+        });
 
         function handleCategoryPreset(selectElement) {
             const val = selectElement.value;
