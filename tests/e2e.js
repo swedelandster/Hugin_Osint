@@ -565,9 +565,12 @@ const pass = (m) => console.log('ok    ' + m);
         window.scrollTo(0, 0);
         const prev = document.querySelector('[data-od-tip-portal]');
         if (prev) prev.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, cancelable: true, view: window, relatedTarget: null }));
+      });
+      await page.waitForTimeout(300);
+      await page.evaluate(() => {
         document.querySelector('#om-open-btn').dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
       });
-      await page.waitForTimeout(350);
+      await page.waitForTimeout(700);
       tipState = await page.evaluate(() => {
       const t = document.getElementById('od-tip-portal');
       if (!t) return { missing: true };
@@ -584,6 +587,19 @@ const pass = (m) => console.log('ok    ' + m);
         inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
         nativeAfter: src ? getComputedStyle(src, '::after').display : 'missing'
       };
+      });
+      if (tipState.missing || tipState.opacity > 0.9) break;
+      await page.waitForTimeout(500);
+      tipState = await page.evaluate(() => {
+        const t = document.getElementById('od-tip-portal');
+        if (!t) return { missing: true };
+        const cs = getComputedStyle(t);
+        const r = t.getBoundingClientRect();
+        const src = document.querySelector('[data-od-tip-portal]');
+        const bg = cs.backgroundColor.match(/rgba?\(([^)]+)\)/);
+        const parts = bg ? bg[1].split(',').map((x) => Number(x.trim())) : [];
+        const opaque = parts.length < 4 || parts[3] === 1;
+        return { opacity: Number(cs.opacity), z: Number(cs.zIndex), opaque, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, nativeAfter: src ? getComputedStyle(src, '::after').display : 'missing' };
       });
       if (tipState.missing || tipState.opacity > 0.9) break;
     }

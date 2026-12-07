@@ -32,6 +32,114 @@ function fileFromArgv(argv) {
   return argv.slice(1).find((a) => /\.hugin$/i.test(a) && fs.existsSync(a)) || '';
 }
 
+/* --- Update check (v9.555): compare bundled version with GitHub hugin-version.json.
+   Download + atomic replace only after explicit user confirmation. --- */
+const UPDATE_JSON_URL = process.env.HUGIN_UPDATE_JSON_URL || 'https://raw.githubusercontent.com/swedelandster/Hugin_Osint/main/hugin-version.json';
+const UPDATE_APP_URL = process.env.HUGIN_UPDATE_APP_URL || 'https://raw.githubusercontent.com/swedelandster/Hugin_Osint/main/Hugin.html';
+
+function bundledVersion() {
+  try {
+    const text = fs.readFileSync(appFile(), 'utf8');
+    const m = text.match(/HUGIN_VERSION\s*=\s*['"]([\d.]+)['"]/);
+    return m ? m[1] : '';
+  } catch (e) { return ''; }
+}
+function verParts(v) { return String(v || '').replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0); }
+function verNewer(a, b) {
+  const pa = verParts(a), pb = verParts(b);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+  }
+  return false;
+}
+function fetchText(url, redirects) {
+  return new Promise((resolve, reject) => {
+    const https = require('https');
+    const http = require('http');
+    const lib = url.startsWith('https:') ? https : http;
+    const req = lib.get(url, { headers: { 'User-Agent': 'Hugin desktop update check' }, timeout: 20000 }, (res) => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && (redirects == null ? 3 : redirects) > 0) {
+        res.resume(); resolve(fetchText(res.headers.location, (redirects == null ? 3 : redirects) - 1)); return;
+      }
+      if (res.statusCode !== 200) { res.resume(); reject(new Error('HTTP ' + res.statusCode)); return; }
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    });
+    req.on('timeout', () => req.destroy(new Error('timeout')));
+    req.on('error', reject);
+  });
+}
+async function checkForUpdate() {
+  const current = bundledVersion();
+  const raw = await fetchText(UPDATE_JSON_URL);
+  const j = JSON.parse(raw);
+  const remoteVer = String(j.v || '').replace(/^v/, '');
+  const url = String(j.url || UPDATE_APP_URL);
+  if (!remoteVer || !/^https?:\/\//i.test(url)) throw new Error('Invalid update manifest');
+  return { current, latest: remoteVer, url, available: verNewer(remoteVer, current) };
+}
+let updateBusy = false;
+async function applyUpdate(info) {
+  if (updateBusy) return { ok: false, error: 'Update already in progress' };
+  updateBusy = true;
+  try {
+    const dest = path.join(__dirname, 'Hugin.html');
+    const text = await fetchText(info.url);
+    if (!/<(!doctype html|html)/i.test(text.slice(0, 4096))) throw new Error('Downloaded file is not HTML');
+    const m = text.match(/HUGIN_VERSION\s*=\s*['"]([\d.]+)['"]/);
+    if (!m || m[1] !== info.latest) throw new Error('Version mismatch in downloaded file');
+    const tmp = dest + '.tmp';
+    fs.writeFileSync(tmp, text, 'utf8');
+    fs.renameSync(tmp, dest);
+    return { ok: true, version: info.latest };
+  } catch (e) {
+    try { fs.unlinkSync(path.join(__dirname, 'Hugin.html.tmp')); } catch (err) {}
+    return { ok: false, error: e.message };
+  } finally { updateBusy = false; }
+}
+async function promptForUpdate(manual) {
+  let info;
+  try { info = await checkForUpdate(); }
+  catch (e) {
+    if (manual) dialog.showMessageBoxSync(win, { type: 'info', message: 'Could not check for updates', detail: e.message });
+    return;
+  }
+  if (!info.available) {
+    if (manual) dialog.showMessageBoxSync(win, { type: 'info', message: 'Hugin is up to date', detail: 'Bundled version: v' + (info.current || '?') });
+    return;
+  }
+  if (win) win.webContents.send('hugin-update-available', info.latest);
+  const choice = dialog.showMessageBoxSync(win, {
+    type: 'info', buttons: ['Update now', 'Later'], defaultId: 0, cancelId: 1,
+    message: 'A new version of Hugin is available',
+    detail: 'v' + (info.current || '?') + ' → v' + info.latest + '\n\nUpdate now? The app will reload.'
+  });
+  if (choice !== 0) return;
+  const res = await applyUpdate(info);
+  if (!res.ok) {
+    dialog.showErrorBox('Hugin update failed', res.error);
+    return;
+  }
+  if (win) win.webContents.reload();
+}
+ipcMain.handle('hugin:check-updates', async () => {
+  try {
+    const info = await checkForUpdate();
+    if (info.available && win) win.webContents.send('hugin-update-available', info.latest);
+    return { ok: true, ...info };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('hugin:apply-update', async (event, latest) => {
+  try {
+    const info = await checkForUpdate();
+    if (!info.available || (latest && info.latest !== String(latest).replace(/^v/, ''))) return { ok: false, error: 'No matching update available' };
+    const res = await applyUpdate(info);
+    if (res.ok && win) win.webContents.reload();
+    return res;
+  } catch (e) { return { ok: false, error: e.message }; }
+});
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 1024, minHeight: 700,
@@ -55,7 +163,11 @@ function createWindow() {
       { type: 'separator' }, { role: 'quit' }
     ] },
     { label: 'View', submenu: [{ role: 'reload' }, { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'togglefullscreen' }] },
-    { label: 'Help', submenu: [{ label: 'Hugin documentation', click: () => { if (win) win.webContents.executeJavaScript("try{aabnOmModal()}catch(e){}"); } }] }
+    { label: 'Help', submenu: [
+      { label: 'Check for updates…', click: () => { promptForUpdate(true); } },
+      { type: 'separator' },
+      { label: 'Hugin documentation', click: () => { if (win) win.webContents.executeJavaScript("try{aabnOmModal()}catch(e){}"); } }
+    ] }
   ]);
   Menu.setApplicationMenu(menu);
 }
@@ -69,7 +181,9 @@ else {
   });
   app.whenReady().then(() => {
     createWindow();
-    // Optional auto-update: only when packaged and a provider is configured.
+    // Quiet update check a few seconds after boot; prompts only if newer exists.
+    setTimeout(() => { promptForUpdate(false); }, 5000);
+    // Optional electron-updater: only when packaged and a provider is configured.
     if (app.isPackaged && process.env.HUGIN_UPDATE_URL) {
       try {
         const { autoUpdater } = require('electron-updater');

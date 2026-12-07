@@ -75,6 +75,18 @@
             var st = document.getElementById('od-ver-reg-status');
             var dict = verRegDict();
             var status = function (t) { if (st) st.textContent = t; };
+            /* Desktop (Electron): apply the update in place instead of downloading a file. */
+            var dlBtn = document.getElementById('od-ver-download');
+            if (window.huginDesktop && typeof window.huginDesktop.applyUpdate === 'function' &&
+                dlBtn && dlBtn.getAttribute('data-desktop-update') === '1') {
+                status(dict['ver-dl-wait'] || '');
+                try {
+                    var r = await window.huginDesktop.applyUpdate(dlBtn.getAttribute('data-ver') || '');
+                    if (r && r.ok) status(String(dict['ver-dl-ok'] || '').replace('%f', 'Hugin-v' + r.version + '.html'));
+                    else status(dict['ver-dl-err'] || dict['ver-reg-err'] || '');
+                } catch (e) { status(dict['ver-dl-err'] || dict['ver-reg-err'] || ''); }
+                return;
+            }
             var c = null;
             try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e) {}
             if (!c) {

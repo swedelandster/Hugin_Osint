@@ -840,7 +840,16 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
 /* v9.525: Electron desktop bridge – open .hugin backups. */
 (function () {
   'use strict';
-  if (!window.huginDesktop || typeof window.huginDesktop.onOpenBackup !== 'function') return;
+  if (!window.huginDesktop) return;
+  if (typeof window.huginDesktop.onUpdateAvailable === 'function') {
+    window.huginDesktop.onUpdateAvailable(function (version) {
+      var badge = document.getElementById('od-ver-logo-badge');
+      if (badge) { badge.style.display = 'inline-flex'; badge.setAttribute('data-ver', String(version || '')); }
+      var dl = document.getElementById('od-ver-download');
+      if (dl) { dl.style.display = 'inline-flex'; dl.setAttribute('data-ver', String(version || '')); dl.setAttribute('data-desktop-update', '1'); }
+    });
+  }
+  if (typeof window.huginDesktop.onOpenBackup !== 'function') return;
   window.huginDesktop.onOpenBackup(function (text) {
     try {
       if (typeof window.odFullRestore !== 'function') return;
