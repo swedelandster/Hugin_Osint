@@ -32,6 +32,24 @@
           var seen=0; try{ seen=parseInt(odLsGet(OD_PRESET_SEEN_KEY)||'0',10)||0; }catch(e){}
           b.classList.toggle('od-pc-new', subs>seen);
         }
+
+        /* v9.568: ticker just left of the count badge – lists recently added presets. */
+        var OD_PC_RECENT = ['ds-datagouv','ds-commoncrawl','ds-wayback-cdx','ds-wikidata-sparql','ds-dbpedia','ar-archive-advanced','ar-commoncrawl-index','ar-wayback-cdx','legal-curia','legal-companieshouse-uk','legal-opencorporates-search','he-europepmc','he-semanticscholar-api','he-clinicaltrials-api','vuln-nvd-search','vuln-cisa-kev','vuln-gh-advisory','sanc-ofac-search','sanc-eu-consolidated','sanc-gleif-lei','ac-europepmc-api','ac-openalex-api','ac-crossref-api','sec-google-api','sec-aws-session','cloud-aliyun-oss','cloud-oracle','api-swagger-editor','api-openapi-ui','db-oracle-listener','db-wp-rest','ecom-paypal','ecom-stripe-checkout','cicd-gitlab-runner','cicd-codebuild','login-ipmi-supermicro','login-ssh-banner','files-tarbak','files-gitconfig-export','office-excel-formulas','office-csv-invoices','fin-balance','fin-audit-reports','fin-loan','fin-insurance','wc-port','wc-beach','wc-mountain','wc-street','ph-validator','ph-opencnam','ph-callername','ph-lookout','chrono-moon-illumination','chrono-stars','chrono-solar-eclipse','chrono-geolocation-exif','tender-usa-spending','tender-eu-opendata','tender-govuk-contracts','tender-aus-tenders','edu-conference-proceedings','edu-course-materials','edu-lecture-notes','edu-thesis-index','mil-janes','mil-nato-standard','mil-satellite-imagery','mil-logistics','ds-data-gov-uk','ds-census-us','ds-worldbank-data','ds-owid','inf-seismic','inf-weather-stations','inf-river-gauges','inf-ocean-buoys','ac-patents-scholar','ac-doi-missing','rl-churchregisters','rl-charity','he-cdc','he-who','ar-internetarchive-books','ar-newspapers','wb-bellingcat','wb-propublica','wb-accessnow','wb-cpj','meta-jpeg-comment','meta-png-text'];
+        function odPresetTickerInit(){
+          var track=document.getElementById('od-pc-ticker-track'); if(!track || track.getAttribute('data-od-pc-ticker-bound')==='1') return;
+          track.setAttribute('data-od-pc-ticker-bound','1');
+          var sel=document.getElementById('dork-preset-category'); if(!sel) return;
+          var byValue={}; sel.querySelectorAll('option[value]:not([value=""])').forEach(function(o){ byValue[o.value]=o; });
+          var items=OD_PC_RECENT.filter(function(v){ return !!byValue[v]; }).slice(0,24).map(function(v){
+            var o=byValue[v];
+            var lbl=(o.textContent||v).trim();
+            return '<span><span class="od-pc-tick-new">NY</span> '+lbl+'</span>';
+          });
+          if(!items.length){ var t=document.getElementById('od-pc-ticker'); if(t) t.style.display='none'; return; }
+          var seq=items.join('');
+          track.innerHTML=seq+seq;
+        }
+        window.odPresetTickerInit = odPresetTickerInit;
         function odPresetSeenMark(){
           var sel=document.getElementById('dork-preset-category'); if(!sel) return;
           var subs=sel.querySelectorAll('option[value]:not([value=""])').length;
@@ -46,6 +64,7 @@
           sel.addEventListener('change', odPresetSeenMark);
           sel.addEventListener('focus', odPresetSeenMark);
           if(card && card.open) odPresetSeenMark();
+          try{ odPresetTickerInit(); }catch(e){}
         }
         function odPresetCountUpdate(){
           var sel=document.getElementById('dork-preset-category'); if(!sel) return;
