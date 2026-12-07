@@ -375,6 +375,7 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.562","date":"2026-12-07","t":"Hurtige Værktøjer: ‘Lokale værktøjer’ er slået sammen med ‘OSINT-opslag’ til én indgang – theHarvester/exiftool/Wayback/Batch står nu side om side med IP-, CVE-, CT-, ASN- og LEI-opslagene. Ingen funktioner fjernet; dokumentationen opdateret."},
     {"v":"9.561","date":"2026-12-07","t":"Alt-i-én-batch: Leaflet er nu indbygget (ingen CDN), Content-Security-Policy i app + service worker, Chart.js indlæses kun ved Dashboard-åbning, ny datasæt-søgning med dork-operatorer over importerede filer (lokal IndexedDB), mobil-baselines og desktop-opdateringstest."},
     {"v":"9.560","date":"2026-12-07","t":"API-søgemaskiner: Tavily og Exa tilføjet som ægte API-kilder (nøglefelter i API & Proxy + provider i live-søgning), plus nyt AI-agentværktøj web_search, der bruger Brave/Tavily/Exa efter dine egne nøgler og udelader kilder uden nøgle."},
     {"v":"9.559","date":"2026-12-07","t":"Presets: 56 nye presets tilføjet til de mindste kategorier (793 → 849) – bl.a. flere .gov-kilder (Census, USAspending, HealthData), flere lande i nummerplader/udbud og flere login-/IoT-overflader."},
@@ -387,6 +388,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Fjernet den lille 'Anonymitet før søgning'-bjælke i dork-generatoren; den fulde anonymitetssektion nederst på siden er bevaret."}
   ],
   "en": [
+    {"v":"9.562","date":"2026-12-07","t":"Quick Tools: ‘Local tools’ merged into ‘OSINT lookups’ as a single entry – theHarvester/exiftool/Wayback/Batch now sit alongside the IP, CVE, CT, ASN and LEI lookups. Nothing removed; documentation updated."},
     {"v":"9.561","date":"2026-12-07","t":"All-in-one batch: Leaflet is now bundled (no CDN), Content-Security-Policy in app + service worker, Chart.js loads only when Dashboard opens, new dataset search with dork operators over imported files (local IndexedDB), mobile baselines and a desktop-update test."},
     {"v":"9.560","date":"2026-12-07","t":"API search engines: Tavily and Exa added as real API sources (key fields under API & Proxy + provider in live search), plus a new AI-agent web_search tool that uses Brave/Tavily/Exa with your own keys and skips keyless sources."},
     {"v":"9.559","date":"2026-12-07","t":"Presets: 56 new presets added to the smallest categories (793 → 849) – including more .gov sources (Census, USAspending, HealthData), more countries in plates/tenders and more login/IoT surfaces."},
@@ -399,6 +401,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Removed the small 'Anonymity before searching' bar in the dork generator; the full anonymity section at the bottom of the page is kept."}
   ],
   "de": [
+    {"v":"9.562","date":"2026-12-07","t":"Schnellwerkzeuge: „Lokale Werkzeuge“ mit „OSINT-Abfragen“ zu einem Eintrag zusammengeführt – theHarvester/exiftool/Wayback/Batch stehen jetzt neben den IP-, CVE-, CT-, ASN- und LEI-Abfragen. Nichts entfernt; Dokumentation aktualisiert."},
     {"v":"9.561","date":"2026-12-07","t":"Alles-in-einem-Paket: Leaflet ist jetzt eingebettet (kein CDN), Content-Security-Policy in App + Service Worker, Chart.js lädt erst beim Öffnen des Dashboards, neue Datensatz-Suche mit Dork-Operatoren über importierte Dateien (lokales IndexedDB), mobile Baselines und ein Desktop-Update-Test."},
     {"v":"9.560","date":"2026-12-07","t":"API-Suchmaschinen: Tavily und Exa als echte API-Quellen ergänzt (Schlüsselfelder unter API & Proxy + Provider in der Live-Suche), plus neues KI-Agent-Werkzeug web_search, das Brave/Tavily/Exa mit deinen eigenen Schlüsseln nutzt und Quellen ohne Schlüssel auslässt."},
     {"v":"9.559","date":"2026-12-07","t":"Presets: 56 neue Presets zu den kleinsten Kategorien ergänzt (793 → 849) – u. a. weitere .gov-Quellen (Census, USAspending, HealthData), weitere Länder bei Kennzeichen/Ausschreibungen und neue Login-/IoT-Oberflächen."},
@@ -411,6 +414,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Kleine Leiste „Anonymität vor der Suche“ im Dork-Generator entfernt; der vollständige Anonymitätsbereich unten auf der Seite bleibt erhalten."}
   ],
   "es": [
+    {"v":"9.562","date":"2026-12-07","t":"Herramientas rápidas: «Herramientas locales» fusionado con «Consultas OSINT» en una sola entrada: theHarvester/exiftool/Wayback/Batch ahora están junto a las consultas de IP, CVE, CT, ASN y LEI. Nada eliminado; documentación actualizada."},
     {"v":"9.561","date":"2026-12-07","t":"Paquete todo en uno: Leaflet ahora está empaquetado (sin CDN), Content-Security-Policy en la app + service worker, Chart.js se carga solo al abrir el Panel, nueva búsqueda en conjuntos con operadores dork sobre archivos importados (IndexedDB local), líneas base móviles y prueba de actualización de escritorio."},
     {"v":"9.560","date":"2026-12-07","t":"Motores de búsqueda API: Tavily y Exa añadidos como fuentes API reales (campos de clave en API y proxy + proveedor en la búsqueda en vivo), más una nueva herramienta web_search del agente que usa Brave/Tavily/Exa con tus claves y omite fuentes sin clave."},
     {"v":"9.559","date":"2026-12-07","t":"Presets: 56 nuevos presets añadidos a las categorías más pequeñas (793 → 849), incluidas más fuentes .gov (Census, USAspending, HealthData), más países en matrículas/licitaciones y nuevas superficies de acceso/IoT."},
@@ -423,6 +427,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Eliminada la pequeña barra «Anonimato antes de buscar» del generador de dorks; se conserva la sección completa de anonimato al final de la página."}
   ],
   "zh": [
+    {"v":"9.562","date":"2026-12-07","t":"快速工具：“本地工具”已与“OSINT 查询”合并为一个入口——theHarvester/exiftool/Wayback/Batch 现在与 IP、CVE、CT、ASN 和 LEI 查询并列。未删除任何功能；文档已更新。"},
     {"v":"9.561","date":"2026-12-07","t":"全合一批次：Leaflet 现已内置（无 CDN）、应用与 Service Worker 均有 Content-Security-Policy、Chart.js 仅在打开仪表盘时加载、新增用 dork 运算符搜索已导入文件的数据集搜索（本地 IndexedDB）、移动端基线与桌面更新测试。"},
     {"v":"9.560","date":"2026-12-07","t":"API 搜索引擎：新增 Tavily 与 Exa 为真实 API 来源（API 与代理中的密钥字段 + 实时搜索提供方），并新增 AI 智能体工具 web_search，使用你自己的 Brave/Tavily/Exa 密钥并跳过无密钥的来源。"},
     {"v":"9.559","date":"2026-12-07","t":"预设：向最小的类别新增 56 个预设（793 → 849）——包括更多 .gov 来源（人口普查、USAspending、HealthData）、车牌/招标的更多国家以及新的登录/IoT 界面。"},
@@ -435,6 +440,7 @@
     {"v":"9.552","date":"2026-12-06","t":"已移除 dork 生成器中的“搜索前匿名”小栏；页面底部的完整匿名设置保留。"}
   ],
   "ru": [
+    {"v":"9.562","date":"2026-12-07","t":"Быстрые инструменты: «Локальные инструменты» объединены с «OSINT-запросами» в одну запись — theHarvester/exiftool/Wayback/Batch теперь рядом с запросами IP, CVE, CT, ASN и LEI. Ничего не удалено; документация обновлена."},
     {"v":"9.561","date":"2026-12-07","t":"Комплексный пакет: Leaflet теперь встроен (без CDN), Content-Security-Policy в приложении и сервис-воркере, Chart.js загружается только при открытии панели мониторинга, новый поиск по датасетам операторами dork по импортированным файлам (локальный IndexedDB), мобильные базовые снимки и тест обновления рабочего стола."},
     {"v":"9.560","date":"2026-12-07","t":"API-поисковики: Tavily и Exa добавлены как настоящие API-источники (поля ключей в API и прокси + провайдер в живом поиске), а также новый инструмент ИИ-агента web_search, который использует Brave/Tavily/Exa с вашими ключами и пропускает источники без ключей."},
     {"v":"9.559","date":"2026-12-07","t":"Пресеты: 56 новых пресетов добавлено в самые маленькие категории (793 → 849) — включая больше источников .gov (Census, USAspending, HealthData), больше стран в номерах/тендерах и новые поверхности входа/IoT."},

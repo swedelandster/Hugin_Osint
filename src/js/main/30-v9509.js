@@ -378,7 +378,7 @@ window.OD_ENGINE_HEALTH = {};
        efter de flyttede kort, så de øvrige kort står side om side. */
     var tsdec = document.getElementById('od-tsdec-card');
     if (tsdec && tsdec.parentNode) tsdec.parentNode.appendChild(tsdec);
-    document.querySelectorAll('#od-tool-nav [data-od-tool-group="net"], #od-tool-nav [data-od-tool-group="id"]').forEach(function (b) { b.remove(); });
+    document.querySelectorAll('#od-tool-nav [data-od-tool-group="net"], #od-tool-nav [data-od-tool-group="id"], #od-tool-nav [data-od-tool-group="local"]').forEach(function (b) { b.remove(); });
     var active = document.querySelector('#od-tool-nav .od-tool-active');
     if (!active) { var first = document.querySelector('#od-tool-nav [data-od-tool-group]'); if (first) first.classList.add('od-tool-active'); }
   }
