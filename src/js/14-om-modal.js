@@ -7,6 +7,11 @@
             document.body.style.overflow = 'hidden';
             var v = document.getElementById('od-foot-ver');
             if (v && !v.textContent) v.textContent = 'v' + HUGIN_VERSION;
+            var diag = document.getElementById('diag-section');
+            if (diag && !diag.open) {
+                diag.open = true;
+                setTimeout(function () { try { if (typeof odSysDiagRun === 'function') odSysDiagRun(); } catch (e) {} }, 120);
+            }
         }
         function lukOmModal() {
             var m = document.getElementById('od-om-modal');
