@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Build a styled PDF from Hugin_features.txt (cover, TOC, sections, page numbers). */
+/* Build a styled PDF from Hugin_features_EN.txt (cover, TOC, sections, page numbers). */
 'use strict';
 const fs = require('fs');
 const path = require('path');
