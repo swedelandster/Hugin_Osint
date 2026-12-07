@@ -40,14 +40,76 @@
           track.setAttribute('data-od-pc-ticker-bound','1');
           var sel=document.getElementById('dork-preset-category'); if(!sel) return;
           var byValue={}; sel.querySelectorAll('option[value]:not([value=""])').forEach(function(o){ byValue[o.value]=o; });
+          /* v9.570 fix: stable data-group-key -> color map (same 12-color palette as the
+             preset list). Optgroup order changes with language sorting, so DOM index is
+             NOT used – the key keeps each category's color in every language. */
+          var catColorsByKey={
+            'grp-cloud':'#22d3ee','grp-api':'#a78bfa','grp-secrets':'#34d399','grp-db':'#fbbf24','grp-ecom':'#f87171','grp-cicd':'#60a5fa',
+            'grp-login':'#f472b6','grp-files':'#fb923c','grp-office':'#4ade80','grp-recon':'#2dd4bf','grp-iot':'#c084fc','grp-social':'#facc15',
+            'grp-mail':'#22d3ee','grp-geo':'#a78bfa','grp-finance':'#34d399','grp-edu':'#fbbf24','grp-media':'#f87171','grp-mil':'#60a5fa',
+            'grp-transport':'#f472b6','grp-plate':'#fb923c','grp-crypto':'#4ade80','grp-dark':'#2dd4bf','grp-whistle':'#c084fc','grp-webcams':'#facc15',
+            'grp-persons':'#22d3ee','grp-phone':'#a78bfa','grp-property':'#34d399','grp-datasets':'#fbbf24','grp-infra':'#f87171','grp-academic':'#60a5fa',
+            'grp-religion':'#f472b6','grp-health':'#fb923c','grp-archives':'#4ade80','grp-vuln':'#2dd4bf','grp-code':'#c084fc','grp-paste':'#facc15',
+            'grp-dns':'#22d3ee','grp-legal':'#a78bfa','grp-chat':'#34d399','grp-chrono':'#fbbf24','grp-sanc':'#f87171','grp-tender':'#60a5fa','grp-meta':'#f472b6'
+          };
+          var catColorFor=function(o){
+            var g=o && o.parentElement && o.parentElement.tagName==='OPTGROUP' ? o.parentElement : null;
+            if(!g) return '';
+            return catColorsByKey[g.getAttribute('data-group-key')||''] || '';
+          };
           var items=OD_PC_RECENT.filter(function(v){ return !!byValue[v]; }).slice(0,24).map(function(v){
             var o=byValue[v];
             var lbl=(o.textContent||v).trim();
-            return '<span><span class="od-pc-tick-new">NY</span> '+lbl+'</span>';
+            var col=catColorFor(o);
+            var style=col ? ' style="color:'+col+'"' : '';
+            return '<span'+style+'><span class="od-pc-tick-new">NY</span> '+lbl+'</span>';
           });
           if(!items.length){ var t=document.getElementById('od-pc-ticker'); if(t) t.style.display='none'; return; }
+          /* Two identical copies side by side; the rAF loop wraps by exactly one
+             sequence width, so copy 2 lands pixel-identically where copy 1 started.
+             The transform is reset to 0 at the wrap frame with no transition, which
+             is invisible because both copies are identical. */
           var seq=items.join('');
           track.innerHTML=seq+seq;
+          var seqWidth=0, x=0, lastTs=0, seqEl=null;
+          var SPEED=42; /* px per second */
+          function measure(){
+            if(!seqEl || !seqEl.parentNode){
+              seqEl=document.createElement('span');
+              seqEl.style.cssText='position:absolute;left:-99999px;top:0;visibility:hidden;white-space:nowrap;pointer-events:none;';
+              seqEl.innerHTML=seq;
+              document.body.appendChild(seqEl);
+            }
+            /* Copy 1's width = distance from track start to copy 2 start. */
+            var kids=track.children;
+            if(kids.length>1){
+              var a=kids[0].getBoundingClientRect(), b=kids[kids.length/2].getBoundingClientRect();
+              seqWidth=Math.round(b.left-a.left);
+            } else {
+              seqWidth=seqEl.scrollWidth || track.scrollWidth || 0;
+            }
+            if(seqWidth>0 && x>=seqWidth) x=x%seqWidth;
+          }
+          function frame(ts){
+            if(!lastTs) lastTs=ts;
+            var dt=(ts-lastTs)/1000; lastTs=ts;
+            if(dt>0 && dt<1 && seqWidth>0){
+              x+=SPEED*dt;
+              if(x>=seqWidth) x-=seqWidth;
+              track.style.transform='translate3d('+(-x)+'px,0,0)';
+            }
+            requestAnimationFrame(frame);
+          }
+          measure();
+          requestAnimationFrame(function(ts){ lastTs=ts; requestAnimationFrame(frame); });
+          var resizeTmr=null;
+          window.addEventListener('resize', function(){ clearTimeout(resizeTmr); resizeTmr=setTimeout(measure,120); });
+          var mo=null;
+          try{
+            mo=new MutationObserver(function(){ measure(); });
+            mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-ui-mode']});
+            if(document.body) mo.observe(document.body,{attributes:true,attributeFilter:['data-ui-mode']});
+          }catch(e){}
         }
         window.odPresetTickerInit = odPresetTickerInit;
         function odPresetSeenMark(){
