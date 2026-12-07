@@ -1,4 +1,4 @@
-        function skiftSprog(lang, odManual) {
+        function skiftSprog(lang, odManual) { lang = 'en'; /* v9.571: English only */
             odLsSet('dork_engine_lang', lang);
             try { if (typeof odCsSyncAll === 'function') odCsSyncAll(); } catch (e) { }
             /* v9.18: manuelt sprogvalg i dropdownen vinder altid over landekode-tjek */
@@ -39,7 +39,7 @@
             // Opdaterer html-taggets lang-attribut, så browseren kender det aktive sprog til datofelter m.m.
             document.documentElement.setAttribute('lang', lang);
 
-            const dict = Object.assign({}, (typeof translations['en'] === 'object' && translations['en']) || {}, (typeof translations['da'] === 'object' && translations['da']) || {}, (typeof translations[lang] === 'object' && translations[lang]) || {}); /* fallback-kaede (v8.24): sprog -> dansk -> engelsk */
+            const dict = (typeof translations === 'object' && translations && translations['en']) || {}; /* English only */
             document.querySelectorAll('[data-key]').forEach(el => {
                 // Spring kort-containere over: Leaflet har erstattet indholdet med sit eget DOM,
                 // og innerText-overskrivning ville ellers ødelægge kortet ved sprogskift
@@ -82,32 +82,7 @@
             if (typeof geoMapInstance !== 'undefined' && geoMapInstance) setTimeout(() => geoMapInstance.invalidateSize(), 100);
         }
          /* v9.500-fix: genopretter sundhedstjek-definitioner der forsvandt under refaktorering. */
-const UPD_I18N = {
-            da: {
-                'ok-latest': 'OK – indlæser altid nyeste version', 'latest': 'nyeste: v', 'unknown': 'ukendt', 'no-ver': 'kunne ikke hente versionsinfo',
-                'leaflet-upd': ' ny version findes', 'file-uses': 'filen bruger v', 'cosmetic': '(kosmetisk – virker fint)', 'ok-updated': 'OK – opdateret',
-                'all-upd': ' Alt er opdateret', 'upd-avail': ' Opdatering tilgængelig: ',
-                'open-tab': 'Tjek i ny fane',
-                'already-running': ' Et tjek kører allerede – vent et øjeblik',
-                'issues': 'Der er problemer – se rækkerne nedenfor',
-                'v968-warn': 'En eller flere valgfri API-udbydere svarer ikke:',
-                'upd-ai-det-name': "AI-detektorer (eksterne)", 'upd-ai-df-name': "Deepfake-scannere", 'upd-ai-live': "%d/%n i live", 'upd-ai-down': "nede: ", 'upd-ai-sub': "Knapperne i AI-fanen prikkes grønt/rødt. Nej betyder blokeret eller offline (no-cors-tjek kan ikke aflæse HTTP-status).",
-                'upd-badge-ok': 'Opdateret', 'ver-updating': 'Opdaterer…',
-                'logo-upd': 'Opdaterer logo og maskiner…',
-                'phase-libs': 'biblioteker',
-                'phase-map': 'kortfliser',
-                'phase-geo': 'geolokation',
-                'phase-api': 'API-endpoints',
-                'prog-step': 'Tjekker – status',
-                'esri-name': 'Esri World Street Map (primært kortlag)', 'ok-tiles': 'OK – fliser svarer', 'no-reply': 'ingen svar', 'used-by-both': 'bruges af begge kort',
-                'osm-name': 'OpenStreetMap (fallback-fliser)', 'blocked-down': ' blokeret/nede', 'fallback-only': 'kun fallback',
-                'ipwho-name': 'ipwho.is (primær geolokation)', 'dns-name': 'dns.google (DNS-opslag)', 'domain-ip': 'domæne- og IP-opslag', 'dns-detail': 'A/AAAA/PTR-opslag',
-                'crt-name': 'CRT.sh (certifikat-transparens)', 'free-nokey': 'gratis, ingen nøgle', 'crt-unstable': 'crt.sh er ofte ustabil – prøv igen senere', 'timeout': 'timeout/netværk',
-                'wb-name': 'Wayback Machine CDX', 'wb-down': ' Internet Archive er nede lige nu (HTTP 503)', 'wb-proxy': 'gratis – kræver proxy-feltet i API-fanen',
-                'censys-name': 'Censys Platform API', 'shodan-name': 'Shodan API', 'ok-active': 'OK – aktiv', 'pat': 'kræver Personal Access Token', 'apikey': 'kræver API-nøgle',
-                'cors': 'kan ikke testes fra browseren (CORS-blokering)', 'err-check': 'Tjek-fejl: ', 'retry': ' – prøv igen, eller tjek din internetforbindelse.'
-            },
-            en: {
+const UPD_I18N = { en: {
                 'ok-latest': 'OK – always loads the latest version', 'latest': 'latest: v', 'unknown': 'unknown', 'no-ver': 'could not fetch version info',
                 'leaflet-upd': ' a newer version exists', 'file-uses': 'the file uses v', 'cosmetic': '(cosmetic – works fine)', 'ok-updated': 'OK – up to date',
                 'all-upd': 'Everything is up to date', 'upd-avail': ' Update available: ',
@@ -130,104 +105,7 @@ const UPD_I18N = {
                 'wb-name': 'Wayback Machine CDX', 'wb-down': ' Internet Archive is down right now (HTTP 503)', 'wb-proxy': 'free – requires the proxy field in the API tab',
                 'censys-name': 'Censys Platform API', 'shodan-name': 'Shodan API', 'ok-active': 'OK – active', 'pat': 'requires a Personal Access Token', 'apikey': 'requires an API key',
                 'cors': 'cannot be tested from the browser (CORS block)', 'err-check': 'Check error: ', 'retry': ' – try again or check your internet connection.'
-            },
-            de: {
-                'ok-latest': 'OK – lädt immer die neueste Version', 'latest': 'neueste: v', 'unknown': 'unbekannt', 'no-ver': 'Versionsinfo konnte nicht geladen werden',
-                'leaflet-upd': ' neuere Version verfügbar', 'file-uses': 'Datei nutzt v', 'cosmetic': '(kosmetisch – funktioniert einwandfrei)', 'ok-updated': 'OK – aktuell',
-                'all-upd': 'Alles ist auf dem neuesten Stand', 'upd-avail': ' Update verfügbar: ',
-                'open-tab': 'In neuem Tab prüfen',
-                'already-running': ' Ein Test läuft bereits – bitte warten',
-                'issues': 'Probleme gefunden – siehe Zeilen unten',
-                'v968-warn': 'Ein oder mehrere optionale API-Anbieter antworteten nicht:',
-                'upd-ai-det-name': "KI-Detektoren (extern)", 'upd-ai-df-name': "Deepfake-Scanner", 'upd-ai-live': "%d/%n erreichbar", 'upd-ai-down': "nicht erreichbar: ", 'upd-ai-sub': "Die Buttons im KI-Tab erhalten grüne/rote Punkte. Keine Antwort heißt blockiert oder offline (No-Cors-Ping kann den HTTP-Status nicht lesen).",
-                'upd-badge-ok': 'Aktuell', 'ver-updating': 'Wird aktualisiert…',
-                'logo-upd': 'Aktualisiere Logo und Maschinen…',
-                'phase-libs': 'Bibliotheken',
-                'phase-map': 'Kartenkacheln',
-                'phase-geo': 'Geolokation',
-                'phase-api': 'API-Endpunkte',
-                'prog-step': 'Prüfung läuft – Fortschritt',
-                'esri-name': 'Esri World Street Map (primäre Kartenebene)', 'ok-tiles': 'OK – Kacheln antworten', 'no-reply': 'keine Antwort', 'used-by-both': 'von beiden Karten genutzt',
-                'osm-name': 'OpenStreetMap (Fallback-Kacheln)', 'blocked-down': ' blockiert/nicht erreichbar', 'fallback-only': 'nur Fallback',
-                'ipwho-name': 'ipwho.is (primäre Geolokalisierung)', 'dns-name': 'dns.google (DNS-Abfragen)', 'domain-ip': 'Domain- und IP-Abfragen', 'dns-detail': 'A/AAAA/PTR-Abfragen',
-                'crt-name': 'CRT.sh (Zertifikatstransparenz)', 'free-nokey': 'kostenlos, kein Schlüssel nötig', 'crt-unstable': 'crt.sh ist oft instabil – später erneut versuchen', 'timeout': 'Timeout/Netzwerk',
-                'wb-name': 'Wayback Machine CDX', 'wb-down': ' Internet Archive ist gerade offline (HTTP 503)', 'wb-proxy': 'kostenlos – erfordert das Proxy-Feld im API-Tab',
-                'censys-name': 'Censys Platform API', 'shodan-name': 'Shodan API', 'ok-active': 'OK – aktiv', 'pat': 'erfordert Personal Access Token', 'apikey': 'erfordert API-Schlüssel',
-                'cors': 'kann nicht im Browser getestet werden (CORS-Sperre)', 'err-check': 'Prüffehler: ', 'retry': ' – erneut versuchen oder Internetverbindung prüfen.'
-            },
-            es: {
-                'ok-latest': 'OK – siempre carga la última versión', 'latest': 'última: v', 'unknown': 'desconocido', 'no-ver': 'no se pudo obtener la versión',
-                'leaflet-upd': ' existe una versión más reciente', 'file-uses': 'el archivo usa v', 'cosmetic': '(cosmético – funciona bien)', 'ok-updated': 'OK – actualizado',
-                'all-upd': 'Todo está actualizado', 'upd-avail': ' Actualización disponible: ',
-                'open-tab': 'Comprobar en nueva pestaña',
-                'already-running': ' Ya se está ejecutando una comprobación – espera un momento',
-                'issues': 'Se encontraron problemas – consulta las filas abajo',
-                'v968-warn': 'Uno o más proveedores API opcionales no respondieron:',
-                'upd-ai-det-name': "Detectores de IA (externos)", 'upd-ai-df-name': "Escáneres de deepfake", 'upd-ai-live': "%d/%n activos", 'upd-ai-down': "caídos: ", 'upd-ai-sub': "Los botones de la pestaña de IA reciben puntos verdes/rojos. Sin respuesta significa bloqueado o desconectado (el ping no-cors no puede leer el código HTTP).",
-                'upd-badge-ok': 'Al día', 'ver-updating': 'Actualizando…',
-                'logo-upd': 'Actualizando logo y motores…',
-                'phase-libs': 'bibliotecas',
-                'phase-map': 'teselas del mapa',
-                'phase-geo': 'geolocalización',
-                'phase-api': 'endpoints de API',
-                'prog-step': 'Comprobando – progreso',
-                'esri-name': 'Esri World Street Map (capa principal)', 'ok-tiles': 'OK – las teselas responden', 'no-reply': 'sin respuesta', 'used-by-both': 'usado por ambos mapas',
-                'osm-name': 'OpenStreetMap (teselas de respaldo)', 'blocked-down': ' bloqueado/caído', 'fallback-only': 'solo respaldo',
-                'ipwho-name': 'ipwho.is (geolocalización principal)', 'dns-name': 'dns.google (consultas DNS)', 'domain-ip': 'búsquedas de dominio e IP', 'dns-detail': 'consultas A/AAAA/PTR',
-                'crt-name': 'CRT.sh (transparencia de certificados)', 'free-nokey': 'gratis, sin clave', 'crt-unstable': 'crt.sh suele ser inestable – inténtalo más tarde', 'timeout': 'tiempo de espera/red',
-                'wb-name': 'Wayback Machine CDX', 'wb-down': ' Internet Archive está caído ahora (HTTP 503)', 'wb-proxy': 'gratis – requiere el campo proxy en la pestaña API',
-                'censys-name': 'Censys Platform API', 'shodan-name': 'Shodan API', 'ok-active': 'OK – activo', 'pat': 'requiere Personal Access Token', 'apikey': 'requiere clave API',
-                'cors': 'no se puede probar desde el navegador (bloqueo CORS)', 'err-check': 'Error de comprobación: ', 'retry': ' – inténtalo de nuevo o revisa tu conexión.'
-            },
-            zh: {
-                'ok-latest': 'OK – 始终加载最新版本', 'latest': '最新：v', 'unknown': '未知', 'no-ver': '无法获取版本信息',
-                'leaflet-upd': ' 有更新版本', 'file-uses': '文件使用 v', 'cosmetic': '（仅外观 – 功能正常）', 'ok-updated': 'OK – 已是最新',
-                'all-upd': '所有内容均为最新', 'upd-avail': ' 有可用更新：',
-                'open-tab': '在新标签页中检查',
-                'already-running': ' 检查已在进行中 – 请稍候',
-                'issues': '发现问题 – 请查看下方条目',
-                'v968-warn': '一个或多个可选 API 提供商无响应：',
-                'upd-ai-det-name': "AI 检测器（外部）", 'upd-ai-df-name': "深度伪造扫描器", 'upd-ai-live': "%d/%n 在线", 'upd-ai-down': "不可用：", 'upd-ai-sub': "AI 页面的按钮会显示绿/红圆点。无响应表示被屏蔽或离线（no-cors ping 无法读取 HTTP 状态码）。",
-                'upd-badge-ok': '已更新', 'ver-updating': '更新中…',
-                'logo-upd': '正在更新标志与引擎…',
-                'phase-libs': '库',
-                'phase-map': '地图图块',
-                'phase-geo': '地理定位',
-                'phase-api': 'API 端点',
-                'prog-step': '正在检查 – 进度',
-                'esri-name': 'Esri World Street Map（主地图图层）', 'ok-tiles': 'OK – 切片正常响应', 'no-reply': '无响应', 'used-by-both': '两个地图都在使用',
-                'osm-name': 'OpenStreetMap（备用切片）', 'blocked-down': ' 被屏蔽/不可用', 'fallback-only': '仅备用',
-                'ipwho-name': 'ipwho.is（主要地理定位）', 'dns-name': 'dns.google（DNS 查询）', 'domain-ip': '域名和 IP 查询', 'dns-detail': 'A/AAAA/PTR 查询',
-                'crt-name': 'CRT.sh（证书透明度）', 'free-nokey': '免费，无需密钥', 'crt-unstable': 'crt.sh 经常不稳定 – 稍后再试', 'timeout': '超时/网络',
-                'wb-name': 'Wayback Machine CDX', 'wb-down': ' Internet Archive 目前离线（HTTP 503）', 'wb-proxy': '免费 – 需在 API 标签填写代理',
-                'censys-name': 'Censys Platform API', 'shodan-name': 'Shodan API', 'ok-active': 'OK – 活跃', 'pat': '需要 Personal Access Token', 'apikey': '需要 API 密钥',
-                'cors': '无法从浏览器测试（CORS 限制）', 'err-check': '检查错误：', 'retry': ' – 请重试或检查网络连接。'
-            },
-            ru: {
-                'ok-latest': 'OK – всегда загружает последнюю версию', 'latest': 'новейшая: v', 'unknown': 'неизвестно', 'no-ver': 'не удалось получить версию',
-                'leaflet-upd': ' есть более новая версия', 'file-uses': 'файл использует v', 'cosmetic': '(косметика – работает нормально)', 'ok-updated': 'OK – обновлено',
-                'all-upd': 'Всё обновлено', 'upd-avail': ' Доступно обновление: ',
-                'open-tab': 'Проверить в новой вкладке',
-                'already-running': ' Проверка уже выполняется – подождите',
-                'issues': 'Обнаружены проблемы – см. строки ниже',
-                'v968-warn': 'Один или несколько необязательных API-провайдеров не отвечают:',
-                'upd-ai-det-name': "ИИ-детекторы (внешние)", 'upd-ai-df-name': "Сканеры дипфейков", 'upd-ai-live': "%d/%n доступны", 'upd-ai-down': "недоступны: ", 'upd-ai-sub': "Кнопки во вкладке ИИ получают зелёные/красные точки. Нет ответа значит заблокировано или офлайн (no-cors-пинг не может прочитать HTTP-статус).",
-                'upd-badge-ok': 'Обновлено', 'ver-updating': 'Обновление…',
-                'logo-upd': 'Обновляем логотип и машины…',
-                'phase-libs': 'библиотеки',
-                'phase-map': 'карточные флажки',
-                'phase-geo': 'геолокация',
-                'phase-api': 'API-эндпоинты',
-                'prog-step': 'Проверка – прогресс',
-                'esri-name': 'Esri World Street Map (основной слой карты)', 'ok-tiles': 'OK – плитки отвечают', 'no-reply': 'нет ответа', 'used-by-both': 'используется обеими картами',
-                'osm-name': 'OpenStreetMap (резервные плитки)', 'blocked-down': ' заблокирован/недоступен', 'fallback-only': 'только резерв',
-                'ipwho-name': 'ipwho.is (основная геолокация)', 'dns-name': 'dns.google (DNS-запросы)', 'domain-ip': 'запросы доменов и IP', 'dns-detail': 'запросы A/AAAA/PTR',
-                'crt-name': 'CRT.sh (прозрачность сертификатов)', 'free-nokey': 'бесплатно, без ключа', 'crt-unstable': 'crt.sh часто нестабилен – попробуйте позже', 'timeout': 'таймаут/сеть',
-                'wb-name': 'Wayback Machine CDX', 'wb-down': ' Internet Archive сейчас недоступен (HTTP 503)', 'wb-proxy': 'бесплатно – нужно поле прокси во вкладке API',
-                'censys-name': 'Censys Platform API', 'shodan-name': 'Shodan API', 'ok-active': 'OK – активен', 'pat': 'нужен Personal Access Token', 'apikey': 'нужен API-ключ',
-                'cors': 'нельзя проверить из браузера (блокировка CORS)', 'err-check': 'Ошибка проверки: ', 'retry': ' – попробуйте снова или проверьте соединение.'
-            }
-        };
+            } };
         window.UPD_I18N = UPD_I18N;
         let updIsRunning = false;
         let updSummary = '';
@@ -326,28 +204,14 @@ const UPD_I18N = {
             var PF_REC = 'hugin_preset_recent_v1';
             var PF_MAX = 100;
             var shown = [];
-            var PF_I18N = {
-                da: { search: 'Søg i presets…', risk: 'Risiko', engine: 'Motor', low: 'Lav', medium: 'Medium', high: 'Høj', fav: 'Kun favoritter', recent: 'Senest brugt', empty: 'Ingen presets matcher.', hint: 'Søg ovenfor eller vælg fra kategorilisten nedenfor.', favOne: 'Tilføj til favoritter', unfav: 'Fjern fra favoritter' },
-                en: { search: 'Search presets…', risk: 'Risk', engine: 'Engine', low: 'Low', medium: 'Medium', high: 'High', fav: 'Favorites only', recent: 'Recently used', empty: 'No presets match.', hint: 'Search above or pick from the category list below.', favOne: 'Add to favorites', unfav: 'Remove from favorites' },
-                de: { search: 'Presets durchsuchen…', risk: 'Risiko', engine: 'Engine', low: 'Niedrig', medium: 'Mittel', high: 'Hoch', fav: 'Nur Favoriten', recent: 'Zuletzt verwendet', empty: 'Keine Presets gefunden.', hint: 'Oben suchen oder unten aus der Kategorieliste wählen.', favOne: 'Zu Favoriten hinzufügen', unfav: 'Aus Favoriten entfernen' },
-                es: { search: 'Buscar presets…', risk: 'Riesgo', engine: 'Motor', low: 'Bajo', medium: 'Medio', high: 'Alto', fav: 'Solo favoritos', recent: 'Usados recientemente', empty: 'Ningún preset coincide.', hint: 'Busca arriba o elige en la lista de categorías.', favOne: 'Añadir a favoritos', unfav: 'Quitar de favoritos' },
-                zh: { search: '搜索预设…', risk: '风险', engine: '引擎', low: '低', medium: '中', high: '高', fav: '仅收藏', recent: '最近使用', empty: '没有匹配的预设。', hint: '在上方搜索，或从下方类别列表中选择。', favOne: '加入收藏', unfav: '取消收藏' },
-                ru: { search: 'Поиск пресетов…', risk: 'Риск', engine: 'Движок', low: 'Низкий', medium: 'Средний', high: 'Высокий', fav: 'Только избранное', recent: 'Недавние', empty: 'Нет подходящих пресетов.', hint: 'Ищите выше или выберите из списка категорий ниже.', favOne: 'Добавить в избранное', unfav: 'Удалить из избранного' }
-            };
+            var PF_I18N = { en: { search: 'Search presets…', risk: 'Risk', engine: 'Engine', low: 'Low', medium: 'Medium', high: 'High', fav: 'Favorites only', recent: 'Recently used', empty: 'No presets match.', hint: 'Search above or pick from the category list below.', favOne: 'Add to favorites', unfav: 'Remove from favorites' } };
             function el(id) { return document.getElementById(id); }
             function lang() {
                 try { var stored = odLsGet('dork_engine_lang'); if (stored) return stored; } catch (e) { }
                 return (el('languageSelect') || {}).value || 'da';
             }
             function T() { return PF_I18N[lang()] || PF_I18N.en; }
-            var PF_HEALTH = {
-                da:{dead:'døde',verified:'verificeret',unverified:'ikke verificeret'},
-                en:{dead:'dead',verified:'verified',unverified:'not verified'},
-                de:{dead:'tot',verified:'verifiziert',unverified:'nicht verifiziert'},
-                es:{dead:'caídos',verified:'verificado',unverified:'sin verificar'},
-                zh:{dead:'失效',verified:'已验证',unverified:'未验证'},
-                ru:{dead:'недоступно',verified:'проверено',unverified:'не проверено'}
-            };
+            var PF_HEALTH = { en:{dead:'dead',verified:'verified',unverified:'not verified'} };
             function HT() { return PF_HEALTH[lang()] || PF_HEALTH.en; }
             function updateHealth() {
                 var box = el('od-preset-health'); if (!box) return;

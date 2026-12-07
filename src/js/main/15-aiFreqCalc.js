@@ -225,7 +225,7 @@
             var inp = document.getElementById('up-input');
             var out = document.getElementById('up-out');
             var lang = (document.getElementById('languageSelect') || {}).value || 'da';
-            var dict = (window.translations && translations[lang]) || translations.da || translations.en || {};
+            var dict = (window.translations && translations[lang]) || translations.en || translations.en || {};
             var file = inp && inp.files && inp.files[0];
             if (!file) { odUpscaleStatus(dict['up-no-file'] || 'Vælg et billede først.', true); return; }
             var scale = parseInt(((document.getElementById('up-scale') || {}).value || '2'), 10) === 4 ? 4 : 2;

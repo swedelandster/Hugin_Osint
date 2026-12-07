@@ -70,7 +70,7 @@
         function odPresetPackT(k){
             var lang=(document.getElementById('languageSelect')||{}).value||'da';
             var D=window.OD_PRESET_PACK_I18N||{};
-            return (D[k]&&(D[k][lang]||D[k].da))||k;
+            return (D[k]&&(D[k][lang]||D[k].en))||k;
         }
         /* hook: anvend importerede pakke-presets via felter */
         (function(){
@@ -105,7 +105,7 @@
             row.className='od-preset-pack-row';
             row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;';
             var lang=(document.getElementById('languageSelect')||{}).value||'da';
-            var t=function(k){var D=window.OD_PRESET_PACK_I18N;return (D[k]&&(D[k][lang]||D[k].da))||k;};
+            var t=function(k){var D=window.OD_PRESET_PACK_I18N;return (D[k]&&(D[k][lang]||D[k].en))||k;};
             row.innerHTML='<button type="button" class="btn btn-secondary btn-sm" onclick="odPresetPackExport()">'+t('packExport')+'</button>'
                 +'<button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById(\'od-preset-pack-file\').click()">'+t('packImport')+'</button>'
                 +'<input type="file" id="od-preset-pack-file" accept=".json,application/json" hidden onchange="odPresetPackImportFile(this)">';
@@ -268,19 +268,13 @@
         function odCsSel(id) { return document.getElementById(id); }
         function odCsBtn(id) { return document.getElementById('od-cs-btn-' + id); }
         function odCsLabelOf(sel) {
+            if (!sel || !sel.options || !sel.options.length) return '';
             const o = sel.options[sel.selectedIndex] || sel.options[0];
             return o ? o.text : '';
         }
-        var OD_FLAG_SVG = {
-            da: {vb:'0 0 37 28', body:'<rect width="37" height="28" fill="#C8102E"/><rect x="12" width="5" height="28" fill="#fff"/><rect y="11.5" width="37" height="5" fill="#fff"/>'},
-            en: {vb:'0 0 60 30', body:'<rect width="60" height="30" fill="#012169"/><path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/>'},
-            de: {vb:'0 0 5 3', body:'<rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/>'},
-            es: {vb:'0 0 3 2', body:'<rect width="3" height="2" fill="#AA151B"/><rect y="0.5" width="3" height="1" fill="#F1BF00"/>'},
-            zh: {vb:'0 0 30 20', body:'<rect width="30" height="20" fill="#DE2910"/><polygon fill="#FFDE00" points="5.00,2.00 5.73,3.99 7.85,4.07 6.19,5.39 6.76,7.43 5.00,6.25 3.24,7.43 3.81,5.39 2.15,4.07 4.27,3.99"/><polygon fill="#FFDE00" points="10.00,1.00 10.24,1.68 10.95,1.69 10.38,2.12 10.59,2.81 10.00,2.40 9.41,2.81 9.62,2.12 9.05,1.69 9.76,1.68"/><polygon fill="#FFDE00" points="11.50,3.00 11.74,3.68 12.45,3.69 11.88,4.12 12.09,4.81 11.50,4.40 10.91,4.81 11.12,4.12 10.55,3.69 11.26,3.68"/><polygon fill="#FFDE00" points="11.50,5.50 11.74,6.18 12.45,6.19 11.88,6.62 12.09,7.31 11.50,6.90 10.91,7.31 11.12,6.62 10.55,6.19 11.26,6.18"/><polygon fill="#FFDE00" points="10.00,7.00 10.24,7.68 10.95,7.69 10.38,8.12 10.59,8.81 10.00,8.40 9.41,8.81 9.62,8.12 9.05,7.69 9.76,7.68"/>'},
-            ru: {vb:'0 0 9 6', body:'<rect width="9" height="2" fill="#fff"/><rect y="2" width="9" height="2" fill="#0039A6"/><rect y="4" width="9" height="2" fill="#D52B1E"/>'}
-        };
+        var OD_FLAG_SVG = { en: {vb:'0 0 60 30', body:'<rect width="60" height="30" fill="#012169"/><path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/>'} };
         function odFlagSvg(code) {
-            var f = OD_FLAG_SVG[code] || OD_FLAG_SVG.da;
+            var f = OD_FLAG_SVG[code] || OD_FLAG_SVG.en;
             return '<svg class="od-flag-ic" viewBox="' + f.vb + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + f.body + '</svg>';
         }
         function odCsSyncAll() {

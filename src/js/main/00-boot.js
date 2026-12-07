@@ -1,3 +1,6 @@
+
+/* v9.571: English only – pin stored language before any reader runs. */
+try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork_engine_lang_manual', '1'); } catch (e) {}
 /* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade

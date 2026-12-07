@@ -8,8 +8,8 @@
         function odRenderChangelog(){
             var sel = document.getElementById('languageSelect');
             var lang = (sel && OD_CHANGELOG[sel.value]) ? sel.value : 'da';
-            var list = OD_CHANGELOG[lang] || OD_CHANGELOG.da;
-            var dict = (sel && translations[sel.value]) || translations.da || {};
+            var list = OD_CHANGELOG[lang] || OD_CHANGELOG.en;
+            var dict = (sel && translations[sel.value]) || translations.en || {};
             var box = document.getElementById('od-changelog');
             if (!box) return;
             var vnum = function (v) { var m = /v?(\d+)\.(\d+)/.exec(String(v || '')); return m ? (parseInt(m[1], 10) * 100 + parseInt(m[2], 10)) : 0; }; /* v9.206: 'v'-præfiks er nu valgfrit - både '9.205' og 'v9.164' tolkes korrekt */
@@ -22,7 +22,7 @@
             };
             var item = function (e) {
                 var det = (typeof OD_CL_DETAIL !== 'undefined' && OD_CL_DETAIL[e.v]) || {};
-                var bullets = det[lang] || det.da || det.en || [];
+                var bullets = det[lang] || det.en || det.en || [];
                 var bl = bullets.length ? '<ul style="margin:6px 0 0 0;padding-left:18px;font-size:12.5px;color:var(--text-muted);">' + bullets.map(function (b) { return '<li style="margin:2px 0;">' + odClCol(b) + '</li>'; }).join('') + '</ul>' : '';
                 return '<div class="od-cl-item" style="padding:10px 0 10px 14px;border-bottom:1px solid rgba(148,163,184,.18);border-left:3px solid #4ade80;">'
                     + '<b style="color:#4ade80;">' + e.v + '</b> <span style="color:var(--text-muted);font-size:11px;">' + odClCut(e.t) + '</span>'

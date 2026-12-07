@@ -100,7 +100,7 @@
   };
   const PARASITE = {intitle:'allintitle',inurl:'allinurl',intext:'allintext'};
   let off = odLsGet('od-tips-off') === '1';
-  function curLang(){ const el = document.getElementById('languageSelect'); return (el && el.value) || 'da'; }
+  function curLang(){ const el = document.getElementById('languageSelect'); return (el && el.value) || 'en'; }
   function field(){ return document.getElementById('dork-quick'); }
 
   window.odToggleTipsOff = function(){

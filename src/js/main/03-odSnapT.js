@@ -1,7 +1,7 @@
         function odSnapT(k) {
             var L = odLsGet('dork_engine_lang') || 'da';
             var d = OD_SNAP_T[k] || {};
-            return d[L] || d.da || d.en || k;
+            return d[L] || d.en || d.en || k;
         }
         var OD_SNAP_LS_KEYS = ['dork_engine_theme', 'dork_engine_lang', 'dork_engine_lang_manual', 'dash_period', 'od_tools_group', 'od_sandbox', 'od-tips-off', 'od_local_tool'];
         var OD_SNAP_SECRET = /key|token|secret|pass/i;
@@ -28,9 +28,9 @@
             var ls = (data && data.ls) || {}, form = (data && data.form) || {};
             Object.keys(ls).forEach(function (k) { if (!OD_SNAP_SECRET.test(k)) odLsSet(k, ls[k]); });
             var langSel = document.getElementById('languageSelect');
-            if (ls.dork_engine_lang && langSel && langSel.value !== ls.dork_engine_lang) {
-                langSel.value = ls.dork_engine_lang;
-                skiftSprog(ls.dork_engine_lang, true);
+            if (langSel && langSel.value !== 'en') {
+                langSel.value = 'en';
+                skiftSprog('en', true);
             }
             Object.keys(form).forEach(function (id) {
                 var el = document.getElementById(id), f = form[id];
@@ -160,10 +160,10 @@
         }
         function odUiModeT(key, fallback) {
             try {
-                var lang = (localStorage.getItem('dork_engine_lang') || (document.getElementById('languageSelect') || {}).value || 'da');
+                var lang = (localStorage.getItem('dork_engine_lang') || (document.getElementById('languageSelect') || {}).value || 'en');
                 var D = (typeof OD_TRANSLATIONS !== 'undefined' && OD_TRANSLATIONS) ? OD_TRANSLATIONS
                       : (window.OD_TRANSLATIONS || (typeof translations !== 'undefined' && translations) || {});
-                var d = D[lang] || D.da || D.en || {};
+                var d = D[lang] || D.en || D.en || {};
                 if (d && d[key]) return d[key];
             } catch (e) {}
             return fallback;

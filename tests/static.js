@@ -10,7 +10,7 @@ const { execFileSync } = require('child_process');
 const os = require('os');
 
 const FILE = path.join(__dirname, '..', 'Hugin.html');
-const LANGS = ['da', 'en', 'de', 'es', 'zh', 'ru'];
+const LANGS = ['en']; /* v9.571: English only */
 const app = fs.readFileSync(FILE, 'utf8');
 
 let failures = 0;
@@ -107,7 +107,7 @@ function stripBlocks(html) {
   } else pass('preset badge matches DOM (' + cats + '/' + count + ')');
 })();
 
-/* 6. Every preset option key resolves in all six languages. */
+/* 6. Every preset option key resolves in English. */
 (function presetI18n() {
   const selStart = app.indexOf('<select id="dork-preset-category"');
   const selEnd = app.indexOf('</select>', selStart);
@@ -135,7 +135,7 @@ function stripBlocks(html) {
     if (!Array.isArray(data[l]) || !data[l].length) return fail('changelog missing language ' + l);
     if (data[l][0].v !== title) fail('changelog top entry for ' + l + ' is v' + data[l][0].v + ', expected v' + title);
   });
-  if (LANGS.every((l) => data[l] && data[l][0] && data[l][0].v === title)) pass('changelog top entry matches version in all 6 languages');
+  if (LANGS.every((l) => data[l] && data[l][0] && data[l][0].v === title)) pass('changelog top entry matches version (English only)');
 })();
 
 /* 7b. GitHub version register + download path. */
@@ -178,9 +178,9 @@ function stripBlocks(html) {
   else {
     const lineEnd = app.indexOf('\n', badgeKeyAt);
     const line = app.slice(badgeKeyAt, lineEnd < 0 ? undefined : lineEnd);
-    const missing = LANGS.filter((l) => line.indexOf('"' + l + '"') < 0);
+    const missing = LANGS.filter((l) => line.indexOf('"' + l + '"') < 0 && !(l === 'en' && /"ver-logo-badge":\s*"/.test(line)));
     if (missing.length) fail('logo version badge translations missing: ' + missing.join(', '));
-    else pass('logo version badge translated in all 6 languages');
+    else pass('logo version badge translated (English only)');
   }
   if (app.indexOf("var badge = document.getElementById('od-ver-logo-badge')") < 0) fail('logo version badge is never toggled by the version check');
   else pass('logo version badge follows version check result');
@@ -288,7 +288,7 @@ function stripBlocks(html) {
     return !m || !['da:', 'en:', 'de:', 'es:', 'zh:', 'ru:'].every((l) => m[0].indexOf(l) >= 0);
   });
   if (badKeys.length) fail('IOC translations incomplete: ' + badKeys.join(', '));
-  else pass('IOC translations present in all 6 languages');
+  else pass('IOC translations present in English');
 })();
 
 /* 8. Key-free in-app OSINT tools (IP / CVE / certificate transparency). */
@@ -313,8 +313,8 @@ function stripBlocks(html) {
 
   const keys = ['tgrp-intel', 'ipintel-heading', 'ipintel-hint', 'ipintel-label', 'ipintel-ph', 'ipintel-btn', 'cve-heading', 'cve-hint', 'cve-label', 'cve-ph', 'cve-btn', 'ct-heading', 'ct-hint', 'ct-label', 'ct-ph', 'ct-btn', 'ct-count', 'ct-more', 'ct-fallback', 'osv-heading', 'osv-hint', 'osv-label', 'osv-ph', 'osv-btn', 'osv-more', 'asn-heading', 'asn-hint', 'asn-label', 'asn-ph', 'asn-btn', 'lei-heading', 'lei-hint', 'lei-label', 'lei-ph', 'lei-btn', 'lei-count', 'tool-need-input', 'tool-bad-input', 'tool-loading', 'tool-error', 'tool-none'];
   const badKeys = keys.filter((k) => (app.split('"' + k + '":').length - 1) !== LANGS.length);
-  if (badKeys.length) fail('OSINT tool translations not in all 6 languages: ' + badKeys.join(', '));
-  else pass('OSINT tool translations present in all 6 languages');
+  if (badKeys.length) fail('OSINT tool translations not in English: ' + badKeys.join(', '));
+  else pass('OSINT tool translations present in English');
 })();
 
 /* 9. Overpass card: expanded templates and CSV / GeoJSON export. */
@@ -337,8 +337,8 @@ function stripBlocks(html) {
   const keys = ['gt-overpass-export-csv', 'gt-overpass-export-json', 'gt-overpass-export-empty', 'gt-overpass-export-done']
     .concat(tplKeys.map((k) => 'gt-overpass-tpl-' + k));
   const badKeys = keys.filter((k) => (app.split('"' + k + '":').length - 1) !== LANGS.length);
-  if (badKeys.length) fail('Overpass translations not in all 6 languages: ' + badKeys.join(', '));
-  else pass('Overpass translations present in all 6 languages');
+  if (badKeys.length) fail('Overpass translations not in English: ' + badKeys.join(', '));
+  else pass('Overpass translations present in English');
 })();
 
 /* 10. Engine category select-all button. */
@@ -350,8 +350,8 @@ function stripBlocks(html) {
 
   const keys = ['eng-cat-none', 'btn-engine-cat-all'];
   const badKeys = keys.filter((k) => (app.split('"' + k + '":').length - 1) !== LANGS.length);
-  if (badKeys.length) fail('Engine category translations not in all 6 languages: ' + badKeys.join(', '));
-  else pass('Engine category translations present in all 6 languages');
+  if (badKeys.length) fail('Engine category translations not in English: ' + badKeys.join(', '));
+  else pass('Engine category translations present in English');
 
   if (/\.eng-cat-all\.all\{[^}]*#4ade80/.test(app) && /\.eng-cat-all\.none\{[^}]*#f87171/.test(app)) pass('Engine category button has green all / red none states');
   else fail('Engine category button colour states missing');
@@ -393,8 +393,8 @@ function stripBlocks(html) {
 
   const keys = ['tm-heading', 'tm-hint', 'tm-window', 'tm-window-7', 'tm-window-30', 'tm-window-90', 'tm-run', 'tm-clear', 'tm-loading', 'tm-done', 'tm-partial', 'tm-ransom', 'tm-days', 'tm-countries', 'tm-groups', 'tm-map', 'tm-total', 'tm-new', 'tm-ransom-use', 'tm-cve', 'tm-packages', 'tm-unknown-country'];
   const badKeys = keys.filter((k) => (app.split('"' + k + '":').length - 1) !== LANGS.length);
-  if (badKeys.length) fail('threat map translations not in all 6 languages: ' + badKeys.join(', '));
-  else pass('threat map translations present in all 6 languages');
+  if (badKeys.length) fail('threat map translations not in English: ' + badKeys.join(', '));
+  else pass('threat map translations present in English');
 })();
 
 /* 13. Generic "send to case" button on tool outputs. */
@@ -417,8 +417,8 @@ function stripBlocks(html) {
 
   const keys = ['rdap-heading', 'rdap-hint', 'rdap-label', 'rdap-ph', 'rdap-btn', 'tm-sector', 'tm-country-filter', 'tm-latest'];
   const badKeys = keys.filter((k) => (app.split('"' + k + '":').length - 1) !== LANGS.length);
-  if (badKeys.length) fail('RDAP/threat-map translations not in all 6 languages: ' + badKeys.join(', '));
-  else pass('RDAP and threat-map filter translations present in all 6 languages');
+  if (badKeys.length) fail('RDAP/threat-map translations not in English: ' + badKeys.join(', '));
+  else pass('RDAP and threat-map filter translations present in English');
 })();
 
 console.log('');

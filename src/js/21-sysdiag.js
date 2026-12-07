@@ -1,7 +1,7 @@
 
 (function(){
   'use strict';
-  var LANGS=['da','en','de','es','zh','ru'];
+  var LANGS=['en']; /* English only */
   var SEC={presets:'diag-sec-presets',i18n:'diag-sec-i18n',dom:'diag-sec-dom',deps:'diag-sec-deps',runtime:'diag-sec-runtime',tooltip:'diag-sec-tooltip'};
   var _dict=null;
   function h(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
@@ -41,10 +41,10 @@
   }
   function dict(){
     if(_dict)return _dict;
-    try{ if(typeof translations!=='undefined'&&translations&&translations.da){ _dict=translations; return _dict; } }catch(e){}
+    try{ if(typeof translations!=='undefined'&&translations&&translations.en){ _dict=translations; return _dict; } }catch(e){}
     _dict=parsedDict(); return _dict;
   }
-  function T(k,fb){ var d=dict(),l=curLang(); return (d[l]&&d[l][k])||(d.da&&d.da[k])||(d.en&&d.en[k])||fb||k; }
+  function T(k,fb){ var d=dict(),l='en'; return (d[l]&&d[l][k])||(d.en&&d.en[k])||fb||k; }
   function top(a,n){ var s=a.slice(0,n).join(', '); if(a.length>n) s+=' '+T('diag-too-many').replace('{n}',a.length-n); return s; }
   function add(rows,sec,name,status,detail){ rows.push({sec:sec,name:name,status:status,detail:detail||''}); }
   function presetData(){
@@ -83,15 +83,15 @@
   }
   function checkI18n(rows){
     var d=dict();
-    if(!d||!d.da){ add(rows,'i18n',T('diag-check-i18n-presets'),'fail',T('diag-dict-fail')); return; }
+    if(!d||!d.en){ add(rows,'i18n',T('diag-check-i18n-presets'),'fail',T('diag-dict-fail')); return; }
     var pd=presetData();
     var keys=pd?pd.keys.filter(Boolean):[];
     var gkeys=pd?pd.groups.map(function(g){return g.getAttribute('data-group-key');}).filter(Boolean):[];
     function uniq(a){var o={};return a.filter(function(x){if(o[x])return false;o[x]=1;return true;});}
     function scan(name,list){
       function has(l,k){ return !!(d[l]&&Object.prototype.hasOwnProperty.call(d[l],k)); }
-      var nofall=list.filter(function(k){return !has('da',k)&&!has('en',k);});
-      var partial=list.filter(function(k){return nofall.indexOf(k)<0&&LANGS.some(function(l){return !has(l,k);});});
+      var nofall=list.filter(function(k){return !has('en',k);});
+      var partial=list.filter(function(k){return nofall.indexOf(k)<0&&!has('en',k);});
       var st=nofall.length?'fail':(partial.length?'warn':'ok');
       var det=st==='ok'?T('diag-ok'):((nofall.length?T('diag-missing')+top(nofall,12)+'\n':'')+(partial.length?T('diag-partial')+top(partial,12):''));
       add(rows,'i18n',name,st,det+' ('+list.length+')');

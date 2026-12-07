@@ -312,7 +312,7 @@
         })();
 
         /* ===== OPDATERINGS- & SUNDHEDSTJEK (Update-tab) ===== */
-        const HUGIN_VERSION = '9.570';
+        const HUGIN_VERSION = '9.571';
         var odBootOverlayOn = window.odBootOverlayOn || false, odBootShownAt = window.odBootShownAt || 0, odBootClosePending = window.odBootClosePending || false;
         window.odBootOverlayOn = odBootOverlayOn; window.odBootShownAt = odBootShownAt; window.odBootClosePending = odBootClosePending;
         var updT = (typeof window.updT === 'function') ? window.updT : function(key){
@@ -368,15 +368,8 @@
         window.odRingApply = odRingApply;
         window.odRingLock = function(v){ odRingLocked = !!v; window.odRingLocked = odRingLocked; if (!v) { odRingLastPct = -1; window.odRingLastPct = -1; } };
         /* v9.508: HUD-labels paa alle seks sprog */
-        var OD_HUD_I18N = {
-            da: { brand:'HUGIN // OSINT-KERNE', coreLabel:'OSINT-KERNE', coreSub:'MODUL-INTEGRITET', scanning:'SCANNER', verified:'VERIFICERET', warning:'ADVARSEL', failed:'FEJLET', granted:'ADGANG GIVET', checkWarnings:'TJEK ADVARSLER', denied:'ADGANG NÆGTET', nominal:'ALLE SYSTEMER NORMALE', review:'GENNEMSE NØDVENDIG', checkFailed:'TJEK FEJLEDE', complete:'FULDFØRT', completeWarn:'FULDFØRT MED ADVARSLER', completeErr:'FULDFØRT MED FEJL' },
-            en: { brand:'HUGIN // OSINT CORE', coreLabel:'OSINT CORE', coreSub:'MODULE INTEGRITY', scanning:'SCANNING', verified:'VERIFIED', warning:'WARNING', failed:'FAILED', granted:'ACCESS GRANTED', checkWarnings:'CHECK WARNINGS', denied:'ACCESS DENIED', nominal:'ALL SYSTEMS NOMINAL', review:'REVIEW REQUIRED', checkFailed:'CHECK FAILED', complete:'COMPLETE', completeWarn:'COMPLETE WITH WARNINGS', completeErr:'COMPLETE WITH ERRORS' },
-            de: { brand:'HUGIN // OSINT-KERN', coreLabel:'OSINT-KERN', coreSub:'MODULINTEGRITÄT', scanning:'SCANNT', verified:'VERIFIZIERT', warning:'WARNUNG', failed:'FEHLGESCHLAGEN', granted:'ZUGRIFF GEWÄHRT', checkWarnings:'WARNUNGEN PRÜFEN', denied:'ZUGRIFF VERWEIGERT', nominal:'ALLE SYSTEME NOMINAL', review:'PRÜFUNG ERFORDERLICH', checkFailed:'PRÜFUNG FEHLGESCHLAGEN', complete:'ABGESCHLOSSEN', completeWarn:'ABGESCHLOSSEN MIT WARNUNGEN', completeErr:'ABGESCHLOSSEN MIT FEHLERN' },
-            es: { brand:'HUGIN // NÚCLEO OSINT', coreLabel:'NÚCLEO OSINT', coreSub:'INTEGRIDAD DE MÓDULOS', scanning:'ESCANEANDO', verified:'VERIFICADO', warning:'ADVERTENCIA', failed:'FALLIDO', granted:'ACCESO CONCEDIDO', checkWarnings:'REVISAR AVISOS', denied:'ACCESO DENEGADO', nominal:'TODOS LOS SISTEMAS NORMALES', review:'REVISIÓN NECESARIA', checkFailed:'COMPROBACIÓN FALLIDA', complete:'COMPLETADO', completeWarn:'COMPLETADO CON AVISOS', completeErr:'COMPLETADO CON ERRORES' },
-            zh: { brand:'HUGIN // OSINT 核心', coreLabel:'OSINT 核心', coreSub:'模块完整性', scanning:'扫描中', verified:'已验证', warning:'警告', failed:'失败', granted:'访问已授予', checkWarnings:'检查警告', denied:'访问被拒绝', nominal:'所有系统正常', review:'需要复查', checkFailed:'检查失败', complete:'完成', completeWarn:'完成，有警告', completeErr:'完成，有错误' },
-            ru: { brand:'HUGIN // ЯДРО OSINT', coreLabel:'ЯДРО OSINT', coreSub:'ЦЕЛОСТНОСТЬ МОДУЛЕЙ', scanning:'СКАНИРОВАНИЕ', verified:'ПРОВЕРЕНО', warning:'ПРЕДУПРЕЖДЕНИЕ', failed:'ОШИБКА', granted:'ДОСТУП РАЗРЕШЁН', checkWarnings:'ПРОВЕРЬТЕ ПРЕДУПРЕЖДЕНИЯ', denied:'ДОСТУП ЗАПРЕЩЁН', nominal:'ВСЕ СИСТЕМЫ В НОРМЕ', review:'ТРЕБУЕТСЯ ПРОВЕРКА', checkFailed:'ПРОВЕРКА НЕ УДАЛАСЬ', complete:'ЗАВЕРШЕНО', completeWarn:'ЗАВЕРШЕНО С ПРЕДУПРЕЖДЕНИЯМИ', completeErr:'ЗАВЕРШЕНО С ОШИБКАМИ' }
-        };
-        function odHudLang() { try { var l = odLsGet('dork_engine_lang'); if (l) return l; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'da'; }
+        var OD_HUD_I18N = { en: { brand:'HUGIN // OSINT CORE', coreLabel:'OSINT CORE', coreSub:'MODULE INTEGRITY', scanning:'SCANNING', verified:'VERIFIED', warning:'WARNING', failed:'FAILED', granted:'ACCESS GRANTED', checkWarnings:'CHECK WARNINGS', denied:'ACCESS DENIED', nominal:'ALL SYSTEMS NOMINAL', review:'REVIEW REQUIRED', checkFailed:'CHECK FAILED', complete:'COMPLETE', completeWarn:'COMPLETE WITH WARNINGS', completeErr:'COMPLETE WITH ERRORS' } };
+        function odHudLang() { try { var l = odLsGet('dork_engine_lang'); if (l) return l; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'en'; }
         function odHudT() { return OD_HUD_I18N[odHudLang()] || OD_HUD_I18N.en; }
         function odBootHudTranslate() {
             var s = document.getElementById('od-bootscreen'); if (!s) return;

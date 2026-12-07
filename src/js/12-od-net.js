@@ -143,7 +143,7 @@
     try {
       if (typeof translations !== 'undefined' && translations) {
         var L = lang();
-        var v = (translations[L] && translations[L][key]) || (translations.da && translations.da[key]) || (translations.en && translations.en[key]);
+        var v = (translations[L] && translations[L][key]) || (translations.en && translations.da[key]) || (translations.en && translations.en[key]);
         if (v) return v;
       }
     } catch (e) {}

@@ -213,7 +213,7 @@
             var mo = new MutationObserver(function () {
                 clearTimeout(odUserPinTmr);
                 odUserPinTmr = setTimeout(function () {
-                    try { odUserAddPinButtons(); odUserPinSync(); odUserPresetRender(); odUserTitleSync(); if (window.odApplyTooltips) window.odApplyTooltips(odLsGet('dork_engine_lang') || 'da'); } catch (e) {}
+                    try { odUserAddPinButtons(); odUserPinSync(); odUserPresetRender(); odUserTitleSync(); if (window.odApplyTooltips) window.odApplyTooltips(odLsGet('dork_engine_lang') || 'en'); } catch (e) {}
                 }, 120);
             });
             mo.observe(document.body, { childList: true, subtree: true });
@@ -222,7 +222,7 @@
             try {
                 odUserAddPinButtons();
                 odUserPinSync();
-                if (window.odApplyTooltips) { try { window.odApplyTooltips(odLsGet('dork_engine_lang') || 'da'); } catch (e2) {} }
+                if (window.odApplyTooltips) { try { window.odApplyTooltips(odLsGet('dork_engine_lang') || 'en'); } catch (e2) {} }
                 /* v9.116: ren boot - gemt fane-navn og pinnede moduler genoprettes IKKE ved start; lagret ryddes saa alt starter default. Gemte fane-saet (dropdown) bevares og kan loades manuelt. */
                 try { odLsDel(OD_USER_KEY); } catch (e) {}
                 odUserWatch();

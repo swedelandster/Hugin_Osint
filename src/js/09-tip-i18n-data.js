@@ -3,7 +3,7 @@ const OD_TIP_I18N = {"search-type":{"da":"Vælg om du søger på ét domæne ell
 const OD_TIP_DOC = {"target-params":"maal","adv-operators":"oper","presets-cat":"presets","api-title":"api","dash-title":"dash","geo-heading":"geo","tools-io":"tools","tools-modules":"tools","extractor-title":"tools"};
 /* v8.35: Tooltip paa pilen - hover over pilen (venstre 26px) paa et sammenklappeligt felt */
 function odApplyHeaderTips(lang) {
-  const dl = (o) => (typeof o === 'object') ? (o[lang] || o.da || o.en || '') : o;
+  const dl = (o) => (typeof o === 'object') ? (o[lang] || o.en || o.en || '') : o;
   document.querySelectorAll('summary[data-key]').forEach(el => {
     const k = el.getAttribute('data-key');
     let t = '';
@@ -20,5 +20,5 @@ function odApplyHeaderTips(lang) {
 try {
   const _odSS = skiftSprog;
   skiftSprog = function(l) { _odSS(l); try { odApplyHeaderTips(l); } catch (e) {} };
-  odApplyHeaderTips((typeof currentLang !== 'undefined' && currentLang) || 'da');
+  odApplyHeaderTips((typeof currentLang !== 'undefined' && currentLang) || 'en');
 } catch (e) { console.warn('od tips init:', e); }
