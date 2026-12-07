@@ -362,5 +362,23 @@
   "files": [
    "js/22-dataset-search.js"
   ]
+ },
+ {
+  "slot": 35,
+  "type": "script",
+  "open": "<script id=\"hugin-engine-health\">",
+  "close": "</script>",
+  "files": [
+   "js/main/33-engineHealth.js"
+  ]
+ },
+ {
+  "slot": 36,
+  "type": "script",
+  "open": "<script id=\"hugin-preset-health-data\">",
+  "close": "</script>",
+  "files": [
+   "js/main/37-presetHealthData.js"
+  ]
  }
 ]
