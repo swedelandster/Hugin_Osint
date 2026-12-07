@@ -375,6 +375,7 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.567","date":"2026-12-07","t":"Presets: 23 seriøse internationale presets tilføjet (849 → 872) – data.gouv.fr, Common Crawl/Wayback CDX, Wikidata/DBpedia, Curia, Europe PMC, NVD/CISA KEV/GitHub Advisory, OFAC/EU-sanktioner og Crossref/OpenAlex."},
     {"v":"9.566","date":"2026-12-07","t":"Logo endnu større (96px): Basis/Avanceret-knappen er flyttet til et overlay-chip nede i logoets højre hjørne, så logoet fylder hele højden."},
     {"v":"9.565","date":"2026-12-07","t":"Logo forstørret: ravn-logoet vises nu i 72px højde (mod tidligere 44px), så det er tydeligt synligt i topbaren. Basis/Avanceret-knappen bliver stående under logoet."},
     {"v":"9.564","date":"2026-12-07","t":"Logo: nyt ravn-logo (cyber-hud, blå/sølv) erstatter det gamle indbyggede globus-logo i topbaren; billedet er indlejret som data-URI og vises i samme højde som før."},
@@ -392,6 +393,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Fjernet den lille 'Anonymitet før søgning'-bjælke i dork-generatoren; den fulde anonymitetssektion nederst på siden er bevaret."}
   ],
   "en": [
+    {"v":"9.567","date":"2026-12-07","t":"Presets: 23 serious international presets added (849 → 872) – data.gouv.fr, Common Crawl/Wayback CDX, Wikidata/DBpedia, Curia, Europe PMC, NVD/CISA KEV/GitHub Advisory, OFAC/EU sanctions and Crossref/OpenAlex."},
     {"v":"9.566","date":"2026-12-07","t":"Logo even larger (96px): the Basic/Advanced button moved to an overlay chip in the logo's bottom-right corner, so the logo uses the full height."},
     {"v":"9.565","date":"2026-12-07","t":"Logo enlarged: the raven logo now renders at 72px tall (was 44px), making it clearly visible in the top bar. The Basic/Advanced button stays below the logo."},
     {"v":"9.564","date":"2026-12-07","t":"Logo: new raven logo (cyber HUD, blue/silver) replaces the old built-in globe logo in the top bar; the image is embedded as a data URI and shown at the same height as before."},
@@ -409,6 +411,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Removed the small 'Anonymity before searching' bar in the dork generator; the full anonymity section at the bottom of the page is kept."}
   ],
   "de": [
+    {"v":"9.567","date":"2026-12-07","t":"Presets: 23 seriöse internationale Presets ergänzt (849 → 872) – data.gouv.fr, Common Crawl/Wayback CDX, Wikidata/DBpedia, Curia, Europe PMC, NVD/CISA KEV/GitHub Advisory, OFAC/EU-Sanktionen und Crossref/OpenAlex."},
     {"v":"9.566","date":"2026-12-07","t":"Logo noch größer (96 px): Die Schaltfläche Basis/Erweitert liegt jetzt als Overlay-Chip in der unteren rechten Ecke des Logos, sodass das Logo die volle Höhe nutzt."},
     {"v":"9.565","date":"2026-12-07","t":"Logo vergrößert: Das Raben-Logo wird jetzt mit 72 px Höhe angezeigt (vorher 44 px) und ist in der oberen Leiste clearly sichtbar. Die Schaltfläche Basis/Erweitert bleibt unter dem Logo."},
     {"v":"9.564","date":"2026-12-07","t":"Logo: Neues Raben-Logo (Cyber-HUD, Blau/Silber) ersetzt das alte eingebaute Globus-Logo in der oberen Leiste; das Bild ist als Data-URI eingebettet und wird in gleicher Höhe wie zuvor gezeigt."},
@@ -426,6 +429,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Kleine Leiste „Anonymität vor der Suche“ im Dork-Generator entfernt; der vollständige Anonymitätsbereich unten auf der Seite bleibt erhalten."}
   ],
   "es": [
+    {"v":"9.567","date":"2026-12-07","t":"Presets: 23 presets internacionales serios añadidos (849 → 872): data.gouv.fr, Common Crawl/Wayback CDX, Wikidata/DBpedia, Curia, Europe PMC, NVD/CISA KEV/GitHub Advisory, sanciones OFAC/UE y Crossref/OpenAlex."},
     {"v":"9.566","date":"2026-12-07","t":"Logotipo aún más grande (96 px): el botón Básico/Avanzado se movió a un chip superpuesto en la esquina inferior derecha del logotipo, para que el logo ocupe toda la altura."},
     {"v":"9.565","date":"2026-12-07","t":"Logotipo ampliado: el logo del cuervo ahora se muestra a 72 px de alto (antes 44 px), bien visible en la barra superior. El botón Básico/Avanzado permanece bajo el logotipo."},
     {"v":"9.564","date":"2026-12-07","t":"Logotipo: nuevo logo del cuervo (HUD cibernético, azul/plata) reemplaza al antiguo globo integrado en la barra superior; la imagen está incrustada como data URI y se muestra a la misma altura que antes."},
@@ -443,6 +447,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Eliminada la pequeña barra «Anonimato antes de buscar» del generador de dorks; se conserva la sección completa de anonimato al final de la página."}
   ],
   "zh": [
+    {"v":"9.567","date":"2026-12-07","t":"预设：新增 23 个严肃的国际预设（849 → 872）——data.gouv.fr、Common Crawl/Wayback CDX、Wikidata/DBpedia、Curia、Europe PMC、NVD/CISA KEV/GitHub Advisory、OFAC/欧盟制裁与 Crossref/OpenAlex。"},
     {"v":"9.566","date":"2026-12-07","t":"Logo 更大（96px）：基础/高级按钮移至 Logo 右下角的叠加层，使 Logo 占满全部高度。"},
     {"v":"9.565","date":"2026-12-07","t":"Logo 放大：乌鸦 Logo 现在以 72px 高度显示（之前为 44px），在顶栏中清晰可见。基础/高级按钮仍位于 Logo 下方。"},
     {"v":"9.564","date":"2026-12-07","t":"Logo：新的乌鸦 Logo（赛博 HUD，蓝/银）替换了顶栏中旧的内置地球仪 Logo；图像以 data URI 形式嵌入，显示高度与之前相同。"},
@@ -460,6 +465,7 @@
     {"v":"9.552","date":"2026-12-06","t":"已移除 dork 生成器中的“搜索前匿名”小栏；页面底部的完整匿名设置保留。"}
   ],
   "ru": [
+    {"v":"9.567","date":"2026-12-07","t":"Пресеты: добавлено 23 серьёзных международных пресета (849 → 872) — data.gouv.fr, Common Crawl/Wayback CDX, Wikidata/DBpedia, Curia, Europe PMC, NVD/CISA KEV/GitHub Advisory, санкции OFAC/ЕС и Crossref/OpenAlex."},
     {"v":"9.566","date":"2026-12-07","t":"Логотип ещё крупнее (96 px): кнопка «Базовый/Расширенный» перенесена в накладной чип в правом нижнем углу логотипа, чтобы логотип занимал всю высоту."},
     {"v":"9.565","date":"2026-12-07","t":"Логотип увеличен: логотип ворона теперь отображается высотой 72 px (было 44 px) и хорошо виден в верхней панели. Кнопка «Базовый/Расширенный» остаётся под логотипом."},
     {"v":"9.564","date":"2026-12-07","t":"Логотип: новый логотип ворона (кибер-HUD, синий/серебро) заменяет прежний встроенный глобус в верхней панели; изображение встроено как data URI и показывается на той же высоте, что и раньше."},
