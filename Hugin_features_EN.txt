@@ -1,0 +1,102 @@
+HUGIN:OSINT - Complete feature list (v9.554)
+
+1. Dork Generator
+- Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
+- Target parameters, batch mode (one domain per line), subdomains toggle (site:*.domain)
+- Logical operators inserted by buttons: AND / OR / NOT (-) / wildcard (*) / AROUND(3) / grouping ( )
+- Sandbox preview that asks before opening engine URLs
+- Google parameters: num=100, SafeSearch off, sort by date
+
+2. Search Engines (182)
+- 12 colour-coded categories with API / URL / LINK badges and key badges
+- Select-all per category, engine search, dead-source marking from scheduled liveness checks
+- Engine URLs are built locally; results open in new tabs
+
+3. Presets (793 / 43 categories)
+- 43 categories covering cloud, APIs, secrets, databases, CMS, e-commerce, CI/CD, login panels,
+  exposed files & backups, office documents, recon & threat intelligence, IoT & cameras,
+  social media, email & identity, geodata, finance, education, media, military, transport,
+  number plates, crypto, darknet & leaks, whistleblowing, webcams, people, phones,
+  property, public data, environment, research, religion, health, archives, vulnerabilities,
+  code hosting, pastes, DNS & certificates, company registers, messaging, chronolocation,
+  sanctions, procurement and document metadata
+- Preset finder with search, risk and engine filters, favourites, recents
+- Preset packs: export/import JSON carrying risk/engine metadata
+- Last-verified dates and dead-engine marks refreshed by CI
+
+4. AI Agent (14 tools)
+- Providers: DeepSeek, OpenAI, Anthropic, OpenRouter, Groq, Ollama (local) and custom endpoints
+- Tools: build_dork, read_dork, engine_urls, open_engine, fetch_url, global_search,
+  list_cases, create_case, add_finding, add_case_note, graph_add_node, graph_add_edge,
+  list_graph, get_app_state
+- Streaming replies, per-call tool approval (Ask/Auto), saved history in local storage
+- Token budget, daily token cap, usage/cost meter, prompt library
+- Scheduled tasks with browser notifications and webhook POST
+- Chat export (.md / .json), automatic retries on 429/timeout
+
+5. Case Management & Custody Chain
+- Findings, notes, sources, snapshots, SHA-256 custody chain and timeline
+- Retention / GDPR tools, signing, PDF reports with redaction and exhibit numbers
+- STIX / MISP / GraphML / CSV export and import, case merge with de-duplication
+- Tasks with todo / doing / done board
+
+6. Entity Graph
+- Entities: people, domains, IPs, emails, organisations
+- SVG or Cytoscape layouts, Cypher export, Neo4j/Memgraph sync, GraphML
+- One-click auto-extraction of entities from cases
+
+7. Encryption, Vault & App Lock
+- AES-256-GCM + PBKDF2-SHA-256 (150,000 iterations) on exports; automatic decryption on import
+- Encrypted API-key vault, optional app lock with 10-minute idle and hidden-tab auto-lock
+- Key rotation, KDF metadata, optional clipboard auto-clear, full backup/restore
+
+8. Geo, Maps & Live Layers
+- IP/domain lookup, interactive Esri/OSM map, marker clustering, GeoJSON export
+- Keyless live layers: earthquakes (USGS), wildfires (NASA EONET), severe weather
+- CCTV: TfL London and Caltrans California; OpenSky flights via CORS proxy; live ISS
+- Chronolocation calculators: sun/shadow, tide, distance/bearing; OSIRIS dashboard launcher
+
+9. Network & OSINT Lookups
+- IP Intelligence (Shodan InternetDB + ipwho.is), ASN/BGP (RIPEstat)
+- Certificate Transparency (crt.sh + Cert Spotter fallback), RDAP/WHOIS
+- CVE lookup with MITRE + NVD/EPSS/KEV enrichment, LEI (GLEIF), OSV package vulnerabilities
+- Global Hack Map lite: ransomware.live / CISA KEV / NVD+EPSS / GitHub advisories
+- Every tool output can be sent to case/graph and exported as CSV/JSON
+
+10. Image Analysis
+- Local C2PA / EXIF / AI-signature / ELA checks - nothing is uploaded
+- Reverse image engines (TinEye, Google Lens, Yandex, Bing Visual, Baidu, ImgOps)
+
+11. Identity, Email & Batch Tools
+- Identity & network, social-media data pulls (Reddit, Mastodon, Bluesky, Lemmy, Hacker News,
+  Stack Exchange, GitHub, YouTube, Telegram, DISQUS, Threads, Pinterest)
+- Email Scan with Gravatar checks and one-click links to breach/OSINT services
+- holehe local-service registration checks; batch lookup (domain / IP / email / hash / CVE)
+- IOC pivot that classifies selectors and points to the right tools
+
+12. Quick Tools, Extractor & Hashing
+- URL / Base64 encode-decode, JWT decode, regex extractor, hash generator
+- Unix timestamp converter, chronolocation helpers
+
+13. Anonymity Panel
+- Shows who can log/track searches: ISP, browser, VPN/proxy provider, selected engines
+- Tracking-level indicator, anonymous mode (tracking-free engines / SearX instance)
+- Connection check (IP, location, ISP, VPN/proxy detection)
+
+14. Updates & Health Check
+- Checks libraries, map tiles, geolocation services and API endpoints
+- Runs manually on button press; startup boot closes locally without external calls
+
+15. Documentation Tab
+- Complete feature overview plus per-module reference in all six languages
+
+16. Quality, Performance & PWA
+- Single portable HTML file: Chart.js, Cytoscape, fcose and Leaflet bundled, no CDN
+- CSS minified at build time; Chart.js/Cytoscape load only when their tabs open
+- Visual regression baselines for six tabs, axe WCAG A/AA audit, performance budgets
+- Mobile layout below 900 px, keyboard tabs, skip link, reduced-motion support
+- Installable PWA with offline caching when served over http(s); single dark theme
+
+17. Desktop Wrapper
+- Electron app in desktop/ opens the same single-file build
+- .hugin backup association and restore, optional auto-update
