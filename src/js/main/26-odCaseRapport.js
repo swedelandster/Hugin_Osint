@@ -375,6 +375,7 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.565","date":"2026-12-07","t":"Logo forstørret: ravn-logoet vises nu i 72px højde (mod tidligere 44px), så det er tydeligt synligt i topbaren. Basis/Avanceret-knappen bliver stående under logoet."},
     {"v":"9.564","date":"2026-12-07","t":"Logo: nyt ravn-logo (cyber-hud, blå/sølv) erstatter det gamle indbyggede globus-logo i topbaren; billedet er indlejret som data-URI og vises i samme højde som før."},
     {"v":"9.563","date":"2026-12-07","t":"‘Nulstil alle presets’ rydder nu også de dork-felter, presets har fyldt (filetype/inurl/intitle m.fl.) ved additive kombinationer – manuelt indtastede søgeord og domæne bevares, så man ikke længere behøver ‘Nulstil alt’ for at starte forfra med presets."},
     {"v":"9.562","date":"2026-12-07","t":"Hurtige Værktøjer: ‘Lokale værktøjer’ er slået sammen med ‘OSINT-opslag’ til én indgang – theHarvester/exiftool/Wayback/Batch står nu side om side med IP-, CVE-, CT-, ASN- og LEI-opslagene. Ingen funktioner fjernet; dokumentationen opdateret."},
@@ -390,6 +391,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Fjernet den lille 'Anonymitet før søgning'-bjælke i dork-generatoren; den fulde anonymitetssektion nederst på siden er bevaret."}
   ],
   "en": [
+    {"v":"9.565","date":"2026-12-07","t":"Logo enlarged: the raven logo now renders at 72px tall (was 44px), making it clearly visible in the top bar. The Basic/Advanced button stays below the logo."},
     {"v":"9.564","date":"2026-12-07","t":"Logo: new raven logo (cyber HUD, blue/silver) replaces the old built-in globe logo in the top bar; the image is embedded as a data URI and shown at the same height as before."},
     {"v":"9.563","date":"2026-12-07","t":"‘Reset all presets’ now also clears the dork fields presets filled (filetype/inurl/intitle etc.) in additive combinations – manually typed keywords and domain are kept, so ‘Reset all’ is no longer needed to start over with presets."},
     {"v":"9.562","date":"2026-12-07","t":"Quick Tools: ‘Local tools’ merged into ‘OSINT lookups’ as a single entry – theHarvester/exiftool/Wayback/Batch now sit alongside the IP, CVE, CT, ASN and LEI lookups. Nothing removed; documentation updated."},
@@ -405,6 +407,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Removed the small 'Anonymity before searching' bar in the dork generator; the full anonymity section at the bottom of the page is kept."}
   ],
   "de": [
+    {"v":"9.565","date":"2026-12-07","t":"Logo vergrößert: Das Raben-Logo wird jetzt mit 72 px Höhe angezeigt (vorher 44 px) und ist in der oberen Leiste clearly sichtbar. Die Schaltfläche Basis/Erweitert bleibt unter dem Logo."},
     {"v":"9.564","date":"2026-12-07","t":"Logo: Neues Raben-Logo (Cyber-HUD, Blau/Silber) ersetzt das alte eingebaute Globus-Logo in der oberen Leiste; das Bild ist als Data-URI eingebettet und wird in gleicher Höhe wie zuvor gezeigt."},
     {"v":"9.563","date":"2026-12-07","t":"„Alle Presets zurücksetzen“ löscht jetzt auch die von Presets gefüllten Dork-Felder (filetype/inurl/intitle usw.) bei additiven Kombinationen – manuell eingegebene Suchwörter und Domain bleiben erhalten, sodass „Alles zurücksetzen“ zum Neustart mit Presets nicht mehr nötig ist."},
     {"v":"9.562","date":"2026-12-07","t":"Schnellwerkzeuge: „Lokale Werkzeuge“ mit „OSINT-Abfragen“ zu einem Eintrag zusammengeführt – theHarvester/exiftool/Wayback/Batch stehen jetzt neben den IP-, CVE-, CT-, ASN- und LEI-Abfragen. Nichts entfernt; Dokumentation aktualisiert."},
@@ -420,6 +423,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Kleine Leiste „Anonymität vor der Suche“ im Dork-Generator entfernt; der vollständige Anonymitätsbereich unten auf der Seite bleibt erhalten."}
   ],
   "es": [
+    {"v":"9.565","date":"2026-12-07","t":"Logotipo ampliado: el logo del cuervo ahora se muestra a 72 px de alto (antes 44 px), bien visible en la barra superior. El botón Básico/Avanzado permanece bajo el logotipo."},
     {"v":"9.564","date":"2026-12-07","t":"Logotipo: nuevo logo del cuervo (HUD cibernético, azul/plata) reemplaza al antiguo globo integrado en la barra superior; la imagen está incrustada como data URI y se muestra a la misma altura que antes."},
     {"v":"9.563","date":"2026-12-07","t":"«Restablecer todos los presets» ahora también borra los campos dork rellenados por presets (filetype/inurl/intitle, etc.) en combinaciones aditivas: las palabras clave y el dominio escritos manualmente se conservan, por lo que ya no hace falta «Restablecer todo» para empezar con los presets."},
     {"v":"9.562","date":"2026-12-07","t":"Herramientas rápidas: «Herramientas locales» fusionado con «Consultas OSINT» en una sola entrada: theHarvester/exiftool/Wayback/Batch ahora están junto a las consultas de IP, CVE, CT, ASN y LEI. Nada eliminado; documentación actualizada."},
@@ -435,6 +439,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Eliminada la pequeña barra «Anonimato antes de buscar» del generador de dorks; se conserva la sección completa de anonimato al final de la página."}
   ],
   "zh": [
+    {"v":"9.565","date":"2026-12-07","t":"Logo 放大：乌鸦 Logo 现在以 72px 高度显示（之前为 44px），在顶栏中清晰可见。基础/高级按钮仍位于 Logo 下方。"},
     {"v":"9.564","date":"2026-12-07","t":"Logo：新的乌鸦 Logo（赛博 HUD，蓝/银）替换了顶栏中旧的内置地球仪 Logo；图像以 data URI 形式嵌入，显示高度与之前相同。"},
     {"v":"9.563","date":"2026-12-07","t":"“重置所有预设”现在还会清除预设填充的 dork 字段（叠加组合时的 filetype/inurl/intitle 等）——手动输入的关键词和域名会保留，因此不再需要“全部重置”即可从预设重新开始。"},
     {"v":"9.562","date":"2026-12-07","t":"快速工具：“本地工具”已与“OSINT 查询”合并为一个入口——theHarvester/exiftool/Wayback/Batch 现在与 IP、CVE、CT、ASN 和 LEI 查询并列。未删除任何功能；文档已更新。"},
@@ -450,6 +455,7 @@
     {"v":"9.552","date":"2026-12-06","t":"已移除 dork 生成器中的“搜索前匿名”小栏；页面底部的完整匿名设置保留。"}
   ],
   "ru": [
+    {"v":"9.565","date":"2026-12-07","t":"Логотип увеличен: логотип ворона теперь отображается высотой 72 px (было 44 px) и хорошо виден в верхней панели. Кнопка «Базовый/Расширенный» остаётся под логотипом."},
     {"v":"9.564","date":"2026-12-07","t":"Логотип: новый логотип ворона (кибер-HUD, синий/серебро) заменяет прежний встроенный глобус в верхней панели; изображение встроено как data URI и показывается на той же высоте, что и раньше."},
     {"v":"9.563","date":"2026-12-07","t":"«Сбросить все пресеты» теперь также очищает поля dork, заполненные пресетами (filetype/inurl/intitle и т.д.) при аддитивных комбинациях — вручную введенные ключевые слова и домен сохраняются, поэтому «Сбросить всё» больше не требуется, чтобы начать с пресетов заново."},
     {"v":"9.562","date":"2026-12-07","t":"Быстрые инструменты: «Локальные инструменты» объединены с «OSINT-запросами» в одну запись — theHarvester/exiftool/Wayback/Batch теперь рядом с запросами IP, CVE, CT, ASN и LEI. Ничего не удалено; документация обновлена."},
