@@ -312,7 +312,7 @@
         })();
 
         /* ===== OPDATERINGS- & SUNDHEDSTJEK (Update-tab) ===== */
-        const HUGIN_VERSION = '9.563';
+        const HUGIN_VERSION = '9.564';
         var odBootOverlayOn = window.odBootOverlayOn || false, odBootShownAt = window.odBootShownAt || 0, odBootClosePending = window.odBootClosePending || false;
         window.odBootOverlayOn = odBootOverlayOn; window.odBootShownAt = odBootShownAt; window.odBootClosePending = odBootClosePending;
         var updT = (typeof window.updT === 'function') ? window.updT : function(key){
