@@ -375,6 +375,7 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.558","date":"2026-12-07","t":"Om-modal: modalens indholdsvindue stables nu over sidefoderen, så den gennemsigtige footer ikke længere skinner igennem ved bunden af Dokumentation."},
     {"v":"9.557","date":"2026-12-07","t":"Om-modal: fjernet dobbelte indvendige titler i Opdateringer, Systemdiagnostik, Dokumentation og Changelog – indholdet åbner nu direkte under overskriften uden et ekstra klik."},
     {"v":"9.556","date":"2026-12-07","t":"Om-modal: Systemdiagnostik åbner nu automatisk sammen med Om og kører med det samme – ét klik i stedet for to."},
     {"v":"9.555","date":"2026-12-07","t":"Desktop-opdatering: Electron-appen (≈ Hugin.html) tjekker nu selv GitHub ved start (og via Hjælp → Søg efter opdateringer). Findes der en nyere version, vises den eksisterende ‘Ny version tilgængelig’-badge og en bekræftelsesdialog; først efter ‘Opdater nu’ hentes filen og udskiftes atomisk, hvorefter appen genindlæses. Web/PWA-udgaven er upåvirket."},
@@ -383,6 +384,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Fjernet den lille 'Anonymitet før søgning'-bjælke i dork-generatoren; den fulde anonymitetssektion nederst på siden er bevaret."}
   ],
   "en": [
+    {"v":"9.558","date":"2026-12-07","t":"About modal: the modal content panel now stacks above the page footer, so the transparent footer no longer shows through at the bottom of Documentation."},
     {"v":"9.557","date":"2026-12-07","t":"About modal: removed duplicate inner titles in Updates, System diagnostics, Documentation and Changelog – content now opens directly under the heading without an extra click."},
     {"v":"9.556","date":"2026-12-07","t":"About modal: System diagnostics now opens automatically with About and runs immediately – one click instead of two."},
     {"v":"9.555","date":"2026-12-07","t":"Desktop update: the Electron app (bundled Hugin.html) now checks GitHub itself at startup (and via Help → Check for updates). If a newer version exists, the existing ‘New version available’ badge and a confirmation dialog appear; only after ‘Update now’ is the file downloaded and atomically replaced, then the app reloads. The web/PWA edition is unaffected."},
@@ -391,6 +393,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Removed the small 'Anonymity before searching' bar in the dork generator; the full anonymity section at the bottom of the page is kept."}
   ],
   "de": [
+    {"v":"9.558","date":"2026-12-07","t":"Info-Modal: Das Inhaltsfeld des Modals liegt jetzt über der Seitenfußzeile, sodass die transparente Fußzeile am unteren Ende der Dokumentation nicht mehr durchscheint."},
     {"v":"9.557","date":"2026-12-07","t":"Info-Modal: doppelte Innentitel in Aktualisierungen, Systemdiagnose, Dokumentation und Änderungsprotokoll entfernt – der Inhalt öffnet jetzt direkt unter der Überschrift ohne einen zusätzlichen Klick."},
     {"v":"9.556","date":"2026-12-07","t":"Info-Modal: Die Systemdiagnose öffnet jetzt automatisch mit Info und läuft sofort – ein Klick statt zwei."},
     {"v":"9.555","date":"2026-12-07","t":"Desktop-Update: Die Electron-App (gebündeltes Hugin.html) prüft jetzt beim Start selbst GitHub (und über Hilfe → Nach Updates suchen). Gibt es eine neuere Version, erscheinen das vorhandene Badge „Neue Version verfügbar“ und ein Bestätigungsdialog; erst nach „Jetzt aktualisieren“ wird die Datei heruntergeladen und atomar ersetzt, danach lädt die App neu. Die Web-/PWA-Version ist nicht betroffen."},
@@ -399,6 +402,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Kleine Leiste „Anonymität vor der Suche“ im Dork-Generator entfernt; der vollständige Anonymitätsbereich unten auf der Seite bleibt erhalten."}
   ],
   "es": [
+    {"v":"9.558","date":"2026-12-07","t":"Modal Acerca de: el panel de contenido ahora se apila sobre el pie de página, para que el pie transparente ya no se transparente en la parte inferior de Documentación."},
     {"v":"9.557","date":"2026-12-07","t":"Modal Acerca de: eliminados los títulos internos duplicados en Actualizaciones, Diagnóstico del sistema, Documentación y Registro de cambios; el contenido ahora se abre directamente bajo el encabezado sin un clic extra."},
     {"v":"9.556","date":"2026-12-07","t":"Modal Acerca de: el diagnóstico del sistema ahora se abre automáticamente con Acerca de y se ejecuta al instante: un clic en vez de dos."},
     {"v":"9.555","date":"2026-12-07","t":"Actualización de escritorio: la app Electron (Hugin.html empaquetado) ahora consulta GitHub al iniciar (y desde Ayuda → Buscar actualizaciones). Si hay una versión más nueva, aparecen el distintivo existente «Nueva versión disponible» y un diálogo de confirmación; solo tras «Actualizar ahora» se descarga el archivo y se reemplaza atómicamente, y la app se recarga. La edición web/PWA no se ve afectada."},
@@ -407,6 +411,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Eliminada la pequeña barra «Anonimato antes de buscar» del generador de dorks; se conserva la sección completa de anonimato al final de la página."}
   ],
   "zh": [
+    {"v":"9.558","date":"2026-12-07","t":"关于弹窗：弹窗内容面板现在叠放在页脚之上，透明页脚不再从“文档”底部透出。"},
     {"v":"9.557","date":"2026-12-07","t":"关于弹窗：移除了更新、系统诊断、文档与变更日志中重复的内部标题——内容现在直接在标题下展开，无需额外点击。"},
     {"v":"9.556","date":"2026-12-07","t":"关于弹窗：系统诊断现在会随“关于”自动展开并立即运行——一次点击即可，无需两次。"},
     {"v":"9.555","date":"2026-12-07","t":"桌面更新：Electron 应用（内置的 Hugin.html）现在会在启动时自行检查 GitHub（也可通过“帮助 → 检查更新”）。如有新版本，会显示现有的“新版本可用”徽章与确认对话框；只在点击“立即更新”后才下载文件并原子替换，随后应用重新加载。Web/PWA 版本不受影响。"},
@@ -415,6 +420,7 @@
     {"v":"9.552","date":"2026-12-06","t":"已移除 dork 生成器中的“搜索前匿名”小栏；页面底部的完整匿名设置保留。"}
   ],
   "ru": [
+    {"v":"9.558","date":"2026-12-07","t":"Модальное окно «О приложении»: панель содержимого теперь находится над подвалом страницы, поэтому прозрачный подвал больше не просвечивает внизу раздела «Документация»."},
     {"v":"9.557","date":"2026-12-07","t":"Модальное окно «О приложении»: удалены дублирующиеся внутренние заголовки в разделах «Обновления», «Системная диагностика», «Документация» и «Журнал изменений» — содержимое теперь открывается сразу под заголовком без лишнего щелчка."},
     {"v":"9.556","date":"2026-12-07","t":"Модальное окно «О приложении»: системная диагностика теперь открывается автоматически вместе с «О приложении» и сразу запускается — один щелчок вместо двух."},
     {"v":"9.555","date":"2026-12-07","t":"Обновление рабочего стола: приложение Electron (встроенный Hugin.html) теперь само проверяет GitHub при запуске (и через Справка → Проверить обновления). Если доступна новая версия, появляется существующий бейдж «Доступна новая версия» и диалог подтверждения; только после «Обновить сейчас» файл скачивается и атомарно заменяется, после чего приложение перезагружается. Веб/PWA-версия не затронута."},
