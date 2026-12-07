@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-04T13:42:49.144Z",
+  "checkedAt": "2026-12-07T14:40:35.039Z",
   "counts": {
-    "total": 793,
+    "total": 849,
     "dead": 0
   },
   "presets": [
@@ -76,6 +76,16 @@
       "state": "OK"
     },
     {
+      "value": "api-swagger-editor",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "api-openapi-ui",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
       "value": "ar-listserv",
       "engine": "Google",
       "state": "OK"
@@ -111,52 +121,22 @@
       "state": "OK"
     },
     {
-      "value": "chat-telegram",
+      "value": "arch-archiveph",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "chat-discord",
+      "value": "arch-memento",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "chat-slack",
+      "value": "ar-internetarchive-books",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "chat-teams",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "chat-reddit",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "chat-mastodon",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "chat-whatsapp",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "chat-signal",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "chat-matrix",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "chat-element",
+      "value": "ar-newspapers",
       "engine": "Google",
       "state": "OK"
     },
@@ -197,6 +177,36 @@
     },
     {
       "value": "chrono-verify",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chrono-moonphase",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chrono-shadow-analysis",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chrono-moon-illumination",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chrono-stars",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chrono-solar-eclipse",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chrono-geolocation-exif",
       "engine": "Google",
       "state": "OK"
     },
@@ -252,6 +262,16 @@
     },
     {
       "value": "concourse",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "cicd-gitlab-runner",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "cicd-codebuild",
       "engine": "Google",
       "state": "OK"
     },
@@ -371,6 +391,341 @@
       "state": "OK"
     },
     {
+      "value": "appsettings",
+      "engine": "PublicWWW",
+      "state": "OK"
+    },
+    {
+      "value": "wasabi",
+      "engine": "PublicWWW",
+      "state": "OK"
+    },
+    {
+      "value": "scaleway",
+      "engine": "PublicWWW",
+      "state": "OK"
+    },
+    {
+      "value": "linode",
+      "engine": "PublicWWW",
+      "state": "OK"
+    },
+    {
+      "value": "cloud-aliyun-oss",
+      "engine": "PublicWWW",
+      "state": "OK"
+    },
+    {
+      "value": "cloud-oracle",
+      "engine": "PublicWWW",
+      "state": "OK"
+    },
+    {
+      "value": "code-github-raw",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "code-gist",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "code-bitbucket",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "code-gitlab-snippet",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "code-env-repo",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "code-hardcoded",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "code-sourcegraph",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "code-grepapp",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "code-huggingface",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "code-publicwww",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "code-gitlab-raw",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "code-sourcehut",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "legal-cvr",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-companieshouse",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-sec",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-annual",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-patent",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-beneficial",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "opencorporates",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "opensanctions",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-gleif",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-ofac",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-eusanctions",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-interpol",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-courtlistener",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-eurlex",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-case-law",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-pacer",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-secedgar",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-bronnoysund",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-kvk",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-handelsregister",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-icij",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-openownership",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-opensecrets",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-littlesis",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-propublica",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-unicourt",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-uspto",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-courtlistener2",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-fca",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-sweden",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-finland",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-france",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "legal-spain",
+      "engine": "OpenCorporates",
+      "state": "OK"
+    },
+    {
+      "value": "seedphrase",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "walletdat",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "exchkeys",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ledgerbackup",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ethkeys",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "miningconf",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "elecwallet",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "metamask",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "crypto-etherscan",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "crypto-bscscan",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "crypto-blockchaincom",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "crypto-solscan",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "crypto-mempool",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "crypto-bitcoinabuse",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "crypto-ton",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "crypto-tron",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
       "value": "dbdump",
       "engine": "Ahmia",
       "state": "OK"
@@ -447,6 +802,16 @@
     },
     {
       "value": "dark-torch",
+      "engine": "Ahmia",
+      "state": "OK"
+    },
+    {
+      "value": "dark-dread",
+      "engine": "Ahmia",
+      "state": "OK"
+    },
+    {
+      "value": "dark-hud",
       "engine": "Ahmia",
       "state": "OK"
     },
@@ -561,6 +926,16 @@
       "state": "OK"
     },
     {
+      "value": "db-oracle-listener",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "db-wp-rest",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
       "value": "meta-pdf",
       "engine": "Google",
       "state": "OK"
@@ -587,6 +962,46 @@
     },
     {
       "value": "meta-c2pa",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "meta-tineye",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "meta-fotoforensics",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "meta-invid",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "meta-pimeyes",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "meta-jpeg-comment",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "meta-png-text",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "meta-docx-props",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "meta-pdf-attach",
       "engine": "Google",
       "state": "OK"
     },
@@ -656,6 +1071,16 @@
       "state": "OK"
     },
     {
+      "value": "dns-bgp-tools",
+      "engine": "CRT.sh",
+      "state": "OK"
+    },
+    {
+      "value": "dns-whois-rdap",
+      "engine": "CRT.sh",
+      "state": "OK"
+    },
+    {
       "value": "ecom-cust",
       "engine": "Google",
       "state": "OK"
@@ -692,6 +1117,36 @@
     },
     {
       "value": "ecom-magentoapi",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ecom-paypal",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ecom-stripe-checkout",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ecom-squareup",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ecom-woocommerce-json",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ecom-prestashop-orders",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ecom-bigcommerce",
       "engine": "Google",
       "state": "OK"
     },
@@ -751,52 +1206,162 @@
       "state": "OK"
     },
     {
-      "value": "prop-assess",
+      "value": "mail-proton",
+      "engine": "Hunter.io",
+      "state": "OK"
+    },
+    {
+      "value": "mail-disposable",
+      "engine": "Hunter.io",
+      "state": "OK"
+    },
+    {
+      "value": "edu-site",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "prop-deed",
+      "value": "edu-theses",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "prop-plan",
+      "value": "edu-lecture",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "prop-reg",
+      "value": "edu-pipermail",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "prop-sale",
+      "value": "edu-exam",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "prop-zillow",
+      "value": "edu-grant",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "prop-rightmove",
+      "value": "edu-syllabus",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "prop-idealista",
+      "value": "edu-repository",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "prop-boligsiden",
+      "value": "edu-transcripts",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "prop-finn",
+      "value": "edu-diplomas",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "edu-student-records",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "edu-conference-proceedings",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "edu-course-materials",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "edu-lecture-notes",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "edu-thesis-index",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "inf-eia",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "inf-permit",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "inf-scada",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "inf-water",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "modbus",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "s7",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "bacnet",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "inf-waterquality",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "inf-emissions",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "inf-oilgas",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "inf-mining",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "inf-seismic",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "inf-weather-stations",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "inf-river-gauges",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "inf-ocean-buoys",
       "engine": "Google",
       "state": "OK"
     },
@@ -926,6 +1491,41 @@
       "state": "OK"
     },
     {
+      "value": "sqlite",
+      "engine": "PublicWWW",
+      "state": "OK"
+    },
+    {
+      "value": "mdb",
+      "engine": "PublicWWW",
+      "state": "OK"
+    },
+    {
+      "value": "msg",
+      "engine": "PublicWWW",
+      "state": "OK"
+    },
+    {
+      "value": "olm",
+      "engine": "PublicWWW",
+      "state": "OK"
+    },
+    {
+      "value": "parquet",
+      "engine": "PublicWWW",
+      "state": "OK"
+    },
+    {
+      "value": "files-tarbak",
+      "engine": "PublicWWW",
+      "state": "OK"
+    },
+    {
+      "value": "files-gitconfig-export",
+      "engine": "PublicWWW",
+      "state": "OK"
+    },
+    {
       "value": "fin-invoice",
       "engine": "Google",
       "state": "OK"
@@ -956,38 +1556,43 @@
       "state": "OK"
     },
     {
-      "value": "ac-paper",
-      "engine": "Google Scholar",
+      "value": "fin-annualreports",
+      "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "ac-preprint",
-      "engine": "Google Scholar",
+      "value": "fin-prospectus",
+      "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "ac-dataset",
-      "engine": "Google Scholar",
+      "value": "fin-swift",
+      "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "ac-poster",
-      "engine": "Google Scholar",
+      "value": "fin-audit",
+      "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "arxiv",
-      "engine": "Google Scholar",
+      "value": "fin-balance",
+      "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "ac-semanticscholar",
-      "engine": "Google Scholar",
+      "value": "fin-audit-reports",
+      "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "ac-ssrn",
-      "engine": "Google Scholar",
+      "value": "fin-loan",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "fin-insurance",
+      "engine": "Google",
       "state": "OK"
     },
     {
@@ -1042,6 +1647,91 @@
     },
     {
       "value": "geo-wikimapia",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "geo-openstreetmap-notes",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "geo-google-mymaps",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "he-trial",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "he-dicom",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "he-protocol",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "he-animal",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "he-clinicaltrials",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "he-pubmed",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "he-fda",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "he-cdc",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "he-who",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "he-ema",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "he-dailymed",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "he-medline",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "he-ema-eudra",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "he-healthdata-gov",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "he-ecdc",
       "engine": "Google",
       "state": "OK"
     },
@@ -1226,117 +1916,92 @@
       "state": "OK"
     },
     {
-      "value": "code-github-raw",
-      "engine": "GitHub",
+      "value": "iot-chromecast",
+      "engine": "Shodan",
       "state": "OK"
     },
     {
-      "value": "code-gist",
-      "engine": "GitHub",
+      "value": "iot-tesla",
+      "engine": "Shodan",
       "state": "OK"
     },
     {
-      "value": "code-bitbucket",
-      "engine": "GitHub",
-      "state": "OK"
-    },
-    {
-      "value": "code-gitlab-snippet",
-      "engine": "GitHub",
-      "state": "OK"
-    },
-    {
-      "value": "code-env-repo",
-      "engine": "GitHub",
-      "state": "OK"
-    },
-    {
-      "value": "code-hardcoded",
-      "engine": "GitHub",
-      "state": "OK"
-    },
-    {
-      "value": "code-sourcegraph",
-      "engine": "GitHub",
-      "state": "OK"
-    },
-    {
-      "value": "code-grepapp",
-      "engine": "GitHub",
-      "state": "OK"
-    },
-    {
-      "value": "code-huggingface",
-      "engine": "GitHub",
-      "state": "OK"
-    },
-    {
-      "value": "seedphrase",
+      "value": "plate-format",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "walletdat",
+      "value": "plate-codes",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "exchkeys",
+      "value": "plate-bellingcat",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "ledgerbackup",
+      "value": "plate-eucaris",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "ethkeys",
+      "value": "plate-decoder",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "miningconf",
+      "value": "plate-diplomatic",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "elecwallet",
+      "value": "plate-gallery",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "metamask",
+      "value": "plate-dk",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "crypto-etherscan",
+      "value": "plate-uk",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "crypto-bscscan",
+      "value": "plate-us",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "crypto-blockchaincom",
+      "value": "plate-de",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "crypto-solscan",
+      "value": "plate-es",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "crypto-mempool",
+      "value": "plate-cn",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "crypto-bitcoinabuse",
+      "value": "plate-ru",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "plate-se",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "plate-nl",
       "engine": "Google",
       "state": "OK"
     },
@@ -1432,6 +2097,101 @@
     },
     {
       "value": "login-vault",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "minio",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "truenas",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "opnsense",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "fortigate",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "mikrotik",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "webmin",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "ilo",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "idrac",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "nextcloud",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "mattermost",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "rocketchat",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "zammad",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "odoo",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "prestashop",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "wazuh",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "prometheus",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "n8n",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "login-ipmi-supermicro",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "login-ssh-banner",
       "engine": "Shodan",
       "state": "OK"
     },
@@ -1731,6 +2491,86 @@
       "state": "OK"
     },
     {
+      "value": "med-iptv-playlists",
+      "engine": "Google Lens",
+      "state": "OK"
+    },
+    {
+      "value": "med-podcasts",
+      "engine": "Google Lens",
+      "state": "OK"
+    },
+    {
+      "value": "chat-telegram",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chat-discord",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chat-slack",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chat-teams",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chat-reddit",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chat-mastodon",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chat-whatsapp",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chat-signal",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chat-matrix",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chat-element",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chat-discord-servers",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chat-mumble",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chat-zulip",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "chat-guilded",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
       "value": "mil-doc",
       "engine": "Google",
       "state": "OK"
@@ -1776,122 +2616,32 @@
       "state": "OK"
     },
     {
-      "value": "inf-eia",
+      "value": "mil-uas",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "inf-permit",
+      "value": "mil-bases-overseas",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "inf-scada",
+      "value": "mil-janes",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "inf-water",
+      "value": "mil-nato-standard",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "plate-format",
+      "value": "mil-satellite-imagery",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "plate-codes",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "plate-bellingcat",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "plate-eucaris",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "plate-decoder",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "plate-diplomatic",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "plate-gallery",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "plate-dk",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "plate-uk",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "plate-us",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "plate-de",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "plate-es",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "plate-cn",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "plate-ru",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "ds-census",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "ds-budget",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "ds-tender",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "ds-stats",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "ds-datagov",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "ds-europa",
+      "value": "mil-logistics",
       "engine": "Google",
       "state": "OK"
     },
@@ -1917,6 +2667,51 @@
     },
     {
       "value": "pptconf",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "pptx",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "odt",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "epub",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "office-excel-formulas",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "office-csv-invoices",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "office-meeting-minutes",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "office-contracts",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "office-presentations",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "office-spreadsheets",
       "engine": "Google",
       "state": "OK"
     },
@@ -1957,6 +2752,26 @@
     },
     {
       "value": "paste-0x0",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "paste-privatebin",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "paste-termbin",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "paste-ideone",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "paste-tryitonline",
       "engine": "Google",
       "state": "OK"
     },
@@ -2007,6 +2822,266 @@
     },
     {
       "value": "per-truepeoplesearch",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "per-gravatar",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "per-maigret",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "per-phoneinfoga",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "per-linkedin-people",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "per-whitepages-reverse",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "per-spokeo",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "per-fastpeoplesearch",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "per-radaris",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ph-xlsx",
+      "engine": "Truecaller",
+      "state": "OK"
+    },
+    {
+      "value": "ph-sms",
+      "engine": "Truecaller",
+      "state": "OK"
+    },
+    {
+      "value": "ph-ivr",
+      "engine": "Truecaller",
+      "state": "OK"
+    },
+    {
+      "value": "ph-dir",
+      "engine": "Truecaller",
+      "state": "OK"
+    },
+    {
+      "value": "ph-fax",
+      "engine": "Truecaller",
+      "state": "OK"
+    },
+    {
+      "value": "ph-truecaller",
+      "engine": "Truecaller",
+      "state": "OK"
+    },
+    {
+      "value": "ph-numlookup",
+      "engine": "Truecaller",
+      "state": "OK"
+    },
+    {
+      "value": "ph-freecarrier",
+      "engine": "Truecaller",
+      "state": "OK"
+    },
+    {
+      "value": "ph-whatsapp-check",
+      "engine": "Truecaller",
+      "state": "OK"
+    },
+    {
+      "value": "ph-skype",
+      "engine": "Truecaller",
+      "state": "OK"
+    },
+    {
+      "value": "ph-validator",
+      "engine": "Truecaller",
+      "state": "OK"
+    },
+    {
+      "value": "ph-opencnam",
+      "engine": "Truecaller",
+      "state": "OK"
+    },
+    {
+      "value": "ph-callername",
+      "engine": "Truecaller",
+      "state": "OK"
+    },
+    {
+      "value": "ph-lookout",
+      "engine": "Truecaller",
+      "state": "OK"
+    },
+    {
+      "value": "prop-assess",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "prop-deed",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "prop-plan",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "prop-reg",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "prop-sale",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "prop-zillow",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "prop-rightmove",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "prop-idealista",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "prop-boligsiden",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "prop-finn",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "prop-uklandregistry",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "prop-redfin",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "prop-seeking-alpha",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "prop-realtor",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "prop-trulia",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ds-census",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ds-budget",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ds-tender",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ds-stats",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ds-datagov",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ds-europa",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ds-worldbank",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ds-opendata-dk",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ds-uk",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ds-fr",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ds-de",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ds-data-gov-uk",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ds-census-us",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ds-worldbank-data",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ds-owid",
       "engine": "Google",
       "state": "OK"
     },
@@ -2156,6 +3231,51 @@
       "state": "OK"
     },
     {
+      "value": "rec-fofa",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "rec-zoomeye",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "rec-greynoise",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "rec-abuseipdb",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "rec-netlas",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "rec-anyrun",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "rec-hybridanalysis",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "rec-censys-hosts",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
+      "value": "rec-shodan-ssl",
+      "engine": "Shodan",
+      "state": "OK"
+    },
+    {
       "value": "rl-member",
       "engine": "Google",
       "state": "OK"
@@ -2173,6 +3293,116 @@
     {
       "value": "rl-foundation",
       "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "rl-churchregisters",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "rl-charity",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "rl-vatican",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "rl-missionary",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "rl-synagogue",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "rl-mosque",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "rl-temple-roster",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "rl-worship-songs",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ac-paper",
+      "engine": "Google Scholar",
+      "state": "OK"
+    },
+    {
+      "value": "ac-preprint",
+      "engine": "Google Scholar",
+      "state": "OK"
+    },
+    {
+      "value": "ac-dataset",
+      "engine": "Google Scholar",
+      "state": "OK"
+    },
+    {
+      "value": "ac-poster",
+      "engine": "Google Scholar",
+      "state": "OK"
+    },
+    {
+      "value": "arxiv",
+      "engine": "Google Scholar",
+      "state": "OK"
+    },
+    {
+      "value": "ac-semanticscholar",
+      "engine": "Google Scholar",
+      "state": "OK"
+    },
+    {
+      "value": "ac-ssrn",
+      "engine": "Google Scholar",
+      "state": "OK"
+    },
+    {
+      "value": "ac-patents-scholar",
+      "engine": "Google Scholar",
+      "state": "OK"
+    },
+    {
+      "value": "ac-doi-missing",
+      "engine": "Google Scholar",
+      "state": "OK"
+    },
+    {
+      "value": "ac-openalex",
+      "engine": "Google Scholar",
+      "state": "OK"
+    },
+    {
+      "value": "ac-zenodo",
+      "engine": "Google Scholar",
+      "state": "OK"
+    },
+    {
+      "value": "ac-osf",
+      "engine": "Google Scholar",
+      "state": "OK"
+    },
+    {
+      "value": "ac-biorxiv",
+      "engine": "Google Scholar",
+      "state": "OK"
+    },
+    {
+      "value": "ac-figshare",
+      "engine": "Google Scholar",
       "state": "OK"
     },
     {
@@ -2207,6 +3437,26 @@
     },
     {
       "value": "sanc-edgar",
+      "engine": "OpenSanctions",
+      "state": "OK"
+    },
+    {
+      "value": "sanc-un-sc",
+      "engine": "OpenSanctions",
+      "state": "OK"
+    },
+    {
+      "value": "sanc-fincen",
+      "engine": "OpenSanctions",
+      "state": "OK"
+    },
+    {
+      "value": "sanc-uk-ofsi",
+      "engine": "OpenSanctions",
+      "state": "OK"
+    },
+    {
+      "value": "sanc-swiss",
       "engine": "OpenSanctions",
       "state": "OK"
     },
@@ -2386,6 +3636,81 @@
       "state": "OK"
     },
     {
+      "value": "gitcredentials",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "dockerconfig",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "pypirc",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "supabase",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "vaulttoken",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "datadog",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "vercel",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "netlify",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "sec-google-api",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "sec-aws-session",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "sec-groq",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "sec-openrouter",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "sec-replicate",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "sec-perplexity",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
+      "value": "sec-ed25519",
+      "engine": "GitHub",
+      "state": "OK"
+    },
+    {
       "value": "soc-li",
       "engine": "X (Twitter)",
       "state": "OK"
@@ -2476,37 +3801,227 @@
       "state": "OK"
     },
     {
-      "value": "he-trial",
+      "value": "nostr",
+      "engine": "X (Twitter)",
+      "state": "OK"
+    },
+    {
+      "value": "keybase",
+      "engine": "X (Twitter)",
+      "state": "OK"
+    },
+    {
+      "value": "substack",
+      "engine": "X (Twitter)",
+      "state": "OK"
+    },
+    {
+      "value": "medium",
+      "engine": "X (Twitter)",
+      "state": "OK"
+    },
+    {
+      "value": "hackernews",
+      "engine": "X (Twitter)",
+      "state": "OK"
+    },
+    {
+      "value": "stackoverflow",
+      "engine": "X (Twitter)",
+      "state": "OK"
+    },
+    {
+      "value": "soc-tumblr",
+      "engine": "X (Twitter)",
+      "state": "OK"
+    },
+    {
+      "value": "soc-flickr",
+      "engine": "X (Twitter)",
+      "state": "OK"
+    },
+    {
+      "value": "soc-strava",
+      "engine": "X (Twitter)",
+      "state": "OK"
+    },
+    {
+      "value": "soc-crunchbase",
+      "engine": "X (Twitter)",
+      "state": "OK"
+    },
+    {
+      "value": "soc-hackerone",
+      "engine": "X (Twitter)",
+      "state": "OK"
+    },
+    {
+      "value": "soc-discord-profiles",
+      "engine": "X (Twitter)",
+      "state": "OK"
+    },
+    {
+      "value": "soc-steam-profiles",
+      "engine": "X (Twitter)",
+      "state": "OK"
+    },
+    {
+      "value": "tender-ted",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "he-dicom",
+      "value": "tender-udbud",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "he-protocol",
+      "value": "tender-sam",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "he-animal",
+      "value": "tender-contract",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "he-clinicaltrials",
+      "value": "tender-rfp",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "he-pubmed",
+      "value": "tender-award",
       "engine": "Google",
       "state": "OK"
     },
     {
-      "value": "he-fda",
+      "value": "tender-contracts-finder",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "tender-bidnet",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "tender-uk",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "tender-canada",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "tender-usa-spending",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "tender-eu-opendata",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "tender-govuk-contracts",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "tender-aus-tenders",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "ais",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "shipdocs",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "flightplans",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "cargomanifest",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "livetracking",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "portdocs",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "trans-crew",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "trans-route",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "trans-flightradar",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "trans-marinetraffic",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "trans-vesselfinder",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "trans-opensky",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "trans-adsb",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "trans-shipspotting",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "trans-flightaware",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "trans-equasis",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "trans-lighthouses",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "trans-railway",
       "engine": "Google",
       "state": "OK"
     },
@@ -2591,253 +4106,13 @@
       "state": "OK"
     },
     {
-      "value": "ph-xlsx",
-      "engine": "Truecaller",
+      "value": "vuln-cve-search",
+      "engine": "Exploit-DB",
       "state": "OK"
     },
     {
-      "value": "ph-sms",
-      "engine": "Truecaller",
-      "state": "OK"
-    },
-    {
-      "value": "ph-ivr",
-      "engine": "Truecaller",
-      "state": "OK"
-    },
-    {
-      "value": "ph-dir",
-      "engine": "Truecaller",
-      "state": "OK"
-    },
-    {
-      "value": "ph-fax",
-      "engine": "Truecaller",
-      "state": "OK"
-    },
-    {
-      "value": "ph-truecaller",
-      "engine": "Truecaller",
-      "state": "OK"
-    },
-    {
-      "value": "ph-numlookup",
-      "engine": "Truecaller",
-      "state": "OK"
-    },
-    {
-      "value": "ph-freecarrier",
-      "engine": "Truecaller",
-      "state": "OK"
-    },
-    {
-      "value": "ais",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "shipdocs",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "flightplans",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "cargomanifest",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "livetracking",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "portdocs",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "trans-crew",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "trans-route",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "trans-flightradar",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "trans-marinetraffic",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "trans-vesselfinder",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "trans-opensky",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "trans-adsb",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "trans-shipspotting",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "tender-ted",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "tender-udbud",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "tender-sam",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "tender-contract",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "tender-rfp",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "tender-award",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "edu-site",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "edu-theses",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "edu-lecture",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "edu-pipermail",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "edu-exam",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "edu-grant",
-      "engine": "Google",
-      "state": "OK"
-    },
-    {
-      "value": "legal-cvr",
-      "engine": "OpenCorporates",
-      "state": "OK"
-    },
-    {
-      "value": "legal-companieshouse",
-      "engine": "OpenCorporates",
-      "state": "OK"
-    },
-    {
-      "value": "legal-sec",
-      "engine": "OpenCorporates",
-      "state": "OK"
-    },
-    {
-      "value": "legal-annual",
-      "engine": "OpenCorporates",
-      "state": "OK"
-    },
-    {
-      "value": "legal-patent",
-      "engine": "OpenCorporates",
-      "state": "OK"
-    },
-    {
-      "value": "legal-beneficial",
-      "engine": "OpenCorporates",
-      "state": "OK"
-    },
-    {
-      "value": "opencorporates",
-      "engine": "OpenCorporates",
-      "state": "OK"
-    },
-    {
-      "value": "opensanctions",
-      "engine": "OpenCorporates",
-      "state": "OK"
-    },
-    {
-      "value": "legal-gleif",
-      "engine": "OpenCorporates",
-      "state": "OK"
-    },
-    {
-      "value": "legal-ofac",
-      "engine": "OpenCorporates",
-      "state": "OK"
-    },
-    {
-      "value": "legal-eusanctions",
-      "engine": "OpenCorporates",
-      "state": "OK"
-    },
-    {
-      "value": "legal-interpol",
-      "engine": "OpenCorporates",
-      "state": "OK"
-    },
-    {
-      "value": "legal-courtlistener",
-      "engine": "OpenCorporates",
-      "state": "OK"
-    },
-    {
-      "value": "legal-eurlex",
-      "engine": "OpenCorporates",
-      "state": "OK"
-    },
-    {
-      "value": "legal-case-law",
-      "engine": "OpenCorporates",
-      "state": "OK"
-    },
-    {
-      "value": "legal-pacer",
-      "engine": "OpenCorporates",
+      "value": "vuln-nvd",
+      "engine": "Exploit-DB",
       "state": "OK"
     },
     {
@@ -2881,6 +4156,36 @@
       "state": "OK"
     },
     {
+      "value": "wc-weather",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "wc-traffic",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "wc-port",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "wc-beach",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "wc-mountain",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "wc-street",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
       "value": "wb-securedrop",
       "engine": "Google",
       "state": "OK"
@@ -2907,6 +4212,41 @@
     },
     {
       "value": "wb-openleaks",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "wb-icj",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "wb-occrp",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "wb-hushline",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "wb-bellingcat",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "wb-propublica",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "wb-accessnow",
+      "engine": "Google",
+      "state": "OK"
+    },
+    {
+      "value": "wb-cpj",
       "engine": "Google",
       "state": "OK"
     }

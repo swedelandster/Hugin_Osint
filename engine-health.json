@@ -1,0 +1,1293 @@
+{
+  "generated": "2026-12-07T14:40:31.418Z",
+  "counts": {
+    "MISSING": 13,
+    "ERROR": 9,
+    "AUTH": 46,
+    "OK": 114
+  },
+  "results": [
+    {
+      "id": "crtsh",
+      "label": "CRT.shAPI",
+      "url": "https://crt.sh/?q=example.com",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
+      "id": "emailrep",
+      "label": "EmailRep.ioURL",
+      "url": "https://emailrep.io/example.com",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
+      "id": "facebook",
+      "label": "FacebookURL",
+      "url": "https://www.facebook.com/search/top?q=example.com",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
+      "id": "fbposts",
+      "label": "Facebook · postsURL",
+      "url": "https://www.facebook.com/search/posts/?q=example.com",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
+      "id": "ghgists",
+      "label": "GitHub · gistsURL",
+      "url": "https://gist.github.com/example.com",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
+      "id": "gravatar",
+      "label": "GravatarURL",
+      "url": "https://gravatar.com/5ababd603b22780302dd8d83498e5172",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
+      "id": "ipinfo",
+      "label": "IPinfoAPI",
+      "url": "https://ipinfo.io/example.com",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
+      "id": "sctracks",
+      "label": "SoundCloud · tracksURL",
+      "url": "https://soundcloud.com/example.com/tracks",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
+      "id": "soundcloud",
+      "label": "SoundCloudURL",
+      "url": "https://soundcloud.com/example.com",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
+      "id": "truecaller",
+      "label": "TruecallerURL",
+      "url": "https://www.truecaller.com/search/dk/example.com",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
+      "id": "xuser",
+      "label": "X (Twitter)URL",
+      "url": "https://x.com/example.com",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
+      "id": "youtubeuser",
+      "label": "YouTubeURL",
+      "url": "https://www.youtube.com/@example.com",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
+      "id": "ytvideos",
+      "label": "YouTube · videosURL",
+      "url": "https://www.youtube.com/@example.com/videos",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
+      "id": "ahmiaonion",
+      "label": "Ahmia (.onion)URL",
+      "url": "http://juhanurmihxlp77nkq76byazcldy2hlmovfu2epvl5ankdibsot4csyd.onion/search/?q=example.com",
+      "state": "ERROR",
+      "status": 0,
+      "note": "fetch failed"
+    },
+    {
+      "id": "fleetmon",
+      "label": "FleetMonLINK↗",
+      "url": "https://www.fleetmon.com/vessels/",
+      "state": "ERROR",
+      "status": 0,
+      "note": "fetch failed"
+    },
+    {
+      "id": "fofa",
+      "label": "FOFAAPI",
+      "url": "https://en.fofa.info/result?qbase64=ZXhhbXBsZS5jb20%3D",
+      "state": "ERROR",
+      "status": 0,
+      "note": "This operation was aborted"
+    },
+    {
+      "id": "gdelt",
+      "label": "GDELTURL",
+      "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=example.com&mode=artlist&format=html",
+      "state": "ERROR",
+      "status": 0,
+      "note": "fetch failed"
+    },
+    {
+      "id": "rambler",
+      "label": "RamblerURL",
+      "url": "https://nova.rambler.ru/search?query=example.com",
+      "state": "ERROR",
+      "status": 0,
+      "note": "fetch failed"
+    },
+    {
+      "id": "snusbase",
+      "label": "SnusbaseURL",
+      "url": "https://www.snusbase.com/",
+      "state": "ERROR",
+      "status": 0,
+      "note": "fetch failed"
+    },
+    {
+      "id": "so360",
+      "label": "360 SearchURL",
+      "url": "https://www.so.com/s?q=example.com",
+      "state": "ERROR",
+      "status": 0,
+      "note": "fetch failed"
+    },
+    {
+      "id": "torch",
+      "label": "TorchURL",
+      "url": "http://xmh57jrknzkhv6y3ls3ubitzfqnkrwxhopf5aygthi7d6rplyvk3noyd.onion/",
+      "state": "ERROR",
+      "status": 0,
+      "note": "fetch failed"
+    },
+    {
+      "id": "yahoo",
+      "label": "YahooURL",
+      "url": "https://search.yahoo.com/search?p=example.com",
+      "state": "ERROR",
+      "status": 500
+    },
+    {
+      "id": "abuseipdb",
+      "label": "AbuseIPDBAPI",
+      "url": "https://www.abuseipdb.com/check/example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "brave",
+      "label": "BraveURL",
+      "url": "https://search.brave.com/search?q=example.com",
+      "state": "AUTH",
+      "status": 429
+    },
+    {
+      "id": "censys",
+      "label": "CensysAPI",
+      "url": "https://search.censys.io/search?resource=hosts&q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "courtlistener",
+      "label": "CourtListenerURL",
+      "url": "https://www.courtlistener.com/?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "deepseek",
+      "label": "DeepSeekLINK↗",
+      "url": "https://chat.deepseek.com/",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "dehashed",
+      "label": "DeHashedAPI",
+      "url": "https://dehashed.com/search?query=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "dnsdumpster",
+      "label": "DNSDumpsterLINK↗",
+      "url": "https://dnsdumpster.com/",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "ecosia",
+      "label": "EcosiaURL",
+      "url": "https://www.ecosia.org/search?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "epieos",
+      "label": "EpieosLINK↗",
+      "url": "https://epieos.com/",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "etherscan",
+      "label": "EtherscanURL",
+      "url": "https://etherscan.io/search?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "flightradar24",
+      "label": "Flightradar24URL",
+      "url": "https://www.flightradar24.com/data/aircraft/example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "gitlab",
+      "label": "GitLabURL",
+      "url": "https://gitlab.com/search?search=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "grepapp",
+      "label": "grep.appURL",
+      "url": "https://grep.app/search?q=example.com",
+      "state": "AUTH",
+      "status": 429
+    },
+    {
+      "id": "greynoise",
+      "label": "GreyNoiseAPI",
+      "url": "https://viz.greynoise.io/ip/example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "hibp",
+      "label": "Have I Been PwnedAPI",
+      "url": "https://haveibeenpwned.com/account/example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "igtagged",
+      "label": "Instagram · taggedURL",
+      "url": "https://www.instagram.com/example.com/tagged/",
+      "state": "AUTH",
+      "status": 429
+    },
+    {
+      "id": "instagram",
+      "label": "InstagramURL",
+      "url": "https://www.instagram.com/example.com/",
+      "state": "AUTH",
+      "status": 429
+    },
+    {
+      "id": "jetphotos",
+      "label": "JetPhotosURL",
+      "url": "https://www.jetphotos.com/registration/example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "maltiverse",
+      "label": "MaltiverseURL",
+      "url": "https://www.maltiverse.com/search?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "marinetraffic",
+      "label": "MarineTrafficLINK↗",
+      "url": "https://www.marinetraffic.com/",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "medium",
+      "label": "MediumURL",
+      "url": "https://medium.com/search?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "mojeek",
+      "label": "MojeekURL",
+      "url": "https://www.mojeek.com/search?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "namechk",
+      "label": "NamechkLINK↗",
+      "url": "https://namechk.com/",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "netlas",
+      "label": "NetlasURL",
+      "url": "https://app.netlas.io/responses/?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "onionsearchengine",
+      "label": "Onion Search EngineLINK↗",
+      "url": "https://onionsearchengine.com/",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "openalex",
+      "label": "OpenAlexURL",
+      "url": "https://openalex.org/works?search=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "opencorporates",
+      "label": "OpenCorporatesURL",
+      "url": "https://opencorporates.com/companies?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "opensecrets",
+      "label": "OpenSecretsURL",
+      "url": "https://www.opensecrets.org/search?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "perplexity",
+      "label": "PerplexityURL",
+      "url": "https://www.perplexity.ai/search?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "planespotters",
+      "label": "PlanespottersURL",
+      "url": "https://www.planespotters.net/aircraft/search?identifier=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "quora",
+      "label": "QuoraURL",
+      "url": "https://www.quora.com/search?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "reddit",
+      "label": "RedditURL",
+      "url": "https://www.reddit.com/search/?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "redditcomments",
+      "label": "Reddit · commentsURL",
+      "url": "https://www.reddit.com/user/example.com/comments/",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "redditposts",
+      "label": "Reddit · postsURL",
+      "url": "https://www.reddit.com/user/example.com/submitted/",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "reddituser",
+      "label": "RedditURL",
+      "url": "https://www.reddit.com/user/example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "securitytrails",
+      "label": "SecurityTrailsAPI",
+      "url": "https://securitytrails.com/domain/example.com/dns",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "shodan",
+      "label": "ShodanAPI",
+      "url": "https://www.shodan.io/search?query=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "substack",
+      "label": "SubstackURL",
+      "url": "https://substack.com/search?query=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "telemetr",
+      "label": "Telemetr.ioLINK↗",
+      "url": "https://telemetr.io/en/channels",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "tgstat",
+      "label": "TGStatURL",
+      "url": "https://tgstat.com/search?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "tineye",
+      "label": "TinEyeURL",
+      "url": "https://tineye.com/?url=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "usersearch",
+      "label": "UserSearchLINK↗",
+      "url": "https://usersearch.org/",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "vimeo",
+      "label": "VimeoURL",
+      "url": "https://vimeo.com/search?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "xmedia",
+      "label": "X · mediaURL",
+      "url": "https://x.com/search?q=from%3Aexample.com%20filter%3Amedia",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "xsearch",
+      "label": "X (Twitter)URL",
+      "url": "https://x.com/search?q=example.com&f=live",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "xtweets",
+      "label": "X · tweetsURL",
+      "url": "https://x.com/search?q=from%3Aexample.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "adsbexchange",
+      "label": "ADS-B ExchangeURL",
+      "url": "https://globe.adsbexchange.com/?reg=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "ahmia",
+      "label": "AhmiaURL",
+      "url": "https://ahmia.fi/search/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "aleph",
+      "label": "Aleph (OCCRP)URL",
+      "url": "https://aleph.occrp.org/search?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "anyrun",
+      "label": "ANY.RUNURL",
+      "url": "https://app.any.run/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "archivetoday",
+      "label": "archive.todayURL",
+      "url": "https://archive.ph/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "arxiv",
+      "label": "arXivURL",
+      "url": "https://arxiv.org/search/?query=example.com&searchtype=all",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "ask",
+      "label": "Google ScholarURL",
+      "url": "https://scholar.google.com/scholar?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "baidu",
+      "label": "BaiduURL",
+      "url": "https://www.baidu.com/s?wd=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "baiduimg",
+      "label": "Baidu ImagesURL",
+      "url": "https://image.baidu.com/search/index?tn=baiduimage&word=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "binaryedge",
+      "label": "BGP.he.netURL",
+      "url": "https://bgp.he.net/dns/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "bing",
+      "label": "BingURL",
+      "url": "https://www.bing.com/search?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "bingvisual",
+      "label": "Bing VisualURL",
+      "url": "https://www.bing.com/images/search?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "bluesky",
+      "label": "BlueskyURL",
+      "url": "https://bsky.app/search?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "builtwith",
+      "label": "BuiltWithURL",
+      "url": "https://builtwith.com/example.com",
+      "state": "OK",
+      "status": 202
+    },
+    {
+      "id": "commoncrawl",
+      "label": "Common CrawlURL",
+      "url": "https://index.commoncrawl.org/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "companieshouse",
+      "label": "Companies HouseURL",
+      "url": "https://find-and-update.company-information.service.gov.uk/search?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "copernicus",
+      "label": "Copernicus BrowserURL↗",
+      "url": "https://browser.dataspace.copernicus.eu/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "criminalip",
+      "label": "Criminal IPURL",
+      "url": "https://www.criminalip.io/asset/search?query=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "dnsviz",
+      "label": "DNSVizURL",
+      "url": "https://dnsviz.net/d/example.com/dnssec/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "duckduckgo",
+      "label": "DuckDuckGoURL",
+      "url": "https://duckduckgo.com/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "edgar",
+      "label": "SEC EDGARURL",
+      "url": "https://www.sec.gov/edgar/search/#/q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "equasis",
+      "label": "EquasisURL",
+      "url": "https://www.equasis.org/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "exploitdb",
+      "label": "Exploit-DBURL",
+      "url": "https://www.exploit-db.com/search?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "facecheck",
+      "label": "FaceCheck.idLINK↗",
+      "url": "https://facecheck.id/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "firms",
+      "label": "NASA FIRMSURL↗",
+      "url": "https://firms.modaps.eosdis.nasa.gov/map/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "flickr",
+      "label": "FlickrURL",
+      "url": "https://www.flickr.com/search/?text=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "flightaware",
+      "label": "FlightAwareURL",
+      "url": "https://www.flightaware.com/live/flight/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "fullhunt",
+      "label": "FullHuntURL",
+      "url": "https://fullhunt.io/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "ghrepos",
+      "label": "GitHub · reposURL",
+      "url": "https://github.com/example.com?tab=repositories",
+      "state": "OK",
+      "status": 406
+    },
+    {
+      "id": "ghunt",
+      "label": "GHuntLINK↗",
+      "url": "https://github.com/mxrch/GHunt",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "ghwbuckets",
+      "label": "GrayHatWarfareURL",
+      "url": "https://buckets.grayhatwarfare.com/buckets?query=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "github",
+      "label": "GitHubAPI",
+      "url": "https://github.com/search?q=example.com&type=code",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "githubuser",
+      "label": "GitHubURL",
+      "url": "https://github.com/example.com",
+      "state": "OK",
+      "status": 406
+    },
+    {
+      "id": "gleif",
+      "label": "GLEIFURL",
+      "url": "https://search.gleif.org/#/search/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "google",
+      "label": "GoogleURL",
+      "url": "https://www.google.com/search?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "googlelens",
+      "label": "Google LensURL",
+      "url": "https://lens.google.com/uploadbyurl?url=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "hackernews",
+      "label": "Hacker NewsURL",
+      "url": "https://hn.algolia.com/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "hiddenwiki",
+      "label": "The Hidden WikiLINK↗",
+      "url": "https://thehiddenwiki.org/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "hunter",
+      "label": "Hunter.ioAPI",
+      "url": "https://hunter.io/domain-search?domain=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "hybridanalysis",
+      "label": "Hybrid AnalysisURL",
+      "url": "https://www.hybrid-analysis.com/search?query=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "idcrawl",
+      "label": "IDCrawlURL",
+      "url": "https://www.idcrawl.com/u/example.com",
+      "state": "OK",
+      "status": 202
+    },
+    {
+      "id": "imgops",
+      "label": "ImgOpsURL",
+      "url": "https://imgops.com/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "insecam",
+      "label": "InsecamLINK↗",
+      "url": "http://www.insecam.org/en/bynew/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "intelx",
+      "label": "Intelligence XURL",
+      "url": "https://intelx.io/?s=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "kagi",
+      "label": "KagiURL",
+      "url": "https://kagi.com/search?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "karmadecay",
+      "label": "Reddit ImagesURL",
+      "url": "https://www.google.com/search?q=site:reddit.com+example.com&udm=2",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "leakcheck",
+      "label": "LeakCheckLINK↗",
+      "url": "https://leakcheck.io/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "leakix",
+      "label": "LeakIXAPI",
+      "url": "https://leakix.net/search?scope=service&q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "libraryofleaks",
+      "label": "Library of LeaksLINK↗",
+      "url": "https://search.libraryofleaks.org/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedInURL",
+      "url": "https://www.linkedin.com/search/results/all/?keywords=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "liposts",
+      "label": "LinkedIn · postsURL",
+      "url": "https://www.linkedin.com/search/results/content/?keywords=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "mailru",
+      "label": "Mail.ruURL",
+      "url": "https://go.mail.ru/search?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "malwarebazaar",
+      "label": "MalwareBazaarURL",
+      "url": "https://bazaar.abuse.ch/browse/?search=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "marginalia",
+      "label": "MarginaliaURL",
+      "url": "https://marginalia-search.com/search?query=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "mastodon",
+      "label": "MastodonURL",
+      "url": "https://mastodon.social/search?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "metager",
+      "label": "MetaGerURL",
+      "url": "https://metager.de/meta/meta.ger3?eingabe=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "mxtoolbox",
+      "label": "MXToolboxURL",
+      "url": "https://mxtoolbox.com/SuperTool.aspx?action=mx%3aexample.com&run=toolpage",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "naver",
+      "label": "NaverURL",
+      "url": "https://search.naver.com/search.naver?query=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "netcraft",
+      "label": "NetcraftURL",
+      "url": "https://sitereport.netcraft.com/?url=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "nominatim",
+      "label": "NominatimURL",
+      "url": "https://nominatim.openstreetmap.org/ui/search.html?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "offshoreleaks",
+      "label": "ICIJ Offshore LeaksURL",
+      "url": "https://offshoreleaks.icij.org/search?q=example.com",
+      "state": "OK",
+      "status": 202
+    },
+    {
+      "id": "onyphe",
+      "label": "ONYPHEURL",
+      "url": "https://search.onyphe.io/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "opensanctions",
+      "label": "OpenSanctionsURL",
+      "url": "https://www.opensanctions.org/search/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "otx",
+      "label": "AlienVault OTXURL",
+      "url": "https://otx.alienvault.com/browse/global/pulses?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "overpass",
+      "label": "Overpass TurboURL↗",
+      "url": "https://overpass-turbo.eu/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "pimeyes",
+      "label": "PimEyesLINK↗",
+      "url": "https://pimeyes.com/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "pinterest",
+      "label": "PinterestURL",
+      "url": "https://www.pinterest.com/search/pins/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "publicwww",
+      "label": "PublicWWWURL",
+      "url": "https://publicwww.com/websites/%22example.com%22/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "pubmed",
+      "label": "PubMedURL",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/?term=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "pulsedive",
+      "label": "PulseDiveURL",
+      "url": "https://pulsedive.com/search?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "quake",
+      "label": "360 QuakeURL",
+      "url": "https://quake.360.net/quake/#/search?query=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "qwant",
+      "label": "QwantURL",
+      "url": "https://www.qwant.com/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "ripestat",
+      "label": "RIPEstatURL",
+      "url": "https://stat.ripe.net/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "search4faces",
+      "label": "Search4facesLINK↗",
+      "url": "https://search4faces.com/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "searchcode",
+      "label": "SearchcodeURL",
+      "url": "https://searchcode.com/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "searxng",
+      "label": "SearXNGURL",
+      "url": "https://searx.be/search?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "semanticscholar",
+      "label": "Semantic ScholarURL",
+      "url": "https://www.semanticscholar.org/search?q=example.com",
+      "state": "OK",
+      "status": 202
+    },
+    {
+      "id": "seznam",
+      "label": "SeznamURL",
+      "url": "https://search.seznam.cz/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "shenma",
+      "label": "ShenmaURL",
+      "url": "https://m.sm.cn/s?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "socialsearcher",
+      "label": "Social SearcherURL",
+      "url": "https://www.social-searcher.com/social-listening/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "sogou",
+      "label": "SogouURL",
+      "url": "https://www.sogou.com/web?query=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "sourcegraph",
+      "label": "SourcegraphURL",
+      "url": "https://sourcegraph.com/search?q=example.com&patternType=standard",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "startpage",
+      "label": "StartpageURL",
+      "url": "https://www.startpage.com/sp/search?query=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "steam",
+      "label": "SteamURL",
+      "url": "https://steamcommunity.com/id/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "swisscows",
+      "label": "SwisscowsURL",
+      "url": "https://swisscows.com/en/web?query=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "telegram",
+      "label": "TelegramURL",
+      "url": "https://t.me/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "telegramdirectory",
+      "label": "LyzemURL",
+      "url": "https://lyzem.com/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "tgchannel",
+      "label": "Telegram · channelURL",
+      "url": "https://t.me/s/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "threatfox",
+      "label": "ThreatFoxURL",
+      "url": "https://threatfox.abuse.ch/browse/?search=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "tiktok",
+      "label": "TikTokURL",
+      "url": "https://www.tiktok.com/@example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "tor66",
+      "label": "Tor66LINK↗",
+      "url": "https://tor66.net/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "tornodes",
+      "label": "TOR Exit NodesLINK↗",
+      "url": "https://www.dan.me.uk/tornodes",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "torproject",
+      "label": "Tor BrowserLINK↗",
+      "url": "https://www.torproject.org/download/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "tumblr",
+      "label": "TumblrURL",
+      "url": "https://www.tumblr.com/search/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "twitch",
+      "label": "TwitchURL",
+      "url": "https://www.twitch.tv/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "twitchvideos",
+      "label": "Twitch · videosURL",
+      "url": "https://www.twitch.tv/example.com/videos",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "unpaywall",
+      "label": "Unpaywall (DOI)URL",
+      "url": "https://unpaywall.org/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "urlhaus",
+      "label": "URLhausURL",
+      "url": "https://urlhaus.abuse.ch/browse/?search=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "urlscan",
+      "label": "URLScan.ioAPI",
+      "url": "https://urlscan.io/search/#example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "vesselfinder",
+      "label": "VesselFinderURL",
+      "url": "https://www.vesselfinder.com/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "viewdns",
+      "label": "ViewDNS.infoLINK",
+      "url": "https://viewdns.info/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "virustotal",
+      "label": "VirusTotalAPI",
+      "url": "https://www.virustotal.com/gui/search/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "vk",
+      "label": "VKURL",
+      "url": "https://vk.com/people?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "wappalyzer",
+      "label": "WappalyzerURL",
+      "url": "https://www.wappalyzer.com/lookup/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "wayback",
+      "label": "WaybackAPI",
+      "url": "https://web.archive.org/web/*/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "whatsmyname",
+      "label": "WhatsMyNameURL",
+      "url": "https://whatsmyname.app/?q=example.com",
+      "state": "OK",
+      "status": 464
+    },
+    {
+      "id": "wigle",
+      "label": "WiGLEURL",
+      "url": "https://wigle.net/search?ssid=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "wikidata",
+      "label": "WikidataURL",
+      "url": "https://www.wikidata.org/w/index.php?search=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "wikipedia",
+      "label": "WikipediaURL",
+      "url": "https://www.wikipedia.org/w/index.php?search=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "yahoojp",
+      "label": "Yahoo JapanURL",
+      "url": "https://search.yahoo.co.jp/search?p=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "yandex",
+      "label": "YandexURL",
+      "url": "https://yandex.com/search/?text=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "yandeximg",
+      "label": "Yandex ImagesURL",
+      "url": "https://yandex.com/images/search?rpt=imageview&url=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "youcom",
+      "label": "You.comURL",
+      "url": "https://you.com/search?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "zoomeye",
+      "label": "ZoomEyeAPI",
+      "url": "https://www.zoomeye.ai/?q=example.com",
+      "state": "OK",
+      "status": 200
+    }
+  ]
+}
