@@ -375,36 +375,42 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.556","date":"2026-12-07","t":"Om-modal: Systemdiagnostik åbner nu automatisk sammen med Om og kører med det samme – ét klik i stedet for to."},
     {"v":"9.555","date":"2026-12-07","t":"Desktop-opdatering: Electron-appen (≈ Hugin.html) tjekker nu selv GitHub ved start (og via Hjælp → Søg efter opdateringer). Findes der en nyere version, vises den eksisterende ‘Ny version tilgængelig’-badge og en bekræftelsesdialog; først efter ‘Opdater nu’ hentes filen og udskiftes atomisk, hvorefter appen genindlæses. Web/PWA-udgaven er upåvirket."},
     {"v":"9.554","date":"2026-12-07","t":"Ny Basis/Avanceret-visning under logoet: Basis viser kun kerneflowet (Dork Generator + Sagsstyring) og lukker åbne blokke ved skift, mens Avanceret viser alle værktøjer. Knappen markerer aktiv tilstand tydeligt, husker valget og følger sproget. Presets har nu ‘Nulstil alle presets’, som bliver rød når et preset/filter er aktivt."},
     {"v":"9.553","date":"2026-12-06","t":"Fjernet den lille 'Anonymitet før søgning'-bjælke i dork-generatoren (den fulde anonymitetssektion nederst i fanen er bevaret). Forrige forsøg blev overskrevet af en synkronisering – nu er ændringen verificeret i den byggede fil."},
     {"v":"9.552","date":"2026-12-06","t":"Fjernet den lille 'Anonymitet før søgning'-bjælke i dork-generatoren; den fulde anonymitetssektion nederst på siden er bevaret."}
   ],
   "en": [
+    {"v":"9.556","date":"2026-12-07","t":"About modal: System diagnostics now opens automatically with About and runs immediately – one click instead of two."},
     {"v":"9.555","date":"2026-12-07","t":"Desktop update: the Electron app (bundled Hugin.html) now checks GitHub itself at startup (and via Help → Check for updates). If a newer version exists, the existing ‘New version available’ badge and a confirmation dialog appear; only after ‘Update now’ is the file downloaded and atomically replaced, then the app reloads. The web/PWA edition is unaffected."},
     {"v":"9.554","date":"2026-12-07","t":"New Basic/Advanced view under the logo: Basic shows only the core flow (Dork Generator + Case Management) and closes open sections when switching, while Advanced shows all tools. The control clearly marks the active state, remembers the choice and follows the language. Presets now has ‘Reset all presets’, which turns red when a preset/filter is active."},
     {"v":"9.553","date":"2026-12-06","t":"Removed the small 'Anonymity before searching' bar in the dork generator (the full anonymity section at the bottom of the tab is kept). The previous attempt was overwritten by a sync – the change is now verified in the built file."},
     {"v":"9.552","date":"2026-12-06","t":"Removed the small 'Anonymity before searching' bar in the dork generator; the full anonymity section at the bottom of the page is kept."}
   ],
   "de": [
+    {"v":"9.556","date":"2026-12-07","t":"Info-Modal: Die Systemdiagnose öffnet jetzt automatisch mit Info und läuft sofort – ein Klick statt zwei."},
     {"v":"9.555","date":"2026-12-07","t":"Desktop-Update: Die Electron-App (gebündeltes Hugin.html) prüft jetzt beim Start selbst GitHub (und über Hilfe → Nach Updates suchen). Gibt es eine neuere Version, erscheinen das vorhandene Badge „Neue Version verfügbar“ und ein Bestätigungsdialog; erst nach „Jetzt aktualisieren“ wird die Datei heruntergeladen und atomar ersetzt, danach lädt die App neu. Die Web-/PWA-Version ist nicht betroffen."},
     {"v":"9.554","date":"2026-12-07","t":"Neue Ansicht Basis/Erweitert unter dem Logo: Basis zeigt nur den Kernablauf (Dork-Generator + Fallverwaltung) und schließt beim Umschalten offene Blöcke, während Erweitert alle Werkzeuge zeigt. Die Steuerung markiert den aktiven Zustand klar, merkt sich die Wahl und folgt der Sprache. Presets hat jetzt „Alle Presets zurücksetzen“, rot wenn ein Preset/Filter aktiv ist."},
     {"v":"9.553","date":"2026-12-06","t":"Kleine Leiste „Anonymität vor der Suche“ im Dork-Generator entfernt (der vollständige Anonymitätsbereich unten im Tab bleibt). Der vorherige Versuch wurde von einer Synchronisierung überschrieben – die Änderung ist jetzt in der gebauten Datei verifiziert."},
     {"v":"9.552","date":"2026-12-06","t":"Kleine Leiste „Anonymität vor der Suche“ im Dork-Generator entfernt; der vollständige Anonymitätsbereich unten auf der Seite bleibt erhalten."}
   ],
   "es": [
+    {"v":"9.556","date":"2026-12-07","t":"Modal Acerca de: el diagnóstico del sistema ahora se abre automáticamente con Acerca de y se ejecuta al instante: un clic en vez de dos."},
     {"v":"9.555","date":"2026-12-07","t":"Actualización de escritorio: la app Electron (Hugin.html empaquetado) ahora consulta GitHub al iniciar (y desde Ayuda → Buscar actualizaciones). Si hay una versión más nueva, aparecen el distintivo existente «Nueva versión disponible» y un diálogo de confirmación; solo tras «Actualizar ahora» se descarga el archivo y se reemplaza atómicamente, y la app se recarga. La edición web/PWA no se ve afectada."},
     {"v":"9.554","date":"2026-12-07","t":"Nueva vista Básico/Avanzado bajo el logo: Básico muestra solo el flujo principal (Generador de dorks + Gestión de casos) y cierra los bloques abiertos al cambiar, mientras Avanzado muestra todas las herramientas. El control marca claramente el estado activo, recuerda la elección y sigue el idioma. Presets ahora tiene «Restablecer todos los presets», que se pone rojo cuando hay un preset/filtro activo."},
     {"v":"9.553","date":"2026-12-06","t":"Eliminada la pequeña barra «Anonimato antes de buscar» del generador de dorks (se conserva la sección completa de anonimato al final de la pestaña). El intento anterior fue sobrescrito por una sincronización; ahora el cambio está verificado en el archivo compilado."},
     {"v":"9.552","date":"2026-12-06","t":"Eliminada la pequeña barra «Anonimato antes de buscar» del generador de dorks; se conserva la sección completa de anonimato al final de la página."}
   ],
   "zh": [
+    {"v":"9.556","date":"2026-12-07","t":"关于弹窗：系统诊断现在会随“关于”自动展开并立即运行——一次点击即可，无需两次。"},
     {"v":"9.555","date":"2026-12-07","t":"桌面更新：Electron 应用（内置的 Hugin.html）现在会在启动时自行检查 GitHub（也可通过“帮助 → 检查更新”）。如有新版本，会显示现有的“新版本可用”徽章与确认对话框；只在点击“立即更新”后才下载文件并原子替换，随后应用重新加载。Web/PWA 版本不受影响。"},
     {"v":"9.554","date":"2026-12-07","t":"徽标下新增基础/高级视图：基础仅显示核心流程（Dork 生成器 + 案件管理），切换时会关闭已展开的区块；高级显示所有工具。控件清楚标示当前状态、记住选择并跟随语言。预设新增“重置所有预设”，当有预设/筛选激活时会变红。"},
     {"v":"9.553","date":"2026-12-06","t":"已移除 dork 生成器中的“搜索前匿名”小栏（保留标签页底部的完整匿名设置）。上次修改被同步覆盖；现在已在构建文件中验证。"},
     {"v":"9.552","date":"2026-12-06","t":"已移除 dork 生成器中的“搜索前匿名”小栏；页面底部的完整匿名设置保留。"}
   ],
   "ru": [
+    {"v":"9.556","date":"2026-12-07","t":"Модальное окно «О приложении»: системная диагностика теперь открывается автоматически вместе с «О приложении» и сразу запускается — один щелчок вместо двух."},
     {"v":"9.555","date":"2026-12-07","t":"Обновление рабочего стола: приложение Electron (встроенный Hugin.html) теперь само проверяет GitHub при запуске (и через Справка → Проверить обновления). Если доступна новая версия, появляется существующий бейдж «Доступна новая версия» и диалог подтверждения; только после «Обновить сейчас» файл скачивается и атомарно заменяется, после чего приложение перезагружается. Веб/PWA-версия не затронута."},
     {"v":"9.554","date":"2026-12-07","t":"Новый вид Базовый/Расширенный под логотипом: Базовый показывает только основной поток (Генератор dork + Управление делами) и закрывает открытые блоки при переключении, а Расширенный — все инструменты. Переключатель ясно показывает активное состояние, запоминает выбор и следует языку. В пресетах появилась кнопка «Сбросить все пресеты», она краснеет при активном пресете/фильтре."},
     {"v":"9.553","date":"2026-12-06","t":"Убрана небольшая панель «Анонимность перед поиском» в генераторе дорков (полный раздел анонимности внизу вкладки сохранён). Предыдущая попытка была перезаписана синхронизацией — теперь изменение проверено в собранном файле."},
