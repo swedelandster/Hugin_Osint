@@ -7,9 +7,9 @@ const ROOT = path.resolve(__dirname, '..');
 const ARGS = process.argv.slice(2);
 const EN = ARGS.includes('--en');
 const POS = ARGS.filter((a) => !a.startsWith('--'));
-const TXT = path.resolve(ROOT, POS[0] || 'Hugin_features.txt');
-const OUT = path.resolve(ROOT, POS[1] || (EN ? 'Hugin_features_EN_v9.523.pdf' : 'Hugin_features_v9.523.pdf'));
-const STABLE = path.join(ROOT, EN ? 'Hugin_features_EN.pdf' : 'Hugin_features.pdf');
+const TXT = path.resolve(ROOT, POS[0] || 'Hugin_features_EN.txt');
+const OUT = path.resolve(ROOT, POS[1] || 'Hugin_features_EN_v9.554.pdf');
+const STABLE = path.join(ROOT, 'Hugin_features_EN.pdf');
 const HTML = path.join(ROOT, '.features-pdf.html');
 
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
@@ -52,9 +52,9 @@ const cover = `<section class="cover">
   <div class="cover-logo">HUGIN:OSINT</div>
   <h1>${EN ? 'Complete feature list' : 'Komplet featureliste'}</h1>
   <p class="cover-sub">${EN ? 'All tabs, tools and features in Hugin OSINT' : 'Alle faner, værktøjer og funktioner i Hugin OSINT'}</p>
-  <div class="cover-meta">Version 9.523 &nbsp;·&nbsp; 2026-12-04 &nbsp;·&nbsp; ${sections.length} ${EN ? 'sections' : 'sektioner'}</div>
+  <div class="cover-meta">Version 9.554 &nbsp;·&nbsp; 2026-12-07 &nbsp;·&nbsp; ${sections.length} ${EN ? 'sections' : 'sektioner'}</div>
   <div class="cover-line"></div>
-  <p class="cover-note">${EN ? 'Single-file OSINT app · offline core · 155 engines · 581 presets · 14 AI tools' : 'Single-file OSINT-app · offline kerne · 155 motorer · 581 presets · 14 AI-værktøjer'}</p>
+  <p class="cover-note">${EN ? 'Single-file OSINT app · offline core · 182 engines · 793 presets · 14 AI tools'}</p>
 </section>`;
 
 const toc = `<section class="toc"><h2>${EN ? 'Contents' : 'Indhold'}</h2><ol start="0">${sections.map((s) => `<li><a href="#${s.id}">${esc(s.title.replace(/^\d+\.\s*/, ''))}</a></li>`).join('')}</ol></section>`;
