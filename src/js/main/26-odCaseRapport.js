@@ -375,6 +375,7 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.569","date":"2026-12-07","t":"Preset-ticker gjort roligere og bredere: ruller nu over 60 sekunder i stedet for 26 og er udvidet til 340px, så flere nye presets er synlige ad gangen."},
     {"v":"9.568","date":"2026-12-07","t":"Presets-ticker: en lille rullende liste til venstre for kategori/tælle-badgen i ‘Presets Efter Kategori’ viser nyligt tilføjede presets (data.gouv.fr, Common Crawl, Curia, Europe PMC, NVD m.fl.). ‘Nulstil alle presets’ bliver rød, mens et preset/filter er aktivt."},
     {"v":"9.567","date":"2026-12-07","t":"Presets: 23 seriøse internationale presets tilføjet (849 → 872) – data.gouv.fr, Common Crawl/Wayback CDX, Wikidata/DBpedia, Curia, Europe PMC, NVD/CISA KEV/GitHub Advisory, OFAC/EU-sanktioner og Crossref/OpenAlex."},
     {"v":"9.566","date":"2026-12-07","t":"Logo endnu større (96px): Basis/Avanceret-knappen er flyttet til et overlay-chip nede i logoets højre hjørne, så logoet fylder hele højden."},
@@ -394,6 +395,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Fjernet den lille 'Anonymitet før søgning'-bjælke i dork-generatoren; den fulde anonymitetssektion nederst på siden er bevaret."}
   ],
   "en": [
+    {"v":"9.569","date":"2026-12-07","t":"Preset ticker made calmer and wider: now scrolls over 60 seconds instead of 26 and widened to 340px, so more new presets are visible at once."},
     {"v":"9.568","date":"2026-12-07","t":"Preset ticker: a small scrolling list just left of the category/count badge in ‘Presets by Category’ shows recently added presets (data.gouv.fr, Common Crawl, Curia, Europe PMC, NVD, etc.). ‘Reset all presets’ turns red while a preset/filter is active."},
     {"v":"9.567","date":"2026-12-07","t":"Presets: 23 serious international presets added (849 → 872) – data.gouv.fr, Common Crawl/Wayback CDX, Wikidata/DBpedia, Curia, Europe PMC, NVD/CISA KEV/GitHub Advisory, OFAC/EU sanctions and Crossref/OpenAlex."},
     {"v":"9.566","date":"2026-12-07","t":"Logo even larger (96px): the Basic/Advanced button moved to an overlay chip in the logo's bottom-right corner, so the logo uses the full height."},
@@ -413,6 +415,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Removed the small 'Anonymity before searching' bar in the dork generator; the full anonymity section at the bottom of the page is kept."}
   ],
   "de": [
+    {"v":"9.569","date":"2026-12-07","t":"Preset-Ticker ruhiger und breiter gemacht: scrollt jetzt über 60 Sekunden statt 26 und auf 340 px verbreitert, sodass mehr neue Presets gleichzeitig sichtbar sind."},
     {"v":"9.568","date":"2026-12-07","t":"Preset-Ticker: Eine kleine scrollende Liste links neben der Kategorie-/Zähl-Badge bei „Presets nach Kategorie“ zeigt kürzlich ergänzte Presets (data.gouv.fr, Common Crawl, Curia, Europe PMC, NVD usw.). „Alle Presets zurücksetzen“ wird rot, solange ein Preset/Filter aktiv ist."},
     {"v":"9.567","date":"2026-12-07","t":"Presets: 23 seriöse internationale Presets ergänzt (849 → 872) – data.gouv.fr, Common Crawl/Wayback CDX, Wikidata/DBpedia, Curia, Europe PMC, NVD/CISA KEV/GitHub Advisory, OFAC/EU-Sanktionen und Crossref/OpenAlex."},
     {"v":"9.566","date":"2026-12-07","t":"Logo noch größer (96 px): Die Schaltfläche Basis/Erweitert liegt jetzt als Overlay-Chip in der unteren rechten Ecke des Logos, sodass das Logo die volle Höhe nutzt."},
@@ -432,6 +435,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Kleine Leiste „Anonymität vor der Suche“ im Dork-Generator entfernt; der vollständige Anonymitätsbereich unten auf der Seite bleibt erhalten."}
   ],
   "es": [
+    {"v":"9.569","date":"2026-12-07","t":"Ticker de presets más tranquilo y ancho: ahora se desplaza en 60 segundos en vez de 26 y se amplió a 340 px, para que se vean más presets nuevos a la vez."},
     {"v":"9.568","date":"2026-12-07","t":"Ticker de presets: una pequeña lista deslizante a la izquierda de la insignia de categoría/conteo en «Presets por categoría» muestra los presets añadidos recientemente (data.gouv.fr, Common Crawl, Curia, Europe PMC, NVD, etc.). «Restablecer todos los presets» se pone rojo mientras hay un preset/filtro activo."},
     {"v":"9.567","date":"2026-12-07","t":"Presets: 23 presets internacionales serios añadidos (849 → 872): data.gouv.fr, Common Crawl/Wayback CDX, Wikidata/DBpedia, Curia, Europe PMC, NVD/CISA KEV/GitHub Advisory, sanciones OFAC/UE y Crossref/OpenAlex."},
     {"v":"9.566","date":"2026-12-07","t":"Logotipo aún más grande (96 px): el botón Básico/Avanzado se movió a un chip superpuesto en la esquina inferior derecha del logotipo, para que el logo ocupe toda la altura."},
@@ -451,6 +455,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Eliminada la pequeña barra «Anonimato antes de buscar» del generador de dorks; se conserva la sección completa de anonimato al final de la página."}
   ],
   "zh": [
+    {"v":"9.569","date":"2026-12-07","t":"预设跑马灯更平缓、更宽：现以 60 秒周期滚动（原 26 秒），宽度扩大到 340px，可同时看到更多新预设。"},
     {"v":"9.568","date":"2026-12-07","t":"预设跑马灯：“按类别预设”中类别/计数徽章左侧的小型滚动列表会显示最近新增的预设（data.gouv.fr、Common Crawl、Curia、Europe PMC、NVD 等）。有预设/筛选处于激活状态时，“重置所有预设”会变红。"},
     {"v":"9.567","date":"2026-12-07","t":"预设：新增 23 个严肃的国际预设（849 → 872）——data.gouv.fr、Common Crawl/Wayback CDX、Wikidata/DBpedia、Curia、Europe PMC、NVD/CISA KEV/GitHub Advisory、OFAC/欧盟制裁与 Crossref/OpenAlex。"},
     {"v":"9.566","date":"2026-12-07","t":"Logo 更大（96px）：基础/高级按钮移至 Logo 右下角的叠加层，使 Logo 占满全部高度。"},
@@ -470,6 +475,7 @@
     {"v":"9.552","date":"2026-12-06","t":"已移除 dork 生成器中的“搜索前匿名”小栏；页面底部的完整匿名设置保留。"}
   ],
   "ru": [
+    {"v":"9.569","date":"2026-12-07","t":"Лента пресетов стала спокойнее и шире: теперь прокручивается за 60 секунд вместо 26 и расширена до 340 px, чтобы было видно больше новых пресетов одновременно."},
     {"v":"9.568","date":"2026-12-07","t":"Лента пресетов: небольшой прокручивающийся список слева от бейджа категорий/количества в разделе «Пресеты по категориям» показывает недавно добавленные пресеты (data.gouv.fr, Common Crawl, Curia, Europe PMC, NVD и др.). Кнопка «Сбросить все пресеты» краснеет, пока активен пресет/фильтр."},
     {"v":"9.567","date":"2026-12-07","t":"Пресеты: добавлено 23 серьёзных международных пресета (849 → 872) — data.gouv.fr, Common Crawl/Wayback CDX, Wikidata/DBpedia, Curia, Europe PMC, NVD/CISA KEV/GitHub Advisory, санкции OFAC/ЕС и Crossref/OpenAlex."},
     {"v":"9.566","date":"2026-12-07","t":"Логотип ещё крупнее (96 px): кнопка «Базовый/Расширенный» перенесена в накладной чип в правом нижнем углу логотипа, чтобы логотип занимал всю высоту."},
