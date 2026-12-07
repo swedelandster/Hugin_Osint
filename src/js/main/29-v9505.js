@@ -498,6 +498,50 @@
                         try { JSON.parse(odLsGet('od-net-history') || '[]').forEach(function (d) { if (String(d).toLowerCase().indexOf(q) >= 0) res.push({ type: 'network', title: String(d) }); }); } catch (e) { }
                         return { results: res.slice(0, 40) };
                     }
+                    case 'web_search': {
+                        var query = String(a.query || '').trim();
+                        if (!query) return { results: [], note: 'empty query' };
+                        var sources = Array.isArray(a.sources) && a.sources.length ? a.sources : ['brave', 'tavily', 'exa'];
+                        var useP = !!(el('ai-proxy') && el('ai-proxy').checked);
+                        var out = { results: [] };
+                        async function callBrave(q) {
+                            var k = String((el('api-key-brave') || {}).value || '').trim();
+                            if (!k) return null;
+                            var r = await fetch(proxyURL('https://api.search.brave.com/res/v1/web/search?q=' + encodeURIComponent(q), useP), { headers: { 'Accept': 'application/json', 'X-Subscription-Token': k } });
+                            if (!r.ok) throw new Error('Brave HTTP ' + r.status);
+                            var d = await r.json();
+                            return ((d.web && d.web.results) || []).map(function (w) { return { source: 'brave', title: w.title || '', snippet: String(w.description || '').slice(0, 400), url: w.url || '' }; });
+                        }
+                        async function callTavily(q) {
+                            var k = String((el('api-key-tavily') || {}).value || '').trim();
+                            if (!k) return null;
+                            var r = await fetch(proxyURL('https://api.tavily.com/search', useP), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k }, body: JSON.stringify({ query: q, max_results: 10, include_answer: true }) });
+                            if (!r.ok) throw new Error('Tavily HTTP ' + r.status);
+                            var d = await r.json();
+                            var arr = [];
+                            if (d.answer) arr.push({ source: 'tavily', title: 'answer', snippet: String(d.answer).slice(0, 600), url: '' });
+                            (d.results || []).forEach(function (it) { arr.push({ source: 'tavily', title: it.title || '', snippet: String(it.content || '').slice(0, 400), url: it.url || '' }); });
+                            return arr;
+                        }
+                        async function callExa(q) {
+                            var k = String((el('api-key-exa') || {}).value || '').trim();
+                            if (!k) return null;
+                            var r = await fetch(proxyURL('https://api.exa.ai/search', useP), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': k }, body: JSON.stringify({ query: q, numResults: 10, contents: { text: { maxCharacters: 1200 } } }) });
+                            if (!r.ok) throw new Error('Exa HTTP ' + r.status);
+                            var d = await r.json();
+                            return (d.results || []).map(function (it) { return { source: 'exa', title: it.title || '', snippet: String(it.text || it.summary || '').slice(0, 400), url: it.url || '' }; });
+                        }
+                        var fns = { brave: callBrave, tavily: callTavily, exa: callExa };
+                        var errors = [];
+                        var settled = await Promise.allSettled(sources.filter(function (x) { return fns[x]; }).map(function (x) { return fns[x](query); }));
+                        settled.forEach(function (r, i) {
+                            if (r.status === 'fulfilled') { if (r.value) out.results = out.results.concat(r.value); }
+                            else errors.push(sources[i] + ': ' + (r.reason && r.reason.message ? r.reason.message : r.reason));
+                        });
+                        if (errors.length) out.errors = errors;
+                        if (!out.results.length && !errors.length) out.note = 'No API key configured for Brave/Tavily/Exa — add one under API & Proxy.';
+                        return out;
+                    }
                     default: throw new Error('unknown tool: ' + name);
                 }
             }
@@ -516,6 +560,7 @@
                 { type: 'function', function: { name: 'engine_urls', description: 'Build engine search URLs for a query without opening them.', parameters: { type: 'object', properties: { query: { type: 'string' }, engines: { type: 'array', items: { type: 'string' } } }, required: ['query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'open_engine', description: 'Open an engine search in a new tab.', parameters: { type: 'object', properties: { engine: { type: 'string' }, query: { type: 'string' } }, required: ['engine', 'query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'fetch_url', description: 'Fetch a public web page and return its title, meta description and visible text (max 20k chars). CORS may require the CORS proxy option.', parameters: { type: 'object', properties: { url: { type: 'string' }, max_chars: { type: 'number' } }, required: ['url'], additionalProperties: false } } },
+                { type: 'function', function: { name: 'web_search', description: 'Search the web via Brave/Tavily/Exa APIs (only sources with an API key configured under API & Proxy are used) and return titles/snippets/URLs.', parameters: { type: 'object', properties: { query: { type: 'string' }, sources: { type: 'array', items: { type: 'string', enum: ['brave', 'tavily', 'exa'] } } }, required: ['query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'global_search', description: 'Search stored cases, dork history and network history.', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'], additionalProperties: false } } }
             ];
             var TX = {

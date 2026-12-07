@@ -288,6 +288,27 @@
                                 rawApiItems.push({ html: `<div class="api-item"><a href="${odSafeHref(w.url)}" target="_blank" rel="noopener noreferrer">${esc(w.title)}</a><p>${esc((w.description || '').slice(0, 160))}</p></div>`, searchableText: `${w.title} ${w.description || ''}` });
                             });
                         }
+                    } else if (provider === 'tavily') {
+                        const tk = document.getElementById('api-key-tavily').value.trim();
+                        if (!tk) { showApiNotice(dict["msg-no-tavily"] || "Mangler Tavily API-nøgle"); break; }
+                        const res = await odFetch(wrapUrl('https://api.tavily.com/search'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk }, body: JSON.stringify({ query: query, max_results: 10, include_answer: true }) });
+                        if (!res.ok) { pushApiError(provider, res.status); continue; } {
+                            const data = await res.json();
+                            if (data.answer) rawApiItems.push({ html: `<div class="api-item"><p><strong>[Tavily]</strong> ${esc(String(data.answer).slice(0, 600))}</p></div>`, searchableText: String(data.answer).slice(0, 600) });
+                            (data.results || []).forEach(it => {
+                                rawApiItems.push({ html: `<div class="api-item"><a href="${odSafeHref(it.url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a><p>${esc((it.content || '').slice(0, 220))}</p></div>`, searchableText: `${it.title} ${it.content || ''}` });
+                            });
+                        }
+                    } else if (provider === 'exa') {
+                        const xk = document.getElementById('api-key-exa').value.trim();
+                        if (!xk) { showApiNotice(dict["msg-no-exa"] || "Mangler Exa API-nøgle"); break; }
+                        const res = await odFetch(wrapUrl('https://api.exa.ai/search'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': xk }, body: JSON.stringify({ query: query, numResults: 10, contents: { text: { maxCharacters: 1200 } } }) });
+                        if (!res.ok) { pushApiError(provider, res.status); continue; } {
+                            const data = await res.json();
+                            (data.results || []).forEach(it => {
+                                rawApiItems.push({ html: `<div class="api-item"><a href="${odSafeHref(it.url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a><p>${esc(String(it.text || it.summary || '').slice(0, 220))}</p></div>`, searchableText: `${it.title} ${it.text || it.summary || ''}` });
+                            });
+                        }
                     } else if (provider === 'hunter') {
                         const hk = document.getElementById('api-key-hunter').value.trim();
                         if (!hk) { showApiNotice(dict["msg-no-hunter"] || "Mangler Hunter.io API-nøgle"); break; }

@@ -375,6 +375,7 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = {
   "da": [
+    {"v":"9.560","date":"2026-12-07","t":"API-søgemaskiner: Tavily og Exa tilføjet som ægte API-kilder (nøglefelter i API & Proxy + provider i live-søgning), plus nyt AI-agentværktøj web_search, der bruger Brave/Tavily/Exa efter dine egne nøgler og udelader kilder uden nøgle."},
     {"v":"9.559","date":"2026-12-07","t":"Presets: 56 nye presets tilføjet til de mindste kategorier (793 → 849) – bl.a. flere .gov-kilder (Census, USAspending, HealthData), flere lande i nummerplader/udbud og flere login-/IoT-overflader."},
     {"v":"9.558","date":"2026-12-07","t":"Om-modal: modalens indholdsvindue stables nu over sidefoderen, så den gennemsigtige footer ikke længere skinner igennem ved bunden af Dokumentation."},
     {"v":"9.557","date":"2026-12-07","t":"Om-modal: fjernet dobbelte indvendige titler i Opdateringer, Systemdiagnostik, Dokumentation og Changelog – indholdet åbner nu direkte under overskriften uden et ekstra klik."},
@@ -385,6 +386,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Fjernet den lille 'Anonymitet før søgning'-bjælke i dork-generatoren; den fulde anonymitetssektion nederst på siden er bevaret."}
   ],
   "en": [
+    {"v":"9.560","date":"2026-12-07","t":"API search engines: Tavily and Exa added as real API sources (key fields under API & Proxy + provider in live search), plus a new AI-agent web_search tool that uses Brave/Tavily/Exa with your own keys and skips keyless sources."},
     {"v":"9.559","date":"2026-12-07","t":"Presets: 56 new presets added to the smallest categories (793 → 849) – including more .gov sources (Census, USAspending, HealthData), more countries in plates/tenders and more login/IoT surfaces."},
     {"v":"9.558","date":"2026-12-07","t":"About modal: the modal content panel now stacks above the page footer, so the transparent footer no longer shows through at the bottom of Documentation."},
     {"v":"9.557","date":"2026-12-07","t":"About modal: removed duplicate inner titles in Updates, System diagnostics, Documentation and Changelog – content now opens directly under the heading without an extra click."},
@@ -395,6 +397,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Removed the small 'Anonymity before searching' bar in the dork generator; the full anonymity section at the bottom of the page is kept."}
   ],
   "de": [
+    {"v":"9.560","date":"2026-12-07","t":"API-Suchmaschinen: Tavily und Exa als echte API-Quellen ergänzt (Schlüsselfelder unter API & Proxy + Provider in der Live-Suche), plus neues KI-Agent-Werkzeug web_search, das Brave/Tavily/Exa mit deinen eigenen Schlüsseln nutzt und Quellen ohne Schlüssel auslässt."},
     {"v":"9.559","date":"2026-12-07","t":"Presets: 56 neue Presets zu den kleinsten Kategorien ergänzt (793 → 849) – u. a. weitere .gov-Quellen (Census, USAspending, HealthData), weitere Länder bei Kennzeichen/Ausschreibungen und neue Login-/IoT-Oberflächen."},
     {"v":"9.558","date":"2026-12-07","t":"Info-Modal: Das Inhaltsfeld des Modals liegt jetzt über der Seitenfußzeile, sodass die transparente Fußzeile am unteren Ende der Dokumentation nicht mehr durchscheint."},
     {"v":"9.557","date":"2026-12-07","t":"Info-Modal: doppelte Innentitel in Aktualisierungen, Systemdiagnose, Dokumentation und Änderungsprotokoll entfernt – der Inhalt öffnet jetzt direkt unter der Überschrift ohne einen zusätzlichen Klick."},
@@ -405,6 +408,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Kleine Leiste „Anonymität vor der Suche“ im Dork-Generator entfernt; der vollständige Anonymitätsbereich unten auf der Seite bleibt erhalten."}
   ],
   "es": [
+    {"v":"9.560","date":"2026-12-07","t":"Motores de búsqueda API: Tavily y Exa añadidos como fuentes API reales (campos de clave en API y proxy + proveedor en la búsqueda en vivo), más una nueva herramienta web_search del agente que usa Brave/Tavily/Exa con tus claves y omite fuentes sin clave."},
     {"v":"9.559","date":"2026-12-07","t":"Presets: 56 nuevos presets añadidos a las categorías más pequeñas (793 → 849), incluidas más fuentes .gov (Census, USAspending, HealthData), más países en matrículas/licitaciones y nuevas superficies de acceso/IoT."},
     {"v":"9.558","date":"2026-12-07","t":"Modal Acerca de: el panel de contenido ahora se apila sobre el pie de página, para que el pie transparente ya no se transparente en la parte inferior de Documentación."},
     {"v":"9.557","date":"2026-12-07","t":"Modal Acerca de: eliminados los títulos internos duplicados en Actualizaciones, Diagnóstico del sistema, Documentación y Registro de cambios; el contenido ahora se abre directamente bajo el encabezado sin un clic extra."},
@@ -415,6 +419,7 @@
     {"v":"9.552","date":"2026-12-06","t":"Eliminada la pequeña barra «Anonimato antes de buscar» del generador de dorks; se conserva la sección completa de anonimato al final de la página."}
   ],
   "zh": [
+    {"v":"9.560","date":"2026-12-07","t":"API 搜索引擎：新增 Tavily 与 Exa 为真实 API 来源（API 与代理中的密钥字段 + 实时搜索提供方），并新增 AI 智能体工具 web_search，使用你自己的 Brave/Tavily/Exa 密钥并跳过无密钥的来源。"},
     {"v":"9.559","date":"2026-12-07","t":"预设：向最小的类别新增 56 个预设（793 → 849）——包括更多 .gov 来源（人口普查、USAspending、HealthData）、车牌/招标的更多国家以及新的登录/IoT 界面。"},
     {"v":"9.558","date":"2026-12-07","t":"关于弹窗：弹窗内容面板现在叠放在页脚之上，透明页脚不再从“文档”底部透出。"},
     {"v":"9.557","date":"2026-12-07","t":"关于弹窗：移除了更新、系统诊断、文档与变更日志中重复的内部标题——内容现在直接在标题下展开，无需额外点击。"},
@@ -425,6 +430,7 @@
     {"v":"9.552","date":"2026-12-06","t":"已移除 dork 生成器中的“搜索前匿名”小栏；页面底部的完整匿名设置保留。"}
   ],
   "ru": [
+    {"v":"9.560","date":"2026-12-07","t":"API-поисковики: Tavily и Exa добавлены как настоящие API-источники (поля ключей в API и прокси + провайдер в живом поиске), а также новый инструмент ИИ-агента web_search, который использует Brave/Tavily/Exa с вашими ключами и пропускает источники без ключей."},
     {"v":"9.559","date":"2026-12-07","t":"Пресеты: 56 новых пресетов добавлено в самые маленькие категории (793 → 849) — включая больше источников .gov (Census, USAspending, HealthData), больше стран в номерах/тендерах и новые поверхности входа/IoT."},
     {"v":"9.558","date":"2026-12-07","t":"Модальное окно «О приложении»: панель содержимого теперь находится над подвалом страницы, поэтому прозрачный подвал больше не просвечивает внизу раздела «Документация»."},
     {"v":"9.557","date":"2026-12-07","t":"Модальное окно «О приложении»: удалены дублирующиеся внутренние заголовки в разделах «Обновления», «Системная диагностика», «Документация» и «Журнал изменений» — содержимое теперь открывается сразу под заголовком без лишнего щелчка."},
