@@ -254,6 +254,11 @@
                 var empty = document.getElementById('od-pf-empty'); if (empty) { empty.hidden = true; empty.textContent = ''; }
                 var recent = document.getElementById('od-pf-recent'); if (recent) recent.innerHTML = '';
                 var meta = document.getElementById('od-preset-meta'); if (meta) meta.innerHTML = '';
+                /* Clear the dork fields the presets filled (additive chains), keep free-typed text/keywords. */
+                ['dork-filetype','dork-inurl','dork-intitle','dork-intext','dork-inanchor','dork-numrange','dork-after','dork-before','dork-allintitle','dork-allinurl','dork-allintext','dork-exclude-intitle','dork-exclude-intext','dork-exclude-filetype','dork-exclude-words','dork-imgsize'].forEach(function(id){
+                    var el=document.getElementById(id); if(el) el.value='';
+                });
+                var lic=document.getElementById('dork-license'); if(lic) lic.selectedIndex=0;
                 if (typeof odPresetMetaUpdate === 'function') odPresetMetaUpdate();
                 if (typeof updateDork === 'function') updateDork();
                 // refresh preset finder internal state if present
