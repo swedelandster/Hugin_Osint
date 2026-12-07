@@ -18,7 +18,9 @@ const VIEWS = [
   { name:'case', tab:null, selector:'li[data-case-tab]' },
   { name:'graph', tab:null, selector:'li[data-er-i18n="tab"]' },
   { name:'ai', tab:'tab-ai' },
-  { name:'dashboard', tab:'tab-dash' }
+  { name:'dashboard', tab:'tab-dash' },
+  { name:'generator-mobile', tab:'tab-gen', mobile:true },
+  { name:'case-mobile', tab:null, selector:'li[data-case-tab]', mobile:true }
 ];
 
 (async () => {
@@ -31,6 +33,7 @@ const VIEWS = [
   try { browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] }); }
   catch (e) { console.log('visual test skipped (chromium unavailable)'); return; }
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC', reducedMotion: 'reduce' });
+  const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC', reducedMotion: 'reduce', isMobile: true, hasTouch: true });
   await ctx.addInitScript(({ c, g }) => {
     try {
       localStorage.setItem('dork_engine_lang', 'en');
@@ -54,11 +57,24 @@ const VIEWS = [
   });
   await page.waitForTimeout(700);
   let failed = 0, created = 0;
+  const mobilePage = await mobileCtx.newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  await mobilePage.goto('file://' + FILE);
+  await mobilePage.waitForTimeout(2800);
+  await mobilePage.addStyleTag({ content: '#od-bootscreen{display:none!important} *{animation:none!important;transition:none!important;caret-color:transparent!important} .cy-clock{visibility:hidden!important}' });
+  await mobilePage.evaluate(() => {
+    var boot = document.getElementById('od-bootscreen'); if (boot) boot.remove();
+    try { var ls = document.getElementById('languageSelect'); ls.value = 'en'; skiftSprog('en', true); } catch (e) { }
+    document.querySelectorAll('details.card').forEach(function (d) { d.open = false; });
+    if (document.activeElement) document.activeElement.blur();
+  });
+  await mobilePage.waitForTimeout(700);
   for (const v of VIEWS) {
-    if (v.tab) await page.evaluate((t) => { var li = document.querySelector('li[data-key="' + t + '"]'); if (li) li.click(); }, v.tab);
-    else if (v.selector) await page.evaluate((s) => { var el = document.querySelector(s); if (el) el.click(); }, v.selector);
-    await page.waitForTimeout(v.name === 'dashboard' ? 1800 : 700);
-    const shot = await page.screenshot({ animations: 'disabled', caret: 'hide' });
+    const pg = v.mobile ? mobilePage : page;
+    if (v.tab) await pg.evaluate((t) => { var li = document.querySelector('li[data-key="' + t + '"]'); if (li) li.click(); }, v.tab);
+    else if (v.selector) await pg.evaluate((s) => { var el = document.querySelector(s); if (el) el.click(); }, v.selector);
+    await pg.waitForTimeout(v.name === 'dashboard' ? 1800 : 700);
+    const shot = await pg.screenshot({ animations: 'disabled', caret: 'hide' });
     const file = path.join(DIR, v.name + '.png');
     if (UPDATE || !fs.existsSync(file)) {
       fs.writeFileSync(file, shot);

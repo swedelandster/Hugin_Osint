@@ -53,12 +53,20 @@
             if (window.L) return Promise.resolve();
             if (geoLeafletLoading) return geoLeafletLoading;
             geoLeafletLoading = new Promise((resolve, reject) => {
-                if (!document.getElementById('leaflet-css')) {
-                    const css = document.createElement('link'); css.id='leaflet-css'; css.rel='stylesheet';
-                    css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+                /* Bundled Leaflet (text/plain vendor blocks) – no CDN, executed on first map use. */
+                const cssEl = document.getElementById('od-vendor-leaflet-css');
+                if (cssEl && !document.getElementById('leaflet-css')) {
+                    const st = document.createElement('style'); st.id='leaflet-css'; st.textContent = cssEl.textContent;
+                    document.head.appendChild(st);
                 }
-                const script = document.createElement('script'); script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-                script.onload=resolve; script.onerror=()=>reject(new Error('Could not load map library')); document.head.appendChild(script);
+                const jsEl = document.getElementById('od-vendor-leaflet');
+                if (jsEl) {
+                    try { const sc = document.createElement('script'); sc.textContent = jsEl.textContent; document.head.appendChild(sc); sc.remove(); }
+                    catch (e) { reject(new Error('Could not load map library')); return; }
+                    if (window.L) resolve(); else reject(new Error('Could not load map library'));
+                } else {
+                    reject(new Error('Could not load map library'));
+                }
             });
             return geoLeafletLoading;
         }

@@ -661,7 +661,8 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
   var cache = {};
   var MAP = {
     chart: ['od-vendor-chart'],
-    cy: ['od-vendor-layout', 'od-vendor-cose', 'od-vendor-cyto', 'od-vendor-fcose']
+    cy: ['od-vendor-layout', 'od-vendor-cose', 'od-vendor-cyto', 'od-vendor-fcose'],
+    leaflet: ['od-vendor-leaflet-css', 'od-vendor-leaflet']
   };
   function runOne(id) {
     var el = document.getElementById(id); if (!el) return;
@@ -682,6 +683,8 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
     if (e.target.closest('li[data-er-i18n="tab"]')) {
       if (window.odLoadVendor) window.odLoadVendor('cy').then(function () { setTimeout(function () { try { if (window.huginERRender) huginERRender(); } catch (err) { } }, 60); });
     }
+    var dashLi = e.target.closest('li[data-key="tab-dash"]');
+    if (dashLi && window.odLoadVendor) window.odLoadVendor('chart');
   });
 })();
 /* v9.523: chronolocation – solar position/shadow, tide, distance & bearing. */

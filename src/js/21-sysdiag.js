@@ -136,6 +136,7 @@
     add(rows,'deps',T('diag-check-ext'),ext.length?'fail':'ok',ext.length?T('diag-ext-bad')+top(ext,8):T('diag-ok'));
     var libs=[];
     if(typeof window.Chart==='undefined'&&!document.getElementById('od-vendor-chart'))libs.push('Chart.js');
+    if(!document.getElementById('od-vendor-leaflet'))libs.push('Leaflet.js');
     if(typeof window.cytoscape==='undefined'&&!document.getElementById('od-vendor-cyto'))libs.push('Cytoscape.js');
     if(typeof window.layoutBase==='undefined'&&!document.getElementById('od-vendor-layout'))libs.push('layout-base');
     if(typeof window.coseBase==='undefined'&&!document.getElementById('od-vendor-cose'))libs.push('cose-base');

@@ -54,6 +54,24 @@
   ]
  },
  {
+  "slot": 101,
+  "type": "script",
+  "open": "<script type=\"text/plain\" id=\"od-vendor-leaflet\">",
+  "close": "</script>",
+  "files": [
+   "vendor/leaflet.js"
+  ]
+ },
+ {
+  "slot": 102,
+  "type": "style",
+  "open": "<style id=\"od-vendor-leaflet-css\">",
+  "close": "</style>",
+  "files": [
+   "vendor/leaflet.css"
+  ]
+ },
+ {
   "slot": 6,
   "type": "style",
   "open": "<style>",
@@ -334,6 +352,15 @@
   "close": "</script>",
   "files": [
    "js/21-sysdiag.js"
+  ]
+ },
+ {
+  "slot": 34,
+  "type": "script",
+  "open": "<script id=\"hugin-dataset-search\">",
+  "close": "</script>",
+  "files": [
+   "js/22-dataset-search.js"
   ]
  }
 ]
