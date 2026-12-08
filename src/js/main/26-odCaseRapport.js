@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.593","date":"2026-12-08","t":"Case management: Compare cases opens a read-only diff of two cases (findings, notes, links, custody and snapshots) with added/removed/shared counts, and Print report opens the existing case report in a clean print window."},
     {"v":"9.592","date":"2026-12-08","t":"Case management: the case list header wraps instead of covering the search field, the Priority dropdown shows the same priority colours as the case cards (green normal, red high, pulsing red urgent), and the footer credit line was removed."},
     {"v":"9.591","date":"2026-12-08","t":"Case management: case cards are colour-coded by priority – low is neutral, normal green, high red and critical/urgent pulsing red (animation disabled with reduced motion)."},
     {"v":"9.590","date":"2026-12-08","t":"Case management: undo and redo for case changes, with ↶/↷ buttons in the case list and Ctrl+Z / Ctrl+Shift+Z shortcuts. Up to 50 steps are kept in memory; stored case data is unchanged."},

@@ -59,3 +59,10 @@ html[data-ui-mode="advanced"] #od-basic-banner, body[data-ui-mode="advanced"] #o
 #case-tab .hc-list-head{flex-wrap:wrap!important}
 #case-tab .hc-list-head h3{flex:1 1 100%!important;overflow:visible!important;white-space:normal!important}
 #case-tab .hc-list-head .btn{margin-top:2px}
+/* v9.593: case diff */
+.hc-diff-out{display:flex;flex-direction:column;gap:3px;max-height:52vh;overflow:auto;margin-top:10px;font:12px/1.45 ui-monospace,Consolas,monospace}
+.hc-diff-sum{font:600 11.5px/1.4 'Segoe UI',sans-serif;color:var(--text-muted);margin-bottom:4px}
+.hc-diff-row{padding:4px 7px;border-radius:5px;background:rgba(127,127,127,.05);overflow-wrap:anywhere}
+.hc-diff-row.add{background:rgba(34,197,94,.1);color:#86efac}
+.hc-diff-row.del{background:rgba(239,68,68,.1);color:#fca5a5}
+.hc-diff-row b{display:inline-block;width:12px}

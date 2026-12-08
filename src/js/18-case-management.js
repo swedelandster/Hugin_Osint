@@ -530,6 +530,54 @@ const I18N_EXT = {"findingType":{"da":"Type","en":"Type","de":"Typ","es":"Tipo",
       +'<div class="warn">'+esc(t('sigOk'))+': SHA-256-værdierne ovenfor er beregnet på det gemte indhold. Verificér dem mod '.replace('{v}','')+'Hugin → '+esc(t('secIntegrity'))+' → '+esc(t('btnVerifyChain'))+'.</div>'
       +'</body></html>';
   }
+  /* v9.593: read-only diff between two cases or two snapshots. */
+  function caseEntries(c){
+    var out=[];
+    (c.findings||[]).forEach(function(f){ out.push('Finding: '+(f.title||f.value||'')+' | '+(f.source||f.url||'')); });
+    (c.notes||[]).forEach(function(n){ out.push('Note: '+(n.text||'')); });
+    (c.links||[]).forEach(function(l){ out.push('Link: '+(l.title||'')+' '+(l.url||'')); });
+    (c.custody||[]).forEach(function(e){ out.push('Custody #'+e.seq+': '+(e.action||'')+' '+(e.detail||'')); });
+    (c.snapshots||[]).forEach(function(s){ out.push('Snapshot: '+(s.sha256||s.id||'')); });
+    return out;
+  }
+  function diffLines(a,b){
+    var left={}, adds=[], dels=[];
+    a.forEach(function(x){ left[x]=(left[x]||0)+1; });
+    b.forEach(function(x){ if(left[x]) left[x]--; else adds.push({k:'add',t:x}); });
+    a.forEach(function(x){ if(left[x]){ left[x]--; dels.push({k:'del',t:x}); } });
+    return {rows:adds.concat(dels), same:a.length-dels.length};
+  }
+  function diffModal(){
+    var over=document.getElementById('hc-diff-overlay');
+    if(over){ over.remove(); return; }
+    over=document.createElement('div'); over.id='hc-diff-overlay'; over.className='er-del-overlay open';
+    over.addEventListener('click',function(e){ if(e.target===over) over.remove(); });
+    var cases=state.cases;
+    var opts=cases.map(function(c){ return '<option value="'+esc(c.id)+'">'+esc(caseTitle(c))+'</option>'; }).join('');
+    over.innerHTML='<div class="er-del-box"><h3>Compare cases</h3><p>Read-only diff of findings, notes, links, custody and snapshots.</p>'
+      +'<div class="od-ct-row"><label>A <select id="hc-diff-a">'+opts+'</select></label><label>B <select id="hc-diff-b">'+opts+'</select></label><button type="button" class="btn btn-primary btn-sm" id="hc-diff-run">Compare</button></div>'
+      +'<div id="hc-diff-out" class="hc-diff-out"></div></div>';
+    document.body.appendChild(over);
+    var selA=over.querySelector('#hc-diff-a'), selB=over.querySelector('#hc-diff-b');
+    if(cases.length>1) selB.value=cases[1].id;
+    over.querySelector('#hc-diff-run').addEventListener('click',function(){
+      var a=cases.find(function(c){return c.id===selA.value}), b=cases.find(function(c){return c.id===selB.value});
+      var out=over.querySelector('#hc-diff-out');
+      if(!a||!b){ out.textContent='Pick two cases.'; return; }
+      var d=diffLines(caseEntries(a),caseEntries(b));
+      out.innerHTML='<div class="hc-diff-sum">'+d.rows.filter(function(r){return r.k==='add';}).length+' only in B · '+d.rows.filter(function(r){return r.k==='del';}).length+' only in A · '+d.same+' shared</div>'
+        +(d.rows.length?d.rows.map(function(r){ return '<div class="hc-diff-row '+r.k+'"><b>'+(r.k==='add'?'+':'−')+'</b> '+esc(r.t)+'</div>'; }).join(''):'<div class="hc-diff-row">No differences.</div>');
+    });
+  }
+  window.huginCaseDiff=diffModal;
+  /* v9.593: print-friendly view of the existing report. */
+  window.huginCasePrintReport=function(){
+    var c=current(); if(!c)return;
+    var w=window.open('','_blank');
+    if(!w){ notify('Popup blocked','error'); return; }
+    w.document.write(reportHtml(c)); w.document.close();
+    setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} },400);
+  };
   window.huginCasePdfReport=async function(){
     var c=current(); if(!c)return;
     var html=reportHtml(c);

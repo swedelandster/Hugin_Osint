@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node build.js",
     "sync": "node tools/extract.js",
-    "test": "node build.js --check && node tests/static.js && node tests/e2e.js && node tests/agent.js && node tests/agentv2.js && node tests/v9510.js && node tests/liveosint.js && node tests/presethealth.js && node tests/mobilea11y.js && node tests/casetools.js && node tests/v9521.js && node tests/v9522.js && node tests/v9523.js && node tests/v9527.js && node tests/v9579.js && node tests/v9580.js && node tests/v9581.js && node tests/v9584.js && node tests/v9588.js && node tests/v9590.js && node tests/v9591.js && node tests/quality.js && node tests/desktop-update.js && node tests/visual.js",
+    "test": "node build.js --check && node tests/static.js && node tests/e2e.js && node tests/agent.js && node tests/agentv2.js && node tests/v9510.js && node tests/liveosint.js && node tests/presethealth.js && node tests/mobilea11y.js && node tests/casetools.js && node tests/v9521.js && node tests/v9522.js && node tests/v9523.js && node tests/v9527.js && node tests/v9579.js && node tests/v9580.js && node tests/v9581.js && node tests/v9584.js && node tests/v9588.js && node tests/v9590.js && node tests/v9591.js && node tests/v9593.js && node tests/quality.js && node tests/desktop-update.js && node tests/visual.js",
     "test:static": "node tests/static.js",
     "test:e2e": "node tests/e2e.js",
     "bump": "node Hugin-bump.js Hugin.html",
