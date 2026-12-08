@@ -570,6 +570,36 @@ const I18N_EXT = {"findingType":{"da":"Type","en":"Type","de":"Typ","es":"Tipo",
     });
   }
   window.huginCaseDiff=diffModal;
+  /* v9.597: find findings/notes/links that appear in more than one case. */
+  function normKey(v){ return String(v||'').toLowerCase().replace(/\s+/g,' ').trim(); }
+  function dupModal(){
+    var over=document.getElementById('hc-dup-overlay');
+    if(over){ over.remove(); return; }
+    over=document.createElement('div'); over.id='hc-dup-overlay'; over.className='er-del-overlay open';
+    over.addEventListener('click',function(e){ if(e.target===over) over.remove(); });
+    var groups={};
+    function add(kind,key,label,cid){
+      if(!key)return;
+      var k=kind+'|'+key;
+      groups[k]=groups[k]||{kind:kind,label:label,ids:{}};
+      groups[k].ids[cid]=1;
+    }
+    state.cases.forEach(function(c){
+      (c.findings||[]).forEach(function(f){ add('Finding',normKey(f.value||f.title),f.title||f.value||'',c.id); });
+      (c.notes||[]).forEach(function(n){ add('Note',normKey(n.text).slice(0,160),String(n.text||'').slice(0,100),c.id); });
+      (c.links||[]).forEach(function(l){ add('Link',normKey(l.url),l.url||'',c.id); });
+    });
+    var rows=Object.keys(groups).map(function(k){return groups[k];}).filter(function(g){return Object.keys(g.ids).length>1;}).sort(function(a,b){return Object.keys(b.ids).length-Object.keys(a.ids).length;});
+    var titles={}; state.cases.forEach(function(c){titles[c.id]=caseTitle(c);});
+    over.innerHTML='<div class="er-del-box"><h3>Duplicate entries across cases</h3><p>Read-only. The same value appears in more than one case.</p>'
+      +(rows.length?rows.slice(0,200).map(function(g){
+        return '<div class="hc-dup-row"><span class="hc-dup-kind">'+esc(g.kind)+'</span><strong>'+esc(g.label)+'</strong><div class="hc-dup-cases">'+Object.keys(g.ids).map(function(id){return '<button type="button" class="hc-mini" data-dup-open="'+esc(id)+'">'+esc(titles[id]||id)+'</button>';}).join('')+'</div></div>';
+      }).join(''):'<div class="hc-diff-row">No duplicates found.</div>')
+      +'</div>';
+    document.body.appendChild(over);
+    over.querySelectorAll('[data-dup-open]').forEach(function(btn){ btn.addEventListener('click',function(){ var id=btn.getAttribute('data-dup-open'); if(window.huginCaseSetActive)window.huginCaseSetActive(id); over.remove(); }); });
+  }
+  window.huginCaseDuplicates=dupModal;
   /* v9.593: print-friendly view of the existing report. */
   window.huginCasePrintReport=function(){
     var c=current(); if(!c)return;

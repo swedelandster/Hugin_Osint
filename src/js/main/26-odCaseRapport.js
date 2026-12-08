@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.597","date":"2026-12-08","t":"Case management: the timeline can be exported as CSV or ICS (calendar), and Find duplicates scans findings, notes and links across all cases and lists shared values with links to each case. Both are read-only."},
     {"v":"9.596","date":"2026-12-08","t":"Engine cleanup: the old BinaryEdge entry (shut down 31 March 2025) is now correctly named bgphe – it already opened BGP.he.net, and the internal id, tooltip, dashboard label and IP recon list now match. No dead BinaryEdge lookup remains."},
     {"v":"9.595","date":"2026-12-08","t":"Preset finder: type tags (Courts, Satellite & maps, Leaks, Social, Research, Archives, Companies, Vulnerabilities, Transport, Health) filter the list and can be combined. Language remnants fixed: Geo Location now says Corroborate and Copy in English, and the tool action rows use English labels."},
     {"v":"9.594","date":"2026-12-08","t":"API & Proxy: Serper, You.com and Kagi added as optional search keys beside Brave/Tavily/Exa (AI agent web_search and live API search). Every API key field is now colour-coded by category with an English tag (Search, Recon, AI model, Identity & leaks, Code hosting, Monitoring, Proxy), using the same palette as presets. The engine counter also counts API search sources regardless of whether a key is configured."},

@@ -491,9 +491,11 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
   function activeId() { try { return localStorage.getItem(AK) || ''; } catch (e) { return ''; } }
   function activeCase() { var cs = readCases(); var id = activeId(); return cs.find(function (c) { return c.id === id; }) || cs[0] || null; }
   function fmt(v) { try { var d = new Date(v); return isFinite(d) ? d.toLocaleString() : ''; } catch (e) { return ''; } }
+  var odTimelineEvents = [];
   function timeline(c) {
     var box = document.getElementById('od-case-timeline'); if (!box) return;
     var title = document.getElementById('od-ct-timeline-title'); if (title) title.textContent = t('timeline');
+    odTimelineEvents = [];
     if (!c) { box.innerHTML = '<div class="od-ge-empty">' + esc(t('noEvents')) + '</div>'; return; }
     var ev = [];
     function add(at, type, title, detail) { var ts = Date.parse(at || ''); if (!isFinite(ts)) ts = Date.parse(c.updatedAt || '') || Date.now(); ev.push({ ts: ts, at: at, type: type, title: title || '', detail: detail || '' }); }
@@ -506,10 +508,35 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
     add(c.updatedAt, 'updated', t('updated'), '');
     ev.sort(function (a, b) { return a.ts - b.ts; });
     var seen = {};
-    box.innerHTML = ev.filter(function (e) { var k = e.ts + '|' + e.type + '|' + e.title + '|' + e.detail; if (seen[k]) return false; seen[k] = 1; return true; }).map(function (e) {
+    odTimelineEvents = ev.filter(function (e) { var k = e.ts + '|' + e.type + '|' + e.title + '|' + e.detail; if (seen[k]) return false; seen[k] = 1; return true; });
+    box.innerHTML = odTimelineEvents.map(function (e) {
       return '<div class="od-tl-item"><span class="od-tl-dot"></span><div class="od-tl-body"><div class="od-tl-time">' + esc(fmt(e.at)) + ' · ' + esc(e.type) + '</div><div class="od-tl-title">' + esc(e.title) + '</div>' + (e.detail ? '<div class="od-tl-detail">' + esc(e.detail) + '</div>' : '') + '</div></div>';
     }).join('') || '<div class="od-ge-empty">' + esc(t('noEvents')) + '</div>';
   }
+  function odIcStamp(ts) { var d = new Date(ts); return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z'); }
+  window.odTimelineExport = function (kind) {
+    if (!odTimelineEvents.length) { if (window.odToast) window.odToast(t('noEvents'), 'warn'); return; }
+    var text, name, mime;
+    if (kind === 'ics') {
+      var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Hugin OSINT//Timeline//EN', 'CALSCALE:GREGORIAN'];
+      odTimelineEvents.forEach(function (e, i) {
+        lines.push('BEGIN:VEVENT', 'UID:hugin-' + i + '-' + e.ts + '@local', 'DTSTAMP:' + odIcStamp(Date.now()), 'DTSTART:' + odIcStamp(e.ts));
+        lines.push('SUMMARY:' + String((e.type ? '[' + e.type + '] ' : '') + e.title).replace(/[\r\n]+/g, ' ').slice(0, 180));
+        if (e.detail) lines.push('DESCRIPTION:' + String(e.detail).replace(/[\r\n]+/g, '\\n').slice(0, 900));
+        lines.push('END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      text = lines.join('\r\n'); name = 'hugin-timeline.ics'; mime = 'text/calendar';
+    } else {
+      function q(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+      text = 'timestamp,type,title,detail\n' + odTimelineEvents.map(function (e) { return [new Date(e.ts).toISOString(), e.type, e.title, e.detail].map(q).join(','); }).join('\n');
+      name = 'hugin-timeline.csv'; mime = 'text/csv';
+    }
+    var blob = new Blob([text], { type: mime + ';charset=utf-8' });
+    if (typeof window.odEncNativeDownload === 'function') { window.odEncNativeDownload(blob, name); return; }
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+  };
   function mergeBody() {
     var box = document.getElementById('od-case-merge-body'); if (!box) return;
     var title = document.getElementById('od-ct-merge-title'); if (title) title.textContent = t('merge');
