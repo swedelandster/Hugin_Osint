@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.581","date":"2026-12-08","t":"Fixed empty tool-group blocks: after the English-only pass some titles and descriptions rendered blank because plain English strings were looked up as language dictionaries. The lookup now handles both forms, restoring the Domain checks, Image verification, Identity and Geolocation cards."},
     {"v":"9.580","date":"2026-12-08","t":"Recently used presets: chips now use their category colour, and a red Delete Recently Used button clears the list so the field no longer grows forever."},
     {"v":"9.579","date":"2026-12-08","t":"Top menu icons restored: all twelve tabs show exactly one icon again – ten from the CSS skin and inline SVG icons for Relationship Graph and Case Management. Language updates now overwrite only tab text, never the icons."},
     {"v":"9.578","date":"2026-12-08","t":"Preset finder: a compact NEW filter shows only recently added presets, and Ctrl/Cmd-click lets you pick several presets at once – a small apply row appears only when something is selected, so the normal one-click flow is unchanged."},

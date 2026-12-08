@@ -305,7 +305,7 @@
             "bc-tip-bskyfollow": "Bluesky network analysis. No login for lookups; optional app password enables following.",
         };
         Object.assign(OD_SOC_I18N, OD_TOOL_I18N);
-        function socT(k){ var el = document.getElementById('languageSelect'); var L = (el && el.value) || 'da'; return (OD_SOC_I18N[k] && OD_SOC_I18N[k][L]) || (OD_SOC_I18N[k] && OD_SOC_I18N[k].en) || ''; }
+        function socT(k){ var v = OD_SOC_I18N[k]; if (v == null) return ''; if (typeof v === 'string') return v; return v.en || v[Object.keys(v)[0]] || ''; }
         function odSocApply(){
             document.querySelectorAll('[data-soc-key]').forEach(function(el){
               var v = socT(el.getAttribute('data-soc-key'));
