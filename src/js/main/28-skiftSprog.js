@@ -270,8 +270,16 @@ const UPD_I18N = { en: {
                 var map = {}, rec = arr(PF_REC);
                 all().forEach(function (it) { map[it.value] = it; });
                 var html = '';
-                rec.forEach(function (v) { var it = map[v]; if (it) html += '<button type="button" class="od-pf-chip" data-pf-val="' + esc(v) + '">' + esc(it.label) + '</button>'; });
-                box.innerHTML = html ? '<span class="od-pf-chip-lbl">' + esc(T().recent) + '</span>' + html : '';
+                rec.forEach(function (v) {
+                    var it = map[v]; if (!it) return;
+                    var col = (typeof window.odPresetCatColor === 'function') ? window.odPresetCatColor(it.gk) : '';
+                    var style = col ? ' style="color:' + col + ';border-color:' + col + '"' : '';
+                    html += '<button type="button" class="od-pf-chip" data-pf-val="' + esc(v) + '"' + style + '>' + esc(it.label) + '</button>';
+                });
+                box.innerHTML = html
+                    ? '<span class="od-pf-chip-lbl">' + esc(T().recent) + '</span>' + html +
+                      '<button type="button" class="od-pf-chip od-pf-clear-recent" data-pf-clear-recents="1">Delete Recently Used</button>'
+                    : '';
             }
             function render() {
                 var box = el('od-pf-results'), empty = el('od-pf-empty');
@@ -355,6 +363,8 @@ const UPD_I18N = { en: {
                 picked = []; renderPicked(); renderRecents(); render();
             }
             function onClick(e) {
+                var clearRec = e.target && e.target.closest ? e.target.closest('[data-pf-clear-recents]') : null;
+                if (clearRec) { e.preventDefault(); save(PF_REC, []); renderRecents(); return; }
                 var applyBtn = e.target && e.target.closest ? e.target.closest('[data-pf-apply]') : null;
                 if (applyBtn) { e.preventDefault(); applyPicked(); return; }
                 var unpick = e.target && e.target.closest ? e.target.closest('[data-pf-unpick]') : null;

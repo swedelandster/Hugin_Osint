@@ -36,6 +36,16 @@
         /* v9.568: ticker just left of the count badge – lists recently added presets. */
         var OD_PC_RECENT = ['ds-datagouv','ds-commoncrawl','ds-wayback-cdx','ds-wikidata-sparql','ds-dbpedia','ar-archive-advanced','ar-commoncrawl-index','ar-wayback-cdx','legal-curia','legal-companieshouse-uk','legal-opencorporates-search','he-europepmc','he-semanticscholar-api','he-clinicaltrials-api','vuln-nvd-search','vuln-cisa-kev','vuln-gh-advisory','sanc-ofac-search','sanc-eu-consolidated','sanc-gleif-lei','ac-europepmc-api','ac-openalex-api','ac-crossref-api','sec-google-api','sec-aws-session','cloud-aliyun-oss','cloud-oracle','api-swagger-editor','api-openapi-ui','db-oracle-listener','db-wp-rest','ecom-paypal','ecom-stripe-checkout','cicd-gitlab-runner','cicd-codebuild','login-ipmi-supermicro','login-ssh-banner','files-tarbak','files-gitconfig-export','office-excel-formulas','office-csv-invoices','fin-balance','fin-audit-reports','fin-loan','fin-insurance','wc-port','wc-beach','wc-mountain','wc-street','ph-validator','ph-opencnam','ph-callername','ph-lookout','chrono-moon-illumination','chrono-stars','chrono-solar-eclipse','chrono-geolocation-exif','tender-usa-spending','tender-eu-opendata','tender-govuk-contracts','tender-aus-tenders','edu-conference-proceedings','edu-course-materials','edu-lecture-notes','edu-thesis-index','mil-janes','mil-nato-standard','mil-satellite-imagery','mil-logistics','ds-data-gov-uk','ds-census-us','ds-worldbank-data','ds-owid','inf-seismic','inf-weather-stations','inf-river-gauges','inf-ocean-buoys','ac-patents-scholar','ac-doi-missing','rl-churchregisters','rl-charity','he-cdc','he-who','ar-internetarchive-books','ar-newspapers','wb-bellingcat','wb-propublica','wb-accessnow','wb-cpj','meta-jpeg-comment','meta-png-text'];
         window.odPresetIsRecent = function (v) { return OD_PC_RECENT.indexOf(v) >= 0; };
+        var OD_PRESET_CAT_COLORS = {
+            'grp-cloud':'#22d3ee','grp-api':'#a78bfa','grp-secrets':'#34d399','grp-db':'#fbbf24','grp-ecom':'#f87171','grp-cicd':'#60a5fa',
+            'grp-login':'#f472b6','grp-files':'#fb923c','grp-office':'#4ade80','grp-recon':'#2dd4bf','grp-iot':'#c084fc','grp-social':'#facc15',
+            'grp-mail':'#22d3ee','grp-geo':'#a78bfa','grp-finance':'#34d399','grp-edu':'#fbbf24','grp-media':'#f87171','grp-mil':'#60a5fa',
+            'grp-transport':'#f472b6','grp-plate':'#fb923c','grp-crypto':'#4ade80','grp-dark':'#2dd4bf','grp-whistle':'#c084fc','grp-webcams':'#facc15',
+            'grp-persons':'#22d3ee','grp-phone':'#a78bfa','grp-property':'#34d399','grp-datasets':'#fbbf24','grp-infra':'#f87171','grp-academic':'#60a5fa',
+            'grp-religion':'#f472b6','grp-health':'#fb923c','grp-archives':'#4ade80','grp-vuln':'#2dd4bf','grp-code':'#c084fc','grp-paste':'#facc15',
+            'grp-dns':'#22d3ee','grp-legal':'#a78bfa','grp-chat':'#34d399','grp-chrono':'#fbbf24','grp-sanc':'#f87171','grp-tender':'#60a5fa','grp-meta':'#f472b6'
+        };
+        window.odPresetCatColor = function (gk) { return OD_PRESET_CAT_COLORS[gk] || ''; };
         function odPresetTickerInit(){
           var track=document.getElementById('od-pc-ticker-track'); if(!track || track.getAttribute('data-od-pc-ticker-bound')==='1') return;
           track.setAttribute('data-od-pc-ticker-bound','1');
@@ -44,15 +54,7 @@
           /* v9.570 fix: stable data-group-key -> color map (same 12-color palette as the
              preset list). Optgroup order changes with language sorting, so DOM index is
              NOT used – the key keeps each category's color in every language. */
-          var catColorsByKey={
-            'grp-cloud':'#22d3ee','grp-api':'#a78bfa','grp-secrets':'#34d399','grp-db':'#fbbf24','grp-ecom':'#f87171','grp-cicd':'#60a5fa',
-            'grp-login':'#f472b6','grp-files':'#fb923c','grp-office':'#4ade80','grp-recon':'#2dd4bf','grp-iot':'#c084fc','grp-social':'#facc15',
-            'grp-mail':'#22d3ee','grp-geo':'#a78bfa','grp-finance':'#34d399','grp-edu':'#fbbf24','grp-media':'#f87171','grp-mil':'#60a5fa',
-            'grp-transport':'#f472b6','grp-plate':'#fb923c','grp-crypto':'#4ade80','grp-dark':'#2dd4bf','grp-whistle':'#c084fc','grp-webcams':'#facc15',
-            'grp-persons':'#22d3ee','grp-phone':'#a78bfa','grp-property':'#34d399','grp-datasets':'#fbbf24','grp-infra':'#f87171','grp-academic':'#60a5fa',
-            'grp-religion':'#f472b6','grp-health':'#fb923c','grp-archives':'#4ade80','grp-vuln':'#2dd4bf','grp-code':'#c084fc','grp-paste':'#facc15',
-            'grp-dns':'#22d3ee','grp-legal':'#a78bfa','grp-chat':'#34d399','grp-chrono':'#fbbf24','grp-sanc':'#f87171','grp-tender':'#60a5fa','grp-meta':'#f472b6'
-          };
+          var catColorsByKey=OD_PRESET_CAT_COLORS;
           var catColorFor=function(o){
             var g=o && o.parentElement && o.parentElement.tagName==='OPTGROUP' ? o.parentElement : null;
             if(!g) return '';

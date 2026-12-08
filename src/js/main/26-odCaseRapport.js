@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.580","date":"2026-12-08","t":"Recently used presets: chips now use their category colour, and a red Delete Recently Used button clears the list so the field no longer grows forever."},
     {"v":"9.579","date":"2026-12-08","t":"Top menu icons restored: all twelve tabs show exactly one icon again – ten from the CSS skin and inline SVG icons for Relationship Graph and Case Management. Language updates now overwrite only tab text, never the icons."},
     {"v":"9.578","date":"2026-12-08","t":"Preset finder: a compact NEW filter shows only recently added presets, and Ctrl/Cmd-click lets you pick several presets at once – a small apply row appears only when something is selected, so the normal one-click flow is unchanged."},
     {"v":"9.577","date":"2026-12-08","t":"Presets: 9 new entries (881 total) – IMO ship number, port state control (Paris MoU), FAA aircraft registry, Aviation Safety Network, BAILII, RECAP/CourtListener, Retraction Watch, Chronicling America and Gallica."},
