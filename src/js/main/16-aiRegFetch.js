@@ -372,10 +372,10 @@
                 return true;
             }
             if (openTab()) return;
-            /* Fallback, hvis browseren blokerer popups: vis guiden i et fuldskærms-overlay */
+            /* Fallback if the browser blocks popups: show the guide in a fullscreen overlay */
             var t = OD_GUIDE_UI[lg] || OD_GUIDE_UI.en;
-            /* v9.354: KUN én listener, og kun beskeder fra selve guide-iframen.
-               Foer blev der tilfoejet en ny listener hver gang guiden blev aabnet. */
+            /* v9.354: ONLY one listener, and only messages from the guide iframe itself.
+               Previously a new listener was added every time the guide was opened. */
             if (!window.__odGuideCloseBound) {
                 window.__odGuideCloseBound = true;
                 window.addEventListener('message', function(e){
