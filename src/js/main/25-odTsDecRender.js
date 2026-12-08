@@ -75,6 +75,9 @@
         }
 
         const translations = { en: {
+                "opt-trans-imo": "IMO ship number", "opt-trans-portstate": "Port state control (Paris MoU)", "opt-trans-faa": "FAA aircraft registry", "opt-trans-asn": "Aviation Safety Network",
+                "opt-wb-retractionwatch": "Retraction Watch", "opt-ar-chronicling": "Chronicling America (US newspapers)", "opt-ar-gallica": "Gallica (Bibliothèque nationale de France)",
+                "opt-legal-bailii": "BAILII (UK judgments)", "opt-legal-recap": "RECAP / CourtListener documents",
                 "memo-title": " To-do / notes",
                 "memo-btn-tip": "Open the notepad (Ctrl+Alt+N)",
                 "memo-pal": "To-do / notes",

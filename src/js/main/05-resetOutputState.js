@@ -1249,6 +1249,15 @@
                 case 'ar-commoncrawl-index': setPresetField('dork-site','index.commoncrawl.org'); break;
                 case 'ar-wayback-cdx': setPresetField('dork-site','web.archive.org/cdx'); break;
                 case 'legal-curia': setPresetField('dork-site','curia.europa.eu'); break;
+                case 'legal-bailii': setPresetField('dork-site','bailii.org'); break;
+                case 'legal-recap': setPresetField('dork-site','courtlistener.com'); setPresetField('dork-inurl','recap'); break;
+                case 'trans-imo': setPresetField('dork-intext','IMO number'); break;
+                case 'trans-portstate': setPresetField('dork-site','parismou.org'); break;
+                case 'trans-faa': setPresetField('dork-site','registry.faa.gov'); break;
+                case 'trans-asn': setPresetField('dork-site','asn.flightsafety.org'); break;
+                case 'wb-retractionwatch': setPresetField('dork-site','retractionwatch.com'); break;
+                case 'ar-chronicling': setPresetField('dork-site','chroniclingamerica.loc.gov'); break;
+                case 'ar-gallica': setPresetField('dork-site','gallica.bnf.fr'); break;
                 case 'legal-companieshouse-uk': setPresetField('dork-site','find-and-update.company-information.service.gov.uk'); break;
                 case 'legal-opencorporates-search': setPresetField('dork-site','opencorporates.com/companies'); break;
                 case 'he-europepmc': setPresetField('dork-site','europepmc.org'); break;

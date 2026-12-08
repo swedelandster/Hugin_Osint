@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.577","date":"2026-12-08","t":"Presets: 9 new entries (881 total) – IMO ship number, port state control (Paris MoU), FAA aircraft registry, Aviation Safety Network, BAILII, RECAP/CourtListener, Retraction Watch, Chronicling America and Gallica."},
     {"v":"9.576","date":"2026-12-08","t":"English-only cleanup: the preset ticker uses the English preset names, custom dropdown labels refresh after translation, and the document language is always en regardless of the system language."},
     {"v":"9.575","date":"2026-12-08","t":"Preset ticker now labels recently added presets with “NEW” instead of the Danish “NY”."},
     {"v":"9.574","date":"2026-12-08","t":"Basic/Advanced chip moved below the logo instead of overlapping it, and its frame is now left-aligned with the Dork Generator tab frame."},
