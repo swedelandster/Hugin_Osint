@@ -77,7 +77,7 @@
  </div>
 
  <!-- v9.48: lower nav row - full-width tabs -->
- <div class="topbar-navrow">
+
  <ul class="main-tabs" id="tab-list" role="tablist" aria-label="Hugin tabs">
  <li class="active" onclick="skiftFane('generator-tab', this)" data-key="tab-gen" data-ui="basic"><svg class="od-ui-ic od-tab-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg><span>Dork Generator</span></li>
  <li onclick="skiftFane('geo-tab', this); setTimeout(()=>window.gtRefreshMap&&gtRefreshMap(),150)" data-key="tab-geo" data-ui="adv"><svg class="od-ui-ic od-tab-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.2 8 12 8 12s8-6.8 8-12a8 8 0 0 0-8-8z"/></svg><span>Geo Location</span></li>
@@ -95,8 +95,6 @@
 
  <!-- v9.162: fold-all button floats on tab row -->
  <button type="button" id="od-foldall-btn" class="transparent-control od-foldall-float" onclick="odFoldAllToggle()">⇕</button>
-
- </div>
 
 </header>
 
