@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.591","date":"2026-12-08","t":"Case management: case cards are colour-coded by priority – low is neutral, normal green, high red and critical/urgent pulsing red (animation disabled with reduced motion)."},
     {"v":"9.590","date":"2026-12-08","t":"Case management: undo and redo for case changes, with ↶/↷ buttons in the case list and Ctrl+Z / Ctrl+Shift+Z shortcuts. Up to 50 steps are kept in memory; stored case data is unchanged."},
     {"v":"9.589","date":"2026-12-08","t":"Presets: 12 recipes inspired by Dork Engine (1015 total) – log files, backdoor/shell indicators, open-redirect parameters, Apache Struts, API endpoint patterns, subdomain and sub-subdomain patterns, plain text files, bug bounty, responsible disclosure, VRP and Bugcrowd."},
     {"v":"9.588","date":"2026-12-08","t":"Check in cases: new panel in the Dork Generator that cross-checks the current dork/text against all cases. Cases are listed as a dropdown where each can be included or excluded, with All / None / Invert; matches show the case and the terms found, and clicking a result opens the case. Read-only – no case data is changed."},
