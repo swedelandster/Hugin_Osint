@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.578","date":"2026-12-08","t":"Preset finder: a compact NEW filter shows only recently added presets, and Ctrl/Cmd-click lets you pick several presets at once – a small apply row appears only when something is selected, so the normal one-click flow is unchanged."},
     {"v":"9.577","date":"2026-12-08","t":"Presets: 9 new entries (881 total) – IMO ship number, port state control (Paris MoU), FAA aircraft registry, Aviation Safety Network, BAILII, RECAP/CourtListener, Retraction Watch, Chronicling America and Gallica."},
     {"v":"9.576","date":"2026-12-08","t":"English-only cleanup: the preset ticker uses the English preset names, custom dropdown labels refresh after translation, and the document language is always en regardless of the system language."},
     {"v":"9.575","date":"2026-12-08","t":"Preset ticker now labels recently added presets with “NEW” instead of the Danish “NY”."},

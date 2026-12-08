@@ -205,7 +205,7 @@ const UPD_I18N = { en: {
             var PF_FAV = 'hugin_preset_favs_v1';
             var PF_REC = 'hugin_preset_recent_v1';
             var PF_MAX = 100;
-            var shown = [];
+            var shown = [], picked = [];
             var PF_I18N = { en: { search: 'Search presets…', risk: 'Risk', engine: 'Engine', low: 'Low', medium: 'Medium', high: 'High', fav: 'Favorites only', recent: 'Recently used', empty: 'No presets match.', hint: 'Search above or pick from the category list below.', favOne: 'Add to favorites', unfav: 'Remove from favorites' } };
             function el(id) { return document.getElementById(id); }
             function lang() {
@@ -275,6 +275,7 @@ const UPD_I18N = { en: {
                 var risk = el('od-pf-risk').value || '';
                 var engine = el('od-pf-engine').value || '';
                 var favOnly = el('od-pf-fav').getAttribute('aria-pressed') === 'true';
+                var newOnly = el('od-pf-new') && el('od-pf-new').getAttribute('aria-pressed') === 'true';
                 updateHealth();
                 var fav = arr(PF_FAV), favSet = {};
                 fav.forEach(function (v) { favSet[v] = 1; });
@@ -282,10 +283,11 @@ const UPD_I18N = { en: {
                     if (risk && it.risk !== risk) return false;
                     if (engine && it.engine !== engine) return false;
                     if (favOnly && !favSet[it.value]) return false;
+                    if (newOnly && !(window.odPresetIsRecent && window.odPresetIsRecent(it.value))) return false;
                     if (q && (it.label + ' ' + it.group + ' ' + it.value).toLowerCase().indexOf(q) < 0) return false;
                     return true;
                 });
-                if (!q && !risk && !engine && !favOnly) {
+                if (!q && !risk && !engine && !favOnly && !newOnly) {
                     list = list.filter(function (it) { return favSet[it.value]; });
                     if (!list.length) { box.innerHTML = ''; shown = []; if (empty) { empty.hidden = false; empty.textContent = T().hint; } return; }
                 }
@@ -298,7 +300,8 @@ const UPD_I18N = { en: {
                     var it = list[k], f = !!favSet[it.value];
                     var hh = (typeof window.odPresetHealth === 'function') ? window.odPresetHealth(it.value, it.engine) : null;
                     var isDead = !!(hh && hh.state === 'dead');
-                    html += '<button type="button" class="od-pf-item' + (isDead ? ' dead' : '') + '" role="option" data-pf-val="' + esc(it.value) + '">' +
+                    var pk = picked.indexOf(it.value) >= 0;
+                    html += '<button type="button" class="od-pf-item' + (isDead ? ' dead' : '') + (pk ? ' picked' : '') + '" role="option" aria-selected="' + pk + '" data-pf-val="' + esc(it.value) + '">' +
                         (isDead ? '<span class="od-pf-health" title="' + esc(HT().dead + ' · ' + it.engine) + '">✕</span>' : '') +
                         '<span class="od-pf-star' + (f ? ' on' : '') + '" data-pf-fav="' + esc(it.value) + '" title="' + esc(f ? T().unfav : T().favOne) + '">' + (f ? '★' : '☆') + '</span>' +
                         '<span class="od-pf-label">' + esc(it.label) + '</span>' +
@@ -324,11 +327,45 @@ const UPD_I18N = { en: {
                 if (i >= 0) a.splice(i, 1); else a.unshift(v);
                 save(PF_FAV, a); render();
             }
+            function renderPicked() {
+                var box = el('od-pf-picked'); if (!box) return;
+                if (!picked.length) { box.innerHTML = ''; return; }
+                var map = {}; all().forEach(function (it) { map[it.value] = it; });
+                var html = '<span class="od-pf-chip-lbl">' + picked.length + ' valgt</span>';
+                picked.forEach(function (v) { var it = map[v]; if (it) html += '<button type="button" class="od-pf-chip" data-pf-unpick="' + esc(v) + '" title="Fjern">' + esc(it.label) + ' ×</button>'; });
+                html += '<button type="button" class="od-pf-chip od-pf-apply" data-pf-apply="1">Anvend valgte</button>';
+                box.innerHTML = html;
+            }
+            function applyPicked() {
+                if (!picked.length) return;
+                var add = el('preset-additive'), was = add ? add.checked : false;
+                if (add) add.checked = true;
+                picked.slice().forEach(function (v) {
+                    var sel = el('dork-preset-category'); if (!sel) return;
+                    sel.value = v;
+                    sel.dispatchEvent(new Event('change', { bubbles: true }));
+                    remember(v);
+                });
+                if (add) add.checked = was;
+                picked = []; renderPicked(); renderRecents(); render();
+            }
             function onClick(e) {
+                var applyBtn = e.target && e.target.closest ? e.target.closest('[data-pf-apply]') : null;
+                if (applyBtn) { e.preventDefault(); applyPicked(); return; }
+                var unpick = e.target && e.target.closest ? e.target.closest('[data-pf-unpick]') : null;
+                if (unpick) { e.preventDefault(); var uv = unpick.getAttribute('data-pf-unpick'); picked = picked.filter(function (v) { return v !== uv; }); renderPicked(); render(); return; }
                 var star = e.target && e.target.closest ? e.target.closest('[data-pf-fav]') : null;
                 if (star) { e.preventDefault(); e.stopPropagation(); toggleFav(star.getAttribute('data-pf-fav')); return; }
                 var item = e.target && e.target.closest ? e.target.closest('[data-pf-val]') : null;
-                if (item) apply(item.getAttribute('data-pf-val'));
+                if (item) {
+                    var val = item.getAttribute('data-pf-val');
+                    if (e.ctrlKey || e.metaKey) {
+                        e.preventDefault();
+                        var i = picked.indexOf(val);
+                        if (i >= 0) picked.splice(i, 1); else picked.push(val);
+                        renderPicked(); render();
+                    } else apply(val);
+                }
             }
             function syncLabels() {
                 var s = el('od-pf-search'); if (s) s.placeholder = T().search;
@@ -337,7 +374,7 @@ const UPD_I18N = { en: {
             }
             function init() {
                 if (!el('od-pf-search')) return;
-                syncLabels(); renderRiskOptions(); renderEngineOptions(); renderRecents(); render();
+                syncLabels(); renderRiskOptions(); renderEngineOptions(); renderRecents(); renderPicked(); render();
                 if(typeof window.odPresetResetStateSync==='function') window.odPresetResetStateSync();
                 el('od-pf-search').addEventListener('input', function(){ render(); if(typeof window.odPresetResetStateSync==='function') window.odPresetResetStateSync(); });
                 el('od-pf-search').addEventListener('keydown', function (e) {
@@ -353,11 +390,19 @@ const UPD_I18N = { en: {
                     render();
                     if(typeof window.odPresetResetStateSync==='function') window.odPresetResetStateSync();
                 });
+                var nb = el('od-pf-new');
+                if (nb) nb.addEventListener('click', function () {
+                    var on = nb.getAttribute('aria-pressed') === 'true';
+                    nb.setAttribute('aria-pressed', on ? 'false' : 'true');
+                    nb.classList.toggle('on', !on);
+                    render();
+                });
                 el('od-pf-results').addEventListener('click', onClick);
                 el('od-pf-recent').addEventListener('click', onClick);
+                el('od-pf-picked').addEventListener('click', onClick);
                 var sel = el('dork-preset-category');
                 if (sel) sel.addEventListener('change', function () { if (sel.value) { remember(sel.value); renderRecents(); } if(typeof window.odPresetResetStateSync==='function') window.odPresetResetStateSync(); });
-                window.odPresetFinderRender = function () { syncLabels(); renderRiskOptions(); renderEngineOptions(); renderRecents(); render(); };
+                window.odPresetFinderRender = function () { syncLabels(); renderRiskOptions(); renderEngineOptions(); renderRecents(); renderPicked(); render(); };
                 window.odPresetFinderRefresh = function () { try { renderEngineOptions(); renderRecents(); render(); } catch (e) { } };
                 window.odPresetFinderReset = function () {
                     try {
@@ -365,6 +410,8 @@ const UPD_I18N = { en: {
                         var r = el('od-pf-risk'); if (r) r.value = '';
                         var en = el('od-pf-engine'); if (en) en.value = '';
                         var b = el('od-pf-fav'); if (b) { b.setAttribute('aria-pressed','false'); b.classList.remove('on'); }
+                        var nb = el('od-pf-new'); if (nb) { nb.setAttribute('aria-pressed','false'); nb.classList.remove('on'); }
+                        picked = []; renderPicked();
                         syncLabels(); renderRiskOptions(); renderEngineOptions(); renderRecents(); render();
                     } catch (e) { }
                 };
