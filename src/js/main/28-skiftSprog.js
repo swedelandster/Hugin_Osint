@@ -60,6 +60,8 @@
                 const key = el.getAttribute('data-key-title');
                 if (dict[key]) el.setAttribute('title', dict[key]);
             });
+            /* v9.576: custom dropdown labels must refresh after the option texts have been translated */
+            tryStep('odCsSyncAll', function(){ if (typeof odCsSyncAll === 'function') odCsSyncAll(); });
             /* v9.204: kategorierne vises altid alfabetisk paa det aktive sprog */
             tryStep('odSortPresets', function(){ odSortPresets(); });
             tryStep('odPresetMetaUpdate', function(){ if(typeof window.odPresetMetaUpdate==='function') window.odPresetMetaUpdate(lang); });

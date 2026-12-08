@@ -59,7 +59,8 @@
           };
           var items=OD_PC_RECENT.filter(function(v){ return !!byValue[v]; }).slice(0,24).map(function(v){
             var o=byValue[v];
-            var lbl=(o.textContent||v).trim();
+            var k=o.getAttribute('data-key')||'';
+            var lbl=((typeof translations==='object'&&translations&&translations.en&&translations.en[k])||o.textContent||v).trim();
             var col=catColorFor(o);
             var style=col ? ' style="color:'+col+'"' : '';
             return '<span'+style+'><span class="od-pc-tick-new">NEW</span> '+lbl+'</span>';

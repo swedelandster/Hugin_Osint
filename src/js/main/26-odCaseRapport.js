@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.576","date":"2026-12-08","t":"English-only cleanup: the preset ticker uses the English preset names, custom dropdown labels refresh after translation, and the document language is always en regardless of the system language."},
     {"v":"9.575","date":"2026-12-08","t":"Preset ticker now labels recently added presets with “NEW” instead of the Danish “NY”."},
     {"v":"9.574","date":"2026-12-08","t":"Basic/Advanced chip moved below the logo instead of overlapping it, and its frame is now left-aligned with the Dork Generator tab frame."},
     {"v":"9.573","date":"2026-12-08","t":"Basic/Advanced chip repositioned: it now sits just under the H in the Hugin wordmark instead of over the middle of the logo."},
