@@ -116,6 +116,7 @@
             odPalRender(''); inp.focus(); try { inp.scrollIntoView({ block: 'center' }); } catch (e) { } /* v9.250: sikkerhed hvis paletten ikke er i viewport */
         }
         function odPalClose() { var p = document.getElementById('od-palette'); if (p) p.hidden = true; window.odPalJustClosedAt = Date.now(); var inp = document.getElementById('od-palette-input'); if (inp) inp.blur(); }
+        window.odPalOpen = odPalOpen; window.odPalClose = odPalClose;
         function odPalInit() {
             var inp = document.getElementById('od-palette-input');
             if (!inp) return;
