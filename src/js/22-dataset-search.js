@@ -99,7 +99,7 @@
     var box = document.createElement('div');
     box.className = 'card';
     box.id = 'od-dataset-search';
-    box.style.marginTop = '18px';
+    box.style.marginTop = '14px';
     box.innerHTML =
       '<h3 data-ds="title"></h3>' +
       '<p style="font-size:12px;color:var(--text-muted);margin:4px 0 10px;" data-ds="hint"></p>' +

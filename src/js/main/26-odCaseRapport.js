@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.582","date":"2026-12-08","t":"Consistent, tighter spacing across the app: cards, grids and section banners now share one 14 px rhythm instead of mixed 20/22 px and double margins. Also removed the duplicate check-mark icon in the Manual artefact checklist heading so the title is not pushed."},
     {"v":"9.581","date":"2026-12-08","t":"Fixed empty tool-group blocks: after the English-only pass some titles and descriptions rendered blank because plain English strings were looked up as language dictionaries. The lookup now handles both forms, restoring the Domain checks, Image verification, Identity and Geolocation cards."},
     {"v":"9.580","date":"2026-12-08","t":"Recently used presets: chips now use their category colour, and a red Delete Recently Used button clears the list so the field no longer grows forever."},
     {"v":"9.579","date":"2026-12-08","t":"Top menu icons restored: all twelve tabs show exactly one icon again – ten from the CSS skin and inline SVG icons for Relationship Graph and Case Management. Language updates now overwrite only tab text, never the icons."},
