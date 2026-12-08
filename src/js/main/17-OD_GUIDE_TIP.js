@@ -3,7 +3,7 @@
         odDocNav(); odDocPanel();
         odDocPrintTip(); /* v9.166: oversat tooltip paa print-knappen */
         odGuideTip();
-        (function(){ var sel = document.getElementById('languageSelect'); if (sel) sel.addEventListener('change', odDocPrintTip); })();
+        (function(){ var sel = null; /* English only */ if (sel) sel.addEventListener('change', odDocPrintTip); })();
 
         /* ===== v9.168: SOCIALE DATA-TRAEK (Reddit / Mastodon / YouTube) ===== */
         const OD_SOC_I18N = {
@@ -305,7 +305,7 @@
             "bc-tip-bskyfollow": "Bluesky network analysis. No login for lookups; optional app password enables following.",
         };
         Object.assign(OD_SOC_I18N, OD_TOOL_I18N);
-        function socT(k){ var el = document.getElementById('languageSelect'); var L = (el && el.value) || 'da'; return (OD_SOC_I18N[k] && OD_SOC_I18N[k][L]) || (OD_SOC_I18N[k] && OD_SOC_I18N[k].en) || ''; }
+        function socT(k){ var el = null; /* English only */ var L = (el && el.value) || 'en'; return (OD_SOC_I18N[k] && OD_SOC_I18N[k][L]) || (OD_SOC_I18N[k] && OD_SOC_I18N[k].en) || ''; }
         function odSocApply(){
             document.querySelectorAll('[data-soc-key]').forEach(function(el){
               var v = socT(el.getAttribute('data-soc-key'));

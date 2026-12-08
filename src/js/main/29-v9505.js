@@ -4,7 +4,7 @@
             var LINK_ONLY = ['dnsdumpster','leakcheck','pimeyes','facecheck','search4faces','libraryofleaks','namechk','telemetr','marinetraffic','fleetmon','torproject','ghunt','deepseek','epieos','usersearch','onionsearchengine','tor66','hiddenwiki','insecam','tornodes','copernicus','firms','overpass'];
             var AUTH = ['shodan','censys','securitytrails','fullhunt','netlas','onyphe','criminalip','intelx','dehashed','hunter','pimeyes','facecheck','search4faces','truecaller'];
             var T = { en:{link:'Does not use your dork – opens the service',auth:'Requires an account/API key for full use'} };
-            function lang(){ try{ var s=odLsGet('dork_engine_lang'); if(s) return s; }catch(e){} var e=document.getElementById('languageSelect'); return (e&&e.value)||'da'; }
+            function lang(){ try{ var s=odLsGet('dork_engine_lang'); if(s) return s; }catch(e){} var e=null; /* English only */ return (e&&e.value)||'en'; }
             function dict(){ return T[lang()]||T.en; }
             function paint(){
                 var d=dict();
@@ -28,7 +28,7 @@
             var KEY = 'hugin_app_lock_v1';
             var KEYS = ['od-cases', 'od-case-active', 'od-case-last', 'hugin_case_management_v1', 'hugin_entity_graph_v1', 'hugin-dash-v1', 'od_sessions_v2', 'od_snapshot_last', 'dork_engine_history', 'od-net-history', 'od-soc-last', 'hugin_er_engine', 'hugin_er_layout'];
             var T = { en: { title: 'The app is locked', sub: 'Enter the password to unlock case data.', pw: 'Password', unlock: 'Unlock', wrong: 'Wrong password – try again.', warn: 'WARNING: The password cannot be recovered. Case data, sessions and history are encrypted and removed from the browser until you unlock. Continue?', pw1: 'Choose an app-lock password (min. 8 chars):', pw2: 'Repeat the password:', short: 'The password must be at least 8 characters.', mismatch: 'The passwords do not match.', locked: 'App locked – {n} data keys encrypted.', fail: 'Could not lock the app.', nowarn: 'If you forget the password, the data cannot be recovered.', noData: 'No case data to lock yet.' } };
-            function lang() { try { var s = odLsGet('dork_engine_lang'); if (s) return s; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'en'; }
+            function lang() { try { var s = odLsGet('dork_engine_lang'); if (s) return s; } catch (e) { } var e = null; /* English only */ return (e && e.value) || 'en'; }
             function d() { return T[lang()] || T.en; }
             var TA = { en: { tools:'Tools', ask:'Ask', auto:'Auto', approve:'Approve', reject:'Reject', approveAll:'Approve all', approveHint:'The agent wants to run', idleLocked:'Locked after inactivity' } };
             function ta() { return TA[lang()] || TA.en; }
@@ -217,7 +217,7 @@
             var pendingApproval = null;
             var running = false, abortCtl = null, userStopped = false;
             function el(id) { return document.getElementById(id); }
-            function lang() { try { var s = odLsGet('dork_engine_lang'); if (s) return s; } catch (e) { } var e = el('languageSelect'); return (e && e.value) || 'en'; }
+            function lang() { return 'en'; }
             function t() { return T[lang()] || T.en; }
             function esc(v) { if (typeof window.odEsc === 'function') return window.odEsc(String(v)); return String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
             function cfg() { try { var c = JSON.parse(odLsGet(CFG_KEY) || '{}'); return c && typeof c === 'object' ? c : {}; } catch (e) { return {}; } }

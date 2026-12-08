@@ -129,7 +129,7 @@
             var out = document.getElementById('ai-batch-out');
             var files = Array.prototype.slice.call((input.files || []));
             if (!files.length) { out.innerHTML = ''; return; }
-            var L = (document.getElementById('languageSelect') || {}).value || 'en';
+            var L = 'en' || 'en';
             var dict = translations[L] || translations['en'];
             var H = function (k) { return dict[k] || k; };
             out.innerHTML = '<p style="font-size:12.5px;">&#8987; ' + esc(String(files.length)) + '…</p>';
@@ -224,7 +224,7 @@
         async function odUpscaleRun() {
             var inp = document.getElementById('up-input');
             var out = document.getElementById('up-out');
-            var lang = (document.getElementById('languageSelect') || {}).value || 'da';
+            var lang = 'en';
             var dict = (window.translations && translations[lang]) || translations.en || translations.en || {};
             var file = inp && inp.files && inp.files[0];
             if (!file) { odUpscaleStatus(dict['up-no-file'] || 'Vælg et billede først.', true); return; }
@@ -378,7 +378,7 @@
             var st = document.getElementById('od-ai-reg-status');
             var uEl = document.getElementById('od-ai-reg-url');
             var u = uEl ? String(uEl.value || '').trim() : '';
-            var L = (document.getElementById('languageSelect') || {}).value || 'en';
+            var L = 'en' || 'en';
             var dict = translations[L] || translations['en'];
             var status = function (t) { if (st) st.textContent = t; };
             if (!/^https?:\/\//i.test(u)) { status(dict['ai-reg-err'] || ''); return; }

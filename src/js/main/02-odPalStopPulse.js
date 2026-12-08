@@ -156,7 +156,7 @@
             btn.classList.toggle('od-foldall-open', anyOpen);
             btn.classList.toggle('od-foldall-closed', !anyOpen);
             btn.setAttribute('aria-pressed', String(anyOpen));
-            var lang = (document.getElementById('languageSelect') || {}).value || 'da';
+            var lang = 'en';
             var tr = (typeof translations !== 'undefined' && translations[lang]) || {};
             var tipText = anyOpen
                 ? (tr['tab-foldall-close'] || 'Lukker alle åbne kort – dine værdier og indtastninger bevares.')
@@ -172,7 +172,7 @@
         (function () {
             function init() {
                 odFoldAllSync();
-                var sel = document.getElementById('languageSelect');
+                var sel = null; /* English only */
                 if (sel) sel.addEventListener('change', odFoldAllSync);
                 document.addEventListener('toggle', function (e) {
                     var t = e.target;
@@ -263,7 +263,7 @@
             const pv = document.getElementById('proxy-preview');
             if (!pv) return;
             const proxyUrl = document.getElementById('api-proxy-url').value.trim();
-            const currentLang = document.getElementById('languageSelect').value;
+            const currentLang = 'en';
             const dict = translations[currentLang] || translations['en'];
             if (!proxyUrl) {
                 pv.textContent = dict['proxy-preview-none'] || 'Ingen proxy - forespørgsler sendes direkte';
@@ -278,7 +278,7 @@
 
         /* Synliggør HTTP-fejl (401 = forkert nøgle, 403 = rate limit/blokering, 5xx = server) i resultatlisten */
         function pushApiError(provider, status) {
-            const currentLang = document.getElementById('languageSelect').value;
+            const currentLang = 'en';
             const dict = translations[currentLang] || translations['en'];
             const msg = (dict['api-err-http'] || '→ HTTP {s} – tjek API-nøgle, rate limit eller CORS-proxy').replace('{s}', status);
             rawApiItems.push({ html: `<div class="api-item"><p style="color:#f59e0b;">[!] ${esc(provider)} ${esc(msg)}</p></div>`, searchableText: `HTTP ${status} ${provider}` });
@@ -306,13 +306,9 @@
 
             try { updateDashboardChart(); } catch(e) { console.warn('updateDashboardChart fejlede ved start:', e); }
 
-            const savedLang = odLsGet('dork_engine_lang') || 'en';
-            if (document.getElementById('languageSelect')) {
-                document.getElementById('languageSelect').value = savedLang;
-            }
+            const savedLang = 'en'; /* English only (v9.572) */
             skiftSprog(savedLang);
             /* v9.19: sprog-auto-detektion ved opstart - browser-sprog foerst, landekode sekundaert, engelsk sidste default (manuelt valg vinder) */
-            odDetectCountryLang();
             /* v9.116: ren boot - soegehiorikken genoprettes ikke; lagret ryddes saa boot altid er default */
             try { odLsDel('dork_engine_history'); } catch (e) {}
             historyList = [];

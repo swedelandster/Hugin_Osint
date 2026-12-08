@@ -636,7 +636,7 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
                 if (event.key !== 'Enter') return;
                 event.preventDefault();
                 const output = document.getElementById('dork-output');
-                const currentLang = document.getElementById('languageSelect').value;
+                const currentLang = 'en';
                 const dict = translations[currentLang] || translations['en'];
                 const text = output ? output.textContent : '';
                 if (!text || !output.hasAttribute('data-active')) {

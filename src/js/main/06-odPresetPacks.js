@@ -68,7 +68,7 @@
             reader.readAsText(f);
         }
         function odPresetPackT(k){
-            var lang=(document.getElementById('languageSelect')||{}).value||'da';
+            var lang='en';
             var D=window.OD_PRESET_PACK_I18N||{};
             return (D[k]&&(D[k][lang]||D[k].en))||k;
         }
@@ -104,7 +104,7 @@
             var row=document.createElement('div');
             row.className='od-preset-pack-row';
             row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;';
-            var lang=(document.getElementById('languageSelect')||{}).value||'da';
+            var lang='en';
             var t=function(k){var D=window.OD_PRESET_PACK_I18N;return (D[k]&&(D[k][lang]||D[k].en))||k;};
             row.innerHTML='<button type="button" class="btn btn-secondary btn-sm" onclick="odPresetPackExport()">'+t('packExport')+'</button>'
                 +'<button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById(\'od-preset-pack-file\').click()">'+t('packImport')+'</button>'
@@ -128,7 +128,7 @@
 
         /* Logo-klik = fuld nulstilling: formular, historik, motorvalg, kategori-filter, kort og API-boks */
         function resetAllParameters() {
-            const currentLang = document.getElementById('languageSelect') ? document.getElementById('languageSelect').value : 'da';
+            const currentLang = 'en';
             const dict = translations[currentLang] || translations['en'];
             if (!confirm(dict['logo-reset-confirm'] || 'Nulstil alt? Alle felter, motorvalg og filtre ryddes.')) return;
             resetForm();
@@ -168,7 +168,7 @@
         function renderHistory() {
             const sel = document.getElementById('dork-history');
             if (!sel) return;
-            const currentLang = document.getElementById('languageSelect').value;
+            const currentLang = 'en';
             const dict = translations[currentLang] || translations['en'];
             sel.innerHTML = `<option value="" data-key="opt-hist-default">${dict["opt-hist-default"]}</option>`;
             historyList.forEach(item => {
@@ -260,7 +260,7 @@
         window.addEventListener('resize', odCloseHistPop);
 
         /* ===== v9.29: alle resterende native selects -> egen dropdown ===== */
-        const OD_CS_IDS = ['languageSelect', 'dork-preset-category', 'dork-filetype', 'api-provider-select', 'dash-compare-select'];
+        const OD_CS_IDS = ['dork-preset-category', 'dork-filetype', 'api-provider-select', 'dash-compare-select']; /* v9.572: language selector removed (English only) */
         let odCsCurrent = null;
 
         /* v9.362: én farve pr. kategori i preset-listen */
@@ -272,19 +272,13 @@
             const o = sel.options[sel.selectedIndex] || sel.options[0];
             return o ? o.text : '';
         }
-        var OD_FLAG_SVG = { en: {vb:'0 0 60 30', body:'<rect width="60" height="30" fill="#012169"/><path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/>'} };
-        function odFlagSvg(code) {
-            var f = OD_FLAG_SVG[code] || OD_FLAG_SVG.en;
-            return '<svg class="od-flag-ic" viewBox="' + f.vb + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + f.body + '</svg>';
-        }
-        function odCsSyncAll() {
+                        function odCsSyncAll() {
             OD_CS_IDS.forEach(function (id) {
                 const sel = odCsSel(id), btn = odCsBtn(id);
                 if (sel && btn) {
                     const tx = btn.querySelector('.od-cs-txt');
                     if (tx) {
-                        if (id === 'languageSelect') { tx.innerHTML = odFlagSvg(sel.value); btn.setAttribute('aria-label', odCsLabelOf(sel)); btn.removeAttribute('title'); }
-                        else tx.textContent = odCsLabelOf(sel);
+                        tx.textContent = odCsLabelOf(sel);
                     }
                 }
             });
@@ -363,8 +357,7 @@
                 const tgt = target || pop;
                 const it = document.createElement('div');
                 it.className = 'od-cs-item' + (opt.text === selTxt ? ' od-cs-active' : '');
-                if (odCsCurrent === 'languageSelect') { it.innerHTML = odFlagSvg(opt.value); it.classList.add('od-cs-flagitem'); }
-                else it.textContent = opt.text || opt.value; /* v9.71: fald tilbage til value, saa raekken aldrig staar blank */
+                it.textContent = opt.text || opt.value; /* v9.71: fald tilbage til value, saa raekken aldrig staar blank */
                 it.title = opt.text || opt.value;
                 it.addEventListener('click', function () {
                     const s2 = odCsSel(odCsCurrent);
@@ -410,7 +403,7 @@
                                     subHdr = document.createElement('div');
                                     subHdr.className = 'od-cs-collapsible od-cs-subgroup';
                                     var lbl = sk;
-                                    try { var L0 = document.getElementById('languageSelect').value; lbl = (translations[L0] && translations[L0]['sub-' + sk]) || (translations['da'] && translations['da']['sub-' + sk]) || sk; } catch (e3) {}
+                                    try { var L0 = 'en'; lbl = (translations[L0] && translations[L0]['sub-' + sk]) || (translations['da'] && translations['da']['sub-' + sk]) || sk; } catch (e3) {}
                                     subHdr.innerHTML = '<span class="od-cs-chev">&#9656;</span> ' + lbl;
                                     subHdr.addEventListener('click', function (e2) { e2.stopPropagation(); odCsCollapseGroup(subHdr, !subHdr.classList.contains('od-cs-open')); });
                                     gb.appendChild(subHdr);

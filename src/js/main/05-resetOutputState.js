@@ -2,7 +2,7 @@
             resultBox.removeAttribute('data-active');
             resultBox.hidden = true;
             setHealthTooltip(healthBox, []);
-            const currentLang = document.getElementById('languageSelect').value;
+            const currentLang = 'en';
             const dict = translations[currentLang] || translations['en'];
             healthBox.innerText = dict["status-waiting"] || "Status: Afventer input";
             /* v9.49: ryd inline-farven, så .od-waiting's røde puls vises */
@@ -62,7 +62,7 @@
             var lbl=(o.textContent||v).trim();
             var col=catColorFor(o);
             var style=col ? ' style="color:'+col+'"' : '';
-            return '<span'+style+'><span class="od-pc-tick-new">NY</span> '+lbl+'</span>';
+            return '<span'+style+'><span class="od-pc-tick-new">NEW</span> '+lbl+'</span>';
           });
           if(!items.length){ var t=document.getElementById('od-pc-ticker'); if(t) t.style.display='none'; return; }
           /* Two identical copies side by side; the rAF loop wraps by exactly one
@@ -301,7 +301,7 @@
             var opt=sel.options[sel.selectedIndex];
             if(!opt||!opt.value){ box.innerHTML=''; odPresetResetStateSync(); return; }
             var _stored=(typeof odLsGet==='function')?odLsGet('dork_engine_lang'):'';
-            var lang=forcedLang||_stored||(document.getElementById('languageSelect')||{}).value||'da';
+            var lang=forcedLang||_stored||'en';
             var t=OD_PM_I18N[lang]||OD_PM_I18N.en;
             var m=odPresetMetaFromOption(opt);
             var html='<span class="od-pm-lbl">'+odPmEsc(t.risk)+':</span><span class="od-pm-chip '+m.risk+'">'+odPmEsc(t[m.risk])+'</span>'+

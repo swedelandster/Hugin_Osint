@@ -1,6 +1,6 @@
 
 /* v9.571: English only – pin stored language before any reader runs. */
-try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork_engine_lang_manual', '1'); } catch (e) {}
+try { localStorage.setItem('dork_engine_lang', 'en'); } catch (e) {}
 /* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade
@@ -65,8 +65,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
         }
         window.odToast = odToast;
         function odDict() {
-            var l = document.getElementById('languageSelect');
-            return translations[(l && l.value) || 'en'] || translations.en || {};
+            return translations.en || {};
         }
         window.odDict = odDict;
 
@@ -147,7 +146,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
         }
         function odUserSave(d) { try { odLsSet(OD_USER_KEY, JSON.stringify(d)); } catch (e) {} }
         function odUserDict(key) {
-            var lang = (document.getElementById('languageSelect') && document.getElementById('languageSelect').value) || 'da';
+            var lang = 'en';
             try { if (typeof translations !== 'undefined' && translations[lang] && translations[lang][key]) return translations[lang][key]; } catch (e) {}
             return '';
         }

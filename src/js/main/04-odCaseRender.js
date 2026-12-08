@@ -209,7 +209,7 @@
             switchMode(mode);
             var btn = document.getElementById('od-mode-btn');
             if (!btn) return;
-            var lang = (document.getElementById('languageSelect') && document.getElementById('languageSelect').value) || 'da';
+            var lang = 'en';
             var tr = (typeof translations !== 'undefined' && translations[lang]) || {};
             var key = (mode === 'batch') ? 'mode-single' : 'mode-batch';
             btn.setAttribute('data-key', key);
@@ -275,7 +275,7 @@
 
             const resultBox = document.getElementById('dork-output');
             const healthBox = document.getElementById('dork-health');
-            const currentLang = document.getElementById('languageSelect').value;
+            const currentLang = 'en';
             const dict = translations[currentLang] || translations['en'];
 
             if (currentMode === 'single') {

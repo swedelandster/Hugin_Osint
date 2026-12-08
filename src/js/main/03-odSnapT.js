@@ -1,9 +1,9 @@
         function odSnapT(k) {
-            var L = odLsGet('dork_engine_lang') || 'da';
+            var L = odLsGet('dork_engine_lang') || 'en';
             var d = OD_SNAP_T[k] || {};
             return d[L] || d.en || d.en || k;
         }
-        var OD_SNAP_LS_KEYS = ['dork_engine_theme', 'dork_engine_lang', 'dork_engine_lang_manual', 'dash_period', 'od_tools_group', 'od_sandbox', 'od-tips-off', 'od_local_tool'];
+        var OD_SNAP_LS_KEYS = ['dork_engine_theme', 'dork_engine_lang', 'dash_period', 'od_tools_group', 'od_sandbox', 'od-tips-off', 'od_local_tool'];
         var OD_SNAP_SECRET = /key|token|secret|pass/i;
         function odSnapCollect() {
             var ls = {};
@@ -16,7 +16,7 @@
             } catch (e) { }
             var form = {};
             document.querySelectorAll('select[id], input[id]').forEach(function (el) {
-                if (!el.id || el.id === 'languageSelect' || OD_SNAP_SECRET.test(el.id)) return;
+                if (!el.id || OD_SNAP_SECRET.test(el.id)) return;
                 var t = (el.type || '').toLowerCase();
                 if (el.tagName === 'SELECT') { form[el.id] = { v: el.value }; return; }
                 if (t === 'checkbox' || t === 'radio') { form[el.id] = { c: !!el.checked }; return; }
@@ -27,7 +27,7 @@
         function odSnapApply(data) {
             var ls = (data && data.ls) || {}, form = (data && data.form) || {};
             Object.keys(ls).forEach(function (k) { if (!OD_SNAP_SECRET.test(k)) odLsSet(k, ls[k]); });
-            var langSel = document.getElementById('languageSelect');
+            var langSel = null; /* English only */
             if (langSel && langSel.value !== 'en') {
                 langSel.value = 'en';
                 skiftSprog('en', true);
@@ -160,7 +160,7 @@
         }
         function odUiModeT(key, fallback) {
             try {
-                var lang = (localStorage.getItem('dork_engine_lang') || (document.getElementById('languageSelect') || {}).value || 'en');
+                var lang = (localStorage.getItem('dork_engine_lang') || 'en' || 'en');
                 var D = (typeof OD_TRANSLATIONS !== 'undefined' && OD_TRANSLATIONS) ? OD_TRANSLATIONS
                       : (window.OD_TRANSLATIONS || (typeof translations !== 'undefined' && translations) || {});
                 var d = D[lang] || D.en || D.en || {};
@@ -274,7 +274,7 @@
 
         /* ===== v9.136: SAG & MÅL - alt arbejde om ét mål samles automatisk på tværs af faner ===== */
         function odCaseI18N(noegle, fald) {
-            var lang = document.getElementById('languageSelect') ? document.getElementById('languageSelect').value : 'da';
+            var lang = 'en';
             var d = (typeof translations === 'object' && translations) ? (translations[lang] || translations['en'] || {}) : {};
             return d[noegle] || fald || noegle;
         }
@@ -283,7 +283,7 @@
             var ok = false;
             try { ok = odLsSet('od-cases', JSON.stringify(liste.slice(0, 50))); } catch (e) { ok = false; }
             if (!ok && typeof odToast === 'function') {
-                var L = (document.getElementById('languageSelect') || {}).value || 'da';
+                var L = 'en';
                 var msg = (typeof translations !== 'undefined' && translations[L] && translations[L]['storage-full'])
                     || 'Kunne ikke gemme – browserens lager er fuldt. Eksportér dine sager som JSON.';
                 odToast(msg, 'err');
@@ -362,7 +362,7 @@
             var el = document.getElementById(String.fromCharCode(114,101,112,45,116,97,114,103,101,116));
             var t = (el && el.value || String()).trim();
             var L = (document.getElementById(String.fromCharCode(108,97,110,103,117,97,103,101,83,101,108,101,99,116)) || {}).value || String.fromCharCode(100,97);
-            var dict = (typeof translations === "object" && translations[L]) || (typeof translations === "object" && translations["da"]) || {};
+            var dict = (typeof translations === "object" && translations["en"]) || {};
             if (!t) { if (window.odToast) odToast(dict["rep-empty"] || "Indtast et mål først", "warn"); return; }
             var host = t;
             var schemeAt = host.indexOf("://");

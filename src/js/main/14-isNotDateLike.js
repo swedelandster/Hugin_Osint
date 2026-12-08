@@ -57,7 +57,7 @@
         }
 
         function checkAIImage(input) {
-            const currentLang = document.getElementById('languageSelect').value;
+            const currentLang = 'en';
             const dict = translations[currentLang] || translations.en;
             const box = document.getElementById('ai-img-result');
             const file = input.files && input.files[0];
@@ -99,7 +99,7 @@
         async function checkAIImageUrl() {
             const url = (document.getElementById('ai-img-url').value || '').trim();
             const box = document.getElementById('ai-img-result');
-            const currentLang = document.getElementById('languageSelect').value;
+            const currentLang = 'en';
             const dict = translations[currentLang] || translations.en;
             if (!url) { box.innerHTML = '<p style="font-size:13px;color:var(--danger,#f87171);">Inds\u00e6t en billed-URL.</p>'; return; }
             if (!/^https?:\/\//i.test(url)) { box.innerHTML = '<p style="font-size:13px;color:var(--danger,#f87171);">Ugyldig URL \u2013 brug http:// eller https://.</p>'; return; }
@@ -188,7 +188,7 @@
         /* ===== v9.201: komplet lokal teknisk billedanalyse (EXIF, C2PA, spektrum, pHash, score, batch) ===== */
         function aiScoreUpdate(dictIn) {
             try {
-                var L = (document.getElementById('languageSelect') || {}).value || 'en';
+                var L = 'en' || 'en';
                 var dict = dictIn || translations[L] || translations['en'];
                 var sc = window.__odScore = window.__odScore || {};
                 if (window.__odElas) { sc.elaMean = window.__odElas.mean; sc.elaHot = window.__odElas.hot; }

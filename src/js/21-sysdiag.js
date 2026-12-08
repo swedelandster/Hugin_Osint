@@ -5,7 +5,7 @@
   var SEC={presets:'diag-sec-presets',i18n:'diag-sec-i18n',dom:'diag-sec-dom',deps:'diag-sec-deps',runtime:'diag-sec-runtime',tooltip:'diag-sec-tooltip'};
   var _dict=null;
   function h(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-  function curLang(){ var el=document.getElementById('languageSelect'); return (el&&el.value)||'da'; }
+  function curLang(){ return 'en'; }
   function scripts(){ return Array.prototype.slice.call(document.querySelectorAll('script:not([src])')).filter(function(sc){ return sc.id!=='hugin-sysdiag'; }); }
   function matchBraces(t,open){
     var depth=0,inStr=false,q='',esc=false;
@@ -208,7 +208,7 @@
     try{ var li=document.querySelector('.main-tabs li[data-key="tab-dash"]'); if(li&&typeof skiftFane==='function') skiftFane('dashboard-tab',li); }catch(e){}
   };
   function boot(){ try{ odSysDiagRun(); }catch(e){} }
-  var langSel=document.getElementById('languageSelect');
+  var langSel=null;
   var diagSec=document.getElementById('diag-section');
   if(diagSec&&diagSec.addEventListener){ diagSec.addEventListener('toggle',function(){ if(diagSec.open) setTimeout(odSysDiagRun,80); }); }
   if(langSel&&langSel.addEventListener){ langSel.addEventListener('change',function(){ if(diagSec&&diagSec.open) setTimeout(odSysDiagRun,80); }); }

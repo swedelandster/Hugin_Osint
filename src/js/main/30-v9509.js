@@ -2,7 +2,7 @@
         (function () {
             'use strict';
             var T = { en: { title: 'Full backup & restore', backup: 'Download full backup', restore: 'Restore backup', hint: 'The backup contains all browser data. You can choose encryption when downloading. Restoring overwrites all current data.', warn: 'Restoring overwrites all current data. Continue?', empty: 'Backup function is not available.' } };
-            function lang() { try { var s = odLsGet('dork_engine_lang'); if (s) return s; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'en'; }
+            function lang() { try { var s = odLsGet('dork_engine_lang'); if (s) return s; } catch (e) { } var e = null; /* English only */ return (e && e.value) || 'en'; }
             function t() { return T[lang()] || T.en; }
             function render() {
                 var box = document.getElementById('od-backup-ui'); if (!box) return;
@@ -54,7 +54,7 @@ window.OD_ENGINE_HEALTH = {};
     ['Sahel', 15.0, 0.0, 'high'], ['Somalia', 5.0, 46.0, 'high'], ['Red Sea', 15.0, 41.0, 'high'], ['Taiwan Strait', 24.0, 119.5, 'elevated'],
     ['Korean DMZ', 38.0, 127.0, 'elevated'], ['Iraq', 33.0, 44.0, 'elevated'], ['Ethiopia', 9.0, 40.0, 'elevated']
   ];
-  function lang() { try { var s = localStorage.getItem('dork_engine_lang'); if (s && D[s]) return s; } catch (e) {} var e = document.getElementById('languageSelect'); return (e && D[e.value]) ? e.value : 'en'; }
+  function lang() { try { var s = localStorage.getItem('dork_engine_lang'); if (s && D[s]) return s; } catch (e) {} var e = null; /* English only */ return (e && D[e.value]) ? e.value : 'en'; }
   function t(k) { var e = (typeof EXTRA === 'object' && EXTRA) || {}; if (typeof e[k] === 'string') return e[k]; var d = D.en || {}; return d[k] == null ? k : d[k]; }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]; }); }
   function loadState() { try { var o = JSON.parse(localStorage.getItem(STORE) || '{}'); LAYERS.forEach(function (k) { state[k] = !!o[k]; }); refreshMin = Number(o.refresh) || 0; timeRange = [1,24,168].indexOf(Number(o.time)) >= 0 ? Number(o.time) : 24; useProxy = !!o.proxy; } catch (e) { LAYERS.forEach(function (k) { state[k] = false; }); } }
@@ -484,7 +484,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
   'use strict';
   var CK = 'hugin_case_management_v1', GK = 'hugin_entity_graph_v1', AK = 'od-case-active';
   var T = { en:{timeline:'Timeline',merge:'Merge cases',created:'Case created',updated:'Last updated',finding:'Finding',note:'Note',link:'Source',custody:'Custody',snapshot:'Snapshot',noEvents:'No events yet.',source:'Source',target:'Target',mergeBtn:'Merge into target',mergeWarn:'Findings, notes, sources and snapshots are merged. The custody chain is not merged, keeping the target chain valid. The source case is deleted.',noCases:'You need at least two cases.',merged:'Cases merged.',extract:'Auto-extract entities',activeCase:'Active case',allCases:'All cases',scan:'Scan',selectAll:'Select all',addSelected:'Add selected',noFound:'No new entities found.',added:'Entities added to the graph.',typeEmail:'email',typeIp:'ip',typeDomain:'domain',typeUrl:'url',typeHandle:'handle',typeCrypto:'crypto',typeHash:'hash',typePerson:'person'} };
-  function lang() { try { var s = localStorage.getItem('dork_engine_lang'); if (s && T[s]) return s; } catch (e) {} var e = document.getElementById('languageSelect'); return (e && T[e.value]) ? e.value : 'en'; }
+  function lang() { try { var s = localStorage.getItem('dork_engine_lang'); if (s && T[s]) return s; } catch (e) {} var e = null; /* English only */ return (e && T[e.value]) ? e.value : 'en'; }
   function t(k) { var d = T[lang()] || T.en; return d[k] == null ? (T.en[k] || k) : d[k]; }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]; }); }
   function readCases() { try { var d = JSON.parse(localStorage.getItem(CK) || '{}'); return Array.isArray(d.cases) ? d.cases : []; } catch (e) { return []; } }
@@ -663,7 +663,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
 (function () {
   'use strict';
   var T = { en:{title:'Chronolocation',lat:'Latitude',lon:'Longitude',date:'Date (UTC)',time:'Time (UTC)',height:'Object height (m)',sun:'Sun & shadow',tide:'Tide',dist:'Distance & bearing',lat2:'Point B – latitude',lon2:'Point B – longitude',calc:'Calculate',sunOut:'Solar elevation: {e}° · azimuth: {a}° · shadow length: {s}',noShadow:'The sun is below the horizon.',tideOut:'Tide (next 24 h):',distOut:'Distance: {km} km · bearing: {b}°',err:'Could not fetch data.',loading:'Loading…',tz:'Time zone: {tz}'} };
-  function lang(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&T[s])return s;}catch(e){}var e=document.getElementById('languageSelect');return (e&&T[e.value])?e.value:'da';}
+  function lang(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&T[s])return s;}catch(e){}var e=null; /* English only */return (e&&T[e.value])?e.value:'en';}
   function t(k){var d=T[lang()]||T.en;return d[k]==null?(T.en[k]||k):d[k];}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function solar(lat,lon,date,time,height){
@@ -710,7 +710,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
   'use strict';
   var CK='hugin_case_management_v1', GK='hugin_entity_graph_v1', AK='od-case-active';
   var T={ en:{title:'Tasks, report & import',tasks:'Tasks',taskTitle:'Task',assignee:'Assignee',due:'Due',add:'Add',todo:'To do',doing:'In progress',done:'Done',noTasks:'No tasks yet.',report:'Report',template:'Template',standard:'Standard',brief:'Brief',technical:'Technical',redact:'Redact personal data',export:'Export HTML',import:'Bulk import',target:'Import to',findings:'Findings',graph:'Graph',choose:'Choose file (CSV/JSON)',run:'Import',endpoint:'Endpoint sync (JSON)',url:'URL',key:'API key',send:'Send case',imported:'Imported: {n}',none:'Nothing to import.',sent:'Case sent.',failed:'Import/sync failed.',exhibit:'Exhibit'} };
-  function lang(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&T[s])return s;}catch(e){}var e=document.getElementById('languageSelect');return (e&&T[e.value])?e.value:'da';}
+  function lang(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&T[s])return s;}catch(e){}var e=null; /* English only */return (e&&T[e.value])?e.value:'en';}
   function t(k){var d=T[lang()]||T.en;return d[k]==null?(T.en[k]||k):d[k];}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function cases(){try{var d=JSON.parse(localStorage.getItem(CK)||'{}');return Array.isArray(d.cases)?d.cases:[];}catch(e){return[];}}
@@ -754,7 +754,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
   'use strict';
   var KEY='od_watchlist_v1';
   var T={ en:{title:'Watchlist',query:'Dork / search',engine:'Engine',interval:'Interval',add:'Add',manual:'Manual',min15:'15 min',h1:'1 hour',h24:'24 hours',check:'Check now',del:'Delete',none:'No watches yet.',first:'First check',same:'No change',changed:'Changed!',error:'Error',running:'Checking…',hint:'Checks the page through the CORS proxy in API & Proxy. Changes are compared by hash. Runs only while the app is open.'} };
-  function lang(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&T[s])return s;}catch(e){}var e=document.getElementById('languageSelect');return (e&&T[e.value])?e.value:'da';}
+  function lang(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&T[s])return s;}catch(e){}var e=null; /* English only */return (e&&T[e.value])?e.value:'en';}
   function t(k){var d=T[lang()]||T.en;return d[k]==null?(T.en[k]||k):d[k];}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}

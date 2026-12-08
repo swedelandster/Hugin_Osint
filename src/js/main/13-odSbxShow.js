@@ -1,6 +1,6 @@
         function odSbxShow(items, dict) {
             odSbxClose();
-            var d = dict || translations[document.getElementById('languageSelect').value] || translations.en;
+            var d = dict || translations['en'] || translations.en;
             var o = document.createElement('div');
             o.className = 'od-sbx-overlay';
             o.id = 'od-sbx-overlay';
@@ -145,8 +145,8 @@
         /* ===== v8.74: Anonymitet før søgning ===== */
         var odAnonLast = null; /* {ip,city,country,isp,asn,proxy,hosting,ts} */
         function odAnonDict() {
-            const el = document.getElementById('languageSelect');
-            const lang = el ? el.value : 'da';
+            const el = null; /* English only */
+            const lang = el ? el.value : 'en';
             return (typeof translations !== 'undefined' && (translations[lang] || translations.en)) || {};
         }
         function odToggleAnon() {
@@ -321,7 +321,7 @@
 
         async function searchSelectedEngines() {
             const output = document.getElementById('dork-output');
-            const currentLang = document.getElementById('languageSelect').value;
+            const currentLang = 'en';
             const dict = translations[currentLang] || translations.en;
             const queries = getActiveDorkQueries(output);
 
@@ -368,7 +368,7 @@
 
         async function searchEngine(engine) {
             const output = document.getElementById('dork-output');
-            const currentLang = document.getElementById('languageSelect').value;
+            const currentLang = 'en';
             const dict = translations[currentLang] || translations.en;
             const queries = getActiveDorkQueries(output);
 

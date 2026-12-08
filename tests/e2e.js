@@ -128,7 +128,7 @@ const pass = (m) => console.log('ok    ' + m);
       const dl = document.getElementById('od-ver-download');
       const get = document.getElementById('od-ver-get');
       const badge = document.getElementById('od-ver-logo-badge');
-      const lang = (document.getElementById('languageSelect') || {}).value || 'da';
+      const lang = 'en'; /* English only: no languageSelect element anymore */
       const expected = (typeof translations !== 'undefined' && translations[lang] && translations[lang]['ver-logo-badge']) || '';
       return {
         shown: !!dl && getComputedStyle(dl).display !== 'none',

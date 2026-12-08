@@ -148,9 +148,14 @@
             var t = document.getElementById('od-user-title');
             odUserSetIconText(t, name ? ' ' + name : '');
             var li = document.querySelector('#tab-user-li');
-            odUserSetIconText(li, name ? ' ' + name : ''); /* v9.117: med v9.116's rene boot vises det gemte navn trygt i fanerækken igen - og er der intet navn, kun symbolet */
+            if (li) {
+                var label = li.querySelector('.od-tab-label');
+                var txt = name ? (' ' + name) : '';
+                if (label) { if (label.textContent !== txt) label.textContent = txt; }
+                else { odUserSetIconText(li, name ? ' ' + name : ''); }
+            }
             /* tooltip: egen navn = hvordan det fjernes; ellers hvad symbolet betyder (paa aktuelt sprog) */
-            var tip = name ? (odUserDict('user-name-tip') || 'Eget fane-navn – tøm feltet for at fjerne navnet') : (odUserDict('tab-user') || 'Min fane');
+            var tip = name ? (odUserDict('user-name-tip') || 'Eget fane-navn – tøm feltet for at fjerne navnet') : (odUserDict('tab-user') || 'My Pins');
             if (t) t.setAttribute('title', tip);
             /* v9.160: native title-tooltip på -fanen fjernet - den åbner et OS-tooltipvindue
                der kan 'låse' hover på fanerækken, så ⇕ (åbn/luk alt) ikke registreres bagefter */

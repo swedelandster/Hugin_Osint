@@ -45,10 +45,7 @@
                 btn.type = 'button';
                 btn.id = 'od-cs-btn-' + id;
                 btn.className = 'od-cs-btn';
-                var odFlag = (id === 'languageSelect');
-                btn.innerHTML = odFlag ? '<span class="od-cs-txt"></span>' : '<span class="od-cs-txt"></span><span class="od-caret">&#9662;</span>';
-                if (odFlag) btn.classList.add('od-cs-flag');
-                if (odFlag) { btn.setAttribute('aria-label', 'Language: English'); btn.title = 'Language: English'; }
+                btn.innerHTML = '<span class="od-cs-txt"></span><span class="od-caret">&#9662;</span>';
                 btn.addEventListener('click', function (ev) { odCsToggle(ev, id); });
                 sel.insertAdjacentElement('afterend', btn);
                 sel.style.display = 'none';
@@ -77,8 +74,8 @@
         var odBakHandle = null;
         async function odBakPerm() { return false; }
         function odSessDict() {
-            const sel = document.getElementById('languageSelect');
-            return translations[(sel && sel.value) || 'da'] || translations['en'];
+            const sel = null; /* English only */
+            return translations['en'];
         }
         function odB64(u8) { let t = ''; for (let i = 0; i < u8.length; i++) t += String.fromCharCode(u8[i]); return btoa(t); }
         function odB64d(str) { const t = atob(str); const u8 = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u8[i] = t.charCodeAt(i); return u8; }
@@ -139,7 +136,7 @@
         function copyDork() {
             const output = document.getElementById('dork-output');
             const text = output.textContent;
-            const currentLang = document.getElementById('languageSelect').value;
+            const currentLang = 'en';
             const dict = translations[currentLang] || translations['en'];
             if (text && output.hasAttribute('data-active')) {
                 getActiveDorkQueries(output).forEach(addToHistory);
@@ -149,7 +146,7 @@
 
         function copyCurl() {
             const output = document.getElementById('dork-output');
-            const currentLang = document.getElementById('languageSelect').value;
+            const currentLang = 'en';
             const dict = translations[currentLang] || translations['en'];
             if (!output.hasAttribute('data-active')) return;
             /* Én cURL pr. dork – i batch-tilstand får du dermed alle mål med, ikke kun det første */

@@ -5,7 +5,7 @@
     const el = document.getElementById('od-net-input');
     const v = (el && el.value ? el.value : '').trim();
     if (!v){
-      const L = (document.getElementById('languageSelect') || {}).value || 'da';
+      const L = 'en';
       const dict = (typeof translations !== 'undefined') ? (translations[L] || translations['en']) : {};
       odToast(dict['net-no-input'] || 'Indtast et domæne eller en IP.', 'warn');
       return null;
@@ -50,7 +50,7 @@
     const h = histGet();
     box.style.display = h.length ? 'flex' : 'none';
     if (!h.length) return;
-    const L = (document.getElementById('languageSelect') || {}).value || 'da';
+    const L = 'en';
     const dict = (typeof translations !== 'undefined') ? (translations[L] || translations['en']) : {};
     const lab = document.createElement('span'); lab.className = 'tips-label';
     lab.textContent = ' ' + (dict['net-hist'] || 'Seneste:'); box.appendChild(lab);
@@ -87,7 +87,7 @@
     const raw = (document.getElementById('od-net-input').value || '').trim();
     const out = document.getElementById('od-net-cidr-out');
     if (!out) return;
-    const L = (document.getElementById('languageSelect') || {}).value || 'da';
+    const L = 'en';
     const dict = (typeof translations !== 'undefined') ? (translations[L] || translations['en']) : {};
     const err = function(){ out.style.display = 'flex'; out.innerHTML = '';
       const sp = document.createElement('span'); sp.style.color = '#f87171';
@@ -136,8 +136,7 @@
   'use strict';
 
   function lang() {
-    var el = document.getElementById('languageSelect');
-    return (el && el.value) || 'da';
+    return 'en';
   }
   function T(key, fallback) {
     try {

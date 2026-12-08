@@ -7,10 +7,7 @@
   var STORE = 'files';
   var MAX_FILES = 200, MAX_CHARS = 2000000;
 
-  function lang() {
-    var s = document.getElementById('languageSelect');
-    return (s && s.value) || 'da';
-  }
+  function lang() { return 'en'; }
   var T = { en: { title: 'Dataset search', hint: 'Import CSV/JSON/text locally and search with dork operators (AND/OR/NOT, filetype:, site:, after:/before:). Everything stays in the browser.', pick: 'Import files', search: 'Search datasets', empty: 'No datasets imported yet.', files: 'files', hits: 'hits', noHits: 'No hits.', err: 'Could not read the file.', tooBig: 'File too large (max ~2 MB of text).', cleared: 'Datasets cleared.' } };
   function t(k) { var d = T[lang()] || T.en; return d[k] || k; }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -186,7 +183,6 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(inject, 400); });
   else setTimeout(inject, 400);
-  var ls = document.getElementById('languageSelect');
-  if (ls) ls.addEventListener('change', applyLang);
+  /* English only: no language change listener */
   window.odDatasetSuggest = suggest;
 })();

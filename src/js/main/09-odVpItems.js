@@ -122,7 +122,7 @@
             const provider = document.getElementById('api-provider-select').value;
             const container = document.getElementById('api-results-container');
             const proxyUrl = document.getElementById('api-proxy-url').value.trim();
-            const currentLang = document.getElementById('languageSelect').value;
+            const currentLang = 'en';
             const dict = translations[currentLang] || translations['en'];
 
             if (!text || !output.hasAttribute('data-active')) {

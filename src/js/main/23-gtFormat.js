@@ -154,7 +154,7 @@
             if (gtOfflineMap) gtOfflineMap.querySelectorAll('.gt-offline-pin').forEach(n => n.remove());
             ['gt-details', 'gt-batch-out', 'gt-radius-out', 'gt-route-out'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ''; });
             const ck = document.getElementById('gt-click-out');
-            if (ck) { try { const lg = document.getElementById('languageSelect'); const dict = (typeof translations !== 'undefined' && translations[(lg && lg.value) || 'da']) || (typeof translations !== 'undefined' && translations['en']) || {}; ck.textContent = dict['gt-click-hint'] || 'Klik på kortet for at hente koordinater og nærmeste adresse…'; } catch (e) { ck.textContent = ''; } }
+            if (ck) { try { const dict = (typeof translations !== 'undefined' && translations['en']) || {}; ck.textContent = dict['gt-click-hint'] || 'Click the map to get coordinates and the nearest address…'; } catch (e) { ck.textContent = ''; } }
             gtStatus(gtD('gt-cleared', 'Kort og resultater ryddet.'));
         }
 

@@ -94,7 +94,7 @@
   /* v9.368: eksterne sider der åbnes uden søgeord – badge LINK */
   var LINK_ONLY={dnsdumpster:1,leakcheck:1,viewdns:1,pimeyes:1,facecheck:1,search4faces:1,telemetr:1,libraryofleaks:1,namechk:1,deepseek:1,epieos:1,usersearch:1,onionsearchengine:1,tor66:1,hiddenwiki:1,torproject:1,marinetraffic:1,fleetmon:1,tornodes:1,ghunt:1,insecam:1};
   var DEAD_T={da:'Død kilde (404/410)',en:'Dead source (404/410)',de:'Tote Quelle (404/410)',es:'Fuente muerta (404/410)',zh:'失效来源 (404/410)',ru:'Мёртвый источник (404/410)'};
-  function deadTxt(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&DEAD_T[s])return DEAD_T[s];var e=document.getElementById('languageSelect');if(e&&DEAD_T[e.value])return DEAD_T[e.value];}catch(err){}return DEAD_T.en;}
+  function deadTxt(){return DEAD_T.en;}
   function badgeEngines(){
     var list=document.getElementById('search-engine-list');if(!list)return;
     var health=window.OD_ENGINE_HEALTH||{};
@@ -223,12 +223,5 @@
       setTimeout(function () { pending = false; attach(document); }, 300);
     }).observe(document.body, { childList: true, subtree: true });
   } catch (e) {}
-  var ls = document.getElementById('languageSelect');
-  if (ls) ls.addEventListener('change', function () {
-    document.querySelectorAll('.od-tool-out-actions').forEach(function (row) {
-      var b = row.querySelector('.od-case-send-btn'); if (b) b.textContent = t('case-send', 'Til sag');
-      b = row.querySelector('.od-case-graph-btn'); if (b) b.textContent = t('case-graph', 'Til graf');
-      b = row.querySelector('.od-case-copy-btn'); if (b) b.textContent = t('trustCopy', 'Kopiér');
-    });
-  });
+  /* language selector removed: English only */
 })();

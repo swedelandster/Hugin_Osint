@@ -1,9 +1,9 @@
         function skiftSprog(lang, odManual) { lang = 'en'; /* v9.571: English only */
             odLsSet('dork_engine_lang', lang);
             try { if (typeof odCsSyncAll === 'function') odCsSyncAll(); } catch (e) { }
-            /* v9.18: manuelt sprogvalg i dropdownen vinder altid over landekode-tjek */
-            if (odManual) { try { odLsSet('dork_engine_lang_manual', '1'); } catch (e) { } }
-            /* v8.26: hvert deltrin er fejlisoleret - en enkelt fejl kan aldrig stoppe sprogskiftet */
+            /* English only */
+
+            /* Each step is isolated so one failure cannot stop the language apply. */
             function tryStep(name, fn){ try { fn(); } catch(e){ console.warn('skiftSprog(' + lang + '): ' + name + ' fejlede:', e); } }
             tryStep('updateProxyPreview', function(){ if (typeof updateProxyPreview === 'function') updateProxyPreview(); });
             tryStep('odCustomApiRender', function(){ if (typeof odCustomApiRender === 'function') odCustomApiRender(); });
@@ -21,7 +21,7 @@
             tryStep('odCaseExtraApplyLang', function(){ if (typeof window.odCaseExtraApplyLang === 'function') window.odCaseExtraApplyLang(); });
             tryStep('odWatchApplyLang', function(){ if (typeof window.odWatchApplyLang === 'function') window.odWatchApplyLang(); });
             tryStep('odDocPanel', function(){ if (typeof odDocPanel === 'function') odDocPanel(); });
-            tryStep('odGuideTip', function(){ if (typeof odGuideTip === 'function') odGuideTip(); }); /* v9.335: oversat tooltip paa quickguide-knappen */
+            tryStep('odGuideTip', function(){ if (typeof odGuideTip === 'function') odGuideTip(); });
             tryStep('odTitelOpdateret', function(){ if (typeof odTitelOpdateret === 'function') odTitelOpdateret(); });
             tryStep('odCaseRender', function(){ if (typeof odCaseRender === 'function') odCaseRender(); });
             tryStep('odRenderSessionList', function(){ if (typeof odRenderSessionList === 'function') odRenderSessionList(); });
@@ -30,22 +30,26 @@
             tryStep('odLpSync', function(){ if (typeof odLpSync === 'function') odLpSync(); });
             tryStep('renderHistory', function(){ if (typeof renderHistory === 'function') renderHistory(); });
             tryStep('odAnonRerender', function(){ if (typeof odAnonRender === 'function') odAnonRender(); if (typeof odAnonTrackRender === 'function') odAnonTrackRender(); });
-            /* v9.354: elementer med egne sprog-listeners (vaerktoejsgrupper, forbindelsesgraf,
-               sagsstyring) blev aldrig oversat naar sproget blev sat programmatisk ved boot/fx
-               landekode-tjek - kun ved manuelt valg i dropdownen. Nu kaldes de altid. */
+            /* Keep components with their own language listeners in sync. */
+
+
             tryStep('odSocApply', function(){ if (typeof odSocApply === 'function') odSocApply(); });
             tryStep('huginERTranslate', function(){ if (typeof window.huginERTranslate === 'function') window.huginERTranslate(); });
             tryStep('huginCaseTranslate', function(){ if (typeof window.huginCaseTranslate === 'function') window.huginCaseTranslate(); });
-            // Opdaterer html-taggets lang-attribut, så browseren kender det aktive sprog til datofelter m.m.
+            // Keep the html lang attribute in sync.
             document.documentElement.setAttribute('lang', lang);
 
             const dict = (typeof translations === 'object' && translations && translations['en']) || {}; /* English only */
             document.querySelectorAll('[data-key]').forEach(el => {
-                // Spring kort-containere over: Leaflet har erstattet indholdet med sit eget DOM,
-                // og innerText-overskrivning ville ellers ødelægge kortet ved sprogskift
+                // Skip map containers: Leaflet owns their DOM.
+
                 if (el.classList && el.classList.contains('leaflet-container')) return;
                 const key = el.getAttribute('data-key');
-                if (dict[key]) el.innerText = dict[key];
+                if (!dict[key]) return;
+                /* Keep inline SVG icons (main-menu tabs): update only the label span. */
+                const icon = el.firstElementChild;
+                const label = icon && icon.tagName && icon.tagName.toLowerCase() === 'svg' ? el.querySelector('span') : null;
+                if (label) label.textContent = dict[key]; else el.innerText = dict[key];
             });
             document.querySelectorAll('[data-placeholder-key]').forEach(el => {
                 const key = el.getAttribute('data-placeholder-key');
@@ -55,12 +59,12 @@
                 const key = el.getAttribute('data-group-key');
                 if (dict[key]) el.setAttribute('label', dict[key]);
             });
-            /* v9.354: data-key-title blev brugt i markup men aldrig udfoert */
+            /* Apply translated title attributes. */
             document.querySelectorAll('[data-key-title]').forEach(el => {
                 const key = el.getAttribute('data-key-title');
                 if (dict[key]) el.setAttribute('title', dict[key]);
             });
-            /* v9.204: kategorierne vises altid alfabetisk paa det aktive sprog */
+            /* Keep categories sorted for the active language. */
             tryStep('odSortPresets', function(){ odSortPresets(); });
             tryStep('odPresetMetaUpdate', function(){ if(typeof window.odPresetMetaUpdate==='function') window.odPresetMetaUpdate(lang); });
             tryStep('odPresetFinderRender', function(){ if(typeof window.odPresetFinderRender==='function') window.odPresetFinderRender(); });
@@ -69,19 +73,19 @@
             tryStep('odBootHudTranslate', function(){ if(typeof window.odBootHudTranslate==='function') window.odBootHudTranslate(); });
             tryStep('odAppLockRenderCfg', function(){ if(typeof window.odAppLockRenderCfg==='function') window.odAppLockRenderCfg(); });
             tryStep('odBackupRender', function(){ if(typeof window.odBackupRender==='function') window.odBackupRender(); });
-            /* v9.207: versions-register-status foelger sproget (cache gen-anvendes uden nye kald) */
+            /* Reapply cached version-registry status for the active language. */
             tryStep('odVerReapply', function(){ var c = null; try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e2) {} if (c) verRegApply(c); });
             const output = document.getElementById('dork-output');
             if (!output.hasAttribute('data-active')) {
-                output.innerText = dict["default-result"] || "Indtast søgekriterier...";
+                output.innerText = dict["default-result"] || "Enter search criteria...";
             }
             updateEngineSelectionStatus();
             if (typeof rawApiItems !== 'undefined' && document.getElementById('api-filter-count')) renderFilteredResults();
-            // Genberegn kort-størrelse efter sprogskift (tekster kan ændre layoutet)
+            // Recalculate map size after language/layout changes.
             if (typeof gtMap !== 'undefined' && gtMap) setTimeout(() => gtMap.invalidateSize(), 100);
             if (typeof geoMapInstance !== 'undefined' && geoMapInstance) setTimeout(() => geoMapInstance.invalidateSize(), 100);
         }
-         /* v9.500-fix: genopretter sundhedstjek-definitioner der forsvandt under refaktorering. */
+         /* Health-check definitions. */
 const UPD_I18N = { en: {
                 'ok-latest': 'OK – always loads the latest version', 'latest': 'latest: v', 'unknown': 'unknown', 'no-ver': 'could not fetch version info',
                 'leaflet-upd': ' a newer version exists', 'file-uses': 'the file uses v', 'cosmetic': '(cosmetic – works fine)', 'ok-updated': 'OK – up to date',
@@ -112,7 +116,6 @@ const UPD_I18N = { en: {
         let updBad = false;
 
         function odI18nCheck(){
-            var langs = ['da','en','de','es','zh','ru'];
             var sets = [
                 ['translations', typeof translations !== 'undefined' ? translations : null],
                 ['UPD_I18N', typeof UPD_I18N !== 'undefined' ? UPD_I18N : null],
@@ -128,23 +131,19 @@ const UPD_I18N = { en: {
             sets.forEach(function(pair){
                 var d = pair[1];
                 if (!d || typeof d !== 'object') return;
-                /* flad ordbog med sprogkoder som noegler (OD_OPDATERET_I18N) */
-                if (langs.every(function(l){ return typeof d[l] === 'string'; })) {
-                    dicts++;
-                    langs.forEach(function(l){ keys++; if (!d[l].trim()) bad.push(pair[0] + ':' + l); });
+                if (typeof d.en === 'string') {
+                    dicts++; keys++; if (!d.en.trim()) bad.push(pair[0] + ':en');
                     return;
                 }
-                var langFirst = d[langs[0]] && typeof d[langs[0]] === 'object';
-                var ks = langFirst ? Object.keys(d[langs[0]]) : Object.keys(d);
+                var langFirst = d.en && typeof d.en === 'object';
+                var ks = langFirst ? Object.keys(d.en) : Object.keys(d);
                 dicts++; keys += ks.length;
                 ks.forEach(function(k){
-                    langs.forEach(function(l){
-                        var v = langFirst ? (d[l] && d[l][k]) : (d[k] && d[k][l]);
-                        if (typeof v !== 'string' || !v.trim()) bad.push(pair[0] + ':' + l + ':' + k);
-                    });
+                    var v = langFirst ? (d.en && d.en[k]) : (d[k] && d[k].en);
+                    if (v === undefined || v === null || v === '') bad.push(pair[0] + ':' + k + ':en');
                 });
             });
-            return { ok: !bad.length, dicts: dicts, keys: keys, bad: bad.slice(0, 5) };
+            return { dicts: dicts, keys: keys, missing: bad, exotic: [] };
         }
 
         function updRow(ikon, navn, status, detail, linkUrl) {
@@ -206,10 +205,7 @@ const UPD_I18N = { en: {
             var shown = [];
             var PF_I18N = { en: { search: 'Search presets…', risk: 'Risk', engine: 'Engine', low: 'Low', medium: 'Medium', high: 'High', fav: 'Favorites only', recent: 'Recently used', empty: 'No presets match.', hint: 'Search above or pick from the category list below.', favOne: 'Add to favorites', unfav: 'Remove from favorites' } };
             function el(id) { return document.getElementById(id); }
-            function lang() {
-                try { var stored = odLsGet('dork_engine_lang'); if (stored) return stored; } catch (e) { }
-                return (el('languageSelect') || {}).value || 'da';
-            }
+            function lang() { return 'en'; }
             function T() { return PF_I18N[lang()] || PF_I18N.en; }
             var PF_HEALTH = { en:{dead:'dead',verified:'verified',unverified:'not verified'} };
             function HT() { return PF_HEALTH[lang()] || PF_HEALTH.en; }

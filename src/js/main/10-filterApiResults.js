@@ -4,7 +4,7 @@
             const container = document.getElementById('api-results-container');
             const filterInput = document.getElementById('api-filter-input');
             const filterVal = filterInput ? filterInput.value.trim() : '';
-            const currentLang = document.getElementById('languageSelect').value;
+            const currentLang = 'en';
             const dict = translations[currentLang] || translations['en'];
             const countEl = document.getElementById('api-filter-count');
             container.innerHTML = '';
@@ -63,8 +63,8 @@
         const DASH_STORE_KEY = 'hugin-dash-v1';
 
         function getDashDict() {
-            const sel = document.getElementById('languageSelect');
-            const lang = sel ? sel.value : 'da';
+            const sel = null; /* English only */
+            const lang = sel ? sel.value : 'en';
             return translations[lang] || translations['en'];
         }
 
@@ -272,7 +272,7 @@
                 version: (document.querySelector('meta[name="version"]') || { content: '' }).content,
                 exporteret: new Date().toISOString(),
                 tema: odLsGet('dork_engine_theme') || 'dark',
-                sprog: odLsGet('dork_engine_lang') || 'da',
+                sprog: odLsGet('dork_engine_lang') || 'en',
                 motorer: Array.from(selectedSearchEngines),
                 dorkHistorik: historyList.slice(),
                 dashboard: dash
@@ -297,7 +297,7 @@
                     document.body.classList.remove('light-theme');
                     odLsSet('dork_engine_theme', 'dark');
                     if (cfg.sprog) {
-                        const sel = document.getElementById('languageSelect');
+                        const sel = null; /* English only */
                         if (sel) sel.value = cfg.sprog;
                         odLsSet('dork_engine_lang', cfg.sprog);
                         skiftSprog(cfg.sprog);

@@ -2,9 +2,9 @@
 /* ===== OD TIPS (v8.86): forslag-linje under Dork-feltet ===== */
 (function(){
   const OD_TIPS_I18N = {
-    "label":{"da":"Tips:","en":"Tips:","de":"Tipps:","es":"Consejos:","zh":"提示：","ru":"Советы:"},
-    "hide":{"da":"Skjul tips – klik på for at vise igen","en":"Hide tips – click to show again","de":"Tipps ausblenden – klicken zum Einblenden","es":"Ocultar consejos: pulsa para mostrarlos de nuevo","zh":"隐藏提示——点击 重新显示","ru":"Скрыть советы — нажмите, чтобы показать снова"},
-    "show":{"da":"Vis tips","en":"Show tips","de":"Tipps zeigen","es":"Mostrar consejos","zh":"显示提示","ru":"Показать советы"}
+    "label":{"en":"Tips:"},
+    "hide":{"en":"Hide tips – click to show again"},
+    "show":{"en":"Show tips"}
   };
   window.OD_TIPS_I18N = OD_TIPS_I18N;
   const FAMILY = {
@@ -100,7 +100,7 @@
   };
   const PARASITE = {intitle:'allintitle',inurl:'allinurl',intext:'allintext'};
   let off = odLsGet('od-tips-off') === '1';
-  function curLang(){ const el = document.getElementById('languageSelect'); return (el && el.value) || 'en'; }
+  function curLang(){ return 'en'; }
   function field(){ return document.getElementById('dork-quick'); }
 
   window.odToggleTipsOff = function(){

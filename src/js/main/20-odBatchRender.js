@@ -306,17 +306,17 @@
                 var kEl = document.getElementById('od-soc-ytkey');
                 var key = odLsGet('od-soc-ytkey');
                 if (kEl && key) kEl.value = key;
-                var sel = document.getElementById('languageSelect');
+                var sel = null; /* English only */
                 if (sel) sel.addEventListener('change', odSocApply);
             } catch(e) { console.warn('odSoc init fejlede:', e); }
         })();
 
         /* ===== OPDATERINGS- & SUNDHEDSTJEK (Update-tab) ===== */
-        const HUGIN_VERSION = '9.571';
+        const HUGIN_VERSION = '9.572';
         var odBootOverlayOn = window.odBootOverlayOn || false, odBootShownAt = window.odBootShownAt || 0, odBootClosePending = window.odBootClosePending || false;
         window.odBootOverlayOn = odBootOverlayOn; window.odBootShownAt = odBootShownAt; window.odBootClosePending = odBootClosePending;
         var updT = (typeof window.updT === 'function') ? window.updT : function(key){
-            var lang = (document.getElementById('languageSelect') || {}).value || 'da';
+            var lang = 'en';
             var d = (window.UPD_I18N && (window.UPD_I18N[lang] || window.UPD_I18N.en)) || {};
             return d[key] || (window.UPD_I18N && window.UPD_I18N.en && window.UPD_I18N.en[key]) || (typeof translations !== 'undefined' && translations[lang] && translations[lang][key]) || (typeof translations !== 'undefined' && translations.en && translations.en[key]) || key;
         };
@@ -369,7 +369,7 @@
         window.odRingLock = function(v){ odRingLocked = !!v; window.odRingLocked = odRingLocked; if (!v) { odRingLastPct = -1; window.odRingLastPct = -1; } };
         /* v9.508: HUD-labels paa alle seks sprog */
         var OD_HUD_I18N = { en: { brand:'HUGIN // OSINT CORE', coreLabel:'OSINT CORE', coreSub:'MODULE INTEGRITY', scanning:'SCANNING', verified:'VERIFIED', warning:'WARNING', failed:'FAILED', granted:'ACCESS GRANTED', checkWarnings:'CHECK WARNINGS', denied:'ACCESS DENIED', nominal:'ALL SYSTEMS NOMINAL', review:'REVIEW REQUIRED', checkFailed:'CHECK FAILED', complete:'COMPLETE', completeWarn:'COMPLETE WITH WARNINGS', completeErr:'COMPLETE WITH ERRORS' } };
-        function odHudLang() { try { var l = odLsGet('dork_engine_lang'); if (l) return l; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'en'; }
+        function odHudLang() { try { var l = odLsGet('dork_engine_lang'); if (l) return l; } catch (e) { } var e = null; /* English only */ return (e && e.value) || 'en'; }
         function odHudT() { return OD_HUD_I18N[odHudLang()] || OD_HUD_I18N.en; }
         function odBootHudTranslate() {
             var s = document.getElementById('od-bootscreen'); if (!s) return;

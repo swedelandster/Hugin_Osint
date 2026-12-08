@@ -109,7 +109,7 @@
                 list.setAttribute('data-od-grouped', '1');
                 /* nye overskrifter straks oversaette - skiftSprog opdaterer dem senere via [data-key] */
                 try {
-                    var lg = document.documentElement.getAttribute('lang') || 'da';
+                    var lg = document.documentElement.getAttribute('lang') || 'en';
                     var dict = Object.assign({}, translations['en'] || {}, translations['da'] || {}, translations[lg] || {});
                     list.querySelectorAll('.od-eng-lbl[data-key]').forEach(function (el) {
                         var k = el.getAttribute('data-key');
@@ -377,7 +377,7 @@
             t.setAttribute('aria-pressed', on ? 'true' : 'false');
             var st = document.getElementById('od-sandbox-state');
             if (st) {
-                var L = (document.getElementById('languageSelect') || {}).value || 'da';
+                var L = 'en';
                 var d = (typeof translations !== 'undefined' && (translations[L] || translations.en)) || {};
                 st.textContent = on ? (d['sbx-on'] || 'Aktiv') : (d['sbx-off'] || 'Fra');
             }

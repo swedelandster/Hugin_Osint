@@ -6,9 +6,10 @@
             });
         }
         function odRenderChangelog(){
-            var sel = document.getElementById('languageSelect');
-            var lang = (sel && OD_CHANGELOG[sel.value]) ? sel.value : 'da';
-            var list = OD_CHANGELOG[lang] || OD_CHANGELOG.en;
+            var CL; try { CL = OD_CHANGELOG; } catch(e) { return; }
+            var sel = null; /* English only */
+            var lang = (sel && CL[sel.value]) ? sel.value : 'en';
+            var list = CL[lang] || CL.en;
             var dict = (sel && translations[sel.value]) || translations.en || {};
             var box = document.getElementById('od-changelog');
             if (!box) return;
@@ -61,51 +62,8 @@
                 head.onkeydown = function (ev) { if (ev && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); flip(); } };
             }
         }
-        /* ===== v9.19: sprog-auto-detektion ved opstart =====
-           1) Browser-/OS-sprog matchet mod de 6 understoettede sprog (da/en/de/es/zh/ru) -> bruges med det samme
-           2) Ingen af de 6 i browseren -> landekode via ipwho.is som sekundaert signal (lande med et af de 6 sprog)
-           3) Ingen match / fejl / offline -> engelsk (sidste default). Manuelt valg vinder altid. */
-        var OD_LANG_CC = { DK: 'da', DE: 'de', AT: 'de', CH: 'de', LI: 'de', ES: 'es', MX: 'es', AR: 'es', CL: 'es', CO: 'es', PE: 'es', RU: 'ru', BY: 'ru', KZ: 'ru', CN: 'zh', TW: 'zh', HK: 'zh', SG: 'zh' };
-        function odSprogAnvend(lang) {
-            var sel = document.getElementById('languageSelect');
-            if (sel) sel.value = lang;
-            skiftSprog(lang);
-        }
-        function odDetectCountryLang() {
-            try {
-                if (odLsGet('dork_engine_lang_manual') === '1') return; /* manuelt valg vinder */
-                /* 1) Browser-/OS-sprog: foerste kandidat blandt de 6 vinder (synkront, ingen blink-effekt) */
-                var cands = [];
-                try { cands = (navigator.languages && navigator.languages.length) ? navigator.languages.slice() : []; } catch (e) { }
-                if (!cands.length) { try { if (navigator.language) cands = [navigator.language]; } catch (e) { } }
-                for (var i = 0; i < cands.length; i++) {
-                    var p = String(cands[i] || '').toLowerCase().split('-')[0];
-                    if (['da', 'en', 'de', 'es', 'zh', 'ru'].indexOf(p) !== -1) {
-                        var selSync = document.getElementById('languageSelect');
-                        if (selSync && selSync.value !== p) odSprogAnvend(p);
-                        return;
-                    }
-                }
-                /* 2) Landekode som sekundaert signal (ipwho.is, 6 sek. timeout) */
-                var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-                var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 6000) : null;
-                var startSel = document.getElementById('languageSelect');
-                var startLang = startSel ? startSel.value : '';
-                fetch('https://ipwho.is/', ctrl ? { signal: ctrl.signal } : {})
-                    .then(function (r) { return r.json(); })
-                    .then(function (d) {
-                        if (timer) clearTimeout(timer);
-                        /* v9.110: landetjek maa aldrig override et manuelt valg eller en
-                           aendring brugeren har lavet, mens fetchet var i flugt */
-                        if (odLsGet('dork_engine_lang_manual') === '1') return;
-                        var cc = (d && d.country_code) || '';
-                        var target = OD_LANG_CC[cc] || 'en';
-                        var sel = document.getElementById('languageSelect');
-                        if (sel && sel.value !== target && sel.value === startLang) odSprogAnvend(target);
-                    })
-                    .catch(function () { if (timer) clearTimeout(timer); }); /* fejl = engelsk default */
-            } catch (e) { /* offline/bloeget fetch = engelsk default */ }
-        }
+        /* English only: language auto-detection removed. */
+
 
         /* ===== v9.22: SVG-ikonsystem =====
            Alle emoji i UI erstattes runtime med konsistente streg-ikoner (stroke=currentColor,
@@ -276,9 +234,7 @@
             var drag = null;
             function q(id) { return document.getElementById(id); }
             function dict() {
-                var sel = q('languageSelect');
-                var lg = sel ? sel.value : 'da';
-                return (typeof translations !== 'undefined' && translations[lg]) || {};
+                return (typeof translations !== 'undefined' && translations['en']) || {};
             }
             function d(k, fb) { var v = dict()[k]; return v || fb || k; }
             function load() {

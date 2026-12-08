@@ -37,7 +37,7 @@
       const engines = engineBtns + searxInst;
       const presets = Math.max(0, document.querySelectorAll('#dork-preset-category option').length - 1);
       const cats = document.querySelectorAll('#dork-preset-category optgroup').length;
-      const langs = document.querySelectorAll('#languageSelect option').length;
+      const langs = 1; /* English only */
       const apis = document.querySelectorAll('#api-provider-select option').length;
       const tools = omCountTools();
       /* v9.217: Paneler & moduler – kurateret id-liste, kun id'er der findes i DOM taelles */
@@ -63,7 +63,7 @@
       const leg = document.getElementById('om-legend');
       if (leg){
         leg.innerHTML = '';
-        const L = (document.getElementById('languageSelect') || {}).value || 'da';
+        const L = 'en';
         const dict = (typeof translations !== 'undefined') ? (translations[L] || translations['en']) : {};
         segs.forEach(function(sg){
           const row = document.createElement('div'); row.className = 'om-leg-row';
