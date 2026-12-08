@@ -62,7 +62,7 @@
             var lbl=(o.textContent||v).trim();
             var col=catColorFor(o);
             var style=col ? ' style="color:'+col+'"' : '';
-            return '<span'+style+'><span class="od-pc-tick-new">NY</span> '+lbl+'</span>';
+            return '<span'+style+'><span class="od-pc-tick-new">NEW</span> '+lbl+'</span>';
           });
           if(!items.length){ var t=document.getElementById('od-pc-ticker'); if(t) t.style.display='none'; return; }
           /* Two identical copies side by side; the rAF loop wraps by exactly one

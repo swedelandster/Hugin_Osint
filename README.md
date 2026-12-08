@@ -20,7 +20,7 @@ Single-file OSINT app. `Hugin.html` runs offline in a browser: no CDN, all libra
 - **Quality** — CI runs visual regression baselines for six tabs, an axe WCAG A/AA audit and performance budgets (size, DOMContentLoaded, load, JS heap).
 - **Desktop** — an Electron wrapper in `desktop/` opens the same app, associates `.hugin` backups, restores them directly and supports optional auto-update.
 - **Monitoring** — save dork searches with an engine and interval; each check compares a SHA-256 hash and flags “Changed!” (browser notification optional).
-- **Offline & i18n** — one portable HTML file with Chart.js, Cytoscape, fcose and Leaflet bundled (no CDN), English only (v9.574; other languages and the flag picker removed) and a single dark theme.
+- **Offline & i18n** — one portable HTML file with Chart.js, Cytoscape, fcose and Leaflet bundled (no CDN), English only (v9.575; other languages and the flag picker removed) and a single dark theme.
 
 The in-app **Documentation** tab contains a complete feature overview plus a per-module reference in English.
 

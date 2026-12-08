@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.575","date":"2026-12-08","t":"Preset ticker now labels recently added presets with “NEW” instead of the Danish “NY”."},
     {"v":"9.574","date":"2026-12-08","t":"Basic/Advanced chip moved below the logo instead of overlapping it, and its frame is now left-aligned with the Dork Generator tab frame."},
     {"v":"9.573","date":"2026-12-08","t":"Basic/Advanced chip repositioned: it now sits just under the H in the Hugin wordmark instead of over the middle of the logo."},
     {"v":"9.572","date":"2026-12-08","t":"Removed the language flag and its picker UI (English-only app). Fixed a topbar regression that hid the case/snapshot/notepad/lock/help icons and the Basic/Advanced toggle after the flag removal – the brand row is correctly closed again, so those controls sit right-aligned while Basic/Advanced stays as an overlay chip on the logo."},
