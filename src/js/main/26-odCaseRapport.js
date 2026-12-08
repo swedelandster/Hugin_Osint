@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.594","date":"2026-12-08","t":"API & Proxy: Serper, You.com and Kagi added as optional search keys beside Brave/Tavily/Exa (AI agent web_search and live API search). Every API key field is now colour-coded by category with an English tag (Search, Recon, AI model, Identity & leaks, Code hosting, Monitoring, Proxy), using the same palette as presets. The engine counter also counts API search sources regardless of whether a key is configured."},
     {"v":"9.593","date":"2026-12-08","t":"Case management: Compare cases opens a read-only diff of two cases (findings, notes, links, custody and snapshots) with added/removed/shared counts, and Print report opens the existing case report in a clean print window."},
     {"v":"9.592","date":"2026-12-08","t":"Case management: the case list header wraps instead of covering the search field, the Priority dropdown shows the same priority colours as the case cards (green normal, red high, pulsing red urgent), and the footer credit line was removed."},
     {"v":"9.591","date":"2026-12-08","t":"Case management: case cards are colour-coded by priority – low is neutral, normal green, high red and critical/urgent pulsing red (animation disabled with reduced motion)."},

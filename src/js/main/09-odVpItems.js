@@ -309,6 +309,32 @@
                                 rawApiItems.push({ html: `<div class="api-item"><a href="${odSafeHref(it.url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a><p>${esc(String(it.text || it.summary || '').slice(0, 220))}</p></div>`, searchableText: `${it.title} ${it.text || it.summary || ''}` });
                             });
                         }
+                    } else if (provider === 'serper') {
+                        const sk = document.getElementById('api-key-serper').value.trim();
+                        if (!sk) { showApiNotice("Missing Serper API key"); break; }
+                        const res = await odFetch(wrapUrl('https://google.serper.dev/search'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-API-KEY': sk }, body: JSON.stringify({ q: query, num: 10 }) });
+                        if (!res.ok) { pushApiError(provider, res.status); continue; } {
+                            const data = await res.json();
+                            if (data.answerBox && data.answerBox.answer) rawApiItems.push({ html: `<div class="api-item"><p><strong>[Serper]</strong> ${esc(String(data.answerBox.answer).slice(0, 600))}</p></div>`, searchableText: String(data.answerBox.answer).slice(0, 600) });
+                            (data.organic || []).forEach(it => { rawApiItems.push({ html: `<div class="api-item"><a href="${odSafeHref(it.link)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a><p>${esc((it.snippet || '').slice(0, 220))}</p></div>`, searchableText: `${it.title} ${it.snippet || ''}` }); });
+                        }
+                    } else if (provider === 'youcom-api') {
+                        const yk = document.getElementById('api-key-youcom').value.trim();
+                        if (!yk) { showApiNotice("Missing You.com API key"); break; }
+                        const res = await odFetch(wrapUrl('https://api.you.com/v1/search?q=' + encodeURIComponent(query)), { headers: { 'Accept': 'application/json', 'X-API-Key': yk } });
+                        if (!res.ok) { pushApiError(provider, res.status); continue; } {
+                            const data = await res.json();
+                            const items = (data.results && (data.results.web || data.results)) || data.web || [];
+                            items.forEach(it => { rawApiItems.push({ html: `<div class="api-item"><a href="${odSafeHref(it.url || it.link)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a><p>${esc(String(it.snippet || it.description || '').slice(0, 220))}</p></div>`, searchableText: `${it.title} ${it.snippet || it.description || ''}` }); });
+                        }
+                    } else if (provider === 'kagi-api') {
+                        const kk = document.getElementById('api-key-kagi').value.trim();
+                        if (!kk) { showApiNotice("Missing Kagi API key"); break; }
+                        const res = await odFetch(wrapUrl('https://kagi.com/api/v0/search?q=' + encodeURIComponent(query)), { headers: { 'Accept': 'application/json', 'Authorization': 'Bot ' + kk } });
+                        if (!res.ok) { pushApiError(provider, res.status); continue; } {
+                            const data = await res.json();
+                            (data.data || []).filter(it => it.t === 0).forEach(it => { rawApiItems.push({ html: `<div class="api-item"><a href="${odSafeHref(it.url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a><p>${esc(String(it.snippet || '').slice(0, 220))}</p></div>`, searchableText: `${it.title} ${it.snippet || ''}` }); });
+                        }
                     } else if (provider === 'hunter') {
                         const hk = document.getElementById('api-key-hunter').value.trim();
                         if (!hk) { showApiNotice(dict["msg-no-hunter"] || "Mangler Hunter.io API-nøgle"); break; }

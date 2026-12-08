@@ -459,7 +459,7 @@
                     case 'web_search': {
                         var query = String(a.query || '').trim();
                         if (!query) return { results: [], note: 'empty query' };
-                        var sources = Array.isArray(a.sources) && a.sources.length ? a.sources : ['brave', 'tavily', 'exa'];
+                        var sources = Array.isArray(a.sources) && a.sources.length ? a.sources : ['brave', 'tavily', 'exa', 'serper', 'youcom', 'kagi'];
                         var useP = !!(el('ai-proxy') && el('ai-proxy').checked);
                         var out = { results: [] };
                         async function callBrave(q) {
@@ -489,7 +489,34 @@
                             var d = await r.json();
                             return (d.results || []).map(function (it) { return { source: 'exa', title: it.title || '', snippet: String(it.text || it.summary || '').slice(0, 400), url: it.url || '' }; });
                         }
-                        var fns = { brave: callBrave, tavily: callTavily, exa: callExa };
+                        async function callSerper(q) {
+                            var k = String((el('api-key-serper') || {}).value || '').trim();
+                            if (!k) return null;
+                            var r = await fetch(proxyURL('https://google.serper.dev/search', useP), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-API-KEY': k }, body: JSON.stringify({ q: q, num: 10 }) });
+                            if (!r.ok) throw new Error('Serper HTTP ' + r.status);
+                            var d = await r.json();
+                            var arr = [];
+                            if (d.answerBox && d.answerBox.answer) arr.push({ source: 'serper', title: 'answer', snippet: String(d.answerBox.answer).slice(0, 600), url: d.answerBox.link || '' });
+                            (d.organic || []).forEach(function (it) { arr.push({ source: 'serper', title: it.title || '', snippet: String(it.snippet || '').slice(0, 400), url: it.link || '' }); });
+                            return arr;
+                        }
+                        async function callYouCom(q) {
+                            var k = String((el('api-key-youcom') || {}).value || '').trim();
+                            if (!k) return null;
+                            var r = await fetch(proxyURL('https://api.you.com/v1/search?q=' + encodeURIComponent(q), useP), { headers: { 'Accept': 'application/json', 'X-API-Key': k } });
+                            if (!r.ok) throw new Error('You.com HTTP ' + r.status);
+                            var d = await r.json();
+                            return ((d.results && (d.results.web || d.results)) || d.web || []).map(function (it) { return { source: 'youcom', title: it.title || '', snippet: String(it.snippet || it.description || '').slice(0, 400), url: it.url || it.link || '' }; });
+                        }
+                        async function callKagi(q) {
+                            var k = String((el('api-key-kagi') || {}).value || '').trim();
+                            if (!k) return null;
+                            var r = await fetch(proxyURL('https://kagi.com/api/v0/search?q=' + encodeURIComponent(q), useP), { headers: { 'Accept': 'application/json', 'Authorization': 'Bot ' + k } });
+                            if (!r.ok) throw new Error('Kagi HTTP ' + r.status);
+                            var d = await r.json();
+                            return ((d.data || []).filter(function (it) { return it.t === 0; })).map(function (it) { return { source: 'kagi', title: it.title || '', snippet: String(it.snippet || '').slice(0, 400), url: it.url || '' }; });
+                        }
+                        var fns = { brave: callBrave, tavily: callTavily, exa: callExa, serper: callSerper, youcom: callYouCom, kagi: callKagi };
                         var errors = [];
                         var settled = await Promise.allSettled(sources.filter(function (x) { return fns[x]; }).map(function (x) { return fns[x](query); }));
                         settled.forEach(function (r, i) {
@@ -497,7 +524,7 @@
                             else errors.push(sources[i] + ': ' + (r.reason && r.reason.message ? r.reason.message : r.reason));
                         });
                         if (errors.length) out.errors = errors;
-                        if (!out.results.length && !errors.length) out.note = 'No API key configured for Brave/Tavily/Exa — add one under API & Proxy.';
+                        if (!out.results.length && !errors.length) out.note = 'No API key configured for Brave/Tavily/Exa/Serper/You.com/Kagi — add one under API & Proxy.';
                         return out;
                     }
                     default: throw new Error('unknown tool: ' + name);
@@ -518,7 +545,7 @@
                 { type: 'function', function: { name: 'engine_urls', description: 'Build engine search URLs for a query without opening them.', parameters: { type: 'object', properties: { query: { type: 'string' }, engines: { type: 'array', items: { type: 'string' } } }, required: ['query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'open_engine', description: 'Open an engine search in a new tab.', parameters: { type: 'object', properties: { engine: { type: 'string' }, query: { type: 'string' } }, required: ['engine', 'query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'fetch_url', description: 'Fetch a public web page and return its title, meta description and visible text (max 20k chars). CORS may require the CORS proxy option.', parameters: { type: 'object', properties: { url: { type: 'string' }, max_chars: { type: 'number' } }, required: ['url'], additionalProperties: false } } },
-                { type: 'function', function: { name: 'web_search', description: 'Search the web via Brave/Tavily/Exa APIs (only sources with an API key configured under API & Proxy are used) and return titles/snippets/URLs.', parameters: { type: 'object', properties: { query: { type: 'string' }, sources: { type: 'array', items: { type: 'string', enum: ['brave', 'tavily', 'exa'] } } }, required: ['query'], additionalProperties: false } } },
+                { type: 'function', function: { name: 'web_search', description: 'Search the web via Brave/Tavily/Exa/Serper/You.com/Kagi APIs (only sources with an API key configured under API & Proxy are used) and return titles/snippets/URLs.', parameters: { type: 'object', properties: { query: { type: 'string' }, sources: { type: 'array', items: { type: 'string', enum: ['brave', 'tavily', 'exa', 'serper', 'youcom', 'kagi'] } } }, required: ['query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'global_search', description: 'Search stored cases, dork history and network history.', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'], additionalProperties: false } } }
             ];
             var TX = { en: { retrying:'Retrying', maxTokens:'Max tokens', budget:'Token budget', budgetHit:'Token budget reached – stopping.', tokens:'tokens' } };

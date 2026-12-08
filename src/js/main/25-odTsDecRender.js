@@ -75,6 +75,7 @@
         }
 
         const translations = { en: {
+                "api-opt-serper": "Serper (Google) API", "api-opt-youcom-api": "You.com Search API", "api-opt-kagi-api": "Kagi Search API",
                 "opt-file-log-files": "Log files (ext:log)",
                 "opt-file-backdoors": "Backdoor & shell indicators",
                 "opt-web-open-redirect": "Open redirect parameters",

@@ -186,7 +186,39 @@
         window.odFetch = odFetch;
 
         /* ===== v9.63: API-noegler - AES-GCM-krypteret fil, INGEN localStorage ===== */
-        var OD_API_KEY_IDS = ['api-proxy-url','api-key-github','api-key-shodan','api-key-censys','api-key-securitytrails','api-key-fofa','api-key-zoomeye','api-key-leakix','api-key-virustotal','api-key-deepseek','api-key-openai','api-key-anthropic','api-key-openrouter','api-key-groq','api-key-googlecse','api-key-googlecse-cx','api-key-brave','api-key-tavily','api-key-exa','api-key-hunter','api-key-hibp','api-key-dehashed','api-key-urlscan','api-key-greynoise','api-key-ipinfo','api-key-visualping','api-visualping-workspace'];
+        var OD_API_KEY_IDS = ['api-proxy-url','api-key-github','api-key-shodan','api-key-censys','api-key-securitytrails','api-key-fofa','api-key-zoomeye','api-key-leakix','api-key-virustotal','api-key-deepseek','api-key-openai','api-key-anthropic','api-key-openrouter','api-key-groq','api-key-googlecse','api-key-googlecse-cx','api-key-brave','api-key-tavily','api-key-exa','api-key-serper','api-key-youcom','api-key-kagi','api-key-hunter','api-key-hibp','api-key-dehashed','api-key-urlscan','api-key-greynoise','api-key-ipinfo','api-key-visualping','api-visualping-workspace'];
+        /* v9.594: colour API key fields by category – same palette as presets */
+        var OD_API_CATS = [
+            ['api-proxy-url', 'proxy', 'Proxy'],
+            ['api-key-github', 'code', 'Code hosting'],
+            ['api-key-shodan', 'recon', 'Recon'], ['api-key-censys', 'recon', 'Recon'], ['api-key-securitytrails', 'recon', 'Recon'],
+            ['api-key-fofa', 'recon', 'Recon'], ['api-key-zoomeye', 'recon', 'Recon'], ['api-key-leakix', 'recon', 'Recon'], ['api-key-virustotal', 'recon', 'Recon'],
+            ['api-key-deepseek', 'ai', 'AI model'], ['api-key-openai', 'ai', 'AI model'], ['api-key-anthropic', 'ai', 'AI model'],
+            ['api-key-openrouter', 'ai', 'AI model'], ['api-key-groq', 'ai', 'AI model'],
+            ['api-key-googlecse', 'search', 'Search'], ['api-key-googlecse-cx', 'search', 'Search'], ['api-key-brave', 'search', 'Search'],
+            ['api-key-tavily', 'search', 'Search'], ['api-key-exa', 'search', 'Search'], ['api-key-serper', 'search', 'Search'],
+            ['api-key-youcom', 'search', 'Search'], ['api-key-kagi', 'search', 'Search'],
+            ['api-key-hunter', 'identity', 'Identity & leaks'], ['api-key-hibp', 'identity', 'Identity & leaks'], ['api-key-dehashed', 'identity', 'Identity & leaks'],
+            ['api-key-urlscan', 'monitor', 'Monitoring'], ['api-key-greynoise', 'recon', 'Recon'], ['api-key-ipinfo', 'recon', 'Recon'],
+            ['api-key-visualping', 'monitor', 'Monitoring'], ['api-visualping-workspace', 'monitor', 'Monitoring']
+        ];
+        function odApiColorize() {
+            OD_API_CATS.forEach(function (row) {
+                var input = document.getElementById(row[0]);
+                if (!input) return;
+                var box = input.parentElement;
+                if (!box || box.getAttribute('data-api-cat')) return;
+                box.setAttribute('data-api-cat', row[1]);
+                box.classList.add('od-api-cat');
+                var lab = box.querySelector('label');
+                if (lab && row[2] && !lab.querySelector('.od-api-cat-tag')) {
+                    var tag = document.createElement('span'); tag.className = 'od-api-cat-tag'; tag.textContent = row[2];
+                    lab.appendChild(tag);
+                }
+            });
+        }
+        window.odApiColorize = odApiColorize;
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(odApiColorize, 0); }); else setTimeout(odApiColorize, 0);
         function odKeysCollect() {
             var o = {};
             OD_API_KEY_IDS.forEach(function (id) { var el = document.getElementById(id); if (el) o[id] = el.value; });

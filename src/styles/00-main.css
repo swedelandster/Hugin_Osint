@@ -66,3 +66,14 @@ html[data-ui-mode="advanced"] #od-basic-banner, body[data-ui-mode="advanced"] #o
 .hc-diff-row.add{background:rgba(34,197,94,.1);color:#86efac}
 .hc-diff-row.del{background:rgba(239,68,68,.1);color:#fca5a5}
 .hc-diff-row b{display:inline-block;width:12px}
+/* v9.594: API key fields coloured by category (same palette as presets) */
+.od-api-cat{border-left:3px solid var(--api-cat,var(--border));padding-left:9px!important;border-radius:7px}
+.od-api-cat[data-api-cat=search]{--api-cat:#22d3ee}
+.od-api-cat[data-api-cat=recon]{--api-cat:#a78bfa}
+.od-api-cat[data-api-cat=ai]{--api-cat:#f472b6}
+.od-api-cat[data-api-cat=identity]{--api-cat:#fbbf24}
+.od-api-cat[data-api-cat=code]{--api-cat:#4ade80}
+.od-api-cat[data-api-cat=monitor]{--api-cat:#fb923c}
+.od-api-cat[data-api-cat=proxy]{--api-cat:#2dd4bf}
+.od-api-cat>label{color:var(--api-cat,var(--text-muted))}
+.od-api-cat-tag{margin-left:6px;font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:1px 5px;border-radius:999px;border:1px solid currentColor;opacity:.85;white-space:nowrap}
