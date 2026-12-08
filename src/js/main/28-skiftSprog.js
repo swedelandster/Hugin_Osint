@@ -45,7 +45,12 @@
                 // og innerText-overskrivning ville ellers ødelægge kortet ved sprogskift
                 if (el.classList && el.classList.contains('leaflet-container')) return;
                 const key = el.getAttribute('data-key');
-                if (dict[key]) el.innerText = dict[key];
+                if (!dict[key]) return;
+                /* v9.579: keep tab SVG icons – overwrite only the text label */
+                const icon = el.querySelector(':scope > svg');
+                if (icon) {
+                    [...el.childNodes].forEach(n => { if (n.nodeType === 3) n.textContent = ' ' + dict[key]; });
+                } else el.innerText = dict[key];
             });
             document.querySelectorAll('[data-placeholder-key]').forEach(el => {
                 const key = el.getAttribute('data-placeholder-key');
