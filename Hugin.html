@@ -10132,14 +10132,14 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <input type="file" id="od-snap-file" accept=".json,application/json" style="display:none;" onchange="odSnapImportFile(this)">
  <!-- v9.323: huskeliste / noter (Ctrl+Alt+N) -->
  <button type="button" id="od-memo-btn" class="transparent-control" onclick="odMemoToggle()"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button>
- <button type="button" id="od-lock-btn" class="transparent-control" onclick="odAppLockRun()" aria-label="Lås appen"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button>
+ <button type="button" id="od-lock-btn" class="transparent-control" onclick="odAppLockRun()" aria-label="Lock app"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button>
  <button type="button" id="od-pal-open-btn" class="transparent-control" onclick="odPalOpen()" aria-label="Search all functions (Ctrl+K)" title="Search all functions (Ctrl+K)"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg></button>
 
  <!-- v9.571: English only – hidden native select keeps JS compatibility; no flag UI -->
  <select id="languageSelect" class="transparent-control" aria-label="Language: English" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">
  <option value="en" selected>EN</option>
  </select>
- <button type="button" id="om-open-btn" class="transparent-control" onclick="aabnOmModal()" aria-label="Dokumentation"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+ <button type="button" id="om-open-btn" class="transparent-control" onclick="aabnOmModal()" aria-label="Documentation"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
  </div>
  </div>
 
@@ -10209,7 +10209,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <span data-key="lbl-search-engines">Søgemaskiner – vælg én eller flere:</span>
  </button>
  <span class="eng-head-right">
- <select id="eng-cat-select" class="eng-cat-select" aria-label="Kategori" onchange="odUpdateEngineCatBtn()">
+ <select id="eng-cat-select" class="eng-cat-select" aria-label="Category" onchange="odUpdateEngineCatBtn()">
  <option value="" data-key="eng-cat-none">Kategori…</option>
  <option value="gen" data-key="cat-gen" style="color:#22d3ee">Generel søgning</option>
  <option value="cyber" data-key="cat-cyber" style="color:#a78bfa">Cyberspace &amp; angrebsflade</option>
@@ -10502,7 +10502,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <select id="od-pf-risk" aria-label="Risiko"><option value="">Risiko</option><option value="low">Lav</option><option value="medium">Medium</option><option value="high">Høj</option></select>
  <select id="od-pf-engine" aria-label="Motor"><option value="">Motor</option></select>
  <button type="button" id="od-pf-fav" class="od-pf-toggle" aria-pressed="false" title="Kun favoritter">★</button>
- <button type="button" id="od-pf-new" class="od-pf-toggle od-pf-text" aria-pressed="false" title="Kun nyligt tilføjede presets">NEW</button>
+ <button type="button" id="od-pf-new" class="od-pf-toggle od-pf-text" aria-pressed="false" title="Recently added presets only">NEW</button>
  </div>
  <div class="od-pf-chips" id="od-pf-tags"></div>
  <div class="od-pf-chips" id="od-pf-recent"></div>
@@ -11923,26 +11923,26 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <div class="form-group"><label>ZoomEye Key</label><input type="password" id="api-key-zoomeye"></div>
  <div class="form-group"><label>LeakIX Key</label><input type="password" id="api-key-leakix"></div>
  <div class="form-group"><label>VirusTotal Key</label><input type="password" id="api-key-virustotal"></div>
- <div class="form-group"><label>DeepSeek API-nøgle</label><input type="password" id="api-key-deepseek"></div>
- <div class="form-group"><label>OpenAI API-nøgle</label><input type="password" id="api-key-openai"></div>
- <div class="form-group"><label>Anthropic API-nøgle</label><input type="password" id="api-key-anthropic"></div>
- <div class="form-group"><label>OpenRouter API-nøgle</label><input type="password" id="api-key-openrouter"></div>
- <div class="form-group"><label>Groq API-nøgle</label><input type="password" id="api-key-groq"></div>
- <div class="form-group"><label>Google CSE API-nøgle</label><input type="password" id="api-key-googlecse"></div>
- <div class="form-group"><label>Google CSE CX-id</label><input type="password" id="api-key-googlecse-cx"></div>
- <div class="form-group"><label>Brave Search API-nøgle</label><input type="password" id="api-key-brave"></div>
- <div class="form-group"><label>Tavily API-nøgle</label><input type="password" id="api-key-tavily"></div>
- <div class="form-group"><label>Exa API-nøgle</label><input type="password" id="api-key-exa"></div>
+ <div class="form-group"><label>DeepSeek API key</label><input type="password" id="api-key-deepseek"></div>
+ <div class="form-group"><label>OpenAI API key</label><input type="password" id="api-key-openai"></div>
+ <div class="form-group"><label>Anthropic API key</label><input type="password" id="api-key-anthropic"></div>
+ <div class="form-group"><label>OpenRouter API key</label><input type="password" id="api-key-openrouter"></div>
+ <div class="form-group"><label>Groq API key</label><input type="password" id="api-key-groq"></div>
+ <div class="form-group"><label>Google CSE API key</label><input type="password" id="api-key-googlecse"></div>
+ <div class="form-group"><label>Google CSE CX id</label><input type="password" id="api-key-googlecse-cx"></div>
+ <div class="form-group"><label>Brave Search API key</label><input type="password" id="api-key-brave"></div>
+ <div class="form-group"><label>Tavily API key</label><input type="password" id="api-key-tavily"></div>
+ <div class="form-group"><label>Exa API key</label><input type="password" id="api-key-exa"></div>
  <div class="form-group"><label>Serper API key</label><input type="password" id="api-key-serper"></div>
  <div class="form-group"><label>You.com API key</label><input type="password" id="api-key-youcom"></div>
  <div class="form-group"><label>Kagi API key</label><input type="password" id="api-key-kagi"></div>
- <div class="form-group"><label>Hunter.io API-nøgle</label><input type="password" id="api-key-hunter"></div>
- <div class="form-group"><label>Have I Been Pwned-nøgle</label><input type="password" id="api-key-hibp"></div>
- <div class="form-group"><label>DeHashed (e-mail|nøgle)</label><input type="password" id="api-key-dehashed"></div>
- <div class="form-group"><label>URLScan.io API-nøgle</label><input type="password" id="api-key-urlscan"></div>
- <div class="form-group"><label>GreyNoise Community-nøgle</label><input type="password" id="api-key-greynoise"></div>
+ <div class="form-group"><label>Hunter.io API key</label><input type="password" id="api-key-hunter"></div>
+ <div class="form-group"><label>Have I Been Pwned key</label><input type="password" id="api-key-hibp"></div>
+ <div class="form-group"><label>DeHashed (email|key)</label><input type="password" id="api-key-dehashed"></div>
+ <div class="form-group"><label>URLScan.io API key</label><input type="password" id="api-key-urlscan"></div>
+ <div class="form-group"><label>GreyNoise Community key</label><input type="password" id="api-key-greynoise"></div>
  <div class="form-group"><label>ipinfo.io token</label><input type="password" id="api-key-ipinfo"></div>
- <div class="form-group"><label>Visualping API-nøgle</label><input type="password" id="api-key-visualping" oninput="odVpSyncKey('api')" placeholder="Bearer-token"></div>
+ <div class="form-group"><label>Visualping API key</label><input type="password" id="api-key-visualping" oninput="odVpSyncKey('api')" placeholder="Bearer-token"></div>
  </div>
  <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
  <button type="button" class="btn btn-sm" id="od-keys-exp-btn" onclick="odKeysExport()"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></button>
@@ -12039,14 +12039,14 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <select id="od-case-sel" data-placeholder-key="ph-case-pick" style="font-size:12px;padding:4px 6px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;"></select>
  <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseIndlaes()" data-key="case-load">Hent opsætning</button>
  <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseSletValgt(this)" data-key="case-del-btn">Slet opsætning</button>
- <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseSletAlt(this)" data-key="case-del-all" title="Sletter ALLE gemte opsætninger - kør selvtest for at se listen foerst">Slet alle</button>
+ <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseSletAlt(this)" data-key="case-del-all" title="Deletes ALL saved setups - run the self-test to see the list first">Slet alle</button>
  <span style="flex:1;"></span>
  <input type="text" id="od-case-name" class="od-case-input" autocomplete="off" data-placeholder-key="ph-case-name" placeholder="Opsætnings-navn…" style="font-size:12px;padding:4px 8px;width:150px;background:#fff;color:#0f172a;border:1px solid #94a3b8;border-radius:6px;"/>
  <input type="text" id="od-case-target" class="od-case-input" autocomplete="off" data-placeholder-key="ph-case-target" placeholder="Mål: domæne/person/brugernavn…" style="font-size:12px;padding:4px 8px;flex:1;min-width:180px;background:#fff;color:#0f172a;border:1px solid #94a3b8;border-radius:6px;"/>
  <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseOpret()" data-key="case-save">Opret opsætning</button>
- <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseOpretDialog()" data-key="case-dialog-btn" title="Indtast via browserens dialogboks - virker ogsaa hvis felterne driller">Dialog</button>
- <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseSelvtest()" data-key="case-selftest-btn" title="Kontroller Opsætning-felterne og vis resultatet her paa siden - det forsvinder ikke">Selvtest</button>
- <span id="od-case-cnt" class="od-case-cnt" title="Levende taeller: stiger den ikke naar du skriver, naar tasten aldrig siden">0</span>
+ <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseOpretDialog()" data-key="case-dialog-btn" title="Enter via the browser dialog - also works if the fields misbehave">Dialog</button>
+ <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseSelvtest()" data-key="case-selftest-btn" title="Check the setup fields and show the result on this page - it does not disappear">Selvtest</button>
+ <span id="od-case-cnt" class="od-case-cnt" title="Live counter: if it does not increase while typing, the key never reaches the page">0</span>
  </div>
  <div id="od-case-selftest"></div>
  <div id="od-case-list"></div>
@@ -12122,7 +12122,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <!-- FANE 4: VÆRKTØJER -->
  <section id="tools-tab" class="tab-content">
  <div class="cy-banner" aria-hidden="true"><div class="cy-tt"><div class="cy-kick"><i class="cy-dot"></i>SYS//<span class="cy-net-state">ONLINE</span><span class="cy-clock"></span></div><div class="cy-title"></div></div><div class="cy-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
- <nav class="od-tool-nav" id="od-tool-nav" aria-label="Værktøjsgrupper">
+ <nav class="od-tool-nav" id="od-tool-nav" aria-label="Tool groups">
  <button type="button" data-od-tool-group="text" data-soc-key="tgrp-text">Tekst &amp; kodning</button>
  <button type="button" data-od-tool-group="net" data-soc-key="tgrp-net">Netværk &amp; domæne</button>
  <button type="button" data-od-tool-group="intel" data-key="tgrp-intel">OSINT-opslag</button>
@@ -12261,7 +12261,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <h3 data-key="ts-heading"> Unix Timestamp</h3>
  <div class="form-group">
  <label for="ts-input" data-key="ts-lbl">Unix-tid (sekunder) eller dato (ÅÅÅÅ-MM-DD TT:MM:SS):</label>
- <input id="ts-input" type="text" placeholder="1765707600 eller 2026-11-14 09:00:00">
+ <input id="ts-input" type="text" placeholder="1765707600 or 2026-11-14 09:00:00">
  </div>
 <div class="btn-group"><select class="btn btn-secondary btn-sm od-menu-select" onchange="if(this.value){window[this.value]();} this.selectedIndex=0">
  <option value="" data-soc-key="menu-time">…</option>
@@ -12576,7 +12576,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <h3 data-key="vp-title">Websideændringer - Visualping</h3>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;"><span data-key="vp-hint">Kræver en Visualping API-nøgle. Direkte kald fra lokal fil blokeres af CORS – brug egen CORS-proxy under API &amp; Proxy, som videresender Authorization-headeren.</span> <a href="https://visualping.io/login/" target="_blank" rel="noopener noreferrer" data-key="vp-login-link" style="color:var(--accent,#22d3ee);text-decoration:underline;">Log ind på Visualping for at oprette API-nøgle</a></p>
  <div class="form-group" style="margin:0 0 8px;">
- <label data-key="vp-key-lbl">Visualping API-nøgle</label>
+ <label data-key="vp-key-lbl">Visualping API key</label>
  <input type="password" id="od-vp-key-mirror" oninput="odVpSyncKey('card')" placeholder="Bearer-token" style="max-width:260px;"/>
  </div>
  <div class="form-group" style="margin:0 0 8px;">
@@ -13073,7 +13073,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;" data-key="user-sub">Saml de moduler, du behøver til opgaven: tryk i et moduls overskrift for at flytte det hertil, og tryk igen for at sende det hjem.</p>
  <button type="button" id="od-user-clear" class="dash-btn od-user-clear" style="font-size:12px;margin-bottom:12px;" data-key="user-clear">Ryd fane</button>
  <div id="od-user-presets" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
- <select id="od-user-preset-sel" aria-label="Vælg gemt fane-sæt" style="font-size:12px;padding:4px 6px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;"></select>
+ <select id="od-user-preset-sel" aria-label="Choose saved tab set" style="font-size:12px;padding:4px 6px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;"></select>
  <input type="text" id="od-user-preset-name" data-placeholder-key="ph-user-preset" placeholder="Navn på fane-sæt…" style="font-size:12px;padding:4px 8px;width:150px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;"/>
  <button type="button" id="od-user-preset-save" class="dash-btn" style="font-size:12px;" data-key="user-preset-save">Gem sæt</button>
  <button type="button" id="od-user-preset-del" class="dash-btn od-user-clear" style="font-size:12px;" data-key="user-preset-del">Slet sæt</button>
@@ -19239,9 +19239,9 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
             });
             if (ec) {
                 if (total > 0) {
-                    if (selected > 0) { ec.textContent = selected + '/' + total; ec.title = selected + ' valgt af ' + total + ' søgemaskiner'; }
-                    else if (visible < total) { ec.textContent = visible + '/' + total; ec.title = visible + ' synlige af ' + total + ' søgemaskiner'; }
-                    else { ec.textContent = String(total); ec.title = total + ' søgemaskiner'; }
+                    if (selected > 0) { ec.textContent = selected + '/' + total; ec.title = selected + ' selected of ' + total + ' engines'; }
+                    else if (visible < total) { ec.textContent = visible + '/' + total; ec.title = visible + ' visible of ' + total + ' engines'; }
+                    else { ec.textContent = String(total); ec.title = total + ' engines'; }
                 } else { ec.textContent = ''; ec.title = ''; }
             }
             if (window.odEngSyncGroups) window.odEngSyncGroups();
@@ -20000,8 +20000,8 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
                 status.textContent = (dict['sbx-status'] || 'Sandbox: {n} URL\'er klar').replace('{n}', String(total));
                 return;
             }
-            const batchText = queries.length > 1 ? ` · ${queries.length} Dorks × ${engines.length} ${dict['dash-engines'] || 'søgemaskiner'}` : '';
-            status.textContent = `${total} ${dict['engine-launched'] || 'søgemaskiner åbnet – brug linkene nedenfor, hvis popups blokeres'}${batchText}`;
+            const batchText = queries.length > 1 ? ` · ${queries.length} Dorks × ${engines.length} ${dict['dash-engines'] || 'engines'}` : '';
+            status.textContent = `${total} ${dict['engine-launched'] || 'engines opened – use the links below if popups are blocked'}${batchText}`;
             }
             /* v8.72: efter søgning lukkes motorvæggen og visningen ryger op til Dork-feltet
                (undtagen Sandbox, hvor URL-linkene skal kunne ses og bekræftes) */
@@ -20039,7 +20039,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
                     return;
                 }
                 const label = result.labels[engine] || engine;
-                status.textContent = `${result.linkCount} ${dict['engine-launched'] || 'søgemaskiner åbnet – brug linkene nedenfor, hvis popups blokeres'} · ${label}`;
+                status.textContent = `${result.linkCount} ${dict['engine-launched'] || 'engines opened – use the links below if popups are blocked'} · ${label}`;
             }
         }
 
@@ -28809,7 +28809,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
     var L=getLink(),g=graphStats(),parts=[];
     if(L.sessionName||L.sessionId)parts.push('Session: '+(L.sessionName||L.sessionId));
     if(L.caseId)parts.push('Sag: '+String(L.caseId).slice(-8));
-    parts.push('Graf: '+g.nodes+'/'+g.edges);
+    parts.push('Graph: '+g.nodes+'/'+g.edges);
     if(L.graphLinked)parts.push('koblet');
     el.textContent=parts.join(' · ')||'—';
   }

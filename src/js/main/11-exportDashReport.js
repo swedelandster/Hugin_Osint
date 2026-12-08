@@ -396,9 +396,9 @@
             });
             if (ec) {
                 if (total > 0) {
-                    if (selected > 0) { ec.textContent = selected + '/' + total; ec.title = selected + ' valgt af ' + total + ' søgemaskiner'; }
-                    else if (visible < total) { ec.textContent = visible + '/' + total; ec.title = visible + ' synlige af ' + total + ' søgemaskiner'; }
-                    else { ec.textContent = String(total); ec.title = total + ' søgemaskiner'; }
+                    if (selected > 0) { ec.textContent = selected + '/' + total; ec.title = selected + ' selected of ' + total + ' engines'; }
+                    else if (visible < total) { ec.textContent = visible + '/' + total; ec.title = visible + ' visible of ' + total + ' engines'; }
+                    else { ec.textContent = String(total); ec.title = total + ' engines'; }
                 } else { ec.textContent = ''; ec.title = ''; }
             }
             if (window.odEngSyncGroups) window.odEngSyncGroups();

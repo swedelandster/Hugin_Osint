@@ -351,8 +351,8 @@
                 status.textContent = (dict['sbx-status'] || 'Sandbox: {n} URL\'er klar').replace('{n}', String(total));
                 return;
             }
-            const batchText = queries.length > 1 ? ` · ${queries.length} Dorks × ${engines.length} ${dict['dash-engines'] || 'søgemaskiner'}` : '';
-            status.textContent = `${total} ${dict['engine-launched'] || 'søgemaskiner åbnet – brug linkene nedenfor, hvis popups blokeres'}${batchText}`;
+            const batchText = queries.length > 1 ? ` · ${queries.length} Dorks × ${engines.length} ${dict['dash-engines'] || 'engines'}` : '';
+            status.textContent = `${total} ${dict['engine-launched'] || 'engines opened – use the links below if popups are blocked'}${batchText}`;
             }
             /* v8.72: efter søgning lukkes motorvæggen og visningen ryger op til Dork-feltet
                (undtagen Sandbox, hvor URL-linkene skal kunne ses og bekræftes) */
@@ -390,7 +390,7 @@
                     return;
                 }
                 const label = result.labels[engine] || engine;
-                status.textContent = `${result.linkCount} ${dict['engine-launched'] || 'søgemaskiner åbnet – brug linkene nedenfor, hvis popups blokeres'} · ${label}`;
+                status.textContent = `${result.linkCount} ${dict['engine-launched'] || 'engines opened – use the links below if popups are blocked'} · ${label}`;
             }
         }
 

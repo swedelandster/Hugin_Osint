@@ -19,7 +19,7 @@
     var L=getLink(),g=graphStats(),parts=[];
     if(L.sessionName||L.sessionId)parts.push('Session: '+(L.sessionName||L.sessionId));
     if(L.caseId)parts.push('Sag: '+String(L.caseId).slice(-8));
-    parts.push('Graf: '+g.nodes+'/'+g.edges);
+    parts.push('Graph: '+g.nodes+'/'+g.edges);
     if(L.graphLinked)parts.push('koblet');
     el.textContent=parts.join(' · ')||'—';
   }
