@@ -41,7 +41,7 @@
             const input = (document.getElementById('gt-input').value || '').trim();
             const out = document.getElementById('gt-details');
             if (!input) { gtStatus(gtD('gt-need-input', 'Indtast først en IP-adresse eller et domæne.')); return; }
-            gtStatus('Korroborerer med anden kilde…');
+            gtStatus('Corroborating with a second source…');
             try {
                 let primary = window._gtLastLookup && window._gtLastLookup.input === input ? window._gtLastLookup.data : null;
                 if (!primary) {
@@ -53,21 +53,21 @@
                 const second = await geoLookupIp(ip, { noCache: true, skipSources: skip });
                 const cmp = geoCompare(primary, second);
                 const block = [
-                    '=== Korroborering ===',
-                    'Mål: ' + input + (primary.ip && primary.ip !== input ? ' → ' + primary.ip : ''),
+                    '=== Corroboration ===',
+                    'Target: ' + input + (primary.ip && primary.ip !== input ? ' → ' + primary.ip : ''),
                     '',
-                    '— Primær (' + (primary.source || '—') + (primary.cached ? ', cache' : '') + ') —',
+                    '— Primary (' + (primary.source || '—') + (primary.cached ? ', cache' : '') + ') —',
                     gtFormat(primary),
                     '',
-                    '— Sekundær (' + (second.source || '—') + ') —',
+                    '— Secondary (' + (second.source || '—') + ') —',
                     gtFormat(second),
                     '',
-                    '— Sammenligning —',
+                    '— Comparison —',
                     cmp.summary,
-                    (cmp.country && cmp.city) ? 'Resultat: stærk enighed' : (cmp.country ? 'Resultat: delvis enighed (land OK)' : 'Resultat: uenighed – efterprøv manuelt')
+                    (cmp.country && cmp.city) ? 'Result: strong agreement' : (cmp.country ? 'Result: partial agreement (country OK)' : 'Result: disagreement – verify manually')
                 ].join('\n');
                 out.textContent = block;
-                gtStatus('Korroborering færdig · ' + cmp.summary);
+                gtStatus('Corroboration complete · ' + cmp.summary);
             } catch (e) {
                 gtStatus(gtD('gt-err', 'Fejl: ') + e.message);
             }

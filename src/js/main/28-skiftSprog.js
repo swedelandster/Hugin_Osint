@@ -211,7 +211,11 @@ const UPD_I18N = { en: {
             var PF_REC = 'hugin_preset_recent_v1';
             var PF_MAX = 100;
             var shown = [], picked = [];
-            var PF_I18N = { en: { search: 'Search presets…', risk: 'Risk', engine: 'Engine', low: 'Low', medium: 'Medium', high: 'High', fav: 'Favorites only', recent: 'Recently used', empty: 'No presets match.', hint: 'Search above or pick from the category list below.', favOne: 'Add to favorites', unfav: 'Remove from favorites' } };
+            var PF_I18N = { en: { search: 'Search presets…', risk: 'Risk', engine: 'Engine', low: 'Low', medium: 'Medium', high: 'High', fav: 'Favorites only', recent: 'Recently used', empty: 'No presets match.', hint: 'Search above or pick from the category list below.', favOne: 'Add to favorites', unfav: 'Remove from favorites', tags: 'Filter by type' } };
+            /* v9.595: coarse type tags derived from each preset's category */
+            var PF_TAG_GROUPS = { court: ['grp-legal'], satellite: ['grp-infra', 'grp-geo'], leak: ['grp-whistle', 'grp-dark', 'grp-secrets'], social: ['grp-social', 'grp-chat'], research: ['grp-academic', 'grp-edu'], archive: ['grp-archives'], company: ['grp-legal', 'grp-finance'], vulnerability: ['grp-vuln', 'grp-recon'], transport: ['grp-transport', 'grp-plate'], health: ['grp-health'] };
+            var PF_TAG_LABELS = { court: 'Courts', satellite: 'Satellite & maps', leak: 'Leaks', social: 'Social', research: 'Research', archive: 'Archives', company: 'Companies', vulnerability: 'Vulnerabilities', transport: 'Transport', health: 'Health' };
+            var pfTags = {};
             function el(id) { return document.getElementById(id); }
             function lang() {
                 try { var stored = odLsGet('dork_engine_lang'); if (stored) return stored; } catch (e) { }
@@ -265,6 +269,21 @@ const UPD_I18N = { en: {
                     '<option value="high">' + esc(T().high) + '</option>';
                 sel.value = cur || '';
             }
+            function renderTags() {
+                var box = el('od-pf-tags'); if (!box) return;
+                var html = '<span class="od-pf-chip-lbl">' + esc(T().tags) + '</span>';
+                Object.keys(PF_TAG_GROUPS).forEach(function (k) {
+                    html += '<button type="button" class="od-pf-chip od-pf-tag' + (pfTags[k] ? ' on' : '') + '" data-pf-tag="' + esc(k) + '" aria-pressed="' + !!pfTags[k] + '">' + esc(PF_TAG_LABELS[k] || k) + '</button>';
+                });
+                box.innerHTML = html;
+                box.querySelectorAll('[data-pf-tag]').forEach(function (b) {
+                    b.addEventListener('click', function () {
+                        var k = b.getAttribute('data-pf-tag');
+                        if (pfTags[k]) delete pfTags[k]; else pfTags[k] = true;
+                        renderTags(); render();
+                    });
+                });
+            }
             function renderRecents() {
                 var box = el('od-pf-recent'); if (!box) return;
                 var map = {}, rec = arr(PF_REC);
@@ -292,15 +311,20 @@ const UPD_I18N = { en: {
                 updateHealth();
                 var fav = arr(PF_FAV), favSet = {};
                 fav.forEach(function (v) { favSet[v] = 1; });
+                var tagKeys = Object.keys(pfTags).filter(function (k) { return pfTags[k]; });
                 var list = all().filter(function (it) {
                     if (risk && it.risk !== risk) return false;
                     if (engine && it.engine !== engine) return false;
+                    if (tagKeys.length) {
+                        var okTag = tagKeys.some(function (tag) { return (PF_TAG_GROUPS[tag] || []).indexOf(it.gk) >= 0; });
+                        if (!okTag) return false;
+                    }
                     if (favOnly && !favSet[it.value]) return false;
                     if (newOnly && !(window.odPresetIsRecent && window.odPresetIsRecent(it.value))) return false;
                     if (q && (it.label + ' ' + it.group + ' ' + it.value).toLowerCase().indexOf(q) < 0) return false;
                     return true;
                 });
-                if (!q && !risk && !engine && !favOnly && !newOnly) {
+                if (!q && !risk && !engine && !favOnly && !newOnly && !tagKeys.length) {
                     list = list.filter(function (it) { return favSet[it.value]; });
                     if (!list.length) { box.innerHTML = ''; shown = []; if (empty) { empty.hidden = false; empty.textContent = T().hint; } return; }
                 }
@@ -389,7 +413,7 @@ const UPD_I18N = { en: {
             }
             function init() {
                 if (!el('od-pf-search')) return;
-                syncLabels(); renderRiskOptions(); renderEngineOptions(); renderRecents(); renderPicked(); render();
+                syncLabels(); renderRiskOptions(); renderEngineOptions(); renderTags(); renderRecents(); renderPicked(); render();
                 if(typeof window.odPresetResetStateSync==='function') window.odPresetResetStateSync();
                 el('od-pf-search').addEventListener('input', function(){ render(); if(typeof window.odPresetResetStateSync==='function') window.odPresetResetStateSync(); });
                 el('od-pf-search').addEventListener('keydown', function (e) {
@@ -417,8 +441,8 @@ const UPD_I18N = { en: {
                 el('od-pf-picked').addEventListener('click', onClick);
                 var sel = el('dork-preset-category');
                 if (sel) sel.addEventListener('change', function () { if (sel.value) { remember(sel.value); renderRecents(); } if(typeof window.odPresetResetStateSync==='function') window.odPresetResetStateSync(); });
-                window.odPresetFinderRender = function () { syncLabels(); renderRiskOptions(); renderEngineOptions(); renderRecents(); renderPicked(); render(); };
-                window.odPresetFinderRefresh = function () { try { renderEngineOptions(); renderRecents(); render(); } catch (e) { } };
+                window.odPresetFinderRender = function () { syncLabels(); renderRiskOptions(); renderEngineOptions(); renderTags(); renderRecents(); renderPicked(); render(); };
+                window.odPresetFinderRefresh = function () { try { renderEngineOptions(); renderTags(); renderRecents(); render(); } catch (e) { } };
                 window.odPresetFinderReset = function () {
                     try {
                         var s = el('od-pf-search'); if (s) s.value = '';
@@ -427,7 +451,7 @@ const UPD_I18N = { en: {
                         var b = el('od-pf-fav'); if (b) { b.setAttribute('aria-pressed','false'); b.classList.remove('on'); }
                         var nb = el('od-pf-new'); if (nb) { nb.setAttribute('aria-pressed','false'); nb.classList.remove('on'); }
                         picked = []; renderPicked();
-                        syncLabels(); renderRiskOptions(); renderEngineOptions(); renderRecents(); render();
+                        syncLabels(); renderRiskOptions(); renderEngineOptions(); renderTags(); renderRecents(); render();
                     } catch (e) { }
                 };
             }
