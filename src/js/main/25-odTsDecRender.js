@@ -75,6 +75,18 @@
         }
 
         const translations = { en: {
+                "opt-file-log-files": "Log files (ext:log)",
+                "opt-file-backdoors": "Backdoor & shell indicators",
+                "opt-web-open-redirect": "Open redirect parameters",
+                "opt-web-struts": "Apache Struts files",
+                "opt-api-endpoints-pattern": "API endpoint patterns (v1/v2/rest)",
+                "opt-recon-subdomains-pattern": "Subdomains (site:*.domain)",
+                "opt-recon-subsubdomains-pattern": "Sub-subdomains (site:*.*.domain)",
+                "opt-office-text-files": "Plain text files (ext:txt)",
+                "opt-wb-bug-bounty": "Bug bounty programs",
+                "opt-wb-responsible-disclosure": "Responsible disclosure",
+                "opt-wb-vrp": "Vulnerability reward programs (VRP)",
+                "opt-wb-bugcrowd": "Bugcrowd programs",
                 "btn-crosscheck": "Check in cases",
                 "opt-hudoc": "HUDOC (ECtHR)",
                 "opt-icc-legal-tools": "ICC Legal Tools",

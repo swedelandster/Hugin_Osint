@@ -1293,6 +1293,18 @@
                 case 'ac-dimensions': setPresetField('dork-site','app.dimensions.ai'); break;
                 case 'phone-fraudrecord': setPresetField('dork-site','fraudrecord.com'); break;
                 case 'geo-geonames': setPresetField('dork-site','geonames.org'); break;
+                case 'file-log-files': setPresetField('dork-filetype','log'); break;
+                case 'file-backdoors': setPresetField('dork-or','inurl:shell, inurl:backdoor, inurl:wso, inurl:cmd'); break;
+                case 'web-open-redirect': setPresetField('dork-or','inurl:redirect, inurl:redir, inurl:return, inurl:url='); break;
+                case 'web-struts': setPresetField('dork-inurl','.action'); break;
+                case 'api-endpoints-pattern': setPresetField('dork-inurl','api'); break;
+                case 'recon-subdomains-pattern': setPresetField('dork-site','example.com'); { var sd = document.getElementById('dork-subdomains'); if (sd) sd.checked = true; } break;
+                case 'recon-subsubdomains-pattern': setPresetField('dork-site','*.*.example.com'); break;
+                case 'office-text-files': setPresetField('dork-filetype','txt'); break;
+                case 'wb-bug-bounty': setPresetField('dork-intext','bug bounty'); break;
+                case 'wb-responsible-disclosure': setPresetField('dork-intext','responsible disclosure'); break;
+                case 'wb-vrp': setPresetField('dork-intext','vulnerability reward program'); break;
+                case 'wb-bugcrowd': setPresetField('dork-intext','powered by bugcrowd'); break;
                 case 'hudoc': setPresetField('dork-site','hudoc.echr.coe.int'); break;
                 case 'icc-legal-tools': setPresetField('dork-site','legal-tools.org'); break;
                 case 'worldlii': setPresetField('dork-site','worldlii.org'); break;
