@@ -260,7 +260,7 @@
         window.addEventListener('resize', odCloseHistPop);
 
         /* ===== v9.29: alle resterende native selects -> egen dropdown ===== */
-        const OD_CS_IDS = ['languageSelect', 'dork-preset-category', 'dork-filetype', 'api-provider-select', 'dash-compare-select'];
+        const OD_CS_IDS = ['dork-preset-category', 'dork-filetype', 'api-provider-select', 'dash-compare-select']; /* v9.572: language selector removed (English only) */
         let odCsCurrent = null;
 
         /* v9.362: én farve pr. kategori i preset-listen */
@@ -272,20 +272,12 @@
             const o = sel.options[sel.selectedIndex] || sel.options[0];
             return o ? o.text : '';
         }
-        var OD_FLAG_SVG = { en: {vb:'0 0 60 30', body:'<rect width="60" height="30" fill="#012169"/><path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/>'} };
-        function odFlagSvg(code) {
-            var f = OD_FLAG_SVG[code] || OD_FLAG_SVG.en;
-            return '<svg class="od-flag-ic" viewBox="' + f.vb + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + f.body + '</svg>';
-        }
         function odCsSyncAll() {
             OD_CS_IDS.forEach(function (id) {
                 const sel = odCsSel(id), btn = odCsBtn(id);
                 if (sel && btn) {
                     const tx = btn.querySelector('.od-cs-txt');
-                    if (tx) {
-                        if (id === 'languageSelect') { tx.innerHTML = odFlagSvg(sel.value); btn.setAttribute('aria-label', odCsLabelOf(sel)); btn.removeAttribute('title'); }
-                        else tx.textContent = odCsLabelOf(sel);
-                    }
+                    if (tx) tx.textContent = odCsLabelOf(sel);
                 }
             });
         }
@@ -363,8 +355,7 @@
                 const tgt = target || pop;
                 const it = document.createElement('div');
                 it.className = 'od-cs-item' + (opt.text === selTxt ? ' od-cs-active' : '');
-                if (odCsCurrent === 'languageSelect') { it.innerHTML = odFlagSvg(opt.value); it.classList.add('od-cs-flagitem'); }
-                else it.textContent = opt.text || opt.value; /* v9.71: fald tilbage til value, saa raekken aldrig staar blank */
+                it.textContent = opt.text || opt.value; /* v9.71: fald tilbage til value, saa raekken aldrig staar blank */
                 it.title = opt.text || opt.value;
                 it.addEventListener('click', function () {
                     const s2 = odCsSel(odCsCurrent);

@@ -45,10 +45,7 @@
                 btn.type = 'button';
                 btn.id = 'od-cs-btn-' + id;
                 btn.className = 'od-cs-btn';
-                var odFlag = (id === 'languageSelect');
-                btn.innerHTML = odFlag ? '<span class="od-cs-txt"></span>' : '<span class="od-cs-txt"></span><span class="od-caret">&#9662;</span>';
-                if (odFlag) btn.classList.add('od-cs-flag');
-                if (odFlag) { btn.setAttribute('aria-label', 'Language: English'); btn.title = 'Language: English'; }
+                btn.innerHTML = '<span class="od-cs-txt"></span><span class="od-caret">&#9662;</span>';
                 btn.addEventListener('click', function (ev) { odCsToggle(ev, id); });
                 sel.insertAdjacentElement('afterend', btn);
                 sel.style.display = 'none';

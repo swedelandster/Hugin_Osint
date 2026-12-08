@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.572","date":"2026-12-08","t":"Removed the language flag and its picker UI (English-only app). Fixed a topbar regression that hid the case/snapshot/notepad/lock/help icons and the Basic/Advanced toggle after the flag removal – the brand row is correctly closed again, so those controls sit right-aligned while Basic/Advanced stays as an overlay chip on the logo."},
     {"v":"9.571","date":"2026-12-07","t":"English only: all other languages removed (UI, tooltips, docs and changelog). Saves ~1.3 MB in the single file; the language picker now offers English only and stored language preferences are pinned to en."},
     {"v":"9.570","date":"2026-12-07","t":"Preset ticker smoothed and colour-coded: now scrolls seamlessly with no jump at the loop point, each new preset shows in its category colour (same colours as the preset list), and the width follows the view – full width in Basic, narrower field in Advanced."},
     {"v":"9.569","date":"2026-12-07","t":"Preset ticker made calmer and wider: now scrolls over 60 seconds instead of 26 and widened to 340px, so more new presets are visible at once."},
