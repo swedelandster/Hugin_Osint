@@ -1,10 +1,11 @@
-HUGIN:OSINT - Complete feature list (v9.554)
+HUGIN:OSINT - Complete feature list (v9.588)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
 - Target parameters, batch mode (one domain per line), subdomains toggle (site:*.domain)
 - Logical operators inserted by buttons: AND / OR / NOT (-) / wildcard (*) / AROUND(3) / grouping ( )
 - Sandbox preview that asks before opening engine URLs
+- Check in cases: cross-check the current dork/text against selected cases (include/exclude dropdown, read-only)
 - Google parameters: num=100, SafeSearch off, sort by date
 
 2. Search Engines (182)
@@ -12,7 +13,7 @@ HUGIN:OSINT - Complete feature list (v9.554)
 - Select-all per category, engine search, dead-source marking from scheduled liveness checks
 - Engine URLs are built locally; results open in new tabs
 
-3. Presets (793 / 43 categories)
+3. Presets (1003 / 43 categories)
 - 43 categories covering cloud, APIs, secrets, databases, CMS, e-commerce, CI/CD, login panels,
   exposed files & backups, office documents, recon & threat intelligence, IoT & cameras,
   social media, email & identity, geodata, finance, education, media, military, transport,
@@ -88,7 +89,7 @@ HUGIN:OSINT - Complete feature list (v9.554)
 - Runs manually on button press; startup boot closes locally without external calls
 
 15. Documentation Tab
-- Complete feature overview plus per-module reference in all six languages
+- Complete feature overview plus per-module reference in English
 
 16. Quality, Performance & PWA
 - Single portable HTML file: Chart.js, Cytoscape, fcose and Leaflet bundled, no CDN
