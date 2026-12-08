@@ -495,7 +495,6 @@
                 "inv-notes-ph": "Short notes included in the investigation package…",
                 "file-pick": " Choose file",
                 "grp-chrono":"Chronolocation & verification","grp-meta":"Document metadata & image traces","grp-sanc":"Sanctions & financial crime","grp-tender":"Tenders & public procurement",
-                "footer-copy": "© 2026 Advanced OpenBackend & Dork Engine."
             } };
         /* ===== i18n-sikkerhedsnet (v8.24): udfylder kendte huller ===== */
         (function(){
