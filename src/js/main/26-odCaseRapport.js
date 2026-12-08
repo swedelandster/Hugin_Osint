@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.586","date":"2026-12-08","t":"Preset finder: Delete Recently Used now uses the app's normal red button style instead of a badge/chip."},
     {"v":"9.585","date":"2026-12-08","t":"Presets: 32 new OSINT sources (913 total) – courts outside the US/UK/EU (CanLII, AustLII, eCourts India, SAFLII), conflict monitoring (ACLED, UCDP, Liveuamap, ISW), satellite/environment (Copernicus, Sentinel Hub, NASA FIRMS), infrastructure (PeeringDB, RIPE Atlas, Submarine Cable Map, OpenInfraMap), archives (Trove, Europeana, Delpher, DPLA), whistleblowing (DDoS, Cryptome, WikiLeaks, Freedom House, RSF, GIJN), patents (Espacenet, WIPO, Lens.org), research (CORE, Dimensions), phone fraud (Fraud Record) and GeoNames."},
     {"v":"9.584","date":"2026-12-08","t":"Search button added between lock and about in the top bar – it opens the same command palette as Ctrl+K, so the shortcut is now discoverable."},
     {"v":"9.583","date":"2026-12-08","t":"Pin tooltip no longer covers the underlying description: the tooltip now opens above the pin button, left-aligned with it, instead of dropping down over the card text."},

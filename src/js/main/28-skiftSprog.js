@@ -278,7 +278,7 @@ const UPD_I18N = { en: {
                 });
                 box.innerHTML = html
                     ? '<span class="od-pf-chip-lbl">' + esc(T().recent) + '</span>' + html +
-                      '<button type="button" class="od-pf-chip od-pf-clear-recent" data-pf-clear-recents="1">Delete Recently Used</button>'
+                      '<button type="button" class="btn btn-sm btn-danger od-pf-clear-recent" data-pf-clear-recents="1">Delete Recently Used</button>'
                     : '';
             }
             function render() {
