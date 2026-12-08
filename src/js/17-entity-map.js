@@ -280,7 +280,7 @@
           row.summary=(data.ip||it.ip)+(loc?' · '+loc:'')+(isp?' · '+isp:'')+(data.latitude!=null?' · '+data.latitude+', '+data.longitude:'')+(data.source?' · kilde: '+data.source:'')+(data.cached?' (cache)':'');
         }catch(e){
           row.error=e.message||String(e);
-          row.summary='Opslag fejlede: '+row.error;
+          row.summary='Lookup failed: '+row.error;
         }
       } else {
         row.summary='Geo-modul (gtResolve) ikke tilgængeligt — kun lokal klassifikation: '+it.priv.kind;
