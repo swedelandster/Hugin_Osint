@@ -283,7 +283,7 @@
                 "eng-github": "Searches public source code on GitHub – good for leaked secrets in code.",
                 "eng-wayback": "The internet's archive – shows historical versions and deleted pages.",
                 "eng-crtsh": "Free certificate transparency log – shows all SSL certificates and subdomains for a domain.",
-                "eng-binaryedge": "BGP.he.net (Hurricane Electric) - IP, ASN and route lookups. IP address or domain as query.",
+                "eng-bgphe": "BGP.he.net (Hurricane Electric) - IP, ASN and route lookups. IP address or domain as query.",
                 "eng-fofa": "Chinese asset search engine – the query is sent Base64-encoded (qbase64).",
                 "eng-zoomeye": "Chinese device and service search engine, similar to Shodan.",
                 "eng-leakix": "Search engine for leaked services, configurations and vulnerabilities.",
@@ -518,7 +518,7 @@
             const ENGINE_TIP_KEYS = {
                 google: 'eng-google', bing: 'eng-bing', duckduckgo: 'eng-duckduckgo', yandex: 'eng-yandex',
                 shodan: 'eng-shodan', censys: 'eng-censys', github: 'eng-github', wayback: 'eng-wayback',
-                crtsh: 'eng-crtsh', binaryedge: 'eng-binaryedge', fofa: 'eng-fofa', zoomeye: 'eng-zoomeye',
+                crtsh: 'eng-crtsh', bgphe: 'eng-bgphe', fofa: 'eng-fofa', zoomeye: 'eng-zoomeye',
                 leakix: 'eng-leakix', mailru: 'eng-mailru', rambler: 'eng-rambler', baidu: 'eng-baidu',
                 sogou: 'eng-sogou', so360: 'eng-so360', shenma: 'eng-shenma', netlas: 'eng-netlas',
                 onyphe: 'eng-onyphe', criminalip: 'eng-criminalip', greynoise: 'eng-greynoise',

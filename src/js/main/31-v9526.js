@@ -1,7 +1,7 @@
         /* v9.526: IOC Pivot – klassificér en selector og pivotér til de relevante værktøjer.
            Ren offline-klassificering; åbner kun eksterne værktøjer i nye faner på brugerens klik. */
         var OD_IOC_ENGINES = {
-            ip:       ['shodan', 'censys', 'abuseipdb', 'otx', 'maltiverse', 'virustotal', 'greynoise', 'ipinfo', 'netlas', 'criminalip', 'onyphe', 'binaryedge'],
+            ip:       ['shodan', 'censys', 'abuseipdb', 'otx', 'maltiverse', 'virustotal', 'greynoise', 'ipinfo', 'netlas', 'criminalip', 'onyphe', 'bgphe'],
             domain:   ['crtsh', 'securitytrails', 'virustotal', 'otx', 'urlscan', 'builtwith', 'wappalyzer', 'netcraft', 'dnsviz', 'intelx', 'hunter', 'netlas', 'dnsdumpster', 'viewdns'],
             url:      ['urlscan', 'virustotal', 'otx', 'urlhaus', 'intelx', 'wayback'],
             email:    ['emailrep', 'gravatar', 'epieos', 'socialsearcher', 'hibp', 'usersearch'],
