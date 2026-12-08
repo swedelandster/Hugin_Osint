@@ -75,6 +75,7 @@
         }
 
         const translations = { en: {
+                "btn-crosscheck": "Check in cases",
                 "opt-hudoc": "HUDOC (ECtHR)",
                 "opt-icc-legal-tools": "ICC Legal Tools",
                 "opt-worldlii": "WorldLII",

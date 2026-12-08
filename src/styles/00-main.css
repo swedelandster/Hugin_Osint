@@ -16,3 +16,24 @@ html[data-ui-mode="basic"] [data-ui="adv"], body[data-ui-mode="basic"] [data-ui=
 .od-basic-banner-t{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px}
 .od-basic-banner-b{font-size:12px;color:var(--text-muted);line-height:1.45}
 html[data-ui-mode="advanced"] #od-basic-banner, body[data-ui-mode="advanced"] #od-basic-banner{display:none !important}
+/* v9.588: cross-check cases panel */
+.od-cc-panel{margin:10px 0 14px;padding:12px;border:1px solid var(--border);border-radius:10px;background:rgba(var(--accent-rgb),.035)}
+.od-cc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:13px}
+.od-cc-x{border:0;background:0 0;color:var(--text-muted);font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+.od-cc-x:hover{color:var(--text)}
+.od-cc-query{width:100%;margin-bottom:8px}
+.od-cc-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+.od-cc-sum{margin-left:auto;font-size:11px;color:var(--text-muted)}
+.od-cc-hint{font-size:11px;color:var(--text-muted)}
+.od-cc-cases{display:flex;flex-wrap:wrap;gap:5px;max-height:150px;overflow:auto;padding:2px}
+.od-cc-case{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:7px;background:0 0;color:var(--text);font-size:11.5px;padding:4px 8px;cursor:pointer}
+.od-cc-case:hover{border-color:var(--accent)}
+.od-cc-case.in{border-color:#22c55e;color:#86efac;background:rgba(34,197,94,.1)}
+.od-cc-case.ex{border-color:#ef4444;color:#fca5a5;background:rgba(239,68,68,.1);text-decoration:line-through}
+.od-cc-mark{display:inline-block;width:12px;text-align:center;font-weight:700}
+.od-cc-results{display:flex;flex-direction:column;gap:4px;margin-top:8px;max-height:190px;overflow:auto}
+.od-cc-hit{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--border);border-radius:7px;background:0 0;color:var(--text);padding:6px 8px;font:inherit;cursor:pointer}
+.od-cc-hit:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.08)}
+.od-cc-hit strong{font-size:12px}
+.od-cc-hit span{font-size:11px;color:var(--text-muted)}
+.od-cc-empty{font-size:12px;color:var(--text-muted);padding:4px 2px}
