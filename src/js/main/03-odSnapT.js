@@ -253,7 +253,8 @@
         }
         window.odCardStateSync = odCardStateSync;
         (function () {
-            var init = function () { var active = document.querySelector('.tab-content.active'); if (active) odCardStateSync(active); };
+            /* run after the legacy fold-init, which closes every card at startup */
+            var init = function () { setTimeout(function () { var active = document.querySelector('.tab-content.active'); if (active) odCardStateSync(active); }, 120); };
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
         })();
         function skiftFane(faneId, element) {
