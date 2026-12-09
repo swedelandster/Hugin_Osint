@@ -191,19 +191,30 @@
 
         var OD_EXIF_LAST = null, OD_EXIF_ALL = false;
         function odExifUpload(inp){
-            var f = inp && inp.files && inp.files[0];
-            if (!f) return;
-            if (f.size > 50 * 1024 * 1024) { odToast(socT('exif-err'), 'warn'); return; }
+            var files = inp && inp.files ? Array.prototype.slice.call(inp.files) : [];
+            if (!files.length) return;
             var s = document.getElementById('od-exif-status'), out = document.getElementById('od-exif-out');
             if (s) s.textContent = socT('exif-wait');
             if (out) { out.style.display = 'none'; out.innerHTML = ''; }
-            fetch(odHoleheBase() + '/exif?name=' + encodeURIComponent(f.name), {
-                method: 'POST', body: f, headers: { 'Content-Type': 'application/octet-stream' }, mode: 'cors', cache: 'no-store'
-            }).then(function(r){ return r.json(); }).then(function(j){
-                if (!j || !j.ok) { if (s) s.textContent = (j && j.error) || socT('exif-err'); return; }
-                if (s) s.textContent = '';
-                OD_EXIF_LAST = j; OD_EXIF_ALL = false; odExifRender(j);
-            }).catch(function(){ if (s) s.textContent = socT('exif-err'); });
+            /* v9.606: batch – each file is read by the local server, results are collected */
+            var merged = { count: 0, file: '', size: 0, tags: [] }, done = 0, errors = [];
+            files.forEach(function(f){
+                if (f.size > 50 * 1024 * 1024) { errors.push(f.name); done++; return; }
+                fetch(odHoleheBase() + '/exif?name=' + encodeURIComponent(f.name), {
+                    method: 'POST', body: f, headers: { 'Content-Type': 'application/octet-stream' }, mode: 'cors', cache: 'no-store'
+                }).then(function(r){ return r.json(); }).then(function(j){
+                    if (!j || !j.ok) { errors.push(f.name); return; }
+                    merged.count += j.count || 0; merged.size += j.size || 0;
+                    merged.file += (merged.file ? ', ' : '') + f.name;
+                    (j.tags || []).forEach(function(t){ merged.tags.push(Object.assign({ file: f.name }, t)); });
+                }).catch(function(){ errors.push(f.name); }).then(function(){
+                    done++;
+                    if (done < files.length) return;
+                    if (!merged.count) { if (s) s.textContent = socT('exif-err'); return; }
+                    if (s) s.textContent = errors.length ? errors.length + ' failed · ' : '';
+                    OD_EXIF_LAST = merged; OD_EXIF_ALL = false; odExifRender(merged);
+                });
+            });
         }
         function odExifToggle(){ OD_EXIF_ALL = !OD_EXIF_ALL; if (OD_EXIF_LAST) odExifRender(OD_EXIF_LAST); }
         function odExifRender(j){
