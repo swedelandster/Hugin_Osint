@@ -575,9 +575,11 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
 
             const LANG_INDEX = { da: 0, en: 1, de: 2, es: 3, zh: 4, ru: 5 };
             /* v9.468: tastaturgenveje vises sammen med fanebeskrivelsen i den fælles tooltip-stil */
+            /* v9.611: keep in sync with OD_TABS in 02-odPalStopPulse.js */
             const TAB_SHORTCUTS = {
-                'tab-gen': 'Alt+1', 'tab-geo-tip': 'Alt+2', 'tab-tools': 'Alt+3', 'tab-api': 'Alt+4',
-                'tab-dash': 'Alt+5', 'tab-er-map': 'Alt+6', 'tab-case': 'Alt+7', 'tab-user': 'Alt+8'
+                'tab-gen': 'Alt+1', 'tab-geo-tip': 'Alt+2', 'tab-bc-net': 'Alt+3', 'tab-bc-img': 'Alt+4',
+                'tab-bc-id': 'Alt+5', 'tab-api': 'Alt+6', 'tab-tools': 'Alt+7', 'tab-er-map': 'Alt+8',
+                'tab-dash': 'Alt+9', 'tab-case': 'Alt+10', 'tab-ai': 'Alt+11', 'tab-user': 'Alt+12'
             };
 
             function applyTooltips(lang) {
