@@ -10186,7 +10186,6 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <div class="btn-group od-quick-actions">
  <button class="btn btn-secondary btn-sm od-kbdchip" onclick="copyDork()" data-key="btn-copy" data-kbd="Ctrl+Enter">Kopiér Dork(s)</button>
  <button class="btn btn-secondary btn-sm" onclick="delDorkLink()" data-key="btn-share">Del link</button>
- <button class="btn btn-secondary btn-sm" onclick="favAddFromOutput()" data-key="btn-fav"> Gem dork</button>
  <button class="btn btn-secondary btn-sm" onclick="copyCurl()" data-key="btn-curl">Kopiér som cURL</button>
  <button class="btn btn-secondary btn-sm" onclick="exportToFile('txt')" data-key="btn-export-txt">Eksportér (.txt)</button>
  <button class="btn btn-secondary btn-sm" onclick="exportToFile('json')" data-key="btn-export-json">Eksportér (.json)</button>
@@ -11881,11 +11880,6 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <button type="button" class="btn btn-secondary btn-sm" style="margin-top: 8px;" onclick="clearHistory()" data-key="btn-clear-history">Ryd historik</button>
  </div>
  </details>
- <details class="card" id="fav-card">
- <summary><span data-key="fav-title">Favorit-dorks</span></summary>
- <div style="margin-top: 10px;" id="fav-list"></div>
- </details>
-
  <div class="anon-search-note" id="anon-search-note" aria-live="polite"></div>
  <details class="card" id="anon-panel" data-ui="adv">
  <summary id="anon-summary">
@@ -14239,7 +14233,6 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
 
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(odUserInit, 0); });
         else setTimeout(odUserInit, 0);
-        window.favAddFromOutput = favAddFromOutput; window.favRender = favRender;
 
         /* ===== v9.86: tastaturgenveje ===== */
         (function () {
@@ -14269,11 +14262,6 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
                         if (!inField) { e.preventDefault(); var inp = document.getElementById('dork-quick'); if (inp && inp.focus) { inp.focus(); } }
                     }
                 });
-            } catch (e) {}
-            try {
-                /* Udsaettes til naeste tick, saa translations m.m. er fuldt defineret */
-                setTimeout(function () { try { favRender(); } catch (e) {} }, 0);
-                document.addEventListener('DOMContentLoaded', favRender);
             } catch (e) {}
         })();
 
@@ -21067,6 +21055,9 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
                 st.textContent = ny
                     ? (' ' + String(dict['ver-new-avail'] || '').replace('%v', String(j.v).replace(/^v/, '')) + (j.note ? ' · ' + j.note : ''))
                     : String(dict['ver-up-to-date'] || '');
+                /* v9.608: green when the latest version is already installed */
+                st.style.color = ny ? '' : '#22c55e';
+                st.style.fontWeight = ny ? '' : '600';
             }
         }
         window.verRegApply = verRegApply;
@@ -21115,7 +21106,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
                 try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e2) {}
             }
             if (!c) { status(dict['ver-reg-err'] || ''); return; }
-            if (!verRegIsNewer(c.v)) { status(dict['ver-up-to-date'] || ''); return; }
+            if (!verRegIsNewer(c.v)) { status(dict['ver-up-to-date'] || ''); if (st) { st.style.color = '#22c55e'; st.style.fontWeight = '600'; } return; }
             status(dict['ver-dl-wait'] || '');
             try {
                 var resp = await odFetch(verRegTarget(c.url, false));
