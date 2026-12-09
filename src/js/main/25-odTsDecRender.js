@@ -75,6 +75,23 @@
         }
 
         const translations = { en: {
+                "opt-legal-nigeria": "Nigeria (LawPavilion / courts)",
+                "opt-legal-ghana": "Ghana Legal",
+                "opt-legal-uganda": "ULII (Uganda)",
+                "opt-legal-hongkong": "Hong Kong e-Legislation",
+                "opt-legal-singapore": "Singapore Law Watch",
+                "opt-legal-brazil": "Brazil (STF)",
+                "opt-legal-mexico": "Mexico (SCJN)",
+                "opt-legal-pakistan": "Pakistan (Supreme Court)",
+                "opt-legal-poland": "Poland (NSA)",
+                "opt-legal-ireland": "Ireland (Courts)",
+                "opt-legal-japan": "Japan (Courts)",
+                "opt-legal-korea": "South Korea (Supreme Court)",
+                "opt-legal-malaysia": "Malaysia (eJudgment)",
+                "opt-legal-philippines": "Philippines (Judiciary)",
+                "opt-legal-indonesia": "Indonesia (Mahkamah Agung)",
+                "opt-legal-turkey": "Türkiye (Resmî Gazete)",
+                "opt-legal-israel": "Israel (Court decisions)",
                 "trustCopy": "Copy", "exportCsv": "CSV", "exportJson": "JSON", "outCopied": "Result copied", "trustCopied": "Fingerprint copied",
                 "api-opt-serper": "Serper (Google) API", "api-opt-youcom-api": "You.com Search API", "api-opt-kagi-api": "Kagi Search API",
                 "opt-file-log-files": "Log files (ext:log)",

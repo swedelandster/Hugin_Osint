@@ -11531,7 +11531,24 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <option value="uk-gazette" data-key="opt-uk-gazette">The Gazette (UK)</option>
  <option value="euipo" data-key="opt-euipo">EUIPO trademarks</option>
  <option value="uspto-tsdr" data-key="opt-uspto-tsdr">USPTO TSDR</option>
- <option value="wipo-brand" data-key="opt-wipo-brand">WIPO Global Brand Database</option></optgroup>
+ <option value="wipo-brand" data-key="opt-wipo-brand">WIPO Global Brand Database</option>
+ <option value="legal-nigeria" data-key="opt-legal-nigeria">Nigeria (LawPavilion / courts)</option>
+ <option value="legal-ghana" data-key="opt-legal-ghana">Ghana Legal</option>
+ <option value="legal-uganda" data-key="opt-legal-uganda">ULII (Uganda)</option>
+ <option value="legal-hongkong" data-key="opt-legal-hongkong">Hong Kong e-Legislation</option>
+ <option value="legal-singapore" data-key="opt-legal-singapore">Singapore Law Watch</option>
+ <option value="legal-brazil" data-key="opt-legal-brazil">Brazil (STF)</option>
+ <option value="legal-mexico" data-key="opt-legal-mexico">Mexico (SCJN)</option>
+ <option value="legal-pakistan" data-key="opt-legal-pakistan">Pakistan (Supreme Court)</option>
+ <option value="legal-poland" data-key="opt-legal-poland">Poland (NSA)</option>
+ <option value="legal-ireland" data-key="opt-legal-ireland">Ireland (Courts)</option>
+ <option value="legal-japan" data-key="opt-legal-japan">Japan (Courts)</option>
+ <option value="legal-korea" data-key="opt-legal-korea">South Korea (Supreme Court)</option>
+ <option value="legal-malaysia" data-key="opt-legal-malaysia">Malaysia (eJudgment)</option>
+ <option value="legal-philippines" data-key="opt-legal-philippines">Philippines (Judiciary)</option>
+ <option value="legal-indonesia" data-key="opt-legal-indonesia">Indonesia (Mahkamah Agung)</option>
+ <option value="legal-turkey" data-key="opt-legal-turkey">Türkiye (Resmî Gazete)</option>
+ <option value="legal-israel" data-key="opt-legal-israel">Israel (Court decisions)</option></optgroup>
  <optgroup label="Beskedplatforme" data-group-key="grp-chat">
  <option value="chat-telegram" data-key="opt-chat-telegram">Telegram (t.me)</option>
  <option value="chat-discord" data-key="opt-chat-discord">Discord-invites</option>
@@ -16571,6 +16588,23 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
                 case 'ac-dimensions': setPresetField('dork-site','app.dimensions.ai'); break;
                 case 'phone-fraudrecord': setPresetField('dork-site','fraudrecord.com'); break;
                 case 'geo-geonames': setPresetField('dork-site','geonames.org'); break;
+                case 'legal-nigeria': setPresetField('dork-site','lawpavilion.com'); break;
+                case 'legal-ghana': setPresetField('dork-site','ghanalegal.com'); break;
+                case 'legal-uganda': setPresetField('dork-site','ulii.org'); break;
+                case 'legal-hongkong': setPresetField('dork-site','elegislation.gov.hk'); break;
+                case 'legal-singapore': setPresetField('dork-site','sal.org.sg'); break;
+                case 'legal-brazil': setPresetField('dork-site','stf.jus.br'); break;
+                case 'legal-mexico': setPresetField('dork-site','scjn.gob.mx'); break;
+                case 'legal-pakistan': setPresetField('dork-site','supremecourt.gov.pk'); break;
+                case 'legal-poland': setPresetField('dork-site','orzeczenia.nsa.gov.pl'); break;
+                case 'legal-ireland': setPresetField('dork-site','courts.ie'); break;
+                case 'legal-japan': setPresetField('dork-site','courts.go.jp'); break;
+                case 'legal-korea': setPresetField('dork-site','scourt.go.kr'); break;
+                case 'legal-malaysia': setPresetField('dork-site','judgment.malaysia.gov.my'); break;
+                case 'legal-philippines': setPresetField('dork-site','judiciary.gov.ph'); break;
+                case 'legal-indonesia': setPresetField('dork-site','mahkamahagung.go.id'); break;
+                case 'legal-turkey': setPresetField('dork-site','resmigazete.gov.tr'); break;
+                case 'legal-israel': setPresetField('dork-site','court.gov.il'); break;
                 case 'file-log-files': setPresetField('dork-filetype','log'); break;
                 case 'file-backdoors': setPresetField('dork-or','inurl:shell, inurl:backdoor, inurl:wso, inurl:cmd'); break;
                 case 'web-open-redirect': setPresetField('dork-or','inurl:redirect, inurl:redir, inurl:return, inurl:url='); break;
@@ -24809,6 +24843,23 @@ function odMD5(str) {
         }
 
         const translations = { en: {
+                "opt-legal-nigeria": "Nigeria (LawPavilion / courts)",
+                "opt-legal-ghana": "Ghana Legal",
+                "opt-legal-uganda": "ULII (Uganda)",
+                "opt-legal-hongkong": "Hong Kong e-Legislation",
+                "opt-legal-singapore": "Singapore Law Watch",
+                "opt-legal-brazil": "Brazil (STF)",
+                "opt-legal-mexico": "Mexico (SCJN)",
+                "opt-legal-pakistan": "Pakistan (Supreme Court)",
+                "opt-legal-poland": "Poland (NSA)",
+                "opt-legal-ireland": "Ireland (Courts)",
+                "opt-legal-japan": "Japan (Courts)",
+                "opt-legal-korea": "South Korea (Supreme Court)",
+                "opt-legal-malaysia": "Malaysia (eJudgment)",
+                "opt-legal-philippines": "Philippines (Judiciary)",
+                "opt-legal-indonesia": "Indonesia (Mahkamah Agung)",
+                "opt-legal-turkey": "Türkiye (Resmî Gazete)",
+                "opt-legal-israel": "Israel (Court decisions)",
                 "trustCopy": "Copy", "exportCsv": "CSV", "exportJson": "JSON", "outCopied": "Result copied", "trustCopied": "Fingerprint copied",
                 "api-opt-serper": "Serper (Google) API", "api-opt-youcom-api": "You.com Search API", "api-opt-kagi-api": "Kagi Search API",
                 "opt-file-log-files": "Log files (ext:log)",
