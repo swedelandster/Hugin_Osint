@@ -144,11 +144,12 @@
   }
   function mgrsApprox(lat, lon) {
     var u = latLonToUtm(lat, lon);
-    var e = Math.floor(u.east / 100000), n = Math.floor(u.north / 100000);
+    var e100 = Math.floor(u.east / 100000), n100 = Math.floor(u.north / 100000);
     var E = 'ABCDEFGHJKLMNPQRSTUVWXYZ', N = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-    var eStr = E[(u.zone - 1) % 3 * 8 + e - 1] || '';
-    var nStr = N[((u.zone - 1) * 2 + n) % 20] || '';
-    return u.zone.toString().padStart(2, '0') + u.band + ' ' + eStr + nStr + ' ' + String(u.east % 100000).padStart(5, '0') + ' ' + String(u.north % 100000).padStart(5, '0');
+    var colBase = ((u.zone - 1) % 3) * 8;
+    var eStr = E[colBase + e100 - 1] || '';
+    var nStr = N[(n100 + (u.zone % 2 ? 0 : 5)) % 20] || '';
+    return u.zone.toString().padStart(2, '0') + u.band + ' ' + eStr + nStr + ' ' + String(Math.floor(u.east % 100000)).padStart(5, '0') + ' ' + String(Math.floor(u.north % 100000)).padStart(5, '0');
   }
 
   /* ---------- UI ---------- */
