@@ -811,7 +811,6 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
     }
     document.getElementById('od-watch-add').addEventListener('click',function(){var q=document.getElementById('od-watch-query').value.trim();if(!q)return;var a=load();a.unshift({id:'w'+Date.now().toString(36),query:q,engine:document.getElementById('od-watch-engine').value,interval:Number(document.getElementById('od-watch-interval').value)||0,nextAt:Date.now(),lastHash:'',state:'',lastRun:0});save(a);document.getElementById('od-watch-query').value='';render();});
     render();
-    render();
     window.odWatchRender=render;
     window.odWatchApplyLang=function(){var el=document.getElementById('od-watch-card');if(el){el.remove();card();}};
     window.odWatchCheckAll=async function(){var a=load();for(var i=0;i<a.length;i++)if(a[i].nextAt<=Date.now())await check(a[i].id);};
