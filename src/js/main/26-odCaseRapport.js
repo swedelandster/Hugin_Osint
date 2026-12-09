@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.599","date":"2026-12-09","t":"Accessibility: the custom dropdowns support keyboard navigation (Arrow keys move, Enter selects or expands a group, Escape closes) and expose aria-haspopup/aria-expanded/aria-controls. The active-case select got an accessible name; axe now reports zero WCAG A/AA violations on every tab."},
     {"v":"9.598","date":"2026-12-08","t":"Case management: new cases can be created from templates (Investigation, Data breach, Due diligence, Person of interest) that prefill title, priority, tags and a starter note. Cases can carry a folder and tags, with a compact tag filter above the list."},
     {"v":"9.597","date":"2026-12-08","t":"Case management: the timeline can be exported as CSV or ICS (calendar), and Find duplicates scans findings, notes and links across all cases and lists shared values with links to each case. Both are read-only."},
     {"v":"9.596","date":"2026-12-08","t":"Engine cleanup: the old BinaryEdge entry (shut down 31 March 2025) is now correctly named bgphe – it already opened BGP.he.net, and the internal id, tooltip, dashboard label and IP recon list now match. No dead BinaryEdge lookup remains."},
