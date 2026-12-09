@@ -23,6 +23,6 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   await browser.close();
   const bad = Object.keys(r.out).filter((k) => !r.out[k].btn || !/^https:\/\//.test(r.out[k].url));
   if (bad.length) { console.error('fail  new engines not wired: ' + JSON.stringify(bad.map((k) => [k, r.out[k]]))); process.exit(1); }
-  if (r.total !== 192 || r.badge !== '192') { console.error('fail  engine count mismatch: ' + JSON.stringify({ total: r.total, badge: r.badge })); process.exit(1); }
-  console.log('ok    10 new engines are wired and the counter shows 192');
+  if (r.total !== 223 || r.badge !== '223') { console.error('fail  engine count mismatch: ' + JSON.stringify({ total: r.total, badge: r.badge })); process.exit(1); }
+  console.log('ok    new engines are wired and the counter shows 223');
 })().catch((e) => { console.error(e); process.exit(1); });
