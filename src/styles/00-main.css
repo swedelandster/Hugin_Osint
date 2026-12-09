@@ -116,3 +116,5 @@ html[data-ui-mode="advanced"] #od-basic-banner, body[data-ui-mode="advanced"] #o
 @keyframes odRedPulseSoft{0%,100%{opacity:1}50%{opacity:.7}}
 @media (prefers-reduced-motion:reduce){.health-indicator.od-waiting{animation:none!important;opacity:1!important}}
 .eng-count{color:#7dd3fc!important;background:rgba(14,165,233,.18)!important;border:1px solid rgba(125,211,252,.45)!important}
+/* v9.618: source-type dot in preset results */
+.od-pf-type{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle;flex:0 0 auto}
