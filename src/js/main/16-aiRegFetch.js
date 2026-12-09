@@ -46,6 +46,9 @@
                 st.textContent = ny
                     ? (' ' + String(dict['ver-new-avail'] || '').replace('%v', String(j.v).replace(/^v/, '')) + (j.note ? ' · ' + j.note : ''))
                     : String(dict['ver-up-to-date'] || '');
+                /* v9.608: green when the latest version is already installed */
+                st.style.color = ny ? '' : '#22c55e';
+                st.style.fontWeight = ny ? '' : '600';
             }
         }
         window.verRegApply = verRegApply;
@@ -94,7 +97,7 @@
                 try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e2) {}
             }
             if (!c) { status(dict['ver-reg-err'] || ''); return; }
-            if (!verRegIsNewer(c.v)) { status(dict['ver-up-to-date'] || ''); return; }
+            if (!verRegIsNewer(c.v)) { status(dict['ver-up-to-date'] || ''); if (st) { st.style.color = '#22c55e'; st.style.fontWeight = '600'; } return; }
             status(dict['ver-dl-wait'] || '');
             try {
                 var resp = await odFetch(verRegTarget(c.url, false));
