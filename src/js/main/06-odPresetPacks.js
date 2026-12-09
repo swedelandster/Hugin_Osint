@@ -284,7 +284,17 @@
         function odCsClose() {
             const p = document.getElementById('od-cs-pop');
             if (p) p.style.display = 'none';
+            if (odCsCurrent) { const btn = odCsBtn(odCsCurrent); if (btn) btn.setAttribute('aria-expanded', 'false'); }
             odCsCurrent = null;
+        }
+        /* v9.599: keyboard navigation inside the custom dropdown */
+        function odCsNavItems() {
+            const pop = document.getElementById('od-cs-pop'); if (!pop) return [];
+            return Array.prototype.slice.call(pop.querySelectorAll('.od-cs-item, .od-cs-collapsible, .od-cs-group')).filter(function (it) { return it.offsetParent !== null; });
+        }
+        function odCsNavHighlight(items, idx) {
+            items.forEach(function (it, i) { it.classList.toggle('od-cs-kb', i === idx); });
+            if (items[idx]) { try { items[idx].scrollIntoView({ block: 'nearest' }); } catch (e) { } }
         }
         function odCsRender() {
             const sel = odCsSel(odCsCurrent);

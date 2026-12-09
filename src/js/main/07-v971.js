@@ -46,6 +46,10 @@
                 btn.id = 'od-cs-btn-' + id;
                 btn.className = 'od-cs-btn';
                 btn.innerHTML = '<span class="od-cs-txt"></span><span class="od-caret">&#9662;</span>';
+                btn.setAttribute('aria-haspopup', 'listbox');
+                btn.setAttribute('aria-expanded', 'false');
+                btn.setAttribute('aria-controls', 'od-cs-pop');
+                btn.setAttribute('aria-label', odCsLabelOf(sel) || id);
                 btn.addEventListener('click', function (ev) { odCsToggle(ev, id); });
                 sel.insertAdjacentElement('afterend', btn);
                 sel.style.display = 'none';
