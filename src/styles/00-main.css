@@ -89,3 +89,5 @@ html[data-ui-mode="advanced"] #od-basic-banner, body[data-ui-mode="advanced"] #o
 .hc-mini-sel{font-size:11px;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:var(--bg,#0f1115);color:var(--text);min-width:0;flex:1 1 120px}
 .hc-case-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
 .hc-case-tags .hc-tag{font-size:9px;padding:1px 5px}
+/* v9.599: keyboard highlight in the custom dropdown */
+.od-cs-pop .od-cs-item.od-cs-kb,.od-cs-pop .od-cs-group.od-cs-kb{background:rgba(var(--accent-rgb),.22);outline:2px solid var(--accent);outline-offset:-2px}
