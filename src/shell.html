@@ -129,7 +129,14 @@
  <button type="button" class="btn btn-success btn-sm" onclick="searchSelectedEngines()" data-key="btn-engine-search">Søg med valgte<span class="warn-tri" data-warn="tracking"></span></button>
  <button class="btn btn-secondary btn-sm" onclick="resetForm()" data-key="btn-reset">Nulstil Alt</button>
  <button class="btn btn-secondary btn-sm" type="button" onclick="odCaseCrossCheck()" data-key="btn-crosscheck">Check in cases</button>
+ <button class="btn btn-secondary btn-sm" type="button" onclick="odClaimCheck()" data-key="btn-claimcheck">Claim check</button>
  </div>
+<div id="od-claim-panel" class="od-cc-panel" hidden>
+ <div class="od-cc-head"><strong>Claim check</strong><button type="button" class="od-cc-x" id="od-claim-close" aria-label="Close">×</button></div>
+ <input type="text" id="od-claim-input" class="od-cc-query" placeholder="Write the claim to check…" autocomplete="off" spellcheck="false"/>
+ <div class="od-cc-bar"><button type="button" class="btn btn-primary btn-sm" id="od-claim-run">Check</button><span class="od-cc-hint">Opens official and independent source searches side by side.</span></div>
+ <div id="od-claim-out" class="od-claim-out"></div>
+</div>
 <div id="od-cc-panel" class="od-cc-panel" hidden>
  <div class="od-cc-head"><strong>Cross-check cases</strong><button type="button" class="od-cc-x" id="od-cc-close" aria-label="Close">×</button></div>
  <input type="text" id="od-cc-query" class="od-cc-query" placeholder="Text or dork to check…" autocomplete="off" spellcheck="false"/>
