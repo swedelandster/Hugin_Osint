@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.615","date":"2026-12-09","t":"Presets: 7 more sources (1056 total) – Facebook Marketplace, Reddit comments, LinkedIn posts, Instagram tags, Hashes.org, CrackStation and a Serper Google-SERP recon entry."},
     {"v":"9.614","date":"2026-12-09","t":"Engines: 10 new sources (192 total) – FOAM, LeakDirectory, Facebook posts, Instagram tags, LinkedIn posts, BASE, Crossref, Semantic Scholar, GeoNames and Nominatim – each with a URL builder and English tooltip. A cross-platform Electron build workflow was added; Windows/macOS builds run on their own runners with optional code-signing secrets."},
     {"v":"9.613","date":"2026-12-09","t":"Geo Location live layers: EONET wildfire and weather events are no longer filtered by the 24-hour earthquake window, so Wildfires now shows its events instead of appearing to show the CCTV layer. The time window still applies to earthquakes."},
     {"v":"9.612","date":"2026-12-09","t":"Notepad: the panel no longer reopens after a reload – its open/minimised state is per session, while notes and text are still saved. Quick Tools: the Watchlist heading shows a single icon."},
