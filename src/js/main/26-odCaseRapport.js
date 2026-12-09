@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.598","date":"2026-12-08","t":"Case management: new cases can be created from templates (Investigation, Data breach, Due diligence, Person of interest) that prefill title, priority, tags and a starter note. Cases can carry a folder and tags, with a compact tag filter above the list."},
     {"v":"9.597","date":"2026-12-08","t":"Case management: the timeline can be exported as CSV or ICS (calendar), and Find duplicates scans findings, notes and links across all cases and lists shared values with links to each case. Both are read-only."},
     {"v":"9.596","date":"2026-12-08","t":"Engine cleanup: the old BinaryEdge entry (shut down 31 March 2025) is now correctly named bgphe – it already opened BGP.he.net, and the internal id, tooltip, dashboard label and IP recon list now match. No dead BinaryEdge lookup remains."},
     {"v":"9.595","date":"2026-12-08","t":"Preset finder: type tags (Courts, Satellite & maps, Leaks, Social, Research, Archives, Companies, Vulnerabilities, Transport, Health) filter the list and can be combined. Language remnants fixed: Geo Location now says Corroborate and Copy in English, and the tool action rows use English labels."},
