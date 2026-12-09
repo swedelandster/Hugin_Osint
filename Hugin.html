@@ -10133,7 +10133,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <!-- v9.323: huskeliste / noter (Ctrl+Alt+N) -->
  <button type="button" id="od-memo-btn" class="transparent-control" onclick="odMemoToggle()"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button>
  <button type="button" id="od-lock-btn" class="transparent-control" onclick="odAppLockRun()" aria-label="Lock app"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></button>
- <button type="button" id="od-pal-open-btn" class="transparent-control" onclick="odPalOpen()" aria-label="Search all functions (Ctrl+K)" title="Search all functions (Ctrl+K)"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg></button>
+ <button type="button" id="od-pal-open-btn" class="transparent-control" onclick="odPalOpen()" aria-label="Search all functions (Ctrl+K)"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></svg></button>
 
  <!-- v9.571: English only – hidden native select keeps JS compatibility; no flag UI -->
  <select id="languageSelect" class="transparent-control" aria-label="Language: English" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">
@@ -29678,6 +29678,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
                 "top-snap": "Snapshot – save, restore or export the entire working state as a file.",
                 "top-memo": "Open the notepad (Ctrl+Alt+N) – notes and checklist are saved locally.",
                 "top-about": "About Hugin – documentation, changelog and updates.",
+                "top-pal": "Search all functions (Ctrl+K) – jump to any tab, tool or command.",
                 "top-foldall": "Opens or closes all categories – your values and input are preserved.",
                 "tab-bc-net": "Network and domain tools: DNS, WHOIS/RDAP, subdomains, ports and connections.",
                 "tab-bc-img": "Image search and metadata: reverse image search, EXIF, face and recognition tools.",
@@ -29902,6 +29903,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
                 ['#od-snap-btn', 'top-snap'],
                 ['#od-memo-btn', 'top-memo'],
                 ['#od-lock-btn', 'top-lock'],
+                ['#od-pal-open-btn', 'top-pal'],
                 ['#om-open-btn', 'top-about'],
                 /* #od-foldall-btn har sin egen åbn/luk-tekst og styres af odFoldAllSync() */
                 ['#lang-tip-wrap', 'lang'],
