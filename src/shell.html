@@ -122,7 +122,6 @@
  <div class="btn-group od-quick-actions">
  <button class="btn btn-secondary btn-sm od-kbdchip" onclick="copyDork()" data-key="btn-copy" data-kbd="Ctrl+Enter">Kopiér Dork(s)</button>
  <button class="btn btn-secondary btn-sm" onclick="delDorkLink()" data-key="btn-share">Del link</button>
- <button class="btn btn-secondary btn-sm" onclick="favAddFromOutput()" data-key="btn-fav"> Gem dork</button>
  <button class="btn btn-secondary btn-sm" onclick="copyCurl()" data-key="btn-curl">Kopiér som cURL</button>
  <button class="btn btn-secondary btn-sm" onclick="exportToFile('txt')" data-key="btn-export-txt">Eksportér (.txt)</button>
  <button class="btn btn-secondary btn-sm" onclick="exportToFile('json')" data-key="btn-export-json">Eksportér (.json)</button>
@@ -1817,11 +1816,6 @@
  <button type="button" class="btn btn-secondary btn-sm" style="margin-top: 8px;" onclick="clearHistory()" data-key="btn-clear-history">Ryd historik</button>
  </div>
  </details>
- <details class="card" id="fav-card">
- <summary><span data-key="fav-title">Favorit-dorks</span></summary>
- <div style="margin-top: 10px;" id="fav-list"></div>
- </details>
-
  <div class="anon-search-note" id="anon-search-note" aria-live="polite"></div>
  <details class="card" id="anon-panel" data-ui="adv">
  <summary id="anon-summary">
