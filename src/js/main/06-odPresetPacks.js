@@ -287,6 +287,7 @@
             if (odCsCurrent) { const btn = odCsBtn(odCsCurrent); if (btn) btn.setAttribute('aria-expanded', 'false'); }
             odCsCurrent = null;
         }
+        function odCsSetExpanded(id, on) { const btn = odCsBtn(id); if (btn) btn.setAttribute('aria-expanded', on ? 'true' : 'false'); }
         /* v9.599: keyboard navigation inside the custom dropdown */
         function odCsNavItems() {
             const pop = document.getElementById('od-cs-pop'); if (!pop) return [];

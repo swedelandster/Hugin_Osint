@@ -17,6 +17,7 @@
             if (!pop || !btn) return;
             if (pop.style.display === 'block' && odCsCurrent === id) { odCsClose(); return; }
             odCsCurrent = id;
+            odCsSetExpanded(id, true);
             odCsRender();
             if (id === 'dork-preset-category') {
                 /* v9.363: preset-kategorier er en rigtig dropdown: åbner under feltet og skubber indholdet ned */
