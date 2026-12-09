@@ -7,6 +7,15 @@
  const state={cases:[],selected:null};
  /* v9.590: undo/redo – snapshots of the case list around every save */
  const undoStack=[], redoStack=[]; let lastSnap=null;
+ /* v9.598: case templates and folder/tag filters */
+ var CASE_TEMPLATES = {
+   blank: {},
+   investigation: { title: 'New investigation', priority: 'normal', tags: ['investigation'], note: 'Scope:\nSources to check:\nNext steps:' },
+   breach: { title: 'Data breach response', priority: 'high', tags: ['breach'], note: 'Affected systems:\nIndicators:\nNotification requirements:' },
+   due: { title: 'Due diligence', priority: 'normal', tags: ['due-diligence'], note: 'Entity:\nOwnership:\nRed flags:' },
+   person: { title: 'Person of interest', priority: 'normal', tags: ['person'], note: 'Identity:\nAccounts:\nAssociates:' }
+ };
+ var hcTagFilter = '';
  function snap(){ return JSON.stringify(state.cases); }
  function persist(){ try{ localStorage.setItem(KEY,JSON.stringify({version:2,cases:state.cases,updatedAt:stamp()})); }catch(e){ notify(tr('storageFail'),'warn'); } }
  function restoreSnap(json){ try{ state.cases=JSON.parse(json)||[]; }catch(e){ state.cases=[]; } if(!state.cases.some(c=>c.id===state.selected)) state.selected=state.cases[0]?state.cases[0].id:null; if(state.selected) syncActive(state.selected); persist(); render(); }
@@ -646,6 +655,8 @@ const I18N_EXT = {"findingType":{"da":"Type","en":"Type","de":"Typ","es":"Tipo",
     if(!Array.isArray(c.custody))c.custody=[];
     if(!Array.isArray(c.snapshots))c.snapshots=[];
     if(!Array.isArray(c.timeAttestations))c.timeAttestations=[];
+    if(!Array.isArray(c.tags))c.tags=[];
+    if(typeof c.folder!=='string')c.folder='';
     return c;
   }
   function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');state.cases=Array.isArray(d.cases)?d.cases.filter(x=>x&&x.id&&x.title).map(normCase):[];}catch(e){state.cases=[];}lastSnap=snap();let id=linkLoad().caseId;if(!id){try{id=localStorage.getItem('od-case-active');}catch(e){}}if(id&&state.cases.some(x=>x.id===id)){state.selected=id;syncActive(id);}}
