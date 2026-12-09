@@ -125,6 +125,8 @@
     if (!panel) return;
     if (query != null) { state.query = String(query); var inp = document.getElementById('od-cc-query'); if (inp) inp.value = state.query; }
     panel.hidden = false; state.open = true;
+    /* v9.601: ignore the click that opened the panel from an external button */
+    state.guardUntil = Date.now() + 350;
     renderList();
     var inp = document.getElementById('od-cc-query');
     if (inp && !state.query) inp.focus();
@@ -150,8 +152,9 @@
     var closeBtn = document.getElementById('od-cc-close'); if (closeBtn) closeBtn.addEventListener('click', close);
     document.addEventListener('click', function (e) {
       if (!state.open) return;
+      if (Date.now() < (state.guardUntil || 0)) return;
       if (!e.target.isConnected) return; /* clicked control re-rendered itself */
-      if (panel.contains(e.target) || (e.target.closest && e.target.closest('[onclick*="odCaseCrossCheck"]'))) return;
+      if (panel.contains(e.target) || (e.target.closest && e.target.closest('[onclick*="odCaseCrossCheck"], .od-case-cross-btn'))) return;
       close();
     });
     renderList(); run();
