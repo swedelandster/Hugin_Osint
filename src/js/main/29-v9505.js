@@ -460,6 +460,12 @@
                         var query = String(a.query || '').trim();
                         if (!query) return { results: [], note: 'empty query' };
                         var sources = Array.isArray(a.sources) && a.sources.length ? a.sources : ['brave', 'tavily', 'exa', 'serper', 'youcom', 'kagi'];
+                        /* v9.620: optional preference for key-free sources */
+                        if ((!a.sources || !a.sources.length) && el('ai-free-sources') && el('ai-free-sources').checked) {
+                            sources = sources.filter(function (x) {
+                                try { var k = String((el('api-key-' + x) || {}).value || '').trim(); return !k; } catch (e) { return true; }
+                            });
+                        }
                         var useP = !!(el('ai-proxy') && el('ai-proxy').checked);
                         var out = { results: [] };
                         async function callBrave(q) {
@@ -985,7 +991,8 @@
                 if (el('ai-proxy')) el('ai-proxy').checked = !!c.proxy;
                 if (el('ai-notify')) el('ai-notify').checked = !!c.notify;
                 if (el('ai-approve')) el('ai-approve').value = c.approve || 'ask';
-                ['ai-model', 'ai-endpoint', 'ai-steps', 'ai-maxtok', 'ai-budget', 'ai-daily', 'ai-webhook', 'ai-proxy', 'ai-notify', 'ai-approve'].forEach(function (id) { var e = el(id); if (e) e.addEventListener('change', saveSettings); });
+                if (el('ai-free-sources')) el('ai-free-sources').checked = !!c.freeSources;
+                ['ai-model', 'ai-endpoint', 'ai-steps', 'ai-maxtok', 'ai-budget', 'ai-daily', 'ai-webhook', 'ai-proxy', 'ai-notify', 'ai-free-sources', 'ai-approve'].forEach(function (id) { var e = el(id); if (e) e.addEventListener('change', saveSettings); });
                 if (el('ai-notify')) el('ai-notify').addEventListener('change', function () { if (el('ai-notify').checked && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (e) { } } });
                 promptsRender();
                 loadChat(); renderHistory();
@@ -1017,7 +1024,7 @@
                 applyLang(); setBusy(false);
             }
             function saveSettings() {
-                saveCfg({ provider: provider(), model: (el('ai-model') || {}).value || '', base: (el('ai-endpoint') || {}).value || '', steps: parseInt((el('ai-steps') || {}).value, 10) || 6, daily: parseInt((el('ai-daily') || {}).value, 10) || 0, webhook: ((el('ai-webhook') || {}).value || '').trim(), notify: !!(el('ai-notify') && el('ai-notify').checked), maxtok: parseInt((el('ai-maxtok') || {}).value, 10) || 1200, budget: parseInt((el('ai-budget') || {}).value, 10) || 20000, proxy: !!(el('ai-proxy') && el('ai-proxy').checked), approve: (el('ai-approve') || {}).value || 'ask' });
+                saveCfg({ provider: provider(), model: (el('ai-model') || {}).value || '', base: (el('ai-endpoint') || {}).value || '', steps: parseInt((el('ai-steps') || {}).value, 10) || 6, daily: parseInt((el('ai-daily') || {}).value, 10) || 0, webhook: ((el('ai-webhook') || {}).value || '').trim(), notify: !!(el('ai-notify') && el('ai-notify').checked), maxtok: parseInt((el('ai-maxtok') || {}).value, 10) || 1200, budget: parseInt((el('ai-budget') || {}).value, 10) || 20000, proxy: !!(el('ai-proxy') && el('ai-proxy').checked), freeSources: !!(el('ai-free-sources') && el('ai-free-sources').checked), approve: (el('ai-approve') || {}).value || 'ask' });
             }
             window.odAgentIsRunning = function () { return !!running; };
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });
