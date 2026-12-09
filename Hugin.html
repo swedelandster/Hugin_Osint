@@ -14621,6 +14621,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             // Når der skiftes til basis, luk alle åbne blokke
             if (m === 'basic' && prev !== 'basic' && !(opts && opts.noStore)) {
                 try { document.querySelectorAll('details[open]').forEach(function(d){ d.open = false; d.removeAttribute('open'); }); } catch (e) {}
+                try { if (typeof odCardStateSync === 'function') odCardStateSync(document.querySelector('.tab-content.active')); } catch (e) {}
             }
             var bBasic = document.getElementById('od-ui-mode-basic');
             var bAdv = document.getElementById('od-ui-mode-adv');
