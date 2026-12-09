@@ -14030,6 +14030,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
                 if (el.id === 'od-memo-btn') { /* v9.323: ikon-knap med meningsfuldt, oversat palettenavn */
                     push(odCaseI18N('memo-pal', 'Huskeliste / noter'), odCaseI18N('om-pal-name', 'Om Hugin'), el); return;
                 }
+                if (el.id === 'od-density-btn') { push('Toggle compact density', 'Interface', el); return; }
                 var label = '';
                 if (el.querySelector && el.querySelector('.eng-type-badge')) { /* v9.243: engine-knappens API/URL-badge er dekor, ikke label */
                     var cl = el.cloneNode(true); var bg = cl.querySelector('.eng-type-badge'); if (bg) bg.remove();
