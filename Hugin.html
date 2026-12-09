@@ -14079,6 +14079,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             odPalClose();
             var sec = it.el.closest ? it.el.closest('.tab-content') : null;
             if (it.el.id === 'om-open-btn') { try { it.el.click(); } catch (e) { } return; } /* v9.259: Om Hugin-knappen aabner modalen direkte - ikke puls */
+            if (it.el.id === 'od-density-btn') { try { odDensityToggle(); } catch (e) { } return; } /* v9.600: run the density toggle directly */
             if (sec && sec.id === 'om-tab') { var omb = document.getElementById('om-open-btn'); if (omb) { try { omb.click(); } catch (e) { } } } /* v9.259: maal inde i Om Hugin-modalen - aabn modalen foerst, ellers er elementet skjult */
             else if (sec && !sec.classList.contains('active')) { var li = odPalTabNavli(sec.id); if (li) li.click(); }
             setTimeout(function () {
