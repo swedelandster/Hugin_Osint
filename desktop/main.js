@@ -164,7 +164,7 @@ function createWindow() {
     ] },
     { label: 'View', submenu: [{ role: 'reload' }, { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'togglefullscreen' }] },
     { label: 'Help', submenu: [
-      { label: 'Check for updates…', click: () => { promptForUpdate(true); } },
+      { label: 'Check for updates…', click: () => { promptForUpdate(true); try { const { autoUpdater } = require('electron-updater'); if (app.isPackaged) autoUpdater.checkForUpdates().catch(() => {}); } catch (e) { } } },
       { type: 'separator' },
       { label: 'Hugin documentation', click: () => { if (win) win.webContents.executeJavaScript("try{aabnOmModal()}catch(e){}"); } }
     ] }
