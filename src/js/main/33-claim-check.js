@@ -29,7 +29,7 @@
   function buildQuery(claim, tpl) {
     var c = String(claim || '').trim().replace(/\s+/g, ' ');
     if (!c) return '';
-    return tpl.replace(/\bOR\b/g, ' ') .trim() + ' ' + (/[\s:]/.test(c) ? '"' + c.replace(/"/g, '') + '"' : c);
+    return tpl + ' ' + (/\s/.test(c) ? '"' + c.replace(/"/g, '') + '"' : c);
   }
   function render() {
     var out = el('od-claim-out'); if (!out) return;
