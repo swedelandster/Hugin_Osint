@@ -1,0 +1,409 @@
+HUGIN:OSINT - PRESENTATION VIDEO SCRIPT
+Version: v9.620
+Format: scene-by-scene script for an AI video generator.
+Voice: calm, factual English narrator, neutral tone.
+Look: dark navy OSINT interface, cyan accents, monospace labels, thin HUD frames.
+Important: the app UI is English-only, so every on-screen text is English.
+Target length: about 5-6 minutes.
+
+===========================================================
+SCENE 1 - COLD OPEN
+===========================================================
+Duration: 12 seconds
+Narration:
+"Hugin:OSINT - one file, one browser tab, and a complete OSINT
+investigation workspace. No server, no telemetry. Everything
+runs locally."
+On-screen text:
+  HUGIN:OSINT
+  ONE FILE. NO SERVER. NO TELEMETRY.
+Visual:
+The raven logo, then the boot HUD ring settling from red to green
+with "ACCESS GRANTED". Slow push-in on the wordmark.
+
+===========================================================
+SCENE 2 - DORK GENERATOR: BUILDING A QUERY
+===========================================================
+Duration: 25 seconds
+Narration:
+"Everything starts in the Dork Generator. Type a plain search,
+or build a precise query from operators: site, filetype, inurl,
+intitle, intext, exclusions, date ranges, wildcards and OR
+alternatives. Target parameters scope the search to one domain,
+all its subdomains, or a batch list - one domain per line."
+On-screen text:
+  site:  filetype:  inurl:  intitle:  intext:
+  -site:  -inurl:  after:  before:  OR  AROUND(3)
+  Single target or batch
+Visual:
+The dork card. Tokens appear one by one in the input as the
+narration names them. The generated dork appears in the result
+box below, with the 223-engine counter on the summary.
+
+===========================================================
+SCENE 3 - PRESETS: 1107 READY-MADE RECIPES
+===========================================================
+Duration: 28 seconds
+Narration:
+"Presets are ready-made recipes - 1,107 across 43 categories.
+Search them, filter by risk, engine or type, mark favourites,
+or stack several with Ctrl-click and apply them together.
+Each result carries a coloured dot showing what kind of source
+it points at: court, government, academic, media, leak, archive."
+On-screen text:
+  1107 PRESETS - 43 CATEGORIES
+  Search  -  Risk  -  Engine  -  Type tags
+  NEW ticker: recently added sources
+  Ctrl-click = multi-select
+Visual:
+The preset finder. Chips light up, the category accordion opens,
+the ticker scrolls at the top. A source-type dot is highlighted.
+
+===========================================================
+SCENE 4 - PRESETS IN PRACTICE
+===========================================================
+Duration: 20 seconds
+Narration:
+"Pick a preset and its operators fill the generator fields
+automatically. A court preset points at a national court
+database, an archive preset at a newspaper archive, a satellite
+preset at a mapping service. You can still edit every field
+afterwards - the preset is a starting point, not a black box."
+On-screen text:
+  Preset -> fields -> editable dork
+Visual:
+Click "Curia (EU Court of Justice)": site:curia.europa.eu appears
+in the site field and the dork box. Then edit the field manually
+to show it stays editable.
+
+===========================================================
+SCENE 5 - ENGINES: 223 SOURCES
+===========================================================
+Duration: 22 seconds
+Narration:
+"223 engines, grouped in twelve colour-coded categories:
+general search, cyber, code, OSINT, DNS, registries, images,
+Tor, social, tracking, threats and technology. Each carries a
+badge - API, URL or LINK - and a key symbol if it needs an
+account. Select one or many; one tab opens per engine."
+On-screen text:
+  223 ENGINES - 12 CATEGORIES
+  API / URL / LINK badges
+  Dead sources marked by CI
+Visual:
+The engine wall. Category groups expand, a legend dot filters
+one category, several engines get selected, and the counter
+updates.
+
+===========================================================
+SCENE 6 - RUNNING A SEARCH
+===========================================================
+Duration: 18 seconds
+Narration:
+"Run the dork on the selected engines, or turn on Sandbox to
+review every URL before anything opens. Searches can also go
+through the API providers for live results inside the app."
+On-screen text:
+  Search selected engines
+  Sandbox: review URLs first
+  API providers: live results in-app
+Visual:
+The green search button, then the sandbox list of URLs with
+confirm/cancel, then API results appearing in the result panel.
+
+===========================================================
+SCENE 7 - API & PROXY
+===========================================================
+Duration: 25 seconds
+Narration:
+"The API and Proxy tab is the key vault. Fields are colour-coded
+by category - search, recon, AI models, identity and leaks, code
+hosting, monitoring, proxy - so you can see at a glance what is
+what. Keys are stored in an encrypted vault, and a CORS proxy
+lets browser-based APIs work where they would otherwise be
+blocked."
+On-screen text:
+  Colour-coded key fields
+  Encrypted vault - AES-256-GCM, PBKDF2
+  CORS proxy for browser APIs
+Visual:
+Slow pan over the coloured fields and their tags, then the vault
+button and an unlock prompt.
+
+===========================================================
+SCENE 8 - LIVE DASHBOARD
+===========================================================
+Duration: 15 seconds
+Narration:
+"The dashboard turns your session into statistics: searches,
+engines used, result counts, top terms, and import of earlier
+dashboard files for comparison."
+On-screen text:
+  KPIs  -  engine usage  -  top searches
+  Import and compare sessions
+Visual:
+Chart bars growing, KPI numbers counting up, then an imported
+file merging into the comparison view.
+
+===========================================================
+SCENE 9 - NETWORK & DOMAIN
+===========================================================
+Duration: 24 seconds
+Narration:
+"Network and domain brings keyless infrastructure lookups
+together: IP intelligence, ASN and BGP, certificate transparency,
+RDAP and WHOIS, CVE with EPSS and KEV, company LEI, package
+vulnerabilities, and a live threat map. Every result can be sent
+to a case, a graph, or exported as CSV or JSON."
+On-screen text:
+  IP  -  ASN/BGP  -  CT  -  RDAP/WHOIS
+  CVE + EPSS + KEV  -  LEI  -  OSV
+  Threat map  -  to case / graph / CSV / JSON
+Visual:
+Split screen: an IP lookup result on the left, the threat map on
+the right, with a "To case" button highlighted.
+
+===========================================================
+SCENE 10 - GEO LOCATION
+===========================================================
+Duration: 26 seconds
+Narration:
+"Geo Location puts every lookup on one shared map: IP and domain
+geolocation, batch lookups, reverse DNS, CIDR calculations and
+distance between coordinates. Live OSINT layers add earthquakes,
+wildfires, weather, conflict zones, flights, CCTV and the ISS -
+each independently toggled and exported as GeoJSON."
+On-screen text:
+  Shared map  -  batch  -  CIDR  -  distance
+  Live layers: quakes, fires, weather, conflicts,
+  flights, CCTV, ISS
+Visual:
+The map with markers appearing one by one, then wildfire markers
+and CCTV markers toggled separately.
+
+===========================================================
+SCENE 11 - COORDINATE LAB AND TRIANGULATION
+===========================================================
+Duration: 18 seconds
+Narration:
+"For deeper geolocation work there is a coordinate lab: convert
+between decimal, DMS, UTM, MGRS, geohash and Geo URI, triangulate
+a crossing point from two bearings, and import or export KML and
+GPX waypoints."
+On-screen text:
+  Decimal  -  DMS  -  UTM  -  MGRS  -  Geohash
+  Two bearings -> crossing point
+  KML / GPX import and export
+Visual:
+A coordinate pasted into the lab, conversion rows filling in,
+then two bearing lines crossing on the map.
+
+===========================================================
+SCENE 12 - IMAGES & METADATA
+===========================================================
+Duration: 17 seconds
+Narration:
+"Images and metadata is fully local. C2PA content credentials,
+EXIF and XMP, AI signatures, error level analysis, and a manual
+artefact checklist for classic AI-image giveaways. Batch several
+images at once - nothing is uploaded."
+On-screen text:
+  C2PA  -  EXIF/XMP  -  AI signatures  -  ELA
+  Manual artefact checklist
+  Batch analysis - 100% local
+Visual:
+An image dropped in, metadata rows appearing, the ELA view
+brightening suspicious regions, several files listed in a batch.
+
+===========================================================
+SCENE 13 - IDENTITY & BATCH
+===========================================================
+Duration: 22 seconds
+Narration:
+"Identity and batch collects people-centric tools. Email Scan
+checks registration and breach exposure, social pulls bring in
+public posts from Reddit, Mastodon, YouTube, Bluesky, Telegram and
+more, and the local server runs holehe, theHarvester, maigret and
+sherlock for deeper checks."
+On-screen text:
+  Email Scan  -  breach and registration checks
+  Social pulls: Reddit, Mastodon, YouTube, Bluesky,
+  Telegram, Threads, Pinterest, Lemmy, Hacker News ...
+  Local server: holehe, theHarvester, maigret, sherlock
+Visual:
+An email entered, Gravatar and breach links appearing, then the
+social panel pulling a public profile into the app.
+
+===========================================================
+SCENE 14 - QUICK TOOLS
+===========================================================
+Duration: 16 seconds
+Narration:
+"Quick Tools holds the small utilities: encoder and decoder, JWT,
+hash calculator, regex tester, timestamp converter, the local
+OSINT tool panel, a dork watchlist with hash-diff monitoring, and
+a local dataset search that understands dork operators."
+On-screen text:
+  Encode/decode  -  JWT  -  Hash  -  Regex
+  Timestamp  -  Watchlist  -  Dataset search
+Visual:
+Each card opens with one keystroke, showing a result. The
+watchlist changes state from "No change" to "Changed!" in red.
+
+===========================================================
+SCENE 15 - CASE MANAGEMENT
+===========================================================
+Duration: 32 seconds
+Narration:
+"Case Management is the investigation file. Every case has
+status, priority, owner and summary, plus notes, sources and
+findings with type, value, source, confidence, status, tags and
+relations. Each case keeps an append-only SHA-256 custody chain,
+snapshots, trusted timestamps, templates, folders and tags.
+Priority colours the list: green normal, red high, pulsing red
+critical."
+On-screen text:
+  Findings  -  notes  -  sources  -  snapshots
+  SHA-256 chain of custody
+  Templates  -  folders  -  tags  -  undo/redo
+  Priority colours: normal / high / critical
+Visual:
+A new case created from the "Data breach" template, fields
+filling in, a finding added, the custody row appearing, then the
+case list showing green, red and blinking red cards.
+
+===========================================================
+SCENE 16 - CASE TOOLS
+===========================================================
+Duration: 24 seconds
+Narration:
+"The case toolbar works on the open case: cross-check a dork
+against every case, compare two cases in a read-only diff, find
+duplicate findings across cases, print a clean report, or export
+the evidence in STIX, MISP, GraphML, CSV, JSON and PDF."
+On-screen text:
+  Check in cases  -  Compare  -  Find duplicates
+  Print report  -  STIX  -  MISP  -  GraphML
+  CSV  -  JSON  -  PDF
+Visual:
+The diff modal showing only-in-A and only-in-B rows, then the
+duplicate modal listing a shared indicator with both case names.
+
+===========================================================
+SCENE 17 - CONNECTION GRAPH
+===========================================================
+Duration: 24 seconds
+Narration:
+"The Connection Graph turns a case into a network. Add entities
+- person, domain, IP, email, organisation - connect them with
+labelled relations, and inspect any selected node. Entities can
+be auto-extracted from one case or all cases, and the graph
+exports to JSON, GraphML, Cypher for Neo4j or Memgraph, or a
+Cytoscape view."
+On-screen text:
+  Nodes: person, domain, IP, email, org
+  Edges: owns, hosts, resolves, uses ...
+  Auto-extract from cases
+  JSON  -  GraphML  -  Cypher  -  Neo4j
+Visual:
+Nodes appearing one by one, edges drawing between them, the
+selected-entity panel opening, then a layout switch.
+
+===========================================================
+SCENE 18 - AI AGENT
+===========================================================
+Duration: 26 seconds
+Narration:
+"The AI Agent can drive the app through tool calls: build a dork,
+create a case, add findings, add graph nodes and edges, fetch a
+web page, search the web, or query stored data. Every call can be
+approved, rejected or allowed in bulk, and token budget, daily
+cap and scheduled tasks keep it under control."
+On-screen text:
+  Providers: DeepSeek, OpenAI, Anthropic, OpenRouter,
+  Groq, Ollama, Custom
+  15 tools  -  approval  -  budget  -  tasks
+  web_search: Brave, Tavily, Exa, Serper, You.com, Kagi
+Visual:
+A chat prompt, a tool card appearing with Approve/Reject, the
+result landing in the dork generator, then the token meter moving.
+
+===========================================================
+SCENE 19 - LOCK, VAULT AND BACKUP
+===========================================================
+Duration: 15 seconds
+Narration:
+"App Lock encrypts case data, sessions, notes, history and the
+dashboard with a password. The vault protects API keys, and a full
+backup can restore everything on another machine."
+On-screen text:
+  App lock  -  auto-lock  -  hidden tab
+  Encrypted vault  -  full backup and restore
+Visual:
+The lock screen, a password entered, then the backup download
+dialog with the encrypted option.
+
+===========================================================
+SCENE 20 - MY TAB
+===========================================================
+Duration: 12 seconds
+Narration:
+"My Tab is your own workspace: pin the modules you use most, rename
+the tab, save tab sets and export the profile."
+On-screen text:
+  Pin modules  -  rename  -  save tab sets
+Visual:
+A pin button pressed in a module header, the module sliding into
+My Tab, then a saved tab set loaded.
+
+===========================================================
+SCENE 21 - DESKTOP APP
+===========================================================
+Duration: 14 seconds
+Narration:
+"On the desktop, an Electron wrapper opens the same single-file app,
+associates .hugin backups, and updates both the app file and the
+desktop shell itself."
+On-screen text:
+  Electron  -  .hugin association
+  Two update paths: app file + desktop shell
+Visual:
+The desktop window, then a .hugin file opened from the file manager,
+then an update prompt.
+
+===========================================================
+SCENE 22 - END-TO-END WORKFLOW
+===========================================================
+Duration: 35 seconds
+Narration:
+"One workflow, end to end. Build a dork for a domain. Pick a preset
+for a court or archive source. Run it on a few engines. Send the
+result to a case as a finding. Cross-check the case against your
+other cases. Extract the entities into the graph. Put the domain on
+the map. Export the signed report."
+On-screen text:
+  DORK -> PRESET -> ENGINES -> CASE -> CROSS-CHECK
+  -> GRAPH -> MAP -> REPORT
+Visual:
+A continuous screen recording: dork typed, preset applied, engines
+selected, result sent to case, cross-check panel, graph nodes
+appearing, map marker, PDF report preview. Each step gets a short
+label overlay.
+
+===========================================================
+SCENE 23 - CLOSING
+===========================================================
+Duration: 10 seconds
+Narration:
+"Hugin:OSINT. 223 engines, 1,107 presets, 43 categories, and a
+complete investigation file - all in one HTML file."
+On-screen text:
+  HUGIN:OSINT
+  223 ENGINES - 1107 PRESETS - 43 CATEGORIES
+  ONE FILE. EVERYTHING LOCAL.
+Visual:
+Pull back from the app to the logo, ending on a dark HUD frame.
+
+===========================================================
+END OF SCRIPT
+===========================================================
