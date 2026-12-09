@@ -89,7 +89,7 @@ async function main() {
     console.log('wrote ' + path.relative(ROOT, OUT_SRC) + ' (' + data.presets.length + ' presets, ' + deadCount + ' dead)');
   }
   if (JSON_OUT) {
-    fs.writeFileSync(path.resolve(ROOT, JSON_OUT), JSON.stringify({ checkedAt: checkedAt, counts: out.counts, presets: data.presets.map(function (p) { return { value: p.value, engine: p.engine, state: dead[p.value] ? 'DEAD_ENGINE' : 'OK' }; }) }, null, 2) + '\n');
+    fs.writeFileSync(path.resolve(ROOT, JSON_OUT), JSON.stringify({ checkedAt: checkedAt, counts: out.counts, presets: data.presets.map(function (p) { return { value: p.value, engine: p.engine, dork: p.dork || '', state: dead[p.value] ? dead[p.value].state : 'OK' }; }) }, null, 2) + '\n');
     console.log('wrote ' + JSON_OUT);
   }
   console.log(data.presets.length + ' presets · ' + deadCount + ' dead · checked ' + checkedAt);
