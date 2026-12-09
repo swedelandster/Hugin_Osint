@@ -183,12 +183,29 @@ else {
     createWindow();
     // Quiet update check a few seconds after boot; prompts only if newer exists.
     setTimeout(() => { promptForUpdate(false); }, 5000);
-    // Optional electron-updater: only when packaged and a provider is configured.
-    if (app.isPackaged && process.env.HUGIN_UPDATE_URL) {
+    // Auto-update of the desktop shell itself via electron-updater (GitHub releases).
+    if (app.isPackaged) {
       try {
         const { autoUpdater } = require('electron-updater');
-        autoUpdater.setFeedURL({ provider: 'generic', url: process.env.HUGIN_UPDATE_URL });
-        autoUpdater.checkForUpdatesAndNotify().catch(() => {});
+        autoUpdater.autoDownload = false;
+        autoUpdater.on('update-available', (info) => {
+          if (win) win.webContents.send('hugin-update-available', info && info.version);
+          const choice = dialog.showMessageBoxSync(win, {
+            type: 'info', buttons: ['Download update', 'Later'], defaultId: 0, cancelId: 1,
+            message: 'A new Hugin desktop version is available',
+            detail: 'v' + app.getVersion() + ' → v' + (info && info.version) + '\n\nDownload it now? You can install it when it is ready.'
+          });
+          if (choice === 0) autoUpdater.downloadUpdate().catch(() => {});
+        });
+        autoUpdater.on('update-downloaded', (info) => {
+          const choice = dialog.showMessageBoxSync(win, {
+            type: 'info', buttons: ['Restart and install', 'Later'], defaultId: 0, cancelId: 1,
+            message: 'Hugin desktop v' + (info && info.version) + ' is ready',
+            detail: 'Restart the app to install the update.'
+          });
+          if (choice === 0) autoUpdater.quitAndInstall();
+        });
+        autoUpdater.checkForUpdates().catch(() => {});
       } catch (e) { }
     }
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
