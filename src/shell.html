@@ -2850,6 +2850,29 @@
  <pre id="gt-radius-out" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;font-size:12px;"></pre>
  </div>
  </details>
+ <details class="card" id="geo-card-lab" style="text-align:left !important;">
+ <summary><span>Coordinate lab</span></summary>
+ <div style="margin-top:10px;">
+ <p style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">Paste coordinates in any common format and convert between them locally.</p>
+ <input type="text" id="gt-lab-input" placeholder="55.6761, 12.5683 · 55°40'34&quot;N 12°34'06&quot;E · 32U 511000 6170000 · u4pruydqqvj" style="width:100%;margin-bottom:8px;"/>
+ <div id="gt-lab-out" class="od-lab-out"></div>
+ <div class="od-lab-sep"></div>
+ <p style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">Two bearings from known points give a crossing point. Format: lat, lon, bearing</p>
+ <div class="grid-2">
+ <input type="text" id="gt-tri-a" placeholder="55.6761, 12.5683, 45"/>
+ <input type="text" id="gt-tri-b" placeholder="55.7000, 12.6000, 315"/>
+ </div>
+ <div id="gt-tri-out" class="od-lab-out"></div>
+ <div class="od-lab-sep"></div>
+ <p style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">Import waypoints from KML/GPX or export the current points.</p>
+ <div class="btn-group" style="margin-bottom:8px;">
+ <label class="btn btn-secondary btn-sm" style="cursor:pointer;">Import file<input type="file" id="gt-lab-file" accept=".kml,.gpx,.xml,application/xml" hidden></label>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odGeoLabExport('kml')">Export KML</button>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odGeoLabExport('gpx')">Export GPX</button>
+ </div>
+ <div id="gt-lab-points"></div>
+ </div>
+ </details>
  <details class="card" id="geo-card-route" style="text-align:left !important;">
  <summary><span data-key="geo-sec-route">Rute-overblik (batch)</span></summary>
  <div style="margin-top:10px;">
