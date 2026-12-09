@@ -139,6 +139,7 @@
                 "top-snap": "Snapshot – save, restore or export the entire working state as a file.",
                 "top-memo": "Open the notepad (Ctrl+Alt+N) – notes and checklist are saved locally.",
                 "top-about": "About Hugin – documentation, changelog and updates.",
+                "top-pal": "Search all functions (Ctrl+K) – jump to any tab, tool or command.",
                 "top-foldall": "Opens or closes all categories – your values and input are preserved.",
                 "tab-bc-net": "Network and domain tools: DNS, WHOIS/RDAP, subdomains, ports and connections.",
                 "tab-bc-img": "Image search and metadata: reverse image search, EXIF, face and recognition tools.",
@@ -363,6 +364,7 @@
                 ['#od-snap-btn', 'top-snap'],
                 ['#od-memo-btn', 'top-memo'],
                 ['#od-lock-btn', 'top-lock'],
+                ['#od-pal-open-btn', 'top-pal'],
                 ['#om-open-btn', 'top-about'],
                 /* #od-foldall-btn har sin egen åbn/luk-tekst og styres af odFoldAllSync() */
                 ['#lang-tip-wrap', 'lang'],
