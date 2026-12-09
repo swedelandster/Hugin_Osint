@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.611","date":"2026-12-09","content":"","t":"Tab tooltips now show the real Alt shortcuts (Alt+1–12 in tab order) and the AI Agent tab got its missing shortcut tooltip."},
     {"v":"9.610","date":"2026-12-09","t":"Accessibility: improved contrast on the sandbox status, dork health indicator and engine counter badges – axe WCAG A/AA is clean again."},
     {"v":"9.609","date":"2026-12-09","t":"UI consistency: Quick Tools cards now use the same collapsible card pattern as the rest of the app, and card open/closed state is remembered per tab with the first card open by default – a tab no longer starts as a row of empty bars."},
     {"v":"9.607","date":"2026-12-09","t":"Search button in the top bar now uses the app's own tooltip like the other top-bar controls, instead of the native browser title."},
