@@ -84,3 +84,8 @@ html[data-ui-mode="advanced"] #od-basic-banner, body[data-ui-mode="advanced"] #o
 .hc-dup-kind{font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(var(--accent-rgb),.4);border-radius:999px;padding:1px 6px}
 .hc-dup-row strong{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
 .hc-dup-cases{display:flex;gap:4px;flex-wrap:wrap}
+/* v9.598: case templates + folder/tag filters */
+.hc-list-filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.hc-mini-sel{font-size:11px;padding:4px 6px;border:1px solid var(--border);border-radius:6px;background:var(--bg,#0f1115);color:var(--text);min-width:0;flex:1 1 120px}
+.hc-case-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.hc-case-tags .hc-tag{font-size:9px;padding:1px 5px}
