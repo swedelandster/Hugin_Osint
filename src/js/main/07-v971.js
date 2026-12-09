@@ -68,6 +68,23 @@
             odCsClose();
         });
         document.addEventListener('keydown', function (ev) {
+            var pop = document.getElementById('od-cs-pop');
+            if (pop && pop.style.display === 'block' && !/^(INPUT|TEXTAREA)$/.test((ev.target && ev.target.tagName) || '')) {
+                var items = odCsNavItems();
+                var cur = items.findIndex(function (it) { return it.classList.contains('od-cs-kb'); });
+                if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+                    ev.preventDefault();
+                    if (!items.length) return;
+                    var next = ev.key === 'ArrowDown' ? (cur + 1) % items.length : (cur <= 0 ? items.length - 1 : cur - 1);
+                    odCsNavHighlight(items, next);
+                    return;
+                }
+                if (ev.key === 'Enter' && cur >= 0) {
+                    ev.preventDefault();
+                    items[cur].click();
+                    return;
+                }
+            }
             if (ev.key === 'Escape') odCsClose();
         });
         window.addEventListener('resize', odCsClose);
