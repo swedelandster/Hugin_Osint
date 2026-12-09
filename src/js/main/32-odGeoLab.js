@@ -249,6 +249,7 @@
     if (window.odEncNativeDownload) { window.odEncNativeDownload(blob, name); return; }
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   }
+  window.odGeoLabExport = exportFile;
   function init() {
     if (!el('gt-lab-input')) return;
     el('gt-lab-input').addEventListener('input', renderCoord);

@@ -101,3 +101,10 @@ html[data-ui-mode="advanced"] #od-basic-banner, body[data-ui-mode="advanced"] #o
 [data-density=compact] .form-group{margin-bottom:8px}
 [data-density=compact] .hc-entry{padding:7px 9px;margin-bottom:5px}
 [data-density=compact] .od-pf{margin:2px 0 8px;padding:8px 9px}
+/* v9.605: local geolocation lab */
+.od-lab-out{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.od-lab-row{display:flex;align-items:center;gap:8px;font-size:12px;border-bottom:1px solid rgba(148,163,184,.12);padding:3px 0}
+.od-lab-row span{flex:0 0 90px;color:var(--text-muted)}
+.od-lab-row code{flex:1;min-width:0;overflow-wrap:anywhere;font-family:var(--mono,monospace);font-size:11.5px}
+.od-lab-sep{height:1px;background:var(--border);margin:12px 0}
+.od-lab-list{display:flex;flex-direction:column;gap:3px;max-height:160px;overflow:auto}
