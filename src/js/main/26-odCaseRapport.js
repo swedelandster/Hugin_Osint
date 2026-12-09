@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.601","date":"2026-12-09","t":"Check in cases is now available directly from tool output rows, the API result box and the selected graph entity, and the panel stays open when opened from those buttons."},
     {"v":"9.600","date":"2026-12-09","t":"Interface density: a compact/comfortable toggle is available in the Ctrl+K palette. Compact mode tightens cards, grids, banners, tabs and form spacing, and the choice is remembered."},
     {"v":"9.599","date":"2026-12-09","t":"Accessibility: the custom dropdowns support keyboard navigation (Arrow keys move, Enter selects or expands a group, Escape closes) and expose aria-haspopup/aria-expanded/aria-controls. The active-case select got an accessible name; axe now reports zero WCAG A/AA violations on every tab."},
     {"v":"9.598","date":"2026-12-08","t":"Case management: new cases can be created from templates (Investigation, Data breach, Due diligence, Person of interest) that prefill title, priority, tags and a starter note. Cases can carry a folder and tags, with a compact tag filter above the list."},
