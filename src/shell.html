@@ -1972,7 +1972,7 @@
  <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;" data-key="case-sub">Opret en opsætning pr. mål (domæne, person eller brugernavn).</p>
  <p id="od-case-status" style="font-size:11.5px;color:var(--text-muted);margin-top:8px;">Ingen opsætning valgt.</p>
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
- <select id="od-case-sel" data-placeholder-key="ph-case-pick" style="font-size:12px;padding:4px 6px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;"></select>
+ <select id="od-case-sel" aria-label="Active case" data-placeholder-key="ph-case-pick" style="font-size:12px;padding:4px 6px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;"></select>
  <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseIndlaes()" data-key="case-load">Hent opsætning</button>
  <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseSletValgt(this)" data-key="case-del-btn">Slet opsætning</button>
  <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseSletAlt(this)" data-key="case-del-all" title="Deletes ALL saved setups - run the self-test to see the list first">Slet alle</button>
