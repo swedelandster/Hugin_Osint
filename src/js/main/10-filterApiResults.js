@@ -29,6 +29,14 @@
                 }
             }
 
+            /* v9.606: de-duplicate identical results from several providers */
+            var seenKeys = {};
+            filtered = filtered.filter(function (item) {
+                var k = String(item.searchableText || item.html || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 300);
+                if (!k) return true;
+                if (seenKeys[k]) return false;
+                seenKeys[k] = 1; return true;
+            });
             if (countEl) {
                 const countText = (dict['filter-count'] || 'Showing {shown} of {total} results')
                     .replace('{shown}', String(filtered.length)).replace('{total}', String(rawApiItems.length));
