@@ -50,8 +50,10 @@
     },
     "publish": [
       {
-        "provider": "generic",
-        "url": "https://example.com/hugin-updates/"
+        "provider": "github",
+        "owner": "swedelandster",
+        "repo": "Hugin_Osint",
+        "releaseType": "release"
       }
     ]
   },
