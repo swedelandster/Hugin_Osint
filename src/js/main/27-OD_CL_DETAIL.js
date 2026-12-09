@@ -287,7 +287,7 @@
                     if (j && typeof j === 'object') {
                         st.items = Array.isArray(j.items) ? j.items : [];
                         st.text = String(j.text || '');
-                        st.open = !!j.open; st.min = !!j.min;
+                        st.open = false; st.min = false; /* v9.612: panel state is per session – never reopen after a reload */
                         st.x = Number(j.x) || 0; st.y = Number(j.y) || 0;
                     }
                 } catch (e) { }

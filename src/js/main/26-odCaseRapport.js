@@ -373,6 +373,8 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.613","date":"2026-12-09","t":"Geo Location live layers: EONET wildfire and weather events are no longer filtered by the 24-hour earthquake window, so Wildfires now shows its events instead of appearing to show the CCTV layer. The time window still applies to earthquakes."},
+    {"v":"9.612","date":"2026-12-09","t":"Notepad: the panel no longer reopens after a reload – its open/minimised state is per session, while notes and text are still saved. Quick Tools: the Watchlist heading shows a single icon."},
     {"v":"9.611","date":"2026-12-09","content":"","t":"Tab tooltips now show the real Alt shortcuts (Alt+1–12 in tab order) and the AI Agent tab got its missing shortcut tooltip."},
     {"v":"9.610","date":"2026-12-09","t":"Accessibility: improved contrast on the sandbox status, dork health indicator and engine counter badges – axe WCAG A/AA is clean again."},
     {"v":"9.609","date":"2026-12-09","t":"UI consistency: Quick Tools cards now use the same collapsible card pattern as the rest of the app, and card open/closed state is remembered per tab with the first card open by default – a tab no longer starts as a row of empty bars."},

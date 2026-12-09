@@ -1,8 +1,13 @@
 {
   "name": "hugin-osint-desktop",
-  "version": "9.611.0",
+  "version": "9.613.0",
   "private": true,
   "description": "Hugin OSINT desktop wrapper",
+  "homepage": "https://github.com/swedelandster/Hugin_Osint",
+  "author": {
+    "name": "Hugin OSINT",
+    "email": "noreply@commandcode.ai"
+  },
   "main": "main.js",
   "scripts": {
     "prepare-app": "node copy-app.js",
@@ -35,9 +40,11 @@
     "linux": {
       "target": [
         "AppImage",
-        "deb"
+        "deb",
+        "tar.gz"
       ],
       "category": "Utility",
+      "maintainer": "Hugin OSINT <noreply@commandcode.ai>",
       "icon": "icon-512.png"
     },
     "win": {

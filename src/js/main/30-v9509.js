@@ -137,7 +137,9 @@ window.OD_ENGINE_HEALTH = {};
     return out;
   }
   function eonetFeatures(j, layer) {
-    var out = [], cut = cutoff();
+    /* v9.613: EONET events are open events, often older than the quake time window –
+       do not filter them by time or every wildfire disappears. */
+    var out = [];
     (j.events || []).forEach(function (ev) {
       var geo = (ev.geometry || []).slice(-1)[0]; if (!geo) return;
       var lat = null, lon = null, cs = geo.coordinates;
@@ -145,7 +147,6 @@ window.OD_ENGINE_HEALTH = {};
       else if (geo.type === 'Polygon' && cs[0]) { var a = cs[0]; lon = a.reduce(function (s, x) { return s + x[0]; }, 0) / a.length; lat = a.reduce(function (s, x) { return s + x[1]; }, 0) / a.length; }
       else if (geo.type === 'MultiPolygon' && cs[0] && cs[0][0]) { var b = cs[0][0]; lon = b.reduce(function (s, x) { return s + x[0]; }, 0) / b.length; lat = b.reduce(function (s, x) { return s + x[1]; }, 0) / b.length; }
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-      var when = Date.parse(geo.date || ''); if (when && when < cut) return;
       var src = (ev.sources && ev.sources[0] && ev.sources[0].url) || '';
       out.push(pointFeature(layer, lat, lon, { title: ev.title || 'Event', category: ((ev.categories && ev.categories[0]) || {}).title || '', date: geo.date || '', magnitude: geo.magnitudeValue, unit: geo.magnitudeUnit, url: src, eonet: ev.id }));
     });
@@ -793,7 +794,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
     if(document.getElementById('od-watch-card'))return;
     var sec=document.getElementById('tools-tab');if(!sec)return;
     var d=document.createElement('details');d.className='card';d.id='od-watch-card';
-    d.innerHTML='<summary><span>◉ '+esc(t('title'))+'</span></summary><div class="od-watch-body"><div class="od-watch-form"><input id="od-watch-query" placeholder="'+esc(t('query'))+'"/><select id="od-watch-engine"><option value="google">Google</option><option value="bing">Bing</option><option value="duckduckgo">DuckDuckGo</option></select><select id="od-watch-interval"><option value="0">'+esc(t('manual'))+'</option><option value="15">'+esc(t('min15'))+'</option><option value="60" selected>'+esc(t('h1'))+'</option><option value="1440">'+esc(t('h24'))+'</option></select><button type="button" class="btn btn-primary btn-sm" id="od-watch-add">'+esc(t('add'))+'</button></div><div id="od-watch-list" class="od-watch-list"></div><p class="od-watch-hint">'+esc(t('hint'))+'</p></div>';
+    d.innerHTML='<summary><span>'+esc(t('title'))+'</span></summary><div class="od-watch-body"><div class="od-watch-form"><input id="od-watch-query" placeholder="'+esc(t('query'))+'"/><select id="od-watch-engine"><option value="google">Google</option><option value="bing">Bing</option><option value="duckduckgo">DuckDuckGo</option></select><select id="od-watch-interval"><option value="0">'+esc(t('manual'))+'</option><option value="15">'+esc(t('min15'))+'</option><option value="60" selected>'+esc(t('h1'))+'</option><option value="1440">'+esc(t('h24'))+'</option></select><button type="button" class="btn btn-primary btn-sm" id="od-watch-add">'+esc(t('add'))+'</button></div><div id="od-watch-list" class="od-watch-list"></div><p class="od-watch-hint">'+esc(t('hint'))+'</p></div>';
     sec.appendChild(d);
     function render(){
       var box=document.getElementById('od-watch-list');var a=load();
