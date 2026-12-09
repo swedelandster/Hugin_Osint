@@ -212,6 +212,23 @@
         function odUiModeInit() { try { odUiModeApply(odUiModeGet(), { noStore: true }); } catch (e) {} }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', odUiModeInit); else odUiModeInit();
 
+        /* v9.600: compact/comfortable density, exposed in the Ctrl+K palette */
+        var OD_DENSITY_KEY = 'od-density';
+        function odDensityGet() { try { return localStorage.getItem(OD_DENSITY_KEY) === 'compact' ? 'compact' : 'comfortable'; } catch (e) { return 'comfortable'; } }
+        function odDensityApply(d, noStore) {
+            var v = d === 'compact' ? 'compact' : 'comfortable';
+            try { document.documentElement.setAttribute('data-density', v); } catch (e) {}
+            try { if (document.body) document.body.setAttribute('data-density', v); } catch (e) {}
+            var btn = document.getElementById('od-density-btn');
+            if (btn) btn.textContent = v === 'compact' ? 'Use comfortable density' : 'Use compact density';
+            if (!noStore) { try { localStorage.setItem(OD_DENSITY_KEY, v); } catch (e) {} }
+        }
+        function odDensityToggle() { odDensityApply(odDensityGet() === 'compact' ? 'comfortable' : 'compact'); }
+        window.odDensityToggle = odDensityToggle;
+        window.odDensityApply = odDensityApply;
+        window.odDensityGet = odDensityGet;
+        (function () { var init = function () { odDensityApply(odDensityGet(), true); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init(); })();
+
         function skiftFane(faneId, element) {
             try {
                 var maalFane = document.getElementById(faneId);
