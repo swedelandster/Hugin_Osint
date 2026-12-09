@@ -12530,7 +12530,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <div id="od-exif-sec" data-od-local-panel="exif" style="margin-top:10px;padding-bottom:10px;border-bottom:1px dashed rgba(125,165,235,0.35);">
  <p style="margin:0 0 4px;font-size:13px;"><b data-soc-key="exif-title"> exiftool – filmetadata (lokal)</b></p>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-soc-key="exif-hint"></p>
- <label class="od-file-pick" style="margin-bottom:4px;"><span data-key="file-pick">Vælg fil</span><input type="file" id="od-exif-input" class="od-file-native" onchange="odExifUpload(this)"/></label>
+ <label class="od-file-pick" style="margin-bottom:4px;"><span data-key="file-pick">Vælg fil</span><input type="file" id="od-exif-input" class="od-file-native" multiple onchange="odExifUpload(this)"/></label>
  <div id="od-exif-status" style="font-size:11px;color:var(--text-muted);margin-top:6px;"></div>
  <div id="od-exif-out" class="dork-tips" style="display:none;margin-top:8px;max-height:320px;overflow:auto;"></div>
  </div>
@@ -18584,9 +18584,17 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
                 }
             }
 
+            /* v9.606: de-duplicate identical results from several providers */
+            var seenKeys = {};
+            filtered = filtered.filter(function (item) {
+                var k = String(item.searchableText || item.html || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 300);
+                if (!k) return true;
+                if (seenKeys[k]) return false;
+                seenKeys[k] = 1; return true;
+            });
             if (countEl) {
                 const countText = (dict['filter-count'] || 'Showing {shown} of {total} results')
-                    .replace('{shown}', String(filtered.length)).replace('{total}', String(rawApiItems.length));
+                    .replace('{shown}', String(filtered.length)).replace('{total}', String(filtered.length));
                 const matchText = (dict['filter-matches'] || '{matches} match the filter').replace('{matches}', String(filtered.length));
                 countEl.textContent = filterVal ? `${countText} · ${matchText}` : countText;
             }
@@ -22439,19 +22447,30 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 
         var OD_EXIF_LAST = null, OD_EXIF_ALL = false;
         function odExifUpload(inp){
-            var f = inp && inp.files && inp.files[0];
-            if (!f) return;
-            if (f.size > 50 * 1024 * 1024) { odToast(socT('exif-err'), 'warn'); return; }
+            var files = inp && inp.files ? Array.prototype.slice.call(inp.files) : [];
+            if (!files.length) return;
             var s = document.getElementById('od-exif-status'), out = document.getElementById('od-exif-out');
             if (s) s.textContent = socT('exif-wait');
             if (out) { out.style.display = 'none'; out.innerHTML = ''; }
-            fetch(odHoleheBase() + '/exif?name=' + encodeURIComponent(f.name), {
-                method: 'POST', body: f, headers: { 'Content-Type': 'application/octet-stream' }, mode: 'cors', cache: 'no-store'
-            }).then(function(r){ return r.json(); }).then(function(j){
-                if (!j || !j.ok) { if (s) s.textContent = (j && j.error) || socT('exif-err'); return; }
-                if (s) s.textContent = '';
-                OD_EXIF_LAST = j; OD_EXIF_ALL = false; odExifRender(j);
-            }).catch(function(){ if (s) s.textContent = socT('exif-err'); });
+            /* v9.606: batch – each file is read by the local server, results are collected */
+            var merged = { count: 0, file: '', size: 0, tags: [] }, done = 0, errors = [];
+            files.forEach(function(f){
+                if (f.size > 50 * 1024 * 1024) { errors.push(f.name); done++; return; }
+                fetch(odHoleheBase() + '/exif?name=' + encodeURIComponent(f.name), {
+                    method: 'POST', body: f, headers: { 'Content-Type': 'application/octet-stream' }, mode: 'cors', cache: 'no-store'
+                }).then(function(r){ return r.json(); }).then(function(j){
+                    if (!j || !j.ok) { errors.push(f.name); return; }
+                    merged.count += j.count || 0; merged.size += j.size || 0;
+                    merged.file += (merged.file ? ', ' : '') + f.name;
+                    (j.tags || []).forEach(function(t){ merged.tags.push(Object.assign({ file: f.name }, t)); });
+                }).catch(function(){ errors.push(f.name); }).then(function(){
+                    done++;
+                    if (done < files.length) return;
+                    if (!merged.count) { if (s) s.textContent = socT('exif-err'); return; }
+                    if (s) s.textContent = errors.length ? errors.length + ' failed · ' : '';
+                    OD_EXIF_LAST = merged; OD_EXIF_ALL = false; odExifRender(merged);
+                });
+            });
         }
         function odExifToggle(){ OD_EXIF_ALL = !OD_EXIF_ALL; if (OD_EXIF_LAST) odExifRender(OD_EXIF_LAST); }
         function odExifRender(j){

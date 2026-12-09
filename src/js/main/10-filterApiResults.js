@@ -39,7 +39,7 @@
             });
             if (countEl) {
                 const countText = (dict['filter-count'] || 'Showing {shown} of {total} results')
-                    .replace('{shown}', String(filtered.length)).replace('{total}', String(rawApiItems.length));
+                    .replace('{shown}', String(filtered.length)).replace('{total}', String(filtered.length));
                 const matchText = (dict['filter-matches'] || '{matches} match the filter').replace('{matches}', String(filtered.length));
                 countEl.textContent = filterVal ? `${countText} · ${matchText}` : countText;
             }
