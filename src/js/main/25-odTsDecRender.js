@@ -75,6 +75,23 @@
         }
 
         const translations = { en: {
+                "opt-tender-ungm": "UNGM (UN procurement)",
+                "opt-he-ictrp": "WHO ICTRP trials",
+                "opt-he-euctr": "EU Clinical Trials Register",
+                "opt-legal-dpma": "DPMA (Germany patents)",
+                "opt-legal-jplatpat": "J-PlatPat (Japan)",
+                "opt-legal-cipo": "CIPO (Canada)",
+                "opt-legal-ukipo": "UK IPO",
+                "opt-company-asic": "ASIC (Australia)",
+                "opt-company-nz": "NZ Companies Office",
+                "opt-company-cipc": "CIPC (South Africa)",
+                "opt-company-mca": "MCA (India)",
+                "opt-company-acra": "ACRA (Singapore)",
+                "opt-company-houjin": "National Tax Agency (Japan)",
+                "opt-company-irs990": "IRS 990 / ProPublica nonprofits",
+                "opt-env-echa": "ECHA chemicals",
+                "opt-env-globalforest": "Global Forest Watch",
+                "opt-env-copernicus-ems": "Copernicus EMS",
                 "opt-legal-nigeria": "Nigeria (LawPavilion / courts)",
                 "opt-legal-ghana": "Ghana Legal",
                 "opt-legal-uganda": "ULII (Uganda)",
