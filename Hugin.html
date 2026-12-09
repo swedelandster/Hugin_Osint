@@ -12011,6 +12011,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <div id="od-net-cidr-out" class="dork-tips" style="display:none;margin-top:10px;max-height:110px;overflow:auto;"></div>
  </div>
  <div class="api-results-box" id="api-results-container" style="display: none;">
+ <div class="od-ct-row"><button type="button" class="btn btn-secondary btn-sm" onclick="odCaseCrossCheck(document.getElementById('api-results-container').innerText)">Check in cases</button></div>
  <p style="color: var(--text-muted);" data-key="no-results">Ingen live resultater hentet endnu...</p>
  </div>
  </div>
@@ -12770,7 +12771,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <aside class="er-side-col">
  <div class="card er-form-card"><h3 data-er-i18n="addEntity">＋ Tilføj enhed</h3><form id="er-node-form" onsubmit="huginERAddNode(event)"><label for="er-node-name" data-er-i18n="entityName">Navn / værdi</label><input id="er-node-name" required maxlength="180" placeholder="fx example.com" data-er-i18n-placeholder="phName"><label for="er-node-type" data-er-i18n="entityType">Enhedstype</label><select id="er-node-type" onchange="(function(s){var C={person:'#a78bfa',domain:'#22d3ee',ip:'#4ade80',email:'#fbbf24',org:'#f472b6',other:'#94a3b8'};s.style.borderColor=C[s.value]||C.other;s.style.boxShadow='0 0 0 1px '+(C[s.value]||C.other)})(this)"><option value="person">Person</option><option value="domain">Domæne</option><option value="ip">IP-adresse</option><option value="email">E-mail</option><option value="org">Organisation</option><option value="other">Andet</option></select><label for="er-node-notes" data-er-i18n="notes">Noter / kilde</label><textarea id="er-node-notes" rows="2" maxlength="1200" placeholder="Hvor stammer oplysningen fra?" data-er-i18n-placeholder="phNotes"></textarea><button class="btn btn-primary" type="submit" data-er-i18n="createEntity">Opret enhed</button></form></div>
  <div class="card er-form-card"><h3 data-er-i18n="connectEntities">↔ Forbind enheder</h3><form id="er-edge-form" onsubmit="huginERAddEdge(event)"><label for="er-from" data-er-i18n="from">Fra enhed</label><select id="er-from" required></select><label for="er-relation" data-er-i18n="relation">Relation</label><input id="er-relation" required maxlength="100" placeholder="fx ejer, hoster, bruger" data-er-i18n-placeholder="phRelation"><label for="er-to" data-er-i18n="to">Til enhed</label><select id="er-to" required></select><button class="btn btn-primary" type="submit" data-er-i18n="createRelation">Opret relation</button></form></div>
- <div class="card er-detail-card"><div class="er-detail-head"><h3 data-er-i18n="selectedEntity">Valgt enhed</h3><div class="er-del-actions"><button class="btn btn-danger btn-sm" id="er-delete-node" onclick="huginERDeleteSelected()" disabled title="Slet den valgte enhed" data-er-i18n="delete" data-er-i18n-title="delSelTitle">Slet</button><button class="btn btn-secondary btn-sm" id="er-delete-multi" onclick="huginERDeleteMultiOpen()" title="Vælg flere enheder at slette" data-er-i18n="deleteMulti" data-er-i18n-title="delMultiTitle">Slet flere</button><button class="btn btn-secondary btn-sm" id="er-delete-all" onclick="huginERDeleteAll()" title="Slet alle enheder og relationer" data-er-i18n="deleteAll" data-er-i18n-title="delAllTitle">Slet alle</button></div></div><div id="er-details"><p class="muted" data-er-i18n="selectHint">Klik på en enhed i diagrammet for at se dens oplysninger.</p></div></div>
+ <div class="card er-detail-card"><div class="er-detail-head"><h3 data-er-i18n="selectedEntity">Valgt enhed</h3><div class="er-del-actions"><button class="btn btn-secondary btn-sm" type="button" onclick="odCaseCrossCheck(document.getElementById('er-details').innerText)">Check in cases</button><button class="btn btn-danger btn-sm" id="er-delete-node" onclick="huginERDeleteSelected()" disabled title="Slet den valgte enhed" data-er-i18n="delete" data-er-i18n-title="delSelTitle">Slet</button><button class="btn btn-secondary btn-sm" id="er-delete-multi" onclick="huginERDeleteMultiOpen()" title="Vælg flere enheder at slette" data-er-i18n="deleteMulti" data-er-i18n-title="delMultiTitle">Slet flere</button><button class="btn btn-secondary btn-sm" id="er-delete-all" onclick="huginERDeleteAll()" title="Slet alle enheder og relationer" data-er-i18n="deleteAll" data-er-i18n-title="delAllTitle">Slet alle</button></div></div><div id="er-details"><p class="muted" data-er-i18n="selectHint">Klik på en enhed i diagrammet for at se dens oplysninger.</p></div></div>
  </aside>
  </div>
  <div class="er-footnote" data-er-i18n="privacy">Dine data gemmes lokalt i denne browser på denne enhed. Eksportér JSON for at tage undersøgelsen med eller lave en sikkerhedskopi.</div>
@@ -29055,6 +29056,12 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
       var copy = mkBtn('od-case-copy-btn', 'trustCopy', 'Kopiér');
       var csvBtn = mkBtn('od-case-csv-btn', 'exportCsv', 'CSV');
       var jsonBtn = mkBtn('od-case-json-btn', 'exportJson', 'JSON');
+      var crossBtn = mkBtn('od-case-cross-btn', 'btn-crosscheck', 'Check in cases');
+      crossBtn.addEventListener('click', function () {
+        var txt = String(pre.textContent || '').trim();
+        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Nothing to send'), 'warn'); return; }
+        if (window.odCaseCrossCheck) window.odCaseCrossCheck(txt.slice(0, 4000));
+      });
       send.addEventListener('click', function () {
         var txt = String(pre.textContent || '').trim();
         if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
@@ -29090,7 +29097,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
         var name = 'hugin-' + slug(toolName(pre)) + '-' + new Date().toISOString().slice(0, 10) + '.json';
         if (download(name, JSON.stringify(data, null, 2), 'application/json')) { if (window.odToast) odToast(t('exportDone', 'Eksporteret') + ': ' + name, 'success'); }
       });
-      row.appendChild(send); row.appendChild(graph); row.appendChild(copy); row.appendChild(csvBtn); row.appendChild(jsonBtn);
+      row.appendChild(send); row.appendChild(graph); row.appendChild(copy); row.appendChild(csvBtn); row.appendChild(jsonBtn); row.appendChild(crossBtn);
       pre.parentNode.insertBefore(row, pre);
     });
   }
