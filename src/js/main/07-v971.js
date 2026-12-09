@@ -82,7 +82,10 @@
                 }
                 if (ev.key === 'Enter' && cur >= 0) {
                     ev.preventDefault();
-                    items[cur].click();
+                    var it = items[cur];
+                    if (it.classList.contains('od-cs-item')) it.click();
+                    else { var g = it.classList.contains('od-cs-collapsible') ? it : null; if (g && window.odCsCollapseGroup) window.odCsCollapseGroup(g, !g.classList.contains('od-cs-open')); }
+                    odCsNavHighlight(odCsNavItems(), cur);
                     return;
                 }
             }
