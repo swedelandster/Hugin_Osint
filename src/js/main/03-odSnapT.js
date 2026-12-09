@@ -251,6 +251,10 @@
             });
         }
         window.odCardStateSync = odCardStateSync;
+        (function () {
+            var init = function () { var active = document.querySelector('.tab-content.active'); if (active) odCardStateSync(active); };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+        })();
         function skiftFane(faneId, element) {
             try {
                 var maalFane = document.getElementById(faneId);
