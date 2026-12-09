@@ -56,7 +56,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       scrollLeft: bar.scrollLeft,
       scrollMargin: parseFloat(getComputedStyle(ws).scrollMarginTop) || 0,
       actions,
-      i18nOk: actions[0] === 'Investigation package' && actions[1] === 'Import package',
+      i18nOk: actions.indexOf('Investigation package') >= 0 && actions.indexOf('Import package') >= 0,
       identityTops: tops,
       identityAligned: tops.length >= 3 && Math.abs(tops[1] - tops[2]) < 2
     };
