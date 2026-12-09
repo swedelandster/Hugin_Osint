@@ -811,6 +811,20 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
     }
     document.getElementById('od-watch-add').addEventListener('click',function(){var q=document.getElementById('od-watch-query').value.trim();if(!q)return;var a=load();a.unshift({id:'w'+Date.now().toString(36),query:q,engine:document.getElementById('od-watch-engine').value,interval:Number(document.getElementById('od-watch-interval').value)||0,nextAt:Date.now(),lastHash:'',state:'',lastRun:0});save(a);document.getElementById('od-watch-query').value='';render();});
     render();
+    function diffText(a,b){
+      var la=String(a||'').split('\n'), lb=String(b||'').split('\n');
+      var max=Math.max(la.length,lb.length), out=[];
+      for(var i=0;i<max;i++){ if(la[i]!==lb[i]){ if(la[i]!==undefined) out.push('- '+la[i]); if(lb[i]!==undefined) out.push('+ '+lb[i]); } if(out.length>=60) break; }
+      return out.join('\n');
+    }
+    window.odWatchDiff=function(id){
+      var x=load().find(function(y){return y.id===id;}); if(!x||!x.lastText) return;
+      var card=document.getElementById('od-watch-diff'); if(!card)return;
+      card.hidden=false;
+      card.querySelector('pre').textContent=diffText(x.prevText||'',x.lastText);
+      card.querySelector('b').textContent=x.query;
+    };
+    render();
     window.odWatchRender=render;
     window.odWatchApplyLang=function(){var el=document.getElementById('od-watch-card');if(el){el.remove();card();}};
     window.odWatchCheckAll=async function(){var a=load();for(var i=0;i<a.length;i++)if(a[i].nextAt<=Date.now())await check(a[i].id);};
