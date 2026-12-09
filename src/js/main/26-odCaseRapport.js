@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.604","date":"2026-12-09","t":"Presets: 17 more serious sources (1049 total) – UNGM, WHO ICTRP, EU Clinical Trials, DPMA, J-PlatPat, CIPO, UK IPO, ASIC, NZ Companies Office, CIPC, MCA India, ACRA, Japan tax-corporate numbers, IRS 990/ProPublica nonprofits, ECHA, Global Forest Watch and Copernicus EMS."},
     {"v":"9.603","date":"2026-12-09","t":"Presets: 17 more court/legal sources (1032 total) – Nigeria, Ghana, Uganda, Hong Kong, Singapore, Brazil, Mexico, Pakistan, Poland, Ireland, Japan, South Korea, Malaysia, Philippines, Indonesia, Türkiye and Israel. Search engines were already fully covered (Mojeek, Qwant, Marginalia, Kagi, You.com, SearXNG, Startpage, Ecosia), so no duplicates were added."},
     {"v":"9.602","date":"2026-12-09","t":"Desktop: the Electron shell now auto-updates through electron-updater against GitHub Releases (quiet check at start, asks before download, installs on restart), alongside the existing lightweight Hugin.html updater. The publish feed points at swedelandster/Hugin_Osint; code signing remains a build-machine setting."},
     {"v":"9.601","date":"2026-12-09","t":"Check in cases is now available directly from tool output rows, the API result box and the selected graph entity, and the panel stays open when opened from those buttons."},
