@@ -1,6 +1,6 @@
 {
   "name": "hugin-osint-desktop",
-  "version": "9.601.0",
+  "version": "9.602.0",
   "private": true,
   "description": "Hugin OSINT desktop wrapper",
   "main": "main.js",
