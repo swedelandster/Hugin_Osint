@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.607","date":"2026-12-09","t":"Search button in the top bar now uses the app's own tooltip like the other top-bar controls, instead of the native browser title."},
     {"v":"9.606","date":"2026-12-09","t":"Finishing touches: API search results are de-duplicated across providers, and the local EXIF tool accepts a batch of files and merges their metadata."},
     {"v":"9.605","date":"2026-12-09","t":"Geo Location: a local Coordinate lab with coordinate conversion (decimal, DMS, UTM, MGRS, Geohash, Geo URI), bearing triangulation of two points, and KML/GPX waypoint import and export. Everything runs in the browser without API keys."},
     {"v":"9.604","date":"2026-12-09","t":"Presets: 17 more serious sources (1049 total) – UNGM, WHO ICTRP, EU Clinical Trials, DPMA, J-PlatPat, CIPO, UK IPO, ASIC, NZ Companies Office, CIPC, MCA India, ACRA, Japan tax-corporate numbers, IRS 990/ProPublica nonprofits, ECHA, Global Forest Watch and Copernicus EMS."},
