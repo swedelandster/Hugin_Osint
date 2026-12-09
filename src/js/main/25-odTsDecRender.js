@@ -75,6 +75,21 @@
         }
 
         const translations = { en: {
+                "opt-wb-factcheck-google": "Google Fact Check Explorer",
+                "opt-wb-politifact": "PolitiFact",
+                "opt-wb-fullfact": "Full Fact",
+                "opt-wb-snopes": "Snopes",
+                "opt-wb-factcheckorg": "FactCheck.org",
+                "opt-wb-afp-factcheck": "AFP Fact Check",
+                "opt-wb-mediawise": "MediaWise",
+                "opt-wb-offshoreleaks": "ICIJ Offshore Leaks",
+                "opt-wb-opensecrets2": "OpenSecrets",
+                "opt-wb-littlesis": "LittleSis",
+                "opt-wb-nonprofit": "ProPublica Nonprofit Explorer",
+                "opt-wb-aiddata": "AidData",
+                "opt-wb-followthemoney": "Follow the Money",
+                "opt-wb-investigative-dashboard": "Investigative Dashboard",
+                "opt-wb-aleph": "Aleph (OCCRP)",
                 "opt-social-fb-marketplace": "Facebook Marketplace",
                 "opt-social-reddit-comments": "Reddit comments",
                 "opt-social-linkedin-posts": "LinkedIn posts",
