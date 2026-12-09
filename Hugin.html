@@ -14673,6 +14673,28 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
         window.odDensityGet = odDensityGet;
         (function () { var init = function () { odDensityApply(odDensityGet(), true); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init(); })();
 
+        /* v9.609: every card collapses/expands the same way and remembers its state per tab.
+           The first card opens by default so a tab never starts as empty bars. */
+        var OD_CARD_STATE_KEY = 'od-card-state-v1';
+        function odCardStateLoad() { try { var o = JSON.parse(localStorage.getItem(OD_CARD_STATE_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+        function odCardStateSync(tab) {
+            if (!tab || !tab.id) return;
+            var store = odCardStateLoad();
+            var cards = tab.querySelectorAll('details.card');
+            cards.forEach(function (card, i) {
+                var key = tab.id + ':' + (card.id || i);
+                if (store[key] == null) { card.open = i === 0; }
+                else card.open = !!store[key];
+                if (!card.dataset.odCardBound) {
+                    card.dataset.odCardBound = '1';
+                    card.addEventListener('toggle', function () {
+                        var st = odCardStateLoad(); st[key] = !!card.open;
+                        try { localStorage.setItem(OD_CARD_STATE_KEY, JSON.stringify(st)); } catch (e) { }
+                    });
+                }
+            });
+        }
+        window.odCardStateSync = odCardStateSync;
         function skiftFane(faneId, element) {
             try {
                 var maalFane = document.getElementById(faneId);
@@ -14695,6 +14717,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
                 if (faneId === 'er-map-tab') { setTimeout(function () { if (window.huginERRender) window.huginERRender(); }, 80); }
                 if (faneId === 'case-tab') { setTimeout(function () { if (window.huginCaseRender) window.huginCaseRender(); }, 60); }
                 if (faneId === 'dashboard-tab') { if (window.odLoadVendor) window.odLoadVendor('chart'); setTimeout(function () { if (window.odCaseDiag) window.odCaseDiag(); }, 200); } /* v9.159: Personlig opsætning bor nu her - diagnostik koeres ved aabning */ /* v9.139: diagnostik naar sagen aabnes */
+                odCardStateSync(maalFane); /* v9.609: consistent, remembered card open state */
             } catch (e) {
                 if (typeof odToast === 'function') odToast(odCaseI18N('case-err-switch', 'Fanen kunne ikke skiftes: ') + e.message, 'warn');
             }
