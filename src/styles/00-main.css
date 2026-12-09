@@ -118,3 +118,10 @@ html[data-ui-mode="advanced"] #od-basic-banner, body[data-ui-mode="advanced"] #o
 .eng-count{color:#7dd3fc!important;background:rgba(14,165,233,.18)!important;border:1px solid rgba(125,211,252,.45)!important}
 /* v9.618: source-type dot in preset results */
 .od-pf-type{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle;flex:0 0 auto}
+/* v9.618: claim check */
+.od-claim-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:8px}
+.od-claim-set h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.od-claim-link{display:flex;flex-direction:column;gap:2px;padding:6px 8px;margin-bottom:4px;border:1px solid var(--border);border-radius:6px;text-decoration:none;color:var(--text)}
+.od-claim-link:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.08)}
+.od-claim-link b{font-size:11.5px}.od-claim-link span{font-size:10.5px;color:var(--text-muted);overflow-wrap:anywhere}
+.od-claim-note{grid-column:1/-1;font-size:11px;color:var(--text-muted);margin:2px 0 0}
