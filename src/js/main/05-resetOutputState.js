@@ -1293,6 +1293,13 @@
                 case 'ac-dimensions': setPresetField('dork-site','app.dimensions.ai'); break;
                 case 'phone-fraudrecord': setPresetField('dork-site','fraudrecord.com'); break;
                 case 'geo-geonames': setPresetField('dork-site','geonames.org'); break;
+                case 'social-fb-marketplace': setPresetField('dork-site','facebook.com/marketplace'); break;
+                case 'social-reddit-comments': setPresetField('dork-site','reddit.com'); break;
+                case 'social-linkedin-posts': setPresetField('dork-site','linkedin.com/posts'); break;
+                case 'social-instagram-tags': setPresetField('dork-site','instagram.com/explore/tags'); break;
+                case 'breach-hashesorg': setPresetField('dork-site','hashes.org'); break;
+                case 'breach-crackstation': setPresetField('dork-site','crackstation.net'); break;
+                case 'recon-serper': setPresetField('dork-site','google.serper.dev'); break;
                 case 'tender-ungm': setPresetField('dork-site','ungm.org'); break;
                 case 'he-ictrp': setPresetField('dork-site','trialsearch.who.int'); break;
                 case 'he-euctr': setPresetField('dork-site','clinicaltrialsregister.eu'); break;

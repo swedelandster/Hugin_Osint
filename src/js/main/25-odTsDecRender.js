@@ -75,6 +75,13 @@
         }
 
         const translations = { en: {
+                "opt-social-fb-marketplace": "Facebook Marketplace",
+                "opt-social-reddit-comments": "Reddit comments",
+                "opt-social-linkedin-posts": "LinkedIn posts",
+                "opt-social-instagram-tags": "Instagram tags",
+                "opt-breach-hashesorg": "Hashes.org",
+                "opt-breach-crackstation": "CrackStation",
+                "opt-recon-serper": "Serper (Google SERP)",
                 "opt-tender-ungm": "UNGM (UN procurement)",
                 "opt-he-ictrp": "WHO ICTRP trials",
                 "opt-he-euctr": "EU Clinical Trials Register",
