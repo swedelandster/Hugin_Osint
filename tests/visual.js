@@ -19,6 +19,12 @@ const VIEWS = [
   { name:'graph', tab:null, selector:'li[data-er-i18n="tab"]' },
   { name:'ai', tab:'tab-ai' },
   { name:'dashboard', tab:'tab-dash' },
+  { name:'geo', tab:'tab-geo' },
+  { name:'network', tab:'tab-bc-net' },
+  { name:'images', tab:'tab-bc-img' },
+  { name:'identity', tab:'tab-bc-id' },
+  { name:'api', tab:'tab-api' },
+  { name:'user', tab:null, selector:'#tab-user-li' },
   { name:'generator-mobile', tab:'tab-gen', mobile:true },
   { name:'case-mobile', tab:null, selector:'li[data-case-tab]', mobile:true }
 ];
