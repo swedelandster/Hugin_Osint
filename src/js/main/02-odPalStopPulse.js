@@ -188,7 +188,6 @@
 
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(odUserInit, 0); });
         else setTimeout(odUserInit, 0);
-        window.favAddFromOutput = favAddFromOutput; window.favRender = favRender;
 
         /* ===== v9.86: tastaturgenveje ===== */
         (function () {
@@ -218,11 +217,6 @@
                         if (!inField) { e.preventDefault(); var inp = document.getElementById('dork-quick'); if (inp && inp.focus) { inp.focus(); } }
                     }
                 });
-            } catch (e) {}
-            try {
-                /* Udsaettes til naeste tick, saa translations m.m. er fuldt defineret */
-                setTimeout(function () { try { favRender(); } catch (e) {} }, 0);
-                document.addEventListener('DOMContentLoaded', favRender);
             } catch (e) {}
         })();
 
