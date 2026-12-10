@@ -32266,6 +32266,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
   window.odBundleRun = bundleRun;
   window.odFileTypeFile = fileTypeAnalyze;
   window.odStegFile = stegRun;
+  window.odZipStore = zipStore;
   window.odStegDetectText = function (blob, channel) {
     return loadBitmap(blob, 1600).then(function (canvas) {
       var data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
