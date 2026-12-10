@@ -232,7 +232,9 @@
     var r = await fetchJson('https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=' + encodeURIComponent(query) + '&page%5Bsize%5D=5');
     var list = (r && r.data) || [];
     if (!list.length) return null;
-    return list[0].id;
+    var want = query.toLowerCase().trim();
+    var exact = list.filter(function (rec) { return String(gleifName(rec)).toLowerCase().trim() === want; })[0];
+    return (exact || list[0]).id;
   }
   async function ownershipChain() {
     var input = $('od-own-input');
