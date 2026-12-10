@@ -210,7 +210,9 @@
    "js/main/31-v9526.js",
    "js/main/31-case-crosscheck.js",
    "js/main/32-odGeoLab.js",
-   "js/main/33-claim-check.js"
+   "js/main/33-claim-check.js",
+   "js/main/34-odShotArchive.js",
+   "js/main/35-odGeoDeepLink.js"
   ]
  },
  {
