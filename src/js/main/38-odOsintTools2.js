@@ -12,10 +12,14 @@
   function fail(id, e) { out(id, 'Lookup failed: ' + ((e && e.message) || e || 'unknown error')); }
   function fetchJson(url, opts) {
     var fn = (typeof window.odFetch === 'function') ? window.odFetch : fetch;
-    return fn(url, opts).then(function (r) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+    var o = Object.assign({}, opts || {});
+    if (ctrl && !o.signal) o.signal = ctrl.signal;
+    return fn(url, o).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
-    });
+    }).finally(function () { if (timer) clearTimeout(timer); });
   }
   function bytesToHex(buf) {
     var b = new Uint8Array(buf), s = '';
@@ -157,11 +161,12 @@
     return name.split('.').reverse().join('.') + '.in-addr.arpa';
   }
   function dohAnswerSummary(json) {
-    if (!json) return { status: '—', flags: '', rows: [] };
+    if (!json) return { status: '—', flags: '', rows: [], keys: [], rcode: -1 };
     var rows = (json.Answer || []).map(function (a) {
       return 'type ' + a.type + ' · ttl ' + a.TTL + ' · ' + a.data;
     });
-    return { status: json.Status === 0 ? 'NOERROR' : String(json.Status), flags: json.AD ? 'AD (DNSSEC validated)' : 'AD not set', rows: rows };
+    var keys = (json.Answer || []).map(function (a) { return a.type + '|' + String(a.data).toLowerCase(); });
+    return { status: json.Status === 0 ? 'NOERROR' : String(json.Status), flags: json.AD ? 'AD (DNSSEC validated)' : 'AD not set', rows: rows, keys: keys, rcode: json.Status };
   }
   async function dohCompare() {
     var input = $('od-doh-input'), typeEl = $('od-doh-type');
@@ -176,8 +181,7 @@
     var q = 'name=' + encodeURIComponent(name) + '&type=' + encodeURIComponent(type);
     var sources = [
       { name: 'Google Public DNS', url: 'https://dns.google/resolve?' + q },
-      { name: 'Cloudflare 1.1.1.1', url: 'https://cloudflare-dns.com/dns-query?' + q },
-      { name: 'Quad9', url: 'https://dns.quad9.net:5053/dns-query?' + q }
+      { name: 'Cloudflare 1.1.1.1', url: 'https://cloudflare-dns.com/dns-query?' + q }
     ];
     try {
       var results = await Promise.all(sources.map(async function (s) {
@@ -197,10 +201,10 @@
         lines.push('');
       });
       var live = results.filter(function (r) { return r.ok; });
-      var sets = live.map(function (r) { return r.rows.slice().sort().join('\n'); });
+      var sets = live.map(function (r) { return (r.keys || []).slice().sort().join('\n'); });
       if (live.length > 1) {
         var same = sets.every(function (s) { return s === sets[0]; });
-        lines.push(same ? 'Result: all reachable resolvers agree.' : 'Result: resolvers disagree — review the answer sets above.');
+        lines.push(same ? 'Result: reachable resolvers agree on the answer records.' : 'Result: resolvers disagree — review the answer sets above.');
       }
       out('od-doh-out', lines.join('\n'));
     } catch (e) { fail('od-doh-out', e); }
