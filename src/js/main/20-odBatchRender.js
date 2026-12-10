@@ -20,7 +20,7 @@
             setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
         }
 
-        /* v9.294: kompakte værktøjsgrupper, menuer og lokalt OSINT-accordion */
+        /* v9.628: kompakte værktøjsgrupper, menuer og lokalt OSINT-accordion */
         var OD_TOOL_GROUP = 'text', OD_LOCAL_TOOL = 'th';
         function odToolsSetGroup(g){
             if (!document.querySelector('#od-tool-nav [data-od-tool-group="' + g + '"]')) g = 'text';
@@ -37,7 +37,7 @@
             });
             if (changed) odToolsReflow();
         }
-        /* v9.627: split the Quick Tools cards into two independent columns,
+        /* v9.628: split the Quick Tools cards into two independent columns,
            so opening one card only moves the cards below it in the same column */
         var OD_TOOLS_CARDS = null;
         function odToolsMasonry(){
@@ -98,7 +98,7 @@
                     var b = e.target.closest('[data-od-local]');
                     if (b) odLocalSet(b.getAttribute('data-od-local'));
                 });
-                /* v9.290: hover skifter underkategori/panel - samme 100 ms moenster som hovedmenuen; klik virker stadig */
+                /* v9.628: hover skifter underkategori/panel - samme 100 ms moenster som hovedmenuen; klik virker stadig */
                 function odAddHoverSwitch(root, sel, attr, fn){
                     if (!root) return;
                     var tmr = null;
@@ -126,7 +126,7 @@
             var q = (qEl && qEl.value || '').trim();
             if (!q) { odToast(socT('need-q'), 'warn'); return; }
             var out = document.getElementById('od-soc-out');
-            /* v9.172: live statuslinje - viser hvilken rute der prøves og forloebne sekunder, saa en frossen soegning kan skelnes fra en travl */
+            /* v9.628: live statuslinje - viser hvilken rute der prøves og forloebne sekunder, saa en frossen soegning kan skelnes fra en travl */
             var socStepTxt = socT('searching');
             var socStart = Date.now();
             var socStat = function(){ out.innerHTML = '<p> ' + esc(socStepTxt) + ' · ' + Math.floor((Date.now() - socStart) / 1000) + ' s</p>'; };
@@ -150,7 +150,7 @@
                     ((j.statuses) || []).forEach(function(st){
                         var txt = String((st && st.content) || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
                         rows.push({ t: txt.slice(0, 160) || '(opslag)', u: st.url || '', m: '@' + ((st.account && st.account.acct) || '?') + ' · ' + new Date(st.created_at).toLocaleDateString() }); });
-                } else if (src === 'bluesky'){ /* v9.175: Bluesky-opslagsoegning via offentligt API - ingen noegle */
+                } else if (src === 'bluesky'){ /* v9.628: Bluesky-opslagsoegning via offentligt API - ingen noegle */
                     r = await odFetch('https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=' + encodeURIComponent(q) + '&limit=20');
                     if (!r.ok) throw new Error('HTTP ' + r.status);
                     j = JSON.parse(await r.text());
@@ -284,7 +284,7 @@
                     var key = (kEl && kEl.value || '').trim();
                     odLsSet('od-soc-ytkey', key);
                     if (!key) {
-                        /* v9.299: laeser-proxy kan vise offentlige soegeresultater uden API-nøgle */
+                        /* v9.628: laeser-proxy kan vise offentlige soegeresultater uden API-nøgle */
                         try {
                             var yf = await odSocFetch('https://r.jina.ai/https://www.youtube.com/results?search_query=' + encodeURIComponent(q), socStep);
                             if (yf.ok) {
@@ -347,7 +347,7 @@
         })();
 
         /* ===== OPDATERINGS- & SUNDHEDSTJEK (Update-tab) ===== */
-        const HUGIN_VERSION = '9.627';
+        const HUGIN_VERSION = '9.628';
         var odBootOverlayOn = window.odBootOverlayOn || false, odBootShownAt = window.odBootShownAt || 0, odBootClosePending = window.odBootClosePending || false;
         window.odBootOverlayOn = odBootOverlayOn; window.odBootShownAt = odBootShownAt; window.odBootClosePending = odBootClosePending;
         var updT = (typeof window.updT === 'function') ? window.updT : function(key){
@@ -402,7 +402,7 @@
         }
         window.odRingApply = odRingApply;
         window.odRingLock = function(v){ odRingLocked = !!v; window.odRingLocked = odRingLocked; if (!v) { odRingLastPct = -1; window.odRingLastPct = -1; } };
-        /* v9.508: HUD-labels paa alle seks sprog */
+        /* v9.628: HUD-labels paa alle seks sprog */
         var OD_HUD_I18N = { en: { brand:'HUGIN // OSINT CORE', coreLabel:'OSINT CORE', coreSub:'MODULE INTEGRITY', scanning:'SCANNING', verified:'VERIFIED', warning:'WARNING', failed:'FAILED', granted:'ACCESS GRANTED', checkWarnings:'CHECK WARNINGS', denied:'ACCESS DENIED', nominal:'ALL SYSTEMS NOMINAL', review:'REVIEW REQUIRED', checkFailed:'CHECK FAILED', complete:'COMPLETE', completeWarn:'COMPLETE WITH WARNINGS', completeErr:'COMPLETE WITH ERRORS' } };
         function odHudLang() { try { var l = odLsGet('dork_engine_lang'); if (l) return l; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'en'; }
         function odHudT() { return OD_HUD_I18N[odHudLang()] || OD_HUD_I18N.en; }
