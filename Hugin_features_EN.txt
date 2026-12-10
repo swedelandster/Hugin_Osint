@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.588)
+HUGIN:OSINT - Complete feature list (v9.624)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -8,26 +8,28 @@ HUGIN:OSINT - Complete feature list (v9.588)
 - Check in cases: cross-check the current dork/text against selected cases (include/exclude dropdown, read-only)
 - Google parameters: num=100, SafeSearch off, sort by date
 
-2. Search Engines (182)
+2. Search Engines (223)
 - 12 colour-coded categories with API / URL / LINK badges and key badges
 - Select-all per category, engine search, dead-source marking from scheduled liveness checks
 - Engine URLs are built locally; results open in new tabs
 
-3. Presets (1003 / 43 categories)
-- 43 categories covering cloud, APIs, secrets, databases, CMS, e-commerce, CI/CD, login panels,
+3. Presets (1177 / 46 categories)
+- 46 categories covering cloud, APIs, secrets, databases, CMS, e-commerce, CI/CD, login panels,
   exposed files & backups, office documents, recon & threat intelligence, IoT & cameras,
   social media, email & identity, geodata, finance, education, media, military, transport,
   number plates, crypto, darknet & leaks, whistleblowing, webcams, people, phones,
   property, public data, environment, research, religion, health, archives, vulnerabilities,
   code hosting, pastes, DNS & certificates, company registers, messaging, chronolocation,
-  sanctions, procurement and document metadata
+  sanctions, procurement, document metadata, patents & IP, parliaments & politics,
+  supply chain & packages
 - Preset finder with search, risk and engine filters, favourites, recents
 - Preset packs: export/import JSON carrying risk/engine metadata
+- Six curated quick packs fill several dork fields at once (corporate, breach, media, supply, politics, patents)
 - Last-verified dates and dead-engine marks refreshed by CI
 
-4. AI Agent (14 tools)
+4. AI Agent (15 tools)
 - Providers: DeepSeek, OpenAI, Anthropic, OpenRouter, Groq, Ollama (local) and custom endpoints
-- Tools: build_dork, read_dork, engine_urls, open_engine, fetch_url, global_search,
+- Tools: build_dork, read_dork, engine_urls, open_engine, fetch_url, web_search, global_search,
   list_cases, create_case, add_finding, add_case_note, graph_add_node, graph_add_edge,
   list_graph, get_app_state
 - Streaming replies, per-call tool approval (Ask/Auto), saved history in local storage
@@ -62,7 +64,9 @@ HUGIN:OSINT - Complete feature list (v9.588)
 - Certificate Transparency (crt.sh + Cert Spotter fallback), RDAP/WHOIS
 - CVE lookup with MITRE + NVD/EPSS/KEV enrichment, LEI (GLEIF), OSV package vulnerabilities
 - Global Hack Map lite: ransomware.live / CISA KEV / NVD+EPSS / GitHub advisories
-- Every tool output can be sent to case/graph and exported as CSV/JSON
+- Email header analyzer (SPF/DKIM/DMARC, Received hops, IPs), DNS-over-HTTPS resolver comparison
+- GLEIF ownership chains, favicon MMH3 + SHA-256, PDF metadata, perceptual image hashes (aHash/dHash/pHash)
+- Drag-to-redact image export, native-browser OCR; every tool output can be sent to case/graph and exported as CSV/JSON
 
 10. Image Analysis
 - Local C2PA / EXIF / AI-signature / ELA checks - nothing is uploaded

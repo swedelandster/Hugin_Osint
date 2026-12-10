@@ -20,7 +20,7 @@ Single-file OSINT app. `Hugin.html` runs offline in a browser: no CDN, all libra
 - **Quality** — CI runs visual regression baselines for six tabs, an axe WCAG A/AA audit and performance budgets (size, DOMContentLoaded, load, JS heap).
 - **Desktop** — an Electron wrapper in `desktop/` opens the same app, associates `.hugin` backups, restores them directly and supports optional auto-update.
 - **Monitoring** — save dork searches with an engine and interval; each check compares a SHA-256 hash and flags “Changed!” (browser notification optional).
-- **Offline & i18n** — one portable HTML file with Chart.js, Cytoscape, fcose and Leaflet bundled (no CDN), English only (v9.623; other languages and the flag picker removed) and a single dark theme.
+- **Offline & i18n** — one portable HTML file with Chart.js, Cytoscape, fcose and Leaflet bundled (no CDN), English only (v9.624; other languages and the flag picker removed) and a single dark theme.
 
 The in-app **Documentation** tab contains a complete feature overview plus a per-module reference in English.
 
@@ -51,7 +51,7 @@ Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html`
 | `src/manifest.json` | slot order, original tags, file lists |
 | `src/styles/` | the 11 CSS blocks, one file each |
 | `src/js/` | app modules (tips, case management, entity map, …) |
-| `src/js/main/` | the main app script split into 31 named parts |
+| `src/js/main/` | the main app script split into 34 named parts |
 | `src/vendor/` | Chart.js, Cytoscape, fcose + deps, embedded fonts |
 | `tools/extract.js` | lossless HTML → src extractor (`npm run sync`) |
 | `build.js` | src → HTML assembler (`npm run build`) |
@@ -73,10 +73,10 @@ npm run test:static  # fast, no dependencies or browser
 ## Version bump
 
 ```bash
-node Hugin-bump.js Hugin.html 9.511 "dansk changelog" "english" "deutsch" "español" "中文" "русский"
+node Hugin-bump.js Hugin.html 9.624 "English changelog entry ..."
 ```
 
-Updates `<title>`, `<meta name="version">` and `HUGIN_VERSION`, prepends an English changelog entry, and verifies JS syntax.
+Updates `<title>`, `<meta name="version">` and `HUGIN_VERSION`, prepends a changelog entry for each language present in `OD_CHANGELOG` (English only today), and verifies JS syntax. Run `npm run sync` afterwards, or `node build.js --check` to confirm `src/` already matches.
 
 ## Structure
 

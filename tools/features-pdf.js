@@ -16,6 +16,7 @@ function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<
 function slug(s) { return s.toLowerCase().replace(/[^a-z0-9æøå]+/g, '-').replace(/^-|-$/g, '').slice(0, 80); }
 
 const lines = fs.readFileSync(TXT, 'utf8').replace(/\r/g, '').split('\n');
+const docVer = (lines[0].match(/v([\d.]+)/) || [])[1] || '9.624';
 const sections = [];
 let current = null;
 lines.forEach((line) => {
@@ -61,7 +62,7 @@ const toc = `<section class="toc"><h2>${EN ? 'Contents' : 'Indhold'}</h2><ol sta
 
 const body = sections.map((s) => `<section class="doc-section" id="${s.id}"><h2>${esc(s.title)}</h2>${bodyHtml(s.body)}</section>`).join('');
 
-const html = `<!doctype html><html lang="${EN ? 'en' : 'da'}"><head><meta charset="utf-8"/><title>${EN ? 'Hugin OSINT – Feature List v9.523' : 'Hugin OSINT – Featureliste v9.523'}</title>
+const html = `<!doctype html><html lang="${EN ? 'en' : 'da'}"><head><meta charset="utf-8"/><title>${EN ? 'Hugin OSINT – Feature List v' + docVer : 'Hugin OSINT – Featureliste v' + docVer}</title>
 <style>
 @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
 * { box-sizing: border-box; }
@@ -99,7 +100,7 @@ fs.writeFileSync(HTML, html);
   await page.pdf({
     path: OUT, format: 'A4', printBackground: true,
     displayHeaderFooter: true, margin: { top: '18mm', bottom: '20mm', left: '16mm', right: '16mm' },
-    headerTemplate: '<div style="font:8px \'DejaVu Sans\';width:100%;padding:0 16mm;color:#94a3b8;display:flex;justify-content:space-between"><span>HUGIN OSINT · ' + (EN ? 'Feature list' : 'Featureliste') + '</span><span>v9.523</span></div>',
+    headerTemplate: '<div style="font:8px \'DejaVu Sans\';width:100%;padding:0 16mm;color:#94a3b8;display:flex;justify-content:space-between"><span>HUGIN OSINT · ' + (EN ? 'Feature list' : 'Featureliste') + '</span><span>v' + docVer + '</span></div>',
     footerTemplate: '<div style="font:8px \'DejaVu Sans\';width:100%;padding:0 16mm;color:#94a3b8;display:flex;justify-content:space-between"><span>Hugin OSINT</span><span>' + (EN ? 'Page' : 'Side') + ' <span class="pageNumber"></span> ' + (EN ? 'of' : 'af') + ' <span class="totalPages"></span></span></div>'
   });
   await browser.close();
