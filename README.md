@@ -6,7 +6,7 @@ Single-file OSINT app. `Hugin.html` runs offline in a browser: no CDN, all libra
 
 - **Dork generator** — operators (`site:`, `filetype:`, `inurl:`, exclusions, OR), target parameters, batch mode and a sandbox that confirms URLs before opening.
 - **223 engines + 6 API search sources** (Brave, Tavily, Exa, Serper, You.com, Kagi) — 12 colour-coded categories with API/URL/LINK badges, a key badge for engines that need an account, select-all per category, and dead-source marking from the scheduled liveness check.
-- **1238 presets / 46 categories** — preset finder with search, risk and engine filters, favourites, recents, preset packs that carry risk/engine metadata, six curated quick packs, plus last-verified dates and dead-engine marks refreshed by CI (`tools/check-presets.js`).
+- **1238 presets / 46 categories** — preset finder with search, risk and engine filters, favourites, recents, preset packs that carry risk/engine metadata, six curated quick packs, plus last-verified dates and dead-engine marks refreshed by CI (`tools/check-presets.js`). Serious coverage now includes whistleblower support, journalist safety and legal aid, verification and disinformation research, international fact-checking, sanctions and debarment lists, development-bank procurement, national corporate registers, parliaments, research indexes and digital archives.
 - **AI agent** — DeepSeek, OpenAI, Anthropic, OpenRouter, Groq, Ollama and custom endpoints; 15 tools incl. `fetch_url` and `web_search` (Brave/Tavily/Exa); streaming replies; per-call approval; saved history; token budget and daily cap; usage/cost meter; prompt library; scheduled tasks with browser notification/webhook; chat export (.md/.json) and automatic retries on 429/timeout.
 - **Case management** — findings, notes, sources, snapshots, SHA-256 custody chain, a chronological timeline, case merging with de-duplication, tasks with a todo/doing/done board, report templates with redaction/exhibit numbers, bulk CSV/JSON import, endpoint sync, retention/GDPR tools, signing key trust, PDF reports and STIX/MISP/GraphML/CSV exchange.
 - **Entity graph** — people, domains, IPs, emails and organisations; SVG or Cytoscape layouts, Cypher export, Neo4j/Memgraph sync, GraphML and one-click auto-extraction of entities from cases.
@@ -20,7 +20,7 @@ Single-file OSINT app. `Hugin.html` runs offline in a browser: no CDN, all libra
 - **Quality** — CI runs visual regression baselines for six tabs, an axe WCAG A/AA audit and performance budgets (size, DOMContentLoaded, load, JS heap).
 - **Desktop** — an Electron wrapper in `desktop/` opens the same app, associates `.hugin` backups, restores them directly and supports optional auto-update.
 - **Monitoring** — save dork searches with an engine and interval; each check compares a SHA-256 hash and flags “Changed!” (browser notification optional).
-- **Offline & i18n** — one portable HTML file with Chart.js, Cytoscape, fcose and Leaflet bundled (no CDN), English only (v9.625; other languages and the flag picker removed) and a single dark theme.
+- **Offline & i18n** — one portable HTML file with Chart.js, Cytoscape, fcose and Leaflet bundled (no CDN), English only (v9.626; other languages and the flag picker removed) and a single dark theme.
 
 The in-app **Documentation** tab contains a complete feature overview plus a per-module reference in English.
 
@@ -73,7 +73,7 @@ npm run test:static  # fast, no dependencies or browser
 ## Version bump
 
 ```bash
-node Hugin-bump.js Hugin.html 9.625 "English changelog entry ..."
+node Hugin-bump.js Hugin.html 9.626 "English changelog entry ..."
 ```
 
 Updates `<title>`, `<meta name="version">` and `HUGIN_VERSION`, prepends a changelog entry for each language present in `OD_CHANGELOG` (English only today), and verifies JS syntax. Run `npm run sync` afterwards, or `node build.js --check` to confirm `src/` already matches.

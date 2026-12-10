@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.625)
+HUGIN:OSINT - Complete feature list (v9.626)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -24,6 +24,10 @@ HUGIN:OSINT - Complete feature list (v9.625)
   supply chain & packages
 - Preset finder with search, risk and engine filters, favourites, recents
 - Preset packs: export/import JSON carrying risk/engine metadata
+- Serious coverage: whistleblower support, journalist safety and legal aid, verification and
+  disinformation research, international fact-checking, sanctions and debarment lists,
+  development-bank procurement, national corporate registers, parliaments, research indexes
+  and digital archives (all key-free site: recipes)
 - Six curated quick packs fill several dork fields at once (corporate, breach, media, supply, politics, patents)
 - Last-verified dates and dead-engine marks refreshed by CI
 

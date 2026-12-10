@@ -16,7 +16,7 @@ function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<
 function slug(s) { return s.toLowerCase().replace(/[^a-z0-9æøå]+/g, '-').replace(/^-|-$/g, '').slice(0, 80); }
 
 const lines = fs.readFileSync(TXT, 'utf8').replace(/\r/g, '').split('\n');
-const docVer = (lines[0].match(/v([\d.]+)/) || [])[1] || '9.625';
+const docVer = (lines[0].match(/v([\d.]+)/) || [])[1] || '9.626';
 const sections = [];
 let current = null;
 lines.forEach((line) => {
