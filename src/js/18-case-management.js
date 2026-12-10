@@ -950,6 +950,7 @@ window.huginCustodyVerifyUI=async function(){
    return n;
  };
   window.huginCaseActiveId=function(){const id=linkLoad().caseId;if(id&&state.cases.some(x=>x.id===id))return id;const c=current();return c?c.id:null;};
+  window.huginCaseActive=function(){const id=linkLoad().caseId;const c=state.cases.find(x=>x.id===id)||current();return c||null;};
   window.huginCaseAddShot=function(shot){
     let id=linkLoad().caseId;let c=state.cases.find(x=>x.id===id)||current()||state.cases[0];
     if(!c){notify('Create a case first','warn');return false;}
