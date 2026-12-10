@@ -761,21 +761,4 @@
   }
   window.odCuratedPackApply = odCuratedPackApply;
 
-  /* ---------------- Case capture buttons ---------------- */
-  function bindCapture() {
-    document.querySelectorAll('[data-od2-case]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var id = btn.getAttribute('data-od2-case'), e = $(id);
-        if (!e || !e.textContent.trim()) return;
-        var title = btn.getAttribute('data-od2-title') || 'OSINT result';
-        if (typeof window.huginCaseCapture === 'function') {
-          window.huginCaseCapture(title, e.textContent, 'tool', 'Hugin');
-        } else if (typeof window.odToast === 'function') {
-          window.odToast('Create or open a case first.', 'warn');
-        }
-      });
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindCapture);
-  else setTimeout(bindCapture, 0);
 })();

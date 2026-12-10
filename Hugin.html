@@ -12671,7 +12671,6 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <textarea id="od-emlhdr-input" rows="7" placeholder="Paste raw headers here (From:, Received:, Authentication-Results: …)"></textarea>
  <div class="btn-group" style="margin-top:8px;">
  <button type="button" class="btn btn-secondary btn-sm" onclick="odEmailHeaderAnalyze()">Analyze headers</button>
- <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-emlhdr-out" data-od2-title="Email header analysis">To case</button>
  </div>
  <pre id="od-emlhdr-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
  </details>
@@ -12691,7 +12690,6 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  </div>
  <div class="btn-group">
  <button type="button" class="btn btn-secondary btn-sm" onclick="odDohCompare()">Compare resolvers</button>
- <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-doh-out" data-od2-title="DNS resolver comparison">To case</button>
  </div>
  <pre id="od-doh-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
  </details>
@@ -12705,7 +12703,6 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  </div>
  <div class="btn-group">
  <button type="button" class="btn btn-secondary btn-sm" onclick="odOwnershipChain()">Build ownership chain</button>
- <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-own-out" data-od2-title="Ownership chain">To case</button>
  </div>
  <pre id="od-own-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
  </details>
@@ -12719,7 +12716,6 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  </div>
  <div class="btn-group">
  <button type="button" class="btn btn-secondary btn-sm" onclick="odFaviconHash()">Hash favicon</button>
- <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-favicon-out" data-od2-title="Favicon hash">To case</button>
  </div>
  <pre id="od-favicon-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
  </details>
@@ -12729,9 +12725,6 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <summary><h3>PDF metadata inspector</h3></summary>
  <p class="small-muted" style="margin:4px 0 8px;">Read the Info dictionary, XMP packet, page objects, SHA-256 and risk flags such as encryption, JavaScript, embedded files and signatures. The file stays in your browser.</p>
  <label class="od-file-pick" style="margin-bottom:6px;"><span>Choose PDF</span><input type="file" id="od-pdfmeta-input" class="od-file-native" accept=".pdf,application/pdf" onchange="odPdfMeta(this)"/></label>
- <div class="btn-group">
- <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-pdfmeta-out" data-od2-title="PDF metadata">To case</button>
- </div>
  <pre id="od-pdfmeta-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
  </details>
 
@@ -12739,9 +12732,6 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <summary><h3>Perceptual image hashes</h3></summary>
  <p class="small-muted" style="margin:4px 0 8px;">Compute aHash, dHash, pHash and SHA-256 locally. Select several images to see dHash distance to the first one — useful for spotting re-encoded or cropped copies.</p>
  <label class="od-file-pick" style="margin-bottom:6px;"><span>Choose images</span><input type="file" id="od-imghash-input" class="od-file-native" accept="image/*" multiple onchange="odImageHash(this)"/></label>
- <div class="btn-group">
- <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-imghash-out" data-od2-title="Image hashes">To case</button>
- </div>
  <pre id="od-imghash-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
  </details>
 
@@ -12764,9 +12754,6 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <summary><h3>OCR (native browser)</h3></summary>
  <p class="small-muted" style="margin:4px 0 8px;">Read text from an image using the browser's built-in TextDetector. No image or text leaves the device. Desktop browsers without the API get a clear notice instead of a download.</p>
  <label class="od-file-pick" style="margin-bottom:6px;"><span>Choose image</span><input type="file" id="od-ocr-input" class="od-file-native" accept="image/*" onchange="odOcrImage(this)"/></label>
- <div class="btn-group">
- <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-ocr-out" data-od2-title="OCR text">To case</button>
- </div>
  <pre id="od-ocr-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
  </details>
 
@@ -30970,23 +30957,6 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
   }
   window.odCuratedPackApply = odCuratedPackApply;
 
-  /* ---------------- Case capture buttons ---------------- */
-  function bindCapture() {
-    document.querySelectorAll('[data-od2-case]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var id = btn.getAttribute('data-od2-case'), e = $(id);
-        if (!e || !e.textContent.trim()) return;
-        var title = btn.getAttribute('data-od2-title') || 'OSINT result';
-        if (typeof window.huginCaseCapture === 'function') {
-          window.huginCaseCapture(title, e.textContent, 'tool', 'Hugin');
-        } else if (typeof window.odToast === 'function') {
-          window.odToast('Create or open a case first.', 'warn');
-        }
-      });
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindCapture);
-  else setTimeout(bindCapture, 0);
 })();
 </script>
 <script id="hugin-ext-v9231">
