@@ -88,7 +88,6 @@
                 try { OD_TOOL_GROUP = odLsGet('od_tools_group') || 'text'; } catch (e) {}
                 try { OD_LOCAL_TOOL = odLsGet('od_local_tool') || 'th'; } catch (e) {}
                 odToolsMasonry(); odToolsSetGroup(OD_TOOL_GROUP); odToolsReflow(); odLocalSet(OD_LOCAL_TOOL);
-                odToolsFreeze();
                 var nav = document.getElementById('od-tool-nav');
                 if (nav) nav.addEventListener('click', function(e){
                     var b = e.target.closest('[data-od-tool-group]');
