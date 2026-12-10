@@ -11,6 +11,6 @@
 .topbar .main-tabs li{padding:9px 12px!important;letter-spacing:.04em!important}
 }
 @media (max-width:700px){
-.topbar .main-tabs{padding-right:52px!important;scroll-padding-right:52px!important}
+.topbar .main-tabs{margin-right:38px!important;scroll-padding-right:8px!important}
 }
  
