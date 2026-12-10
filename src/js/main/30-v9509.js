@@ -835,7 +835,11 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
     async function check(id){
       var a=load(),x=a.find(function(y){return y.id===id;});if(!x)return;
       x.state='running';x.lastRun=Date.now();save(a);render();
-      try{var r=await fetch(proxy(urlFor(x.engine,x.query)),{cache:'no-store'});var txt=await r.text();var h=await hash(txt);if(!x.lastHash)x.state='first';else x.state=(h!==x.lastHash)?'changed':'same';x.lastHash=h;if(x.state==='changed'&&'Notification'in window&&Notification.permission==='granted'){try{new Notification('Hugin watch',{body:x.query});}catch(e){}}}
+       try{var r=await fetch(proxy(urlFor(x.engine,x.query)),{cache:'no-store'});var ct=(r.headers.get('content-type')||'');var prevHash=x.lastHash;
+         if(/^image\//.test(ct)){var blob=await r.blob();var du=await blobToDataUrl(blob);var th=await downscale(du,400);var h=await hashBlob(blob);x.prevImg=x.lastImg||'';x.lastImg=th;x.kind='img';x.lastHash=h;}
+         else{var txt=await r.text();var h=await hash(txt);x.prevContent=x.lastContent||'';x.lastContent=txt.slice(0,60000);x.kind='txt';x.lastHash=h;}
+         if(!prevHash)x.state='first';else x.state=(x.lastHash!==prevHash)?'changed':'same';
+         if(x.state==='changed'&&'Notification'in window&&Notification.permission==='granted'){try{new Notification('Hugin watch',{body:x.query});}catch(e){}}}
       catch(e){x.state='error';}
       x.nextAt=Date.now()+(Number(x.interval)||0)*60000;save(a);render();
     }
