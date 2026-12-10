@@ -847,7 +847,7 @@ const pass = (m) => console.log('ok    ' + m);
       && wave2.pack.site === 'patents.google.com' && wave2.pack.intext === 'Assignee'
       && wave2.hashes.indexOf('dHash:') >= 0 && wave2.hashes.indexOf('pHash:') >= 0 && wave2.hashes.indexOf('SHA-256:') >= 0
       && wave2.pdfOut.indexOf('Title: Hugin Title') >= 0 && wave2.pdfOut.indexOf('PDF version: 1.4') >= 0 && wave2.pdfOut.indexOf('SHA-256:') >= 0
-      && wave2.counts.cats === 46 && wave2.counts.presets >= 1177 && wave2.counts.badge.indexOf('46') >= 0;
+      && wave2.counts.cats === 46 && wave2.counts.presets >= 1238 && wave2.counts.badge.indexOf('46') >= 0;
     if (!wave2Ok) fail('second wave tools failed: ' + JSON.stringify(wave2).slice(0, 900));
     else pass('second wave tools: email headers, DoH, ownership chain, hashes, PDF and quick packs');
 

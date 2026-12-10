@@ -13,7 +13,7 @@ HUGIN:OSINT - Complete feature list (v9.625)
 - Select-all per category, engine search, dead-source marking from scheduled liveness checks
 - Engine URLs are built locally; results open in new tabs
 
-3. Presets (1177 / 46 categories)
+3. Presets (1238 / 46 categories)
 - 46 categories covering cloud, APIs, secrets, databases, CMS, e-commerce, CI/CD, login panels,
   exposed files & backups, office documents, recon & threat intelligence, IoT & cameras,
   social media, email & identity, geodata, finance, education, media, military, transport,

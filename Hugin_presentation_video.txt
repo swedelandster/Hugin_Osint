@@ -41,7 +41,7 @@ narration names them. The generated dork appears in the result
 box below, with the 223-engine counter on the summary.
 
 ===========================================================
-SCENE 3 - PRESETS: 1177 READY-MADE RECIPES
+SCENE 3 - PRESETS: 1238 READY-MADE RECIPES
 ===========================================================
 Duration: 28 seconds
 Narration:
@@ -51,7 +51,7 @@ or stack several with Ctrl-click and apply them together.
 Each result carries a coloured dot showing what kind of source
 it points at: court, government, academic, media, leak, archive."
 On-screen text:
-  1177 PRESETS - 46 CATEGORIES
+  1238 PRESETS - 46 CATEGORIES
   Search  -  Risk  -  Engine  -  Type tags
   NEW ticker: recently added sources
   Ctrl-click = multi-select
@@ -402,7 +402,7 @@ Narration:
 complete investigation file - all in one HTML file."
 On-screen text:
   HUGIN:OSINT
-  223 ENGINES - 1177 PRESETS - 46 CATEGORIES
+  223 ENGINES - 1238 PRESETS - 46 CATEGORIES
   ONE FILE. EVERYTHING LOCAL.
 Visual:
 Pull back from the app to the logo, ending on a dark HUD frame.
