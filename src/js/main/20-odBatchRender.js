@@ -81,6 +81,14 @@
             cols.forEach(function(c){ c.style.minHeight = '0px'; h = Math.max(h, c.scrollHeight); });
             cols.forEach(function(c){ c.style.minHeight = h + 'px'; });
         }
+        /* freeze the current (balanced) grid height for the session, so toggling a card
+           never changes it and nothing below the grid moves */
+        function odToolsFreeze(){
+            var grid = document.getElementById('od-tools-grid');
+            if (!grid || window.innerWidth <= 700) return;
+            odToolsBalance();
+            grid.style.minHeight = Math.max(grid.scrollHeight, grid.getBoundingClientRect().height) + 'px';
+        }
         function odLocalSet(p){
             if (!document.querySelector('#od-local-tabs [data-od-local="' + p + '"]')) p = 'th';
             OD_LOCAL_TOOL = p;
