@@ -57,3 +57,8 @@
 /* geo deep-link */
 .od-geo-open{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .od-geo-open input{flex:1 1 240px;min-width:180px}
+
+/* v9.628: independent masonry columns for .grid-2 panels */
+.od-masonry{display:flex!important;align-items:flex-start;gap:14px}
+.od-mason-col{display:flex;flex-direction:column;gap:14px;flex:1 1 0;min-width:0}
+@media(max-width:700px){.od-masonry{display:grid!important}.od-mason-col{display:contents}}
