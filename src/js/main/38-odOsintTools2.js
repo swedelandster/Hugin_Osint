@@ -674,10 +674,18 @@
       fields: { 'dork-site': 'patents.google.com', 'dork-intext': 'Assignee', 'dork-keywords': 'claims' }
     }
   };
+  var OD2_PACK_CLEAR = ['dork-filetype', 'dork-inurl', 'dork-intitle', 'dork-intext', 'dork-keywords', 'dork-inanchor',
+    'dork-numrange', 'dork-after', 'dork-before', 'dork-allintitle', 'dork-allinurl', 'dork-allintext',
+    'dork-exclude-intitle', 'dork-exclude-intext', 'dork-exclude-filetype', 'dork-exclude-words', 'dork-imgsize', 'dork-or', 'dork-site'];
   function applyPackFields(fields) {
     if (!fields) return;
     var additive = document.getElementById('preset-additive');
     var add = !!(additive && additive.checked);
+    if (!add) {
+      OD2_PACK_CLEAR.forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
+      var lic = document.getElementById('dork-license'); if (lic) lic.selectedIndex = 0;
+      var sub = document.getElementById('dork-subdomains'); if (sub) sub.checked = false;
+    }
     Object.keys(fields).forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
