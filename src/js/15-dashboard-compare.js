@@ -47,7 +47,7 @@
             var prev = sel.value;
             sel.innerHTML = '';
             var opt0 = document.createElement('option');
-            opt0.value = ''; opt0.textContent = dict['dash-cmp-select-ph'] || 'Vælg datasæt…';
+            opt0.value = ''; opt0.textContent = dict['dash-cmp-select-ph'] || 'Select a dataset…';
             sel.appendChild(opt0);
             odCompareSets.forEach(function (c, i) {
                 var o = document.createElement('option');
