@@ -245,6 +245,20 @@
             }
             return 'box';
         }
+        var OD_BLK_DECOR = /^[\s]*[✦✧★☆✚➕＋↔⇄⏱☑✪❖◆●▪⚡✱✲✳✴✵✶✷✸✹✺✻✼❉❊❋✽✾✿❀❁❂❃❄❅❆❇❈⌚⏰⏳]+[\s]*/;
+        function odBlkOneIcon(el){
+            var node = null;
+            for (var c = el.firstChild; c; c = c.nextSibling){
+                if (c.nodeType === 1 && c.classList && (c.classList.contains('od-pin-btn') || c.classList.contains('od-blk-ic'))) continue;
+                node = c; break;
+            }
+            if (!node) return;
+            if (node.nodeType === 3){ node.nodeValue = node.nodeValue.replace(OD_BLK_DECOR, ''); return; }
+            if (node.nodeType !== 1) return;
+            while (node.firstChild && node.firstChild.nodeType === 1 && node.firstChild.classList && node.firstChild.classList.contains('odicon')) node.removeChild(node.firstChild);
+            var ft = node.firstChild;
+            if (ft && ft.nodeType === 3) ft.nodeValue = ft.nodeValue.replace(OD_BLK_DECOR, '');
+        }
         function odBlkTitleIcons(){
             document.querySelectorAll('summary > h3 > svg.od-blk-ic').forEach(function (n) { n.remove(); });
             document.querySelectorAll('details.card > summary, .card > h3, .card h3:first-child').forEach(function (el) {
@@ -255,6 +269,7 @@
                 var pin = el.querySelector(':scope > .od-pin-btn');
                 if (pin) pin.insertAdjacentHTML('afterend', svg);
                 else el.insertAdjacentHTML('afterbegin', svg);
+                odBlkOneIcon(el);
             });
         }
         (function odBlkInit(){
