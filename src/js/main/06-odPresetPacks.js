@@ -412,7 +412,7 @@
                                     subHdr = document.createElement('div');
                                     subHdr.className = 'od-cs-collapsible od-cs-subgroup';
                                     var lbl = sk;
-                                    try { var L0 = document.getElementById('languageSelect').value; lbl = (translations[L0] && translations[L0]['sub-' + sk]) || (translations['da'] && translations['da']['sub-' + sk]) || sk; } catch (e3) {}
+                                    try { var L0 = document.getElementById('languageSelect').value; lbl = (translations[L0] && translations[L0]['sub-' + sk]) || (translations['en'] && translations['en']['sub-' + sk]) || sk; } catch (e3) {}
                                     subHdr.innerHTML = '<span class="od-cs-chev">&#9656;</span> ' + lbl;
                                     subHdr.addEventListener('click', function (e2) { e2.stopPropagation(); odCsCollapseGroup(subHdr, !subHdr.classList.contains('od-cs-open')); });
                                     gb.appendChild(subHdr);

@@ -23,7 +23,7 @@
             if (!f) return;
             var reader = new FileReader();
             reader.onload = function () {
-                var dict = translations[document.getElementById('languageSelect').value] || translations['da'];
+                var dict = translations[document.getElementById('languageSelect').value] || translations['en'];
                 try {
                     var d = JSON.parse(reader.result);
                     if (!(Array.isArray(d.history) || (d.engineUsage && typeof d.engineUsage === 'object'))) {
@@ -43,7 +43,7 @@
         function odRenderCmpOptions() {
             var sel = document.getElementById('dash-compare-select');
             if (!sel) return;
-            var dict = translations[document.getElementById('languageSelect').value] || translations['da'];
+            var dict = translations[document.getElementById('languageSelect').value] || translations['en'];
             var prev = sel.value;
             sel.innerHTML = '';
             var opt0 = document.createElement('option');
@@ -66,7 +66,7 @@
         function odCompareCurrent() {
             var box = document.getElementById('dash-compare-results');
             if (!box) return;
-            var dict = translations[document.getElementById('languageSelect').value] || translations['da'];
+            var dict = translations[document.getElementById('languageSelect').value] || translations['en'];
             if (!odCompareSets.length) {
                 box.innerHTML = '<p style="color:var(--text-muted);font-size:13px;margin-top:10px;" data-key="dash-cmp-empty">' + esc(dict['dash-cmp-empty'] || '') + '</p>';
                 return;
@@ -96,7 +96,7 @@
             odCompareSets = [];
             odRenderCmpOptions();
             var box = document.getElementById('dash-compare-results');
-            var dict = translations[document.getElementById('languageSelect').value] || translations['da'];
+            var dict = translations[document.getElementById('languageSelect').value] || translations['en'];
             if (box) box.innerHTML = '<p style="color:var(--text-muted);font-size:13px;margin-top:10px;">' + esc(dict['dash-cmp-empty'] || '') + '</p>';
         }
         (function () {

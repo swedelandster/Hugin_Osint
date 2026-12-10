@@ -4,11 +4,11 @@
             setHealthTooltip(healthBox, []);
             const currentLang = document.getElementById('languageSelect').value;
             const dict = translations[currentLang] || translations['en'];
-            healthBox.innerText = dict["status-waiting"] || "Status: Afventer input";
+            healthBox.innerText = dict["status-waiting"] || "Status: Awaiting input";
             /* v9.49: ryd inline-farven, så .od-waiting's røde puls vises */
             healthBox.style.color = "";
             healthBox.classList.add("od-waiting");
-            resultBox.innerText = dict["default-result"] || "Indtast søgekriterier...";
+            resultBox.innerText = dict["default-result"] || "Enter search criteria...";
         }
 
         function setPresetField(id, value) {

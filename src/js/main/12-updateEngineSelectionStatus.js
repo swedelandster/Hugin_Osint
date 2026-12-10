@@ -110,7 +110,7 @@
                 /* nye overskrifter straks oversaette - skiftSprog opdaterer dem senere via [data-key] */
                 try {
                     var lg = document.documentElement.getAttribute('lang') || 'da';
-                    var dict = Object.assign({}, translations['en'] || {}, translations['da'] || {}, translations[lg] || {});
+                    var dict = Object.assign({}, translations['en'] || {}, translations[lg] || {});
                     list.querySelectorAll('.od-eng-lbl[data-key]').forEach(function (el) {
                         var k = el.getAttribute('data-key');
                         if (dict[k]) el.textContent = dict[k];

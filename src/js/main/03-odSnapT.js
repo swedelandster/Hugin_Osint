@@ -407,9 +407,9 @@
         window.huginRepOpen = function (tool) {
             var el = document.getElementById(String.fromCharCode(114,101,112,45,116,97,114,103,101,116));
             var t = (el && el.value || String()).trim();
-            var L = (document.getElementById(String.fromCharCode(108,97,110,103,117,97,103,101,83,101,108,101,99,116)) || {}).value || String.fromCharCode(100,97);
-            var dict = (typeof translations === "object" && translations[L]) || (typeof translations === "object" && translations["da"]) || {};
-            if (!t) { if (window.odToast) odToast(dict["rep-empty"] || "Indtast et mål først", "warn"); return; }
+            var L = (document.getElementById(String.fromCharCode(108,97,110,103,117,97,103,101,83,101,108,101,99,116)) || {}).value || String.fromCharCode(101,110);
+            var dict = (typeof translations === "object" && translations[L]) || (typeof translations === "object" && translations["en"]) || {};
+            if (!t) { if (window.odToast) odToast(dict["rep-empty"] || "Enter a target first", "warn"); return; }
             var host = t;
             var schemeAt = host.indexOf("://");
             if (schemeAt > -1) host = host.slice(schemeAt + 3);
