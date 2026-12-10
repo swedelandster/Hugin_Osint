@@ -213,6 +213,7 @@
    "js/main/33-claim-check.js",
    "js/main/34-odShotArchive.js",
    "js/main/35-odGeoDeepLink.js",
+   "js/main/36-odMasonry.js",
    "js/main/38-odOsintTools2.js",
    "js/main/39-odOsintTools3.js"
   ]
