@@ -1568,6 +1568,31 @@
                 case 'supply-dependabot': setPresetField('dork-keywords','dependabot.yml'); break;
                 case 'supply-ghsa': setPresetField('dork-site','github.com/advisories'); break;
                 case 'supply-slsa': setPresetField('dork-keywords','"SLSA provenance"'); break;
+                /* v9.624: expansions to existing categories */
+                case 'ac-nasa-ads': setPresetField('dork-site','ui.adsabs.harvard.edu'); break;
+                case 'ac-pmc': setPresetField('dork-site','pmc.ncbi.nlm.nih.gov'); break;
+                case 'ac-datacite': setPresetField('dork-site','api.datacite.org'); break;
+                case 'ac-software-heritage': setPresetField('dork-site','softwareheritage.org'); break;
+                case 'ac-retraction-watch': setPresetField('dork-site','retractionwatch.com'); break;
+                case 'he-vaers': setPresetField('dork-site','vaers.hhs.gov'); break;
+                case 'he-faers': setPresetField('dork-site','fda.gov'); setPresetField('dork-keywords','"adverse event"'); break;
+                case 'he-gho': setPresetField('dork-site','who.int/data/gho'); break;
+                case 'he-nice': setPresetField('dork-site','nice.org.uk'); break;
+                case 'he-tga': setPresetField('dork-site','tga.gov.au'); break;
+                case 'env-eea': setPresetField('dork-site','eea.europa.eu'); break;
+                case 'env-unep': setPresetField('dork-site','unep.org'); break;
+                case 'env-wri': setPresetField('dork-site','wri.org'); break;
+                case 'env-ipcc': setPresetField('dork-site','ipcc.ch'); break;
+                case 'env-ramsar': setPresetField('dork-site','ramsar.org'); break;
+                case 'trans-icao': setPresetField('dork-site','icao.int'); break;
+                case 'trans-iata': setPresetField('dork-site','iata.org'); break;
+                case 'trans-gisis': setPresetField('dork-site','gisis.imo.org'); break;
+                case 'trans-mpa': setPresetField('dork-site','mpa.gov.sg'); break;
+                case 'trans-uscg': setPresetField('dork-site','cgmix.uscg.mil'); break;
+                case 'sanc-uk-psc': setPresetField('dork-site','find-and-update.company-information.service.gov.uk'); setPresetField('dork-keywords','"persons with significant control"'); break;
+                case 'sanc-sec-13f': setPresetField('dork-site','sec.gov'); setPresetField('dork-keywords','13F'); break;
+                case 'sanc-sec-proxy': setPresetField('dork-site','sec.gov'); setPresetField('dork-keywords','"DEF 14A"'); break;
+                case 'sanc-annualreports': setPresetField('dork-site','annualreports.com'); break;
             }
             updateDork();
             odPresetMetaUpdate();

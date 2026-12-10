@@ -591,6 +591,33 @@
   window.odRedactClear = redactClear;
   window.odRedactSave = redactSave;
 
+  /* ---------------- Optional OCR via the browser's native detector ---------------- */
+  async function ocrImage(input) {
+    var f = input.files && input.files[0];
+    if (!f) return;
+    out('od-ocr-out', 'Reading ' + f.name + '…');
+    try {
+      var src = await loadBitmap(f);
+      var c = document.createElement('canvas');
+      c.width = src.width; c.height = src.height;
+      c.getContext('2d').drawImage(src, 0, 0);
+      var TD = window.TextDetector || (typeof TextDetector !== 'undefined' ? TextDetector : null);
+      if (!TD) {
+        out('od-ocr-out', 'This browser does not expose the native TextDetector API, so no OCR engine is available.\n\nHugin ships as a single offline HTML file with no bundled OCR model. The feature activates automatically in browsers that provide TextDetector (mainly ChromeOS and some Android builds).');
+        return;
+      }
+      var found = await new TD().detect(c);
+      if (!found.length) { out('od-ocr-out', 'No text detected in ' + f.name + '.'); return; }
+      var lines = ['OCR: ' + f.name, 'Blocks: ' + found.length, ''];
+      found.forEach(function (b, i) {
+        var box = b.boundingBox || {};
+        lines.push((i + 1) + '. "' + String(b.rawValue || '').trim() + '"' + (box.width ? '  (' + Math.round(box.width) + '×' + Math.round(box.height) + ' px)' : ''));
+      });
+      out('od-ocr-out', lines.join('\n'));
+    } catch (e) { fail('od-ocr-out', e); }
+  }
+  window.odOcrImage = ocrImage;
+
   /* ---------------- English labels for the new presets ---------------- */
   var OD2_I18N_EN = {
     'grp-patents': 'Patents & IP',
@@ -641,7 +668,31 @@
     'opt-supply-dockerfile': 'Dockerfiles',
     'opt-supply-dependabot': 'Dependabot configs',
     'opt-supply-ghsa': 'GitHub advisories',
-    'opt-supply-slsa': 'SLSA provenance'
+    'opt-supply-slsa': 'SLSA provenance',
+    'opt-ac-nasa-ads': 'NASA ADS (astrophysics)',
+    'opt-ac-pmc': 'PubMed Central full text',
+    'opt-ac-datacite': 'DataCite metadata API',
+    'opt-ac-software-heritage': 'Software Heritage archive',
+    'opt-ac-retraction-watch': 'Retraction Watch',
+    'opt-he-vaers': 'VAERS vaccine reports',
+    'opt-he-faers': 'FDA adverse event reports',
+    'opt-he-gho': 'WHO Global Health Observatory',
+    'opt-he-nice': 'NICE guidance (UK)',
+    'opt-he-tga': 'TGA (Australia)',
+    'opt-env-eea': 'European Environment Agency',
+    'opt-env-unep': 'UN Environment Programme',
+    'opt-env-wri': 'World Resources Institute',
+    'opt-env-ipcc': 'IPCC reports',
+    'opt-env-ramsar': 'Ramsar wetlands',
+    'opt-trans-icao': 'ICAO documents',
+    'opt-trans-iata': 'IATA publications',
+    'opt-trans-gisis': 'IMO GISIS registry',
+    'opt-trans-mpa': 'Singapore MPA notices',
+    'opt-trans-uscg': 'USCG PSIX vessels',
+    'opt-sanc-uk-psc': 'UK PSC register',
+    'opt-sanc-sec-13f': 'SEC 13F holdings',
+    'opt-sanc-sec-proxy': 'SEC proxy statements',
+    'opt-sanc-annualreports': 'AnnualReports.com'
   };
   try {
     if (typeof translations !== 'undefined' && translations.en) Object.assign(translations.en, OD2_I18N_EN);
