@@ -1219,6 +1219,7 @@
   window.odBundleRun = bundleRun;
   window.odFileTypeFile = fileTypeAnalyze;
   window.odStegFile = stegRun;
+  window.odZipStore = zipStore;
   window.odStegDetectText = function (blob, channel) {
     return loadBitmap(blob, 1600).then(function (canvas) {
       var data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
