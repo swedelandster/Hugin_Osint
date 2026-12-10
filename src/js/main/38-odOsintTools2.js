@@ -15,6 +15,7 @@
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
     var o = Object.assign({}, opts || {});
+    if (o.timeout == null) o.timeout = 12000;
     if (ctrl && !o.signal) o.signal = ctrl.signal;
     return fn(url, o).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -129,8 +130,8 @@
       lines.push('  ' + (i + 1) + '. ' + short + (ip ? '  [IP ' + ip + ']' : ''));
     });
     if (stamps.length > 1) {
-      var delays = [];
-      for (var i = 1; i < stamps.length; i++) delays.push(Math.round((stamps[i] - stamps[i - 1]) / 1000));
+      var delays = [], chrono = stamps.slice().reverse();
+      for (var i = 1; i < chrono.length; i++) delays.push(Math.round((chrono[i] - chrono[i - 1]) / 1000));
       var maxDelay = Math.max.apply(null, delays.map(function (x) { return Math.abs(x); }));
       lines.push('');
       lines.push('Hop delays (seconds, oldest→newest): ' + delays.join(', ') + ' · largest ' + maxDelay + ' s');
