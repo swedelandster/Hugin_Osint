@@ -2198,6 +2198,7 @@
  <button type="button" data-od-tool-group="text" data-soc-key="tgrp-text">Tekst &amp; kodning</button>
  <button type="button" data-od-tool-group="net" data-soc-key="tgrp-net">Netværk &amp; domæne</button>
  <button type="button" data-od-tool-group="intel" data-key="tgrp-intel">OSINT-opslag</button>
+ <button type="button" data-od-tool-group="files">Files &amp; media</button>
  <button type="button" data-od-tool-group="id" data-soc-key="tgrp-id">Identitet &amp; batch</button>
  <button type="button" id="od-tempmail-btn" onclick="odOpenTempMail()" data-soc-key="tm-btn">Burner email</button>
  </nav>
@@ -2506,6 +2507,103 @@
  <div id="od-yt-out" class="dork-tips" style="display:none;margin-top:8px;max-height:300px;overflow:auto;"></div>
  </div>
  </details>
+
+ <!-- v9.624: key-free network OSINT tools -->
+ <details class="card" id="od-emlhdr-card" data-od-tool-group="intel">
+ <summary><h3>Email header analyzer</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Paste raw message headers to inspect the routing path, authentication results, DKIM signatures and mismatches. Everything is parsed locally — nothing is uploaded.</p>
+ <textarea id="od-emlhdr-input" rows="7" placeholder="Paste raw headers here (From:, Received:, Authentication-Results: …)"></textarea>
+ <div class="btn-group" style="margin-top:8px;">
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odEmailHeaderAnalyze()">Analyze headers</button>
+ <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-emlhdr-out" data-od2-title="Email header analysis">To case</button>
+ </div>
+ <pre id="od-emlhdr-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-doh-card" data-od-tool-group="intel">
+ <summary><h3>DNS-over-HTTPS comparison</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Ask Google, Cloudflare and Quad9 the same DNS question and compare status, DNSSEC validation and answer records. All three endpoints are key-free.</p>
+ <div class="form-group">
+ <label for="od-doh-input">Domain or IP</label>
+ <input id="od-doh-input" type="text" placeholder="example.com" onkeydown="if(event.key==='Enter')odDohCompare()"/>
+ </div>
+ <div class="form-group">
+ <label for="od-doh-type">Record type</label>
+ <select id="od-doh-type" class="btn btn-secondary btn-sm od-menu-select">
+ <option value="A">A</option><option value="AAAA">AAAA</option><option value="MX">MX</option><option value="TXT">TXT</option><option value="NS">NS</option><option value="CNAME">CNAME</option><option value="SOA">SOA</option><option value="CAA">CAA</option><option value="PTR">PTR</option>
+ </select>
+ </div>
+ <div class="btn-group">
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odDohCompare()">Compare resolvers</button>
+ <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-doh-out" data-od2-title="DNS resolver comparison">To case</button>
+ </div>
+ <pre id="od-doh-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-own-card" data-od-tool-group="intel">
+ <summary><h3>Ownership chain (GLEIF)</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Resolve a company name or LEI, then walk the direct/ultimate parent chain and list direct children from the GLEIF Golden Copy — free and without a key.</p>
+ <div class="form-group">
+ <label for="od-own-input">Company name or LEI</label>
+ <input id="od-own-input" type="text" placeholder="Apple Inc. or HWUPKR0MPOU8FGXBT394" onkeydown="if(event.key==='Enter')odOwnershipChain()"/>
+ </div>
+ <div class="btn-group">
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odOwnershipChain()">Build ownership chain</button>
+ <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-own-out" data-od2-title="Ownership chain">To case</button>
+ </div>
+ <pre id="od-own-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-favicon-card" data-od-tool-group="intel">
+ <summary><h3>Favicon hash</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Download the site favicon and compute the Shodan-compatible MMH3 hash plus SHA-256. Direct access is tried first; if the site blocks CORS, configure the proxy in API &amp; Proxy.</p>
+ <div class="form-group">
+ <label for="od-favicon-input">Domain or favicon URL</label>
+ <input id="od-favicon-input" type="text" placeholder="example.com" onkeydown="if(event.key==='Enter')odFaviconHash()"/>
+ </div>
+ <div class="btn-group">
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odFaviconHash()">Hash favicon</button>
+ <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-favicon-out" data-od2-title="Favicon hash">To case</button>
+ </div>
+ <pre id="od-favicon-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <!-- v9.624: local file and image tools -->
+ <details class="card" id="od-pdfmeta-card" data-od-tool-group="files">
+ <summary><h3>PDF metadata inspector</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Read the Info dictionary, XMP packet, page objects, SHA-256 and risk flags such as encryption, JavaScript, embedded files and signatures. The file stays in your browser.</p>
+ <label class="od-file-pick" style="margin-bottom:6px;"><span>Choose PDF</span><input type="file" id="od-pdfmeta-input" class="od-file-native" accept=".pdf,application/pdf" onchange="odPdfMeta(this)"/></label>
+ <div class="btn-group">
+ <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-pdfmeta-out" data-od2-title="PDF metadata">To case</button>
+ </div>
+ <pre id="od-pdfmeta-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-imghash-card" data-od-tool-group="files">
+ <summary><h3>Perceptual image hashes</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Compute aHash, dHash, pHash and SHA-256 locally. Select several images to see dHash distance to the first one — useful for spotting re-encoded or cropped copies.</p>
+ <label class="od-file-pick" style="margin-bottom:6px;"><span>Choose images</span><input type="file" id="od-imghash-input" class="od-file-native" accept="image/*" multiple onchange="odImageHash(this)"/></label>
+ <div class="btn-group">
+ <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-imghash-out" data-od2-title="Image hashes">To case</button>
+ </div>
+ <pre id="od-imghash-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-redact-card" data-od-tool-group="files">
+ <summary><h3>Image redaction</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Drag black boxes over sensitive areas and export a full-resolution PNG. The export is re-encoded by the browser, so EXIF and other embedded metadata are stripped.</p>
+ <label class="od-file-pick" style="margin-bottom:6px;"><span>Choose image</span><input type="file" id="od-redact-input" class="od-file-native" accept="image/*" onchange="odRedactLoad(this)"/></label>
+ <div id="od-redact-wrap" hidden style="margin-top:10px;">
+ <canvas id="od-redact-canvas" style="max-width:100%;height:auto;display:block;border:1px solid var(--border);border-radius:8px;cursor:crosshair;touch-action:none;"></canvas>
+ <div class="btn-group" style="margin-top:8px;">
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odRedactUndo()">Undo box</button>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odRedactClear()">Clear boxes</button>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odRedactSave()">Save redacted PNG</button>
+ </div>
+ </div>
+ <div id="od-redact-status" class="small-muted" style="margin-top:8px;"></div>
+ </details>
+
  </div>
 
 
