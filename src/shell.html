@@ -2693,6 +2693,161 @@
  <pre id="od-ocr-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
  </details>
 
+ <!-- v9.624: key-free network and local analysis tools (third wave) -->
+ <details class="card" id="od-posture-card" data-od-tool-group="intel">
+ <summary><h3>Email and domain posture</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Check SPF, DMARC, DKIM selectors, BIMI, MTA-STS and DNSSEC through DNS-over-HTTPS. Read-only, key-free and logged nowhere.</p>
+ <div class="form-group">
+ <label for="od-posture-input">Domain</label>
+ <input id="od-posture-input" type="text" placeholder="example.com" onkeydown="if(event.key==='Enter')odPostureRun()"/>
+ </div>
+ <div class="form-group">
+ <label for="od-posture-selectors">DKIM selectors (comma separated)</label>
+ <input id="od-posture-selectors" type="text" value="default,google,selector1,selector2" placeholder="default,google,selector1"/>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odPostureRun()">Check posture</button>
+ <pre id="od-posture-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-takeover-card" data-od-tool-group="intel">
+ <summary><h3>Subdomain takeover review</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Walk CNAME records with DoH and flag dangling targets on GitHub Pages, S3, Azure, Heroku, Netlify, Vercel and similar services. Paste hosts manually or enumerate them from Certificate Transparency.</p>
+ <div class="form-group">
+ <label for="od-takeover-domain">Root domain (optional, for CT enumeration)</label>
+ <input id="od-takeover-domain" type="text" placeholder="example.com"/>
+ </div>
+ <div class="form-group">
+ <label for="od-takeover-input">Hosts to check (one per line)</label>
+ <textarea id="od-takeover-input" rows="4" placeholder="blog.example.com&#10;status.example.com"></textarea>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odTakeoverRun()">Review hosts</button>
+ <pre id="od-takeover-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-weather-card" data-od-tool-group="intel">
+ <summary><h3>Historical weather and daylight</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Reconstruct temperature, rain, snow, wind, cloud cover, sunrise and sunset for a place and date. Useful for chronolocation and photo verification. Powered by the Open-Meteo archive (ERA5).</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;">
+ <div class="form-group" style="flex:1;min-width:120px;"><label for="od-weather-lat">Latitude</label><input id="od-weather-lat" type="text" placeholder="55.6761"/></div>
+ <div class="form-group" style="flex:1;min-width:120px;"><label for="od-weather-lon">Longitude</label><input id="od-weather-lon" type="text" placeholder="12.5683"/></div>
+ </div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;">
+ <div class="form-group" style="flex:1;min-width:140px;"><label for="od-weather-date">Date</label><input id="od-weather-date" type="date"/></div>
+ <div class="form-group" style="flex:1;min-width:120px;"><label for="od-weather-time">Local time</label><input id="od-weather-time" type="time" value="12:00"/></div>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odWeatherRun()">Fetch weather</button>
+ <pre id="od-weather-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-http-card" data-od-tool-group="intel">
+ <summary><h3>HTTP headers and redirects</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Read response headers, redirect chain and cookie flags, and score the HSTS, CSP, frame, referrer and permissions headers. Uses the key-free Microlink API first and falls back to a direct CORS-limited fetch.</p>
+ <div class="form-group">
+ <label for="od-http-input">URL or domain</label>
+ <input id="od-http-input" type="text" placeholder="https://example.com" onkeydown="if(event.key==='Enter')odHttpRun()"/>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odHttpRun()">Inspect headers</button>
+ <pre id="od-http-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-ooxml-card" data-od-tool-group="files">
+ <summary><h3>Office document inspector</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Read authors, revision history, tracked changes, comments, hidden sheets and slides, macros, external links and embedded objects in DOCX, XLSX and PPTX files. Parsed locally with native ZIP decompression.</p>
+ <label class="od-file-pick" style="margin-bottom:6px;"><span>Choose Office file</span><input type="file" id="od-ooxml-input" class="od-file-native" accept=".docx,.xlsx,.pptx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation" onchange="odOoxmlInspect(this)"/></label>
+ <pre id="od-ooxml-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:440px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-filetype-card" data-od-tool-group="files">
+ <summary><h3>File type and entropy</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Compare magic bytes with the file extension, measure Shannon entropy, extract strings, URLs and e-mail addresses, and hash the file. Nothing is uploaded.</p>
+ <label class="od-file-pick" style="margin-bottom:6px;"><span>Choose file</span><input type="file" id="od-filetype-input" class="od-file-native" onchange="odFileTypeAnalyze(this)"/></label>
+ <pre id="od-filetype-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:440px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-vidmeta-card" data-od-tool-group="files">
+ <summary><h3>Video metadata and first frame</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Read MP4 and QuickTime atoms for creation time, duration, device, software and ISO 6709 coordinates, then capture the first frame and run native OCR when the browser supports it.</p>
+ <label class="od-file-pick" style="margin-bottom:6px;"><span>Choose video</span><input type="file" id="od-vidmeta-input" class="od-file-native" accept="video/*" onchange="odVideoInspect(this)"/></label>
+ <pre id="od-vidmeta-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:440px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-qr-card" data-od-tool-group="files">
+ <summary><h3>QR and barcode decoder</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Decode QR, EAN, UPC, Code 39/93/128, ITF, Aztec, Data Matrix and PDF417 locally with the browser's native BarcodeDetector. No image leaves the device.</p>
+ <label class="od-file-pick" style="margin-bottom:6px;"><span>Choose image</span><input type="file" id="od-qr-input" class="od-file-native" accept="image/*" onchange="odQrDecode(this)"/></label>
+ <pre id="od-qr-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-pgp-card" data-od-tool-group="intel">
+ <summary><h3>OpenPGP key lookup</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Fetch a public key from keys.openpgp.org by e-mail or fingerprint and show user IDs, key ID, algorithm, creation date and fingerprint. The service verifies e-mail addresses before publishing.</p>
+ <div class="form-group">
+ <label for="od-pgp-input">E-mail or fingerprint</label>
+ <input id="od-pgp-input" type="text" placeholder="name@example.com or 40 hex characters" onkeydown="if(event.key==='Enter')odPgpRun()"/>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odPgpRun()">Look up key</button>
+ <pre id="od-pgp-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-btc-card" data-od-tool-group="intel">
+ <summary><h3>Bitcoin address inspector</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Show balance, received and sent totals, transaction counts and recent activity from the public mempool.space API. No key required.</p>
+ <div class="form-group">
+ <label for="od-btc-input">Bitcoin address</label>
+ <input id="od-btc-input" type="text" placeholder="bc1… / 1… / 3…" onkeydown="if(event.key==='Enter')odBtcRun()"/>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odBtcRun()">Inspect address</button>
+ <pre id="od-btc-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-ocrsearch-card" data-od-tool-group="files">
+ <summary><h3>Search the screenshot archive</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Search names, notes, sources and hashes across locally stored screenshots. Enable OCR to read text from up to 25 images with the native TextDetector; results are cached in this browser.</p>
+ <div class="form-group">
+ <label for="od-ocrsearch-input">Query</label>
+ <input id="od-ocrsearch-input" type="text" placeholder="Leave empty to list everything" onkeydown="if(event.key==='Enter')odOcrSearchRun()"/>
+ </div>
+ <label style="display:flex;gap:8px;align-items:center;font-size:12px;margin:0 0 8px;"><input type="checkbox" id="od-ocrsearch-ocr"/> Run native OCR on up to 25 screenshots</label>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odOcrSearchRun()">Search archive</button>
+ <pre id="od-ocrsearch-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-steg-card" data-od-tool-group="files">
+ <summary><h3>LSB steganography analysis</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Extract least-significant-bit planes, measure the chi-square signal and look for hidden strings, magic bytes and readable payloads. Local canvas analysis only.</p>
+ <label class="od-file-pick" style="margin-bottom:6px;"><span>Choose image</span><input type="file" id="od-steg-input" class="od-file-native" accept="image/*" onchange="odStegRun(this)"/></label>
+ <div class="form-group" style="margin-top:8px;">
+ <label for="od-steg-channel">Channel</label>
+ <select id="od-steg-channel" class="btn btn-secondary btn-sm od-menu-select">
+ <option value="rgb">RGB (all)</option><option value="r">Red</option><option value="g">Green</option><option value="b">Blue</option><option value="a">Alpha</option>
+ </select>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odStegRun(document.getElementById('od-steg-input'))">Analyse LSB</button>
+ <pre id="od-steg-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-sanctions-card" data-od-tool-group="intel">
+ <summary><h3>Sanctions list screening</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Paste an OFAC, EU or UN export (CSV, TSV or one name per line) and screen a name locally with token matching. Nothing is uploaded and no list is bundled.</p>
+ <div class="form-group">
+ <label for="od-sanctions-list">Sanctions list</label>
+ <textarea id="od-sanctions-list" rows="5" placeholder="Paste the list here"></textarea>
+ </div>
+ <div class="form-group">
+ <label for="od-sanctions-name">Name to screen</label>
+ <input id="od-sanctions-name" type="text" placeholder="Full name" onkeydown="if(event.key==='Enter')odSanctionsRun()"/>
+ </div>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odSanctionsRun()">Screen name</button>
+ <pre id="od-sanctions-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-bundle-card" data-od-tool-group="files">
+ <summary><h3>Evidence bundle</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Build a ZIP with the active case, archived screenshots and a SHA-256 manifest for every file. Created in the browser; use it for handover or court preparation.</p>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odBundleRun()">Create evidence bundle</button>
+ <pre id="od-bundle-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
  </div>
 
 
