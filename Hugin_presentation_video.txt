@@ -1,5 +1,5 @@
 HUGIN:OSINT - PRESENTATION VIDEO SCRIPT
-Version: v9.626
+Version: v9.627
 Format: scene-by-scene script for an AI video generator.
 Voice: calm, factual English narrator, neutral tone.
 Look: dark navy OSINT interface, cyan accents, monospace labels, thin HUD frames.
