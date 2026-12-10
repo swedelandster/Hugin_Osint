@@ -15721,13 +15721,16 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             document.querySelectorAll('summary > h3 > svg.od-blk-ic').forEach(function (n) { n.remove(); });
             document.querySelectorAll('details.card > summary, .card > h3, .card h3:first-child').forEach(function (el) {
                 if (el.tagName === 'H3' && el.closest('summary')) return;
-                if (el.querySelector(':scope > .od-blk-ic, :scope > svg')) return;
-                var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-                var svg = '<svg class="od-blk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + OD_BLK_IC[odBlkIconName(el, txt)] + '</svg>';
-                var pin = el.querySelector(':scope > .od-pin-btn');
-                if (pin) pin.insertAdjacentHTML('afterend', svg);
-                else el.insertAdjacentHTML('afterbegin', svg);
-                odBlkOneIcon(el);
+                var blk = el.querySelector(':scope > svg.od-blk-ic');
+                if (!blk && !el.querySelector(':scope > svg')) {
+                    var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+                    var svg = '<svg class="od-blk-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + OD_BLK_IC[odBlkIconName(el, txt)] + '</svg>';
+                    var pin = el.querySelector(':scope > .od-pin-btn');
+                    if (pin) pin.insertAdjacentHTML('afterend', svg);
+                    else el.insertAdjacentHTML('afterbegin', svg);
+                    blk = el.querySelector(':scope > svg.od-blk-ic');
+                }
+                if (blk) odBlkOneIcon(el);
             });
         }
         (function odBlkInit(){
