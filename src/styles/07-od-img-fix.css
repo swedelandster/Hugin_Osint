@@ -10,4 +10,7 @@
 @media (min-width:1100px){
 .topbar .main-tabs li{padding:9px 12px!important;letter-spacing:.04em!important}
 }
+@media (max-width:700px){
+.topbar .main-tabs{padding-right:52px!important;scroll-padding-right:52px!important}
+}
  
