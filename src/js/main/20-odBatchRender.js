@@ -67,6 +67,19 @@
                 if (c.getAttribute('data-od-hidden') === '1') cols[0].appendChild(c);
                 else cols[(slot++) % 2].appendChild(c);
             });
+            odToolsBalance();
+        }
+        /* v9.627: keep both columns the same height, so opening a card in one column
+           does not change the grid height and push the cards below it */
+        function odToolsBalance(){
+            var grid = document.getElementById('od-tools-grid');
+            if (!grid || window.innerWidth <= 700) return;
+            var cols = Array.prototype.slice.call(grid.querySelectorAll(':scope > .od-tools-col'));
+            if (cols.length < 2) return;
+            cols.forEach(function(c){ c.style.minHeight = ''; });
+            var h = 0;
+            cols.forEach(function(c){ c.style.minHeight = '0px'; h = Math.max(h, c.scrollHeight); });
+            cols.forEach(function(c){ c.style.minHeight = h + 'px'; });
         }
         function odLocalSet(p){
             if (!document.querySelector('#od-local-tabs [data-od-local="' + p + '"]')) p = 'th';
