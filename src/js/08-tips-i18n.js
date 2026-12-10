@@ -1,240 +1,713 @@
 
-/* HUGIN v9.231 extensions: undersøgelsespakke, send-til-sag/graf, motor-badges */
-(function(){
-  'use strict';
-  var LINK_KEY='hugin_invest_link_v1';
-  var API_ENGINES={shodan:1,censys:1,github:1,virustotal:1,wayback:1,crtsh:1,hibp:1,securitytrails:1,fofa:1,zoomeye:1,leakix:1,greynoise:1,ipinfo:1,urlscan:1,dehashed:1,hunter:1,abuseipdb:1};
-  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
-  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
-  function toast(m,t){if(window.odToast)odToast(m,t||'success')}
-  function safeParse(s){try{return JSON.parse(s)}catch(e){return null}}
-  function download(obj,name){var blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1500)}
-  function getLink(){return safeParse(lsGet(LINK_KEY))||{caseId:null,sessionId:null,sessionName:null,graphLinked:false,updatedAt:null}}
-  function setLink(L){L.updatedAt=new Date().toISOString();lsSet(LINK_KEY,JSON.stringify(L));renderMeta()}
-  function graphStats(){try{var d=safeParse(lsGet('hugin_entity_graph_v1'))||{};return{nodes:(d.nodes||[]).length,edges:(d.edges||[]).length}}catch(e){return{nodes:0,edges:0}}}
-  function sessionName(id){try{if(typeof odGetSessions==='function'){var map=odGetSessions();if(map&&map[id])return map[id].navn||id}}catch(e){}return id||'—'}
-  function renderMeta(){
-    var el=document.getElementById('od-invest-meta');if(!el)return;
-    var L=getLink(),g=graphStats(),parts=[];
-    if(L.sessionName||L.sessionId)parts.push('Session: '+(L.sessionName||L.sessionId));
-    if(L.caseId)parts.push('Sag: '+String(L.caseId).slice(-8));
-    parts.push('Graph: '+g.nodes+'/'+g.edges);
-    if(L.graphLinked)parts.push('koblet');
-    el.textContent=parts.join(' · ')||'—';
-  }
-  window.huginInvestLinkActive=function(){
-    var sid=null;try{if(typeof OD_ACTIVE_ID!=='undefined'&&typeof odLsGet==='function')sid=odLsGet(OD_ACTIVE_ID)}catch(e){}
-    if(!sid)sid=lsGet('od_active_id_v2');
-    var L=getLink();L.sessionId=sid;L.sessionName=sessionName(sid);L.graphLinked=true;setLink(L);
-    toast(odCaseI18N('ext-invest-linked', 'Undersøgelseskontekst koblet'),'success');
-  };
-  window.huginInvestUnlink=function(){lsDel(LINK_KEY);renderMeta();toast('Kobling fjernet','success')};
-  window.huginInvestExport=function(){
-    var sessions=null;try{sessions=(typeof odGetSessions==='function')?odGetSessions():((safeParse(lsGet('od_sessions_v2'))||{}).data||{})}catch(e){}
-    var activeId=null;try{if(typeof OD_ACTIVE_ID!=='undefined'&&typeof odLsGet==='function')activeId=odLsGet(OD_ACTIVE_ID)}catch(e){}
-    var notes='';try{var n=document.getElementById('session-notes');if(n)notes=n.value}catch(e){}
-    var pkg={app:'HUGIN Investigation Package',version:1,hugin:(typeof HUGIN_VERSION!=='undefined'?HUGIN_VERSION:'9.231'),exportedAt:new Date().toISOString(),link:getLink(),activeSessionId:activeId,sessionNotes:notes,sessions:sessions,odCases:safeParse(lsGet('od-cases')),caseManagement:safeParse(lsGet('hugin_case_management_v1')),entityGraph:safeParse(lsGet('hugin_entity_graph_v1')),dashboard:safeParse(lsGet('hugin-dash-v1'))};
-    download(pkg,'hugin-undersoegelse-'+new Date().toISOString().slice(0,10)+'.json');
-    toast(odCaseI18N('ext-invest-exported', 'Undersøgelsespakke eksporteret'),'success');
-  };
-  window.huginInvestImport=function(ev){
-    var f=ev&&ev.target&&ev.target.files&&ev.target.files[0];if(!f)return;
-    var r=new FileReader();
-    r.onload=function(){try{
-      var d=JSON.parse(r.result);if(!d||(d.app!=='HUGIN Investigation Package'&&d.app!=='hugin'))throw Error('format');
-      if(d.sessions){try{if(typeof odSaveAllSessions==='function')odSaveAllSessions(d.sessions);else lsSet('od_sessions_v2',JSON.stringify({v:1,data:d.sessions}))}catch(e){lsSet('od_sessions_v2',JSON.stringify({v:1,data:d.sessions}))}}
-      if(d.odCases)lsSet('od-cases',JSON.stringify(d.odCases));
-      if(d.caseManagement)lsSet('hugin_case_management_v1',JSON.stringify(d.caseManagement));
-      if(d.entityGraph)lsSet('hugin_entity_graph_v1',JSON.stringify(d.entityGraph));
-      if(d.dashboard)lsSet('hugin-dash-v1',JSON.stringify(d.dashboard));
-      if(d.link)lsSet(LINK_KEY,JSON.stringify(d.link));
-      if(d.sessionNotes){var n=document.getElementById('session-notes');if(n)n.value=d.sessionNotes}
-      toast(odCaseI18N('ext-invest-imported', 'Undersøgelsespakke importeret – genindlæser…'),'success');
-      setTimeout(function(){location.reload()},1200);
-    }catch(err){toast(odCaseI18N('ext-invest-import-fail', 'Kunne ikke importere pakke'),'error')}try{ev.target.value=''}catch(e){}};
-    r.readAsText(f);
-  };
-  window.huginSendToCase=function(text,url){
-    text=String(text||'').trim();url=String(url||'').trim();
-    if(!text&&!url){toast(odCaseI18N('case-nothing','Intet at sende'),'warn');return}
-    try{
-      var raw=safeParse(lsGet('hugin_case_management_v1'))||{version:1,cases:[]};
-      var cases=raw.cases||[],L=getLink(),c=null;
-      if(L.caseId)c=cases.find(function(x){return x.id===L.caseId});
-      if(!c)c=cases.find(function(x){return x.status==='open'})||cases[0];
-      if(!c){c={id:'case_'+Date.now().toString(36),title:'API-fund',status:'open',priority:'normal',summary:'',owner:'',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),notes:[],links:[],findings:[]};cases.unshift(c);L.caseId=c.id;setLink(L)}
-      c.findings=c.findings||[];c.findings.push({id:'entry_'+Date.now().toString(36),title:text.slice(0,180)||'API-resultat',description:text,createdAt:new Date().toISOString()});
-      if(url){c.links=c.links||[];c.links.push({id:'entry_'+Date.now().toString(36)+'l',title:text.slice(0,80)||'Kilde',url:url,createdAt:new Date().toISOString()})}
-      c.updatedAt=new Date().toISOString();
-      raw.cases=cases.map(function(x){return x.id===c.id?c:x});
-      if(!cases.some(function(x){return x.id===c.id}))raw.cases.unshift(c);
-      lsSet('hugin_case_management_v1',JSON.stringify(raw));
-      if(typeof window.huginCaseRender==='function')window.huginCaseRender();
-      try{if(typeof odCaseLog==='function')odCaseLog('API→sag',text.slice(0,200),url)}catch(e){}
-      toast(odCaseI18N('case-sent','Sendt til sag'),'success');
-    }catch(e){toast(odCaseI18N('ext-case-save-fail', 'Kunne ikke gemme i sag'),'warn')}
-  };
-  window.huginSendToGraph=function(text){
-    text=String(text||'').trim();if(!text){toast(odCaseI18N('case-nothing','Intet at sende'),'warn');return}
-    var type='other';
-    if(/^\d{1,3}(?:\.\d{1,3}){3}$/.test(text))type='ip';
-    else if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text))type='email';
-    else if(/(?:[a-z0-9-]+\.)+[a-z]{2,}/i.test(text)&&text.indexOf(' ')===-1)type='domain';
-    try{
-      var d=safeParse(lsGet('hugin_entity_graph_v1'))||{version:1,nodes:[],edges:[]};
-      d.nodes=d.nodes||[];var name=text.split(/\s+/)[0].slice(0,180);
-      if(d.nodes.some(function(n){return String(n.name).toLowerCase()===name.toLowerCase()})){toast('Enheden findes allerede','warn');return}
-      d.nodes.push({id:'er_'+Date.now().toString(36),name:name,type:type,notes:'Fra API '+new Date().toISOString().slice(0,19),createdAt:new Date().toISOString()});
-      lsSet('hugin_entity_graph_v1',JSON.stringify(d));
-      if(typeof window.huginERRender==='function')window.huginERRender();
-      toast(odCaseI18N('ext-graph-added', 'Tilføjet til forbindelsesgraf'),'success');
-    }catch(e){toast(odCaseI18N('ext-graph-add-fail', 'Kunne ikke tilføje til graf'),'error')}
-  };
-  /* v9.368: eksterne sider der åbnes uden søgeord – badge LINK */
-  var LINK_ONLY={dnsdumpster:1,leakcheck:1,viewdns:1,pimeyes:1,facecheck:1,search4faces:1,telemetr:1,libraryofleaks:1,namechk:1,deepseek:1,epieos:1,usersearch:1,onionsearchengine:1,tor66:1,hiddenwiki:1,torproject:1,marinetraffic:1,fleetmon:1,tornodes:1,ghunt:1,insecam:1};
-  var DEAD_T={da:'Død kilde (404/410)',en:'Dead source (404/410)',de:'Tote Quelle (404/410)',es:'Fuente muerta (404/410)',zh:'失效来源 (404/410)',ru:'Мёртвый источник (404/410)'};
-  function deadTxt(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&DEAD_T[s])return DEAD_T[s];var e=document.getElementById('languageSelect');if(e&&DEAD_T[e.value])return DEAD_T[e.value];}catch(err){}return DEAD_T.en;}
-  function badgeEngines(){
-    var list=document.getElementById('search-engine-list');if(!list)return;
-    var health=window.OD_ENGINE_HEALTH||{};
-    list.querySelectorAll('.engine-btn[data-engine]').forEach(function(btn){
-      var eng=btn.getAttribute('data-engine')||'';
-      var dead=health[eng]==='MISSING';
-      btn.classList.toggle('eng-dead',dead);
-      var hb=btn.querySelector('.eng-health-badge');
-      if(dead&&!hb){var h=document.createElement('span');h.className='eng-health-badge';h.textContent='✕';h.title=deadTxt();btn.appendChild(h);}
-      else if(!dead&&hb){hb.remove();}
-      if(btn.querySelector('.eng-type-badge'))return;
-      var isApi=!!API_ENGINES[eng],isLink=!isApi&&!!LINK_ONLY[eng];
-      btn.classList.add(isApi?'eng-api':(isLink?'eng-link-only':'eng-url-only'));
-      var b=document.createElement('span');b.className='eng-type-badge';b.textContent=isApi?'API':(isLink?'LINK':'URL');
-      /* v9.374: ingen nativ title på badgen – den giver en ustyret/transparent tooltip. Motorens egen tooltip forklarer typen. */
-      btn.appendChild(b);
-    });
-  }
-  window.odEngBadgePaint=badgeEngines;
-  function init(){badgeEngines();renderMeta()}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-})();
+        (function () {
+            'use strict';
+            /* English only (v9.571) */
+            const TIPS = {
+                "mode-btn-tip": "Switches between Single search (one domain) and Batch search (one domain per line – one dork is generated per domain).",
+                "user-pin-tip": "Move the module to My Tab – press again to send it home.",
+                "btn-share": "Creates a shareable link with the dork embedded – the recipient opens the app with the same dork.",
+                "sandbox": "When active, all URLs open in a confirmation modal first – nothing opens automatically. The choice is saved.",
+                "sess-hdr-load": "Pick a saved session and load it – fields, engines and history are restored.",
+                "sess-hdr-new": "Creates a new empty session and makes it active.",
+                "sess-hdr-save": "Saves the current session – all fields, engine choices and dork history.",
+                "qs-chips": "Chips show your choices: engines in category colours, parameters in green – hover a chip to see it.",
+                "eng-xtweets": "All tweets from an X user – type the username without @ (from: search).",
+                "eng-xmedia": "Only tweets with photos/video from an X user (from: + filter:media).",
+                "eng-igtagged": "Photos where the Instagram user is tagged by others (often requires login).",
+                "eng-fbposts": "Facebook search in public posts instead of \"top\".",
+                "eng-liposts": "LinkedIn search in posts and content instead of people.",
+                "eng-redditposts": "All threads a Reddit user has posted – their submission history.",
+                "eng-redditcomments": "All comments a Reddit user has written.",
+                "eng-ghrepos": "All public repositories of the GitHub user.",
+                "eng-ghgists": "The user's public gists – code snippets, scripts and notes.",
+                "eng-ytvideos": "All videos on a YouTube channel.",
+                "eng-twitchvideos": "The Twitch channel's past streams and uploads (VODs).",
+                "eng-tgchannel": "Public preview of a Telegram channel's posts (t.me/s/…).",
+                "eng-sctracks": "All uploads from a SoundCloud user.",
+                "eng-xuser": "X profile lookup – type the username without @ and click.",
+                "eng-instagram": "Instagram profile – type the username and click.",
+                "eng-facebook": "Facebook search for a name or username.",
+                "eng-linkedin": "LinkedIn people search – type the name.",
+                "eng-reddituser": "Reddit profile – type the username (without u/).",
+                "eng-githubuser": "GitHub profile – type the username.",
+                "eng-tiktok": "TikTok profile – type the username (without @).",
+                "eng-twitch": "Twitch channel – type the channel name.",
+                "eng-telegram": "Telegram profile – type the username or channel (t.me/…).",
+                "eng-steam": "Steam profile – type the vanity name or SteamID.",
+                "eng-youtubeuser": "YouTube channel – type the handle (without @).",
+                "eng-soundcloud": "SoundCloud profile – type the username.",
 
-/* v9.544: generisk handlingsraekke ("Til sag", "Til graf", "Kopiér") paa alle vaerktoejs-output.
-   Raekken tilfoejes automatisk, saa nye vaerktoejer ogsaa faar funktionerne. */
-(function () {
-  'use strict';
-  function t(k, f) { try { return (window.odCaseI18N ? window.odCaseI18N(k, f) : f) || f; } catch (e) { return f; } }
-  function toolName(pre) {
-    var card = pre.closest ? pre.closest('.card') : null;
-    var head = card ? card.querySelector('h3, summary') : null;
-    var name = head ? String(head.textContent || '').replace(/\s+/g, ' ').trim() : '';
-    return (name || pre.id || 'Tool').slice(0, 60);
-  }
-  function mkBtn(cls, key, fallback) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'btn btn-secondary btn-sm ' + cls;
-    b.textContent = t(key, fallback);
-    b.setAttribute('data-case-title-key', key);
-    return b;
-  }
-  function slug(v) { return String(v || 'output').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'output'; }
-  function download(name, content, mime) {
-    try {
-      if (typeof window.gtDownload === 'function') { window.gtDownload(name, content, mime); return true; }
-    } catch (e) {}
-    try {
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
-      a.download = name;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 1500);
-      return true;
-    } catch (e2) { return false; }
-  }
-  function copyText(txt) {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt).then(function () { return true; }, function () { return false; });
-    } catch (e) {}
-    try {
-      var ta = document.createElement('textarea');
-      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      var ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      return Promise.resolve(ok);
-    } catch (e2) { return Promise.resolve(false); }
-  }
-  function attach(root) {
-    (root || document).querySelectorAll('pre[id$="-out"], pre#gt-details, div[id$="-out"]').forEach(function (pre) {
-      if (pre.dataset.caseBtn || pre.id === 'gt-batch-out' || pre.id === 'up-out') return;
-      pre.dataset.caseBtn = '1';
-      var row = document.createElement('div');
-      row.className = 'od-tool-out-actions';
-      var send = mkBtn('od-case-send-btn', 'case-send', 'Til sag');
-      var graph = mkBtn('od-case-graph-btn', 'case-graph', 'Til graf');
-      var copy = mkBtn('od-case-copy-btn', 'trustCopy', 'Kopiér');
-      var csvBtn = mkBtn('od-case-csv-btn', 'exportCsv', 'CSV');
-      var jsonBtn = mkBtn('od-case-json-btn', 'exportJson', 'JSON');
-      var crossBtn = mkBtn('od-case-cross-btn', 'btn-crosscheck', 'Check in cases');
-      crossBtn.addEventListener('click', function () {
-        var txt = String(pre.textContent || '').trim();
-        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Nothing to send'), 'warn'); return; }
-        if (window.odCaseCrossCheck) window.odCaseCrossCheck(txt.slice(0, 4000));
-      });
-      send.addEventListener('click', function () {
-        var txt = String(pre.textContent || '').trim();
-        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
-        var first = txt.split('\n')[0].slice(0, 200);
-        var ok = false;
-        try { ok = window.huginCaseCapture ? window.huginCaseCapture(toolName(pre), first, txt.slice(0, 9000), '', true) : false; } catch (e) { ok = false; }
-        if (window.odToast) odToast(ok ? t('case-sent', 'Sendt til sag') : t('ext-case-save-fail', 'Kunne ikke gemme i sag'), ok ? 'success' : 'warn');
-      });
-      graph.addEventListener('click', function () {
-        var txt = String(pre.textContent || '').trim();
-        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
-        var first = txt.split('\n').filter(function (l) { return l.trim(); })[0] || txt;
-        try { if (window.huginSendToGraph) window.huginSendToGraph(first.trim()); } catch (e) {}
-      });
-      copy.addEventListener('click', function () {
-        var txt = String(pre.textContent || '').trim();
-        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
-        copyText(txt).then(function (ok) {
-          if (window.odToast) odToast(ok ? t('outCopied', 'Resultat kopieret') : t('ext-case-save-fail', 'Kunne ikke gemme i sag'), ok ? 'success' : 'warn');
-        });
-      });
-      csvBtn.addEventListener('click', function () {
-        var txt = String(pre.textContent || '').trim();
-        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
-        var csv = 'line\n' + txt.split('\n').map(function (l) { return '"' + l.replace(/"/g, '""') + '"'; }).join('\n');
-        var name = 'hugin-' + slug(toolName(pre)) + '-' + new Date().toISOString().slice(0, 10) + '.csv';
-        if (download(name, csv, 'text/csv;charset=utf-8')) { if (window.odToast) odToast(t('exportDone', 'Eksporteret') + ': ' + name, 'success'); }
-      });
-      jsonBtn.addEventListener('click', function () {
-        var txt = String(pre.textContent || '').trim();
-        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
-        var data = { tool: toolName(pre), exportedAt: new Date().toISOString(), text: txt };
-        var name = 'hugin-' + slug(toolName(pre)) + '-' + new Date().toISOString().slice(0, 10) + '.json';
-        if (download(name, JSON.stringify(data, null, 2), 'application/json')) { if (window.odToast) odToast(t('exportDone', 'Eksporteret') + ': ' + name, 'success'); }
-      });
-      row.appendChild(send); row.appendChild(graph); row.appendChild(copy); row.appendChild(csvBtn); row.appendChild(jsonBtn); row.appendChild(crossBtn);
-      pre.parentNode.insertBefore(row, pre);
-    });
-  }
-  function once() { attach(document); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', once); else once();
-  var pending = false;
-  try {
-    new MutationObserver(function () {
-      if (pending) return; pending = true;
-      setTimeout(function () { pending = false; attach(document); }, 300);
-    }).observe(document.body, { childList: true, subtree: true });
-  } catch (e) {}
-  var ls = document.getElementById('languageSelect');
-  if (ls) ls.addEventListener('change', function () {
-    document.querySelectorAll('.od-tool-out-actions').forEach(function (row) {
-      var b = row.querySelector('.od-case-send-btn'); if (b) b.textContent = t('case-send', 'Til sag');
-      b = row.querySelector('.od-case-graph-btn'); if (b) b.textContent = t('case-graph', 'Til graf');
-      b = row.querySelector('.od-case-copy-btn'); if (b) b.textContent = t('trustCopy', 'Kopiér');
-    });
-  });
-})();
+                "eng-ahmia": "Ahmia – the Tor Project’s official search engine for .onion sites via clearnet. Works in any browser – no Tor required.",
+                "eng-ahmiaonion": "Ahmia’s official .onion address – requires Tor Browser. Same filtered index, but anonymised through the Tor network.",
+                "eng-onionsearchengine": "Onion Search Engine – clearnet search for onion sites. Opens the homepage – search from there.",
+                "eng-hiddenwiki": "The Hidden Wiki – curated darknet directory of onion links. Opens the homepage.",
+                "eng-torproject": "Download Tor Browser from the Tor Project – required to open .onion addresses from the app.",
+
+                "eng-startpage": "Google results without tracking – supports dork syntax like site:, filetype: and more.",
+                "eng-archivetoday": "Snapshot archive of websites – often with versions Wayback does not have.",
+                "eng-hibp": "Check if an email/username appears in known data breaches – enter the email as keyword.",
+                "eng-leakcheck": "Paid search of leaked credentials by email/username (free basic check).",
+                "eng-xsearch": "Advanced search on X/Twitter – try operators like from:, to: and keywords.",
+                "eng-quake": "Chinese cyberspace search (360) – strong coverage in the Asia-Pacific region.",
+                "eng-sourcegraph": "Code search across millions of repositories – broader than grep.app.",
+                "eng-viewdns": "Free DNS toolkit: reverse WHOIS, subdomains, history and more.",
+                "eng-socialsearcher": "Real-time search across social media (Facebook, YouTube and more).",
+                "eng-truecaller": "Name lookup for phone numbers - enter the number without + (e.g. 45 20 12 34 56) as query.",
+                "eng-marginalia": "Independent small-web search engine – finds pages Google buries.",
+                "eng-gdelt": "Global news and event archive – find incidents and media coverage via GDELT.",
+                "eng-arxiv": "Research papers and preprints in physics, maths, computer science and more.",
+                "eng-semanticscholar": "Academic search with citations and connections across millions of papers.",
+                "eng-openalex": "Open index of researchers, institutions and publications – good for mapping a field.",
+                "eng-pubmed": "Biomedical papers from PubMed with authors, journals and clinical trials.",
+                "eng-tumblr": "Tumblr blog posts and media – find usernames and topics.",
+                "eng-flickr": "Public Flickr photos with metadata, tags and geolocation.",
+                "eng-vimeo": "Videos and profiles on Vimeo – search uploaders and topics.",
+                "eng-substack": "Newsletters and writers on Substack – find publications and posts.",
+                "eng-medium": "Blog posts and writers on Medium – good for technical and analytical topics.",
+                "eng-quora": "Questions and answers on Quora – find discussions about people, companies and topics.",
+                "eng-hackernews": "Hacker News via Algolia – search comments and history for technical topics.",
+                "eng-companieshouse": "The UK company register – directors, filings and registered addresses.",
+                "eng-gleif": "GLEIF LEI register – legal entities, ownership and addresses across countries.",
+                "eng-opensecrets": "Money in US politics – donors, lobbying and members' funding.",
+                "eng-snusbase": "Breach search service (account required) – look up email, username and domain leaks.",
+                "eng-hybridanalysis": "Sandbox malware analysis – file hashes, network indicators and reports.",
+                "eng-anyrun": "Interactive malware sandboxes and public analyses – account required for full access.",
+                "eng-mxtoolbox": "DNS, MX, SPF and blacklist checks for a domain – quick technical diagnostics.",
+                "eng-commoncrawl": "The Common Crawl index – find historical copies of a URL in open web archives.",
+                "eng-etherscan": "Ethereum block explorer – addresses, transactions and contract interactions.",
+                "eng-equasis": "Ship register with operator, owner, IMO number and inspection history (account required).",
+                "eng-kagi": "Paid, ad-free search engine with its own index and powerful operators.",
+                "eng-youcom": "AI-assisted search and research – combines web sources into an answer.",
+                "eng-swisscows": "Swiss privacy search engine – no tracking or search history.",
+                "eng-torch": "Large unfiltered Tor search engine – open in Tor Browser via .onion.",
+                "eng-mojeek": "Independent engine with its own crawler – no tracking.",
+                "eng-yep": "Yep – independent search engine.",
+                "eng-stract": "Stract – open-source search engine.",
+                "eng-rightdao": "RightDAO – independent web index.",
+                "eng-presearch": "Presearch – decentralized search engine.",
+                "eng-copilot": "Microsoft Copilot / Bing search.",
+                "eng-serper-api": "Serper – Google results through an API (key).",
+                "eng-exa-api": "Exa – AI-oriented web search (key).",
+                "eng-tavily-api": "Tavily – search API for AI agents (key).",
+                "eng-hudoc": "HUDOC – European Court of Human Rights database.",
+                "eng-canlii": "CanLII – Canadian court and legal documents.",
+                "eng-austlii": "AustLII – Australian legal databases.",
+                "eng-worldlii": "WorldLII – legal databases from many countries.",
+                "eng-saucenao": "SauceNAO – reverse image search.",
+                "eng-lenso-api": "Lenso.ai – AI-based reverse image search.",
+                "eng-base-search": "BASE – academic web search across open repositories.",
+                "eng-core-search": "CORE – open-access research papers.",
+                "eng-dimensions": "Dimensions – research publications and grants.",
+                "eng-openaire-search": "OpenAIRE – European research output.",
+                "eng-doaj": "DOAJ – directory of open-access journals.",
+                "eng-pubpeer": "PubPeer – post-publication peer review and concerns.",
+                "eng-crossref": "Crossref – scholarly metadata and DOIs.",
+                "eng-geonames": "GeoNames – place names and coordinates.",
+                "eng-openstreetmap": "OpenStreetMap – search places on the open map.",
+                "eng-peeringdb": "PeeringDB – networks, IXPs and data centres.",
+                "eng-ripe-atlas": "RIPE Atlas – internet measurements.",
+                "eng-submarinecable": "Submarine Cable Map – undersea cables.",
+                "eng-openinframap": "OpenInfraMap – power, telecom and pipelines.",
+                "eng-hdx": "HDX – humanitarian data exchange.",
+                "eng-reliefweb": "ReliefWeb – humanitarian reports and updates.",
+                "eng-gdacs": "GDACS – global disaster alerts.",
+                "eng-emsc": "EMSC – European earthquake data.",
+                "eng-foam": "FOAM – open OSINT/threat-intelligence search by SEC Saarland.",
+                "eng-leakdirectory": "LeakDirectory – index of public breach and leak sources.",
+                "eng-fbposts2": "Search public Facebook posts and pages (login may be required).",
+                "eng-instatags": "Browse public Instagram posts by hashtag.",
+                "eng-liposts2": "Search public LinkedIn posts and people.",
+                "eng-basesearch": "BASE – academic web search across open repositories.",
+                "eng-crossrefworks": "Crossref – search scholarly works by title, author or DOI.",
+                "eng-s2api": "Semantic Scholar – academic paper search.",
+                "eng-geonamesapi": "GeoNames – place names, coordinates and country data.",
+                "eng-nominatim": "OpenStreetMap Nominatim – geocode an address or place name.",
+                "eng-brave": "Private engine with its own index – no profiling.",
+                "eng-ecosia": "Green search engine – its ads plant trees.",
+                "eng-qwant": "EU-based privacy engine (France) – no tracking.",
+                "eng-metager": "German meta engine – queries several indexes anonymously. Requires a paid MetaGer key (tokens) – no free access.",
+                "eng-searxng": "Open-source aggregator – combines many engines without tracking.",
+                "eng-ask": "Google Scholar - scientific articles, theses and sources.",
+                "eng-yahoo": "Classic engine – supports Google-style operators.",
+                "eng-yahoojp": "Japanese engine – strong for .jp domains and Japanese content.",
+                "eng-seznam": "Czech engine – good for .cz domains and local content.",
+                "eng-naver": "Korean engine – good for .kr domains and Korean content.",
+                "eng-gitlab": "Code search across GitLab repos – an open source alongside GitHub.",
+                "eng-searchcode": "Source-code search across 75+ billion lines of code.",
+                "eng-ripestat": "RIPE network data: IP, ASN, prefix and routing – free, no key.",
+                "eng-ipinfo": "IP and domain lookups with location, ASN and hosting info.",
+                "eng-securitytrails": "Historical DNS and subdomains – free account needed for details.",
+                "eng-tineye": "Classic reverse image search – paste an image URL and find occurrences.",
+                "eng-googlelens": "Google visual search: objects, text, places and similar images.",
+                "eng-yandeximg": "Yandex often beats Google at reverse image search – especially faces.",
+                "eng-bingvisual": "Bing image search with visual filters and related images.",
+                "eng-baiduimg": "Baidu image search – covers Chinese sources Google cannot reach.",
+                "eng-imgops": "Meta tool: sends an image URL to multiple reverse image services at once.",
+                "eng-karmadecay": "Google image search restricted to Reddit (site:reddit.com) - find images and posts. Replacement for the defunct KarmaDecay.",
+                "eng-pimeyes": "Face search: find publicly available photos of a person (upload on site).",
+                "eng-tgstat": "Telegram channel statistics and search – followers, activity, content.",
+                "eng-reddit": "Search Reddit posts and comments – often honest OSINT intel.",
+                "eng-pulsedive": "Threat intelligence on IPs, domains and IOCs – free tier.",
+                "eng-facecheck": "Face search across social media and news – upload photo on site (paid tool).",
+                "eng-search4faces": "Face search in VK and OK – Russian focus, free tier.",
+                "eng-telegramdirectory": "Lyzem - search engine for public Telegram channels, groups and stickers.",
+                "eng-telemetr": "Telegram channel catalog and analytics (11M+ channels): statistics, growth and fake-follower checks – search the catalog on the site.",
+                
+                "eng-vk": "Search public VK profiles – popular in Russia and Eastern Europe.",
+                "eng-wikipedia": "Article search across all language versions – background on people, places and events.",
+                "eng-wikidata": "Structured knowledge base about entities – IDs, aliases and relations for OSINT.",
+                "eng-unpaywall": "Enter a DOI in the search field, e.g. 10.1038/nature12373 – Unpaywall opens a free version of the article if available.",
+                "eng-urlhaus": "abuse.ch database of malware URLs – active and historical malicious links.",
+                "eng-threatfox": "Shared indicators of compromise (IOC) from abuse.ch – IPs, domains, hashes.",
+                "eng-malwarebazaar": "Sample database of malware signatures and file hashes from abuse.ch.",
+                "eng-nominatim": "Address and place-name search on OpenStreetMap – coordinates, landmarks, buildings.",
+                "eng-pinterest": "Image and product search – inspiration, profiles and boards.",
+                "eng-whatsmyname": "WhatsMyName – checks a username across 700+ platforms at once and shows found profiles.",
+                "eng-exploitdb": "OffSec's Exploit-DB – exploits and PoCs for known vulnerabilities (CVEs).",
+                "eng-ghwbuckets": "GrayHatWarfare – search open S3, Azure and GCS buckets for files and keywords.",
+                "eng-perplexity": "Perplexity – AI search engine that answers questions with sources and summaries.",
+                "eng-deepseek": "DeepSeek – AI chat with free search: opens chat.deepseek.com; paste your query into the chat (no query URL yet).",
+                "eng-epieos": "Epieos – reverse lookup on email and phone number: linked accounts, Google profiles and services.",
+                "eng-usersearch": "UserSearch – free username search across social networks, dating sites, gaming and forums.",
+                "tab-gen": "Build Google dorks step by step from domains, operators and ready-made presets.",
+                "tab-api": "Enter API keys and a CORS proxy, then run live searches directly from the browser.",
+                "tab-dash": "Live statistics: see the result count of the latest API run as a chart.",
+                "tab-tools": "Quick tools: encode/decode URL and Base64, read JWTs and extract IPs, emails and domains.",
+                "theme": "Switch between dark and light theme. Your choice is saved in the browser.",
+                "lang": "Switches the tool language – all texts, placeholders and tooltips update instantly.",
+                "top-logo": "Hugin:OSINT – an all-in-one OSINT toolkit in your browser.",
+                "top-case-send": "Send the latest finding to the active case.",
+                "top-snap": "Snapshot – save, restore or export the entire working state as a file.",
+                "top-memo": "Open the notepad (Ctrl+Alt+N) – notes and checklist are saved locally.",
+                "top-about": "About Hugin – documentation, changelog and updates.",
+                "top-pal": "Search all functions (Ctrl+K) – jump to any tab, tool or command.",
+                "top-foldall": "Opens or closes all categories – your values and input are preserved.",
+                "tab-bc-net": "Network and domain tools: DNS, WHOIS/RDAP, subdomains, ports and connections.",
+                "tab-bc-img": "Image search and metadata: reverse image search, EXIF, face and recognition tools.",
+                "tab-bc-id": "Identity and batch tools: usernames, email, phone and run several lookups at once.",
+                "tab-er-map": "Connection graph: visualise relationships between domains, IPs, emails and findings.",
+                "tab-case": "Case management: save findings, notes and export a complete case per investigation.",
+                "tab-ai": "AI Agent: chat with the built-in agent – it can search, run tools and work with cases and the graph.",
+                "tab-user": "My Tab: gather the modules you use most on one personal workspace.",
+                "quick": "Plain search box: search entirely without operators or parameters – the text is used as a free query and appears directly in the dork box. Press Enter to run it: uses your selected engines, or Google if none are selected.",
+                "mode-single": "One target only: builds a single combined dork from your criteria.",
+                "mode-batch": "Multiple targets: one domain per line – one dork is generated per domain.",
+                "dork-site": "Restricts the search to this single domain (the site: operator). Domain name only, no https://.",
+                "dork-batch-sites": "Domain list for batch mode – one domain per line, without www or https://.",
+                "dork-exclude-site": "Exclude results from these domains. Separate multiple values with commas or spaces.",
+                "dork-exclude-inurl": "Exclude results whose URL contains these words (e.g. login or register).",
+                "preset-additive": "Enable to stack presets on top of each other instead of overwriting the filled fields.",
+                "dork-preset-category": "Ready-made dork templates by category – pick one and the operator fields fill in automatically.",
+                "op-and": "Logical AND: both terms on either side of AND must appear in the result.",
+                "op-or": "Logical OR: the result matches at least one of the terms.",
+                "op-not": "Excludes results containing the following word or term.",
+                "op-wildcard": "Wildcard *: matches any single word or character sequence.",
+                "op-around": "AROUND(3): the words must appear within 3 words of each other (Google only).",
+                "op-group": "Group OR expressions with parentheses, e.g. (backup OR archive) password.",
+                "dork-filetype": "Restricts the search to one specific file type, e.g. .pdf, .sql or .env.",
+                "dork-inurl": "Finds pages whose URL contains these words. Wildcard * is supported, e.g. admin/*/backup.",
+                "btn-inurl-pattern": "Inserts a ready-made URL pattern into the inurl field – click once per pattern.",
+                "dork-intitle": "Finds pages whose title contains the word, e.g. intitle:\"Index of /\".",
+                "dork-intext": "Finds pages whose body text contains the word – good for keywords like DB_PASSWORD.",
+                "dork-keywords": "Exact keywords or phrases. Use quotes around phrases, e.g. \"top secret\".",
+                "dork-inanchor": "Searches anchor text – the clickable text of links pointing to the page.",
+                "dork-allintitle": "All following words are searched in titles only – the operator must come first in the dork.",
+                "dork-allinurl": "All following words are searched in URLs only – the operator must come first in the dork.",
+                "dork-allintext": "All following words are searched in body text only – the operator must come first in the dork.",
+                "dork-numrange": "Searches for numbers within a range, e.g. numrange:2019-2024 or 1-100.",
+                "dork-after": "Shows only results indexed after this date (YYYY-MM-DD).",
+                "dork-before": "Shows only results indexed before this date (YYYY-MM-DD).",
+                "dork-output": "The finished dork – updates live as you fill in fields. In batch mode one dork is shown per line.",
+                "dork-health": "Quality check: warns about overly long dorks, invalid domains, date errors and allin conflicts.",
+                "tool-defang": "Defangs URLs and IPs (hxxp://, 1.2[.]2[.]3) so they cannot be clicked or scanned.",
+                "tool-refang": "Restores defanged URLs/IPs back to their original clickable format.",
+                "tool-sortLines": "Sorts the lines alphabetically and removes empty lines.",
+                "tool-dedupeLines": "Removes duplicate lines and reports how many were removed.",
+                "tool-stats": "Counts lines, words and characters in the input.",
+                "tool-jwtDecode": "Decodes the JWT header and payload into readable JSON.",
+                "tool-hexEncode": "Encodes the text as hex bytes (e.g. 48 65 6c 6c 6f).",
+                "tool-hexDecode": "Decodes hex bytes back into plain text.",
+                "tool-htmlEncode": "Encodes HTML special characters (< > & and quote marks) so they display safely.",
+                "tool-htmlDecode": "Decodes HTML entities (&lt; &amp; etc.) back into characters.",
+                "tool-rot13": "Shifts letters 13 places in the alphabet – a classic light decryption of text.",
+                "tool-punycode": "Converts internationalised domains (IDN) to punycode (xn--...) for DNS lookups.",
+                "tool-extractIPs": "Finds all IPv4 addresses in the text.",
+                "tool-extractEmails": "Finds all email addresses in the text.",
+                "tool-extractSubdomains": "Finds all (sub)domains in the text.",
+                "tool-extractURLs": "Finds all URLs in the text.",
+                "tool-extractIPv6": "Finds all IPv6 addresses in the text.",
+                "tool-extractCIDRs": "Finds CIDR networks (e.g. 10.0.0.0/8) in the text.",
+                "tool-extractMACs": "Finds all MAC addresses in the text.",
+                "tool-extractHashes": "Finds MD5, SHA1 and SHA256 hashes in the text.",
+                "tool-extractJWTs": "Finds all JWT tokens in the text.",
+                "tool-extractAPIKeys": "Finds common API key formats (Google, AWS, Slack etc.) in the text.",
+                "tool-extractUUIDs": "Finds all UUIDs/GUIDs in the text.",
+                "tool-extractBase64": "Finds Base64-looking strings in the text.",
+                "tool-extractPaths": "Finds file paths (Unix and Windows) in the text.",
+                "tool-extractPhones": "Finds phone numbers in the text.",
+                "tool-extractDates": "Finds dates in common formats in the text.",
+                "tool-extractIBANs": "Finds IBAN numbers in the text.",
+                "tool-extractBitcoin": "Finds Bitcoin addresses in the text.",
+                "tool-extractOnion": "Finds .onion addresses in the text.",
+                "tool-extractETH": "Finds Ethereum addresses in the text.",
+                "tool-extractCoords": "Finds GPS coordinates (lat/lon and DMS) in the text.",
+                "tool-extractCVE": "Finds CVE ids (CVE-YYYY-NNNN) in the text.",
+                "tool-extractCustom": "Extracts using your own regex from the field above.",
+                "sess-title": "Shows the name of the active session – click to pick, create or switch session.",
+                "btn-copy": "Copies the dork – or all batch dorks – to the clipboard.",
+                "btn-curl": "Copies the first dork as a ready-to-run cURL command against Google.",
+                "btn-export-txt": "Downloads the dork(s) as a plain text file (.txt).",
+                "btn-export-json": "Downloads the dork(s) as JSON – handy for scripts and automation.",
+                "btn-reset": "Clears every field in the dork generator and starts over.",
+                "dork-history": "Your last 15 dorks – stored locally in the browser. Select one to show it again.",
+                "btn-clear-history": "Deletes the entire dork history from the browser storage.",
+                "lbl-engines": "Choose which search engines the generated dork opens in – one or more.",
+                "btn-engine-all": "Selects every search engine in the list.",
+                "btn-engine-clear": "Deselects all search engines and removes the links.",
+"warn-face": " GDPR: Face search on private individuals without consent may be illegal in the EU. Use only for a lawful purpose – e.g. fraud investigation, public figures, or your own face. You are responsible for how you use it.",
+                "warn-tracking": " Your query – including domains and keywords – goes directly to every selected engine, which may log and profile you. Use a VPN or Tor for sensitive searches, and select only the engines you actually need.",
+                                "btn-engine-search": "Opens the dork in every selected engine in new tabs. Allow popups if the browser asks.",
+                "api-proxy": "Optional CORS proxy (e.g. https://corsproxy.io/?) so API calls can run from the browser. Leave empty for direct calls.",
+                "key-github": "Personal access token from GitHub – required for the Code Search API. Used in this session only.",
+                "key-shodan": "API key from shodan.io – found under 'Account' in your Shodan profile. Used locally only.",
+                "key-censys": "Censys API secret in 'ID:secret' format – found under 'API' on censys.io.",
+                "key-sectrails": "API key from SecurityTrails – enables subdomain lookups.",
+                "key-fofa": "FOFA credentials in 'email|API key' format from your FOFA account.",
+                "key-zoomeye": "API key from ZoomEye – enables their device and service search.",
+                "key-leakix": "API key from LeakIX – required for extended leak searches.",
+                "key-virustotal": "API key from VirusTotal – used for domain reputation lookups.",
+                "api-provider-select": "Chooses which API runs when you press 'Execute Live API Search'.",
+                "btn-run-api": "Runs the generated dork against the selected API and shows the results live.",
+                "api-filter-input": "Filter the live results: type a word or a valid regex.",
+                "chart": "Doughnut chart of the result count from the latest API run.",
+                "tool-input": "Paste raw text, a URL, Base64 or a JWT here – the tools on the right analyse the content.",
+                "tool-output": "The result of the selected tool appears here – read-only, but selectable and copyable.",
+                "tool-tempmail": "Opens 10minutemail.com in a new tab – a temporary inbox that expires after 10 minutes. No app data is sent with it.",
+                "tool-urlEncode": "Encodes the text so it can be used safely in a URL (spaces become %20 etc.).",
+                "tool-urlDecode": "Turns URL-encoded text back into readable form.",
+                "tool-base64Encode": "Encodes the text as Base64 – supports æøå and other Unicode characters too.",
+                "tool-base64Decode": "Decodes Base64 back into plain text.",
+                "tool-jwt": "Shows the header and payload of a JWT (xxx.yyy.zzz) as readable JSON – does not verify the signature.",
+                "tool-ips": "Finds all unique IPv4 addresses in the input and lists them.",
+                "tool-emails": "Finds all unique email addresses in the input and lists them.",
+                "tool-subs": "Finds all unique domains and subdomains in the input and lists them.",
+                "tool-urls": "Finds all unique http/https URLs in the input.",
+                "tool-ipv6": "Finds unique IPv6 addresses and filters out MAC addresses and clock times.",
+                "tool-cidrs": "Finds all unique CIDR network ranges (e.g. 192.168.1.0/24) in the input.",
+                "tool-mac": "Finds all unique MAC addresses (colon or hyphen notation) in the input.",
+                "tool-hashes": "Finds unique hash values: MD5 (32), SHA-1 (40), SHA-256 (64) and SHA-512 (128) hex chars.",
+                "tool-jwts": "Finds full JWT tokens (eyJ...) in the input – use the JWT Decoder to read them.",
+                "tool-keys": "Finds known API key formats: AWS (AKIA/ASIA), Google (AIza), Slack (xox), GitHub (ghp), Stripe etc.",
+                "tool-uuids": "Finds all unique UUIDs/GUIDs (8-4-4-4-12 format) in the input.",
+                "tool-b64": "Finds Base64 string candidates (min. 24 chars) – use Base64 Decode to decode them.",
+                "tool-paths": "Finds file paths: Unix (/...), Windows (C:\\...) and home paths (~/...).",
+                "tool-phones": "Finds phone numbers (8-digit Danish format or with country code) and skips dates.",
+                "tool-dates": "Finds dates in YYYY-MM-DD, DD/MM/YYYY, DD.MM.YYYY and YYYY/MM/DD formats.",
+                "tool-iban": "Finds all unique IBAN numbers (country code + check digits + account number) in the input.",
+                "tool-btc": "Finds Bitcoin addresses (bc1... SegWit as well as legacy 1.../3... formats).",
+                "tool-custom": "Runs your own RegEx from the field above on the input – with global flag and deduplication.",
+                "tool-customregex": "Type your own RegEx here, e.g. \\bVERSION_[0-9]+\\b. Press Enter or the button to run.",
+                "tab-geo-tip": "Geolocate IPs and domains, shared map, batch lookups, reverse DNS and CIDR calculator.",
+                "gt-tip-lookup": "Looks up IP or domain via a chain of free services (ip-api.com, ipwho.is, freeipapi.com, ipapi.co) with automatic fallback – even if one is blocked.",
+                "gt-tip-myip": "Finds your own public IP's approximate location and puts it on the map.",
+                "gt-tip-clear": "Removes all markers and stored results – the map starts fresh.",
+                "gt-tip-batch": "Looks up all IPs/domains in parallel, shows a result list and pins them all on the map at once.",
+                "gt-tip-export": "Exports all stored results (also from batch) as CSV for spreadsheets or JSON for further processing.",
+                "gt-tip-revdns": "Finds the hostname (PTR record) behind an IP address via Google DNS – useful for OSINT and log analysis.",
+                "gt-tip-cidr": "Calculates network address, subnet mask, host range and usable host count for a CIDR network – locally, no lookups.",
+                "gt-tip-dist": "Calculates the great-circle distance between two coordinates in km, miles and nautical miles.",
+                "gt-tip-net": "Geolocation and the map require internet access: lookups go through ipwho.is and dns.google, and map tiles come from OpenStreetMap. Run the HTML file locally in your browser – without network access (e.g. in a sandbox or offline preview) the map won't show, but the CIDR calculator and distance tool still work.",
+                "eng-google": "The world's largest search engine – supports all dork operators best.",
+                "eng-bing": "Microsoft's search engine – understands most dork operators.",
+                "eng-duckduckgo": "Privacy-friendly search engine without tracking – supports basic operators.",
+                "eng-yandex": "Russian search engine – often strong for files and Eastern European results.",
+                "eng-shodan": "Search engine for internet-connected devices – site: is auto-converted to hostname:.",
+                "eng-censys": "Searches devices and certificates across the internet – site: becomes services.dns.domain:.",
+                "eng-github": "Searches public source code on GitHub – good for leaked secrets in code.",
+                "eng-wayback": "The internet's archive – shows historical versions and deleted pages.",
+                "eng-crtsh": "Free certificate transparency log – shows all SSL certificates and subdomains for a domain.",
+                "eng-bgphe": "BGP.he.net (Hurricane Electric) - IP, ASN and route lookups. IP address or domain as query.",
+                "eng-fofa": "Chinese asset search engine – the query is sent Base64-encoded (qbase64).",
+                "eng-zoomeye": "Chinese device and service search engine, similar to Shodan.",
+                "eng-leakix": "Search engine for leaked services, configurations and vulnerabilities.",
+                "eng-mailru": "Russian search engine – a Yandex alternative for Russian-language results.",
+                "eng-rambler": "Russian search engine and portal – another view of the Russian web.",
+                "eng-baidu": "China's largest search engine – strong for Chinese-language results.",
+                "eng-sogou": "Chinese search engine owned by Tencent – also indexes WeChat content.",
+                "eng-so360": "Search engine from 360/Qihoo – a major alternative Chinese source.",
+                "eng-shenma": "Mobile search engine from Alibaba/UCWeb – accessible via the mobile web only.",
+                "eng-netlas": "Internet inventory database with DNS, WHOIS and response data.",
+                "eng-onyphe": "Searches exposed devices and data from automated internet scans.",
+                "eng-criminalip": "Threat intelligence for IP addresses, ports and exposed devices.",
+                "eng-greynoise": "GreyNoise - IP lookup: classifies scan traffic and shows if the IP has been seen in internet scans. IP as query.",
+                "eng-urlscan": "Scans and archives URLs – renders the page in a secure sandbox.",
+                "eng-intelx": "Search engine for open data and leaks – pastes, documents and more.",
+                "eng-fullhunt": "Search engine for attack surface and internet-exposed devices.",
+                "eng-publicwww": "Searches the source code of millions of websites – find scripts and snippets.",
+                "eng-grepapp": "Searches public source code across millions of repositories.",
+                "eng-dnsdumpster": "DNS mapping and subdomain overview – requires manual entry on the site.",
+                "eng-wigle": "Maps wireless (Wi-Fi) networks globally from user-submitted data.",
+                "eng-hunter": "Finds public email addresses and mail servers (MX) for a domain.",
+                "eng-flightradar24": "Live flight tracking: search an aircraft registration (e.g. G-EUUU) for fleet data, ownership history and the live position.",
+                "eng-adsbexchange": "Unfiltered ADS-B tracking: military, private and police aircraft included. Search by registration and jump straight to the live map.",
+                "eng-flightaware": "Live flight tracking: search by callsign (e.g. BAW117) or registration for route, status and flight history.",
+                "eng-planespotters": "Aircraft database by registration: type, ownership history and photos — useful for identifying a plane from a picture.",
+                "eng-jetphotos": "Photo search by registration: see the aircraft in earlier spotting photos and verify its look or livery.",
+                "eng-marinetraffic": "Global AIS vessel tracking. The site opens — search by ship name, IMO or MMSI in their own search box.",
+                "eng-vesselfinder": "AIS vessel search: type a ship name, IMO or MMSI and see the live position, route and vessel details.",
+                "eng-fleetmon": "Vessel database with 500,000+ ships: details, AIS positions and port calls. Search on the page.",
+                "eng-otx": "Threat intel platform with community pulses: search an IP, domain or hash to see related campaigns, malware and reports.",
+                "eng-abuseipdb": "IP reputation: reported malicious activity, categories and confidence score for an IP address.",
+                "eng-maltiverse": "Search across threat sources: files, URLs, IPs and domains with threat classifications and history.",
+                "eng-tornodes": "Full list of TOR exit nodes (IP, router name and contact) — use the browser find function on the page.",
+                "eng-builtwith": "Technology profile of a website: CMS, frameworks, analytics, hosting and trackers – with history of what the site used before.",
+                "eng-wappalyzer": "Looks up the technology a website is built with: CMS, frameworks, e-commerce platforms and JavaScript libraries.",
+                "eng-netcraft": "Netcraft site report: hosting, network, SSL, security mechanisms and page history for a domain.",
+                "eng-ghunt": "GHunt is a command-line tool that finds Google account information from an email – requires your own setup with cookies. The button opens the project page; the query is not used.",
+                "eng-insecam": "Gallery of publicly accessible cameras: pick newest, rating, timezone or camera type on the page. The query is not used.",
+                "eng-bluesky": "Bluesky search across public posts and profiles.",
+                "eng-mastodon": "Mastodon search on mastodon.social (public posts).",
+                "eng-virustotal": "VirusTotal: domain, IP or hash – files, relations and detections.",
+                "eng-opensanctions": "OpenSanctions: sanctioned people, companies and PEP lists.",
+                "eng-opencorporates": "OpenCorporates: company registries across countries.",
+                "eng-offshoreleaks": "ICIJ Offshore Leaks: leaked offshore structures and ownership.",
+                "eng-courtlistener": "CourtListener: court opinions and filings (US).",
+                "eng-edgar": "SEC EDGAR: public company filings (10-K/10-Q etc.).",
+                "eng-copernicus": "Copernicus Browser: Sentinel satellite imagery – opens the service; the dork is not used.",
+                "eng-firms": "NASA FIRMS: active fire and heat points – opens the map; the dork is not used.",
+                "eng-overpass": "Overpass Turbo: OpenStreetMap queries – opens the tool; the dork is not used.",
+                "top-lock": "Lock the app: encrypts case data, sessions and history in the browser. The password cannot be recovered.",
+                "vp-tip-title": "Visualping monitors website changes. An API key is required. Direct calls from a local file are blocked by CORS - use your own CORS proxy under API & Proxy that forwards the Authorization header.",
+            "vp-tip-key": "Create the key in Visualping under Settings > Developer. Choose Workspace scope and Read access for lookups, Write if you want to create monitors. The key is shown once and is saved encrypted in the key file. Enter it here or in the Visualping card under Network and Domain - the fields stay in sync.",
+            "vp-tip-workspace": "Workspace ID from Visualping. Only needed for business accounts or when the key is limited to one workspace.",
+            "vp-tip-input": "Used differently per action: a domain or text filters monitors, a number is a job ID for history, and an http(s) URL becomes a new monitor.",
+            "vp-tip-test": "Checks the token with /describe-user and shows the user and workspaces. Requires only Read access.",
+            "vp-tip-list": "Fetches up to 50 monitors. Type a domain or text in the field to filter. Requires Read access.",
+            "vp-tip-history": "Shows the latest changes for a job. Enter the job ID (number) in the field. Requires Read access.",
+            "vp-tip-create": "Creates a new monitor for the URL in the field with daily checks (1440 min.). Requires Write access and a CORS proxy that sends the Authorization header.",
+            "keys-persist-tip": "WARNING: Saves API keys, proxy and custom APIs in plain text in the browser's localStorage. Anyone with access to this browser profile – or scripts on the page – can read them. Only use on a private, trusted machine. For safe storage use the encrypted key file instead. Click again to turn off."
+            };
+
+            const TIP_TARGETS = [
+                ['[data-key="tab-gen"]', 'tab-gen'],
+                ['[data-key="tab-api"]', 'tab-api'],
+                ['[data-key="tab-dash"]', 'tab-dash'],
+                ['[data-key="tab-tools"]', 'tab-tools'],
+                ['[data-key="tab-bc-net"]', 'tab-bc-net'],
+                ['[data-key="tab-bc-img"]', 'tab-bc-img'],
+                ['[data-key="tab-bc-id"]', 'tab-bc-id'],
+                ['[data-er-i18n="tab"]', 'tab-er-map'],
+                ['[data-case-tab]', 'tab-case'],
+                ['[data-key="tab-ai"]', 'tab-ai'],
+                ['#tab-user-li', 'tab-user'],
+                ['.warn-tri[data-warn="face"]', 'warn-face'],
+                ['.warn-tri[data-warn="tracking"]', 'warn-tracking'],
+                ['#topbar-logo-slot', 'top-logo'],
+                ['#od-case-send-last', 'top-case-send'],
+                ['#od-snap-btn', 'top-snap'],
+                ['#od-memo-btn', 'top-memo'],
+                ['#od-lock-btn', 'top-lock'],
+                ['#od-pal-open-btn', 'top-pal'],
+                ['#om-open-btn', 'top-about'],
+                /* #od-foldall-btn har sin egen åbn/luk-tekst og styres af odFoldAllSync() */
+                ['#lang-tip-wrap', 'lang'],
+                ['#dork-quick', 'quick'],
+                ['span[data-key="mode-single"]', 'mode-single'],
+                ['span[data-key="mode-batch"]', 'mode-batch'],
+                ['#od-mode-btn', 'mode-btn-tip'],
+                ['#dork-site', 'dork-site'],
+                ['#dork-batch-sites', 'dork-batch-sites'],
+                ['#dork-exclude-site', 'dork-exclude-site'],
+                ['#dork-exclude-inurl', 'dork-exclude-inurl'],
+                ['#preset-additive', 'preset-additive'],
+                ['#dork-preset-category', 'dork-preset-category'],
+                ['button[onclick="insertLogicalOp(\'AND\')"]', 'op-and'],
+                ['button[onclick="insertLogicalOp(\'OR\')"]', 'op-or'],
+                ['button[onclick="insertLogicalOp(\'-\')"]', 'op-not'],
+                ['button[onclick="insertLogicalOp(\'*\')"]', 'op-wildcard'],
+                ['button[onclick="insertLogicalOp(\'AROUND(3)\')"]', 'op-around'],
+                ['button[onclick="insertLogicalOp(\'( )\')"]', 'op-group'],
+                ['#dork-filetype', 'dork-filetype'],
+                ['#dork-inurl', 'dork-inurl'],
+                ['button[onclick^="insertInurlPattern"]', 'btn-inurl-pattern'],
+                ['#dork-intitle', 'dork-intitle'],
+                ['#dork-intext', 'dork-intext'],
+                ['#dork-keywords', 'dork-keywords'],
+                ['#dork-inanchor', 'dork-inanchor'],
+                ['#dork-allintitle', 'dork-allintitle'],
+                ['#dork-allinurl', 'dork-allinurl'],
+                ['#dork-allintext', 'dork-allintext'],
+                ['#dork-numrange', 'dork-numrange'],
+                ['#dork-after', 'dork-after'],
+                ['#dork-before', 'dork-before'],
+                ['#dork-output', 'dork-output'],
+                ['#dork-health', 'dork-health'],
+                ['button[onclick="copyDork()"]', 'btn-copy'],
+                ['button[onclick="copyCurl()"]', 'btn-curl'],
+                ['button[onclick="delDorkLink()"]', 'btn-share'],
+            ['.od-pin-btn', 'user-pin-tip'],
+                ['button[onclick="exportToFile(\'txt\')"]', 'btn-export-txt'],
+                ['button[onclick="exportToFile(\'json\')"]', 'btn-export-json'],
+                ['button#od-sandbox-toggle', 'sandbox'],
+                ['#od-quick-status', 'qs-chips'],
+                ['button[onclick="exportToFile(\'txt\')"]', 'btn-export-txt'],
+                ['button[onclick="exportToFile(\'json\')"]', 'btn-export-json'],
+                ['button[onclick="resetForm()"]', 'btn-reset'],
+                ['#dork-history', 'dork-history'],
+                ['button[onclick="clearHistory()"]', 'btn-clear-history'],
+                ['label[data-key="lbl-search-engines"]', 'lbl-engines'],
+                ['button[onclick="selectAllEngines()"]', 'btn-engine-all'],
+                ['button[onclick="clearEngineSelection()"]', 'btn-engine-clear'],
+                ['button[onclick="searchSelectedEngines()"]', 'btn-engine-search'],
+                ['#od-keys-persist-btn', 'keys-persist-tip'],
+                ['#api-proxy-url', 'api-proxy'],
+                ['#api-key-github', 'key-github'],
+                ['#api-key-shodan', 'key-shodan'],
+                ['#api-key-censys', 'key-censys'],
+                ['#api-key-securitytrails', 'key-sectrails'],
+                ['#api-key-fofa', 'key-fofa'],
+                ['#api-key-zoomeye', 'key-zoomeye'],
+                ['#api-key-leakix', 'key-leakix'],
+                ['#api-key-virustotal', 'key-virustotal'],
+                ['#api-provider-select', 'api-provider-select'],
+                ['button[onclick="runAdvancedApiSearch()"]', 'btn-run-api'],
+                ['#od-vp-card h3', 'vp-tip-title'],
+                ['#api-key-visualping', 'vp-tip-key'],
+                ['#od-vp-key-mirror', 'vp-tip-key'],
+                ['#api-visualping-workspace', 'vp-tip-workspace'],
+                ['#od-vp-input', 'vp-tip-input'],
+                ['button[onclick="odVpRun(\'describe\')"]', 'vp-tip-test'],
+                ['button[onclick="odVpRun(\'list\')"]', 'vp-tip-list'],
+                ['button[onclick="odVpRun(\'history\')"]', 'vp-tip-history'],
+                ['button[onclick="odVpRun(\'create\')"]', 'vp-tip-create'],
+                ['#api-filter-input', 'api-filter-input'],
+                ['.chart-wrapper', 'chart'],
+                ['#tool-input', 'tool-input'],
+                ['#tool-output', 'tool-output'],
+                ['#od-tempmail-btn', 'tool-tempmail'],
+                ['button[onclick="runTool(\'urlEncode\')"]', 'tool-urlEncode'],
+                ['button[onclick="runTool(\'urlDecode\')"]', 'tool-urlDecode'],
+                ['button[onclick="runTool(\'base64Encode\')"]', 'tool-base64Encode'],
+                ['button[onclick="runTool(\'base64Decode\')"]', 'tool-base64Decode'],
+                ['button[onclick="runTool(\'defang\')"]', 'tool-defang'],
+                ['button[onclick="runTool(\'refang\')"]', 'tool-refang'],
+                ['button[onclick="runTool(\'sortLines\')"]', 'tool-sortLines'],
+                ['button[onclick="runTool(\'dedupeLines\')"]', 'tool-dedupeLines'],
+                ['button[onclick="runTool(\'stats\')"]', 'tool-stats'],
+                ['button[onclick="runTool(\'jwtDecode\')"]', 'tool-jwtDecode'],
+                ['button[onclick="runTool(\'hexEncode\')"]', 'tool-hexEncode'],
+                ['button[onclick="runTool(\'hexDecode\')"]', 'tool-hexDecode'],
+                ['button[onclick="runTool(\'htmlEncode\')"]', 'tool-htmlEncode'],
+                ['button[onclick="runTool(\'htmlDecode\')"]', 'tool-htmlDecode'],
+                ['button[onclick="runTool(\'rot13\')"]', 'tool-rot13'],
+                ['button[onclick="runTool(\'punycode\')"]', 'tool-punycode'],
+                ['button[onclick="runTool(\'extractIPs\')"]', 'tool-extractIPs'],
+                ['button[onclick="runTool(\'extractEmails\')"]', 'tool-extractEmails'],
+                ['button[onclick="runTool(\'extractSubdomains\')"]', 'tool-extractSubdomains'],
+                ['button[onclick="runTool(\'extractURLs\')"]', 'tool-extractURLs'],
+                ['button[onclick="runTool(\'extractIPv6\')"]', 'tool-extractIPv6'],
+                ['button[onclick="runTool(\'extractCIDRs\')"]', 'tool-extractCIDRs'],
+                ['button[onclick="runTool(\'extractMACs\')"]', 'tool-extractMACs'],
+                ['button[onclick="runTool(\'extractHashes\')"]', 'tool-extractHashes'],
+                ['button[onclick="runTool(\'extractJWTs\')"]', 'tool-extractJWTs'],
+                ['button[onclick="runTool(\'extractAPIKeys\')"]', 'tool-extractAPIKeys'],
+                ['button[onclick="runTool(\'extractUUIDs\')"]', 'tool-extractUUIDs'],
+                ['button[onclick="runTool(\'extractBase64\')"]', 'tool-extractBase64'],
+                ['button[onclick="runTool(\'extractPaths\')"]', 'tool-extractPaths'],
+                ['button[onclick="runTool(\'extractPhones\')"]', 'tool-extractPhones'],
+                ['button[onclick="runTool(\'extractDates\')"]', 'tool-extractDates'],
+                ['button[onclick="runTool(\'extractIBANs\')"]', 'tool-extractIBANs'],
+                ['button[onclick="runTool(\'extractBitcoin\')"]', 'tool-extractBitcoin'],
+                ['button[onclick="runTool(\'extractOnion\')"]', 'tool-extractOnion'],
+                ['button[onclick="runTool(\'extractETH\')"]', 'tool-extractETH'],
+                ['button[onclick="runTool(\'extractCoords\')"]', 'tool-extractCoords'],
+                ['button[onclick="runTool(\'extractCVE\')"]', 'tool-extractCVE'],
+                ['button[onclick="runTool(\'extractCustom\')"]', 'tool-extractCustom'],
+                ['button[onclick="runTool(\'jwtDecode\')"]', 'tool-jwt'],
+                ['button[onclick="runTool(\'extractIPs\')"]', 'tool-ips'],
+                ['button[onclick="runTool(\'extractEmails\')"]', 'tool-emails'],
+                ['button[onclick="runTool(\'extractSubdomains\')"]', 'tool-subs'],
+                ['button[onclick="runTool(\'extractURLs\')"]', 'tool-urls'],
+                ['button[onclick="runTool(\'extractIPv6\')"]', 'tool-ipv6'],
+                ['button[onclick="runTool(\'extractCIDRs\')"]', 'tool-cidrs'],
+                ['button[onclick="runTool(\'extractMACs\')"]', 'tool-mac'],
+                ['button[onclick="runTool(\'extractHashes\')"]', 'tool-hashes'],
+                ['button[onclick="runTool(\'extractJWTs\')"]', 'tool-jwts'],
+                ['button[onclick="runTool(\'extractAPIKeys\')"]', 'tool-keys'],
+                ['button[onclick="runTool(\'extractUUIDs\')"]', 'tool-uuids'],
+                ['button[onclick="runTool(\'extractBase64\')"]', 'tool-b64'],
+                ['button[onclick="runTool(\'extractPaths\')"]', 'tool-paths'],
+                ['button[onclick="runTool(\'extractPhones\')"]', 'tool-phones'],
+                ['button[onclick="runTool(\'extractDates\')"]', 'tool-dates'],
+                ['button[onclick="runTool(\'extractIBANs\')"]', 'tool-iban'],
+                ['button[onclick="runTool(\'extractBitcoin\')"]', 'tool-btc'],
+                ['button[onclick="runTool(\'extractCustom\')"]', 'tool-custom'],
+                ['#tool-custom-regex', 'tool-customregex'],
+                ['li[onclick^="skiftFane(\'geo-tab\'"]', 'tab-geo-tip'],
+                ['#gt-input', 'gt-tip-lookup'],
+                ['button[onclick="gtLookup()"]', 'gt-tip-lookup'],
+                ['button[onclick="gtMyIp()"]', 'gt-tip-myip'],
+                ['button[onclick="gtClearMap()"]', 'gt-tip-clear'],
+                ['button[onclick="gtBatch()"]', 'gt-tip-batch'],
+                ['button[onclick="gtExport(\'csv\')"]', 'gt-tip-export'],
+                ['button[onclick="gtExport(\'json\')"]', 'gt-tip-export'],
+                ['#gt-revdns', 'gt-tip-revdns'],
+                ['button[onclick="gtRevDns()"]', 'gt-tip-revdns'],
+                ['#gt-cidr', 'gt-tip-cidr'],
+                ['button[onclick="gtCidr()"]', 'gt-tip-cidr'],
+                ['button[onclick="gtDistance()"]', 'gt-tip-dist'],
+                ['#gt-map', 'gt-tip-net'],
+                ['p[data-key="gt-net-note"]', 'gt-tip-net']
+            ];
+
+            const ENGINE_TIP_KEYS = {
+                google: 'eng-google', bing: 'eng-bing', duckduckgo: 'eng-duckduckgo', yandex: 'eng-yandex',
+                shodan: 'eng-shodan', censys: 'eng-censys', github: 'eng-github', wayback: 'eng-wayback',
+                crtsh: 'eng-crtsh', bgphe: 'eng-bgphe', fofa: 'eng-fofa', zoomeye: 'eng-zoomeye',
+                leakix: 'eng-leakix', mailru: 'eng-mailru', rambler: 'eng-rambler', baidu: 'eng-baidu',
+                sogou: 'eng-sogou', so360: 'eng-so360', shenma: 'eng-shenma', netlas: 'eng-netlas',
+                onyphe: 'eng-onyphe', criminalip: 'eng-criminalip', greynoise: 'eng-greynoise',
+                urlscan: 'eng-urlscan', intelx: 'eng-intelx', fullhunt: 'eng-fullhunt',
+                publicwww: 'eng-publicwww', grepapp: 'eng-grepapp', dnsdumpster: 'eng-dnsdumpster',
+                wigle: 'eng-wigle', hunter: 'eng-hunter',
+                startpage: 'eng-startpage', archivetoday: 'eng-archivetoday', hibp: 'eng-hibp', leakcheck: 'eng-leakcheck', xsearch: 'eng-xsearch', quake: 'eng-quake', sourcegraph: 'eng-sourcegraph', viewdns: 'eng-viewdns', socialsearcher: 'eng-socialsearcher', truecaller: 'eng-truecaller', marginalia: 'eng-marginalia', gdelt: 'eng-gdelt', arxiv: 'eng-arxiv', semanticscholar: 'eng-semanticscholar', openalex: 'eng-openalex', pubmed: 'eng-pubmed', tumblr: 'eng-tumblr', flickr: 'eng-flickr', vimeo: 'eng-vimeo', substack: 'eng-substack', medium: 'eng-medium', quora: 'eng-quora', hackernews: 'eng-hackernews', companieshouse: 'eng-companieshouse', gleif: 'eng-gleif', opensecrets: 'eng-opensecrets', snusbase: 'eng-snusbase', hybridanalysis: 'eng-hybridanalysis', anyrun: 'eng-anyrun', mxtoolbox: 'eng-mxtoolbox', commoncrawl: 'eng-commoncrawl', etherscan: 'eng-etherscan', equasis: 'eng-equasis', kagi: 'eng-kagi', youcom: 'eng-youcom', swisscows: 'eng-swisscows', torch: 'eng-torch',
+                mojeek: 'eng-mojeek', brave: 'eng-brave', ecosia: 'eng-ecosia', qwant: 'eng-qwant', metager: 'eng-metager', searxng: 'eng-searxng', ask: 'eng-ask', yahoo: 'eng-yahoo', yahoojp: 'eng-yahoojp', seznam: 'eng-seznam', naver: 'eng-naver', gitlab: 'eng-gitlab', searchcode: 'eng-searchcode',
+                ripestat: 'eng-ripestat', ipinfo: 'eng-ipinfo', securitytrails: 'eng-securitytrails',
+tineye: 'eng-tineye', googlelens: 'eng-googlelens', yandeximg: 'eng-yandeximg', bingvisual: 'eng-bingvisual', baiduimg: 'eng-baiduimg', imgops: 'eng-imgops', karmadecay: 'eng-karmadecay', pimeyes: 'eng-pimeyes',
+tgstat: 'eng-tgstat', reddit: 'eng-reddit', pulsedive: 'eng-pulsedive',
+facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
+                telegramdirectory: 'eng-telegramdirectory',
+                telemetr: 'eng-telemetr',
+                vk: 'eng-vk',
+                wikipedia: 'eng-wikipedia',
+                wikidata: 'eng-wikidata',
+                unpaywall: 'eng-unpaywall',
+                urlhaus: 'eng-urlhaus',
+                threatfox: 'eng-threatfox',
+                malwarebazaar: 'eng-malwarebazaar',
+                nominatim: 'eng-nominatim',
+                pinterest: 'eng-pinterest',
+                whatsmyname: 'eng-whatsmyname',
+                exploitdb: 'eng-exploitdb',
+                ghwbuckets: 'eng-ghwbuckets',
+                perplexity: 'eng-perplexity', deepseek: 'eng-deepseek',
+                epieos: 'eng-epieos',
+                usersearch: 'eng-usersearch', ahmia: 'eng-ahmia', ahmiaonion: 'eng-ahmiaonion', onionsearchengine: 'eng-onionsearchengine', hiddenwiki: 'eng-hiddenwiki', torproject: 'eng-torproject', xuser: 'eng-xuser', instagram: 'eng-instagram', facebook: 'eng-facebook', linkedin: 'eng-linkedin', reddituser: 'eng-reddituser', githubuser: 'eng-githubuser', tiktok: 'eng-tiktok', twitch: 'eng-twitch', telegram: 'eng-telegram', steam: 'eng-steam', youtubeuser: 'eng-youtubeuser', soundcloud: 'eng-soundcloud', xtweets: 'eng-xtweets', xmedia: 'eng-xmedia', igtagged: 'eng-igtagged', fbposts: 'eng-fbposts', liposts: 'eng-liposts', redditposts: 'eng-redditposts', redditcomments: 'eng-redditcomments', ghrepos: 'eng-ghrepos', ghgists: 'eng-ghgists', ytvideos: 'eng-ytvideos', twitchvideos: 'eng-twitchvideos', tgchannel: 'eng-tgchannel', sctracks: 'eng-sctracks',
+                flightradar24: 'eng-flightradar24',
+                adsbexchange: 'eng-adsbexchange',
+                flightaware: 'eng-flightaware',
+                planespotters: 'eng-planespotters',
+                jetphotos: 'eng-jetphotos',
+                marinetraffic: 'eng-marinetraffic',
+                vesselfinder: 'eng-vesselfinder',
+                fleetmon: 'eng-fleetmon',
+                otx: 'eng-otx',
+                abuseipdb: 'eng-abuseipdb',
+                maltiverse: 'eng-maltiverse',
+                tornodes: 'eng-tornodes',
+                builtwith: 'eng-builtwith',
+                wappalyzer: 'eng-wappalyzer',
+                netcraft: 'eng-netcraft',
+                ghunt: 'eng-ghunt',
+                insecam: 'eng-insecam',
+                bluesky: 'eng-bluesky', mastodon: 'eng-mastodon', virustotal: 'eng-virustotal',
+                opensanctions: 'eng-opensanctions', opencorporates: 'eng-opencorporates',
+                offshoreleaks: 'eng-offshoreleaks', courtlistener: 'eng-courtlistener', edgar: 'eng-edgar',
+                copernicus: 'eng-copernicus', firms: 'eng-firms', overpass: 'eng-overpass'
+            };
+
+            const LANG_INDEX = { da: 0, en: 1, de: 2, es: 3, zh: 4, ru: 5 };
+            /* v9.468: tastaturgenveje vises sammen med fanebeskrivelsen i den fælles tooltip-stil */
+            /* v9.611: keep in sync with OD_TABS in 02-odPalStopPulse.js */
+            const TAB_SHORTCUTS = {
+                'tab-gen': 'Alt+1', 'tab-geo-tip': 'Alt+2', 'tab-bc-net': 'Alt+3', 'tab-bc-img': 'Alt+4',
+                'tab-bc-id': 'Alt+5', 'tab-api': 'Alt+6', 'tab-tools': 'Alt+7', 'tab-er-map': 'Alt+8',
+                'tab-dash': 'Alt+9', 'tab-case': 'Alt+10', 'tab-ai': 'Alt+11', 'tab-user': 'Alt+12'
+            };
+
+            function applyTooltips(lang) {
+                const idx = 0; /* English only */
+                TIP_TARGETS.forEach(([sel, key]) => {
+                    const tip = TIPS[key];
+                    if (!tip) return;
+                    const tipText = (typeof tip === 'string' ? tip : String(tip[idx] || '')) + (TAB_SHORTCUTS[key] ? '  ·  ' + TAB_SHORTCUTS[key] : '');
+                    document.querySelectorAll(sel).forEach(el => {
+                        if (el.classList && el.classList.contains('od-kbdchip')) {
+                            /* v9.283: ::after er reserveret til Ctrl+Enter-chippen - tooltip laegges paa et tipzone-span, saa chippen bliver i flowet ved hover */
+                            var z9 = el.querySelector('.od-tipzone');
+                            if (!z9) { z9 = document.createElement('span'); z9.className = 'od-tipzone'; el.appendChild(z9); }
+                            if (z9.getAttribute('data-tip') !== tipText) z9.setAttribute('data-tip', tipText);
+                            el.classList.remove('has-tip');
+                            el.removeAttribute('data-tip');
+                            return;
+                        }
+                        if (el.getAttribute('data-tip') !== tipText) el.setAttribute('data-tip', tipText); /* v9.139: kun re-saet ved aendring - stopper mutato-lus */
+                        el.classList.add('has-tip');
+                    });
+                });
+                Object.entries(ENGINE_TIP_KEYS).forEach(([engine, key]) => {
+                    const tip = TIPS[key];
+                    if (!tip) return;
+                    document.querySelectorAll('[data-engine="' + engine + '"]').forEach(el => {
+                        const _tt = (typeof tip === 'string' ? tip : String(tip[idx] || '')); if (el.getAttribute('data-tip') !== _tt) el.setAttribute('data-tip', _tt); /* v9.139: kun re-saet ved aendring - stopper mutato-lus */
+                        el.classList.add('has-tip');
+                    });
+                });
+            }
+
+            /* Kør ved start og hver gang sproget skiftes */
+            document.addEventListener('DOMContentLoaded', () => {
+                applyTooltips(odLsGet('dork_engine_lang') || 'en');
+            });
+            /* v9.374: vend motor-tooltip nedad, når knappen er tæt på den gennemsigtige sticky-header */
+            document.addEventListener('mouseover', function (e) {
+                var t = e.target;
+                var b = t && t.closest ? t.closest('.engine-btn.has-tip[data-tip]') : null;
+                if (!b) return;
+                var tb = document.querySelector('.topbar');
+                var h = tb && tb.getBoundingClientRect ? tb.getBoundingClientRect().bottom : 145;
+                b.classList.toggle('od-tip-down', b.getBoundingClientRect().top < h + 20);
+            }, true);
+            /* v9.91: bruger-fanen genindstter pin-knapper EFTER dette tidspunkt – giv adgang til tooltip-funktionen */
+            window.odApplyTooltips = applyTooltips;
+            /* Enkel søgning: skriver den frie tekst ind i søgeords-feltet, så al eksisterende logik virker */
+            window.applyQuickSearch = function (value) {
+                const kw = document.getElementById('dork-keywords');
+                if (kw) {
+                    kw.value = value;
+                    updateDork();
+                }
+            };
+            /* Enter i enkel søgning: eksekverer søgningen med de valgte søgemaskiner – eller Google som standard */
+            window.handleQuickSearchKey = function (event) {
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+                const output = document.getElementById('dork-output');
+                const currentLang = document.getElementById('languageSelect').value;
+                const dict = translations[currentLang] || translations['en'];
+                const text = output ? output.textContent : '';
+                if (!text || !output.hasAttribute('data-active')) {
+                    odToast(dict['msg-gen-first'] || 'Generer venligst forespørgsler først.', 'warn');
+                    return;
+                }
+                if (typeof selectedSearchEngines !== 'undefined' && selectedSearchEngines.size > 0) {
+                    searchSelectedEngines();
+                } else {
+                    /* Standard-søgemaskine: Google – registreres også i Live Dashboard */
+                    engineUsage['google'] = (engineUsage['google'] || 0) + 1;
+                    updateDashboardChart('Google', 1);
+                    searchEngine('google');
+                }
+            };
+            const _origSkiftSprog = window.skiftSprog;
+            window.skiftSprog = function (lang) {
+                _origSkiftSprog(lang);
+                applyTooltips(lang);
+                if (typeof odRenderChangelog === 'function') odRenderChangelog();
+                if (typeof window.odUpdRetranslate === 'function') window.odUpdRetranslate();
+                if (typeof window.renderDashboard === 'function') window.renderDashboard();
+            };
+            applyTooltips(odLsGet('dork_engine_lang') || 'en');
+            if (typeof odRenderChangelog === 'function') odRenderChangelog();
+        })();
+ 
