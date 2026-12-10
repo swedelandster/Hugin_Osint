@@ -140,7 +140,8 @@
   "open": "<style id=\"od-img-fix\">",
   "close": "</style>",
   "files": [
-   "styles/07-od-img-fix.css"
+   "styles/07-od-img-fix.css",
+   "styles/12-od-shot.css"
   ]
  },
  {
