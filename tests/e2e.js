@@ -766,6 +766,91 @@ const pass = (m) => console.log('ok    ' + m);
     if (!osintOk) fail('new OSINT tools did not render canned results: ' + JSON.stringify(osint).slice(0, 600));
     else pass('new OSINT tools: group reachable, cards visible, canned results rendered');
 
+    /* 5d-1c. Second wave: email headers, DoH, ownership chain, local files and packs. */
+    const wave2 = await page.evaluate(async () => {
+      const toolsTab = document.querySelector('li[data-key="tab-tools"]');
+      if (toolsTab) toolsTab.click();
+      const intel = document.querySelector('#od-tool-nav [data-od-tool-group="intel"]');
+      if (intel) intel.click();
+      const visible = ['od-emlhdr-card', 'od-doh-card', 'od-own-card', 'od-favicon-card'].map((id) => {
+        const el = document.getElementById(id);
+        return { id, ok: !!el && !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' };
+      });
+      const files = document.querySelector('#od-tool-nav [data-od-tool-group="files"]');
+      if (files) files.click();
+      const fileVisible = ['od-pdfmeta-card', 'od-imghash-card', 'od-redact-card', 'od-ocr-card'].map((id) => {
+        const el = document.getElementById(id);
+        return { id, ok: !!el && !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' };
+      });
+      document.getElementById('od-emlhdr-input').value = 'From: Alice <alice@example.com>\nTo: bob@example.org\nSubject: Test\nDate: Tue, 09 Dec 2026 10:00:00 +0000\nMessage-ID: <abc@example.com>\nReturn-Path: <bounce@mailer.example.net>\nAuthentication-Results: mx.example.org; spf=pass; dkim=fail header.d=example.com; dmarc=pass\nReceived: from mail.example.net ([203.0.113.5]) by mx.example.org; Tue, 09 Dec 2026 10:00:05 +0000\nReceived: from localhost (192.0.2.9) by mail.example.net; Tue, 09 Dec 2026 09:59:58 +0000\nDKIM-Signature: v=1; a=rsa-sha256; d=example.com; s=sel1; bh=x; b=y';
+      window.odEmailHeaderAnalyze();
+      const email = document.getElementById('od-emlhdr-out').textContent;
+      const rec = (name, id) => ({ id, attributes: { entity: { legalName: { name }, status: 'ACTIVE', jurisdiction: 'DE', legalAddress: { country: 'DE' } } } });
+      const realFetch = window.odFetch;
+      window.odFetch = async (url) => {
+        let body = {};
+        if (url.indexOf('dns.google') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 1, TTL: 300, data: '93.184.216.34' }] };
+        else if (url.indexOf('cloudflare-dns.com') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 1, TTL: 60, data: '93.184.216.34' }] };
+        else if (url.indexOf('api.gleif.org') >= 0) {
+          if (url.indexOf('/direct-children') >= 0) body = { meta: { pagination: { total: 1 } }, data: [rec('Child GmbH', 'CHILDLEI000000000000')] };
+          else if (url.indexOf('/ultimate-parent-relationship') >= 0 || url.indexOf('/direct-parent-relationship') >= 0) {
+            body = url.indexOf('HWUPKR0MPOU8FGXBT394') >= 0
+              ? { data: { attributes: { relationship: { endNode: { id: 'PARENTLEI00000000000' } } } } }
+              : { data: { attributes: { relationship: {} } } };
+          } else if (url.indexOf('/lei-records/HWUPKR0MPOU8FGXBT394') >= 0) body = { data: rec('Test Group AG', 'HWUPKR0MPOU8FGXBT394') };
+          else if (url.indexOf('/lei-records/PARENTLEI') >= 0) body = { data: rec('Test Holdings SE', 'PARENTLEI00000000000') };
+          else body = { data: [rec('Test Group AG', 'HWUPKR0MPOU8FGXBT394')] };
+        }
+        return { ok: true, status: 200, json: async () => body };
+      };
+      document.getElementById('od-doh-input').value = 'example.com';
+      document.getElementById('od-doh-type').value = 'A';
+      await window.odDohCompare();
+      const doh = document.getElementById('od-doh-out').textContent;
+      document.getElementById('od-own-input').value = 'Test Group AG';
+      await window.odOwnershipChain();
+      const own = document.getElementById('od-own-out').textContent;
+      window.odFetch = realFetch;
+      const pk = document.getElementById('od-curated-pack');
+      pk.value = 'patents'; window.odCuratedPackApply(pk);
+      const pack = {
+        site: document.getElementById('dork-site').value,
+        intext: document.getElementById('dork-intext').value,
+        keyword: document.getElementById('dork-keywords').value
+      };
+      const mk = () => { const c = document.createElement('canvas'); c.width = 300; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#234'; x.fillRect(0, 0, 300, 200); x.fillStyle = '#fff'; x.fillText('secret', 90, 100); return c; };
+      const blob = await new Promise((res) => mk().toBlob(res, 'image/png'));
+      const file = new File([blob], 'r.png', { type: 'image/png' });
+      const dt = new DataTransfer(); dt.items.add(file);
+      const imgInput = document.getElementById('od-imghash-input');
+      imgInput.files = dt.files;
+      await window.odImageHash(imgInput);
+      const hashes = document.getElementById('od-imghash-out').textContent;
+      const pdf = '%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >> endobj\n4 0 obj << /Title (Hugin Title) /Author (Hugin Author) /CreationDate (D:20260101120000Z) >> endobj\ntrailer << /Root 1 0 R /Info 4 0 R >>\n%%EOF\n';
+      const pf = new File([pdf], 'test.pdf', { type: 'application/pdf' });
+      const pdt = new DataTransfer(); pdt.items.add(pf);
+      const pin = document.getElementById('od-pdfmeta-input'); pin.files = pdt.files;
+      await window.odPdfMeta(pin);
+      const pdfOut = document.getElementById('od-pdfmeta-out').textContent;
+      const counts = {
+        cats: document.querySelectorAll('#dork-preset-category optgroup').length,
+        presets: document.querySelectorAll('#dork-preset-category option[value]:not([value=""])').length,
+        badge: document.getElementById('od-preset-count').textContent
+      };
+      return { visible, fileVisible, email, doh, own, pack, hashes, pdfOut, counts };
+    });
+    const wave2Cards = wave2.visible.concat(wave2.fileVisible).every((x) => x.ok);
+    const wave2Ok = wave2Cards
+      && wave2.email.indexOf('SPF: pass') >= 0 && wave2.email.indexOf('DKIM: fail') >= 0 && wave2.email.indexOf('IP 203.0.113.5') >= 0 && wave2.email.indexOf('Return-Path') >= 0
+      && wave2.doh.indexOf('resolvers agree') >= 0 && wave2.doh.indexOf('93.184.216.34') >= 0 && wave2.doh.indexOf('DNSSEC validated') >= 0
+      && wave2.own.indexOf('Test Group AG') >= 0 && wave2.own.indexOf('Test Holdings SE') >= 0 && wave2.own.indexOf('Child GmbH') >= 0
+      && wave2.pack.site === 'patents.google.com' && wave2.pack.intext === 'Assignee'
+      && wave2.hashes.indexOf('dHash:') >= 0 && wave2.hashes.indexOf('pHash:') >= 0 && wave2.hashes.indexOf('SHA-256:') >= 0
+      && wave2.pdfOut.indexOf('Title: Hugin Title') >= 0 && wave2.pdfOut.indexOf('PDF version: 1.4') >= 0 && wave2.pdfOut.indexOf('SHA-256:') >= 0
+      && wave2.counts.cats === 46 && wave2.counts.presets >= 1177 && wave2.counts.badge.indexOf('46') >= 0;
+    if (!wave2Ok) fail('second wave tools failed: ' + JSON.stringify(wave2).slice(0, 900));
+    else pass('second wave tools: email headers, DoH, ownership chain, hashes, PDF and quick packs');
+
     /* 5d-2. OSV package lookup and EPSS enrichment of the CVE card. */
     const osvOk = osint.osv && osint.osv.indexOf('Package: npm:lodash@4.17.20') >= 0 && osint.osv.indexOf('GHSA-test-0001') >= 0
       && osint.osv.indexOf('CVE-2020-0001') >= 0 && osint.osv.indexOf('Fixed: 1.2.3') >= 0
