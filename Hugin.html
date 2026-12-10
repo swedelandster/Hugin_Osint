@@ -23562,6 +23562,14 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
             cols.forEach(function(c){ c.style.minHeight = '0px'; h = Math.max(h, c.scrollHeight); });
             cols.forEach(function(c){ c.style.minHeight = h + 'px'; });
         }
+        /* freeze the current (balanced) grid height for the session, so toggling a card
+           never changes it and nothing below the grid moves */
+        function odToolsFreeze(){
+            var grid = document.getElementById('od-tools-grid');
+            if (!grid || window.innerWidth <= 700) return;
+            odToolsBalance();
+            grid.style.minHeight = Math.max(grid.scrollHeight, grid.getBoundingClientRect().height) + 'px';
+        }
         function odLocalSet(p){
             if (!document.querySelector('#od-local-tabs [data-od-local="' + p + '"]')) p = 'th';
             OD_LOCAL_TOOL = p;
@@ -23580,9 +23588,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
                 try { OD_TOOL_GROUP = odLsGet('od_tools_group') || 'text'; } catch (e) {}
                 try { OD_LOCAL_TOOL = odLsGet('od_local_tool') || 'th'; } catch (e) {}
                 odToolsMasonry(); odToolsSetGroup(OD_TOOL_GROUP); odToolsReflow(); odLocalSet(OD_LOCAL_TOOL);
-                var gridEl = document.getElementById('od-tools-grid');
-                if (gridEl) gridEl.addEventListener('toggle', function(){ odToolsBalance(); }, true);
-                window.addEventListener('resize', function(){ odToolsBalance(); });
+                odToolsFreeze();
                 var nav = document.getElementById('od-tool-nav');
                 if (nav) nav.addEventListener('click', function(e){
                     var b = e.target.closest('[data-od-tool-group]');
