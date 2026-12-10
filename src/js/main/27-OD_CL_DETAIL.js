@@ -26,7 +26,7 @@
                 var bl = bullets.length ? '<ul style="margin:6px 0 0 0;padding-left:18px;font-size:12.5px;color:var(--text-muted);">' + bullets.map(function (b) { return '<li style="margin:2px 0;">' + odClCol(b) + '</li>'; }).join('') + '</ul>' : '';
                 return '<div class="od-cl-item" style="padding:10px 0 10px 14px;border-bottom:1px solid rgba(148,163,184,.18);border-left:3px solid #4ade80;">'
                     + '<b style="color:#4ade80;">' + e.v + '</b> <span style="color:var(--text-muted);font-size:11px;">' + odClCut(e.t) + '</span>'
-                    + '<span class="od-cl-arrow" title="Klik for detaljer" style="float:right;color:var(--text-muted);font-size:14px;padding:1px 10px;margin:-2px -10px;cursor:pointer;user-select:none;">&#9656;</span>'
+                    + '<span class="od-cl-arrow" title="Click for details" style="float:right;color:var(--text-muted);font-size:14px;padding:1px 10px;margin:-2px -10px;cursor:pointer;user-select:none;">&#9656;</span>'
                     + '<div class="od-cl-detail" style="display:none;"><div style="font-size:13px;margin-top:2px;">' + odClCol(e.t) + '</div>' + bl + '</div></div>';
             };
             /* v9.107: listen viser udelukkende de 10 nyeste opdateringer; aeldre versioner samles i arkivet */

@@ -372,7 +372,7 @@ const UPD_I18N = { en: {
                 if (!picked.length) { box.innerHTML = ''; return; }
                 var map = {}; all().forEach(function (it) { map[it.value] = it; });
                 var html = '<span class="od-pf-chip-lbl">' + picked.length + ' valgt</span>';
-                picked.forEach(function (v) { var it = map[v]; if (it) html += '<button type="button" class="od-pf-chip" data-pf-unpick="' + esc(v) + '" title="Fjern">' + esc(it.label) + ' ×</button>'; });
+                picked.forEach(function (v) { var it = map[v]; if (it) html += '<button type="button" class="od-pf-chip" data-pf-unpick="' + esc(v) + '" title="Remove">' + esc(it.label) + ' ×</button>'; });
                 html += '<button type="button" class="od-pf-chip od-pf-apply" data-pf-apply="1">Anvend valgte</button>';
                 box.innerHTML = html;
             }
