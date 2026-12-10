@@ -10181,7 +10181,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
    <div class="od-basic-banner-b" data-key="basic-banner-body">Viser kun kerneflowet: søg, vælg presets/motorer, generér og gem til sag. Skift til Avanceret for alle værktøjer.</div>
  </div>
  <div class="form-group">
- <input type="text" id="dork-quick" data-placeholder-key="ph-quick" placeholder="Søg eller byg din Dork – skriv f.eks. OSINT og tryk Enter (Google som standard)…" oninput="applyQuickSearch(this.value)" onkeydown="handleQuickSearchKey(event)"/>
+ <input type="text" id="dork-quick" data-placeholder-key="ph-quick" placeholder="Search or build your Dork – type e.g. OSINT and press Enter (Google by default)…" oninput="applyQuickSearch(this.value)" onkeydown="handleQuickSearchKey(event)"/>
  <button type="button" id="od-sandbox-toggle" class="od-sandbox-btn" aria-pressed="false" onclick="odSandboxToggle()" title="Sandbox"><span class="od-sbx-ic"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 7.5-7 10-4-2.5-7-5-7-10V6z"/></svg></span><span data-key="sbx-label">Sandbox: vis URL&#39;er og bekr&#230;ft, f&#248;r der åbnes</span><span class="od-sandbox-state" id="od-sandbox-state">Fra</span></button>
  <div class="btn-group od-quick-actions">
  <button class="btn btn-secondary btn-sm od-kbdchip" onclick="copyDork()" data-key="btn-copy" data-kbd="Ctrl+Enter">Kopiér Dork(s)</button>
@@ -10238,7 +10238,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <div class="eng-collapse" id="eng-collapse" hidden>
  <div class="engine-legend" id="engine-legend"><span class="lg-item lg-reset" onclick="resetEngineFilter()" role="button" tabindex="0"><span data-key="cat-all">Alle / nulstil</span></span><span class="lg-item" onclick="filterEnginesByCat('gen', this)"><i class="lg-dot" style="--c:#22d3ee"></i><span data-key="cat-gen">Generel søgning</span></span><span class="lg-item" onclick="filterEnginesByCat('cyber', this)"><i class="lg-dot" style="--c:#a78bfa"></i><span data-key="cat-cyber">Cyberspace & angrebsflade</span></span><span class="lg-item" onclick="filterEnginesByCat('code', this)"><i class="lg-dot" style="--c:#4ade80"></i><span data-key="cat-code">Kode & arkiver</span></span><span class="lg-item" onclick="filterEnginesByCat('osint', this)"><i class="lg-dot" style="--c:#f87171"></i><span data-key="cat-osint">Lækkede data & OSINT</span></span><span class="lg-item" onclick="filterEnginesByCat('dns', this)"><i class="lg-dot" style="--c:#fbbf24"></i><span data-key="cat-dns">DNS, e-mail & netværk</span></span><span class="lg-item" onclick="filterEnginesByCat('reg', this)"><i class="lg-dot" style="--c:#94a3b8"></i><span data-key="cat-reg">Regionale søgere</span></span><span class="lg-item" onclick="filterEnginesByCat('img', this)"><i class="lg-dot" style="--c:#fb7185"></i><span data-key="cat-img">Billeder & reverse image</span></span><span class="lg-item" onclick="filterEnginesByCat('tor', this)"><i class="lg-dot" style="--c:#d946ef"></i><span data-key="cat-tor">Tor & darknet</span></span><span class="lg-item" onclick="filterEnginesByCat('social', this)"><i class="lg-dot" style="--c:#2dd4bf"></i><span data-key="cat-social">Profiler & sociale medier</span></span><span class="lg-item" onclick="filterEnginesByCat('track', this)"><i class="lg-dot" style="--c:#fb923c"></i><span data-key="cat-track">Transport &amp; live tracking</span></span><span class="lg-item" onclick="filterEnginesByCat('threat', this)"><i class="lg-dot" style="--c:#60a5fa"></i><span data-key="cat-threat">Threat Intel &amp; IP-omdømme</span></span><span class="lg-item" onclick="filterEnginesByCat('tech', this)"><i class="lg-dot" style="--c:#38bdf8"></i><span data-key="cat-tech">Web-teknologi &amp; overvågning</span></span></div><div class="lg-hint" data-key="cat-filter-hint">Klik på en kategori for at filtrere – klik igen for at vise alle.</div>
  <div class="eng-search-wrap">
- <input type="text" id="engine-search" data-placeholder-key="ph-engine-search" placeholder="Søg i søgemaskiner (fx google, shodan, cve)…" oninput="odFilterEngineSearch(this.value)" onkeydown="if(event.key==='Escape'){odClearEngineSearch();}"/>
+ <input type="text" id="engine-search" data-placeholder-key="ph-engine-search" placeholder="Search engines (e.g. google, shodan, cve)…" oninput="odFilterEngineSearch(this.value)" onkeydown="if(event.key==='Escape'){odClearEngineSearch();}"/>
  <button type="button" class="eng-search-clear" id="eng-search-clear" onclick="odClearEngineSearch()" hidden>&#10006;</button>
  <span id="eng-search-count" class="eng-search-count"></span>
  </div>
@@ -10546,8 +10546,8 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  </div>
  <div class="od-pf" id="od-preset-finder">
  <div class="od-pf-row">
- <input type="text" id="od-pf-search" autocomplete="off" spellcheck="false" placeholder="Søg i presets…"/>
- <select id="od-pf-risk" aria-label="Risiko"><option value="">Risiko</option><option value="low">Lav</option><option value="medium">Medium</option><option value="high">Høj</option></select>
+ <input type="text" id="od-pf-search" autocomplete="off" spellcheck="false" placeholder="Search presets…"/>
+ <select id="od-pf-risk" aria-label="Risk"><option value="">Risk</option><option value="low">Lav</option><option value="medium">Medium</option><option value="high">Høj</option></select>
  <select id="od-pf-engine" aria-label="Motor"><option value="">Motor</option></select>
  <button type="button" id="od-pf-fav" class="od-pf-toggle" aria-pressed="false" title="Favorites only">★</button>
  <button type="button" id="od-pf-new" class="od-pf-toggle od-pf-text" aria-pressed="false" title="Recently added presets only">NEW</button>
@@ -12035,9 +12035,9 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <h4 data-key="custom-api-title">Egne API'er</h4>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="custom-api-hint">Tilføj din egen API-adresse. Brug {query}, {domain} eller {key} som pladsholder i URL'en – eller tilføj en nøgle med en header. Gemmes i den krypterede nøglefil.</p>
  <div class="od-custom-api-row">
- <input type="text" id="od-custom-api-name" data-placeholder-key="ph-custom-api-name" placeholder="Navn på API" style="flex:1;min-width:160px;"/>
+ <input type="text" id="od-custom-api-name" data-placeholder-key="ph-custom-api-name" placeholder="API name" style="flex:1;min-width:160px;"/>
  <input type="text" id="od-custom-api-url" data-placeholder-key="ph-custom-api-url" placeholder="https://…/?q={query}" style="flex:2;min-width:240px;"/>
- <input type="password" id="od-custom-api-key" data-placeholder-key="ph-custom-api-key" placeholder="API-nøgle (valgfri)" style="flex:1;min-width:160px;"/>
+ <input type="password" id="od-custom-api-key" data-placeholder-key="ph-custom-api-key" placeholder="API key (optional)" style="flex:1;min-width:160px;"/>
  <select id="od-custom-api-auth" style="min-width:150px;">
  <option value="none" data-key="custom-api-auth-none">Ingen header</option>
  <option value="bearer" data-key="custom-api-auth-bearer">Authorization: Bearer</option>
@@ -12160,7 +12160,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <h3 data-key="gs-title">Global søgning</h3>
  <p style="font-size:12.5px;color:var(--text-muted);" data-key="gs-hint">Søger i alle opsætninger, sessioner, dork-historik og netværks-historik.</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
- <input type="text" id="od-gs-q" data-placeholder-key="gs-ph" placeholder="Søg i alt gemt…" style="flex:1;min-width:200px;" onkeydown="if(event.key==='Enter')odGlobalSearch()">
+ <input type="text" id="od-gs-q" data-placeholder-key="gs-ph" placeholder="Search everything saved…" style="flex:1;min-width:200px;" onkeydown="if(event.key==='Enter')odGlobalSearch()">
  <button type="button" class="btn btn-primary btn-sm" onclick="odGlobalSearch()" data-key="gs-btn">Søg</button>
  </div>
  <div id="od-gs-out" style="margin-top:10px;"></div>
@@ -12177,8 +12177,8 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseSletValgt(this)" data-key="case-del-btn">Slet opsætning</button>
  <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseSletAlt(this)" data-key="case-del-all" title="Deletes ALL saved setups - run the self-test to see the list first">Slet alle</button>
  <span style="flex:1;"></span>
- <input type="text" id="od-case-name" class="od-case-input" autocomplete="off" data-placeholder-key="ph-case-name" placeholder="Opsætnings-navn…" style="font-size:12px;padding:4px 8px;width:150px;background:#fff;color:#0f172a;border:1px solid #94a3b8;border-radius:6px;"/>
- <input type="text" id="od-case-target" class="od-case-input" autocomplete="off" data-placeholder-key="ph-case-target" placeholder="Mål: domæne/person/brugernavn…" style="font-size:12px;padding:4px 8px;flex:1;min-width:180px;background:#fff;color:#0f172a;border:1px solid #94a3b8;border-radius:6px;"/>
+ <input type="text" id="od-case-name" class="od-case-input" autocomplete="off" data-placeholder-key="ph-case-name" placeholder="Setup name…" style="font-size:12px;padding:4px 8px;width:150px;background:#fff;color:#0f172a;border:1px solid #94a3b8;border-radius:6px;"/>
+ <input type="text" id="od-case-target" class="od-case-input" autocomplete="off" data-placeholder-key="ph-case-target" placeholder="Target: domain/person/username…" style="font-size:12px;padding:4px 8px;flex:1;min-width:180px;background:#fff;color:#0f172a;border:1px solid #94a3b8;border-radius:6px;"/>
  <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseOpret()" data-key="case-save">Opret opsætning</button>
  <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseOpretDialog()" data-key="case-dialog-btn" title="Enter via the browser dialog - also works if the fields misbehave">Dialog</button>
  <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseSelvtest()" data-key="case-selftest-btn" title="Check the setup fields and show the result on this page - it does not disappear">Selvtest</button>
@@ -12270,7 +12270,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <summary><h3 data-key="tools-io">Tekst Input / Output</h3></summary>
  <div class="form-group">
  <label data-key="lbl-tool-input">Input Tekst / URL / Base64 / JWT / Rå Data:</label>
- <textarea id="tool-input" rows="6" data-placeholder-key="ph-tool-input" placeholder="Indtast streng eller linjer med råtekst her..."></textarea>
+ <textarea id="tool-input" rows="6" data-placeholder-key="ph-tool-input" placeholder="Enter a string or lines of raw text here..."></textarea>
  </div>
  <div class="form-group">
  <label data-key="lbl-tool-output">Resultat:</label>
@@ -12517,11 +12517,11 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <summary><h3 data-soc-key="title">Sociale medier data-træk</h3></summary>
  <p style="color:var(--text-muted);font-size:13px;" data-soc-key="hint">Træk resultater direkte ind i appen fra offentlige kilder: Reddit, Mastodon, Bluesky, Lemmy, Hacker News, Stack Exchange, GitHub og YouTube (nøgle). Telegram læser offentlige kanaler, DISQUS læser et forums RSS-feed, Threads læser offentlige profiler, og Pinterest åbner et søgninglink (data kræver login). Fejler et opslag, så udfyld CORS-proxy i API &amp; Proxy-fanen.</p>
  <div class="form-group">
- <input type="text" id="od-soc-q" data-soc-ph="ph-q" placeholder="Søgeterm, brugernavn eller nøgleord…" data-soc-title="enter-tip" onkeydown="if(event.key==='Enter')odSocSearch(odSocLastSrc())"/>
+ <input type="text" id="od-soc-q" data-soc-ph="ph-q" placeholder="Search term, username or keyword…" data-soc-title="enter-tip" onkeydown="if(event.key==='Enter')odSocSearch(odSocLastSrc())"/>
  </div>
  <div style="margin:-4px 0 8px;"><small id="od-soc-last" data-soc-key="last-src" style="color:var(--text-muted);">Enter gentager: Reddit</small></div>
  <div class="form-group">
- <input type="password" id="od-soc-ytkey" data-soc-ph="ph-ytkey" placeholder="YouTube Data API-nøgle (v3, kun YouTube)…"/>
+ <input type="password" id="od-soc-ytkey" data-soc-ph="ph-ytkey" placeholder="YouTube Data API key (v3, YouTube only)…"/>
  </div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
  <button type="button" class="btn" onclick="odSocSearch('reddit')" data-soc-src="reddit" data-soc-key="b-reddit">Reddit</button>
@@ -12640,8 +12640,8 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-soc-key="wb-hint"></p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
  <input type="text" id="od-wb-url" data-soc-ph="wb-ph" placeholder="https://eksempel.dk" style="flex:2;min-width:220px;" onkeydown="if(event.key==='Enter')odWayback()"/>
- <input type="text" id="od-wb-from" data-soc-ph="wb-from-ph" placeholder="fra år" style="flex:1;min-width:110px;"/>
- <input type="text" id="od-wb-to" data-soc-ph="wb-to-ph" placeholder="til år" style="flex:1;min-width:110px;"/>
+ <input type="text" id="od-wb-from" data-soc-ph="wb-from-ph" placeholder="from year" style="flex:1;min-width:110px;"/>
+ <input type="text" id="od-wb-to" data-soc-ph="wb-to-ph" placeholder="to year" style="flex:1;min-width:110px;"/>
  <button type="button" class="btn btn-sm" onclick="odWayback()" data-soc-key="wb-btn"> Vis tidslinje</button>
  </div>
  <div id="od-wb-status" style="font-size:11px;color:var(--text-muted);margin-top:6px;"></div>
@@ -12661,7 +12661,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <button type="button" class="btn btn-sm" onclick="odBatchRun()" data-soc-key="batch-run">▶ Kør batch</button>
  <button type="button" class="btn btn-sm" onclick="odBatchCsv()" data-soc-key="batch-csv"> Hent CSV</button>
  </div>
- <textarea id="od-batch-input" rows="4" data-soc-ph="batch-ph" placeholder="én værdi pr. linje…" style="width:100%;"></textarea>
+ <textarea id="od-batch-input" rows="4" data-soc-ph="batch-ph" placeholder="one value per line…" style="width:100%;"></textarea>
  <div id="od-batch-status" style="font-size:11px;color:var(--text-muted);margin-top:6px;"></div>
  <div id="od-batch-out" class="dork-tips" style="display:none;margin-top:8px;max-height:320px;overflow:auto;"></div>
  </div>
@@ -12733,7 +12733,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 10px;" data-key="tsdec-desc">Dekod skjulte tidsstempler fra URL'er, Snowflake-ID'er, Unix/Chrome/WebKit/FILETIME-værdier og indsatte tekster. Alt kører lokalt i browseren – intet sendes.</p>
  <div class="form-group">
  <label for="od-tsdec-input" data-key="tsdec-lbl">Tidsstempel, URL, ID eller tekst</label>
- <textarea id="od-tsdec-input" rows="4" data-placeholder-key="tsdec-ph" placeholder="Indsæt fx 1765707600, en tweet-URL/ID, Discord Snowflake, Google ei=..., Chrome/WebKit-tid eller en hel tekst med tidsstempler" style="font-family:var(--mono,monospace);font-size:12px;"></textarea>
+ <textarea id="od-tsdec-input" rows="4" data-placeholder-key="tsdec-ph" placeholder="Paste e.g. 1765707600, a tweet URL/ID, Discord Snowflake, Google ei=..., Chrome/WebKit time, or full text containing timestamps" style="font-family:var(--mono,monospace);font-size:12px;"></textarea>
  </div>
  <div class="btn-group" style="margin-bottom:8px;">
  <button type="button" class="btn btn-primary btn-sm" onclick="odTsDecRun()" data-key="tsdec-run">Dekod</button>
@@ -12852,7 +12852,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <!-- v9.354: session-notes genskabt - undersøgelsespakken eksporterede/importerede et felt der ikke fandtes -->
  <div class="card" id="od-session-notes-card" style="margin:0 0 16px;">
  <label for="session-notes" data-key="inv-notes-lbl" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;">Noter til undersøgelsespakken</label>
- <textarea id="session-notes" rows="3" data-placeholder-key="inv-notes-ph" placeholder="Korte noter, der følger med i undersøgelsespakken…" style="width:100%;font-size:12.5px;"></textarea>
+ <textarea id="session-notes" rows="3" data-placeholder-key="inv-notes-ph" placeholder="Short notes included in the investigation package…" style="width:100%;font-size:12.5px;"></textarea>
  </div>
  <div class="hc-toolbar card">
  <div class="hc-stats"><div><strong id="hc-count">0</strong><span data-hc-i18n="statCases">Sager</span></div><div><strong id="hc-open">0</strong><span data-hc-i18n="statOpen">Aktive</span></div><div><strong id="hc-closed">0</strong><span data-hc-i18n="statClosed">Afsluttede</span></div></div>
@@ -12862,7 +12862,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <aside class="hc-list-panel card">
  <div class="hc-list-head"><h3 data-hc-i18n="listTitle">Undersøgelser</h3><button class="btn btn-success btn-sm" type="button" onclick="huginCaseNew()" data-hc-i18n="btnNew">＋ Ny sag</button><button class="btn btn-secondary btn-sm" type="button" id="hc-undo" onclick="huginCaseUndo()" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button class="btn btn-secondary btn-sm" type="button" id="hc-redo" onclick="huginCaseRedo()" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button></div>
  <div class="hc-list-filters"><select id="hc-tpl-sel" class="hc-mini-sel" aria-label="New case from template" onchange="huginCaseTemplateNew(this)"><option value="">New from template…</option><option value="blank">Blank</option><option value="investigation">Investigation</option><option value="breach">Data breach</option><option value="due">Due diligence</option><option value="person">Person of interest</option></select><select id="hc-tag-filter" class="hc-mini-sel" aria-label="Filter by tag" onchange="huginCaseTagFilter(this.value)"><option value="">All tags</option></select></div>
- <input id="hc-search" type="search" placeholder="Søg i sager…" data-hc-i18n-placeholder="searchPh" oninput="huginCaseRender()">
+ <input id="hc-search" type="search" placeholder="Search cases…" data-hc-i18n-placeholder="searchPh" oninput="huginCaseRender()">
  <label class="hc-auto" for="hc-auto-capture"><input type="checkbox" id="hc-auto-capture" checked onchange="huginCaseCaptureToggle(this.checked)"><span data-hc-i18n="autoCapture">Send søgninger til aktiv sag</span></label>
  <button type="button" class="btn btn-secondary btn-sm" onclick="huginCaseSendAll()" data-hc-i18n="sendAll">Send alle resultater</button>
  <div id="hc-list" class="hc-list"><div class="hc-empty-small" data-hc-i18n="emptyList">Ingen sager endnu. Opret en sag for at begynde.</div></div>
@@ -13053,7 +13053,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <p style="font-size:11px;color:var(--text-muted);margin-bottom:8px;" data-key="gt-overpass-hint">Kør OpenStreetMap-forespørgsler via Overpass API. Skriv et kort søgeord/sted, vælg en skabelon, eller indsæt en Overpass-forespørgsel. Resultater kan åbnes i Overpass Turbo.</p>
  <div class="form-group">
  <label data-key="gt-overpass-q-lbl">Søgning/sted</label>
- <input type="text" id="gt-overpass-q" data-placeholder-key="gt-overpass-q-ph" placeholder="fx København, Berlin, 55.6761,12.5683">
+ <input type="text" id="gt-overpass-q" data-placeholder-key="gt-overpass-q-ph" placeholder="e.g. Copenhagen, Berlin, 55.6761,12.5683">
  </div>
  <div class="form-group">
  <label data-key="gt-overpass-tpl-lbl">Skabelon</label>
@@ -13200,7 +13200,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <summary><span data-key="tab-doc">Dokumentation</span></summary>
  <div class="card">
  <p style="color:var(--text-muted);font-size:13px;" data-key="doc-sub">Alle funktioner og parametre – klik på en kategori i venstre side for at se alle parametre med forklaring. Søgefeltet filtrerer den viste kategori.</p>
- <input type="text" id="od-doc-search" data-placeholder-key="doc-search-ph" placeholder="Søg i parametre…" oninput="odDocFilter()" style="width:100%;max-width:400px;margin:10px 0 2px;"/>
+ <input type="text" id="od-doc-search" data-placeholder-key="doc-search-ph" placeholder="Search parameters…" oninput="odDocFilter()" style="width:100%;max-width:400px;margin:10px 0 2px;"/>
  <!-- v9.166: udskriv hele dokumentationen uden grafik -->
  <button type="button" id="od-doc-print" class="transparent-control" onclick="odDocPrint()" aria-label="Udskriv" title="Print the full documentation in an easy-to-read format" style="margin:10px 0 2px 6px;"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M6 17H4v-6h16v6h-2M7 14h10v7H7z"/></svg></button>
  <button type="button" id="od-doc-guide" class="transparent-control" onclick="odOpenServerGuide()" data-key-title="doc-guide-title" title="Open server setup / quick guide" style="margin:10px 0 2px 6px;"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg> <span data-key="doc-guide">Server opsætning</span></button>
@@ -13235,7 +13235,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <button type="button" id="od-user-clear" class="dash-btn od-user-clear" style="font-size:12px;margin-bottom:12px;" data-key="user-clear">Ryd fane</button>
  <div id="od-user-presets" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
  <select id="od-user-preset-sel" aria-label="Choose saved tab set" style="font-size:12px;padding:4px 6px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;"></select>
- <input type="text" id="od-user-preset-name" data-placeholder-key="ph-user-preset" placeholder="Navn på fane-sæt…" style="font-size:12px;padding:4px 8px;width:150px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;"/>
+ <input type="text" id="od-user-preset-name" data-placeholder-key="ph-user-preset" placeholder="Tab set name…" style="font-size:12px;padding:4px 8px;width:150px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;"/>
  <button type="button" id="od-user-preset-save" class="dash-btn" style="font-size:12px;" data-key="user-preset-save">Gem sæt</button>
  <button type="button" id="od-user-preset-del" class="dash-btn od-user-clear" style="font-size:12px;" data-key="user-preset-del">Slet sæt</button>
  <button type="button" id="od-user-profile-export" class="dash-btn" style="font-size:12px;" onclick="odUserProfileExport()" data-key="user-profile-export"> Eksportér profil</button>
@@ -14957,9 +14957,9 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
         window.huginRepOpen = function (tool) {
             var el = document.getElementById(String.fromCharCode(114,101,112,45,116,97,114,103,101,116));
             var t = (el && el.value || String()).trim();
-            var L = (document.getElementById(String.fromCharCode(108,97,110,103,117,97,103,101,83,101,108,101,99,116)) || {}).value || String.fromCharCode(100,97);
-            var dict = (typeof translations === "object" && translations[L]) || (typeof translations === "object" && translations["da"]) || {};
-            if (!t) { if (window.odToast) odToast(dict["rep-empty"] || "Indtast et mål først", "warn"); return; }
+            var L = (document.getElementById(String.fromCharCode(108,97,110,103,117,97,103,101,83,101,108,101,99,116)) || {}).value || String.fromCharCode(101,110);
+            var dict = (typeof translations === "object" && translations[L]) || (typeof translations === "object" && translations["en"]) || {};
+            if (!t) { if (window.odToast) odToast(dict["rep-empty"] || "Enter a target first", "warn"); return; }
             var host = t;
             var schemeAt = host.indexOf("://");
             if (schemeAt > -1) host = host.slice(schemeAt + 3);
@@ -15462,11 +15462,11 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             setHealthTooltip(healthBox, []);
             const currentLang = document.getElementById('languageSelect').value;
             const dict = translations[currentLang] || translations['en'];
-            healthBox.innerText = dict["status-waiting"] || "Status: Afventer input";
+            healthBox.innerText = dict["status-waiting"] || "Status: Awaiting input";
             /* v9.49: ryd inline-farven, så .od-waiting's røde puls vises */
             healthBox.style.color = "";
             healthBox.classList.add("od-waiting");
-            resultBox.innerText = dict["default-result"] || "Indtast søgekriterier...";
+            resultBox.innerText = dict["default-result"] || "Enter search criteria...";
         }
 
         function setPresetField(id, value) {
@@ -17400,7 +17400,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
                                     subHdr = document.createElement('div');
                                     subHdr.className = 'od-cs-collapsible od-cs-subgroup';
                                     var lbl = sk;
-                                    try { var L0 = document.getElementById('languageSelect').value; lbl = (translations[L0] && translations[L0]['sub-' + sk]) || (translations['da'] && translations['da']['sub-' + sk]) || sk; } catch (e3) {}
+                                    try { var L0 = document.getElementById('languageSelect').value; lbl = (translations[L0] && translations[L0]['sub-' + sk]) || (translations['en'] && translations['en']['sub-' + sk]) || sk; } catch (e3) {}
                                     subHdr.innerHTML = '<span class="od-cs-chev">&#9656;</span> ' + lbl;
                                     subHdr.addEventListener('click', function (e2) { e2.stopPropagation(); odCsCollapseGroup(subHdr, !subHdr.classList.contains('od-cs-open')); });
                                     gb.appendChild(subHdr);
@@ -19716,7 +19716,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
                 /* nye overskrifter straks oversaette - skiftSprog opdaterer dem senere via [data-key] */
                 try {
                     var lg = document.documentElement.getAttribute('lang') || 'da';
-                    var dict = Object.assign({}, translations['en'] || {}, translations['da'] || {}, translations[lg] || {});
+                    var dict = Object.assign({}, translations['en'] || {}, translations[lg] || {});
                     list.querySelectorAll('.od-eng-lbl[data-key]').forEach(function (el) {
                         var k = el.getAttribute('data-key');
                         if (dict[k]) el.textContent = dict[k];
@@ -26786,7 +26786,7 @@ function odMD5(str) {
             /* v9.18: manuelt sprogvalg i dropdownen vinder altid over landekode-tjek */
             if (odManual) { try { odLsSet('dork_engine_lang_manual', '1'); } catch (e) { } }
             /* v8.26: hvert deltrin er fejlisoleret - en enkelt fejl kan aldrig stoppe sprogskiftet */
-            function tryStep(name, fn){ try { fn(); } catch(e){ console.warn('skiftSprog(' + lang + '): ' + name + ' fejlede:', e); } }
+            function tryStep(name, fn){ try { fn(); } catch(e){ console.warn('skiftSprog(' + lang + '): ' + name + ' failed:', e); } }
             tryStep('updateProxyPreview', function(){ if (typeof updateProxyPreview === 'function') updateProxyPreview(); });
             tryStep('odCustomApiRender', function(){ if (typeof odCustomApiRender === 'function') odCustomApiRender(); });
             tryStep('odKeysApplyTexts', function(){ if (typeof odKeysApplyTexts === 'function') odKeysApplyTexts(); });
@@ -26862,7 +26862,7 @@ function odMD5(str) {
             tryStep('odVerReapply', function(){ var c = null; try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e2) {} if (c) verRegApply(c); });
             const output = document.getElementById('dork-output');
             if (!output.hasAttribute('data-active')) {
-                output.innerText = dict["default-result"] || "Indtast søgekriterier...";
+                output.innerText = dict["default-result"] || "Enter search criteria...";
             }
             updateEngineSelectionStatus();
             if (typeof rawApiItems !== 'undefined' && document.getElementById('api-filter-count')) renderFilteredResults();
@@ -26901,7 +26901,7 @@ const UPD_I18N = { en: {
         let updBad = false;
 
         function odI18nCheck(){
-            var langs = ['da','en','de','es','zh','ru'];
+            var langs = ['en'];
             var sets = [
                 ['translations', typeof translations !== 'undefined' ? translations : null],
                 ['UPD_I18N', typeof UPD_I18N !== 'undefined' ? UPD_I18N : null],
@@ -27004,7 +27004,7 @@ const UPD_I18N = { en: {
             function el(id) { return document.getElementById(id); }
             function lang() {
                 try { var stored = odLsGet('dork_engine_lang'); if (stored) return stored; } catch (e) { }
-                return (el('languageSelect') || {}).value || 'da';
+                return (el('languageSelect') || {}).value || 'en';
             }
             function T() { return PF_I18N[lang()] || PF_I18N.en; }
             var PF_HEALTH = { en:{dead:'dead',verified:'verified',unverified:'not verified'} };
@@ -27153,9 +27153,9 @@ const UPD_I18N = { en: {
                 var box = el('od-pf-picked'); if (!box) return;
                 if (!picked.length) { box.innerHTML = ''; return; }
                 var map = {}; all().forEach(function (it) { map[it.value] = it; });
-                var html = '<span class="od-pf-chip-lbl">' + picked.length + ' valgt</span>';
+                var html = '<span class="od-pf-chip-lbl">' + picked.length + ' selected</span>';
                 picked.forEach(function (v) { var it = map[v]; if (it) html += '<button type="button" class="od-pf-chip" data-pf-unpick="' + esc(v) + '" title="Remove">' + esc(it.label) + ' ×</button>'; });
-                html += '<button type="button" class="od-pf-chip od-pf-apply" data-pf-apply="1">Anvend valgte</button>';
+                html += '<button type="button" class="od-pf-chip od-pf-apply" data-pf-apply="1">Apply selected</button>';
                 box.innerHTML = html;
             }
             function applyPicked() {
@@ -32137,7 +32137,7 @@ try {
             if (!f) return;
             var reader = new FileReader();
             reader.onload = function () {
-                var dict = translations[document.getElementById('languageSelect').value] || translations['da'];
+                var dict = translations[document.getElementById('languageSelect').value] || translations['en'];
                 try {
                     var d = JSON.parse(reader.result);
                     if (!(Array.isArray(d.history) || (d.engineUsage && typeof d.engineUsage === 'object'))) {
@@ -32157,7 +32157,7 @@ try {
         function odRenderCmpOptions() {
             var sel = document.getElementById('dash-compare-select');
             if (!sel) return;
-            var dict = translations[document.getElementById('languageSelect').value] || translations['da'];
+            var dict = translations[document.getElementById('languageSelect').value] || translations['en'];
             var prev = sel.value;
             sel.innerHTML = '';
             var opt0 = document.createElement('option');
@@ -32180,7 +32180,7 @@ try {
         function odCompareCurrent() {
             var box = document.getElementById('dash-compare-results');
             if (!box) return;
-            var dict = translations[document.getElementById('languageSelect').value] || translations['da'];
+            var dict = translations[document.getElementById('languageSelect').value] || translations['en'];
             if (!odCompareSets.length) {
                 box.innerHTML = '<p style="color:var(--text-muted);font-size:13px;margin-top:10px;" data-key="dash-cmp-empty">' + esc(dict['dash-cmp-empty'] || '') + '</p>';
                 return;
@@ -32210,7 +32210,7 @@ try {
             odCompareSets = [];
             odRenderCmpOptions();
             var box = document.getElementById('dash-compare-results');
-            var dict = translations[document.getElementById('languageSelect').value] || translations['da'];
+            var dict = translations[document.getElementById('languageSelect').value] || translations['en'];
             if (box) box.innerHTML = '<p style="color:var(--text-muted);font-size:13px;margin-top:10px;">' + esc(dict['dash-cmp-empty'] || '') + '</p>';
         }
         (function () {
@@ -32232,7 +32232,7 @@ try {
    var sec=b.closest('section'),id=sec&&sec.id;
    var li=lis.filter(function(l){return (l.getAttribute('onclick')||'').indexOf("'"+id+"'")>-1})[0];
    var t=li?clean(li.textContent):'';
-   if(!t){var sl=document.getElementById('languageSelect');var lg=sl?String(sl.value||'da').slice(0,2):'da';var dct=(typeof translations==='object'&&translations[lg])||{};t={'om-tab':'HUGIN // KONTROL','user-tab':(dct['user-banner']||'My Pins')}[id]||'HUGIN';}
+   if(!t){var sl=document.getElementById('languageSelect');var lg=sl?String(sl.value||'en').slice(0,2):'en';var dct=(typeof translations==='object'&&translations[lg])||{};t={'om-tab':'HUGIN // CONTROL','user-tab':(dct['user-banner']||'My Pins')}[id]||'HUGIN';}
    var el=b.querySelector('.cy-title'); if(el&&el.textContent!==t)el.textContent=t;
   });
  }
@@ -32242,8 +32242,8 @@ try {
  window.addEventListener('online',function(){if(!odNet.online){odNet.online=true;odNet.since=Date.now();}});
  window.addEventListener('offline',function(){if(odNet.online){odNet.acc+=Date.now()-odNet.since;odNet.online=false;odNet.offAt=Date.now();}});
  function odFmtDur(ms){var s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),p=function(n){return ('0'+n).slice(-2)};return p(h)+':'+p(m)+':'+p(s%60);}
- var odClockLbl={da:['OPPETID','NEDETID'],en:['UPTIME','DOWNTIME'],de:['LAUFZEIT','AUSFALLZEIT'],es:['TIEMPO ACTIVO','TIEMPO INACTIVO'],zh:['\u8fd0\u884c\u65f6\u95f4','\u505c\u673a\u65f6\u95f4'],ru:['\u0410\u041f\u0422\u0410\u0419\u041c','\u0414\u0410\u0423\u041d\u0422\u0410\u0419\u041c']};
- function odClockLang(){var sl=document.getElementById('languageSelect');var v=sl?String(sl.value||'da').slice(0,2):'da';return odClockLbl[v]?v:'da';}
+ var odClockLbl={en:['UPTIME','DOWNTIME']};
+ function odClockLang(){return 'en';}
  function tick(){var now=Date.now(),down=!odNet.online,lbl=odClockLbl[odClockLang()];
   var s=down?(lbl[1]+' '+odFmtDur(now-odNet.offAt)):(lbl[0]+' '+odFmtDur(odNet.acc+(now-odNet.since)));
   document.querySelectorAll('.cy-clock').forEach(function(c){c.textContent=s;c.classList.toggle('is-down',down);});}
@@ -34040,7 +34040,7 @@ window.huginCustodyVerifyUI=async function(){
 </div>
 <div class="od-memo-body">
 <div class="od-memo-addrow">
-<input type="text" id="od-memo-add" data-placeholder-key="memo-add-ph" placeholder="Tilføj et punkt …" onkeydown="if(event.key==='Enter'){event.preventDefault();odMemoAdd();}">
+<input type="text" id="od-memo-add" data-placeholder-key="memo-add-ph" placeholder="Add a point …" onkeydown="if(event.key==='Enter'){event.preventDefault();odMemoAdd();}">
 <button type="button" onclick="odMemoAdd()" data-key="memo-add">+ Tilføj</button>
 </div>
 <ul id="od-memo-list" class="od-memo-list"></ul>
