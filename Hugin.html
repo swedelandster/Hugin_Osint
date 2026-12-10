@@ -33912,20 +33912,20 @@ window.huginCustodyVerifyUI=async function(){
   'use strict';
   var SKIP = /^(IFRAME|TITLE|SCRIPT|STYLE|LINK|META)$/;
   var LABELABLE = /^(BUTTON|A|INPUT|SELECT|SUMMARY|TEXTAREA)$/;
+  function unifyEl(el) {
+    if (!el || el.nodeType !== 1 || SKIP.test(el.tagName)) return;
+    var t = el.getAttribute('title');
+    if (t == null) return;
+    el.removeAttribute('title');
+    t = t.replace(/\s+/g, ' ').trim();
+    if (t.length < 2) return;
+    el.setAttribute('data-tip', t);
+    if (el.classList) el.classList.add('has-tip');
+    if (LABELABLE.test(el.tagName) && !el.getAttribute('aria-label')) el.setAttribute('aria-label', t);
+  }
   function unify() {
     var els = document.querySelectorAll('[title]');
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (SKIP.test(el.tagName)) continue;
-      var t = el.getAttribute('title');
-      if (t == null) continue;
-      el.removeAttribute('title');
-      t = t.replace(/\s+/g, ' ').trim();
-      if (t.length < 2) continue;
-      el.setAttribute('data-tip', t);
-      if (el.classList) el.classList.add('has-tip');
-      if (LABELABLE.test(el.tagName) && !el.getAttribute('aria-label')) el.setAttribute('aria-label', t);
-    }
+    for (var i = 0; i < els.length; i++) unifyEl(els[i]);
   }
   function run() { try { unify(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
@@ -33933,13 +33933,13 @@ window.huginCustodyVerifyUI=async function(){
   var tmr = null;
   try {
     new MutationObserver(function (muts) {
-      var hit = false;
+      var childHit = false;
       for (var i = 0; i < muts.length; i++) {
         var m = muts[i];
-        if ((m.type === 'attributes' && m.attributeName === 'title') || (m.type === 'childList' && m.addedNodes.length)) { hit = true; break; }
+        if (m.type === 'attributes' && m.attributeName === 'title') { try { unifyEl(m.target); } catch (e) {} }
+        else if (m.type === 'childList' && m.addedNodes.length) childHit = true;
       }
-      if (!hit) return;
-      clearTimeout(tmr); tmr = setTimeout(run, 120);
+      if (childHit) { clearTimeout(tmr); tmr = setTimeout(run, 120); }
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
   } catch (e) {}
 })();
