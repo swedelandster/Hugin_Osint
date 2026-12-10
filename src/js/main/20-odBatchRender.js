@@ -67,29 +67,8 @@
                 if (c.getAttribute('data-od-hidden') === '1') cols[0].appendChild(c);
                 else cols[(slot++) % 2].appendChild(c);
             });
-            odToolsBalance();
-        }
-        /* v9.627: keep both columns the same height, so opening a card in one column
-           does not change the grid height and push the cards below it */
-        function odToolsBalance(){
-            var grid = document.getElementById('od-tools-grid');
-            if (!grid || window.innerWidth <= 700) return;
-            var cols = Array.prototype.slice.call(grid.querySelectorAll(':scope > .od-tools-col'));
-            if (cols.length < 2) return;
-            var frozen = parseFloat(grid.style.minHeight) || 0;
-            cols.forEach(function(c){ c.style.minHeight = ''; });
-            var h = 0;
-            cols.forEach(function(c){ c.style.minHeight = '0px'; h = Math.max(h, c.scrollHeight); });
-            h = Math.max(h, frozen);
-            cols.forEach(function(c){ c.style.minHeight = h + 'px'; });
-        }
-        /* freeze the current (balanced) grid height for the session, so toggling a card
-           never changes it and nothing below the grid moves */
-        function odToolsFreeze(){
-            var grid = document.getElementById('od-tools-grid');
-            if (!grid || window.innerWidth <= 700) return;
-            odToolsBalance();
-            grid.style.minHeight = Math.max(grid.scrollHeight, grid.getBoundingClientRect().height) + 'px';
+            var w = document.getElementById('od-watch-card');
+            if (w && w.parentElement !== cols[0]) cols[0].appendChild(w);
         }
         function odLocalSet(p){
             if (!document.querySelector('#od-local-tabs [data-od-local="' + p + '"]')) p = 'th';
