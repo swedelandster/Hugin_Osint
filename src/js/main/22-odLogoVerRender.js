@@ -416,6 +416,15 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
             gtOfflineMap.appendChild(pin);
         }
 
+        window.gtOpenPoint = async function (lat, lon, label, zoom) {
+            lat = Number(lat); lon = Number(lon);
+            if (!Number.isFinite(lat) || !Number.isFinite(lon)) return false;
+            await gtEnsureMap();
+            gtAddMarker({ latitude: lat, longitude: lon }, label || 'geo: link');
+            if (gtMap && zoom) { try { gtMap.setView([lat, lon], Number(zoom)); } catch (e) {} }
+            return true;
+        };
+
         async function gtResolve(input) {
             let ip = input;
             if (!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(input) && !input.includes(':')) {
