@@ -10210,7 +10210,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <div id="od-cc-results" class="od-cc-results"></div>
 </div>
 <div id="dork-tips" class="dork-tips" style="display:none"></div>
-<button type="button" id="od-tips-on" class="tips-on-btn" style="display:none" onclick="odToggleTipsOn()" title="Vis tips"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3z"/></svg></button>
+<button type="button" id="od-tips-on" class="tips-on-btn" style="display:none" onclick="odToggleTipsOn()" title="Show tips"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3z"/></svg></button>
 <div class="eng-collapse-head" id="eng-collapse-btn">
  <button type="button" class="eng-collapse-toggle" onclick="toggleEngineWall()" aria-expanded="false" aria-controls="eng-collapse">
  <span data-key="lbl-search-engines">Søgemaskiner – vælg én eller flere:</span>
@@ -10549,7 +10549,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <input type="text" id="od-pf-search" autocomplete="off" spellcheck="false" placeholder="Søg i presets…"/>
  <select id="od-pf-risk" aria-label="Risiko"><option value="">Risiko</option><option value="low">Lav</option><option value="medium">Medium</option><option value="high">Høj</option></select>
  <select id="od-pf-engine" aria-label="Motor"><option value="">Motor</option></select>
- <button type="button" id="od-pf-fav" class="od-pf-toggle" aria-pressed="false" title="Kun favoritter">★</button>
+ <button type="button" id="od-pf-fav" class="od-pf-toggle" aria-pressed="false" title="Favorites only">★</button>
  <button type="button" id="od-pf-new" class="od-pf-toggle od-pf-text" aria-pressed="false" title="Recently added presets only">NEW</button>
  </div>
  <div class="od-pf-chips" id="od-pf-tags"></div>
@@ -12082,7 +12082,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
  <button type="button" class="btn btn-sm" id="od-keys-exp-btn" onclick="odKeysExport()"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></button>
  <button type="button" class="btn btn-sm" id="od-keys-imp-btn" onclick="document.getElementById('od-keys-imp-file').click()"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></button>
- <button type="button" class="btn btn-sm od-keys-persist" id="od-keys-persist-btn" onclick="odKeysPersistToggle()"><svg class="od-warn-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 9v5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="17.3" r="1" fill="currentColor" stroke="none"/></svg><span id="od-keys-persist-label"></span></button> <button type="button" class="btn btn-sm" id="od-keys-vault-btn" onclick="odVaultToggle()" title="Krypteret nøgleboks: API- og signaturnøgler">Nøgleboks: fra</button><select id="od-vault-lock-min" onchange="odVaultSetAutoLock(this.value)" title="Auto-lock"><option value="1">1 min</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select><button type="button" class="btn btn-sm" id="od-keys-vault-disable" onclick="odVaultDisable()" style="display:none;">Slå fra</button><button type="button" class="btn btn-sm" id="od-keys-vault-backup" onclick="odVaultBackupExport()" style="display:none;">Backup</button><button type="button" class="btn btn-sm" id="od-keys-vault-restore" onclick="document.getElementById('od-vault-restore-file').click()">Gendan backup</button><input id="od-vault-restore-file" type="file" accept=".json,application/json" hidden onchange="odVaultBackupImport(event)">
+ <button type="button" class="btn btn-sm od-keys-persist" id="od-keys-persist-btn" onclick="odKeysPersistToggle()"><svg class="od-warn-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 9v5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="17.3" r="1" fill="currentColor" stroke="none"/></svg><span id="od-keys-persist-label"></span></button> <button type="button" class="btn btn-sm" id="od-keys-vault-btn" onclick="odVaultToggle()" title="Encrypted vault: API and signing keys">Nøgleboks: fra</button><select id="od-vault-lock-min" onchange="odVaultSetAutoLock(this.value)" title="Auto-lock"><option value="1">1 min</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select><button type="button" class="btn btn-sm" id="od-keys-vault-disable" onclick="odVaultDisable()" style="display:none;">Slå fra</button><button type="button" class="btn btn-sm" id="od-keys-vault-backup" onclick="odVaultBackupExport()" style="display:none;">Backup</button><button type="button" class="btn btn-sm" id="od-keys-vault-restore" onclick="document.getElementById('od-vault-restore-file').click()">Gendan backup</button><input id="od-vault-restore-file" type="file" accept=".json,application/json" hidden onchange="odVaultBackupImport(event)">
  <input type="file" id="od-keys-imp-file" accept=".json,application/json" style="display:none;" onchange="odKeysImportFile(this)">
  <span id="od-keys-status" style="font-size:12px;color:var(--text-muted);"></span>
  </div>
@@ -12856,7 +12856,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  </div>
  <div class="hc-toolbar card">
  <div class="hc-stats"><div><strong id="hc-count">0</strong><span data-hc-i18n="statCases">Sager</span></div><div><strong id="hc-open">0</strong><span data-hc-i18n="statOpen">Aktive</span></div><div><strong id="hc-closed">0</strong><span data-hc-i18n="statClosed">Afsluttede</span></div></div>
- <div class="hc-actions"><button class="btn btn-secondary btn-sm" type="button" onclick="huginCaseDiff()">Compare cases</button><button class="btn btn-secondary btn-sm" type="button" onclick="huginCaseDuplicates()">Find duplicates</button><button class="btn btn-secondary btn-sm" type="button" onclick="huginCasePrintReport()">Print report</button><button class="btn btn-primary btn-sm" type="button" onclick="huginInvestExport()" title="Session + sager + graf + dashboard" data-hc-i18n="btnInvestExport" data-hc-i18n-title="investTitle">Undersøgelsespakke</button><button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('od-invest-import').click()" data-hc-i18n="btnInvestImport">Importér pakke</button><input id="od-invest-import" type="file" accept="application/json,.json" hidden onchange="huginInvestImport(event)"><button class="btn btn-secondary btn-sm" type="button" onclick="huginCaseExport()" data-hc-i18n="btnExportAll">Eksportér sager</button><button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('hc-import').click()" data-hc-i18n="btnImport">Importér</button><input id="hc-import" type="file" accept="application/json,.json" hidden onchange="huginCaseImport(event)"></div>
+ <div class="hc-actions"><button class="btn btn-secondary btn-sm" type="button" onclick="huginCaseDiff()">Compare cases</button><button class="btn btn-secondary btn-sm" type="button" onclick="huginCaseDuplicates()">Find duplicates</button><button class="btn btn-secondary btn-sm" type="button" onclick="huginCasePrintReport()">Print report</button><button class="btn btn-primary btn-sm" type="button" onclick="huginInvestExport()" title="Session + cases + graph + dashboard" data-hc-i18n="btnInvestExport" data-hc-i18n-title="investTitle">Undersøgelsespakke</button><button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('od-invest-import').click()" data-hc-i18n="btnInvestImport">Importér pakke</button><input id="od-invest-import" type="file" accept="application/json,.json" hidden onchange="huginInvestImport(event)"><button class="btn btn-secondary btn-sm" type="button" onclick="huginCaseExport()" data-hc-i18n="btnExportAll">Eksportér sager</button><button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('hc-import').click()" data-hc-i18n="btnImport">Importér</button><input id="hc-import" type="file" accept="application/json,.json" hidden onchange="huginCaseImport(event)"></div>
  </div>
  <div class="hc-layout">
  <aside class="hc-list-panel card">
@@ -12897,7 +12897,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <div class="er-layout">
  <div class="er-main-col">
  <div class="card er-graph-card">
- <div class="er-toolbar"><div><h3 data-er-i18n="graphTitle">Forbindelsesdiagram</h3><small data-er-i18n="graphHint">Vælg en node for at se detaljer. Diagrammet opdateres automatisk.</small></div><div class="er-toolbar-actions"><input id="er-search" type="search" placeholder="Filtrér enheder…" data-er-i18n-placeholder="search" oninput="huginERRender()"><span class="er-engine-btns" role="group" aria-label="Graf-motor" data-er-i18n-aria="engineAria"><button type="button" class="btn btn-secondary btn-sm er-eng-active" id="er-eng-svg" onclick="huginERSetEngine('svg')" title="Indbygget SVG-graf" data-er-i18n-title="engSvgTitle">SVG</button><button type="button" class="btn btn-secondary btn-sm" id="er-eng-cy" onclick="huginERSetEngine('cy')" title="Cytoscape.js">Cytoscape</button></span><button class="btn btn-secondary btn-sm" onclick="huginERExport()" data-er-i18n="export">Eksportér JSON</button><button class="btn btn-secondary btn-sm" onclick="huginERExportCypher()" title="Download Cypher til Neo4j Browser" data-er-i18n-title="cypherTitle">Cypher</button><button class="btn btn-secondary btn-sm" onclick="huginERNeo4jOpen()" title="Graf-database: Neo4j / Memgraph, Cypher, GraphML" data-er-i18n="graphDbBtn" data-er-i18n-title="graphDbTitle">Graf-DB</button><button class="btn btn-secondary btn-sm" onclick="huginERAnalyzeIPs()" title="Find og analyser IP-adresser i grafen (geo/ISP)" data-er-i18n="analyzeIpBtn" data-er-i18n-title="analyzeIpTitle">Analyser IP</button><button class="btn btn-secondary btn-sm" onclick="huginERImportClick()" data-er-i18n="import">Importér</button><input id="er-import-file" type="file" accept="application/json,.json,.cypher,.cql,text/plain" hidden onchange="huginERImport(event)"></div></div>
+ <div class="er-toolbar"><div><h3 data-er-i18n="graphTitle">Forbindelsesdiagram</h3><small data-er-i18n="graphHint">Vælg en node for at se detaljer. Diagrammet opdateres automatisk.</small></div><div class="er-toolbar-actions"><input id="er-search" type="search" placeholder="Filtrér enheder…" data-er-i18n-placeholder="search" oninput="huginERRender()"><span class="er-engine-btns" role="group" aria-label="Graf-motor" data-er-i18n-aria="engineAria"><button type="button" class="btn btn-secondary btn-sm er-eng-active" id="er-eng-svg" onclick="huginERSetEngine('svg')" title="Built-in SVG graph" data-er-i18n-title="engSvgTitle">SVG</button><button type="button" class="btn btn-secondary btn-sm" id="er-eng-cy" onclick="huginERSetEngine('cy')" title="Cytoscape.js">Cytoscape</button></span><button class="btn btn-secondary btn-sm" onclick="huginERExport()" data-er-i18n="export">Eksportér JSON</button><button class="btn btn-secondary btn-sm" onclick="huginERExportCypher()" title="Download Cypher for Neo4j Browser" data-er-i18n-title="cypherTitle">Cypher</button><button class="btn btn-secondary btn-sm" onclick="huginERNeo4jOpen()" title="Graph database: Neo4j / Memgraph, Cypher, GraphML" data-er-i18n="graphDbBtn" data-er-i18n-title="graphDbTitle">Graf-DB</button><button class="btn btn-secondary btn-sm" onclick="huginERAnalyzeIPs()" title="Find and analyze IP addresses in the graph (geo/ISP)" data-er-i18n="analyzeIpBtn" data-er-i18n-title="analyzeIpTitle">Analyser IP</button><button class="btn btn-secondary btn-sm" onclick="huginERImportClick()" data-er-i18n="import">Importér</button><input id="er-import-file" type="file" accept="application/json,.json,.cypher,.cql,text/plain" hidden onchange="huginERImport(event)"></div></div>
  <div id="er-graph" class="er-graph" role="img" aria-label="Interaktivt forbindelsesdiagram" data-er-i18n-aria="graphAria"><div class="er-empty"><div class="er-empty-icon">◎</div><strong data-er-i18n="emptyTitle">Dit netværk er klar</strong><span data-er-i18n="emptyText">Opret din første enhed i panelet til højre for at begynde.</span></div></div>
  <div class="er-legend"><span><i class="er-dot person"></i><b data-er-i18n="person">Person</b></span><span><i class="er-dot domain"></i><b data-er-i18n="domain">Domæne</b></span><span><i class="er-dot ip"></i><b data-er-i18n="legendIp">IP</b></span><span><i class="er-dot email"></i><b data-er-i18n="legendEmail">E-mail</b></span><span><i class="er-dot org"></i><b data-er-i18n="org">Organisation</b></span><span><i class="er-dot other"></i><b data-er-i18n="other">Andet</b></span></div>
  </div>
@@ -12905,7 +12905,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <aside class="er-side-col">
  <div class="card er-form-card"><h3 data-er-i18n="addEntity">＋ Tilføj enhed</h3><form id="er-node-form" onsubmit="huginERAddNode(event)"><label for="er-node-name" data-er-i18n="entityName">Navn / værdi</label><input id="er-node-name" required maxlength="180" placeholder="fx example.com" data-er-i18n-placeholder="phName"><label for="er-node-type" data-er-i18n="entityType">Enhedstype</label><select id="er-node-type" onchange="(function(s){var C={person:'#a78bfa',domain:'#22d3ee',ip:'#4ade80',email:'#fbbf24',org:'#f472b6',other:'#94a3b8'};s.style.borderColor=C[s.value]||C.other;s.style.boxShadow='0 0 0 1px '+(C[s.value]||C.other)})(this)"><option value="person">Person</option><option value="domain">Domæne</option><option value="ip">IP-adresse</option><option value="email">E-mail</option><option value="org">Organisation</option><option value="other">Andet</option></select><label for="er-node-notes" data-er-i18n="notes">Noter / kilde</label><textarea id="er-node-notes" rows="2" maxlength="1200" placeholder="Hvor stammer oplysningen fra?" data-er-i18n-placeholder="phNotes"></textarea><button class="btn btn-primary" type="submit" data-er-i18n="createEntity">Opret enhed</button></form></div>
  <div class="card er-form-card"><h3 data-er-i18n="connectEntities">↔ Forbind enheder</h3><form id="er-edge-form" onsubmit="huginERAddEdge(event)"><label for="er-from" data-er-i18n="from">Fra enhed</label><select id="er-from" required></select><label for="er-relation" data-er-i18n="relation">Relation</label><input id="er-relation" required maxlength="100" placeholder="fx ejer, hoster, bruger" data-er-i18n-placeholder="phRelation"><label for="er-to" data-er-i18n="to">Til enhed</label><select id="er-to" required></select><button class="btn btn-primary" type="submit" data-er-i18n="createRelation">Opret relation</button></form></div>
- <div class="card er-detail-card"><div class="er-detail-head"><h3 data-er-i18n="selectedEntity">Valgt enhed</h3><div class="er-del-actions"><button class="btn btn-secondary btn-sm" type="button" onclick="odCaseCrossCheck(document.getElementById('er-details').innerText)">Check in cases</button><button class="btn btn-danger btn-sm" id="er-delete-node" onclick="huginERDeleteSelected()" disabled title="Slet den valgte enhed" data-er-i18n="delete" data-er-i18n-title="delSelTitle">Slet</button><button class="btn btn-secondary btn-sm" id="er-delete-multi" onclick="huginERDeleteMultiOpen()" title="Vælg flere enheder at slette" data-er-i18n="deleteMulti" data-er-i18n-title="delMultiTitle">Slet flere</button><button class="btn btn-secondary btn-sm" id="er-delete-all" onclick="huginERDeleteAll()" title="Slet alle enheder og relationer" data-er-i18n="deleteAll" data-er-i18n-title="delAllTitle">Slet alle</button></div></div><div id="er-details"><p class="muted" data-er-i18n="selectHint">Klik på en enhed i diagrammet for at se dens oplysninger.</p></div></div>
+ <div class="card er-detail-card"><div class="er-detail-head"><h3 data-er-i18n="selectedEntity">Valgt enhed</h3><div class="er-del-actions"><button class="btn btn-secondary btn-sm" type="button" onclick="odCaseCrossCheck(document.getElementById('er-details').innerText)">Check in cases</button><button class="btn btn-danger btn-sm" id="er-delete-node" onclick="huginERDeleteSelected()" disabled title="Delete the selected entity" data-er-i18n="delete" data-er-i18n-title="delSelTitle">Slet</button><button class="btn btn-secondary btn-sm" id="er-delete-multi" onclick="huginERDeleteMultiOpen()" title="Select several entities to delete" data-er-i18n="deleteMulti" data-er-i18n-title="delMultiTitle">Slet flere</button><button class="btn btn-secondary btn-sm" id="er-delete-all" onclick="huginERDeleteAll()" title="Delete all entities and relationships" data-er-i18n="deleteAll" data-er-i18n-title="delAllTitle">Slet alle</button></div></div><div id="er-details"><p class="muted" data-er-i18n="selectHint">Klik på en enhed i diagrammet for at se dens oplysninger.</p></div></div>
  </aside>
  </div>
  <div class="er-footnote" data-er-i18n="privacy">Dine data gemmes lokalt i denne browser på denne enhed. Eksportér JSON for at tage undersøgelsen med eller lave en sikkerhedskopi.</div>
@@ -13202,10 +13202,10 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <p style="color:var(--text-muted);font-size:13px;" data-key="doc-sub">Alle funktioner og parametre – klik på en kategori i venstre side for at se alle parametre med forklaring. Søgefeltet filtrerer den viste kategori.</p>
  <input type="text" id="od-doc-search" data-placeholder-key="doc-search-ph" placeholder="Søg i parametre…" oninput="odDocFilter()" style="width:100%;max-width:400px;margin:10px 0 2px;"/>
  <!-- v9.166: udskriv hele dokumentationen uden grafik -->
- <button type="button" id="od-doc-print" class="transparent-control" onclick="odDocPrint()" aria-label="Udskriv" title="Udskriv hele dokumentationen i et let læseligt format" style="margin:10px 0 2px 6px;"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M6 17H4v-6h16v6h-2M7 14h10v7H7z"/></svg></button>
- <button type="button" id="od-doc-guide" class="transparent-control" onclick="odOpenServerGuide()" data-key-title="doc-guide-title" title="Åbn serveropsætning / quickguide" style="margin:10px 0 2px 6px;"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg> <span data-key="doc-guide">Server opsætning</span></button>
- <button type="button" class="transparent-control" onclick="odOpenServerGuide()" data-key-title="doc-guide-open-title" title="Åbn quickguide-filen direkte" style="margin:10px 0 2px 6px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;">↗ <span data-key="doc-guide-file">Quickguide-fil</span></button>
- <button type="button" class="transparent-control" onclick="odOpenServerGuide('python')" data-key-title="doc-py-title" title="Åbn Python-installationsguide" style="margin:10px 0 2px 6px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;"> <span data-key="doc-py-file">Python-installation</span></button>
+ <button type="button" id="od-doc-print" class="transparent-control" onclick="odDocPrint()" aria-label="Udskriv" title="Print the full documentation in an easy-to-read format" style="margin:10px 0 2px 6px;"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M6 17H4v-6h16v6h-2M7 14h10v7H7z"/></svg></button>
+ <button type="button" id="od-doc-guide" class="transparent-control" onclick="odOpenServerGuide()" data-key-title="doc-guide-title" title="Open server setup / quick guide" style="margin:10px 0 2px 6px;"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg> <span data-key="doc-guide">Server opsætning</span></button>
+ <button type="button" class="transparent-control" onclick="odOpenServerGuide()" data-key-title="doc-guide-open-title" title="Open the quick guide file directly" style="margin:10px 0 2px 6px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;">↗ <span data-key="doc-guide-file">Quickguide-fil</span></button>
+ <button type="button" class="transparent-control" onclick="odOpenServerGuide('python')" data-key-title="doc-py-title" title="Open the Python installation guide" style="margin:10px 0 2px 6px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;"> <span data-key="doc-py-file">Python-installation</span></button>
  <div class="od-doc-layout">
  <nav id="od-doc-nav" class="od-doc-nav"></nav>
  <div id="od-doc-panel"></div>
@@ -26354,7 +26354,7 @@ function odMD5(str) {
                 var bl = bullets.length ? '<ul style="margin:6px 0 0 0;padding-left:18px;font-size:12.5px;color:var(--text-muted);">' + bullets.map(function (b) { return '<li style="margin:2px 0;">' + odClCol(b) + '</li>'; }).join('') + '</ul>' : '';
                 return '<div class="od-cl-item" style="padding:10px 0 10px 14px;border-bottom:1px solid rgba(148,163,184,.18);border-left:3px solid #4ade80;">'
                     + '<b style="color:#4ade80;">' + e.v + '</b> <span style="color:var(--text-muted);font-size:11px;">' + odClCut(e.t) + '</span>'
-                    + '<span class="od-cl-arrow" title="Klik for detaljer" style="float:right;color:var(--text-muted);font-size:14px;padding:1px 10px;margin:-2px -10px;cursor:pointer;user-select:none;">&#9656;</span>'
+                    + '<span class="od-cl-arrow" title="Click for details" style="float:right;color:var(--text-muted);font-size:14px;padding:1px 10px;margin:-2px -10px;cursor:pointer;user-select:none;">&#9656;</span>'
                     + '<div class="od-cl-detail" style="display:none;"><div style="font-size:13px;margin-top:2px;">' + odClCol(e.t) + '</div>' + bl + '</div></div>';
             };
             /* v9.107: listen viser udelukkende de 10 nyeste opdateringer; aeldre versioner samles i arkivet */
@@ -27143,7 +27143,7 @@ const UPD_I18N = { en: {
                 if (!picked.length) { box.innerHTML = ''; return; }
                 var map = {}; all().forEach(function (it) { map[it.value] = it; });
                 var html = '<span class="od-pf-chip-lbl">' + picked.length + ' valgt</span>';
-                picked.forEach(function (v) { var it = map[v]; if (it) html += '<button type="button" class="od-pf-chip" data-pf-unpick="' + esc(v) + '" title="Fjern">' + esc(it.label) + ' ×</button>'; });
+                picked.forEach(function (v) { var it = map[v]; if (it) html += '<button type="button" class="od-pf-chip" data-pf-unpick="' + esc(v) + '" title="Remove">' + esc(it.label) + ' ×</button>'; });
                 html += '<button type="button" class="od-pf-chip od-pf-apply" data-pf-apply="1">Anvend valgte</button>';
                 box.innerHTML = html;
             }
@@ -33778,8 +33778,8 @@ window.huginCustodyVerifyUI=async function(){
 <div id="od-memo-panel" hidden role="dialog" aria-label="Huskeliste / noter">
 <div class="od-memo-head" id="od-memo-head">
 <span class="od-memo-title" data-key="memo-title"> Huskeliste / noter</span>
-<button type="button" onclick="odMemoMin()" data-key="memo-min" title="Minimer">–</button>
-<button type="button" onclick="odMemoClose()" data-key="memo-close" title="Luk"></button>
+<button type="button" onclick="odMemoMin()" data-key="memo-min" title="Minimize">–</button>
+<button type="button" onclick="odMemoClose()" data-key="memo-close" title="Close"></button>
 </div>
 <div class="od-memo-body">
 <div class="od-memo-addrow">
@@ -33904,6 +33904,44 @@ window.huginCustodyVerifyUI=async function(){
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); }, true);
   window.addEventListener('scroll', function () { if (cur) hide(); }, true);
   window.addEventListener('resize', function () { if (cur) place(cur); });
+})();
+
+/* v9.622: enhedlige tooltips - native title-attributter bliver til appens has-tip/data-tip-stil,
+   saa ingen kontroller bruger browserens system-tooltip. Fangere ogsaa titles sat dynamisk af i18n. */
+(function () {
+  'use strict';
+  var SKIP = /^(IFRAME|TITLE|SCRIPT|STYLE|LINK|META)$/;
+  var LABELABLE = /^(BUTTON|A|INPUT|SELECT|SUMMARY|TEXTAREA)$/;
+  function unify() {
+    var els = document.querySelectorAll('[title]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (SKIP.test(el.tagName)) continue;
+      var t = el.getAttribute('title');
+      if (t == null) continue;
+      el.removeAttribute('title');
+      t = t.replace(/\s+/g, ' ').trim();
+      if (t.length < 2) continue;
+      el.setAttribute('data-tip', t);
+      if (el.classList) el.classList.add('has-tip');
+      if (LABELABLE.test(el.tagName) && !el.getAttribute('aria-label')) el.setAttribute('aria-label', t);
+    }
+  }
+  function run() { try { unify(); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  window.addEventListener('load', run);
+  var tmr = null;
+  try {
+    new MutationObserver(function (muts) {
+      var hit = false;
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if ((m.type === 'attributes' && m.attributeName === 'title') || (m.type === 'childList' && m.addedNodes.length)) { hit = true; break; }
+      }
+      if (!hit) return;
+      clearTimeout(tmr); tmr = setTimeout(run, 120);
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
+  } catch (e) {}
 })();
 </script>
 
