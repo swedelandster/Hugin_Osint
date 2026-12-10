@@ -4,7 +4,8 @@
    - Bumper title/meta/HUGIN_VERSION til nyVersion (bevarer appnavn i <title>)
    - Indsaetter changelog-post forrest pr. sprog og trimmer til noejagtig 3 poster
    - Koerer node --check paa alle inline <script>-blokke og tjekker changelog
-   Tekster angives i raekkefoelgen da en de es zh ru; mangler en tekst, genbruges den danske. */
+   - Sprogene findes automatisk i OD_CHANGELOG (appen er nu engelsk-only).
+     Tekster angives i raekkefoelgen da en de es zh ru; mangler en tekst, genbruges den foerste. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -13,9 +14,23 @@ const { execFileSync } = require('child_process');
 const [,, file, ver, ...texts] = process.argv;
 if (!file || !ver || !/^\d+\.\d+$/.test(ver)) { console.error('Brug: node Hugin-bump.js <fil.html> <X.YYY> <da-tekst> [en] [de] [es] [zh] [ru]'); process.exit(1); }
 let s = fs.readFileSync(file, 'utf8');
-const langs = ['da','en','de','es','zh','ru'];
-const CL = {}; langs.forEach((l,i) => { CL[l] = texts[i] || texts[0]; });
-if (!CL.da || CL.da.length < 40) { console.error('Changelog-teksten skal vaere mindst 40 tegn.'); process.exit(1); }
+const ALL_LANGS = ['da','en','de','es','zh','ru'];
+function detectLangs(str) {
+  const a = str.indexOf('const OD_CHANGELOG = {');
+  if (a < 0) return ['en'];
+  const end = str.indexOf('\n};', a);
+  const head = str.slice(a, end < 0 ? str.length : end);
+  const found = [];
+  const re = /"([a-z]{2})"\s*:\s*\[/g;
+  let m;
+  while ((m = re.exec(head))) if (found.indexOf(m[1]) < 0) found.push(m[1]);
+  return found.length ? found : ['en'];
+}
+const langs = detectLangs(s);
+const CL = {};
+langs.forEach((l) => { const i = ALL_LANGS.indexOf(l); CL[l] = texts[i] || texts[0]; });
+const primary = langs[0];
+if (!CL[primary] || CL[primary].length < 40) { console.error('Changelog-teksten skal vaere mindst 40 tegn.'); process.exit(1); }
 /* 1) versionstriplet */
 const verReps = [
   [/<title>([^<]*?)\s+v[\d.]+([^<]*)<\/title>/g, (m, pre, post) => '<title>' + pre + ' v' + ver + post + '</title>'],
