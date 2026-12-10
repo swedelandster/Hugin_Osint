@@ -1,4 +1,4 @@
-/* ===== v9.624: third wave of key-free OSINT tools =====
+/* ===== v9.625: third wave of key-free OSINT tools =====
    Email/domain posture, subdomain takeover review, historical weather,
    HTTP headers and redirects, OOXML inspection, file type/entropy,
    video metadata, QR/barcode, OpenPGP, Bitcoin, archive OCR search,

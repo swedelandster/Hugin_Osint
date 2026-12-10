@@ -1,5 +1,5 @@
 /* Hugin PWA service worker (served over http/https; file:// does not register). */
-const CACHE = 'hugin-v9.624';
+const CACHE = 'hugin-v9.625';
 
 // Security: same-origin only; API calls to other origins pass through untouched.
 const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self' https: http:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'";
