@@ -789,7 +789,35 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
   function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e){}}
   function proxy(url){try{var p=(document.getElementById('api-proxy-url')||{}).value||'';return p?p+encodeURIComponent(url):url;}catch(e){return url;}}
   function urlFor(engine,q){try{if(typeof buildEngineUrl==='function'){var u=buildEngineUrl(engine,q);if(u)return u;}}catch(e){}return 'https://www.google.com/search?q='+encodeURIComponent(q);}
-  async function hash(txt){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return Array.from(new Uint8Array(b)).slice(0,8).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}catch(e){var h=0;for(var i=0;i<txt.length;i++)h=(h*31+txt.charCodeAt(i))|0;return String(h);}}
+   async function hash(txt){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return Array.from(new Uint8Array(b)).slice(0,8).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}catch(e){var h=0;for(var i=0;i<txt.length;i++)h=(h*31+txt.charCodeAt(i))|0;return String(h);}}
+   function blobToDataUrl(b){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.readAsDataURL(b);});}
+   function downscale(du,max){return new Promise(function(res){var img=new Image();img.onload=function(){var s=Math.min(1,max/Math.max(img.width,img.height));var c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);try{res(c.toDataURL('image/png'));}catch(e){res(du);}};img.onerror=function(){res(du);};img.src=du;});}
+   async function hashBlob(b){try{var buf=await b.arrayBuffer();var h=await crypto.subtle.digest('SHA-256',buf);return Array.from(new Uint8Array(h)).slice(0,8).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}catch(e){return String(b.size);}}
+   function diffLines(aStr,bStr){
+     var a=String(aStr||'').split('\n'),b=String(bStr||'').split('\n');
+     if(a.length>400)a=a.slice(0,400);if(b.length>400)b=b.slice(0,400);
+     var n=a.length,m=b.length,dp=[];
+     for(var i=0;i<=n;i++){dp[i]=new Array(m+1).fill(0);}
+     for(var i=n-1;i>=0;i--)for(var j=m-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+     var out=[],i=0,j=0;
+     while(i<n&&j<m){if(a[i]===b[j]){out.push({t:'ctx',s:a[i]});i++;j++;}else if(dp[i+1][j]>=dp[i][j+1]){out.push({t:'del',s:a[i]});i++;}else{out.push({t:'add',s:b[j]});j++;}}
+     while(i<n){out.push({t:'del',s:a[i++]});}while(j<m){out.push({t:'add',s:b[j++]});}
+     return out;
+   }
+   function showDiff(x){
+     var ov=document.createElement('div');ov.className='od-wdiff-modal';
+     var body;
+     if(x.kind==='img'&&x.lastImg){
+       body='<div class="od-wdiff-stat">'+esc(t('imgChanged'))+'</div><div class="od-wdiff-img"><figure><img src="'+esc(x.prevImg||x.lastImg)+'" alt="previous"><figcaption>Previous</figcaption></figure><figure><img src="'+esc(x.lastImg)+'" alt="current"><figcaption>Current</figcaption></figure></div>';
+     }else if(x.lastContent){
+       var rows=diffLines(x.prevContent||'',x.lastContent);
+       var adds=rows.filter(function(r){return r.t==='add';}).length,dels=rows.filter(function(r){return r.t==='del';}).length;
+       body='<div class="od-wdiff-stat">+'+adds+' / −'+dels+' lines</div><div class="od-wdiff-body">'+rows.map(function(r){return '<div class="od-wdiff-line od-wdiff-'+r.t+'">'+(r.t==='add'?'+ ':r.t==='del'?'− ':'  ')+esc(r.s)+'</div>';}).join('')+'</div>';
+     }else{body='<div class="od-wdiff-stat">'+esc(t('noDiff'))+'</div>';}
+     ov.innerHTML='<div class="od-wdiff-box"><div class="od-wdiff-head"><b>'+esc(t('diffTitle'))+' · '+esc(x.query)+'</b><button type="button" class="od-wdiff-x">✕</button></div>'+body+'</div>';
+     document.body.appendChild(ov);
+     ov.addEventListener('click',function(e){if(e.target===ov||e.target.classList.contains('od-wdiff-x'))ov.remove();});
+   }
   function card(){
     if(document.getElementById('od-watch-card'))return;
     var sec=document.getElementById('tools-tab');if(!sec)return;
