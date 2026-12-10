@@ -585,6 +585,116 @@
   window.odRedactClear = redactClear;
   window.odRedactSave = redactSave;
 
+  /* ---------------- English labels for the new presets ---------------- */
+  var OD2_I18N_EN = {
+    'grp-patents': 'Patents & IP',
+    'grp-parliament': 'Parliaments & politics',
+    'grp-supply': 'Supply chain & packages',
+    'opt-patent-google': 'Google Patents',
+    'opt-patent-uspto': 'USPTO patent search',
+    'opt-patent-epo': 'Espacenet (EPO)',
+    'opt-patent-wipo': 'WIPO PATENTSCOPE',
+    'opt-patent-lens': 'Lens.org',
+    'opt-patent-fpo': 'FreePatentsOnline',
+    'opt-patent-claims': 'Patent claims text',
+    'opt-patent-pdf': 'Patent PDF documents',
+    'opt-patent-assignee': 'Assignee / applicant fields',
+    'opt-patent-trademark-us': 'USPTO trademarks',
+    'opt-patent-trademark-eu': 'EUIPO trademarks',
+    'opt-patent-copyright': 'US Copyright Office',
+    'opt-patent-dmca': 'Lumen DMCA notices',
+    'opt-patent-infringement': 'Patent infringement filings',
+    'opt-pol-hansard': 'UK Hansard',
+    'opt-pol-uk-parliament': 'UK Parliament papers',
+    'opt-pol-us-congress': 'US Congress bills',
+    'opt-pol-us-govinfo': 'US GovInfo records',
+    'opt-pol-eu-parliament': 'European Parliament',
+    'opt-pol-oireachtas': 'Oireachtas (Ireland)',
+    'opt-pol-bundestag': 'Bundestag (Germany)',
+    'opt-pol-assemblee': 'Assemblée nationale (France)',
+    'opt-pol-congreso': 'Congreso de los Diputados (Spain)',
+    'opt-pol-folketing': 'Folketinget (Denmark)',
+    'opt-pol-storting': 'Stortinget (Norway)',
+    'opt-pol-riksdag': 'Riksdagen (Sweden)',
+    'opt-pol-australia': 'Australian Parliament',
+    'opt-pol-canada': 'House of Commons (Canada)',
+    'opt-pol-lobby': 'Lobby registers',
+    'opt-pol-pecuniary': 'MP interests & donations',
+    'opt-supply-npm': 'npm packages',
+    'opt-supply-pypi': 'PyPI packages',
+    'opt-supply-crates': 'Rust crates',
+    'opt-supply-maven': 'Maven artifacts',
+    'opt-supply-nuget': 'NuGet packages',
+    'opt-supply-rubygems': 'RubyGems',
+    'opt-supply-packagist': 'Packagist (PHP)',
+    'opt-supply-go': 'Go modules',
+    'opt-supply-osv': 'OSV advisories',
+    'opt-supply-sbom': 'SBOM files',
+    'opt-supply-lockfile': 'Dependency lockfiles',
+    'opt-supply-requirements': 'requirements.txt',
+    'opt-supply-dockerfile': 'Dockerfiles',
+    'opt-supply-dependabot': 'Dependabot configs',
+    'opt-supply-ghsa': 'GitHub advisories',
+    'opt-supply-slsa': 'SLSA provenance'
+  };
+  try {
+    if (typeof translations !== 'undefined' && translations.en) Object.assign(translations.en, OD2_I18N_EN);
+  } catch (e) { /* dictionary unavailable – markup already carries English text */ }
+
+  /* ---------------- Curated quick packs ---------------- */
+  var OD2_PACKS = {
+    corporate: {
+      label: 'Corporate due diligence',
+      fields: { 'dork-keywords': '"beneficial owner" OR "annual report" OR "registration number"', 'dork-filetype': 'pdf' }
+    },
+    breach: {
+      label: 'Breach & leak triage',
+      fields: { 'dork-keywords': '"combolist" OR "data breach" OR "leaked database"', 'dork-filetype': 'txt' }
+    },
+    media: {
+      label: 'Media verification',
+      fields: { 'dork-keywords': '"geolocation" OR "chronolocation" OR "image verification"', 'dork-filetype': 'pdf' }
+    },
+    supply: {
+      label: 'Supply-chain audit',
+      fields: { 'dork-keywords': '"package-lock.json" OR "requirements.txt" OR "go.sum"', 'dork-intext': 'dependencies' }
+    },
+    politics: {
+      label: 'Political finance',
+      fields: { 'dork-keywords': '"register of interests" OR "political donations" OR lobbying', 'dork-filetype': 'pdf' }
+    },
+    patents: {
+      label: 'Patent landscape',
+      fields: { 'dork-site': 'patents.google.com', 'dork-intext': 'Assignee', 'dork-keywords': 'claims' }
+    }
+  };
+  function applyPackFields(fields) {
+    if (!fields) return;
+    var additive = document.getElementById('preset-additive');
+    var add = !!(additive && additive.checked);
+    Object.keys(fields).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var val = String(fields[id]);
+      if (add && el.value && el.value.trim()) {
+        if (el.value.indexOf(val) < 0) el.value = el.value.trim() + ' ' + val;
+      } else {
+        el.value = val;
+      }
+    });
+  }
+  function odCuratedPackApply(sel) {
+    var key = sel && sel.value;
+    if (!key) return;
+    var pack = OD2_PACKS[key];
+    if (!pack) return;
+    applyPackFields(pack.fields);
+    if (typeof updateDork === 'function') updateDork();
+    if (typeof odToast === 'function') odToast('Applied pack: ' + pack.label, 'ok');
+    sel.value = '';
+  }
+  window.odCuratedPackApply = odCuratedPackApply;
+
   /* ---------------- Case capture buttons ---------------- */
   function bindCapture() {
     document.querySelectorAll('[data-od2-case]').forEach(function (btn) {

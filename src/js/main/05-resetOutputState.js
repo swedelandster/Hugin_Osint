@@ -43,7 +43,7 @@
             'grp-transport':'#f472b6','grp-plate':'#fb923c','grp-crypto':'#4ade80','grp-dark':'#2dd4bf','grp-whistle':'#c084fc','grp-webcams':'#facc15',
             'grp-persons':'#22d3ee','grp-phone':'#a78bfa','grp-property':'#34d399','grp-datasets':'#fbbf24','grp-infra':'#f87171','grp-academic':'#60a5fa',
             'grp-religion':'#f472b6','grp-health':'#fb923c','grp-archives':'#4ade80','grp-vuln':'#2dd4bf','grp-code':'#c084fc','grp-paste':'#facc15',
-            'grp-dns':'#22d3ee','grp-legal':'#a78bfa','grp-chat':'#34d399','grp-chrono':'#fbbf24','grp-sanc':'#f87171','grp-tender':'#60a5fa','grp-meta':'#f472b6'
+            'grp-dns':'#22d3ee','grp-legal':'#a78bfa','grp-chat':'#34d399','grp-chrono':'#fbbf24','grp-sanc':'#f87171','grp-tender':'#60a5fa','grp-meta':'#f472b6','grp-patents':'#c084fc','grp-parliament':'#38bdf8','grp-supply':'#4ade80'
         };
         window.odPresetCatColor = function (gk) { return OD_PRESET_CAT_COLORS[gk] || ''; };
         function odPresetTickerInit(){
@@ -1519,6 +1519,55 @@
                 case 'ac-europepmc-api': setPresetField('dork-site','www.ebi.ac.uk/europepmc'); break;
                 case 'ac-openalex-api': setPresetField('dork-site','api.openalex.org'); break;
                 case 'ac-crossref-api': setPresetField('dork-site','api.crossref.org'); break;
+                /* v9.624: patents & IP */
+                case 'patent-google': setPresetField('dork-site','patents.google.com'); break;
+                case 'patent-uspto': setPresetField('dork-site','ppubs.uspto.gov'); break;
+                case 'patent-epo': setPresetField('dork-site','worldwide.espacenet.com'); break;
+                case 'patent-wipo': setPresetField('dork-site','patentscope.wipo.int'); break;
+                case 'patent-lens': setPresetField('dork-site','lens.org'); break;
+                case 'patent-fpo': setPresetField('dork-site','freepatentsonline.com'); break;
+                case 'patent-claims': setPresetField('dork-intext','"What is claimed is"'); break;
+                case 'patent-pdf': setPresetField('dork-keywords','patent'); setPresetField('dork-filetype','pdf'); break;
+                case 'patent-assignee': setPresetField('dork-intext','Assignee'); break;
+                case 'patent-trademark-us': setPresetField('dork-site','tmsearch.uspto.gov'); break;
+                case 'patent-trademark-eu': setPresetField('dork-site','euipo.europa.eu'); break;
+                case 'patent-copyright': setPresetField('dork-site','copyright.gov'); break;
+                case 'patent-dmca': setPresetField('dork-site','lumendatabase.org'); break;
+                case 'patent-infringement': setPresetField('dork-keywords','"patent infringement"'); setPresetField('dork-filetype','pdf'); break;
+                /* v9.624: parliaments & politics */
+                case 'pol-hansard': setPresetField('dork-site','hansard.parliament.uk'); break;
+                case 'pol-uk-parliament': setPresetField('dork-site','parliament.uk'); break;
+                case 'pol-us-congress': setPresetField('dork-site','congress.gov'); break;
+                case 'pol-us-govinfo': setPresetField('dork-site','govinfo.gov'); break;
+                case 'pol-eu-parliament': setPresetField('dork-site','europarl.europa.eu'); break;
+                case 'pol-oireachtas': setPresetField('dork-site','oireachtas.ie'); break;
+                case 'pol-bundestag': setPresetField('dork-site','bundestag.de'); break;
+                case 'pol-assemblee': setPresetField('dork-site','assemblee-nationale.fr'); break;
+                case 'pol-congreso': setPresetField('dork-site','congreso.es'); break;
+                case 'pol-folketing': setPresetField('dork-site','ft.dk'); break;
+                case 'pol-storting': setPresetField('dork-site','stortinget.no'); break;
+                case 'pol-riksdag': setPresetField('dork-site','riksdagen.se'); break;
+                case 'pol-australia': setPresetField('dork-site','aph.gov.au'); break;
+                case 'pol-canada': setPresetField('dork-site','ourcommons.ca'); break;
+                case 'pol-lobby': setPresetField('dork-keywords','"lobby register"'); break;
+                case 'pol-pecuniary': setPresetField('dork-keywords','"register of interests" OR "pecuniary interests"'); break;
+                /* v9.624: supply chain & packages */
+                case 'supply-npm': setPresetField('dork-site','npmjs.com'); break;
+                case 'supply-pypi': setPresetField('dork-site','pypi.org'); break;
+                case 'supply-crates': setPresetField('dork-site','crates.io'); break;
+                case 'supply-maven': setPresetField('dork-site','search.maven.org'); break;
+                case 'supply-nuget': setPresetField('dork-site','nuget.org'); break;
+                case 'supply-rubygems': setPresetField('dork-site','rubygems.org'); break;
+                case 'supply-packagist': setPresetField('dork-site','packagist.org'); break;
+                case 'supply-go': setPresetField('dork-site','pkg.go.dev'); break;
+                case 'supply-osv': setPresetField('dork-site','osv.dev'); break;
+                case 'supply-sbom': setPresetField('dork-keywords','"bom.json" OR "spdx"'); break;
+                case 'supply-lockfile': setPresetField('dork-keywords','"package-lock.json"'); break;
+                case 'supply-requirements': setPresetField('dork-keywords','"requirements.txt"'); break;
+                case 'supply-dockerfile': setPresetField('dork-intext','FROM'); setPresetField('dork-keywords','Dockerfile'); break;
+                case 'supply-dependabot': setPresetField('dork-keywords','dependabot.yml'); break;
+                case 'supply-ghsa': setPresetField('dork-site','github.com/advisories'); break;
+                case 'supply-slsa': setPresetField('dork-keywords','"SLSA provenance"'); break;
             }
             updateDork();
             odPresetMetaUpdate();

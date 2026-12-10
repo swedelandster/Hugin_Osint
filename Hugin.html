@@ -10535,7 +10535,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  </details>
 
  <details class="card">
- <summary><span data-key="presets-cat">Presets Efter Kategori</span><span class="od-pc-ticker" id="od-pc-ticker" aria-hidden="true"><span class="od-pc-ticker-track" id="od-pc-ticker-track"></span></span><span class="od-sum-count od-pc-split" id="od-preset-count"><span class="od-pc-cats">43</span><span class="od-pc-sep">/</span><span class="od-pc-presets">1107</span></span></summary>
+ <summary><span data-key="presets-cat">Presets Efter Kategori</span><span class="od-pc-ticker" id="od-pc-ticker" aria-hidden="true"><span class="od-pc-ticker-track" id="od-pc-ticker-track"></span></span><span class="od-sum-count od-pc-split" id="od-preset-count"><span class="od-pc-cats">46</span><span class="od-pc-sep">/</span><span class="od-pc-presets">1153</span></span></summary>
  <div class="form-group" style="margin-top: 15px;">
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
  <label class="radio-inline-group" style="margin:0; cursor: pointer;">
@@ -11769,7 +11769,75 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <option value="weverify" data-key="opt-weverify">WeVerify</option>
  <option value="forensically" data-key="opt-forensically">Forensically</option>
  <option value="metadata2go" data-key="opt-metadata2go">Metadata2Go</option></optgroup>
+
+ <optgroup label="Patents &amp; IP" data-group-key="grp-patents">
+ <option value="patent-google" data-key="opt-patent-google">Google Patents</option>
+ <option value="patent-uspto" data-key="opt-patent-uspto">USPTO patent search</option>
+ <option value="patent-epo" data-key="opt-patent-epo">Espacenet (EPO)</option>
+ <option value="patent-wipo" data-key="opt-patent-wipo">WIPO PATENTSCOPE</option>
+ <option value="patent-lens" data-key="opt-patent-lens">Lens.org</option>
+ <option value="patent-fpo" data-key="opt-patent-fpo">FreePatentsOnline</option>
+ <option value="patent-claims" data-key="opt-patent-claims">Patent claims text</option>
+ <option value="patent-pdf" data-key="opt-patent-pdf">Patent PDF documents</option>
+ <option value="patent-assignee" data-key="opt-patent-assignee">Assignee / applicant fields</option>
+ <option value="patent-trademark-us" data-key="opt-patent-trademark-us">USPTO trademarks</option>
+ <option value="patent-trademark-eu" data-key="opt-patent-trademark-eu">EUIPO trademarks</option>
+ <option value="patent-copyright" data-key="opt-patent-copyright">US Copyright Office</option>
+ <option value="patent-dmca" data-key="opt-patent-dmca">Lumen DMCA notices</option>
+ <option value="patent-infringement" data-key="opt-patent-infringement">Patent infringement filings</option>
+ </optgroup>
+
+ <optgroup label="Parliaments &amp; politics" data-group-key="grp-parliament">
+ <option value="pol-hansard" data-key="opt-pol-hansard">UK Hansard</option>
+ <option value="pol-uk-parliament" data-key="opt-pol-uk-parliament">UK Parliament papers</option>
+ <option value="pol-us-congress" data-key="opt-pol-us-congress">US Congress bills</option>
+ <option value="pol-us-govinfo" data-key="opt-pol-us-govinfo">US GovInfo records</option>
+ <option value="pol-eu-parliament" data-key="opt-pol-eu-parliament">European Parliament</option>
+ <option value="pol-oireachtas" data-key="opt-pol-oireachtas">Oireachtas (Ireland)</option>
+ <option value="pol-bundestag" data-key="opt-pol-bundestag">Bundestag (Germany)</option>
+ <option value="pol-assemblee" data-key="opt-pol-assemblee">Assemblée nationale (France)</option>
+ <option value="pol-congreso" data-key="opt-pol-congreso">Congreso de los Diputados (Spain)</option>
+ <option value="pol-folketing" data-key="opt-pol-folketing">Folketinget (Denmark)</option>
+ <option value="pol-storting" data-key="opt-pol-storting">Stortinget (Norway)</option>
+ <option value="pol-riksdag" data-key="opt-pol-riksdag">Riksdagen (Sweden)</option>
+ <option value="pol-australia" data-key="opt-pol-australia">Australian Parliament</option>
+ <option value="pol-canada" data-key="opt-pol-canada">House of Commons (Canada)</option>
+ <option value="pol-lobby" data-key="opt-pol-lobby">Lobby registers</option>
+ <option value="pol-pecuniary" data-key="opt-pol-pecuniary">MP interests &amp; donations</option>
+ </optgroup>
+
+ <optgroup label="Supply chain &amp; packages" data-group-key="grp-supply">
+ <option value="supply-npm" data-key="opt-supply-npm">npm packages</option>
+ <option value="supply-pypi" data-key="opt-supply-pypi">PyPI packages</option>
+ <option value="supply-crates" data-key="opt-supply-crates">Rust crates</option>
+ <option value="supply-maven" data-key="opt-supply-maven">Maven artifacts</option>
+ <option value="supply-nuget" data-key="opt-supply-nuget">NuGet packages</option>
+ <option value="supply-rubygems" data-key="opt-supply-rubygems">RubyGems</option>
+ <option value="supply-packagist" data-key="opt-supply-packagist">Packagist (PHP)</option>
+ <option value="supply-go" data-key="opt-supply-go">Go modules</option>
+ <option value="supply-osv" data-key="opt-supply-osv">OSV advisories</option>
+ <option value="supply-sbom" data-key="opt-supply-sbom">SBOM files</option>
+ <option value="supply-lockfile" data-key="opt-supply-lockfile">Dependency lockfiles</option>
+ <option value="supply-requirements" data-key="opt-supply-requirements">requirements.txt</option>
+ <option value="supply-dockerfile" data-key="opt-supply-dockerfile">Dockerfiles</option>
+ <option value="supply-dependabot" data-key="opt-supply-dependabot">Dependabot configs</option>
+ <option value="supply-ghsa" data-key="opt-supply-ghsa">GitHub advisories</option>
+ <option value="supply-slsa" data-key="opt-supply-slsa">SLSA provenance</option>
+ </optgroup>
  </select>
+ <div class="form-group" style="margin-top:12px;">
+ <label for="od-curated-pack">Quick packs</label>
+ <select id="od-curated-pack" onchange="odCuratedPackApply(this)">
+ <option value="">Choose a curated pack…</option>
+ <option value="corporate">Corporate due diligence</option>
+ <option value="breach">Breach &amp; leak triage</option>
+ <option value="media">Media verification</option>
+ <option value="supply">Supply-chain audit</option>
+ <option value="politics">Political finance</option>
+ <option value="patents">Patent landscape</option>
+ </select>
+ <p class="small-muted" style="margin:6px 0 0;font-size:11px;">A pack fills several dork fields at once. Tick “Add to current dork” above to combine packs or keep existing values.</p>
+ </div>
  <div id="od-preset-meta" class="od-preset-meta" aria-live="polite"></div>
  </div>
  </details>
@@ -12262,6 +12330,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <button type="button" data-od-tool-group="text" data-soc-key="tgrp-text">Tekst &amp; kodning</button>
  <button type="button" data-od-tool-group="net" data-soc-key="tgrp-net">Netværk &amp; domæne</button>
  <button type="button" data-od-tool-group="intel" data-key="tgrp-intel">OSINT-opslag</button>
+ <button type="button" data-od-tool-group="files">Files &amp; media</button>
  <button type="button" data-od-tool-group="id" data-soc-key="tgrp-id">Identitet &amp; batch</button>
  <button type="button" id="od-tempmail-btn" onclick="odOpenTempMail()" data-soc-key="tm-btn">Burner email</button>
  </nav>
@@ -12570,6 +12639,103 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <div id="od-yt-out" class="dork-tips" style="display:none;margin-top:8px;max-height:300px;overflow:auto;"></div>
  </div>
  </details>
+
+ <!-- v9.624: key-free network OSINT tools -->
+ <details class="card" id="od-emlhdr-card" data-od-tool-group="intel">
+ <summary><h3>Email header analyzer</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Paste raw message headers to inspect the routing path, authentication results, DKIM signatures and mismatches. Everything is parsed locally — nothing is uploaded.</p>
+ <textarea id="od-emlhdr-input" rows="7" placeholder="Paste raw headers here (From:, Received:, Authentication-Results: …)"></textarea>
+ <div class="btn-group" style="margin-top:8px;">
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odEmailHeaderAnalyze()">Analyze headers</button>
+ <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-emlhdr-out" data-od2-title="Email header analysis">To case</button>
+ </div>
+ <pre id="od-emlhdr-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-doh-card" data-od-tool-group="intel">
+ <summary><h3>DNS-over-HTTPS comparison</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Ask Google, Cloudflare and Quad9 the same DNS question and compare status, DNSSEC validation and answer records. All three endpoints are key-free.</p>
+ <div class="form-group">
+ <label for="od-doh-input">Domain or IP</label>
+ <input id="od-doh-input" type="text" placeholder="example.com" onkeydown="if(event.key==='Enter')odDohCompare()"/>
+ </div>
+ <div class="form-group">
+ <label for="od-doh-type">Record type</label>
+ <select id="od-doh-type" class="btn btn-secondary btn-sm od-menu-select">
+ <option value="A">A</option><option value="AAAA">AAAA</option><option value="MX">MX</option><option value="TXT">TXT</option><option value="NS">NS</option><option value="CNAME">CNAME</option><option value="SOA">SOA</option><option value="CAA">CAA</option><option value="PTR">PTR</option>
+ </select>
+ </div>
+ <div class="btn-group">
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odDohCompare()">Compare resolvers</button>
+ <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-doh-out" data-od2-title="DNS resolver comparison">To case</button>
+ </div>
+ <pre id="od-doh-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-own-card" data-od-tool-group="intel">
+ <summary><h3>Ownership chain (GLEIF)</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Resolve a company name or LEI, then walk the direct/ultimate parent chain and list direct children from the GLEIF Golden Copy — free and without a key.</p>
+ <div class="form-group">
+ <label for="od-own-input">Company name or LEI</label>
+ <input id="od-own-input" type="text" placeholder="Apple Inc. or HWUPKR0MPOU8FGXBT394" onkeydown="if(event.key==='Enter')odOwnershipChain()"/>
+ </div>
+ <div class="btn-group">
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odOwnershipChain()">Build ownership chain</button>
+ <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-own-out" data-od2-title="Ownership chain">To case</button>
+ </div>
+ <pre id="od-own-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-favicon-card" data-od-tool-group="intel">
+ <summary><h3>Favicon hash</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Download the site favicon and compute the Shodan-compatible MMH3 hash plus SHA-256. Direct access is tried first; if the site blocks CORS, configure the proxy in API &amp; Proxy.</p>
+ <div class="form-group">
+ <label for="od-favicon-input">Domain or favicon URL</label>
+ <input id="od-favicon-input" type="text" placeholder="example.com" onkeydown="if(event.key==='Enter')odFaviconHash()"/>
+ </div>
+ <div class="btn-group">
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odFaviconHash()">Hash favicon</button>
+ <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-favicon-out" data-od2-title="Favicon hash">To case</button>
+ </div>
+ <pre id="od-favicon-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <!-- v9.624: local file and image tools -->
+ <details class="card" id="od-pdfmeta-card" data-od-tool-group="files">
+ <summary><h3>PDF metadata inspector</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Read the Info dictionary, XMP packet, page objects, SHA-256 and risk flags such as encryption, JavaScript, embedded files and signatures. The file stays in your browser.</p>
+ <label class="od-file-pick" style="margin-bottom:6px;"><span>Choose PDF</span><input type="file" id="od-pdfmeta-input" class="od-file-native" accept=".pdf,application/pdf" onchange="odPdfMeta(this)"/></label>
+ <div class="btn-group">
+ <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-pdfmeta-out" data-od2-title="PDF metadata">To case</button>
+ </div>
+ <pre id="od-pdfmeta-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-imghash-card" data-od-tool-group="files">
+ <summary><h3>Perceptual image hashes</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Compute aHash, dHash, pHash and SHA-256 locally. Select several images to see dHash distance to the first one — useful for spotting re-encoded or cropped copies.</p>
+ <label class="od-file-pick" style="margin-bottom:6px;"><span>Choose images</span><input type="file" id="od-imghash-input" class="od-file-native" accept="image/*" multiple onchange="odImageHash(this)"/></label>
+ <div class="btn-group">
+ <button type="button" class="btn btn-secondary btn-sm" data-od2-case="od-imghash-out" data-od2-title="Image hashes">To case</button>
+ </div>
+ <pre id="od-imghash-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;margin-top:10px;font-size:12px;"></pre>
+ </details>
+
+ <details class="card" id="od-redact-card" data-od-tool-group="files">
+ <summary><h3>Image redaction</h3></summary>
+ <p class="small-muted" style="margin:4px 0 8px;">Drag black boxes over sensitive areas and export a full-resolution PNG. The export is re-encoded by the browser, so EXIF and other embedded metadata are stripped.</p>
+ <label class="od-file-pick" style="margin-bottom:6px;"><span>Choose image</span><input type="file" id="od-redact-input" class="od-file-native" accept="image/*" onchange="odRedactLoad(this)"/></label>
+ <div id="od-redact-wrap" hidden style="margin-top:10px;">
+ <canvas id="od-redact-canvas" style="max-width:100%;height:auto;display:block;border:1px solid var(--border);border-radius:8px;cursor:crosshair;touch-action:none;"></canvas>
+ <div class="btn-group" style="margin-top:8px;">
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odRedactUndo()">Undo box</button>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odRedactClear()">Clear boxes</button>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odRedactSave()">Save redacted PNG</button>
+ </div>
+ </div>
+ <div id="od-redact-status" class="small-muted" style="margin-top:8px;"></div>
+ </details>
+
  </div>
 
 
@@ -15501,7 +15667,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             'grp-transport':'#f472b6','grp-plate':'#fb923c','grp-crypto':'#4ade80','grp-dark':'#2dd4bf','grp-whistle':'#c084fc','grp-webcams':'#facc15',
             'grp-persons':'#22d3ee','grp-phone':'#a78bfa','grp-property':'#34d399','grp-datasets':'#fbbf24','grp-infra':'#f87171','grp-academic':'#60a5fa',
             'grp-religion':'#f472b6','grp-health':'#fb923c','grp-archives':'#4ade80','grp-vuln':'#2dd4bf','grp-code':'#c084fc','grp-paste':'#facc15',
-            'grp-dns':'#22d3ee','grp-legal':'#a78bfa','grp-chat':'#34d399','grp-chrono':'#fbbf24','grp-sanc':'#f87171','grp-tender':'#60a5fa','grp-meta':'#f472b6'
+            'grp-dns':'#22d3ee','grp-legal':'#a78bfa','grp-chat':'#34d399','grp-chrono':'#fbbf24','grp-sanc':'#f87171','grp-tender':'#60a5fa','grp-meta':'#f472b6','grp-patents':'#c084fc','grp-parliament':'#38bdf8','grp-supply':'#4ade80'
         };
         window.odPresetCatColor = function (gk) { return OD_PRESET_CAT_COLORS[gk] || ''; };
         function odPresetTickerInit(){
@@ -16977,6 +17143,55 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
                 case 'ac-europepmc-api': setPresetField('dork-site','www.ebi.ac.uk/europepmc'); break;
                 case 'ac-openalex-api': setPresetField('dork-site','api.openalex.org'); break;
                 case 'ac-crossref-api': setPresetField('dork-site','api.crossref.org'); break;
+                /* v9.624: patents & IP */
+                case 'patent-google': setPresetField('dork-site','patents.google.com'); break;
+                case 'patent-uspto': setPresetField('dork-site','ppubs.uspto.gov'); break;
+                case 'patent-epo': setPresetField('dork-site','worldwide.espacenet.com'); break;
+                case 'patent-wipo': setPresetField('dork-site','patentscope.wipo.int'); break;
+                case 'patent-lens': setPresetField('dork-site','lens.org'); break;
+                case 'patent-fpo': setPresetField('dork-site','freepatentsonline.com'); break;
+                case 'patent-claims': setPresetField('dork-intext','"What is claimed is"'); break;
+                case 'patent-pdf': setPresetField('dork-keywords','patent'); setPresetField('dork-filetype','pdf'); break;
+                case 'patent-assignee': setPresetField('dork-intext','Assignee'); break;
+                case 'patent-trademark-us': setPresetField('dork-site','tmsearch.uspto.gov'); break;
+                case 'patent-trademark-eu': setPresetField('dork-site','euipo.europa.eu'); break;
+                case 'patent-copyright': setPresetField('dork-site','copyright.gov'); break;
+                case 'patent-dmca': setPresetField('dork-site','lumendatabase.org'); break;
+                case 'patent-infringement': setPresetField('dork-keywords','"patent infringement"'); setPresetField('dork-filetype','pdf'); break;
+                /* v9.624: parliaments & politics */
+                case 'pol-hansard': setPresetField('dork-site','hansard.parliament.uk'); break;
+                case 'pol-uk-parliament': setPresetField('dork-site','parliament.uk'); break;
+                case 'pol-us-congress': setPresetField('dork-site','congress.gov'); break;
+                case 'pol-us-govinfo': setPresetField('dork-site','govinfo.gov'); break;
+                case 'pol-eu-parliament': setPresetField('dork-site','europarl.europa.eu'); break;
+                case 'pol-oireachtas': setPresetField('dork-site','oireachtas.ie'); break;
+                case 'pol-bundestag': setPresetField('dork-site','bundestag.de'); break;
+                case 'pol-assemblee': setPresetField('dork-site','assemblee-nationale.fr'); break;
+                case 'pol-congreso': setPresetField('dork-site','congreso.es'); break;
+                case 'pol-folketing': setPresetField('dork-site','ft.dk'); break;
+                case 'pol-storting': setPresetField('dork-site','stortinget.no'); break;
+                case 'pol-riksdag': setPresetField('dork-site','riksdagen.se'); break;
+                case 'pol-australia': setPresetField('dork-site','aph.gov.au'); break;
+                case 'pol-canada': setPresetField('dork-site','ourcommons.ca'); break;
+                case 'pol-lobby': setPresetField('dork-keywords','"lobby register"'); break;
+                case 'pol-pecuniary': setPresetField('dork-keywords','"register of interests" OR "pecuniary interests"'); break;
+                /* v9.624: supply chain & packages */
+                case 'supply-npm': setPresetField('dork-site','npmjs.com'); break;
+                case 'supply-pypi': setPresetField('dork-site','pypi.org'); break;
+                case 'supply-crates': setPresetField('dork-site','crates.io'); break;
+                case 'supply-maven': setPresetField('dork-site','search.maven.org'); break;
+                case 'supply-nuget': setPresetField('dork-site','nuget.org'); break;
+                case 'supply-rubygems': setPresetField('dork-site','rubygems.org'); break;
+                case 'supply-packagist': setPresetField('dork-site','packagist.org'); break;
+                case 'supply-go': setPresetField('dork-site','pkg.go.dev'); break;
+                case 'supply-osv': setPresetField('dork-site','osv.dev'); break;
+                case 'supply-sbom': setPresetField('dork-keywords','"bom.json" OR "spdx"'); break;
+                case 'supply-lockfile': setPresetField('dork-keywords','"package-lock.json"'); break;
+                case 'supply-requirements': setPresetField('dork-keywords','"requirements.txt"'); break;
+                case 'supply-dockerfile': setPresetField('dork-intext','FROM'); setPresetField('dork-keywords','Dockerfile'); break;
+                case 'supply-dependabot': setPresetField('dork-keywords','dependabot.yml'); break;
+                case 'supply-ghsa': setPresetField('dork-site','github.com/advisories'); break;
+                case 'supply-slsa': setPresetField('dork-keywords','"SLSA provenance"'); break;
             }
             updateDork();
             odPresetMetaUpdate();
@@ -29932,6 +30147,721 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
   window.addEventListener('load', function () { build(); fromHash(); });
   window.odGeoParse = parseGeo;
   window.odGeoOpenLink = function (s) { openGeo(parseGeo(s)); };
+})();
+/* ===== v9.624: second wave of key-free OSINT tools =====
+   Email header analyzer, DoH comparison, GLEIF ownership chain, PDF
+   metadata, perceptual image hashes, favicon hash and image redaction.
+   Everything that can run locally runs locally; network lookups use
+   CORS-enabled key-free endpoints only. */
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  function out(id, text) { var e = $(id); if (e) e.textContent = text == null ? '' : text; }
+  function loading(id) { out(id, 'Working…'); }
+  function fail(id, e) { out(id, 'Lookup failed: ' + ((e && e.message) || e || 'unknown error')); }
+  function fetchJson(url, opts) {
+    var fn = (typeof window.odFetch === 'function') ? window.odFetch : fetch;
+    return fn(url, opts).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function bytesToHex(buf) {
+    var b = new Uint8Array(buf), s = '';
+    for (var i = 0; i < b.length; i++) s += (b[i] < 16 ? '0' : '') + b[i].toString(16);
+    return s;
+  }
+  function sha256(buf) {
+    if (!window.crypto || !crypto.subtle) return Promise.resolve('(Web Crypto unavailable)');
+    return crypto.subtle.digest('SHA-256', buf).then(bytesToHex);
+  }
+  function isIp(v) {
+    return /^(?:\d{1,3}\.){3}\d{1,3}$/.test(v) || (v.indexOf(':') > 0 && /^[0-9a-fA-F:.]+$/.test(v));
+  }
+  function domainOf(mail) {
+    var m = String(mail || '').match(/@([^>\s,;]+)/);
+    return m ? m[1].replace(/[)>]+$/, '').toLowerCase() : '';
+  }
+
+  /* ---------------- Email header analyzer ---------------- */
+  function parseHeaderBlock(text) {
+    var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    var headers = [], cur = null;
+    lines.forEach(function (line) {
+      if (/^[ \t]/.test(line) && cur) { cur.value += ' ' + line.trim(); return; }
+      var m = line.match(/^([A-Za-z0-9!#$%&'*+.^_`|~-]+):[ \t]*(.*)$/);
+      if (m) { cur = { name: m[1], value: m[2] }; headers.push(cur); }
+    });
+    return headers;
+  }
+  function headerValues(headers, name) {
+    var n = name.toLowerCase();
+    return headers.filter(function (h) { return h.name.toLowerCase() === n; }).map(function (h) { return h.value; });
+  }
+  function headerOne(headers, name) { var v = headerValues(headers, name); return v.length ? v[0] : ''; }
+  function authResults(headers) {
+    var text = headerValues(headers, 'authentication-results').join('; ') + '; ' + headerValues(headers, 'received-spf').join('; ');
+    var res = {}, re = /\b(spf|dkim|dmarc)\s*=\s*([a-z]+)/gi, m;
+    while ((m = re.exec(text))) {
+      var k = m[1].toLowerCase();
+      if (!res[k]) res[k] = m[2].toLowerCase();
+    }
+    return res;
+  }
+  function receivedIp(value) {
+    var m = String(value).match(/\[?((?:\d{1,3}\.){3}\d{1,3})\]?/);
+    return m ? m[1] : '';
+  }
+  function dateAfterSemicolon(value) {
+    var i = String(value).lastIndexOf(';');
+    var raw = i >= 0 ? value.slice(i + 1) : value;
+    raw = raw.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    var t = Date.parse(raw);
+    return isNaN(t) ? null : t;
+  }
+  function dkimInfo(headers) {
+    return headerValues(headers, 'dkim-signature').map(function (v) {
+      var d = (v.match(/\bd\s*=\s*([^;\s]+)/i) || [])[1] || '?';
+      var s = (v.match(/\bs\s*=\s*([^;\s]+)/i) || [])[1] || '?';
+      var a = (v.match(/\ba\s*=\s*([^;\s]+)/i) || [])[1] || '';
+      return { d: d, s: s, a: a };
+    });
+  }
+  function analyzeEmailHeaders() {
+    var input = $('od-emlhdr-input');
+    if (!input) return;
+    var text = input.value.trim();
+    if (!text) { out('od-emlhdr-out', 'Paste the raw message headers first.'); return; }
+    var headers = parseHeaderBlock(text);
+    if (!headers.length) { out('od-emlhdr-out', 'No RFC 5322 headers found. Paste the full header block, including lines such as From: and Received:.'); return; }
+    var from = headerOne(headers, 'from');
+    var replyTo = headerOne(headers, 'reply-to');
+    var returnPath = headerOne(headers, 'return-path');
+    var to = headerOne(headers, 'to');
+    var subject = headerOne(headers, 'subject');
+    var date = headerOne(headers, 'date');
+    var msgId = headerOne(headers, 'message-id');
+    var auth = authResults(headers);
+    var dkims = dkimInfo(headers);
+    var received = headerValues(headers, 'received');
+    var lines = [];
+    lines.push('From: ' + (from || '—'));
+    lines.push('To: ' + (to || '—'));
+    lines.push('Subject: ' + (subject || '—'));
+    lines.push('Date: ' + (date || '—'));
+    if (msgId) lines.push('Message-ID: ' + msgId);
+    if (returnPath) lines.push('Return-Path: ' + returnPath);
+    if (replyTo) lines.push('Reply-To: ' + replyTo);
+    lines.push('');
+    lines.push('Authentication');
+    ['spf', 'dkim', 'dmarc'].forEach(function (k) {
+      lines.push('  ' + k.toUpperCase() + ': ' + (auth[k] || 'not present'));
+    });
+    if (dkims.length) {
+      lines.push('  DKIM signatures: ' + dkims.length);
+      dkims.forEach(function (d, i) {
+        lines.push('    ' + (i + 1) + '. d=' + d.d + ' · s=' + d.s + (d.a ? ' · ' + d.a : ''));
+      });
+    }
+    lines.push('');
+    lines.push('Received path (' + received.length + ' hop' + (received.length === 1 ? '' : 's') + ')');
+    var stamps = [];
+    received.forEach(function (r, i) {
+      var ip = receivedIp(r);
+      var t = dateAfterSemicolon(r);
+      if (t != null) stamps.push(t);
+      var short = r.replace(/\s+/g, ' ').slice(0, 220);
+      lines.push('  ' + (i + 1) + '. ' + short + (ip ? '  [IP ' + ip + ']' : ''));
+    });
+    if (stamps.length > 1) {
+      var delays = [];
+      for (var i = 1; i < stamps.length; i++) delays.push(Math.round((stamps[i] - stamps[i - 1]) / 1000));
+      var maxDelay = Math.max.apply(null, delays.map(function (x) { return Math.abs(x); }));
+      lines.push('');
+      lines.push('Hop delays (seconds, oldest→newest): ' + delays.join(', ') + ' · largest ' + maxDelay + ' s');
+    }
+    var allIps = [];
+    received.forEach(function (r) {
+      var re = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g, m;
+      while ((m = re.exec(r))) if (allIps.indexOf(m[0]) < 0) allIps.push(m[0]);
+    });
+    if (allIps.length) { lines.push(''); lines.push('IP addresses: ' + allIps.join(', ')); }
+    var warn = [];
+    var fromDom = domainOf(from), retDom = domainOf(returnPath), repDom = domainOf(replyTo);
+    if (fromDom && retDom && fromDom !== retDom) warn.push('From domain (' + fromDom + ') differs from Return-Path domain (' + retDom + ').');
+    if (fromDom && repDom && fromDom !== repDom) warn.push('Reply-To points to a different domain (' + repDom + ').');
+    if (auth.spf === 'fail' || auth.spf === 'softfail') warn.push('SPF reports ' + auth.spf + '.');
+    if (auth.dkim === 'fail') warn.push('DKIM reports fail.');
+    if (auth.dmarc === 'fail') warn.push('DMARC reports fail.');
+    if (!received.length) warn.push('No Received headers — the routing history is missing.');
+    if (!msgId) warn.push('No Message-ID header.');
+    if (warn.length) { lines.push(''); lines.push('Findings'); warn.forEach(function (w) { lines.push('  • ' + w); }); }
+    out('od-emlhdr-out', lines.join('\n'));
+  }
+  window.odEmailHeaderAnalyze = analyzeEmailHeaders;
+
+  /* ---------------- DNS-over-HTTPS resolver comparison ---------------- */
+  function reversePtr(name) {
+    if (!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(name)) return name;
+    return name.split('.').reverse().join('.') + '.in-addr.arpa';
+  }
+  function dohAnswerSummary(json) {
+    if (!json) return { status: '—', flags: '', rows: [] };
+    var rows = (json.Answer || []).map(function (a) {
+      return 'type ' + a.type + ' · ttl ' + a.TTL + ' · ' + a.data;
+    });
+    return { status: json.Status === 0 ? 'NOERROR' : String(json.Status), flags: json.AD ? 'AD (DNSSEC validated)' : 'AD not set', rows: rows };
+  }
+  async function dohCompare() {
+    var input = $('od-doh-input'), typeEl = $('od-doh-type');
+    if (!input) return;
+    var raw = input.value.trim();
+    if (!raw) { out('od-doh-out', 'Enter a domain or IP first.'); return; }
+    var type = (typeEl && typeEl.value) || 'A';
+    var name = raw;
+    if (type === 'PTR') name = reversePtr(raw);
+    if (type !== 'PTR' && isIp(name) && type !== 'A' && type !== 'AAAA') { out('od-doh-out', 'Use a domain name for ' + type + ' lookups.'); return; }
+    loading('od-doh-out');
+    var q = 'name=' + encodeURIComponent(name) + '&type=' + encodeURIComponent(type);
+    var sources = [
+      { name: 'Google Public DNS', url: 'https://dns.google/resolve?' + q },
+      { name: 'Cloudflare 1.1.1.1', url: 'https://cloudflare-dns.com/dns-query?' + q },
+      { name: 'Quad9', url: 'https://dns.quad9.net:5053/dns-query?' + q }
+    ];
+    try {
+      var results = await Promise.all(sources.map(async function (s) {
+        var started = Date.now();
+        try {
+          var json = await fetchJson(s.url, { headers: { Accept: 'application/dns-json' }, cache: 'no-store' });
+          return Object.assign({ name: s.name, ms: Date.now() - started, ok: true }, dohAnswerSummary(json));
+        } catch (e) {
+          return { name: s.name, ms: Date.now() - started, ok: false, error: (e && e.message) || String(e), rows: [] };
+        }
+      }));
+      var lines = ['Query: ' + name + '  (' + type + ')', ''];
+      results.forEach(function (r) {
+        lines.push(r.name + ' — ' + (r.ok ? r.status + (r.flags ? ' · ' + r.flags : '') : 'unavailable: ' + r.error) + ' · ' + r.ms + ' ms');
+        if (r.rows.length) r.rows.forEach(function (row) { lines.push('    ' + row); });
+        else if (r.ok) lines.push('    (no answer records)');
+        lines.push('');
+      });
+      var live = results.filter(function (r) { return r.ok; });
+      var sets = live.map(function (r) { return r.rows.slice().sort().join('\n'); });
+      if (live.length > 1) {
+        var same = sets.every(function (s) { return s === sets[0]; });
+        lines.push(same ? 'Result: all reachable resolvers agree.' : 'Result: resolvers disagree — review the answer sets above.');
+      }
+      out('od-doh-out', lines.join('\n'));
+    } catch (e) { fail('od-doh-out', e); }
+  }
+  window.odDohCompare = dohCompare;
+
+  /* ---------------- GLEIF ownership chain ---------------- */
+  function gleifName(rec) {
+    var a = rec && rec.attributes, e = a && a.entity;
+    return (e && e.legalName && e.legalName.name) || rec.id;
+  }
+  async function gleifRecord(lei) {
+    var r = await fetchJson('https://api.gleif.org/api/v1/lei-records/' + encodeURIComponent(lei));
+    return r && r.data;
+  }
+  async function gleifRel(lei, kind) {
+    try {
+      var r = await fetchJson('https://api.gleif.org/api/v1/lei-records/' + encodeURIComponent(lei) + '/' + kind);
+      var rel = r && r.data && r.data.attributes && r.data.attributes.relationship;
+      return rel && rel.endNode && rel.endNode.id ? rel.endNode.id : null;
+    } catch (e) { return null; }
+  }
+  async function gleifResolve(query) {
+    if (/^[0-9A-Z]{20}$/i.test(query)) return query.toUpperCase();
+    var r = await fetchJson('https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=' + encodeURIComponent(query) + '&page%5Bsize%5D=5');
+    var list = (r && r.data) || [];
+    if (!list.length) return null;
+    return list[0].id;
+  }
+  async function ownershipChain() {
+    var input = $('od-own-input');
+    if (!input) return;
+    var q = input.value.trim();
+    if (!q) { out('od-own-out', 'Enter a company name or LEI first.'); return; }
+    loading('od-own-out');
+    try {
+      var lei = await gleifResolve(q);
+      if (!lei) { out('od-own-out', 'No LEI record found for "' + q + '".'); return; }
+      var lines = ['Ownership chain', ''], seen = {};
+      var current = lei;
+      for (var depth = 0; depth < 8; depth++) {
+        if (!current || seen[current]) break;
+        seen[current] = true;
+        var rec = await gleifRecord(current);
+        if (!rec) break;
+        var a = rec.attributes || {}, ent = a.entity || {};
+        var meta = [ent.status, ent.jurisdiction, ent.legalAddress && ent.legalAddress.country].filter(Boolean).join(' · ');
+        lines.push((depth === 0 ? 'Entity: ' : 'Parent: ') + gleifName(rec) + '  [' + current + ']' + (meta ? '  (' + meta + ')' : ''));
+        var parent = await gleifRel(current, 'ultimate-parent-relationship');
+        var direct = await gleifRel(current, 'direct-parent-relationship');
+        var next = parent || direct;
+        if (!next) { lines.push('  → no parent relationship in GLEIF'); break; }
+        lines.push('  → ' + (parent ? 'ultimate' : 'direct') + ' parent'); 
+        current = next;
+      }
+      lines.push('');
+      var childResp = await fetchJson('https://api.gleif.org/api/v1/lei-records/' + encodeURIComponent(lei) + '/direct-children?page%5Bsize%5D=15');
+      var children = (childResp && childResp.data) || [];
+      lines.push('Direct children in GLEIF: ' + children.length + (childResp && childResp.meta && childResp.meta.pagination ? ' of ' + childResp.meta.pagination.total : ''));
+      children.slice(0, 15).forEach(function (c) { lines.push('  • ' + gleifName(c) + '  [' + c.id + ']'); });
+      out('od-own-out', lines.join('\n'));
+    } catch (e) { fail('od-own-out', e); }
+  }
+  window.odOwnershipChain = ownershipChain;
+
+  /* ---------------- PDF metadata (local) ---------------- */
+  function decodePdfString(raw) {
+    if (!raw) return '';
+    if (raw[0] === '<') {
+      var hex = raw.slice(1, -1).replace(/\s+/g, '');
+      if (hex.length % 2) hex += '0';
+      var bytes = [];
+      for (var i = 0; i < hex.length; i += 2) bytes.push(parseInt(hex.substr(i, 2), 16) || 0);
+      if (bytes[0] === 0xFE && bytes[1] === 0xFF) {
+        var s = '';
+        for (var j = 2; j + 1 < bytes.length; j += 2) s += String.fromCharCode((bytes[j] << 8) | bytes[j + 1]);
+        return s;
+      }
+      return bytes.map(function (b) { return String.fromCharCode(b); }).join('');
+    }
+    var v = raw.slice(1, -1);
+    v = v.replace(/\\([nrtbf()\\]|[0-7]{1,3})/g, function (m, x) {
+      if (/^[0-7]+$/.test(x)) return String.fromCharCode(parseInt(x, 8));
+      return ({ n: '\n', r: '\r', t: '\t', b: '\b', f: '\f', '(': '(', ')': ')', '\\': '\\' })[x] || x;
+    });
+    return v;
+  }
+  function pdfDate(s) {
+    var m = String(s || '').match(/D:(\d{4})(\d{2})?(\d{2})?(\d{2})?(\d{2})?(\d{2})?/);
+    if (!m) return s || '';
+    return [m[1], m[2] || '01', m[3] || '01'].join('-') + (m[4] ? ' ' + [m[4], m[5] || '00', m[6] || '00'].join(':') : '');
+  }
+  function pdfInfoValue(text, key) {
+    var re = new RegExp('/' + key + '\\s*(\\((?:\\\\.|[^\\\\)])*\\)|<[0-9A-Fa-f\\s]+>)');
+    var m = text.match(re);
+    return m ? decodePdfString(m[1]).trim() : '';
+  }
+  function xmpValue(text, tag) {
+    var re = new RegExp('<' + tag + '[^>]*>([\\s\\S]*?)</' + tag + '>', 'i');
+    var m = text.match(re);
+    if (!m) return '';
+    var inner = m[1].replace(/<rdf:li[^>]*>([\s\S]*?)<\/rdf:li>/gi, ' $1 ');
+    return inner.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  async function pdfMetadata(input) {
+    var f = input.files && input.files[0];
+    if (!f) return;
+    out('od-pdfmeta-out', 'Reading ' + f.name + '…');
+    try {
+      var buf = await f.arrayBuffer();
+      var text = new TextDecoder('latin1').decode(new Uint8Array(buf));
+      var version = (text.match(/%PDF-(\d\.\d)/) || [])[1] || 'unknown';
+      var lines = ['File: ' + f.name, 'Size: ' + (f.size / 1024).toFixed(1) + ' KB', 'PDF version: ' + version, 'SHA-256: ' + (await sha256(buf)), ''];
+      lines.push('Document info');
+      [['Title', 'Title'], ['Author', 'Author'], ['Subject', 'Subject'], ['Keywords', 'Keywords'], ['Creator', 'Creator'], ['Producer', 'Producer']].forEach(function (p) {
+        var v = pdfInfoValue(text, p[1]);
+        if (v) lines.push('  ' + p[0] + ': ' + v);
+      });
+      var created = pdfInfoValue(text, 'CreationDate'), modified = pdfInfoValue(text, 'ModDate');
+      if (created) lines.push('  Created: ' + pdfDate(created));
+      if (modified) lines.push('  Modified: ' + pdfDate(modified));
+      if (!/\/Title|\/Author|\/Producer/.test(text)) lines.push('  (no uncompressed Info dictionary found — it may be stored in an object stream)');
+      lines.push('');
+      var xmp = '';
+      var x1 = text.indexOf('<x:xmpmeta'), x2 = text.indexOf('</x:xmpmeta>');
+      if (x1 >= 0 && x2 > x1) xmp = text.slice(x1, x2 + 12);
+      if (xmp) {
+        lines.push('XMP');
+        [['dc:title', 'Title'], ['dc:creator', 'Creator'], ['xmp:CreateDate', 'Created'], ['xmp:ModifyDate', 'Modified'], ['xmp:CreatorTool', 'Creator tool'], ['pdf:Producer', 'Producer'], ['photoshop:City', 'City'], ['photoshop:Country', 'Country'], ['exif:GPSLatitude', 'GPS latitude'], ['exif:GPSLongitude', 'GPS longitude']].forEach(function (p) {
+          var v = xmpValue(xmp, p[0]);
+          if (v) lines.push('  ' + p[1] + ': ' + v);
+        });
+      } else lines.push('XMP: no uncompressed XMP packet found.');
+      lines.push('');
+      var pages = (text.match(/\/Type\s*\/Page(?![s])/g) || []).length;
+      lines.push('Structure');
+      lines.push('  Page objects found: ' + pages);
+      var flags = [
+        ['Encryption', /\/Encrypt\b/], ['AcroForm', /\/AcroForm\b/], ['JavaScript', /\/JavaScript\b|\/JS\b/],
+        ['Embedded files', /\/EmbeddedFile\b/], ['Digital signature', /\/ByteRange\b/], ['Launch action', /\/Launch\b/],
+        ['Rich media', /\/RichMedia\b/], ['Linearized', /\/Linearized\b/]
+      ];
+      flags.forEach(function (fl) { if (fl[1].test(text)) lines.push('  ' + fl[0] + ': yes'); });
+      out('od-pdfmeta-out', lines.join('\n'));
+    } catch (e) { fail('od-pdfmeta-out', e); }
+  }
+  window.odPdfMeta = pdfMetadata;
+
+  /* ---------------- Perceptual image hashes (local) ---------------- */
+  function loadBitmap(file) {
+    if (window.createImageBitmap) return createImageBitmap(file);
+    return new Promise(function (resolve, reject) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Unsupported image')); };
+      img.src = url;
+    });
+  }
+  function grayMatrix(src, w, h) {
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var ctx = c.getContext('2d'); ctx.drawImage(src, 0, 0, w, h);
+    var d = ctx.getImageData(0, 0, w, h).data, g = [];
+    for (var i = 0; i < w * h; i++) g.push(0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]);
+    return g;
+  }
+  function bitsToHex(bits) {
+    var hex = '', v = 0;
+    for (var i = 0; i < bits.length; i++) {
+      v = (v << 1) | (bits[i] ? 1 : 0);
+      if ((i + 1) % 4 === 0) { hex += v.toString(16); v = 0; }
+    }
+    if (bits.length % 4) hex += v.toString(16);
+    return hex;
+  }
+  function aHash(src) {
+    var g = grayMatrix(src, 8, 8), avg = g.reduce(function (a, b) { return a + b; }, 0) / g.length;
+    return bitsToHex(g.map(function (x) { return x > avg; }));
+  }
+  function dHash(src) {
+    var g = grayMatrix(src, 9, 8), bits = [];
+    for (var y = 0; y < 8; y++) for (var x = 0; x < 8; x++) bits.push(g[y * 9 + x] > g[y * 9 + x + 1]);
+    return bitsToHex(bits);
+  }
+  function dctMatrix(g, n) {
+    var cos = [], out = [];
+    for (var u = 0; u < n; u++) { cos[u] = []; for (var x = 0; x < n; x++) cos[u][x] = Math.cos(((2 * x + 1) * u * Math.PI) / (2 * n)); }
+    for (var v = 0; v < n; v++) {
+      out[v] = [];
+      for (var w = 0; w < n; w++) {
+        var sum = 0;
+        for (var y = 0; y < n; y++) for (var xx = 0; xx < n; xx++) sum += g[y * n + xx] * cos[w][xx] * cos[v][y];
+        var cu = w === 0 ? 1 / Math.sqrt(2) : 1, cv = v === 0 ? 1 / Math.sqrt(2) : 1;
+        out[v][w] = 0.25 * cu * cv * sum;
+      }
+    }
+    return out;
+  }
+  function pHash(src) {
+    var g = grayMatrix(src, 32, 32), d = dctMatrix(g, 32), vals = [];
+    for (var y = 0; y < 8; y++) for (var x = 0; x < 8; x++) if (!(x === 0 && y === 0)) vals.push(d[y][x]);
+    var sorted = vals.slice().sort(function (a, b) { return a - b; });
+    var med = sorted[Math.floor(sorted.length / 2)];
+    var bits = [];
+    for (var yy = 0; yy < 8; yy++) for (var xx = 0; xx < 8; xx++) if (!(xx === 0 && yy === 0)) bits.push(d[yy][xx] > med);
+    return bitsToHex(bits);
+  }
+  function hamming(a, b) {
+    if (!a || !b) return null;
+    var n1 = BigInt('0x' + a), n2 = BigInt('0x' + b), x = n1 ^ n2, c = 0;
+    while (x) { c += Number(x & 1n); x >>= 1n; }
+    return c;
+  }
+  async function imageHashes(input) {
+    var files = Array.prototype.slice.call(input.files || []);
+    if (!files.length) return;
+    var lines = [], first = null;
+    out('od-imghash-out', 'Analysing ' + files.length + ' image' + (files.length === 1 ? '' : 's') + '…');
+    try {
+      for (var i = 0; i < files.length; i++) {
+        var f = files[i];
+        var src = await loadBitmap(f);
+        var a = aHash(src), d = dHash(src), p = pHash(src);
+        var buf = await f.arrayBuffer();
+        if (i === 0) first = d;
+        lines.push(f.name + (f.size ? '  (' + (f.size / 1024).toFixed(1) + ' KB)' : ''));
+        lines.push('  aHash: ' + a);
+        lines.push('  dHash: ' + d);
+        lines.push('  pHash: ' + p);
+        lines.push('  SHA-256: ' + (await sha256(buf)));
+        if (first && i > 0) lines.push('  dHash distance to first: ' + hamming(first, d) + ' / 64');
+        lines.push('');
+      }
+      lines.push('Distances close to 0–8 indicate near-duplicates or re-encoded copies; above ~20 is usually a different image.');
+      out('od-imghash-out', lines.join('\n'));
+    } catch (e) { fail('od-imghash-out', e); }
+  }
+  window.odImageHash = imageHashes;
+
+  /* ---------------- Favicon hash ---------------- */
+  function murmur3(str, seed) {
+    var h1 = seed | 0, c1 = 0xcc9e2d51, c2 = 0x1b873593, i = 0, len = str.length, k1;
+    function rotl(x, r) { return (x << r) | (x >>> (32 - r)); }
+    for (; i + 4 <= len; i += 4) {
+      k1 = (str.charCodeAt(i) & 0xff) | ((str.charCodeAt(i + 1) & 0xff) << 8) | ((str.charCodeAt(i + 2) & 0xff) << 16) | ((str.charCodeAt(i + 3) & 0xff) << 24);
+      k1 = Math.imul(k1, c1); k1 = rotl(k1, 15); k1 = Math.imul(k1, c2);
+      h1 ^= k1; h1 = rotl(h1, 13); h1 = (Math.imul(h1, 5) + 0xe6546b64) | 0;
+    }
+    k1 = 0;
+    switch (len & 3) {
+      case 3: k1 ^= (str.charCodeAt(i + 2) & 0xff) << 16;
+      case 2: k1 ^= (str.charCodeAt(i + 1) & 0xff) << 8;
+      case 1: k1 ^= (str.charCodeAt(i) & 0xff); k1 = Math.imul(k1, c1); k1 = rotl(k1, 15); k1 = Math.imul(k1, c2); h1 ^= k1;
+    }
+    h1 ^= len; h1 ^= h1 >>> 16; h1 = Math.imul(h1, 0x85ebca6b); h1 ^= h1 >>> 13; h1 = Math.imul(h1, 0xc2b2ae35); h1 ^= h1 >>> 16;
+    return h1 | 0;
+  }
+  function b64Lines(buf) {
+    var b = new Uint8Array(buf), s = '';
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s).replace(/(.{76})/g, '$1\n') + '\n';
+  }
+  function faviconTargets(raw) {
+    var u = raw.trim();
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    var url = new URL(u);
+    var base = url.origin + '/';
+    if (/\.(ico|png|svg|jpg|jpeg|gif|webp)$/i.test(url.pathname)) return [url.href];
+    return [new URL('/favicon.ico', base).href];
+  }
+  async function fetchProxied(url) {
+    var fn = (typeof window.odFetch === 'function') ? window.odFetch : fetch;
+    try { return await fn(url, { cache: 'no-store' }); } catch (e) { /* try proxy below */ }
+    var p = ($('api-proxy-url') || {}).value || '';
+    p = String(p).trim();
+    if (!p) throw new Error('The site blocks direct browser access. Add a CORS proxy in API & Proxy and try again.');
+    return fn(p + encodeURIComponent(url), { cache: 'no-store' });
+  }
+  async function faviconHash() {
+    var input = $('od-favicon-input');
+    if (!input) return;
+    var raw = input.value.trim();
+    if (!raw) { out('od-favicon-out', 'Enter a domain or favicon URL first.'); return; }
+    loading('od-favicon-out');
+    try {
+      var urls = faviconTargets(raw), lines = [], done = false;
+      for (var i = 0; i < urls.length && !done; i++) {
+        try {
+          var r = await fetchProxied(urls[i]);
+          if (!r.ok) { lines.push(urls[i] + ' → HTTP ' + r.status); continue; }
+          var buf = await r.arrayBuffer();
+          var ct = r.headers.get('content-type') || 'unknown';
+          var b64 = b64Lines(buf);
+          var mmh3 = murmur3(b64, 0);
+          lines.push('Favicon: ' + urls[i]);
+          lines.push('Content-Type: ' + ct);
+          lines.push('Size: ' + buf.byteLength + ' bytes');
+          lines.push('MMH3 (Shodan): ' + mmh3);
+          lines.push('SHA-256: ' + (await sha256(buf)));
+          lines.push('Base64 (first 120 chars): ' + b64.replace(/\n/g, '').slice(0, 120));
+          done = true;
+        } catch (e) { lines.push(urls[i] + ' → ' + ((e && e.message) || e)); }
+      }
+      if (!done && !lines.length) lines.push('Could not read a favicon. Try the direct image URL or configure the CORS proxy.');
+      out('od-favicon-out', lines.join('\n'));
+    } catch (e) { fail('od-favicon-out', e); }
+  }
+  window.odFaviconHash = faviconHash;
+
+  /* ---------------- Image redaction (local) ---------------- */
+  var RED = { img: null, boxes: [], drag: null, canvas: null, ctx: null, url: '' };
+  function redraw() {
+    if (!RED.canvas || !RED.img) return;
+    var c = RED.canvas, ctx = RED.ctx;
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.drawImage(RED.img, 0, 0, c.width, c.height);
+    ctx.fillStyle = '#000';
+    RED.boxes.forEach(function (b) { ctx.fillRect(b.x, b.y, b.w, b.h); });
+    if (RED.drag) {
+      ctx.strokeStyle = '#f87171'; ctx.lineWidth = 2;
+      ctx.strokeRect(RED.drag.x, RED.drag.y, RED.drag.w, RED.drag.h);
+    }
+  }
+  function redactPoint(ev) {
+    var c = RED.canvas, rect = c.getBoundingClientRect();
+    var x = (ev.clientX - rect.left) * (c.width / rect.width);
+    var y = (ev.clientY - rect.top) * (c.height / rect.height);
+    return { x: Math.max(0, Math.min(c.width, x)), y: Math.max(0, Math.min(c.height, y)) };
+  }
+  async function redactLoad(input) {
+    var f = input.files && input.files[0];
+    if (!f) return;
+    var canvas = $('od-redact-canvas'), wrap = $('od-redact-wrap');
+    if (!canvas) return;
+    try {
+      var src = await loadBitmap(f);
+      var max = 900, scale = Math.min(1, max / src.width);
+      canvas.width = Math.max(1, Math.round(src.width * scale));
+      canvas.height = Math.max(1, Math.round(src.height * scale));
+      RED.img = src; RED.boxes = []; RED.drag = null; RED.canvas = canvas; RED.ctx = canvas.getContext('2d');
+      if (wrap) wrap.hidden = false;
+      redraw();
+      out('od-redact-status', 'Loaded ' + f.name + ' · ' + src.width + '×' + src.height + ' px. Drag to draw black boxes, then save.');
+      canvas.onpointerdown = function (ev) {
+        ev.preventDefault(); canvas.setPointerCapture(ev.pointerId);
+        var p = redactPoint(ev); RED.drag = { x: p.x, y: p.y, w: 0, h: 0, sx: p.x, sy: p.y }; redraw();
+      };
+      canvas.onpointermove = function (ev) {
+        if (!RED.drag) return;
+        var p = redactPoint(ev), d = RED.drag;
+        d.x = Math.min(d.sx, p.x); d.y = Math.min(d.sy, p.y); d.w = Math.abs(p.x - d.sx); d.h = Math.abs(p.y - d.sy);
+        redraw();
+      };
+      canvas.onpointerup = function () {
+        if (!RED.drag) return;
+        var d = RED.drag; RED.drag = null;
+        if (d.w > 3 && d.h > 3) RED.boxes.push({ x: d.x, y: d.y, w: d.w, h: d.h });
+        redraw();
+        out('od-redact-status', RED.boxes.length + ' redaction box' + (RED.boxes.length === 1 ? '' : 'es') + '. Save when ready — the export is re-encoded and metadata is stripped.');
+      };
+    } catch (e) { out('od-redact-status', 'Could not load the image: ' + ((e && e.message) || e)); }
+  }
+  function redactUndo() { RED.boxes.pop(); redraw(); out('od-redact-status', RED.boxes.length + ' box(es) left.'); }
+  function redactClear() { RED.boxes = []; RED.drag = null; redraw(); out('od-redact-status', 'All boxes cleared.'); }
+  function redactSave() {
+    if (!RED.img) { out('od-redact-status', 'Load an image first.'); return; }
+    var o = document.createElement('canvas'); o.width = RED.img.width; o.height = RED.img.height;
+    var ctx = o.getContext('2d'); ctx.drawImage(RED.img, 0, 0);
+    var sx = o.width / RED.canvas.width, sy = o.height / RED.canvas.height;
+    ctx.fillStyle = '#000';
+    RED.boxes.forEach(function (b) { ctx.fillRect(b.x * sx, b.y * sy, b.w * sx, b.h * sy); });
+    o.toBlob(function (blob) {
+      if (!blob) { out('od-redact-status', 'Export failed.'); return; }
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'hugin-redacted.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      out('od-redact-status', 'Saved hugin-redacted.png at full resolution.');
+    }, 'image/png');
+  }
+  window.odRedactLoad = redactLoad;
+  window.odRedactUndo = redactUndo;
+  window.odRedactClear = redactClear;
+  window.odRedactSave = redactSave;
+
+  /* ---------------- English labels for the new presets ---------------- */
+  var OD2_I18N_EN = {
+    'grp-patents': 'Patents & IP',
+    'grp-parliament': 'Parliaments & politics',
+    'grp-supply': 'Supply chain & packages',
+    'opt-patent-google': 'Google Patents',
+    'opt-patent-uspto': 'USPTO patent search',
+    'opt-patent-epo': 'Espacenet (EPO)',
+    'opt-patent-wipo': 'WIPO PATENTSCOPE',
+    'opt-patent-lens': 'Lens.org',
+    'opt-patent-fpo': 'FreePatentsOnline',
+    'opt-patent-claims': 'Patent claims text',
+    'opt-patent-pdf': 'Patent PDF documents',
+    'opt-patent-assignee': 'Assignee / applicant fields',
+    'opt-patent-trademark-us': 'USPTO trademarks',
+    'opt-patent-trademark-eu': 'EUIPO trademarks',
+    'opt-patent-copyright': 'US Copyright Office',
+    'opt-patent-dmca': 'Lumen DMCA notices',
+    'opt-patent-infringement': 'Patent infringement filings',
+    'opt-pol-hansard': 'UK Hansard',
+    'opt-pol-uk-parliament': 'UK Parliament papers',
+    'opt-pol-us-congress': 'US Congress bills',
+    'opt-pol-us-govinfo': 'US GovInfo records',
+    'opt-pol-eu-parliament': 'European Parliament',
+    'opt-pol-oireachtas': 'Oireachtas (Ireland)',
+    'opt-pol-bundestag': 'Bundestag (Germany)',
+    'opt-pol-assemblee': 'Assemblée nationale (France)',
+    'opt-pol-congreso': 'Congreso de los Diputados (Spain)',
+    'opt-pol-folketing': 'Folketinget (Denmark)',
+    'opt-pol-storting': 'Stortinget (Norway)',
+    'opt-pol-riksdag': 'Riksdagen (Sweden)',
+    'opt-pol-australia': 'Australian Parliament',
+    'opt-pol-canada': 'House of Commons (Canada)',
+    'opt-pol-lobby': 'Lobby registers',
+    'opt-pol-pecuniary': 'MP interests & donations',
+    'opt-supply-npm': 'npm packages',
+    'opt-supply-pypi': 'PyPI packages',
+    'opt-supply-crates': 'Rust crates',
+    'opt-supply-maven': 'Maven artifacts',
+    'opt-supply-nuget': 'NuGet packages',
+    'opt-supply-rubygems': 'RubyGems',
+    'opt-supply-packagist': 'Packagist (PHP)',
+    'opt-supply-go': 'Go modules',
+    'opt-supply-osv': 'OSV advisories',
+    'opt-supply-sbom': 'SBOM files',
+    'opt-supply-lockfile': 'Dependency lockfiles',
+    'opt-supply-requirements': 'requirements.txt',
+    'opt-supply-dockerfile': 'Dockerfiles',
+    'opt-supply-dependabot': 'Dependabot configs',
+    'opt-supply-ghsa': 'GitHub advisories',
+    'opt-supply-slsa': 'SLSA provenance'
+  };
+  try {
+    if (typeof translations !== 'undefined' && translations.en) Object.assign(translations.en, OD2_I18N_EN);
+  } catch (e) { /* dictionary unavailable – markup already carries English text */ }
+
+  /* ---------------- Curated quick packs ---------------- */
+  var OD2_PACKS = {
+    corporate: {
+      label: 'Corporate due diligence',
+      fields: { 'dork-keywords': '"beneficial owner" OR "annual report" OR "registration number"', 'dork-filetype': 'pdf' }
+    },
+    breach: {
+      label: 'Breach & leak triage',
+      fields: { 'dork-keywords': '"combolist" OR "data breach" OR "leaked database"', 'dork-filetype': 'txt' }
+    },
+    media: {
+      label: 'Media verification',
+      fields: { 'dork-keywords': '"geolocation" OR "chronolocation" OR "image verification"', 'dork-filetype': 'pdf' }
+    },
+    supply: {
+      label: 'Supply-chain audit',
+      fields: { 'dork-keywords': '"package-lock.json" OR "requirements.txt" OR "go.sum"', 'dork-intext': 'dependencies' }
+    },
+    politics: {
+      label: 'Political finance',
+      fields: { 'dork-keywords': '"register of interests" OR "political donations" OR lobbying', 'dork-filetype': 'pdf' }
+    },
+    patents: {
+      label: 'Patent landscape',
+      fields: { 'dork-site': 'patents.google.com', 'dork-intext': 'Assignee', 'dork-keywords': 'claims' }
+    }
+  };
+  function applyPackFields(fields) {
+    if (!fields) return;
+    var additive = document.getElementById('preset-additive');
+    var add = !!(additive && additive.checked);
+    Object.keys(fields).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var val = String(fields[id]);
+      if (add && el.value && el.value.trim()) {
+        if (el.value.indexOf(val) < 0) el.value = el.value.trim() + ' ' + val;
+      } else {
+        el.value = val;
+      }
+    });
+  }
+  function odCuratedPackApply(sel) {
+    var key = sel && sel.value;
+    if (!key) return;
+    var pack = OD2_PACKS[key];
+    if (!pack) return;
+    applyPackFields(pack.fields);
+    if (typeof updateDork === 'function') updateDork();
+    if (typeof odToast === 'function') odToast('Applied pack: ' + pack.label, 'ok');
+    sel.value = '';
+  }
+  window.odCuratedPackApply = odCuratedPackApply;
+
+  /* ---------------- Case capture buttons ---------------- */
+  function bindCapture() {
+    document.querySelectorAll('[data-od2-case]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-od2-case'), e = $(id);
+        if (!e || !e.textContent.trim()) return;
+        var title = btn.getAttribute('data-od2-title') || 'OSINT result';
+        if (typeof window.huginCaseCapture === 'function') {
+          window.huginCaseCapture(title, e.textContent, 'tool', 'Hugin');
+        } else if (typeof window.odToast === 'function') {
+          window.odToast('Create or open a case first.', 'warn');
+        }
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindCapture);
+  else setTimeout(bindCapture, 0);
 })();
 </script>
 <script id="hugin-ext-v9231">
