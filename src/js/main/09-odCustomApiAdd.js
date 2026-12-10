@@ -1,3 +1,53 @@
+        window.odCustomApiAdd = odCustomApiAdd;
+        window.odCustomApiRemove = odCustomApiRemove;
+        window.odCustomApiRender = odCustomApiRender;
+        window.odCustomApiRestore = odCustomApiRestore;
+        window.odCustomApiExport = odCustomApiExport;
+        setTimeout(odCustomApiRender, 0);
+
+        /* ===== v9.396: Visualping-integration (Bearer-token, egen CORS-proxy ved lokal fil) ===== */
+        var OD_VP_ACC = 'https://account.api.visualping.io';
+        var OD_VP_JOB = 'https://job.api.visualping.io';
+        function odVpSyncKey(source) {
+            var master = document.getElementById('api-key-visualping');
+            var mirror = document.getElementById('od-vp-key-mirror');
+            if (!master || !mirror) return;
+            if (source === 'api') mirror.value = master.value;
+            else master.value = mirror.value;
+        }
+        window.odVpSyncKey = odVpSyncKey;
+        setTimeout(function () { odVpSyncKey('api'); }, 0);
+        function odVpStatus(msg) {
+            var el = document.getElementById('od-vp-status');
+            if (el) el.textContent = msg || '';
+        }
+        function odVpWrap(target) {
+            var proxyEl = document.getElementById('api-proxy-url');
+            var proxy = proxyEl ? (proxyEl.value || '').trim() : '';
+            return proxy ? proxy + encodeURIComponent(target) : target;
+        }
+        async function odVpRequest(method, target, body) {
+            var dict = odSessDict();
+            var keyEl = document.getElementById('api-key-visualping');
+            var key = keyEl ? (keyEl.value || '').trim() : '';
+            if (!key) { odVpStatus(dict['vp-nokey'] || 'Indsæt Visualping API-nøglen i nøglefeltet.'); return null; }
+            var headers = { 'Authorization': 'Bearer ' + key };
+            var opts = { method: method, headers: headers };
+            if (body !== null && body !== undefined) {
+                headers['Content-Type'] = 'application/json';
+                opts.body = JSON.stringify(body);
+            }
+            var res;
+            try { res = await odFetch(odVpWrap(target), opts); }
+            catch (e) { odVpStatus(dict['vp-cors'] || 'CORS/forbindelsesfejl – brug en egen CORS-proxy, der videresender Authorization-headeren.'); return null; }
+            if (!res.ok) {
+                pushApiError('visualping', res.status);
+                odVpStatus(String(dict['vp-http'] || 'Visualping HTTP {s}').replace('{s}', res.status));
+                return null;
+            }
+            try { return await res.json(); }
+            catch (e) { odVpStatus(dict['vp-badjson'] || 'Visualping returnerede ikke gyldig JSON.'); return null; }
+        }
         function odVpItems(data, action, dict) {
             var out = [];
             if (action === 'describe') {

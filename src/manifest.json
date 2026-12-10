@@ -54,7 +54,7 @@
   ]
  },
  {
-  "slot": 101,
+  "slot": 6,
   "type": "script",
   "open": "<script type=\"text/plain\" id=\"od-vendor-leaflet\">",
   "close": "</script>",
@@ -63,7 +63,7 @@
   ]
  },
  {
-  "slot": 102,
+  "slot": 7,
   "type": "style",
   "open": "<style id=\"od-vendor-leaflet-css\">",
   "close": "</style>",
@@ -72,7 +72,7 @@
   ]
  },
  {
-  "slot": 6,
+  "slot": 8,
   "type": "style",
   "open": "<style>",
   "close": "</style>",
@@ -81,7 +81,7 @@
   ]
  },
  {
-  "slot": 7,
+  "slot": 9,
   "type": "style",
   "open": "<style id=\"hugin-local-fonts\">",
   "close": "</style>",
@@ -90,7 +90,7 @@
   ]
  },
  {
-  "slot": 8,
+  "slot": 10,
   "type": "style",
   "open": "<style id=\"hugin-skin\">",
   "close": "</style>",
@@ -99,7 +99,7 @@
   ]
  },
  {
-  "slot": 9,
+  "slot": 11,
   "type": "style",
   "open": "<style id=\"od-wb-chart-css\">",
   "close": "</style>",
@@ -108,7 +108,7 @@
   ]
  },
  {
-  "slot": 10,
+  "slot": 12,
   "type": "style",
   "open": "<style id=\"od-tools-compact-css\">",
   "close": "</style>",
@@ -117,7 +117,7 @@
   ]
  },
  {
-  "slot": 11,
+  "slot": 13,
   "type": "style",
   "open": "<style id=\"od-skin-cyber\">",
   "close": "</style>",
@@ -126,7 +126,7 @@
   ]
  },
  {
-  "slot": 12,
+  "slot": 14,
   "type": "style",
   "open": "<style id=\"od-eng-compact\">",
   "close": "</style>",
@@ -135,17 +135,16 @@
   ]
  },
  {
-  "slot": 13,
+  "slot": 15,
   "type": "style",
   "open": "<style id=\"od-img-fix\">",
   "close": "</style>",
   "files": [
-   "styles/07-od-img-fix.css",
-   "styles/12-od-shot.css"
+   "styles/07-od-img-fix.css"
   ]
  },
  {
-  "slot": 14,
+  "slot": 16,
   "type": "style",
   "open": "<style id=\"hugin-update-ui\">",
   "close": "</style>",
@@ -154,7 +153,7 @@
   ]
  },
  {
-  "slot": 15,
+  "slot": 17,
   "type": "style",
   "open": "<style id=\"hugin-boot-visual-v9489\">",
   "close": "</style>",
@@ -163,7 +162,7 @@
   ]
  },
  {
-  "slot": 16,
+  "slot": 18,
   "type": "style",
   "open": "<style id=\"hugin-boot-gradient-fix\">",
   "close": "</style>",
@@ -172,53 +171,47 @@
   ]
  },
  {
-  "slot": 17,
+  "slot": 19,
   "type": "script",
   "open": "<script>",
   "close": "</script>",
   "files": [
    "js/main/00-boot.js",
-   "js/main/01-odUserPresetRender.js",
+   "js/main/01-odUserPresetsSave.js",
    "js/main/02-odPalStopPulse.js",
-   "js/main/03-odSnapT.js",
-   "js/main/04-odCaseRender.js",
-   "js/main/05-resetOutputState.js",
+   "js/main/03-odSnapCollect.js",
+   "js/main/04-odCaseLog.js",
+   "js/main/05-setHealthTooltip.js",
    "js/main/06-odPresetPacks.js",
    "js/main/07-v971.js",
-   "js/main/08-odVaultBackupExport.js",
-   "js/main/09-odVpItems.js",
+   "js/main/08-odKeysPersistToggle.js",
+   "js/main/09-odCustomApiAdd.js",
    "js/main/10-filterApiResults.js",
    "js/main/11-exportDashReport.js",
    "js/main/12-updateEngineSelectionStatus.js",
-   "js/main/13-odSbxShow.js",
-   "js/main/14-isNotDateLike.js",
+   "js/main/13-odSandboxOn.js",
+   "js/main/14-isValidIPv6.js",
    "js/main/15-aiFreqCalc.js",
    "js/main/16-aiRegFetch.js",
    "js/main/17-OD_GUIDE_TIP.js",
    "js/main/18-odBcKeys.js",
    "js/main/19-v9291.js",
-   "js/main/20-odBatchRender.js",
-   "js/main/21-odBootHudTranslate.js",
-   "js/main/22-odLogoVerRender.js",
-   "js/main/23-gtFormat.js",
-   "js/main/24-gtOverpassOpen.js",
-   "js/main/25-odTsDecRender.js",
+   "js/main/20-odBatchStartUrl.js",
+   "js/main/21-odRingApply.js",
+   "js/main/22-v977.js",
+   "js/main/23-gtAddMarker.js",
+   "js/main/24-gtOverpassStatus.js",
+   "js/main/25-odTsDecConf.js",
    "js/main/26-odCaseRapport.js",
-   "js/main/27-OD_CL_DETAIL.js",
-   "js/main/28-skiftSprog.js",
-   "js/main/29-v9505.js",
+   "js/main/27-odSprogAnvend.js",
+   "js/main/28-UPD_I18N.js",
+   "js/main/29-v9507.js",
    "js/main/30-v9509.js",
-   "js/main/31-v9526.js",
-   "js/main/31-case-crosscheck.js",
-   "js/main/32-odGeoLab.js",
-   "js/main/33-claim-check.js",
-   "js/main/34-odShotArchive.js",
-   "js/main/35-odGeoDeepLink.js",
-   "js/main/38-odOsintTools2.js"
+   "js/main/31-v9526.js"
   ]
  },
  {
-  "slot": 18,
+  "slot": 20,
   "type": "script",
   "open": "<script id=\"hugin-ext-v9231\">",
   "close": "</script>",
@@ -227,7 +220,7 @@
   ]
  },
  {
-  "slot": 19,
+  "slot": 21,
   "type": "script",
   "open": "<script>",
   "close": "</script>",
@@ -236,7 +229,7 @@
   ]
  },
  {
-  "slot": 20,
+  "slot": 22,
   "type": "script",
   "open": "<script>",
   "close": "</script>",
@@ -245,7 +238,7 @@
   ]
  },
  {
-  "slot": 21,
+  "slot": 23,
   "type": "script",
   "open": "<script>",
   "close": "</script>",
@@ -254,7 +247,7 @@
   ]
  },
  {
-  "slot": 22,
+  "slot": 24,
   "type": "script",
   "open": "<script>",
   "close": "</script>",
@@ -263,7 +256,7 @@
   ]
  },
  {
-  "slot": 23,
+  "slot": 25,
   "type": "script",
   "open": "<script>",
   "close": "</script>",
@@ -272,7 +265,7 @@
   ]
  },
  {
-  "slot": 24,
+  "slot": 26,
   "type": "script",
   "open": "<script>",
   "close": "</script>",
@@ -281,7 +274,7 @@
   ]
  },
  {
-  "slot": 25,
+  "slot": 27,
   "type": "script",
   "open": "<script>",
   "close": "</script>",
@@ -290,7 +283,7 @@
   ]
  },
  {
-  "slot": 26,
+  "slot": 28,
   "type": "script",
   "open": "<script>",
   "close": "</script>",
@@ -299,7 +292,7 @@
   ]
  },
  {
-  "slot": 27,
+  "slot": 29,
   "type": "script",
   "open": "<script id=\"hugin-ui\">",
   "close": "</script>",
@@ -308,7 +301,7 @@
   ]
  },
  {
-  "slot": 28,
+  "slot": 30,
   "type": "script",
   "open": "<script>",
   "close": "</script>",
@@ -317,7 +310,7 @@
   ]
  },
  {
-  "slot": 29,
+  "slot": 31,
   "type": "script",
   "open": "<script>",
   "close": "</script>",
@@ -326,7 +319,7 @@
   ]
  },
  {
-  "slot": 30,
+  "slot": 32,
   "type": "script",
   "open": "<script>",
   "close": "</script>",
@@ -335,7 +328,7 @@
   ]
  },
  {
-  "slot": 31,
+  "slot": 33,
   "type": "style",
   "open": "<style id=\"hugin-enc-ui\">",
   "close": "</style>",
@@ -344,7 +337,7 @@
   ]
  },
  {
-  "slot": 32,
+  "slot": 34,
   "type": "script",
   "open": "<script>",
   "close": "</script>",
@@ -353,7 +346,7 @@
   ]
  },
  {
-  "slot": 33,
+  "slot": 35,
   "type": "script",
   "open": "<script id=\"hugin-sysdiag\">",
   "close": "</script>",
@@ -362,7 +355,7 @@
   ]
  },
  {
-  "slot": 34,
+  "slot": 36,
   "type": "script",
   "open": "<script id=\"hugin-dataset-search\">",
   "close": "</script>",
@@ -371,7 +364,7 @@
   ]
  },
  {
-  "slot": 35,
+  "slot": 37,
   "type": "script",
   "open": "<script id=\"hugin-engine-health\">",
   "close": "</script>",
@@ -380,7 +373,7 @@
   ]
  },
  {
-  "slot": 36,
+  "slot": 38,
   "type": "script",
   "open": "<script id=\"hugin-preset-health-data\">",
   "close": "</script>",

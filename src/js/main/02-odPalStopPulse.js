@@ -397,3 +397,10 @@
             none: {da:'Intet snapshot gemt endnu', en:'No snapshot saved yet', de:'Noch kein Snapshot gespeichert', es:'Aún no hay instantánea guardada', zh:'尚未保存快照', ru:'Снимок ещё не сохранён'},
             invalid: {da:'Ikke en gyldig Hugin-snapshotfil', en:'Not a valid Hugin snapshot file', de:'Keine gültige Hugin-Snapshot-Datei', es:'No es un archivo de instantánea de Hugin válido', zh:'不是有效的 Hugin 快照文件', ru:'Это не файл снимка Hugin'}
         };
+        function odSnapT(k) {
+            var L = odLsGet('dork_engine_lang') || 'da';
+            var d = OD_SNAP_T[k] || {};
+            return d[L] || d.en || d.en || k;
+        }
+        var OD_SNAP_LS_KEYS = ['dork_engine_theme', 'dork_engine_lang', 'dork_engine_lang_manual', 'dash_period', 'od_tools_group', 'od_sandbox', 'od-tips-off', 'od_local_tool'];
+        var OD_SNAP_SECRET = /key|token|secret|pass/i;

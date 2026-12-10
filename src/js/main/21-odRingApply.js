@@ -1,3 +1,30 @@
+        window.odRingApply = odRingApply;
+        window.odRingLock = function(v){ odRingLocked = !!v; window.odRingLocked = odRingLocked; if (!v) { odRingLastPct = -1; window.odRingLastPct = -1; } };
+        /* v9.508: HUD-labels paa alle seks sprog */
+        var OD_HUD_I18N = { en: { brand:'HUGIN // OSINT CORE', coreLabel:'OSINT CORE', coreSub:'MODULE INTEGRITY', scanning:'SCANNING', verified:'VERIFIED', warning:'WARNING', failed:'FAILED', granted:'ACCESS GRANTED', checkWarnings:'CHECK WARNINGS', denied:'ACCESS DENIED', nominal:'ALL SYSTEMS NOMINAL', review:'REVIEW REQUIRED', checkFailed:'CHECK FAILED', complete:'COMPLETE', completeWarn:'COMPLETE WITH WARNINGS', completeErr:'COMPLETE WITH ERRORS' } };
+        function odHudLang() { try { var l = odLsGet('dork_engine_lang'); if (l) return l; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'en'; }
+        function odHudT() { return OD_HUD_I18N[odHudLang()] || OD_HUD_I18N.en; }
+        function odBootHudTranslate() {
+            var s = document.getElementById('od-bootscreen'); if (!s) return;
+            var d = odHudT();
+            var ok = s.classList.contains('od-ok'), warn = s.classList.contains('od-warn'), bad = s.classList.contains('od-bad');
+            var meta = s.querySelector('.od-bs-meta'); if (meta) meta.textContent = d.brand;
+            var label = s.querySelector('.od-core-label');
+            var sub = s.querySelector('.od-core-sub');
+            var badge = s.querySelector('.od-bs-badge-txt');
+            if (badge) badge.textContent = ok ? d.granted : (warn ? d.checkWarnings : (bad ? d.denied : d.scanning));
+            if (ok || warn || bad) {
+                var verEl = s.querySelector('.od-bs-ver');
+                if (verEl) verEl.innerHTML = '<span class="obc-dim">' + (ok ? d.verified : (warn ? d.warning : d.failed)) + '</span> <span class="od-bs-dot">·</span> <strong>v' + (typeof HUGIN_VERSION !== 'undefined' ? HUGIN_VERSION : '') + '</strong>';
+                if (label) label.textContent = ok ? d.verified : (warn ? d.warning : d.failed);
+                if (sub) sub.textContent = ok ? d.nominal : (warn ? d.review : d.checkFailed);
+                var foot = s.querySelector('.obc-foot-label');
+                if (foot) foot.textContent = ok ? d.complete : (warn ? d.completeWarn : d.completeErr);
+            } else {
+                if (label) label.textContent = d.coreLabel;
+                if (sub) sub.textContent = d.coreSub;
+            }
+        }
         window.odBootHudTranslate = odBootHudTranslate;
         function odBootCardEl() {
             let screen = document.getElementById('od-bootscreen');
@@ -385,41 +412,4 @@
             /* v9.77: opdater statuslinjen under logoet */
             odVerCls = (cls === 'obc-warn') ? 'warn' : ((cls === 'obc-bad') ? 'bad' : 'ok');
             odLogoVerRender();
-        }
-        /* v9.77: versions- og opdateringsstatus under logoet - altid synlig, genbruger opdateringstjekkets domme */
-        var odVerCls = null; /* null = boot/optjek i gang, ellers 'ok' | 'warn' | 'bad' */
-        function odVerMsg() {
-            if (odVerCls === 'warn') return (typeof updSummary !== 'undefined' && updSummary) ? updSummary : updT('issues');
-            if (odVerCls === 'bad') return updT('issues');
-            return updT('all-upd') + ' · ' + (typeof odClock === 'function' ? odClock() : '');
-        }
-        var odLogoTagline = false, odLogoTagTimer = null;
-        function odLogoVerRender() {
-            var wrap = document.getElementById('od-logo-ver');
-            var txt = document.getElementById('od-logo-ver-txt');
-            if (!wrap || !txt) return;
-            var ver = (typeof HUGIN_VERSION !== 'undefined') ? ('v' + HUGIN_VERSION) : '';
-            if (odVerCls) {
-                /* v9.355: versions- og opdateringstidspunkt vises i 10 sek. efter tjekket, derefter "OSINT Engine" */
-                if (!odLogoTagline && !odLogoTagTimer) {
-                    odLogoTagTimer = setTimeout(function () { odLogoTagline = true; odLogoVerRender(); }, 10000);
-                }
-                wrap.title = odVerMsg();
-                if (odLogoTagline) {
-                    txt.textContent = 'OSINT Engine - Made in Denmark';
-                    wrap.className = 'od-logo-ver od-ver-' + odVerCls + ' od-ver-tag';
-                } else {
-                    txt.textContent = ver + ' · ' + odVerMsg();
-                    wrap.className = 'od-logo-ver od-ver-' + odVerCls;
-                }
-            } else if (typeof updIsRunning !== 'undefined' && updIsRunning) {
-                txt.textContent = ver + ' · ' + updT('ver-updating');
-                wrap.className = 'od-logo-ver od-ver-busy';
-                wrap.title = updT('ver-updating');
-            } else {
-                /* v9.354: intet automatisk tjek ved boot -> vis kun version, ikke en evig "Opdaterer..." */
-                txt.textContent = ver;
-                wrap.className = 'od-logo-ver od-ver-idle';
-                wrap.title = updT('upd-title');
-            }
         }

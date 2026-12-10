@@ -1,3 +1,36 @@
+        function odSandboxOn() {
+            var t = document.getElementById('od-sandbox-toggle');
+            return !!(t && t.classList.contains('on'));
+        }
+        function odSandboxSync() {
+            var t = document.getElementById('od-sandbox-toggle');
+            if (!t) return;
+            var on = odLsGet('od_sandbox') === '1';
+            t.classList.toggle('on', on);
+            t.setAttribute('aria-pressed', on ? 'true' : 'false');
+            var st = document.getElementById('od-sandbox-state');
+            if (st) {
+                var L = (document.getElementById('languageSelect') || {}).value || 'da';
+                var d = (typeof translations !== 'undefined' && (translations[L] || translations.en)) || {};
+                st.textContent = on ? (d['sbx-on'] || 'Aktiv') : (d['sbx-off'] || 'Fra');
+            }
+        }
+        function odSandboxToggle() {
+            var t = document.getElementById('od-sandbox-toggle');
+            var on = !(t && t.classList.contains('on'));
+            odLsSet('od_sandbox', on ? '1' : '0');
+            odSandboxSync();
+        }
+        /* Kør efter parsing, så translations-objektet er klar */
+        setTimeout(odSandboxSync, 0);
+        function odSbxClose() {
+            var o = document.getElementById('od-sbx-overlay');
+            if (o) o.remove();
+        }
+        function odSbxOpenUrl(url, engine, label) {
+            if (engine) { engineUsage[engine] = (engineUsage[engine] || 0) + 1; }
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
         function odSbxShow(items, dict) {
             odSbxClose();
             var d = dict || translations[document.getElementById('languageSelect').value] || translations.en;
@@ -395,11 +428,3 @@
         }
 
         /* ===== UDVIDEDE EXTRACTORS: [regex, oversættelsesnøgle for tom resultat, evt. filter-funktion] ===== */
-        function isValidIPv6(s) {
-            if (/^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/.test(s)) return false; /* MAC-adresse */
-            const parts = s.split(':');
-            if (parts.length < 2 || parts.length > 8) return false;
-            const dc = s.match(/::/g); if (dc && dc.length > 1) return false;
-            if (!parts.every(p => p === '' || /^[0-9A-Fa-f]{1,4}$/.test(p))) return false;
-            return /::/.test(s) || parts.some(p => /^[0-9A-Fa-f]{3,4}$/.test(p));
-        }

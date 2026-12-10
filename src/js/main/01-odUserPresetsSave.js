@@ -1,3 +1,4 @@
+        function odUserPresetsSave(p) { try { odLsSet(OD_USER_PRESETS, JSON.stringify(p)); } catch (e) {} }
         function odUserPresetRender() {
             var sel = document.getElementById('od-user-preset-sel'); if (!sel) return;
             var keep = sel.value;

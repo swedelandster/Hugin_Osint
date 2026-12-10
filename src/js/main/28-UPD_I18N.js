@@ -1,118 +1,3 @@
-        function skiftSprog(lang, odManual) { lang = 'en'; /* v9.571: English only */
-            odLsSet('dork_engine_lang', lang);
-            try { if (typeof odCsSyncAll === 'function') odCsSyncAll(); } catch (e) { }
-            /* v9.18: manuelt sprogvalg i dropdownen vinder altid over landekode-tjek */
-            if (odManual) { try { odLsSet('dork_engine_lang_manual', '1'); } catch (e) { } }
-            /* v8.26: hvert deltrin er fejlisoleret - en enkelt fejl kan aldrig stoppe sprogskiftet */
-            function tryStep(name, fn){ try { fn(); } catch(e){ console.warn('skiftSprog(' + lang + '): ' + name + ' failed:', e); } }
-            tryStep('updateProxyPreview', function(){ if (typeof updateProxyPreview === 'function') updateProxyPreview(); });
-            tryStep('odCustomApiRender', function(){ if (typeof odCustomApiRender === 'function') odCustomApiRender(); });
-            tryStep('odKeysApplyTexts', function(){ if (typeof odKeysApplyTexts === 'function') odKeysApplyTexts(); });
-            tryStep('odTooltips', function(){ if (typeof window.odApplyTooltips === 'function') window.odApplyTooltips(lang); });
-            tryStep('odFoldAllSync', function(){ if (typeof window.odFoldAllSync === 'function') window.odFoldAllSync(); });
-            tryStep('rerenderUpdResults', function(){ if (typeof rerenderUpdResults === 'function') rerenderUpdResults(); });
-            tryStep('odUiModeApply', function(){ if (typeof odUiModeApply === 'function' && typeof odUiModeGet === 'function') odUiModeApply(odUiModeGet(), { noStore: true }); });
-            tryStep('updBadgeRender', function(){ if (typeof updBadgeRender === 'function') updBadgeRender(); });
-            tryStep('renderDashboard', function(){ if (typeof renderDashboard === 'function') renderDashboard(); });
-            tryStep('odDocNav', function(){ if (typeof odDocNav === 'function') odDocNav(); });
-            tryStep('odLiveApplyLang', function(){ if (typeof window.odLiveApplyLang === 'function') window.odLiveApplyLang(); });
-            tryStep('odCaseToolsRender', function(){ if (typeof window.odCaseToolsRender === 'function') window.odCaseToolsRender(); });
-            tryStep('odChronoApplyLang', function(){ if (typeof window.odChronoApplyLang === 'function') window.odChronoApplyLang(); });
-            tryStep('odCaseExtraApplyLang', function(){ if (typeof window.odCaseExtraApplyLang === 'function') window.odCaseExtraApplyLang(); });
-            tryStep('odWatchApplyLang', function(){ if (typeof window.odWatchApplyLang === 'function') window.odWatchApplyLang(); });
-            tryStep('odDocPanel', function(){ if (typeof odDocPanel === 'function') odDocPanel(); });
-            tryStep('odGuideTip', function(){ if (typeof odGuideTip === 'function') odGuideTip(); }); /* v9.335: oversat tooltip paa quickguide-knappen */
-            tryStep('odTitelOpdateret', function(){ if (typeof odTitelOpdateret === 'function') odTitelOpdateret(); });
-            tryStep('odCaseRender', function(){ if (typeof odCaseRender === 'function') odCaseRender(); });
-            tryStep('odRenderSessionList', function(){ if (typeof odRenderSessionList === 'function') odRenderSessionList(); });
-            tryStep('odMemoRender', function(){ if (typeof odMemoRender === 'function') odMemoRender(); });
-            tryStep('odSandboxSync', function(){ if (typeof odSandboxSync === 'function') odSandboxSync(); });
-            tryStep('odLpSync', function(){ if (typeof odLpSync === 'function') odLpSync(); });
-            tryStep('renderHistory', function(){ if (typeof renderHistory === 'function') renderHistory(); });
-            tryStep('odAnonRerender', function(){ if (typeof odAnonRender === 'function') odAnonRender(); if (typeof odAnonTrackRender === 'function') odAnonTrackRender(); });
-            /* v9.354: elementer med egne sprog-listeners (vaerktoejsgrupper, forbindelsesgraf,
-               sagsstyring) blev aldrig oversat naar sproget blev sat programmatisk ved boot/fx
-               landekode-tjek - kun ved manuelt valg i dropdownen. Nu kaldes de altid. */
-            tryStep('odSocApply', function(){ if (typeof odSocApply === 'function') odSocApply(); });
-            tryStep('huginERTranslate', function(){ if (typeof window.huginERTranslate === 'function') window.huginERTranslate(); });
-            tryStep('huginCaseTranslate', function(){ if (typeof window.huginCaseTranslate === 'function') window.huginCaseTranslate(); });
-            // Opdaterer html-taggets lang-attribut, så browseren kender det aktive sprog til datofelter m.m.
-            document.documentElement.setAttribute('lang', lang);
-
-            const dict = (typeof translations === 'object' && translations && translations['en']) || {}; /* English only */
-            document.querySelectorAll('[data-key]').forEach(el => {
-                // Spring kort-containere over: Leaflet har erstattet indholdet med sit eget DOM,
-                // og innerText-overskrivning ville ellers ødelægge kortet ved sprogskift
-                if (el.classList && el.classList.contains('leaflet-container')) return;
-                const key = el.getAttribute('data-key');
-                if (!dict[key]) return;
-                /* v9.579: keep tab SVG icons – overwrite only the text label */
-                const icon = el.querySelector(':scope > svg');
-                if (icon) {
-                    [...el.childNodes].forEach(n => { if (n.nodeType === 3) n.textContent = ' ' + dict[key]; });
-                } else el.innerText = dict[key];
-            });
-            document.querySelectorAll('[data-placeholder-key]').forEach(el => {
-                const key = el.getAttribute('data-placeholder-key');
-                if (dict[key]) el.setAttribute('placeholder', dict[key]);
-            });
-            document.querySelectorAll('[data-group-key]').forEach(el => {
-                const key = el.getAttribute('data-group-key');
-                if (dict[key]) el.setAttribute('label', dict[key]);
-            });
-            /* v9.354: data-key-title blev brugt i markup men aldrig udfoert */
-            document.querySelectorAll('[data-key-title]').forEach(el => {
-                const key = el.getAttribute('data-key-title');
-                if (dict[key]) el.setAttribute('title', dict[key]);
-            });
-            /* v9.576: custom dropdown labels must refresh after the option texts have been translated */
-            tryStep('odCsSyncAll', function(){ if (typeof odCsSyncAll === 'function') odCsSyncAll(); });
-            /* v9.204: kategorierne vises altid alfabetisk paa det aktive sprog */
-            tryStep('odSortPresets', function(){ odSortPresets(); });
-            tryStep('odPresetMetaUpdate', function(){ if(typeof window.odPresetMetaUpdate==='function') window.odPresetMetaUpdate(lang); });
-            tryStep('odPresetFinderRender', function(){ if(typeof window.odPresetFinderRender==='function') window.odPresetFinderRender(); });
-            tryStep('odEngBadgePaint', function(){ if(typeof window.odEngBadgePaint==='function') window.odEngBadgePaint(); });
-            tryStep('odAgentTranslate', function(){ if(typeof window.odAgentTranslate==='function') window.odAgentTranslate(); });
-            tryStep('odBootHudTranslate', function(){ if(typeof window.odBootHudTranslate==='function') window.odBootHudTranslate(); });
-            tryStep('odAppLockRenderCfg', function(){ if(typeof window.odAppLockRenderCfg==='function') window.odAppLockRenderCfg(); });
-            tryStep('odBackupRender', function(){ if(typeof window.odBackupRender==='function') window.odBackupRender(); });
-            /* v9.207: versions-register-status foelger sproget (cache gen-anvendes uden nye kald) */
-            tryStep('odVerReapply', function(){ var c = null; try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e2) {} if (c) verRegApply(c); });
-            const output = document.getElementById('dork-output');
-            if (!output.hasAttribute('data-active')) {
-                output.innerText = dict["default-result"] || "Enter search criteria...";
-            }
-            updateEngineSelectionStatus();
-            if (typeof rawApiItems !== 'undefined' && document.getElementById('api-filter-count')) renderFilteredResults();
-            // Genberegn kort-størrelse efter sprogskift (tekster kan ændre layoutet)
-            if (typeof gtMap !== 'undefined' && gtMap) setTimeout(() => gtMap.invalidateSize(), 100);
-            if (typeof geoMapInstance !== 'undefined' && geoMapInstance) setTimeout(() => geoMapInstance.invalidateSize(), 100);
-        }
-         /* v9.500-fix: genopretter sundhedstjek-definitioner der forsvandt under refaktorering. */
-const UPD_I18N = { en: {
-                'ok-latest': 'OK – always loads the latest version', 'latest': 'latest: v', 'unknown': 'unknown', 'no-ver': 'could not fetch version info',
-                'leaflet-upd': ' a newer version exists', 'file-uses': 'the file uses v', 'cosmetic': '(cosmetic – works fine)', 'ok-updated': 'OK – up to date',
-                'all-upd': 'Everything is up to date', 'upd-avail': ' Update available: ',
-                'open-tab': 'Check in new tab',
-                'already-running': ' A check is already running – please wait',
-                'issues': 'Issues found – see the rows below',
-                'v968-warn': 'One or more optional API providers did not respond:',
-                'upd-ai-det-name': "AI detectors (external)", 'upd-ai-df-name': "Deepfake scanners", 'upd-ai-live': "%d/%n live", 'upd-ai-down': "down: ", 'upd-ai-sub': "The AI tab buttons get green/red dots. No reply means blocked or offline (a no-cors ping cannot read the HTTP status).",
-                'upd-badge-ok': 'Up to date', 'ver-updating': 'Updating…',
-                'logo-upd': 'Updating logo and engines…',
-                'phase-libs': 'libraries',
-                'phase-map': 'map tiles',
-                'phase-geo': 'geolocation',
-                'phase-api': 'API endpoints',
-                'prog-step': 'Checking – progress',
-                'esri-name': 'Esri World Street Map (primary map layer)', 'ok-tiles': 'OK – tiles respond', 'no-reply': 'no response', 'used-by-both': 'used by both maps',
-                'osm-name': 'OpenStreetMap (fallback tiles)', 'blocked-down': ' blocked/down', 'fallback-only': 'fallback only',
-                'ipwho-name': 'ipwho.is (primary geolocation)', 'dns-name': 'dns.google (DNS lookups)', 'domain-ip': 'domain and IP lookups', 'dns-detail': 'A/AAAA/PTR lookups',
-                'crt-name': 'CRT.sh (certificate transparency)', 'free-nokey': 'free, no key required', 'crt-unstable': 'crt.sh is often unstable – try again later', 'timeout': 'timeout/network',
-                'wb-name': 'Wayback Machine CDX', 'wb-down': ' Internet Archive is down right now (HTTP 503)', 'wb-proxy': 'free – requires the proxy field in the API tab',
-                'censys-name': 'Censys Platform API', 'shodan-name': 'Shodan API', 'ok-active': 'OK – active', 'pat': 'requires a Personal Access Token', 'apikey': 'requires an API key',
-                'cors': 'cannot be tested from the browser (CORS block)', 'err-check': 'Check error: ', 'retry': ' – try again or check your internet connection.'
-            } };
         window.UPD_I18N = UPD_I18N;
         let updIsRunning = false;
         let updSummary = '';
@@ -460,4 +345,203 @@ const UPD_I18N = { en: {
             }
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });
             else setTimeout(init, 0);
+        })();
+        /* v9.505: motor-badges - link-only og kraever konto/API-noegle */
+        (function () {
+            'use strict';
+            var LINK_ONLY = ['dnsdumpster','leakcheck','pimeyes','facecheck','search4faces','libraryofleaks','namechk','telemetr','marinetraffic','fleetmon','torproject','ghunt','deepseek','epieos','usersearch','onionsearchengine','tor66','hiddenwiki','insecam','tornodes','copernicus','firms','overpass'];
+            var AUTH = ['shodan','censys','securitytrails','fullhunt','netlas','onyphe','criminalip','intelx','dehashed','hunter','pimeyes','facecheck','search4faces','truecaller'];
+            var T = { en:{link:'Does not use your dork – opens the service',auth:'Requires an account/API key for full use'} };
+            function lang(){ try{ var s=odLsGet('dork_engine_lang'); if(s) return s; }catch(e){} var e=document.getElementById('languageSelect'); return (e&&e.value)||'da'; }
+            function dict(){ return T[lang()]||T.en; }
+            function paint(){
+                var d=dict();
+                document.querySelectorAll('#search-engine-list .engine-btn[data-engine]').forEach(function(b){
+                    var id=b.getAttribute('data-engine');
+                    var old=b.querySelectorAll('.od-eng-badge'); old.forEach(function(x){x.remove();});
+                    if(LINK_ONLY.indexOf(id)>=0){
+                        var s=document.createElement('span'); s.className='od-eng-badge link'; s.textContent='↗'; s.title=d.link; b.appendChild(s);
+                    } else if(AUTH.indexOf(id)>=0){
+                        var a=document.createElement('span'); a.className='od-eng-badge auth'; a.textContent='🔑'; a.title=d.auth; b.appendChild(a);
+                    }
+                });
+            }
+            window.odEngBadgePaint=paint;
+            if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(paint,0); });
+            else setTimeout(paint,0);
+        })();
+        /* v9.505: app-laas - krypterer sagsdata i localStorage med adgangskode */
+        (function () {
+            'use strict';
+            var KEY = 'hugin_app_lock_v1';
+            var KEYS = ['od-cases', 'od-case-active', 'od-case-last', 'hugin_case_management_v1', 'hugin_entity_graph_v1', 'hugin-dash-v1', 'od_sessions_v2', 'od_snapshot_last', 'dork_engine_history', 'od-net-history', 'od-soc-last', 'hugin_er_engine', 'hugin_er_layout'];
+            var T = { en: { title: 'The app is locked', sub: 'Enter the password to unlock case data.', pw: 'Password', unlock: 'Unlock', wrong: 'Wrong password – try again.', warn: 'WARNING: The password cannot be recovered. Case data, sessions and history are encrypted and removed from the browser until you unlock. Continue?', pw1: 'Choose an app-lock password (min. 8 chars):', pw2: 'Repeat the password:', short: 'The password must be at least 8 characters.', mismatch: 'The passwords do not match.', locked: 'App locked – {n} data keys encrypted.', fail: 'Could not lock the app.', nowarn: 'If you forget the password, the data cannot be recovered.', noData: 'No case data to lock yet.' } };
+            function lang() { try { var s = odLsGet('dork_engine_lang'); if (s) return s; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'en'; }
+            function d() { return T[lang()] || T.en; }
+            var TA = { en: { tools:'Tools', ask:'Ask', auto:'Auto', approve:'Approve', reject:'Reject', approveAll:'Approve all', approveHint:'The agent wants to run', idleLocked:'Locked after inactivity' } };
+            function ta() { return TA[lang()] || TA.en; }
+            var pendingApproval = null;
+            var PASS_KEY = 'hugin_app_lock_pass_session';
+            var CFG_KEY = 'hugin_app_lock_cfg_v1';
+            var idleTimer = null, activityBound = false, relocking = false;
+            var TC = { en: { autoLock:'Auto-lock', off:'Off', min:'min', lockHidden:'Lock when the tab is hidden', rotate:'Change password', oldPw:'Current password', newPw:'New password (min. 8)', rotateBtn:'Change', rotated:'Password changed.', rotateFail:'Could not change the password.', clipClear:'Clear clipboard after 60 sec.' } };
+            function tc() { return TC[lang()] || TC.en; }
+            function lockCfg() { try { var c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); return { idle: c.idle == null ? 10 : Number(c.idle) || 0, hidden: c.hidden == null ? true : !!c.hidden }; } catch (e) { return { idle: 10, hidden: true }; } }
+            function saveLockCfg(c) { try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) { } }
+            function sessionPass() { try { return sessionStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; } }
+            function setSessionPass(p) { try { if (p) sessionStorage.setItem(PASS_KEY, p); else sessionStorage.removeItem(PASS_KEY); } catch (e) { } }
+            function stopIdleTimer() { if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; } }
+            function armIdle() {
+                stopIdleTimer();
+                var c = lockCfg();
+                if (!c.idle || !sessionPass()) return;
+                idleTimer = setTimeout(function () { relockNow(true); }, c.idle * 60000);
+            }
+            function bindActivity() {
+                if (activityBound) return; activityBound = true;
+                ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, armIdle, { passive: true, capture: true }); });
+                document.addEventListener('visibilitychange', function () { if (document.hidden && lockCfg().hidden) relockNow(true); });
+                window.addEventListener('pagehide', function () { if (sessionPass() && !relocking) { try { relockNow(false); } catch (e) { } } });
+            }
+            async function relockNow(showScreen) {
+                if (relocking) return false;
+                var pw = sessionPass(); if (!pw) return false;
+                if (window.odAgentIsRunning && window.odAgentIsRunning()) { armIdle(); return false; }
+                relocking = true;
+                try {
+                    await window.odAppLockLockWithPassword(pw);
+                    setSessionPass(''); stopIdleTimer();
+                    if (showScreen !== false) showLock('idle');
+                    return true;
+                } catch (e) { armIdle(); return false; }
+                finally { relocking = false; }
+            }
+            window.odAppLockRelockNow = relockNow;
+            function renderLockCfg() {
+                var box = document.getElementById('od-applock-cfg'); if (!box) return;
+                var c = lockCfg(), d = tc();
+                var opts = [[0, d.off], [5, '5 ' + d.min], [10, '10 ' + d.min], [15, '15 ' + d.min], [30, '30 ' + d.min]].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
+                var rot = vault() ? '<div class="od-applock-rotate"><label>' + d.oldPw + ' <input type="password" id="od-rotate-old" autocomplete="current-password"/></label><label>' + d.newPw + ' <input type="password" id="od-rotate-new" autocomplete="new-password"/></label><button type="button" class="btn btn-secondary btn-sm" id="od-rotate-go">' + d.rotateBtn + '</button></div>' : '';
+                box.innerHTML = '<label class="od-applock-lbl">' + d.autoLock + ' <select id="od-applock-idle">' + opts + '</select></label> <label class="od-applock-chk"><input type="checkbox" id="od-applock-hidden"> ' + d.lockHidden + '</label>' + rot + '<label class="od-applock-chk"><input type="checkbox" id="od-clip-clear"> ' + d.clipClear + '</label>';
+                var sel = document.getElementById('od-applock-idle'); if (sel) sel.value = String(c.idle);
+                var chk = document.getElementById('od-applock-hidden'); if (chk) chk.checked = !!c.hidden;
+                if (sel) sel.addEventListener('change', function () { var cc = lockCfg(); cc.idle = Number(sel.value) || 0; saveLockCfg(cc); armIdle(); });
+                if (chk) chk.addEventListener('change', function () { var cc = lockCfg(); cc.hidden = !!chk.checked; saveLockCfg(cc); });
+                var clip = document.getElementById('od-clip-clear');
+                if (clip) { try { clip.checked = localStorage.getItem('od_clip_clear') === '1'; } catch (e) { } clip.addEventListener('change', function () { try { localStorage.setItem('od_clip_clear', clip.checked ? '1' : '0'); } catch (e) { } }); }
+                var rg = document.getElementById('od-rotate-go');
+                if (rg) rg.addEventListener('click', async function () {
+                    var op = document.getElementById('od-rotate-old').value, np = document.getElementById('od-rotate-new').value;
+                    try { await window.odAppLockRotate(op, np); toast(d.rotated, 'success'); renderLockCfg(); }
+                    catch (e) { toast(d.rotateFail, 'error'); }
+                });
+            }
+            window.odAppLockRenderCfg = renderLockCfg;
+
+            function toast(msg, type) { if (window.odToast) odToast(msg, type || 'info'); else window.alert(msg); }
+            function vault() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+            window.odAppLockIsLocked = function () { return !!vault(); };
+            window.odAppLockLockWithPassword = async function (pw) {
+                var map = {}, n = 0;
+                KEYS.forEach(function (k) { try { var v = localStorage.getItem(k); if (v != null) { map[k] = v; n++; } } catch (e) { } });
+                if (!n) throw new Error('empty');
+                var env = await odCryptEncryptState(map, pw);
+                var chk = await odCryptDecryptState(env, pw);
+                if (!chk || Object.keys(chk).length !== n) throw new Error('verify');
+                var out = { v: 2, krypteret: true, at: Date.now(), alg: 'AES-GCM', kdf: env.kdf || 'PBKDF2-SHA-256', iter: env.iter || 150000, keys: Object.keys(map), salt: env.salt, iv: env.iv, payload: env.payload };
+                localStorage.setItem(KEY, JSON.stringify(out));
+                var rb = null; try { rb = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
+                if (!rb || rb.payload !== out.payload) throw new Error('store');
+                Object.keys(map).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } });
+                return n;
+            };
+            window.odAppLockUnlockWithPassword = async function (pw) {
+                var v = vault(); if (!v) throw new Error('no-vault');
+                var map = await odCryptDecryptState(v, pw);
+                var keys = Object.keys(map || {});
+                if (!keys.length) throw new Error('empty');
+                keys.forEach(function (k) { localStorage.setItem(k, map[k]); });
+                localStorage.removeItem(KEY);
+                setSessionPass(pw);
+                return keys.length;
+            };
+            function logoHtml() {
+                var lg = document.getElementById('od-logo-img');
+                if (!lg || !lg.cloneNode) return '';
+                var c = lg.cloneNode(true);
+                c.removeAttribute('id'); c.removeAttribute('tabindex'); c.setAttribute('aria-hidden', 'true');
+                var map = {};
+                c.querySelectorAll('[id]').forEach(function (n) { var o = n.id; map[o] = o + '-lock'; n.id = map[o]; });
+                c.querySelectorAll('[clip-path],[fill],[stroke],[mask],[filter]').forEach(function (n) {
+                    ['clip-path', 'fill', 'stroke', 'mask', 'filter'].forEach(function (a) {
+                        var v = n.getAttribute(a);
+                        if (v && v.indexOf('#') >= 0) n.setAttribute(a, v.replace(/#([\w-]+)/g, function (m, id) { return map[id] ? '#' + map[id] : m; }));
+                    });
+                });
+                return '<span class="od-lock-logo">' + c.outerHTML + '</span>';
+            }
+            function showLock(reason) {
+                if (document.getElementById('od-lock-screen')) return;
+                var t = d();
+                var w = document.createElement('div');
+                w.id = 'od-lock-screen';
+                w.className = 'od-lock';
+                w.innerHTML = '<div class="od-lock-box">' + logoHtml() +
+                    '<h2>' + t.title + '</h2><p>' + t.sub + '</p>' +
+                    '<input type="password" id="od-lock-pw" autocomplete="current-password" placeholder="' + t.pw + '"/>' +
+                    '<div class="od-lock-err" id="od-lock-err"></div>' +
+                    '<button type="button" class="btn btn-primary" id="od-lock-go">' + t.unlock + '</button>' +
+                    '<p class="od-lock-warn">' + t.nowarn + '</p></div>';
+                document.body.appendChild(w);
+                if (reason === 'idle') {
+                    var note = document.createElement('p'); note.className = 'od-lock-note'; note.textContent = ta().idleLocked;
+                    var boxEl = w.querySelector('.od-lock-box'); var inpEl = w.querySelector('input');
+                    if (boxEl) boxEl.insertBefore(note, inpEl);
+                }
+                var pw = document.getElementById('od-lock-pw'), err = document.getElementById('od-lock-err'), go = document.getElementById('od-lock-go');
+                function submit() {
+                    err.textContent = ''; go.disabled = true;
+                    window.odAppLockUnlockWithPassword(pw.value).then(function () { location.reload(); }).catch(function () {
+                        err.textContent = t.wrong; go.disabled = false; pw.value = ''; pw.focus();
+                    });
+                }
+                go.addEventListener('click', submit);
+                pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+                setTimeout(function () { pw.focus(); }, 60);
+            }
+            window.odAppLockRotate = async function (oldPw, newPw) {
+                var v = vault(); if (!v) throw new Error('no-vault');
+                if (!newPw || String(newPw).length < 8) throw new Error('short');
+                var map = await odCryptDecryptState(v, oldPw);
+                if (!map || !Object.keys(map).length) throw new Error('empty');
+                var env = await odCryptEncryptState(map, newPw);
+                var chk = await odCryptDecryptState(env, newPw);
+                if (!chk || Object.keys(chk).length !== Object.keys(map).length) throw new Error('verify');
+                var out = { v: 2, krypteret: true, at: Date.now(), alg: 'AES-GCM', kdf: env.kdf || 'PBKDF2-SHA-256', iter: env.iter || 150000, keys: Object.keys(map), salt: env.salt, iv: env.iv, payload: env.payload };
+                localStorage.setItem(KEY, JSON.stringify(out));
+                if (sessionPass()) setSessionPass(newPw);
+                return true;
+            };
+            window.odAppLockShow = showLock;
+            window.odAppLockRun = async function () {
+                var t = d();
+                if (vault()) { showLock(); return; }
+                if (!window.confirm(t.warn)) return;
+                var p1 = window.prompt(t.pw1); if (!p1) return;
+                if (p1.length < 8) { toast(t.short, 'err'); return; }
+                var p2 = window.prompt(t.pw2); if (p1 !== p2) { toast(t.mismatch, 'err'); return; }
+                try {
+                    var n = await window.odAppLockLockWithPassword(p1);
+                    setSessionPass('');
+                    toast(t.locked.replace('{n}', n), 'ok');
+                    setTimeout(function () { location.reload(); }, 700);
+                } catch (e) { toast(t.noData === 'x' ? t.fail : (e && e.message === 'empty' ? t.noData : t.fail), 'err'); }
+            };
+            function boot() {
+                renderLockCfg(); bindActivity();
+                if (vault()) showLock();
+                else if (sessionPass()) armIdle();
+            }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
+            else setTimeout(boot, 0);
         })();

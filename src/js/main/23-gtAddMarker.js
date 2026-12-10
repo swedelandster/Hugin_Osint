@@ -1,3 +1,50 @@
+        function gtAddMarker(data, label) {
+            const lat = Number(data.latitude), lon = Number(data.longitude);
+            if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+            if (gtMap) {
+                const m = L.marker([lat, lon]).addTo(gtMap)
+                    .bindPopup('<b>' + esc(label) + '</b><br>' + esc([data.city, data.country].filter(Boolean).join(', ')));
+                gtMarkers.push(m);
+                if (gtMarkers.length > 1) gtMap.fitBounds(gtMarkers.map(x => x.getLatLng()), { padding: [25, 25] });
+                else gtMap.setView([lat, lon], 5);
+                return;
+            }
+            if (!gtOfflineMap) return;
+            const pin = document.createElement('div');
+            pin.className = 'gt-offline-pin';
+            pin.style.left = ((lon + 180) / 360 * 100).toFixed(3) + '%';
+            pin.style.top = ((90 - lat) / 180 * 100).toFixed(3) + '%';
+            const dot = document.createElement('span'); dot.className = 'gt-offline-dot';
+            const lab = document.createElement('span'); lab.className = 'gt-offline-label';
+            lab.textContent = String(label || data.ip || '—') + ' · ' + lat.toFixed(2) + ', ' + lon.toFixed(2);
+            pin.appendChild(dot); pin.appendChild(lab);
+            pin.title = [label, data.city, data.country, lat.toFixed(4) + ', ' + lon.toFixed(4)].filter(Boolean).join(' · ');
+            gtOfflineMap.appendChild(pin);
+        }
+
+        window.gtOpenPoint = async function (lat, lon, label, zoom) {
+            lat = Number(lat); lon = Number(lon);
+            if (!Number.isFinite(lat) || !Number.isFinite(lon)) return false;
+            await gtEnsureMap();
+            gtAddMarker({ latitude: lat, longitude: lon }, label || 'geo: link');
+            if (gtMap && zoom) { try { gtMap.setView([lat, lon], Number(zoom)); } catch (e) {} }
+            return true;
+        };
+
+        async function gtResolve(input) {
+            let ip = input;
+            if (!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(input) && !input.includes(':')) {
+                const dns = await odFetch('https://dns.google/resolve?name=' + encodeURIComponent(input) + '&type=A');
+                if (!dns.ok) throw new Error('Domain resolution failed');
+                const d = await dns.json();
+                ip = (d.Answer || []).find(a => a.type === 1)?.data;
+                if (!ip) throw new Error('No public IPv4 address found for this domain');
+            }
+            const response = { ok: true };
+            const data = await geoLookupIp(ip);
+            return data;
+        }
+
         function gtFormat(d) {
             return [
                 'IP: ' + (d.ip || '—'), 'Type: ' + (d.type || '—'),
@@ -366,71 +413,3 @@
         }
         /* Overpass / OSM query helper */
         var gtOverpassLastElements = [];
-        function gtOverpassStatus(msg) { var el = document.getElementById('gt-overpass-status'); if (el) el.textContent = msg || ''; }
-        function gtOverpassEscapeRegex(s) { return String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-        function gtOverpassTplToTag(tpl) {
-            var m = String(tpl || '').trim().match(/^"?([A-Za-z0-9_:]+)"?\s*=\s*"?([^"]+)"?$/);
-            return m ? { k: m[1], v: m[2] } : { k: 'amenity', v: 'pub' };
-        }
-        function gtOverpassBuild() {
-            var q = (document.getElementById('gt-overpass-q') || {}).value.trim();
-            var tpl = (document.getElementById('gt-overpass-tpl') || {}).value || 'amenity=pub';
-            var tag = gtOverpassTplToTag(tpl);
-            var query;
-            if (/^-?\d{1,3}(?:\.\d+)?\s*,\s*-?\d{1,3}(?:\.\d+)?$/.test(q)) {
-                var parts = q.split(/\s*,\s*/); var lat = parts[0], lon = parts[1];
-                query = '[out:json][timeout:25];\n(\n  nwr["' + tag.k + '"="' + tag.v + '"](around:2000,' + lat + ',' + lon + ');\n);\nout center 60;';
-            } else {
-                var place = q || 'Copenhagen';
-                query = '[out:json][timeout:25];\narea["name"~"' + gtOverpassEscapeRegex(place) + '",i]["boundary"="administrative"]->.searchArea;\n(\n  nwr["' + tag.k + '"="' + tag.v + '"](area.searchArea);\n);\nout center 60;';
-            }
-            var box = document.getElementById('gt-overpass-query');
-            if (box) box.value = query;
-            return query;
-        }
-        async function gtOverpassRun() {
-            var out = document.getElementById('gt-overpass-out');
-            var qbox = document.getElementById('gt-overpass-query');
-            var query = (qbox && qbox.value.trim()) ? qbox.value.trim() : gtOverpassBuild();
-            if (qbox && !qbox.value.trim()) qbox.value = query;
-            gtOverpassLastElements = [];
-            gtOverpassStatus(gtD('gt-overpass-running', 'Kører Overpass-forespørgsel…'));
-            if (out) out.textContent = '';
-            try {
-                var res = await odFetch('https://overpass-api.de/api/interpreter', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-                    body: 'data=' + encodeURIComponent(query)
-                });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                var json = await res.json();
-                var els = Array.isArray(json.elements) ? json.elements : [];
-                gtOverpassLastElements = els;
-                var lines = [gtD('gt-overpass-found', 'Resultater: ') + els.length];
-                var shown = els.slice(0, 40).map(function (el, i) {
-                    var tags = el.tags || {};
-                    var name = tags.name || tags['name:en'] || tags.brand || tags.operator || ('OSM ' + el.type + '/' + el.id);
-                    var lat = el.lat != null ? el.lat : (el.center && el.center.lat);
-                    var lon = el.lon != null ? el.lon : (el.center && el.center.lon);
-                    var coords = (lat != null && lon != null) ? (' @ ' + Number(lat).toFixed(5) + ',' + Number(lon).toFixed(5)) : '';
-                    var addr = [tags['addr:street'], tags['addr:housenumber'], tags['addr:city']].filter(Boolean).join(' ');
-                    return (i + 1) + '. ' + name + coords + (addr ? ' — ' + addr : '');
-                });
-                if (out) out.textContent = lines.concat([''], shown, els.length > 40 ? ['… ' + gtD('gt-overpass-more', 'flere resultater ikke vist')] : []).join('\n');
-                gtOverpassStatus(gtD('gt-overpass-ok', 'Færdig. Åbn i Overpass Turbo for kortvisning/redigering.'));
-                // add first few points to shared map if coordinates exist
-                try {
-                    await gtEnsureMap();
-                    els.slice(0, 20).forEach(function (el) {
-                        var tags = el.tags || {};
-                        var lat = el.lat != null ? el.lat : (el.center && el.center.lat);
-                        var lon = el.lon != null ? el.lon : (el.center && el.center.lon);
-                        if (lat == null || lon == null) return;
-                        gtAddMarker({ latitude: lat, longitude: lon, city: tags['addr:city'] || '', country: '' }, tags.name || tags.brand || ('OSM ' + el.type));
-                    });
-                } catch (e) {}
-            } catch (e) {
-                gtOverpassStatus(gtD('gt-overpass-err', 'Overpass-fejl: ') + (e && e.message ? e.message : e));
-                if (out) out.textContent = gtD('gt-overpass-err-help', 'Tjek internet/CORS/proxy. Du kan også åbne forespørgslen direkte i Overpass Turbo.');
-            }
-        }
