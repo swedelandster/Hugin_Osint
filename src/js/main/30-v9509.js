@@ -781,7 +781,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
 (function () {
   'use strict';
   var KEY='od_watchlist_v1';
-  var T={ en:{title:'Watchlist',query:'Dork / search',engine:'Engine',interval:'Interval',add:'Add',manual:'Manual',min15:'15 min',h1:'1 hour',h24:'24 hours',check:'Check now',del:'Delete',none:'No watches yet.',first:'First check',same:'No change',changed:'Changed!',error:'Error',running:'Checking…',hint:'Checks the page through the CORS proxy in API & Proxy. Changes are compared by hash. Runs only while the app is open.'} };
+   var T={ en:{title:'Watchlist',query:'Dork / search',engine:'Engine',interval:'Interval',add:'Add',manual:'Manual',min15:'15 min',h1:'1 hour',h24:'24 hours',check:'Check now',del:'Delete',none:'No watches yet.',first:'First check',same:'No change',changed:'Changed!',error:'Error',running:'Checking…',diff:'View diff',diffTitle:'Content diff',noDiff:'No stored content to compare yet.',imgChanged:'Image changed',hint:'Checks the page through the CORS proxy in API & Proxy. Changes are compared by hash; View diff shows what changed. Runs only while the app is open.'} };
   function lang(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&T[s])return s;}catch(e){}var e=document.getElementById('languageSelect');return (e&&T[e.value])?e.value:'da';}
   function t(k){var d=T[lang()]||T.en;return d[k]==null?(T.en[k]||k):d[k];}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
