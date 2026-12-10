@@ -24,6 +24,7 @@
         var OD_TOOL_GROUP = 'text', OD_LOCAL_TOOL = 'th';
         function odToolsSetGroup(g){
             if (!document.querySelector('#od-tool-nav [data-od-tool-group="' + g + '"]')) g = 'text';
+            var changed = (g !== OD_TOOL_GROUP);
             OD_TOOL_GROUP = g;
             try { odLsSet('od_tools_group', g); } catch (e) {}
             document.querySelectorAll('#tools-tab .card[data-od-tool-group]').forEach(function(c){
@@ -34,25 +35,37 @@
                 if (b.getAttribute('data-od-tool-group') === g) b.classList.add('od-tool-active');
                 else b.classList.remove('od-tool-active');
             });
+            if (changed) odToolsReflow();
         }
         /* v9.627: split the Quick Tools cards into two independent columns,
            so opening one card only moves the cards below it in the same column */
+        var OD_TOOLS_CARDS = null;
         function odToolsMasonry(){
             var grid = document.getElementById('od-tools-grid');
             if (!grid || grid.getAttribute('data-od-masonry') === '1') return;
             var cards = Array.prototype.slice.call(grid.children).filter(function(c){ return c.classList && c.classList.contains('card'); });
             if (!cards.length) return;
             grid.setAttribute('data-od-masonry', '1');
-            var cols = [];
+            OD_TOOLS_CARDS = cards;
             for (var i = 0; i < 2; i++){
                 var col = document.createElement('div');
                 col.className = 'od-tools-col';
                 grid.appendChild(col);
-                cols.push(col);
             }
-            cards.forEach(function(c, i){
+            odToolsReflow();
+        }
+        function odToolsReflow(){
+            var grid = document.getElementById('od-tools-grid');
+            if (!grid || !OD_TOOLS_CARDS) return;
+            var cols = grid.querySelectorAll(':scope > .od-tools-col');
+            if (cols.length < 2) return;
+            var frag = document.createDocumentFragment();
+            OD_TOOLS_CARDS.forEach(function(c){ frag.appendChild(c); });
+            var slot = 0;
+            OD_TOOLS_CARDS.forEach(function(c, i){
                 c.style.setProperty('--od-tool-order', String(i));
-                cols[i % 2].appendChild(c);
+                if (c.getAttribute('data-od-hidden') === '1') cols[0].appendChild(c);
+                else cols[(slot++) % 2].appendChild(c);
             });
         }
         function odLocalSet(p){
@@ -72,7 +85,7 @@
             function init(){
                 try { OD_TOOL_GROUP = odLsGet('od_tools_group') || 'text'; } catch (e) {}
                 try { OD_LOCAL_TOOL = odLsGet('od_local_tool') || 'th'; } catch (e) {}
-                odToolsMasonry(); odToolsSetGroup(OD_TOOL_GROUP); odLocalSet(OD_LOCAL_TOOL);
+                odToolsMasonry(); odToolsSetGroup(OD_TOOL_GROUP); odToolsReflow(); odLocalSet(OD_LOCAL_TOOL);
                 var nav = document.getElementById('od-tool-nav');
                 if (nav) nav.addEventListener('click', function(e){
                     var b = e.target.closest('[data-od-tool-group]');
