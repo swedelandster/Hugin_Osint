@@ -102,3 +102,41 @@
   window.addEventListener('scroll', function () { if (cur) hide(); }, true);
   window.addEventListener('resize', function () { if (cur) place(cur); });
 })();
+
+/* v9.622: enhedlige tooltips - native title-attributter bliver til appens has-tip/data-tip-stil,
+   saa ingen kontroller bruger browserens system-tooltip. Fangere ogsaa titles sat dynamisk af i18n. */
+(function () {
+  'use strict';
+  var SKIP = /^(IFRAME|TITLE|SCRIPT|STYLE|LINK|META)$/;
+  var LABELABLE = /^(BUTTON|A|INPUT|SELECT|SUMMARY|TEXTAREA)$/;
+  function unify() {
+    var els = document.querySelectorAll('[title]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (SKIP.test(el.tagName)) continue;
+      var t = el.getAttribute('title');
+      if (t == null) continue;
+      el.removeAttribute('title');
+      t = t.replace(/\s+/g, ' ').trim();
+      if (t.length < 2) continue;
+      el.setAttribute('data-tip', t);
+      if (el.classList) el.classList.add('has-tip');
+      if (LABELABLE.test(el.tagName) && !el.getAttribute('aria-label')) el.setAttribute('aria-label', t);
+    }
+  }
+  function run() { try { unify(); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  window.addEventListener('load', run);
+  var tmr = null;
+  try {
+    new MutationObserver(function (muts) {
+      var hit = false;
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if ((m.type === 'attributes' && m.attributeName === 'title') || (m.type === 'childList' && m.addedNodes.length)) { hit = true; break; }
+      }
+      if (!hit) return;
+      clearTimeout(tmr); tmr = setTimeout(run, 120);
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
+  } catch (e) {}
+})();
