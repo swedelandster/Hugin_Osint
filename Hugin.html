@@ -26899,9 +26899,9 @@ function odMD5(str) {
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
-    {"v":"9.627","date":"2026-12-10","t":"Quick Tools cards now sit in two independent columns: opening a card such as QR and barcode decoder no longer shifts the other column, only the cards below it in the same column move. Mobile keeps a single column in the original card order."},
     {"v":"9.626","date":"2026-12-10","t":"Expanded the preset library to 1238 across 46 categories: 30 whistleblowing and journalism presets (RCFP, Freedom of the Press Foundation, Press Freedom Tracker, Whistleblower Aid, GAP, POGO, Forensic Architecture, Citizen Evidence Lab, OffshoreAlert, EU DisinfoLab) plus 31 sanctions, debarment, procurement, corporate-registry, parliamentary, research and archive presets. All are key-free site: recipes."},
-    {"v":"9.625","date":"2026-12-10","t":"Third wave of key-free OSINT tools: e-mail/domain posture (SPF, DMARC, DKIM, BIMI, MTA-STS, DNSSEC) with a score, subdomain takeover review, historical weather and daylight, HTTP header/redirect inspection, Office document inspection (tracked changes, comments, hidden sheets, macros, external links), file type/entropy, video metadata, QR/barcodes, OpenPGP, Bitcoin, screenshot-archive OCR search, LSB steganalysis, local sanctions screening and ZIP evidence bundles with a SHA-256 manifest."}
+    {"v":"9.625","date":"2026-12-10","t":"Third wave of key-free OSINT tools: e-mail/domain posture (SPF, DMARC, DKIM, BIMI, MTA-STS, DNSSEC) with a score, subdomain takeover review, historical weather and daylight, HTTP header/redirect inspection, Office document inspection (tracked changes, comments, hidden sheets, macros, external links), file type/entropy, video metadata, QR/barcodes, OpenPGP, Bitcoin, screenshot-archive OCR search, LSB steganalysis, local sanctions screening and ZIP evidence bundles with a SHA-256 manifest."},
+    {"v":"9.624","date":"2026-12-10","t":"New key-free OSINT tools: email header analysis (SPF/DKIM/DMARC), DNS-over-HTTPS resolver comparison, GLEIF ownership chains, favicon MMH3/SHA-256, PDF metadata, perceptual image hashes, drag-to-redact export and native-browser OCR. Presets grew to 1177 across 46 categories, six curated quick packs were added, the docs were refreshed and the mobile tab bar no longer collides with the fold-all button."}
   ]
 };
         const OD_CL_DETAIL = {};
@@ -29598,7 +29598,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
       '<div class="od-extra-h">'+esc(t('report'))+'</div><div class="od-extra-row"><label>'+esc(t('template'))+' <select id="od-rep-template"><option value="standard">'+esc(t('standard'))+'</option><option value="brief">'+esc(t('brief'))+'</option><option value="technical">'+esc(t('technical'))+'</option></select></label><label class="od-extra-check"><input type="checkbox" id="od-rep-redact"/> '+esc(t('redact'))+'</label><button type="button" class="btn btn-secondary btn-sm" id="od-rep-export">'+esc(t('export'))+'</button></div>'+
       '<div class="od-extra-h">'+esc(t('import'))+'</div><div class="od-extra-row"><label>'+esc(t('target'))+' <select id="od-imp-target"><option value="findings">'+esc(t('findings'))+'</option><option value="graph">'+esc(t('graph'))+'</option></select></label><input type="file" id="od-imp-file" accept=".csv,.json,text/csv,application/json"/><button type="button" class="btn btn-secondary btn-sm" id="od-imp-run">'+esc(t('run'))+'</button></div>'+
       '<div class="od-extra-row"><label>'+esc(t('endpoint'))+' <input type="url" id="od-sync-url" placeholder="https://…"/></label><label>'+esc(t('key'))+' <input type="password" id="od-sync-key"/></label><button type="button" class="btn btn-secondary btn-sm" id="od-sync-send">'+esc(t('send'))+'</button></div><div id="od-case-extra-status" class="od-extra-status"></div></div>';
-    sec.appendChild(d);
+     sec.appendChild(d);
     function status(m){document.getElementById('od-case-extra-status').textContent=m||'';}
     function renderTasks(){
       var c=active(),box=document.getElementById('od-task-board');if(!box)return;
@@ -29667,7 +29667,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
     var sec=document.getElementById('tools-tab');if(!sec)return;
     var d=document.createElement('details');d.className='card';d.id='od-watch-card';
     d.innerHTML='<summary><span>'+esc(t('title'))+'</span></summary><div class="od-watch-body"><div class="od-watch-form"><input id="od-watch-query" placeholder="'+esc(t('query'))+'"/><select id="od-watch-engine"><option value="google">Google</option><option value="bing">Bing</option><option value="duckduckgo">DuckDuckGo</option></select><select id="od-watch-interval"><option value="0">'+esc(t('manual'))+'</option><option value="15">'+esc(t('min15'))+'</option><option value="60" selected>'+esc(t('h1'))+'</option><option value="1440">'+esc(t('h24'))+'</option></select><button type="button" class="btn btn-primary btn-sm" id="od-watch-add">'+esc(t('add'))+'</button></div><div id="od-watch-list" class="od-watch-list"></div><p class="od-watch-hint">'+esc(t('hint'))+'</p></div>';
-    sec.appendChild(d);
+     var grid=document.getElementById('od-tools-grid');var col=grid&&grid.querySelector(':scope > .od-tools-col');(col||sec).appendChild(d);
     function render(){
       var box=document.getElementById('od-watch-list');var a=load();
       if(!a.length){box.innerHTML='<div class="od-ge-empty">'+esc(t('none'))+'</div>';return;}
