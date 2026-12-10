@@ -23557,9 +23557,11 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
             if (!grid || window.innerWidth <= 700) return;
             var cols = Array.prototype.slice.call(grid.querySelectorAll(':scope > .od-tools-col'));
             if (cols.length < 2) return;
+            var frozen = parseFloat(grid.style.minHeight) || 0;
             cols.forEach(function(c){ c.style.minHeight = ''; });
             var h = 0;
             cols.forEach(function(c){ c.style.minHeight = '0px'; h = Math.max(h, c.scrollHeight); });
+            h = Math.max(h, frozen);
             cols.forEach(function(c){ c.style.minHeight = h + 'px'; });
         }
         /* freeze the current (balanced) grid height for the session, so toggling a card
