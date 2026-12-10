@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* Hugin-bump.js v1.2 - versionsbump + changelog-post + verifikation
-   Brug:  node Hugin-bump.js <fil.html> <nyVersion> <dansk-tekst> [en-tekst] [de] [es] [zh] [ru]
+/* Hugin-bump.js v1.3 - versionsbump + changelog-post + verifikation
+   Brug:  node Hugin-bump.js <fil.html> <nyVersion> <tekst> [en] [de] [es] [zh] [ru]
    - Bumper title/meta/HUGIN_VERSION til nyVersion (bevarer appnavn i <title>)
    - Indsaetter changelog-post forrest pr. sprog og trimmer til noejagtig 3 poster
    - Koerer node --check paa alle inline <script>-blokke og tjekker changelog
@@ -129,5 +129,5 @@ for (const lang of langs) {
   const vs = data[lang].map(e => e.v);
   if (vs[0] !== ver || vs.length !== 3) { ok = false; console.error('CHANGELOG FEJL ' + lang + ': ' + JSON.stringify(vs)); }
 }
-console.log((ok ? 'OK' : 'FEJL') + ': ' + path.basename(file) + ' er nu v' + ver + ' (' + blocks.length + ' blokke tjekket, changelog 3 poster x 6 sprog)');
+console.log((ok ? 'OK' : 'FEJL') + ': ' + path.basename(file) + ' er nu v' + ver + ' (' + blocks.length + ' blokke tjekket, changelog 3 poster x ' + langs.length + ' sprog)');
 process.exit(ok ? 0 : 1);

@@ -1,171 +1,148 @@
 
-/* v9.471: valgfri kryptering ved eksport + dekryptering ved import */
-var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be saved as-is or encrypted with a password (AES-256).', decTitle:'Decrypt file', decSub:'This file is encrypted. Enter the password to open it.', no:'No, save as-is', yes:'Yes, encrypt', go:'Encrypt and save', decGo:'Decrypt', cancel:'Cancel', pass:'Password', pass2:'Repeat password', mismatch:'Passwords do not match.', short:'Password must be at least 4 characters.', wrong:'Wrong password – try again.', fail:'Encryption failed', file:'File' } };
+/* v9.471: hold tooltips inde paa skaermen - kant- og top-flip */
 (function () {
-  var modal = null, resolveFn = null, mode = 'export', stage = 'ask';
-  function langT() { var l = (document.getElementById('languageSelect') || {}).value || 'da'; return OD_ENC_T[l] || OD_ENC_T.en; }
-  function build() {
-    if (modal) return;
-    modal = document.createElement('div');
-    modal.id = 'od-enc-overlay';
-    modal.className = 'od-enc-overlay';
-    modal.innerHTML = '<div class="od-enc-box" role="dialog" aria-modal="true" aria-labelledby="od-enc-title">' +
-      '<h3 id="od-enc-title"></h3><p id="od-enc-sub"></p><p id="od-enc-file" class="od-enc-file"></p>' +
-      '<div class="od-enc-fields" id="od-enc-fields"><input type="password" id="od-enc-pass" autocomplete="new-password"><input type="password" id="od-enc-pass2" autocomplete="new-password"><div class="od-enc-err" id="od-enc-err"></div></div>' +
-      '<div class="od-enc-actions"><button type="button" class="od-enc-btn ghost" data-enc="cancel"></button><button type="button" class="od-enc-btn" data-enc="no"></button><button type="button" class="od-enc-btn primary" data-enc="yes"></button><button type="button" class="od-enc-btn primary" data-enc="go" hidden></button><button type="button" class="od-enc-btn primary" data-enc="decgo" hidden></button></div></div>';
-    document.body.appendChild(modal);
-    modal.addEventListener('click', function (e) { if (e.target === modal) close(null); });
-    modal.querySelector('[data-enc="cancel"]').addEventListener('click', function () { close(null); });
-    modal.querySelector('[data-enc="no"]').addEventListener('click', function () { close(false); });
-    modal.querySelector('[data-enc="yes"]').addEventListener('click', function () { stage = 'pass'; render(); });
-    modal.querySelector('[data-enc="go"]').addEventListener('click', submitPass);
-    modal.querySelector('[data-enc="decgo"]').addEventListener('click', submitDec);
-    modal.querySelectorAll('input').forEach(function (inp) {
-      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (mode === 'decrypt') submitDec(); else submitPass(); } });
-    });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal && modal.classList.contains('on')) close(null); });
+  function clampTip(el) {
+    if (!el || !el.classList || !el.classList.contains('has-tip')) return;
+    el.classList.remove('od-tip-edge-r', 'od-tip-edge-l', 'od-tip-down');
+    var r = el.getBoundingClientRect();
+    var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    var est = 280; /* omtrentlig tooltip-bredde (max-width) */
+    if (r.left + r.width / 2 + est / 2 > vw - 8) el.classList.add('od-tip-edge-r');
+    else if (r.left + r.width / 2 - est / 2 < 8) el.classList.add('od-tip-edge-l');
+    if (r.top < 120) el.classList.add('od-tip-down');
   }
-  function render() {
-    var t = langT();
-    var isDec = mode === 'decrypt';
-    document.getElementById('od-enc-title').textContent = isDec ? t.decTitle : t.expTitle;
-    document.getElementById('od-enc-sub').textContent = isDec ? t.decSub : t.expSub;
-    var pass = document.getElementById('od-enc-pass'), pass2 = document.getElementById('od-enc-pass2');
-    pass.placeholder = t.pass; pass2.placeholder = t.pass2;
-    pass2.style.display = isDec ? 'none' : '';
-    var showPass = isDec || stage === 'pass';
-    document.getElementById('od-enc-fields').classList.toggle('on', showPass);
-    document.querySelector('[data-enc="no"]').textContent = t.no;
-    document.querySelector('[data-enc="yes"]').textContent = t.yes;
-    document.querySelector('[data-enc="go"]').textContent = t.go;
-    document.querySelector('[data-enc="decgo"]').textContent = t.decGo;
-    document.querySelector('[data-enc="cancel"]').textContent = t.cancel;
-    document.querySelector('[data-enc="no"]').hidden = isDec || stage === 'pass';
-    document.querySelector('[data-enc="yes"]').hidden = isDec || stage === 'pass';
-    document.querySelector('[data-enc="go"]').hidden = isDec || stage !== 'pass';
-    document.querySelector('[data-enc="decgo"]').hidden = !isDec;
-    document.getElementById('od-enc-err').textContent = '';
-    if (showPass) setTimeout(function () { pass.value = ''; if (!isDec) pass2.value = ''; try { pass.focus(); } catch (e) {} }, 0);
-  }
-  function submitPass() {
-    var t = langT();
-    var p = document.getElementById('od-enc-pass').value || '';
-    var p2 = document.getElementById('od-enc-pass2').value || '';
-    var err = document.getElementById('od-enc-err');
-    if (p.length < 4) { err.textContent = t.short; return; }
-    if (p !== p2) { err.textContent = t.mismatch; return; }
-    close({ encrypt: true, password: p });
-  }
-  function submitDec() {
-    var p = document.getElementById('od-enc-pass').value || '';
-    if (!p) { document.getElementById('od-enc-err').textContent = langT().wrong; return; }
-    close(p);
-  }
-  function close(v) {
-    if (!modal) return;
-    var r = resolveFn; resolveFn = null;
-    modal.classList.remove('on');
-    document.getElementById('od-enc-pass').value = '';
-    document.getElementById('od-enc-pass2').value = '';
-    document.getElementById('od-enc-err').textContent = '';
-    if (r) r(v);
-  }
-  window.odEncAsk = function (m, dname) {
-    build();
-    mode = (m === 'decrypt') ? 'decrypt' : 'export';
-    stage = 'ask';
-    var t = langT();
-    document.getElementById('od-enc-file').textContent = dname ? (t.file + ': ' + dname) : '';
-    render();
-    modal.classList.add('on');
-    return new Promise(function (res) { resolveFn = res; });
-  };
-  window.odEncAskIsOpen = function () { return !!(modal && modal.classList.contains('on')); };
+  function pick(e) { var t = e.target; return t && t.closest ? t.closest('.has-tip[data-tip]') : null; }
+  document.addEventListener('mouseover', function (e) { var el = pick(e); if (el) clampTip(el); }, true);
+  document.addEventListener('focusin', function (e) { var el = pick(e); if (el) clampTip(el); }, true);
 })();
+
+/* v9.529: top-menu tooltips renderes i et fast lag (portal) i stedet for ::after.
+   Det giver fuldt uigennemsigtig baggrund, hoejere z-index end alt andet og ingen
+   afklipning fra .main-tabs/overflow eller sticky topbar. */
 (function () {
-  var origCreate = URL.createObjectURL, origRevoke = URL.revokeObjectURL, origClick = HTMLAnchorElement.prototype.click;
-  var map = new Map();
-  URL.createObjectURL = function (o) {
-    var u = origCreate.call(URL, o);
-    try { if (typeof Blob !== 'undefined' && o instanceof Blob) map.set(u, o); } catch (e) {}
-    return u;
-  };
-  URL.revokeObjectURL = function (u) { try { map.delete(u); } catch (e) {} return origRevoke.call(URL, u); };
-  function shouldGuard(blob, name) {
-    if (!blob || !name || blob.size === 0) return false;
-    if (/\.krypt(\.[^.]*)?$/i.test(name) || /krypteret/i.test(name)) return false;
-    var t = (blob.type || '').toLowerCase();
-    if (t.indexOf('image/') === 0 || t.indexOf('video/') === 0 || t.indexOf('audio/') === 0) return false;
-    if (t && !(t.indexOf('text/') === 0 || t.indexOf('json') >= 0 || t.indexOf('xml') >= 0 || t.indexOf('csv') >= 0 || t.indexOf('markdown') >= 0 || t.indexOf('javascript') >= 0)) return false;
-    return true;
+  'use strict';
+  var canHover = !window.matchMedia || window.matchMedia('(hover: hover)').matches;
+  var tip = null, cur = null;
+
+  function ensureTip() {
+    if (tip && tip.parentNode) return tip;
+    tip = document.createElement('div');
+    tip.id = 'od-tip-portal';
+    tip.setAttribute('role', 'tooltip');
+    tip.style.cssText = 'position:fixed;z-index:2147483000;box-sizing:border-box;' +
+      'max-width:300px;min-width:120px;width:max-content;' +
+      'background:#16181d;color:#fff;border:1px solid var(--accent,#22d3ee);' +
+      'border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.45;' +
+      'box-shadow:0 12px 32px rgba(0,0,0,.9);pointer-events:none;' +
+      'opacity:0;transition:opacity .12s ease;';
+    document.body.appendChild(tip);
+    return tip;
   }
-  function nativeDownload(blob, name) {
-    var u = origCreate.call(URL, blob);
-    var a = document.createElement('a');
-    a.href = u; a.download = name; a.__odBypass = true; a.style.display = 'none';
-    document.body.appendChild(a); origClick.call(a); a.remove();
-    setTimeout(function () { origRevoke.call(URL, u); }, 5000);
+
+  /* Kun top-menuen bruger portalen; resten beholder de lette CSS-tooltips. */
+  function sourceOf(e) {
+    var t = e.target;
+    if (!t || !t.closest) return null;
+    var el = t.closest('.has-tip[data-tip]');
+    if (!el || !el.closest('.topbar')) return null;
+    if (!(el.getAttribute('data-tip') || '').trim()) return null;
+    return el;
   }
-  window.odEncNativeDownload = nativeDownload;
-  async function handle(blob, name) {
-    var ans = await window.odEncAsk('export', name);
-    if (ans === null || ans === undefined) return;
-    if (!ans.encrypt) { nativeDownload(blob, name); return; }
-    try {
-      var text = await blob.text();
-      var env = await odCryptEncryptState(text, ans.password);
-      var out = { app: 'Hugin', krypteret: true, fil: name, mime: blob.type || '', alg: 'AES-GCM', kdf: 'PBKDF2-SHA-256', iter: 150000, salt: env.salt, iv: env.iv, payload: env.payload };
-      var nb = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
-      nativeDownload(nb, name + '.krypteret.json');
-      try { document.dispatchEvent(new CustomEvent('od-enc-exported', { detail: { name: name, size: nb.size } })); } catch (e) {}
-    } catch (e) {
-      var _l = (document.getElementById('languageSelect') || {}).value || 'da';
-      var _t = OD_ENC_T[_l] || OD_ENC_T.en;
-      if (window.odToast) odToast(_t.fail + ': ' + (e.message || e), 'err');
-    }
+
+  function place(el) {
+    var t = ensureTip();
+    var vw = document.documentElement.clientWidth || window.innerWidth || 0;
+    var vh = document.documentElement.clientHeight || window.innerHeight || 0;
+    var r = el.getBoundingClientRect();
+    var tw = t.offsetWidth, th = t.offsetHeight;
+    var left = Math.round(r.left + r.width / 2 - tw / 2);
+    left = Math.max(8, Math.min(left, vw - tw - 8));
+    var top = Math.round(r.bottom + 10);
+    var below = top + th <= vh - 8;
+    if (!below) top = Math.round(r.top - th - 10);
+    top = Math.max(8, Math.min(top, vh - th - 8));
+    t.style.left = left + 'px';
+    t.style.top = top + 'px';
+    t.setAttribute('data-od-tip-below', below ? '1' : '0');
   }
-  HTMLAnchorElement.prototype.click = function () {
-    try {
-      if (!this.__odBypass) {
-        var u = this.href || '', b = map.get(u), name = this.download;
-        if (b && shouldGuard(b, name)) { handle(b, name); return; }
-      }
-    } catch (e) {}
-    return origClick.apply(this, arguments);
-  };
+
+  function show(el) {
+    if (cur === el) { place(el); return; }
+    hide();
+    cur = el;
+    el.setAttribute('data-od-tip-portal', '1');
+    var t = ensureTip();
+    t.textContent = el.getAttribute('data-tip') || '';
+    t.style.display = 'block';
+    t.style.transition = 'opacity .12s ease';
+    t.style.opacity = '0';
+    place(el);
+    void t.offsetWidth; /* tving layout, saa fade-in virker */
+    t.style.opacity = '1';
+  }
+
+  function hide() {
+    if (cur) { cur.removeAttribute('data-od-tip-portal'); cur = null; }
+    if (tip) { tip.style.transition = 'none'; tip.style.opacity = '0'; }
+  }
+
+  if (canHover) {
+    document.addEventListener('mouseover', function (e) { var el = sourceOf(e); if (el) show(el); }, true);
+    document.addEventListener('mouseout', function (e) {
+      if (!cur) return;
+      var to = e.relatedTarget;
+      if (to && cur.contains(to)) return;
+      hide();
+    }, true);
+  }
+  document.addEventListener('focusin', function (e) { var el = sourceOf(e); if (el) show(el); }, true);
+  document.addEventListener('focusout', function (e) { if (cur && e.target === cur) hide(); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); }, true);
+  window.addEventListener('scroll', function () { if (cur) hide(); }, true);
+  window.addEventListener('resize', function () { if (cur) place(cur); });
 })();
+
+/* v9.622: enhedlige tooltips - native title-attributter bliver til appens has-tip/data-tip-stil,
+   saa ingen kontroller bruger browserens system-tooltip. Fangere ogsaa titles sat dynamisk af i18n. */
 (function () {
-  var orig = FileReader.prototype.readAsText;
-  FileReader.prototype.readAsText = function (blob) {
-    var self = this, userOnload = self.onload;
-    if (!userOnload || self.__odEncPatched) return orig.call(self, blob);
-    self.__odEncPatched = true;
-    self.onload = function (ev) {
-      var txt = '', obj = null;
-      try { txt = String(self.result || ''); } catch (e) {}
-      try { obj = JSON.parse(txt); } catch (e) {}
-      if (obj && obj.krypteret && obj.salt && obj.iv && obj.payload && obj.fil) {
-        (async function () {
-          while (true) {
-            var pw = await window.odEncAsk('decrypt', obj.fil || '');
-            if (pw === null) return;
+  'use strict';
+  var SKIP = /^(IFRAME|TITLE|SCRIPT|STYLE|LINK|META)$/;
+  var LABELABLE = /^(BUTTON|A|INPUT|SELECT|SUMMARY|TEXTAREA)$/;
+  function unifyEl(el) {
+    if (!el || el.nodeType !== 1 || SKIP.test(el.tagName)) return;
+    var t = el.getAttribute('title');
+    if (t == null) return;
+    el.removeAttribute('title');
+    t = t.replace(/\s+/g, ' ').trim();
+    if (t.length < 2) return;
+    el.setAttribute('data-tip', t);
+    if (el.classList) el.classList.add('has-tip');
+    if (LABELABLE.test(el.tagName) && !el.getAttribute('aria-label')) el.setAttribute('aria-label', t);
+  }
+  function unify() {
+    var els = document.querySelectorAll('[title]');
+    for (var i = 0; i < els.length; i++) unifyEl(els[i]);
+  }
+  function run() { try { unify(); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  window.addEventListener('load', run);
+  try {
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === 'attributes' && m.attributeName === 'title') { try { unifyEl(m.target); } catch (e) {} }
+        else if (m.type === 'childList') {
+          for (var j = 0; j < m.addedNodes.length; j++) {
+            var n = m.addedNodes[j];
+            if (!n || n.nodeType !== 1) continue;
             try {
-              var dec = await odCryptDecryptState(obj, pw);
-              var outTxt = (typeof dec === 'string') ? dec : JSON.stringify(dec);
-              Object.defineProperty(self, 'result', { configurable: true, value: outTxt });
-              self.onload = userOnload;
-              try { userOnload.call(self, { target: self }); } catch (e) { console.error(e); }
-              return;
-            } catch (e) {
-              if (window.odToast) odToast((OD_ENC_T[(document.getElementById('languageSelect') || {}).value] || OD_ENC_T.en).wrong, 'err');
-            }
+              if (n.hasAttribute && n.hasAttribute('title')) unifyEl(n);
+              if (n.querySelectorAll) { var sub = n.querySelectorAll('[title]'); for (var k = 0; k < sub.length; k++) unifyEl(sub[k]); }
+            } catch (e) {}
           }
-        })();
-        return;
+        }
       }
-      self.onload = userOnload;
-      userOnload.call(self, ev);
-    };
-    return orig.call(self, blob);
-  };
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
+  } catch (e) {}
 })();

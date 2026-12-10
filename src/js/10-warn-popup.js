@@ -1,51 +1,24 @@
 
-/* ===== v9.49: advarsels-popup for .warn-tri (GDPR/sporing) — KUN ved klik =====
-   Første forsøg (hover-popup) dækkede stadig nabo-knapperne i motor-gridet.
-   Nu:  aabner advarslen ved klik (stopperPropagation så motoren ikke toggles),
-   popuppen er position:fixed og clamples mod viewport-kanterne. Lukkes ved klik
-   udenfor, nyt klik på  eller Escape. Hover udløser INTET længere. */
-(function () {
-    var odWarnPop = null;
-    function odWarnHide() {
-        if (odWarnPop) { odWarnPop.remove(); odWarnPop = null; }
+const OD_TIP_I18N = {"search-type":{"da":"Vælg om du søger på ét domæne eller flere (batch: ét domæne pr. linje).","en":"Choose whether to search one domain or several (batch: one domain per line).","de":"Wählen Sie, ob Sie eine Domain oder mehrere durchsuchen (Batch: eine Domain pro Zeile).","es":"Elige si buscas un dominio o varios (por lotes: un dominio por línea).","zh":"选择搜索单个还是多个域名（批量：每行一个域名）。","ru":"Выберите поиск по одному домену или нескольким (пакет: один домен на строку)."},"quick-title":{"da":"Almindelig søgefelt uden operatorer – kan kombineres med motor-knapperne.","en":"Ordinary search box without operators – can be combined with the engine buttons.","de":"Gewöhnliches Suchfeld ohne Operatoren – lässt sich mit den Motor-Schaltflächen kombinieren.","es":"Campo de búsqueda normal sin operadores – se puede combinar con los botones de buscadores.","zh":"普通搜索框，无需运算符 – 可与搜索引擎按钮组合使用。","ru":"Обычная строка поиска без операторов – можно комбинировать с кнопками поисковых систем."},"lbl-result":{"da":"Her samles din færdige dork – kopiér, del eller eksportér den.","en":"Your finished dork is assembled here – copy, share or export it.","de":"Ihr fertiger Dork wird hier zusammengesetzt – kopieren, teilen oder exportieren Sie ihn.","es":"Tu dork terminado se ensambla aquí – cópialo, compártelo o expórtalo.","zh":"最终 dork 在此生成 – 可复制、分享或导出。","ru":"Готовый дорк собирается здесь – скопируйте, передайте или экспортируйте его."},"regex-title":{"da":"Filtrér resultatlisten med et regulært udtryk (RegEx).","en":"Filter the result list with a regular expression (RegEx).","de":"Filtern Sie die Ergebnisliste mit einem regulären Ausdruck (RegEx).","es":"Filtra la lista de resultados con una expresión regular (RegEx).","zh":"用正则表达式（RegEx）筛选结果列表。","ru":"Фильтруйте список результатов регулярным выражением (RegEx)."},"dash-engine-title":{"da":"Statistik over hvilke søgemaskiner dine dorks er bygget til.","en":"Statistics on which search engines your dorks target.","de":"Statistik, für welche Suchmaschinen Ihre Dorks gebaut sind.","es":"Estadísticas sobre a qué buscadores apuntan tus dorks.","zh":"统计 dork 面向哪些搜索引擎。","ru":"Статистика, под какие поисковые системы собраны ваши дорки."},"dash-top-title":{"da":"Dine 5 mest anvendte dorks i denne session.","en":"Your 5 most used dorks in this session.","de":"Ihre 5 meistgenutzten Dorks in dieser Sitzung.","es":"Tus 5 dorks más usados en esta sesión.","zh":"本次会话中最常用的 5 个 dork。","ru":"5 самых используемых дорков в этой сессии."},"dns-heading":{"da":"Slå DNS-poster og domæne-ejer (RDAP) op live.","en":"Look up DNS records and domain owner (RDAP) live.","de":"DNS-Einträge und Domain-Inhaber (RDAP) live abfragen.","es":"Consulta registros DNS y propietario del dominio (RDAP) en vivo.","zh":"实时查询 DNS 记录和域名所有者（RDAP）。","ru":"Живой запрос DNS-записей и владельца домена (RDAP)."},"hash-heading":{"da":"Generér MD5-, SHA-1- og SHA-256-hash af enhver tekst.","en":"Generate MD5, SHA-1 and SHA-256 hashes of any text.","de":"Erzeugen Sie MD5-, SHA-1- und SHA-256-Hashes beliebiger Texte.","es":"Genera hashes MD5, SHA-1 y SHA-256 de cualquier texto.","zh":"为任意文本生成 MD5、SHA-1 和 SHA-256 哈希。","ru":"Создание MD5-, SHA-1- и SHA-256-хэшей любого текста."},"url-heading":{"da":"Analysér og afkod URL’er – parametre, encoding m.m.","en":"Analyse and decode URLs – parameters, encoding etc.","de":"URLs analysieren und dekodieren – Parameter, Encoding usw.","es":"Analiza y decodifica URL: parámetros, codificación, etc.","zh":"解析并解码 URL – 参数、编码等。","ru":"Анализ и декодирование URL: параметры, кодировка и т. д."},"geo-sec-lookup":{"da":"Slå én IP eller ét domæne op – med kort og ASN.","en":"Look up one IP or domain – with map and ASN.","de":"Eine IP oder Domain abfragen – mit Karte und ASN.","es":"Busca una IP o dominio – con mapa y ASN.","zh":"查询单个 IP 或域名 – 含地图和 ASN。","ru":"Запрос одной IP или домена – с картой и ASN."},"geo-sec-map":{"da":"Alle fundne lokationer vises samlet på ét kort.","en":"All found locations are shown together on one map.","de":"Alle gefundenen Standorte werden auf einer Karte gezeigt.","es":"Todas las ubicaciones encontradas se muestran en un mapa.","zh":"所有找到的位置集中显示在一张地图上。","ru":"Все найденные локации показываются на одной карте."},"geo-sec-batch":{"da":"Indsæt flere IP’er/domæner – én pr. linje.","en":"Paste several IPs/domains – one per line.","de":"Mehrere IPs/Domains einfügen – eine pro Zeile.","es":"Pega varias IP/dominios – uno por línea.","zh":"粘贴多个 IP/域名 – 每行一个。","ru":"Вставьте несколько IP/доменов – по одному на строку."},"geo-sec-revdns":{"da":"Find PTR-records (reverse DNS) for IP-adresser.","en":"Find PTR records (reverse DNS) for IP addresses.","de":"PTR-Einträge (Reverse DNS) für IP-Adressen finden.","es":"Encuentra registros PTR (DNS inverso) para IP.","zh":"查找 IP 的 PTR 记录（反向 DNS）。","ru":"Поиск PTR-записей (обратный DNS) для IP-адресов."},"geo-sec-cidr":{"da":"Udregn IP-antal, range og netmaske for et CIDR.","en":"Calculate IP count, range and netmask for a CIDR.","de":"IP-Anzahl, Range und Netzmaske eines CIDR berechnen.","es":"Calcula cantidad de IP, rango y máscara de un CIDR.","zh":"计算 CIDR 的 IP 数量、范围和掩码。","ru":"Расчёт количества IP, диапазона и маски для CIDR."},"geo-sec-dist":{"da":"Beregn afstanden i km mellem to koordinater.","en":"Calculate the distance in km between two coordinates.","de":"Entfernung in km zwischen zwei Koordinaten berechnen.","es":"Calcula la distancia en km entre dos coordenadas.","zh":"计算两个坐标之间的距离（公里）。","ru":"Расчёт расстояния в км между двумя координатами."},"geo-sec-overpass":{"da":"Kør OpenStreetMap/Overpass-forespørgsler og vis resultater eller åbn i Overpass Turbo.","en":"Run OpenStreetMap/Overpass queries and view results or open in Overpass Turbo.","de":"OpenStreetMap/Overpass-Abfragen ausführen und Ergebnisse ansehen oder in Overpass Turbo öffnen.","es":"Ejecuta consultas OpenStreetMap/Overpass y ve resultados o ábrelos en Overpass Turbo.","zh":"运行 OpenStreetMap/Overpass 查询，查看结果或在 Overpass Turbo 中打开。","ru":"Выполняйте запросы OpenStreetMap/Overpass, просматривайте результаты или открывайте в Overpass Turbo."},"upd-title":{"da":"Tjek om der er en nyere version, og at alle systemer svarer.","en":"Check for a newer version and that all systems respond.","de":"Prüfen Sie, ob es eine neuere Version gibt und alle Systeme antworten.","es":"Comprueba si hay una versión más reciente y que todos los sistemas respondan.","zh":"检查是否有新版本以及所有系统是否正常响应。","ru":"Проверка наличия новой версии и отклика всех систем."},"changelog-title":{"da":"Alle versionsændringer – klik på pilen ved siden af versionen for detaljer.","en":"All version changes – click the arrow next to a version for details.","de":"Alle Versionsänderungen – klicken Sie auf den Pfeil neben einer Version für Details.","es":"Todos los cambios de versión – haz clic en la flecha junto a una versión para ver detalles.","zh":"全部版本变更 – 点击版本旁的箭头查看详情。","ru":"Все изменения версий – кликните по стрелке рядом с версией для деталей."}};
+const OD_TIP_DOC = {"target-params":"maal","adv-operators":"oper","presets-cat":"presets","api-title":"api","dash-title":"dash","geo-heading":"geo","tools-io":"tools","tools-modules":"tools","extractor-title":"tools"};
+/* v8.35: Tooltip paa pilen - hover over pilen (venstre 26px) paa et sammenklappeligt felt */
+function odApplyHeaderTips(lang) {
+  const dl = (o) => (typeof o === 'object') ? (o[lang] || o.en || o.en || '') : o;
+  document.querySelectorAll('summary[data-key]').forEach(el => {
+    const k = el.getAttribute('data-key');
+    let t = '';
+    if (OD_TIP_I18N[k]) t = dl(OD_TIP_I18N[k]);
+    else if (OD_TIP_DOC[k]) {
+      try { const sec = OD_DOC.find(d => d.id === OD_TIP_DOC[k]); if (sec) t = dl(sec.desc); } catch (e) {}
     }
-    function odWarnShow(el) {
-        odWarnHide();
-        var txt = el.getAttribute('data-tip');
-        if (!txt) return;
-        odWarnPop = document.createElement('div');
-        odWarnPop.className = 'od-warn-pop';
-        /* popuppen maa gerne kunne lukkes med klik på den selv */
-        odWarnPop.style.pointerEvents = 'auto';
-        odWarnPop.textContent = txt;
-        document.body.appendChild(odWarnPop);
-        var r = el.getBoundingClientRect();
-        var pw = odWarnPop.offsetWidth, ph = odWarnPop.offsetHeight;
-        /* venstrekant clampes mellem 8px og (viewport - bredde - 8px) */
-        var left = Math.min(Math.max(8, r.right - pw), window.innerWidth - pw - 8);
-        /* foretræk ovenfor; flip nedenunder hvis der er mindre end 8px plads */
-        var top = r.top - ph - 8;
-        if (top < 8) { top = Math.min(r.bottom + 8, window.innerHeight - ph - 8); }
-        odWarnPop.style.left = left + 'px';
-        odWarnPop.style.top = top + 'px';
-    }
-    document.addEventListener('click', function (e) {
-        var t = e.target && e.target.closest ? e.target.closest('.warn-tri[data-tip]') : null;
-        if (t) {
-            /*  ligger inde i motorknappen - undgå at klikket toggler motoren */
-            e.preventDefault();
-            e.stopPropagation();
-            if (odWarnPop) { odWarnHide(); } else { odWarnShow(t); }
-            return;
-        }
-        if (!odWarnPop) return;
-        /* klik udenfor lukker (popuppen selv tæller som "indenfor") */
-        if (odWarnPop.contains(e.target)) return;
-        odWarnHide();
-    }, true);
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') odWarnHide();
-    });
-    window.addEventListener('scroll', odWarnHide, true);
-    window.addEventListener('resize', odWarnHide);
-})();
+    let z = el.querySelector('.od-tipzone');
+    if (!t) { if (z) z.remove(); return; }
+    if (!z) { z = document.createElement('span'); z.className = 'od-tipzone'; el.appendChild(z); }
+    z.setAttribute('data-tip', t);
+  });
+}
+try {
+  const _odSS = skiftSprog;
+  skiftSprog = function(l) { _odSS(l); try { odApplyHeaderTips(l); } catch (e) {} };
+  odApplyHeaderTips((typeof currentLang !== 'undefined' && currentLang) || 'en');
+} catch (e) { console.warn('od tips init:', e); }
