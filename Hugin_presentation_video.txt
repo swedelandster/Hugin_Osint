@@ -1,5 +1,5 @@
 HUGIN:OSINT - PRESENTATION VIDEO SCRIPT
-Version: v9.624
+Version: v9.625
 Format: scene-by-scene script for an AI video generator.
 Voice: calm, factual English narrator, neutral tone.
 Look: dark navy OSINT interface, cyan accents, monospace labels, thin HUD frames.
@@ -153,11 +153,14 @@ Narration:
 "Network and domain brings keyless infrastructure lookups
 together: IP intelligence, ASN and BGP, certificate transparency,
 RDAP and WHOIS, CVE with EPSS and KEV, company LEI, package
-vulnerabilities, and a live threat map. Every result can be sent
-to a case, a graph, or exported as CSV or JSON."
+vulnerabilities, and a live threat map. E-mail and domain posture,
+subdomain takeover review, historical weather and HTTP headers sit
+in the same toolkit. Every result can be sent to a case, a graph,
+or exported as CSV or JSON."
 On-screen text:
   IP  -  ASN/BGP  -  CT  -  RDAP/WHOIS
   CVE + EPSS + KEV  -  LEI  -  OSV
+  Posture  -  takeover  -  weather  -  headers
   Threat map  -  to case / graph / CSV / JSON
 Visual:
 Split screen: an IP lookup result on the left, the threat map on

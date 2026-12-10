@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.624)
+HUGIN:OSINT - Complete feature list (v9.625)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -65,7 +65,14 @@ HUGIN:OSINT - Complete feature list (v9.624)
 - CVE lookup with MITRE + NVD/EPSS/KEV enrichment, LEI (GLEIF), OSV package vulnerabilities
 - Global Hack Map lite: ransomware.live / CISA KEV / NVD+EPSS / GitHub advisories
 - Email header analyzer (SPF/DKIM/DMARC, Received hops, IPs), DNS-over-HTTPS resolver comparison
+- Email and domain posture (SPF, DMARC, DKIM selectors, BIMI, MTA-STS, DNSSEC) with a 0-9 score
+- Subdomain takeover review (CNAME chains, dangling cloud fingerprints, optional CT enumeration)
+- Historical weather and daylight for chronolocation (Open-Meteo archive); HTTP headers, redirects and cookie flags
 - GLEIF ownership chains, favicon MMH3 + SHA-256, PDF metadata, perceptual image hashes (aHash/dHash/pHash)
+- Office document inspection (DOCX/XLSX/PPTX: authors, revisions, tracked changes, comments, hidden sheets/slides, macros, external links, embedded objects)
+- File type/entropy/strings, video metadata + first-frame OCR, QR/barcode decoding, LSB steganalysis
+- OpenPGP key lookup, Bitcoin address activity, screenshot-archive OCR search, local sanctions-list screening
+- ZIP evidence bundles with case data, screenshots and a SHA-256 manifest
 - Drag-to-redact image export, native-browser OCR; every tool output can be sent to case/graph and exported as CSV/JSON
 
 10. Image Analysis

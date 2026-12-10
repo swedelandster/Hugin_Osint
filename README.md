@@ -13,14 +13,14 @@ Single-file OSINT app. `Hugin.html` runs offline in a browser: no CDN, all libra
 - **Encryption** — optional AES-256-GCM + PBKDF2-SHA-256 (150,000 iterations) on every text export, automatic decryption on import, and an encrypted API-key vault.
 - **App lock** — password-encrypts case data; 10-minute idle and hidden-tab auto-lock, best-effort lock on close, key rotation, KDF metadata (PBKDF2-SHA-256/150k), optional clipboard auto-clear and full backup/restore from the API tab.
 - **Geo & live layers** — IP/domain lookup, interactive Esri/OSM map, keyless live layers (USGS earthquakes, NASA EONET wildfires/severe weather), TfL London and Caltrans California CCTV, OpenSky flights via CORS proxy, live ISS, a 1h/24h/7d time window, per-case saved layers, marker clustering, GeoJSON export, chronolocation calculators (sun/shadow, tide, distance/bearing) and an OSIRIS dashboard launcher.
-- **Network/OSINT lookups** — keyless IP Intelligence (Shodan InternetDB + ipwho.is), ASN/BGP (RIPEstat), Certificate Transparency (crt.sh + Cert Spotter fallback), RDAP/WHOIS (rdap.org), CVE Lookup (MITRE + NVD/EPSS/KEV enrichment), LEI (GLEIF), OSV package vulnerabilities, email-header analysis, DNS-over-HTTPS resolver comparison, GLEIF ownership chains, favicon MMH3/SHA-256 hashing, and a Global Hack Map lite (ransomware.live/CISA KEV/NVD+EPSS/GitHub advisories) on Leaflet. Local tools cover PDF metadata, perceptual image hashes, image redaction and native-browser OCR. Tool outputs can be sent to case/graph and exported as CSV/JSON.
+- **Network/OSINT lookups** — keyless IP Intelligence (Shodan InternetDB + ipwho.is), ASN/BGP (RIPEstat), Certificate Transparency (crt.sh + Cert Spotter fallback), RDAP/WHOIS (rdap.org), CVE Lookup (MITRE + NVD/EPSS/KEV enrichment), LEI (GLEIF), OSV package vulnerabilities, email-header analysis, DNS-over-HTTPS resolver comparison, GLEIF ownership chains, favicon MMH3/SHA-256 hashing, e-mail/domain posture (SPF, DMARC, DKIM, BIMI, MTA-STS, DNSSEC), subdomain takeover review, historical weather and daylight, HTTP header and redirect inspection, OpenPGP key lookup, Bitcoin address activity, and a Global Hack Map lite (ransomware.live/CISA KEV/NVD+EPSS/GitHub advisories) on Leaflet. Local tools cover PDF metadata, Office document inspection (tracked changes, comments, hidden sheets, macros, external links), file type/entropy, video metadata, QR/barcodes, perceptual image hashes, image redaction, LSB steganalysis, native-browser OCR and screenshot-archive search, local sanctions screening and ZIP evidence bundles. Tool outputs can be sent to case/graph and exported as CSV/JSON.
 - **Image analysis** — local C2PA/EXIF/AI-signature/ELA checks, nothing uploaded.
 - **Mobile, accessibility & PWA** — single-column layout below 900 px with a horizontally scrollable tab bar, skip link, keyboard tabs and focus traps, reduced-motion support, and an installable PWA with offline caching when served over http(s).
 - **Performance** — CSS is minified at build time, Leaflet is bundled locally, and Chart.js/Cytoscape are only executed when their tabs are opened.
 - **Quality** — CI runs visual regression baselines for six tabs, an axe WCAG A/AA audit and performance budgets (size, DOMContentLoaded, load, JS heap).
 - **Desktop** — an Electron wrapper in `desktop/` opens the same app, associates `.hugin` backups, restores them directly and supports optional auto-update.
 - **Monitoring** — save dork searches with an engine and interval; each check compares a SHA-256 hash and flags “Changed!” (browser notification optional).
-- **Offline & i18n** — one portable HTML file with Chart.js, Cytoscape, fcose and Leaflet bundled (no CDN), English only (v9.624; other languages and the flag picker removed) and a single dark theme.
+- **Offline & i18n** — one portable HTML file with Chart.js, Cytoscape, fcose and Leaflet bundled (no CDN), English only (v9.625; other languages and the flag picker removed) and a single dark theme.
 
 The in-app **Documentation** tab contains a complete feature overview plus a per-module reference in English.
 
@@ -73,7 +73,7 @@ npm run test:static  # fast, no dependencies or browser
 ## Version bump
 
 ```bash
-node Hugin-bump.js Hugin.html 9.624 "English changelog entry ..."
+node Hugin-bump.js Hugin.html 9.625 "English changelog entry ..."
 ```
 
 Updates `<title>`, `<meta name="version">` and `HUGIN_VERSION`, prepends a changelog entry for each language present in `OD_CHANGELOG` (English only today), and verifies JS syntax. Run `npm run sync` afterwards, or `node build.js --check` to confirm `src/` already matches.
