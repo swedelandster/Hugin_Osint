@@ -1,65 +1,3 @@
-        window.odKeysPersistToggle = odKeysPersistToggle;
-        window.odKeysPersistEnabled = odKeysPersistEnabled;
-        window.odKeysPersistSave = odKeysPersistSave;
-
-        /* v9.479: krypteret vault – API-nøgler + signaturnøgle, PBKDF2 + AES-GCM, auto-lock */
-        var OD_VAULT_KEY = 'hugin_keys_vault_v1';
-        var OD_VAULT_META = 'hugin_keys_vault_meta_v1';
-        var OD_VAULT_SIGNK = 'hugin_evidence_signing_v1';
-        var odVaultPass = null, odVaultSigningKey = null, odVaultTimer = null, odVaultSaveTmr = null;
-        function odVaultMeta() { try { return JSON.parse(localStorage.getItem(OD_VAULT_META) || 'null'); } catch (e) { return null; } }
-        function odVaultEnabled() { var m = odVaultMeta(); return !!(m && m.enabled); }
-        function odVaultAutoLockMin() { var m = odVaultMeta(); return (m && m.autoLockMin) ? Number(m.autoLockMin) : 15; }
-        function odVaultSetAutoLock(v) {
-            var m = odVaultMeta() || { enabled: true };
-            m.autoLockMin = Math.max(1, Number(v) || 15);
-            try { localStorage.setItem(OD_VAULT_META, JSON.stringify(m)); } catch (e) {}
-            if (odVaultPass) odVaultTouch();
-            odVaultSync();
-        }
-        function odVaultTouch() {
-            if (!odVaultPass) return;
-            clearTimeout(odVaultTimer);
-            odVaultTimer = setTimeout(function () { odVaultLock('timeout'); }, odVaultAutoLockMin() * 60000);
-        }
-        function odVaultCollect() {
-            return { noegler: odKeysCollect(), egneApi: (typeof odCustomApiExport === 'function') ? odCustomApiExport() : [] };
-        }
-        async function odVaultSaveNow(force) {
-            if (!force && !odVaultEnabled()) return;
-            if (!odVaultPass) return;
-            if (!odVaultSigningKey) {
-                try { var sk = JSON.parse(localStorage.getItem(OD_VAULT_SIGNK) || 'null'); if (sk && sk.privateJwk) odVaultSigningKey = sk; } catch (e) {}
-            }
-            var data = odVaultCollect();
-            data.signingKey = odVaultSigningKey || null;
-            var enc = await odCryptEncryptState(data, odVaultPass);
-            try { localStorage.setItem(OD_VAULT_KEY, JSON.stringify(enc)); } catch (e) { notifyVault(odSessDict()['vault-storage-fail'] || 'Kunne ikke gemme vault (plads?)'); }
-        }
-        function odVaultSaveDebounced() {
-            if (!odVaultEnabled() || !odVaultPass) return;
-            clearTimeout(odVaultSaveTmr);
-            odVaultSaveTmr = setTimeout(function () { odVaultSaveNow().catch(function () {}); }, 800);
-        }
-        function notifyVault(msg) { if (typeof odKeysStatus === 'function') odKeysStatus(msg); }
-        async function odVaultEnable() {
-            var dict = odSessDict();
-            if (odVaultEnabled()) { if (!odVaultPass) odVaultUnlock(); return; }
-            if (!window.confirm(dict['vault-enable-warn'] || 'ADVARSEL: Adgangskoden kan IKKE gendannes. Glemmer du den, er API-nøgler og signaturnøgle tabt for altid. Tag en backup, lige efter nøgleboksen er aktiveret. Fortsæt?')) return;
-            var p1 = window.prompt(dict['vault-pw'] || 'Vælg adgangskode til vault (min. 8 tegn):');
-            if (!p1) return;
-            if (p1.length < 8) { notifyVault(dict['vault-short'] || 'Adgangskoden skal være mindst 8 tegn'); return; }
-            var p2 = window.prompt(dict['vault-pw2'] || 'Gentag adgangskoden:');
-            if (p1 !== p2) { notifyVault(dict['vault-mismatch'] || 'Adgangskoderne matcher ikke'); return; }
-            odVaultPass = p1;
-            try { var sk = JSON.parse(localStorage.getItem(OD_VAULT_SIGNK) || 'null'); if (sk && sk.privateJwk) odVaultSigningKey = sk; } catch (e) {}
-            try { await odVaultSaveNow(true); } catch (e) { odVaultPass = null; notifyVault(dict['vault-wrong'] || 'Kryptering fejlede'); return; }
-            try { localStorage.setItem(OD_VAULT_META, JSON.stringify({ enabled: true, autoLockMin: odVaultAutoLockMin() })); } catch (e) {}
-            try { localStorage.removeItem('od_api_keys_browser'); localStorage.removeItem(OD_VAULT_SIGNK); } catch (e) {}
-            odVaultTouch(); odVaultSync(); odKeysDirtySet(false); if(typeof odKeysPersistSync==='function')odKeysPersistSync();
-            notifyVault(dict['vault-enabled'] || 'Krypteret vault aktiveret');
-            if (window.confirm(dict['vault-backup-offer'] || 'Tag en krypteret backup af nøgleboksen nu? Den kan gendannes på en anden maskine med samme adgangskode.')) odVaultBackupExport();
-        }
         function odVaultBackupExport() {
             var dict = odSessDict();
             var raw = null; try { raw = localStorage.getItem(OD_VAULT_KEY); } catch (e) {}
@@ -411,3 +349,53 @@
             updateDashboardChart(api.name, rawApiItems.length, 'api');
         }
 
+        window.odCustomApiAdd = odCustomApiAdd;
+        window.odCustomApiRemove = odCustomApiRemove;
+        window.odCustomApiRender = odCustomApiRender;
+        window.odCustomApiRestore = odCustomApiRestore;
+        window.odCustomApiExport = odCustomApiExport;
+        setTimeout(odCustomApiRender, 0);
+
+        /* ===== v9.396: Visualping-integration (Bearer-token, egen CORS-proxy ved lokal fil) ===== */
+        var OD_VP_ACC = 'https://account.api.visualping.io';
+        var OD_VP_JOB = 'https://job.api.visualping.io';
+        function odVpSyncKey(source) {
+            var master = document.getElementById('api-key-visualping');
+            var mirror = document.getElementById('od-vp-key-mirror');
+            if (!master || !mirror) return;
+            if (source === 'api') mirror.value = master.value;
+            else master.value = mirror.value;
+        }
+        window.odVpSyncKey = odVpSyncKey;
+        setTimeout(function () { odVpSyncKey('api'); }, 0);
+        function odVpStatus(msg) {
+            var el = document.getElementById('od-vp-status');
+            if (el) el.textContent = msg || '';
+        }
+        function odVpWrap(target) {
+            var proxyEl = document.getElementById('api-proxy-url');
+            var proxy = proxyEl ? (proxyEl.value || '').trim() : '';
+            return proxy ? proxy + encodeURIComponent(target) : target;
+        }
+        async function odVpRequest(method, target, body) {
+            var dict = odSessDict();
+            var keyEl = document.getElementById('api-key-visualping');
+            var key = keyEl ? (keyEl.value || '').trim() : '';
+            if (!key) { odVpStatus(dict['vp-nokey'] || 'Indsæt Visualping API-nøglen i nøglefeltet.'); return null; }
+            var headers = { 'Authorization': 'Bearer ' + key };
+            var opts = { method: method, headers: headers };
+            if (body !== null && body !== undefined) {
+                headers['Content-Type'] = 'application/json';
+                opts.body = JSON.stringify(body);
+            }
+            var res;
+            try { res = await odFetch(odVpWrap(target), opts); }
+            catch (e) { odVpStatus(dict['vp-cors'] || 'CORS/forbindelsesfejl – brug en egen CORS-proxy, der videresender Authorization-headeren.'); return null; }
+            if (!res.ok) {
+                pushApiError('visualping', res.status);
+                odVpStatus(String(dict['vp-http'] || 'Visualping HTTP {s}').replace('{s}', res.status));
+                return null;
+            }
+            try { return await res.json(); }
+            catch (e) { odVpStatus(dict['vp-badjson'] || 'Visualping returnerede ikke gyldig JSON.'); return null; }
+        }

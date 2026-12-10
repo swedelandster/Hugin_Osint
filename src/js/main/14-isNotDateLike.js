@@ -1,11 +1,3 @@
-        function isValidIPv6(s) {
-            if (/^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/.test(s)) return false; /* MAC-adresse */
-            const parts = s.split(':');
-            if (parts.length < 2 || parts.length > 8) return false;
-            const dc = s.match(/::/g); if (dc && dc.length > 1) return false;
-            if (!parts.every(p => p === '' || /^[0-9A-Fa-f]{1,4}$/.test(p))) return false;
-            return /::/.test(s) || parts.some(p => /^[0-9A-Fa-f]{3,4}$/.test(p));
-        }
         function isNotDateLike(m) {
             if (/^\d{4}-\d{2}-\d{2}$/.test(m) || /^\d{2}\.\d{2}\.\d{4}$/.test(m)) return false;
             /* v9.289-fix: afvis også årstal-agtige strenge (fx CVE-2024-1234 / 2024-1234) */

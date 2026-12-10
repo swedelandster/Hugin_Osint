@@ -1,71 +1,3 @@
-        function gtOverpassStatus(msg) { var el = document.getElementById('gt-overpass-status'); if (el) el.textContent = msg || ''; }
-        function gtOverpassEscapeRegex(s) { return String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-        function gtOverpassTplToTag(tpl) {
-            var m = String(tpl || '').trim().match(/^"?([A-Za-z0-9_:]+)"?\s*=\s*"?([^"]+)"?$/);
-            return m ? { k: m[1], v: m[2] } : { k: 'amenity', v: 'pub' };
-        }
-        function gtOverpassBuild() {
-            var q = (document.getElementById('gt-overpass-q') || {}).value.trim();
-            var tpl = (document.getElementById('gt-overpass-tpl') || {}).value || 'amenity=pub';
-            var tag = gtOverpassTplToTag(tpl);
-            var query;
-            if (/^-?\d{1,3}(?:\.\d+)?\s*,\s*-?\d{1,3}(?:\.\d+)?$/.test(q)) {
-                var parts = q.split(/\s*,\s*/); var lat = parts[0], lon = parts[1];
-                query = '[out:json][timeout:25];\n(\n  nwr["' + tag.k + '"="' + tag.v + '"](around:2000,' + lat + ',' + lon + ');\n);\nout center 60;';
-            } else {
-                var place = q || 'Copenhagen';
-                query = '[out:json][timeout:25];\narea["name"~"' + gtOverpassEscapeRegex(place) + '",i]["boundary"="administrative"]->.searchArea;\n(\n  nwr["' + tag.k + '"="' + tag.v + '"](area.searchArea);\n);\nout center 60;';
-            }
-            var box = document.getElementById('gt-overpass-query');
-            if (box) box.value = query;
-            return query;
-        }
-        async function gtOverpassRun() {
-            var out = document.getElementById('gt-overpass-out');
-            var qbox = document.getElementById('gt-overpass-query');
-            var query = (qbox && qbox.value.trim()) ? qbox.value.trim() : gtOverpassBuild();
-            if (qbox && !qbox.value.trim()) qbox.value = query;
-            gtOverpassLastElements = [];
-            gtOverpassStatus(gtD('gt-overpass-running', 'Kører Overpass-forespørgsel…'));
-            if (out) out.textContent = '';
-            try {
-                var res = await odFetch('https://overpass-api.de/api/interpreter', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-                    body: 'data=' + encodeURIComponent(query)
-                });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                var json = await res.json();
-                var els = Array.isArray(json.elements) ? json.elements : [];
-                gtOverpassLastElements = els;
-                var lines = [gtD('gt-overpass-found', 'Resultater: ') + els.length];
-                var shown = els.slice(0, 40).map(function (el, i) {
-                    var tags = el.tags || {};
-                    var name = tags.name || tags['name:en'] || tags.brand || tags.operator || ('OSM ' + el.type + '/' + el.id);
-                    var lat = el.lat != null ? el.lat : (el.center && el.center.lat);
-                    var lon = el.lon != null ? el.lon : (el.center && el.center.lon);
-                    var coords = (lat != null && lon != null) ? (' @ ' + Number(lat).toFixed(5) + ',' + Number(lon).toFixed(5)) : '';
-                    var addr = [tags['addr:street'], tags['addr:housenumber'], tags['addr:city']].filter(Boolean).join(' ');
-                    return (i + 1) + '. ' + name + coords + (addr ? ' — ' + addr : '');
-                });
-                if (out) out.textContent = lines.concat([''], shown, els.length > 40 ? ['… ' + gtD('gt-overpass-more', 'flere resultater ikke vist')] : []).join('\n');
-                gtOverpassStatus(gtD('gt-overpass-ok', 'Færdig. Åbn i Overpass Turbo for kortvisning/redigering.'));
-                // add first few points to shared map if coordinates exist
-                try {
-                    await gtEnsureMap();
-                    els.slice(0, 20).forEach(function (el) {
-                        var tags = el.tags || {};
-                        var lat = el.lat != null ? el.lat : (el.center && el.center.lat);
-                        var lon = el.lon != null ? el.lon : (el.center && el.center.lon);
-                        if (lat == null || lon == null) return;
-                        gtAddMarker({ latitude: lat, longitude: lon, city: tags['addr:city'] || '', country: '' }, tags.name || tags.brand || ('OSM ' + el.type));
-                    });
-                } catch (e) {}
-            } catch (e) {
-                gtOverpassStatus(gtD('gt-overpass-err', 'Overpass-fejl: ') + (e && e.message ? e.message : e));
-                if (out) out.textContent = gtD('gt-overpass-err-help', 'Tjek internet/CORS/proxy. Du kan også åbne forespørgslen direkte i Overpass Turbo.');
-            }
-        }
         function gtOverpassOpen() {
             var qbox = document.getElementById('gt-overpass-query');
             var query = (qbox && qbox.value.trim()) ? qbox.value.trim() : gtOverpassBuild();
@@ -398,3 +330,131 @@ function odMD5(str) {
         function odTsDecIso(d){ if(!(d instanceof Date)||isNaN(d)) return ''; return d.toISOString().replace('T',' ').replace(/\.\d+Z$/,' UTC'); }
         function odTsDecLocal(d){ if(!(d instanceof Date)||isNaN(d)) return ''; try { return d.toLocaleString(undefined,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'}); } catch(e){ return d.toLocaleString(); } }
         function odTsDecValid(d){ return d instanceof Date && !isNaN(d.getTime()) && d.getUTCFullYear()>=1970 && d.getUTCFullYear()<=2100; }
+        function odTsDecConf(base, src){ var c=base; if(src==='explicit') c+=18; if(src==='text') c-=10; return Math.max(10, Math.min(99,c)); }
+        function odTsDecAdd(out, seen, item){
+            if(!item || !odTsDecValid(item.date)) return;
+            var ms=item.date.getTime();
+            var key=item.type+'|'+ms+'|'+(item.value||'');
+            if(seen[key]) return; seen[key]=1;
+            out.push({type:item.type, confidence:odTsDecConf(item.confidence||60,item.source), value:String(item.value||''), iso:odTsDecIso(item.date), local:odTsDecLocal(item.date), ms:ms, note:item.note||''});
+        }
+        function odTsDecB64UrlToBytes(s){
+            try {
+                s=String(s||'').replace(/-/g,'+').replace(/_/g,'/');
+                while(s.length%4) s+='=';
+                var bin=atob(s);
+                var arr=[]; for(var i=0;i<bin.length;i++) arr.push(bin.charCodeAt(i));
+                return arr;
+            } catch(e){ return null; }
+        }
+        function odTsDecGoogleEi(raw){
+            var m=String(raw||'').match(/[?&]ei=([A-Za-z0-9_-]+)/) || String(raw||'').match(/\bei=([A-Za-z0-9_-]{8,})\b/);
+            if(!m) return null;
+            var bytes=odTsDecB64UrlToBytes(m[1]); if(!bytes || bytes.length<4) return null;
+            var secs=((bytes[0]<<24)|(bytes[1]<<16)|(bytes[2]<<8)|bytes[3])>>>0;
+            var d=new Date(secs*1000);
+            if(!odTsDecValid(d)) return null;
+            return {type:'Google ei', date:d, value:m[1], confidence:88, note:'Første 4 bytes af base64url-dekodet ei-parameter'};
+        }
+        function odTsDecFromNum(n, source, raw){
+            var out=[]; if(!isFinite(n)) return out;
+            var abs=Math.abs(n);
+            var push=function(type,ms,conf,note){ var d=new Date(ms); if(odTsDecValid(d)) out.push({type:type,date:d,value:raw!=null?raw:String(n),confidence:conf,source:source,note:note||''}); };
+            if(Number.isInteger(n) && abs>=1e16 && abs<1e20){ push('Unix nanosekunder', n/1e6, 62, 'Heltal tolket som ns siden Unix-epoch'); }
+            if(Number.isInteger(n) && abs>=1e14 && abs<1e17){ push('Unix mikrosekunder', n/1e3, 72, 'Heltal tolket som µs siden Unix-epoch'); }
+            if(Number.isInteger(n) && abs>=1e11 && abs<1e14){ push('Unix millisekunder', n, 82, 'Heltal tolket som ms siden Unix-epoch'); }
+            if(Number.isInteger(n) && abs>=1e9 && abs<1e11){ push('Unix sekunder', n*1000, 92, 'Heltal tolket som sekunder siden Unix-epoch'); }
+            // Twitter/Discord Snowflake
+            if(Number.isInteger(n) && abs>=4194304){
+                var sfMs;
+                try { sfMs = Number((BigInt(String(raw!=null?raw:n)) >> 22n) + 1420070400000n); } catch(e){ sfMs = Math.floor(n/4194304)+1420070400000; }
+                var sf=new Date(sfMs);
+                if(odTsDecValid(sf)) out.push({type:'Twitter/Discord Snowflake', date:sf, value:raw!=null?raw:String(n), confidence:78, source:source, note:'(id >> 22) + 1420070400000 ms'});
+            }
+            // Chrome/WebKit microseconds since 1601-01-01
+            if(Number.isInteger(n) && abs>=1e16 && abs<2e17){
+                var chromeMs=(n/1000)-11644473600000;
+                var cd=new Date(chromeMs);
+                if(odTsDecValid(cd)) out.push({type:'Chrome/WebKit', date:cd, value:raw!=null?raw:String(n), confidence:68, source:source, note:'Mikrosekunder siden 1601-01-01'});
+            }
+            // Windows FILETIME: 100ns since 1601-01-01
+            if(Number.isInteger(n) && abs>=1e17){
+                try {
+                    var ftMs=Number((BigInt(String(raw!=null?raw:n))/10000n)-11644473600000n);
+                    var fd=new Date(ftMs);
+                    if(odTsDecValid(fd)) out.push({type:'Windows FILETIME', date:fd, value:raw!=null?raw:String(n), confidence:58, source:source, note:'100-nanosekund-intervaller siden 1601-01-01'});
+                } catch(e){}
+            }
+            return out;
+        }
+        function odTsDecParseDateString(s){
+            var v=String(s||'').trim(); if(!v) return null;
+            // ISO-ish / RFC-like
+            var d=new Date(v);
+            if(odTsDecValid(d)) return d;
+            // YYYYMMDDHHmmss (Wayback)
+            var m=v.match(/\b(20\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\b/);
+            if(m){ d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6])); if(odTsDecValid(d)) return {date:d, note:'Wayback/kompakt YYYYMMDDHHmmss (UTC)'}; }
+            return null;
+        }
+        function odTsDecCollect(input){
+            var text=String(input||'').trim();
+            var out=[], seen={};
+            if(!text) return out;
+            // explicit numeric input
+            if(/^[+-]?\d{10,20}(?:\.\d+)?$/.test(text)){
+                var n=Number(text);
+                odTsDecFromNum(n,'explicit',text).forEach(function(it){ odTsDecAdd(out,seen,it); });
+            }
+            // explicit date
+            var pd=odTsDecParseDateString(text);
+            if(pd && pd.date) odTsDecAdd(out,seen,{type:'Datoformat',date:pd.date,value:text,confidence:95,source:'explicit',note:pd.note||'Fortolket dato'});
+            else if(pd) odTsDecAdd(out,seen,{type:'Datoformat',date:pd,value:text,confidence:92,source:'explicit',note:'Fortolket dato'});
+
+            // Google ei
+            var ei=odTsDecGoogleEi(text);
+            if(ei){ ei.source='text'; odTsDecAdd(out,seen,ei); }
+
+            // URL params and common fields
+            var paramRe=/[?&/#;](?:t|ts|timestamp|time|date|created_at|updated_at|published_at|posted_at|since|until|before|after)=([^&#\s]+)/ig, pm;
+            while((pm=paramRe.exec(text))){
+                var pv=decodeURIComponent(pm[1]||'');
+                if(/^[+-]?\d{10,20}$/.test(pv)) odTsDecFromNum(Number(pv),'text',pv).forEach(function(it){ it.note=(it.note?it.note+' · ':'')+'URL/parameter'; odTsDecAdd(out,seen,it); });
+                var pvd=odTsDecParseDateString(pv); if(pvd && pvd.date) odTsDecAdd(out,seen,{type:'Dato i parameter',date:pvd.date,value:pv,confidence:84,source:'text'});
+                else if(pvd) odTsDecAdd(out,seen,{type:'Dato i parameter',date:pvd,value:pv,confidence:84,source:'text'});
+            }
+
+            // Wayback URL timestamps
+            var wbRe=/web\.archive\.org\/web\/(\d{14})\//ig, wm;
+            while((wm=wbRe.exec(text))){
+                var wd=odTsDecParseDateString(wm[1]);
+                if(wd && wd.date) odTsDecAdd(out,seen,{type:'Wayback',date:wd.date,value:wm[1],confidence:96,source:'text',note:'UTC fra Wayback URL'});
+            }
+
+            // Tweet/Discord/status IDs in URLs or raw
+            var idRe=/status\/(\d{13,20})|discord(?:app)?\.com\/channels\/\d+\/\d+\/(\d{13,20})|\b(\d{17,20})\b/g, im;
+            while((im=idRe.exec(text))){
+                var idv=im[1]||im[2]||im[3]; if(!idv) continue;
+                // avoid plain unix seconds being treated as snowflake too aggressively
+                if(idv.length>=17) odTsDecFromNum(Number(idv),'text',idv).forEach(function(it){ if(it.type.indexOf('Snowflake')>-1||it.type.indexOf('Unix')>-1) odTsDecAdd(out,seen,it); });
+            }
+
+            // Generic numeric tokens in text
+            var numRe=/\b[+-]?\d{10,20}\b/g, nm;
+            while((nm=numRe.exec(text))){
+                var nv=nm[0];
+                if(/^1[3-9]\d{8,12}$/.test(nv) || nv.length===10 || nv.length===13 || nv.length===16 || nv.length===19){
+                    odTsDecFromNum(Number(nv),'text',nv).forEach(function(it){ odTsDecAdd(out,seen,it); });
+                }
+            }
+
+            // ISO/RFC date strings in text
+            var dateRe=/\b\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?\b|\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\s+\d{1,2}\s+[A-Za-z]{3}\s+\d{4}\s+\d{2}:\d{2}:\d{2}(?:\s+[+-]\d{4}| GMT)?\b/g, dm;
+            while((dm=dateRe.exec(text))){
+                var dv=dm[0]; var dd=new Date(dv);
+                if(odTsDecValid(dd)) odTsDecAdd(out,seen,{type:'Datoformat',date:dd,value:dv,confidence:90,source:'text',note:'Fundet i tekst'});
+            }
+
+            out.sort(function(a,b){ return b.confidence-a.confidence || a.ms-b.ms || a.type.localeCompare(b.type); });
+            return out;
+        }

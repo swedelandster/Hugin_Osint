@@ -1,13 +1,3 @@
-        function setHealthTooltip(healthBox, warnings) {
-            if (warnings && warnings.length) {
-                healthBox.classList.add('has-tip');
-                healthBox.setAttribute('data-tip', warnings.join('  •  '));
-            } else {
-                healthBox.classList.remove('has-tip');
-                healthBox.removeAttribute('data-tip');
-            }
-        }
-
         function resetOutputState(healthBox, resultBox) {
             resultBox.removeAttribute('data-active');
             resultBox.hidden = true;

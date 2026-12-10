@@ -400,3 +400,4 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             try { var p = JSON.parse(odLsGet(OD_USER_PRESETS) || 'null'); if (p && Array.isArray(p.sets)) return p; } catch (e) {}
             return { sets: [] };
         }
+        function odUserPresetsSave(p) { try { odLsSet(OD_USER_PRESETS, JSON.stringify(p)); } catch (e) {} }

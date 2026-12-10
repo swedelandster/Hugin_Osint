@@ -51,7 +51,7 @@ Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html`
 | `src/manifest.json` | slot order, original tags, file lists |
 | `src/styles/` | the 11 CSS blocks, one file each |
 | `src/js/` | app modules (tips, case management, entity map, …) |
-| `src/js/main/` | the main app script split into 34 named parts |
+| `src/js/main/` | the main app script split into 40 named parts |
 | `src/vendor/` | Chart.js, Cytoscape, fcose + deps, embedded fonts |
 | `tools/extract.js` | lossless HTML → src extractor (`npm run sync`) |
 | `build.js` | src → HTML assembler (`npm run build`) |

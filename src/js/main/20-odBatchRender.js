@@ -1,44 +1,3 @@
-        function odBatchStartUrl(mode, val){
-            if (mode === 'email') return odHoleheBase() + '/scan?email=' + encodeURIComponent(val);
-            if (mode === 'domain') return odHoleheBase() + '/domain_scan?domain=' + encodeURIComponent(val);
-            return odHoleheBase() + '/user_scan?tool=' + encodeURIComponent(mode === 'maigret' ? 'maigret' : 'sherlock') + '&username=' + encodeURIComponent(val);
-        }
-        async function odBatchRun(){
-            if (OD_BATCH_BUSY) return;
-            var vals = odBatchValues();
-            if (!vals.length) { odToast(socT('batch-empty'), 'warn'); return; }
-            var mode = ((document.getElementById('od-batch-mode') || {}).value) || 'email';
-            var s = document.getElementById('od-batch-status'), out = document.getElementById('od-batch-out');
-            OD_BATCH_BUSY = true; OD_BATCH_ROWS = [];
-            if (s) s.textContent = socT('batch-wait').replace('{n}', vals.length);
-            if (out) { out.style.display = 'block'; out.innerHTML = ''; }
-            for (var i = 0; i < vals.length; i++) {
-                var v = vals[i];
-                if (s) s.textContent = socT('batch-progress').replace('{n}', i + 1).replace('{m}', vals.length).replace('{v}', v);
-                var row = { target: v, tool: mode, found: '', checked: '', state: '', detail: '' };
-                try {
-                    var j = await (await fetch(odBatchStartUrl(mode, v), { mode: 'cors', cache: 'no-store' })).json();
-                    if (!j || !j.ok || !j.job) { row.state = socT('batch-fail'); row.detail = (j && j.error) || ''; }
-                    else {
-                        var st = null;
-                        for (var tries = 0; tries < 400; tries++) {
-                            await new Promise(function(r){ setTimeout(r, 1200); });
-                            st = await (await fetch(odHoleheBase() + '/job?id=' + encodeURIComponent(j.job) + '&t=' + tries, { mode: 'cors', cache: 'no-store' })).json();
-                            if (st && st.done) break;
-                        }
-                        if (!st) { row.state = socT('batch-fail'); }
-                        else {
-                            var hits = (st.results || []).filter(function(r){ return r.status === 'yes' || r.status === 'maybe'; });
-                            row.found = hits.length; row.checked = st.checked || 0; row.state = socT('batch-ok');
-                            row.detail = hits.slice(0, 20).map(function(r){ return r.site || r.value || ''; }).filter(Boolean).join(' | ');
-                        }
-                    }
-                } catch (e) { row.state = socT('batch-fail'); row.detail = String(e); }
-                OD_BATCH_ROWS.push(row); odBatchRender();
-            }
-            OD_BATCH_BUSY = false;
-            if (s) s.textContent = socT('batch-done').replace('{n}', OD_BATCH_ROWS.filter(function(r){ return r.state === socT('batch-ok'); }).length).replace('{m}', vals.length);
-        }
         function odBatchRender(){
             var out = document.getElementById('od-batch-out');
             if (!out) return;
@@ -405,4 +364,31 @@
             if (pctBig) pctBig.style.setProperty('color', cc2.css, 'important');
             var dots = document.querySelectorAll('#od-bootscreen .od-core-orbit i');
             dots.forEach(function(d){ d.style.setProperty('background', cc2.css, 'important'); d.style.setProperty('box-shadow', '0 0 10px ' + cc2.css + ',0 0 24px rgba(' + cc2.rgb + ',.62)', 'important'); });
+        }
+        window.odRingApply = odRingApply;
+        window.odRingLock = function(v){ odRingLocked = !!v; window.odRingLocked = odRingLocked; if (!v) { odRingLastPct = -1; window.odRingLastPct = -1; } };
+        /* v9.508: HUD-labels paa alle seks sprog */
+        var OD_HUD_I18N = { en: { brand:'HUGIN // OSINT CORE', coreLabel:'OSINT CORE', coreSub:'MODULE INTEGRITY', scanning:'SCANNING', verified:'VERIFIED', warning:'WARNING', failed:'FAILED', granted:'ACCESS GRANTED', checkWarnings:'CHECK WARNINGS', denied:'ACCESS DENIED', nominal:'ALL SYSTEMS NOMINAL', review:'REVIEW REQUIRED', checkFailed:'CHECK FAILED', complete:'COMPLETE', completeWarn:'COMPLETE WITH WARNINGS', completeErr:'COMPLETE WITH ERRORS' } };
+        function odHudLang() { try { var l = odLsGet('dork_engine_lang'); if (l) return l; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'en'; }
+        function odHudT() { return OD_HUD_I18N[odHudLang()] || OD_HUD_I18N.en; }
+        function odBootHudTranslate() {
+            var s = document.getElementById('od-bootscreen'); if (!s) return;
+            var d = odHudT();
+            var ok = s.classList.contains('od-ok'), warn = s.classList.contains('od-warn'), bad = s.classList.contains('od-bad');
+            var meta = s.querySelector('.od-bs-meta'); if (meta) meta.textContent = d.brand;
+            var label = s.querySelector('.od-core-label');
+            var sub = s.querySelector('.od-core-sub');
+            var badge = s.querySelector('.od-bs-badge-txt');
+            if (badge) badge.textContent = ok ? d.granted : (warn ? d.checkWarnings : (bad ? d.denied : d.scanning));
+            if (ok || warn || bad) {
+                var verEl = s.querySelector('.od-bs-ver');
+                if (verEl) verEl.innerHTML = '<span class="obc-dim">' + (ok ? d.verified : (warn ? d.warning : d.failed)) + '</span> <span class="od-bs-dot">·</span> <strong>v' + (typeof HUGIN_VERSION !== 'undefined' ? HUGIN_VERSION : '') + '</strong>';
+                if (label) label.textContent = ok ? d.verified : (warn ? d.warning : d.failed);
+                if (sub) sub.textContent = ok ? d.nominal : (warn ? d.review : d.checkFailed);
+                var foot = s.querySelector('.obc-foot-label');
+                if (foot) foot.textContent = ok ? d.complete : (warn ? d.completeWarn : d.completeErr);
+            } else {
+                if (label) label.textContent = d.coreLabel;
+                if (sub) sub.textContent = d.coreSub;
+            }
         }

@@ -1,3 +1,202 @@
+        /* v9.505: motor-badges - link-only og kraever konto/API-noegle */
+        (function () {
+            'use strict';
+            var LINK_ONLY = ['dnsdumpster','leakcheck','pimeyes','facecheck','search4faces','libraryofleaks','namechk','telemetr','marinetraffic','fleetmon','torproject','ghunt','deepseek','epieos','usersearch','onionsearchengine','tor66','hiddenwiki','insecam','tornodes','copernicus','firms','overpass'];
+            var AUTH = ['shodan','censys','securitytrails','fullhunt','netlas','onyphe','criminalip','intelx','dehashed','hunter','pimeyes','facecheck','search4faces','truecaller'];
+            var T = { en:{link:'Does not use your dork – opens the service',auth:'Requires an account/API key for full use'} };
+            function lang(){ try{ var s=odLsGet('dork_engine_lang'); if(s) return s; }catch(e){} var e=document.getElementById('languageSelect'); return (e&&e.value)||'da'; }
+            function dict(){ return T[lang()]||T.en; }
+            function paint(){
+                var d=dict();
+                document.querySelectorAll('#search-engine-list .engine-btn[data-engine]').forEach(function(b){
+                    var id=b.getAttribute('data-engine');
+                    var old=b.querySelectorAll('.od-eng-badge'); old.forEach(function(x){x.remove();});
+                    if(LINK_ONLY.indexOf(id)>=0){
+                        var s=document.createElement('span'); s.className='od-eng-badge link'; s.textContent='↗'; s.title=d.link; b.appendChild(s);
+                    } else if(AUTH.indexOf(id)>=0){
+                        var a=document.createElement('span'); a.className='od-eng-badge auth'; a.textContent='🔑'; a.title=d.auth; b.appendChild(a);
+                    }
+                });
+            }
+            window.odEngBadgePaint=paint;
+            if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(paint,0); });
+            else setTimeout(paint,0);
+        })();
+        /* v9.505: app-laas - krypterer sagsdata i localStorage med adgangskode */
+        (function () {
+            'use strict';
+            var KEY = 'hugin_app_lock_v1';
+            var KEYS = ['od-cases', 'od-case-active', 'od-case-last', 'hugin_case_management_v1', 'hugin_entity_graph_v1', 'hugin-dash-v1', 'od_sessions_v2', 'od_snapshot_last', 'dork_engine_history', 'od-net-history', 'od-soc-last', 'hugin_er_engine', 'hugin_er_layout'];
+            var T = { en: { title: 'The app is locked', sub: 'Enter the password to unlock case data.', pw: 'Password', unlock: 'Unlock', wrong: 'Wrong password – try again.', warn: 'WARNING: The password cannot be recovered. Case data, sessions and history are encrypted and removed from the browser until you unlock. Continue?', pw1: 'Choose an app-lock password (min. 8 chars):', pw2: 'Repeat the password:', short: 'The password must be at least 8 characters.', mismatch: 'The passwords do not match.', locked: 'App locked – {n} data keys encrypted.', fail: 'Could not lock the app.', nowarn: 'If you forget the password, the data cannot be recovered.', noData: 'No case data to lock yet.' } };
+            function lang() { try { var s = odLsGet('dork_engine_lang'); if (s) return s; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'en'; }
+            function d() { return T[lang()] || T.en; }
+            var TA = { en: { tools:'Tools', ask:'Ask', auto:'Auto', approve:'Approve', reject:'Reject', approveAll:'Approve all', approveHint:'The agent wants to run', idleLocked:'Locked after inactivity' } };
+            function ta() { return TA[lang()] || TA.en; }
+            var pendingApproval = null;
+            var PASS_KEY = 'hugin_app_lock_pass_session';
+            var CFG_KEY = 'hugin_app_lock_cfg_v1';
+            var idleTimer = null, activityBound = false, relocking = false;
+            var TC = { en: { autoLock:'Auto-lock', off:'Off', min:'min', lockHidden:'Lock when the tab is hidden', rotate:'Change password', oldPw:'Current password', newPw:'New password (min. 8)', rotateBtn:'Change', rotated:'Password changed.', rotateFail:'Could not change the password.', clipClear:'Clear clipboard after 60 sec.' } };
+            function tc() { return TC[lang()] || TC.en; }
+            function lockCfg() { try { var c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); return { idle: c.idle == null ? 10 : Number(c.idle) || 0, hidden: c.hidden == null ? true : !!c.hidden }; } catch (e) { return { idle: 10, hidden: true }; } }
+            function saveLockCfg(c) { try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) { } }
+            function sessionPass() { try { return sessionStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; } }
+            function setSessionPass(p) { try { if (p) sessionStorage.setItem(PASS_KEY, p); else sessionStorage.removeItem(PASS_KEY); } catch (e) { } }
+            function stopIdleTimer() { if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; } }
+            function armIdle() {
+                stopIdleTimer();
+                var c = lockCfg();
+                if (!c.idle || !sessionPass()) return;
+                idleTimer = setTimeout(function () { relockNow(true); }, c.idle * 60000);
+            }
+            function bindActivity() {
+                if (activityBound) return; activityBound = true;
+                ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, armIdle, { passive: true, capture: true }); });
+                document.addEventListener('visibilitychange', function () { if (document.hidden && lockCfg().hidden) relockNow(true); });
+                window.addEventListener('pagehide', function () { if (sessionPass() && !relocking) { try { relockNow(false); } catch (e) { } } });
+            }
+            async function relockNow(showScreen) {
+                if (relocking) return false;
+                var pw = sessionPass(); if (!pw) return false;
+                if (window.odAgentIsRunning && window.odAgentIsRunning()) { armIdle(); return false; }
+                relocking = true;
+                try {
+                    await window.odAppLockLockWithPassword(pw);
+                    setSessionPass(''); stopIdleTimer();
+                    if (showScreen !== false) showLock('idle');
+                    return true;
+                } catch (e) { armIdle(); return false; }
+                finally { relocking = false; }
+            }
+            window.odAppLockRelockNow = relockNow;
+            function renderLockCfg() {
+                var box = document.getElementById('od-applock-cfg'); if (!box) return;
+                var c = lockCfg(), d = tc();
+                var opts = [[0, d.off], [5, '5 ' + d.min], [10, '10 ' + d.min], [15, '15 ' + d.min], [30, '30 ' + d.min]].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
+                var rot = vault() ? '<div class="od-applock-rotate"><label>' + d.oldPw + ' <input type="password" id="od-rotate-old" autocomplete="current-password"/></label><label>' + d.newPw + ' <input type="password" id="od-rotate-new" autocomplete="new-password"/></label><button type="button" class="btn btn-secondary btn-sm" id="od-rotate-go">' + d.rotateBtn + '</button></div>' : '';
+                box.innerHTML = '<label class="od-applock-lbl">' + d.autoLock + ' <select id="od-applock-idle">' + opts + '</select></label> <label class="od-applock-chk"><input type="checkbox" id="od-applock-hidden"> ' + d.lockHidden + '</label>' + rot + '<label class="od-applock-chk"><input type="checkbox" id="od-clip-clear"> ' + d.clipClear + '</label>';
+                var sel = document.getElementById('od-applock-idle'); if (sel) sel.value = String(c.idle);
+                var chk = document.getElementById('od-applock-hidden'); if (chk) chk.checked = !!c.hidden;
+                if (sel) sel.addEventListener('change', function () { var cc = lockCfg(); cc.idle = Number(sel.value) || 0; saveLockCfg(cc); armIdle(); });
+                if (chk) chk.addEventListener('change', function () { var cc = lockCfg(); cc.hidden = !!chk.checked; saveLockCfg(cc); });
+                var clip = document.getElementById('od-clip-clear');
+                if (clip) { try { clip.checked = localStorage.getItem('od_clip_clear') === '1'; } catch (e) { } clip.addEventListener('change', function () { try { localStorage.setItem('od_clip_clear', clip.checked ? '1' : '0'); } catch (e) { } }); }
+                var rg = document.getElementById('od-rotate-go');
+                if (rg) rg.addEventListener('click', async function () {
+                    var op = document.getElementById('od-rotate-old').value, np = document.getElementById('od-rotate-new').value;
+                    try { await window.odAppLockRotate(op, np); toast(d.rotated, 'success'); renderLockCfg(); }
+                    catch (e) { toast(d.rotateFail, 'error'); }
+                });
+            }
+            window.odAppLockRenderCfg = renderLockCfg;
+
+            function toast(msg, type) { if (window.odToast) odToast(msg, type || 'info'); else window.alert(msg); }
+            function vault() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+            window.odAppLockIsLocked = function () { return !!vault(); };
+            window.odAppLockLockWithPassword = async function (pw) {
+                var map = {}, n = 0;
+                KEYS.forEach(function (k) { try { var v = localStorage.getItem(k); if (v != null) { map[k] = v; n++; } } catch (e) { } });
+                if (!n) throw new Error('empty');
+                var env = await odCryptEncryptState(map, pw);
+                var chk = await odCryptDecryptState(env, pw);
+                if (!chk || Object.keys(chk).length !== n) throw new Error('verify');
+                var out = { v: 2, krypteret: true, at: Date.now(), alg: 'AES-GCM', kdf: env.kdf || 'PBKDF2-SHA-256', iter: env.iter || 150000, keys: Object.keys(map), salt: env.salt, iv: env.iv, payload: env.payload };
+                localStorage.setItem(KEY, JSON.stringify(out));
+                var rb = null; try { rb = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
+                if (!rb || rb.payload !== out.payload) throw new Error('store');
+                Object.keys(map).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } });
+                return n;
+            };
+            window.odAppLockUnlockWithPassword = async function (pw) {
+                var v = vault(); if (!v) throw new Error('no-vault');
+                var map = await odCryptDecryptState(v, pw);
+                var keys = Object.keys(map || {});
+                if (!keys.length) throw new Error('empty');
+                keys.forEach(function (k) { localStorage.setItem(k, map[k]); });
+                localStorage.removeItem(KEY);
+                setSessionPass(pw);
+                return keys.length;
+            };
+            function logoHtml() {
+                var lg = document.getElementById('od-logo-img');
+                if (!lg || !lg.cloneNode) return '';
+                var c = lg.cloneNode(true);
+                c.removeAttribute('id'); c.removeAttribute('tabindex'); c.setAttribute('aria-hidden', 'true');
+                var map = {};
+                c.querySelectorAll('[id]').forEach(function (n) { var o = n.id; map[o] = o + '-lock'; n.id = map[o]; });
+                c.querySelectorAll('[clip-path],[fill],[stroke],[mask],[filter]').forEach(function (n) {
+                    ['clip-path', 'fill', 'stroke', 'mask', 'filter'].forEach(function (a) {
+                        var v = n.getAttribute(a);
+                        if (v && v.indexOf('#') >= 0) n.setAttribute(a, v.replace(/#([\w-]+)/g, function (m, id) { return map[id] ? '#' + map[id] : m; }));
+                    });
+                });
+                return '<span class="od-lock-logo">' + c.outerHTML + '</span>';
+            }
+            function showLock(reason) {
+                if (document.getElementById('od-lock-screen')) return;
+                var t = d();
+                var w = document.createElement('div');
+                w.id = 'od-lock-screen';
+                w.className = 'od-lock';
+                w.innerHTML = '<div class="od-lock-box">' + logoHtml() +
+                    '<h2>' + t.title + '</h2><p>' + t.sub + '</p>' +
+                    '<input type="password" id="od-lock-pw" autocomplete="current-password" placeholder="' + t.pw + '"/>' +
+                    '<div class="od-lock-err" id="od-lock-err"></div>' +
+                    '<button type="button" class="btn btn-primary" id="od-lock-go">' + t.unlock + '</button>' +
+                    '<p class="od-lock-warn">' + t.nowarn + '</p></div>';
+                document.body.appendChild(w);
+                if (reason === 'idle') {
+                    var note = document.createElement('p'); note.className = 'od-lock-note'; note.textContent = ta().idleLocked;
+                    var boxEl = w.querySelector('.od-lock-box'); var inpEl = w.querySelector('input');
+                    if (boxEl) boxEl.insertBefore(note, inpEl);
+                }
+                var pw = document.getElementById('od-lock-pw'), err = document.getElementById('od-lock-err'), go = document.getElementById('od-lock-go');
+                function submit() {
+                    err.textContent = ''; go.disabled = true;
+                    window.odAppLockUnlockWithPassword(pw.value).then(function () { location.reload(); }).catch(function () {
+                        err.textContent = t.wrong; go.disabled = false; pw.value = ''; pw.focus();
+                    });
+                }
+                go.addEventListener('click', submit);
+                pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+                setTimeout(function () { pw.focus(); }, 60);
+            }
+            window.odAppLockRotate = async function (oldPw, newPw) {
+                var v = vault(); if (!v) throw new Error('no-vault');
+                if (!newPw || String(newPw).length < 8) throw new Error('short');
+                var map = await odCryptDecryptState(v, oldPw);
+                if (!map || !Object.keys(map).length) throw new Error('empty');
+                var env = await odCryptEncryptState(map, newPw);
+                var chk = await odCryptDecryptState(env, newPw);
+                if (!chk || Object.keys(chk).length !== Object.keys(map).length) throw new Error('verify');
+                var out = { v: 2, krypteret: true, at: Date.now(), alg: 'AES-GCM', kdf: env.kdf || 'PBKDF2-SHA-256', iter: env.iter || 150000, keys: Object.keys(map), salt: env.salt, iv: env.iv, payload: env.payload };
+                localStorage.setItem(KEY, JSON.stringify(out));
+                if (sessionPass()) setSessionPass(newPw);
+                return true;
+            };
+            window.odAppLockShow = showLock;
+            window.odAppLockRun = async function () {
+                var t = d();
+                if (vault()) { showLock(); return; }
+                if (!window.confirm(t.warn)) return;
+                var p1 = window.prompt(t.pw1); if (!p1) return;
+                if (p1.length < 8) { toast(t.short, 'err'); return; }
+                var p2 = window.prompt(t.pw2); if (p1 !== p2) { toast(t.mismatch, 'err'); return; }
+                try {
+                    var n = await window.odAppLockLockWithPassword(p1);
+                    setSessionPass('');
+                    toast(t.locked.replace('{n}', n), 'ok');
+                    setTimeout(function () { location.reload(); }, 700);
+                } catch (e) { toast(t.noData === 'x' ? t.fail : (e && e.message === 'empty' ? t.noData : t.fail), 'err'); }
+            };
+            function boot() {
+                renderLockCfg(); bindActivity();
+                if (vault()) showLock();
+                else if (sessionPass()) armIdle();
+            }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
+            else setTimeout(boot, 0);
+        })();
         /* v9.507: AI-agent - OpenAI-kompatibelt vaerktoejskald mod appens funktioner */
         (function () {
             'use strict';

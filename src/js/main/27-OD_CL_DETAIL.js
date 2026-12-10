@@ -1,3 +1,71 @@
+        const OD_CL_DETAIL = {};
+        function odClCol(str){
+            /* v8.45: [c:#hex]tekst[/c] -> farvet prik + farvet tekst (advarsels-skalaens farver) */
+            return String(str).replace(/\[c:(#[0-9a-fA-F]{6})\]([\s\S]*?)\[\/c\]/g, function(_, hex, txt){
+                return '<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + hex + ';"></i><b style="color:' + hex + ';">' + txt + '</b></span>';
+            });
+        }
+        function odRenderChangelog(){
+            var sel = document.getElementById('languageSelect');
+            var lang = (sel && OD_CHANGELOG[sel.value]) ? sel.value : 'da';
+            var list = OD_CHANGELOG[lang] || OD_CHANGELOG.en;
+            var dict = (sel && translations[sel.value]) || translations.en || {};
+            var box = document.getElementById('od-changelog');
+            if (!box) return;
+            var vnum = function (v) { var m = /v?(\d+)\.(\d+)/.exec(String(v || '')); return m ? (parseInt(m[1], 10) * 100 + parseInt(m[2], 10)) : 0; }; /* v9.206: 'v'-præfiks er nu valgfrit - både '9.205' og 'v9.164' tolkes korrekt */
+            /* v9.218: preview i changelog-listen - foerste 10 ord + '…mere'; den fulde tekst staar i detaljen (Klik for detaljer) */
+            var odClCut = function (t) {
+                var tt = String(t || '').trim().replace(/\s+/g, ' ');
+                var w = tt.split(' ');
+                if (w.length <= 10) return odClCol(tt);
+                return odClCol(w.slice(0, 10).join(' ').replace(/[,.;:…]\s*$/, '')) + ' <span style="font-style:normal;">…' + (dict['chlog-more'] || 'mere') + '</span>';
+            };
+            var item = function (e) {
+                var det = (typeof OD_CL_DETAIL !== 'undefined' && OD_CL_DETAIL[e.v]) || {};
+                var bullets = det[lang] || det.en || det.en || [];
+                var bl = bullets.length ? '<ul style="margin:6px 0 0 0;padding-left:18px;font-size:12.5px;color:var(--text-muted);">' + bullets.map(function (b) { return '<li style="margin:2px 0;">' + odClCol(b) + '</li>'; }).join('') + '</ul>' : '';
+                return '<div class="od-cl-item" style="padding:10px 0 10px 14px;border-bottom:1px solid rgba(148,163,184,.18);border-left:3px solid #4ade80;">'
+                    + '<b style="color:#4ade80;">' + e.v + '</b> <span style="color:var(--text-muted);font-size:11px;">' + odClCut(e.t) + '</span>'
+                    + '<span class="od-cl-arrow" title="Click for details" style="float:right;color:var(--text-muted);font-size:14px;padding:1px 10px;margin:-2px -10px;cursor:pointer;user-select:none;">&#9656;</span>'
+                    + '<div class="od-cl-detail" style="display:none;"><div style="font-size:13px;margin-top:2px;">' + odClCol(e.t) + '</div>' + bl + '</div></div>';
+            };
+            /* v9.107: listen viser udelukkende de 10 nyeste opdateringer; aeldre versioner samles i arkivet */
+            var sorted = list.slice().sort(function (a, b) { return vnum(b.v) - vnum(a.v); });
+            var recent = sorted.slice(0, 10), arch = sorted.slice(10);
+            var html = recent.map(item).join('');
+            if (arch.length) {
+                html += '<div class="od-cl-archhead" id="od-cl-archhead" style="padding:10px 0 8px 14px;cursor:pointer;color:var(--text-muted);font-size:12.5px;border-bottom:1px solid rgba(148,163,184,.18);" role="button" tabindex="0">&#9656; ' + (dict['chlog-archive'] || 'Arkiv') + ' (' + arch.length + ')</div>'
+                    + '<div id="od-cl-archbox" style="display:none;">' + arch.map(item).join('') + '</div>';
+            }
+            box.innerHTML = html;
+            box.querySelectorAll('.od-cl-arrow').forEach(function (arw) {
+                arw.onclick = function (ev) {
+                    if (ev) ev.stopPropagation();
+                    var it = arw.closest('.od-cl-item');
+                    if (!it) return;
+                    var d = it.querySelector('.od-cl-detail');
+                    var vis = d.style.display === 'none' || !d.style.display;
+                    d.style.display = vis ? 'block' : 'none';
+                    arw.innerHTML = vis ? '&#9662;' : '&#9656;';
+                };
+            });
+            var head = document.getElementById('od-cl-archhead');
+            if (head) {
+                var flip = function () {
+                    var b = document.getElementById('od-cl-archbox');
+                    var vis = b.style.display === 'none' || !b.style.display;
+                    b.style.display = vis ? 'block' : 'none';
+                    head.innerHTML = (vis ? '&#9662; ' : '&#9656; ') + (dict['chlog-archive'] || 'Arkiv') + ' (' + arch.length + ')';
+                };
+                head.onclick = flip;
+                head.onkeydown = function (ev) { if (ev && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); flip(); } };
+            }
+        }
+        /* ===== v9.19: sprog-auto-detektion ved opstart =====
+           1) Browser-/OS-sprog matchet mod de 6 understoettede sprog (da/en/de/es/zh/ru) -> bruges med det samme
+           2) Ingen af de 6 i browseren -> landekode via ipwho.is som sekundaert signal (lande med et af de 6 sprog)
+           3) Ingen match / fejl / offline -> engelsk (sidste default). Manuelt valg vinder altid. */
+        var OD_LANG_CC = { DK: 'da', DE: 'de', AT: 'de', CH: 'de', LI: 'de', ES: 'es', MX: 'es', AR: 'es', CL: 'es', CO: 'es', PE: 'es', RU: 'ru', BY: 'ru', KZ: 'ru', CN: 'zh', TW: 'zh', HK: 'zh', SG: 'zh' };
         function odSprogAnvend(lang) {
             var sel = document.getElementById('languageSelect');
             if (sel) sel.value = lang;
@@ -373,118 +441,3 @@
             })();
         })();
 
-        function skiftSprog(lang, odManual) { lang = 'en'; /* v9.571: English only */
-            odLsSet('dork_engine_lang', lang);
-            try { if (typeof odCsSyncAll === 'function') odCsSyncAll(); } catch (e) { }
-            /* v9.18: manuelt sprogvalg i dropdownen vinder altid over landekode-tjek */
-            if (odManual) { try { odLsSet('dork_engine_lang_manual', '1'); } catch (e) { } }
-            /* v8.26: hvert deltrin er fejlisoleret - en enkelt fejl kan aldrig stoppe sprogskiftet */
-            function tryStep(name, fn){ try { fn(); } catch(e){ console.warn('skiftSprog(' + lang + '): ' + name + ' failed:', e); } }
-            tryStep('updateProxyPreview', function(){ if (typeof updateProxyPreview === 'function') updateProxyPreview(); });
-            tryStep('odCustomApiRender', function(){ if (typeof odCustomApiRender === 'function') odCustomApiRender(); });
-            tryStep('odKeysApplyTexts', function(){ if (typeof odKeysApplyTexts === 'function') odKeysApplyTexts(); });
-            tryStep('odTooltips', function(){ if (typeof window.odApplyTooltips === 'function') window.odApplyTooltips(lang); });
-            tryStep('odFoldAllSync', function(){ if (typeof window.odFoldAllSync === 'function') window.odFoldAllSync(); });
-            tryStep('rerenderUpdResults', function(){ if (typeof rerenderUpdResults === 'function') rerenderUpdResults(); });
-            tryStep('odUiModeApply', function(){ if (typeof odUiModeApply === 'function' && typeof odUiModeGet === 'function') odUiModeApply(odUiModeGet(), { noStore: true }); });
-            tryStep('updBadgeRender', function(){ if (typeof updBadgeRender === 'function') updBadgeRender(); });
-            tryStep('renderDashboard', function(){ if (typeof renderDashboard === 'function') renderDashboard(); });
-            tryStep('odDocNav', function(){ if (typeof odDocNav === 'function') odDocNav(); });
-            tryStep('odLiveApplyLang', function(){ if (typeof window.odLiveApplyLang === 'function') window.odLiveApplyLang(); });
-            tryStep('odCaseToolsRender', function(){ if (typeof window.odCaseToolsRender === 'function') window.odCaseToolsRender(); });
-            tryStep('odChronoApplyLang', function(){ if (typeof window.odChronoApplyLang === 'function') window.odChronoApplyLang(); });
-            tryStep('odCaseExtraApplyLang', function(){ if (typeof window.odCaseExtraApplyLang === 'function') window.odCaseExtraApplyLang(); });
-            tryStep('odWatchApplyLang', function(){ if (typeof window.odWatchApplyLang === 'function') window.odWatchApplyLang(); });
-            tryStep('odDocPanel', function(){ if (typeof odDocPanel === 'function') odDocPanel(); });
-            tryStep('odGuideTip', function(){ if (typeof odGuideTip === 'function') odGuideTip(); }); /* v9.335: oversat tooltip paa quickguide-knappen */
-            tryStep('odTitelOpdateret', function(){ if (typeof odTitelOpdateret === 'function') odTitelOpdateret(); });
-            tryStep('odCaseRender', function(){ if (typeof odCaseRender === 'function') odCaseRender(); });
-            tryStep('odRenderSessionList', function(){ if (typeof odRenderSessionList === 'function') odRenderSessionList(); });
-            tryStep('odMemoRender', function(){ if (typeof odMemoRender === 'function') odMemoRender(); });
-            tryStep('odSandboxSync', function(){ if (typeof odSandboxSync === 'function') odSandboxSync(); });
-            tryStep('odLpSync', function(){ if (typeof odLpSync === 'function') odLpSync(); });
-            tryStep('renderHistory', function(){ if (typeof renderHistory === 'function') renderHistory(); });
-            tryStep('odAnonRerender', function(){ if (typeof odAnonRender === 'function') odAnonRender(); if (typeof odAnonTrackRender === 'function') odAnonTrackRender(); });
-            /* v9.354: elementer med egne sprog-listeners (vaerktoejsgrupper, forbindelsesgraf,
-               sagsstyring) blev aldrig oversat naar sproget blev sat programmatisk ved boot/fx
-               landekode-tjek - kun ved manuelt valg i dropdownen. Nu kaldes de altid. */
-            tryStep('odSocApply', function(){ if (typeof odSocApply === 'function') odSocApply(); });
-            tryStep('huginERTranslate', function(){ if (typeof window.huginERTranslate === 'function') window.huginERTranslate(); });
-            tryStep('huginCaseTranslate', function(){ if (typeof window.huginCaseTranslate === 'function') window.huginCaseTranslate(); });
-            // Opdaterer html-taggets lang-attribut, så browseren kender det aktive sprog til datofelter m.m.
-            document.documentElement.setAttribute('lang', lang);
-
-            const dict = (typeof translations === 'object' && translations && translations['en']) || {}; /* English only */
-            document.querySelectorAll('[data-key]').forEach(el => {
-                // Spring kort-containere over: Leaflet har erstattet indholdet med sit eget DOM,
-                // og innerText-overskrivning ville ellers ødelægge kortet ved sprogskift
-                if (el.classList && el.classList.contains('leaflet-container')) return;
-                const key = el.getAttribute('data-key');
-                if (!dict[key]) return;
-                /* v9.579: keep tab SVG icons – overwrite only the text label */
-                const icon = el.querySelector(':scope > svg');
-                if (icon) {
-                    [...el.childNodes].forEach(n => { if (n.nodeType === 3) n.textContent = ' ' + dict[key]; });
-                } else el.innerText = dict[key];
-            });
-            document.querySelectorAll('[data-placeholder-key]').forEach(el => {
-                const key = el.getAttribute('data-placeholder-key');
-                if (dict[key]) el.setAttribute('placeholder', dict[key]);
-            });
-            document.querySelectorAll('[data-group-key]').forEach(el => {
-                const key = el.getAttribute('data-group-key');
-                if (dict[key]) el.setAttribute('label', dict[key]);
-            });
-            /* v9.354: data-key-title blev brugt i markup men aldrig udfoert */
-            document.querySelectorAll('[data-key-title]').forEach(el => {
-                const key = el.getAttribute('data-key-title');
-                if (dict[key]) el.setAttribute('title', dict[key]);
-            });
-            /* v9.576: custom dropdown labels must refresh after the option texts have been translated */
-            tryStep('odCsSyncAll', function(){ if (typeof odCsSyncAll === 'function') odCsSyncAll(); });
-            /* v9.204: kategorierne vises altid alfabetisk paa det aktive sprog */
-            tryStep('odSortPresets', function(){ odSortPresets(); });
-            tryStep('odPresetMetaUpdate', function(){ if(typeof window.odPresetMetaUpdate==='function') window.odPresetMetaUpdate(lang); });
-            tryStep('odPresetFinderRender', function(){ if(typeof window.odPresetFinderRender==='function') window.odPresetFinderRender(); });
-            tryStep('odEngBadgePaint', function(){ if(typeof window.odEngBadgePaint==='function') window.odEngBadgePaint(); });
-            tryStep('odAgentTranslate', function(){ if(typeof window.odAgentTranslate==='function') window.odAgentTranslate(); });
-            tryStep('odBootHudTranslate', function(){ if(typeof window.odBootHudTranslate==='function') window.odBootHudTranslate(); });
-            tryStep('odAppLockRenderCfg', function(){ if(typeof window.odAppLockRenderCfg==='function') window.odAppLockRenderCfg(); });
-            tryStep('odBackupRender', function(){ if(typeof window.odBackupRender==='function') window.odBackupRender(); });
-            /* v9.207: versions-register-status foelger sproget (cache gen-anvendes uden nye kald) */
-            tryStep('odVerReapply', function(){ var c = null; try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e2) {} if (c) verRegApply(c); });
-            const output = document.getElementById('dork-output');
-            if (!output.hasAttribute('data-active')) {
-                output.innerText = dict["default-result"] || "Enter search criteria...";
-            }
-            updateEngineSelectionStatus();
-            if (typeof rawApiItems !== 'undefined' && document.getElementById('api-filter-count')) renderFilteredResults();
-            // Genberegn kort-størrelse efter sprogskift (tekster kan ændre layoutet)
-            if (typeof gtMap !== 'undefined' && gtMap) setTimeout(() => gtMap.invalidateSize(), 100);
-            if (typeof geoMapInstance !== 'undefined' && geoMapInstance) setTimeout(() => geoMapInstance.invalidateSize(), 100);
-        }
-         /* v9.500-fix: genopretter sundhedstjek-definitioner der forsvandt under refaktorering. */
-const UPD_I18N = { en: {
-                'ok-latest': 'OK – always loads the latest version', 'latest': 'latest: v', 'unknown': 'unknown', 'no-ver': 'could not fetch version info',
-                'leaflet-upd': ' a newer version exists', 'file-uses': 'the file uses v', 'cosmetic': '(cosmetic – works fine)', 'ok-updated': 'OK – up to date',
-                'all-upd': 'Everything is up to date', 'upd-avail': ' Update available: ',
-                'open-tab': 'Check in new tab',
-                'already-running': ' A check is already running – please wait',
-                'issues': 'Issues found – see the rows below',
-                'v968-warn': 'One or more optional API providers did not respond:',
-                'upd-ai-det-name': "AI detectors (external)", 'upd-ai-df-name': "Deepfake scanners", 'upd-ai-live': "%d/%n live", 'upd-ai-down': "down: ", 'upd-ai-sub': "The AI tab buttons get green/red dots. No reply means blocked or offline (a no-cors ping cannot read the HTTP status).",
-                'upd-badge-ok': 'Up to date', 'ver-updating': 'Updating…',
-                'logo-upd': 'Updating logo and engines…',
-                'phase-libs': 'libraries',
-                'phase-map': 'map tiles',
-                'phase-geo': 'geolocation',
-                'phase-api': 'API endpoints',
-                'prog-step': 'Checking – progress',
-                'esri-name': 'Esri World Street Map (primary map layer)', 'ok-tiles': 'OK – tiles respond', 'no-reply': 'no response', 'used-by-both': 'used by both maps',
-                'osm-name': 'OpenStreetMap (fallback tiles)', 'blocked-down': ' blocked/down', 'fallback-only': 'fallback only',
-                'ipwho-name': 'ipwho.is (primary geolocation)', 'dns-name': 'dns.google (DNS lookups)', 'domain-ip': 'domain and IP lookups', 'dns-detail': 'A/AAAA/PTR lookups',
-                'crt-name': 'CRT.sh (certificate transparency)', 'free-nokey': 'free, no key required', 'crt-unstable': 'crt.sh is often unstable – try again later', 'timeout': 'timeout/network',
-                'wb-name': 'Wayback Machine CDX', 'wb-down': ' Internet Archive is down right now (HTTP 503)', 'wb-proxy': 'free – requires the proxy field in the API tab',
-                'censys-name': 'Censys Platform API', 'shodan-name': 'Shodan API', 'ok-active': 'OK – active', 'pat': 'requires a Personal Access Token', 'apikey': 'requires an API key',
-                'cors': 'cannot be tested from the browser (CORS block)', 'err-check': 'Check error: ', 'retry': ' – try again or check your internet connection.'
-            } };
