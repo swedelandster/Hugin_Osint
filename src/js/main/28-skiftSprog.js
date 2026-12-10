@@ -4,7 +4,7 @@
             /* v9.18: manuelt sprogvalg i dropdownen vinder altid over landekode-tjek */
             if (odManual) { try { odLsSet('dork_engine_lang_manual', '1'); } catch (e) { } }
             /* v8.26: hvert deltrin er fejlisoleret - en enkelt fejl kan aldrig stoppe sprogskiftet */
-            function tryStep(name, fn){ try { fn(); } catch(e){ console.warn('skiftSprog(' + lang + '): ' + name + ' fejlede:', e); } }
+            function tryStep(name, fn){ try { fn(); } catch(e){ console.warn('skiftSprog(' + lang + '): ' + name + ' failed:', e); } }
             tryStep('updateProxyPreview', function(){ if (typeof updateProxyPreview === 'function') updateProxyPreview(); });
             tryStep('odCustomApiRender', function(){ if (typeof odCustomApiRender === 'function') odCustomApiRender(); });
             tryStep('odKeysApplyTexts', function(){ if (typeof odKeysApplyTexts === 'function') odKeysApplyTexts(); });
@@ -80,7 +80,7 @@
             tryStep('odVerReapply', function(){ var c = null; try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e2) {} if (c) verRegApply(c); });
             const output = document.getElementById('dork-output');
             if (!output.hasAttribute('data-active')) {
-                output.innerText = dict["default-result"] || "Indtast søgekriterier...";
+                output.innerText = dict["default-result"] || "Enter search criteria...";
             }
             updateEngineSelectionStatus();
             if (typeof rawApiItems !== 'undefined' && document.getElementById('api-filter-count')) renderFilteredResults();
@@ -119,7 +119,7 @@ const UPD_I18N = { en: {
         let updBad = false;
 
         function odI18nCheck(){
-            var langs = ['da','en','de','es','zh','ru'];
+            var langs = ['en'];
             var sets = [
                 ['translations', typeof translations !== 'undefined' ? translations : null],
                 ['UPD_I18N', typeof UPD_I18N !== 'undefined' ? UPD_I18N : null],
@@ -222,7 +222,7 @@ const UPD_I18N = { en: {
             function el(id) { return document.getElementById(id); }
             function lang() {
                 try { var stored = odLsGet('dork_engine_lang'); if (stored) return stored; } catch (e) { }
-                return (el('languageSelect') || {}).value || 'da';
+                return (el('languageSelect') || {}).value || 'en';
             }
             function T() { return PF_I18N[lang()] || PF_I18N.en; }
             var PF_HEALTH = { en:{dead:'dead',verified:'verified',unverified:'not verified'} };
@@ -371,9 +371,9 @@ const UPD_I18N = { en: {
                 var box = el('od-pf-picked'); if (!box) return;
                 if (!picked.length) { box.innerHTML = ''; return; }
                 var map = {}; all().forEach(function (it) { map[it.value] = it; });
-                var html = '<span class="od-pf-chip-lbl">' + picked.length + ' valgt</span>';
+                var html = '<span class="od-pf-chip-lbl">' + picked.length + ' selected</span>';
                 picked.forEach(function (v) { var it = map[v]; if (it) html += '<button type="button" class="od-pf-chip" data-pf-unpick="' + esc(v) + '" title="Remove">' + esc(it.label) + ' ×</button>'; });
-                html += '<button type="button" class="od-pf-chip od-pf-apply" data-pf-apply="1">Anvend valgte</button>';
+                html += '<button type="button" class="od-pf-chip od-pf-apply" data-pf-apply="1">Apply selected</button>';
                 box.innerHTML = html;
             }
             function applyPicked() {
