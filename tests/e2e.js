@@ -874,7 +874,7 @@ const pass = (m) => console.log('ok    ' + m);
         let body = { Status: 0, AD: true, Answer: [] };
         if (u.indexOf('dns.google') >= 0 || u.indexOf('cloudflare-dns.com') >= 0) {
           if (u.indexOf('name=_dmarc.example.com') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 16, data: '"v=DMARC1; p=reject; sp=reject; pct=100; rua=mailto:d@example.com"' }] };
-          else if (u.indexOf('name=_bimi.example.com') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 16, data: '"v=BIMI1; l=https://example.com/logo.svg"' }] };
+          else if (u.indexOf('name=default._bimi.example.com') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 16, data: '"v=BIMI1; l=https://example.com/logo.svg"' }] };
           else if (u.indexOf('name=_mta-sts.example.com') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 16, data: '"v=STSv1; id=20260101"' }] };
           else if (u.indexOf('name=default._domainkey.example.com') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 16, data: '"v=DKIM1; k=rsa; p=AAAABBBBCCCC"' }] };
           else if (u.indexOf('name=example.com&type=TXT') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 16, data: '"v=spf1 include:_spf.example.com -all"' }] };
