@@ -11,7 +11,7 @@
       var coords = parts[0].split(',');
       for (var i = 1; i < parts.length; i++) {
         var kv = parts[i].split('=');
-        if (/^z$/i.test(kv[0])) zoom = Number(kv[1]);
+        if (/^z$/i.test((kv[0] || '').trim())) zoom = Number(kv[1]);
       }
       var lat = Number(coords[0]), lon = Number(coords[1]);
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
