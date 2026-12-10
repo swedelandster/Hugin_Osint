@@ -33931,16 +33931,22 @@ window.huginCustodyVerifyUI=async function(){
   function run() { try { unify(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   window.addEventListener('load', run);
-  var tmr = null;
   try {
     new MutationObserver(function (muts) {
-      var childHit = false;
       for (var i = 0; i < muts.length; i++) {
         var m = muts[i];
         if (m.type === 'attributes' && m.attributeName === 'title') { try { unifyEl(m.target); } catch (e) {} }
-        else if (m.type === 'childList' && m.addedNodes.length) childHit = true;
+        else if (m.type === 'childList') {
+          for (var j = 0; j < m.addedNodes.length; j++) {
+            var n = m.addedNodes[j];
+            if (!n || n.nodeType !== 1) continue;
+            try {
+              if (n.hasAttribute && n.hasAttribute('title')) unifyEl(n);
+              if (n.querySelectorAll) { var sub = n.querySelectorAll('[title]'); for (var k = 0; k < sub.length; k++) unifyEl(sub[k]); }
+            } catch (e) {}
+          }
+        }
       }
-      if (childHit) { clearTimeout(tmr); tmr = setTimeout(run, 120); }
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
   } catch (e) {}
 })();
