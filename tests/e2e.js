@@ -851,6 +851,144 @@ const pass = (m) => console.log('ok    ' + m);
     if (!wave2Ok) fail('second wave tools failed: ' + JSON.stringify(wave2).slice(0, 900));
     else pass('second wave tools: email headers, DoH, ownership chain, hashes, PDF and quick packs');
 
+    /* 5d-1d. Third wave: posture, takeover, weather, headers, Office, files,
+       video/QR fallbacks, PGP/BTC, archive search, LSB, sanctions and bundles. */
+    const wave3 = await page.evaluate(async () => {
+      const toolsTab = document.querySelector('li[data-key="tab-tools"]');
+      if (toolsTab) toolsTab.click();
+      const intel = document.querySelector('#od-tool-nav [data-od-tool-group="intel"]');
+      if (intel) intel.click();
+      const intelCards = ['od-posture-card', 'od-takeover-card', 'od-weather-card', 'od-http-card', 'od-pgp-card', 'od-btc-card', 'od-sanctions-card'].map((id) => {
+        const el = document.getElementById(id);
+        return { id, ok: !!el && !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' };
+      });
+      const files = document.querySelector('#od-tool-nav [data-od-tool-group="files"]');
+      if (files) files.click();
+      const fileCards = ['od-ooxml-card', 'od-filetype-card', 'od-vidmeta-card', 'od-qr-card', 'od-ocrsearch-card', 'od-steg-card', 'od-bundle-card'].map((id) => {
+        const el = document.getElementById(id);
+        return { id, ok: !!el && !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' };
+      });
+      const realFetch = window.odFetch;
+      window.odFetch = async (url) => {
+        const u = decodeURIComponent(String(url));
+        let body = { Status: 0, AD: true, Answer: [] };
+        if (u.indexOf('dns.google') >= 0 || u.indexOf('cloudflare-dns.com') >= 0) {
+          if (u.indexOf('name=_dmarc.example.com') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 16, data: '"v=DMARC1; p=reject; sp=reject; pct=100; rua=mailto:d@example.com"' }] };
+          else if (u.indexOf('name=_bimi.example.com') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 16, data: '"v=BIMI1; l=https://example.com/logo.svg"' }] };
+          else if (u.indexOf('name=_mta-sts.example.com') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 16, data: '"v=STSv1; id=20260101"' }] };
+          else if (u.indexOf('name=default._domainkey.example.com') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 16, data: '"v=DKIM1; k=rsa; p=AAAABBBBCCCC"' }] };
+          else if (u.indexOf('name=example.com&type=TXT') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 16, data: '"v=spf1 include:_spf.example.com -all"' }] };
+          else if (u.indexOf('name=example.com&type=A') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 1, data: '93.184.216.34' }] };
+          else if (u.indexOf('name=blog.example.com&type=CNAME') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 5, data: 'blog.github.io.' }] };
+          else if (u.indexOf('name=status.example.com&type=CNAME') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 5, data: 'status.herokuapp.com.' }] };
+          else if (u.indexOf('name=blog.github.io&type=A') >= 0) body = { Status: 0, AD: true, Answer: [{ type: 1, data: '185.199.108.153' }] };
+          else if (u.indexOf('name=status.herokuapp.com&type=A') >= 0) body = { Status: 3, AD: true, Answer: [] };
+        } else if (u.indexOf('archive-api.open-meteo.com') >= 0) {
+          body = {
+            timezone: 'Europe/Copenhagen',
+            daily: { time: ['2024-01-01'], temperature_2m_max: [5], temperature_2m_min: [0], precipitation_sum: [1.2], rain_sum: [1.1], snowfall_sum: [0], wind_speed_10m_max: [12], weather_code: [3], sunrise: ['2024-01-01T08:00'], sunset: ['2024-01-01T16:00'] },
+            hourly: { time: ['2024-01-01T12:00'], temperature_2m: [3.5], precipitation: [0.2], cloud_cover: [80], wind_speed_10m: [10], weather_code: [3] }
+          };
+        } else if (u.indexOf('api.microlink.io') >= 0) {
+          body = {
+            status: 'success', statusCode: 200,
+            redirects: [{ statusCode: 301, url: 'http://example.com/' }, { statusCode: 200, url: 'https://example.com/' }],
+            headers: { 'strict-transport-security': 'max-age=31536000', 'content-security-policy': "default-src 'self'", 'set-cookie': ['session=abc; Secure; HttpOnly; SameSite=Lax'] },
+            data: { url: 'https://example.com/' }
+          };
+        } else if (u.indexOf('mempool.space') >= 0) {
+          if (u.indexOf('/txs') >= 0) body = [{ txid: 'abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789', fee: 2500, status: { block_time: 1700000000 } }];
+          else body = { chain_stats: { funded_txo_sum: 100000000, spent_txo_sum: 50000000, funded_txo_count: 3, spent_txo_count: 2, tx_count: 4 }, mempool_stats: { tx_count: 1 } };
+        }
+        return { ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) };
+      };
+      document.getElementById('od-posture-input').value = 'example.com';
+      document.getElementById('od-posture-selectors').value = 'default,google';
+      await window.odPostureRun();
+      const posture = document.getElementById('od-posture-out').textContent;
+      document.getElementById('od-takeover-domain').value = '';
+      document.getElementById('od-takeover-input').value = 'blog.example.com\nstatus.example.com';
+      await window.odTakeoverRun();
+      const takeover = document.getElementById('od-takeover-out').textContent;
+      document.getElementById('od-weather-lat').value = '55.6761';
+      document.getElementById('od-weather-lon').value = '12.5683';
+      document.getElementById('od-weather-date').value = '2024-01-01';
+      document.getElementById('od-weather-time').value = '12:00';
+      await window.odWeatherRun();
+      const weather = document.getElementById('od-weather-out').textContent;
+      document.getElementById('od-http-input').value = 'https://example.com';
+      await window.odHttpRun();
+      const http = document.getElementById('od-http-out').textContent;
+      const text = 'hello world\nhttps://example.com/path\nme@example.com\n';
+      const file = new File([text], 'note.txt', { type: 'text/plain' });
+      const dt = new DataTransfer(); dt.items.add(file);
+      const fi = document.getElementById('od-filetype-input'); fi.files = dt.files;
+      await window.odFileTypeAnalyze(fi);
+      const filetype = document.getElementById('od-filetype-out').textContent;
+      const mk = () => { const c = document.createElement('canvas'); c.width = 120; c.height = 90; const x = c.getContext('2d'); x.fillStyle = '#123'; x.fillRect(0, 0, 120, 90); x.fillStyle = '#fff'; x.fillText('HUGIN', 30, 50); return c; };
+      const blob = await new Promise((res) => mk().toBlob(res, 'image/png'));
+      const imgFile = new File([blob], 'steg.png', { type: 'image/png' });
+      const idt = new DataTransfer(); idt.items.add(imgFile);
+      const si = document.getElementById('od-steg-input'); si.files = idt.files;
+      await window.odStegRun(si);
+      const steg = document.getElementById('od-steg-out').textContent;
+      document.getElementById('od-sanctions-list').value = 'Name,Country\nVladimir Putin,RU\nJohn Doe,US';
+      document.getElementById('od-sanctions-name').value = 'Vladimir Putin';
+      window.odSanctionsRun();
+      const sanctions = document.getElementById('od-sanctions-out').textContent;
+      document.getElementById('od-btc-input').value = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT';
+      await window.odBtcRun();
+      const btc = document.getElementById('od-btc-out').textContent;
+      const enc = (s) => new TextEncoder().encode(s);
+      const zip = window.odZipStore([
+        { name: 'docProps/core.xml', data: enc('<cp:coreProperties xmlns:cp="x" xmlns:dc="y"><dc:title>Test Doc</dc:title><dc:creator>Alice</dc:creator><cp:lastModifiedBy>Bob</cp:lastModifiedBy><cp:revision>7</cp:revision></cp:coreProperties>') },
+        { name: 'docProps/app.xml', data: enc('<Properties xmlns="p"><Application>Microsoft Office Word</Application><AppVersion>16.0</AppVersion><Company>Acme</Company></Properties>') },
+        { name: 'word/document.xml', data: enc('<w:document xmlns:w="w"><w:body><w:ins>a</w:ins><w:ins>b</w:ins><w:del>c</w:del></w:body></w:document>') },
+        { name: 'word/comments.xml', data: enc('<w:comments xmlns:w="w"><w:comment>note</w:comment></w:comments>') },
+        { name: 'xl/workbook.xml', data: enc('<workbook xmlns="x"><sheets><sheet name="Visible" state="visible"/><sheet name="Hidden" state="hidden"/></sheets></workbook>') },
+        { name: 'ppt/slides/slide1.xml', data: enc('<p:sld xmlns:p="p" show="0"></p:sld>') },
+        { name: 'word/_rels/document.xml.rels', data: enc('<Relationships xmlns="r"><Relationship Id="rId1" Target="https://example.com/x" TargetMode="External"/></Relationships>') },
+        { name: 'word/vbaProject.bin', data: enc('MZfake') },
+        { name: 'word/embeddings/oleObject1.bin', data: enc('OLE') }
+      ]);
+      const docx = new File([zip], 'test.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+      const odt = new DataTransfer(); odt.items.add(docx);
+      const oi = document.getElementById('od-ooxml-input'); oi.files = odt.files;
+      await window.odOoxmlInspect(oi);
+      const ooxml = document.getElementById('od-ooxml-out').textContent;
+      window.odFetch = realFetch;
+      const realActive = window.huginCaseActive;
+      window.huginCaseActive = () => ({ id: 'case_test', title: 'Test case', findings: [] });
+      const blobs = [], realCO = URL.createObjectURL, realClick = HTMLAnchorElement.prototype.click;
+      URL.createObjectURL = (b) => { blobs.push(b); return 'blob:test'; };
+      HTMLAnchorElement.prototype.click = function () {};
+      await window.odBundleRun();
+      URL.createObjectURL = realCO; HTMLAnchorElement.prototype.click = realClick; window.huginCaseActive = realActive;
+      let bundleText = '';
+      if (blobs[0]) bundleText = new TextDecoder('latin1').decode(new Uint8Array(await blobs[0].arrayBuffer()));
+      const bundle = document.getElementById('od-bundle-out').textContent;
+      return { intelCards, fileCards, posture, takeover, weather, http, filetype, steg, sanctions, btc, ooxml, bundle, bundleText, qr: typeof window.odQrDecode === 'function', pgp: typeof window.odPgpRun === 'function', vid: typeof window.odVideoInspect === 'function', ocr: typeof window.odOcrSearchRun === 'function' };
+    });
+    const wave3Cards = wave3.intelCards.concat(wave3.fileCards).every((x) => x.ok);
+    const wave3Ok = wave3Cards
+      && wave3.posture.indexOf('SPF: v=spf1') >= 0 && wave3.posture.indexOf('DMARC: v=DMARC1') >= 0 && wave3.posture.indexOf('DKIM selector "default": present') >= 0
+      && wave3.posture.indexOf('BIMI: present') >= 0 && wave3.posture.indexOf('MTA-STS: v=STSv1') >= 0 && wave3.posture.indexOf('Posture score: 9/9') >= 0 && wave3.posture.indexOf('grade A') >= 0
+      && wave3.takeover.indexOf('[GitHub Pages]') >= 0 && wave3.takeover.indexOf('HIGH: dangling CNAME to Heroku') >= 0
+      && wave3.weather.indexOf('Temperature: 0 to 5 °C') >= 0 && wave3.weather.indexOf('Conditions: Overcast') >= 0 && wave3.weather.indexOf('Sunrise: 2024-01-01 08:00') >= 0
+      && wave3.http.indexOf('Status: 200') >= 0 && wave3.http.indexOf('present  strict-transport-security') >= 0 && wave3.http.indexOf('Secure, HttpOnly, SameSite=Lax') >= 0
+      && wave3.filetype.indexOf('Detected: Plain text') >= 0 && wave3.filetype.indexOf('Shannon entropy:') >= 0 && wave3.filetype.indexOf('https://example.com/path') >= 0 && wave3.filetype.indexOf('me@example.com') >= 0
+      && wave3.ooxml.indexOf('Title: Test Doc') >= 0 && wave3.ooxml.indexOf('Author: Alice') >= 0 && wave3.ooxml.indexOf('Last modified by: Bob') >= 0
+      && wave3.ooxml.indexOf('Tracked insertions: 2 · deletions: 1') >= 0 && wave3.ooxml.indexOf('Comments: 1') >= 0
+      && wave3.ooxml.indexOf('Hidden sheets: Hidden (hidden)') >= 0 && wave3.ooxml.indexOf('Hidden slides: slide1') >= 0
+      && wave3.ooxml.indexOf('External links: 1') >= 0 && wave3.ooxml.indexOf('https://example.com/x') >= 0 && wave3.ooxml.indexOf('Contains VBA macros') >= 0
+      && wave3.steg.indexOf('LSB ones:') >= 0 && wave3.steg.indexOf('Chi-square p-value:') >= 0
+      && wave3.sanctions.indexOf('100%  Vladimir Putin') >= 0 && wave3.sanctions.indexOf('Local, deterministic matching only') >= 0
+      && wave3.btc.indexOf('Balance: 0.50000000 BTC') >= 0 && wave3.btc.indexOf('Recent transactions:') >= 0
+      && wave3.bundleText.indexOf('case.json') >= 0 && wave3.bundleText.indexOf('manifest.json') >= 0 && wave3.bundle.indexOf('Bundle ready') >= 0
+      && wave3.qr && wave3.pgp && wave3.vid && wave3.ocr;
+    if (!wave3Ok) fail('third wave tools failed: ' + JSON.stringify(wave3).slice(0, 1200));
+    else pass('third wave tools: posture, takeover, weather, headers, Office, files, LSB, sanctions, BTC and bundles');
+
     /* 5d-2. OSV package lookup and EPSS enrichment of the CVE card. */
     const osvOk = osint.osv && osint.osv.indexOf('Package: npm:lodash@4.17.20') >= 0 && osint.osv.indexOf('GHSA-test-0001') >= 0
       && osint.osv.indexOf('CVE-2020-0001') >= 0 && osint.osv.indexOf('Fixed: 1.2.3') >= 0
