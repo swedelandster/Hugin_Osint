@@ -374,9 +374,9 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
 
-        {"v":"9.633","date":"2026-12-11","t":"Watchlist moved next to Visualping in Network & Domain, independent masonry columns now also cover Identity & Batch and Network & Domain, and Dataset search matches the other Quick Tools cards."},
-    {"v":"9.632","date":"2026-12-11","t":"Restored the Hugin logo and favicon after their embedded image data was corrupted. The browser tab title now shows just Hugin without a version number."},
-    {"v":"9.631","date":"2026-12-11","t":"Quick Tools cards moved into their matching tabs (Network & Domain, Images & Metadata, Identity & Batch, Geo, Case). Remaining Danish UI defaults replaced with English, and date inputs now use YYYY-MM-DD text fields."}
+        {"v":"9.634","date":"2026-12-11","t":"Quick Tools tab moved directly after Connection Graph in the top menu, and the Alt+number shortcuts follow the new order."},
+    {"v":"9.633","date":"2026-12-11","t":"Watchlist moved next to Visualping in Network & Domain, independent masonry columns now also cover Identity & Batch and Network & Domain, and Dataset search matches the other Quick Tools cards."},
+    {"v":"9.632","date":"2026-12-11","t":"Restored the Hugin logo and favicon after their embedded image data was corrupted. The browser tab title now shows just Hugin without a version number."}
   
   ]
 };

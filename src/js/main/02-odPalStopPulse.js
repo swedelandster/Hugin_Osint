@@ -191,7 +191,7 @@
 
         /* ===== v9.86: tastaturgenveje ===== */
         (function () {
-            var OD_TABS = ['generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'api-tab', 'tools-tab', 'er-map-tab', 'dashboard-tab', 'case-tab', 'ai-tab', 'user-tab']; /* v9.350: dashboard efter forbindelsesgraf */
+            var OD_TABS = ['generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'api-tab', 'er-map-tab', 'tools-tab', 'dashboard-tab', 'case-tab', 'ai-tab', 'user-tab']; /* v9.350: dashboard efter forbindelsesgraf */
             try {
                 document.addEventListener('keydown', function (e) {
                     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
