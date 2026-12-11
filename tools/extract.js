@@ -23,7 +23,8 @@ const STYLE_NAMES = {
   9: 'styles/08-hugin-update-ui.css',
   10: 'styles/09-hugin-boot-visual.css',
   11: 'styles/10-hugin-boot-gradient-fix.css',
-  12: 'styles/11-hugin-enc-ui.css'
+  12: 'styles/11-hugin-enc-ui.css',
+  13: 'styles/12-deep-osint.css'
 };
 const SCRIPT_NAMES = {
   0: 'js/00-errorlog.js',
@@ -51,7 +52,8 @@ const SCRIPT_NAMES = {
   22: 'js/21-sysdiag.js',
   23: 'js/22-dataset-search.js',
   24: 'js/main/33-engineHealth.js',
-  25: 'js/main/37-presetHealthData.js'
+  25: 'js/main/37-presetHealthData.js',
+  26: 'js/23-deep-osint.js'
 };
 
 function vendorName(body, idx) {

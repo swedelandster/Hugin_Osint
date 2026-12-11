@@ -15,12 +15,13 @@ Single-file OSINT app. `Hugin.html` runs offline in a browser: no CDN, all libra
 - **Geo & live layers** — IP/domain lookup, interactive Esri/OSM map, keyless live layers (USGS earthquakes, NASA EONET wildfires/severe weather), TfL London and Caltrans California CCTV, OpenSky flights via CORS proxy, live ISS, a 1h/24h/7d time window, per-case saved layers, marker clustering, GeoJSON export, chronolocation calculators (sun/shadow, tide, distance/bearing) and an OSIRIS dashboard launcher.
 - **Network/OSINT lookups** — keyless IP Intelligence (Shodan InternetDB + ipwho.is), ASN/BGP (RIPEstat), Certificate Transparency (crt.sh + Cert Spotter fallback), RDAP/WHOIS (rdap.org), CVE Lookup (MITRE + NVD/EPSS/KEV enrichment), LEI (GLEIF), OSV package vulnerabilities, email-header analysis, DNS-over-HTTPS resolver comparison, GLEIF ownership chains, favicon MMH3/SHA-256 hashing, e-mail/domain posture (SPF, DMARC, DKIM, BIMI, MTA-STS, DNSSEC), subdomain takeover review, historical weather and daylight, HTTP header and redirect inspection, OpenPGP key lookup, Bitcoin address activity, and a Global Hack Map lite (ransomware.live/CISA KEV/NVD+EPSS/GitHub advisories) on Leaflet. Local tools cover PDF metadata, Office document inspection (tracked changes, comments, hidden sheets, macros, external links), file type/entropy, video metadata, QR/barcodes, perceptual image hashes, image redaction, LSB steganalysis, native-browser OCR and screenshot-archive search, local sanctions screening and ZIP evidence bundles. Tool outputs can be sent to case/graph and exported as CSV/JSON.
 - **Image analysis** — local C2PA/EXIF/AI-signature/ELA checks, nothing uploaded.
+- **Deep OSINT Lab** — EXIF GPS on a local map with `geo:` handoff, reverse IP and analytics/tag IDs, a full DNS-over-HTTPS overview (DMARC, MTA-STS, TLS-RPT, BIMI, DKIM, DNSSEC), a local tech fingerprint, offline phone parsing, per-engine dork translation (Bing/Yandex/Baidu/DDG), snapshot capture with line diffs and page-change alerts, and local TF-IDF/n-gram case similarity (explicitly not neural embeddings).
 - **Mobile, accessibility & PWA** — single-column layout below 900 px with a horizontally scrollable tab bar, skip link, keyboard tabs and focus traps, reduced-motion support, and an installable PWA with offline caching when served over http(s).
 - **Performance** — CSS is minified at build time, Leaflet is bundled locally, and Chart.js/Cytoscape are only executed when their tabs are opened.
 - **Quality** — CI runs visual regression baselines for six tabs, an axe WCAG A/AA audit and performance budgets (size, DOMContentLoaded, load, JS heap).
 - **Desktop** — an Electron wrapper in `desktop/` opens the same app, associates `.hugin` backups, restores them directly and supports optional auto-update.
 - **Monitoring** — save dork searches with an engine and interval; each check compares a SHA-256 hash and flags “Changed!” (browser notification optional).
-- **Offline & i18n** — one portable HTML file with Chart.js, Cytoscape, fcose and Leaflet bundled (no CDN), English only (v9.628; other languages and the flag picker removed) and a single dark theme.
+- **Offline & i18n** — one portable HTML file with Chart.js, Cytoscape, fcose and Leaflet bundled (no CDN), English only (v9.629; other languages and the flag picker removed) and a single dark theme.
 
 The in-app **Documentation** tab contains a complete feature overview plus a per-module reference in English.
 
@@ -49,7 +50,7 @@ Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html`
 |---|---|
 | `src/shell.html` | HTML skeleton with `<!--HUGIN-BUILD:n-->` slots |
 | `src/manifest.json` | slot order, original tags, file lists |
-| `src/styles/` | the 11 CSS blocks, one file each |
+| `src/styles/` | the CSS blocks, one file each |
 | `src/js/` | app modules (tips, case management, entity map, …) |
 | `src/js/main/` | the main app script split into 40 named parts |
 | `src/vendor/` | Chart.js, Cytoscape, fcose + deps, embedded fonts |
@@ -73,7 +74,7 @@ npm run test:static  # fast, no dependencies or browser
 ## Version bump
 
 ```bash
-node Hugin-bump.js Hugin.html 9.628 "English changelog entry ..."
+node Hugin-bump.js Hugin.html 9.629 "English changelog entry ..."
 ```
 
 Updates `<title>`, `<meta name="version">` and `HUGIN_VERSION`, prepends a changelog entry for each language present in `OD_CHANGELOG` (English only today), and verifies JS syntax. Run `npm run sync` afterwards, or `node build.js --check` to confirm `src/` already matches.

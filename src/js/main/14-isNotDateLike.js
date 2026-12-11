@@ -275,7 +275,11 @@
                 if (ifd0[33434]) set('exp', rat(ifd0[33434].off).toFixed(3) + ' s');
                 if (ifd0[33437]) set('fnum', 'f/' + rat(ifd0[33437].off).toFixed(1));
                 if (ifd0[34853]) {
-                    var g = readIFD(ifd0[34853].off);
+                    /* GPSInfoIFDPointer is a LONG at the entry's value offset,
+                       relative to the TIFF header – resolve it before reading. */
+                    var gOff = T + dv.getUint32(ifd0[34853].off, le);
+                    if (gOff <= T || gOff + 2 > u8.length) return out.fields ? out : null;
+                    var g = readIFD(gOff);
                     if (g[2] && g[4]) {
                         var lat = (rat(g[2].off) + rat(g[2].off + 8) / 60 + rat(g[2].off + 16) / 3600) || 0;
                         var lon = (rat(g[4].off) + rat(g[4].off + 8) / 60 + rat(g[4].off + 16) / 3600) || 0;

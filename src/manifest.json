@@ -388,5 +388,23 @@
   "files": [
    "js/main/37-presetHealthData.js"
   ]
+ },
+ {
+  "slot": 37,
+  "type": "script",
+  "open": "<script id=\"hugin-deep-osint\">",
+  "close": "</script>",
+  "files": [
+   "js/23-deep-osint.js"
+  ]
+ },
+ {
+  "slot": 38,
+  "type": "style",
+  "open": "<style id=\"hugin-deep-osint-css\">",
+  "close": "</style>",
+  "files": [
+   "styles/12-deep-osint.css"
+  ]
  }
 ]
