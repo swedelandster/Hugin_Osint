@@ -1,4 +1,4 @@
-/* v9.637: optional Windows 7 style desktop shell.
+/* v9.639: optional Windows 7 style desktop shell.
    Purely additive: the normal tab UI is untouched and stays the default. */
 #od-desktop {
   position: fixed;
@@ -24,31 +24,63 @@
 }
 body.od-desktop-open { overflow: hidden; }
 
-.od-desk-icons {
+.od-desk-wall {
   position: relative;
   z-index: 1;
   flex: 1;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 96px);
-  grid-auto-rows: 104px;
-  align-content: start;
-  gap: 8px 14px;
-  padding: 22px;
-  overflow: auto;
-}
-.od-desk-icon {
-  appearance: none;
-  background: 0 0;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  color: #fff;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+.od-desk-brand {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: clamp(46px, 9vw, 110px);
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: rgba(180, 220, 255, .12);
+  text-shadow: 0 0 40px rgba(90, 180, 255, .25);
+  user-select: none;
+}
+.od-desk-brand span { margin-left: .18em; color: rgba(34, 211, 238, .18); }
+
+.od-desk-dock {
+  position: relative;
+  z-index: 2;
+  height: 56px;
+  display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 4px;
+  padding: 0 8px;
+  background: linear-gradient(180deg, rgba(60, 120, 190, .5), rgba(6, 26, 55, .94));
+  border-top: 1px solid rgba(140, 200, 255, .6);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, .5);
+}
+.od-desk-dock-icons {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  padding: 0 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.od-desk-icon {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: 0 0;
   cursor: pointer;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
 }
 .od-desk-icon:hover,
 .od-desk-icon:focus-visible {
@@ -56,78 +88,45 @@ body.od-desktop-open { overflow: hidden; }
   border-color: rgba(160, 215, 255, .55);
   outline: 0;
 }
+.od-desk-icon.active {
+  background: rgba(140, 205, 255, .26);
+  border-color: rgba(190, 230, 255, .7);
+  box-shadow: inset 0 -2px 0 rgba(190, 230, 255, .8);
+}
 .od-desk-glyph {
-  width: 48px;
-  height: 48px;
+  width: 38px;
+  height: 38px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #5cb3ff, #1668b8);
-  border: 1px solid rgba(190, 230, 255, .7);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .55);
+  border-radius: 8px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #fff), color-mix(in srgb, var(--c) 72%, #000));
+  border: 1px solid rgba(255, 255, 255, .5);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .5);
 }
-.od-desk-glyph svg { width: 26px; height: 26px; color: #fff; }
-.od-desk-glyph.od-desk-mono { font: 700 15px 'Segoe UI', sans-serif; letter-spacing: .5px; }
-.od-desk-name {
-  font-size: 11.5px;
-  line-height: 1.2;
-  text-align: center;
-  max-width: 92px;
-  overflow-wrap: anywhere;
-}
-
-.od-desk-taskbar {
-  position: relative;
-  z-index: 2;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 8px;
-  background: linear-gradient(180deg, rgba(70, 130, 200, .55), rgba(10, 35, 70, .92));
-  border-top: 1px solid rgba(140, 200, 255, .65);
-  box-shadow: 0 -6px 18px rgba(0, 0, 0, .45);
-}
-.od-desk-start-btn {
-  width: 30px;
-  height: 30px;
-  flex: none;
-  border-radius: 50%;
-  border: 1px solid rgba(190, 230, 255, .8);
-  cursor: pointer;
-  color: #fff;
-  font: 700 15px 'Segoe UI', sans-serif;
-  background: radial-gradient(circle at 35% 30%, #8fd4ff, #2b7fd0 55%, #0c3f7a);
-  box-shadow: 0 1px 6px rgba(0, 0, 0, .5), inset 0 1px 2px rgba(255, 255, 255, .7);
-}
-.od-desk-start-btn:hover { filter: brightness(1.12); }
-.od-desk-task,
-.od-desk-exit {
-  height: 30px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 10px;
+.od-desk-glyph svg { width: 22px; height: 22px; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .55)); }
+.od-desk-icon::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  padding: 2px 8px;
   border-radius: 4px;
-  border: 1px solid rgba(140, 200, 255, .35);
-  background: linear-gradient(180deg, rgba(90, 150, 220, .35), rgba(20, 60, 110, .5));
+  border: 1px solid rgba(140, 200, 255, .5);
+  background: #0b1f3a;
   color: #fff;
-  font-size: 11.5px;
-  cursor: pointer;
-  max-width: 190px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 11px;
   white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s;
 }
-.od-desk-task:hover,
-.od-desk-exit:hover { background: linear-gradient(180deg, rgba(120, 185, 255, .5), rgba(30, 80, 140, .65)); }
-.od-desk-task.active {
-  border-color: rgba(180, 225, 255, .8);
-  background: linear-gradient(180deg, rgba(120, 185, 255, .45), rgba(30, 80, 140, .65));
-}
+.od-desk-icon:hover::after,
+.od-desk-icon:focus-visible::after { opacity: 1; }
+
 .od-desk-clock {
-  margin-left: auto;
+  flex: none;
   text-align: right;
   font-size: 11px;
   line-height: 1.25;
@@ -136,71 +135,18 @@ body.od-desktop-open { overflow: hidden; }
   text-shadow: 0 1px 2px rgba(0, 0, 0, .8);
   white-space: nowrap;
 }
-
-.od-desk-start {
-  position: absolute;
-  left: 8px;
-  bottom: 44px;
-  z-index: 3;
-  width: min(340px, calc(100vw - 16px));
-  max-height: min(520px, 70vh);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 8px 8px 0 0;
-  border: 1px solid rgba(150, 205, 255, .7);
-  background: linear-gradient(180deg, #123a6b, #0a2246);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .25);
-}
-.od-desk-start[hidden] { display: none !important; }
-.od-desk-start-head {
-  padding: 10px 12px 8px;
-  font-weight: 600;
-  font-size: 13px;
-  border-bottom: 1px solid rgba(140, 200, 255, .3);
-}
-.od-desk-start-head input {
-  width: 100%;
-  margin-top: 7px;
-  padding: 5px 8px;
+.od-desk-exit {
+  flex: none;
+  width: 30px;
+  height: 30px;
   border-radius: 4px;
-  border: 1px solid rgba(140, 200, 255, .5);
-  background: rgba(2, 12, 28, .7);
+  border: 1px solid rgba(140, 200, 255, .35);
+  background: linear-gradient(180deg, rgba(90, 150, 220, .35), rgba(20, 60, 110, .5));
   color: #fff;
   font-size: 12px;
-}
-.od-desk-start-head input::placeholder { color: rgba(200, 220, 245, .6); }
-.od-desk-start-list { overflow: auto; padding: 6px; }
-.od-desk-start-item {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  width: 100%;
-  background: 0 0;
-  border: 0;
-  color: #fff;
-  padding: 7px 9px;
-  border-radius: 5px;
   cursor: pointer;
-  text-align: left;
-  font-size: 12.5px;
 }
-.od-desk-start-item:hover,
-.od-desk-start-item:focus-visible { background: rgba(110, 180, 255, .28); outline: 0; }
-.od-desk-start-item .od-desk-mini {
-  width: 22px;
-  height: 22px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #5cb3ff, #1668b8);
-  border: 1px solid rgba(190, 230, 255, .6);
-  font: 700 10px 'Segoe UI', sans-serif;
-}
-.od-desk-start-item .od-desk-mini svg { width: 14px; height: 14px; }
-.od-desk-start-empty { padding: 12px; font-size: 12px; color: rgba(200, 220, 245, .7); }
+.od-desk-exit:hover { background: linear-gradient(180deg, rgba(248, 113, 113, .5), rgba(140, 30, 30, .65)); }
 
 #od-desktop-toggle.od-desktop-on {
   color: #22d3ee;
@@ -209,8 +155,8 @@ body.od-desktop-open { overflow: hidden; }
 }
 
 @media (max-width: 700px) {
-  .od-desk-icons { grid-template-columns: repeat(auto-fill, 82px); grid-auto-rows: 96px; padding: 12px; gap: 6px 8px; }
-  .od-desk-name { max-width: 80px; font-size: 10.5px; }
-  .od-desk-task, .od-desk-exit { max-width: 110px; }
+  .od-desk-icon { width: 42px; height: 42px; }
+  .od-desk-glyph { width: 34px; height: 34px; }
+  .od-desk-glyph svg { width: 19px; height: 19px; }
   .od-desk-clock { display: none; }
 }

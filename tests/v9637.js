@@ -1,4 +1,4 @@
-/* v9.637: optional Windows 7 style desktop launches the existing tabs. */
+/* v9.639: optional Windows 7 style dock launches the existing tabs. */
 'use strict';
 const path = require('path');
 const FILE = path.join(__dirname, '..', 'Hugin.html');
@@ -17,25 +17,26 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     const btn = document.getElementById('od-desktop-toggle');
     if (!btn) return { missing: true };
     btn.click(); await sleep(250);
+    const icons = [...document.querySelectorAll('#od-desktop .od-desk-dock .od-desk-icon')];
+    const dock = document.querySelector('#od-desktop .od-desk-dock');
     const out = {
       open: !document.getElementById('od-desktop').hidden,
-      icons: document.querySelectorAll('#od-desktop .od-desk-icon').length,
-      pressed: btn.getAttribute('aria-pressed')
+      icons: icons.length,
+      pressed: btn.getAttribute('aria-pressed'),
+      hasStart: !!document.getElementById('od-desk-start-btn'),
+      dockAtBottom: dock ? Math.abs(Math.round(dock.getBoundingClientRect().bottom) - innerHeight) <= 1 : false,
+      allSymbols: icons.length > 0 && icons.every((b) => !!b.querySelector('svg'))
     };
-    document.getElementById('od-desk-start-btn').click(); await sleep(100);
-    const q = document.getElementById('od-desk-start-q');
-    q.value = 'image'; q.dispatchEvent(new Event('input', { bubbles: true }));
-    out.filtered = [...document.querySelectorAll('#od-desktop .od-desk-start-item')].filter((b) => b.style.display !== 'none').length;
-    const item = [...document.querySelectorAll('#od-desktop .od-desk-start-item')].find((b) => /Images/i.test(b.textContent) && b.style.display !== 'none');
-    out.found = !!item;
-    if (item) item.click();
+    const img = icons.find((b) => /Images/i.test(b.getAttribute('data-label')));
+    out.found = !!img;
+    if (img) img.click();
     await sleep(400);
     out.desktopClosed = document.getElementById('od-desktop').hidden;
     out.imgActive = document.getElementById('bc-img-tab').classList.contains('active');
     return out;
   });
   await browser.close();
-  const ok = !r.missing && r.open && r.icons >= 10 && r.pressed === 'true' && r.filtered >= 1 && r.found && r.desktopClosed && r.imgActive && !errs.length;
+  const ok = !r.missing && r.open && r.icons >= 10 && r.pressed === 'true' && !r.hasStart && r.dockAtBottom && r.allSymbols && r.found && r.desktopClosed && r.imgActive && !errs.length;
   if (!ok) { console.error('fail  desktop mode: ' + JSON.stringify({ r, errs })); process.exit(1); }
-  console.log('ok    desktop mode launches tabs and filters the start menu');
+  console.log('ok    desktop dock launches tabs (no start menu)');
 })().catch((e) => { console.error(e); process.exit(1); });

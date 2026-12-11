@@ -1,10 +1,27 @@
-/* v9.637: optional Windows 7 style desktop shell.
-   Additive layer only: icons and a start menu launch the existing tabs;
+/* v9.639: optional Windows 7 style desktop shell.
+   Additive layer only: a bottom dock with one icon per tab;
    the normal tab UI, modules and data flow are untouched. */
 (function () {
   'use strict';
-  var root, iconsBox, tasksBox, startMenu, startList, startInput, clockEl, toggleBtn;
+  var root, dockIcons, clockEl, toggleBtn;
   var built = false;
+
+  /* Symbols that represent each tab's content (Windows-style dock icons). */
+  var ICONS = {
+    'generator-tab': { c: '#22d3ee', p: '<circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/>' },
+    'geo-tab': { c: '#4ade80', p: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>' },
+    'bc-net-tab': { c: '#60a5fa', p: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.2 3.2 14.8 0 18M12 3c-3.2 3.2-3.2 14.8 0 18"/>' },
+    'bc-img-tab': { c: '#fb7185', p: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/>' },
+    'bc-id-tab': { c: '#fbbf24', p: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M5.8 16c.6-1.5 1.8-2.2 3.2-2.2s2.6.7 3.2 2.2M14.5 10h3.5M14.5 14h3.5"/>' },
+    'api-tab': { c: '#f87171', p: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>' },
+    'er-map-tab': { c: '#a78bfa', p: '<circle cx="6" cy="6" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7.7 7.2l2.8 8.2M16.3 8.3l-2.8 7.1M8 6.5l8 .5"/>' },
+    'tools-tab': { c: '#fb923c', p: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2-2z"/>' },
+    'dashboard-tab': { c: '#34d399', p: '<path d="M5 20V11M12 20V4M19 20v-6"/>' },
+    'case-tab': { c: '#eab308', p: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>' },
+    'ai-tab': { c: '#c084fc', p: '<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M19 15l.9 2.3L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.7z"/>' },
+    'user-tab': { c: '#94a3b8', p: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>' }
+  };
+  var FALLBACK = { c: '#22d3ee', p: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8"/>' };
 
   function $(id) { return document.getElementById(id); }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -18,64 +35,31 @@
       var m = /skiftFane\('([^']+)'/.exec(oc);
       if (!m) return;
       var labelEl = li.querySelector('.od-tab-label') || li;
-      var label = (labelEl.textContent || '').replace(/\s+/g, ' ').trim() || m[1];
-      var svg = li.querySelector('svg');
-      out.push({ li: li, tab: m[1], label: label, svg: svg ? svg.cloneNode(true) : null });
+      var label = (labelEl.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!label) label = m[1] === 'user-tab' ? 'My Tab' : m[1];
+      out.push({ li: li, tab: m[1], label: label, icon: ICONS[m[1]] || FALLBACK });
     });
     return out;
   }
 
-  function monogram(label) {
-    var parts = String(label || '').replace(/[^\w\s&]/g, ' ').split(/\s+/).filter(Boolean);
-    var s = parts.slice(0, 2).map(function (p) { return p.charAt(0); }).join('');
-    return (s || '?').toUpperCase();
-  }
-
-  function glyph(item, mini) {
-    if (item.svg) {
-      var svg = item.svg.cloneNode(true);
-      svg.setAttribute('width', mini ? '14' : '26');
-      svg.setAttribute('height', mini ? '14' : '26');
-      return svg.outerHTML;
-    }
-    return '<span>' + esc(monogram(item.label)) + '</span>';
+  function glyph(item) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + item.icon.p + '</svg>';
   }
 
   function openTab(item) {
-    closeStart();
     close();
     try { item.li.click(); } catch (e) { }
   }
 
   function renderItems() {
     var items = tabItems();
-    iconsBox.innerHTML = items.map(function (it, i) {
-      return '<button type="button" class="od-desk-icon" data-desk-open="' + i + '" aria-label="Open ' + esc(it.label) + '">' +
-        '<span class="od-desk-glyph' + (it.svg ? '' : ' od-desk-mono') + '">' + glyph(it, false) + '</span>' +
-        '<span class="od-desk-name">' + esc(it.label) + '</span></button>';
-    }).join('');
-    startList.innerHTML = items.map(function (it, i) {
-      return '<button type="button" class="od-desk-start-item" data-desk-start-open="' + i + '">' +
-        '<span class="od-desk-mini">' + glyph(it, true) + '</span><span>' + esc(it.label) + '</span></button>';
-    }).join('') || '<div class="od-desk-start-empty">No tabs found.</div>';
-    if (startInput) startInput.value = '';
-    iconsBox.querySelectorAll('[data-desk-open]').forEach(function (b) {
-      b.addEventListener('click', function () { openTab(items[Number(b.getAttribute('data-desk-open'))]); });
-    });
-    startList.querySelectorAll('[data-desk-start-open]').forEach(function (b) {
-      b.addEventListener('click', function () { openTab(items[Number(b.getAttribute('data-desk-start-open'))]); });
-    });
     var activeLi = document.querySelector('.main-tabs > li.active');
-    var active = items.filter(function (it) { return it.li === activeLi; })[0];
-    tasksBox.innerHTML = active ? '<button type="button" class="od-desk-task active" id="od-desk-active-task" aria-label="Return to ' + esc(active.label) + '">' + esc(active.label) + '</button>' : '';
-    var task = $('od-desk-active-task');
-    if (task) task.addEventListener('click', function () { close(); });
-  }
-
-  function filterStart() {
-    var q = String(startInput && startInput.value || '').toLowerCase();
-    startList.querySelectorAll('[data-desk-start-open]').forEach(function (b) {
-      b.style.display = !q || b.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+    dockIcons.innerHTML = items.map(function (it, i) {
+      return '<button type="button" class="od-desk-icon' + (it.li === activeLi ? ' active' : '') + '" data-desk-open="' + i + '" data-label="' + esc(it.label) + '" aria-label="Open ' + esc(it.label) + '" style="--c:' + esc(it.icon.c) + '">' +
+        '<span class="od-desk-glyph">' + glyph(it) + '</span></button>';
+    }).join('');
+    dockIcons.querySelectorAll('[data-desk-open]').forEach(function (b) {
+      b.addEventListener('click', function () { openTab(items[Number(b.getAttribute('data-desk-open'))]); });
     });
   }
 
@@ -96,54 +80,21 @@
     root.setAttribute('role', 'region');
     root.setAttribute('aria-label', 'Desktop');
     root.innerHTML =
-      '<div class="od-desk-icons" id="od-desk-icons"></div>' +
-      '<div class="od-desk-start" id="od-desk-start" hidden>' +
-        '<div class="od-desk-start-head">Programs<input type="text" id="od-desk-start-q" placeholder="Search tabs…" aria-label="Search tabs"></div>' +
-        '<div class="od-desk-start-list" id="od-desk-start-list"></div>' +
-      '</div>' +
-      '<div class="od-desk-taskbar">' +
-        '<button type="button" class="od-desk-start-btn" id="od-desk-start-btn" aria-label="Start menu" aria-expanded="false">H</button>' +
-        '<div id="od-desk-tasks" style="display:flex;gap:6px;align-items:center;min-width:0;"></div>' +
-        '<button type="button" class="od-desk-exit" id="od-desk-exit">Exit desktop</button>' +
+      '<div class="od-desk-wall"><div class="od-desk-brand">HUGIN<span>OS</span></div></div>' +
+      '<div class="od-desk-dock" role="toolbar" aria-label="Applications">' +
+        '<div class="od-desk-dock-icons" id="od-desk-icons"></div>' +
         '<div class="od-desk-clock" id="od-desk-clock"></div>' +
+        '<button type="button" class="od-desk-exit" id="od-desk-exit" aria-label="Exit desktop">✕</button>' +
       '</div>';
     document.body.appendChild(root);
-    iconsBox = $('od-desk-icons');
-    tasksBox = $('od-desk-tasks');
-    startMenu = $('od-desk-start');
-    startList = $('od-desk-start-list');
-    startInput = $('od-desk-start-q');
+    dockIcons = $('od-desk-icons');
     clockEl = $('od-desk-clock');
-    $('od-desk-start-btn').addEventListener('click', function (e) {
-      e.stopPropagation();
-      toggleStart();
-    });
     $('od-desk-exit').addEventListener('click', function () { close(); });
-    startInput.addEventListener('input', filterStart);
-    root.addEventListener('click', function (e) {
-      if (startMenu && !startMenu.hidden && !startMenu.contains(e.target) && e.target.id !== 'od-desk-start-btn') closeStart();
-    });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !root.hidden) {
-        if (!startMenu.hidden) closeStart();
-        else close();
-      }
+      if (e.key === 'Escape' && !root.hidden) close();
     });
     tickClock();
     setInterval(tickClock, 20000);
-  }
-
-  function toggleStart() {
-    var show = startMenu.hidden;
-    startMenu.hidden = !show;
-    var b = $('od-desk-start-btn');
-    if (b) b.setAttribute('aria-expanded', show ? 'true' : 'false');
-    if (show) { renderItems(); if (startInput) startInput.focus(); }
-  }
-  function closeStart() {
-    if (startMenu) startMenu.hidden = true;
-    var b = $('od-desk-start-btn');
-    if (b) b.setAttribute('aria-expanded', 'false');
   }
 
   function open() {
@@ -152,7 +103,6 @@
     document.body.classList.add('od-desktop-open');
     if (toggleBtn) { toggleBtn.classList.add('od-desktop-on'); toggleBtn.setAttribute('aria-pressed', 'true'); }
     renderItems();
-    closeStart();
   }
   function close() {
     if (!root) return;
