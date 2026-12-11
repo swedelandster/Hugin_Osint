@@ -113,7 +113,7 @@
       }
     }
     var eng=document.getElementById('od-dork-eng-count');
-    if(eng){ var n=document.querySelectorAll('#search-engine-list .engine-btn').length; if(n&&String(eng.textContent).trim()!==String(n))problems.push('engine-badge '+eng.textContent+'≠'+n); }
+    if(eng){ var n=document.querySelectorAll('#search-engine-list .engine-btn').length; var sx=document.querySelectorAll('#od-searx-instance option[value^="https://"]').length; if(n+sx&&String(eng.textContent).trim()!==String(n+sx))problems.push('engine-badge '+eng.textContent+'≠'+(n+sx)); }
     ['om-n-presets','om-n-cats','om-n-engines'].forEach(function(id){
       var el=document.getElementById(id); if(!el)return;
       var txt=String(el.textContent).trim(); if(!/^\d+$/.test(txt))return;

@@ -31,7 +31,7 @@
       const chip = document.getElementById('om-verchip');
       if (chip && typeof HUGIN_VERSION !== 'undefined') chip.textContent = 'v' + HUGIN_VERSION;
       const set = function(id, v){ const el = document.getElementById(id); if (el) el.textContent = v; };
-      /* v9.380: de 5 SearX-instanser under anonymitetspanelet taelles med som søgemotorer */
+      /* v9.630: samme definition som Dork-generatorens badge – motorer + SearX-instanser. */
       const engineBtns = document.querySelectorAll('#search-engine-list .engine-btn').length;
       const searxInst = document.querySelectorAll('#od-searx-instance option[value^="https://"]').length;
       const engines = engineBtns + searxInst;

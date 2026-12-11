@@ -373,8 +373,8 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.630","date":"2026-12-11","t":"Fix: the About tab and the Dork generator now report the same engine count (228 = 223 direct sources + 5 SearX instances)."},
     {"v":"9.629","date":"2026-12-11","t":"New Deep OSINT Lab: EXIF GPS map with geo: handoff, reverse IP and analytics IDs, a full DNS-over-HTTPS overview, local tech fingerprint, offline phone parsing, per-engine dork translation, snapshot diffs, page-change alerts and local case similarity. Also fixes EXIF GPS parsing."},
-    {"v":"9.628","date":"2026-12-10","t":"Fix: opening a block in the right column of Images & Metadata no longer pushes the blocks in the left column down. The .grid-2 panel is now split into two independent columns (same approach as Quick Tools), so each column grows on its own."},
-    {"v":"9.627","date":"2026-12-10","t":"Fix: the Watchlist card now lives inside the Quick Tools masonry column, so opening another card (e.g. QR and barcode) no longer makes the first column jump. Changelog for my earlier batch: three deferred features shipped in v9.623 – Screenshot archive (IndexedDB evidence gallery with SHA-256, attach-to-case, manifest export), Watchlist visual diff (line diff for text, side-by-side for image URLs) and geo: deep-links (geo:lat,lon links and #geo= hashes open the Geo map)."}
+    {"v":"9.628","date":"2026-12-10","t":"Fix: opening a block in the right column of Images & Metadata no longer pushes the blocks in the left column down. The .grid-2 panel is now split into two independent columns (same approach as Quick Tools), so each column grows on its own."}
   ]
 };

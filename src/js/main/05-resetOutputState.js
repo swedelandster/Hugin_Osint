@@ -159,7 +159,7 @@
         }
         function odSumCountsRefresh(){
           try{ if(typeof odBcRender==='function') odBcRender(); }catch(e){}
-          odSumCountEnsure('od-dork-eng-count','#dork-gen-card > summary',function(){ var n=document.querySelectorAll('#search-engine-list .engine-btn').length; return n||155; });
+          odSumCountEnsure('od-dork-eng-count','#dork-gen-card > summary',function(){ var n=document.querySelectorAll('#search-engine-list .engine-btn').length; var sx=document.querySelectorAll('#od-searx-instance option[value^="https://"]').length; return (n+sx)||155; });
           try{ odPresetCountUpdate(); }catch(e){}
           odSumCountEnsure('od-preset-count','#dork-preset-category',function(){ var sel=document.getElementById('dork-preset-category'); if(!sel) return '43/793'; var c=sel.querySelectorAll('optgroup').length,sub=sel.querySelectorAll('option[value]:not([value=""])').length; return c+'/'+sub; });
           var pcard=document.getElementById('dork-preset-category'); if(pcard){ var ps=pcard.closest('details.card'); if(ps){ var ph=ps.querySelector('summary'); var pb=document.getElementById('od-preset-count'); if(ph&&pb&&pb.parentElement!==ph) ph.appendChild(pb); } }
