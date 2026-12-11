@@ -122,8 +122,9 @@ function stripBlocks(html) {
   const title = (app.match(/<title>Hugin v([\d.]+)<\/title>/) || [])[1];
   const meta = (app.match(/<meta name="version" content="([\d.]+)">/) || [])[1];
   const konst = (app.match(/const HUGIN_VERSION = '([\d.]+)';/) || [])[1];
-  if (!title || title !== meta || meta !== konst) fail('version mismatch: title=' + title + ' meta=' + meta + ' const=' + konst);
-  else pass('version consistent (v' + title + ')');
+  const ver = title || meta; /* the tab title may show no version */
+  if (!ver || (title && title !== meta) || meta !== konst) fail('version mismatch: title=' + title + ' meta=' + meta + ' const=' + konst);
+  else pass('version consistent (v' + ver + ')');
 
   const clStart = app.indexOf('const OD_CHANGELOG = {');
   const clEnd = app.indexOf('\n};', clStart);
@@ -133,9 +134,9 @@ function stripBlocks(html) {
   try { data = JSON.parse(raw.replace(/,(\s*[\]}])/g, '$1')); } catch (e) { return fail('changelog not parseable: ' + e.message); }
   LANGS.forEach((l) => {
     if (!Array.isArray(data[l]) || !data[l].length) return fail('changelog missing language ' + l);
-    if (data[l][0].v !== title) fail('changelog top entry for ' + l + ' is v' + data[l][0].v + ', expected v' + title);
+    if (data[l][0].v !== ver) fail('changelog top entry for ' + l + ' is v' + data[l][0].v + ', expected v' + ver);
   });
-  if (LANGS.every((l) => data[l] && data[l][0] && data[l][0].v === title)) pass('changelog top entry matches version (English only)');
+  if (LANGS.every((l) => data[l] && data[l][0] && data[l][0].v === ver)) pass('changelog top entry matches version (English only)');
 })();
 
 /* 7b. GitHub version register + download path. */
@@ -143,7 +144,7 @@ function stripBlocks(html) {
   let reg = null;
   try { reg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'hugin-version.json'), 'utf8')); }
   catch (e) { fail('hugin-version.json missing or invalid: ' + e.message); }
-  const title = (app.match(/<title>Hugin v([\d.]+)<\/title>/) || [])[1];
+  const title = (app.match(/<title>Hugin v([\d.]+)<\/title>/) || [])[1] || (app.match(/<meta name="version" content="([\d.]+)">/) || [])[1];
   if (reg) {
     if (reg.v !== title) fail('version register v=' + reg.v + ' but app is v' + title);
     if (!/^https:\/\/raw\.githubusercontent\.com\/swedelandster\/Hugin_Osint\/main\/Hugin\.html$/.test(reg.url || '')) fail('version register URL is not the canonical raw Hugin.html');

@@ -33,13 +33,14 @@ const primary = langs[0];
 if (!CL[primary] || CL[primary].length < 40) { console.error('Changelog-teksten skal vaere mindst 40 tegn.'); process.exit(1); }
 /* 1) versionstriplet */
 const verReps = [
-  [/<title>([^<]*?)\s+v[\d.]+([^<]*)<\/title>/g, (m, pre, post) => '<title>' + pre + ' v' + ver + post + '</title>'],
-  [/<meta name="version" content="[\d.]+">/g, '<meta name="version" content="' + ver + '">'],
-  [/const HUGIN_VERSION = '[\d.]+';/g, "const HUGIN_VERSION = '" + ver + "';"]
+  /* title is optional: the browser tab may intentionally show no version */
+  [/<title>([^<]*?)\s+v[\d.]+([^<]*)<\/title>/g, (m, pre, post) => '<title>' + pre + ' v' + ver + post + '</title>', 0],
+  [/<meta name="version" content="[\d.]+">/g, '<meta name="version" content="' + ver + '">', 1],
+  [/const HUGIN_VERSION = '[\d.]+';/g, "const HUGIN_VERSION = '" + ver + "';", 1]
 ];
-for (const [re, rep] of verReps) {
+for (const [re, rep, min] of verReps) {
   const n = (s.match(re) || []).length;
-  if (n !== 1) { console.error('FEJL: versionstreng fundet ' + n + ' gange for ' + re.source); process.exit(1); }
+  if (n !== 1 && !(n === 0 && min === 0)) { console.error('FEJL: versionstreng fundet ' + n + ' gange for ' + re.source); process.exit(1); }
   s = s.replace(re, typeof rep === 'function' ? rep : () => rep);
 }
 /* 2) changelog: post forrest + trim til noejagtig 3 */
