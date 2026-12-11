@@ -170,7 +170,10 @@ body.od-desktop-open { overflow: hidden; }
   overflow: hidden;
   border-radius: 8px;
   border: 1px solid rgba(160, 215, 255, .65);
-  background: linear-gradient(180deg, rgba(16, 42, 78, .94), rgba(6, 20, 42, .96));
+  /* Aero-style glass: about 30% transparent, text stays fully opaque */
+  background: linear-gradient(180deg, rgba(16, 42, 78, .7), rgba(6, 20, 42, .68));
+  backdrop-filter: blur(10px) saturate(1.15);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
   box-shadow: 0 24px 70px rgba(0, 0, 0, .65), inset 0 0 0 1px rgba(255, 255, 255, .14);
 }
 .od-desk-win[hidden] { display: none !important; }
@@ -235,7 +238,7 @@ body.od-desktop-open { overflow: hidden; }
   min-height: 0;
   overflow: auto;
   padding: 14px;
-  background: rgba(4, 14, 30, .55);
+  background: rgba(4, 14, 30, .42);
 }
 .od-desk-win-icons {
   display: grid;
@@ -323,17 +326,22 @@ body.od-desktop-open #od-palette:not([hidden]) {
   background: rgba(2, 6, 23, .6);
 }
 
-/* every Win7 window can be resized from the bottom-right corner */
-.od-desk-win-grip {
-  position: absolute;
-  right: 1px;
-  bottom: 1px;
+/* every Win7 window can be resized from all edges and corners */
+.od-desk-win-rz { position: absolute; z-index: 7; }
+.od-rz-n { top: -3px; left: 10px; right: 10px; height: 6px; cursor: ns-resize; }
+.od-rz-s { bottom: -3px; left: 10px; right: 10px; height: 6px; cursor: ns-resize; }
+.od-rz-e { right: -3px; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }
+.od-rz-w { left: -3px; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }
+.od-rz-ne { top: -4px; right: -4px; width: 14px; height: 14px; cursor: nesw-resize; }
+.od-rz-nw { top: -4px; left: -4px; width: 14px; height: 14px; cursor: nwse-resize; }
+.od-rz-sw { bottom: -4px; left: -4px; width: 14px; height: 14px; cursor: nesw-resize; }
+.od-rz-se {
+  bottom: -4px;
+  right: -4px;
   width: 16px;
   height: 16px;
-  z-index: 6;
   cursor: nwse-resize;
-  background:
-    linear-gradient(135deg, transparent 0 45%, rgba(180, 220, 255, .55) 45% 55%, transparent 55% 70%, rgba(180, 220, 255, .55) 70% 80%, transparent 80%);
+  background: linear-gradient(135deg, transparent 0 45%, rgba(180, 220, 255, .55) 45% 55%, transparent 55% 70%, rgba(180, 220, 255, .55) 70% 80%, transparent 80%);
 }
-.od-desk-win.max .od-desk-win-grip { display: none; }
+.od-desk-win.max .od-desk-win-rz { display: none; }
 .od-desk-win.resizing { user-select: none; }

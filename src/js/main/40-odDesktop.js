@@ -163,7 +163,6 @@
             '<span class="od-desk-mod-ic">' + svg(blockIcon(b.label)) + '</span><span>' + esc(b.label) + '</span></button>';
         }).join('') : '<p class="od-desk-win-empty">No blocks in this tab yet.</p>') +
       '</div></div>';
-    win.insertAdjacentHTML('beforeend', '<span class="od-desk-win-grip" data-win-grip aria-hidden="true"></span>');
     root.appendChild(win);
     win.querySelector('[data-win-close]').addEventListener('click', function () { closeWin(win); });
     win.querySelector('[data-win-min]').addEventListener('click', function () { win.hidden = true; });
@@ -226,27 +225,51 @@
   }
 
   function makeResizable(win) {
-    var grip = win.querySelector('[data-win-grip]');
-    if (!grip) return;
-    grip.addEventListener('pointerdown', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      var r = win.getBoundingClientRect();
-      var sx = e.clientX, sy = e.clientY, sw = r.width, sh = r.height;
-      win.classList.add('resizing');
-      function move(ev) {
-        var w = Math.max(320, Math.min(sw + ev.clientX - sx, window.innerWidth - r.left - 8));
-        var h = Math.max(200, Math.min(sh + ev.clientY - sy, window.innerHeight - r.top - 8));
-        win.style.width = Math.round(w) + 'px';
-        win.style.height = Math.round(h) + 'px';
-      }
-      function up() {
-        win.classList.remove('resizing');
-        document.removeEventListener('pointermove', move);
-        document.removeEventListener('pointerup', up);
-      }
-      document.addEventListener('pointermove', move);
-      document.addEventListener('pointerup', up);
+    var dirs = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
+    dirs.forEach(function (dir) {
+      if (win.querySelector('[data-rz="' + dir + '"]')) return;
+      var h = document.createElement('span');
+      h.className = 'od-desk-win-rz od-rz-' + dir;
+      h.setAttribute('data-rz', dir);
+      h.setAttribute('aria-hidden', 'true');
+      if (dir === 'se') h.setAttribute('data-win-grip', '');
+      win.appendChild(h);
+    });
+    win.querySelectorAll('[data-rz]').forEach(function (h) {
+      h.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var dir = h.getAttribute('data-rz');
+        var r = win.getBoundingClientRect();
+        var sx = e.clientX, sy = e.clientY, sl = r.left, st = r.top, sw = r.width, sh = r.height;
+        win.classList.add('resizing');
+        function move(ev) {
+          var dx = ev.clientX - sx, dy = ev.clientY - sy;
+          var l = sl, t = st, w = sw, hh = sh;
+          if (dir.indexOf('e') >= 0) w = sw + dx;
+          if (dir.indexOf('s') >= 0) hh = sh + dy;
+          if (dir.indexOf('w') >= 0) { w = sw - dx; l = sl + dx; }
+          if (dir.indexOf('n') >= 0) { hh = sh - dy; t = st + dy; }
+          var MINW = 320, MINH = 200;
+          if (w < MINW) { if (dir.indexOf('w') >= 0) l -= (MINW - w); w = MINW; }
+          if (hh < MINH) { if (dir.indexOf('n') >= 0) t -= (MINH - hh); hh = MINH; }
+          l = Math.max(0, Math.min(l, window.innerWidth - 80));
+          t = Math.max(0, Math.min(t, window.innerHeight - 60));
+          w = Math.min(w, window.innerWidth - l - 8);
+          hh = Math.min(hh, window.innerHeight - t - 8);
+          win.style.left = Math.round(l) + 'px';
+          win.style.top = Math.round(t) + 'px';
+          win.style.width = Math.round(w) + 'px';
+          win.style.height = Math.round(hh) + 'px';
+        }
+        function up() {
+          win.classList.remove('resizing');
+          document.removeEventListener('pointermove', move);
+          document.removeEventListener('pointerup', up);
+        }
+        document.addEventListener('pointermove', move);
+        document.addEventListener('pointerup', up);
+      });
     });
   }
 
@@ -278,7 +301,6 @@
     body.appendChild(card);
     win.appendChild(bar);
     win.appendChild(body);
-    win.insertAdjacentHTML('beforeend', '<span class="od-desk-win-grip" data-win-grip aria-hidden="true"></span>');
     root.appendChild(win);
     win.querySelector('[data-win-close]').addEventListener('click', function () { closeWin(win); });
     win.querySelector('[data-win-min]').addEventListener('click', function () { win.hidden = true; });

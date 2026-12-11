@@ -125,7 +125,8 @@ HUGIN:OSINT - Complete feature list (v9.643)
 - Top-bar button opens a Win7-inspired desktop with a bottom dock holding every tab
 - Dock icons open Win7-style windows listing the tab's blocks as icons; a block
   opens the real, fully working module inside its own window and is restored on close
-  (windows can be dragged, resized, maximized, minimized and closed)
+  (windows can be dragged, resized from every edge/corner, maximized, minimized and closed,
+  with Aero-style glass at about 30% transparency)
 - Internal navigation stays in the shell: any tab switch while the desktop is open
   becomes a Win7 window; dock icons show a dot for running windows
 - App tooltips on every dock icon (description + Alt shortcut)

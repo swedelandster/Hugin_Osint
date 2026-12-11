@@ -374,9 +374,9 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
 
-        {"v":"9.647","date":"2026-12-11","t":"Every Win7 window is now resizable from the bottom-right corner, with a minimum size so the content stays usable and a maximum clamped to the screen."},
-    {"v":"9.646","date":"2026-12-11","t":"Desktop shell fixes: app panels and the command palette now open above the shell instead of behind it, and every block is listed – including blocks inside heading-less container cards."},
-    {"v":"9.645","date":"2026-12-11","t":"The desktop shell now covers every internal navigation: while it is open, any tab switch inside the app opens the matching Win7 window instead of dropping to the old tab view. Dock icons show a dot for running windows."}
+        {"v":"9.648","date":"2026-12-12","t":"Win7 windows can now be resized from every edge and corner, and they use Aero-style glass with about 30% transparency while the text stays fully opaque."},
+    {"v":"9.647","date":"2026-12-11","t":"Every Win7 window is now resizable from the bottom-right corner, with a minimum size so the content stays usable and a maximum clamped to the screen."},
+    {"v":"9.646","date":"2026-12-11","t":"Desktop shell fixes: app panels and the command palette now open above the shell instead of behind it, and every block is listed – including blocks inside heading-less container cards."}
   
   ]
 };
