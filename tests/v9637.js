@@ -40,7 +40,16 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     out.winOpen = !!win;
     out.winTitle = win ? (win.querySelector('.od-desk-win-title') || {}).textContent : '';
     out.modCount = win ? win.querySelectorAll('.od-desk-mod').length : 0;
-    out.tabNotYet = !document.getElementById('bc-img-tab').classList.contains('active');
+    const grip = win ? win.querySelector('[data-win-grip]') : null;
+    out.grip = !!grip;
+    if (grip) {
+      const gr = grip.getBoundingClientRect();
+      const wr = win.getBoundingClientRect();
+      grip.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: gr.left + 5, clientY: gr.top + 5, pointerId: 1 }));
+      document.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: gr.left + 85, clientY: gr.top + 65, pointerId: 1 }));
+      document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }));
+      out.resized = win.getBoundingClientRect().width > wr.width + 40;
+    }
     const mods = win ? [...win.querySelectorAll('.od-desk-mod')] : [];
     const pdfMod = mods.find((m) => /PDF metadata/i.test(m.textContent));
     out.foundPdf = !!pdfMod;
@@ -54,10 +63,15 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     if (closeBtn) closeBtn.click();
     await sleep(400);
     out.restored = !!document.querySelector('#bc-img-tab #od-pdfmeta-card');
+    /* internal navigation must stay in the shell */
+    window.skiftFane('geo-tab');
+    await sleep(400);
+    out.geoWindow = !!document.getElementById('od-win-geo-tab');
+    out.stillOpen = !document.getElementById('od-desktop').hidden;
     return out;
   });
   await browser.close();
-  const ok = !r.missing && r.open && r.icons >= 10 && r.pressed === 'true' && !r.hasStart && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.modCount >= 3 && r.tabNotYet && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && !errs.length;
+  const ok = !r.missing && r.open && r.icons >= 10 && r.pressed === 'true' && !r.hasStart && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.modCount >= 3 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.geoWindow && r.stillOpen && !errs.length;
   if (!ok) { console.error('fail  desktop mode: ' + JSON.stringify({ r, errs })); process.exit(1); }
   console.log('ok    desktop dock launches tabs (no start menu)');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -374,9 +374,9 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
 
-        {"v":"9.644","date":"2026-12-11","t":"Desktop mode stays in the Win7 shell even for tabs without blocks: it shows a window with an explanation instead of jumping to the old tab view. The old view is only reachable through Exit desktop."},
-    {"v":"9.643","date":"2026-12-11","t":"Desktop mode goes deeper: a block icon now opens the real, fully working module inside a Win7 window, and the module is put back in its original place when the window closes."},
-    {"v":"9.642","date":"2026-12-11","t":"Desktop mode: clicking a dock icon opens a Win7-style window listing that tab's blocks as icons; clicking a block opens the real tab and unfolds it. Windows can be dragged, maximized, minimized and closed."}
+        {"v":"9.647","date":"2026-12-11","t":"Every Win7 window is now resizable from the bottom-right corner, with a minimum size so the content stays usable and a maximum clamped to the screen."},
+    {"v":"9.646","date":"2026-12-11","t":"Desktop shell fixes: app panels and the command palette now open above the shell instead of behind it, and every block is listed – including blocks inside heading-less container cards."},
+    {"v":"9.645","date":"2026-12-11","t":"The desktop shell now covers every internal navigation: while it is open, any tab switch inside the app opens the matching Win7 window instead of dropping to the old tab view. Dock icons show a dot for running windows."}
   
   ]
 };

@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var root, dockIcons, clockEl, toggleBtn;
-  var built = false;
+  var built = false, realSkiftFane = null;
 
   /* Symbols that represent each tab's content (Windows-style dock icons). */
   var ICONS = {
@@ -67,18 +67,29 @@
     return BLOCK_FALLBACK;
   }
 
-  /* Top-level .card blocks in a tab section (nested cards are skipped). */
+  function headingOf(c) {
+    var h = c.querySelector(':scope > h3, :scope > h4, :scope > summary h3, :scope > summary h4');
+    var label = h ? (h.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    if (!label) {
+      var sum = c.querySelector(':scope > summary');
+      if (sum) label = (sum.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+    return label;
+  }
+  /* Every leaf block in a tab section: cards with a heading are blocks,
+     heading-less container cards are descended into so no block is lost. */
   function blocksOf(sec) {
     var out = [];
     if (!sec) return out;
-    Array.prototype.forEach.call(sec.querySelectorAll('.card'), function (c) {
-      var outer = c.parentElement ? c.parentElement.closest('.card') : null;
-      if (outer) return;
-      var h = c.querySelector('summary h3, summary h4, summary span, h3, h4');
-      var label = h ? (h.textContent || '').replace(/\s+/g, ' ').trim() : '';
-      if (!label) return;
-      out.push({ el: c, label: label });
-    });
+    function walk(container) {
+      Array.prototype.forEach.call(container.children, function (c) {
+        if (!c.classList || !c.classList.contains('card')) { walk(c); return; }
+        var label = headingOf(c);
+        if (label) { out.push({ el: c, label: label }); return; }
+        walk(c);
+      });
+    }
+    walk(sec);
     return out;
   }
 
@@ -86,11 +97,18 @@
     var items = tabItems();
     var activeLi = document.querySelector('.main-tabs > li.active');
     dockIcons.innerHTML = items.map(function (it, i) {
-      return '<button type="button" class="od-desk-icon has-tip' + (it.li === activeLi ? ' active' : '') + '" data-desk-open="' + i + '" data-label="' + esc(it.label) + '" data-tip="' + esc(it.tip) + '" aria-label="Open ' + esc(it.label) + '" style="--c:' + esc(it.icon.c) + '">' +
+      return '<button type="button" class="od-desk-icon has-tip' + (it.li === activeLi ? ' active' : '') + '" data-desk-open="' + i + '" data-tab="' + esc(it.tab) + '" data-label="' + esc(it.label) + '" data-tip="' + esc(it.tip) + '" aria-label="Open ' + esc(it.label) + '" style="--c:' + esc(it.icon.c) + '">' +
         '<span class="od-desk-glyph">' + svg(it.icon.p) + '</span></button>';
     }).join('');
     dockIcons.querySelectorAll('[data-desk-open]').forEach(function (b) {
       b.addEventListener('click', function () { openWindow(items[Number(b.getAttribute('data-desk-open'))]); });
+    });
+  }
+
+  function updateDockState() {
+    if (!dockIcons) return;
+    dockIcons.querySelectorAll('[data-tab]').forEach(function (b) {
+      b.classList.toggle('open', !!document.getElementById('od-win-' + b.getAttribute('data-tab')));
     });
   }
 
@@ -117,6 +135,10 @@
     }
     var sec = document.getElementById(item.tab);
     var blocks = blocksOf(sec);
+    /* keep the hidden tab initialised (map, chart, graph) without leaving the shell */
+    if (realSkiftFane && sec && !sec.classList.contains('active')) {
+      try { realSkiftFane(item.tab, item.li); } catch (e) {}
+    }
     win = document.createElement('div');
     win.className = 'od-desk-win';
     win.id = id;
@@ -141,6 +163,7 @@
             '<span class="od-desk-mod-ic">' + svg(blockIcon(b.label)) + '</span><span>' + esc(b.label) + '</span></button>';
         }).join('') : '<p class="od-desk-win-empty">No blocks in this tab yet.</p>') +
       '</div></div>';
+    win.insertAdjacentHTML('beforeend', '<span class="od-desk-win-grip" data-win-grip aria-hidden="true"></span>');
     root.appendChild(win);
     win.querySelector('[data-win-close]').addEventListener('click', function () { closeWin(win); });
     win.querySelector('[data-win-min]').addEventListener('click', function () { win.hidden = true; });
@@ -153,7 +176,9 @@
       });
     });
     makeDrag(win, win.querySelector('.od-desk-win-bar'));
+    makeResizable(win);
     focusWin(win);
+    updateDockState();
   }
   function focusWin(win) {
     winStack = winStack.filter(function (w) { return w !== win; });
@@ -175,6 +200,7 @@
     winStack = winStack.filter(function (w) { return w !== win; });
     restoreWin(win);
     win.remove();
+    updateDockState();
   }
   function makeDrag(win, bar) {
     bar.addEventListener('pointerdown', function (e) {
@@ -196,6 +222,31 @@
       document.addEventListener('pointermove', move);
       document.addEventListener('pointerup', up);
       e.preventDefault();
+    });
+  }
+
+  function makeResizable(win) {
+    var grip = win.querySelector('[data-win-grip]');
+    if (!grip) return;
+    grip.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var r = win.getBoundingClientRect();
+      var sx = e.clientX, sy = e.clientY, sw = r.width, sh = r.height;
+      win.classList.add('resizing');
+      function move(ev) {
+        var w = Math.max(320, Math.min(sw + ev.clientX - sx, window.innerWidth - r.left - 8));
+        var h = Math.max(200, Math.min(sh + ev.clientY - sy, window.innerHeight - r.top - 8));
+        win.style.width = Math.round(w) + 'px';
+        win.style.height = Math.round(h) + 'px';
+      }
+      function up() {
+        win.classList.remove('resizing');
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
+      }
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', up);
     });
   }
 
@@ -227,12 +278,14 @@
     body.appendChild(card);
     win.appendChild(bar);
     win.appendChild(body);
+    win.insertAdjacentHTML('beforeend', '<span class="od-desk-win-grip" data-win-grip aria-hidden="true"></span>');
     root.appendChild(win);
     win.querySelector('[data-win-close]').addEventListener('click', function () { closeWin(win); });
     win.querySelector('[data-win-min]').addEventListener('click', function () { win.hidden = true; });
     win.querySelector('[data-win-max]').addEventListener('click', function () { win.classList.toggle('max'); });
     win.addEventListener('pointerdown', function () { focusWin(win); });
     makeDrag(win, bar);
+    makeResizable(win);
     movedCards.push({ card: card, ph: ph, win: win, tab: tab });
     focusWin(win);
   }
@@ -289,6 +342,21 @@
   function init() {
     toggleBtn = $('od-desktop-toggle');
     /* the button in the shell already has onclick="odDesktopToggle()" */
+    realSkiftFane = window.skiftFane;
+    if (typeof realSkiftFane === 'function' && !realSkiftFane.__odDeskWrapped) {
+      var wrapped = function (id, element) {
+        var res = realSkiftFane.apply(this, arguments);
+        try {
+          if (root && !root.hidden) {
+            var item = tabItems().filter(function (x) { return x.tab === id; })[0];
+            if (item) openWindow(item);
+          }
+        } catch (e) {}
+        return res;
+      };
+      wrapped.__odDeskWrapped = true;
+      window.skiftFane = wrapped;
+    }
   }
   window.odDesktopToggle = toggle;
   window.odDesktopOpen = open;

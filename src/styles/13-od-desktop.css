@@ -3,7 +3,9 @@
 #od-desktop {
   position: fixed;
   inset: 0;
-  z-index: 900;
+  /* below the app's popovers, dialogs and tooltips (>= 400) so functions
+     opened from a module window are never hidden behind the shell */
+  z-index: 300;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -57,7 +59,7 @@ body.od-desktop-open { overflow: hidden; }
   left: 50%;
   bottom: 16px;
   transform: translateX(-50%);
-  z-index: 2;
+  z-index: 80;
   max-width: min(96vw, 1100px);
   display: flex;
   align-items: center;
@@ -292,3 +294,46 @@ body.od-desktop-open { overflow: hidden; }
 .od-desk-win-content > .card h3,
 .od-desk-win-content > details.card h3 { margin-top: 0; }
 .od-desk-win-empty { margin: 8px 4px; font-size: 12px; color: rgba(200, 220, 245, .75); }
+
+/* running-window indicator on dock icons */
+.od-desk-icon.open::before {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #7dd3fc;
+  box-shadow: 0 0 6px #7dd3fc;
+}
+
+/* The command palette is an in-flow element at the end of the document, so it
+   would otherwise be painted below the fixed desktop. Lift it while the shell
+   is open. */
+body.od-desktop-open #od-palette:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+  background: rgba(2, 6, 23, .6);
+}
+
+/* every Win7 window can be resized from the bottom-right corner */
+.od-desk-win-grip {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 16px;
+  height: 16px;
+  z-index: 6;
+  cursor: nwse-resize;
+  background:
+    linear-gradient(135deg, transparent 0 45%, rgba(180, 220, 255, .55) 45% 55%, transparent 55% 70%, rgba(180, 220, 255, .55) 70% 80%, transparent 80%);
+}
+.od-desk-win.max .od-desk-win-grip { display: none; }
+.od-desk-win.resizing { user-select: none; }
