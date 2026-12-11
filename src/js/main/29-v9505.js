@@ -854,7 +854,7 @@
             function tasksLoad() { try { var a = JSON.parse(localStorage.getItem(TASK_KEY) || '[]'); agentTasks = Array.isArray(a) ? a : []; } catch (e) { agentTasks = []; } }
             function tasksSave() { try { localStorage.setItem(TASK_KEY, JSON.stringify(agentTasks)); } catch (e) { } }
             function fmtN(n) { return Number(n || 0).toLocaleString(); }
-            function usageLoad() { try { var o = JSON.parse(localStorage.getItem(USAGE_KEY) || '{}') || {}; var today = new Date().toISOString().slice(0, 10); var day = o.day === today ? today : today; var dt = o.day === today ? (Number(o.dayTokens) || 0) : 0; return { in: Number(o.in) || 0, out: Number(o.out) || 0, total: Number(o.total) || 0, runs: Number(o.runs) || 0, cost: Number(o.cost) || 0, day: day, dayTokens: dt }; } catch (e) { return { in:0, out:0, total:0, runs:0, cost:0, day:new Date().toISOString().slice(0,10), dayTokens:0 }; } }
+            function usageLoad() { try { var o = JSON.parse(localStorage.getItem(USAGE_KEY) || '{}') || {}; var today = new Date().toISOString().slice(0, 10); var day = today; var dt = o.day === today ? (Number(o.dayTokens) || 0) : 0; return { in: Number(o.in) || 0, out: Number(o.out) || 0, total: Number(o.total) || 0, runs: Number(o.runs) || 0, cost: Number(o.cost) || 0, day: day, dayTokens: dt }; } catch (e) { return { in:0, out:0, total:0, runs:0, cost:0, day:new Date().toISOString().slice(0,10), dayTokens:0 }; } }
             function usageSave(u) { try { localStorage.setItem(USAGE_KEY, JSON.stringify(u)); } catch (e) { } }
             function priceFor(model) {
                 var m = String(model || '').toLowerCase();
