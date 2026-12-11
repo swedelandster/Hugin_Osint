@@ -618,34 +618,33 @@ const pass = (m) => console.log('ok    ' + m);
     if (tipGone.ok) pass('top-menu tooltip portal hides when the pointer leaves');
     else fail('top-menu tooltip portal stays visible after mouse leave: ' + JSON.stringify(tipGone));
 
-    /* 5d. New key-free OSINT tools: group reachable and canned results render. */
+    /* 5d. New key-free OSINT tools: cards reachable in their tabs and canned results render. */
     const osint = await page.evaluate(async () => {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-      const toolsTab = document.querySelector('li[data-key="tab-tools"]');
-      if (toolsTab) toolsTab.click();
+      const show = (sel) => { const t = document.querySelector(sel); if (t) t.click(); };
+      show('li[data-key="tab-bc-net"]');
       await sleep(400);
-      const groupBtn = document.querySelector('#od-tool-nav [data-od-tool-group="intel"]');
-      if (groupBtn) groupBtn.click();
-      await sleep(250);
-      const ids = ['od-cve-card', 'od-lei-card', 'od-threatmap-card'];
+      const ids = ['od-cve-card', 'od-threatmap-card'];
       const cards = ids.map((id) => {
         const el = document.getElementById(id);
-        return el ? { id, visible: !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' } : { id, missing: true };
+        return el ? { id, visible: !!document.querySelector('#bc-net-tab #' + id) && !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' } : { id, missing: true };
       });
+      show('li[data-key="tab-bc-id"]');
+      await sleep(300);
+      const leiEl = document.getElementById('od-lei-card');
+      cards.push(leiEl ? { id: 'od-lei-card', visible: !!document.querySelector('#bc-id-tab #od-lei-card') && !leiEl.hasAttribute('data-od-hidden') && getComputedStyle(leiEl).display !== 'none' } : { id: 'od-lei-card', missing: true });
       const movedIds = ['od-ipintel-card', 'od-ct-card', 'od-asn-card'];
       const moved = movedIds.map((id) => {
         const el = document.getElementById(id);
         return { id, inNetTab: !!document.querySelector('#bc-net-tab #' + id), grouped: el ? el.hasAttribute('data-od-tool-group') : null };
       });
-      const netTab = document.querySelector('li[data-key="tab-bc-net"]');
-      if (netTab) netTab.click();
+      show('li[data-key="tab-bc-net"]');
       await sleep(400);
       moved.forEach((m) => {
         const el = document.getElementById(m.id);
         m.visible = el ? (!el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' && el.offsetHeight > 0) : false;
       });
-      if (toolsTab) toolsTab.click();
-      await sleep(300);
+      await sleep(100);
       const fns = ['odIpIntel', 'odCveLookup', 'odCtSubdomains', 'odAsnLookup', 'odLeiLookup'].every((n) => typeof window[n] === 'function');
       const realFetch = window.odFetch;
       window.odFetch = async (url) => {
@@ -768,19 +767,22 @@ const pass = (m) => console.log('ok    ' + m);
 
     /* 5d-1c. Second wave: email headers, DoH, ownership chain, local files and packs. */
     const wave2 = await page.evaluate(async () => {
-      const toolsTab = document.querySelector('li[data-key="tab-tools"]');
-      if (toolsTab) toolsTab.click();
-      const intel = document.querySelector('#od-tool-nav [data-od-tool-group="intel"]');
-      if (intel) intel.click();
-      const visible = ['od-emlhdr-card', 'od-doh-card', 'od-own-card', 'od-favicon-card'].map((id) => {
+      const show = (sel) => { const t = document.querySelector(sel); if (t) t.click(); };
+      show('li[data-key="tab-bc-net"]');
+      await new Promise((r) => setTimeout(r, 300));
+      const visible = ['od-emlhdr-card', 'od-doh-card', 'od-favicon-card'].map((id) => {
         const el = document.getElementById(id);
-        return { id, ok: !!el && !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' };
+        return { id, ok: !!el && !!document.querySelector('#bc-net-tab #' + id) && !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' };
       });
-      const files = document.querySelector('#od-tool-nav [data-od-tool-group="files"]');
-      if (files) files.click();
+      show('li[data-key="tab-bc-id"]');
+      await new Promise((r) => setTimeout(r, 200));
+      const ownEl = document.getElementById('od-own-card');
+      visible.push({ id: 'od-own-card', ok: !!ownEl && !!document.querySelector('#bc-id-tab #od-own-card') && !ownEl.hasAttribute('data-od-hidden') && getComputedStyle(ownEl).display !== 'none' });
+      show('li[data-key="tab-bc-img"]');
+      await new Promise((r) => setTimeout(r, 300));
       const fileVisible = ['od-pdfmeta-card', 'od-imghash-card', 'od-redact-card', 'od-ocr-card'].map((id) => {
         const el = document.getElementById(id);
-        return { id, ok: !!el && !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' };
+        return { id, ok: !!el && !!document.querySelector('#bc-img-tab #' + id) && !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' };
       });
       document.getElementById('od-emlhdr-input').value = 'From: Alice <alice@example.com>\nTo: bob@example.org\nSubject: Test\nDate: Tue, 09 Dec 2026 10:00:00 +0000\nMessage-ID: <abc@example.com>\nReturn-Path: <bounce@mailer.example.net>\nAuthentication-Results: mx.example.org; spf=pass; dkim=fail header.d=example.com; dmarc=pass\nReceived: from mail.example.net ([203.0.113.5]) by mx.example.org; Tue, 09 Dec 2026 10:00:05 +0000\nReceived: from localhost (192.0.2.9) by mail.example.net; Tue, 09 Dec 2026 09:59:58 +0000\nDKIM-Signature: v=1; a=rsa-sha256; d=example.com; s=sel1; bh=x; b=y';
       window.odEmailHeaderAnalyze();
@@ -854,20 +856,33 @@ const pass = (m) => console.log('ok    ' + m);
     /* 5d-1d. Third wave: posture, takeover, weather, headers, Office, files,
        video/QR fallbacks, PGP/BTC, archive search, LSB, sanctions and bundles. */
     const wave3 = await page.evaluate(async () => {
-      const toolsTab = document.querySelector('li[data-key="tab-tools"]');
-      if (toolsTab) toolsTab.click();
-      const intel = document.querySelector('#od-tool-nav [data-od-tool-group="intel"]');
-      if (intel) intel.click();
-      const intelCards = ['od-posture-card', 'od-takeover-card', 'od-weather-card', 'od-http-card', 'od-pgp-card', 'od-btc-card', 'od-sanctions-card'].map((id) => {
+      const show = (sel) => { const t = document.querySelector(sel); if (t) t.click(); };
+      show('li[data-key="tab-bc-net"]');
+      await new Promise((r) => setTimeout(r, 300));
+      const intelCards = ['od-posture-card', 'od-takeover-card', 'od-http-card'].map((id) => {
         const el = document.getElementById(id);
-        return { id, ok: !!el && !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' };
+        return { id, ok: !!el && !!document.querySelector('#bc-net-tab #' + id) && !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' };
       });
-      const files = document.querySelector('#od-tool-nav [data-od-tool-group="files"]');
-      if (files) files.click();
-      const fileCards = ['od-ooxml-card', 'od-filetype-card', 'od-vidmeta-card', 'od-qr-card', 'od-ocrsearch-card', 'od-steg-card', 'od-bundle-card'].map((id) => {
+      show('li[data-key="geo-tab"]');
+      await new Promise((r) => setTimeout(r, 200));
+      const wEl = document.getElementById('od-weather-card');
+      intelCards.push({ id: 'od-weather-card', ok: !!wEl && !!document.querySelector('#geo-tab #od-weather-card') && !wEl.hasAttribute('data-od-hidden') && getComputedStyle(wEl).display !== 'none' });
+      show('li[data-key="tab-bc-id"]');
+      await new Promise((r) => setTimeout(r, 200));
+      ['od-pgp-card', 'od-btc-card', 'od-sanctions-card'].forEach((id) => {
         const el = document.getElementById(id);
-        return { id, ok: !!el && !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' };
+        intelCards.push({ id, ok: !!el && !!document.querySelector('#bc-id-tab #' + id) && !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' });
       });
+      show('li[data-key="tab-bc-img"]');
+      await new Promise((r) => setTimeout(r, 300));
+      const fileCards = ['od-ooxml-card', 'od-filetype-card', 'od-vidmeta-card', 'od-qr-card', 'od-ocrsearch-card', 'od-steg-card'].map((id) => {
+        const el = document.getElementById(id);
+        return { id, ok: !!el && !!document.querySelector('#bc-img-tab #' + id) && !el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' };
+      });
+      show('li[data-key="tab-case"]');
+      await new Promise((r) => setTimeout(r, 200));
+      const bEl = document.getElementById('od-bundle-card');
+      fileCards.push({ id: 'od-bundle-card', ok: !!bEl && !!document.querySelector('#case-tab #od-bundle-card') && !bEl.hasAttribute('data-od-hidden') && getComputedStyle(bEl).display !== 'none' });
       const realFetch = window.odFetch;
       window.odFetch = async (url) => {
         const u = decodeURIComponent(String(url));

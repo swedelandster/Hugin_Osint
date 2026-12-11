@@ -373,7 +373,8 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
-    {"v":"9.630","date":"2026-12-11","t":"Fix: the About tab and the Dork generator now report the same engine count (228 = 223 direct sources + 5 SearX instances)."},
+    {"v":"9.631","date":"2026-12-11","t":"Quick Tools cards moved into their matching tabs (Network & Domain, Images & Metadata, Identity & Batch, Geo, Case). Remaining Danish UI defaults replaced with English, and date inputs now use YYYY-MM-DD text fields."},
+  {"v":"9.630","date":"2026-12-11","t":"Fix: the About tab and the Dork generator now report the same engine count (228 = 223 direct sources + 5 SearX instances)."},
     {"v":"9.629","date":"2026-12-11","t":"New Deep OSINT Lab: EXIF GPS map with geo: handoff, reverse IP and analytics IDs, a full DNS-over-HTTPS overview, local tech fingerprint, offline phone parsing, per-engine dork translation, snapshot diffs, page-change alerts and local case similarity. Also fixes EXIF GPS parsing."},
     {"v":"9.628","date":"2026-12-10","t":"Fix: opening a block in the right column of Images & Metadata no longer pushes the blocks in the left column down. The .grid-2 panel is now split into two independent columns (same approach as Quick Tools), so each column grows on its own."}
   ]
