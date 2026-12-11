@@ -67,8 +67,6 @@
                 if (c.getAttribute('data-od-hidden') === '1') cols[0].appendChild(c);
                 else cols[(slot++) % 2].appendChild(c);
             });
-            var w = document.getElementById('od-watch-card');
-            if (w && w.parentElement !== cols[0]) cols[0].appendChild(w);
         }
         function odLocalSet(p){
             if (!document.querySelector('#od-local-tabs [data-od-local="' + p + '"]')) p = 'th';

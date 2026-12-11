@@ -96,12 +96,13 @@
     if (document.getElementById('od-dataset-search')) return;
     var host = document.getElementById('tools-tab') || document.querySelector('.workspace');
     if (!host) return;
-    var box = document.createElement('div');
+    var box = document.createElement('details');
     box.className = 'card';
     box.id = 'od-dataset-search';
+    box.open = true;
     box.style.marginTop = '14px';
     box.innerHTML =
-      '<h3 data-ds="title"></h3>' +
+      '<summary><h3 data-ds="title"></h3></summary>' +
       '<p style="font-size:12px;color:var(--text-muted);margin:4px 0 10px;" data-ds="hint"></p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
       '<label class="od-file-pick"><span data-ds="pick"></span><input type="file" id="od-ds-file" class="od-file-native" multiple accept=".csv,.json,.txt,.md,.log,.xml,.yml,.yaml,.tsv"/></label>' +

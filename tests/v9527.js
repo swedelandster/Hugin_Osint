@@ -48,7 +48,10 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     const actions = [...document.querySelectorAll('.hc-toolbar .hc-actions button')].map((b) => b.textContent.trim());
     document.querySelector('li[data-key="tab-bc-id"]').click();
     const grid = document.querySelector('#bc-id-tab > .grid-2');
-    const idCards = [...grid.querySelectorAll(':scope > .card')];
+    /* v9.632: the identity grid uses independent masonry columns – compare
+       the first card of each column (the first row), not direct children. */
+    const cols = [...grid.querySelectorAll(':scope > .od-mason-col')];
+    const idCards = cols.length ? cols.map((c) => c.firstElementChild).filter(Boolean) : [...grid.querySelectorAll(':scope > .card')].slice(0, 3);
     const tops = idCards.map((e) => Math.round(e.getBoundingClientRect().top));
     return {
       label: li.textContent.trim(),
@@ -58,7 +61,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       actions,
       i18nOk: actions.indexOf('Investigation package') >= 0 && actions.indexOf('Import package') >= 0,
       identityTops: tops,
-      identityAligned: tops.length >= 3 && Math.abs(tops[1] - tops[2]) < 2
+      identityAligned: tops.length >= 2 && tops.every((t) => Math.abs(t - tops[0]) < 2)
     };
   });
   const ok = bootClosed && bootMs < 6000 && apiCalls.length === 0 && result.tabVisible && result.scrollMargin >= 100 && result.i18nOk && result.identityAligned && !errors.length;

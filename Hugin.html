@@ -23563,8 +23563,6 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
                 if (c.getAttribute('data-od-hidden') === '1') cols[0].appendChild(c);
                 else cols[(slot++) % 2].appendChild(c);
             });
-            var w = document.getElementById('od-watch-card');
-            if (w && w.parentElement !== cols[0]) cols[0].appendChild(w);
         }
         function odLocalSet(p){
             if (!document.querySelector('#od-local-tabs [data-od-local="' + p + '"]')) p = 'th';
@@ -29683,10 +29681,12 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
    }
   function card(){
     if(document.getElementById('od-watch-card'))return;
-    var sec=document.getElementById('tools-tab');if(!sec)return;
+    var sec=document.getElementById('bc-net-tab');if(!sec)return;
     var d=document.createElement('details');d.className='card';d.id='od-watch-card';
     d.innerHTML='<summary><span>'+esc(t('title'))+'</span></summary><div class="od-watch-body"><div class="od-watch-form"><input id="od-watch-query" placeholder="'+esc(t('query'))+'"/><select id="od-watch-engine"><option value="google">Google</option><option value="bing">Bing</option><option value="duckduckgo">DuckDuckGo</option></select><select id="od-watch-interval"><option value="0">'+esc(t('manual'))+'</option><option value="15">'+esc(t('min15'))+'</option><option value="60" selected>'+esc(t('h1'))+'</option><option value="1440">'+esc(t('h24'))+'</option></select><button type="button" class="btn btn-primary btn-sm" id="od-watch-add">'+esc(t('add'))+'</button></div><div id="od-watch-list" class="od-watch-list"></div><p class="od-watch-hint">'+esc(t('hint'))+'</p></div>';
-     var grid=document.getElementById('od-tools-grid');var col=grid&&grid.querySelector(':scope > .od-tools-col');(col||sec).appendChild(d);
+     var vp=document.getElementById('od-vp-card');
+     if(vp&&vp.parentElement)vp.parentElement.insertBefore(d,vp.nextSibling);
+     else{var grid=sec.querySelector('.grid-2')||sec;grid.appendChild(d);}
     function render(){
       var box=document.getElementById('od-watch-list');var a=load();
       if(!a.length){box.innerHTML='<div class="od-ge-empty">'+esc(t('none'))+'</div>';return;}
@@ -30550,12 +30550,13 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
       new MutationObserver(function () { sync(grid); }).observe(grid, { childList: true });
     } catch (e) {}
   }
+  var SEL = '#bc-img-tab > .grid-2.od-grid-single, #bc-id-tab > .grid-2, #bc-net-tab > .grid-2.od-grid-single';
   function init() {
     if (window.innerWidth <= 700) return;
-    document.querySelectorAll('#bc-img-tab .grid-2.od-grid-single').forEach(function (g) { build(g); sync(g); });
+    document.querySelectorAll(SEL).forEach(function (g) { build(g); sync(g); });
   }
   function reset() {
-    document.querySelectorAll('#bc-img-tab .od-masonry').forEach(function (g) {
+    document.querySelectorAll('#bc-img-tab .od-masonry, #bc-id-tab .od-masonry, #bc-net-tab .od-masonry').forEach(function (g) {
       var cols = g.querySelectorAll(':scope > .od-mason-col');
       if (cols.length < 2) return;
       Array.prototype.slice.call(cols[0].children).concat(Array.prototype.slice.call(cols[1].children)).forEach(function (c) { g.appendChild(c); });
@@ -37339,12 +37340,13 @@ var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be 
     if (document.getElementById('od-dataset-search')) return;
     var host = document.getElementById('tools-tab') || document.querySelector('.workspace');
     if (!host) return;
-    var box = document.createElement('div');
+    var box = document.createElement('details');
     box.className = 'card';
     box.id = 'od-dataset-search';
+    box.open = true;
     box.style.marginTop = '14px';
     box.innerHTML =
-      '<h3 data-ds="title"></h3>' +
+      '<summary><h3 data-ds="title"></h3></summary>' +
       '<p style="font-size:12px;color:var(--text-muted);margin:4px 0 10px;" data-ds="hint"></p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
       '<label class="od-file-pick"><span data-ds="pick"></span><input type="file" id="od-ds-file" class="od-file-native" multiple accept=".csv,.json,.txt,.md,.log,.xml,.yml,.yaml,.tsv"/></label>' +

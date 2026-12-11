@@ -29,12 +29,13 @@
       new MutationObserver(function () { sync(grid); }).observe(grid, { childList: true });
     } catch (e) {}
   }
+  var SEL = '#bc-img-tab > .grid-2.od-grid-single, #bc-id-tab > .grid-2, #bc-net-tab > .grid-2.od-grid-single';
   function init() {
     if (window.innerWidth <= 700) return;
-    document.querySelectorAll('#bc-img-tab .grid-2.od-grid-single').forEach(function (g) { build(g); sync(g); });
+    document.querySelectorAll(SEL).forEach(function (g) { build(g); sync(g); });
   }
   function reset() {
-    document.querySelectorAll('#bc-img-tab .od-masonry').forEach(function (g) {
+    document.querySelectorAll('#bc-img-tab .od-masonry, #bc-id-tab .od-masonry, #bc-net-tab .od-masonry').forEach(function (g) {
       var cols = g.querySelectorAll(':scope > .od-mason-col');
       if (cols.length < 2) return;
       Array.prototype.slice.call(cols[0].children).concat(Array.prototype.slice.call(cols[1].children)).forEach(function (c) { g.appendChild(c); });
