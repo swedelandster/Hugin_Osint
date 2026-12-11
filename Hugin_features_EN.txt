@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.627)
+HUGIN:OSINT - Complete feature list (v9.633)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -91,6 +91,8 @@ HUGIN:OSINT - Complete feature list (v9.627)
 - IOC pivot that classifies selectors and points to the right tools
 
 12. Quick Tools, Extractor & Hashing
+- Tool cards are grouped in their matching tabs: Network & Domain, Images & Metadata,
+  Identity & Batch, Geolocation and Case - Quick Tools keeps text, extractor and hashing tools
 - URL / Base64 encode-decode, JWT decode, regex extractor, hash generator
 - Unix timestamp converter, chronolocation helpers
 
