@@ -45,7 +45,7 @@
     var t = e.target;
     if (!t || !t.closest) return null;
     var el = t.closest('.has-tip[data-tip]');
-    if (!el || !el.closest('.topbar')) return null;
+    if (!el || (!el.closest('.topbar') && !el.closest('#od-desktop'))) return null;
     if (!(el.getAttribute('data-tip') || '').trim()) return null;
     return el;
   }

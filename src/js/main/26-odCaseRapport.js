@@ -374,9 +374,9 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
 
-        {"v":"9.639","date":"2026-12-11","t":"Desktop mode shows only the bottom dock: the start menu and its search are removed, and every tab is launched from the dock icons."},
-    {"v":"9.638","date":"2026-12-11","t":"The desktop mode now keeps every tab in a Windows-style dock at the bottom, with a colour-coded symbol per tab and the active tab highlighted."},
-    {"v":"9.637","date":"2026-12-11","t":"New optional Windows 7 style desktop in the top bar: icons and a searchable start menu launch the existing tabs, with a taskbar showing the active tab. The normal tab UI stays the default and is unchanged."}
+        {"v":"9.643","date":"2026-12-11","t":"Desktop mode goes deeper: a block icon now opens the real, fully working module inside a Win7 window, and the module is put back in its original place when the window closes."},
+    {"v":"9.642","date":"2026-12-11","t":"Desktop mode: clicking a dock icon opens a Win7-style window listing that tab's blocks as icons; clicking a block opens the real tab and unfolds it. Windows can be dragged, maximized, minimized and closed."},
+    {"v":"9.641","date":"2026-12-11","t":"Every icon in the desktop dock now shows the app's own tooltip (description and Alt shortcut) on hover or focus, rendered through the existing tooltip portal so the dock cannot clip it."}
   
   ]
 };
