@@ -157,7 +157,11 @@ const pass = (m) => console.log('ok    ' + m);
     let dlStatus = '';
     try {
       dlStatus = await page.evaluate(async () => {
-        await window.verRegDownload();
+        /* headless Chromium cannot show a save dialog – force the download fallback */
+        const real = window.showSaveFilePicker;
+        window.showSaveFilePicker = undefined;
+        try { await window.verRegDownload(); }
+        finally { window.showSaveFilePicker = real; }
         return (document.getElementById('od-ver-reg-status') || {}).textContent || '';
       });
     } catch (e) {
@@ -165,6 +169,17 @@ const pass = (m) => console.log('ok    ' + m);
     }
     if (dlStatus && dlStatus.indexOf('Hugin-v' + NEWER + '.html') < 0) fail('version download status did not name the file: ' + dlStatus.slice(0, 120));
     else if (dlStatus) pass('version download starts with versioned filename (Hugin-v' + NEWER + '.html)');
+    const saveOver = await page.evaluate(async () => {
+      const real = window.showSaveFilePicker;
+      let written = null, closed = false;
+      window.showSaveFilePicker = async () => ({ name: 'Hugin.html', createWritable: async () => ({ write: async (b) => { written = b; }, close: async () => { closed = true; } }) });
+      let st = '';
+      try { await window.verRegDownload(); st = (document.getElementById('od-ver-reg-status') || {}).textContent || ''; }
+      finally { window.showSaveFilePicker = real; }
+      return { wrote: !!written, size: written ? written.size : 0, closed, status: st };
+    });
+    if (!saveOver.wrote || saveOver.size < 10000 || !saveOver.closed || saveOver.status.indexOf('Hugin.html') < 0) fail('save-over-current-file failed: ' + JSON.stringify(saveOver));
+    else pass('version download can overwrite the current file');
     await page.evaluate(() => {
       localStorage.removeItem('od-ver-reg-url');
       localStorage.removeItem('od-ver-reg-cache');

@@ -374,9 +374,9 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
 
-        {"v":"9.634","date":"2026-12-11","t":"Quick Tools tab moved directly after Connection Graph in the top menu, and the Alt+number shortcuts follow the new order."},
-    {"v":"9.633","date":"2026-12-11","t":"Watchlist moved next to Visualping in Network & Domain, independent masonry columns now also cover Identity & Batch and Network & Domain, and Dataset search matches the other Quick Tools cards."},
-    {"v":"9.632","date":"2026-12-11","t":"Restored the Hugin logo and favicon after their embedded image data was corrupted. The browser tab title now shows just Hugin without a version number."}
+        {"v":"9.636","date":"2026-12-11","t":"The update download can now save the new version directly over the file you are running (Chromium File System Access API), with a normal versioned download as fallback."},
+    {"v":"9.635","date":"2026-12-11","t":"The update download message now explains that the new version is saved as Hugin-vX.YYY.html and must be opened or used to replace the current file – a hard refresh does not update the open file."},
+    {"v":"9.634","date":"2026-12-11","t":"Quick Tools tab moved directly after Connection Graph in the top menu, and the Alt+number shortcuts follow the new order."}
   
   ]
 };

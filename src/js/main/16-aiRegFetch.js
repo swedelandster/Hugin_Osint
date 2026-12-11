@@ -107,6 +107,25 @@
                 var head = await blob.slice(0, 2048).text();
                 if (!/<(!doctype html|html)/i.test(head)) throw new Error('format');
                 var name = 'Hugin-v' + String(c.v).replace(/^v/, '') + '.html';
+                /* v9.636: in Chromium the file can be saved over the file you are running,
+                   so no manual download-folder dance is needed. Falls back to a normal download. */
+                if (window.showSaveFilePicker) {
+                    try {
+                        var cur = '';
+                        try { cur = decodeURIComponent((location.pathname || '').split('/').pop() || ''); } catch (e0) {}
+                        var handle = await window.showSaveFilePicker({
+                            suggestedName: /\.html?$/i.test(cur) ? cur : name,
+                            types: [{ description: 'HTML', accept: { 'text/html': ['.html', '.htm'] } }]
+                        });
+                        var w = await handle.createWritable();
+                        await w.write(blob);
+                        await w.close();
+                        status(String(dict['ver-save-ok'] || '').replace('%f', handle.name || name));
+                        return;
+                    } catch (e1) {
+                        if (e1 && e1.name === 'AbortError') { status(dict['ver-save-cancel'] || ''); return; }
+                    }
+                }
                 var url = URL.createObjectURL(blob);
                 var a = document.createElement('a');
                 a.href = url; a.download = name; a.style.display = 'none';

@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.633)
+HUGIN:OSINT - Complete feature list (v9.636)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -104,6 +104,8 @@ HUGIN:OSINT - Complete feature list (v9.633)
 14. Updates & Health Check
 - Checks libraries, map tiles, geolocation services and API endpoints
 - Runs manually on button press; startup boot closes locally without external calls
+- Update download can save the new version directly over the running file (Chromium
+  File System Access API); other browsers get a normal versioned download
 
 15. Documentation Tab
 - Complete feature overview plus per-module reference in English
