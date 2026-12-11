@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.636)
+HUGIN:OSINT - Complete feature list (v9.637)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -120,3 +120,8 @@ HUGIN:OSINT - Complete feature list (v9.636)
 17. Desktop Wrapper
 - Electron app in desktop/ opens the same single-file build
 - .hugin backup association and restore, optional auto-update
+
+18. Desktop Mode (optional, Windows 7 style)
+- Top-bar button opens a Win7-inspired desktop with icons for every tab
+- Start menu with search launches the existing tabs; taskbar shows the active tab
+- Purely additive layer - the normal tab UI stays the default and is unchanged

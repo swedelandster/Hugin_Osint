@@ -215,7 +215,8 @@
    "js/main/35-odGeoDeepLink.js",
    "js/main/36-odMasonry.js",
    "js/main/38-odOsintTools2.js",
-   "js/main/39-odOsintTools3.js"
+   "js/main/39-odOsintTools3.js",
+   "js/main/40-odDesktop.js"
   ]
  },
  {
@@ -405,6 +406,15 @@
   "close": "</style>",
   "files": [
    "styles/12-deep-osint.css"
+  ]
+ },
+ {
+  "slot": 39,
+  "type": "style",
+  "open": "<style>",
+  "close": "</style>",
+  "files": [
+   "styles/13-od-desktop.css"
   ]
  }
 ]

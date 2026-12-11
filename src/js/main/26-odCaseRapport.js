@@ -374,9 +374,9 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
 
-        {"v":"9.636","date":"2026-12-11","t":"The update download can now save the new version directly over the file you are running (Chromium File System Access API), with a normal versioned download as fallback."},
-    {"v":"9.635","date":"2026-12-11","t":"The update download message now explains that the new version is saved as Hugin-vX.YYY.html and must be opened or used to replace the current file – a hard refresh does not update the open file."},
-    {"v":"9.634","date":"2026-12-11","t":"Quick Tools tab moved directly after Connection Graph in the top menu, and the Alt+number shortcuts follow the new order."}
+        {"v":"9.637","date":"2026-12-11","t":"New optional Windows 7 style desktop in the top bar: icons and a searchable start menu launch the existing tabs, with a taskbar showing the active tab. The normal tab UI stays the default and is unchanged."},
+    {"v":"9.636","date":"2026-12-11","t":"The update download can now save the new version directly over the file you are running (Chromium File System Access API), with a normal versioned download as fallback."},
+    {"v":"9.635","date":"2026-12-11","t":"The update download message now explains that the new version is saved as Hugin-vX.YYY.html and must be opened or used to replace the current file – a hard refresh does not update the open file."}
   
   ]
 };
