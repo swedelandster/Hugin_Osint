@@ -374,9 +374,9 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
 
-        {"v":"9.643","date":"2026-12-11","t":"Desktop mode goes deeper: a block icon now opens the real, fully working module inside a Win7 window, and the module is put back in its original place when the window closes."},
-    {"v":"9.642","date":"2026-12-11","t":"Desktop mode: clicking a dock icon opens a Win7-style window listing that tab's blocks as icons; clicking a block opens the real tab and unfolds it. Windows can be dragged, maximized, minimized and closed."},
-    {"v":"9.641","date":"2026-12-11","t":"Every icon in the desktop dock now shows the app's own tooltip (description and Alt shortcut) on hover or focus, rendered through the existing tooltip portal so the dock cannot clip it."}
+        {"v":"9.644","date":"2026-12-11","t":"Desktop mode stays in the Win7 shell even for tabs without blocks: it shows a window with an explanation instead of jumping to the old tab view. The old view is only reachable through Exit desktop."},
+    {"v":"9.643","date":"2026-12-11","t":"Desktop mode goes deeper: a block icon now opens the real, fully working module inside a Win7 window, and the module is put back in its original place when the window closes."},
+    {"v":"9.642","date":"2026-12-11","t":"Desktop mode: clicking a dock icon opens a Win7-style window listing that tab's blocks as icons; clicking a block opens the real tab and unfolds it. Windows can be dragged, maximized, minimized and closed."}
   
   ]
 };

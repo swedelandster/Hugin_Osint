@@ -117,7 +117,6 @@
     }
     var sec = document.getElementById(item.tab);
     var blocks = blocksOf(sec);
-    if (!blocks.length) { openTab(item); return; }
     win = document.createElement('div');
     win.className = 'od-desk-win';
     win.id = id;
@@ -137,10 +136,10 @@
         '</span>' +
       '</div>' +
       '<div class="od-desk-win-body"><div class="od-desk-win-icons">' +
-        blocks.map(function (b, i) {
+        (blocks.length ? blocks.map(function (b, i) {
           return '<button type="button" class="od-desk-mod" data-block="' + i + '" style="--c:' + esc(item.icon.c) + '">' +
             '<span class="od-desk-mod-ic">' + svg(blockIcon(b.label)) + '</span><span>' + esc(b.label) + '</span></button>';
-        }).join('') +
+        }).join('') : '<p class="od-desk-win-empty">No blocks in this tab yet.</p>') +
       '</div></div>';
     root.appendChild(win);
     win.querySelector('[data-win-close]').addEventListener('click', function () { closeWin(win); });
@@ -200,10 +199,6 @@
     });
   }
 
-  function openTab(item) {
-    close();
-    try { item.li.click(); } catch (e) { }
-  }
   function openBlock(card, tab, label, color) {
     ensure();
     var existing = movedCards.filter(function (m) { return m.card === card; })[0];
