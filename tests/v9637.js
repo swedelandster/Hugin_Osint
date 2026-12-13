@@ -40,6 +40,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     out.winOpen = !!win;
     out.winTitle = win ? (win.querySelector('.od-desk-win-title') || {}).textContent : '';
     out.modCount = win ? win.querySelectorAll('.od-desk-mod').length : 0;
+    out.modColors = win ? new Set([...win.querySelectorAll('.od-desk-mod')].map((m) => m.style.getPropertyValue('--c').trim())).size : 0;
     const grip = win ? win.querySelector('[data-win-grip]') : null;
     out.grip = !!grip;
     if (grip) {
@@ -71,7 +72,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     return out;
   });
   await browser.close();
-  const ok = !r.missing && r.open && r.icons >= 10 && r.pressed === 'true' && !r.hasStart && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.modCount >= 3 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.geoWindow && r.stillOpen && !errs.length;
+  const ok = !r.missing && r.open && r.icons >= 10 && r.pressed === 'true' && !r.hasStart && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.geoWindow && r.stillOpen && !errs.length;
   if (!ok) { console.error('fail  desktop mode: ' + JSON.stringify({ r, errs })); process.exit(1); }
   console.log('ok    desktop dock launches tabs (no start menu)');
 })().catch((e) => { console.error(e); process.exit(1); });

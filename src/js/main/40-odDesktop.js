@@ -121,6 +121,20 @@
   ];
   var BLOCK_FALLBACK = '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>';
 
+  /* One colour per block icon, so a window full of sub-categories reads as
+     separate tools instead of one flat colour. The offset keeps neighbouring
+     windows from starting on the same hue. */
+  var BLOCK_COLORS = [
+    '#22d3ee', '#4ade80', '#fbbf24', '#fb7185', '#a78bfa', '#fb923c',
+    '#34d399', '#60a5fa', '#f472b6', '#facc15', '#2dd4bf', '#f87171',
+    '#818cf8', '#a3e635', '#e879f9', '#38bdf8'
+  ];
+  function blockColor(tab, i) {
+    var n = BLOCK_COLORS.length, seed = 0;
+    for (var k = 0; k < tab.length; k++) seed = (seed * 31 + tab.charCodeAt(k)) % 997;
+    return BLOCK_COLORS[(seed + i) % n];
+  }
+
   function $(id) { return document.getElementById(id); }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function svg(p) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; }
@@ -259,7 +273,8 @@
       '</div>' +
       '<div class="od-desk-win-body"><div class="od-desk-win-icons">' +
         (blocks.length ? blocks.map(function (b, i) {
-          return '<button type="button" class="od-desk-mod" data-block="' + i + '" style="--c:' + esc(item.icon.c) + '">' +
+          var bc = blockColor(item.tab, i);
+          return '<button type="button" class="od-desk-mod" data-block="' + i + '" style="--c:' + esc(bc) + '">' +
             '<span class="od-desk-mod-ic">' + svg(blockIcon(b.label)) + '</span><span>' + esc(b.label) + '</span></button>';
         }).join('') : '<p class="od-desk-win-empty">No blocks in this tab yet.</p>') +
       '</div></div>';
@@ -271,7 +286,7 @@
     win.querySelectorAll('[data-block]').forEach(function (b) {
       b.addEventListener('click', function () {
         var blk = blocks[Number(b.getAttribute('data-block'))];
-        openBlock(blk.el, item.tab, blk.label, item.icon.c);
+        openBlock(blk.el, item.tab, blk.label, blockColor(item.tab, Number(b.getAttribute('data-block'))));
       });
     });
     makeDrag(win, win.querySelector('.od-desk-win-bar'));
