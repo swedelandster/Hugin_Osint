@@ -185,6 +185,66 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     out.folderBinned = !document.querySelector('#od-desktop .od-desk-folder') &&
       !!document.querySelector('#od-desktop .od-desk-shortcut');
 
+    /* dock customisation: pin/remove, reorder, and snap to any edge */
+    const dockBar = document.getElementById('od-desk-dock');
+    const dockKey = 'hugin_desk_dock_v1';
+    out.dockCount = dockBar.querySelectorAll('.od-desk-icon[data-tab]').length;
+    const firstIcon = dockBar.querySelectorAll('.od-desk-icon[data-tab]')[0];
+    const removedTab = firstIcon.getAttribute('data-tab');
+    const fr0 = firstIcon.getBoundingClientRect();
+    firstIcon.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: fr0.left + 18, clientY: fr0.top + 18 }));
+    await sleep(180);
+    const dctx = document.getElementById('od-desk-ctx');
+    out.dockMenu = !!dctx && !dctx.hidden && /Remove from dock/.test(dctx.textContent);
+    if (dctx && !dctx.hidden) {
+      const rm = [...dctx.querySelectorAll('button')].find((b) => /Remove from dock/.test(b.textContent));
+      if (rm) rm.click();
+    }
+    await sleep(260);
+    out.dockRemoved = dockBar.querySelectorAll('.od-desk-icon[data-tab]').length === out.dockCount - 1 &&
+      !!dockBar.querySelector('.od-desk-add') &&
+      (JSON.parse(localStorage.getItem(dockKey) || '{}').hidden || []).indexOf(removedTab) >= 0;
+    const addBtn = dockBar.querySelector('.od-desk-add');
+    if (addBtn) { addBtn.click(); await sleep(200); }
+    out.dockAddMenu = !!dctx && !dctx.hidden && /Show /.test(dctx.textContent);
+    if (dctx && !dctx.hidden) {
+      const show = [...dctx.querySelectorAll('button')].find((b) => /^Show /.test(b.textContent));
+      if (show) show.click();
+    }
+    await sleep(260);
+    out.dockRestored = dockBar.querySelectorAll('.od-desk-icon[data-tab]').length === out.dockCount &&
+      !dockBar.querySelector('.od-desk-add');
+
+    const a1 = dockBar.querySelectorAll('.od-desk-icon[data-tab]')[0];
+    const a2 = dockBar.querySelectorAll('.od-desk-icon[data-tab]')[1];
+    const r1 = a1.getBoundingClientRect(), r2 = a2.getBoundingClientRect();
+    a1.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 41, clientX: r1.left + 18, clientY: r1.top + 18 }));
+    a1.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 41, clientX: r2.right - 3, clientY: r2.top + 18 }));
+    a1.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 41, clientX: r2.right + 12, clientY: r2.top + 18 }));
+    a1.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 41, clientX: r2.right + 12, clientY: r2.top + 18 }));
+    await sleep(300);
+    const orderNow = [...dockBar.querySelectorAll('.od-desk-icon[data-tab]')].map((n) => n.getAttribute('data-tab'));
+    out.dockReordered = orderNow[0] === a2.getAttribute('data-tab') &&
+      (JSON.parse(localStorage.getItem(dockKey) || '{}').order || [])[0] === orderNow[0];
+
+    const dr = dockBar.getBoundingClientRect();
+    dockBar.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 42, clientX: dr.left + 6, clientY: dr.top + dr.height / 2 }));
+    dockBar.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 42, clientX: 720, clientY: 36 }));
+    out.snapShown = !document.getElementById('od-desk-snap').hidden &&
+      [...document.querySelectorAll('#od-desk-snap [data-side]')].some((n) => n.classList.contains('on') && n.getAttribute('data-side') === 'top');
+    dockBar.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 42, clientX: 720, clientY: 36 }));
+    await sleep(300);
+    out.dockTop = dockBar.classList.contains('side-top') &&
+      JSON.parse(localStorage.getItem(dockKey) || '{}').side === 'top' &&
+      document.getElementById('od-desk-snap').hidden;
+
+    const dr2 = dockBar.getBoundingClientRect();
+    dockBar.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 43, clientX: dr2.left + 6, clientY: dr2.top + 10 }));
+    dockBar.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 43, clientX: 28, clientY: 460 }));
+    dockBar.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 43, clientX: 28, clientY: 460 }));
+    await sleep(300);
+    out.dockLeft = dockBar.classList.contains('side-left') && dockBar.classList.contains('vertical');
+
     /* internal navigation must stay in the shell */
     window.skiftFane('geo-tab');
     await sleep(400);
@@ -193,7 +253,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     return out;
   });
   await browser.close();
-  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && !r.hasStart && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.geoWindow && r.stillOpen && !errs.length;
+  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && !r.hasStart && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockRestored && r.dockReordered && r.snapShown && r.dockTop && r.dockLeft && r.geoWindow && r.stillOpen && !errs.length;
   if (!ok) { console.error('fail  desktop mode: ' + JSON.stringify({ r, errs })); process.exit(1); }
   console.log('ok    desktop dock launches tabs (no start menu)');
 })().catch((e) => { console.error(e); process.exit(1); });

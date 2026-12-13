@@ -64,12 +64,34 @@ body.od-desktop-open { overflow: hidden; }
   display: flex;
   align-items: center;
   padding: 8px 10px;
+  touch-action: none;
   border-radius: 20px;
   border: 1px solid rgba(160, 210, 255, .35);
   background: rgba(16, 38, 70, .5);
   box-shadow: 0 12px 40px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .25);
   backdrop-filter: blur(16px) saturate(1.2);
   -webkit-backdrop-filter: blur(16px) saturate(1.2);
+}
+/* dock snapped to another edge */
+.od-desk-dock.side-top { top: 16px; bottom: auto; }
+.od-desk-dock.side-left { left: 16px; right: auto; bottom: auto; top: 50%; transform: translateY(-50%); }
+.od-desk-dock.side-right { left: auto; right: 16px; bottom: auto; top: 50%; transform: translateY(-50%); }
+.od-desk-dock.vertical {
+  flex-direction: column;
+  max-width: none;
+  max-height: min(94vh, 900px);
+}
+.od-desk-dock.vertical .od-desk-dock-icons {
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: calc(94vh - 34px);
+}
+.od-desk-dock.dragging {
+  z-index: 95;
+  cursor: grabbing;
+  opacity: .94;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .7), 0 0 0 2px rgba(103, 232, 249, .55);
 }
 .od-desk-dock-icons {
   flex: 1;
@@ -99,6 +121,22 @@ body.od-desktop-open { overflow: hidden; }
 }
 .od-desk-icon:hover,
 .od-desk-icon:focus-visible { transform: translateY(-6px) scale(1.1); }
+.od-desk-dock.vertical .od-desk-icon:hover,
+.od-desk-dock.vertical .od-desk-icon:focus-visible { transform: translateX(6px) scale(1.1); }
+.od-desk-icon.dragging {
+  transform: scale(1.08);
+  opacity: .62;
+  cursor: grabbing;
+  z-index: 2;
+}
+.od-desk-icon.dragging:hover { transform: scale(1.08); }
+.od-desk-add {
+  border: 1px dashed rgba(160, 215, 255, .55);
+  border-radius: 12px;
+  color: #bfe6ff;
+}
+.od-desk-add svg { width: 22px; height: 22px; }
+.od-desk-add:hover { background: rgba(120, 190, 255, .22); }
 .od-desk-icon:hover,
 .od-desk-icon:focus-visible {
   background: rgba(120, 190, 255, .18);
@@ -156,7 +194,8 @@ body.od-desktop-open { overflow: hidden; }
   .od-desk-glyph { width: 36px; height: 36px; }
   .od-desk-glyph svg { width: 20px; height: 20px; }
   .od-desk-clock { display: none; }
-  .od-desk-dock { bottom: 10px; padding: 6px 8px; border-radius: 16px; }
+  .od-desk-dock.side-bottom { bottom: 10px; }
+  .od-desk-dock { padding: 6px 8px; border-radius: 16px; }
 }
 
 /* Win7-style windows opened from the dock */
@@ -629,3 +668,25 @@ body.od-desktop-open #od-palette:not([hidden]) {
 }
 .od-desk-win-folder.od-folder-over .od-desk-folder-body { background: rgba(251, 191, 36, .05); }
 .od-desk-folder-body { min-height: 180px; }
+
+/* ---------- dock snap zones ---------- */
+.od-desk-snap { position: absolute; inset: 0; z-index: 70; pointer-events: none; }
+.od-desk-snap[hidden] { display: none; }
+.od-desk-snap span {
+  position: absolute;
+  border: 2px solid rgba(34, 211, 238, .5);
+  border-radius: 14px;
+  background: rgba(34, 211, 238, .1);
+  transition: background .12s ease, border-color .12s ease, box-shadow .12s ease;
+}
+.od-desk-snap span[data-side="left"] { left: 10px; top: 14%; bottom: 14%; width: 76px; }
+.od-desk-snap span[data-side="right"] { right: 10px; top: 14%; bottom: 14%; width: 76px; }
+.od-desk-snap span[data-side="top"] { top: 10px; left: 16%; right: 16%; height: 64px; }
+.od-desk-snap span[data-side="bottom"] { bottom: 10px; left: 16%; right: 16%; height: 64px; }
+.od-desk-snap span.on {
+  background: rgba(34, 211, 238, .28);
+  border-color: #67e8f9;
+  box-shadow: 0 0 26px rgba(34, 211, 238, .5);
+}
+.od-desk-ctx-sep { height: 1px; margin: 5px 6px; background: rgba(120, 180, 240, .22); }
+.od-desk-ctx button.off { opacity: .5; cursor: default; }
