@@ -373,10 +373,13 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
-
-        {"v":"9.650","date":"2026-12-12","t":"Sub-category icons in the desktop windows now each have their own colour from a 16-colour palette, so every tool is visually distinct; the module window that opens keeps the same accent colour."},
-    {"v":"9.649","date":"2026-12-12","t":"Desktop shell icons now show what each block actually does: 88 blocks get 88 distinct symbols (camera for screenshot archive, fingerprint for hashes, flask for the OSINT lab, database for dataset search, and so on). Labels lose their count badges."},
-    {"v":"9.648","date":"2026-12-12","t":"Win7 windows can now be resized from every edge and corner, and they use Aero-style glass with about 30% transparency while the text stays fully opaque."}
+    {"v":"9.654","date":"2026-12-13","t":"Desktop shortcuts now open their function with a single click instead of a double-click; dragging still moves them and the Recycle Bin still removes them."},
+        {"v":"9.653","date":"2026-12-13","t":"The desktop-mode button tooltip now reads Hugin OS style."},
+        {"v":"9.652","date":"2026-12-13","t":"The desktop-mode button in the top bar, left of About, now shows the tooltip Hugin OS."},
+    
+        {"v":"9.651","date":"2026-12-12","t":"Drag individual function icons from a category window onto the desktop to keep them as shortcuts (saved locally, movable, double-click to open). A permanent Recycle Bin restores a shortcut or a whole window to its original place in the category."},
+    {"v":"9.650","date":"2026-12-12","t":"Sub-category icons in the desktop windows now each have their own colour from a 16-colour palette, so every tool is visually distinct; the module window that opens keeps the same accent colour."},
+    {"v":"9.649","date":"2026-12-12","t":"Desktop shell icons now show what each block actually does: 88 blocks get 88 distinct symbols (camera for screenshot archive, fingerprint for hashes, flask for the OSINT lab, database for dataset search, and so on). Labels lose their count badges."}
   
   ]
 };

@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.650)
+HUGIN:OSINT - Complete feature list (v9.654)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -131,6 +131,12 @@ HUGIN:OSINT - Complete feature list (v9.650)
   with Aero-style glass at about 30% transparency)
 - Internal navigation stays in the shell: any tab switch while the desktop is open
   becomes a Win7 window; dock icons show a dot for running windows
+- The desktop-mode button in the top bar (left of About) shows the tooltip Hugin OS style
+- Individual function icons can be dragged out of a category window onto the
+  desktop and kept as shortcuts; they are stored locally, can be moved,
+  opened with a single click and removed with × or Delete
+- A permanent Recycle Bin sits on the desktop: drag a shortcut or a whole
+  window there to send the function back to its original place in the category
 - App tooltips on every dock icon (description + Alt shortcut)
 - Floating translucent dock (iOS / GNOME style) with colour-coded symbols per tab,
   active tab highlighted, clock and exit button in the top-right corner

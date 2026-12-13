@@ -5,8 +5,10 @@
    modules and data flow are untouched. */
 (function () {
   'use strict';
-  var root, dockIcons, clockEl, toggleBtn;
+  var root, dockIcons, clockEl, toggleBtn, wallEl, shortcutsEl, binEl;
   var built = false, realSkiftFane = null;
+  var SHORTCUT_KEY = 'hugin_desk_shortcuts_v1';
+  var shortcuts = [];
 
   /* Symbols that represent each tab's content (Windows-style dock icons). */
   var ICONS = {
@@ -135,6 +137,156 @@
     return BLOCK_COLORS[(seed + i) % n];
   }
 
+  /* ---------- desktop shortcuts (blocks dragged out on the wall) ---------- */
+  function loadShortcuts() {
+    shortcuts = [];
+    try {
+      var raw = localStorage.getItem(SHORTCUT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return;
+      shortcuts = arr.filter(function (s) { return s && s.tab && s.label; }).map(function (s) {
+        var x = Number(s.x), y = Number(s.y);
+        return {
+          tab: String(s.tab),
+          label: String(s.label),
+          color: /^#[0-9a-f]{3,8}$/i.test(String(s.color || '')) ? String(s.color) : '#22d3ee',
+          x: isFinite(x) ? Math.min(.9, Math.max(.02, x)) : .04,
+          y: isFinite(y) ? Math.min(.74, Math.max(.04, y)) : .06
+        };
+      });
+    } catch (e) { shortcuts = []; }
+  }
+  function saveShortcuts() {
+    try { localStorage.setItem(SHORTCUT_KEY, JSON.stringify(shortcuts)); } catch (e) {}
+  }
+  function toast(msg, kind) {
+    if (typeof window.odToast === 'function') window.odToast(msg, kind || 'success');
+  }
+  function blockRefs() {
+    var out = [];
+    tabItems().forEach(function (it) {
+      blocksOf(document.getElementById(it.tab)).forEach(function (b, i) {
+        out.push({ tab: it.tab, li: it.li, label: b.label, el: b.el, color: blockColor(it.tab, i) });
+      });
+    });
+    return out;
+  }
+  function addShortcut(tab, label, color, x, y) {
+    var dupe = shortcuts.filter(function (s) { return s.tab === tab && s.label === label; })[0];
+    if (dupe) {
+      dupe.x = x; dupe.y = y;
+      if (color) dupe.color = color;
+      toast('Shortcut moved on the desktop.', 'success');
+    } else {
+      shortcuts.push({ tab: tab, label: label, color: color || '#22d3ee', x: x, y: y });
+      toast('Shortcut added to the desktop.', 'success');
+    }
+    saveShortcuts();
+    renderShortcuts();
+  }
+  function removeShortcut(i) {
+    if (i < 0 || i >= shortcuts.length) return;
+    shortcuts.splice(i, 1);
+    saveShortcuts();
+    renderShortcuts();
+    toast('Shortcut removed from the desktop.', 'success');
+  }
+  function openShortcut(sc) {
+    var refs = blockRefs();
+    var ref = refs.filter(function (r) { return r.tab === sc.tab && r.label === sc.label; })[0] ||
+              refs.filter(function (r) { return r.label === sc.label; })[0];
+    if (!ref) { toast('This function is no longer available.', 'warn'); return; }
+    var sec = document.getElementById(ref.tab);
+    if (realSkiftFane && sec && !sec.classList.contains('active')) {
+      try { realSkiftFane(ref.tab, ref.li); } catch (e) {}
+    }
+    openBlock(ref.el, ref.tab, ref.label, sc.color || ref.color);
+  }
+  function overBin(x, y) {
+    if (!binEl) return false;
+    var r = binEl.getBoundingClientRect();
+    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  }
+  function closeBlockWindowFor(label) {
+    if (!root) return;
+    Array.prototype.slice.call(root.querySelectorAll('.od-desk-win-block')).forEach(function (w) {
+      var t = w.querySelector('.od-desk-win-title');
+      if (t && t.textContent === label) closeWin(w);
+    });
+  }
+  function binShortcut(i) {
+    if (i < 0 || i >= shortcuts.length) return;
+    closeBlockWindowFor(shortcuts[i].label);
+    shortcuts.splice(i, 1);
+    saveShortcuts();
+    renderShortcuts();
+    toast('Shortcut removed and the function is back in its category.', 'success');
+  }
+  function moveShortcutEl(el, sc, ev, wallRect) {
+    var x = Math.min(.9, Math.max(.02, (ev.clientX - wallRect.left) / wallRect.width));
+    var y = Math.min(.74, Math.max(.04, (ev.clientY - wallRect.top) / wallRect.height));
+    sc.x = x; sc.y = y;
+    el.style.left = (x * 100).toFixed(2) + '%';
+    el.style.top = (y * 100).toFixed(2) + '%';
+  }
+  function renderShortcuts() {
+    if (!shortcutsEl) return;
+    shortcutsEl.innerHTML = shortcuts.map(function (s, i) {
+      return '<div class="od-desk-shortcut" role="button" tabindex="0" data-sc="' + i + '" style="left:' + (s.x * 100).toFixed(2) + '%;top:' + (s.y * 100).toFixed(2) + '%;--c:' + esc(s.color) + '" aria-label="Open ' + esc(s.label) + '. Drag to move or press Delete to remove.">' +
+        '<span class="od-desk-shortcut-ic">' + svg(blockIcon(s.label)) + '</span>' +
+        '<span class="od-desk-shortcut-label">' + esc(s.label) + '</span>' +
+        '<span class="od-desk-shortcut-x" role="button" tabindex="0" aria-label="Remove shortcut">×</span></div>';
+    }).join('');
+    shortcutsEl.querySelectorAll('[data-sc]').forEach(function (el) {
+      var i = Number(el.getAttribute('data-sc'));
+      var sc = shortcuts[i];
+      el.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openShortcut(sc); }
+        else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); removeShortcut(i); }
+      });
+      var xBtn = el.querySelector('.od-desk-shortcut-x');
+      xBtn.addEventListener('click', function (ev) { ev.stopPropagation(); removeShortcut(i); });
+      xBtn.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); removeShortcut(i); }
+      });
+      el.addEventListener('pointerdown', function (ev) {
+        if (ev.target && ev.target.closest('.od-desk-shortcut-x')) return;
+        if (ev.button !== 0) return;
+        ev.preventDefault();
+        var wallRect = wallEl.getBoundingClientRect();
+        var sx = ev.clientX, sy = ev.clientY, moved = false;
+        try { el.setPointerCapture(ev.pointerId); } catch (err) {}
+        var over = false;
+        function move(e2) {
+          if (!moved && Math.abs(e2.clientX - sx) + Math.abs(e2.clientY - sy) < 5) return;
+          moved = true;
+          el.classList.add('dragging');
+          shortcutsEl.querySelectorAll('.od-desk-shortcut').forEach(function (n) { n.classList.remove('selected'); });
+          el.classList.add('selected');
+          over = overBin(e2.clientX, e2.clientY);
+          if (binEl) binEl.classList.toggle('over', over);
+          if (!over) moveShortcutEl(el, sc, e2, wallRect);
+        }
+        function cleanup() {
+          el.classList.remove('dragging');
+          if (binEl) binEl.classList.remove('over');
+          el.removeEventListener('pointermove', move);
+          el.removeEventListener('pointerup', up);
+          el.removeEventListener('pointercancel', cancel);
+        }
+        function cancel() { cleanup(); }
+        function up(e2) {
+          cleanup();
+          if (moved && overBin(e2.clientX, e2.clientY)) binShortcut(i);
+          else if (moved) saveShortcuts();
+          else openShortcut(sc);
+        }
+        el.addEventListener('pointermove', move);
+        el.addEventListener('pointerup', up);
+        el.addEventListener('pointercancel', cancel);
+      });
+    });
+  }
   function $(id) { return document.getElementById(id); }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function svg(p) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; }
@@ -271,7 +423,7 @@
           '<button type="button" data-win-close aria-label="Close">✕</button>' +
         '</span>' +
       '</div>' +
-      '<div class="od-desk-win-body"><div class="od-desk-win-icons">' +
+      '<div class="od-desk-win-body"><p class="od-desk-win-hint">Drag an icon onto the desktop to keep it there; click it on the desktop to open the function.</p><div class="od-desk-win-icons">' +
         (blocks.length ? blocks.map(function (b, i) {
           var bc = blockColor(item.tab, i);
           return '<button type="button" class="od-desk-mod" data-block="' + i + '" style="--c:' + esc(bc) + '">' +
@@ -284,9 +436,25 @@
     win.querySelector('[data-win-max]').addEventListener('click', function () { win.classList.toggle('max'); });
     win.addEventListener('pointerdown', function () { focusWin(win); });
     win.querySelectorAll('[data-block]').forEach(function (b) {
+      var idx = Number(b.getAttribute('data-block'));
+      var blk = blocks[idx];
+      var col = blockColor(item.tab, idx);
+      b.setAttribute('draggable', 'true');
       b.addEventListener('click', function () {
-        var blk = blocks[Number(b.getAttribute('data-block'))];
-        openBlock(blk.el, item.tab, blk.label, blockColor(item.tab, Number(b.getAttribute('data-block'))));
+        openBlock(blk.el, item.tab, blk.label, col);
+      });
+      b.addEventListener('dragstart', function (e) {
+        var payload = { tab: item.tab, label: blk.label, color: col };
+        try {
+          e.dataTransfer.setData('application/x-od-block', JSON.stringify(payload));
+          e.dataTransfer.setData('text/plain', blk.label);
+          e.dataTransfer.effectAllowed = 'copy';
+        } catch (err) {}
+        root.classList.add('od-drop-active');
+      });
+      b.addEventListener('dragend', function () {
+        root.classList.remove('od-drop-active');
+        wallEl.classList.remove('od-drop-target');
       });
     });
     makeDrag(win, win.querySelector('.od-desk-win-bar'));
@@ -327,11 +495,14 @@
         var y = Math.max(0, Math.min(ev.clientY - oy, window.innerHeight - 90));
         win.style.left = Math.round(x) + 'px';
         win.style.top = Math.round(y) + 'px';
+        if (binEl) binEl.classList.toggle('over', overBin(ev.clientX, ev.clientY));
       }
-      function up() {
+      function up(ev) {
         win.classList.remove('dragging');
         document.removeEventListener('pointermove', move);
         document.removeEventListener('pointerup', up);
+        if (binEl) binEl.classList.remove('over');
+        if (ev && overBin(ev.clientX, ev.clientY)) closeWin(win);
       }
       document.addEventListener('pointermove', move);
       document.addEventListener('pointerup', up);
@@ -437,6 +608,12 @@
     root.setAttribute('aria-label', 'Desktop');
     root.innerHTML =
       '<div class="od-desk-wall"><div class="od-desk-brand">HUGIN<span>OS</span></div>' +
+        '<div class="od-desk-shortcuts" id="od-desk-shortcuts"></div>' +
+        '<div class="od-desk-bin" id="od-desk-bin" role="button" tabindex="0" aria-label="Recycle Bin. Drag a shortcut or window here to send the function back to its category.">' +
+          '<span class="od-desk-bin-ic">' + svg('<path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v5M14 11v5"/>') + '</span>' +
+          '<span class="od-desk-bin-label">Recycle Bin</span>' +
+        '</div>' +
+        '<div class="od-desk-drop-hint">Drop to add to the desktop</div>' +
         '<div class="od-desk-topright"><div class="od-desk-clock" id="od-desk-clock"></div>' +
         '<button type="button" class="od-desk-exit" id="od-desk-exit" aria-label="Exit desktop">✕</button></div>' +
       '</div>' +
@@ -446,6 +623,52 @@
     document.body.appendChild(root);
     dockIcons = $('od-desk-icons');
     clockEl = $('od-desk-clock');
+    wallEl = root.querySelector('.od-desk-wall');
+    shortcutsEl = $('od-desk-shortcuts');
+    binEl = $('od-desk-bin');
+    binEl.addEventListener('dblclick', function () {
+      toast(shortcuts.length + ' shortcut' + (shortcuts.length === 1 ? '' : 's') + ' on the desktop. Drag one here to remove it.', 'success');
+    });
+    binEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toast(shortcuts.length + ' shortcut' + (shortcuts.length === 1 ? '' : 's') + ' on the desktop. Drag one here to remove it.', 'success');
+      }
+    });
+    loadShortcuts();
+    wallEl.addEventListener('dragover', function (e) {
+      if (!root.classList.contains('od-drop-active')) return;
+      e.preventDefault();
+      try { e.dataTransfer.dropEffect = 'copy'; } catch (err) {}
+      wallEl.classList.add('od-drop-target');
+    });
+    wallEl.addEventListener('dragleave', function (e) {
+      if (e.target === wallEl || !wallEl.contains(e.relatedTarget)) wallEl.classList.remove('od-drop-target');
+    });
+    wallEl.addEventListener('drop', function (e) {
+      e.preventDefault();
+      wallEl.classList.remove('od-drop-target');
+      root.classList.remove('od-drop-active');
+      var raw = '';
+      try { raw = e.dataTransfer.getData('application/x-od-block') || e.dataTransfer.getData('text/plain'); } catch (err) {}
+      var d = null;
+      try { d = JSON.parse(raw); } catch (err) {}
+      if (!d || !d.tab || !d.label) {
+        if (raw) {
+          var hit = blockRefs().filter(function (r) { return r.label === raw; })[0];
+          if (hit) d = { tab: hit.tab, label: hit.label, color: hit.color };
+        }
+      }
+      if (!d || !d.tab || !d.label) return;
+      var r = wallEl.getBoundingClientRect();
+      var x = Math.min(.9, Math.max(.02, (e.clientX - r.left) / r.width));
+      var y = Math.min(.74, Math.max(.04, (e.clientY - r.top) / r.height));
+      addShortcut(d.tab, d.label, d.color, x, y);
+    });
+    document.addEventListener('dragend', function () {
+      root.classList.remove('od-drop-active');
+      if (wallEl) wallEl.classList.remove('od-drop-target');
+    });
     $('od-desk-exit').addEventListener('click', function () { close(); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !root.hidden) {
@@ -463,6 +686,7 @@
     document.body.classList.add('od-desktop-open');
     if (toggleBtn) { toggleBtn.classList.add('od-desktop-on'); toggleBtn.setAttribute('aria-pressed', 'true'); }
     renderItems();
+    renderShortcuts();
   }
   function close() {
     if (!root) return;
