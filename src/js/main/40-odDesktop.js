@@ -25,18 +25,99 @@
   };
   var FALLBACK = { c: '#22d3ee', p: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8"/>' };
 
-  /* Block symbols, picked by keyword from the block heading. */
+  /* Block symbols, picked by keyword from the block heading. Specific
+     concepts come first so e.g. "Image upscaling" is not reduced to a
+     generic image icon. Every symbol is a 24x24 stroked outline. */
   var BLOCK_ICONS = [
+    { re: /upscal/i, p: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path d="M9 12h6M12 9v6"/>' },
+    { re: /redact/i, p: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h.01M3 17l5-5 3 3"/><path d="M14 14l7 7M21 14l-7 7"/>' },
+    { re: /\bocr\b/i, p: '<path d="M4 8V5a1 1 0 0 1 1-1h3M20 8V5a1 1 0 0 0-1-1h-3M4 16v3a1 1 0 0 0 1 1h3M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 9h8M8 12h8M8 15h5"/>' },
+    { re: /lsb|stegan/i, p: '<rect x="3" y="4" width="18" height="16" rx="2" stroke-dasharray="3 2"/><path d="M3 16l5-5 4 4 2-2 5 5"/><circle cx="9" cy="9" r="1.5"/>' },
+    { re: /qr|barcode/i, p: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/>' },
+    { re: /video|first frame/i, p: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>' },
+    { re: /\bpdf\b/i, p: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><circle cx="10" cy="14" r="1"/><path d="M13 14h4M9 18h7"/>' },
+    { re: /office|document inspector/i, p: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><circle cx="11" cy="14" r="3"/><path d="m13.5 16.5 2 2"/>' },
+    { re: /search the screenshot/i, p: '<path d="M3 8h3l1.5-2h6L15 8h3v5"/><circle cx="8" cy="12" r="3.5"/><circle cx="17" cy="17" r="3"/><path d="m19 19 2 2"/>' },
+    { re: /^screenshot archive/i, p: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>' },
+    { re: /favicon/i, p: '<rect x="3" y="4" width="11" height="9" rx="2"/><path d="M6 7h5M6 10h3"/><path d="M16 12l-1 8M20 12l-1 8M14 15h7M13.5 18h7"/>' },
+    { re: /perceptual/i, p: '<path d="M12 3a9 9 0 0 0-9 9v2M21 12a9 9 0 0 0-9-9"/><path d="M7 21v-3a5 5 0 0 1 10 0v3"/><path d="M12 8a4 4 0 0 1 4 4v2"/>' },
+    { re: /manual artefact|checklist/i, p: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m8 12 1.5 1.5L12 11M8 17h5"/>' },
+    { re: /ai image|image analysis/i, p: '<rect x="3" y="5" width="13" height="11" rx="2"/><path d="M3 14l4-4 3 3 2-2 4 4"/><path d="M18 4l.9 2.1L21 7l-2.1.9L18 10l-.9-2.1L15 7l2.1-.9z"/>' },
+    { re: /batch geolocation/i, p: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/><path d="M12 9l3 3-3 3"/>' },
+    { re: /batch analysis/i, p: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M3 9V4h5M21 9V4h-5M3 15v5h5M21 15v5h-5"/>' },
+    { re: /image verification|verification/i, p: '<rect x="3" y="4" width="13" height="11" rx="2"/><path d="M3 13l4-4 3 3 2-2 4 4"/><circle cx="17" cy="17" r="4"/><path d="m15.5 17 1 1 2-2"/>' },
+    { re: /image|photo|billede/i, p: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/>' },
+    { re: /hack map/i, p: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.8 2.8 2.8 13.2 0 16M12 4c-2.8 2.8-2.8 13.2 0 16"/><path d="M7 17h.01"/>' },
+    { re: /shared map/i, p: '<path d="M12 3l9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/>' },
+    { re: /overpass|\bosm\b/i, p: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>' },
+    { re: /route/i, p: '<circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h5a4 4 0 0 1 0 8H9a3 3 0 0 0 0 6h7"/>' },
+    { re: /distance/i, p: '<path d="M3 17L17 3l4 4L7 21z"/><path d="M8 12l2 2M11 9l2 2M14 6l2 2"/>' },
+    { re: /radius|proximity/i, p: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1"/>' },
+    { re: /coordinate/i, p: '<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2"/>' },
+    { re: /reverse dns|ptr/i, p: '<path d="M4 8h13a4 4 0 0 1 0 8H9"/><path d="m7 5-3 3 3 3M17 19l3-3-3-3"/>' },
+    { re: /cidr/i, p: '<path d="M9 4H5v4M15 4h4v4M9 20H5v-4M15 20h4v-4"/><path d="M9 12h6"/>' },
+    { re: /doh|dns-over/i, p: '<rect x="3" y="5" width="7" height="5" rx="1.5"/><rect x="14" y="14" width="7" height="5" rx="1.5"/><path d="M10 8h4a3 3 0 0 1 3 3v3M14 16h-4a3 3 0 0 1-3-3v-3"/>' },
+    { re: /\bdns\b/i, p: '<rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/><path d="M8 7h.01M8 17h.01"/>' },
+    { re: /rdap|whois/i, p: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h4"/>' },
+    { re: /\bioc\b|pivot/i, p: '<circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v4M12 11l-6 6M12 11l6 6"/>' },
+    { re: /\basn\b|bgp|routing/i, p: '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/>' },
+    { re: /ip intelligence|ip address/i, p: '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 2v3M14 2v3M10 19v3M14 19v3M2 10h3M2 14h3M19 10h3M19 14h3"/><rect x="10" y="10" width="4" height="4"/>' },
+    { re: /posture/i, p: '<rect x="3" y="6" width="14" height="10" rx="2"/><path d="m3 8 7 5 7-5"/><path d="m16 16 2 2 3-4"/>' },
+    { re: /domain checks/i, p: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/>' },
+    { re: /website changes|visualping/i, p: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' },
+    { re: /watchlist/i, p: '<path d="M6 3h12v18l-6-4-6 4z"/>' },
+    { re: /threat|reputation/i, p: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M12 8v5M12 16h.01"/>' },
+    { re: /url analyzer|\burl\b/i, p: '<path d="M9 15l6-6"/><path d="M10 6l1-1a4 4 0 0 1 6 6l-1 1"/><path d="M14 18l-1 1a4 4 0 0 1-6-6l1-1"/>' },
+    { re: /certificate transparency/i, p: '<rect x="5" y="3" width="14" height="11" rx="2"/><path d="M9 7h6M9 10h4"/><circle cx="12" cy="18" r="3"/><path d="M10 20l-1 2M14 20l1 2"/>' },
+    { re: /unix/i, p: '<path d="M7 4h10M7 20h10M8 4v3l4 3 4-3V4M8 20v-3l4-3 4 3v3"/>' },
+    { re: /timestamp/i, p: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/><path d="M5 5l2 2"/>' },
+    { re: /\bcve\b/i, p: '<rect x="7" y="7" width="10" height="10" rx="4"/><path d="M9 7V5M15 7V5M3 10h4M17 10h4M3 14h4M17 14h4M9 17v2M15 17v2"/>' },
+    { re: /http headers|headers and redirects/i, p: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>' },
+    { re: /package vulnerabilities|\bosv\b/i, p: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/><path d="M12 5v3"/>' },
+    { re: /email header/i, p: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/><path d="M7 16h4"/>' },
+    { re: /email scan|email/i, p: '<rect x="3" y="5" width="12" height="9" rx="2"/><path d="m3 7 6 4 6-4"/><circle cx="17" cy="16" r="3.5"/><path d="m19.5 18.5 2 2"/>' },
+    { re: /subdomain/i, p: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.8 2.8 2.8 13.2 0 16M12 4c-2.8 2.8-2.8 13.2 0 16"/><path d="M18 4l4 4M22 4h-4"/>' },
+    { re: /sanctions/i, p: '<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/><path d="m14 18 2 2 3-4"/>' },
+    { re: /ownership|gleif/i, p: '<rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="17" width="6" height="4" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M12 7v4M12 11H6v6M12 11h6v6"/>' },
+    { re: /bitcoin/i, p: '<circle cx="12" cy="12" r="9"/><path d="M9 7v10M9 9h4a2.5 2.5 0 0 1 0 5H9M11 7V5M13 7V5M11 17v2M13 17v2"/>' },
+    { re: /\blei\b|company|companies/i, p: '<path d="M4 21V6l8-3 8 3v15"/><path d="M9 21v-4h6v4"/><path d="M8 9h1M12 9h1M16 9h1M8 12h1M12 12h1M16 12h1"/>' },
+    { re: /advanced api|api & proxy|proxy setup/i, p: '<path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/>' },
+    { re: /openpgp|\bkey\b|\bapi\b|proxy|token/i, p: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>' },
+    { re: /social media|social/i, p: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c3 .2 5 2.2 5 5.5"/>' },
+    { re: /identity/i, p: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M5.8 16c.6-1.5 1.8-2.2 3.2-2.2s2.6.7 3.2 2.2M14.5 10h3.5M14.5 14h3.5"/>' },
+    { re: /auto-extract|extract entity/i, p: '<path d="M15 4V2M15 10V8M8 7H6M18 7h-2M9.5 4.5 11 6M19 13l1.5 1.5M4 20l10-10 2 2-10 10z"/>' },
+    { re: /add entity/i, p: '<circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-6 7-6 1.6 0 3 .4 4.2 1.2M17 14v6M14 17h6"/>' },
+    { re: /connect entities/i, p: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8 8l8 8"/>' },
+    { re: /text input|text output/i, p: '<path d="M4 7h12l-3-3M20 17H8l3 3"/>' },
+    { re: /encoder|decoder|jwt|codec/i, p: '<path d="M9 4c-3 0-3 3-3 4s0 2-2 2c2 0 2 1 2 2s0 4 3 4M15 4c3 0 3 3 3 4s0 2 2 2c-2 0-2 1-2 2s0 4-3 4"/>' },
+    { re: /deep osint|lab/i, p: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7 15h10"/>' },
+    { re: /regex|filter/i, p: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>' },
+    { re: /hash generator|hash/i, p: '<path d="M8 4L6 20M18 4l-2 16M4 9h16M3 15h16"/>' },
+    { re: /local osint|tools/i, p: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2-2z"/>' },
+    { re: /dataset/i, p: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>' },
+    { re: /global search/i, p: '<circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2.5 2.5 2.5 11.5 0 14M10 3c-2.5 2.5-2.5 11.5 0 14"/><path d="m15 15 5 5"/>' },
+    { re: /personal setup/i, p: '<circle cx="10" cy="7" r="3"/><path d="M4 20c0-3.3 2.7-5.5 6-5.5 1.8 0 3.4.6 4.5 1.7"/><circle cx="18" cy="17" r="2.5"/><path d="M18 12v2M18 20v2M13 17h2M21 17h2"/>' },
+    { re: /dashboard|statistics/i, p: '<path d="M5 20V11M12 20V4M19 20v-6"/>' },
+    { re: /tasks|report/i, p: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="m8 10 1.5 1.5L12 9M8 16h6"/>' },
+    { re: /import & comparison|comparison/i, p: '<path d="M4 8h10M11 5l3 3-3 3M20 16H10M13 13l-3 3 3 3"/>' },
+    { re: /search engine usage|usage/i, p: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>' },
+    { re: /top 5|top five/i, p: '<path d="m12 3 2.7 5.5 6 .9-4.4 4.3 1 6L12 17l-5.3 2.7 1-6L3.3 9.4l6-.9z"/>' },
+    { re: /recent searches/i, p: '<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/><path d="M10 7v3l2 1"/>' },
+    { re: /session history|history/i, p: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/>' },
+    { re: /timeline/i, p: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="10" cy="18" r="1.8"/>' },
+    { re: /merge/i, p: '<path d="M4 5h5l3 4M20 5h-5l-3 4M12 9v6M9 18l3 3 3-3"/>' },
+    { re: /evidence|bundle/i, p: '<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>' },
+    { re: /ai agent|agent|model/i, p: '<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M19 15l.9 2.3L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.7z"/>' },
+    { re: /category presets|presets/i, p: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>' },
+    { re: /target parameters|parameters/i, p: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>' },
+    { re: /advanced operators|operators/i, p: '<path d="m9 8-4 4 4 4M15 8l4 4-4 4"/>' },
+    { re: /anonymity|anonymous/i, p: '<path d="M3 3l18 18"/><path d="M10.6 10.6a3 3 0 0 0 4 4"/><path d="M9.4 5.2A10 10 0 0 1 12 5c5 0 9 4 9 7a11 11 0 0 1-2.2 3.3M6.6 6.6A11 11 0 0 0 3 12c0 3 4 7 9 7a10 10 0 0 0 4.2-.9"/>' },
+    { re: /geolocation & time/i, p: '<path d="M11 21s-6-5.4-6-9.5A6 6 0 0 1 17 9"/><circle cx="17" cy="17" r="4"/><path d="M17 15v2l1.5 1"/>' },
+    { re: /chronolocation|chrono/i, p: '<circle cx="12" cy="12" r="7"/><path d="M12 9v3l2 1"/><path d="M12 2v2M22 12h-2M12 22v-2M2 12h2M5 5l1.5 1.5M19 5l-1.5 1.5"/>' },
+    { re: /weather|daylight/i, p: '<circle cx="8" cy="8" r="3"/><path d="M8 2v2M2 8h2M4 4l1.5 1.5M12 4l-1.5 1.5M4 12l1.5-1.5"/><path d="M9 18a4 4 0 0 1 .8-7.9A5 5 0 0 1 19 13a3 3 0 0 1 0 5z"/>' },
+    { re: /file type|entropy/i, p: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h2M13 12h2M9 16h2M13 16h2"/>' },
     { re: /map|geo|location|kort/i, p: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>' },
-    { re: /image|img|photo|billede|ocr|redact/i, p: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/>' },
-    { re: /dns|domain|network|netv|http|url|ip|asn|whois|rdap/i, p: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.2 3.2 14.8 0 18M12 3c-3.2 3.2-3.2 14.8 0 18"/>' },
-    { re: /case|sag|timeline|bundle|arkiv|archive/i, p: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>' },
-    { re: /key|api|vault|nøgle|proxy|token/i, p: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>' },
-    { re: /hash|regex|text|encode|decode|timestamp|jwt/i, p: '<path d="M8 4L6 20M18 4l-2 16M4 9h16M3 15h16"/>' },
-    { re: /ai|agent|model/i, p: '<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M19 15l.9 2.3L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.7z"/>' },
-    { re: /dork|search|søg/i, p: '<circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/>' },
-    { re: /email|mail/i, p: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>' },
-    { re: /graph|node|relation|entity/i, p: '<circle cx="6" cy="6" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7.7 7.2l2.8 8.2M16.3 8.3l-2.8 7.1M8 6.5l8 .5"/>' }
+    { re: /dork|search|søg/i, p: '<circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/>' }
   ];
   var BLOCK_FALLBACK = '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>';
 
@@ -69,12 +150,31 @@
 
   function headingOf(c) {
     var h = c.querySelector(':scope > h3, :scope > h4, :scope > summary h3, :scope > summary h4');
-    var label = h ? (h.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    var label = '';
+    if (h) {
+      /* drop the little result-count badges so the icon label stays clean */
+      var clone = h.cloneNode(true);
+      Array.prototype.forEach.call(clone.querySelectorAll('.od-sum-count, .od-count, .od-pc-count'), function (n) { n.remove(); });
+      label = (clone.textContent || '').replace(/\s+/g, ' ').trim();
+    }
     if (!label) {
       var sum = c.querySelector(':scope > summary');
-      if (sum) label = (sum.textContent || '').replace(/\s+/g, ' ').trim();
+      if (sum) {
+        var key = sum.querySelector('[data-key], [data-soc-key]');
+        if (key) {
+          label = (key.textContent || '').replace(/\s+/g, ' ').trim();
+        } else {
+          /* summary without a title span: strip controls, icons and count badges */
+          var clean = sum.cloneNode(true);
+          Array.prototype.forEach.call(clean.querySelectorAll('button, svg, select, option, input, .od-sum-count, .od-count'), function (n) { n.remove(); });
+          Array.prototype.forEach.call(clean.querySelectorAll('span'), function (n) {
+            if (/^\s*\d+\s*$/.test(n.textContent || '')) n.remove();
+          });
+          label = (clean.textContent || '').replace(/\s+/g, ' ').trim();
+        }
+      }
     }
-    return label;
+    return label.length > 80 ? label.slice(0, 80).replace(/\s+\S*$/, '') + '\u2026' : label;
   }
   /* Every leaf block in a tab section: cards with a heading are blocks,
      heading-less container cards are descended into so no block is lost. */

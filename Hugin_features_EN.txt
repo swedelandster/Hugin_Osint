@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.643)
+HUGIN:OSINT - Complete feature list (v9.649)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -123,8 +123,9 @@ HUGIN:OSINT - Complete feature list (v9.643)
 
 18. Desktop Mode (optional, Windows 7 style)
 - Top-bar button opens a Win7-inspired desktop with a bottom dock holding every tab
-- Dock icons open Win7-style windows listing the tab's blocks as icons; a block
-  opens the real, fully working module inside its own window and is restored on close
+- Dock icons open Win7-style windows listing the tab's blocks as icons; each block
+  gets its own content-specific symbol (camera, fingerprint, flask, database, etc.)
+  and a block opens the real, fully working module inside its own window and is restored on close
   (windows can be dragged, resized from every edge/corner, maximized, minimized and closed,
   with Aero-style glass at about 30% transparency)
 - Internal navigation stays in the shell: any tab switch while the desktop is open

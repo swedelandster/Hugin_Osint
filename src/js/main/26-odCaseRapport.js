@@ -374,9 +374,9 @@
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
 
-        {"v":"9.648","date":"2026-12-12","t":"Win7 windows can now be resized from every edge and corner, and they use Aero-style glass with about 30% transparency while the text stays fully opaque."},
-    {"v":"9.647","date":"2026-12-11","t":"Every Win7 window is now resizable from the bottom-right corner, with a minimum size so the content stays usable and a maximum clamped to the screen."},
-    {"v":"9.646","date":"2026-12-11","t":"Desktop shell fixes: app panels and the command palette now open above the shell instead of behind it, and every block is listed – including blocks inside heading-less container cards."}
+        {"v":"9.649","date":"2026-12-12","t":"Desktop shell icons now show what each block actually does: 88 blocks get 88 distinct symbols (camera for screenshot archive, fingerprint for hashes, flask for the OSINT lab, database for dataset search, and so on). Labels lose their count badges."},
+    {"v":"9.648","date":"2026-12-12","t":"Win7 windows can now be resized from every edge and corner, and they use Aero-style glass with about 30% transparency while the text stays fully opaque."},
+    {"v":"9.647","date":"2026-12-11","t":"Every Win7 window is now resizable from the bottom-right corner, with a minimum size so the content stays usable and a maximum clamped to the screen."}
   
   ]
 };
