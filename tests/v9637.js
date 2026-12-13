@@ -1,7 +1,8 @@
 /* v9.639: optional Windows 7 style dock launches the existing tabs.
    v9.657 adds Win7 dialogs; v9.659 adds Aero Snap, window switcher,
    notification centre and desktop widgets; v9.660 re-skins module content
-   as native Win7 applications. */
+   as native Win7 applications; v9.661 turns the dock into a taskbar with a
+   Start menu, app search, running-window buttons and a clock/calendar. */
 'use strict';
 const path = require('path');
 const FILE = path.join(__dirname, '..', 'Hugin.html');
@@ -396,10 +397,55 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     if (showW) showW.click();
     await sleep(200);
     out.widgetsBack = !widgets.hidden;
+
+    /* v9.661: Start menu with live search, taskbar buttons and clock/calendar flyout */
+    const startBtn = document.getElementById('od-desk-start-btn');
+    const startMenu = document.getElementById('od-desk-start');
+    const startSearch = document.getElementById('od-desk-start-search');
+    startBtn.click();
+    await sleep(220);
+    out.startOpen = !startMenu.hidden && startBtn.getAttribute('aria-expanded') === 'true' &&
+      document.querySelectorAll('#od-desk-start-apps [data-start-tab]').length >= 10;
+    startSearch.value = 'pdf';
+    startSearch.dispatchEvent(new Event('input', { bubbles: true }));
+    await sleep(220);
+    const startRes = [...document.querySelectorAll('#od-desk-start-results [data-start-res]')];
+    out.startSearch = startRes.length >= 1 && /pdf/i.test(startMenu.textContent) &&
+      document.getElementById('od-desk-start-apps-wrap').hidden;
+    if (startRes.length) startRes[0].click();
+    await sleep(520);
+    out.startSearchOpens = !!document.querySelector('#od-desktop .od-desk-win-block');
+
+    const taskBtn = () => document.querySelector('#od-desk-tasksbar .od-desk-task');
+    out.taskbar = !!taskBtn();
+    if (taskBtn()) { taskBtn().click(); await sleep(240); }
+    out.taskbarMin = !!document.querySelector('#od-desktop .od-desk-win-block[hidden]');
+    if (taskBtn()) { taskBtn().click(); await sleep(240); }
+    out.taskbarRestore = !!document.querySelector('#od-desktop .od-desk-win-block:not([hidden])');
+
+    document.getElementById('od-desk-clock').click();
+    await sleep(240);
+    const cal = document.getElementById('od-desk-cal');
+    out.calendar = !cal.hidden && cal.querySelectorAll('[data-cal-day]').length === 42 &&
+      /\d{1,2}:\d{2}/.test(cal.textContent);
+    const calBefore = cal.querySelector('.od-desk-cal-head strong').textContent;
+    cal.querySelector('[data-cal-next]').click();
+    await sleep(180);
+    out.calendarNav = cal.querySelector('.od-desk-cal-head strong').textContent !== calBefore;
+    document.getElementById('od-desk-clock').click();
+    await sleep(160);
+    out.calendarClosed = cal.hidden;
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', ctrlKey: true, bubbles: true }));
+    await sleep(220);
+    out.startKeys = !startMenu.hidden;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await sleep(160);
+    out.startKeysClosed = startMenu.hidden;
     return out;
   });
   await browser.close();
-  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && !r.hasStart && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockRestored && r.dockReordered && r.snapShown && r.dockTop && r.dockLeft && r.geoWindow && r.stillOpen &&
+  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && r.hasStart && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockRestored && r.dockReordered && r.snapShown && r.dockTop && r.dockLeft && r.geoWindow && r.stillOpen &&
     r.dlgAlert && r.dlgAlertClosed && r.dlgConfirm && r.dlgConfirmOk && r.dlgPrompt && r.dlgPromptValue &&
     r.dlgModule && r.dlgCaseCreated && r.dlgClosedAfter &&
     r.widgetsShown && r.widgetClock && r.widgetWins && r.widgetCases &&
@@ -407,7 +453,11 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     r.switcherOpen && r.switcherPicked && r.switcherKeys && r.switcherKeyPick &&
     r.notifBadge && r.notifPanel && r.notifCleared && r.notifClosed &&
     r.widgetMenu && r.widgetsHidden && r.widgetsBack &&
+    r.startOpen && r.startSearch && r.startSearchOpens &&
+    r.taskbar && r.taskbarMin && r.taskbarRestore &&
+    r.calendar && r.calendarNav && r.calendarClosed &&
+    r.startKeys && r.startKeysClosed &&
     r.skinLight && r.skinSegoe && r.skinButton && r.skinScheme && r.skinSummary && !errs.length;
   if (!ok) { console.error('fail  desktop mode: ' + JSON.stringify({ r, errs })); process.exit(1); }
-  console.log('ok    desktop dock launches tabs (no start menu)');
+  console.log('ok    desktop shell: dock, Start menu, taskbar, calendar and windows');
 })().catch((e) => { console.error(e); process.exit(1); });

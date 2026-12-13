@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.661","date":"2026-12-13","t":"The desktop dock is now a real taskbar: a Start orb with a Start menu (Ctrl+Esc), live search across every app and function, buttons for running and minimized windows, a Show desktop strip, and a clock in the tray that opens a Win7 calendar. Everything is keyboard accessible."},
     {"v":"9.660","date":"2026-12-13","t":"The desktop is now a complete OS skin, not a frame around the dark Hugin theme: everything inside a Win7 window is restyled as a native Windows 7 application with light Aero surfaces, Segoe UI, glass-blue card headers, classic 3px buttons, white inputs with blue focus rings, and light tables, scrollbars and log panels. The dock, window frames and dialogs keep their glass look."},
     {"v":"9.659","date":"2026-12-13","t":"Desktop mode now feels like an OS: Aero Snap (drag a window to the left/right edge for a split screen, to the top to maximize, double-click the title bar to restore), a window switcher on Alt+` or the task button, a notification centre that keeps every toast with an unread badge, and translucent desktop widgets for time, cases and open windows."},
     {"v":"9.658","date":"2026-12-13","t":"Documentation: the README and the in-app feature list now describe the optional Windows 7-style desktop mode, its dock, shortcuts, categories and Win7 dialogs."},

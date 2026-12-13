@@ -1463,3 +1463,404 @@ body.od-desktop-open :is(.od-cc-panel, .od-cs-pop) :is(input, button, .od-cc-que
 }
 body.od-desktop-open .od-cc-panel .od-cc-row:hover,
 body.od-desktop-open .od-cs-pop .od-cs-item:hover { background: #eaf5ff !important; }
+
+/* ==========================================================================
+   v9.661 - taskbar: Start menu with search, task buttons and clock/calendar
+   The dock becomes a real Win7 taskbar. Shell chrome stays dark Aero glass;
+   the module skin (v9.660) is untouched.
+   ========================================================================== */
+.od-desk-dock { gap: 4px; }
+
+/* Start orb */
+.od-desk-start {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(190, 230, 255, .75);
+  background: radial-gradient(circle at 32% 26%, #d8f8ff 0 10%, #4cc6ee 34%, #0d63a8 70%, #062a4f 100%);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .8), 0 0 16px rgba(56, 189, 248, .35);
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+.od-desk-start:hover,
+.od-desk-start:focus-visible {
+  outline: 0;
+  transform: scale(1.06);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 28px rgba(103, 232, 249, .75);
+}
+.od-desk-start.on {
+  box-shadow: 0 2px 14px rgba(0, 0, 0, .6), inset 0 0 10px rgba(255, 255, 255, .6), 0 0 30px rgba(103, 232, 249, .8);
+}
+.od-desk-start svg { width: 23px; height: 23px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .55)); }
+
+/* running-window buttons */
+.od-desk-tasks {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: min(34vw, 420px);
+  padding: 0 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.od-desk-tasks[hidden] { display: none !important; }
+.od-desk-task {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  max-width: 190px;
+  padding: 3px 9px 3px 5px;
+  border-radius: 4px;
+  border: 1px solid rgba(150, 205, 255, .35);
+  background: linear-gradient(180deg, rgba(90, 150, 220, .3), rgba(18, 50, 92, .42));
+  color: #eaf4ff;
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+.od-desk-task:hover {
+  background: linear-gradient(180deg, rgba(120, 185, 250, .45), rgba(30, 75, 135, .55));
+  border-color: rgba(190, 230, 255, .6);
+}
+.od-desk-task.on {
+  background: linear-gradient(180deg, rgba(140, 205, 255, .55), rgba(35, 90, 155, .65));
+  border-color: rgba(200, 235, 255, .8);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25), 0 0 12px rgba(56, 189, 248, .3);
+}
+.od-desk-task.min { opacity: .68; }
+.od-desk-task-ic {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, .45);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #fff), color-mix(in srgb, var(--c) 72%, #000));
+}
+.od-desk-task-ic svg { width: 15px; height: 15px; color: #fff; }
+.od-desk-task-label { max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Show desktop */
+.od-desk-showdesk {
+  flex: none;
+  width: 9px;
+  align-self: stretch;
+  margin: 4px 3px;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid rgba(160, 215, 255, .35);
+  background: 0 0;
+  cursor: pointer;
+}
+.od-desk-showdesk:hover,
+.od-desk-showdesk:focus-visible {
+  outline: 0;
+  background: rgba(140, 205, 255, .3);
+  border-left-color: rgba(200, 235, 255, .85);
+}
+
+/* Clock (tray) */
+.od-desk-clock {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1px;
+  min-width: 80px;
+  height: 40px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: 0 0;
+  font: inherit;
+  line-height: 1.15;
+  color: rgba(235, 245, 255, .92);
+  text-align: right;
+  white-space: nowrap;
+  cursor: pointer;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .8);
+}
+.od-desk-clock:hover,
+.od-desk-clock:focus-visible,
+.od-desk-clock.on {
+  outline: 0;
+  background: rgba(120, 190, 255, .16);
+  border-color: rgba(160, 215, 255, .4);
+}
+.od-desk-clock-time { font-size: 11.5px; font-weight: 600; }
+.od-desk-clock-date { font-size: 10px; opacity: .8; }
+
+/* Vertical taskbar (dock snapped left/right) */
+.od-desk-dock.vertical .od-desk-start { width: 40px; height: 40px; }
+.od-desk-dock.vertical .od-desk-tasks {
+  flex-direction: column;
+  max-width: none;
+  max-height: 260px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.od-desk-dock.vertical .od-desk-task-label,
+.od-desk-dock.vertical .od-desk-clock-date { display: none; }
+.od-desk-dock.vertical .od-desk-task { width: 40px; height: 40px; padding: 3px; justify-content: center; }
+.od-desk-dock.vertical .od-desk-showdesk { display: none; }
+.od-desk-dock.vertical .od-desk-clock {
+  min-width: 0;
+  width: 42px;
+  padding: 0;
+  align-items: center;
+  text-align: center;
+}
+
+/* Start menu */
+.od-desk-start-menu {
+  position: absolute;
+  z-index: 130;
+  width: min(452px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid rgba(170, 222, 255, .65);
+  background: linear-gradient(180deg, rgba(14, 40, 74, .985), rgba(5, 17, 34, .985));
+  box-shadow: 0 26px 70px rgba(0, 0, 0, .72), inset 0 0 0 1px rgba(255, 255, 255, .12);
+  color: #eaf4ff;
+}
+.od-desk-start-menu[hidden] { display: none !important; }
+.od-desk-start-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  border-bottom: 1px solid rgba(160, 215, 255, .35);
+  background: linear-gradient(180deg, rgba(96, 158, 228, .5), rgba(28, 68, 122, .55));
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.od-desk-start-ver { font-size: 10.5px; font-weight: 400; opacity: .78; }
+.od-desk-start-body { display: grid; grid-template-columns: minmax(0, 1fr) 176px; min-height: 0; }
+.od-desk-start-main { display: flex; flex-direction: column; min-width: 0; padding: 8px 8px 10px; }
+.od-desk-start-block { min-height: 0; display: flex; flex-direction: column; }
+.od-desk-start-block[hidden] { display: none !important; }
+.od-desk-start-h {
+  margin: 4px 6px 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: rgba(190, 225, 255, .7);
+}
+.od-desk-start-list {
+  flex: 1;
+  min-height: 0;
+  max-height: min(47vh, 368px);
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.od-desk-start-app {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 7px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: 0 0;
+  color: #eaf4ff;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.od-desk-start-app:hover,
+.od-desk-start-app.on,
+.od-desk-start-app:focus-visible {
+  outline: 0;
+  background: rgba(120, 190, 255, .2);
+  border-color: rgba(160, 215, 255, .45);
+}
+.od-desk-start-app.running .od-desk-start-name { font-weight: 600; }
+.od-desk-start-ic {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, .4);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #fff), color-mix(in srgb, var(--c) 72%, #000));
+}
+.od-desk-start-ic svg { width: 14px; height: 14px; color: #fff; }
+.od-desk-start-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od-desk-start-name mark { padding: 0 1px; border-radius: 2px; background: rgba(103, 232, 249, .35); color: #eaf4ff; }
+.od-desk-start-meta { flex: none; font-size: 10px; color: rgba(185, 220, 250, .65); }
+.od-desk-start-run { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #7dd3fc; box-shadow: 0 0 6px #7dd3fc; }
+.od-desk-start-empty { margin: 10px 8px; font-size: 11.5px; color: rgba(200, 225, 250, .65); }
+.od-desk-start-search {
+  margin-top: 8px;
+  padding: 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(160, 215, 255, .4);
+  background: rgba(8, 24, 46, .8);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, .5);
+}
+.od-desk-start-search input {
+  width: 100%;
+  border: 0;
+  background: 0 0;
+  color: #eaf4ff;
+  font: inherit;
+  font-size: 12px;
+  outline: 0;
+}
+.od-desk-start-search input::placeholder { color: rgba(185, 215, 245, .55); }
+.od-desk-start-search input::-webkit-search-cancel-button { filter: invert(1); opacity: .6; }
+.od-desk-start-side {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 6px;
+  border-left: 1px solid rgba(160, 215, 255, .25);
+  background: rgba(10, 30, 56, .45);
+}
+.od-desk-start-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: 0 0;
+  color: #eaf4ff;
+  font: inherit;
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.od-desk-start-link:hover,
+.od-desk-start-link:focus-visible {
+  outline: 0;
+  background: rgba(120, 190, 255, .2);
+  border-color: rgba(160, 215, 255, .4);
+}
+.od-desk-start-link.exit { margin-top: auto; color: #ffd9d9; }
+.od-desk-start-link.exit:hover { background: rgba(248, 113, 113, .22); border-color: rgba(248, 113, 113, .5); }
+.od-desk-start-sep { height: 1px; margin: 6px 4px; background: rgba(160, 215, 255, .22); }
+
+/* Calendar flyout */
+.od-desk-cal {
+  position: absolute;
+  z-index: 130;
+  width: 272px;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid rgba(170, 222, 255, .65);
+  background: linear-gradient(180deg, rgba(14, 40, 74, .985), rgba(5, 17, 34, .985));
+  box-shadow: 0 26px 70px rgba(0, 0, 0, .72), inset 0 0 0 1px rgba(255, 255, 255, .12);
+  color: #eaf4ff;
+}
+.od-desk-cal[hidden] { display: none !important; }
+.od-desk-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(160, 215, 255, .35);
+  background: linear-gradient(180deg, rgba(96, 158, 228, .5), rgba(28, 68, 122, .55));
+  font-size: 12.5px;
+}
+.od-desk-cal-nav { display: flex; gap: 4px; }
+.od-desk-cal-nav button {
+  width: 24px;
+  height: 20px;
+  border-radius: 3px;
+  border: 1px solid rgba(160, 215, 255, .4);
+  background: rgba(20, 60, 110, .55);
+  color: #eaf4ff;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+.od-desk-cal-nav button:hover { background: rgba(90, 150, 220, .6); }
+.od-desk-cal-now { display: flex; flex-direction: column; gap: 1px; padding: 8px 12px 6px; }
+.od-desk-cal-time { font-size: 22px; font-weight: 600; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.od-desk-cal-date { font-size: 11px; color: rgba(190, 225, 255, .75); }
+.od-desk-cal-week,
+.od-desk-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.od-desk-cal-week { padding: 0 8px; }
+.od-desk-cal-week span { padding: 4px 0; text-align: center; font-size: 10px; color: rgba(185, 220, 250, .65); }
+.od-desk-cal-grid { gap: 1px; padding: 0 8px 8px; }
+.od-desk-cal-day {
+  height: 28px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  background: 0 0;
+  color: #eaf4ff;
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.od-desk-cal-day:hover { background: rgba(120, 190, 255, .22); border-color: rgba(160, 215, 255, .45); }
+.od-desk-cal-day:focus-visible { outline: 2px solid #67e8f9; outline-offset: -1px; }
+.od-desk-cal-day.other { color: rgba(185, 215, 245, .4); }
+.od-desk-cal-day.today { border-color: #67e8f9; background: rgba(56, 189, 248, .25); font-weight: 700; }
+.od-desk-cal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-top: 1px solid rgba(160, 215, 255, .25);
+  font-size: 10px;
+  color: rgba(185, 220, 250, .6);
+}
+.od-desk-cal-foot button {
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(160, 215, 255, .4);
+  background: rgba(20, 60, 110, .55);
+  color: #eaf4ff;
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.od-desk-cal-foot button:hover { background: rgba(90, 150, 220, .6); }
+
+/* focused app and minimized state on dock icons */
+.od-desk-icon.on {
+  background: rgba(140, 205, 255, .3);
+  border-color: rgba(200, 235, 255, .8);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25);
+}
+.od-desk-icon.min .od-desk-glyph { opacity: .62; }
+.od-desk-icon.open::before { background: #7dd3fc; }
+.od-desk-icon.min::before { background: rgba(125, 211, 252, .45); box-shadow: none; }
+
+@media (max-width: 700px) {
+  .od-desk-task-label { display: none; }
+  .od-desk-task { max-width: none; padding: 3px; }
+  .od-desk-clock { min-width: 0; padding: 0 5px; }
+  .od-desk-clock-date { display: none; }
+  .od-desk-start-menu { width: calc(100vw - 20px); }
+  .od-desk-start-body { grid-template-columns: minmax(0, 1fr); }
+  .od-desk-start-side { flex-direction: row; flex-wrap: wrap; border-left: 0; border-top: 1px solid rgba(160, 215, 255, .25); }
+  .od-desk-start-link { width: auto; }
+  .od-desk-start-link.exit { margin-top: 0; margin-left: auto; }
+}
