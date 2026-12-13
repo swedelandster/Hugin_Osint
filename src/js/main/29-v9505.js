@@ -90,7 +90,7 @@
             }
             window.odAppLockRenderCfg = renderLockCfg;
 
-            function toast(msg, type) { if (window.odToast) odToast(msg, type || 'info'); else window.alert(msg); }
+            function toast(msg, type) { if (window.odToast) odToast(msg, type || 'info'); else if (window.odSay) window.odSay(msg); else window.alert(msg); }
             function vault() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
             window.odAppLockIsLocked = function () { return !!vault(); };
             window.odAppLockLockWithPassword = async function (pw) {
@@ -178,10 +178,10 @@
             window.odAppLockRun = async function () {
                 var t = d();
                 if (vault()) { showLock(); return; }
-                if (!window.confirm(t.warn)) return;
-                var p1 = window.prompt(t.pw1); if (!p1) return;
+                if (!(window.odAsk ? await window.odAsk(t.warn, { danger: true, title: 'Lock the app' }) : window.confirm(t.warn))) return;
+                var p1 = window.odAskPrompt ? await window.odAskPrompt(t.pw1, '', { password: true, title: 'Choose app-lock password' }) : window.prompt(t.pw1); if (!p1) return;
                 if (p1.length < 8) { toast(t.short, 'err'); return; }
-                var p2 = window.prompt(t.pw2); if (p1 !== p2) { toast(t.mismatch, 'err'); return; }
+                var p2 = window.odAskPrompt ? await window.odAskPrompt(t.pw2, '', { password: true, title: 'Repeat password' }) : window.prompt(t.pw2); if (p1 !== p2) { toast(t.mismatch, 'err'); return; }
                 try {
                     var n = await window.odAppLockLockWithPassword(p1);
                     setSessionPass('');

@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.657","date":"2026-12-13","t":"Modules that call a native browser alert, confirm or prompt now get a Win7-styled dialog inside the desktop instead: OK/Cancel with a red danger variant, password fields, Enter to accept and Esc to cancel, so the OS look is never broken by grey browser boxes."},
     {"v":"9.656","date":"2026-12-13","t":"Dock customisation: drag dock icons to reorder them, right-click to remove an app and use + to add it back, and drag the whole dock to any screen edge (bottom, top, left or right) where it snaps in place and is remembered."},
         {"v":"9.655","date":"2026-12-13","t":"Right-click the desktop to create a category (folder). Drag shortcuts or function icons into it to group them; categories are saved locally, can be renamed, dragged and sent to the Recycle Bin, which returns their shortcuts to the desktop."},
         {"v":"9.654","date":"2026-12-13","t":"Desktop shortcuts now open their function with a single click instead of a double-click; dragging still moves them and the Recycle Bin still removes them."},

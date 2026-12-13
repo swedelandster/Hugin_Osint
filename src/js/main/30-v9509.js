@@ -19,8 +19,9 @@
                 });
                 var btn = document.getElementById('od-bak-restore');
                 var file = document.getElementById('od-bak-file');
-                if (btn && file) btn.addEventListener('click', function () {
-                    if (!window.confirm(d.warn)) return;
+                if (btn && file) btn.addEventListener('click', async function () {
+                    var odOk = window.odAsk ? await window.odAsk(d.warn, { danger: true, title: 'Restore backup' }) : window.confirm(d.warn);
+                    if (!odOk) return;
                     file.click();
                 });
                 if (file) file.addEventListener('change', function () {
@@ -545,12 +546,12 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
     if (cs.length < 2) { box.innerHTML = '<div class="od-ge-empty">' + esc(t('noCases')) + '</div>'; return; }
     var active = activeId();
     box.innerHTML = '<div class="od-ct-row"><label>' + esc(t('source')) + ' <select id="od-merge-src">' + cs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id !== active ? ' selected' : '') + '>' + esc(c.title || c.id) + '</option>'; }).join('') + '</select></label><label>' + esc(t('target')) + ' <select id="od-merge-dst">' + cs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === active ? ' selected' : '') + '>' + esc(c.title || c.id) + '</option>'; }).join('') + '</select></label><button type="button" class="btn btn-primary btn-sm" id="od-merge-go">' + esc(t('mergeBtn')) + '</button></div><p class="od-ct-note od-ct-warn">' + esc(t('mergeWarn')) + '</p>';
-    var go = document.getElementById('od-merge-go'); if (go) go.addEventListener('click', function () {
+    var go = document.getElementById('od-merge-go'); if (go) go.addEventListener('click', async function () {
       var srcId = document.getElementById('od-merge-src').value, dstId = document.getElementById('od-merge-dst').value;
       if (!srcId || !dstId || srcId === dstId) return;
       var src = cs.find(function (c) { return c.id === srcId; }), dst = cs.find(function (c) { return c.id === dstId; });
       if (!src || !dst) return;
-      if (!window.confirm(t('mergeWarn'))) return;
+      if (!(window.odAsk ? await window.odAsk(t('mergeWarn'), { danger: true, title: 'Merge cases' }) : window.confirm(t('mergeWarn')))) return;
       function dedupe(a, b, key) { var seen = {}; return (a || []).concat(b || []).filter(function (x) { var k = key(x); if (seen[k]) return false; seen[k] = 1; return true; }); }
       dst.findings = dedupe(dst.findings, src.findings, function (x) { return (x.title || '') + '|' + (x.value || '') + '|' + (x.url || ''); });
       dst.notes = dedupe(dst.notes, src.notes, function (x) { return x.text || ''; });
@@ -867,10 +868,11 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
     });
   }
   if (typeof window.huginDesktop.onOpenBackup !== 'function') return;
-  window.huginDesktop.onOpenBackup(function (text) {
+  window.huginDesktop.onOpenBackup(async function (text) {
     try {
       if (typeof window.odFullRestore !== 'function') return;
-      if (!window.confirm('Restore the opened Hugin backup? Current data will be overwritten.')) return;
+      var odRestoreMsg = 'Restore the opened Hugin backup? Current data will be overwritten.';
+      if (!(window.odAsk ? await window.odAsk(odRestoreMsg, { danger: true, title: 'Restore backup' }) : window.confirm(odRestoreMsg))) return;
       var file = new File([text], 'desktop-open.hugin', { type: 'application/json' });
       window.odFullRestore({ files: [file] });
     } catch (e) { }

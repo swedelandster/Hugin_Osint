@@ -116,7 +116,7 @@
     drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
     drop.addEventListener('drop', function (e) { e.preventDefault(); drop.classList.remove('over'); [].forEach.call((e.dataTransfer && e.dataTransfer.files) || [], function (f) { addBlob(f, '', ''); }); });
     document.getElementById('od-shot-export').addEventListener('click', exportManifest);
-    document.getElementById('od-shot-clear').addEventListener('click', function () { if (!confirm('Delete all archived screenshots?')) return; openDb().then(function () { return new Promise(function (res) { var r = tx('readwrite').clear(); r.onsuccess = r.onerror = function () { res(); }; }); }).then(function () { shots = []; render(); }); });
+    document.getElementById('od-shot-clear').addEventListener('click', async function () { if (!(window.odAsk ? await window.odAsk('Delete all archived screenshots?', { danger: true, title: 'Clear screenshot archive' }) : confirm('Delete all archived screenshots?'))) return; openDb().then(function () { return new Promise(function (res) { var r = tx('readwrite').clear(); r.onsuccess = r.onerror = function () { res(); }; }); }).then(function () { shots = []; render(); }); });
     d.addEventListener('click', function (e) {
       var t = e.target;
       if (t.dataset.shotView) view(t.dataset.shotView);

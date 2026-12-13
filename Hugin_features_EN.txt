@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.656)
+HUGIN:OSINT - Complete feature list (v9.657)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -145,6 +145,9 @@ HUGIN:OSINT - Complete feature list (v9.656)
   from the dock, and use + to bring a hidden app back; the order is stored locally
 - The dock itself can be dragged to any screen edge (bottom, top, left, right);
   it snaps to the nearest edge, turns vertical on the sides and remembers its place
+- Native browser alert / confirm / prompt calls made by modules are replaced by
+  Win7-styled dialogs while the desktop is open (OK/Cancel, red danger variant,
+  password fields, Enter to accept, Esc to cancel); the grey browser boxes never appear
 - App tooltips on every dock icon (description + Alt shortcut)
 - Floating translucent dock (iOS / GNOME style) with colour-coded symbols per tab,
   active tab highlighted, clock and exit button in the top-right corner

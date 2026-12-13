@@ -250,10 +250,60 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     await sleep(400);
     out.geoWindow = !!document.getElementById('od-win-geo-tab');
     out.stillOpen = !document.getElementById('od-desktop').hidden;
+
+    /* v9.657: app-level alerts/confirms/prompts use Win7 dialogs instead of native browser boxes */
+    const dlg = () => document.getElementById('od-desk-dialog');
+    window.odSay('Dialog smoke test');
+    await sleep(180);
+    out.dlgAlert = !!dlg() && !dlg().hidden && /Dialog smoke test/.test(dlg().textContent) &&
+      !dlg().querySelector('[data-dlg-cancel]');
+    dlg().querySelector('[data-dlg-ok]').click();
+    await sleep(180);
+    out.dlgAlertClosed = dlg().hidden;
+
+    let confirmResult = 'pending';
+    window.odAsk('Delete this case?', { danger: true, title: 'Delete case' }).then((v) => { confirmResult = v; });
+    await sleep(180);
+    out.dlgConfirm = !!dlg() && !dlg().hidden && !!dlg().querySelector('[data-dlg-ok].danger');
+    dlg().querySelector('[data-dlg-ok]').click();
+    await sleep(200);
+    out.dlgConfirmOk = confirmResult === true;
+
+    let promptResult = 'pending';
+    window.odAskPrompt('Password:', '', { password: true, title: 'Unlock' }).then((v) => { promptResult = v; });
+    await sleep(180);
+    const pin = dlg() && dlg().querySelector('.od-desk-dialog-input');
+    out.dlgPrompt = !!pin && pin.type === 'password';
+    if (pin) {
+      pin.value = 'secret';
+      pin.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    }
+    await sleep(200);
+    out.dlgPromptValue = promptResult === 'secret';
+
+    window.odCaseOpretDialog();
+    await sleep(240);
+    out.dlgModule = !!dlg() && !dlg().hidden && /Setup name|Sag-navn|Case name/.test(dlg().textContent);
+    const nameInput = dlg() && dlg().querySelector('.od-desk-dialog-input');
+    if (nameInput) {
+      nameInput.value = 'OS Dialog Case';
+      nameInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    }
+    await sleep(240);
+    const targetInput = dlg() && dlg().querySelector('.od-desk-dialog-input');
+    if (targetInput) targetInput.value = 'example.com';
+    if (dlg() && !dlg().hidden) dlg().querySelector('[data-dlg-ok]').click();
+    await sleep(320);
+    let createdCases = [];
+    try { createdCases = JSON.parse(localStorage.getItem('od-cases')) || []; } catch (e) {}
+    out.dlgCaseCreated = createdCases.some((c) => c.navn === 'OS Dialog Case');
+    out.dlgClosedAfter = dlg().hidden;
     return out;
   });
   await browser.close();
-  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && !r.hasStart && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockRestored && r.dockReordered && r.snapShown && r.dockTop && r.dockLeft && r.geoWindow && r.stillOpen && !errs.length;
+  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && !r.hasStart && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockRestored && r.dockReordered && r.snapShown && r.dockTop && r.dockLeft && r.geoWindow && r.stillOpen &&
+    r.dlgAlert && r.dlgAlertClosed && r.dlgConfirm && r.dlgConfirmOk && r.dlgPrompt && r.dlgPromptValue &&
+    r.dlgModule && r.dlgCaseCreated && r.dlgClosedAfter && !errs.length;
   if (!ok) { console.error('fail  desktop mode: ' + JSON.stringify({ r, errs })); process.exit(1); }
   console.log('ok    desktop dock launches tabs (no start menu)');
 })().catch((e) => { console.error(e); process.exit(1); });

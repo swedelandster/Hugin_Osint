@@ -127,10 +127,12 @@
         }
 
         /* Logo-klik = fuld nulstilling: formular, historik, motorvalg, kategori-filter, kort og API-boks */
-        function resetAllParameters() {
+        async function resetAllParameters() {
             const currentLang = document.getElementById('languageSelect') ? document.getElementById('languageSelect').value : 'da';
             const dict = translations[currentLang] || translations['en'];
-            if (!confirm(dict['logo-reset-confirm'] || 'Nulstil alt? Alle felter, motorvalg og filtre ryddes.')) return;
+            const odResetMsg = dict['logo-reset-confirm'] || 'Nulstil alt? Alle felter, motorvalg og filtre ryddes.';
+            const odResetOk = window.odAsk ? await window.odAsk(odResetMsg, { danger: true, title: 'Reset everything' }) : confirm(odResetMsg);
+            if (!odResetOk) return;
             resetForm();
             if (typeof clearHistory === 'function') clearHistory();
             clearEngineSelection();

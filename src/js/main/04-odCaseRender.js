@@ -93,12 +93,14 @@
                 felt.addEventListener(hnd, function () { odCaseCntOpdater(); });
             });
         });
-        function odCaseOpretDialog() {
+        async function odCaseOpretDialog() {
             var nEl = document.getElementById('od-case-name');
             var tEl = document.getElementById('od-case-target');
-            var navn = window.prompt(odCaseI18N('case-prompt-name', 'Sag-navn (indtastes i browserens dialogboks):'), (nEl && nEl.value) || '');
+            var odNavnMsg = odCaseI18N('case-prompt-name', 'Case name:');
+            var navn = window.odAskPrompt ? await window.odAskPrompt(odNavnMsg, (nEl && nEl.value) || '', { title: 'New case' }) : window.prompt(odNavnMsg, (nEl && nEl.value) || '');
             if (navn === null) return;
-            var maal = window.prompt(odCaseI18N('case-prompt-target', 'Mål - domæne/person/brugernavn (kan være tom):'), (tEl && tEl.value) || '');
+            var odMaalMsg = odCaseI18N('case-prompt-target', 'Target – domain/person/username (optional):');
+            var maal = window.odAskPrompt ? await window.odAskPrompt(odMaalMsg, (tEl && tEl.value) || '', { title: 'New case' }) : window.prompt(odMaalMsg, (tEl && tEl.value) || '');
             if (maal === null) return;
             if (nEl) { nEl.value = String(navn); }
             if (tEl) { tEl.value = String(maal); }

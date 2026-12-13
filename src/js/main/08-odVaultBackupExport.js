@@ -16,8 +16,13 @@
             try {
                 var doc = JSON.parse(await f.text());
                 if (!doc || doc.type !== 'hugin-vault-backup' || !doc.vault || !doc.vault.salt || !doc.vault.iv || !doc.vault.payload) throw new Error('format');
-                if (odVaultEnabled() && !window.confirm(dict['vault-backup-overwrite'] || 'Der findes allerede en nøgleboks i denne browser. Erstat den med backuppen?')) return;
-                var pw = window.prompt(dict['vault-unlock-pw'] || 'Adgangskode til vault:');
+                var odOwMsg = dict['vault-backup-overwrite'] || 'Der findes allerede en nøgleboks i denne browser. Erstat den med backuppen?';
+                if (odVaultEnabled()) {
+                    var odOwOk = window.odAsk ? await window.odAsk(odOwMsg, { danger: true, title: 'Replace key vault' }) : window.confirm(odOwMsg);
+                    if (!odOwOk) return;
+                }
+                var odUnlockMsg = dict['vault-unlock-pw'] || 'Adgangskode til vault:';
+                var pw = window.odAskPrompt ? await window.odAskPrompt(odUnlockMsg, '', { password: true, title: 'Unlock key vault' }) : window.prompt(odUnlockMsg);
                 if (!pw) return;
                 var data = await odCryptDecryptState(doc.vault, pw);
                 localStorage.setItem(OD_VAULT_KEY, JSON.stringify(doc.vault));
@@ -37,7 +42,8 @@
             var dict = odSessDict();
             var raw = null; try { raw = localStorage.getItem(OD_VAULT_KEY); } catch (e) {}
             if (!raw) { notifyVault(dict['vault-empty'] || 'Ingen vault fundet'); return; }
-            var pw = window.prompt(dict['vault-unlock-pw'] || 'Adgangskode til vault:');
+            var odUnlockMsg2 = dict['vault-unlock-pw'] || 'Adgangskode til vault:';
+            var pw = window.odAskPrompt ? await window.odAskPrompt(odUnlockMsg2, '', { password: true, title: 'Unlock key vault' }) : window.prompt(odUnlockMsg2);
             if (!pw) return;
             try {
                 var enc = JSON.parse(raw);
@@ -65,7 +71,9 @@
         async function odVaultDisable() {
             var dict = odSessDict();
             if (!odVaultEnabled()) return;
-            if (!window.confirm(dict['vault-disable-confirm'] || 'Slå krypteret vault fra? Nøglerne fjernes fra browseren.')) return;
+            var odDisMsg = dict['vault-disable-confirm'] || 'Slå krypteret vault fra? Nøglerne fjernes fra browseren.';
+            var odDisOk = window.odAsk ? await window.odAsk(odDisMsg, { danger: true, title: 'Disable key vault' }) : window.confirm(odDisMsg);
+            if (!odDisOk) return;
             if (odVaultPass) await odVaultSaveNow().catch(function () {});
             try { if (odVaultSigningKey) localStorage.setItem(OD_VAULT_SIGNK, JSON.stringify(odVaultSigningKey)); } catch (e) {}
             try { localStorage.removeItem(OD_VAULT_KEY); localStorage.removeItem(OD_VAULT_META); } catch (e) {}

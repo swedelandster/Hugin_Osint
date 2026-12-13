@@ -14,6 +14,7 @@
   var FOLDER_KEY = 'hugin_desk_folders_v1';
   var folders = [];
   var folderWins = {};
+  var dlgQueue = [], dlgActive = null;
   var FOLDER_PATH = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
 
   /* Symbols that represent each tab's content (Windows-style dock icons). */
@@ -904,6 +905,125 @@
       dockEl.addEventListener('pointercancel', cancel);
     });
   }
+  /* ---------- Win7 dialogs (replace native alert/confirm/prompt) ---------- */
+  function deskOpen() { return !!(root && !root.hidden); }
+  function ensureDialog() {
+    if (!root) return null;
+    var ov = $('od-desk-dialog');
+    if (ov) return ov;
+    ov = document.createElement('div');
+    ov.id = 'od-desk-dialog';
+    ov.className = 'od-desk-dialog';
+    ov.hidden = true;
+    root.appendChild(ov);
+    ov.addEventListener('keydown', function (e) {
+      e.stopPropagation();
+      if (e.key === 'Enter' && !e.shiftKey) {
+        var ok = ov.querySelector('[data-dlg-ok]');
+        if (ok) { e.preventDefault(); ok.click(); }
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        var cancel = ov.querySelector('[data-dlg-cancel]');
+        var close = ov.querySelector('[data-dlg-x]');
+        if (cancel && !cancel.hidden) cancel.click();
+        else if (close) close.click();
+        else { var ok2 = ov.querySelector('[data-dlg-ok]'); if (ok2) ok2.click(); }
+      }
+    });
+    ov.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    return ov;
+  }
+  function dialogIcon(kind) {
+    if (kind === 'prompt') return '<path d="M4 8h16M4 16h10"/><path d="M14 8v8"/>';
+    if (kind === 'alert') return '<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>';
+    return '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5M12 17h.01"/>';
+  }
+  function renderDialog(d) {
+    var ov = ensureDialog();
+    if (!ov) return;
+    var o = d.opts || {};
+    var isAlert = d.kind === 'alert';
+    var isPrompt = d.kind === 'prompt';
+    var title = o.title || (isPrompt ? 'Enter value' : isAlert ? 'Hugin OS' : 'Hugin OS – Confirm');
+    ov.innerHTML =
+      '<div class="od-desk-dialog-box' + (o.danger ? ' danger' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+        '<div class="od-desk-dialog-bar">' +
+          '<span class="od-desk-win-ic" style="--c:' + (o.danger ? '#f87171' : '#38bdf8') + '">' + svg(dialogIcon(d.kind)) + '</span>' +
+          '<span class="od-desk-dialog-title">' + esc(title) + '</span>' +
+          '<button type="button" class="od-desk-dialog-x" data-dlg-x aria-label="Close">✕</button>' +
+        '</div>' +
+        '<div class="od-desk-dialog-body">' +
+          '<p class="od-desk-dialog-msg"></p>' +
+          (isPrompt ? '<input type="' + (o.password ? 'password' : 'text') + '" class="od-desk-dialog-input" autocomplete="off" spellcheck="false"' + (o.placeholder ? ' placeholder="' + esc(o.placeholder) + '"' : '') + '>' : '') +
+        '</div>' +
+        '<div class="od-desk-dialog-btns">' +
+          (isAlert ? '' : '<button type="button" class="od-desk-dialog-btn" data-dlg-cancel>' + esc(o.cancelLabel || 'Cancel') + '</button>') +
+          '<button type="button" class="od-desk-dialog-btn primary' + (o.danger ? ' danger' : '') + '" data-dlg-ok>' + esc(o.okLabel || 'OK') + '</button>' +
+        '</div>' +
+      '</div>';
+    ov.hidden = false;
+    ov.querySelector('.od-desk-dialog-msg').textContent = d.message;
+    var input = ov.querySelector('.od-desk-dialog-input');
+    if (input) {
+      input.value = o.value == null ? '' : String(o.value);
+      if (o.placeholder) input.placeholder = o.placeholder;
+    }
+    function done(result) { finishDialog(result); }
+    var ok = ov.querySelector('[data-dlg-ok]');
+    var cancel = ov.querySelector('[data-dlg-cancel]');
+    var x = ov.querySelector('[data-dlg-x]');
+    if (ok) ok.addEventListener('click', function () { done(isPrompt ? (input ? input.value : '') : true); });
+    if (cancel) cancel.addEventListener('click', function () { done(isPrompt ? null : false); });
+    if (x) x.addEventListener('click', function () { done(isAlert ? true : isPrompt ? null : false); });
+    setTimeout(function () {
+      if (input) { input.focus(); input.select(); }
+      else if (ok) ok.focus();
+    }, 30);
+  }
+  function pumpDialogs() {
+    if (dlgActive || !dlgQueue.length) return;
+    if (!deskOpen()) { /* shell closed while queued: answer like native dialogs */ }
+    dlgActive = dlgQueue.shift();
+    renderDialog(dlgActive);
+  }
+  function finishDialog(result) {
+    var d = dlgActive;
+    dlgActive = null;
+    var ov = root && $('od-desk-dialog');
+    if (ov) { ov.hidden = true; ov.innerHTML = ''; }
+    if (d) d.resolve(result);
+    setTimeout(pumpDialogs, 0);
+  }
+  function cancelDialogs() {
+    var waiting = dlgQueue.slice();
+    dlgQueue = [];
+    if (dlgActive) waiting.unshift(dlgActive);
+    dlgActive = null;
+    var ov = root && $('od-desk-dialog');
+    if (ov) { ov.hidden = true; ov.innerHTML = ''; }
+    waiting.forEach(function (d) { d.resolve(d.kind === 'prompt' ? null : d.kind === 'confirm' ? false : undefined); });
+  }
+  function deskDialog(kind, message, opts) {
+    if (!deskOpen()) {
+      /* outside desktop mode the app keeps its native dialogs */
+      if (kind === 'alert') { window.alert(message); return Promise.resolve(); }
+      if (kind === 'confirm') return Promise.resolve(window.confirm(message));
+      return Promise.resolve(window.prompt(message, (opts && opts.value) || ''));
+    }
+    return new Promise(function (resolve) {
+      dlgQueue.push({ kind: kind, message: String(message == null ? '' : message), opts: opts || {}, resolve: resolve });
+      pumpDialogs();
+    });
+  }
+  window.odSay = function (message, opts) { return deskDialog('alert', message, opts); };
+  window.odAsk = function (message, opts) { return deskDialog('confirm', message, opts); };
+  window.odAskPrompt = function (message, value, opts) {
+    opts = opts || {};
+    if (value && typeof value === 'object') { opts = value; value = opts.value; }
+    opts.value = value;
+    return deskDialog('prompt', message, opts);
+  };
+
   function $(id) { return document.getElementById(id); }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function svg(p) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; }
@@ -1406,6 +1526,7 @@
   }
   function close() {
     if (!root) return;
+    cancelDialogs();
     Array.prototype.slice.call(root.querySelectorAll('.od-desk-win')).forEach(closeWin);
     root.hidden = true;
     document.body.classList.remove('od-desktop-open');

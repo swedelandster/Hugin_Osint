@@ -380,10 +380,12 @@
             setTimeout(function () { try { btn.removeAttribute('data-arm'); var g2 = btn.getAttribute('data-gammel'); if (g2) btn.innerHTML = g2; } catch (e) {} }, 4000);
         }
         window.odCaseSletArm = odCaseSletArm;
-        function odCaseSlet(id) {
+        async function odCaseSlet(id) {
             /* v9.147: bekraeftelsen naevner navnet - bruges kun hvis nogen kalder odCaseSlet direkte */
             var cSlet = odCaseFind(id);
-            if (!window.confirm(odCaseI18N('case-confirm-del', 'Slet opsætningen {r} og dens log?').replace('{r}', (cSlet && cSlet.navn) ? cSlet.navn : id))) return;
+            var odDelMsg = odCaseI18N('case-confirm-del', 'Slet opsætningen {r} og dens log?').replace('{r}', (cSlet && cSlet.navn) ? cSlet.navn : id);
+            var odDelOk = window.odAsk ? await window.odAsk(odDelMsg, { danger: true, title: 'Delete case' }) : window.confirm(odDelMsg);
+            if (!odDelOk) return;
             odCaseSletNu(id);
         }
         window.odCaseSlet = odCaseSlet;

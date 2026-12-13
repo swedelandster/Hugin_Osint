@@ -342,13 +342,14 @@
 
   window.huginERAddNode=function(e){e.preventDefault();const name=$('er-node-name').value.trim();if(!name)return;if(state.nodes.some(n=>n.name.toLowerCase()===name.toLowerCase())){window.odToast?odToast(tr('duplicate'),'warn'):alert(tr('duplicate'));return;}const n={id:'er_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),name,type:$('er-node-type').value,notes:$('er-node-notes').value.trim(),createdAt:new Date().toISOString()};state.nodes.push(n);state.selected=n.id;save();var keepType=n.type;$('er-node-form').reset();if($('er-node-type'))$('er-node-type').value=keepType;render();if(erEngine==='cy'){setTimeout(function(){erPulseNode(n.id)},480)}window.odToast&&odToast(tr('created'),'success');};
   window.huginERAddEdge=function(e){e.preventDefault();const from=$('er-from').value,to=$('er-to').value,label=$('er-relation').value.trim();if(!from||!to||!label)return;if(from===to){window.odToast&&odToast(tr('chooseDifferent'),'warn');return;}if(state.edges.some(x=>x.from===from&&x.to===to&&x.label.toLowerCase()===label.toLowerCase())){window.odToast&&odToast(tr('duplicate'),'warn');return;}state.edges.push({id:'rel_'+Date.now().toString(36),from,to,label,createdAt:new Date().toISOString()});state.selected=from;save();$('er-relation').value='';render();window.odToast&&odToast(tr('connected'),'success');};
-  window.huginERDeleteSelected=function(){if(!state.selected)return;if(!confirm(tr('confirmDelete')||'Slet denne enhed?'))return;const id=state.selected;state.nodes=state.nodes.filter(n=>n.id!==id);state.edges=state.edges.filter(e=>e.from!==id&&e.to!==id);state.selected=null;save();render();if(window.odToast)odToast(odCaseI18N('er-node-deleted', 'Enhed slettet'),'success');};
+  window.huginERDeleteSelected=async function(){if(!state.selected)return;var odDelMsg=tr('confirmDelete')||'Slet denne enhed?';if(!(window.odAsk?await window.odAsk(odDelMsg,{danger:true,title:'Delete entity'}):confirm(odDelMsg)))return;const id=state.selected;state.nodes=state.nodes.filter(n=>n.id!==id);state.edges=state.edges.filter(e=>e.from!==id&&e.to!==id);state.selected=null;save();render();if(window.odToast)odToast(odCaseI18N('er-node-deleted', 'Enhed slettet'),'success');};
 
-  window.huginERDeleteAll=function(){
+  window.huginERDeleteAll=async function(){
     if(!state.nodes.length){if(window.odToast)odToast(odCaseI18N('er-no-nodes-delete', 'Ingen enheder at slette'),'warn');return;}
     var msg='Slet ALLE '+state.nodes.length+' enheder og '+state.edges.length+' relationer? Dette kan ikke fortrydes.';
-    if(!confirm(msg))return;
-    if(!confirm(odCaseI18N('er-del-all-confirm', 'Bekræft igen: slet hele forbindelsesgrafen?')))return;
+    if(!(window.odAsk?await window.odAsk(msg,{danger:true,title:'Delete all entities'}):confirm(msg)))return;
+    var msg2=odCaseI18N('er-del-all-confirm', 'Bekræft igen: slet hele forbindelsesgrafen?');
+    if(!(window.odAsk?await window.odAsk(msg2,{danger:true,title:'Confirm delete all'}):confirm(msg2)))return;
     state.nodes=[];state.edges=[];state.selected=null;save();render();
     if(window.odToast)odToast(odCaseI18N('er-all-deleted', 'Alle enheder slettet'),'success');
   };
@@ -377,11 +378,12 @@
     huginERDeleteMultiUpdateCount();
     overlay.classList.add('open');
   };
-  window.huginERDeleteMultiConfirm=function(){
+  window.huginERDeleteMultiConfirm=async function(){
     var ids=[];
     document.querySelectorAll('#er-del-list input[type=checkbox]:checked').forEach(function(cb){ids.push(cb.value)});
     if(!ids.length){if(window.odToast)odToast(odCaseI18N('er-pick-one', 'Vælg mindst én enhed'),'warn');return;}
-    if(!confirm('Slet '+ids.length+' enhed(er) og deres relationer?'))return;
+    var odMultiMsg='Slet '+ids.length+' enhed(er) og deres relationer?';
+    if(!(window.odAsk?await window.odAsk(odMultiMsg,{danger:true,title:'Delete entities'}):confirm(odMultiMsg)))return;
     var set={};ids.forEach(function(id){set[id]=1});
     state.nodes=state.nodes.filter(function(n){return !set[n.id]});
     state.edges=state.edges.filter(function(e){return !set[e.from]&&!set[e.to]});

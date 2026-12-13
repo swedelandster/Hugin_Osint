@@ -180,7 +180,7 @@ const I18N_EXT = {"findingType":{"da":"Type","en":"Type","de":"Typ","es":"Tipo",
       }
       var fp=await sha256Hex(canon(d.publicKey));
       if(fp!==d.fingerprint)throw new Error('fingerprint');
-      var label=window.prompt(tr('trustLabelPrompt'), d.label||'') ;
+      var label=window.odAskPrompt?await window.odAskPrompt(tr('trustLabelPrompt'), d.label||'', {title:'Trust key label'}):window.prompt(tr('trustLabelPrompt'), d.label||'') ;
       if(label===null)return;
       var list=externalTrust().filter(function(x){return x.fingerprint!==fp;});
       list.unshift({fingerprint:fp,publicKey:d.publicKey,label:String(label||'').slice(0,80),addedAt:stamp()});
@@ -189,12 +189,12 @@ const I18N_EXT = {"findingType":{"da":"Type","en":"Type","de":"Typ","es":"Tipo",
       notify(tr('trustRegistered')+' '+fp.slice(0,16)+'…','success');
     }catch(err){notify(tr('trustImportFail'),'error');}
   };
-  window.huginTrustRemoveExternal=function(){
+  window.huginTrustRemoveExternal=async function(){
     var ext=externalTrust();
     if(!ext.length){notify(tr('trustNoneExternal'),'warn');return;}
     window._odTrustPick=ext;
     var idx=-1;
-    try{ idx=Number(window.prompt(tr('trustPickRemove'),'1')); }catch(e){}
+    try{ idx=Number(window.odAskPrompt?await window.odAskPrompt(tr('trustPickRemove'),'1',{title:'Remove trusted key'}):window.prompt(tr('trustPickRemove'),'1')); }catch(e){}
     if(!idx||idx<1||idx>ext.length)return;
     ext.splice(idx-1,1);
     saveExternalTrust(ext);
@@ -217,11 +217,11 @@ const I18N_EXT = {"findingType":{"da":"Type","en":"Type","de":"Typ","es":"Tipo",
   }
   window.huginTimeAttestationManual=async function(){
     var c=current(); if(!c)return;
-    var src=window.prompt(tr('extTimeManualSource'),'');
+    var src=window.odAskPrompt?await window.odAskPrompt(tr('extTimeManualSource'),'',{title:'Time attestation – source'}):window.prompt(tr('extTimeManualSource'),'');
     if(src===null)return;
     src=String(src||'').trim();
     if(!src){notify(tr('extTimeManualNeed'),'warn');return;}
-    var ts=window.prompt(tr('extTimeManualTs'),new Date().toISOString());
+    var ts=window.odAskPrompt?await window.odAskPrompt(tr('extTimeManualTs'),new Date().toISOString(),{title:'Time attestation – timestamp'}):window.prompt(tr('extTimeManualTs'),new Date().toISOString());
     if(ts===null)return;
     ts=String(ts||'').trim();
     if(!ts||isNaN(Date.parse(ts))){notify(tr('extTimeManualBadTs'),'warn');return;}
@@ -261,7 +261,7 @@ const I18N_EXT = {"findingType":{"da":"Type","en":"Type","de":"Typ","es":"Tipo",
       var r=await verifyPayload({type:d.type,version:d.version,caseId:d.caseId,requestedAt:d.requestedAt,localTime:d.localTime,attestations:d.attestations},d.integrity);
       if(!r.ok||!r.hashOk)throw new Error('signature');
       var st=trustStatus(r.keyId);
-      if(st.state==='mismatch'&&!window.confirm(tr('trustMismatchImport')))return;
+      if(st.state==='mismatch'&&!(window.odAsk?await window.odAsk(tr('trustMismatchImport'),{danger:true,title:'Trust mismatch'}):window.confirm(tr('trustMismatchImport'))))return;
       var a=d.attestations[0];
       c.timeAttestations=c.timeAttestations||[];
       var same=c.timeAttestations.filter(function(x){return x&&(x.id===a.id||(x.ts===a.ts&&x.source===a.source&&x.responseSha256===a.responseSha256));});
@@ -767,7 +767,7 @@ const I18N_EXT = {"findingType":{"da":"Type","en":"Type","de":"Typ","es":"Tipo",
    try{await custodyAdd(c,type==='notes'?'note.add':'link.add',(x.title||x.text||'').slice(0,120));}catch(e){}
    save();render();
  };
- window.huginCaseRemove=async function(type,id){const c=current();if(!c||!confirm(tr('delEntryConfirm')))return;c[type]=(c[type]||[]).filter(x=>x.id!==id);c.updatedAt=stamp();try{await custodyAdd(c,type+'.remove',id);}catch(e){}save();render();};
+ window.huginCaseRemove=async function(type,id){const c=current();if(!c||!(window.odAsk?await window.odAsk(tr('delEntryConfirm'),{danger:true,title:'Delete entry'}):confirm(tr('delEntryConfirm'))))return;c[type]=(c[type]||[]).filter(x=>x.id!==id);c.updatedAt=stamp();try{await custodyAdd(c,type+'.remove',id);}catch(e){}save();render();};
 
  window.huginFindingAdd=async function(){
    const c=current();if(!c)return;
@@ -883,7 +883,7 @@ window.huginCustodyVerifyUI=async function(){
    }catch(err){notify(tr('sigFail'),'error');}
    e.target.value='';
  };
- window.huginCaseDelete=function(){const c=current();if(!c||!confirm(tr('delCaseConfirm').replace('{r}',c.title)))return;state.cases=state.cases.filter(x=>x.id!==c.id);state.selected=state.cases[0]?.id||null;save();render();};
+ window.huginCaseDelete=async function(){const c=current();if(!c||!(window.odAsk?await window.odAsk(tr('delCaseConfirm').replace('{r}',c.title),{danger:true,title:'Delete case'}):confirm(tr('delCaseConfirm').replace('{r}',c.title))))return;state.cases=state.cases.filter(x=>x.id!==c.id);state.selected=state.cases[0]?.id||null;save();render();};
  function download(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1200);}
  window.huginCaseExport=async function(){
    const payload={app:'HUGIN Case Management',version:2,exportedAt:stamp(),cases:state.cases};
@@ -904,9 +904,9 @@ window.huginCustodyVerifyUI=async function(){
      const d=JSON.parse(await f.text());
      let unsigned=false;
      if(d.integrity){const r=await verifyPayload(buildPayload(d),d.integrity);if(!r.ok||!r.hashOk){notify(tr('sigFail'),'error');e.target.value='';return;}
-       const ts=trustStatus(r.keyId);if(ts.state==='mismatch'&&!confirm(tr('trustMismatchImport'))){e.target.value='';return;}}
+       const ts=trustStatus(r.keyId);if(ts.state==='mismatch'&&!(window.odAsk?await window.odAsk(tr('trustMismatchImport'),{danger:true,title:'Trust mismatch'}):confirm(tr('trustMismatchImport')))){e.target.value='';return;}}
      else unsigned=true;
-     if(unsigned&&!confirm(tr('unsignedImport'))){e.target.value='';return;}
+     if(unsigned&&!(window.odAsk?await window.odAsk(tr('unsignedImport'),{danger:true,title:'Unsigned case file'}):confirm(tr('unsignedImport')))){e.target.value='';return;}
      const incoming=Array.isArray(d.cases)?d.cases:(d.case?[d.case]:null);
      if(!incoming||incoming.some(c=>!c||!c.id||!c.title))throw Error('format');
      incoming.forEach(normCase);
@@ -1008,7 +1008,7 @@ window.huginCustodyVerifyUI=async function(){
   window.huginRetentionList=function(){return state.cases.filter(retentionExpired).map(function(c){return {id:c.id,title:caseTitle(c),updatedAt:c.updatedAt};});};
   window.huginCaseAnonymize=async function(id){
     var c=state.cases.find(function(x){return x.id===id;})||current();if(!c)return;
-    if(!window.confirm(tr('anonConfirm')))return;
+    if(!(window.odAsk?await window.odAsk(tr('anonConfirm'),{danger:true,title:'Anonymise case'}):window.confirm(tr('anonConfirm'))))return;
     c.owner='';c.summary='';
     (c.notes||[]).forEach(function(n){n.text='['+tr('redacted')+']';n.title='';});
     (c.links||[]).forEach(function(l){l.title='';l.url='';});
@@ -1023,7 +1023,7 @@ window.huginCustodyVerifyUI=async function(){
   };
   window.huginCasePurge=async function(id){
     var c=state.cases.find(function(x){return x.id===id;});if(!c)return;
-    if(!window.confirm(tr('purgeConfirm')))return;
+    if(!(window.odAsk?await window.odAsk(tr('purgeConfirm'),{danger:true,title:'Purge case'}):window.confirm(tr('purgeConfirm'))))return;
     state.cases=state.cases.filter(function(x){return x.id!==id;});
     if(state.selected===id)state.selected=state.cases[0]?state.cases[0].id:null;
     save();render();notify(tr('purgeDone'),'success');
@@ -1031,7 +1031,7 @@ window.huginCustodyVerifyUI=async function(){
   window.huginRetentionPurge=async function(){
     var list=window.huginRetentionList();
     if(!list.length){notify(tr('retentionNone'),'warn');return;}
-    if(!window.confirm(tr('retentionPurgeConfirm').replace('{n}',list.length)))return;
+    if(!(window.odAsk?await window.odAsk(tr('retentionPurgeConfirm').replace('{n}',list.length),{danger:true,title:'Retention purge'}):window.confirm(tr('retentionPurgeConfirm').replace('{n}',list.length))))return;
     for(var i=0;i<list.length;i++){await window.huginCasePurge(list[i].id);}
     notify(tr('retentionPurged').replace('{n}',list.length),'success');
   };
