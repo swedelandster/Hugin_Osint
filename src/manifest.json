@@ -414,7 +414,8 @@
   "open": "<style>",
   "close": "</style>",
   "files": [
-   "styles/13-od-desktop.css"
+   "styles/13-od-desktop.css",
+   "styles/14-od-wallpaper.css"
   ]
  }
 ]

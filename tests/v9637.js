@@ -448,14 +448,14 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     /* v9.662: Hugin OS 0.1 - window polish, session restore, tray/lock and desktop */
     startBtn.click();
     await sleep(200);
-    out.osVersion = document.querySelector('#od-desk-start .od-desk-start-ver').textContent === 'v0.1';
+    out.osVersion = /^v\d+\.\d+$/.test(document.querySelector('#od-desk-start .od-desk-start-ver').textContent);
     const startSide = (id) => [...document.querySelectorAll('#od-desk-start-side [data-start-act]')].find((b) => b.getAttribute('data-start-act') === id);
     const aboutBtn = startSide('about');
     out.aboutLink = !!aboutBtn;
     if (aboutBtn) aboutBtn.click();
     await sleep(220);
     const dlgOv = document.getElementById('od-desk-dialog');
-    out.about = !dlgOv.hidden && /Hugin OS v0\.1/.test(dlgOv.textContent);
+    out.about = !dlgOv.hidden && /Hugin OS v\d+\.\d+/.test(dlgOv.textContent);
     const aboutOk = dlgOv.querySelector('[data-dlg-ok]');
     if (aboutOk) aboutOk.click();
     await sleep(150);

@@ -11,7 +11,7 @@
   var taskStrip, showDeskBtn, calEl;
   var notifs = [], notifUnread = 0, switchIdx = -1, switchAlt = false;
   var startData = null, calMonth = null, startSel = -1, taskSeq = 0;
-  var OS_VERSION = '0.1';
+  var OS_VERSION = '0.2';
   var SESSION_KEY = 'hugin_desk_session_v1';
   var VOLUME_KEY = 'hugin_desk_volume_v1';
   var sessionTimer = null, restoringSession = false, metaCombo = false;
