@@ -15,10 +15,11 @@
   var SESSION_KEY = 'hugin_desk_session_v1';
   var VOLUME_KEY = 'hugin_desk_volume_v1';
   var WALLPAPER_KEY = 'hugin_desk_wallpaper_v1';
-  var wallState = { fit: 'cover', hidden: false, transparency: 50 };
+  var wallState = { fit: 'contain', hidden: false, transparency: 50 };
   var sessionTimer = null, restoringSession = false, metaCombo = false;
   var volState = { level: 60, muted: false };
   var volBtn, volPop, volRange, volVal, netBtn, lockEl, lockTime, lockDate, lockOn = false;
+  var netPop, netState, netName, netDetail, netMeta, netIc;
   var deskSel = []; /* selected desktop items: 's:<shortcut index>' or 'f:<folder id>' */
   var marqueeEl = null;
   var DOCK_KEY = 'hugin_desk_dock_v1';
@@ -782,11 +783,13 @@
     ['tile', 'Tile']
   ];
   function loadWallpaper() {
-    var d = { fit: 'cover', hidden: false, transparency: 50 };
+    /* v2: the whole artwork fits the screen by default, so the wordmark is
+       never cropped. Older stored settings are migrated (fit reset). */
+    var d = { fit: 'contain', hidden: false, transparency: 50 };
     try {
       var o = JSON.parse(localStorage.getItem(WALLPAPER_KEY) || 'null');
       if (o && typeof o === 'object') {
-        if (WALL_FITS.some(function (f) { return f[0] === o.fit; })) d.fit = o.fit;
+        if (Number(o.v) >= 2 && WALL_FITS.some(function (f) { return f[0] === o.fit; })) d.fit = o.fit;
         d.hidden = !!o.hidden;
         if (isFinite(Number(o.transparency))) d.transparency = Math.min(100, Math.max(0, Math.round(Number(o.transparency))));
       }
@@ -794,7 +797,7 @@
     wallState = d;
   }
   function saveWallpaper() {
-    try { localStorage.setItem(WALLPAPER_KEY, JSON.stringify(wallState)); } catch (e) {}
+    try { localStorage.setItem(WALLPAPER_KEY, JSON.stringify({ v: 2, fit: wallState.fit, hidden: wallState.hidden, transparency: wallState.transparency })); } catch (e) {}
   }
   function applyWallpaper() {
     if (!root) return;
@@ -861,7 +864,7 @@
     var hide = ov.querySelector('#od-wall-hidden');
     if (hide) hide.addEventListener('change', function () { setWallpaper(null, hide.checked); });
     ov.querySelector('[data-wall-reset]').addEventListener('click', function () {
-      setWallpaper('cover', false, 50);
+      setWallpaper('contain', false, 50);
       syncInputs();
     });
     function done(save) {
@@ -1119,6 +1122,8 @@
     applyDockSide();
     toggleStart(false);
     toggleCalendar(false);
+    toggleVolume(false);
+    toggleNet(false);
     toast('Dock moved to the ' + side + '.', 'success');
   }
   function orderedItems() {
@@ -1250,7 +1255,8 @@
     });
     dockEl.addEventListener('pointerdown', function (ev) {
       if (ev.button !== 0) return;
-      if (ev.target.closest('.od-desk-icon') || ev.target.closest('.od-desk-clock') || ev.target.closest('.od-desk-exit')) return;
+      /* every control in the taskbar is a button: never start a dock drag on one */
+      if (ev.target.closest('button')) return;
       var sx = ev.clientX, sy = ev.clientY, moved = false;
       try { dockEl.setPointerCapture(ev.pointerId); } catch (err) {}
       function move(e2) {
@@ -1849,8 +1855,10 @@
     return { left: b.left, right: b.right, top: d.top, bottom: d.bottom };
   }
   function positionStart() {
-    if (!startEl || startEl.hidden || !startBtn) return;
-    placePopover(startEl, dockAnchor(startBtn), popoverPref(), 'start');
+    if (!startEl || startEl.hidden) return;
+    var anchor = startBtn ? dockAnchor(startBtn) : (dockEl ? dockEl.getBoundingClientRect() : null);
+    if (!anchor) return;
+    placePopover(startEl, anchor, popoverPref(), 'start');
   }
   function positionCalendar() {
     if (!calEl || calEl.hidden || !clockEl) return;
@@ -2132,6 +2140,48 @@
     netBtn.classList.toggle('off', !on);
     netBtn.setAttribute('aria-label', on ? 'Network connected' : 'Network offline');
     netBtn.setAttribute('data-tip', on ? 'Network: connected' : 'Network: offline');
+    if (netPop && !netPop.hidden) renderNetPop();
+  }
+  function netInfo() {
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+    return {
+      on: navigator.onLine !== false,
+      type: c && c.effectiveType ? String(c.effectiveType) : '',
+      down: c && isFinite(Number(c.downlink)) ? String(c.downlink) : '',
+      rtt: c && isFinite(Number(c.rtt)) ? String(c.rtt) : ''
+    };
+  }
+  function renderNetPop() {
+    var n = netInfo();
+    if (netState) { netState.textContent = n.on ? 'Connected' : 'Offline'; netState.classList.toggle('off', !n.on); }
+    if (netIc) netIc.innerHTML = n.on ? NET_ICON : NET_OFF_ICON;
+    if (netName) netName.textContent = n.on ? 'Wi-Fi / local network' : 'No network connection';
+    if (netDetail) netDetail.textContent = n.on
+      ? 'Online' + (n.type ? ' \u00b7 ' + n.type.toUpperCase() : '')
+      : 'Hugin keeps working; live lookups and maps are unavailable.';
+    if (netMeta) {
+      netMeta.innerHTML = n.on
+        ? (n.down ? '<span>Downlink <strong>' + esc(n.down) + ' Mb/s</strong></span>' : '') +
+          (n.rtt ? '<span>Latency <strong>' + esc(n.rtt) + ' ms</strong></span>' : '') +
+          '<span>Status <strong>online</strong></span>'
+        : '<span>Status <strong>offline</strong></span>';
+    }
+  }
+  function positionNet() {
+    if (!netPop || netPop.hidden || !netBtn) return;
+    placePopover(netPop, dockAnchor(netBtn), popoverPref(), 'end');
+  }
+  function toggleNet(force) {
+    if (!netPop || lockOn) return;
+    var show = typeof force === 'boolean' ? force : netPop.hidden;
+    netPop.hidden = !show;
+    if (netBtn) netBtn.classList.toggle('on', show);
+    if (!show) return;
+    toggleStart(false);
+    toggleCalendar(false);
+    toggleVolume(false);
+    renderNetPop();
+    positionNet();
   }
   function updateLock() {
     if (!lockEl || lockEl.hidden) return;
@@ -2622,15 +2672,9 @@
       '<div class="od-desk-notif" id="od-desk-notif" role="region" aria-label="Notifications" hidden></div>' +
       '<div class="od-desk-switcher" id="od-desk-switcher" hidden></div>' +
       '<div class="od-desk-dock side-bottom" id="od-desk-dock" role="toolbar" aria-label="Taskbar">' +
-        '<button type="button" class="od-desk-start has-tip" id="od-desk-start-btn" data-tip="Start (Ctrl+Esc)" aria-label="Start" aria-haspopup="menu" aria-expanded="false">' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4 5.6l6.6-.9v6.8H4zM12 4.5l8-1.1v8.1h-8zM4 13.5h6.6v6.8L4 19.4zM12 13.5h8v8.1l-8-1.1z"/></svg>' +
-        '</button>' +
         '<div class="od-desk-dock-icons" id="od-desk-icons"></div>' +
         '<div class="od-desk-tasks" id="od-desk-tasksbar" role="group" aria-label="Open windows" hidden></div>' +
         '<button type="button" class="od-desk-showdesk" id="od-desk-showdesk" aria-label="Show desktop" data-tip="Show desktop"></button>' +
-        '<button type="button" class="od-desk-tray" id="od-desk-net" aria-label="Network status" data-tip="Network status"></button>' +
-        '<button type="button" class="od-desk-tray" id="od-desk-vol" aria-label="Volume" aria-haspopup="dialog" data-tip="Volume"></button>' +
-        '<button type="button" class="od-desk-clock" id="od-desk-clock" aria-label="Date and time" aria-haspopup="dialog" data-tip="Date and time"></button>' +
       '</div>' +
       '<div class="od-desk-start-menu" id="od-desk-start" role="dialog" aria-label="Start" hidden>' +
         '<div class="od-desk-start-head"><span>Hugin OS</span><span class="od-desk-start-ver">OS v' + esc(OS_VERSION) + '</span></div>' +
@@ -2650,12 +2694,6 @@
           '</div>' +
           '<div class="od-desk-start-side" id="od-desk-start-side"></div>' +
         '</div>' +
-      '</div>' +
-      '<div class="od-desk-cal" id="od-desk-cal" role="dialog" aria-label="Date and time" hidden></div>' +
-      '<div class="od-desk-vol-pop" id="od-desk-vol-pop" role="dialog" aria-label="Volume" hidden>' +
-        '<div class="od-desk-vol-head">Speakers</div>' +
-        '<input type="range" min="0" max="100" step="1" id="od-desk-vol-range" aria-label="Volume level">' +
-        '<div class="od-desk-vol-foot"><span id="od-desk-vol-val">60%</span><button type="button" id="od-desk-vol-mute">Mute</button></div>' +
       '</div>' +
       '<div class="od-desk-lock" id="od-desk-lock" hidden>' +
         '<div class="od-desk-lock-inner">' +
@@ -2698,6 +2736,12 @@
     volRange = $('od-desk-vol-range');
     volVal = $('od-desk-vol-val');
     netBtn = $('od-desk-net');
+    netPop = $('od-desk-net-pop');
+    netState = $('od-desk-net-state');
+    netName = $('od-desk-net-name');
+    netDetail = $('od-desk-net-detail');
+    netMeta = $('od-desk-net-meta');
+    netIc = $('od-desk-net-ic');
     lockEl = $('od-desk-lock');
     lockTime = lockEl.querySelector('[data-lock-time]');
     lockDate = lockEl.querySelector('[data-lock-date]');
@@ -2765,10 +2809,11 @@
     loadVolume();
     updateVolume();
     updateNet();
-    if (netBtn) netBtn.addEventListener('click', function () {
-      var on = navigator.onLine !== false;
-      toast(on ? 'Network: connected.' : 'Network: offline.', on ? 'success' : 'warn');
-    });
+    if (netBtn) netBtn.addEventListener('click', function () { toggleNet(); });
+    var netRefresh = $('od-desk-net-refresh');
+    if (netRefresh) netRefresh.addEventListener('click', function () { renderNetPop(); toast('Network status refreshed.', 'success'); });
+    var netStart = $('od-desk-net-start');
+    if (netStart) netStart.addEventListener('click', function () { toggleNet(false); toggleStart(true); });
     window.addEventListener('online', updateNet);
     window.addEventListener('offline', updateNet);
     if (volBtn) volBtn.addEventListener('click', function () { toggleVolume(); });
@@ -2797,11 +2842,13 @@
       if (startEl && !startEl.hidden && !startEl.contains(e.target) && !(startBtn && startBtn.contains(e.target))) toggleStart(false);
       if (calEl && !calEl.hidden && !calEl.contains(e.target) && !(clockEl && clockEl.contains(e.target))) toggleCalendar(false);
       if (volPop && !volPop.hidden && !volPop.contains(e.target) && !(volBtn && volBtn.contains(e.target))) toggleVolume(false);
+      if (netPop && !netPop.hidden && !netPop.contains(e.target) && !(netBtn && netBtn.contains(e.target))) toggleNet(false);
     }, true);
     window.addEventListener('resize', function () {
       positionStart();
       positionCalendar();
       positionVolume();
+      positionNet();
     });
     wallEl.addEventListener('pointerdown', startMarquee);
     wallEl.addEventListener('contextmenu', function (e) {
@@ -2948,6 +2995,7 @@
         if (startEl && !startEl.hidden) { toggleStart(false); return; }
         if (calEl && !calEl.hidden) { toggleCalendar(false); return; }
         if (volPop && !volPop.hidden) { toggleVolume(false); return; }
+        if (netPop && !netPop.hidden) { toggleNet(false); return; }
         if (notifPanel && !notifPanel.hidden) { toggleNotifs(false); return; }
         if (ctxEl && !ctxEl.hidden) { hideCtx(); return; }
         if (winStack.length) closeWin(winStack[winStack.length - 1]);
@@ -2975,6 +3023,7 @@
     toggleStart(false);
     toggleCalendar(false);
     toggleVolume(false);
+    toggleNet(false);
     unlockDesktop();
     renderItems();
     renderShortcuts();
@@ -3000,6 +3049,7 @@
     toggleStart(false);
     toggleCalendar(false);
     toggleVolume(false);
+    toggleNet(false);
     unlockDesktop();
     clearSel();
     Array.prototype.slice.call(root.querySelectorAll('.od-desk-win')).forEach(closeWin);

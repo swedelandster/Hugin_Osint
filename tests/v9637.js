@@ -30,7 +30,8 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       icons: icons.length,
       pressed: btn.getAttribute('aria-pressed'),
       deskTip: btn.getAttribute('data-tip') === 'Hugin OS style' && btn.classList.contains('has-tip'),
-      hasStart: !!document.getElementById('od-desk-start-btn'),
+      dockClean: !document.getElementById('od-desk-start-btn') && !document.getElementById('od-desk-net') &&
+        !document.getElementById('od-desk-vol') && !document.getElementById('od-desk-clock'),
       dockAtBottom: (() => {
         if (!dock) return false;
         const d = dock.getBoundingClientRect();
@@ -401,12 +402,14 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     out.widgetsBack = !widgets.hidden;
 
     /* v9.661: Start menu with live search, taskbar buttons and clock/calendar flyout */
-    const startBtn = document.getElementById('od-desk-start-btn');
     const startMenu = document.getElementById('od-desk-start');
     const startSearch = document.getElementById('od-desk-start-search');
-    startBtn.click();
-    await sleep(220);
-    out.startOpen = !startMenu.hidden && startBtn.getAttribute('aria-expanded') === 'true' &&
+    const openStart = async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', ctrlKey: true, bubbles: true }));
+      await sleep(220);
+    };
+    await openStart();
+    out.startOpen = !startMenu.hidden &&
       document.querySelectorAll('#od-desk-start-apps [data-start-tab]').length >= 10;
     startSearch.value = 'pdf';
     startSearch.dispatchEvent(new Event('input', { bubbles: true }));
@@ -425,18 +428,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     if (taskBtn()) { taskBtn().click(); await sleep(240); }
     out.taskbarRestore = !!document.querySelector('#od-desktop .od-desk-win-block:not([hidden])');
 
-    document.getElementById('od-desk-clock').click();
-    await sleep(240);
-    const cal = document.getElementById('od-desk-cal');
-    out.calendar = !cal.hidden && cal.querySelectorAll('[data-cal-day]').length === 42 &&
-      /\d{1,2}:\d{2}/.test(cal.textContent);
-    const calBefore = cal.querySelector('.od-desk-cal-head strong').textContent;
-    cal.querySelector('[data-cal-next]').click();
-    await sleep(180);
-    out.calendarNav = cal.querySelector('.od-desk-cal-head strong').textContent !== calBefore;
-    document.getElementById('od-desk-clock').click();
-    await sleep(160);
-    out.calendarClosed = cal.hidden;
+    out.noClockCalendar = !document.getElementById('od-desk-clock') && !document.getElementById('od-desk-cal');
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', ctrlKey: true, bubbles: true }));
     await sleep(220);
@@ -446,8 +438,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     out.startKeysClosed = startMenu.hidden;
 
     /* v9.662: Hugin OS 0.1 - window polish, session restore, tray/lock and desktop */
-    startBtn.click();
-    await sleep(200);
+    await openStart();
     out.osVersion = /^OS v\d+\.\d+$/.test(document.querySelector('#od-desk-start .od-desk-start-ver').textContent);
     const startSide = (id) => [...document.querySelectorAll('#od-desk-start-side [data-start-act]')].find((b) => b.getAttribute('data-start-act') === id);
     const aboutBtn = startSide('about');
@@ -462,8 +453,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     if (aboutOk) aboutOk.click();
     await sleep(150);
 
-    startBtn.click();
-    await sleep(180);
+    await openStart();
     const lockLink = startSide('lock');
     out.lockLink = !!lockLink;
     if (lockLink) lockLink.click();
@@ -472,23 +462,6 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await sleep(160);
     out.unlocked = document.getElementById('od-desk-lock').hidden;
-
-    out.tray = !!document.getElementById('od-desk-net') && !!document.getElementById('od-desk-vol');
-    document.getElementById('od-desk-vol').click();
-    await sleep(200);
-    const volPop = document.getElementById('od-desk-vol-pop');
-    out.volumeOpen = !volPop.hidden;
-    const volRange = document.getElementById('od-desk-vol-range');
-    volRange.value = '30';
-    volRange.dispatchEvent(new Event('input', { bubbles: true }));
-    await sleep(120);
-    out.volumeValue = document.getElementById('od-desk-vol-val').textContent === '30%';
-    document.getElementById('od-desk-vol-mute').click();
-    await sleep(120);
-    out.volumeMuted = document.getElementById('od-desk-vol-val').textContent === 'Muted';
-    document.getElementById('od-desk-vol').click();
-    await sleep(120);
-    out.volumeClosed = volPop.hidden;
 
     /* focused window: active chrome, Win+Left, Alt+Space menu, Alt+F4 */
     const polWin = document.querySelector('#od-desktop .od-desk-win.on');
@@ -605,7 +578,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
 
     /* v9.664: the wallpaper follows the personalization settings */
     const deskRoot = document.getElementById('od-desktop');
-    out.wallDefault = deskRoot.getAttribute('data-wallpaper-fit') === 'cover' &&
+    out.wallDefault = deskRoot.getAttribute('data-wallpaper-fit') === 'contain' &&
       /data:image\/webp/.test(getComputedStyle(deskRoot).backgroundImage);
     wall.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 320, clientY: 420 }));
     await sleep(160);
@@ -632,7 +605,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     const wallCancel = wallDlg.querySelector('[data-dlg-cancel]');
     if (wallCancel) wallCancel.click();
     await sleep(160);
-    out.wallCancel = deskRoot.getAttribute('data-wallpaper-fit') === 'cover' &&
+    out.wallCancel = deskRoot.getAttribute('data-wallpaper-fit') === 'contain' &&
       !deskRoot.classList.contains('od-wall-hidden') && deskRoot.style.getPropertyValue('--od-wall-dim') === '0.5';
     wall.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 320, clientY: 420 }));
     await sleep(150);
@@ -653,7 +626,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     return out;
   });
   await browser.close();
-  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && r.hasStart && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockRestored && r.dockReordered && r.snapShown && r.dockTop && r.dockLeft && r.geoWindow && r.stillOpen &&
+  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && r.dockClean && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockRestored && r.dockReordered && r.snapShown && r.dockTop && r.dockLeft && r.geoWindow && r.stillOpen &&
     r.dlgAlert && r.dlgAlertClosed && r.dlgConfirm && r.dlgConfirmOk && r.dlgPrompt && r.dlgPromptValue &&
     r.dlgModule && r.dlgCaseCreated && r.dlgClosedAfter &&
     r.widgetsShown && r.widgetClock && r.widgetWins && r.widgetCases &&
@@ -663,10 +636,9 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     r.widgetMenu && r.widgetsHidden && r.widgetsBack &&
     r.startOpen && r.startSearch && r.startSearchOpens &&
     r.taskbar && r.taskbarMin && r.taskbarRestore &&
-    r.calendar && r.calendarNav && r.calendarClosed &&
+    r.noClockCalendar &&
     r.startKeys && r.startKeysClosed &&
     r.osVersion && r.aboutLink && r.about && r.lockLink && r.locked && r.unlocked &&
-    r.tray && r.volumeOpen && r.volumeValue && r.volumeMuted && r.volumeClosed &&
     r.polWin && r.activeChrome && r.winSnap && r.snapNoResize && r.sysMenu && r.altF4 &&
     r.dockMinToggle && r.dockRestoreToggle && r.sessionExit && r.sessionRestore &&
     r.twoShortcuts && r.shortcutRenameInput && r.shortcutAlias && r.shortcutPropsMenu && r.shortcutProps &&
@@ -675,5 +647,5 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     r.wallHideLive && r.wallCancel && r.wallSaved &&
     r.skinLight && r.skinSegoe && r.skinButton && r.skinScheme && r.skinSummary && !errs.length;
   if (!ok) { console.error('fail  desktop mode: ' + JSON.stringify({ r, errs })); process.exit(1); }
-  console.log('ok    desktop shell: dock, Start menu, taskbar, calendar and windows');
+  console.log('ok    desktop shell: dock, Start menu, taskbar and windows');
 })().catch((e) => { console.error(e); process.exit(1); });

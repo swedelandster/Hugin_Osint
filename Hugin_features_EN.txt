@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.664)
+HUGIN:OSINT - Complete feature list (v9.665)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -152,16 +152,13 @@ HUGIN:OSINT - Complete feature list (v9.664)
   is restyled as a native Windows 7 application - light Aero surfaces, Segoe UI,
   glass-blue card headers, classic 3px buttons, white inputs with blue focus rings,
   light tables, scrollbars and log panels - so no dark Hugin styling shows through
-- Taskbar: the dock is now a real Win7-style taskbar - a Start orb, one button per
-  running window (minimized windows, block windows and category windows; tab windows
-  keep their dock icon), a Show desktop strip and a clock in the tray
-- Start menu: click the orb or press Ctrl+Esc for a Start menu with Apps, a search
+- Taskbar: the dock is a Win7-style taskbar - one button per running window
+  (minimized windows, block windows and category windows; tab windows keep their
+  dock icon) and a Show desktop strip
+- Start menu: press Ctrl+Esc (or the Windows key) for a Start menu with Apps, a search
   box that matches both apps and every function inside them (with highlighted
   matches), quick actions for widgets, notifications, window switching, dock settings
   and Exit desktop; keyboard navigation with arrows and Enter, Esc closes
-- Clock and calendar: click the tray clock for a Win7-style calendar flyout with the
-  live time, a Monday-first month grid, today highlighted, previous/next month and a
-  Today button; double-clicking any day shows its full date
 - Aero Snap: drag a window to the left or right edge for a half-screen split, to
   the top to maximize, and double-click the title bar to restore the previous size;
   a translucent preview shows the target before you drop the window
@@ -173,16 +170,17 @@ HUGIN:OSINT - Complete feature list (v9.664)
 - Desktop widgets: translucent cards for live time/date, the number of stored cases
   with the active case name, and the count of open/minimized windows; right-click the
   desktop to show or hide them (the choice is remembered)
-- Hugin OS version: the shell has its own version number (v0.3), shown in the Start
+- Hugin OS version: the shell has its own version number (v0.4), shown in the Start
   menu, on the lock screen and in About Hugin OS, where the OS version and the app
-  version are listed separately (the update panel and the boot loader show them as e.g. 9.664 / OS 0.3)
+  version are listed separately (the update panel and the boot loader show them as e.g. 9.665 / OS 0.4)
 - Hugin OSINT wallpaper: the desktop background is the Hugin OSINT key art (raven,
   globe, network and wordmark), embedded in the file so there are no external assets;
-  the artwork scales to any screen with cover cropping
+  the artwork fits any screen (the whole image is visible by default)
 - Wallpaper settings: right-click the desktop and choose Personalize wallpaper to
-  pick how the background adapts - fill (crop), fit, stretch, center or tile - set its
-  transparency (50% by default) or hide it entirely; the choice applies live, is
-  remembered locally and always follows the window size
+  pick how the background adapts - fit (default, the whole artwork stays visible),
+  fill (crop), stretch, center or tile - set its transparency (50% by default) or hide
+  it entirely; the choice applies live, is remembered locally and always follows the
+  window size
 - Window management: Alt+F4 closes the active window, Alt+Space opens its system menu,
   and Windows-key combos work where the browser allows them (Win opens Start, Win+D
   shows the desktop, Win+M minimizes all, Win+arrows snap, maximize or minimize); the
@@ -191,8 +189,11 @@ HUGIN:OSINT - Complete feature list (v9.664)
 - Session restore: tab, function and category windows reopen with their position,
   size, snapped state and minimized state after leaving and returning to the desktop,
   and after a reload
-- Tray and lock screen: network status and a volume flyout live in the tray, and the
-  Start menu can lock the screen (large clock, click or press Enter to unlock)
+- Lock screen: the Start menu can lock the screen (large clock, click or press
+  Enter to unlock)
+- Clean dock: there is no Start orb, tray, Wi-Fi, speaker or clock/calendar on the
+  dock - the Start menu is opened with Ctrl+Esc or the Windows key, and dock buttons
+  never start a dock drag
 - Desktop organisation: rubber-band multi-select (Ctrl adds to the selection), Ctrl+A,
   Delete for the whole selection, group dragging, keyboard navigation with the arrow
   keys, and a desktop menu with auto arrange, align to grid, sort by name and refresh
@@ -200,5 +201,5 @@ HUGIN:OSINT - Complete feature list (v9.664)
   for lookup) and Properties shows its app, function, colour and position
 - App tooltips on every dock icon (description + Alt shortcut)
 - Floating translucent taskbar (iOS / GNOME style) with colour-coded symbols per tab,
-  active tab highlighted, a Start orb, clock in the tray and the exit button top-right
+  active tab highlighted and the exit button top-right
 - Purely additive layer - the normal tab UI stays the default and is unchanged

@@ -2019,3 +2019,42 @@ body.od-desktop-open .od-cs-pop .od-cs-item:hover { background: #eaf5ff !importa
 }
 .od-desk-props-row span { opacity: .72; }
 .od-desk-props-row strong { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+/* v9.665: network flyout in the tray (the Wi-Fi icon now has a real function) */
+.od-desk-net-pop { width: 276px; }
+.od-desk-net-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.od-desk-net-state {
+  padding: 1px 7px;
+  border-radius: 9px;
+  border: 1px solid rgba(74, 222, 128, .45);
+  background: rgba(74, 222, 128, .18);
+  color: #bbf7d0;
+  font-size: 10px;
+  font-weight: 600;
+}
+.od-desk-net-state.off { border-color: rgba(248, 113, 113, .45); background: rgba(248, 113, 113, .18); color: #fecaca; }
+.od-desk-net-row { display: flex; align-items: center; gap: 10px; padding: 4px 2px 8px; }
+.od-desk-net-ic {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, .18);
+  border: 1px solid rgba(160, 215, 255, .4);
+}
+.od-desk-net-ic svg { width: 17px; height: 17px; }
+.od-desk-net-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; font-size: 12px; }
+.od-desk-net-txt small { opacity: .7; font-size: 10.5px; }
+.od-desk-net-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 6px 2px;
+  border-top: 1px solid rgba(160, 215, 255, .18);
+  font-size: 10.5px;
+  opacity: .85;
+}
+.od-desk-net-meta strong { font-weight: 600; }
