@@ -373,7 +373,8 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
-    {"v":"9.654","date":"2026-12-13","t":"Desktop shortcuts now open their function with a single click instead of a double-click; dragging still moves them and the Recycle Bin still removes them."},
+    {"v":"9.655","date":"2026-12-13","t":"Right-click the desktop to create a category (folder). Drag shortcuts or function icons into it to group them; categories are saved locally, can be renamed, dragged and sent to the Recycle Bin, which returns their shortcuts to the desktop."},
+        {"v":"9.654","date":"2026-12-13","t":"Desktop shortcuts now open their function with a single click instead of a double-click; dragging still moves them and the Recycle Bin still removes them."},
         {"v":"9.653","date":"2026-12-13","t":"The desktop-mode button tooltip now reads Hugin OS style."},
         {"v":"9.652","date":"2026-12-13","t":"The desktop-mode button in the top bar, left of About, now shows the tooltip Hugin OS."},
     

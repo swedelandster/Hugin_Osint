@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.654)
+HUGIN:OSINT - Complete feature list (v9.655)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -135,6 +135,10 @@ HUGIN:OSINT - Complete feature list (v9.654)
 - Individual function icons can be dragged out of a category window onto the
   desktop and kept as shortcuts; they are stored locally, can be moved,
   opened with a single click and removed with × or Delete
+- Right-click the desktop to create a category (folder); drag shortcuts or
+  function icons from a category window into its window to group them.
+  Categories are stored locally, can be renamed (right-click or F2), dragged
+  and sent to the Recycle Bin, which returns their shortcuts to the desktop
 - A permanent Recycle Bin sits on the desktop: drag a shortcut or a whole
   window there to send the function back to its original place in the category
 - App tooltips on every dock icon (description + Alt shortcut)
