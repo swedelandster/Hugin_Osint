@@ -1864,3 +1864,158 @@ body.od-desktop-open .od-cs-pop .od-cs-item:hover { background: #eaf5ff !importa
   .od-desk-start-link { width: auto; }
   .od-desk-start-link.exit { margin-top: 0; margin-left: auto; }
 }
+
+/* ==========================================================================
+   v9.662 - Hugin OS 0.1: window polish, session restore, tray/lock and
+   desktop selection. Shell chrome only; the Win7 module skin is untouched.
+   ========================================================================== */
+
+/* active vs. inactive windows */
+.od-desk-win .od-desk-win-bar { transition: background .15s ease, border-color .15s ease; }
+.od-desk-win.on { border-color: rgba(190, 230, 255, .8); }
+.od-desk-win:not(.on) {
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+.od-desk-win:not(.on) .od-desk-win-bar {
+  background: linear-gradient(180deg, rgba(120, 160, 200, .32), rgba(25, 50, 85, .72));
+  border-bottom-color: rgba(160, 215, 255, .25);
+}
+.od-desk-win:not(.on) .od-desk-win-title { opacity: .78; }
+
+/* snapped/maximized windows are not resizable until restored */
+.od-desk-win.od-snapped .od-desk-win-rz { display: none; }
+
+/* tray: network + volume */
+.od-desk-tray {
+  flex: none;
+  width: 30px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: 0 0;
+  color: rgba(235, 245, 255, .92);
+  cursor: pointer;
+}
+.od-desk-tray svg { width: 16px; height: 16px; }
+.od-desk-tray:hover,
+.od-desk-tray:focus-visible,
+.od-desk-tray.on {
+  outline: 0;
+  background: rgba(120, 190, 255, .16);
+  border-color: rgba(160, 215, 255, .4);
+}
+.od-desk-tray.off,
+.od-desk-tray.muted { color: rgba(255, 190, 190, .85); }
+.od-desk-dock.vertical .od-desk-tray { display: none; }
+
+/* volume flyout */
+.od-desk-vol-pop {
+  position: absolute;
+  z-index: 130;
+  width: 232px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(170, 222, 255, .65);
+  background: linear-gradient(180deg, rgba(14, 40, 74, .985), rgba(5, 17, 34, .985));
+  box-shadow: 0 26px 70px rgba(0, 0, 0, .72), inset 0 0 0 1px rgba(255, 255, 255, .12);
+  color: #eaf4ff;
+}
+.od-desk-vol-pop[hidden] { display: none !important; }
+.od-desk-vol-head { font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+.od-desk-vol-pop input[type="range"] { width: 100%; accent-color: #38bdf8; }
+.od-desk-vol-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 11px; }
+.od-desk-vol-foot button {
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(160, 215, 255, .4);
+  background: rgba(20, 60, 110, .55);
+  color: #eaf4ff;
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.od-desk-vol-foot button:hover { background: rgba(90, 150, 220, .6); }
+
+/* lock screen */
+.od-desk-lock {
+  position: absolute;
+  inset: 0;
+  z-index: 140;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(60% 50% at 50% 35%, rgba(60, 140, 230, .32), transparent 70%),
+    linear-gradient(180deg, rgba(4, 16, 34, .94), rgba(1, 8, 18, .96));
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+.od-desk-lock[hidden] { display: none !important; }
+.od-desk-lock-inner { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: #eaf4ff; }
+.od-desk-lock-time { font-size: clamp(56px, 11vw, 120px); font-weight: 300; line-height: 1; text-shadow: 0 4px 30px rgba(56, 189, 248, .35); font-variant-numeric: tabular-nums; }
+.od-desk-lock-date { font-size: 16px; opacity: .8; }
+.od-desk-lock-brand { margin-top: 26px; font-family: var(--mono, ui-monospace, monospace); letter-spacing: .14em; font-size: 18px; color: rgba(190, 225, 255, .8); }
+.od-desk-lock-brand span { color: #67e8f9; }
+.od-desk-lock-brand small { font-size: 11px; letter-spacing: .04em; opacity: .7; }
+.od-desk-lock-unlock {
+  margin-top: 18px;
+  padding: 8px 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(160, 215, 255, .5);
+  background: rgba(30, 70, 130, .5);
+  color: #eaf4ff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.od-desk-lock-unlock:hover,
+.od-desk-lock-unlock:focus-visible { outline: 0; background: rgba(60, 120, 190, .65); border-color: rgba(200, 235, 255, .85); }
+
+/* desktop marquee + selection */
+.od-desk-marquee {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  border: 1px solid rgba(103, 232, 249, .8);
+  background: rgba(56, 189, 248, .16);
+  border-radius: 2px;
+}
+.od-desk-shortcut.selected,
+.od-desk-folder.selected {
+  outline: 2px solid rgba(103, 232, 249, .9);
+  outline-offset: 2px;
+  background: rgba(56, 189, 248, .14);
+  border-radius: 8px;
+}
+
+/* inline shortcut rename */
+.od-desk-shortcut-rename {
+  width: 88px;
+  padding: 1px 3px;
+  border-radius: 3px;
+  border: 1px solid #67e8f9;
+  background: rgba(4, 16, 32, .92);
+  color: #eaf4ff;
+  font: inherit;
+  font-size: 10.5px;
+  text-align: center;
+}
+
+/* properties sheet */
+.od-desk-props { width: min(430px, calc(100vw - 32px)); }
+.od-desk-props-body { display: flex; flex-direction: column; gap: 2px; }
+.od-desk-props-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(160, 215, 255, .18);
+  font-size: 12px;
+}
+.od-desk-props-row span { opacity: .72; }
+.od-desk-props-row strong { font-weight: 600; text-align: right; overflow-wrap: anywhere; }

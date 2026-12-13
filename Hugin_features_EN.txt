@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.661)
+HUGIN:OSINT - Complete feature list (v9.662)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -173,6 +173,23 @@ HUGIN:OSINT - Complete feature list (v9.661)
 - Desktop widgets: translucent cards for live time/date, the number of stored cases
   with the active case name, and the count of open/minimized windows; right-click the
   desktop to show or hide them (the choice is remembered)
+- Hugin OS version: the shell has its own version number, starting at v0.1, shown in
+  the Start menu, on the lock screen and in About Hugin OS (Start menu)
+- Window management: Alt+F4 closes the active window, Alt+Space opens its system menu,
+  and Windows-key combos work where the browser allows them (Win opens Start, Win+D
+  shows the desktop, Win+M minimizes all, Win+arrows snap, maximize or minimize); the
+  taskbar app button minimizes a focused window; active and inactive windows have
+  distinct title bars; snapped windows hide their resize grips
+- Session restore: tab, function and category windows reopen with their position,
+  size, snapped state and minimized state after leaving and returning to the desktop,
+  and after a reload
+- Tray and lock screen: network status and a volume flyout live in the tray, and the
+  Start menu can lock the screen (large clock, click or press Enter to unlock)
+- Desktop organisation: rubber-band multi-select (Ctrl adds to the selection), Ctrl+A,
+  Delete for the whole selection, group dragging, keyboard navigation with the arrow
+  keys, and a desktop menu with auto arrange, align to grid, sort by name and refresh
+- Shortcut names: F2 renames a desktop shortcut (the original function name is kept
+  for lookup) and Properties shows its app, function, colour and position
 - App tooltips on every dock icon (description + Alt shortcut)
 - Floating translucent taskbar (iOS / GNOME style) with colour-coded symbols per tab,
   active tab highlighted, a Start orb, clock in the tray and the exit button top-right

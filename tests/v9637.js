@@ -2,7 +2,9 @@
    v9.657 adds Win7 dialogs; v9.659 adds Aero Snap, window switcher,
    notification centre and desktop widgets; v9.660 re-skins module content
    as native Win7 applications; v9.661 turns the dock into a taskbar with a
-   Start menu, app search, running-window buttons and a clock/calendar. */
+   Start menu, app search, running-window buttons and a clock/calendar;
+   v9.662 adds Hugin OS 0.1: window shortcuts and system menu, session
+   restore, lock screen, tray status and desktop selection/arranging. */
 'use strict';
 const path = require('path');
 const FILE = path.join(__dirname, '..', 'Hugin.html');
@@ -442,6 +444,162 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await sleep(160);
     out.startKeysClosed = startMenu.hidden;
+
+    /* v9.662: Hugin OS 0.1 - window polish, session restore, tray/lock and desktop */
+    startBtn.click();
+    await sleep(200);
+    out.osVersion = document.querySelector('#od-desk-start .od-desk-start-ver').textContent === 'v0.1';
+    const startSide = (id) => [...document.querySelectorAll('#od-desk-start-side [data-start-act]')].find((b) => b.getAttribute('data-start-act') === id);
+    const aboutBtn = startSide('about');
+    out.aboutLink = !!aboutBtn;
+    if (aboutBtn) aboutBtn.click();
+    await sleep(220);
+    const dlgOv = document.getElementById('od-desk-dialog');
+    out.about = !dlgOv.hidden && /Hugin OS v0\.1/.test(dlgOv.textContent);
+    const aboutOk = dlgOv.querySelector('[data-dlg-ok]');
+    if (aboutOk) aboutOk.click();
+    await sleep(150);
+
+    startBtn.click();
+    await sleep(180);
+    const lockLink = startSide('lock');
+    out.lockLink = !!lockLink;
+    if (lockLink) lockLink.click();
+    await sleep(220);
+    out.locked = !document.getElementById('od-desk-lock').hidden;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await sleep(160);
+    out.unlocked = document.getElementById('od-desk-lock').hidden;
+
+    out.tray = !!document.getElementById('od-desk-net') && !!document.getElementById('od-desk-vol');
+    document.getElementById('od-desk-vol').click();
+    await sleep(200);
+    const volPop = document.getElementById('od-desk-vol-pop');
+    out.volumeOpen = !volPop.hidden;
+    const volRange = document.getElementById('od-desk-vol-range');
+    volRange.value = '30';
+    volRange.dispatchEvent(new Event('input', { bubbles: true }));
+    await sleep(120);
+    out.volumeValue = document.getElementById('od-desk-vol-val').textContent === '30%';
+    document.getElementById('od-desk-vol-mute').click();
+    await sleep(120);
+    out.volumeMuted = document.getElementById('od-desk-vol-val').textContent === 'Muted';
+    document.getElementById('od-desk-vol').click();
+    await sleep(120);
+    out.volumeClosed = volPop.hidden;
+
+    /* focused window: active chrome, Win+Left, Alt+Space menu, Alt+F4 */
+    const polWin = document.querySelector('#od-desktop .od-desk-win.on');
+    out.polWin = !!polWin;
+    if (polWin) {
+      out.activeChrome = polWin.classList.contains('on');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', metaKey: true, bubbles: true }));
+      await sleep(200);
+      const maxB = polWin.querySelector('[data-win-max]');
+      out.winSnap = polWin.classList.contains('od-snap-left') && maxB.getAttribute('aria-label') === 'Restore down';
+      out.snapNoResize = getComputedStyle(polWin.querySelector('[data-rz="e"]')).display === 'none';
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', altKey: true, bubbles: true }));
+      await sleep(180);
+      const sys = document.getElementById('od-desk-ctx');
+      out.sysMenu = !sys.hidden && /Close/.test(sys.textContent);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await sleep(140);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'F4', altKey: true, bubbles: true }));
+      await sleep(240);
+      out.altF4 = !polWin.isConnected;
+    }
+
+    /* a focused dock app button minimizes, then restores */
+    const dockApp = document.querySelector('#od-desk-icons .od-desk-icon[data-tab]');
+    if (dockApp) {
+      dockApp.click();
+      await sleep(350);
+      const dockWin = document.getElementById('od-win-' + dockApp.getAttribute('data-tab'));
+      dockApp.click();
+      await sleep(240);
+      out.dockMinToggle = !!dockWin && dockWin.hidden;
+      dockApp.click();
+      await sleep(240);
+      out.dockRestoreToggle = !!dockWin && !dockWin.hidden;
+    }
+
+    /* session restore across Exit desktop / reopen */
+    const beforeExit = document.querySelectorAll('#od-desktop .od-desk-win').length;
+    document.getElementById('od-desk-exit').click();
+    await sleep(420);
+    out.sessionExit = document.getElementById('od-desktop').hidden;
+    document.getElementById('od-desktop-toggle').click();
+    await sleep(1000);
+    out.sessionRestore = beforeExit > 0 && document.querySelectorAll('#od-desktop .od-desk-win').length === Math.min(beforeExit, 8);
+
+    /* two shortcuts: rename, properties, marquee, select all, grid arrange, arrow keys */
+    const dropShortcut = async (tab2, label2, color2, x2, y2) => {
+      const d2 = new DataTransfer();
+      d2.setData('application/x-od-block', JSON.stringify({ tab: tab2, label: label2, color: color2 }));
+      wall.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, clientX: x2, clientY: y2, dataTransfer: d2 }));
+      await sleep(240);
+    };
+    await dropShortcut('bc-img-tab', 'PDF metadata inspector', '#22d3ee', 500, 300);
+    await dropShortcut('tools-tab', 'WHOIS lookup', '#fb923c', 700, 300);
+    out.twoShortcuts = document.querySelectorAll('#od-desktop .od-desk-shortcut').length >= 2;
+    const scEl = document.querySelector('#od-desktop .od-desk-shortcut');
+    if (scEl) {
+      scEl.focus();
+      scEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true }));
+      await sleep(160);
+      const rinp = document.querySelector('.od-desk-shortcut-rename');
+      out.shortcutRenameInput = !!rinp;
+      if (rinp) {
+        rinp.value = 'My PDF tool';
+        rinp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      }
+      await sleep(200);
+      out.shortcutAlias = /My PDF tool/.test(document.querySelector('#od-desktop .od-desk-shortcut').textContent) &&
+        (localStorage.getItem('hugin_desk_shortcuts_v1') || '').indexOf('My PDF tool') >= 0;
+    }
+    const scCtx = document.querySelector('#od-desktop .od-desk-shortcut');
+    if (scCtx) {
+      scCtx.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 260, clientY: 260 }));
+      await sleep(160);
+      const propsBtn = [...document.getElementById('od-desk-ctx').querySelectorAll('button')].find((b) => /Properties/.test(b.textContent));
+      out.shortcutPropsMenu = !!propsBtn;
+      if (propsBtn) propsBtn.click();
+      await sleep(200);
+      out.shortcutProps = !dlgOv.hidden && document.querySelectorAll('#od-desk-dialog .od-desk-props-row').length >= 4;
+      const pOk = dlgOv.querySelector('[data-dlg-ok]');
+      if (pOk) pOk.click();
+      await sleep(140);
+    }
+    const wr = wall.getBoundingClientRect();
+    wall.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: wr.left + 4, clientY: wr.top + 4, pointerId: 91 }));
+    document.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: wr.left + wr.width * 0.9, clientY: wr.top + wr.height * 0.7, pointerId: 91 }));
+    document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: wr.left + wr.width * 0.9, clientY: wr.top + wr.height * 0.7, pointerId: 91 }));
+    await sleep(220);
+    out.marquee = document.querySelectorAll('#od-desktop .od-desk-shortcut.selected').length >= 2;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', ctrlKey: true, bubbles: true }));
+    await sleep(140);
+    out.selectAllDesk = document.querySelectorAll('#od-desktop .od-desk-shortcut.selected').length >= 2;
+    wall.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 520 }));
+    await sleep(160);
+    const gridBtn = [...document.getElementById('od-desk-ctx').querySelectorAll('button')].find((b) => /Align icons to grid/.test(b.textContent));
+    out.gridMenu = !!gridBtn;
+    if (gridBtn) gridBtn.click();
+    await sleep(300);
+    const scAfter = document.querySelector('#od-desktop .od-desk-shortcut');
+    if (scAfter) {
+      const rr = scAfter.getBoundingClientRect();
+      const mx = (((rr.left - wr.left - 26) % 112) + 112) % 112;
+      const my = (((rr.top - wr.top - 26) % 108) + 108) % 108;
+      out.gridAligned = (mx < 2 || mx > 110) && (my < 2 || my > 106);
+    }
+    const navA = document.querySelectorAll('#od-desktop .od-desk-shortcut')[0];
+    if (navA) {
+      navA.focus();
+      const wasA = document.activeElement;
+      navA.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      await sleep(160);
+      out.deskKeyNav = document.activeElement !== wasA;
+    }
     return out;
   });
   await browser.close();
@@ -457,6 +615,12 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     r.taskbar && r.taskbarMin && r.taskbarRestore &&
     r.calendar && r.calendarNav && r.calendarClosed &&
     r.startKeys && r.startKeysClosed &&
+    r.osVersion && r.aboutLink && r.about && r.lockLink && r.locked && r.unlocked &&
+    r.tray && r.volumeOpen && r.volumeValue && r.volumeMuted && r.volumeClosed &&
+    r.polWin && r.activeChrome && r.winSnap && r.snapNoResize && r.sysMenu && r.altF4 &&
+    r.dockMinToggle && r.dockRestoreToggle && r.sessionExit && r.sessionRestore &&
+    r.twoShortcuts && r.shortcutRenameInput && r.shortcutAlias && r.shortcutPropsMenu && r.shortcutProps &&
+    r.marquee && r.selectAllDesk && r.gridMenu && r.gridAligned && r.deskKeyNav &&
     r.skinLight && r.skinSegoe && r.skinButton && r.skinScheme && r.skinSummary && !errs.length;
   if (!ok) { console.error('fail  desktop mode: ' + JSON.stringify({ r, errs })); process.exit(1); }
   console.log('ok    desktop shell: dock, Start menu, taskbar, calendar and windows');

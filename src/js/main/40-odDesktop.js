@@ -11,6 +11,14 @@
   var taskStrip, showDeskBtn, calEl;
   var notifs = [], notifUnread = 0, switchIdx = -1, switchAlt = false;
   var startData = null, calMonth = null, startSel = -1, taskSeq = 0;
+  var OS_VERSION = '0.1';
+  var SESSION_KEY = 'hugin_desk_session_v1';
+  var VOLUME_KEY = 'hugin_desk_volume_v1';
+  var sessionTimer = null, restoringSession = false, metaCombo = false;
+  var volState = { level: 60, muted: false };
+  var volBtn, volPop, volRange, volVal, netBtn, lockEl, lockTime, lockDate, lockOn = false;
+  var deskSel = []; /* selected desktop items: 's:<shortcut index>' or 'f:<folder id>' */
+  var marqueeEl = null;
   var DOCK_KEY = 'hugin_desk_dock_v1';
   var dockState = { order: [], hidden: [], side: 'bottom' };
   var built = false, realSkiftFane = null;
@@ -161,6 +169,7 @@
         return {
           tab: String(s.tab),
           label: String(s.label),
+          alias: typeof s.alias === 'string' ? s.alias.replace(/\s+/g, ' ').trim().slice(0, 40) : '',
           color: /^#[0-9a-f]{3,8}$/i.test(String(s.color || '')) ? String(s.color) : '#22d3ee',
           x: isFinite(x) ? Math.min(.9, Math.max(.02, x)) : .04,
           y: isFinite(y) ? Math.min(.74, Math.max(.04, y)) : .06
@@ -234,19 +243,59 @@
     renderShortcuts();
     toast('Shortcut removed and the function is back in its category.', 'success');
   }
-  function moveShortcutEl(el, sc, ev, wallRect) {
-    var x = Math.min(.9, Math.max(.02, (ev.clientX - wallRect.left) / wallRect.width));
-    var y = Math.min(.74, Math.max(.04, (ev.clientY - wallRect.top) / wallRect.height));
-    sc.x = x; sc.y = y;
-    el.style.left = (x * 100).toFixed(2) + '%';
-    el.style.top = (y * 100).toFixed(2) + '%';
+  function shortcutName(s) { return (s && s.alias) || (s && s.label) || ''; }
+  function selKey(kind, id) { return kind + ':' + id; }
+  function isSel(kind, id) { return deskSel.indexOf(selKey(kind, id)) >= 0; }
+  function applySel() {
+    if (shortcutsEl) shortcutsEl.querySelectorAll('[data-sc]').forEach(function (n) {
+      n.classList.toggle('selected', isSel('s', Number(n.getAttribute('data-sc'))));
+    });
+    if (foldersEl) foldersEl.querySelectorAll('[data-folder-id]').forEach(function (n) {
+      n.classList.toggle('selected', isSel('f', n.getAttribute('data-folder-id')));
+    });
+  }
+  function setSel(keys) { deskSel = keys || []; applySel(); }
+  function clearSel() { setSel([]); }
+  function startRenameShortcut(i) {
+    var s = shortcuts[i];
+    var el = shortcutsEl ? shortcutsEl.querySelector('[data-sc="' + i + '"]') : null;
+    if (!s || !el) return;
+    var label = el.querySelector('.od-desk-shortcut-label');
+    if (!label || el.querySelector('.od-desk-shortcut-rename')) return;
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'od-desk-shortcut-rename';
+    input.value = s.alias || s.label;
+    input.maxLength = 40;
+    input.setAttribute('aria-label', 'Shortcut name');
+    label.replaceWith(input);
+    input.focus();
+    input.select();
+    var done = false;
+    function finish(save) {
+      if (done) return;
+      done = true;
+      if (save) {
+        var v = input.value.replace(/\s+/g, ' ').trim().slice(0, 40);
+        s.alias = v && v !== s.label ? v : '';
+        saveShortcuts();
+      }
+      renderShortcuts();
+    }
+    input.addEventListener('keydown', function (e) {
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+      else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+    });
+    input.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    input.addEventListener('blur', function () { finish(true); });
   }
   function renderShortcuts() {
     if (!shortcutsEl) return;
     shortcutsEl.innerHTML = shortcuts.map(function (s, i) {
-      return '<div class="od-desk-shortcut" role="button" tabindex="0" data-sc="' + i + '" style="left:' + (s.x * 100).toFixed(2) + '%;top:' + (s.y * 100).toFixed(2) + '%;--c:' + esc(s.color) + '" aria-label="Open ' + esc(s.label) + '. Drag to move or press Delete to remove.">' +
+      return '<div class="od-desk-shortcut" role="button" tabindex="0" data-sc="' + i + '" style="left:' + (s.x * 100).toFixed(2) + '%;top:' + (s.y * 100).toFixed(2) + '%;--c:' + esc(s.color) + '" aria-label="Open ' + esc(shortcutName(s)) + '. Drag to move, F2 to rename or Delete to remove.">' +
         '<span class="od-desk-shortcut-ic">' + svg(blockIcon(s.label)) + '</span>' +
-        '<span class="od-desk-shortcut-label">' + esc(s.label) + '</span>' +
+        '<span class="od-desk-shortcut-label">' + esc(shortcutName(s)) + '</span>' +
         '<span class="od-desk-shortcut-x" role="button" tabindex="0" aria-label="Remove shortcut">×</span></div>';
     }).join('');
     shortcutsEl.querySelectorAll('[data-sc]').forEach(function (el) {
@@ -254,7 +303,17 @@
       var sc = shortcuts[i];
       el.addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openShortcut(sc); }
-        else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); removeShortcut(i); }
+        else if (ev.key === 'Delete' || ev.key === 'Backspace') {
+          if (deskSel.length > 1) return; /* the desktop deletes the whole selection */
+          ev.preventDefault(); ev.stopPropagation(); removeShortcut(i);
+        }
+        else if (ev.key === 'F2') { ev.preventDefault(); startRenameShortcut(i); }
+      });
+      el.addEventListener('contextmenu', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (!isSel('s', i)) setSel([selKey('s', i)]);
+        showShortcutMenu(i, ev.clientX, ev.clientY);
       });
       var xBtn = el.querySelector('.od-desk-shortcut-x');
       xBtn.addEventListener('click', function (ev) { ev.stopPropagation(); removeShortcut(i); });
@@ -262,24 +321,36 @@
         if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); removeShortcut(i); }
       });
       el.addEventListener('pointerdown', function (ev) {
-        if (ev.target && ev.target.closest('.od-desk-shortcut-x')) return;
+        if (ev.target && ev.target.closest('.od-desk-shortcut-x, .od-desk-shortcut-rename')) return;
         if (ev.button !== 0) return;
         ev.preventDefault();
+        if (!isSel('s', i)) setSel([selKey('s', i)]);
         var wallRect = wallEl.getBoundingClientRect();
         var sx = ev.clientX, sy = ev.clientY, moved = false;
         try { el.setPointerCapture(ev.pointerId); } catch (err) {}
         var over = false;
+        /* a selected icon drags the whole selection, like a real desktop */
+        var group = shortcuts.map(function (s, n) { return isSel('s', n) ? { i: n, x: s.x, y: s.y } : null; }).filter(Boolean);
+        if (!group.length) group = [{ i: i, x: sc.x, y: sc.y }];
         function move(e2) {
           if (!moved && Math.abs(e2.clientX - sx) + Math.abs(e2.clientY - sy) < 5) return;
           moved = true;
           el.classList.add('dragging');
-          shortcutsEl.querySelectorAll('.od-desk-shortcut').forEach(function (n) { n.classList.remove('selected'); });
-          el.classList.add('selected');
           over = overBin(e2.clientX, e2.clientY);
           if (binEl) binEl.classList.toggle('over', over);
           var hoverFolder = folderAt(e2.clientX, e2.clientY);
           if (foldersEl) foldersEl.querySelectorAll('.od-desk-folder').forEach(function (n) { n.classList.toggle('drop', n === hoverFolder); });
-          if (!over) moveShortcutEl(el, sc, e2, wallRect);
+          if (over) return;
+          var dx = (e2.clientX - sx) / wallRect.width;
+          var dy = (e2.clientY - sy) / wallRect.height;
+          group.forEach(function (g) {
+            var s2 = shortcuts[g.i];
+            if (!s2) return;
+            s2.x = Math.min(.9, Math.max(.02, g.x + dx));
+            s2.y = Math.min(.74, Math.max(.04, g.y + dy));
+            var n = shortcutsEl.querySelector('[data-sc="' + g.i + '"]');
+            if (n) { n.style.left = (s2.x * 100).toFixed(2) + '%'; n.style.top = (s2.y * 100).toFixed(2) + '%'; }
+          });
         }
         function cleanup() {
           el.classList.remove('dragging');
@@ -294,7 +365,7 @@
           var dropFolder = folderAt(e2.clientX, e2.clientY);
           cleanup();
           if (moved && overBin(e2.clientX, e2.clientY)) binShortcut(i);
-          else if (moved && dropFolder) moveShortcutToFolder(i, dropFolder.getAttribute('data-folder-id'));
+          else if (moved && dropFolder && group.length === 1) moveShortcutToFolder(i, dropFolder.getAttribute('data-folder-id'));
           else if (moved) saveShortcuts();
           else openShortcut(sc);
         }
@@ -303,6 +374,7 @@
         el.addEventListener('pointercancel', cancel);
       });
     });
+    applySel();
   }
   /* ---------- desktop categories (folders) ---------- */
   function newFolderId() {
@@ -503,23 +575,29 @@
         '<span class="od-desk-folder-label">' + esc(f.name) + '</span></div>';
     }).join('');
     foldersEl.querySelectorAll('[data-folder-id]').forEach(bindFolderIcon);
+    applySel();
   }
   function bindFolderIcon(el) {
     var id = el.getAttribute('data-folder-id');
     el.addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openFolderById(id); }
       else if (ev.key === 'F2') { ev.preventDefault(); startRenameFolder(id, false); }
-      else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); binFolder(id); }
+      else if (ev.key === 'Delete' || ev.key === 'Backspace') {
+        if (deskSel.length > 1) return; /* the desktop deletes the whole selection */
+        ev.preventDefault(); ev.stopPropagation(); binFolder(id);
+      }
     });
     el.addEventListener('contextmenu', function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
+      if (!isSel('f', id)) setSel([selKey('f', id)]);
       showFolderMenu(id, ev.clientX, ev.clientY);
     });
     el.addEventListener('pointerdown', function (ev) {
       if (ev.button !== 0) return;
       if (ev.target && ev.target.closest('.od-desk-folder-rename')) return;
       ev.preventDefault();
+      if (!isSel('f', id)) setSel([selKey('f', id)]);
       var wallRect = wallEl.getBoundingClientRect();
       var sx = ev.clientX, sy = ev.clientY, moved = false;
       try { el.setPointerCapture(ev.pointerId); } catch (err) {}
@@ -555,6 +633,144 @@
       el.addEventListener('pointercancel', cancel);
     });
   }
+  /* ---------- desktop selection, arranging and keyboard navigation (v9.662) ---------- */
+  function deskArrange(mode) {
+    var wr = wallEl.getBoundingClientRect();
+    var W = Math.max(320, wr.width), H = Math.max(240, wr.height);
+    var m = 26, cw = 112, ch = 108;
+    var cols = Math.max(1, Math.floor((W - m * 2) / cw));
+    var rows = Math.max(1, Math.floor((H - m * 2 - 96) / ch));
+    var list = [];
+    shortcuts.forEach(function (s, i) { list.push({ kind: 's', id: i, label: shortcutName(s), x: s.x, y: s.y }); });
+    folders.forEach(function (f) { list.push({ kind: 'f', id: f.id, label: f.name, x: f.x, y: f.y }); });
+    if (mode === 'sort') list.sort(function (a, b) { return a.label.localeCompare(b.label, 'en'); });
+    list.forEach(function (it, n) {
+      var col, row;
+      if (mode === 'grid') {
+        col = Math.round((it.x * W - m) / cw);
+        row = Math.round((it.y * H - m) / ch);
+      } else {
+        col = Math.floor(n / rows);
+        row = n % rows;
+      }
+      col = Math.max(0, Math.min(cols - 1, col));
+      row = Math.max(0, Math.min(rows - 1, row));
+      it.nx = Math.min(.9, Math.max(.02, (m + col * cw) / W));
+      it.ny = Math.min(.74, Math.max(.04, (m + row * ch) / H));
+    });
+    list.forEach(function (it) {
+      if (it.kind === 's') { var s = shortcuts[it.id]; if (s) { s.x = it.nx; s.y = it.ny; } }
+      else { var f = folderById(it.id); if (f) { f.x = it.nx; f.y = it.ny; } }
+    });
+    saveShortcuts();
+    saveFolders();
+    renderShortcuts();
+    renderFolders();
+    toast(mode === 'sort' ? 'Desktop icons sorted by name.' : mode === 'grid' ? 'Desktop icons aligned to the grid.' : 'Desktop icons arranged.', 'success');
+  }
+  function deskDeleteSelection() {
+    if (!deskSel.length) return;
+    var scIdx = [], fIds = [];
+    deskSel.forEach(function (k) {
+      if (k.indexOf('s:') === 0) scIdx.push(Number(k.slice(2)));
+      else if (k.indexOf('f:') === 0) fIds.push(k.slice(2));
+    });
+    deskSel = [];
+    scIdx.sort(function (a, b) { return b - a; }).forEach(function (i) {
+      if (!shortcuts[i]) return;
+      closeBlockWindowFor(shortcuts[i].label);
+      shortcuts.splice(i, 1);
+    });
+    saveShortcuts();
+    fIds.forEach(function (id) { if (folderIndexById(id) >= 0) binFolder(id); });
+    renderShortcuts();
+    renderFolders();
+    toast('Removed from the desktop. Functions stay available in their apps.', 'success');
+  }
+  function deskIconEls() {
+    return Array.prototype.slice.call(wallEl.querySelectorAll('.od-desk-shortcut, .od-desk-folder'));
+  }
+  function selOfEl(el) {
+    if (!el) return '';
+    if (el.getAttribute('data-sc') != null) return selKey('s', el.getAttribute('data-sc'));
+    if (el.getAttribute('data-folder-id') != null) return selKey('f', el.getAttribute('data-folder-id'));
+    return '';
+  }
+  function deskNav(dir) {
+    var els = deskIconEls();
+    if (!els.length) return;
+    var ae = document.activeElement;
+    var cur = ae && ae.closest ? ae.closest('.od-desk-shortcut, .od-desk-folder') : null;
+    if (!cur && deskSel.length) {
+      var firstKey = deskSel[0];
+      cur = els.filter(function (n) { return selOfEl(n) === firstKey; })[0] || null;
+    }
+    var cr = cur ? cur.getBoundingClientRect() : null;
+    var cx = cr ? cr.left + cr.width / 2 : window.innerWidth / 2;
+    var cy = cr ? cr.top + cr.height / 2 : window.innerHeight / 2;
+    var best = null, bestScore = Infinity;
+    els.forEach(function (el) {
+      if (el === cur) return;
+      var r = el.getBoundingClientRect();
+      var dx = (r.left + r.width / 2) - cx, dy = (r.top + r.height / 2) - cy;
+      var primary, secondary;
+      if (dir === 'left') { primary = -dx; secondary = Math.abs(dy); }
+      else if (dir === 'right') { primary = dx; secondary = Math.abs(dy); }
+      else if (dir === 'up') { primary = -dy; secondary = Math.abs(dx); }
+      else { primary = dy; secondary = Math.abs(dx); }
+      if (primary <= 4) return;
+      var score = primary + secondary * 2.5;
+      if (score < bestScore) { bestScore = score; best = el; }
+    });
+    if (!best) return;
+    try { best.focus(); } catch (e) {}
+    var k = selOfEl(best);
+    if (k) setSel([k]);
+  }
+  function startMarquee(ev) {
+    if (ev.button !== 0) return;
+    if (ev.target.closest('.od-desk-shortcut, .od-desk-folder, .od-desk-win, .od-desk-bin, .od-desk-dock, .od-desk-start-menu, .od-desk-cal, .od-desk-ctx, .od-desk-topright, .od-desk-notif, .od-desk-switcher, .od-desk-lock, .od-desk-vol-pop, .od-desk-dialog')) return;
+    var wallRect = wallEl.getBoundingClientRect();
+    var sx = ev.clientX, sy = ev.clientY, moved = false;
+    var base = ev.ctrlKey || ev.shiftKey ? deskSel.slice() : [];
+    marqueeEl = document.createElement('div');
+    marqueeEl.className = 'od-desk-marquee';
+    wallEl.appendChild(marqueeEl);
+    function move(e2) {
+      if (!moved && Math.abs(e2.clientX - sx) + Math.abs(e2.clientY - sy) < 5) return;
+      moved = true;
+      var x1 = Math.min(sx, e2.clientX), y1 = Math.min(sy, e2.clientY);
+      var x2 = Math.max(sx, e2.clientX), y2 = Math.max(sy, e2.clientY);
+      marqueeEl.style.left = (x1 - wallRect.left) + 'px';
+      marqueeEl.style.top = (y1 - wallRect.top) + 'px';
+      marqueeEl.style.width = (x2 - x1) + 'px';
+      marqueeEl.style.height = (y2 - y1) + 'px';
+      var keys = base.slice();
+      function hit(n) {
+        var r = n.getBoundingClientRect();
+        return r.right >= x1 && r.left <= x2 && r.bottom >= y1 && r.top <= y2;
+      }
+      shortcutsEl.querySelectorAll('[data-sc]').forEach(function (n) {
+        if (!hit(n)) return;
+        var k = selKey('s', n.getAttribute('data-sc'));
+        if (keys.indexOf(k) < 0) keys.push(k);
+      });
+      foldersEl.querySelectorAll('[data-folder-id]').forEach(function (n) {
+        if (!hit(n)) return;
+        var k = selKey('f', n.getAttribute('data-folder-id'));
+        if (keys.indexOf(k) < 0) keys.push(k);
+      });
+      setSel(keys);
+    }
+    function up() {
+      if (!moved && !(ev.ctrlKey || ev.shiftKey)) clearSel();
+      if (marqueeEl) { marqueeEl.remove(); marqueeEl = null; }
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+    }
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+  }
   function hideCtx() {
     if (!ctxEl) return;
     ctxEl.hidden = true;
@@ -586,12 +802,34 @@
     ctxEl.style.left = Math.round(left) + 'px';
     ctxEl.style.top = Math.round(top) + 'px';
   }
+  function winSystemMenu(win) {
+    if (!win) return;
+    var bar = win.querySelector('.od-desk-win-bar');
+    var r = (bar || win).getBoundingClientRect();
+    focusWin(win);
+    showCtx(Math.round(r.left + 24), Math.round(r.bottom + 4), [
+      { label: win.hidden ? 'Restore' : 'Minimize', run: function () { if (win.hidden) { win.hidden = false; focusWin(win); } else minimizeWin(win); } },
+      { label: win.classList.contains('od-snapped') ? 'Restore down' : 'Maximize', run: function () { win.hidden = false; toggleMax(win); } },
+      { sep: true },
+      { label: 'Close', danger: true, run: function () { closeWin(win); } }
+    ]);
+  }
   function showNewFolderMenu(x, y) {
     showCtx(x, y, [
       { label: 'New category/folder', run: function () { createFolderAt(x, y); } },
       { sep: true },
+      { label: 'Auto arrange icons', run: function () { deskArrange('auto'); } },
+      { label: 'Align icons to grid', run: function () { deskArrange('grid'); } },
+      { label: 'Sort icons by name', run: function () { deskArrange('sort'); } },
+      { label: 'Select all', run: function () { setSel(deskIconEls().map(selOfEl).filter(Boolean)); } },
+      { label: 'Refresh desktop', run: function () { renderShortcuts(); renderFolders(); toast('Desktop refreshed.', 'success'); } },
+      { sep: true },
       { label: dockState.widgets === false ? 'Show desktop widgets' : 'Hide desktop widgets', run: function () { toggleWidgets(dockState.widgets === false); } },
-      { label: 'Switch windows', run: function () { openSwitcher(false); } }
+      { label: 'Switch windows', run: function () { openSwitcher(false); } },
+      { label: 'Forget last window layout', run: function () {
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+        toast('The last window layout is forgotten.', 'success');
+      } }
     ]);
   }
   function showFolderMenu(id, x, y) {
@@ -600,14 +838,34 @@
     showCtx(x, y, [
       { label: 'Open category', run: function () { openFolderById(id); } },
       { label: 'Rename category', run: function () { startRenameFolder(id, false); } },
+      { label: 'Properties', run: function () {
+        showProps('Category properties', '#fbbf24', svg(FOLDER_PATH), [
+          ['Name', f.name],
+          ['Functions', String(f.items.length)],
+          ['Position', Math.round(f.x * 100) + '% / ' + Math.round(f.y * 100) + '%']
+        ]);
+      } },
+      { sep: true },
       { label: 'Delete category', danger: true, run: function () { binFolder(id); } }
     ]);
   }
   function showShortcutMenu(i, x, y) {
     var sc = shortcuts[i];
     if (!sc) return;
+    var owner = tabItems().filter(function (it) { return it.tab === sc.tab; })[0];
     showCtx(x, y, [
       { label: 'Open', run: function () { openShortcut(sc); } },
+      { label: 'Rename', run: function () { startRenameShortcut(i); } },
+      { label: 'Properties', run: function () {
+        showProps('Shortcut properties', sc.color, svg(blockIcon(sc.label)), [
+          ['Name', shortcutName(sc)],
+          ['Function', sc.label],
+          ['App', owner ? owner.label : sc.tab],
+          ['Colour', sc.color],
+          ['Position', Math.round(sc.x * 100) + '% / ' + Math.round(sc.y * 100) + '%']
+        ]);
+      } },
+      { sep: true },
       { label: 'Remove from desktop', danger: true, run: function () { removeShortcut(i); } }
     ]);
   }
@@ -796,13 +1054,20 @@
     renderItems();
   }
   function showDockIconMenu(tab, x, y) {
-    showCtx(x, y, [
-      { label: 'Open', run: function () {
-        var item = tabItems().filter(function (it) { return it.tab === tab; })[0];
-        if (item) openWindow(item);
-      } },
-      { label: 'Remove from dock', danger: true, run: function () { removeFromDock(tab); } }
-    ]);
+    var win = document.getElementById('od-win-' + tab);
+    var acts = [];
+    if (win) {
+      acts.push({ label: win.hidden ? 'Restore' : 'Switch to', run: function () { win.hidden = false; focusWin(win); } });
+      acts.push({ label: 'Minimize', run: function () { minimizeWin(win); } });
+      acts.push({ label: 'Close window', danger: true, run: function () { closeWin(win); } });
+      acts.push({ sep: true });
+    }
+    acts.push({ label: 'Open', run: function () {
+      var item = tabItems().filter(function (it) { return it.tab === tab; })[0];
+      if (item) openWindow(item);
+    } });
+    acts.push({ label: 'Remove from dock', danger: true, run: function () { removeFromDock(tab); } });
+    showCtx(x, y, acts);
   }
   function showAddMenu(x, y) {
     var hid = hiddenItems();
@@ -1037,6 +1302,31 @@
     opts.value = value;
     return deskDialog('prompt', message, opts);
   };
+  /* small Win7-style properties sheet, built on the same dialog overlay */
+  function showProps(title, color, glyph, rows) {
+    var ov = ensureDialog();
+    if (!ov) return;
+    ov.innerHTML =
+      '<div class="od-desk-dialog-box od-desk-props" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+        '<div class="od-desk-dialog-bar">' +
+          '<span class="od-desk-win-ic" style="--c:' + esc(color || '#38bdf8') + '">' + (glyph || '') + '</span>' +
+          '<span class="od-desk-dialog-title">' + esc(title) + '</span>' +
+          '<button type="button" class="od-desk-dialog-x" data-dlg-x aria-label="Close">✕</button>' +
+        '</div>' +
+        '<div class="od-desk-dialog-body od-desk-props-body">' +
+          (rows || []).map(function (r) {
+            return '<div class="od-desk-props-row"><span>' + esc(r[0]) + '</span><strong>' + esc(r[1]) + '</strong></div>';
+          }).join('') +
+        '</div>' +
+        '<div class="od-desk-dialog-btns"><button type="button" class="od-desk-dialog-btn primary" data-dlg-ok>OK</button></div>' +
+      '</div>';
+    ov.hidden = false;
+    function done() { ov.hidden = true; ov.innerHTML = ''; }
+    var ok = ov.querySelector('[data-dlg-ok]');
+    var x = ov.querySelector('[data-dlg-x]');
+    if (ok) { ok.addEventListener('click', done); ok.focus(); }
+    if (x) x.addEventListener('click', done);
+  }
 
   function $(id) { return document.getElementById(id); }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1129,7 +1419,12 @@
   function bindDockIcon(b, items) {
     b.addEventListener('click', function () {
       if (b.classList.contains('od-desk-moved')) { b.classList.remove('od-desk-moved'); return; }
-      openWindow(items[Number(b.getAttribute('data-desk-open'))]);
+      var item = items[Number(b.getAttribute('data-desk-open'))];
+      if (!item) return;
+      var w = document.getElementById('od-win-' + item.tab);
+      /* a focused app button minimizes, like the taskbar */
+      if (w && !w.hidden && winStack.length && winStack[winStack.length - 1] === w) { minimizeWin(w); return; }
+      openWindow(item);
     });
     b.addEventListener('pointerdown', function (ev) {
       if (ev.button !== 0) return;
@@ -1200,6 +1495,15 @@
     }
     return a;
   }
+  function updateWinChrome(win) {
+    if (!win) return;
+    var b = win.querySelector('[data-win-max]');
+    if (!b) return;
+    var s = win.classList.contains('od-snapped');
+    b.textContent = s ? '❐' : '□';
+    b.setAttribute('aria-label', s ? 'Restore down' : 'Maximize');
+    b.setAttribute('aria-pressed', s ? 'true' : 'false');
+  }
   function snapWin(win, side, pre) {
     if (!win) return;
     var snapped = win.classList.contains('od-snapped');
@@ -1213,7 +1517,9 @@
         win.style.width = p.width; win.style.height = p.height;
       }
       win._odPrev = null;
+      updateWinChrome(win);
       refreshWidgets();
+      scheduleSave();
       return;
     }
     if (!snapped) {
@@ -1235,6 +1541,7 @@
     win.style.top = a.top + 'px';
     win.style.width = w + 'px';
     win.style.height = a.h + 'px';
+    updateWinChrome(win);
     focusWin(win);
   }
   function toggleMax(win) { snapWin(win, 'toggle'); }
@@ -1404,6 +1711,7 @@
         '<span class="od-desk-clock-date">' + esc(date) + '</span>';
     }
     updateCalNow();
+    updateLock();
     refreshWidgets();
   }
 
@@ -1521,6 +1829,15 @@
       });
     });
   }
+  function moveStartAppSel(delta) {
+    var rows = startApps ? Array.prototype.slice.call(startApps.querySelectorAll('[data-start-tab]')) : [];
+    if (!rows.length) return;
+    var cur = -1;
+    rows.forEach(function (r, i) { if (r.classList.contains('on')) cur = i; });
+    var next = cur < 0 ? (delta > 0 ? 0 : rows.length - 1) : (cur + delta + rows.length) % rows.length;
+    rows.forEach(function (r, i) { r.classList.toggle('on', i === next); });
+    rows[next].scrollIntoView({ block: 'nearest' });
+  }
   function moveStartSel(delta) {
     var rows = startResults ? Array.prototype.slice.call(startResults.querySelectorAll('[data-start-res]')) : [];
     if (!rows.length) return;
@@ -1541,6 +1858,8 @@
       { id: 'switch', label: 'Switch windows', meta: 'Alt+`' },
       { id: 'dock', label: 'Dock settings', meta: '' },
       { sep: true },
+      { id: 'lock', label: 'Lock screen', meta: '' },
+      { id: 'about', label: 'About Hugin OS', meta: 'v' + OS_VERSION },
       { id: 'exit', label: 'Exit desktop', meta: '\u2715', cls: 'exit' }
     ];
     startSide.innerHTML = acts.map(function (a) {
@@ -1559,12 +1878,24 @@
           var r = startEl.getBoundingClientRect();
           toggleStart(false);
           showDockMenu(Math.round(r.left + 24), Math.round(r.top + 24));
+        } else if (id === 'lock') { lockDesktop(); }
+        else if (id === 'about') {
+          toggleStart(false);
+          var meta = document.querySelector('meta[name="version"]');
+          showProps('About Hugin OS', '#38bdf8', svg('<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>'), [
+            ['OS', 'Hugin OS v' + OS_VERSION],
+            ['Hugin:OSINT', meta ? 'v' + meta.content : ''],
+            ['Desktop', shortcuts.length + ' shortcuts \u00b7 ' + folders.length + ' categories'],
+            ['Open windows', String(root ? root.querySelectorAll('.od-desk-win').length : 0)],
+            ['Data', 'Stored locally in this browser']
+          ]);
+          return;
         } else if (id === 'exit') { toggleStart(false); close(); }
       });
     });
   }
   function toggleStart(force) {
-    if (!startEl) return;
+    if (!startEl || lockOn) return;
     var show = typeof force === 'boolean' ? force : startEl.hidden;
     startEl.hidden = !show;
     if (startBtn) {
@@ -1644,10 +1975,90 @@
     positionCalendar();
   }
 
+  /* ---------- tray: network, volume and lock screen (v9.662) ---------- */
+  var VOL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="od-vol-wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+  var NET_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 20 0M5.5 12.3a10 10 0 0 1 13 0M9 15.8a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/></svg>';
+  var NET_OFF_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 20 0M5.5 12.3a10 10 0 0 1 13 0M9 15.8a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/><path d="M3 3l18 18"/></svg>';
+  function loadVolume() {
+    try {
+      var o = JSON.parse(localStorage.getItem(VOLUME_KEY) || 'null');
+      if (o && typeof o === 'object') {
+        if (isFinite(Number(o.level))) volState.level = Math.min(100, Math.max(0, Number(o.level)));
+        volState.muted = !!o.muted;
+      }
+    } catch (e) {}
+  }
+  function saveVolume() {
+    try { localStorage.setItem(VOLUME_KEY, JSON.stringify(volState)); } catch (e) {}
+  }
+  function updateVolume() {
+    if (volBtn) {
+      volBtn.innerHTML = VOL_ICON;
+      var muted = volState.muted || volState.level === 0;
+      volBtn.classList.toggle('muted', muted);
+      var wave = volBtn.querySelector('.od-vol-wave');
+      if (wave) wave.style.display = muted ? 'none' : '';
+      volBtn.setAttribute('aria-label', muted ? 'Volume muted' : 'Volume ' + volState.level + '%');
+      volBtn.setAttribute('data-tip', muted ? 'Volume: muted' : 'Volume: ' + volState.level + '%');
+    }
+    if (volRange) { volRange.value = String(volState.level); volRange.disabled = volState.muted; }
+    if (volVal) volVal.textContent = volState.muted ? 'Muted' : volState.level + '%';
+    var mute = $('od-desk-vol-mute');
+    if (mute) mute.textContent = volState.muted ? 'Unmute' : 'Mute';
+  }
+  function positionVolume() {
+    if (!volPop || volPop.hidden || !volBtn) return;
+    placePopover(volPop, dockAnchor(volBtn), popoverPref(), 'end');
+  }
+  function toggleVolume(force) {
+    if (!volPop || lockOn) return;
+    var show = typeof force === 'boolean' ? force : volPop.hidden;
+    volPop.hidden = !show;
+    if (volBtn) volBtn.classList.toggle('on', show);
+    if (!show) return;
+    toggleStart(false);
+    toggleCalendar(false);
+    updateVolume();
+    positionVolume();
+  }
+  function updateNet() {
+    if (!netBtn) return;
+    var on = navigator.onLine !== false;
+    netBtn.innerHTML = on ? NET_ICON : NET_OFF_ICON;
+    netBtn.classList.toggle('off', !on);
+    netBtn.setAttribute('aria-label', on ? 'Network connected' : 'Network offline');
+    netBtn.setAttribute('data-tip', on ? 'Network: connected' : 'Network: offline');
+  }
+  function updateLock() {
+    if (!lockEl || lockEl.hidden) return;
+    var d = new Date();
+    if (lockTime) lockTime.textContent = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    if (lockDate) lockDate.textContent = d.toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+  }
+  function lockDesktop() {
+    if (!lockEl) return;
+    toggleStart(false);
+    toggleCalendar(false);
+    toggleVolume(false);
+    hideCtx();
+    lockOn = true;
+    lockEl.hidden = false;
+    updateLock();
+    var b = lockEl.querySelector('[data-lock-unlock]');
+    if (b) { try { b.focus(); } catch (e) {} }
+  }
+  function unlockDesktop() {
+    if (!lockEl) return;
+    lockOn = false;
+    lockEl.hidden = true;
+    if (startBtn) { try { startBtn.focus(); } catch (e) {} }
+  }
+
   function minimizeWin(win) {
     if (!win) return;
     var wasFocused = winStack.length && winStack[winStack.length - 1] === win;
     win.hidden = true;
+    win.classList.remove('on');
     if (wasFocused) {
       for (var i = winStack.length - 2; i >= 0; i--) {
         if (!winStack[i].hidden) { focusWin(winStack[i]); break; }
@@ -1655,6 +2066,14 @@
     }
     renderTasks();
     refreshWidgets();
+    scheduleSave();
+  }
+  function minimizeAll() {
+    if (!root) return;
+    Array.prototype.slice.call(root.querySelectorAll('.od-desk-win')).forEach(function (w) { w.hidden = true; w.classList.remove('on'); });
+    renderTasks();
+    refreshWidgets();
+    scheduleSave();
   }
   function renderTasks() {
     if (!taskStrip || !root) return;
@@ -1795,7 +2214,11 @@
     winStack.push(win);
     /* capped so the Start menu, switcher and dialogs always stay on top */
     winStack.forEach(function (w, i) { w.style.zIndex = String(5 + Math.min(i, 50)); });
+    var top = winStack[winStack.length - 1];
+    winStack.forEach(function (w) { w.classList.toggle('on', w === top); });
+    updateWinChrome(win);
     updateDockState();
+    scheduleSave();
   }
   function restoreWin(win) {
     for (var i = movedCards.length - 1; i >= 0; i--) {
@@ -1813,7 +2236,102 @@
     winStack = winStack.filter(function (w) { return w !== win; });
     restoreWin(win);
     win.remove();
+    var top = winStack.length ? winStack[winStack.length - 1] : null;
+    winStack.forEach(function (w) { w.classList.toggle('on', w === top); });
     updateDockState();
+    scheduleSave();
+  }
+  /* ---------- window session persistence (v9.662) ---------- */
+  function winKind(win) {
+    if (!win) return null;
+    if (win.classList.contains('od-desk-win-app')) return { kind: 'app', key: win.id.replace(/^od-win-/, '') };
+    if (win.classList.contains('od-desk-win-block')) {
+      var m = movedCards.filter(function (x) { return x.win === win; })[0];
+      return m ? { kind: 'block', key: m.tab + '|' + m.label } : null;
+    }
+    var fk = Object.keys(folderWins).filter(function (k) { return folderWins[k] === win; })[0];
+    return fk ? { kind: 'folder', key: fk } : null;
+  }
+  function saveSession() {
+    if (!root || root.hidden || restoringSession) return;
+    var wins = Array.prototype.slice.call(root.querySelectorAll('.od-desk-win'));
+    if (!wins.length) {
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      return;
+    }
+    var data = wins.map(function (w) {
+      var k = winKind(w);
+      if (!k) return null;
+      var r = w.getBoundingClientRect();
+      return {
+        kind: k.kind,
+        key: k.key,
+        left: Math.round(r.left),
+        top: Math.round(r.top),
+        width: Math.round(r.width),
+        height: Math.round(r.height),
+        hidden: !!w.hidden,
+        snap: w.classList.contains('od-snap-left') ? 'left' : w.classList.contains('od-snap-right') ? 'right' : w.classList.contains('od-snap-max') ? 'max' : '',
+        z: winStack.indexOf(w)
+      };
+    }).filter(Boolean).sort(function (a, b) { return a.z - b.z; });
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ v: 1, at: Date.now(), wins: data })); } catch (e) {}
+  }
+  function scheduleSave() {
+    if (restoringSession) return;
+    clearTimeout(sessionTimer);
+    sessionTimer = setTimeout(saveSession, 250);
+  }
+  function applyWinGeom(win, g) {
+    var maxW = window.innerWidth - 16, maxH = window.innerHeight - 16;
+    win.style.width = Math.round(Math.max(320, Math.min(Number(g.width) || 720, maxW))) + 'px';
+    win.style.height = Math.round(Math.max(200, Math.min(Number(g.height) || 470, maxH))) + 'px';
+    win.style.left = Math.round(Math.max(0, Math.min(Number(g.left) || 60, window.innerWidth - 120))) + 'px';
+    win.style.top = Math.round(Math.max(0, Math.min(Number(g.top) || 60, window.innerHeight - 90))) + 'px';
+  }
+  function restoreSession() {
+    var data = null;
+    try { data = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
+    if (!data || !Array.isArray(data.wins) || !data.wins.length) return;
+    restoringSession = true;
+    var n = 0;
+    try {
+      data.wins.slice(0, 8).forEach(function (s) {
+        var win = null;
+        if (s.kind === 'app') {
+          var item = tabItems().filter(function (it) { return it.tab === s.key; })[0];
+          if (!item) return;
+          openWindow(item);
+          win = document.getElementById('od-win-' + s.key);
+        } else if (s.kind === 'block') {
+          var parts = String(s.key).split('|');
+          var tab = parts.shift(), label = parts.join('|');
+          var ref = blockRefs().filter(function (r) { return r.tab === tab && r.label === label; })[0] ||
+                    blockRefs().filter(function (r) { return r.label === label; })[0];
+          if (!ref) return;
+          openBlock(ref.el, ref.tab, ref.label, ref.color);
+          var m = movedCards.filter(function (x) { return x.win && x.tab === ref.tab && x.label === ref.label; })[0];
+          win = m ? m.win : null;
+        } else if (s.kind === 'folder') {
+          if (!folderById(s.key)) return;
+          openFolderById(s.key);
+          win = folderWins[s.key] || null;
+        }
+        if (!win) return;
+        applyWinGeom(win, s);
+        if (s.snap) snapWin(win, s.snap);
+        win.hidden = !!s.hidden;
+        if (win.hidden) win.classList.remove('on');
+        n++;
+      });
+    } finally { restoringSession = false; }
+    if (n) {
+      var top = null;
+      for (var i = winStack.length - 1; i >= 0; i--) if (!winStack[i].hidden) { top = winStack[i]; break; }
+      winStack.forEach(function (w) { w.classList.toggle('on', w === top); });
+      renderTasks();
+      toast(n + ' window' + (n === 1 ? '' : 's') + ' restored from your last desktop session.', 'success');
+    }
   }
   function makeDrag(win, bar) {
     bar.addEventListener('dblclick', function (e) {
@@ -1862,6 +2380,7 @@
         var side = ev && moved ? aeroTarget(ev.clientX, ev.clientY) : null;
         if (side) snapWin(win, side, pre);
         else if (ev && overBin(ev.clientX, ev.clientY)) closeWin(win);
+        else if (moved) scheduleSave();
       }
       document.addEventListener('pointermove', move);
       document.addEventListener('pointerup', up);
@@ -1882,6 +2401,7 @@
     });
     win.querySelectorAll('[data-rz]').forEach(function (h) {
       h.addEventListener('pointerdown', function (e) {
+        if (win.classList.contains('od-snapped')) return;
         e.preventDefault();
         e.stopPropagation();
         var dir = h.getAttribute('data-rz');
@@ -1911,6 +2431,7 @@
           win.classList.remove('resizing');
           document.removeEventListener('pointermove', move);
           document.removeEventListener('pointerup', up);
+          scheduleSave();
         }
         document.addEventListener('pointermove', move);
         document.addEventListener('pointerup', up);
@@ -1954,7 +2475,7 @@
     win.addEventListener('pointerdown', function () { focusWin(win); });
     makeDrag(win, bar);
     makeResizable(win);
-    movedCards.push({ card: card, ph: ph, win: win, tab: tab });
+    movedCards.push({ card: card, ph: ph, win: win, tab: tab, label: label });
     focusWin(win);
     refreshWidgets();
   }
@@ -2003,10 +2524,12 @@
         '<div class="od-desk-dock-icons" id="od-desk-icons"></div>' +
         '<div class="od-desk-tasks" id="od-desk-tasksbar" role="group" aria-label="Open windows" hidden></div>' +
         '<button type="button" class="od-desk-showdesk" id="od-desk-showdesk" aria-label="Show desktop" data-tip="Show desktop"></button>' +
+        '<button type="button" class="od-desk-tray" id="od-desk-net" aria-label="Network status" data-tip="Network status"></button>' +
+        '<button type="button" class="od-desk-tray" id="od-desk-vol" aria-label="Volume" aria-haspopup="dialog" data-tip="Volume"></button>' +
         '<button type="button" class="od-desk-clock" id="od-desk-clock" aria-label="Date and time" aria-haspopup="dialog" data-tip="Date and time"></button>' +
       '</div>' +
       '<div class="od-desk-start-menu" id="od-desk-start" role="dialog" aria-label="Start" hidden>' +
-        '<div class="od-desk-start-head"><span>Hugin OS</span><span class="od-desk-start-ver">' + esc(document.querySelector('meta[name="version"]') ? document.querySelector('meta[name="version"]').content : '') + '</span></div>' +
+        '<div class="od-desk-start-head"><span>Hugin OS</span><span class="od-desk-start-ver">v' + esc(OS_VERSION) + '</span></div>' +
         '<div class="od-desk-start-body">' +
           '<div class="od-desk-start-main">' +
             '<div class="od-desk-start-block" id="od-desk-start-apps-wrap">' +
@@ -2025,6 +2548,19 @@
         '</div>' +
       '</div>' +
       '<div class="od-desk-cal" id="od-desk-cal" role="dialog" aria-label="Date and time" hidden></div>' +
+      '<div class="od-desk-vol-pop" id="od-desk-vol-pop" role="dialog" aria-label="Volume" hidden>' +
+        '<div class="od-desk-vol-head">Speakers</div>' +
+        '<input type="range" min="0" max="100" step="1" id="od-desk-vol-range" aria-label="Volume level">' +
+        '<div class="od-desk-vol-foot"><span id="od-desk-vol-val">60%</span><button type="button" id="od-desk-vol-mute">Mute</button></div>' +
+      '</div>' +
+      '<div class="od-desk-lock" id="od-desk-lock" hidden>' +
+        '<div class="od-desk-lock-inner">' +
+          '<div class="od-desk-lock-time" data-lock-time>--:--</div>' +
+          '<div class="od-desk-lock-date" data-lock-date></div>' +
+          '<div class="od-desk-lock-brand">HUGIN<span>OS</span> <small>v' + esc(OS_VERSION) + '</small></div>' +
+          '<button type="button" class="od-desk-lock-unlock" data-lock-unlock>Click or press Enter to unlock</button>' +
+        '</div>' +
+      '</div>' +
       '<div class="od-desk-ctx" id="od-desk-ctx" role="menu" hidden></div>';
     document.body.appendChild(root);
     dockIcons = $('od-desk-icons');
@@ -2053,6 +2589,14 @@
     taskStrip = $('od-desk-tasksbar');
     showDeskBtn = $('od-desk-showdesk');
     calEl = $('od-desk-cal');
+    volBtn = $('od-desk-vol');
+    volPop = $('od-desk-vol-pop');
+    volRange = $('od-desk-vol-range');
+    volVal = $('od-desk-vol-val');
+    netBtn = $('od-desk-net');
+    lockEl = $('od-desk-lock');
+    lockTime = lockEl.querySelector('[data-lock-time]');
+    lockDate = lockEl.querySelector('[data-lock-date]');
     function binSummary() {
       var ns = shortcuts.length, nf = folders.length;
       return (ns ? ns + ' shortcut' + (ns === 1 ? '' : 's') : 'No shortcuts') +
@@ -2077,25 +2621,83 @@
     if (startSearch) {
       startSearch.addEventListener('input', renderStartResults);
       startSearch.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowDown') { e.preventDefault(); moveStartSel(1); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); moveStartSel(-1); }
-        else if (e.key === 'Enter') { e.preventDefault(); activateStartSel(); }
-        else if (e.key === 'Escape') { e.preventDefault(); toggleStart(false); startBtn && startBtn.focus(); }
+        var hasQuery = !!startSearch.value.trim();
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (hasQuery) moveStartSel(1); else moveStartAppSel(1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (hasQuery) moveStartSel(-1); else moveStartAppSel(-1);
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (hasQuery) activateStartSel();
+          else {
+            var on = startApps && startApps.querySelector('[data-start-tab].on');
+            if (on) on.click();
+          }
+        } else if (e.key === 'Escape') { e.preventDefault(); toggleStart(false); startBtn && startBtn.focus(); }
       });
     }
     if (clockEl) clockEl.addEventListener('click', function () { toggleCalendar(); });
+    if (calEl) calEl.addEventListener('keydown', function (e) {
+      if (!(String(e.key).indexOf('Arrow') === 0 || e.key === 'Home' || e.key === 'End')) return;
+      var days = Array.prototype.slice.call(calEl.querySelectorAll('[data-cal-day]'));
+      var i = days.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault();
+      var n = i;
+      if (e.key === 'ArrowLeft') n = i - 1;
+      else if (e.key === 'ArrowRight') n = i + 1;
+      else if (e.key === 'ArrowUp') n = i - 7;
+      else if (e.key === 'ArrowDown') n = i + 7;
+      else if (e.key === 'Home') n = 0;
+      else if (e.key === 'End') n = days.length - 1;
+      n = Math.max(0, Math.min(days.length - 1, n));
+      days[n].focus();
+    });
     if (showDeskBtn) showDeskBtn.addEventListener('click', toggleShowDesktop);
+    loadVolume();
+    updateVolume();
+    updateNet();
+    if (netBtn) netBtn.addEventListener('click', function () {
+      var on = navigator.onLine !== false;
+      toast(on ? 'Network: connected.' : 'Network: offline.', on ? 'success' : 'warn');
+    });
+    window.addEventListener('online', updateNet);
+    window.addEventListener('offline', updateNet);
+    if (volBtn) volBtn.addEventListener('click', function () { toggleVolume(); });
+    if (volRange) volRange.addEventListener('input', function () {
+      volState.level = Number(volRange.value);
+      volState.muted = false;
+      saveVolume();
+      updateVolume();
+    });
+    var volMute = $('od-desk-vol-mute');
+    if (volMute) volMute.addEventListener('click', function () {
+      volState.muted = !volState.muted;
+      saveVolume();
+      updateVolume();
+    });
+    if (lockEl) {
+      lockEl.addEventListener('click', unlockDesktop);
+      lockEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') { e.preventDefault(); unlockDesktop(); }
+      });
+    }
     document.addEventListener('pointerdown', function (e) {
       if (ctxEl && !ctxEl.hidden && !ctxEl.contains(e.target)) hideCtx();
       if (notifPanel && !notifPanel.hidden && !notifPanel.contains(e.target) && !(notifBtn && notifBtn.contains(e.target))) toggleNotifs(false);
       if (switcherEl && !switcherEl.hidden && !switcherEl.contains(e.target) && !(switcherBtn && switcherBtn.contains(e.target))) closeSwitcher();
       if (startEl && !startEl.hidden && !startEl.contains(e.target) && !(startBtn && startBtn.contains(e.target))) toggleStart(false);
       if (calEl && !calEl.hidden && !calEl.contains(e.target) && !(clockEl && clockEl.contains(e.target))) toggleCalendar(false);
+      if (volPop && !volPop.hidden && !volPop.contains(e.target) && !(volBtn && volBtn.contains(e.target))) toggleVolume(false);
     }, true);
     window.addEventListener('resize', function () {
       positionStart();
       positionCalendar();
+      positionVolume();
     });
+    wallEl.addEventListener('pointerdown', startMarquee);
     wallEl.addEventListener('contextmenu', function (e) {
       if (e.target.closest('.od-desk-win') || e.target.closest('.od-desk-bin') || e.target.closest('.od-desk-topright') || e.target.closest('.od-desk-brand')) return;
       var folderEl = e.target.closest ? e.target.closest('.od-desk-folder') : null;
@@ -2156,10 +2758,45 @@
     $('od-desk-exit').addEventListener('click', function () { close(); });
     document.addEventListener('keydown', function (e) {
       if (root.hidden) return;
+      if (lockOn) {
+        if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') { e.preventDefault(); unlockDesktop(); }
+        return;
+      }
+      var topWin = winStack.length ? winStack[winStack.length - 1] : null;
       if (e.ctrlKey && e.key === 'Escape') {
         e.preventDefault();
         toggleStart(true);
         return;
+      }
+      if (e.altKey && (e.key === 'F4' || e.code === 'F4')) {
+        e.preventDefault();
+        if (startEl && !startEl.hidden) toggleStart(false);
+        else if (calEl && !calEl.hidden) toggleCalendar(false);
+        else if (topWin) closeWin(topWin);
+        else close();
+        return;
+      }
+      if (e.altKey && (e.code === 'Space' || e.key === ' ')) {
+        e.preventDefault();
+        if (topWin) winSystemMenu(topWin);
+        return;
+      }
+      if (e.metaKey && !e.ctrlKey && !e.altKey) {
+        var mk = String(e.key || '').toLowerCase();
+        if (mk === 'd') { e.preventDefault(); metaCombo = true; toggleShowDesktop(); return; }
+        if (mk === 'm') { e.preventDefault(); metaCombo = true; minimizeAll(); return; }
+        if (mk === 'tab') { e.preventDefault(); metaCombo = true; openSwitcher(true); return; }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          metaCombo = true;
+          if (!topWin) return;
+          e.preventDefault();
+          if (e.key === 'ArrowLeft') snapWin(topWin, 'left');
+          else if (e.key === 'ArrowRight') snapWin(topWin, 'right');
+          else if (e.key === 'ArrowUp') snapWin(topWin, 'max');
+          else if (topWin.classList.contains('od-snapped')) snapWin(topWin, 'toggle');
+          else minimizeWin(topWin);
+          return;
+        }
       }
       if (e.altKey && (e.code === 'Backquote' || e.key === '`' || e.key === 'Tab')) {
         e.preventDefault();
@@ -2181,9 +2818,30 @@
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); applySwitcher(switchIdx); return; }
         if (e.key === 'Escape') { e.preventDefault(); closeSwitcher(); return; }
       }
+      var ae = document.activeElement;
+      var inWin = ae && ae.closest && ae.closest('.od-desk-win, .od-desk-dialog, .od-desk-start-menu, .od-desk-cal, .od-desk-ctx, .od-desk-lock, .od-desk-vol-pop');
+      var onDesk = !inWin && (!ae || ae === document.body || ae === root || (ae.closest && ae.closest('.od-desk-wall')));
+      if (onDesk && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          deskNav({ ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key]);
+          return;
+        }
+        if ((e.key === 'Delete' || e.key === 'Backspace') && deskSel.length) {
+          e.preventDefault();
+          deskDeleteSelection();
+          return;
+        }
+      }
+      if (onDesk && e.ctrlKey && !e.altKey && !e.metaKey && (e.key === 'a' || e.key === 'A')) {
+        e.preventDefault();
+        setSel(deskIconEls().map(selOfEl).filter(Boolean));
+        return;
+      }
       if (e.key === 'Escape') {
         if (startEl && !startEl.hidden) { toggleStart(false); return; }
         if (calEl && !calEl.hidden) { toggleCalendar(false); return; }
+        if (volPop && !volPop.hidden) { toggleVolume(false); return; }
         if (notifPanel && !notifPanel.hidden) { toggleNotifs(false); return; }
         if (ctxEl && !ctxEl.hidden) { hideCtx(); return; }
         if (winStack.length) closeWin(winStack[winStack.length - 1]);
@@ -2192,6 +2850,10 @@
     });
     document.addEventListener('keyup', function (e) {
       if (e.key === 'Alt' && switchAlt) commitSwitcher();
+      if (e.key === 'Meta') {
+        if (!metaCombo && !e.ctrlKey && !e.altKey && !e.shiftKey && !root.hidden) toggleStart();
+        metaCombo = false;
+      }
     });
     tickClock();
     setInterval(tickClock, 1000);
@@ -2205,6 +2867,8 @@
     applyDockSide();
     toggleStart(false);
     toggleCalendar(false);
+    toggleVolume(false);
+    unlockDesktop();
     renderItems();
     renderShortcuts();
     renderFolders();
@@ -2213,10 +2877,14 @@
     if (notifPanel) notifPanel.hidden = true;
     if (root) root.classList.remove('od-notif-open');
     closeSwitcher();
+    updateNet();
+    updateVolume();
     refreshWidgets();
+    restoreSession();
   }
   function close() {
     if (!root) return;
+    saveSession();
     cancelDialogs();
     if (notifPanel) notifPanel.hidden = true;
     if (root) root.classList.remove('od-notif-open');
@@ -2224,6 +2892,9 @@
     closeSwitcher();
     toggleStart(false);
     toggleCalendar(false);
+    toggleVolume(false);
+    unlockDesktop();
+    clearSel();
     Array.prototype.slice.call(root.querySelectorAll('.od-desk-win')).forEach(closeWin);
     root.hidden = true;
     document.body.classList.remove('od-desktop-open');
@@ -2236,6 +2907,7 @@
 
   function init() {
     hookToasts();
+    window.addEventListener('beforeunload', saveSession);
     toggleBtn = $('od-desktop-toggle');
     /* the button in the shell already has onclick="odDesktopToggle()" */
     realSkiftFane = window.skiftFane;
