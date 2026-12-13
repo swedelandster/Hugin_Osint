@@ -1,4 +1,6 @@
-/* v9.639: optional Windows 7 style dock launches the existing tabs. */
+/* v9.639: optional Windows 7 style dock launches the existing tabs.
+   v9.657 adds Win7 dialogs; v9.659 adds Aero Snap, window switcher,
+   notification centre and desktop widgets. */
 'use strict';
 const path = require('path');
 const FILE = path.join(__dirname, '..', 'Hugin.html');
@@ -298,12 +300,94 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     try { createdCases = JSON.parse(localStorage.getItem('od-cases')) || []; } catch (e) {}
     out.dlgCaseCreated = createdCases.some((c) => c.navn === 'OS Dialog Case');
     out.dlgClosedAfter = dlg().hidden;
+
+    /* v9.659: Aero Snap, window switcher, notification centre and desktop widgets */
+    const widgets = document.getElementById('od-desk-widgets');
+    out.widgetsShown = !!widgets && !widgets.hidden;
+    out.widgetClock = /\d{1,2}:\d{2}/.test((widgets.querySelector('[data-w-clock]') || {}).textContent || '');
+    icons.find((i) => i.getAttribute('data-tab') === 'dashboard-tab').click();
+    await sleep(360);
+    out.widgetWins = Number(widgets.querySelector('[data-w-wins]').textContent) >= 2;
+    out.widgetCases = Number(widgets.querySelector('[data-w-cases]').textContent) >= 1;
+
+    const aeroWin = document.getElementById('od-win-geo-tab') || document.querySelector('#od-desktop .od-desk-win');
+    const aeroBar = aeroWin.querySelector('.od-desk-win-bar');
+    const aeroBefore = aeroWin.getBoundingClientRect();
+    const abr = aeroBar.getBoundingClientRect();
+    aeroBar.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 71, clientX: abr.left + 40, clientY: abr.top + 12 }));
+    document.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 71, clientX: 4, clientY: 220 }));
+    await sleep(60);
+    out.aeroPreview = !document.getElementById('od-desk-aero').hidden;
+    document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 71, clientX: 4, clientY: 220 }));
+    await sleep(220);
+    const aeroSnapped = aeroWin.getBoundingClientRect();
+    out.aeroSnapped = aeroWin.classList.contains('od-snapped') && aeroWin.classList.contains('od-snap-left') &&
+      Math.round(aeroSnapped.left) === 8 && aeroSnapped.width > aeroBefore.width / 2;
+    out.aeroPreviewHidden = document.getElementById('od-desk-aero').hidden;
+    aeroBar.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    await sleep(220);
+    const aeroRestored = aeroWin.getBoundingClientRect();
+    out.aeroRestored = !aeroWin.classList.contains('od-snapped') &&
+      Math.abs(aeroRestored.width - aeroBefore.width) < 3 && Math.abs(aeroRestored.height - aeroBefore.height) < 3;
+
+    document.getElementById('od-desk-tasks').click();
+    await sleep(180);
+    const sw = document.getElementById('od-desk-switcher');
+    out.switcherOpen = !!sw && !sw.hidden && sw.querySelectorAll('[data-sw]').length >= 2;
+    const swTiles = sw.querySelectorAll('[data-sw]');
+    if (swTiles.length) swTiles[0].click();
+    await sleep(200);
+    out.switcherPicked = sw.hidden && !!document.querySelector('#od-desktop .od-desk-win:not([hidden])');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: '`', code: 'Backquote', altKey: true, bubbles: true }));
+    await sleep(180);
+    out.switcherKeys = !sw.hidden;
+    document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Alt', bubbles: true }));
+    await sleep(180);
+    out.switcherKeyPick = sw.hidden;
+
+    window.odToast('OS test notice', 'success');
+    await sleep(150);
+    const nb = document.getElementById('od-desk-notif-badge');
+    out.notifBadge = !!nb && !nb.hidden && Number(nb.textContent.replace('+', '')) >= 1;
+    document.getElementById('od-desk-notif-btn').click();
+    await sleep(200);
+    const np = document.getElementById('od-desk-notif');
+    out.notifPanel = !np.hidden && /OS test notice/.test(np.textContent);
+    const clearBtn = np.querySelector('[data-notif-clear]');
+    if (clearBtn) clearBtn.click();
+    await sleep(180);
+    out.notifCleared = /No notifications yet/.test(np.textContent);
+    document.getElementById('od-desk-notif-btn').click();
+    await sleep(120);
+    out.notifClosed = np.hidden;
+
+    const deskWall = document.querySelector('#od-desktop .od-desk-wall');
+    deskWall.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 420, clientY: 520 }));
+    await sleep(150);
+    const deskCtx = document.getElementById('od-desk-ctx');
+    const hideW = [...deskCtx.querySelectorAll('button')].find((b) => /Hide desktop widgets/.test(b.textContent));
+    out.widgetMenu = !!hideW;
+    if (hideW) hideW.click();
+    await sleep(200);
+    out.widgetsHidden = widgets.hidden && JSON.parse(localStorage.getItem(dockKey) || '{}').widgets === false;
+    deskWall.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 420, clientY: 520 }));
+    await sleep(150);
+    const showW = [...document.getElementById('od-desk-ctx').querySelectorAll('button')].find((b) => /Show desktop widgets/.test(b.textContent));
+    if (showW) showW.click();
+    await sleep(200);
+    out.widgetsBack = !widgets.hidden;
     return out;
   });
   await browser.close();
   const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && !r.hasStart && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockRestored && r.dockReordered && r.snapShown && r.dockTop && r.dockLeft && r.geoWindow && r.stillOpen &&
     r.dlgAlert && r.dlgAlertClosed && r.dlgConfirm && r.dlgConfirmOk && r.dlgPrompt && r.dlgPromptValue &&
-    r.dlgModule && r.dlgCaseCreated && r.dlgClosedAfter && !errs.length;
+    r.dlgModule && r.dlgCaseCreated && r.dlgClosedAfter &&
+    r.widgetsShown && r.widgetClock && r.widgetWins && r.widgetCases &&
+    r.aeroPreview && r.aeroSnapped && r.aeroPreviewHidden && r.aeroRestored &&
+    r.switcherOpen && r.switcherPicked && r.switcherKeys && r.switcherKeyPick &&
+    r.notifBadge && r.notifPanel && r.notifCleared && r.notifClosed &&
+    r.widgetMenu && r.widgetsHidden && r.widgetsBack && !errs.length;
   if (!ok) { console.error('fail  desktop mode: ' + JSON.stringify({ r, errs })); process.exit(1); }
   console.log('ok    desktop dock launches tabs (no start menu)');
 })().catch((e) => { console.error(e); process.exit(1); });

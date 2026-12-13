@@ -6,6 +6,8 @@
 (function () {
   'use strict';
   var root, dockIcons, dockEl, clockEl, toggleBtn, wallEl, shortcutsEl, binEl, foldersEl, ctxEl;
+  var aeroEl, widgetsEl, switcherEl, switcherBtn, notifBtn, notifPanel, notifBadge;
+  var notifs = [], notifUnread = 0, switchIdx = -1, switchAlt = false;
   var DOCK_KEY = 'hugin_desk_dock_v1';
   var dockState = { order: [], hidden: [], side: 'bottom' };
   var built = false, realSkiftFane = null;
@@ -582,7 +584,12 @@
     ctxEl.style.top = Math.round(top) + 'px';
   }
   function showNewFolderMenu(x, y) {
-    showCtx(x, y, [{ label: 'New category/folder', run: function () { createFolderAt(x, y); } }]);
+    showCtx(x, y, [
+      { label: 'New category/folder', run: function () { createFolderAt(x, y); } },
+      { sep: true },
+      { label: dockState.widgets === false ? 'Show desktop widgets' : 'Hide desktop widgets', run: function () { toggleWidgets(dockState.widgets === false); } },
+      { label: 'Switch windows', run: function () { openSwitcher(false); } }
+    ]);
   }
   function showFolderMenu(id, x, y) {
     var f = folderById(id);
@@ -682,7 +689,7 @@
     root.appendChild(win);
     win.querySelector('[data-win-close]').addEventListener('click', function () { closeWin(win); });
     win.querySelector('[data-win-min]').addEventListener('click', function () { win.hidden = true; });
-    win.querySelector('[data-win-max]').addEventListener('click', function () { win.classList.toggle('max'); });
+    win.querySelector('[data-win-max]').addEventListener('click', function () { toggleMax(win); });
     win.addEventListener('pointerdown', function () { focusWin(win); });
     makeDrag(win, win.querySelector('.od-desk-win-bar'));
     makeResizable(win);
@@ -715,7 +722,7 @@
   }
   /* ---------- dock customisation ---------- */
   function loadDock() {
-    var d = { order: [], hidden: [], side: 'bottom' };
+    var d = { order: [], hidden: [], side: 'bottom', widgets: true };
     try {
       var raw = localStorage.getItem(DOCK_KEY);
       var o = raw ? JSON.parse(raw) : null;
@@ -723,6 +730,7 @@
         if (Array.isArray(o.order)) d.order = o.order.filter(function (t) { return typeof t === 'string'; });
         if (Array.isArray(o.hidden)) d.hidden = o.hidden.filter(function (t) { return typeof t === 'string'; });
         if (['bottom', 'top', 'left', 'right'].indexOf(o.side) >= 0) d.side = o.side;
+        if (typeof o.widgets === 'boolean') d.widgets = o.widgets;
       }
     } catch (e) {}
     dockState = d;
@@ -1168,14 +1176,222 @@
     dockIcons.querySelectorAll('[data-tab]').forEach(function (b) {
       b.classList.toggle('open', !!document.getElementById('od-win-' + b.getAttribute('data-tab')));
     });
+    refreshWidgets();
+  }
+
+  /* ---------- Aero Snap, window switcher, notifications and widgets (v9.659) ---------- */
+  function workArea() {
+    var a = { left: 8, top: 8, w: Math.max(260, window.innerWidth - 16), h: Math.max(180, window.innerHeight - 16) };
+    if (dockEl && dockEl.offsetParent !== null) {
+      var r = dockEl.getBoundingClientRect();
+      if (dockState.side === 'bottom') a.h -= Math.round(r.height + 8);
+      else if (dockState.side === 'top') { a.top += Math.round(r.height + 8); a.h -= Math.round(r.height + 8); }
+    }
+    return a;
+  }
+  function snapWin(win, side, pre) {
+    if (!win) return;
+    var snapped = win.classList.contains('od-snapped');
+    if (side === 'toggle') side = snapped ? null : 'max';
+    if (side === null) {
+      if (!snapped) return;
+      var p = win._odPrev || {};
+      win.classList.remove('od-snapped', 'od-snap-left', 'od-snap-right', 'od-snap-max', 'max');
+      if (p.width) {
+        win.style.left = p.left; win.style.top = p.top;
+        win.style.width = p.width; win.style.height = p.height;
+      }
+      win._odPrev = null;
+      refreshWidgets();
+      return;
+    }
+    if (!snapped) {
+      var q = pre || win.getBoundingClientRect();
+      win._odPrev = {
+        left: Math.round(q.left) + 'px', top: Math.round(q.top) + 'px',
+        width: Math.round(q.width) + 'px', height: Math.round(q.height) + 'px'
+      };
+    }
+    var a = workArea();
+    win.classList.remove('max');
+    win.classList.add('od-snapped');
+    win.classList.toggle('od-snap-left', side === 'left');
+    win.classList.toggle('od-snap-right', side === 'right');
+    win.classList.toggle('od-snap-max', side === 'max');
+    var w = side === 'max' ? a.w : Math.round((a.w - 6) / 2);
+    var x = side === 'right' ? a.left + a.w - w : a.left;
+    win.style.left = Math.round(x) + 'px';
+    win.style.top = a.top + 'px';
+    win.style.width = w + 'px';
+    win.style.height = a.h + 'px';
+    focusWin(win);
+  }
+  function toggleMax(win) { snapWin(win, 'toggle'); }
+  function aeroTarget(x, y) {
+    var m = 12;
+    if (x <= m) return 'left';
+    if (x >= window.innerWidth - m) return 'right';
+    if (y <= m) return 'max';
+    return null;
+  }
+  function showAero(side) {
+    if (!aeroEl) return;
+    if (!side) { aeroEl.hidden = true; return; }
+    var a = workArea();
+    var w = side === 'max' ? a.w : Math.round((a.w - 6) / 2);
+    var x = side === 'right' ? a.left + a.w - w : a.left;
+    aeroEl.style.left = x + 'px';
+    aeroEl.style.top = a.top + 'px';
+    aeroEl.style.width = w + 'px';
+    aeroEl.style.height = a.h + 'px';
+    aeroEl.hidden = false;
+  }
+  function winLabel(win) {
+    var t = win.querySelector('.od-desk-win-title');
+    return t ? t.textContent : 'Window';
+  }
+  function winColor(win) {
+    var ic = win.querySelector('.od-desk-win-ic');
+    return ic ? (ic.style.getPropertyValue('--c') || '#38bdf8') : '#38bdf8';
+  }
+  function winGlyph(win) {
+    var ic = win.querySelector('.od-desk-win-ic');
+    return ic ? ic.innerHTML : '';
+  }
+  function switchTargets() { return winStack.slice().reverse(); }
+  function renderSwitcher() {
+    if (!switcherEl) return;
+    var list = switchTargets();
+    if (!list.length) { closeSwitcher(); return; }
+    switchIdx = Math.max(0, Math.min(switchIdx, list.length - 1));
+    switcherEl.innerHTML = '<div class="od-desk-switcher-box" role="dialog" aria-label="Open windows">' +
+      '<div class="od-desk-switcher-head"><span>Open windows</span><span class="od-desk-switcher-tip">Alt+` cycle · Enter switch · Esc close</span></div>' +
+      '<div class="od-desk-switcher-grid">' + list.map(function (w, i) {
+        return '<button type="button" class="od-desk-switcher-item' + (i === switchIdx ? ' on' : '') + '" data-sw="' + i + '">' +
+          '<span class="od-desk-switcher-ic" style="--c:' + esc(winColor(w)) + '">' + winGlyph(w) + '</span>' +
+          '<span class="od-desk-switcher-name">' + esc(winLabel(w)) + '</span>' +
+          (w.hidden ? '<span class="od-desk-switcher-min">Minimized</span>' : '') +
+        '</button>';
+      }).join('') + '</div></div>';
+    switcherEl.querySelectorAll('[data-sw]').forEach(function (b) {
+      b.addEventListener('click', function () { applySwitcher(Number(b.getAttribute('data-sw'))); });
+    });
+  }
+  function openSwitcher(altMode) {
+    ensure();
+    if (!winStack.length) { toast('No open windows yet.', 'warn'); return; }
+    switchAlt = !!altMode;
+    if (!switcherEl.hidden) {
+      switchIdx = (switchIdx + 1) % switchTargets().length;
+    } else {
+      switcherEl.hidden = false;
+      switchIdx = switchTargets().length > 1 ? 1 : 0;
+    }
+    renderSwitcher();
+  }
+  function applySwitcher(i) {
+    var win = switchTargets()[i];
+    if (win) { win.hidden = false; focusWin(win); }
+    closeSwitcher();
+  }
+  function closeSwitcher() {
+    if (switcherEl) switcherEl.hidden = true;
+    switchIdx = -1; switchAlt = false;
+  }
+  function commitSwitcher() {
+    if (switcherEl && !switcherEl.hidden) applySwitcher(switchIdx);
+  }
+  function updateNotifBadge() {
+    if (!notifBadge) return;
+    if (notifUnread > 0) {
+      notifBadge.hidden = false;
+      notifBadge.textContent = notifUnread > 9 ? '9+' : String(notifUnread);
+    } else notifBadge.hidden = true;
+  }
+  function renderNotifs() {
+    if (!notifPanel) return;
+    var n = notifs.length;
+    notifPanel.innerHTML = '<div class="od-desk-notif-head"><span>Notifications</span>' +
+      '<button type="button" data-notif-clear' + (n ? '' : ' disabled') + '>Clear all</button></div>' +
+      (n ? '<div class="od-desk-notif-list">' + notifs.map(function (x) {
+        var d = new Date(x.at);
+        var time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        var cls = String(x.type || 'info').replace(/[^a-z-]/gi, '') || 'info';
+        return '<div class="od-desk-notif-item ' + cls + '"><span class="od-desk-notif-time">' + time + '</span>' +
+          '<span class="od-desk-notif-msg">' + esc(x.msg) + '</span></div>';
+      }).join('') + '</div>' : '<p class="od-desk-notif-empty">No notifications yet.</p>');
+    var clear = notifPanel.querySelector('[data-notif-clear]');
+    if (clear) clear.addEventListener('click', function () {
+      notifs = []; notifUnread = 0; updateNotifBadge(); renderNotifs();
+    });
+  }
+  function toggleNotifs(force) {
+    if (!notifPanel) return;
+    var show = typeof force === 'boolean' ? force : notifPanel.hidden;
+    notifPanel.hidden = !show;
+    if (root) root.classList.toggle('od-notif-open', show);
+    if (show) { notifUnread = 0; updateNotifBadge(); renderNotifs(); }
+  }
+  function pushNotif(msg, type) {
+    if (!root || root.hidden) return;
+    var text = String(msg == null ? '' : msg).trim();
+    if (!text) return;
+    notifs.unshift({ msg: text, type: type || 'info', at: Date.now() });
+    if (notifs.length > 60) notifs.length = 60;
+    notifUnread++;
+    updateNotifBadge();
+    if (notifPanel && !notifPanel.hidden) renderNotifs();
+  }
+  function hookToasts() {
+    if (typeof window.odToast !== 'function' || window.odToast.__odDeskHooked) return;
+    var base = window.odToast;
+    var wrapped = function (msg, type) {
+      try { pushNotif(msg, type); } catch (e) {}
+      return base.apply(this, arguments);
+    };
+    wrapped.__odDeskHooked = true;
+    window.odToast = wrapped;
+  }
+  function refreshWidgets() {
+    if (!widgetsEl) return;
+    var now = new Date();
+    var timeEl = widgetsEl.querySelector('[data-w-clock]');
+    var dateEl = widgetsEl.querySelector('[data-w-date]');
+    var casesEl = widgetsEl.querySelector('[data-w-cases]');
+    var caseEl = widgetsEl.querySelector('[data-w-case]');
+    var winsEl = widgetsEl.querySelector('[data-w-wins]');
+    var winSub = widgetsEl.querySelector('[data-w-winsub]');
+    if (timeEl) timeEl.textContent = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    if (dateEl) dateEl.textContent = now.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' });
+    var cases = [], active = '';
+    try { cases = JSON.parse(localStorage.getItem('od-cases') || '[]') || []; } catch (e) {}
+    try { active = localStorage.getItem('od-case-active') || ''; } catch (e) {}
+    var ac = cases.filter(function (c) { return c && c.id === active; })[0];
+    if (casesEl) casesEl.textContent = String(cases.length);
+    if (caseEl) caseEl.textContent = ac ? (ac.navn || 'Active case') : (cases.length ? 'No active case' : 'No cases yet');
+    var wins = root ? root.querySelectorAll('.od-desk-win').length : 0;
+    var min = root ? root.querySelectorAll('.od-desk-win[hidden]').length : 0;
+    if (winsEl) winsEl.textContent = String(wins);
+    if (winSub) winSub.textContent = wins ? (min ? min + ' minimized' : 'All visible') : 'No windows open';
+  }
+  function toggleWidgets(force) {
+    if (!widgetsEl) return;
+    var show = typeof force === 'boolean' ? force : widgetsEl.hidden;
+    widgetsEl.hidden = !show;
+    dockState.widgets = show;
+    saveDock();
+    refreshWidgets();
+    toast(show ? 'Desktop widgets shown.' : 'Desktop widgets hidden.', 'success');
   }
 
   function tickClock() {
-    if (!clockEl) return;
-    var d = new Date();
-    var time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    var date = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    clockEl.innerHTML = esc(time) + '<br>' + esc(date);
+    if (clockEl) {
+      var d = new Date();
+      var time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      var date = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      clockEl.innerHTML = esc(time) + '<br>' + esc(date);
+    }
+    refreshWidgets();
   }
 
   /* ---------- Win7-style windows ---------- */
@@ -1225,7 +1441,7 @@
     root.appendChild(win);
     win.querySelector('[data-win-close]').addEventListener('click', function () { closeWin(win); });
     win.querySelector('[data-win-min]').addEventListener('click', function () { win.hidden = true; });
-    win.querySelector('[data-win-max]').addEventListener('click', function () { win.classList.toggle('max'); });
+    win.querySelector('[data-win-max]').addEventListener('click', function () { toggleMax(win); });
     win.addEventListener('pointerdown', function () { focusWin(win); });
     win.querySelectorAll('[data-block]').forEach(function (b) {
       var idx = Number(b.getAttribute('data-block'));
@@ -1258,6 +1474,7 @@
     winStack = winStack.filter(function (w) { return w !== win; });
     winStack.push(win);
     winStack.forEach(function (w, i) { w.style.zIndex = String(5 + i); });
+    refreshWidgets();
   }
   function restoreWin(win) {
     for (var i = movedCards.length - 1; i >= 0; i--) {
@@ -1278,24 +1495,52 @@
     updateDockState();
   }
   function makeDrag(win, bar) {
+    bar.addEventListener('dblclick', function (e) {
+      if (e.target.closest('button')) return;
+      toggleMax(win);
+    });
     bar.addEventListener('pointerdown', function (e) {
       if (e.target.closest('button')) return;
       var r = win.getBoundingClientRect();
+      var pre = { left: r.left, top: r.top, width: r.width, height: r.height };
       var ox = e.clientX - r.left, oy = e.clientY - r.top;
+      var startX = e.clientX, startY = e.clientY, moved = false;
       win.classList.add('dragging');
       function move(ev) {
+        if (!moved) {
+          if (Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) < 3) return;
+          moved = true;
+          if (win.classList.contains('od-snapped')) {
+            var p = win._odPrev || {};
+            win.classList.remove('od-snapped', 'od-snap-left', 'od-snap-right', 'od-snap-max', 'max');
+            if (p.width) {
+              win.style.left = p.left; win.style.top = p.top;
+              win.style.width = p.width; win.style.height = p.height;
+              var nr = win.getBoundingClientRect();
+              ox = Math.min(Math.max(24, ox), Math.max(24, nr.width - 24));
+              oy = Math.min(Math.max(10, oy), Math.max(10, nr.height - 10));
+              r = nr;
+              pre = { left: nr.left, top: nr.top, width: nr.width, height: nr.height };
+            }
+            win._odPrev = null;
+          }
+        }
         var x = Math.max(0, Math.min(ev.clientX - ox, window.innerWidth - win.offsetWidth));
         var y = Math.max(0, Math.min(ev.clientY - oy, window.innerHeight - 90));
         win.style.left = Math.round(x) + 'px';
         win.style.top = Math.round(y) + 'px';
+        showAero(aeroTarget(ev.clientX, ev.clientY));
         if (binEl) binEl.classList.toggle('over', overBin(ev.clientX, ev.clientY));
       }
       function up(ev) {
         win.classList.remove('dragging');
         document.removeEventListener('pointermove', move);
         document.removeEventListener('pointerup', up);
+        showAero(null);
         if (binEl) binEl.classList.remove('over');
-        if (ev && overBin(ev.clientX, ev.clientY)) closeWin(win);
+        var side = ev && moved ? aeroTarget(ev.clientX, ev.clientY) : null;
+        if (side) snapWin(win, side, pre);
+        else if (ev && overBin(ev.clientX, ev.clientY)) closeWin(win);
       }
       document.addEventListener('pointermove', move);
       document.addEventListener('pointerup', up);
@@ -1383,12 +1628,13 @@
     root.appendChild(win);
     win.querySelector('[data-win-close]').addEventListener('click', function () { closeWin(win); });
     win.querySelector('[data-win-min]').addEventListener('click', function () { win.hidden = true; });
-    win.querySelector('[data-win-max]').addEventListener('click', function () { win.classList.toggle('max'); });
+    win.querySelector('[data-win-max]').addEventListener('click', function () { toggleMax(win); });
     win.addEventListener('pointerdown', function () { focusWin(win); });
     makeDrag(win, bar);
     makeResizable(win);
     movedCards.push({ card: card, ph: ph, win: win, tab: tab });
     focusWin(win);
+    refreshWidgets();
   }
 
   function ensure() {
@@ -1401,6 +1647,11 @@
     root.setAttribute('aria-label', 'Desktop');
     root.innerHTML =
       '<div class="od-desk-wall"><div class="od-desk-brand">HUGIN<span>OS</span></div>' +
+        '<div class="od-desk-widgets" id="od-desk-widgets" aria-label="Desktop widgets">' +
+          '<div class="od-widget od-widget-clock"><span class="od-widget-k">Time</span><strong data-w-clock>--:--</strong><span class="od-widget-sub" data-w-date></span></div>' +
+          '<div class="od-widget"><span class="od-widget-k">Cases</span><strong data-w-cases>0</strong><span class="od-widget-sub" data-w-case>No cases yet</span></div>' +
+          '<div class="od-widget"><span class="od-widget-k">Windows</span><strong data-w-wins>0</strong><span class="od-widget-sub" data-w-winsub>No windows open</span></div>' +
+        '</div>' +
         '<div class="od-desk-shortcuts" id="od-desk-shortcuts"></div>' +
         '<div class="od-desk-folders" id="od-desk-folders"></div>' +
         '<div class="od-desk-bin" id="od-desk-bin" role="button" tabindex="0" aria-label="Recycle Bin. Drag a shortcut or window here to send the function back to its category.">' +
@@ -1408,13 +1659,22 @@
           '<span class="od-desk-bin-label">Recycle Bin</span>' +
         '</div>' +
         '<div class="od-desk-drop-hint">Drop to add to the desktop</div>' +
-        '<div class="od-desk-topright"><div class="od-desk-clock" id="od-desk-clock"></div>' +
-        '<button type="button" class="od-desk-exit" id="od-desk-exit" aria-label="Exit desktop">✕</button></div>' +
+        '<div class="od-desk-topright">' +
+          '<button type="button" class="od-desk-exit od-desk-tasks" id="od-desk-tasks" aria-label="Switch windows" title="Switch windows (Alt+`)">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>' +
+          '<button type="button" class="od-desk-exit od-desk-bell" id="od-desk-notif-btn" aria-label="Notifications" title="Notifications">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15V10a6 6 0 1 0-12 0v5l-2 3h16z"/><path d="M10 21h4"/></svg>' +
+            '<span class="od-desk-notif-badge" id="od-desk-notif-badge" hidden></span></button>' +
+          '<div class="od-desk-clock" id="od-desk-clock"></div>' +
+          '<button type="button" class="od-desk-exit" id="od-desk-exit" aria-label="Exit desktop">✕</button></div>' +
       '</div>' +
       '<div class="od-desk-snap" id="od-desk-snap" hidden>' +
         '<span data-side="left" aria-hidden="true"></span><span data-side="right" aria-hidden="true"></span>' +
         '<span data-side="top" aria-hidden="true"></span><span data-side="bottom" aria-hidden="true"></span>' +
       '</div>' +
+      '<div class="od-desk-aero" id="od-desk-aero" hidden aria-hidden="true"></div>' +
+      '<div class="od-desk-notif" id="od-desk-notif" role="region" aria-label="Notifications" hidden></div>' +
+      '<div class="od-desk-switcher" id="od-desk-switcher" hidden></div>' +
       '<div class="od-desk-dock side-bottom" id="od-desk-dock" role="toolbar" aria-label="Applications">' +
         '<div class="od-desk-dock-icons" id="od-desk-icons"></div>' +
       '</div>' +
@@ -1428,6 +1688,13 @@
     foldersEl = $('od-desk-folders');
     ctxEl = $('od-desk-ctx');
     binEl = $('od-desk-bin');
+    widgetsEl = $('od-desk-widgets');
+    aeroEl = $('od-desk-aero');
+    switcherEl = $('od-desk-switcher');
+    switcherBtn = $('od-desk-tasks');
+    notifBtn = $('od-desk-notif-btn');
+    notifPanel = $('od-desk-notif');
+    notifBadge = $('od-desk-notif-badge');
     function binSummary() {
       var ns = shortcuts.length, nf = folders.length;
       return (ns ? ns + ' shortcut' + (ns === 1 ? '' : 's') : 'No shortcuts') +
@@ -1442,8 +1709,16 @@
     loadFolders();
     loadDock();
     bindDockDrag();
+    if (widgetsEl) widgetsEl.hidden = dockState.widgets === false;
+    hookToasts();
+    if (switcherBtn) switcherBtn.addEventListener('click', function () {
+      if (switcherEl && !switcherEl.hidden) closeSwitcher(); else openSwitcher(false);
+    });
+    if (notifBtn) notifBtn.addEventListener('click', function () { toggleNotifs(); });
     document.addEventListener('pointerdown', function (e) {
       if (ctxEl && !ctxEl.hidden && !ctxEl.contains(e.target)) hideCtx();
+      if (notifPanel && !notifPanel.hidden && !notifPanel.contains(e.target) && !(notifBtn && notifBtn.contains(e.target))) toggleNotifs(false);
+      if (switcherEl && !switcherEl.hidden && !switcherEl.contains(e.target) && !(switcherBtn && switcherBtn.contains(e.target))) closeSwitcher();
     }, true);
     wallEl.addEventListener('contextmenu', function (e) {
       if (e.target.closest('.od-desk-win') || e.target.closest('.od-desk-bin') || e.target.closest('.od-desk-topright') || e.target.closest('.od-desk-brand')) return;
@@ -1504,14 +1779,39 @@
     });
     $('od-desk-exit').addEventListener('click', function () { close(); });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !root.hidden) {
+      if (root.hidden) return;
+      if (e.altKey && (e.code === 'Backquote' || e.key === '`' || e.key === 'Tab')) {
+        e.preventDefault();
+        openSwitcher(true);
+        return;
+      }
+      if (switcherEl && !switcherEl.hidden) {
+        var list = switchTargets();
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'Tab') {
+          e.preventDefault();
+          if (list.length) { switchIdx = (switchIdx + 1) % list.length; renderSwitcher(); }
+          return;
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (list.length) { switchIdx = (switchIdx - 1 + list.length) % list.length; renderSwitcher(); }
+          return;
+        }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); applySwitcher(switchIdx); return; }
+        if (e.key === 'Escape') { e.preventDefault(); closeSwitcher(); return; }
+      }
+      if (e.key === 'Escape') {
+        if (notifPanel && !notifPanel.hidden) { toggleNotifs(false); return; }
         if (ctxEl && !ctxEl.hidden) { hideCtx(); return; }
         if (winStack.length) closeWin(winStack[winStack.length - 1]);
         else close();
       }
     });
+    document.addEventListener('keyup', function (e) {
+      if (e.key === 'Alt' && switchAlt) commitSwitcher();
+    });
     tickClock();
-    setInterval(tickClock, 20000);
+    setInterval(tickClock, 1000);
   }
 
   function open() {
@@ -1523,10 +1823,20 @@
     renderItems();
     renderShortcuts();
     renderFolders();
+    hookToasts();
+    if (widgetsEl) widgetsEl.hidden = dockState.widgets === false;
+    if (notifPanel) notifPanel.hidden = true;
+    if (root) root.classList.remove('od-notif-open');
+    closeSwitcher();
+    refreshWidgets();
   }
   function close() {
     if (!root) return;
     cancelDialogs();
+    if (notifPanel) notifPanel.hidden = true;
+    if (root) root.classList.remove('od-notif-open');
+    if (aeroEl) aeroEl.hidden = true;
+    closeSwitcher();
     Array.prototype.slice.call(root.querySelectorAll('.od-desk-win')).forEach(closeWin);
     root.hidden = true;
     document.body.classList.remove('od-desktop-open');
@@ -1538,6 +1848,7 @@
   }
 
   function init() {
+    hookToasts();
     toggleBtn = $('od-desktop-toggle');
     /* the button in the shell already has onclick="odDesktopToggle()" */
     realSkiftFane = window.skiftFane;
