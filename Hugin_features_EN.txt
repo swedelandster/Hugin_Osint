@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.657)
+HUGIN:OSINT - Complete feature list (v9.658)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
