@@ -1034,3 +1034,432 @@ body.od-desktop-open #od-palette:not([hidden]) {
   opacity: 0;
   pointer-events: none;
 }
+
+/* ==========================================================================
+   v9.660 — Windows 7 application skin
+   The desktop is not a frame around Hugin: while the shell is open, every
+   module inside a Win7 window is re-skinned to native Aero application chrome
+   (light surfaces, Segoe UI, glass-blue headers, classic 3px controls).
+   Scoped to body.od-desktop-open so the normal tab UI is untouched.
+   ========================================================================== */
+body.od-desktop-open {
+  color-scheme: light;
+  --sk-bg: #e8eff7;
+  --sk-panel: #ffffff;
+  --sk-panel2: #f2f8fe;
+  --sk-line: #c2d3e4;
+  --sk-line2: #9db4c9;
+  --sk-lime: #1d6fb8;
+  --sk-cyan: #0f5f9e;
+  --sk-text: #1b2a3a;
+  --sk-muted: #5b6f84;
+  --bg: #e8eff7;
+  --card: #ffffff;
+  --bg-card: #ffffff;
+  --accent: #1d6fb8;
+  --accent-rgb: 29, 111, 184;
+  --accent-btn: #2a7fd4;
+  --accent-btn-hover: #1b6cb8;
+  --text: #1b2a3a;
+  --text-muted: #5b6f84;
+  --border: #c2d3e4;
+  --cy-line: #d5e2ef;
+  --tab: #1d6fb8;
+  --t-gen: #1d6fb8;
+  --t-geo: #2563b0;
+  --t-tools: #a86400;
+  --t-api: #b3355a;
+  --t-dash: #1a7f52;
+  --t-om: #2f6f3e;
+  --t-user: #5b6f84;
+  --t-ai: #7048b6;
+  --hugin-text: #1b2a3a;
+  --hugin-focus: #7eb4ea;
+  --hugin-elevated: #ffffff;
+}
+
+body.od-desktop-open .od-desk-win-body,
+body.od-desktop-open .od-desk-win-body * {
+  font-family: 'Segoe UI', 'Segoe UI Variable', Tahoma, Arial, sans-serif;
+}
+body.od-desktop-open .od-desk-win-body :is(pre, code, kbd, samp) {
+  font-family: Consolas, 'Courier New', ui-monospace, monospace;
+}
+body.od-desktop-open .od-desk-win-body {
+  background: linear-gradient(180deg, #f7fbff 0, #eaf2fa 100%);
+  color: #1b2a3a;
+  scrollbar-color: #9db4c9 #eef4fa;
+}
+body.od-desktop-open .od-desk-win-body::-webkit-scrollbar { width: 13px; height: 13px; }
+body.od-desktop-open .od-desk-win-body::-webkit-scrollbar-track { background: #eef4fa; }
+body.od-desktop-open .od-desk-win-body::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #f6fbff, #c5d7e8);
+  border: 1px solid #9db4c9;
+  border-radius: 0;
+}
+
+/* ---------- app window / Explorer tiles ---------- */
+body.od-desktop-open .od-desk-win-body .od-desk-mod {
+  color: #1b2a3a;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 9px 5px;
+}
+body.od-desktop-open .od-desk-win-body .od-desk-mod:hover,
+body.od-desktop-open .od-desk-win-body .od-desk-mod:focus-visible {
+  background: linear-gradient(180deg, #eaf6ff, #d6ecff);
+  border-color: #8fc4ee;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8);
+}
+body.od-desktop-open .od-desk-win-empty { color: #5b6f84; }
+
+/* ---------- cards, panels and details ---------- */
+body.od-desktop-open .od-desk-win-body :is(.card, .od-doc-card, .od-diag-section, .od-extra-h,
+  .api-results-box, .chart-wrapper, .er-form-card, .er-detail-card, .er-graph-card,
+  .anon-panel, .hc-list-panel, .od-cs-pop, .od-cc-panel, .od-deep-panel) {
+  background: #ffffff !important;
+  border: 1px solid #b9cde0 !important;
+  border-radius: 4px !important;
+  box-shadow: 0 1px 2px rgba(24, 50, 80, .07) !important;
+  color: #1b2a3a !important;
+  animation: none !important;
+}
+body.od-desktop-open .od-desk-win-body :is(.card, .od-doc-card, .er-form-card, .er-detail-card) {
+  padding: 14px 16px;
+}
+body.od-desktop-open .od-desk-win-body .card:hover {
+  box-shadow: 0 1px 3px rgba(24, 50, 80, .12) !important;
+  border-color: #9dbdd9 !important;
+}
+body.od-desktop-open .od-desk-win-body :is(details.card > summary, details > summary) {
+  background: linear-gradient(180deg, #f4fafe, #dfedfa) !important;
+  border: 1px solid #b9cde0 !important;
+  border-radius: 3px !important;
+  color: #1d3a57 !important;
+  padding: 7px 10px !important;
+  margin: 0 0 12px !important;
+  font-weight: 600;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+body.od-desktop-open .od-desk-win-body details > summary:hover {
+  background: linear-gradient(180deg, #fbfdff, #e7f3ff) !important;
+  border-color: #8fc4ee !important;
+}
+body.od-desktop-open .od-desk-win-body summary::marker { color: #1d6fb8; }
+
+/* ---------- typography ---------- */
+body.od-desktop-open .od-desk-win-body :is(h1, h2, h3, h4, h5, h6) { color: #17324d !important; }
+body.od-desktop-open .od-desk-win-body h3 { font-size: 15px; }
+body.od-desktop-open .od-desk-win-body h4 { font-size: 13px; }
+body.od-desktop-open .od-desk-win-body :is(p, li, dd, dt, td, th, label, span, div) { color: #22384d; }
+body.od-desktop-open .od-desk-win-body :is(small, .small-muted, .muted, .od-muted, [class*="muted"]) { color: #5b6f84 !important; }
+body.od-desktop-open .od-desk-win-body a { color: #0b61b4 !important; text-decoration: none; }
+body.od-desktop-open .od-desk-win-body a:hover { color: #084a8b !important; text-decoration: underline; }
+body.od-desktop-open .od-desk-win-body :is(strong, b) { color: #12283c; }
+body.od-desktop-open .od-desk-win-body hr,
+body.od-desktop-open .od-desk-win-body .od-lab-sep {
+  border: 0; border-top: 1px solid #d5e2ef !important; background: none !important;
+}
+
+/* ---------- form controls ---------- */
+body.od-desktop-open .od-desk-win-body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea) {
+  background: #ffffff !important;
+  border: 1px solid #9db4c9 !important;
+  border-radius: 2px !important;
+  color: #17293a !important;
+  font-family: 'Segoe UI', Tahoma, sans-serif !important;
+  font-size: 12px;
+  padding: 5px 7px !important;
+  box-shadow: inset 0 1px 1px rgba(23, 43, 66, .08) !important;
+  outline: 0;
+  color-scheme: light !important;
+}
+body.od-desktop-open .od-desk-win-body :is(input, textarea)::placeholder { color: #8a9bb0 !important; opacity: 1; }
+body.od-desktop-open .od-desk-win-body :is(input, textarea):focus {
+  border-color: #4a90d9 !important;
+  box-shadow: 0 0 0 2px rgba(74, 144, 217, .25), inset 0 1px 1px rgba(23, 43, 66, .06) !important;
+}
+body.od-desktop-open .od-desk-win-body select {
+  background-color: #ffffff !important;
+  background-image: linear-gradient(180deg, #fdfefe, #e9eff6);
+  border: 1px solid #9db4c9 !important;
+  border-radius: 2px !important;
+  color: #17293a !important;
+  font-family: 'Segoe UI', Tahoma, sans-serif !important;
+  font-size: 12px;
+  padding: 4px 24px 4px 7px !important;
+  appearance: auto;
+  -webkit-appearance: auto;
+  box-shadow: inset 0 1px 0 #fff;
+  color-scheme: light !important;
+}
+body.od-desktop-open .od-desk-win-body :is(input[type="checkbox"], input[type="radio"]) {
+  appearance: auto;
+  accent-color: #2a7fd4;
+  width: 15px;
+  height: 15px;
+  background: #ffffff !important;
+  border: 1px solid #7f9db9;
+  color-scheme: light !important;
+  box-shadow: none !important;
+}
+body.od-desktop-open .od-desk-win-body :is(.health-indicator, .od-quick-health) { color: #31506d !important; }
+body.od-desktop-open .od-desk-win-body :is(.health-indicator, .od-quick-health).od-waiting { color: #6b5a22 !important; }
+body.od-desktop-open .od-desk-win-body :is(.health-indicator, .od-quick-health).od-ok { color: #14623a !important; }
+body.od-desktop-open .od-desk-win-body :is(.health-indicator, .od-quick-health).od-error { color: #9b2020 !important; }
+body.od-desktop-open .od-desk-win-body :is(.warn-tri) { background: #fff6dd !important; border-color: #e0c37e !important; color: #8a5a00 !important; }
+body.od-desktop-open .od-desk-win-body input[type="range"] { accent-color: #2a7fd4; }
+body.od-desktop-open .od-desk-win-body progress { accent-color: #2a7fd4; }
+body.od-desktop-open .od-desk-win-body :is(input, select, textarea, button):disabled {
+  opacity: .6 !important;
+  color: #7b8b9c !important;
+}
+body.od-desktop-open .od-desk-win-body :is(.transparent-control, .od-menu-select) {
+  background: #ffffff !important;
+  color: #17293a !important;
+  border: 1px solid #9db4c9 !important;
+  border-radius: 2px !important;
+}
+
+/* ---------- classic Win7 buttons ---------- */
+body.od-desktop-open .od-desk-win-body :is(button, .btn, .dash-btn, .dash-type-btn, .engine-btn) {
+  background: linear-gradient(180deg, #fdfefe 0, #f0f4f9 48%, #e4ebf3 100%) !important;
+  border: 1px solid #a7bccf !important;
+  border-radius: 3px !important;
+  color: #17293a !important;
+  font-family: 'Segoe UI', Tahoma, sans-serif !important;
+  font-size: 12px;
+  font-weight: 400;
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 1px rgba(23, 43, 66, .07) !important;
+  text-shadow: none !important;
+  transform: none !important;
+  transition: background .12s, border-color .12s, box-shadow .12s !important;
+  letter-spacing: 0 !important;
+}
+body.od-desktop-open .od-desk-win-body :is(button, .btn, .dash-btn, .dash-type-btn, .engine-btn):hover {
+  background: linear-gradient(180deg, #ffffff 0, #eaf6ff 48%, #d9ecfd 100%) !important;
+  border-color: #4a90d9 !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(74, 144, 217, .18) !important;
+}
+body.od-desktop-open .od-desk-win-body :is(button, .btn, .dash-btn, .dash-type-btn, .engine-btn):active {
+  background: linear-gradient(180deg, #dce8f4, #eef5fb) !important;
+  border-color: #2a7fd4 !important;
+  box-shadow: inset 0 2px 3px rgba(23, 43, 66, .12) !important;
+}
+body.od-desktop-open .od-desk-win-body :is(.btn-primary, .dash-btn.primary, .od-case-send-btn) {
+  background: linear-gradient(180deg, #66b6ef 0, #2f88d8 48%, #1b6cb8 100%) !important;
+  border-color: #15598f !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 1px 2px rgba(23, 43, 66, .18) !important;
+}
+body.od-desktop-open .od-desk-win-body :is(.btn-primary, .dash-btn.primary, .od-case-send-btn):hover {
+  background: linear-gradient(180deg, #7cc4f4 0, #3c97e4 48%, #2279c8 100%) !important;
+}
+body.od-desktop-open .od-desk-win-body :is(.btn-danger, .danger, [class*="-danger"], .od-cc-x) {
+  background: linear-gradient(180deg, #fdf1f1 0, #f7dcdc 48%, #efc7c7 100%) !important;
+  border-color: #c98f8f !important;
+  color: #8a1d1d !important;
+}
+body.od-desktop-open .od-desk-win-body :is(.btn-danger, .danger, [class*="-danger"], .od-cc-x):hover {
+  background: linear-gradient(180deg, #fff6f6 0, #fbdfdf 48%, #f3bcbc 100%) !important;
+  border-color: #b33535 !important;
+}
+body.od-desktop-open .od-desk-win-body :is(.btn-success, .od-case-copy-btn) {
+  background: linear-gradient(180deg, #eefaf2 0, #d9f2e2 48%, #c3e9d1 100%) !important;
+  border-color: #85bf9b !important;
+  color: #14623a !important;
+}
+body.od-desktop-open .od-desk-win-body :is(.btn-success, .od-case-copy-btn):hover {
+  background: linear-gradient(180deg, #f7fdfa 0, #d7f5e3 48%, #b7e7ca 100%) !important;
+  border-color: #2f9c63 !important;
+}
+body.od-desktop-open .od-desk-win-body .btn-sm { padding: 3px 9px !important; font-size: 11.5px; }
+/* The global quick-search field is styled by an ID rule with !important. */
+body.od-desktop-open .od-desk-win-body #dork-quick {
+  background: #ffffff !important;
+  color: #17293a !important;
+  border: 1px solid #9db4c9 !important;
+  border-left: 3px solid #2a7fd4 !important;
+  border-radius: 3px !important;
+  box-shadow: inset 0 1px 1px rgba(23, 43, 66, .08) !important;
+  font-family: 'Segoe UI', Tahoma, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  padding: 8px 10px !important;
+}
+body.od-desktop-open .od-desk-win-body #dork-quick:focus {
+  border-color: #4a90d9 !important;
+  box-shadow: 0 0 0 2px rgba(74, 144, 217, .25) !important;
+}
+body.od-desktop-open .od-desk-win-body #dork-quick::placeholder { color: #8a9bb0 !important; font-weight: 400 !important; }
+body.od-desktop-open .od-desk-win-body .btn:focus-visible,
+body.od-desktop-open .od-desk-win-body button:focus-visible {
+  outline: 2px solid #7eb4ea !important;
+  outline-offset: 1px;
+}
+
+/* ---------- badges, chips, pills ---------- */
+body.od-desktop-open .od-desk-win-body :is(.od-eng-badge, .eng-type-badge, .eng-health-badge,
+  .od-api-cat, .od-api-cat-tag, .od-cnt, .od-deep-badge, .od-pf-chip, .od-cc-tag, .qs-chip,
+  .od-live-n, .od-case-badge, .status-badge, .badge) {
+  background: linear-gradient(180deg, #f3f9ff, #e2eefb) !important;
+  border: 1px solid #b9cde0 !important;
+  border-radius: 10px !important;
+  color: #1d5c93 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+body.od-desktop-open .od-desk-win-body :is(.od-ul-off, .od-ge-empty, .od-cc-empty, .od-live-note) {
+  background: #f6f9fc !important; border-color: #d5e2ef !important; color: #5b6f84 !important;
+}
+
+/* ---------- code, logs and output ---------- */
+body.od-desktop-open .od-desk-win-body :is(pre, code, .od-tool-out, .od-lab-out, .od-eng-grid,
+  .api-results-box, .od-cl-detail, .od-diag-body, .od-diag-detail, .od-extra-row, .od-ct-row,
+  .od-live-row, .od-live-h, .od-deep-row, .od-deep-links) {
+  background: #f8fbfe !important;
+  border-color: #d5e2ef !important;
+  color: #1f3b55 !important;
+  border-radius: 3px !important;
+}
+body.od-desktop-open .od-desk-win-body pre { border: 1px solid #c9d9e8 !important; padding: 9px 11px; }
+body.od-desktop-open .od-desk-win-body .od-tool-out :is(b, strong) { color: #0f4f82 !important; }
+
+/* ---------- tables ---------- */
+body.od-desktop-open .od-desk-win-body table { border-collapse: collapse; background: #fff; }
+body.od-desktop-open .od-desk-win-body :is(th) {
+  background: linear-gradient(180deg, #f5fafe, #e1eefb) !important;
+  border: 1px solid #c2d3e4 !important;
+  color: #17324d !important;
+  font-weight: 600;
+}
+body.od-desktop-open .od-desk-win-body :is(td) { border: 1px solid #dbe6f1 !important; color: #22384d !important; }
+body.od-desktop-open .od-desk-win-body tr:nth-child(even) td { background: #f8fbfe; }
+
+/* ---------- lists ---------- */
+body.od-desktop-open .od-desk-win-body :is(.form-group, .grid-2, .od-mason-col, .od-soc-link,
+  .od-file-pick, .od-case-input, .od-custom-api-row, .od-applock-chk, .anon-track-row, .anon-sub,
+  .anon-track-fix, .od-pf-toggle, .od-gp-chk, .od-pf-chips, .dork-tips, .od-live-auto,
+  .od-tool-out-actions, .od-extra-row, .od-ct-row, .lg-item, .od-cl-item, .od-cl-arrow,
+  .od-cc-bar, .od-cc-head, .od-cc-query, .od-cc-hint, .od-cc-x, .od-user-clear, .od-key-eye,
+  .od-key-eye-wrap, .od-cs-btn, .od-cs-txt, .od-live-btn, .od-masonry) {
+  background: #f6f9fc !important;
+  border-color: #d5e2ef !important;
+  color: #1f3b55 !important;
+  box-shadow: none !important;
+}
+body.od-desktop-open .od-desk-win-body :is(.od-soc-link, .od-file-pick, .od-cs-btn, .od-live-btn, .od-user-clear):hover {
+  background: #eaf5ff !important;
+  border-color: #8fc4ee !important;
+}
+body.od-desktop-open .od-desk-win-body :is(.form-group, .grid-2, .od-mason-col, .od-masonry, .dork-tips) {
+  background: transparent !important; border-color: transparent !important;
+}
+
+/* ---------- cyber banner / HUD cards inside modules ---------- */
+body.od-desktop-open .od-desk-win-body :is(.cy-banner, .cy-bars, .cy-tt, .cy-kick, .cy-clock,
+  .cy-title, .cy-net-state, .cy-fallback, .od-hud-rail, .od-hud-vlabel, .od-hud-corner, .od-ic) {
+  background: linear-gradient(180deg, #f6fbff, #e6f1fb) !important;
+  border-color: #b9cde0 !important;
+  color: #17324d !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+body.od-desktop-open .od-desk-win-body :is(.cy-title, .cy-kick, .cy-clock) { color: #0f4f82 !important; }
+
+/* ---------- entity map, deep OSINT and misc dark panels ---------- */
+body.od-desktop-open .od-desk-win-body :is(.er-graph, .er-minimap, .er-neighbor, .er-detail-row,
+  .er-legend, .er-engine-btns, .er-eng-active, .od-deep-row, .od-deep-links, .od-diag-row,
+  .od-diag-name, .od-diag-detail, .od-diag-body, .om-subsection, .om-stat-num, .om-stat-lbl,
+  .om-leg-row, .anon-panel, .od-enc-box, .od-sbx-box, .od-warn-pop, .od-snap-pop) {
+  background: #ffffff !important;
+  border-color: #c2d3e4 !important;
+  color: #1f3b55 !important;
+}
+body.od-desktop-open .od-desk-win-body :is(.er-graph-card, .er-form-card) { background: #fff !important; }
+body.od-desktop-open .od-desk-win-body canvas { background: #fbfdff; }
+body.od-desktop-open .od-desk-win-body .er-graph { background: #f7fbff !important; }
+
+/* ---------- module icon buttons in card headers ---------- */
+body.od-desktop-open .od-desk-win-body :is(.od-pin-btn, .od-sandbox-btn, .od-fav-btn, .od-blk-ic) {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #1d5c93 !important;
+  box-shadow: none !important;
+}
+body.od-desktop-open .od-desk-win-body :is(.od-pin-btn, .od-sandbox-btn, .od-fav-btn):hover {
+  background: #e3f1ff !important;
+  border-color: #8fc4ee !important;
+}
+
+body.od-desktop-open .od-desk-win-body :is(.od-live-block, .od-shot-drop, .ai-tasks, .ai-task) {
+  background: #f7fafd !important;
+  border-color: #d5e2ef !important;
+  color: #1f3b55 !important;
+}
+body.od-desktop-open .od-desk-win-body :is(.od-shot-drop) { border: 1px dashed #9db4c9 !important; }
+body.od-desktop-open .od-desk-win-body .ai-chat {
+  background: #ffffff !important;
+  border: 1px solid #d5e2ef !important;
+  border-radius: 3px !important;
+  color: #1f3b55 !important;
+}
+body.od-desktop-open .od-desk-win-body .ai-chat :is(.ai-msg, .ai-bubble, .ai-message) {
+  background: #f4f9fe !important;
+  border-color: #d5e2ef !important;
+  color: #1f3b55 !important;
+}
+
+/* ---------- native-like dialogs inside modules ---------- */
+body.od-desktop-open .od-desk-win-body :is(.od-desk-dialog, .modal, .od-modal) {
+  background: #f0f4f8 !important;
+  color: #17293a !important;
+  border: 1px solid #7f9db9 !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .45) !important;
+}
+
+/* ---------- floating popovers opened by modules (above the shell) ---------- */
+body.od-desktop-open :is(.od-deep-overlay, .er-ip-overlay, .er-del-overlay, .er-neo-overlay,
+  .od-enc-overlay, .od-sbx-overlay) { color: #1b2a3a; }
+body.od-desktop-open :is(.od-deep-overlay, .er-ip-overlay, .er-del-overlay, .er-neo-overlay,
+  .od-enc-overlay, .od-sbx-overlay) :is(.od-deep-box, .er-ip-box, .er-del-box, .er-neo-box,
+  .od-enc-box, .od-sbx-box) {
+  background: linear-gradient(180deg, #f8fbfe, #eef4fa) !important;
+  border: 1px solid #7f9db9 !important;
+  border-radius: 5px !important;
+  color: #1b2a3a !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .45) !important;
+}
+body.od-desktop-open :is(.od-deep-overlay, .er-ip-overlay, .er-del-overlay, .er-neo-overlay,
+  .od-enc-overlay, .od-sbx-overlay) :is(h2, h3, h4, p, span, label, div) { color: #1b2a3a; }
+body.od-desktop-open :is(.od-deep-overlay, .er-ip-overlay, .er-del-overlay, .er-neo-overlay,
+  .od-enc-overlay, .od-sbx-overlay) :is(button, .btn) {
+  background: linear-gradient(180deg, #fdfefe, #e4ebf3) !important;
+  border: 1px solid #a7bccf !important;
+  border-radius: 3px !important;
+  color: #17293a !important;
+  box-shadow: inset 0 1px 0 #fff !important;
+  text-shadow: none !important;
+}
+body.od-desktop-open :is(.od-deep-overlay, .er-ip-overlay, .er-del-overlay, .er-neo-overlay,
+  .od-enc-overlay, .od-sbx-overlay) :is(input, select, textarea) {
+  background: #fff !important;
+  border: 1px solid #9db4c9 !important;
+  border-radius: 2px !important;
+  color: #17293a !important;
+}
+body.od-desktop-open .od-cc-panel,
+body.od-desktop-open .od-cs-pop {
+  background: #ffffff !important;
+  border: 1px solid #7f9db9 !important;
+  border-radius: 3px !important;
+  color: #1b2a3a !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .35) !important;
+}
+body.od-desktop-open :is(.od-cc-panel, .od-cs-pop) :is(input, button, .od-cc-query) {
+  color: #17293a !important;
+}
+body.od-desktop-open .od-cc-panel .od-cc-row:hover,
+body.od-desktop-open .od-cs-pop .od-cs-item:hover { background: #eaf5ff !important; }

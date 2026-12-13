@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.659)
+HUGIN:OSINT - Complete feature list (v9.660)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -148,6 +148,10 @@ HUGIN:OSINT - Complete feature list (v9.659)
 - Native browser alert / confirm / prompt calls made by modules are replaced by
   Win7-styled dialogs while the desktop is open (OK/Cancel, red danger variant,
   password fields, Enter to accept, Esc to cancel); the grey browser boxes never appear
+- Full application skin: while the desktop is open, the content inside every window
+  is restyled as a native Windows 7 application - light Aero surfaces, Segoe UI,
+  glass-blue card headers, classic 3px buttons, white inputs with blue focus rings,
+  light tables, scrollbars and log panels - so no dark Hugin styling shows through
 - Aero Snap: drag a window to the left or right edge for a half-screen split, to
   the top to maximize, and double-click the title bar to restore the previous size;
   a translucent preview shows the target before you drop the window

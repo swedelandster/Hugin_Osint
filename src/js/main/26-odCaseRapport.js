@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.660","date":"2026-12-13","t":"The desktop is now a complete OS skin, not a frame around the dark Hugin theme: everything inside a Win7 window is restyled as a native Windows 7 application with light Aero surfaces, Segoe UI, glass-blue card headers, classic 3px buttons, white inputs with blue focus rings, and light tables, scrollbars and log panels. The dock, window frames and dialogs keep their glass look."},
     {"v":"9.659","date":"2026-12-13","t":"Desktop mode now feels like an OS: Aero Snap (drag a window to the left/right edge for a split screen, to the top to maximize, double-click the title bar to restore), a window switcher on Alt+` or the task button, a notification centre that keeps every toast with an unread badge, and translucent desktop widgets for time, cases and open windows."},
     {"v":"9.658","date":"2026-12-13","t":"Documentation: the README and the in-app feature list now describe the optional Windows 7-style desktop mode, its dock, shortcuts, categories and Win7 dialogs."},
     {"v":"9.657","date":"2026-12-13","t":"Modules that call a native browser alert, confirm or prompt now get a Win7-styled dialog inside the desktop instead: OK/Cancel with a red danger variant, password fields, Enter to accept and Esc to cancel, so the OS look is never broken by grey browser boxes."},

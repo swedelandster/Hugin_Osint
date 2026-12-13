@@ -1,6 +1,7 @@
 /* v9.639: optional Windows 7 style dock launches the existing tabs.
    v9.657 adds Win7 dialogs; v9.659 adds Aero Snap, window switcher,
-   notification centre and desktop widgets. */
+   notification centre and desktop widgets; v9.660 re-skins module content
+   as native Win7 applications. */
 'use strict';
 const path = require('path');
 const FILE = path.join(__dirname, '..', 'Hugin.html');
@@ -61,6 +62,24 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     await sleep(500);
     out.blockWinOpen = !!document.querySelector('#od-desktop .od-desk-win-content #od-pdfmeta-card');
     out.removedFromTab = !document.querySelector('#bc-img-tab #od-pdfmeta-card');
+    /* v9.660: module content is re-skinned to Win7 application chrome */
+    const skinWin = document.querySelector('#od-desktop .od-desk-win-block');
+    const skinBody = skinWin.querySelector('.od-desk-win-body');
+    const skinCard = skinWin.querySelector('.card');
+    const skinCss = (el) => (el ? getComputedStyle(el) : null);
+    out.skinLight = !!skinCard && skinCss(skinCard).backgroundColor === 'rgb(255, 255, 255)' &&
+      skinCss(skinBody).color === 'rgb(27, 42, 58)';
+    out.skinSegoe = !!skinCard && /Segoe UI/i.test(skinCss(skinCard.querySelector('h3') || skinCard).fontFamily);
+    const skinBtn = skinWin.querySelector('.btn');
+    out.skinButton = !!skinBtn && /linear-gradient/.test(skinCss(skinBtn).backgroundImage) &&
+      /rgb\(23, 41, 58\)|rgb\(255, 255, 255\)/.test(skinCss(skinBtn).color);
+    out.skinScheme = skinCss(skinBody).colorScheme === 'light';
+    out.skinSummary = (() => {
+      const sum = skinWin.querySelector('details.card > summary');
+      if (!sum) return false;
+      const cs = skinCss(sum);
+      return /linear-gradient/.test(cs.backgroundImage) && cs.color === 'rgb(29, 58, 87)';
+    })();
     const wins2 = [...document.querySelectorAll('#od-desktop .od-desk-win')];
     const blockWin = wins2[wins2.length - 1];
     const closeBtn = blockWin ? blockWin.querySelector('[data-win-close]') : null;
@@ -387,7 +406,8 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     r.aeroPreview && r.aeroSnapped && r.aeroPreviewHidden && r.aeroRestored &&
     r.switcherOpen && r.switcherPicked && r.switcherKeys && r.switcherKeyPick &&
     r.notifBadge && r.notifPanel && r.notifCleared && r.notifClosed &&
-    r.widgetMenu && r.widgetsHidden && r.widgetsBack && !errs.length;
+    r.widgetMenu && r.widgetsHidden && r.widgetsBack &&
+    r.skinLight && r.skinSegoe && r.skinButton && r.skinScheme && r.skinSummary && !errs.length;
   if (!ok) { console.error('fail  desktop mode: ' + JSON.stringify({ r, errs })); process.exit(1); }
   console.log('ok    desktop dock launches tabs (no start menu)');
 })().catch((e) => { console.error(e); process.exit(1); });
