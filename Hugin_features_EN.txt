@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.663)
+HUGIN:OSINT - Complete feature list (v9.664)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -173,11 +173,16 @@ HUGIN:OSINT - Complete feature list (v9.663)
 - Desktop widgets: translucent cards for live time/date, the number of stored cases
   with the active case name, and the count of open/minimized windows; right-click the
   desktop to show or hide them (the choice is remembered)
-- Hugin OS version: the shell has its own version number (v0.2), shown in the Start
-  menu, on the lock screen and in About Hugin OS (Start menu)
+- Hugin OS version: the shell has its own version number (v0.3), shown in the Start
+  menu, on the lock screen and in About Hugin OS, where the OS version and the app
+  version are listed separately (the update panel and the boot loader show them as e.g. 9.664 / OS 0.3)
 - Hugin OSINT wallpaper: the desktop background is the Hugin OSINT key art (raven,
   globe, network and wordmark), embedded in the file so there are no external assets;
   the artwork scales to any screen with cover cropping
+- Wallpaper settings: right-click the desktop and choose Personalize wallpaper to
+  pick how the background adapts - fill (crop), fit, stretch, center or tile - set its
+  transparency (50% by default) or hide it entirely; the choice applies live, is
+  remembered locally and always follows the window size
 - Window management: Alt+F4 closes the active window, Alt+Space opens its system menu,
   and Windows-key combos work where the browser allows them (Win opens Start, Win+D
   shows the desktop, Win+M minimizes all, Win+arrows snap, maximize or minimize); the

@@ -5,3 +5,50 @@
 .od-desk-wall { background: transparent; }
 /* the artwork already carries the HUGIN OSINT wordmark */
 .od-desk-brand { display: none; }
+
+/* v9.664: wallpaper personalization - the background always follows the setting */
+#od-desktop[data-wallpaper-fit="contain"] { background-size: contain; background-repeat: no-repeat; background-position: center; }
+#od-desktop[data-wallpaper-fit="stretch"] { background-size: 100% 100%; }
+#od-desktop[data-wallpaper-fit="center"] { background-size: auto; background-repeat: no-repeat; background-position: center; }
+#od-desktop[data-wallpaper-fit="tile"] { background-size: auto; background-repeat: repeat; background-position: left top; }
+#od-desktop.od-wall-hidden { background-image: none; }
+
+/* wallpaper dialog */
+.od-desk-wall-dlg { width: min(438px, calc(100vw - 32px)); }
+.od-desk-wall-h { margin: 0 0 8px; font-size: 12px; opacity: .8; }
+.od-desk-wall-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 3px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.od-desk-wall-opt:hover { background: rgba(120, 190, 255, .14); }
+.od-desk-wall-opt input { accent-color: #38bdf8; }
+.od-desk-wall-hide { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(160, 215, 255, .18); }
+.od-desk-wall-reset { margin-right: auto; }
+
+/* v9.664: wallpaper transparency - a dim layer at the chosen opacity over the artwork */
+#od-desktop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: #02101f;
+  opacity: var(--od-wall-dim, .5);
+}
+.od-desk-wall-op {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(160, 215, 255, .18);
+  font-size: 12px;
+}
+.od-desk-wall-op input[type="range"] { flex: 1; accent-color: #38bdf8; }
+.od-desk-wall-op span { min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
+.od-desk-wall-op + .od-desk-wall-hide { margin-top: 4px; padding-top: 2px; border-top: 0; }

@@ -345,7 +345,8 @@
         })();
 
         /* ===== OPDATERINGS- & SUNDHEDSTJEK (Update-tab) ===== */
-        const HUGIN_VERSION = '9.663';
+        const HUGIN_VERSION = '9.664';
+        const HUGIN_OS_VERSION = '0.3';
         var odBootOverlayOn = window.odBootOverlayOn || false, odBootShownAt = window.odBootShownAt || 0, odBootClosePending = window.odBootClosePending || false;
         window.odBootOverlayOn = odBootOverlayOn; window.odBootShownAt = odBootShownAt; window.odBootClosePending = odBootClosePending;
         var updT = (typeof window.updT === 'function') ? window.updT : function(key){
@@ -415,7 +416,7 @@
             if (badge) badge.textContent = ok ? d.granted : (warn ? d.checkWarnings : (bad ? d.denied : d.scanning));
             if (ok || warn || bad) {
                 var verEl = s.querySelector('.od-bs-ver');
-                if (verEl) verEl.innerHTML = '<span class="obc-dim">' + (ok ? d.verified : (warn ? d.warning : d.failed)) + '</span> <span class="od-bs-dot">·</span> <strong>v' + (typeof HUGIN_VERSION !== 'undefined' ? HUGIN_VERSION : '') + '</strong>';
+                if (verEl) verEl.innerHTML = '<span class="obc-dim">' + (ok ? d.verified : (warn ? d.warning : d.failed)) + '</span> <span class="od-bs-dot">·</span> <strong>v' + (typeof HUGIN_VERSION !== 'undefined' ? HUGIN_VERSION : '') + (typeof HUGIN_OS_VERSION !== 'undefined' ? ' / OS v' + HUGIN_OS_VERSION : '') + '</strong>';
                 if (label) label.textContent = ok ? d.verified : (warn ? d.warning : d.failed);
                 if (sub) sub.textContent = ok ? d.nominal : (warn ? d.review : d.checkFailed);
                 var foot = s.querySelector('.obc-foot-label');

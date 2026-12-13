@@ -448,14 +448,16 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     /* v9.662: Hugin OS 0.1 - window polish, session restore, tray/lock and desktop */
     startBtn.click();
     await sleep(200);
-    out.osVersion = /^v\d+\.\d+$/.test(document.querySelector('#od-desk-start .od-desk-start-ver').textContent);
+    out.osVersion = /^OS v\d+\.\d+$/.test(document.querySelector('#od-desk-start .od-desk-start-ver').textContent);
     const startSide = (id) => [...document.querySelectorAll('#od-desk-start-side [data-start-act]')].find((b) => b.getAttribute('data-start-act') === id);
     const aboutBtn = startSide('about');
     out.aboutLink = !!aboutBtn;
     if (aboutBtn) aboutBtn.click();
     await sleep(220);
     const dlgOv = document.getElementById('od-desk-dialog');
-    out.about = !dlgOv.hidden && /Hugin OS v\d+\.\d+/.test(dlgOv.textContent);
+    const appVerMeta = (document.querySelector('meta[name="version"]') || {}).content || '';
+    out.about = !dlgOv.hidden && /Hugin OS v\d+\.\d+/.test(dlgOv.textContent) &&
+      !!appVerMeta && dlgOv.textContent.indexOf(appVerMeta) >= 0;
     const aboutOk = dlgOv.querySelector('[data-dlg-ok]');
     if (aboutOk) aboutOk.click();
     await sleep(150);
@@ -600,6 +602,54 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       await sleep(160);
       out.deskKeyNav = document.activeElement !== wasA;
     }
+
+    /* v9.664: the wallpaper follows the personalization settings */
+    const deskRoot = document.getElementById('od-desktop');
+    out.wallDefault = deskRoot.getAttribute('data-wallpaper-fit') === 'cover' &&
+      /data:image\/webp/.test(getComputedStyle(deskRoot).backgroundImage);
+    wall.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 320, clientY: 420 }));
+    await sleep(160);
+    const wallBtn = [...document.getElementById('od-desk-ctx').querySelectorAll('button')].find((b) => /Personalize wallpaper/.test(b.textContent));
+    out.wallMenu = !!wallBtn;
+    if (wallBtn) wallBtn.click();
+    await sleep(220);
+    const wallDlg = document.getElementById('od-desk-dialog');
+    out.wallDialog = !wallDlg.hidden && wallDlg.querySelectorAll('input[name="od-wall-fit"]').length === 5;
+    const fitContain = wallDlg.querySelector('input[name="od-wall-fit"][value="contain"]');
+    if (fitContain) { fitContain.checked = true; fitContain.dispatchEvent(new Event('change', { bubbles: true })); }
+    await sleep(120);
+    out.wallLive = deskRoot.getAttribute('data-wallpaper-fit') === 'contain';
+    const transChk = wallDlg.querySelector('#od-wall-trans');
+    out.wallTransDefault = !!transChk && transChk.value === '50' && deskRoot.style.getPropertyValue('--od-wall-dim') === '0.5';
+    if (transChk) { transChk.value = '20'; transChk.dispatchEvent(new Event('input', { bubbles: true })); }
+    await sleep(120);
+    out.wallTransLive = deskRoot.style.getPropertyValue('--od-wall-dim') === '0.2' &&
+      wallDlg.querySelector('#od-wall-trans-val').textContent === '20%';
+    const hideChk = wallDlg.querySelector('#od-wall-hidden');
+    if (hideChk) { hideChk.checked = true; hideChk.dispatchEvent(new Event('change', { bubbles: true })); }
+    await sleep(120);
+    out.wallHideLive = deskRoot.classList.contains('od-wall-hidden');
+    const wallCancel = wallDlg.querySelector('[data-dlg-cancel]');
+    if (wallCancel) wallCancel.click();
+    await sleep(160);
+    out.wallCancel = deskRoot.getAttribute('data-wallpaper-fit') === 'cover' &&
+      !deskRoot.classList.contains('od-wall-hidden') && deskRoot.style.getPropertyValue('--od-wall-dim') === '0.5';
+    wall.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 320, clientY: 420 }));
+    await sleep(150);
+    const wallBtn2 = [...document.getElementById('od-desk-ctx').querySelectorAll('button')].find((b) => /Personalize wallpaper/.test(b.textContent));
+    if (wallBtn2) wallBtn2.click();
+    await sleep(200);
+    const fitTile = document.querySelector('#od-desk-dialog input[name="od-wall-fit"][value="tile"]');
+    if (fitTile) { fitTile.checked = true; fitTile.dispatchEvent(new Event('change', { bubbles: true })); }
+    const transSave = document.querySelector('#od-desk-dialog #od-wall-trans');
+    if (transSave) { transSave.value = '70'; transSave.dispatchEvent(new Event('input', { bubbles: true })); }
+    await sleep(120);
+    const wallOk = document.querySelector('#od-desk-dialog [data-dlg-ok]');
+    if (wallOk) wallOk.click();
+    await sleep(180);
+    const wallStored = JSON.parse(localStorage.getItem('hugin_desk_wallpaper_v1') || '{}');
+    out.wallSaved = wallStored.fit === 'tile' && wallStored.transparency === 70 &&
+      wallDlg.hidden && deskRoot.getAttribute('data-wallpaper-fit') === 'tile';
     return out;
   });
   await browser.close();
@@ -621,6 +671,8 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     r.dockMinToggle && r.dockRestoreToggle && r.sessionExit && r.sessionRestore &&
     r.twoShortcuts && r.shortcutRenameInput && r.shortcutAlias && r.shortcutPropsMenu && r.shortcutProps &&
     r.marquee && r.selectAllDesk && r.gridMenu && r.gridAligned && r.deskKeyNav &&
+    r.wallDefault && r.wallMenu && r.wallDialog && r.wallLive && r.wallTransDefault && r.wallTransLive &&
+    r.wallHideLive && r.wallCancel && r.wallSaved &&
     r.skinLight && r.skinSegoe && r.skinButton && r.skinScheme && r.skinSummary && !errs.length;
   if (!ok) { console.error('fail  desktop mode: ' + JSON.stringify({ r, errs })); process.exit(1); }
   console.log('ok    desktop shell: dock, Start menu, taskbar, calendar and windows');

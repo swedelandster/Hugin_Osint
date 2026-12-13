@@ -259,7 +259,7 @@
                 screen.classList.remove('od-loading', 'od-ok', 'od-warn', 'od-bad');
                 screen.classList.add(ok ? 'od-ok' : (warn ? 'od-warn' : 'od-bad'));
                 const verEl = screen.querySelector('.od-bs-ver');
-                if (verEl) verEl.innerHTML = '<span class="obc-dim">' + esc(ok ? odHudT().verified : (warn ? odHudT().warning : odHudT().failed)) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + '</strong>';
+                if (verEl) verEl.innerHTML = '<span class="obc-dim">' + esc(ok ? odHudT().verified : (warn ? odHudT().warning : odHudT().failed)) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + (typeof HUGIN_OS_VERSION !== 'undefined' ? ' / OS v' + esc(String(HUGIN_OS_VERSION)) : '') + '</strong>';
                 const badge = screen.querySelector('.od-bs-badge-txt');
                 if (badge) badge.textContent = ok ? odHudT().granted : (warn ? odHudT().checkWarnings : odHudT().denied);
                 try { if (window.odRingApply) window.odRingApply(ok || warn ? 100 : 0, true); if (window.odRingLock) window.odRingLock(true); } catch (e) {}

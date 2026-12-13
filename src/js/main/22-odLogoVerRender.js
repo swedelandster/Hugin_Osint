@@ -3,7 +3,7 @@
         async function kørOpdateringstjek(fromButton) {
             const box = document.getElementById('upd-results');
             const verEl = document.getElementById('upd-version');
-            if (verEl) verEl.textContent = 'Hugin v' + HUGIN_VERSION;
+            if (verEl) verEl.textContent = 'Hugin v' + HUGIN_VERSION + (typeof HUGIN_OS_VERSION !== 'undefined' ? ' / OS ' + HUGIN_OS_VERSION : '');
             if (updIsRunning) {
                 /* Giv synlig feedback i stedet for at ignorere klikket stille */
                 const msgEl = document.getElementById('upd-running-msg');

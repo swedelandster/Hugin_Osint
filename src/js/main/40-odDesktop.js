@@ -11,9 +11,11 @@
   var taskStrip, showDeskBtn, calEl;
   var notifs = [], notifUnread = 0, switchIdx = -1, switchAlt = false;
   var startData = null, calMonth = null, startSel = -1, taskSeq = 0;
-  var OS_VERSION = '0.2';
+  var OS_VERSION = (typeof HUGIN_OS_VERSION !== 'undefined') ? HUGIN_OS_VERSION : '0.3';
   var SESSION_KEY = 'hugin_desk_session_v1';
   var VOLUME_KEY = 'hugin_desk_volume_v1';
+  var WALLPAPER_KEY = 'hugin_desk_wallpaper_v1';
+  var wallState = { fit: 'cover', hidden: false, transparency: 50 };
   var sessionTimer = null, restoringSession = false, metaCombo = false;
   var volState = { level: 60, muted: false };
   var volBtn, volPop, volRange, volVal, netBtn, lockEl, lockTime, lockDate, lockOn = false;
@@ -771,6 +773,107 @@
     document.addEventListener('pointermove', move);
     document.addEventListener('pointerup', up);
   }
+  /* ---------- wallpaper personalization (v9.664) ---------- */
+  var WALL_FITS = [
+    ['cover', 'Fill the screen (crop)'],
+    ['contain', 'Fit inside the screen'],
+    ['stretch', 'Stretch to the screen'],
+    ['center', 'Center at original size'],
+    ['tile', 'Tile']
+  ];
+  function loadWallpaper() {
+    var d = { fit: 'cover', hidden: false, transparency: 50 };
+    try {
+      var o = JSON.parse(localStorage.getItem(WALLPAPER_KEY) || 'null');
+      if (o && typeof o === 'object') {
+        if (WALL_FITS.some(function (f) { return f[0] === o.fit; })) d.fit = o.fit;
+        d.hidden = !!o.hidden;
+        if (isFinite(Number(o.transparency))) d.transparency = Math.min(100, Math.max(0, Math.round(Number(o.transparency))));
+      }
+    } catch (e) {}
+    wallState = d;
+  }
+  function saveWallpaper() {
+    try { localStorage.setItem(WALLPAPER_KEY, JSON.stringify(wallState)); } catch (e) {}
+  }
+  function applyWallpaper() {
+    if (!root) return;
+    root.setAttribute('data-wallpaper-fit', wallState.fit);
+    root.classList.toggle('od-wall-hidden', !!wallState.hidden);
+    /* transparency is the opacity of a dark layer over the artwork, which
+       looks exactly like a 50%-transparent image on the solid base colour */
+    root.style.setProperty('--od-wall-dim', String(wallState.transparency / 100));
+  }
+  function setWallpaper(fit, hidden, transparency) {
+    if (fit && WALL_FITS.some(function (f) { return f[0] === fit; })) wallState.fit = fit;
+    if (typeof hidden === 'boolean') wallState.hidden = hidden;
+    if (isFinite(Number(transparency))) wallState.transparency = Math.min(100, Math.max(0, Math.round(Number(transparency))));
+    applyWallpaper();
+  }
+  function showWallpaperDialog() {
+    var ov = ensureDialog();
+    if (!ov) return;
+    var prev = { fit: wallState.fit, hidden: wallState.hidden, transparency: wallState.transparency };
+    ov.innerHTML =
+      '<div class="od-desk-dialog-box od-desk-wall-dlg" role="dialog" aria-modal="true" aria-label="Wallpaper">' +
+        '<div class="od-desk-dialog-bar">' +
+          '<span class="od-desk-win-ic" style="--c:#38bdf8">' + svg('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/>') + '</span>' +
+          '<span class="od-desk-dialog-title">Wallpaper</span>' +
+          '<button type="button" class="od-desk-dialog-x" data-dlg-x aria-label="Close">✕</button>' +
+        '</div>' +
+        '<div class="od-desk-dialog-body">' +
+          '<p class="od-desk-wall-h">How should the Hugin OSINT wallpaper adapt to the screen?</p>' +
+          WALL_FITS.map(function (f) {
+            return '<label class="od-desk-wall-opt"><input type="radio" name="od-wall-fit" value="' + f[0] + '"' + (wallState.fit === f[0] ? ' checked' : '') + '><span>' + esc(f[1]) + '</span></label>';
+          }).join('') +
+          '<div class="od-desk-wall-op">' +
+            '<label for="od-wall-trans">Transparency</label>' +
+            '<input type="range" id="od-wall-trans" min="0" max="100" step="5" value="' + wallState.transparency + '" aria-label="Wallpaper transparency">' +
+            '<span id="od-wall-trans-val">' + wallState.transparency + '%</span>' +
+          '</div>' +
+          '<label class="od-desk-wall-opt od-desk-wall-hide"><input type="checkbox" id="od-wall-hidden"' + (wallState.hidden ? ' checked' : '') + '><span>Hide the wallpaper (plain dark background)</span></label>' +
+        '</div>' +
+        '<div class="od-desk-dialog-btns">' +
+          '<button type="button" class="od-desk-dialog-btn od-desk-wall-reset" data-wall-reset>Reset</button>' +
+          '<button type="button" class="od-desk-dialog-btn" data-dlg-cancel>Cancel</button>' +
+          '<button type="button" class="od-desk-dialog-btn primary" data-dlg-ok>OK</button>' +
+        '</div>' +
+      '</div>';
+    ov.hidden = false;
+    function syncInputs() {
+      ov.querySelectorAll('input[name="od-wall-fit"]').forEach(function (r) { r.checked = r.value === wallState.fit; });
+      var h = ov.querySelector('#od-wall-hidden');
+      if (h) h.checked = !!wallState.hidden;
+      var t = ov.querySelector('#od-wall-trans');
+      if (t) t.value = String(wallState.transparency);
+      var tv = ov.querySelector('#od-wall-trans-val');
+      if (tv) tv.textContent = wallState.transparency + '%';
+    }
+    ov.querySelectorAll('input[name="od-wall-fit"]').forEach(function (r) {
+      r.addEventListener('change', function () { if (r.checked) setWallpaper(r.value); });
+    });
+    var trans = ov.querySelector('#od-wall-trans');
+    if (trans) trans.addEventListener('input', function () {
+      setWallpaper(null, null, Number(trans.value));
+      var tv = ov.querySelector('#od-wall-trans-val');
+      if (tv) tv.textContent = Math.round(Number(trans.value)) + '%';
+    });
+    var hide = ov.querySelector('#od-wall-hidden');
+    if (hide) hide.addEventListener('change', function () { setWallpaper(null, hide.checked); });
+    ov.querySelector('[data-wall-reset]').addEventListener('click', function () {
+      setWallpaper('cover', false, 50);
+      syncInputs();
+    });
+    function done(save) {
+      if (save) saveWallpaper();
+      else setWallpaper(prev.fit, prev.hidden, prev.transparency);
+      ov.hidden = true;
+      ov.innerHTML = '';
+    }
+    ov.querySelector('[data-dlg-ok]').addEventListener('click', function () { done(true); });
+    ov.querySelector('[data-dlg-cancel]').addEventListener('click', function () { done(false); });
+    ov.querySelector('[data-dlg-x]').addEventListener('click', function () { done(false); });
+  }
   function hideCtx() {
     if (!ctxEl) return;
     ctxEl.hidden = true;
@@ -823,6 +926,7 @@
       { label: 'Sort icons by name', run: function () { deskArrange('sort'); } },
       { label: 'Select all', run: function () { setSel(deskIconEls().map(selOfEl).filter(Boolean)); } },
       { label: 'Refresh desktop', run: function () { renderShortcuts(); renderFolders(); toast('Desktop refreshed.', 'success'); } },
+      { label: 'Personalize wallpaper...', run: function () { showWallpaperDialog(); } },
       { sep: true },
       { label: dockState.widgets === false ? 'Show desktop widgets' : 'Hide desktop widgets', run: function () { toggleWidgets(dockState.widgets === false); } },
       { label: 'Switch windows', run: function () { openSwitcher(false); } },
@@ -1883,8 +1987,8 @@
           toggleStart(false);
           var meta = document.querySelector('meta[name="version"]');
           showProps('About Hugin OS', '#38bdf8', svg('<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>'), [
-            ['OS', 'Hugin OS v' + OS_VERSION],
-            ['Hugin:OSINT', meta ? 'v' + meta.content : ''],
+            ['OS version', 'Hugin OS v' + OS_VERSION],
+            ['App version', 'Hugin:OSINT v' + (meta ? meta.content : '')],
             ['Desktop', shortcuts.length + ' shortcuts \u00b7 ' + folders.length + ' categories'],
             ['Open windows', String(root ? root.querySelectorAll('.od-desk-win').length : 0)],
             ['Data', 'Stored locally in this browser']
@@ -2529,7 +2633,7 @@
         '<button type="button" class="od-desk-clock" id="od-desk-clock" aria-label="Date and time" aria-haspopup="dialog" data-tip="Date and time"></button>' +
       '</div>' +
       '<div class="od-desk-start-menu" id="od-desk-start" role="dialog" aria-label="Start" hidden>' +
-        '<div class="od-desk-start-head"><span>Hugin OS</span><span class="od-desk-start-ver">v' + esc(OS_VERSION) + '</span></div>' +
+        '<div class="od-desk-start-head"><span>Hugin OS</span><span class="od-desk-start-ver">OS v' + esc(OS_VERSION) + '</span></div>' +
         '<div class="od-desk-start-body">' +
           '<div class="od-desk-start-main">' +
             '<div class="od-desk-start-block" id="od-desk-start-apps-wrap">' +
@@ -2557,7 +2661,7 @@
         '<div class="od-desk-lock-inner">' +
           '<div class="od-desk-lock-time" data-lock-time>--:--</div>' +
           '<div class="od-desk-lock-date" data-lock-date></div>' +
-          '<div class="od-desk-lock-brand">HUGIN<span>OS</span> <small>v' + esc(OS_VERSION) + '</small></div>' +
+          '<div class="od-desk-lock-brand">HUGIN<span>OS</span> <small>OS v' + esc(OS_VERSION) + '</small></div>' +
           '<button type="button" class="od-desk-lock-unlock" data-lock-unlock>Click or press Enter to unlock</button>' +
         '</div>' +
       '</div>' +
@@ -2610,6 +2714,8 @@
     loadShortcuts();
     loadFolders();
     loadDock();
+    loadWallpaper();
+    applyWallpaper();
     bindDockDrag();
     if (widgetsEl) widgetsEl.hidden = dockState.widgets === false;
     hookToasts();
@@ -2865,6 +2971,7 @@
     document.body.classList.add('od-desktop-open');
     if (toggleBtn) { toggleBtn.classList.add('od-desktop-on'); toggleBtn.setAttribute('aria-pressed', 'true'); }
     applyDockSide();
+    applyWallpaper();
     toggleStart(false);
     toggleCalendar(false);
     toggleVolume(false);
