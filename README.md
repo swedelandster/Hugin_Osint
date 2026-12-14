@@ -1,5 +1,7 @@
 # Hugin OSINT Engine
 
+![Hugin OSINT - raven, globe and network](docs/hugin-osint-wallpaper.jpg)
+
 Single-file OSINT app. `Hugin.html` runs offline in a browser: no CDN, all libraries and fonts inlined. The file is **built from `src/`** but stays fully portable — you can still copy just `Hugin.html` anywhere and open it.
 
 ## Features
