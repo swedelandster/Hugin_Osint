@@ -1,99 +1,120 @@
 {
-  "generated": "2026-12-07T14:40:31.418Z",
+  "generated": "2026-12-14T20:25:48.264Z",
   "counts": {
-    "MISSING": 13,
-    "ERROR": 9,
-    "AUTH": 46,
-    "OK": 114
+    "MISSING": 16,
+    "ERROR": 12,
+    "AUTH": 56,
+    "OK": 139
   },
   "results": [
     {
-      "id": "crtsh",
-      "label": "CRT.shAPI",
-      "url": "https://crt.sh/?q=example.com",
-      "state": "MISSING",
-      "status": 404
-    },
-    {
       "id": "emailrep",
-      "label": "EmailRep.ioURL",
+      "label": "EmailRep.io✕URL",
       "url": "https://emailrep.io/example.com",
       "state": "MISSING",
       "status": 404
     },
     {
       "id": "facebook",
-      "label": "FacebookURL",
+      "label": "Facebook✕URL",
       "url": "https://www.facebook.com/search/top?q=example.com",
       "state": "MISSING",
       "status": 404
     },
     {
       "id": "fbposts",
-      "label": "Facebook · postsURL",
+      "label": "Facebook · posts✕URL",
       "url": "https://www.facebook.com/search/posts/?q=example.com",
       "state": "MISSING",
       "status": 404
     },
     {
       "id": "ghgists",
-      "label": "GitHub · gistsURL",
+      "label": "GitHub · gists✕URL",
       "url": "https://gist.github.com/example.com",
       "state": "MISSING",
       "status": 404
     },
     {
       "id": "gravatar",
-      "label": "GravatarURL",
+      "label": "Gravatar✕URL",
       "url": "https://gravatar.com/5ababd603b22780302dd8d83498e5172",
       "state": "MISSING",
       "status": 404
     },
     {
       "id": "ipinfo",
-      "label": "IPinfoAPI",
+      "label": "IPinfo✕API",
       "url": "https://ipinfo.io/example.com",
       "state": "MISSING",
       "status": 404
     },
     {
+      "id": "lenso-api",
+      "label": "Lenso.aiURL",
+      "url": "https://lenso.ai/search?q=example.com",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
+      "id": "liposts2",
+      "label": "LinkedIn postsURL",
+      "url": "https://www.linkedin.com/search/results/content/example.com",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
       "id": "sctracks",
-      "label": "SoundCloud · tracksURL",
+      "label": "SoundCloud · tracks✕URL",
       "url": "https://soundcloud.com/example.com/tracks",
       "state": "MISSING",
       "status": 404
     },
     {
       "id": "soundcloud",
-      "label": "SoundCloudURL",
+      "label": "SoundCloud✕URL",
       "url": "https://soundcloud.com/example.com",
       "state": "MISSING",
       "status": 404
     },
     {
+      "id": "stract",
+      "label": "StractURL",
+      "url": "https://stract.com/search?q=example.com",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
+      "id": "tavily-api",
+      "label": "Tavily APIURL",
+      "url": "https://tavily.com/search?q=example.com",
+      "state": "MISSING",
+      "status": 404
+    },
+    {
       "id": "truecaller",
-      "label": "TruecallerURL",
+      "label": "Truecaller✕URL🔑",
       "url": "https://www.truecaller.com/search/dk/example.com",
       "state": "MISSING",
       "status": 404
     },
     {
       "id": "xuser",
-      "label": "X (Twitter)URL",
+      "label": "X (Twitter)✕URL",
       "url": "https://x.com/example.com",
       "state": "MISSING",
       "status": 404
     },
     {
       "id": "youtubeuser",
-      "label": "YouTubeURL",
+      "label": "YouTube✕URL",
       "url": "https://www.youtube.com/@example.com",
       "state": "MISSING",
       "status": 404
     },
     {
       "id": "ytvideos",
-      "label": "YouTube · videosURL",
+      "label": "YouTube · videos✕URL",
       "url": "https://www.youtube.com/@example.com/videos",
       "state": "MISSING",
       "status": 404
@@ -107,6 +128,22 @@
       "note": "fetch failed"
     },
     {
+      "id": "base-search",
+      "label": "BASEURL",
+      "url": "https://www.base-search.net/Search/Results?lookfor=example.com",
+      "state": "ERROR",
+      "status": 0,
+      "note": "This operation was aborted"
+    },
+    {
+      "id": "basesearch",
+      "label": "BASEURL",
+      "url": "https://www.base-search.net/Search/Results?lookfor=example.com",
+      "state": "ERROR",
+      "status": 0,
+      "note": "fetch failed"
+    },
+    {
       "id": "fleetmon",
       "label": "FleetMonLINK↗",
       "url": "https://www.fleetmon.com/vessels/",
@@ -115,12 +152,12 @@
       "note": "fetch failed"
     },
     {
-      "id": "fofa",
-      "label": "FOFAAPI",
-      "url": "https://en.fofa.info/result?qbase64=ZXhhbXBsZS5jb20%3D",
+      "id": "foam",
+      "label": "FOAMURL",
+      "url": "https://foam.sec.saarland/example.com",
       "state": "ERROR",
       "status": 0,
-      "note": "This operation was aborted"
+      "note": "fetch failed"
     },
     {
       "id": "gdelt",
@@ -128,12 +165,12 @@
       "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=example.com&mode=artlist&format=html",
       "state": "ERROR",
       "status": 0,
-      "note": "fetch failed"
+      "note": "This operation was aborted"
     },
     {
-      "id": "rambler",
-      "label": "RamblerURL",
-      "url": "https://nova.rambler.ru/search?query=example.com",
+      "id": "leakdirectory",
+      "label": "LeakDirectoryURL",
+      "url": "https://leakdirectory.org/example.com",
       "state": "ERROR",
       "status": 0,
       "note": "fetch failed"
@@ -150,6 +187,14 @@
       "id": "so360",
       "label": "360 SearchURL",
       "url": "https://www.so.com/s?q=example.com",
+      "state": "ERROR",
+      "status": 0,
+      "note": "fetch failed"
+    },
+    {
+      "id": "tor66",
+      "label": "Tor66LINK↗",
+      "url": "https://tor66.net/",
       "state": "ERROR",
       "status": 0,
       "note": "fetch failed"
@@ -177,6 +222,20 @@
       "status": 403
     },
     {
+      "id": "ask",
+      "label": "Google ScholarURL",
+      "url": "https://scholar.google.com/scholar?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "austlii",
+      "label": "AustLIIURL",
+      "url": "http://www.austlii.edu.au/cgi-bin/sinosrch.cgi?query=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
       "id": "brave",
       "label": "BraveURL",
       "url": "https://search.brave.com/search?q=example.com",
@@ -184,9 +243,23 @@
       "status": 429
     },
     {
+      "id": "canlii",
+      "label": "CanLIIURL",
+      "url": "https://www.canlii.org/en/#search/text=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
       "id": "censys",
-      "label": "CensysAPI",
+      "label": "CensysAPI🔑",
       "url": "https://search.censys.io/search?resource=hosts&q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "core-search",
+      "label": "COREURL",
+      "url": "https://core.ac.uk/search?q=example.com",
       "state": "AUTH",
       "status": 403
     },
@@ -206,7 +279,7 @@
     },
     {
       "id": "dehashed",
-      "label": "DeHashedAPI",
+      "label": "DeHashedAPI🔑",
       "url": "https://dehashed.com/search?query=example.com",
       "state": "AUTH",
       "status": 403
@@ -215,6 +288,13 @@
       "id": "dnsdumpster",
       "label": "DNSDumpsterLINK↗",
       "url": "https://dnsdumpster.com/",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "doaj",
+      "label": "DOAJURL",
+      "url": "https://doaj.org/search/journals?source=example.com",
       "state": "AUTH",
       "status": 403
     },
@@ -275,20 +355,6 @@
       "status": 403
     },
     {
-      "id": "igtagged",
-      "label": "Instagram · taggedURL",
-      "url": "https://www.instagram.com/example.com/tagged/",
-      "state": "AUTH",
-      "status": 429
-    },
-    {
-      "id": "instagram",
-      "label": "InstagramURL",
-      "url": "https://www.instagram.com/example.com/",
-      "state": "AUTH",
-      "status": 429
-    },
-    {
       "id": "jetphotos",
       "label": "JetPhotosURL",
       "url": "https://www.jetphotos.com/registration/example.com",
@@ -332,7 +398,7 @@
     },
     {
       "id": "netlas",
-      "label": "NetlasURL",
+      "label": "NetlasURL🔑",
       "url": "https://app.netlas.io/responses/?q=example.com",
       "state": "AUTH",
       "status": 403
@@ -366,6 +432,13 @@
       "status": 403
     },
     {
+      "id": "peeringdb",
+      "label": "PeeringDBURL",
+      "url": "https://www.peeringdb.com/search?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
       "id": "perplexity",
       "label": "PerplexityURL",
       "url": "https://www.perplexity.ai/search?q=example.com",
@@ -376,6 +449,20 @@
       "id": "planespotters",
       "label": "PlanespottersURL",
       "url": "https://www.planespotters.net/aircraft/search?identifier=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "presearch",
+      "label": "PresearchURL",
+      "url": "https://presearch.com/search?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "pubpeer",
+      "label": "PubPeerURL",
+      "url": "https://pubpeer.com/search?q=example.com",
       "state": "AUTH",
       "status": 403
     },
@@ -415,15 +502,29 @@
       "status": 403
     },
     {
+      "id": "saucenao",
+      "label": "SauceNAOURL",
+      "url": "https://saucenao.com/search.phpexample.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
       "id": "securitytrails",
-      "label": "SecurityTrailsAPI",
+      "label": "SecurityTrailsAPI🔑",
       "url": "https://securitytrails.com/domain/example.com/dns",
       "state": "AUTH",
       "status": 403
     },
     {
+      "id": "serper-api",
+      "label": "Serper APIURL",
+      "url": "https://google.serper.dev/search?q=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
       "id": "shodan",
-      "label": "ShodanAPI",
+      "label": "ShodanAPI🔑",
       "url": "https://www.shodan.io/search?query=example.com",
       "state": "AUTH",
       "status": 403
@@ -471,6 +572,13 @@
       "status": 403
     },
     {
+      "id": "worldlii",
+      "label": "WorldLIIURL",
+      "url": "http://www.worldlii.org/cgi-bin/sinosrch.cgi?query=example.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
       "id": "xmedia",
       "label": "X · mediaURL",
       "url": "https://x.com/search?q=from%3Aexample.com%20filter%3Amedia",
@@ -488,6 +596,13 @@
       "id": "xtweets",
       "label": "X · tweetsURL",
       "url": "https://x.com/search?q=from%3Aexample.com",
+      "state": "AUTH",
+      "status": 403
+    },
+    {
+      "id": "yep",
+      "label": "YepURL",
+      "url": "https://yep.com/web?q=example.com",
       "state": "AUTH",
       "status": 403
     },
@@ -534,13 +649,6 @@
       "status": 200
     },
     {
-      "id": "ask",
-      "label": "Google ScholarURL",
-      "url": "https://scholar.google.com/scholar?q=example.com",
-      "state": "OK",
-      "status": 200
-    },
-    {
       "id": "baidu",
       "label": "BaiduURL",
       "url": "https://www.baidu.com/s?wd=example.com",
@@ -555,7 +663,7 @@
       "status": 200
     },
     {
-      "id": "binaryedge",
+      "id": "bgphe",
       "label": "BGP.he.netURL",
       "url": "https://bgp.he.net/dns/example.com",
       "state": "OK",
@@ -611,11 +719,46 @@
       "status": 200
     },
     {
+      "id": "copilot",
+      "label": "Microsoft CopilotURL",
+      "url": "https://www.bing.com/search?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
       "id": "criminalip",
-      "label": "Criminal IPURL",
+      "label": "Criminal IPURL🔑",
       "url": "https://www.criminalip.io/asset/search?query=example.com",
       "state": "OK",
       "status": 200
+    },
+    {
+      "id": "crossref",
+      "label": "CrossrefURL",
+      "url": "https://search.crossref.org/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "crossrefworks",
+      "label": "CrossrefURL",
+      "url": "https://search.crossref.org/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "crtsh",
+      "label": "CRT.sh✕API",
+      "url": "https://crt.sh/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "dimensions",
+      "label": "DimensionsURL",
+      "url": "https://app.dimensions.ai/discover/publication?search_text=example.com",
+      "state": "OK",
+      "status": 405
     },
     {
       "id": "dnsviz",
@@ -639,9 +782,23 @@
       "status": 200
     },
     {
+      "id": "emsc",
+      "label": "EMSCURL",
+      "url": "https://www.emsc-csem.org/Earthquake/?view=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
       "id": "equasis",
       "label": "EquasisURL",
       "url": "https://www.equasis.org/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "exa-api",
+      "label": "Exa APIURL",
+      "url": "https://exa.ai/search?q=example.com",
       "state": "OK",
       "status": 200
     },
@@ -656,6 +813,13 @@
       "id": "facecheck",
       "label": "FaceCheck.idLINK↗",
       "url": "https://facecheck.id/",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "fbposts2",
+      "label": "Facebook postsURL",
+      "url": "https://www.facebook.com/public/example.com",
       "state": "OK",
       "status": 200
     },
@@ -681,9 +845,37 @@
       "status": 200
     },
     {
+      "id": "fofa",
+      "label": "FOFAAPI",
+      "url": "https://en.fofa.info/result?qbase64=ZXhhbXBsZS5jb20%3D",
+      "state": "OK",
+      "status": 200
+    },
+    {
       "id": "fullhunt",
-      "label": "FullHuntURL",
+      "label": "FullHuntURL🔑",
       "url": "https://fullhunt.io/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "gdacs",
+      "label": "GDACSURL",
+      "url": "https://www.gdacs.org/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "geonames",
+      "label": "GeoNamesURL",
+      "url": "https://www.geonames.org/search.html?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "geonamesapi",
+      "label": "GeoNamesURL",
+      "url": "https://www.geonames.org/search.html?q=example.com",
       "state": "OK",
       "status": 200
     },
@@ -751,6 +943,13 @@
       "status": 200
     },
     {
+      "id": "hdx",
+      "label": "HDXURL",
+      "url": "https://data.humdata.org/dataset?q=example.com",
+      "state": "OK",
+      "status": 202
+    },
+    {
       "id": "hiddenwiki",
       "label": "The Hidden WikiLINK↗",
       "url": "https://thehiddenwiki.org/",
@@ -758,8 +957,15 @@
       "status": 200
     },
     {
+      "id": "hudoc",
+      "label": "HUDOC (ECtHR)URL",
+      "url": "https://hudoc.echr.coe.int/eng?query=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
       "id": "hunter",
-      "label": "Hunter.ioAPI",
+      "label": "Hunter.ioAPI🔑",
       "url": "https://hunter.io/domain-search?domain=example.com",
       "state": "OK",
       "status": 200
@@ -779,6 +985,13 @@
       "status": 202
     },
     {
+      "id": "igtagged",
+      "label": "Instagram · taggedURL",
+      "url": "https://www.instagram.com/example.com/tagged/",
+      "state": "OK",
+      "status": 200
+    },
+    {
       "id": "imgops",
       "label": "ImgOpsURL",
       "url": "https://imgops.com/example.com",
@@ -793,11 +1006,25 @@
       "status": 200
     },
     {
-      "id": "intelx",
-      "label": "Intelligence XURL",
-      "url": "https://intelx.io/?s=example.com",
+      "id": "instagram",
+      "label": "InstagramURL",
+      "url": "https://www.instagram.com/example.com/",
       "state": "OK",
       "status": 200
+    },
+    {
+      "id": "instatags",
+      "label": "Instagram tagsURL",
+      "url": "https://www.instagram.com/explore/tags/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "intelx",
+      "label": "Intelligence XURL🔑",
+      "url": "https://intelx.io/?s=example.com",
+      "state": "OK",
+      "status": 451
     },
     {
       "id": "kagi",
@@ -912,6 +1139,13 @@
       "status": 200
     },
     {
+      "id": "nominatim",
+      "label": "OpenStreetMap NominatimURL",
+      "url": "https://nominatim.openstreetmap.org/ui/search.html?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
       "id": "offshoreleaks",
       "label": "ICIJ Offshore LeaksURL",
       "url": "https://offshoreleaks.icij.org/search?q=example.com",
@@ -920,8 +1154,22 @@
     },
     {
       "id": "onyphe",
-      "label": "ONYPHEURL",
+      "label": "ONYPHEURL🔑",
       "url": "https://search.onyphe.io/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "openaire-search",
+      "label": "OpenAIREURL",
+      "url": "https://explore.openaire.eu/search/find?keyword=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "openinframap",
+      "label": "OpenInfraMapURL",
+      "url": "https://openinframap.org/#example.com",
       "state": "OK",
       "status": 200
     },
@@ -929,6 +1177,13 @@
       "id": "opensanctions",
       "label": "OpenSanctionsURL",
       "url": "https://www.opensanctions.org/search/?q=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "openstreetmap",
+      "label": "OpenStreetMapURL",
+      "url": "https://www.openstreetmap.org/search?query=example.com",
       "state": "OK",
       "status": 200
     },
@@ -996,11 +1251,46 @@
       "status": 200
     },
     {
+      "id": "rambler",
+      "label": "RamblerURL",
+      "url": "https://nova.rambler.ru/search?query=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "reliefweb",
+      "label": "ReliefWebURL",
+      "url": "https://reliefweb.int/updates?search=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "rightdao",
+      "label": "RightDAOURL",
+      "url": "https://rightdao.com/search?query=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
+      "id": "ripe-atlas",
+      "label": "RIPE AtlasURL",
+      "url": "https://atlas.ripe.net/measurements/?search=example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
       "id": "ripestat",
       "label": "RIPEstatURL",
       "url": "https://stat.ripe.net/example.com",
       "state": "OK",
       "status": 200
+    },
+    {
+      "id": "s2api",
+      "label": "Semantic ScholarURL",
+      "url": "https://www.semanticscholar.org/search?q=example.com",
+      "state": "OK",
+      "status": 202
     },
     {
       "id": "search4faces",
@@ -1080,6 +1370,13 @@
       "status": 200
     },
     {
+      "id": "submarinecable",
+      "label": "Submarine Cable MapURL",
+      "url": "https://www.submarinecablemap.com/#/example.com",
+      "state": "OK",
+      "status": 200
+    },
+    {
       "id": "swisscows",
       "label": "SwisscowsURL",
       "url": "https://swisscows.com/en/web?query=example.com",
@@ -1118,13 +1415,6 @@
       "id": "tiktok",
       "label": "TikTokURL",
       "url": "https://www.tiktok.com/@example.com",
-      "state": "OK",
-      "status": 200
-    },
-    {
-      "id": "tor66",
-      "label": "Tor66LINK↗",
-      "url": "https://tor66.net/",
       "state": "OK",
       "status": 200
     },
