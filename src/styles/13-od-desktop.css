@@ -2485,3 +2485,40 @@ body.od-desktop-open .od-cs-pop .od-cs-item:hover { background: #eaf5ff !importa
   cursor: pointer;
 }
 .od-desk-wall-op button:hover { background: rgba(90, 150, 220, .6); }
+
+/* v9.675: nested categories - breadcrumbs in the category window */
+.od-desk-crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0 2px 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(160, 215, 255, .18);
+  font-size: 11px;
+}
+.od-desk-crumb {
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  background: 0 0;
+  color: #cfe7ff;
+  font: inherit;
+  font-size: 11px;
+}
+.od-desk-crumb.on { font-weight: 600; color: #fff; }
+button.od-desk-crumb { cursor: pointer; }
+button.od-desk-crumb:hover { background: rgba(120, 190, 255, .18); border-color: rgba(160, 215, 255, .35); }
+.od-desk-crumb-sep { opacity: .5; }
+.od-desk-crumb-back {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(160, 215, 255, .35);
+  background: rgba(20, 60, 110, .5);
+  color: #eaf4ff;
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.od-desk-crumb-back:hover { background: rgba(90, 150, 220, .6); }

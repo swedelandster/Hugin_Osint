@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.674)
+HUGIN:OSINT - Complete feature list (v9.675)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -138,7 +138,10 @@ HUGIN:OSINT - Complete feature list (v9.674)
 - Right-click the desktop to create a category (folder); drag shortcuts or
   function icons from a category window into its window to group them.
   Categories are stored locally, can be renamed (right-click or F2), dragged
-  and sent to the Recycle Bin, which returns their shortcuts to the desktop
+  and sent to the Recycle Bin, which returns their shortcuts to the desktop.
+  Categories can be nested: drag one category onto another, navigate with the
+  breadcrumbs or the Back button, and a nested category returns to the desktop
+  when its parent is deleted
 - A permanent Recycle Bin sits on the desktop: drag a shortcut or a whole
   window there to send the function back to its original place in the category.
   The bin itself can be dragged anywhere on the desktop like the other icons and
@@ -187,9 +190,9 @@ HUGIN:OSINT - Complete feature list (v9.674)
   you want in Desktop widgets... (the choice is remembered)
 - Window layouts: Cascade windows or Tile windows from the desktop menu arranges
   every open window in one click
-- Hugin OS version: the shell has its own version number (v0.13), shown in the Start
+- Hugin OS version: the shell has its own version number (v0.14), shown in the Start
   menu, on the lock screen and in About Hugin OS, where the OS version and the app
-  version are listed separately (the update panel and the boot loader show them as e.g. 9.674 / OS 0.13)
+  version are listed separately (the update panel and the boot loader show them as e.g. 9.675 / OS 0.14)
 - Hugin OSINT wallpaper: the desktop background is the Hugin OSINT key art (raven,
   globe, network and wordmark), embedded in the file so there are no external assets;
   the artwork fits any screen (the whole image is visible by default)

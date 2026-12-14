@@ -399,7 +399,9 @@
     return isFinite(n) ? Math.min(max, Math.max(min, n)) : dflt;
   }
   function cleanItem(it) {
-    if (!it || !it.tab || !it.label) return null;
+    if (!it) return null;
+    if (it.folder) return { folder: String(it.folder) };
+    if (!it.tab || !it.label) return null;
     return {
       tab: String(it.tab),
       label: String(it.label),
@@ -416,8 +418,8 @@
         var items = Array.isArray(f.items) ? f.items.map(cleanItem).filter(Boolean) : [];
         var uniq = [];
         items.forEach(function (it) {
-          var k = it.tab + '|' + it.label;
-          if (uniq.some(function (x) { return x.tab + '|' + x.label === k; })) return;
+          var k = it.folder ? 'f|' + it.folder : it.tab + '|' + it.label;
+          if (uniq.some(function (x) { return (x.folder ? 'f|' + x.folder : x.tab + '|' + x.label) === k; })) return;
           uniq.push(it);
         });
         return {
@@ -428,6 +430,32 @@
           items: uniq
         };
       });
+      /* a category can only be nested once, must exist and may not contain itself */
+      var nested = [];
+      folders.forEach(function (f) {
+        f.items = f.items.filter(function (it) {
+          if (!it.folder) return true;
+          if (it.folder === f.id || !folderById(it.folder) || nested.indexOf(it.folder) >= 0) return false;
+          nested.push(it.folder);
+          return true;
+        });
+      });
+      /* break any remaining cycles */
+      var dirty = true, guard = 0;
+      while (dirty && guard++ < 20) {
+        dirty = false;
+        folders.forEach(function (f) {
+          f.items = f.items.filter(function (it) {
+            if (!it.folder) return true;
+            var node = folderById(it.folder), depth = 0;
+            while (node && depth++ < 60) {
+              if (node.id === f.id) { dirty = true; return false; }
+              node = folderParentOf(node.id);
+            }
+            return true;
+          });
+        });
+      }
     } catch (e) { folders = []; }
   }
   function saveFolders() {
@@ -436,6 +464,12 @@
   function folderById(id) {
     return folders.filter(function (f) { return f.id === id; })[0] || null;
   }
+  function folderParentOf(id) {
+    for (var i = 0; i < folders.length; i++) {
+      if (folders[i].items.some(function (it) { return it.folder === id; })) return folders[i];
+    }
+    return null;
+  }
   function folderIndexById(id) {
     for (var i = 0; i < folders.length; i++) if (folders[i].id === id) return i;
     return -1;
@@ -443,10 +477,11 @@
   function itemExists(f, tab, label) {
     return f.items.some(function (it) { return it.tab === tab && it.label === label; });
   }
-  function folderAt(x, y) {
+  function folderAt(x, y, skipId) {
     if (!foldersEl) return null;
     var list = foldersEl.querySelectorAll('.od-desk-folder');
     for (var i = 0; i < list.length; i++) {
+      if (skipId && list[i].getAttribute('data-folder-id') === skipId) continue;
       var r = list[i].getBoundingClientRect();
       if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return list[i];
     }
@@ -506,9 +541,40 @@
     refreshFolderWin(f);
     toast('Moved to ' + f.name + '.', 'success');
   }
+  function nestFolder(childId, parentId) {
+    if (childId === parentId) return false;
+    var child = folderById(childId), parent = folderById(parentId);
+    if (!child || !parent) return false;
+    if (folderParentOf(childId)) { toast('That category is already inside another category.', 'warn'); return false; }
+    var node = parent, depth = 0;
+    while (node && depth++ < 60) {
+      if (node.id === childId) { toast('A category cannot contain itself.', 'warn'); return false; }
+      node = folderParentOf(node.id);
+    }
+    if (parent.items.some(function (it) { return it.folder === childId; })) return false;
+    parent.items.push({ folder: childId });
+    saveFolders();
+    renderFolders();
+    refreshFolderWin(parent);
+    toast('Added ' + child.name + ' to ' + parent.name + '.', 'success');
+    return true;
+  }
+  function unnestFolder(parentId, childId) {
+    var parent = folderById(parentId);
+    if (!parent) return;
+    var before = parent.items.length;
+    parent.items = parent.items.filter(function (it) { return it.folder !== childId; });
+    if (parent.items.length === before) return;
+    saveFolders();
+    renderFolders();
+    refreshFolderWin(parent);
+    toast('Category moved back to the desktop.', 'success');
+  }
   function binFolder(id) {
     var i = folderIndexById(id), f = folders[i];
     if (!f) return;
+    /* a nested category is detached from its parent and returns to the desktop */
+    folders.forEach(function (p) { p.items = p.items.filter(function (it) { return it.folder !== id; }); });
     f.items.forEach(function (it, n) {
       var dupe = shortcuts.some(function (s) { return s.tab === it.tab && s.label === it.label; });
       if (!dupe) shortcuts.push({
@@ -582,7 +648,7 @@
   }
   function renderFolders() {
     if (!foldersEl) return;
-    foldersEl.innerHTML = folders.map(function (f) {
+    foldersEl.innerHTML = folders.filter(function (f) { return !folderParentOf(f.id); }).map(function (f) {
       var n = f.items.length;
       return '<div class="od-desk-folder" role="button" tabindex="0" data-folder-id="' + esc(f.id) + '" style="left:' + (f.x * 100).toFixed(2) + '%;top:' + (f.y * 100).toFixed(2) + '%;" aria-label="Open category ' + esc(f.name) + (n ? ', ' + n + ' item' + (n === 1 ? '' : 's') : ', empty') + '">' +
         '<span class="od-desk-folder-ic">' + svg(FOLDER_PATH) + '</span>' +
@@ -613,7 +679,7 @@
       ev.preventDefault();
       if (!isSel('f', id)) setSel([selKey('f', id)]);
       var wallRect = wallEl.getBoundingClientRect();
-      var sx = ev.clientX, sy = ev.clientY, moved = false;
+      var sx = ev.clientX, sy = ev.clientY, moved = false, hoverFolder = null;
       try { el.setPointerCapture(ev.pointerId); } catch (err) {}
       function move(e2) {
         if (!moved && Math.abs(e2.clientX - sx) + Math.abs(e2.clientY - sy) < 5) return;
@@ -627,18 +693,23 @@
         el.style.left = (x * 100).toFixed(2) + '%';
         el.style.top = (y * 100).toFixed(2) + '%';
         if (binEl) binEl.classList.toggle('over', overBin(e2.clientX, e2.clientY));
+        hoverFolder = folderAt(e2.clientX, e2.clientY, id);
+        foldersEl.querySelectorAll('.od-desk-folder').forEach(function (n) { n.classList.toggle('drop', n === hoverFolder); });
       }
       function cleanup() {
         el.classList.remove('dragging');
         if (binEl) binEl.classList.remove('over');
+        if (foldersEl) foldersEl.querySelectorAll('.od-desk-folder').forEach(function (n) { n.classList.remove('drop'); });
         el.removeEventListener('pointermove', move);
         el.removeEventListener('pointerup', up);
         el.removeEventListener('pointercancel', cancel);
       }
       function cancel() { cleanup(); }
       function up(e2) {
+        var target = hoverFolder;
         cleanup();
         if (moved && overBin(e2.clientX, e2.clientY)) binFolder(id);
+        else if (moved && target) nestFolder(id, target.getAttribute('data-folder-id'));
         else if (moved) saveFolders();
         else openFolderById(id);
       }
@@ -1442,6 +1513,7 @@
     if (f) openFolder(f);
   }
   function openFolderItem(f, it) {
+    if (it && it.folder) { openFolderById(it.folder); return; }
     var refs = blockRefs();
     var ref = refs.filter(function (r) { return r.tab === it.tab && r.label === it.label; })[0] ||
               refs.filter(function (r) { return r.label === it.label; })[0];
@@ -1452,6 +1524,11 @@
     }
     openBlock(ref.el, ref.tab, ref.label, it.color || ref.color);
   }
+  function folderPath(id) {
+    var path = [], f = folderById(id), guard = 0;
+    while (f && guard++ < 60) { path.unshift(f); f = folderParentOf(f.id); }
+    return path;
+  }
   function refreshFolderWin(f) {
     var win = folderWins[f.id];
     if (!win || !win.isConnected) return;
@@ -1459,17 +1536,55 @@
     if (title) title.textContent = f.name;
     var body = win.querySelector('[data-folder-body]');
     if (!body) return;
-    body.innerHTML = f.items.length ?
-      '<p class="od-desk-win-hint">Click a function to open it. Drag it onto the desktop, into another category or into the Recycle Bin to move it.</p><div class="od-desk-win-icons">' + f.items.map(function (it, i) {
-        return '<button type="button" class="od-desk-mod" draggable="true" data-fitem="' + i + '" style="--c:' + esc(it.color) + '">' +
-          '<span class="od-desk-mod-ic">' + svg(blockIcon(it.label)) + '</span><span>' + esc(it.label) + '</span></button>';
-      }).join('') + '</div>' :
-      '<p class="od-desk-win-empty">This category is empty. Drag function icons here from a category window or from the desktop.</p>';
+    var path = folderPath(f.id);
+    var crumbs = '<div class="od-desk-crumbs">' +
+      '<span class="od-desk-crumb">Desktop</span>' +
+      path.map(function (p2, i) {
+        return '<span class="od-desk-crumb-sep">\u203a</span>' +
+          (i === path.length - 1
+            ? '<span class="od-desk-crumb on">' + esc(p2.name) + '</span>'
+            : '<button type="button" class="od-desk-crumb" data-crumb="' + esc(p2.id) + '">' + esc(p2.name) + '</button>');
+      }).join('') +
+      (path.length > 1 ? '<button type="button" class="od-desk-crumb-back" data-crumb-back>\u2039 Back</button>' : '') +
+      '</div>';
+    var items = f.items.map(function (it, i) {
+      if (it.folder) {
+        var sub = folderById(it.folder);
+        if (!sub) return '';
+        return '<button type="button" class="od-desk-mod od-desk-mod-folder" data-fitem="' + i + '" style="--c:#fbbf24" aria-label="Open category ' + esc(sub.name) + '">' +
+          '<span class="od-desk-mod-ic">' + svg(FOLDER_PATH) + '</span><span>' + esc(sub.name) + (sub.items.length ? ' (' + sub.items.length + ')' : '') + '</span></button>';
+      }
+      return '<button type="button" class="od-desk-mod" draggable="true" data-fitem="' + i + '" style="--c:' + esc(it.color) + '">' +
+        '<span class="od-desk-mod-ic">' + svg(blockIcon(it.label)) + '</span><span>' + esc(it.label) + '</span></button>';
+    }).join('');
+    body.innerHTML = crumbs +
+      (f.items.length
+        ? '<p class="od-desk-win-hint">Click an item to open it. Drag a function onto the desktop, into another category or into the Recycle Bin.</p><div class="od-desk-win-icons">' + items + '</div>'
+        : '<p class="od-desk-win-empty">This category is empty. Drag function icons here from a category window or from the desktop.</p>');
+    var back = body.querySelector('[data-crumb-back]');
+    if (back) back.addEventListener('click', function () {
+      var p2 = folderParentOf(f.id);
+      if (p2) openFolderById(p2.id);
+    });
+    body.querySelectorAll('[data-crumb]').forEach(function (b) {
+      b.addEventListener('click', function () { openFolderById(b.getAttribute('data-crumb')); });
+    });
     body.querySelectorAll('[data-fitem]').forEach(function (b) {
       var idx = Number(b.getAttribute('data-fitem'));
       var it = f.items[idx];
       if (!it) return;
       b.addEventListener('click', function () { openFolderItem(f, it); });
+      b.addEventListener('contextmenu', function (ev) {
+        if (!it.folder) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        showCtx(ev.clientX, ev.clientY, [
+          { label: 'Open category', run: function () { openFolderById(it.folder); } },
+          { label: 'Remove from category', run: function () { unnestFolder(f.id, it.folder); } },
+          { label: 'Delete category', danger: true, run: function () { binFolder(it.folder); } }
+        ]);
+      });
+      if (it.folder) return;
       b.addEventListener('dragstart', function (e) {
         var payload = { fromFolder: f.id, tab: it.tab, label: it.label, color: it.color };
         try {

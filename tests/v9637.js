@@ -211,6 +211,67 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     out.folderBinned = !document.querySelector('#od-desktop .od-desk-folder') &&
       !!document.querySelector('#od-desktop .od-desk-shortcut');
 
+    /* v9.675: nested categories with breadcrumbs and back */
+    const makeFolder = async (name, x, y) => {
+      wall.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+      await sleep(180);
+      const c = document.getElementById('od-desk-ctx');
+      const nb = [...c.querySelectorAll('button')].find((b) => /New category\/folder/.test(b.textContent));
+      if (nb) nb.click();
+      await sleep(220);
+      const inp = document.querySelector('#od-desktop .od-desk-folder-rename');
+      if (inp) {
+        inp.value = name;
+        inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      }
+      await sleep(260);
+    };
+    await makeFolder('Parent cat', 900, 620);
+    await makeFolder('Child cat', 1060, 620);
+    const parentEl = [...document.querySelectorAll('#od-desktop .od-desk-folder')].find((n) => /Parent cat/.test(n.textContent));
+    const childEl = [...document.querySelectorAll('#od-desktop .od-desk-folder')].find((n) => /Child cat/.test(n.textContent));
+    out.nestedSetup = !!parentEl && !!childEl;
+    if (parentEl && childEl) {
+      const pr = parentEl.getBoundingClientRect(), cr = childEl.getBoundingClientRect();
+      childEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 41, clientX: cr.left + 15, clientY: cr.top + 15 }));
+      childEl.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 41, clientX: pr.left + 40, clientY: pr.top + 40 }));
+      childEl.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 41, clientX: pr.left + 40, clientY: pr.top + 40 }));
+      await sleep(340);
+    }
+    out.nestedStored = (localStorage.getItem('hugin_desk_folders_v1') || '').indexOf('"folder"') >= 0;
+    out.nestedHidden = ![...document.querySelectorAll('#od-desktop .od-desk-folder')].some((n) => /Child cat/.test(n.textContent));
+    const parentEl2 = [...document.querySelectorAll('#od-desktop .od-desk-folder')].find((n) => /Parent cat/.test(n.textContent));
+    if (parentEl2) {
+      const pr2 = parentEl2.getBoundingClientRect();
+      parentEl2.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 42, clientX: pr2.left + 15, clientY: pr2.top + 15 }));
+      parentEl2.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 42, clientX: pr2.left + 15, clientY: pr2.top + 15 }));
+      await sleep(400);
+    }
+    const parentWin = [...document.querySelectorAll('#od-desktop .od-desk-win-folder')].find((w) => /Parent cat/.test((w.querySelector('.od-desk-win-title') || {}).textContent || ''));
+    out.parentWindow = !!parentWin;
+    const subItem = parentWin ? [...parentWin.querySelectorAll('[data-fitem]')].find((b) => /Child cat/.test(b.textContent)) : null;
+    out.subItemShown = !!subItem;
+    if (subItem) { subItem.click(); await sleep(420); }
+    const childWin = [...document.querySelectorAll('#od-desktop .od-desk-win-folder')].find((w) => /Child cat/.test((w.querySelector('.od-desk-win-title') || {}).textContent || ''));
+    out.childWindow = !!childWin;
+    out.breadcrumb = !!(childWin && childWin.querySelector('.od-desk-crumbs') && childWin.querySelector('[data-crumb-back]'));
+    const backBtn = childWin ? childWin.querySelector('[data-crumb-back]') : null;
+    if (backBtn) { backBtn.click(); await sleep(320); }
+    out.backWorks = !!(parentWin && parentWin.classList.contains('on'));
+    const parentEl3 = [...document.querySelectorAll('#od-desktop .od-desk-folder')].find((n) => /Parent cat/.test(n.textContent));
+    if (parentEl3) {
+      const br3 = bin.getBoundingClientRect();
+      const pr3 = parentEl3.getBoundingClientRect();
+      parentEl3.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 43, clientX: pr3.left + 15, clientY: pr3.top + 15 }));
+      parentEl3.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 43, clientX: br3.left + br3.width / 2, clientY: br3.top + br3.height / 2 }));
+      parentEl3.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 43, clientX: br3.left + br3.width / 2, clientY: br3.top + br3.height / 2 }));
+      await sleep(400);
+    }
+    out.childBack = [...document.querySelectorAll('#od-desktop .od-desk-folder')].some((n) => /Child cat/.test(n.textContent));
+    /* close the leftover child window so the later taskbar test starts clean */
+    const childWinLeft = [...document.querySelectorAll('#od-desktop .od-desk-win-folder')].find((w) => /Child cat/.test((w.querySelector('.od-desk-win-title') || {}).textContent || ''));
+    if (childWinLeft) { childWinLeft.querySelector('[data-win-close]').click(); await sleep(220); }
+
     /* dock customisation: pin/remove, reorder, and snap to any edge */
     const dockBar = document.getElementById('od-desk-dock');
     const dockKey = 'hugin_desk_dock_v1';
@@ -852,7 +913,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     return out;
   });
   await browser.close();
-  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && r.dockClean && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.winGlass50 && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockAddAbove && r.dockRestored && r.dockHasX && r.dockXRemoves && r.dockXRestored && r.dockAppearanceMenu &&
+  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && r.dockClean && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.winGlass50 && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.nestedSetup && r.nestedStored && r.nestedHidden && r.parentWindow && r.subItemShown && r.childWindow && r.breadcrumb && r.backWorks && r.childBack && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockAddAbove && r.dockRestored && r.dockHasX && r.dockXRemoves && r.dockXRestored && r.dockAppearanceMenu &&
     r.dockAppearanceDialog && r.dockSizeLive && r.dockMagnifyOn && r.dockMagnify && r.dockMagnifyReset && r.dockSizeSaved &&
     r.dockReordered && r.snapShown && r.dockTop && r.dockLeft && r.geoWindow && r.stillOpen &&
     r.dlgAlert && r.dlgAlertClosed && r.dlgConfirm && r.dlgConfirmOk && r.dlgPrompt && r.dlgPromptValue &&
