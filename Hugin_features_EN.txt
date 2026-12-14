@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.665)
+HUGIN:OSINT - Complete feature list (v9.666)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -162,17 +162,19 @@ HUGIN:OSINT - Complete feature list (v9.665)
 - Aero Snap: drag a window to the left or right edge for a half-screen split, to
   the top to maximize, and double-click the title bar to restore the previous size;
   a translucent preview shows the target before you drop the window
-- Window switcher: press Alt+` (or the task button top-right) to cycle through open
-  windows with a live preview grid; arrow keys move, Enter switches, Esc cancels,
-  and minimized windows are restored on selection
-- Notification centre: every toast raised by a module is kept in a panel behind the
-  bell button with an unread badge, timestamps and colour-coded type, plus Clear all
+- Window switcher: press Alt+` to cycle through open windows with a live preview
+  grid; arrow keys move, Enter switches, Esc cancels, and minimized windows are
+  restored on selection
+- Notification centre: every toast raised by a module is kept in a panel (opened from
+  the Start menu) with timestamps and colour-coded type, plus Clear all
+- Minimal corner: the top-right corner of the desktop holds only the Exit desktop
+  button; the window switcher and notifications live on Alt+` and in the Start menu
 - Desktop widgets: translucent cards for live time/date, the number of stored cases
   with the active case name, and the count of open/minimized windows; right-click the
   desktop to show or hide them (the choice is remembered)
-- Hugin OS version: the shell has its own version number (v0.4), shown in the Start
+- Hugin OS version: the shell has its own version number (v0.5), shown in the Start
   menu, on the lock screen and in About Hugin OS, where the OS version and the app
-  version are listed separately (the update panel and the boot loader show them as e.g. 9.665 / OS 0.4)
+  version are listed separately (the update panel and the boot loader show them as e.g. 9.666 / OS 0.5)
 - Hugin OSINT wallpaper: the desktop background is the Hugin OSINT key art (raven,
   globe, network and wordmark), embedded in the file so there are no external assets;
   the artwork fits any screen (the whole image is visible by default)

@@ -353,7 +353,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     out.aeroRestored = !aeroWin.classList.contains('od-snapped') &&
       Math.abs(aeroRestored.width - aeroBefore.width) < 3 && Math.abs(aeroRestored.height - aeroBefore.height) < 3;
 
-    document.getElementById('od-desk-tasks').click();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: '`', code: 'Backquote', altKey: true, bubbles: true }));
     await sleep(180);
     const sw = document.getElementById('od-desk-switcher');
     out.switcherOpen = !!sw && !sw.hidden && sw.querySelectorAll('[data-sw]').length >= 2;
@@ -371,18 +371,23 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
 
     window.odToast('OS test notice', 'success');
     await sleep(150);
-    const nb = document.getElementById('od-desk-notif-badge');
-    out.notifBadge = !!nb && !nb.hidden && Number(nb.textContent.replace('+', '')) >= 1;
-    document.getElementById('od-desk-notif-btn').click();
-    await sleep(200);
+    out.notifNoBell = !document.getElementById('od-desk-notif-btn') && !document.getElementById('od-desk-notif-badge');
+    out.toprightClean = !document.getElementById('od-desk-tasks') && !document.getElementById('od-desk-notif-btn') &&
+      !!document.getElementById('od-desk-exit');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', ctrlKey: true, bubbles: true }));
+    await sleep(220);
+    const notifLink = [...document.querySelectorAll('#od-desk-start-side [data-start-act]')].find((b) => b.getAttribute('data-start-act') === 'notifs');
+    out.notifStartLink = !!notifLink;
+    if (notifLink) notifLink.click();
+    await sleep(220);
     const np = document.getElementById('od-desk-notif');
     out.notifPanel = !np.hidden && /OS test notice/.test(np.textContent);
     const clearBtn = np.querySelector('[data-notif-clear]');
     if (clearBtn) clearBtn.click();
     await sleep(180);
     out.notifCleared = /No notifications yet/.test(np.textContent);
-    document.getElementById('od-desk-notif-btn').click();
-    await sleep(120);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await sleep(140);
     out.notifClosed = np.hidden;
 
     const deskWall = document.querySelector('#od-desktop .od-desk-wall');
@@ -632,7 +637,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     r.widgetsShown && r.widgetClock && r.widgetWins && r.widgetCases &&
     r.aeroPreview && r.aeroSnapped && r.aeroPreviewHidden && r.aeroRestored &&
     r.switcherOpen && r.switcherPicked && r.switcherKeys && r.switcherKeyPick &&
-    r.notifBadge && r.notifPanel && r.notifCleared && r.notifClosed &&
+    r.notifNoBell && r.notifStartLink && r.notifPanel && r.notifCleared && r.notifClosed && r.toprightClean &&
     r.widgetMenu && r.widgetsHidden && r.widgetsBack &&
     r.startOpen && r.startSearch && r.startSearchOpens &&
     r.taskbar && r.taskbarMin && r.taskbarRestore &&

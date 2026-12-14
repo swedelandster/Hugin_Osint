@@ -2657,11 +2657,6 @@
         '</div>' +
         '<div class="od-desk-drop-hint">Drop to add to the desktop</div>' +
         '<div class="od-desk-topright">' +
-          '<button type="button" class="od-desk-exit od-desk-tasks" id="od-desk-tasks" aria-label="Switch windows" title="Switch windows (Alt+`)">' +
-            '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>' +
-          '<button type="button" class="od-desk-exit od-desk-bell" id="od-desk-notif-btn" aria-label="Notifications" title="Notifications">' +
-            '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15V10a6 6 0 1 0-12 0v5l-2 3h16z"/><path d="M10 21h4"/></svg>' +
-            '<span class="od-desk-notif-badge" id="od-desk-notif-badge" hidden></span></button>' +
           '<button type="button" class="od-desk-exit" id="od-desk-exit" aria-label="Exit desktop">✕</button></div>' +
       '</div>' +
       '<div class="od-desk-snap" id="od-desk-snap" hidden>' +
