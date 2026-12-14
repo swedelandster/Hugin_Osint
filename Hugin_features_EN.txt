@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.676)
+HUGIN:OSINT - Complete feature list (v9.677)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -187,7 +187,9 @@ HUGIN:OSINT - Complete feature list (v9.676)
   number of stored cases with the active case name, and the count of open/minimized
   windows - each with a colour-coded accent (cyan, amber, green), layered highlights
   and a hover glow; right-click the desktop to show or hide them, or pick which cards
-  you want in Desktop widgets... (the choice is remembered)
+  you want in Desktop widgets... (the choice is remembered). The cards are shortcuts:
+  Time opens the calendar, Cases opens Case management, and Windows opens the virtual
+  desktops overview (switch desktop, move a window or add a desktop)
 - Window layouts: Cascade windows or Tile windows from the desktop menu arranges
   every open window in one click
 - Virtual desktops: the dock has a desktop pager (add up to six desktops); every
@@ -199,9 +201,9 @@ HUGIN:OSINT - Complete feature list (v9.676)
 - Dock hover preview: hovering a dock icon shows a small Win7-style preview with the
   app name and state (open/minimized), its open function windows and the app's blocks;
   click an entry to jump straight to it
-- Hugin OS version: the shell has its own version number (v0.15), shown in the Start
+- Hugin OS version: the shell has its own version number (v0.16), shown in the Start
   menu, on the lock screen and in About Hugin OS, where the OS version and the app
-  version are listed separately (the update panel and the boot loader show them as e.g. 9.676 / OS 0.15)
+  version are listed separately (the update panel and the boot loader show them as e.g. 9.677 / OS 0.16)
 - Hugin OSINT wallpaper: the desktop background is the Hugin OSINT key art (raven,
   globe, network and wordmark), embedded in the file so there are no external assets;
   the artwork fits any screen (the whole image is visible by default)

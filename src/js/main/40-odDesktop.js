@@ -820,7 +820,7 @@
   }
   function startMarquee(ev) {
     if (ev.button !== 0) return;
-    if (ev.target.closest('.od-desk-shortcut, .od-desk-folder, .od-desk-win, .od-desk-bin, .od-desk-dock, .od-desk-start-menu, .od-desk-cal, .od-desk-ctx, .od-desk-topright, .od-desk-notif, .od-desk-switcher, .od-desk-lock, .od-desk-vol-pop, .od-desk-dialog')) return;
+    if (ev.target.closest('.od-desk-shortcut, .od-desk-folder, .od-desk-win, .od-desk-bin, .od-desk-dock, .od-desk-start-menu, .od-desk-cal, .od-desk-ctx, .od-desk-topright, .od-desk-notif, .od-desk-switcher, .od-desk-lock, .od-desk-vol-pop, .od-desk-dialog, .od-desk-widgets')) return;
     var wallRect = wallEl.getBoundingClientRect();
     var sx = ev.clientX, sy = ev.clientY, moved = false;
     var base = ev.ctrlKey || ev.shiftKey ? deskSel.slice() : [];
@@ -1684,6 +1684,59 @@
       peekEl.addEventListener('mouseenter', function () { clearTimeout(peekTimer); clearTimeout(peekHideTimer); });
       peekEl.addEventListener('mouseleave', schedulePeekHide);
     }
+  }
+  function showSpacesDialog() {
+    var ov = ensureDialog();
+    if (!ov) return;
+    function rowsHtml() {
+      return spaces.map(function (sp) {
+        var wins = root ? Array.prototype.slice.call(root.querySelectorAll('.od-desk-win')).filter(function (w) { return winSpace(w) === sp.id; }) : [];
+        return '<div class="od-desk-space-row' + (sp.id === activeSpace ? ' on' : '') + '">' +
+          '<span class="od-desk-space-n">' + sp.id + '</span>' +
+          '<span class="od-desk-space-info"><strong>Desktop ' + sp.id + (sp.id === activeSpace ? ' (active)' : '') + '</strong>' +
+            '<small>' + (wins.length ? wins.map(winLabel).map(esc).join(' \u00b7 ') : 'No windows') + '</small></span>' +
+          '<span class="od-desk-space-btns">' +
+            '<button type="button" data-go-space="' + sp.id + '"' + (sp.id === activeSpace ? ' disabled' : '') + '>Switch</button>' +
+            '<button type="button" data-move-space="' + sp.id + '"' + (winStack.length ? '' : ' disabled') + '>Move window here</button>' +
+          '</span></div>';
+      }).join('');
+    }
+    function bind() {
+      ov.querySelectorAll('[data-go-space]').forEach(function (b) {
+        b.addEventListener('click', function () { setSpace(Number(b.getAttribute('data-go-space'))); render(); });
+      });
+      ov.querySelectorAll('[data-move-space]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var t = winStack[winStack.length - 1];
+          if (t) moveWinToSpace(t, Number(b.getAttribute('data-move-space')));
+          render();
+        });
+      });
+      var add = ov.querySelector('[data-space-add2]');
+      if (add) add.addEventListener('click', function () { addSpace(); render(); });
+      var ok = ov.querySelector('[data-dlg-ok]');
+      if (ok) ok.addEventListener('click', function () { ov.hidden = true; ov.innerHTML = ''; });
+      var x = ov.querySelector('[data-dlg-x]');
+      if (x) x.addEventListener('click', function () { ov.hidden = true; ov.innerHTML = ''; });
+    }
+    function render() {
+      ov.innerHTML =
+        '<div class="od-desk-dialog-box od-desk-spaces-dlg" role="dialog" aria-modal="true" aria-label="Virtual desktops">' +
+          '<div class="od-desk-dialog-bar">' +
+            '<span class="od-desk-win-ic" style="--c:#38bdf8">' + svg('<rect x="3" y="5" width="8" height="6" rx="1"/><rect x="13" y="5" width="8" height="6" rx="1"/><rect x="3" y="14" width="8" height="6" rx="1"/><rect x="13" y="14" width="8" height="6" rx="1"/>') + '</span>' +
+            '<span class="od-desk-dialog-title">Virtual desktops</span>' +
+            '<button type="button" class="od-desk-dialog-x" data-dlg-x aria-label="Close">✕</button>' +
+          '</div>' +
+          '<div class="od-desk-dialog-body od-desk-spaces-body">' + rowsHtml() + '</div>' +
+          '<div class="od-desk-dialog-btns">' +
+            '<button type="button" class="od-desk-dialog-btn od-desk-wall-reset" data-space-add2>New desktop</button>' +
+            '<button type="button" class="od-desk-dialog-btn primary" data-dlg-ok>Done</button>' +
+          '</div>' +
+        '</div>';
+      ov.hidden = false;
+      bind();
+    }
+    render();
   }
   function hideCtx() {
     if (!ctxEl) return;
@@ -2836,8 +2889,11 @@
     placePopover(startEl, anchor, popoverPref(), 'start');
   }
   function positionCalendar() {
-    if (!calEl || calEl.hidden || !clockEl) return;
-    placePopover(calEl, dockAnchor(clockEl), popoverPref(), 'end');
+    if (!calEl || calEl.hidden) return;
+    var anchorEl = clockEl || (root ? root.querySelector('.od-widget-clock') : null);
+    if (!anchorEl) return;
+    var r = anchorEl.getBoundingClientRect();
+    placePopover(calEl, { left: r.left, right: r.right, top: r.top, bottom: r.bottom }, 'below', 'end');
   }
 
   function openStartTab(tab) {
@@ -3089,6 +3145,8 @@
     var show = typeof force === 'boolean' ? force : calEl.hidden;
     calEl.hidden = !show;
     if (clockEl) clockEl.classList.toggle('on', show);
+    var clockWidget = root ? root.querySelector('.od-widget-clock') : null;
+    if (clockWidget) clockWidget.classList.toggle('on', show);
     if (!show) return;
     toggleStart(false);
     if (!calMonth) { var n = new Date(); calMonth = new Date(n.getFullYear(), n.getMonth(), 1); }
@@ -3751,9 +3809,9 @@
     root.innerHTML =
       '<div class="od-desk-wall"><div class="od-desk-brand">HUGIN<span>OS</span></div>' +
         '<div class="od-desk-widgets" id="od-desk-widgets" aria-label="Desktop widgets">' +
-          '<div class="od-widget od-widget-clock"><span class="od-widget-k">Time</span><strong data-w-clock>--:--</strong><span class="od-widget-sub" data-w-date></span></div>' +
-          '<div class="od-widget od-widget-cases"><span class="od-widget-k">Cases</span><strong data-w-cases>0</strong><span class="od-widget-sub" data-w-case>No cases yet</span></div>' +
-          '<div class="od-widget od-widget-wins"><span class="od-widget-k">Windows</span><strong data-w-wins>0</strong><span class="od-widget-sub" data-w-winsub>No windows open</span></div>' +
+          '<button type="button" class="od-widget od-widget-clock" data-widget-go="clock" data-tip="Time - open the calendar"><span class="od-widget-k">Time</span><strong data-w-clock>--:--</strong><span class="od-widget-sub" data-w-date></span></button>' +
+          '<button type="button" class="od-widget od-widget-cases" data-widget-go="cases" data-tip="Cases - open case management"><span class="od-widget-k">Cases</span><strong data-w-cases>0</strong><span class="od-widget-sub" data-w-case>No cases yet</span></button>' +
+          '<button type="button" class="od-widget od-widget-wins" data-widget-go="wins" data-tip="Windows - manage virtual desktops"><span class="od-widget-k">Windows</span><strong data-w-wins>0</strong><span class="od-widget-sub" data-w-winsub>No windows open</span></button>' +
         '</div>' +
         '<div class="od-desk-shortcuts" id="od-desk-shortcuts"></div>' +
         '<div class="od-desk-folders" id="od-desk-folders"></div>' +
@@ -3801,6 +3859,7 @@
           '<div class="od-desk-start-side" id="od-desk-start-side"></div>' +
         '</div>' +
       '</div>' +
+      '<div class="od-desk-cal" id="od-desk-cal" role="dialog" aria-label="Date and time" hidden></div>' +
       '<div class="od-desk-peek" id="od-desk-peek" role="dialog" aria-label="Window preview" hidden></div>' +
       '<div class="od-desk-lock" id="od-desk-lock" hidden>' +
         '<div class="od-desk-lock-inner">' +
@@ -3915,6 +3974,16 @@
       });
     }
     if (clockEl) clockEl.addEventListener('click', function () { toggleCalendar(); });
+    Array.prototype.forEach.call(root.querySelectorAll('[data-widget-go]'), function (b) {
+      b.addEventListener('click', function () {
+        var go = b.getAttribute('data-widget-go');
+        if (go === 'clock') toggleCalendar();
+        else if (go === 'cases') {
+          var cw = tabItems().filter(function (it) { return it.tab === 'case-tab'; })[0];
+          if (cw) openWindow(cw); else toast('Case management is not available.', 'warn');
+        } else if (go === 'wins') showSpacesDialog();
+      });
+    });
     if (calEl) calEl.addEventListener('keydown', function (e) {
       if (!(String(e.key).indexOf('Arrow') === 0 || e.key === 'Home' || e.key === 'End')) return;
       var days = Array.prototype.slice.call(calEl.querySelectorAll('[data-cal-day]'));
@@ -3968,7 +4037,7 @@
       if (notifPanel && !notifPanel.hidden && !notifPanel.contains(e.target) && !(notifBtn && notifBtn.contains(e.target))) toggleNotifs(false);
       if (switcherEl && !switcherEl.hidden && !switcherEl.contains(e.target) && !(switcherBtn && switcherBtn.contains(e.target))) closeSwitcher();
       if (startEl && !startEl.hidden && !startEl.contains(e.target) && !(startBtn && startBtn.contains(e.target))) toggleStart(false);
-      if (calEl && !calEl.hidden && !calEl.contains(e.target) && !(clockEl && clockEl.contains(e.target))) toggleCalendar(false);
+      if (calEl && !calEl.hidden && !calEl.contains(e.target) && !(clockEl && clockEl.contains(e.target)) && !(e.target.closest && e.target.closest('.od-widget-clock'))) toggleCalendar(false);
       if (volPop && !volPop.hidden && !volPop.contains(e.target) && !(volBtn && volBtn.contains(e.target))) toggleVolume(false);
       if (peekEl && !peekEl.hidden && !peekEl.contains(e.target) && !(e.target.closest && e.target.closest('.od-desk-icon'))) hidePeek();
       if (netPop && !netPop.hidden && !netPop.contains(e.target) && !(netBtn && netBtn.contains(e.target))) toggleNet(false);

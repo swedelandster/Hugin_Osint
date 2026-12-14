@@ -2723,3 +2723,60 @@ button.od-desk-crumb:hover { background: rgba(120, 190, 255, .18); border-color:
 .od-desk-peek-empty { grid-column: 1 / -1; margin: 6px; font-size: 11px; opacity: .7; }
 /* the dock tooltip would collide with the preview */
 body.od-peek-open #od-tip-portal { display: none !important; }
+
+/* v9.677: the corner widgets are shortcuts - clock -> calendar, cases -> case
+   management, windows -> virtual desktops */
+.od-widget {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.od-widget.on {
+  border-color: var(--od-accent);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .5), 0 0 18px color-mix(in srgb, var(--od-accent) 45%, transparent);
+}
+.od-widget:focus-visible { outline: 2px solid var(--od-accent); outline-offset: 2px; }
+
+/* virtual desktops overview dialog */
+.od-desk-spaces-dlg { width: min(540px, calc(100vw - 32px)); }
+.od-desk-spaces-body { display: flex; flex-direction: column; gap: 6px; max-height: 52vh; overflow: auto; }
+.od-desk-space-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(160, 215, 255, .2);
+  background: rgba(10, 30, 58, .4);
+  font-size: 12px;
+}
+.od-desk-space-row.on { border-color: rgba(103, 232, 249, .6); background: rgba(56, 189, 248, .12); }
+.od-desk-space-n {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, .2);
+  border: 1px solid rgba(160, 215, 255, .45);
+  font-weight: 700;
+  font-size: 11px;
+}
+.od-desk-space-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.od-desk-space-info small { opacity: .65; font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od-desk-space-btns { display: flex; gap: 4px; flex: none; }
+.od-desk-space-btns button {
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(160, 215, 255, .4);
+  background: rgba(20, 60, 110, .55);
+  color: #eaf4ff;
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.od-desk-space-btns button:hover:not(:disabled) { background: rgba(90, 150, 220, .6); }
+.od-desk-space-btns button:disabled { opacity: .45; cursor: default; }

@@ -554,7 +554,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     if (taskBtn()) { taskBtn().click(); await sleep(240); }
     out.taskbarRestore = !!document.querySelector('#od-desktop .od-desk-win-block:not([hidden])');
 
-    out.noClockCalendar = !document.getElementById('od-desk-clock') && !document.getElementById('od-desk-cal');
+    out.noClockCalendar = !document.getElementById('od-desk-clock');
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', ctrlKey: true, bubbles: true }));
     await sleep(220);
@@ -936,13 +936,6 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     if (space1Btn) space1Btn.click();
     await sleep(320);
     out.spaceBack = !!someWin && !someWin.classList.contains('od-space-hidden');
-    out.spaceDbg1 = {
-      wins: document.querySelectorAll('#od-desktop .od-desk-win').length,
-      visible: document.querySelectorAll('#od-desktop .od-desk-win:not([hidden])').length,
-      spaceHidden: document.querySelectorAll('#od-desktop .od-desk-win.od-space-hidden').length,
-      on: document.querySelectorAll('#od-desktop .od-desk-win.on').length,
-      someConnected: !!someWin && someWin.isConnected
-    };
     const activeWin = document.querySelector('#od-desktop .od-desk-win.on');
     const space2Btn = [...spacesBar.querySelectorAll('[data-space]')].find((b) => b.getAttribute('data-space') === '2');
     if (space2Btn) space2Btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 500, clientY: 800 }));
@@ -974,6 +967,25 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     out.explorerSearch = !!expWin && expWin.querySelectorAll('[data-exp]').length === 0 &&
       /Nothing on the desktop matches/.test(expWin.textContent);
     if (expWin) expWin.querySelector('[data-win-close]').click();
+
+    /* v9.677: the three corner widgets are shortcuts */
+    const clockW = widgets.querySelector('.od-widget-clock');
+    const casesW = widgets.querySelector('.od-widget-cases');
+    const winsW = widgets.querySelector('.od-widget-wins');
+    out.widgetButtons = !!clockW && clockW.tagName === 'BUTTON' && !!casesW && casesW.tagName === 'BUTTON' && !!winsW && winsW.tagName === 'BUTTON';
+    if (clockW) { clockW.click(); await sleep(340); }
+    const calW = document.getElementById('od-desk-cal');
+    out.widgetCalendar = !!calW && !calW.hidden && calW.querySelectorAll('[data-cal-day]').length === 42;
+    if (clockW) { clockW.click(); await sleep(260); }
+    out.widgetCalendarClosed = !!calW && calW.hidden;
+    if (casesW) { casesW.click(); await sleep(520); }
+    out.widgetCases = !!document.getElementById('od-win-case-tab');
+    if (winsW) { winsW.click(); await sleep(400); }
+    const spacesDlg = document.getElementById('od-desk-dialog');
+    out.widgetSpaces = !spacesDlg.hidden && /Virtual desktops/.test(spacesDlg.textContent) &&
+      spacesDlg.querySelectorAll('[data-go-space]').length >= 2;
+    const doneSpaces = spacesDlg.querySelector('[data-dlg-ok]');
+    if (doneSpaces) doneSpaces.click();
     return out;
   });
   await browser.close();
@@ -998,6 +1010,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     r.twoShortcuts && r.shortcutRenameInput && r.shortcutAlias && r.shortcutPropsMenu && r.shortcutProps &&
     r.marquee && r.selectAllDesk && r.gridMenu && r.gridAligned && r.deskKeyNav &&
     r.binDraggable && r.widgetPickerMenu && r.widgetPicker && r.widgetHiddenLive && r.widgetCancel && r.tileMenu && r.tiled && r.spacesSetup && r.spaceAdded && r.spaceBack && r.spaceMoveMenu && r.spaceMoved && r.spaceShow && r.explorerCommand && r.explorerOpen && r.explorerSearch &&
+    r.widgetButtons && r.widgetCalendar && r.widgetCalendarClosed && r.widgetCases && r.widgetSpaces &&
     r.wallDefault && r.wallMenu && r.wallDialog && r.wallLive && r.wallTransDefault && r.wallTransLive &&
     r.wallHideLive && r.wallCancel && r.wallUploadPreview && r.wallSaved &&
     r.personalizeMenu && r.personalizeDialog && r.themeChips && r.themeApplied && r.accentLive && r.contrastLive && r.motionLive && r.themeSaved && r.themeDeleted && r.personalizeCancel &&
