@@ -8,6 +8,7 @@
   var root, dockIcons, dockEl, clockEl, toggleBtn, wallEl, shortcutsEl, binEl, foldersEl, ctxEl;
   var aeroEl, widgetsEl, switcherEl, switcherBtn, notifBtn, notifPanel, notifBadge;
   var startEl, startBtn, startSearch, startApps, startAppsWrap, startResults, startResultsWrap, startSide;
+  var startRecent, startRecentWrap;
   var taskStrip, showDeskBtn, calEl;
   var notifs = [], notifUnread = 0, switchIdx = -1, switchAlt = false;
   var startData = null, calMonth = null, startSel = -1, taskSeq = 0;
@@ -18,6 +19,8 @@
   var wallState = { fit: 'contain', hidden: false, transparency: 50 };
   var BIN_KEY = 'hugin_desk_bin_v1';
   var binPos = null;
+  var RECENT_KEY = 'hugin_desk_recent_v1';
+  var recentApps = [];
   var sessionTimer = null, restoringSession = false, metaCombo = false;
   var volState = { level: 60, muted: false };
   var volBtn, volPop, volRange, volVal, netBtn, lockEl, lockTime, lockDate, lockOn = false;
@@ -934,6 +937,126 @@
       binEl.addEventListener('pointercancel', cancel);
     });
   }
+  /* ---------- recent apps, window layouts and widget picker (v9.672) ---------- */
+  function loadRecent() {
+    recentApps = [];
+    try {
+      var arr = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      if (Array.isArray(arr)) recentApps = arr.filter(function (t) { return typeof t === 'string'; }).slice(0, 5);
+    } catch (e) {}
+  }
+  function saveRecent() {
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(recentApps)); } catch (e) {}
+  }
+  function pushRecent(tab) {
+    if (!tab) return;
+    recentApps = [tab].concat(recentApps.filter(function (t) { return t !== tab; })).slice(0, 5);
+    saveRecent();
+  }
+  function arrangeWins(mode) {
+    var wins = winStack.filter(function (w) { return !w.hidden && w.isConnected; });
+    if (!wins.length) { toast('No windows open.', 'warn'); return; }
+    var a = workArea();
+    wins.forEach(function (w, i) {
+      w.classList.remove('od-snapped', 'od-snap-left', 'od-snap-right', 'od-snap-max', 'max');
+      w._odPrev = null;
+      w.hidden = false;
+      if (mode === 'cascade') {
+        var off = (i % 8) * 30;
+        w.style.left = Math.round(a.left + 16 + off) + 'px';
+        w.style.top = Math.round(a.top + 12 + off) + 'px';
+        w.style.width = Math.round(Math.min(760, a.w - 40)) + 'px';
+        w.style.height = Math.round(Math.min(500, a.h - 40)) + 'px';
+      } else {
+        var n = wins.length, cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols), gap = 6;
+        var cw = Math.floor((a.w - gap * (cols - 1)) / cols);
+        var chh = Math.floor((a.h - gap * (rows - 1)) / rows);
+        var c = i % cols, r = Math.floor(i / cols);
+        w.style.left = Math.round(a.left + c * (cw + gap)) + 'px';
+        w.style.top = Math.round(a.top + r * (chh + gap)) + 'px';
+        w.style.width = cw + 'px';
+        w.style.height = chh + 'px';
+      }
+      updateWinChrome(w);
+    });
+    focusWin(wins[wins.length - 1]);
+    renderTasks();
+    refreshWidgets();
+    scheduleSave();
+    toast(mode === 'cascade' ? 'Windows cascaded.' : 'Windows tiled.', 'success');
+  }
+  function applyWidgets() {
+    if (!widgetsEl) return;
+    var w = dockState.widgetsShow || {};
+    [['clock', '.od-widget-clock'], ['cases', '.od-widget-cases'], ['wins', '.od-widget-wins']].forEach(function (p) {
+      var el = widgetsEl.querySelector(p[1]);
+      if (el) el.hidden = w[p[0]] === false;
+    });
+  }
+  function showWidgetsDialog() {
+    var ov = ensureDialog();
+    if (!ov) return;
+    var prev = JSON.parse(JSON.stringify(dockState.widgetsShow || {}));
+    var labels = [['clock', 'Time and date'], ['cases', 'Cases'], ['wins', 'Open windows']];
+    ov.innerHTML =
+      '<div class="od-desk-dialog-box od-desk-dock-dlg" role="dialog" aria-modal="true" aria-label="Desktop widgets">' +
+        '<div class="od-desk-dialog-bar">' +
+          '<span class="od-desk-win-ic" style="--c:#38bdf8">' + svg('<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>') + '</span>' +
+          '<span class="od-desk-dialog-title">Desktop widgets</span>' +
+          '<button type="button" class="od-desk-dialog-x" data-dlg-x aria-label="Close">✕</button>' +
+        '</div>' +
+        '<div class="od-desk-dialog-body">' +
+          labels.map(function (l) {
+            return '<label class="od-desk-wall-opt"><input type="checkbox" data-widget-show="' + l[0] + '"' + (dockState.widgetsShow[l[0]] !== false ? ' checked' : '') + '><span>' + esc(l[1]) + '</span></label>';
+          }).join('') +
+        '</div>' +
+        '<div class="od-desk-dialog-btns">' +
+          '<button type="button" class="od-desk-dialog-btn od-desk-wall-reset" data-widget-reset>Reset</button>' +
+          '<button type="button" class="od-desk-dialog-btn" data-dlg-cancel>Cancel</button>' +
+          '<button type="button" class="od-desk-dialog-btn primary" data-dlg-ok>OK</button>' +
+        '</div>' +
+      '</div>';
+    ov.hidden = false;
+    function sync() {
+      ov.querySelectorAll('[data-widget-show]').forEach(function (c) {
+        c.checked = dockState.widgetsShow[c.getAttribute('data-widget-show')] !== false;
+      });
+    }
+    ov.querySelectorAll('[data-widget-show]').forEach(function (c) {
+      c.addEventListener('change', function () {
+        dockState.widgetsShow[c.getAttribute('data-widget-show')] = c.checked;
+        applyWidgets();
+      });
+    });
+    ov.querySelector('[data-widget-reset]').addEventListener('click', function () {
+      dockState.widgetsShow = { clock: true, cases: true, wins: true };
+      applyWidgets();
+      sync();
+    });
+    function done(save) {
+      if (save) saveDock();
+      else { dockState.widgetsShow = prev; applyWidgets(); }
+      ov.hidden = true;
+      ov.innerHTML = '';
+    }
+    ov.querySelector('[data-dlg-ok]').addEventListener('click', function () { done(true); });
+    ov.querySelector('[data-dlg-cancel]').addEventListener('click', function () { done(false); });
+    ov.querySelector('[data-dlg-x]').addEventListener('click', function () { done(false); });
+  }
+  function osCommands() {
+    return [
+      { id: 'lock', label: 'Lock screen', run: lockDesktop },
+      { id: 'reload', label: 'Reload Hugin', run: function () { location.reload(); } },
+      { id: 'exit', label: 'Exit desktop', run: close },
+      { id: 'showdesk', label: 'Show desktop', run: toggleShowDesktop },
+      { id: 'switch', label: 'Switch windows', run: function () { openSwitcher(false); } },
+      { id: 'cascade', label: 'Cascade windows', run: function () { arrangeWins('cascade'); } },
+      { id: 'tile', label: 'Tile windows', run: function () { arrangeWins('side'); } },
+      { id: 'widgets', label: 'Desktop widgets', run: function () { showWidgetsDialog(); } },
+      { id: 'wallpaper', label: 'Personalize wallpaper', run: function () { showWallpaperDialog(); } },
+      { id: 'dock', label: 'Dock appearance', run: function () { showDockAppearanceDialog(); } }
+    ];
+  }
   function hideCtx() {
     if (!ctxEl) return;
     ctxEl.hidden = true;
@@ -989,7 +1112,10 @@
       { label: 'Personalize wallpaper...', run: function () { showWallpaperDialog(); } },
       { sep: true },
       { label: dockState.widgets === false ? 'Show desktop widgets' : 'Hide desktop widgets', run: function () { toggleWidgets(dockState.widgets === false); } },
+      { label: 'Desktop widgets...', run: function () { showWidgetsDialog(); } },
       { label: 'Switch windows', run: function () { openSwitcher(false); } },
+      { label: 'Cascade windows', run: function () { arrangeWins('cascade'); } },
+      { label: 'Tile windows', run: function () { arrangeWins('side'); } },
       { label: 'Forget last window layout', run: function () {
         try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
         toast('The last window layout is forgotten.', 'success');
@@ -1148,7 +1274,7 @@
   }
   /* ---------- dock customisation ---------- */
   function loadDock() {
-    var d = { order: [], hidden: [], side: 'bottom', widgets: true, size: 52, magnify: true };
+    var d = { order: [], hidden: [], side: 'bottom', widgets: true, size: 52, magnify: true, widgetsShow: { clock: true, cases: true, wins: true } };
     try {
       var raw = localStorage.getItem(DOCK_KEY);
       var o = raw ? JSON.parse(raw) : null;
@@ -1159,6 +1285,11 @@
         if (typeof o.widgets === 'boolean') d.widgets = o.widgets;
         if (isFinite(Number(o.size))) d.size = Math.min(72, Math.max(40, Math.round(Number(o.size))));
         if (typeof o.magnify === 'boolean') d.magnify = o.magnify;
+        if (o.widgetsShow && typeof o.widgetsShow === 'object') {
+          ['clock', 'cases', 'wins'].forEach(function (k) {
+            if (typeof o.widgetsShow[k] === 'boolean') d.widgetsShow[k] = o.widgetsShow[k];
+          });
+        }
       }
     } catch (e) {}
     dockState = d;
@@ -1967,6 +2098,7 @@
     widgetsEl.hidden = !show;
     dockState.widgets = show;
     saveDock();
+    applyWidgets();
     refreshWidgets();
     toast(show ? 'Desktop widgets shown.' : 'Desktop widgets hidden.', 'success');
   }
@@ -2053,6 +2185,20 @@
       b.addEventListener('click', function () { openStartTab(b.getAttribute('data-start-tab')); });
     });
   }
+  function renderStartRecent() {
+    if (!startRecent || !startRecentWrap) return;
+    var items = tabItems().filter(function (it) { return recentApps.indexOf(it.tab) >= 0; });
+    items.sort(function (a, b) { return recentApps.indexOf(a.tab) - recentApps.indexOf(b.tab); });
+    startRecentWrap.hidden = !items.length;
+    startRecent.innerHTML = items.map(function (it) {
+      return '<button type="button" class="od-desk-start-app" data-start-tab="' + esc(it.tab) + '">' +
+        startIcon(it.icon.c, svg(it.icon.p)) +
+        '<span class="od-desk-start-name">' + esc(it.label) + '</span></button>';
+    }).join('');
+    startRecent.querySelectorAll('[data-start-tab]').forEach(function (b) {
+      b.addEventListener('click', function () { openStartTab(b.getAttribute('data-start-tab')); });
+    });
+  }
   function highlight(label, q) {
     var i = label.toLowerCase().indexOf(q);
     if (i < 0) return esc(label);
@@ -2064,10 +2210,12 @@
     if (!q) {
       if (startResultsWrap) startResultsWrap.hidden = true;
       if (startAppsWrap) startAppsWrap.hidden = false;
+      renderStartRecent();
       startSel = -1;
       return;
     }
     if (startAppsWrap) startAppsWrap.hidden = true;
+    if (startRecentWrap) startRecentWrap.hidden = true;
     if (startResultsWrap) startResultsWrap.hidden = false;
     if (!startData) return;
     var rows = [];
@@ -2080,13 +2228,19 @@
       var owner = startData.tabs.filter(function (t) { return t.tab === r.tab; })[0];
       rows.push({ kind: 'block', tab: r.tab, label: r.label, color: r.color, glyph: svg(blockIcon(r.label)), meta: owner ? owner.label : '' });
     });
+    osCommands().forEach(function (c) {
+      if (c.label.toLowerCase().indexOf(q) < 0) return;
+      rows.push({ kind: 'cmd', id: c.id, label: c.label, color: '#38bdf8', glyph: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>'), meta: 'Action' });
+    });
     rows = rows.slice(0, 40);
     startSel = rows.length ? 0 : -1;
     startResults.innerHTML = rows.length ? rows.map(function (r, i) {
       return '<button type="button" class="od-desk-start-app od-desk-start-res' + (i === 0 ? ' on' : '') + '" data-start-res="' + i + '"' +
         (r.kind === 'tab'
           ? ' data-start-tab="' + esc(r.tab) + '"'
-          : ' data-start-block-tab="' + esc(r.tab) + '" data-start-block-label="' + esc(r.label) + '"') + '>' +
+          : r.kind === 'cmd'
+            ? ' data-start-cmd="' + esc(r.id) + '"'
+            : ' data-start-block-tab="' + esc(r.tab) + '" data-start-block-label="' + esc(r.label) + '"') + '>' +
         startIcon(r.color || '#38bdf8', r.glyph) +
         '<span class="od-desk-start-name">' + highlight(r.label, q) + '</span>' +
         '<span class="od-desk-start-meta">' + esc(r.meta) + '</span></button>';
@@ -2097,6 +2251,14 @@
     startResults.querySelectorAll('[data-start-block-label]').forEach(function (b) {
       b.addEventListener('click', function () {
         openStartBlock(b.getAttribute('data-start-block-tab'), b.getAttribute('data-start-block-label'));
+      });
+    });
+    startResults.querySelectorAll('[data-start-cmd]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-start-cmd');
+        var cmd = osCommands().filter(function (c) { return c.id === id; })[0];
+        toggleStart(false);
+        if (cmd && cmd.run) { try { cmd.run(); } catch (e) {} }
       });
     });
   }
@@ -2130,6 +2292,7 @@
       { id: 'dock', label: 'Dock settings', meta: '' },
       { sep: true },
       { id: 'lock', label: 'Lock screen', meta: '' },
+      { id: 'reload', label: 'Reload Hugin', meta: '' },
       { id: 'about', label: 'About Hugin OS', meta: 'v' + OS_VERSION },
       { id: 'exit', label: 'Exit desktop', meta: '\u2715', cls: 'exit' }
     ];
@@ -2150,6 +2313,7 @@
           toggleStart(false);
           showDockMenu(Math.round(r.left + 24), Math.round(r.top + 24));
         } else if (id === 'lock') { lockDesktop(); }
+        else if (id === 'reload') { location.reload(); }
         else if (id === 'about') {
           toggleStart(false);
           var meta = document.querySelector('meta[name="version"]');
@@ -2452,6 +2616,7 @@
   var movedCards = []; /* { card, ph, win } – real modules shown inside windows */
   function openWindow(item) {
     ensure();
+    pushRecent(item.tab);
     var id = 'od-win-' + item.tab;
     var win = document.getElementById(id);
     if (win) {
@@ -2834,6 +2999,10 @@
         '<div class="od-desk-start-head"><span>Hugin OS</span><span class="od-desk-start-ver">OS v' + esc(OS_VERSION) + '</span></div>' +
         '<div class="od-desk-start-body">' +
           '<div class="od-desk-start-main">' +
+            '<div class="od-desk-start-block" id="od-desk-start-recent-wrap" hidden>' +
+              '<div class="od-desk-start-h">Recent</div>' +
+              '<div class="od-desk-start-list" id="od-desk-start-recent"></div>' +
+            '</div>' +
             '<div class="od-desk-start-block" id="od-desk-start-apps-wrap">' +
               '<div class="od-desk-start-h">Apps</div>' +
               '<div class="od-desk-start-list" id="od-desk-start-apps"></div>' +
@@ -2882,6 +3051,8 @@
     startSearch = $('od-desk-start-search');
     startApps = $('od-desk-start-apps');
     startAppsWrap = $('od-desk-start-apps-wrap');
+    startRecent = $('od-desk-start-recent');
+    startRecentWrap = $('od-desk-start-recent-wrap');
     startResults = $('od-desk-start-results');
     startResultsWrap = $('od-desk-start-results-wrap');
     startSide = $('od-desk-start-side');
@@ -2917,8 +3088,10 @@
     loadDock();
     loadWallpaper();
     applyWallpaper();
+    loadRecent();
     bindDockDrag();
     if (widgetsEl) widgetsEl.hidden = dockState.widgets === false;
+    applyWidgets();
     hookToasts();
     if (switcherBtn) switcherBtn.addEventListener('click', function () {
       if (switcherEl && !switcherEl.hidden) closeSwitcher(); else openSwitcher(false);
@@ -3095,6 +3268,7 @@
         var mk = String(e.key || '').toLowerCase();
         if (mk === 'd') { e.preventDefault(); metaCombo = true; toggleShowDesktop(); return; }
         if (mk === 'm') { e.preventDefault(); metaCombo = true; minimizeAll(); return; }
+        if (mk === 'l') { e.preventDefault(); metaCombo = true; lockDesktop(); return; }
         if (mk === 'tab') { e.preventDefault(); metaCombo = true; openSwitcher(true); return; }
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
           metaCombo = true;
@@ -3187,6 +3361,7 @@
     renderFolders();
     hookToasts();
     if (widgetsEl) widgetsEl.hidden = dockState.widgets === false;
+    applyWidgets();
     if (notifPanel) notifPanel.hidden = true;
     if (root) root.classList.remove('od-notif-open');
     closeSwitcher();

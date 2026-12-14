@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.671)
+HUGIN:OSINT - Complete feature list (v9.672)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -161,10 +161,11 @@ HUGIN:OSINT - Complete feature list (v9.671)
 - Taskbar: the dock is a Win7-style taskbar - one button per running window
   (minimized windows, block windows and category windows; tab windows keep their
   dock icon) and a Show desktop strip
-- Start menu: press Ctrl+Esc (or the Windows key) for a Start menu with Apps, a search
-  box that matches both apps and every function inside them (with highlighted
-  matches), quick actions for widgets, notifications, window switching, dock settings
-  and Exit desktop; keyboard navigation with arrows and Enter, Esc closes
+- Start menu: press Ctrl+Esc (or the Windows key) for a Start menu with Recent apps,
+  Apps, a search box that matches apps, every function inside them and OS commands
+  such as lock, cascade, tile, widgets or wallpaper (with highlighted matches), quick
+  actions for widgets, notifications, window switching, dock settings, reload and
+  Exit desktop; keyboard navigation with arrows and Enter, Esc closes
 - Aero Snap: drag a window to the left or right edge for a half-screen split, to
   the top to maximize, and double-click the title bar to restore the previous size;
   a translucent preview shows the target before you drop the window
@@ -182,11 +183,13 @@ HUGIN:OSINT - Complete feature list (v9.671)
 - Desktop widgets: three glassy cards in the top-right corner for live time/date, the
   number of stored cases with the active case name, and the count of open/minimized
   windows - each with a colour-coded accent (cyan, amber, green), layered highlights
-  and a hover glow; right-click the desktop to show or hide them (the choice is
-  remembered)
-- Hugin OS version: the shell has its own version number (v0.10), shown in the Start
+  and a hover glow; right-click the desktop to show or hide them, or pick which cards
+  you want in Desktop widgets... (the choice is remembered)
+- Window layouts: Cascade windows or Tile windows from the desktop menu arranges
+  every open window in one click
+- Hugin OS version: the shell has its own version number (v0.11), shown in the Start
   menu, on the lock screen and in About Hugin OS, where the OS version and the app
-  version are listed separately (the update panel and the boot loader show them as e.g. 9.671 / OS 0.10)
+  version are listed separately (the update panel and the boot loader show them as e.g. 9.672 / OS 0.11)
 - Hugin OSINT wallpaper: the desktop background is the Hugin OSINT key art (raven,
   globe, network and wordmark), embedded in the file so there are no external assets;
   the artwork fits any screen (the whole image is visible by default)

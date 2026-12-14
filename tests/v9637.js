@@ -464,6 +464,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     await openStart();
     out.startOpen = !startMenu.hidden &&
       document.querySelectorAll('#od-desk-start-apps [data-start-tab]').length >= 10;
+    out.startRecent = document.querySelectorAll('#od-desk-start-recent [data-start-tab]').length >= 1;
     startSearch.value = 'pdf';
     startSearch.dispatchEvent(new Event('input', { bubbles: true }));
     await sleep(220);
@@ -490,12 +491,25 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     await sleep(160);
     out.startKeysClosed = startMenu.hidden;
 
+    /* v9.672: the Start search also finds OS commands */
+    await openStart();
+    startSearch.value = 'cascade';
+    startSearch.dispatchEvent(new Event('input', { bubbles: true }));
+    await sleep(240);
+    const cmdRow = document.querySelector('#od-desk-start-results [data-start-cmd="cascade"]');
+    out.startCommand = !!cmdRow;
+    if (cmdRow) cmdRow.click();
+    await sleep(320);
+    const arranged = [...document.querySelectorAll('#od-desktop .od-desk-win:not([hidden])')];
+    out.startCommandRuns = startMenu.hidden && arranged.length >= 1 && arranged.every((w) => w.style.left !== '');
+
     /* v9.662: Hugin OS 0.1 - window polish, session restore, tray/lock and desktop */
     await openStart();
     out.osVersion = /^OS v\d+\.\d+$/.test(document.querySelector('#od-desk-start .od-desk-start-ver').textContent);
     const startSide = (id) => [...document.querySelectorAll('#od-desk-start-side [data-start-act]')].find((b) => b.getAttribute('data-start-act') === id);
     const aboutBtn = startSide('about');
     out.aboutLink = !!aboutBtn;
+    out.startReload = !!startSide('reload');
     if (aboutBtn) aboutBtn.click();
     await sleep(220);
     const dlgOv = document.getElementById('od-desk-dialog');
@@ -515,6 +529,11 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await sleep(160);
     out.unlocked = document.getElementById('od-desk-lock').hidden;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'l', metaKey: true, bubbles: true }));
+    await sleep(200);
+    out.winLock = !document.getElementById('od-desk-lock').hidden;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await sleep(160);
 
     /* focused window: active chrome, Win+Left, Alt+Space menu, Alt+F4 */
     const polWin = document.querySelector('#od-desktop .od-desk-win.on');
@@ -687,6 +706,34 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     const binStored = JSON.parse(localStorage.getItem('hugin_desk_bin_v1') || 'null');
     out.binDraggable = !!binStored && binDrag.style.left !== '' &&
       Math.abs(parseFloat(binDrag.style.left) - binStored.x * 100) < .1;
+
+    /* v9.672: widget picker */
+    wall.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 500 }));
+    await sleep(180);
+    const widgetMenu = [...document.getElementById('od-desk-ctx').querySelectorAll('button')].find((b) => /Desktop widgets\.\.\./.test(b.textContent));
+    out.widgetPickerMenu = !!widgetMenu;
+    if (widgetMenu) widgetMenu.click();
+    await sleep(240);
+    const wDlg = document.getElementById('od-desk-dialog');
+    const wChk = wDlg.querySelector('[data-widget-show="cases"]');
+    out.widgetPicker = !!wChk && !wDlg.hidden;
+    if (wChk) { wChk.checked = false; wChk.dispatchEvent(new Event('change', { bubbles: true })); }
+    await sleep(160);
+    out.widgetHiddenLive = widgets.querySelector('.od-widget-cases').hidden;
+    const wCancel = wDlg.querySelector('[data-dlg-cancel]');
+    if (wCancel) wCancel.click();
+    await sleep(180);
+    out.widgetCancel = !widgets.querySelector('.od-widget-cases').hidden;
+
+    /* v9.672: tile windows from the desktop menu */
+    wall.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 300, clientY: 500 }));
+    await sleep(180);
+    const tileBtn = [...document.getElementById('od-desk-ctx').querySelectorAll('button')].find((b) => /Tile windows/.test(b.textContent));
+    out.tileMenu = !!tileBtn;
+    if (tileBtn) tileBtn.click();
+    await sleep(320);
+    const tiled = [...document.querySelectorAll('#od-desktop .od-desk-win:not([hidden])')];
+    out.tiled = tiled.length >= 1 && tiled.every((w) => w.style.width !== '' && w.style.height !== '');
     return out;
   });
   await browser.close();
@@ -700,16 +747,16 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     r.switcherOpen && r.switcherPicked && r.switcherKeys && r.switcherKeyPick &&
     r.notifNoBell && r.notifStartLink && r.notifPanel && r.notifCleared && r.notifClosed && r.toprightClean &&
     r.widgetMenu && r.widgetsHidden && r.widgetsBack &&
-    r.startOpen && r.startSearch && r.startSearchOpens &&
+    r.startOpen && r.startSearch && r.startSearchOpens && r.startRecent && r.startCommand && r.startCommandRuns &&
     r.taskbar && r.taskbarMin && r.taskbarRestore &&
     r.noClockCalendar &&
     r.startKeys && r.startKeysClosed &&
-    r.osVersion && r.aboutLink && r.about && r.lockLink && r.locked && r.unlocked &&
+    r.osVersion && r.aboutLink && r.about && r.lockLink && r.locked && r.unlocked && r.startReload && r.winLock &&
     r.polWin && r.activeChrome && r.winSnap && r.snapNoResize && r.sysMenu && r.altF4 &&
     r.dockMinToggle && r.dockRestoreToggle && r.sessionExit && r.sessionRestore &&
     r.twoShortcuts && r.shortcutRenameInput && r.shortcutAlias && r.shortcutPropsMenu && r.shortcutProps &&
     r.marquee && r.selectAllDesk && r.gridMenu && r.gridAligned && r.deskKeyNav &&
-    r.binDraggable &&
+    r.binDraggable && r.widgetPickerMenu && r.widgetPicker && r.widgetHiddenLive && r.widgetCancel && r.tileMenu && r.tiled &&
     r.wallDefault && r.wallMenu && r.wallDialog && r.wallLive && r.wallTransDefault && r.wallTransLive &&
     r.wallHideLive && r.wallCancel && r.wallSaved &&
     r.skinLight && r.skinSegoe && r.skinButton && r.skinScheme && r.skinSummary && !errs.length;
