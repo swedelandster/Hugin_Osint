@@ -2214,3 +2214,7 @@ body.od-desktop-open .od-cs-pop .od-cs-item:hover { background: #eaf5ff !importa
     0 0 16px color-mix(in srgb, var(--c, #38bdf8) 35%, transparent),
     0 1px 2px rgba(0, 0, 0, .7);
 }
+
+/* v9.669: the Recycle Bin can be dragged like any other desktop icon */
+.od-desk-bin { cursor: grab; }
+.od-desk-bin.dragging { cursor: grabbing; opacity: .85; }

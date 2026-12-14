@@ -16,6 +16,8 @@
   var VOLUME_KEY = 'hugin_desk_volume_v1';
   var WALLPAPER_KEY = 'hugin_desk_wallpaper_v1';
   var wallState = { fit: 'contain', hidden: false, transparency: 50 };
+  var BIN_KEY = 'hugin_desk_bin_v1';
+  var binPos = null;
   var sessionTimer = null, restoringSession = false, metaCombo = false;
   var volState = { level: 60, muted: false };
   var volBtn, volPop, volRange, volVal, netBtn, lockEl, lockTime, lockDate, lockOn = false;
@@ -876,6 +878,61 @@
     ov.querySelector('[data-dlg-ok]').addEventListener('click', function () { done(true); });
     ov.querySelector('[data-dlg-cancel]').addEventListener('click', function () { done(false); });
     ov.querySelector('[data-dlg-x]').addEventListener('click', function () { done(false); });
+  }
+  /* ---------- movable Recycle Bin (v9.669) ---------- */
+  function loadBinPos() {
+    binPos = null;
+    try {
+      var o = JSON.parse(localStorage.getItem(BIN_KEY) || 'null');
+      if (o && isFinite(Number(o.x)) && isFinite(Number(o.y))) {
+        binPos = { x: Math.min(.94, Math.max(0, Number(o.x))), y: Math.min(.92, Math.max(0, Number(o.y))) };
+      }
+    } catch (e) {}
+  }
+  function saveBinPos() {
+    if (!binPos) return;
+    try { localStorage.setItem(BIN_KEY, JSON.stringify(binPos)); } catch (e) {}
+  }
+  function applyBinPos() {
+    if (!binEl) return;
+    if (!binPos) { binEl.style.left = ''; binEl.style.top = ''; return; }
+    binEl.style.left = (binPos.x * 100).toFixed(2) + '%';
+    binEl.style.top = (binPos.y * 100).toFixed(2) + '%';
+  }
+  function bindBinDrag() {
+    if (!binEl) return;
+    binEl.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0) return;
+      var wallRect = wallEl.getBoundingClientRect();
+      var r = binEl.getBoundingClientRect();
+      var ox = ev.clientX - r.left, oy = ev.clientY - r.top;
+      var sx = ev.clientX, sy = ev.clientY, moved = false;
+      try { binEl.setPointerCapture(ev.pointerId); } catch (err) {}
+      function move(e2) {
+        if (!moved && Math.abs(e2.clientX - sx) + Math.abs(e2.clientY - sy) < 5) return;
+        moved = true;
+        binEl.classList.add('dragging');
+        var x = Math.min(wallRect.width - r.width - 4, Math.max(0, e2.clientX - wallRect.left - ox));
+        var y = Math.min(wallRect.height - r.height - 4, Math.max(0, e2.clientY - wallRect.top - oy));
+        binPos = { x: x / wallRect.width, y: y / wallRect.height };
+        applyBinPos();
+      }
+      function cleanup() {
+        binEl.classList.remove('dragging');
+        binEl.removeEventListener('pointermove', move);
+        binEl.removeEventListener('pointerup', up);
+        binEl.removeEventListener('pointercancel', cancel);
+      }
+      function cancel() { cleanup(); }
+      function up() {
+        var did = moved;
+        cleanup();
+        if (did) saveBinPos();
+      }
+      binEl.addEventListener('pointermove', move);
+      binEl.addEventListener('pointerup', up);
+      binEl.addEventListener('pointercancel', cancel);
+    });
   }
   function hideCtx() {
     if (!ctxEl) return;
@@ -2708,6 +2765,9 @@
     foldersEl = $('od-desk-folders');
     ctxEl = $('od-desk-ctx');
     binEl = $('od-desk-bin');
+    loadBinPos();
+    applyBinPos();
+    bindBinDrag();
     widgetsEl = $('od-desk-widgets');
     aeroEl = $('od-desk-aero');
     switcherEl = $('od-desk-switcher');

@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.668)
+HUGIN:OSINT - Complete feature list (v9.669)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -140,7 +140,9 @@ HUGIN:OSINT - Complete feature list (v9.668)
   Categories are stored locally, can be renamed (right-click or F2), dragged
   and sent to the Recycle Bin, which returns their shortcuts to the desktop
 - A permanent Recycle Bin sits on the desktop: drag a shortcut or a whole
-  window there to send the function back to its original place in the category
+  window there to send the function back to its original place in the category.
+  The bin itself can be dragged anywhere on the desktop like the other icons and
+  remembers its position
 - Dock customisation: reorder icons by dragging, right-click an icon to remove it
   from the dock, and use + to bring a hidden app back; the order is stored locally
 - The dock itself can be dragged to any screen edge (bottom, top, left, right);
@@ -178,9 +180,9 @@ HUGIN:OSINT - Complete feature list (v9.668)
   windows - each with a colour-coded accent (cyan, amber, green), layered highlights
   and a hover glow; right-click the desktop to show or hide them (the choice is
   remembered)
-- Hugin OS version: the shell has its own version number (v0.7), shown in the Start
+- Hugin OS version: the shell has its own version number (v0.8), shown in the Start
   menu, on the lock screen and in About Hugin OS, where the OS version and the app
-  version are listed separately (the update panel and the boot loader show them as e.g. 9.668 / OS 0.7)
+  version are listed separately (the update panel and the boot loader show them as e.g. 9.669 / OS 0.8)
 - Hugin OSINT wallpaper: the desktop background is the Hugin OSINT key art (raven,
   globe, network and wordmark), embedded in the file so there are no external assets;
   the artwork fits any screen (the whole image is visible by default)

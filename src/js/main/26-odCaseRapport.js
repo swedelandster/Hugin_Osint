@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.669","date":"2026-12-14","t":"Hugin OS 0.8: the Recycle Bin can now be dragged around the desktop like the other icons, and it remembers where you put it (stored locally). Dropping shortcuts and windows on it still works exactly as before."},
     {"v":"9.668","date":"2026-12-14","t":"Hugin OS 0.7: the three desktop widgets in the top-right corner (time, cases, windows) now match the glassy icon style - layered specular highlights, a top sheen, inner depth, stronger blur and a coloured hover glow. Each widget has its own accent: cyan for the clock, amber for cases and green for windows."},
     {"v":"9.667","date":"2026-12-14","t":"Hugin OS 0.6: all OS icons are glossier - dock, Start menu, taskbar, window titles, block tiles, desktop shortcuts, categories, Recycle Bin and window switcher now share a glass finish with layered highlights, depth shadows, stronger symbol contrast and a hover glow. Motion is disabled under prefers-reduced-motion."},
     {"v":"9.666","date":"2026-12-14","t":"Hugin OS 0.5: the top-right corner of the desktop is now minimal - only the Exit desktop button remains. The window switcher is still on Alt+` (and in the Start menu), and the notification centre is still available from the Start menu; their corner icons are removed. Nothing else changes."},

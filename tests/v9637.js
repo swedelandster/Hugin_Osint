@@ -628,6 +628,17 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     const wallStored = JSON.parse(localStorage.getItem('hugin_desk_wallpaper_v1') || '{}');
     out.wallSaved = wallStored.fit === 'tile' && wallStored.transparency === 70 &&
       wallDlg.hidden && deskRoot.getAttribute('data-wallpaper-fit') === 'tile';
+
+    /* v9.669: the Recycle Bin drags like any other icon and remembers its place */
+    const binDrag = document.getElementById('od-desk-bin');
+    const bdr = binDrag.getBoundingClientRect();
+    binDrag.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 77, clientX: bdr.left + 20, clientY: bdr.top + 20 }));
+    binDrag.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 77, clientX: bdr.left + 240, clientY: bdr.top + 170 }));
+    binDrag.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 77, clientX: bdr.left + 240, clientY: bdr.top + 170 }));
+    await sleep(240);
+    const binStored = JSON.parse(localStorage.getItem('hugin_desk_bin_v1') || 'null');
+    out.binDraggable = !!binStored && binDrag.style.left !== '' &&
+      Math.abs(parseFloat(binDrag.style.left) - binStored.x * 100) < .1;
     return out;
   });
   await browser.close();
@@ -648,6 +659,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     r.dockMinToggle && r.dockRestoreToggle && r.sessionExit && r.sessionRestore &&
     r.twoShortcuts && r.shortcutRenameInput && r.shortcutAlias && r.shortcutPropsMenu && r.shortcutProps &&
     r.marquee && r.selectAllDesk && r.gridMenu && r.gridAligned && r.deskKeyNav &&
+    r.binDraggable &&
     r.wallDefault && r.wallMenu && r.wallDialog && r.wallLive && r.wallTransDefault && r.wallTransLive &&
     r.wallHideLive && r.wallCancel && r.wallSaved &&
     r.skinLight && r.skinSegoe && r.skinButton && r.skinScheme && r.skinSummary && !errs.length;
