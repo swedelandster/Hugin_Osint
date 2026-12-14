@@ -629,7 +629,8 @@ body.od-desktop-open #od-palette:not([hidden]) {
 /* wallpaper context menu */
 .od-desk-ctx {
   position: absolute;
-  z-index: 60;
+  /* above the dock (80) and windows, below Start (130) and dialogs */
+  z-index: 125;
   min-width: 196px;
   padding: 6px;
   border: 1px solid rgba(120, 180, 240, .45);

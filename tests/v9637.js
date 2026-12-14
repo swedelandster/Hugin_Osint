@@ -233,6 +233,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     const addBtn = dockBar.querySelector('.od-desk-add');
     if (addBtn) { addBtn.click(); await sleep(200); }
     out.dockAddMenu = !!dctx && !dctx.hidden && /Add .* to the dock/.test(dctx.textContent);
+    out.dockAddAbove = !!dctx && Number(getComputedStyle(dctx).zIndex) > Number(getComputedStyle(dockBar).zIndex);
     if (dctx && !dctx.hidden) {
       const show = [...dctx.querySelectorAll('button')].find((b) => /^Add .* to the dock/.test(b.textContent));
       if (show) show.click();
@@ -851,7 +852,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     return out;
   });
   await browser.close();
-  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && r.dockClean && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.winGlass50 && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockRestored && r.dockHasX && r.dockXRemoves && r.dockXRestored && r.dockAppearanceMenu &&
+  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && r.dockClean && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.winGlass50 && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockAddAbove && r.dockRestored && r.dockHasX && r.dockXRemoves && r.dockXRestored && r.dockAppearanceMenu &&
     r.dockAppearanceDialog && r.dockSizeLive && r.dockMagnifyOn && r.dockMagnify && r.dockMagnifyReset && r.dockSizeSaved &&
     r.dockReordered && r.snapShown && r.dockTop && r.dockLeft && r.geoWindow && r.stillOpen &&
     r.dlgAlert && r.dlgAlertClosed && r.dlgConfirm && r.dlgConfirmOk && r.dlgPrompt && r.dlgPromptValue &&
