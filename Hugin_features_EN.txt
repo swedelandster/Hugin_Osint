@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.670)
+HUGIN:OSINT - Complete feature list (v9.671)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -146,6 +146,9 @@ HUGIN:OSINT - Complete feature list (v9.670)
 - Dock customisation: reorder icons by dragging, remove an app with the little x
   that appears on hover (or right-click), and use + to add any hidden app back; the
   order and the visible apps are stored locally
+- Dock appearance: right-click the dock and choose Dock appearance to set the icon
+  size (40-72 px) and turn the macOS-style hover magnification on or off; both are
+  stored with the dock settings
 - The dock itself can be dragged to any screen edge (bottom, top, left, right);
   it snaps to the nearest edge, turns vertical on the sides and remembers its place
 - Native browser alert / confirm / prompt calls made by modules are replaced by
@@ -181,9 +184,9 @@ HUGIN:OSINT - Complete feature list (v9.670)
   windows - each with a colour-coded accent (cyan, amber, green), layered highlights
   and a hover glow; right-click the desktop to show or hide them (the choice is
   remembered)
-- Hugin OS version: the shell has its own version number (v0.9), shown in the Start
+- Hugin OS version: the shell has its own version number (v0.10), shown in the Start
   menu, on the lock screen and in About Hugin OS, where the OS version and the app
-  version are listed separately (the update panel and the boot loader show them as e.g. 9.670 / OS 0.9)
+  version are listed separately (the update panel and the boot loader show them as e.g. 9.671 / OS 0.10)
 - Hugin OSINT wallpaper: the desktop background is the Hugin OSINT key art (raven,
   globe, network and wordmark), embedded in the file so there are no external assets;
   the artwork fits any screen (the whole image is visible by default)

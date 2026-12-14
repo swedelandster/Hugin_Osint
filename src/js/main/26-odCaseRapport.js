@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.671","date":"2026-12-14","t":"Hugin OS 0.10: the dock is now adjustable. Right-click it and choose Dock appearance to set the icon size from 40 to 72 px and switch the macOS-style hover magnification on or off - icons grow smoothly towards the pointer. Both settings are stored with the rest of the dock configuration."},
     {"v":"9.670","date":"2026-12-14","t":"Hugin OS 0.9: windows opened from the dock (and every other desktop window) now use 50% glass transparency for the frame, title bar and body, so the wallpaper shows through. Icon tiles, labels and the Windows 7 module content keep their own opaque surfaces, so nothing becomes harder to read. The dock can now be customised directly: every dock icon shows a small x on hover to remove it, and the + button is always available to add an app back."},
     {"v":"9.669","date":"2026-12-14","t":"Hugin OS 0.8: the Recycle Bin can now be dragged around the desktop like the other icons, and it remembers where you put it (stored locally). Dropping shortcuts and windows on it still works exactly as before."},
     {"v":"9.668","date":"2026-12-14","t":"Hugin OS 0.7: the three desktop widgets in the top-right corner (time, cases, windows) now match the glassy icon style - layered specular highlights, a top sheen, inner depth, stronger blur and a coloured hover glow. Each widget has its own accent: cyan for the clock, amber for cases and green for windows."},

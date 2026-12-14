@@ -2276,3 +2276,24 @@ body.od-desktop-open .od-cs-pop .od-cs-item:hover { background: #eaf5ff !importa
 @media (hover: none) {
   .od-desk-icon-x { opacity: 1; transform: scale(1); pointer-events: auto; }
 }
+
+/* ==========================================================================
+   v9.671 - dock icon size and macOS-style hover magnification
+   ========================================================================== */
+.od-desk-dock { --od-dock-icon: 52px; }
+.od-desk-icon { width: var(--od-dock-icon); height: var(--od-dock-icon); }
+.od-desk-glyph {
+  width: calc(var(--od-dock-icon) - 10px);
+  height: calc(var(--od-dock-icon) - 10px);
+  transform: scale(var(--od-mag, 1));
+  transform-origin: center bottom;
+  transition: transform .12s ease;
+}
+.od-desk-dock.side-top .od-desk-glyph { transform-origin: center top; }
+.od-desk-dock.vertical .od-desk-glyph { transform-origin: left center; }
+.od-desk-dock.side-right .od-desk-glyph { transform-origin: right center; }
+.od-desk-glyph svg,
+.od-desk-add svg { width: calc(var(--od-dock-icon) * .42); height: calc(var(--od-dock-icon) * .42); }
+.od-desk-dock.magnify .od-desk-dock-icons { padding-top: 7px; padding-bottom: 7px; }
+.od-desk-dock.magnify.vertical .od-desk-dock-icons { padding: 2px 7px; }
+.od-desk-dock-dlg { width: min(438px, calc(100vw - 32px)); }

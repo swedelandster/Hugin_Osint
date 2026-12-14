@@ -1148,7 +1148,7 @@
   }
   /* ---------- dock customisation ---------- */
   function loadDock() {
-    var d = { order: [], hidden: [], side: 'bottom', widgets: true };
+    var d = { order: [], hidden: [], side: 'bottom', widgets: true, size: 52, magnify: true };
     try {
       var raw = localStorage.getItem(DOCK_KEY);
       var o = raw ? JSON.parse(raw) : null;
@@ -1157,6 +1157,8 @@
         if (Array.isArray(o.hidden)) d.hidden = o.hidden.filter(function (t) { return typeof t === 'string'; });
         if (['bottom', 'top', 'left', 'right'].indexOf(o.side) >= 0) d.side = o.side;
         if (typeof o.widgets === 'boolean') d.widgets = o.widgets;
+        if (isFinite(Number(o.size))) d.size = Math.min(72, Math.max(40, Math.round(Number(o.size))));
+        if (typeof o.magnify === 'boolean') d.magnify = o.magnify;
       }
     } catch (e) {}
     dockState = d;
@@ -1171,6 +1173,30 @@
     dockEl.classList.add('side-' + dockState.side);
     dockEl.classList.toggle('vertical', dockVertical());
     root.classList.toggle('od-dock-vertical', dockVertical());
+    dockEl.style.setProperty('--od-dock-icon', (dockState.size || 52) + 'px');
+    dockEl.classList.toggle('magnify', !!dockState.magnify);
+    if (!dockState.magnify) magnifyReset();
+  }
+  /* macOS-style magnification: neighbours grow towards the pointer */
+  function magnifyAt(ev) {
+    if (!dockState.magnify || !dockIcons || dockEl.classList.contains('dragging')) return;
+    var vertical = dockVertical();
+    Array.prototype.forEach.call(dockIcons.querySelectorAll('.od-desk-icon'), function (b) {
+      var g = b.querySelector('.od-desk-glyph');
+      if (!g) return;
+      var r = b.getBoundingClientRect();
+      var c = vertical ? r.top + r.height / 2 : r.left + r.width / 2;
+      var p = vertical ? ev.clientY : ev.clientX;
+      var reach = Math.max(56, r.width) * 1.9;
+      var t = Math.max(0, 1 - Math.abs(p - c) / reach);
+      g.style.setProperty('--od-mag', (1 + t * t * 0.32).toFixed(3));
+    });
+  }
+  function magnifyReset() {
+    if (!dockIcons) return;
+    Array.prototype.forEach.call(dockIcons.querySelectorAll('.od-desk-glyph'), function (g) {
+      g.style.removeProperty('--od-mag');
+    });
   }
   function setDockSide(side) {
     if (['bottom', 'top', 'left', 'right'].indexOf(side) < 0) return;
@@ -1257,6 +1283,64 @@
       run: function () { setDockSide(side); }
     };
   }
+  function showDockAppearanceDialog() {
+    var ov = ensureDialog();
+    if (!ov) return;
+    var prev = { size: dockState.size, magnify: dockState.magnify };
+    ov.innerHTML =
+      '<div class="od-desk-dialog-box od-desk-dock-dlg" role="dialog" aria-modal="true" aria-label="Dock appearance">' +
+        '<div class="od-desk-dialog-bar">' +
+          '<span class="od-desk-win-ic" style="--c:#38bdf8">' + svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 12h8M12 8v8"/>') + '</span>' +
+          '<span class="od-desk-dialog-title">Dock appearance</span>' +
+          '<button type="button" class="od-desk-dialog-x" data-dlg-x aria-label="Close">✕</button>' +
+        '</div>' +
+        '<div class="od-desk-dialog-body">' +
+          '<div class="od-desk-wall-op">' +
+            '<label for="od-dock-size">Icon size</label>' +
+            '<input type="range" id="od-dock-size" min="40" max="72" step="2" value="' + dockState.size + '" aria-label="Dock icon size">' +
+            '<span id="od-dock-size-val">' + dockState.size + ' px</span>' +
+          '</div>' +
+          '<label class="od-desk-wall-opt"><input type="checkbox" id="od-dock-magnify"' + (dockState.magnify ? ' checked' : '') + '><span>Magnify icons on hover</span></label>' +
+        '</div>' +
+        '<div class="od-desk-dialog-btns">' +
+          '<button type="button" class="od-desk-dialog-btn od-desk-wall-reset" data-dock-reset>Reset</button>' +
+          '<button type="button" class="od-desk-dialog-btn" data-dlg-cancel>Cancel</button>' +
+          '<button type="button" class="od-desk-dialog-btn primary" data-dlg-ok>OK</button>' +
+        '</div>' +
+      '</div>';
+    ov.hidden = false;
+    function sync() {
+      var s = ov.querySelector('#od-dock-size'), sv = ov.querySelector('#od-dock-size-val');
+      var m = ov.querySelector('#od-dock-magnify');
+      if (s) s.value = String(dockState.size);
+      if (sv) sv.textContent = dockState.size + ' px';
+      if (m) m.checked = !!dockState.magnify;
+    }
+    var size = ov.querySelector('#od-dock-size');
+    if (size) size.addEventListener('input', function () {
+      dockState.size = Number(size.value);
+      applyDockSide();
+      var sv = ov.querySelector('#od-dock-size-val');
+      if (sv) sv.textContent = dockState.size + ' px';
+    });
+    var mag = ov.querySelector('#od-dock-magnify');
+    if (mag) mag.addEventListener('change', function () { dockState.magnify = mag.checked; applyDockSide(); });
+    ov.querySelector('[data-dock-reset]').addEventListener('click', function () {
+      dockState.size = 52;
+      dockState.magnify = true;
+      applyDockSide();
+      sync();
+    });
+    function done(save) {
+      if (save) saveDock();
+      else { dockState.size = prev.size; dockState.magnify = prev.magnify; applyDockSide(); }
+      ov.hidden = true;
+      ov.innerHTML = '';
+    }
+    ov.querySelector('[data-dlg-ok]').addEventListener('click', function () { done(true); });
+    ov.querySelector('[data-dlg-cancel]').addEventListener('click', function () { done(false); });
+    ov.querySelector('[data-dlg-x]').addEventListener('click', function () { done(false); });
+  }
   function showDockMenu(x, y) {
     var acts = [
       dockSideAction('bottom', 'Dock at bottom'),
@@ -1264,6 +1348,7 @@
       dockSideAction('left', 'Dock at left'),
       dockSideAction('right', 'Dock at right')
     ];
+    acts.push({ label: 'Dock appearance...', run: showDockAppearanceDialog });
     var hid = hiddenItems();
     if (hid.length) {
       acts.push({ sep: true });
@@ -1301,6 +1386,8 @@
     });
   }
   function bindDockDrag() {
+    dockIcons.addEventListener('pointermove', magnifyAt);
+    dockIcons.addEventListener('pointerleave', magnifyReset);
     dockEl.addEventListener('contextmenu', function (e) {
       var icon = e.target.closest ? e.target.closest('.od-desk-icon') : null;
       e.preventDefault();

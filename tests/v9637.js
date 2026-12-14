@@ -256,6 +256,38 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     await sleep(280);
     out.dockXRestored = dockBar.querySelectorAll('.od-desk-icon[data-tab]').length === dockIconsBefore;
 
+    /* v9.671: dock icon size and hover magnification */
+    dockBar.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 500, clientY: 860 }));
+    await sleep(180);
+    const appearance = [...document.querySelectorAll('#od-desk-ctx button')].find((b) => /Dock appearance/.test(b.textContent));
+    out.dockAppearanceMenu = !!appearance;
+    if (appearance) appearance.click();
+    await sleep(220);
+    const dockDlg = document.getElementById('od-desk-dialog');
+    const sizeSlider = dockDlg.querySelector('#od-dock-size');
+    out.dockAppearanceDialog = !!sizeSlider && !dockDlg.hidden;
+    if (sizeSlider) { sizeSlider.value = '66'; sizeSlider.dispatchEvent(new Event('input', { bubbles: true })); }
+    await sleep(160);
+    const iconEl = dockBar.querySelector('.od-desk-icon[data-tab]');
+    out.dockSizeLive = Math.round(parseFloat(getComputedStyle(iconEl).width)) === 66 &&
+      dockBar.style.getPropertyValue('--od-dock-icon') === '66px';
+    const magChk = dockDlg.querySelector('#od-dock-magnify');
+    if (magChk && !magChk.checked) { magChk.checked = true; magChk.dispatchEvent(new Event('change', { bubbles: true })); }
+    await sleep(140);
+    out.dockMagnifyOn = dockBar.classList.contains('magnify');
+    const ir = iconEl.getBoundingClientRect();
+    document.getElementById('od-desk-icons').dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: ir.left + ir.width / 2, clientY: ir.top + ir.height / 2 }));
+    await sleep(140);
+    const glyph = iconEl.querySelector('.od-desk-glyph');
+    out.dockMagnify = parseFloat(glyph.style.getPropertyValue('--od-mag') || '1') > 1.2;
+    document.getElementById('od-desk-icons').dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+    await sleep(120);
+    out.dockMagnifyReset = !glyph.style.getPropertyValue('--od-mag');
+    const dockOk = dockDlg.querySelector('[data-dlg-ok]');
+    if (dockOk) dockOk.click();
+    await sleep(180);
+    out.dockSizeSaved = JSON.parse(localStorage.getItem(dockKey) || '{}').size === 66;
+
     const a1 = dockBar.querySelectorAll('.od-desk-icon[data-tab]')[0];
     const a2 = dockBar.querySelectorAll('.od-desk-icon[data-tab]')[1];
     const r1 = a1.getBoundingClientRect(), r2 = a2.getBoundingClientRect();
@@ -658,7 +690,9 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     return out;
   });
   await browser.close();
-  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && r.dockClean && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.winGlass50 && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockRestored && r.dockHasX && r.dockXRemoves && r.dockXRestored && r.dockReordered && r.snapShown && r.dockTop && r.dockLeft && r.geoWindow && r.stillOpen &&
+  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && r.dockClean && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.winGlass50 && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockRestored && r.dockHasX && r.dockXRemoves && r.dockXRestored && r.dockAppearanceMenu &&
+    r.dockAppearanceDialog && r.dockSizeLive && r.dockMagnifyOn && r.dockMagnify && r.dockMagnifyReset && r.dockSizeSaved &&
+    r.dockReordered && r.snapShown && r.dockTop && r.dockLeft && r.geoWindow && r.stillOpen &&
     r.dlgAlert && r.dlgAlertClosed && r.dlgConfirm && r.dlgConfirmOk && r.dlgPrompt && r.dlgPromptValue &&
     r.dlgModule && r.dlgCaseCreated && r.dlgClosedAfter &&
     r.widgetsShown && r.widgetClock && r.widgetWins && r.widgetCases &&
