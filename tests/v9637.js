@@ -318,6 +318,16 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     await sleep(280);
     out.dockXRestored = dockBar.querySelectorAll('.od-desk-icon[data-tab]').length === dockIconsBefore;
 
+    /* v9.677: hovering a dock icon shows a preview of its content */
+    const peekIcon = dockBar.querySelector('.od-desk-icon[data-tab]');
+    peekIcon.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    await sleep(650);
+    const peek = document.getElementById('od-desk-peek');
+    out.peek = !!peek && !peek.hidden && peek.querySelectorAll('[data-peek-block], [data-peek-win]').length >= 1;
+    peekIcon.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }));
+    await sleep(450);
+    out.peekClosed = peek.hidden;
+
     /* v9.671: dock icon size and hover magnification */
     dockBar.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 500, clientY: 860 }));
     await sleep(180);
@@ -910,10 +920,65 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     await sleep(320);
     const tiled = [...document.querySelectorAll('#od-desktop .od-desk-win:not([hidden])')];
     out.tiled = tiled.length >= 1 && tiled.every((w) => w.style.width !== '' && w.style.height !== '');
+
+    /* v9.676: virtual desktops */
+    const spacesBar = document.getElementById('od-desk-spaces');
+    const pagerBefore = spacesBar ? spacesBar.querySelectorAll('[data-space]').length : 0;
+    const someWin = document.querySelector('#od-desktop .od-desk-win:not([hidden])');
+    out.spacesSetup = !!spacesBar && !!someWin;
+    const addSpaceBtn = spacesBar ? spacesBar.querySelector('[data-space-add]') : null;
+    if (addSpaceBtn) addSpaceBtn.click();
+    await sleep(320);
+    out.spaceAdded = spacesBar.querySelectorAll('[data-space]').length === pagerBefore + 1 &&
+      !!spacesBar.querySelector('[data-space].on') &&
+      !!someWin && someWin.classList.contains('od-space-hidden');
+    const space1Btn = [...spacesBar.querySelectorAll('[data-space]')].find((b) => b.getAttribute('data-space') === '1');
+    if (space1Btn) space1Btn.click();
+    await sleep(320);
+    out.spaceBack = !!someWin && !someWin.classList.contains('od-space-hidden');
+    out.spaceDbg1 = {
+      wins: document.querySelectorAll('#od-desktop .od-desk-win').length,
+      visible: document.querySelectorAll('#od-desktop .od-desk-win:not([hidden])').length,
+      spaceHidden: document.querySelectorAll('#od-desktop .od-desk-win.od-space-hidden').length,
+      on: document.querySelectorAll('#od-desktop .od-desk-win.on').length,
+      someConnected: !!someWin && someWin.isConnected
+    };
+    const activeWin = document.querySelector('#od-desktop .od-desk-win.on');
+    const space2Btn = [...spacesBar.querySelectorAll('[data-space]')].find((b) => b.getAttribute('data-space') === '2');
+    if (space2Btn) space2Btn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 500, clientY: 800 }));
+    await sleep(220);
+    const moveItem = [...document.getElementById('od-desk-ctx').querySelectorAll('button')].find((b) => /Move active window/.test(b.textContent));
+    out.spaceMoveMenu = !!moveItem;
+    if (moveItem) moveItem.click();
+    await sleep(320);
+    out.spaceMoved = !!activeWin && activeWin.classList.contains('od-space-hidden');
+    const space2Btn2 = [...spacesBar.querySelectorAll('[data-space]')].find((b) => b.getAttribute('data-space') === '2');
+    if (space2Btn2) space2Btn2.click();
+    await sleep(320);
+    out.spaceShow = !!activeWin && !activeWin.classList.contains('od-space-hidden');
+
+    /* v9.676: Explorer window from the Start command search */
+    await openStart();
+    startSearch.value = 'computer';
+    startSearch.dispatchEvent(new Event('input', { bubbles: true }));
+    await sleep(280);
+    const expRow = document.querySelector('#od-desk-start-results [data-start-cmd="explorer"]');
+    out.explorerCommand = !!expRow;
+    if (expRow) expRow.click();
+    await sleep(480);
+    const expWin = document.getElementById('od-win-explorer');
+    out.explorerOpen = !!expWin && expWin.querySelectorAll('[data-exp]').length >= 1;
+    const expSearch = expWin ? expWin.querySelector('#od-explorer-search') : null;
+    if (expSearch) { expSearch.value = 'zzzz-no-match'; expSearch.dispatchEvent(new Event('input', { bubbles: true })); }
+    await sleep(260);
+    out.explorerSearch = !!expWin && expWin.querySelectorAll('[data-exp]').length === 0 &&
+      /Nothing on the desktop matches/.test(expWin.textContent);
+    if (expWin) expWin.querySelector('[data-win-close]').click();
     return out;
   });
   await browser.close();
-  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && r.dockClean && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.winGlass50 && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.nestedSetup && r.nestedStored && r.nestedHidden && r.parentWindow && r.subItemShown && r.childWindow && r.breadcrumb && r.backWorks && r.childBack && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockAddAbove && r.dockRestored && r.dockHasX && r.dockXRemoves && r.dockXRestored && r.dockAppearanceMenu &&
+  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && r.dockClean && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.winGlass50 && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.nestedSetup && r.nestedStored && r.nestedHidden && r.parentWindow && r.subItemShown && r.childWindow && r.breadcrumb && r.backWorks && r.childBack && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockAddAbove && r.dockRestored && r.dockHasX && r.dockXRemoves && r.dockXRestored && r.peek && r.peekClosed &&
+    r.dockAppearanceMenu &&
     r.dockAppearanceDialog && r.dockSizeLive && r.dockMagnifyOn && r.dockMagnify && r.dockMagnifyReset && r.dockSizeSaved &&
     r.dockReordered && r.snapShown && r.dockTop && r.dockLeft && r.geoWindow && r.stillOpen &&
     r.dlgAlert && r.dlgAlertClosed && r.dlgConfirm && r.dlgConfirmOk && r.dlgPrompt && r.dlgPromptValue &&
@@ -932,7 +997,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     r.dockMinToggle && r.dockRestoreToggle && r.sessionExit && r.sessionRestore &&
     r.twoShortcuts && r.shortcutRenameInput && r.shortcutAlias && r.shortcutPropsMenu && r.shortcutProps &&
     r.marquee && r.selectAllDesk && r.gridMenu && r.gridAligned && r.deskKeyNav &&
-    r.binDraggable && r.widgetPickerMenu && r.widgetPicker && r.widgetHiddenLive && r.widgetCancel && r.tileMenu && r.tiled &&
+    r.binDraggable && r.widgetPickerMenu && r.widgetPicker && r.widgetHiddenLive && r.widgetCancel && r.tileMenu && r.tiled && r.spacesSetup && r.spaceAdded && r.spaceBack && r.spaceMoveMenu && r.spaceMoved && r.spaceShow && r.explorerCommand && r.explorerOpen && r.explorerSearch &&
     r.wallDefault && r.wallMenu && r.wallDialog && r.wallLive && r.wallTransDefault && r.wallTransLive &&
     r.wallHideLive && r.wallCancel && r.wallUploadPreview && r.wallSaved &&
     r.personalizeMenu && r.personalizeDialog && r.themeChips && r.themeApplied && r.accentLive && r.contrastLive && r.motionLive && r.themeSaved && r.themeDeleted && r.personalizeCancel &&

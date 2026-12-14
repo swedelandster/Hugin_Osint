@@ -27,6 +27,10 @@
   var pinState = null;
   var THEMES_KEY = 'hugin_desk_themes_v1';
   var customThemes = [];
+  var SPACES_KEY = 'hugin_desk_spaces_v1';
+  var spaces = [{ id: 1 }], activeSpace = 1;
+  var spacesEl;
+  var peekEl, peekIcon = null, peekTimer = null, peekHideTimer = null;
   var sessionTimer = null, restoringSession = false, metaCombo = false;
   var volState = { level: 60, muted: false };
   var volBtn, volPop, volRange, volVal, netBtn, lockEl, lockTime, lockDate, lockOn = false;
@@ -389,6 +393,7 @@
       });
     });
     applySel();
+    refreshExplorer();
   }
   /* ---------- desktop categories (folders) ---------- */
   function newFolderId() {
@@ -583,8 +588,8 @@
       });
     });
     var win = folderWins[f.id];
-    if (win && win.isConnected) win.remove();
-    delete folderWins[f.id];
+    if (win && win.isConnected) closeWin(win);
+    else delete folderWins[f.id];
     folders.splice(i, 1);
     saveShortcuts();
     saveFolders();
@@ -656,6 +661,7 @@
     }).join('');
     foldersEl.querySelectorAll('[data-folder-id]').forEach(bindFolderIcon);
     applySel();
+    refreshExplorer();
   }
   function bindFolderIcon(el) {
     var id = el.getAttribute('data-folder-id');
@@ -1196,6 +1202,7 @@
       { id: 'cascade', label: 'Cascade windows', run: function () { arrangeWins('cascade'); } },
       { id: 'tile', label: 'Tile windows', run: function () { arrangeWins('side'); } },
       { id: 'widgets', label: 'Desktop widgets', run: function () { showWidgetsDialog(); } },
+      { id: 'explorer', label: 'Computer (Explorer)', run: function () { openExplorer(); } },
       { id: 'wallpaper', label: 'Personalize wallpaper', run: function () { showWallpaperDialog(); } },
       { id: 'personalize', label: 'Personalize accent and comfort', run: function () { showPersonalizeDialog(); } },
       { id: 'dock', label: 'Dock appearance', run: function () { showDockAppearanceDialog(); } }
@@ -1399,6 +1406,284 @@
     ov.querySelector('[data-dlg-ok]').addEventListener('click', function () { done(true); });
     ov.querySelector('[data-dlg-cancel]').addEventListener('click', function () { done(false); });
     ov.querySelector('[data-dlg-x]').addEventListener('click', function () { done(false); });
+  }
+  /* ---------- virtual desktops (v9.676) ---------- */
+  function loadSpaces() {
+    spaces = [{ id: 1 }];
+    activeSpace = 1;
+    try {
+      var o = JSON.parse(localStorage.getItem(SPACES_KEY) || 'null');
+      if (o && Array.isArray(o.ids)) {
+        var ids = o.ids.filter(function (n) { return isFinite(n); }).slice(0, 6).map(function (n) { return { id: Math.round(Number(n)) }; });
+        if (ids.length) spaces = ids;
+        if (isFinite(o.active) && spaces.some(function (sp) { return sp.id === Number(o.active); })) activeSpace = Number(o.active);
+      }
+    } catch (e) {}
+    if (!spaces.some(function (sp) { return sp.id === activeSpace; })) activeSpace = spaces[0].id;
+  }
+  function saveSpaces() {
+    try { localStorage.setItem(SPACES_KEY, JSON.stringify({ ids: spaces.map(function (sp) { return sp.id; }), active: activeSpace })); } catch (e) {}
+  }
+  function winSpace(w) { return (w && w._space) || 1; }
+  function renderSpaces() {
+    if (!spacesEl) return;
+    spacesEl.innerHTML = spaces.map(function (sp) {
+      return '<button type="button" class="od-desk-space' + (sp.id === activeSpace ? ' on' : '') +
+        '" data-space="' + sp.id + '" aria-label="Desktop ' + sp.id + '"' + (sp.id === activeSpace ? ' aria-current="true"' : '') + '>' + sp.id + '</button>';
+    }).join('') + '<button type="button" class="od-desk-space od-desk-space-add" data-space-add aria-label="Add desktop">+</button>';
+    spacesEl.querySelectorAll('[data-space]').forEach(function (b) {
+      b.addEventListener('click', function () { setSpace(Number(b.getAttribute('data-space'))); });
+      b.addEventListener('contextmenu', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var id = Number(b.getAttribute('data-space'));
+        showCtx(ev.clientX, ev.clientY, [
+          { label: 'Switch to desktop ' + id, run: function () { setSpace(id); } },
+          { label: 'Move active window here', run: function () { var t = winStack[winStack.length - 1]; if (t) moveWinToSpace(t, id); } },
+          { sep: true },
+          { label: 'Remove desktop ' + id, danger: true, disabled: spaces.length < 2, run: function () { removeSpace(id); } }
+        ]);
+      });
+    });
+    var add = spacesEl.querySelector('[data-space-add]');
+    if (add) add.addEventListener('click', function () { addSpace(); });
+  }
+  function applySpace() {
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll('.od-desk-win'), function (w) {
+      w.classList.toggle('od-space-hidden', winSpace(w) !== activeSpace);
+    });
+    renderSpaces();
+    renderTasks();
+    refreshWidgets();
+    updateDockState();
+    saveSpaces();
+  }
+  function setSpace(id) {
+    if (!spaces.some(function (sp) { return sp.id === id; })) return;
+    activeSpace = id;
+    applySpace();
+    var top = null;
+    for (var i = winStack.length - 1; i >= 0; i--) {
+      var w = winStack[i];
+      if (!w.classList.contains('od-space-hidden') && !w.hidden) { top = w; break; }
+    }
+    winStack.forEach(function (w) { w.classList.toggle('on', w === top); });
+    if (top) focusWin(top);
+  }
+  function addSpace() {
+    if (spaces.length >= 6) { toast('Six desktops is the maximum.', 'warn'); return; }
+    var id = 1;
+    spaces.forEach(function (sp) { if (sp.id >= id) id = sp.id + 1; });
+    spaces.push({ id: id });
+    setSpace(id);
+    toast('Desktop ' + id + ' added.', 'success');
+  }
+  function removeSpace(id) {
+    if (spaces.length < 2) return;
+    var idx = -1;
+    spaces.forEach(function (sp, i) { if (sp.id === id) idx = i; });
+    if (idx < 0) return;
+    spaces.splice(idx, 1);
+    var fallback = spaces[0].id;
+    Array.prototype.forEach.call(root.querySelectorAll('.od-desk-win'), function (w) {
+      if (winSpace(w) === id) w._space = fallback;
+    });
+    if (activeSpace === id) activeSpace = fallback;
+    applySpace();
+    toast('Desktop ' + id + ' removed.', 'success');
+  }
+  function moveWinToSpace(w, id) {
+    if (!w || !spaces.some(function (sp) { return sp.id === id; })) return;
+    w._space = id;
+    applySpace();
+    toast('Window moved to desktop ' + id + '.', 'success');
+  }
+  /* ---------- Explorer window (v9.676) ---------- */
+  function openExplorer() {
+    ensure();
+    var id = 'od-win-explorer';
+    var win = document.getElementById(id);
+    if (win) {
+      if (win.classList.contains('od-space-hidden')) { activeSpace = winSpace(win); applySpace(); }
+      win.hidden = false;
+      focusWin(win);
+      refreshExplorer();
+      return;
+    }
+    win = document.createElement('div');
+    win.className = 'od-desk-win od-desk-win-explorer';
+    win.id = id;
+    win._space = activeSpace;
+    win.setAttribute('role', 'dialog');
+    win.setAttribute('aria-label', 'Computer');
+    var off = (winSeq++) % 6;
+    win.style.left = Math.round(120 + off * 30) + 'px';
+    win.style.top = Math.round(80 + off * 26) + 'px';
+    win.style.width = '640px';
+    win.style.height = '430px';
+    win.innerHTML =
+      '<div class="od-desk-win-bar">' +
+        '<span class="od-desk-win-ic" style="--c:#38bdf8">' + svg('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>') + '</span>' +
+        '<span class="od-desk-win-title">Computer</span>' +
+        '<span class="od-desk-win-btns">' +
+          '<button type="button" data-win-min aria-label="Minimize">–</button>' +
+          '<button type="button" data-win-max aria-label="Maximize">□</button>' +
+          '<button type="button" data-win-close aria-label="Close">✕</button>' +
+        '</span>' +
+      '</div>' +
+      '<div class="od-desk-win-body od-explorer-body">' +
+        '<div class="od-explorer-bar">' +
+          '<span class="od-explorer-addr">' + svg(FOLDER_PATH) + ' Desktop</span>' +
+          '<input type="search" id="od-explorer-search" placeholder="Search the desktop" aria-label="Search the desktop">' +
+          '<select id="od-explorer-sort" aria-label="Sort by"><option value="name">Name</option><option value="type">Type</option></select>' +
+        '</div>' +
+        '<div class="od-explorer-list" id="od-explorer-list"></div>' +
+        '<div class="od-explorer-recent" id="od-explorer-recent"></div>' +
+      '</div>';
+    root.appendChild(win);
+    win.querySelector('[data-win-close]').addEventListener('click', function () { closeWin(win); });
+    win.querySelector('[data-win-min]').addEventListener('click', function () { minimizeWin(win); });
+    win.querySelector('[data-win-max]').addEventListener('click', function () { toggleMax(win); });
+    win.addEventListener('pointerdown', function () { focusWin(win); });
+    makeDrag(win, win.querySelector('.od-desk-win-bar'));
+    makeResizable(win);
+    win.querySelector('#od-explorer-search').addEventListener('input', refreshExplorer);
+    win.querySelector('#od-explorer-sort').addEventListener('change', refreshExplorer);
+    focusWin(win);
+    refreshExplorer();
+  }
+  function refreshExplorer() {
+    var win = document.getElementById('od-win-explorer');
+    if (!win) return;
+    var list = win.querySelector('#od-explorer-list');
+    if (!list) return;
+    var q = ((win.querySelector('#od-explorer-search') || {}).value || '').trim().toLowerCase();
+    var sort = ((win.querySelector('#od-explorer-sort') || {}).value) || 'name';
+    var items = [];
+    folders.filter(function (f) { return !folderParentOf(f.id); }).forEach(function (f) {
+      items.push({ type: 'Category', name: f.name, sub: f.items.length + ' item' + (f.items.length === 1 ? '' : 's'), color: '#fbbf24', glyph: svg(FOLDER_PATH), run: function () { openFolderById(f.id); } });
+    });
+    shortcuts.forEach(function (sc) {
+      var owner = tabItems().filter(function (it) { return it.tab === sc.tab; })[0];
+      items.push({ type: 'Shortcut', name: shortcutName(sc), sub: owner ? owner.label : sc.tab, color: sc.color || '#22d3ee', glyph: svg(blockIcon(sc.label)), run: function () { openShortcut(sc); } });
+    });
+    items.push({ type: 'System', name: 'Recycle Bin', sub: 'restore removed shortcuts', color: '#93c5fd', glyph: svg('<path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'), run: function () { toast(binSummary(), 'success'); } });
+    if (sort === 'type') items.sort(function (a, b) { return a.type.localeCompare(b.type) || a.name.localeCompare(b.name); });
+    else items.sort(function (a, b) { return a.name.localeCompare(b.name, 'en'); });
+    if (q) items = items.filter(function (it) { return (it.name + ' ' + it.sub + ' ' + it.type).toLowerCase().indexOf(q) >= 0; });
+    list.innerHTML = items.length ? items.map(function (it, i) {
+      return '<button type="button" class="od-explorer-item" data-exp="' + i + '" style="--c:' + esc(it.color) + '">' +
+        '<span class="od-explorer-ic">' + it.glyph + '</span>' +
+        '<span class="od-explorer-txt"><strong>' + esc(it.name) + '</strong><small>' + esc(it.type) + (it.sub ? ' \u00b7 ' + esc(it.sub) : '') + '</small></span></button>';
+    }).join('') : '<p class="od-desk-win-empty">Nothing on the desktop matches.</p>';
+    list.querySelectorAll('[data-exp]').forEach(function (b) {
+      b.addEventListener('click', function () { var it = items[Number(b.getAttribute('data-exp'))]; if (it && it.run) it.run(); });
+    });
+    var recent = win.querySelector('#od-explorer-recent');
+    if (recent) {
+      var apps = tabItems().filter(function (it) { return recentApps.indexOf(it.tab) >= 0; });
+      apps.sort(function (a, b) { return recentApps.indexOf(a.tab) - recentApps.indexOf(b.tab); });
+      recent.innerHTML = apps.length ? '<div class="od-desk-start-h">Recent apps</div><div class="od-explorer-recent-row">' + apps.map(function (it) {
+        return '<button type="button" class="od-explorer-recent-btn" data-exp-tab="' + esc(it.tab) + '">' +
+          '<span class="od-desk-start-ic" style="--c:' + esc(it.icon.c) + '">' + svg(it.icon.p) + '</span>' + esc(it.label) + '</button>';
+      }).join('') + '</div>' : '';
+      recent.querySelectorAll('[data-exp-tab]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var it = tabItems().filter(function (x) { return x.tab === b.getAttribute('data-exp-tab'); })[0];
+          if (it) openWindow(it);
+        });
+      });
+    }
+  }
+  /* ---------- dock hover preview (v9.677) ---------- */
+  function positionPeek() {
+    if (!peekEl || peekEl.hidden || !peekIcon) return;
+    placePopover(peekEl, dockAnchor(peekIcon), popoverPref(), 'start');
+  }
+  function hidePeek() {
+    clearTimeout(peekTimer);
+    clearTimeout(peekHideTimer);
+    peekIcon = null;
+    if (peekEl) { peekEl.hidden = true; peekEl.innerHTML = ''; }
+    document.body.classList.remove('od-peek-open');
+  }
+  function schedulePeekHide() {
+    clearTimeout(peekTimer);
+    clearTimeout(peekHideTimer);
+    peekHideTimer = setTimeout(hidePeek, 240);
+  }
+  function showPeek(icon) {
+    if (!peekEl || !icon || !icon.isConnected || dockEl.classList.contains('dragging')) return;
+    var tab = icon.getAttribute('data-tab');
+    var item = tabItems().filter(function (it) { return it.tab === tab; })[0];
+    if (!item) return;
+    peekIcon = icon;
+    var win = document.getElementById('od-win-' + tab);
+    var blocks = blocksOf(document.getElementById(tab));
+    var openBlocks = [];
+    if (root) Array.prototype.forEach.call(root.querySelectorAll('.od-desk-win-block'), function (w) {
+      var m = movedCards.filter(function (x) { return x.win === w; })[0];
+      if (m && m.tab === tab) openBlocks.push({ win: w, label: m.label });
+    });
+    var tiles = openBlocks.map(function (o) {
+      return '<button type="button" class="od-desk-peek-tile" data-peek-win="' + esc(o.win.id) + '" style="--c:' + esc(blockColor(tab, 0)) + '">' +
+        '<span class="od-desk-peek-ic">' + svg(blockIcon(o.label)) + '</span><span>' + esc(o.label) + '</span></button>';
+    }).join('') + blocks.slice(0, 8).map(function (b, i) {
+      return '<button type="button" class="od-desk-peek-tile" data-peek-block="' + i + '" style="--c:' + esc(blockColor(tab, i)) + '">' +
+        '<span class="od-desk-peek-ic">' + svg(blockIcon(b.label)) + '</span><span>' + esc(b.label) + '</span></button>';
+    }).join('');
+    var running = !!win || openBlocks.length > 0;
+    peekEl.innerHTML =
+      '<div class="od-desk-peek-head">' +
+        '<span class="od-desk-peek-appic" style="--c:' + esc(item.icon.c) + '">' + svg(item.icon.p) + '</span>' +
+        '<strong>' + esc(item.label) + '</strong>' +
+        '<span class="od-desk-peek-state">' + (win ? (win.hidden ? 'Minimized' : 'Open') : running ? 'Running' : 'Not running') + '</span>' +
+      '</div>' +
+      '<div class="od-desk-peek-body">' + (tiles || '<p class="od-desk-peek-empty">No blocks in this app.</p>') + '</div>' +
+      '<div class="od-desk-peek-foot">' + (running ? 'Click an entry to jump to it' : 'Click the icon to open the app') + '</div>';
+    peekEl.hidden = false;
+    document.body.classList.add('od-peek-open');
+    positionPeek();
+    peekEl.querySelectorAll('[data-peek-block]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var idx = Number(b.getAttribute('data-peek-block'));
+        var blk = blocksOf(document.getElementById(tab))[idx];
+        hidePeek();
+        if (blk) openBlock(blk.el, tab, blk.label, blockColor(tab, idx));
+      });
+    });
+    peekEl.querySelectorAll('[data-peek-win]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var w = document.getElementById(b.getAttribute('data-peek-win'));
+        hidePeek();
+        if (w) { w.hidden = false; focusWin(w); }
+      });
+    });
+  }
+  function schedulePeek(icon) {
+    clearTimeout(peekTimer);
+    clearTimeout(peekHideTimer);
+    peekTimer = setTimeout(function () { showPeek(icon); }, 420);
+  }
+  function bindPeek() {
+    if (!dockIcons) return;
+    dockIcons.addEventListener('mouseover', function (e) {
+      var b = e.target.closest ? e.target.closest('.od-desk-icon[data-tab]') : null;
+      if (!b || b === peekIcon) return;
+      schedulePeek(b);
+    });
+    dockIcons.addEventListener('mouseout', function (e) {
+      var b = e.target.closest ? e.target.closest('.od-desk-icon[data-tab]') : null;
+      if (!b) return;
+      var to = e.relatedTarget;
+      if (to && (b.contains(to) || (peekEl && peekEl.contains(to)))) return;
+      schedulePeekHide();
+    });
+    if (peekEl) {
+      peekEl.addEventListener('mouseenter', function () { clearTimeout(peekTimer); clearTimeout(peekHideTimer); });
+      peekEl.addEventListener('mouseleave', schedulePeekHide);
+    }
   }
   function hideCtx() {
     if (!ctxEl) return;
@@ -1612,6 +1897,7 @@
     win = document.createElement('div');
     win.className = 'od-desk-win od-desk-win-folder';
     win.id = 'od-win-folder-' + f.id;
+    win._space = activeSpace;
     win.setAttribute('role', 'dialog');
     win.setAttribute('aria-label', f.name);
     winSeq++;
@@ -1731,6 +2017,7 @@
     toggleCalendar(false);
     toggleVolume(false);
     toggleNet(false);
+    hidePeek();
     toast('Dock moved to the ' + side + '.', 'success');
   }
   function orderedItems() {
@@ -1912,6 +2199,7 @@
   function bindDockDrag() {
     dockIcons.addEventListener('pointermove', magnifyAt);
     dockIcons.addEventListener('pointerleave', magnifyReset);
+    bindPeek();
     dockEl.addEventListener('contextmenu', function (e) {
       var icon = e.target.closest ? e.target.closest('.od-desk-icon') : null;
       e.preventDefault();
@@ -2200,7 +2488,7 @@
       if (!item) return;
       var w = document.getElementById('od-win-' + item.tab);
       /* a focused app button minimizes, like the taskbar */
-      if (w && !w.hidden && winStack.length && winStack[winStack.length - 1] === w) { minimizeWin(w); return; }
+      if (w && !w.hidden && !w.classList.contains('od-space-hidden') && winStack.length && winStack[winStack.length - 1] === w) { minimizeWin(w); return; }
       openWindow(item);
     });
     var xBtn = b.querySelector('.od-desk-icon-x');
@@ -2221,6 +2509,7 @@
     b.addEventListener('pointerdown', function (ev) {
       if (ev.button !== 0) return;
       if (ev.target && ev.target.closest('.od-desk-icon-x')) return;
+      hidePeek();
       var sx = ev.clientX, sy = ev.clientY, moved = false, vertical = dockVertical();
       try { b.setPointerCapture(ev.pointerId); } catch (err) {}
       function move(e2) {
@@ -2270,9 +2559,10 @@
     var focused = winStack.length ? winStack[winStack.length - 1] : null;
     dockIcons.querySelectorAll('[data-tab]').forEach(function (b) {
       var w = document.getElementById('od-win-' + b.getAttribute('data-tab'));
-      b.classList.toggle('open', !!w);
-      b.classList.toggle('min', !!w && w.hidden);
-      b.classList.toggle('on', !!w && w === focused);
+      var here = !!w && !w.classList.contains('od-space-hidden');
+      b.classList.toggle('open', here);
+      b.classList.toggle('min', here && w.hidden);
+      b.classList.toggle('on', here && w === focused);
     });
     renderTasks();
     refreshWidgets();
@@ -2369,7 +2659,7 @@
     var ic = win.querySelector('.od-desk-win-ic');
     return ic ? ic.innerHTML : '';
   }
-  function switchTargets() { return winStack.slice().reverse(); }
+  function switchTargets() { return winStack.slice().reverse().filter(function (w) { return !w.classList.contains('od-space-hidden'); }); }
   function renderSwitcher() {
     if (!switcherEl) return;
     var list = switchTargets();
@@ -2480,8 +2770,9 @@
     var ac = cases.filter(function (c) { return c && c.id === active; })[0];
     if (casesEl) casesEl.textContent = String(cases.length);
     if (caseEl) caseEl.textContent = ac ? (ac.navn || 'Active case') : (cases.length ? 'No active case' : 'No cases yet');
-    var wins = root ? root.querySelectorAll('.od-desk-win').length : 0;
-    var min = root ? root.querySelectorAll('.od-desk-win[hidden]').length : 0;
+    var spaceWins = root ? Array.prototype.slice.call(root.querySelectorAll('.od-desk-win')).filter(function (w) { return !w.classList.contains('od-space-hidden'); }) : [];
+    var wins = spaceWins.length;
+    var min = spaceWins.filter(function (w) { return w.hidden; }).length;
     if (winsEl) winsEl.textContent = String(wins);
     if (winSub) winSub.textContent = wins ? (min ? min + ' minimized' : 'All visible') : 'No windows open';
   }
@@ -3008,14 +3299,18 @@
   }
   function minimizeAll() {
     if (!root) return;
-    Array.prototype.slice.call(root.querySelectorAll('.od-desk-win')).forEach(function (w) { w.hidden = true; w.classList.remove('on'); });
+    Array.prototype.slice.call(root.querySelectorAll('.od-desk-win')).forEach(function (w) {
+      if (w.classList.contains('od-space-hidden')) return;
+      w.hidden = true;
+      w.classList.remove('on');
+    });
     renderTasks();
     refreshWidgets();
     scheduleSave();
   }
   function renderTasks() {
     if (!taskStrip || !root) return;
-    var wins = Array.prototype.slice.call(root.querySelectorAll('.od-desk-win'));
+    var wins = Array.prototype.slice.call(root.querySelectorAll('.od-desk-win')).filter(function (w) { return !w.classList.contains('od-space-hidden'); });
     var focused = winStack.length ? winStack[winStack.length - 1] : null;
     /* tab windows already have their own dock button; the strip covers
        minimized windows plus block and folder windows */
@@ -3059,7 +3354,7 @@
   }
   function toggleShowDesktop() {
     if (!root) return;
-    var wins = Array.prototype.slice.call(root.querySelectorAll('.od-desk-win'));
+    var wins = Array.prototype.slice.call(root.querySelectorAll('.od-desk-win')).filter(function (w) { return !w.classList.contains('od-space-hidden'); });
     if (!wins.length) { toast('No windows open.', 'warn'); return; }
     var anyVisible = wins.some(function (w) { return !w.hidden; });
     wins.forEach(function (w) { w.hidden = anyVisible; });
@@ -3081,6 +3376,7 @@
     var id = 'od-win-' + item.tab;
     var win = document.getElementById(id);
     if (win) {
+      if (win.classList.contains('od-space-hidden')) { activeSpace = winSpace(win); applySpace(); }
       if (win.hidden) win.hidden = false;
       focusWin(win);
       return;
@@ -3094,6 +3390,7 @@
     win = document.createElement('div');
     win.className = 'od-desk-win od-desk-win-app';
     win.id = id;
+    win._space = activeSpace;
     win.setAttribute('role', 'dialog');
     win.setAttribute('aria-label', item.label);
     var off = (winSeq++) % 6;
@@ -3149,6 +3446,7 @@
     updateDockState();
   }
   function focusWin(win) {
+    winStack = winStack.filter(function (w) { return w.isConnected; });
     winStack = winStack.filter(function (w) { return w !== win; });
     winStack.push(win);
     /* capped so the Start menu, switcher and dialogs always stay on top;
@@ -3203,6 +3501,7 @@
       var m = movedCards.filter(function (x) { return x.win === win; })[0];
       return m ? { kind: 'block', key: m.tab + '|' + m.label } : null;
     }
+    if (win.id === 'od-win-explorer') return { kind: 'explorer', key: 'computer' };
     var fk = Object.keys(folderWins).filter(function (k) { return folderWins[k] === win; })[0];
     return fk ? { kind: 'folder', key: fk } : null;
   }
@@ -3225,6 +3524,7 @@
         width: Math.round(r.width),
         height: Math.round(r.height),
         hidden: !!w.hidden,
+        space: winSpace(w),
         snap: w.classList.contains('od-snap-left') ? 'left' : w.classList.contains('od-snap-right') ? 'right' : w.classList.contains('od-snap-max') ? 'max' : '',
         z: winStack.indexOf(w)
       };
@@ -3270,8 +3570,12 @@
           if (!folderById(s.key)) return;
           openFolderById(s.key);
           win = folderWins[s.key] || null;
+        } else if (s.kind === 'explorer') {
+          openExplorer();
+          win = document.getElementById('od-win-explorer');
         }
         if (!win) return;
+        win._space = isFinite(Number(s.space)) ? Number(s.space) : 1;
         applyWinGeom(win, s);
         if (s.snap) snapWin(win, s.snap);
         win.hidden = !!s.hidden;
@@ -3279,6 +3583,7 @@
         n++;
       });
     } finally { restoringSession = false; }
+    applySpace();
     if (n) {
       var top = null;
       for (var i = winStack.length - 1; i >= 0; i--) if (!winStack[i].hidden) { top = winStack[i]; break; }
@@ -3403,6 +3708,7 @@
     var win = document.createElement('div');
     win.className = 'od-desk-win od-desk-win-block';
     win.id = 'od-win-block-' + (++taskSeq);
+    win._space = activeSpace;
     win.setAttribute('role', 'dialog');
     win.setAttribute('aria-label', label);
     var off = (winSeq++) % 6;
@@ -3469,6 +3775,7 @@
       '<div class="od-desk-dock side-bottom" id="od-desk-dock" role="toolbar" aria-label="Taskbar">' +
         '<div class="od-desk-dock-icons" id="od-desk-icons"></div>' +
         '<div class="od-desk-tasks" id="od-desk-tasksbar" role="group" aria-label="Open windows" hidden></div>' +
+        '<div class="od-desk-spaces" id="od-desk-spaces" role="group" aria-label="Virtual desktops"></div>' +
         '<button type="button" class="od-desk-showdesk" id="od-desk-showdesk" aria-label="Show desktop" data-tip="Show desktop"></button>' +
       '</div>' +
       '<div class="od-desk-start-menu" id="od-desk-start" role="dialog" aria-label="Start" hidden>' +
@@ -3494,6 +3801,7 @@
           '<div class="od-desk-start-side" id="od-desk-start-side"></div>' +
         '</div>' +
       '</div>' +
+      '<div class="od-desk-peek" id="od-desk-peek" role="dialog" aria-label="Window preview" hidden></div>' +
       '<div class="od-desk-lock" id="od-desk-lock" hidden>' +
         '<div class="od-desk-lock-inner">' +
           '<div class="od-desk-lock-time" data-lock-time>--:--</div>' +
@@ -3526,6 +3834,8 @@
     notifBtn = $('od-desk-notif-btn');
     notifPanel = $('od-desk-notif');
     notifBadge = $('od-desk-notif-badge');
+    spacesEl = $('od-desk-spaces');
+    peekEl = $('od-desk-peek');
     startEl = $('od-desk-start');
     startBtn = $('od-desk-start-btn');
     startSearch = $('od-desk-start-search');
@@ -3573,6 +3883,8 @@
     applyLook();
     loadPin();
     loadThemes();
+    loadSpaces();
+    renderSpaces();
     bindDockDrag();
     if (widgetsEl) widgetsEl.hidden = dockState.widgets === false;
     applyWidgets();
@@ -3658,6 +3970,7 @@
       if (startEl && !startEl.hidden && !startEl.contains(e.target) && !(startBtn && startBtn.contains(e.target))) toggleStart(false);
       if (calEl && !calEl.hidden && !calEl.contains(e.target) && !(clockEl && clockEl.contains(e.target))) toggleCalendar(false);
       if (volPop && !volPop.hidden && !volPop.contains(e.target) && !(volBtn && volBtn.contains(e.target))) toggleVolume(false);
+      if (peekEl && !peekEl.hidden && !peekEl.contains(e.target) && !(e.target.closest && e.target.closest('.od-desk-icon'))) hidePeek();
       if (netPop && !netPop.hidden && !netPop.contains(e.target) && !(netBtn && netBtn.contains(e.target))) toggleNet(false);
     }, true);
     window.addEventListener('resize', function () {
@@ -3665,6 +3978,7 @@
       positionCalendar();
       positionVolume();
       positionNet();
+      positionPeek();
     });
     wallEl.addEventListener('pointerdown', startMarquee);
     wallEl.addEventListener('contextmenu', function (e) {
@@ -3749,6 +4063,13 @@
       if (e.altKey && (e.code === 'Space' || e.key === ' ')) {
         e.preventDefault();
         if (topWin) winSystemMenu(topWin);
+        return;
+      }
+      if (e.ctrlKey && e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        var spIdx = spaces.map(function (sp) { return sp.id; }).indexOf(activeSpace);
+        var spNext = (spIdx + (e.key === 'ArrowRight' ? 1 : -1) + spaces.length) % spaces.length;
+        setSpace(spaces[spNext].id);
         return;
       }
       if (e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -3856,6 +4177,7 @@
     updateVolume();
     refreshWidgets();
     restoreSession();
+    applySpace();
   }
   function close() {
     if (!root) return;

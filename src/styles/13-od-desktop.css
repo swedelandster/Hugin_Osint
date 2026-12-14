@@ -2522,3 +2522,204 @@ button.od-desk-crumb:hover { background: rgba(120, 190, 255, .18); border-color:
   cursor: pointer;
 }
 .od-desk-crumb-back:hover { background: rgba(90, 150, 220, .6); }
+
+/* v9.676: virtual desktops pager in the dock */
+.od-desk-spaces { flex: none; display: flex; align-items: center; gap: 3px; padding: 0 4px; }
+.od-desk-space {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 3px;
+  border: 1px solid rgba(160, 215, 255, .35);
+  background: rgba(20, 60, 110, .35);
+  color: rgba(220, 240, 255, .8);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+.od-desk-space:hover { background: rgba(90, 150, 220, .5); }
+.od-desk-space.on {
+  background: rgba(140, 205, 255, .45);
+  border-color: rgba(200, 235, 255, .85);
+  color: #fff;
+  font-weight: 700;
+}
+.od-desk-space-add { color: #bfe6ff; border-style: dashed; }
+.od-desk-dock.vertical .od-desk-spaces { flex-direction: column; }
+.od-desk-win.od-space-hidden { display: none !important; }
+
+/* v9.676: Explorer window */
+#od-desktop .od-explorer-body { display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+#od-desktop .od-explorer-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#od-desktop .od-explorer-addr {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(160, 215, 255, .3);
+  background: rgba(8, 24, 46, .6);
+  font-size: 11.5px;
+}
+#od-desktop .od-explorer-addr svg { width: 14px; height: 14px; }
+#od-desktop .od-explorer-bar input[type="search"] {
+  flex: 1;
+  min-width: 120px;
+  padding: 5px 9px;
+  border-radius: 4px;
+  border: 1px solid rgba(160, 215, 255, .3);
+  background: rgba(8, 24, 46, .6);
+  color: #eaf4ff;
+  font: inherit;
+  font-size: 11.5px;
+}
+#od-desktop .od-explorer-bar select {
+  padding: 5px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(160, 215, 255, .3);
+  background: rgba(8, 24, 46, .6);
+  color: #eaf4ff;
+  font: inherit;
+  font-size: 11.5px;
+}
+#od-desktop .od-explorer-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 6px;
+  align-content: start;
+}
+#od-desktop .od-explorer-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(160, 215, 255, .2);
+  background: rgba(10, 30, 58, .4);
+  color: #eaf4ff;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+#od-desktop .od-explorer-item:hover { background: rgba(120, 190, 255, .16); border-color: rgba(160, 215, 255, .45); }
+#od-desktop .od-explorer-ic {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 58%, #fff), color-mix(in srgb, var(--c) 78%, #000));
+  border: 1px solid rgba(255, 255, 255, .45);
+}
+#od-desktop .od-explorer-ic svg { width: 17px; height: 17px; color: #fff; }
+#od-desktop .od-explorer-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+#od-desktop .od-explorer-txt strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#od-desktop .od-explorer-txt small { opacity: .65; font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#od-desktop .od-explorer-recent { flex: none; border-top: 1px solid rgba(160, 215, 255, .18); padding-top: 6px; }
+#od-desktop .od-explorer-recent-row { display: flex; flex-wrap: wrap; gap: 5px; }
+#od-desktop .od-explorer-recent-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 3px;
+  border-radius: 4px;
+  border: 1px solid rgba(160, 215, 255, .25);
+  background: rgba(10, 30, 58, .5);
+  color: #eaf4ff;
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+#od-desktop .od-explorer-recent-btn:hover { background: rgba(120, 190, 255, .18); }
+#od-desktop .od-explorer-recent-btn .od-desk-start-ic { width: 20px; height: 20px; }
+
+/* v9.677: hover preview above the dock icons */
+.od-desk-peek {
+  position: absolute;
+  z-index: 128;
+  width: 300px;
+  max-width: calc(100vw - 20px);
+  padding: 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(170, 222, 255, .65);
+  background: linear-gradient(180deg, rgba(14, 40, 74, .985), rgba(5, 17, 34, .985));
+  box-shadow: 0 22px 60px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .1);
+  color: #eaf4ff;
+}
+.od-desk-peek[hidden] { display: none !important; }
+.od-desk-peek-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 2px 8px;
+  border-bottom: 1px solid rgba(160, 215, 255, .25);
+  font-size: 12px;
+}
+.od-desk-peek-appic {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #fff), color-mix(in srgb, var(--c) 72%, #000));
+  border: 1px solid rgba(255, 255, 255, .45);
+}
+.od-desk-peek-appic svg { width: 13px; height: 13px; color: #fff; }
+.od-desk-peek-head strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od-desk-peek-state {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, .4);
+  background: rgba(56, 189, 248, .16);
+  color: #bae6fd;
+  font-size: 9.5px;
+}
+.od-desk-peek-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  max-height: 210px;
+  overflow: auto;
+  padding: 7px 1px;
+}
+.od-desk-peek-tile {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(160, 215, 255, .18);
+  background: rgba(10, 30, 58, .45);
+  color: #eaf4ff;
+  font: inherit;
+  font-size: 10.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.od-desk-peek-tile:hover { background: rgba(120, 190, 255, .18); border-color: rgba(160, 215, 255, .5); }
+.od-desk-peek-tile > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od-desk-peek-ic {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #fff), color-mix(in srgb, var(--c) 72%, #000));
+  border: 1px solid rgba(255, 255, 255, .4);
+}
+.od-desk-peek-ic svg { width: 13px; height: 13px; color: #fff; }
+.od-desk-peek-foot { padding: 5px 2px 1px; border-top: 1px solid rgba(160, 215, 255, .2); font-size: 9.5px; opacity: .6; }
+.od-desk-peek-empty { grid-column: 1 / -1; margin: 6px; font-size: 11px; opacity: .7; }
+/* the dock tooltip would collide with the preview */
+body.od-peek-open #od-tip-portal { display: none !important; }

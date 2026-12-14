@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.675)
+HUGIN:OSINT - Complete feature list (v9.676)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -190,9 +190,18 @@ HUGIN:OSINT - Complete feature list (v9.675)
   you want in Desktop widgets... (the choice is remembered)
 - Window layouts: Cascade windows or Tile windows from the desktop menu arranges
   every open window in one click
-- Hugin OS version: the shell has its own version number (v0.14), shown in the Start
+- Virtual desktops: the dock has a desktop pager (add up to six desktops); every
+  window belongs to a desktop, Ctrl+Alt+Left/Right switches, and right-clicking a
+  pager button moves the active window there or removes the desktop
+- Explorer: "Computer (Explorer)" in the Start search opens a window with the
+  desktop's categories, shortcuts and Recycle Bin, with live search, sorting and
+  a Recent apps row
+- Dock hover preview: hovering a dock icon shows a small Win7-style preview with the
+  app name and state (open/minimized), its open function windows and the app's blocks;
+  click an entry to jump straight to it
+- Hugin OS version: the shell has its own version number (v0.15), shown in the Start
   menu, on the lock screen and in About Hugin OS, where the OS version and the app
-  version are listed separately (the update panel and the boot loader show them as e.g. 9.675 / OS 0.14)
+  version are listed separately (the update panel and the boot loader show them as e.g. 9.676 / OS 0.15)
 - Hugin OSINT wallpaper: the desktop background is the Hugin OSINT key art (raven,
   globe, network and wordmark), embedded in the file so there are no external assets;
   the artwork fits any screen (the whole image is visible by default)
