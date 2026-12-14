@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.672)
+HUGIN:OSINT - Complete feature list (v9.673)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -187,17 +187,27 @@ HUGIN:OSINT - Complete feature list (v9.672)
   you want in Desktop widgets... (the choice is remembered)
 - Window layouts: Cascade windows or Tile windows from the desktop menu arranges
   every open window in one click
-- Hugin OS version: the shell has its own version number (v0.11), shown in the Start
+- Hugin OS version: the shell has its own version number (v0.12), shown in the Start
   menu, on the lock screen and in About Hugin OS, where the OS version and the app
-  version are listed separately (the update panel and the boot loader show them as e.g. 9.672 / OS 0.11)
+  version are listed separately (the update panel and the boot loader show them as e.g. 9.673 / OS 0.12)
 - Hugin OSINT wallpaper: the desktop background is the Hugin OSINT key art (raven,
   globe, network and wordmark), embedded in the file so there are no external assets;
   the artwork fits any screen (the whole image is visible by default)
 - Wallpaper settings: right-click the desktop and choose Personalize wallpaper to
-  pick how the background adapts - fit (default, the whole artwork stays visible),
-  fill (crop), stretch, center or tile - set its transparency (50% by default) or hide
-  it entirely; the choice applies live, is remembered locally and always follows the
-  window size
+  choose your own image (any JPEG/PNG, scaled to 1600 px and stored locally) or keep
+  the Hugin artwork, pick how the background adapts - fit (default, the whole artwork
+  stays visible), fill (crop), stretch, center or tile - set its transparency (50% by
+  default) or hide it entirely; the choice applies live, is remembered locally and
+  always follows the window size
+- Accent colour & comfort: Personalize sets the shell accent colour (picker or six
+  swatches), high contrast and reduced motion; all of it is stored locally
+- Themes: Midnight, Aurora, Frost and Ember are built in, and the current look
+  (wallpaper, accent, comfort, dock size) can be saved as your own named theme,
+  applied with one click and deleted again
+- Window extras: the Alt+Space system menu can keep a window always on top or set its
+  opacity (100/80/60%)
+- Lock PIN: optionally protect the lock screen with a 4-8 digit PIN (SHA-256 hashed
+  and stored locally); without a PIN a click or Enter unlocks as before
 - Window management: Alt+F4 closes the active window, Alt+Space opens its system menu,
   and Windows-key combos work where the browser allows them (Win opens Start, Win+D
   shows the desktop, Win+M minimizes all, Win+arrows snap, maximize or minimize); the

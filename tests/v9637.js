@@ -535,6 +535,36 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await sleep(160);
 
+    /* v9.673: optional lock PIN */
+    await openStart();
+    const pinLink = startSide('pin');
+    out.pinLink = !!pinLink;
+    if (pinLink) pinLink.click();
+    await sleep(280);
+    const pinPrompt = document.querySelector('#od-desk-dialog .od-desk-dialog-input');
+    out.pinPrompt = !!pinPrompt;
+    if (pinPrompt) {
+      pinPrompt.value = '1234';
+      document.querySelector('#od-desk-dialog [data-dlg-ok]').click();
+    }
+    await sleep(550);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'l', metaKey: true, bubbles: true }));
+    await sleep(260);
+    const pinInput = document.getElementById('od-desk-lock-pin');
+    out.pinAsk = !document.getElementById('od-desk-lock').hidden && !!pinInput && !pinInput.closest('[data-lock-pin]').hidden;
+    if (pinInput) {
+      pinInput.value = '9999';
+      pinInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    }
+    await sleep(320);
+    out.pinWrong = !document.getElementById('od-desk-lock').hidden;
+    if (pinInput) {
+      pinInput.value = '1234';
+      pinInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    }
+    await sleep(450);
+    out.pinRight = document.getElementById('od-desk-lock').hidden;
+
     /* focused window: active chrome, Win+Left, Alt+Space menu, Alt+F4 */
     const polWin = document.querySelector('#od-desktop .od-desk-win.on');
     out.polWin = !!polWin;
@@ -554,6 +584,30 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'F4', altKey: true, bubbles: true }));
       await sleep(240);
       out.altF4 = !polWin.isConnected;
+    }
+
+    /* v9.673: always on top and per-window opacity from the system menu */
+    const topWin2 = document.querySelector('#od-desktop .od-desk-win.on');
+    out.ontopBase = !!topWin2;
+    if (topWin2) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', altKey: true, bubbles: true }));
+      await sleep(200);
+      const sysCtx = document.getElementById('od-desk-ctx');
+      const onTopItem = [...sysCtx.querySelectorAll('button')].find((b) => /Always on top/.test(b.textContent));
+      out.ontopMenu = !!onTopItem;
+      if (onTopItem) onTopItem.click();
+      await sleep(200);
+      out.ontopApplied = topWin2.classList.contains('ontop');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', altKey: true, bubbles: true }));
+      await sleep(200);
+      const op80 = [...document.getElementById('od-desk-ctx').querySelectorAll('button')].find((b) => /Opacity 80/.test(b.textContent));
+      if (op80) op80.click();
+      await sleep(200);
+      out.opacityApplied = topWin2.style.opacity === '0.8';
+      topWin2.style.opacity = '';
+      topWin2.classList.remove('ontop');
+      topWin2._ontop = false;
+      topWin2._opacity = 100;
     }
 
     /* a focused dock app button minimizes, then restores */
@@ -689,12 +743,72 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     const transSave = document.querySelector('#od-desk-dialog #od-wall-trans');
     if (transSave) { transSave.value = '70'; transSave.dispatchEvent(new Event('input', { bubbles: true })); }
     await sleep(120);
+    /* v9.673: a picked image becomes the wallpaper */
+    const cv2 = document.createElement('canvas');
+    cv2.width = 8; cv2.height = 8;
+    const g2 = cv2.getContext('2d');
+    g2.fillStyle = '#ff0000';
+    g2.fillRect(0, 0, 8, 8);
+    const blob2 = await new Promise((res) => cv2.toBlob(res, 'image/png'));
+    const fileObj = new File([blob2], 'wall.png', { type: 'image/png' });
+    const dtFile = new DataTransfer();
+    dtFile.items.add(fileObj);
+    const fileInput = document.querySelector('#od-desk-dialog #od-wall-file');
+    if (fileInput) { fileInput.files = dtFile.files; fileInput.dispatchEvent(new Event('change', { bubbles: true })); }
+    await sleep(800);
+    out.wallUploadPreview = /Custom image/.test((document.querySelector('#od-desk-dialog #od-wall-name') || {}).textContent || '');
     const wallOk = document.querySelector('#od-desk-dialog [data-dlg-ok]');
     if (wallOk) wallOk.click();
     await sleep(180);
     const wallStored = JSON.parse(localStorage.getItem('hugin_desk_wallpaper_v1') || '{}');
     out.wallSaved = wallStored.fit === 'tile' && wallStored.transparency === 70 &&
+      /^data:image\/jpeg/.test(String(wallStored.image || '')) &&
       wallDlg.hidden && deskRoot.getAttribute('data-wallpaper-fit') === 'tile';
+
+    /* v9.673: accent colour + comfort modes */
+    wall.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 320, clientY: 420 }));
+    await sleep(180);
+    const persBtn = [...document.getElementById('od-desk-ctx').querySelectorAll('button')].find((b) => /^Personalize\.\.\.$/.test(b.textContent));
+    out.personalizeMenu = !!persBtn;
+    if (persBtn) persBtn.click();
+    await sleep(240);
+    const pDlg = document.getElementById('od-desk-dialog');
+    const accentInput = pDlg.querySelector('#od-accent');
+    out.personalizeDialog = !!accentInput && !pDlg.hidden;
+    const auroraChip = [...pDlg.querySelectorAll('[data-theme]')].find((b) => b.getAttribute('data-theme') === 'Aurora');
+    out.themeChips = !!auroraChip;
+    if (auroraChip) auroraChip.click();
+    await sleep(240);
+    out.themeApplied = deskRoot.style.getPropertyValue('--od-accent') === '#a78bfa' &&
+      document.getElementById('od-desk-dock').style.getPropertyValue('--od-dock-icon') === '58px';
+    if (accentInput) { accentInput.value = '#4ade80'; accentInput.dispatchEvent(new Event('input', { bubbles: true })); }
+    await sleep(150);
+    out.accentLive = deskRoot.style.getPropertyValue('--od-accent') === '#4ade80';
+    const contrastChk = pDlg.querySelector('#od-contrast');
+    if (contrastChk) { contrastChk.checked = true; contrastChk.dispatchEvent(new Event('change', { bubbles: true })); }
+    await sleep(130);
+    out.contrastLive = deskRoot.classList.contains('od-contrast');
+    const motionChk = pDlg.querySelector('#od-motion-off');
+    if (motionChk) { motionChk.checked = true; motionChk.dispatchEvent(new Event('change', { bubbles: true })); }
+    await sleep(130);
+    out.motionLive = deskRoot.classList.contains('od-motion-off');
+    const themeName = pDlg.querySelector('#od-theme-name');
+    if (themeName) themeName.value = 'My theme';
+    const themeSave = pDlg.querySelector('[data-theme-save]');
+    if (themeSave) themeSave.click();
+    await sleep(240);
+    out.themeSaved = (localStorage.getItem('hugin_desk_themes_v1') || '').indexOf('My theme') >= 0;
+    const themeDel = pDlg.querySelector('[data-theme-del]');
+    if (themeDel) themeDel.click();
+    await sleep(240);
+    out.themeDeleted = (localStorage.getItem('hugin_desk_themes_v1') || '').indexOf('My theme') < 0;
+    const persCancel = pDlg.querySelector('[data-dlg-cancel]');
+    if (persCancel) persCancel.click();
+    await sleep(200);
+    out.personalizeCancel = deskRoot.style.getPropertyValue('--od-accent') === '#38bdf8' &&
+      !deskRoot.classList.contains('od-contrast') && !deskRoot.classList.contains('od-motion-off') &&
+      document.getElementById('od-desk-dock').style.getPropertyValue('--od-dock-icon') === '66px' &&
+      deskRoot.getAttribute('data-wallpaper-fit') === 'tile';
 
     /* v9.669: the Recycle Bin drags like any other icon and remembers its place */
     const binDrag = document.getElementById('od-desk-bin');
@@ -751,14 +865,15 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     r.taskbar && r.taskbarMin && r.taskbarRestore &&
     r.noClockCalendar &&
     r.startKeys && r.startKeysClosed &&
-    r.osVersion && r.aboutLink && r.about && r.lockLink && r.locked && r.unlocked && r.startReload && r.winLock &&
+    r.osVersion && r.aboutLink && r.about && r.lockLink && r.locked && r.unlocked && r.startReload && r.winLock && r.ontopBase && r.ontopMenu && r.ontopApplied && r.opacityApplied && r.pinLink && r.pinPrompt && r.pinAsk && r.pinWrong && r.pinRight &&
     r.polWin && r.activeChrome && r.winSnap && r.snapNoResize && r.sysMenu && r.altF4 &&
     r.dockMinToggle && r.dockRestoreToggle && r.sessionExit && r.sessionRestore &&
     r.twoShortcuts && r.shortcutRenameInput && r.shortcutAlias && r.shortcutPropsMenu && r.shortcutProps &&
     r.marquee && r.selectAllDesk && r.gridMenu && r.gridAligned && r.deskKeyNav &&
     r.binDraggable && r.widgetPickerMenu && r.widgetPicker && r.widgetHiddenLive && r.widgetCancel && r.tileMenu && r.tiled &&
     r.wallDefault && r.wallMenu && r.wallDialog && r.wallLive && r.wallTransDefault && r.wallTransLive &&
-    r.wallHideLive && r.wallCancel && r.wallSaved &&
+    r.wallHideLive && r.wallCancel && r.wallUploadPreview && r.wallSaved &&
+    r.personalizeMenu && r.personalizeDialog && r.themeChips && r.themeApplied && r.accentLive && r.contrastLive && r.motionLive && r.themeSaved && r.themeDeleted && r.personalizeCancel &&
     r.skinLight && r.skinSegoe && r.skinButton && r.skinScheme && r.skinSummary && !errs.length;
   if (!ok) { console.error('fail  desktop mode: ' + JSON.stringify({ r, errs })); process.exit(1); }
   console.log('ok    desktop shell: dock, Start menu, taskbar and windows');

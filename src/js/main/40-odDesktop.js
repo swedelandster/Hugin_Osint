@@ -21,6 +21,12 @@
   var binPos = null;
   var RECENT_KEY = 'hugin_desk_recent_v1';
   var recentApps = [];
+  var LOOK_KEY = 'hugin_desk_look_v1';
+  var lookState = { accent: '#38bdf8', contrast: false, motion: false };
+  var PIN_KEY = 'hugin_desk_pin_v1';
+  var pinState = null;
+  var THEMES_KEY = 'hugin_desk_themes_v1';
+  var customThemes = [];
   var sessionTimer = null, restoringSession = false, metaCombo = false;
   var volState = { level: 60, muted: false };
   var volBtn, volPop, volRange, volVal, netBtn, lockEl, lockTime, lockDate, lockOn = false;
@@ -790,24 +796,28 @@
   function loadWallpaper() {
     /* v2: the whole artwork fits the screen by default, so the wordmark is
        never cropped. Older stored settings are migrated (fit reset). */
-    var d = { fit: 'contain', hidden: false, transparency: 50 };
+    var d = { fit: 'contain', hidden: false, transparency: 50, image: '' };
     try {
       var o = JSON.parse(localStorage.getItem(WALLPAPER_KEY) || 'null');
       if (o && typeof o === 'object') {
         if (Number(o.v) >= 2 && WALL_FITS.some(function (f) { return f[0] === o.fit; })) d.fit = o.fit;
         d.hidden = !!o.hidden;
         if (isFinite(Number(o.transparency))) d.transparency = Math.min(100, Math.max(0, Math.round(Number(o.transparency))));
+        if (typeof o.image === 'string' && /^data:image\//.test(o.image)) d.image = o.image;
       }
     } catch (e) {}
     wallState = d;
   }
   function saveWallpaper() {
-    try { localStorage.setItem(WALLPAPER_KEY, JSON.stringify({ v: 2, fit: wallState.fit, hidden: wallState.hidden, transparency: wallState.transparency })); } catch (e) {}
+    try { localStorage.setItem(WALLPAPER_KEY, JSON.stringify({ v: 2, fit: wallState.fit, hidden: wallState.hidden, transparency: wallState.transparency, image: wallState.image || '' })); } catch (e) {}
   }
   function applyWallpaper() {
     if (!root) return;
     root.setAttribute('data-wallpaper-fit', wallState.fit);
     root.classList.toggle('od-wall-hidden', !!wallState.hidden);
+    /* a user-picked image overrides the embedded artwork */
+    if (wallState.image) root.style.setProperty('--od-wallpaper', 'url("' + wallState.image + '")');
+    else root.style.removeProperty('--od-wallpaper');
     /* transparency is the opacity of a dark layer over the artwork, which
        looks exactly like a 50%-transparent image on the solid base colour */
     root.style.setProperty('--od-wall-dim', String(wallState.transparency / 100));
@@ -818,10 +828,42 @@
     if (isFinite(Number(transparency))) wallState.transparency = Math.min(100, Math.max(0, Math.round(Number(transparency))));
     applyWallpaper();
   }
+  function readWallpaperFile(file, ov) {
+    if (!file || !/^image\//.test(file.type || '')) { toast('Choose an image file.', 'warn'); return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var maxW = 1600, scale = Math.min(1, maxW / img.width);
+        var w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        var g = cv.getContext('2d');
+        g.fillStyle = '#02101f';
+        g.fillRect(0, 0, w, h);
+        g.drawImage(img, 0, 0, w, h);
+        var url = '';
+        try { url = cv.toDataURL('image/jpeg', .82); } catch (e) { url = String(fr.result || ''); }
+        if (!url) { toast('Could not read that image.', 'warn'); return; }
+        if (url.length > 1800000) { toast('That image is too large - choose a smaller one.', 'warn'); return; }
+        wallState.image = url;
+        applyWallpaper();
+        if (ov) {
+          var name = ov.querySelector('#od-wall-name');
+          if (name) name.textContent = 'Custom image (' + w + 'x' + h + ')';
+        }
+        toast('Wallpaper updated.', 'success');
+      };
+      img.onerror = function () { toast('Could not read that image.', 'warn'); };
+      img.src = String(fr.result || '');
+    };
+    fr.onerror = function () { toast('Could not read that file.', 'warn'); };
+    fr.readAsDataURL(file);
+  }
   function showWallpaperDialog() {
     var ov = ensureDialog();
     if (!ov) return;
-    var prev = { fit: wallState.fit, hidden: wallState.hidden, transparency: wallState.transparency };
+    var prev = { fit: wallState.fit, hidden: wallState.hidden, transparency: wallState.transparency, image: wallState.image || '' };
     ov.innerHTML =
       '<div class="od-desk-dialog-box od-desk-wall-dlg" role="dialog" aria-modal="true" aria-label="Wallpaper">' +
         '<div class="od-desk-dialog-bar">' +
@@ -830,7 +872,16 @@
           '<button type="button" class="od-desk-dialog-x" data-dlg-x aria-label="Close">✕</button>' +
         '</div>' +
         '<div class="od-desk-dialog-body">' +
-          '<p class="od-desk-wall-h">How should the Hugin OSINT wallpaper adapt to the screen?</p>' +
+          '<div class="od-desk-wall-img">' +
+            '<span class="od-desk-wall-thumb" aria-hidden="true"></span>' +
+            '<span class="od-desk-wall-imgtxt"><strong id="od-wall-name">' + (wallState.image ? 'Custom image' : 'Hugin artwork') + '</strong><small>Any image, scaled to 1600 px</small></span>' +
+            '<span class="od-desk-wall-imgbtns">' +
+              '<button type="button" data-wall-pick>Choose image...</button>' +
+              '<button type="button" data-wall-default>Default</button>' +
+            '</span>' +
+            '<input type="file" id="od-wall-file" accept="image/*" hidden>' +
+          '</div>' +
+          '<p class="od-desk-wall-h">How should the wallpaper adapt to the screen?</p>' +
           WALL_FITS.map(function (f) {
             return '<label class="od-desk-wall-opt"><input type="radio" name="od-wall-fit" value="' + f[0] + '"' + (wallState.fit === f[0] ? ' checked' : '') + '><span>' + esc(f[1]) + '</span></label>';
           }).join('') +
@@ -868,13 +919,34 @@
     });
     var hide = ov.querySelector('#od-wall-hidden');
     if (hide) hide.addEventListener('change', function () { setWallpaper(null, hide.checked); });
+    var pickBtn = ov.querySelector('[data-wall-pick]');
+    var fileIn = ov.querySelector('#od-wall-file');
+    if (pickBtn && fileIn) pickBtn.addEventListener('click', function () { fileIn.click(); });
+    if (fileIn) fileIn.addEventListener('change', function () {
+      if (fileIn.files && fileIn.files[0]) readWallpaperFile(fileIn.files[0], ov);
+    });
+    var defBtn = ov.querySelector('[data-wall-default]');
+    if (defBtn) defBtn.addEventListener('click', function () {
+      wallState.image = '';
+      applyWallpaper();
+      var name = ov.querySelector('#od-wall-name');
+      if (name) name.textContent = 'Hugin artwork';
+    });
     ov.querySelector('[data-wall-reset]').addEventListener('click', function () {
       setWallpaper('contain', false, 50);
+      wallState.image = '';
+      applyWallpaper();
       syncInputs();
+      var name = ov.querySelector('#od-wall-name');
+      if (name) name.textContent = 'Hugin artwork';
     });
     function done(save) {
       if (save) saveWallpaper();
-      else setWallpaper(prev.fit, prev.hidden, prev.transparency);
+      else {
+        setWallpaper(prev.fit, prev.hidden, prev.transparency);
+        wallState.image = prev.image;
+        applyWallpaper();
+      }
       ov.hidden = true;
       ov.innerHTML = '';
     }
@@ -1054,8 +1126,208 @@
       { id: 'tile', label: 'Tile windows', run: function () { arrangeWins('side'); } },
       { id: 'widgets', label: 'Desktop widgets', run: function () { showWidgetsDialog(); } },
       { id: 'wallpaper', label: 'Personalize wallpaper', run: function () { showWallpaperDialog(); } },
+      { id: 'personalize', label: 'Personalize accent and comfort', run: function () { showPersonalizeDialog(); } },
       { id: 'dock', label: 'Dock appearance', run: function () { showDockAppearanceDialog(); } }
     ];
+  }
+  /* ---------- accent colour and comfort settings (v9.673) ---------- */
+  function loadLook() {
+    lookState = { accent: '#38bdf8', contrast: false, motion: false };
+    try {
+      var o = JSON.parse(localStorage.getItem(LOOK_KEY) || 'null');
+      if (o && typeof o === 'object') {
+        if (/^#[0-9a-f]{6}$/i.test(String(o.accent || ''))) lookState.accent = String(o.accent);
+        lookState.contrast = !!o.contrast;
+        lookState.motion = !!o.motion;
+      }
+    } catch (e) {}
+  }
+  function saveLook() {
+    try { localStorage.setItem(LOOK_KEY, JSON.stringify(lookState)); } catch (e) {}
+  }
+  function applyLook() {
+    if (!root) return;
+    root.style.setProperty('--od-accent', lookState.accent);
+    root.classList.toggle('od-contrast', !!lookState.contrast);
+    root.classList.toggle('od-motion-off', !!lookState.motion);
+  }
+  function themeBuiltins() {
+    return [
+      { name: 'Midnight', accent: '#38bdf8', contrast: false, motion: false, wall: { fit: 'contain', hidden: false, transparency: 50, image: '' }, dock: { size: 52, magnify: true } },
+      { name: 'Aurora', accent: '#a78bfa', contrast: false, motion: false, wall: { fit: 'cover', hidden: false, transparency: 35, image: '' }, dock: { size: 58, magnify: true } },
+      { name: 'Frost', accent: '#67e8f9', contrast: false, motion: false, wall: { fit: 'contain', hidden: false, transparency: 20, image: '' }, dock: { size: 48, magnify: false } },
+      { name: 'Ember', accent: '#fb7185', contrast: true, motion: false, wall: { fit: 'cover', hidden: false, transparency: 45, image: '' }, dock: { size: 52, magnify: true } }
+    ];
+  }
+  function loadThemes() {
+    customThemes = [];
+    try {
+      var arr = JSON.parse(localStorage.getItem(THEMES_KEY) || '[]');
+      if (Array.isArray(arr)) {
+        customThemes = arr.filter(function (t) { return t && typeof t.name === 'string'; }).slice(0, 20);
+      }
+    } catch (e) {}
+  }
+  function saveThemes() {
+    try { localStorage.setItem(THEMES_KEY, JSON.stringify(customThemes)); } catch (e) {}
+  }
+  function captureTheme(name) {
+    return {
+      name: String(name || '').slice(0, 24),
+      accent: lookState.accent,
+      contrast: !!lookState.contrast,
+      motion: !!lookState.motion,
+      wall: { fit: wallState.fit, hidden: !!wallState.hidden, transparency: wallState.transparency, image: wallState.image || '' },
+      dock: { size: dockState.size, magnify: !!dockState.magnify }
+    };
+  }
+  function applyTheme(t) {
+    if (!t) return;
+    if (/^#[0-9a-f]{6}$/i.test(String(t.accent || ''))) lookState.accent = t.accent;
+    lookState.contrast = !!t.contrast;
+    lookState.motion = !!t.motion;
+    if (t.wall) {
+      if (WALL_FITS.some(function (f) { return f[0] === t.wall.fit; })) wallState.fit = t.wall.fit;
+      wallState.hidden = !!t.wall.hidden;
+      if (isFinite(Number(t.wall.transparency))) wallState.transparency = Math.min(100, Math.max(0, Math.round(Number(t.wall.transparency))));
+      wallState.image = typeof t.wall.image === 'string' && /^data:image\//.test(t.wall.image) ? t.wall.image : '';
+    }
+    if (t.dock) {
+      if (isFinite(Number(t.dock.size))) dockState.size = Math.min(72, Math.max(40, Math.round(Number(t.dock.size))));
+      dockState.magnify = t.dock.magnify !== false;
+    }
+    applyLook();
+    applyWallpaper();
+    applyDockSide();
+  }
+  function showPersonalizeDialog() {
+    var ov = ensureDialog();
+    if (!ov) return;
+    var prev = {
+      look: JSON.parse(JSON.stringify(lookState)),
+      wall: JSON.parse(JSON.stringify(wallState)),
+      dock: { size: dockState.size, magnify: dockState.magnify }
+    };
+    var themeSel = null;
+    var accents = ['#38bdf8', '#22d3ee', '#a78bfa', '#4ade80', '#fbbf24', '#fb7185'];
+    ov.innerHTML =
+      '<div class="od-desk-dialog-box od-desk-dock-dlg" role="dialog" aria-modal="true" aria-label="Personalize">' +
+        '<div class="od-desk-dialog-bar">' +
+          '<span class="od-desk-win-ic" style="--c:var(--od-accent, #38bdf8)">' + svg('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>') + '</span>' +
+          '<span class="od-desk-dialog-title">Personalize</span>' +
+          '<button type="button" class="od-desk-dialog-x" data-dlg-x aria-label="Close">✕</button>' +
+        '</div>' +
+        '<div class="od-desk-dialog-body">' +
+          '<div class="od-desk-wall-op">' +
+            '<label for="od-accent">Accent colour</label>' +
+            '<input type="color" id="od-accent" value="' + esc(lookState.accent) + '" aria-label="Accent colour">' +
+            '<span class="od-desk-swatches">' + accents.map(function (c) {
+              return '<button type="button" class="od-desk-swatch" data-accent="' + c + '" style="--c:' + c + '" aria-label="Accent ' + c + '"></button>';
+            }).join('') + '</span>' +
+          '</div>' +
+          '<label class="od-desk-wall-opt"><input type="checkbox" id="od-contrast"' + (lookState.contrast ? ' checked' : '') + '><span>High contrast (less transparency, stronger borders)</span></label>' +
+          '<label class="od-desk-wall-opt"><input type="checkbox" id="od-motion-off"' + (lookState.motion ? ' checked' : '') + '><span>Reduce motion (no transitions or animations)</span></label>' +
+          '<div class="od-desk-wall-op"><label>Themes</label><div class="od-desk-theme-chips" id="od-theme-chips"></div></div>' +
+          '<div class="od-desk-wall-op">' +
+            '<input type="text" id="od-theme-name" maxlength="24" placeholder="Theme name" aria-label="Theme name">' +
+            '<button type="button" data-theme-save>Save</button>' +
+            '<button type="button" data-theme-del>Delete</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="od-desk-dialog-btns">' +
+          '<button type="button" class="od-desk-dialog-btn od-desk-wall-reset" data-look-reset>Reset</button>' +
+          '<button type="button" class="od-desk-dialog-btn" data-dlg-cancel>Cancel</button>' +
+          '<button type="button" class="od-desk-dialog-btn primary" data-dlg-ok>OK</button>' +
+        '</div>' +
+      '</div>';
+    ov.hidden = false;
+    function sync() {
+      var a = ov.querySelector('#od-accent');
+      if (a) a.value = lookState.accent;
+      var c = ov.querySelector('#od-contrast');
+      if (c) c.checked = !!lookState.contrast;
+      var m = ov.querySelector('#od-motion-off');
+      if (m) m.checked = !!lookState.motion;
+    }
+    var accent = ov.querySelector('#od-accent');
+    if (accent) accent.addEventListener('input', function () { lookState.accent = accent.value; applyLook(); });
+    ov.querySelectorAll('[data-accent]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        lookState.accent = b.getAttribute('data-accent');
+        applyLook();
+        sync();
+      });
+    });
+    var contrast = ov.querySelector('#od-contrast');
+    if (contrast) contrast.addEventListener('change', function () { lookState.contrast = contrast.checked; applyLook(); });
+    var motion = ov.querySelector('#od-motion-off');
+    if (motion) motion.addEventListener('change', function () { lookState.motion = motion.checked; applyLook(); });
+    ov.querySelector('[data-look-reset]').addEventListener('click', function () {
+      lookState = { accent: '#38bdf8', contrast: false, motion: false };
+      applyLook();
+      sync();
+    });
+    function renderThemes() {
+      var box = ov.querySelector('#od-theme-chips');
+      if (!box) return;
+      box.innerHTML = themeBuiltins().concat(customThemes).map(function (t) {
+        var custom = customThemes.indexOf(t) >= 0;
+        return '<button type="button" class="od-desk-theme-chip' + (themeSel && themeSel.name === t.name ? ' on' : '') +
+          '" data-theme="' + esc(t.name) + '" data-custom="' + (custom ? '1' : '0') + '" style="--c:' + esc(t.accent || '#38bdf8') + '">' + esc(t.name) + '</button>';
+      }).join('');
+      box.querySelectorAll('[data-theme]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var name = b.getAttribute('data-theme');
+          var custom = b.getAttribute('data-custom') === '1';
+          var t = (custom ? customThemes : themeBuiltins()).filter(function (x) { return x.name === name; })[0];
+          if (!t) return;
+          themeSel = { name: name, custom: custom };
+          applyTheme(t);
+          sync();
+          renderThemes();
+          var nm = ov.querySelector('#od-theme-name');
+          if (nm) nm.value = name;
+        });
+      });
+    }
+    renderThemes();
+    var saveTheme = ov.querySelector('[data-theme-save]');
+    if (saveTheme) saveTheme.addEventListener('click', function () {
+      var nm = ov.querySelector('#od-theme-name');
+      var name = nm ? nm.value.replace(/\s+/g, ' ').trim().slice(0, 24) : '';
+      if (!name) { toast('Give the theme a name first.', 'warn'); return; }
+      customThemes = customThemes.filter(function (x) { return x.name !== name; });
+      customThemes.push(captureTheme(name));
+      saveThemes();
+      themeSel = { name: name, custom: true };
+      renderThemes();
+      toast('Theme "' + name + '" saved.', 'success');
+    });
+    var delTheme = ov.querySelector('[data-theme-del]');
+    if (delTheme) delTheme.addEventListener('click', function () {
+      if (!themeSel || !themeSel.custom) { toast('Select one of your saved themes first.', 'warn'); return; }
+      customThemes = customThemes.filter(function (x) { return x.name !== themeSel.name; });
+      saveThemes();
+      themeSel = null;
+      renderThemes();
+    });
+    function done(save) {
+      if (save) { saveLook(); saveWallpaper(); saveDock(); }
+      else {
+        lookState = prev.look;
+        wallState = prev.wall;
+        dockState.size = prev.dock.size;
+        dockState.magnify = prev.dock.magnify;
+        applyLook();
+        applyWallpaper();
+        applyDockSide();
+      }
+      ov.hidden = true;
+      ov.innerHTML = '';
+    }
+    ov.querySelector('[data-dlg-ok]').addEventListener('click', function () { done(true); });
+    ov.querySelector('[data-dlg-cancel]').addEventListener('click', function () { done(false); });
+    ov.querySelector('[data-dlg-x]').addEventListener('click', function () { done(false); });
   }
   function hideCtx() {
     if (!ctxEl) return;
@@ -1097,6 +1369,11 @@
       { label: win.hidden ? 'Restore' : 'Minimize', run: function () { if (win.hidden) { win.hidden = false; focusWin(win); } else minimizeWin(win); } },
       { label: win.classList.contains('od-snapped') ? 'Restore down' : 'Maximize', run: function () { win.hidden = false; toggleMax(win); } },
       { sep: true },
+      { label: (win._ontop ? 'Always on top  \u2713' : 'Always on top'), run: function () { toggleOntop(win); } },
+      { label: 'Opacity 100%' + ((win._opacity || 100) === 100 ? '  \u2713' : ''), run: function () { setWinOpacity(win, 100); } },
+      { label: 'Opacity 80%' + (win._opacity === 80 ? '  \u2713' : ''), run: function () { setWinOpacity(win, 80); } },
+      { label: 'Opacity 60%' + (win._opacity === 60 ? '  \u2713' : ''), run: function () { setWinOpacity(win, 60); } },
+      { sep: true },
       { label: 'Close', danger: true, run: function () { closeWin(win); } }
     ]);
   }
@@ -1110,6 +1387,7 @@
       { label: 'Select all', run: function () { setSel(deskIconEls().map(selOfEl).filter(Boolean)); } },
       { label: 'Refresh desktop', run: function () { renderShortcuts(); renderFolders(); toast('Desktop refreshed.', 'success'); } },
       { label: 'Personalize wallpaper...', run: function () { showWallpaperDialog(); } },
+      { label: 'Personalize...', run: function () { showPersonalizeDialog(); } },
       { sep: true },
       { label: dockState.widgets === false ? 'Show desktop widgets' : 'Hide desktop widgets', run: function () { toggleWidgets(dockState.widgets === false); } },
       { label: 'Desktop widgets...', run: function () { showWidgetsDialog(); } },
@@ -2292,6 +2570,7 @@
       { id: 'dock', label: 'Dock settings', meta: '' },
       { sep: true },
       { id: 'lock', label: 'Lock screen', meta: '' },
+      { id: 'pin', label: pinState ? 'Change lock PIN' : 'Set lock PIN', meta: pinState ? 'On' : '' },
       { id: 'reload', label: 'Reload Hugin', meta: '' },
       { id: 'about', label: 'About Hugin OS', meta: 'v' + OS_VERSION },
       { id: 'exit', label: 'Exit desktop', meta: '\u2715', cls: 'exit' }
@@ -2313,6 +2592,7 @@
           toggleStart(false);
           showDockMenu(Math.round(r.left + 24), Math.round(r.top + 24));
         } else if (id === 'lock') { lockDesktop(); }
+        else if (id === 'pin') { toggleStart(false); setLockPin(); }
         else if (id === 'reload') { location.reload(); }
         else if (id === 'about') {
           toggleStart(false);
@@ -2520,15 +2800,81 @@
     hideCtx();
     lockOn = true;
     lockEl.hidden = false;
+    var pinRow = lockEl.querySelector('[data-lock-pin]');
+    var unlockBtn = lockEl.querySelector('[data-lock-unlock]');
+    var pinInput = lockEl.querySelector('#od-desk-lock-pin');
+    if (pinState) {
+      if (pinRow) pinRow.hidden = false;
+      if (unlockBtn) unlockBtn.hidden = true;
+      if (pinInput) {
+        pinInput.value = '';
+        setTimeout(function () { try { pinInput.focus(); } catch (e) {} }, 30);
+      }
+    } else {
+      if (pinRow) pinRow.hidden = true;
+      if (unlockBtn) unlockBtn.hidden = false;
+      if (unlockBtn) { try { unlockBtn.focus(); } catch (e) {} }
+    }
     updateLock();
-    var b = lockEl.querySelector('[data-lock-unlock]');
-    if (b) { try { b.focus(); } catch (e) {} }
   }
   function unlockDesktop() {
     if (!lockEl) return;
     lockOn = false;
     lockEl.hidden = true;
+    lockEl.classList.remove('pin-bad');
+    var pinInput = lockEl.querySelector('#od-desk-lock-pin');
+    if (pinInput) pinInput.value = '';
     if (startBtn) { try { startBtn.focus(); } catch (e) {} }
+  }
+  function hashPin(pin) {
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.resolve('');
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode('hugin-os:' + pin)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    }).catch(function () { return ''; });
+  }
+  function loadPin() {
+    try { pinState = localStorage.getItem(PIN_KEY) || null; } catch (e) { pinState = null; }
+  }
+  function setLockPin() {
+    if (pinState) {
+      window.odAsk('Remove the lock PIN?', { title: 'Lock PIN', okLabel: 'Remove' }).then(function (yes) {
+        if (!yes) return;
+        pinState = null;
+        try { localStorage.removeItem(PIN_KEY); } catch (e) {}
+        toast('Lock PIN removed.', 'success');
+      });
+      return;
+    }
+    window.odAskPrompt('Choose a lock PIN (4-8 digits):', '', { title: 'Lock PIN', password: true }).then(function (v) {
+      if (v == null) return;
+      v = String(v).trim();
+      if (!/^\d{4,8}$/.test(v)) { window.odSay('The PIN must be 4-8 digits.', { title: 'Lock PIN' }); return; }
+      hashPin(v).then(function (h) {
+        if (!h) { toast('A PIN is not supported in this browser.', 'warn'); return; }
+        pinState = h;
+        try { localStorage.setItem(PIN_KEY, h); } catch (e) {}
+        toast('Lock PIN set - it is asked for the next time you lock.', 'success');
+      });
+    });
+  }
+  function pinError(input) {
+    if (input) { input.value = ''; try { input.focus(); } catch (e) {} }
+    if (!lockEl) return;
+    lockEl.classList.remove('pin-bad');
+    void lockEl.offsetWidth;
+    lockEl.classList.add('pin-bad');
+    setTimeout(function () { lockEl.classList.remove('pin-bad'); }, 450);
+    toast('Wrong PIN.', 'warn');
+  }
+  function tryUnlock() {
+    if (!pinState) { unlockDesktop(); return; }
+    var input = lockEl ? lockEl.querySelector('#od-desk-lock-pin') : null;
+    var v = input ? String(input.value || '').trim() : '';
+    if (!/^\d{4,8}$/.test(v)) { pinError(input); return; }
+    hashPin(v).then(function (h) {
+      if (h && h === pinState) unlockDesktop();
+      else pinError(input);
+    });
   }
 
   function minimizeWin(win) {
@@ -2690,13 +3036,28 @@
   function focusWin(win) {
     winStack = winStack.filter(function (w) { return w !== win; });
     winStack.push(win);
-    /* capped so the Start menu, switcher and dialogs always stay on top */
-    winStack.forEach(function (w, i) { w.style.zIndex = String(5 + Math.min(i, 50)); });
+    /* capped so the Start menu, switcher and dialogs always stay on top;
+       "always on top" windows sort above the rest of the stack */
+    var ordered = winStack.filter(function (w) { return !w._ontop; }).concat(winStack.filter(function (w) { return w._ontop; }));
+    ordered.forEach(function (w, i) { w.style.zIndex = String(5 + Math.min(i, 50)); });
     var top = winStack[winStack.length - 1];
     winStack.forEach(function (w) { w.classList.toggle('on', w === top); });
     updateWinChrome(win);
     updateDockState();
     scheduleSave();
+  }
+  function toggleOntop(win) {
+    if (!win) return;
+    win._ontop = !win._ontop;
+    win.classList.toggle('ontop', !!win._ontop);
+    focusWin(win);
+    toast(win._ontop ? 'Window kept on top.' : 'Window no longer on top.', 'success');
+  }
+  function setWinOpacity(win, pct) {
+    if (!win) return;
+    win._opacity = pct;
+    win.style.opacity = pct < 100 ? String(pct / 100) : '';
+    toast('Window opacity: ' + pct + '%.', 'success');
   }
   function restoreWin(win) {
     for (var i = movedCards.length - 1; i >= 0; i--) {
@@ -3024,6 +3385,10 @@
           '<div class="od-desk-lock-date" data-lock-date></div>' +
           '<div class="od-desk-lock-brand">HUGIN<span>OS</span> <small>OS v' + esc(OS_VERSION) + '</small></div>' +
           '<button type="button" class="od-desk-lock-unlock" data-lock-unlock>Click or press Enter to unlock</button>' +
+          '<div class="od-desk-lock-pin" data-lock-pin hidden>' +
+            '<input type="password" id="od-desk-lock-pin" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" aria-label="Lock PIN">' +
+            '<button type="button" data-lock-ok>Unlock</button>' +
+          '</div>' +
         '</div>' +
       '</div>' +
       '<div class="od-desk-ctx" id="od-desk-ctx" role="menu" hidden></div>';
@@ -3089,6 +3454,10 @@
     loadWallpaper();
     applyWallpaper();
     loadRecent();
+    loadLook();
+    applyLook();
+    loadPin();
+    loadThemes();
     bindDockDrag();
     if (widgetsEl) widgetsEl.hidden = dockState.widgets === false;
     applyWidgets();
@@ -3160,9 +3529,11 @@
       updateVolume();
     });
     if (lockEl) {
-      lockEl.addEventListener('click', unlockDesktop);
-      lockEl.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') { e.preventDefault(); unlockDesktop(); }
+      lockEl.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('[data-lock-ok]')) { tryUnlock(); return; }
+        if (e.target.closest && e.target.closest('#od-desk-lock-pin')) return;
+        if (pinState) return; /* a PIN cannot be bypassed by clicking */
+        unlockDesktop();
       });
     }
     document.addEventListener('pointerdown', function (e) {
@@ -3242,7 +3613,8 @@
     document.addEventListener('keydown', function (e) {
       if (root.hidden) return;
       if (lockOn) {
-        if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') { e.preventDefault(); unlockDesktop(); }
+        if (e.key === 'Enter') { e.preventDefault(); tryUnlock(); }
+        else if (e.key === 'Escape' && !pinState) { e.preventDefault(); unlockDesktop(); }
         return;
       }
       var topWin = winStack.length ? winStack[winStack.length - 1] : null;
