@@ -2646,8 +2646,8 @@
       '<div class="od-desk-wall"><div class="od-desk-brand">HUGIN<span>OS</span></div>' +
         '<div class="od-desk-widgets" id="od-desk-widgets" aria-label="Desktop widgets">' +
           '<div class="od-widget od-widget-clock"><span class="od-widget-k">Time</span><strong data-w-clock>--:--</strong><span class="od-widget-sub" data-w-date></span></div>' +
-          '<div class="od-widget"><span class="od-widget-k">Cases</span><strong data-w-cases>0</strong><span class="od-widget-sub" data-w-case>No cases yet</span></div>' +
-          '<div class="od-widget"><span class="od-widget-k">Windows</span><strong data-w-wins>0</strong><span class="od-widget-sub" data-w-winsub>No windows open</span></div>' +
+          '<div class="od-widget od-widget-cases"><span class="od-widget-k">Cases</span><strong data-w-cases>0</strong><span class="od-widget-sub" data-w-case>No cases yet</span></div>' +
+          '<div class="od-widget od-widget-wins"><span class="od-widget-k">Windows</span><strong data-w-wins>0</strong><span class="od-widget-sub" data-w-winsub>No windows open</span></div>' +
         '</div>' +
         '<div class="od-desk-shortcuts" id="od-desk-shortcuts"></div>' +
         '<div class="od-desk-folders" id="od-desk-folders"></div>' +

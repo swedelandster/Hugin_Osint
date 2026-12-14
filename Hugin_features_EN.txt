@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.667)
+HUGIN:OSINT - Complete feature list (v9.668)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -173,12 +173,14 @@ HUGIN:OSINT - Complete feature list (v9.667)
   tiles, desktop shortcuts, categories, Recycle Bin and the window switcher - has a
   glossy glass finish with layered highlights, depth shadows and a hover glow
   (disabled motion under prefers-reduced-motion)
-- Desktop widgets: translucent cards for live time/date, the number of stored cases
-  with the active case name, and the count of open/minimized windows; right-click the
-  desktop to show or hide them (the choice is remembered)
-- Hugin OS version: the shell has its own version number (v0.6), shown in the Start
+- Desktop widgets: three glassy cards in the top-right corner for live time/date, the
+  number of stored cases with the active case name, and the count of open/minimized
+  windows - each with a colour-coded accent (cyan, amber, green), layered highlights
+  and a hover glow; right-click the desktop to show or hide them (the choice is
+  remembered)
+- Hugin OS version: the shell has its own version number (v0.7), shown in the Start
   menu, on the lock screen and in About Hugin OS, where the OS version and the app
-  version are listed separately (the update panel and the boot loader show them as e.g. 9.667 / OS 0.6)
+  version are listed separately (the update panel and the boot loader show them as e.g. 9.668 / OS 0.7)
 - Hugin OSINT wallpaper: the desktop background is the Hugin OSINT key art (raven,
   globe, network and wordmark), embedded in the file so there are no external assets;
   the artwork fits any screen (the whole image is visible by default)
