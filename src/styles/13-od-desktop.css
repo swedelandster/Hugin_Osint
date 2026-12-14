@@ -2218,3 +2218,61 @@ body.od-desktop-open .od-cs-pop .od-cs-item:hover { background: #eaf5ff !importa
 /* v9.669: the Recycle Bin can be dragged like any other desktop icon */
 .od-desk-bin { cursor: grab; }
 .od-desk-bin.dragging { cursor: grabbing; opacity: .85; }
+
+/* ==========================================================================
+   v9.670 - windows open at 50% glass transparency.
+   Only the window chrome is translucent: icon tiles, text and the Win7
+   module content keep their own opaque surfaces.
+   ========================================================================== */
+.od-desk-win {
+  background: linear-gradient(180deg, rgba(16, 42, 78, .5), rgba(6, 20, 42, .46));
+}
+.od-desk-win-bar {
+  background: linear-gradient(180deg, rgba(130, 190, 245, .46), rgba(30, 70, 130, .56));
+}
+.od-desk-win:not(.on) .od-desk-win-bar {
+  background: linear-gradient(180deg, rgba(120, 160, 200, .28), rgba(25, 50, 85, .48));
+}
+.od-desk-win-body {
+  background: rgba(4, 14, 30, .5);
+}
+
+/* v9.670: add apps to the dock and remove them again with the little x */
+.od-desk-icon-x {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  z-index: 3;
+  width: 17px;
+  height: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 220, 220, .85);
+  background: linear-gradient(180deg, #f87171, #b91c1c);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0;
+  transform: scale(.7);
+  pointer-events: none;
+  transition: opacity .15s ease, transform .15s ease;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+.od-desk-icon:hover .od-desk-icon-x,
+.od-desk-icon:focus-within .od-desk-icon-x {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+.od-desk-icon-x:hover,
+.od-desk-icon-x:focus-visible {
+  outline: 0;
+  background: linear-gradient(180deg, #fca5a5, #dc2626);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .6), 0 0 10px rgba(248, 113, 113, .7);
+}
+@media (hover: none) {
+  .od-desk-icon-x { opacity: 1; transform: scale(1); pointer-events: auto; }
+}

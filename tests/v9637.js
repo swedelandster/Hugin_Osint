@@ -47,6 +47,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     const win = document.querySelector('#od-desktop .od-desk-win');
     out.winOpen = !!win;
     out.winTitle = win ? (win.querySelector('.od-desk-win-title') || {}).textContent : '';
+    out.winGlass50 = win ? /0\.5\b/.test(getComputedStyle(win).backgroundImage) : false;
     out.modCount = win ? win.querySelectorAll('.od-desk-mod').length : 0;
     out.modColors = win ? new Set([...win.querySelectorAll('.od-desk-mod')].map((m) => m.style.getPropertyValue('--c').trim())).size : 0;
     const grip = win ? win.querySelector('[data-win-grip]') : null;
@@ -231,14 +232,29 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       (JSON.parse(localStorage.getItem(dockKey) || '{}').hidden || []).indexOf(removedTab) >= 0;
     const addBtn = dockBar.querySelector('.od-desk-add');
     if (addBtn) { addBtn.click(); await sleep(200); }
-    out.dockAddMenu = !!dctx && !dctx.hidden && /Show /.test(dctx.textContent);
+    out.dockAddMenu = !!dctx && !dctx.hidden && /Add .* to the dock/.test(dctx.textContent);
     if (dctx && !dctx.hidden) {
-      const show = [...dctx.querySelectorAll('button')].find((b) => /^Show /.test(b.textContent));
+      const show = [...dctx.querySelectorAll('button')].find((b) => /^Add .* to the dock/.test(b.textContent));
       if (show) show.click();
     }
     await sleep(260);
     out.dockRestored = dockBar.querySelectorAll('.od-desk-icon[data-tab]').length === out.dockCount &&
-      !dockBar.querySelector('.od-desk-add');
+      !!dockBar.querySelector('.od-desk-add');
+
+    /* v9.671: the little x removes an app from the dock; + adds it back */
+    const dockIconsBefore = dockBar.querySelectorAll('.od-desk-icon[data-tab]').length;
+    const firstX = dockBar.querySelector('.od-desk-icon[data-tab] .od-desk-icon-x');
+    out.dockHasX = !!firstX;
+    if (firstX) firstX.click();
+    await sleep(280);
+    out.dockXRemoves = dockBar.querySelectorAll('.od-desk-icon[data-tab]').length === dockIconsBefore - 1 &&
+      !!dockBar.querySelector('.od-desk-add');
+    const addBtn2 = dockBar.querySelector('.od-desk-add');
+    if (addBtn2) { addBtn2.click(); await sleep(220); }
+    const addFirst = [...document.querySelectorAll('#od-desk-ctx button')].find((b) => /^Add .* to the dock/.test(b.textContent));
+    if (addFirst) addFirst.click();
+    await sleep(280);
+    out.dockXRestored = dockBar.querySelectorAll('.od-desk-icon[data-tab]').length === dockIconsBefore;
 
     const a1 = dockBar.querySelectorAll('.od-desk-icon[data-tab]')[0];
     const a2 = dockBar.querySelectorAll('.od-desk-icon[data-tab]')[1];
@@ -642,7 +658,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     return out;
   });
   await browser.close();
-  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && r.dockClean && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockRestored && r.dockReordered && r.snapShown && r.dockTop && r.dockLeft && r.geoWindow && r.stillOpen &&
+  const ok = !r.missing && r.open && r.icons >= 10 && r.deskTip && r.pressed === 'true' && r.dockClean && r.dockAtBottom && r.allSymbols && r.allTips && r.found && r.winOpen && r.winGlass50 && r.modCount >= 3 && r.modColors >= 5 && r.grip && r.resized && r.foundPdf && r.blockWinOpen && r.removedFromTab && r.restored && r.bin && r.shortcutAdded && r.shortcutStored && r.shortcutOpened && r.shortcutRemovedTab && r.binOver && r.binShortcutGone && r.binClosedWindow && r.binRestored && r.windowToBinOpen && r.windowToBinRestored && r.ctxMenu && r.folderRename && r.folderCreated && r.folderGotShortcut && r.folderWindow && r.folderItemOpens && r.folderBinned && r.dockMenu && r.dockRemoved && r.dockAddMenu && r.dockRestored && r.dockHasX && r.dockXRemoves && r.dockXRestored && r.dockReordered && r.snapShown && r.dockTop && r.dockLeft && r.geoWindow && r.stillOpen &&
     r.dlgAlert && r.dlgAlertClosed && r.dlgConfirm && r.dlgConfirmOk && r.dlgPrompt && r.dlgPromptValue &&
     r.dlgModule && r.dlgCaseCreated && r.dlgClosedAfter &&
     r.widgetsShown && r.widgetClock && r.widgetWins && r.widgetCases &&

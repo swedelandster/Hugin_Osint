@@ -1209,7 +1209,6 @@
   }
   function removeFromDock(tab) {
     if (dockState.hidden.indexOf(tab) < 0) dockState.hidden.push(tab);
-    if (visibleItems().length === 0) dockState.hidden = [];
     saveDock();
     renderItems();
     toast('Removed from the dock. Use + to add it back.', 'success');
@@ -1238,7 +1237,7 @@
   function showAddMenu(x, y) {
     var hid = hiddenItems();
     var acts = hid.map(function (it) {
-      return { label: 'Show ' + it.label, run: function () { addToDock(it.tab); } };
+      return { label: 'Add ' + it.label + ' to the dock', run: function () { addToDock(it.tab); } };
     });
     if (!acts.length) acts.push({ label: 'All apps are already in the dock', disabled: true });
     if (dockState.order.length || dockState.hidden.length) {
@@ -1269,7 +1268,7 @@
     if (hid.length) {
       acts.push({ sep: true });
       hid.forEach(function (it) {
-        acts.push({ label: 'Show ' + it.label, run: function () { addToDock(it.tab); } });
+        acts.push({ label: 'Add ' + it.label + ' to the dock', run: function () { addToDock(it.tab); } });
       });
     }
     acts.push({ sep: true });
@@ -1570,12 +1569,12 @@
   function renderItems() {
     var items = visibleItems();
     var activeLi = document.querySelector('.main-tabs > li.active');
-    var hidden = hiddenItems();
     dockIcons.innerHTML = items.map(function (it, i) {
       return '<button type="button" class="od-desk-icon has-tip' + (it.li === activeLi ? ' active' : '') + '" data-desk-open="' + i + '" data-tab="' + esc(it.tab) + '" data-label="' + esc(it.label) + '" data-tip="' + esc(it.tip) + '" aria-label="Open ' + esc(it.label) + '" style="--c:' + esc(it.icon.c) + '">' +
-        '<span class="od-desk-glyph">' + svg(it.icon.p) + '</span></button>';
+        '<span class="od-desk-glyph">' + svg(it.icon.p) + '</span>' +
+        '<span class="od-desk-icon-x" role="button" tabindex="0" aria-label="Remove ' + esc(it.label) + ' from the dock">\u00d7</span></button>';
     }).join('') +
-      (hidden.length ? '<button type="button" class="od-desk-icon od-desk-add has-tip" data-tip="Add an app to the dock" aria-label="Add an app to the dock">' + svg('<path d="M12 5v14M5 12h14"/>') + '</button>' : '');
+      '<button type="button" class="od-desk-icon od-desk-add has-tip" data-tip="Add an app to the dock" aria-label="Add an app to the dock">' + svg('<path d="M12 5v14M5 12h14"/>') + '</button>';
     dockIcons.querySelectorAll('[data-desk-open]').forEach(function (b) { bindDockIcon(b, items); });
     var add = dockIcons.querySelector('.od-desk-add');
     if (add) add.addEventListener('click', function (e) { showAddMenu(e.clientX + 8, e.clientY - 8); });
@@ -1593,8 +1592,24 @@
       if (w && !w.hidden && winStack.length && winStack[winStack.length - 1] === w) { minimizeWin(w); return; }
       openWindow(item);
     });
+    var xBtn = b.querySelector('.od-desk-icon-x');
+    if (xBtn) {
+      xBtn.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+      xBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        removeFromDock(b.getAttribute('data-tab'));
+      });
+      xBtn.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          removeFromDock(b.getAttribute('data-tab'));
+        }
+      });
+    }
     b.addEventListener('pointerdown', function (ev) {
       if (ev.button !== 0) return;
+      if (ev.target && ev.target.closest('.od-desk-icon-x')) return;
       var sx = ev.clientX, sy = ev.clientY, moved = false, vertical = dockVertical();
       try { b.setPointerCapture(ev.pointerId); } catch (err) {}
       function move(e2) {
