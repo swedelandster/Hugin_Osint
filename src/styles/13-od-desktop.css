@@ -2058,3 +2058,101 @@ body.od-desktop-open .od-cs-pop .od-cs-item:hover { background: #eaf5ff !importa
   opacity: .85;
 }
 .od-desk-net-meta strong { font-weight: 600; }
+
+/* ==========================================================================
+   v9.667 - glossier OS icons: glass highlights, depth and a hover glow
+   ========================================================================== */
+.od-desk-glyph,
+.od-desk-win-ic,
+.od-desk-mod-ic,
+.od-desk-shortcut-ic,
+.od-desk-bin-ic,
+.od-desk-folder-ic,
+.od-desk-switcher-ic,
+.od-desk-task-ic,
+.od-desk-start-ic {
+  position: relative;
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, .42) 0%, rgba(255, 255, 255, .12) 32%, rgba(255, 255, 255, 0) 34%),
+    radial-gradient(120% 90% at 50% -20%, rgba(255, 255, 255, .35), transparent 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c, #38bdf8) 58%, #fff), color-mix(in srgb, var(--c, #38bdf8) 78%, #000));
+  border: 1px solid rgba(255, 255, 255, .55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .75),
+    inset 0 -8px 12px rgba(0, 0, 0, .28),
+    0 4px 10px rgba(0, 0, 0, .45),
+    0 0 0 1px rgba(0, 0, 0, .14);
+  backdrop-filter: blur(6px) saturate(1.35);
+  -webkit-backdrop-filter: blur(6px) saturate(1.35);
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+.od-desk-bin-ic { --c: #93c5fd; }
+.od-desk-folder-ic { --c: #fbbf24; }
+
+/* a soft sheen that catches the light at the top edge */
+.od-desk-glyph::after,
+.od-desk-win-ic::after,
+.od-desk-mod-ic::after,
+.od-desk-shortcut-ic::after,
+.od-desk-bin-ic::after,
+.od-desk-folder-ic::after,
+.od-desk-switcher-ic::after,
+.od-desk-task-ic::after,
+.od-desk-start-ic::after {
+  content: "";
+  position: absolute;
+  inset: 1px 1px 45% 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0));
+}
+
+/* stronger symbol contrast on the glass */
+.od-desk-glyph svg,
+.od-desk-win-ic svg,
+.od-desk-mod-ic svg,
+.od-desk-shortcut-ic svg,
+.od-desk-switcher-ic svg,
+.od-desk-task-ic svg,
+.od-desk-start-ic svg {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)) drop-shadow(0 0 5px rgba(255, 255, 255, .22));
+}
+
+/* hover: lift, glow and brighter glass */
+.od-desk-icon:hover .od-desk-glyph,
+.od-desk-icon:focus-visible .od-desk-glyph,
+.od-desk-mod:hover .od-desk-mod-ic,
+.od-desk-mod:focus-visible .od-desk-mod-ic,
+.od-desk-shortcut:hover .od-desk-shortcut-ic,
+.od-desk-shortcut:focus-visible .od-desk-shortcut-ic,
+.od-desk-folder:hover .od-desk-folder-ic,
+.od-desk-folder:focus-visible .od-desk-folder-ic,
+.od-desk-start-app:hover .od-desk-start-ic,
+.od-desk-start-app:focus-visible .od-desk-start-ic,
+.od-desk-task:hover .od-desk-task-ic,
+.od-desk-switcher-item:hover .od-desk-switcher-ic,
+.od-desk-bin:hover .od-desk-bin-ic {
+  transform: translateY(-2px) scale(1.06);
+  filter: brightness(1.08) saturate(1.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .9),
+    inset 0 -8px 12px rgba(0, 0, 0, .22),
+    0 10px 22px rgba(0, 0, 0, .55),
+    0 0 20px color-mix(in srgb, var(--c, #38bdf8) 55%, transparent);
+}
+
+/* the add-app tile gets the same glass treatment */
+.od-desk-add {
+  background: linear-gradient(155deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .02) 45%), rgba(10, 30, 56, .35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 3px 8px rgba(0, 0, 0, .35);
+}
+.od-desk-add:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 6px 16px rgba(0, 0, 0, .5), 0 0 16px rgba(56, 189, 248, .35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .od-desk-glyph, .od-desk-win-ic, .od-desk-mod-ic, .od-desk-shortcut-ic, .od-desk-bin-ic,
+  .od-desk-folder-ic, .od-desk-switcher-ic, .od-desk-task-ic, .od-desk-start-ic { transition: none; }
+}
