@@ -29,7 +29,7 @@ Single-file OSINT app. `Hugin.html` runs offline in a browser: no CDN, all libra
 - **Monitoring** — save dork searches with an engine and interval; each check compares a SHA-256 hash and flags “Changed!” (browser notification optional).
 - **Offline & i18n** — one portable HTML file with Chart.js, Cytoscape, fcose and Leaflet bundled (no CDN), English only (v9.629; other languages and the flag picker removed) and a single dark theme.
 
-The in-app **Documentation** tab contains a complete feature overview plus a per-module reference in English.
+The in-app **Documentation** tab contains a complete feature overview plus a per-module reference in English, including a dedicated Collaboration & local helper section; the full feature list is also distributed as `Hugin_features_EN.txt` and `Hugin_features_EN.pdf`.
 
 ## Run
 
