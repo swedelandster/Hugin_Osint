@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.683)
+HUGIN:OSINT - Complete feature list (v9.684)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -261,7 +261,7 @@ HUGIN:OSINT - Complete feature list (v9.683)
 - Control API on port 8667: /status, /start and /stop; manual /stop is respected by the watchdog (it does not auto-restart until /start) and /start brings the worker back
 
 21. Collaboration (multi-user, roles, live sync)
-- Top-bar team icon opens the Collaboration panel (Esc or Close closes it; role state is stored on the button and shown in the panel)
+- Top-bar team icon (directly before the Hugin OS / desktop-mode button, with the same standard tooltip style as the other top-bar buttons) opens the Collaboration panel (Esc or Close closes it; role state is stored on the button and shown in the panel)
 - Team roster stored locally (hugin_collab_team_v1) with Owner/Editor/Viewer roles, display names, colours and online indicators; active user per browser tab via sessionStorage so separate tabs can run as different users for live collaboration
 - Role permissions: Owners manage team members and roles (at least one owner is always kept) and edit cases; Editors edit cases and assign owners; Viewers are read-only - case mutations are blocked with a clear notice and the top-bar badge shows RO; team management is blocked for non-owners
 - Active case owner assignment from the Collaboration panel; case changes broadcast through BroadcastChannel and storage events so other tabs reload cases, team and activity live

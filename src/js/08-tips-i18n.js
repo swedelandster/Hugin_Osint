@@ -181,6 +181,7 @@
                 "top-memo": "Open the notepad (Ctrl+Alt+N) – notes and checklist are saved locally.",
                 "top-about": "About Hugin – documentation, changelog and updates.",
                 "top-desk": "Hugin OS style",
+                "top-collab": "Collaboration – team roles, live sync and workspace sharing.",
                 "top-pal": "Search all functions (Ctrl+K) – jump to any tab, tool or command.",
                 "top-foldall": "Opens or closes all categories – your values and input are preserved.",
                 "tab-bc-net": "Network and domain tools: DNS, WHOIS/RDAP, subdomains, ports and connections.",
@@ -409,6 +410,7 @@
                 ['#od-memo-btn', 'top-memo'],
                 ['#od-lock-btn', 'top-lock'],
                 ['#od-pal-open-btn', 'top-pal'],
+                ['#od-collab-btn', 'top-collab'],
                 ['#od-desktop-toggle', 'top-desk'],
                 ['#om-open-btn', 'top-about'],
                 /* #od-foldall-btn har sin egen åbn/luk-tekst og styres af odFoldAllSync() */

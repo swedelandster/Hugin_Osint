@@ -23,8 +23,11 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       /* Topbar icon + panel. */
       const btn = document.getElementById('od-collab-btn');
       const icon = btn ? btn.querySelector('svg') : null;
-      step('topbar icon', !!btn && !!icon && !btn.hasAttribute('title') && btn.getAttribute('aria-label').indexOf('Collaboration') >= 0,
-        JSON.stringify({ btn: !!btn, icon: !!icon, title: btn && btn.getAttribute('title'), aria: btn && btn.getAttribute('aria-label') }));
+      const nextBtn = btn ? btn.nextElementSibling : null;
+      const tip = btn ? String(btn.getAttribute('data-tip') || '') : '';
+      step('topbar icon', !!btn && !!icon && !btn.hasAttribute('title') && btn.getAttribute('aria-label').indexOf('Collaboration') >= 0 &&
+        nextBtn && nextBtn.id === 'od-desktop-toggle' && btn.classList.contains('has-tip') && /Collaboration/.test(tip) && /team roles/.test(tip),
+        JSON.stringify({ btn: !!btn, icon: !!icon, title: btn && btn.getAttribute('title'), aria: btn && btn.getAttribute('aria-label'), next: nextBtn && nextBtn.id, hasTip: btn && btn.classList.contains('has-tip'), tip }));
       if (btn) btn.click();
       await sleep(100);
       const ov = document.getElementById('od-collab-overlay');
