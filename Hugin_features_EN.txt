@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.686)
+HUGIN:OSINT - Complete feature list (v9.687)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -271,3 +271,6 @@ HUGIN:OSINT - Complete feature list (v9.686)
 - Activity log stored locally (hugin_collab_events_v1) with timestamps, member names and actions (roles, joins, edits, imports, syncs)
 - Optional workspace endpoint (hugin_collab_sync_v1): GET returns {cases, team, tombstones}, POST saves the merged workspace {app, version, workspaceId, revision, sentAt, sentBy, cases, team, tombstones}; optional Bearer API key; merge keeps the newer updatedAt per case and tracks deletions with tombstones; auto-sync every 30 s option and manual Sync now
 - Workspace export/import as .hugin-collab.json (team, cases, events, tombstones) with newer-wins merge and conflict reporting
+- Comments & @mentions: write comments on the active case or on a specific finding, mention teammates with @Name (names with spaces supported), mentions are highlighted and comments mentioning the active user are marked; per-member read state (hugin_collab_reads_v1) drives an unread badge on the top-bar collaboration icon (priority over the online count, Viewers still show RO); Viewers can read but not write comments, restricted non-members do not see comments
+- Per-case access roles: each case can store collab {restricted, members} with No access/Viewer/Editor/Owner per team member; workspace Viewers stay read-only, workspace Owners keep admin access, workspace Editors can edit unrestricted cases or their listed case role when restricted (none = blocked from edits and comments); only a workspace owner or case owner can toggle Restrict this case or change member case roles; case mutations are guarded with a clear notice; Export case with team downloads hugin-case-<id>.hugin-collab.json containing only that case plus the team
+- Live presence & editing status: online members are listed with the tab and case they are viewing and whether they are editing; presence is shared over BroadcastChannel and hugin_collab_presence_v1 storage fallback; an edit marks the active member as editing the case for 7 seconds and other tabs show an "Editing now: <name>" soft-lock warning in the Active case section
