@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.687)
+HUGIN:OSINT - Complete feature list (v9.688)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -42,6 +42,7 @@ HUGIN:OSINT - Complete feature list (v9.687)
 - Token budget, daily token cap, usage/cost meter, prompt library
 - Scheduled tasks with browser notifications and webhook POST
 - Chat export (.md / .json), automatic retries on 429/timeout
+- Tool approval buttons: Approve and Approve all are both green success buttons; Reject stays neutral; desktop confirm/OK dialogs use a green primary button (danger confirmations remain red)
 
 5. Case Management & Custody Chain
 - Findings, notes, sources, snapshots, SHA-256 custody chain and timeline
@@ -127,6 +128,7 @@ HUGIN:OSINT - Complete feature list (v9.687)
 - desktop/helper-server.js is packaged with the Electron app and covered by tests/desktop-helper.js
 
 18. Desktop Mode (optional, Windows 7 style)
+- Approval buttons in Win7-style confirm/OK dialogs are green; destructive danger dialogs keep their red button
 - Top-bar button opens a Win7-inspired desktop with a bottom dock holding every tab
 - Dock icons open Win7-style windows listing the tab's blocks as icons; each block
   gets its own content-specific symbol (camera, fingerprint, flask, database, etc.)
@@ -264,6 +266,7 @@ HUGIN:OSINT - Complete feature list (v9.687)
 
 21. Collaboration (multi-user, roles, live sync)
 - Top-bar team icon (directly before the Hugin OS / desktop-mode button, with the same standard tooltip style as the other top-bar buttons) opens the Collaboration panel (Esc or Close closes it; role state is stored on the button and shown in the panel)
+- Collaboration panel is organized in five tabs: Overview (workspace summary stats: team members, online now, active case, unread comments, sync state - plus identity, profile photo and live presence), Team (roster and add-member form), Case (active case, assignment, per-case access roles and case export), Comments (comment composer and mention/unread list) and Sync & log (workspace endpoint, export/import and activity). The tab bar is sticky, supports arrow-key navigation, remembers the last tab, and automatically opens Comments when unread comments are pending
 - Team roster stored locally (hugin_collab_team_v1) with Owner/Editor/Viewer roles, display names, colours and online indicators; active user per browser tab via sessionStorage so separate tabs can run as different users for live collaboration
 - Profile photos: the active user can upload a photo in the Collaboration panel (max 8 MB; cropped and resized locally to a 128x128 JPEG avatar under 60 KB) or remove it again; avatars are stored on the team member (team.avatar), shown in the identity card, team roster and activity log, and sync live across tabs, workspace endpoint sync and .hugin-collab.json export/import
 - Role permissions: Owners manage team members and roles (at least one owner is always kept) and edit cases; Editors edit cases and assign owners; Viewers are read-only - case mutations are blocked with a clear notice and the top-bar badge shows RO; team management is blocked for non-owners

@@ -2780,3 +2780,8 @@ body.od-peek-open #od-tip-portal { display: none !important; }
 }
 .od-desk-space-btns button:hover:not(:disabled) { background: rgba(90, 150, 220, .6); }
 .od-desk-space-btns button:disabled { opacity: .45; cursor: default; }
+/* Approval/confirm buttons in desktop dialogs are green (danger stays red). */
+.od-desk-dialog-btn.primary{border-color:rgba(134,239,172,.9)!important;background:linear-gradient(180deg,#34d399,#16a34a)!important;color:#041a10!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)!important}
+.od-desk-dialog-btn.primary:hover,.od-desk-dialog-btn.primary:focus-visible{border-color:#86efac!important;background:linear-gradient(180deg,#4ade80,#15803d)!important;color:#041a10!important}
+.od-desk-dialog-btn.primary.danger{border-color:rgba(252,165,165,.85)!important;background:linear-gradient(180deg,#dc4b4b,#8f1f1f)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)!important}
+.od-desk-dialog-btn.primary.danger:hover,.od-desk-dialog-btn.primary.danger:focus-visible{border-color:#fca5a5!important;background:linear-gradient(180deg,#ef6161,#a52a2a)!important;color:#fff!important}

@@ -259,7 +259,7 @@
                     function mk(label, cls, val, all) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm ' + (cls || ''); b.textContent = label; b.onclick = function () { done(val, all); }; return b; }
                     row.appendChild(mk(tr.approve, 'btn-success', true, false));
                     row.appendChild(mk(tr.reject, 'btn-secondary', false, false));
-                    row.appendChild(mk(tr.approveAll, 'btn-secondary', true, true));
+                    row.appendChild(mk(tr.approveAll, 'btn-success', true, true));
                     card.appendChild(row);
                     chat.appendChild(card); scroll();
                     pendingApproval = function () { done(false, false); };

@@ -20,6 +20,7 @@
   var presence = {};
   var reads = {};
   var myEditing = { caseId: '', until: 0 };
+  var collabTab = 'overview';
   var presenceTimer = null;
   var caseTimer = null;
   var reloadTimer = null;
@@ -303,7 +304,7 @@
       html += '<div class="od-collab-comment-body">' + formatCommentText(cm.text) + '</div>';
       if (mentionMe) html += '<div class="od-collab-mention-you">Mentions you</div>';
       html += '</div>';
-      markCommentRead(cm.id);
+      if (overlay && !overlay.hidden && collabTab === 'comments') markCommentRead(cm.id);
       return html;
     }).join('');
     updateTopbar();
@@ -513,6 +514,8 @@
       var names = team.filter(function (m) { return ids[m.id]; }).map(function (m) { return m.name; });
       pres.textContent = names.length + ' online' + (names.length ? ' (' + names.join(', ') + ')' : '') + (channel ? ' · live channel' : ' · same-browser fallback');
     }
+    updateTabBadges();
+    updateOverviewStats();
   }
   function updatePresenceUI() {
     var ids = onlineMemberIds();
@@ -601,6 +604,53 @@
         : 'Owner role: full workspace access, including team management.');
     var rb = $('od-collab-role-badge');
     if (rb) { rb.textContent = r; rb.className = 'od-collab-role ' + r; }
+  }
+
+  function loadCollabTab() {
+    var t = lsGet('hugin_collab_tab_v1');
+    if (['overview', 'team', 'case', 'comments', 'sync'].indexOf(t) >= 0) collabTab = t;
+    return collabTab;
+  }
+  function updateTabBadges() {
+    var tn = $('od-collab-tab-team-n');
+    if (tn) tn.textContent = String(team.length);
+    var u = $('od-collab-tab-unread');
+    var n = unreadComments();
+    if (u) {
+      u.hidden = n <= 0;
+      u.textContent = String(n);
+      u.className = 'od-collab-tab-n' + (n > 0 ? ' unread' : '');
+    }
+  }
+  function updateOverviewStats() {
+    var tEl = $('od-collab-stat-team'), oEl = $('od-collab-stat-online');
+    var cEl = $('od-collab-stat-case'), uEl = $('od-collab-stat-unread'), sEl = $('od-collab-stat-sync');
+    if (tEl) tEl.textContent = String(team.length);
+    if (oEl) oEl.textContent = String(Object.keys(onlineMemberIds()).length);
+    if (cEl) { var c = activeCase(); cEl.textContent = c ? String(c.title || c.id).slice(0, 22) : 'None'; }
+    if (uEl) uEl.textContent = String(unreadComments());
+    if (sEl) {
+      var cfg = syncConfig();
+      sEl.textContent = cfg.endpoint ? (cfg.lastSyncAt ? 'Synced' : 'Endpoint') : 'Local';
+    }
+  }
+  function setCollabTab(name) {
+    if (['overview', 'team', 'case', 'comments', 'sync'].indexOf(name) < 0) name = 'overview';
+    collabTab = name;
+    lsSet('hugin_collab_tab_v1', name);
+    if (!overlay) return;
+    overlay.querySelectorAll('[data-collab-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-collab-tab') === name;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    overlay.querySelectorAll('[data-collab-panel]').forEach(function (p) {
+      p.hidden = p.getAttribute('data-collab-panel') !== name;
+    });
+    if (name === 'comments') renderComments();
+    if (name === 'overview') updateOverviewStats();
+    updateTabBadges();
   }
 
   function syncConfig() {
@@ -932,6 +982,21 @@
       '<div class="od-collab-head"><div><div class="od-collab-kicker">HUGIN // WORKSPACE</div><h3 id="od-collab-title">Collaboration</h3></div>' +
       '<button type="button" id="od-collab-close" class="btn btn-secondary btn-sm" aria-label="Close collaboration">Close</button></div>' +
       '<div id="od-collab-role-banner" class="od-collab-role-banner"></div>' +
+      '<div class="od-collab-tabs" id="od-collab-tabs" role="tablist" aria-label="Collaboration sections">' +
+      '<button type="button" class="od-collab-tab active" data-collab-tab="overview" role="tab" aria-selected="true" aria-controls="od-collab-panel-overview">Overview</button>' +
+      '<button type="button" class="od-collab-tab" data-collab-tab="team" role="tab" aria-selected="false" aria-controls="od-collab-panel-team">Team <span id="od-collab-tab-team-n" class="od-collab-tab-n">0</span></button>' +
+      '<button type="button" class="od-collab-tab" data-collab-tab="case" role="tab" aria-selected="false" aria-controls="od-collab-panel-case">Case</button>' +
+      '<button type="button" class="od-collab-tab" data-collab-tab="comments" role="tab" aria-selected="false" aria-controls="od-collab-panel-comments">Comments <span id="od-collab-tab-unread" class="od-collab-tab-n unread" hidden></span></button>' +
+      '<button type="button" class="od-collab-tab" data-collab-tab="sync" role="tab" aria-selected="false" aria-controls="od-collab-panel-sync">Sync &amp; log</button>' +
+      '</div>' +
+      '<div class="od-collab-tab-panel" id="od-collab-panel-overview" data-collab-panel="overview" role="tabpanel" aria-label="Overview">' +
+      '<div class="od-collab-section"><h4>Workspace overview</h4><div class="od-collab-stats" id="od-collab-stats">' +
+      '<div class="od-collab-stat"><strong id="od-collab-stat-team">0</strong><span>Team members</span></div>' +
+      '<div class="od-collab-stat"><strong id="od-collab-stat-online">0</strong><span>Online now</span></div>' +
+      '<div class="od-collab-stat"><strong id="od-collab-stat-case">–</strong><span>Active case</span></div>' +
+      '<div class="od-collab-stat"><strong id="od-collab-stat-unread">0</strong><span>Unread comments</span></div>' +
+      '<div class="od-collab-stat"><strong id="od-collab-stat-sync">Local</strong><span>Sync</span></div>' +
+      '</div></div>' +
       '<div class="od-collab-section"><h4>Your identity</h4>' +
       '<div class="od-collab-id-row">' +
       '<span id="od-collab-avatar" class="od-collab-avatar" aria-hidden="true"></span>' +
@@ -940,22 +1005,26 @@
       '<div><label for="od-collab-color">Colour</label><input id="od-collab-color" type="color" /></div>' +
       '</div><div class="od-plugin-actions" style="margin-top:8px;"><label class="od-file-pick"><span>Upload profile photo</span><input type="file" id="od-collab-avatar-file" class="od-file-native" accept="image/*" /></label><button type="button" id="od-collab-avatar-remove" class="btn btn-secondary btn-sm">Remove photo</button><span id="od-collab-avatar-status" class="small-muted" role="status" aria-live="polite"></span></div>' +
       '<p class="small-muted" style="margin:6px 0 0;">Role: <span id="od-collab-role-badge" class="od-collab-role"></span> · <span id="od-collab-presence"></span></p></div>' +
+      '<div class="od-collab-section"><h4>Live presence</h4><div id="od-collab-presence-list" class="od-collab-presence-list"></div></div>' +
+      '</div>' +
+      '<div class="od-collab-tab-panel" id="od-collab-panel-team" data-collab-panel="team" role="tabpanel" aria-label="Team" hidden>' +
       '<div class="od-collab-section"><h4>Team members &amp; roles</h4>' +
       '<p id="od-collab-team-hint" class="small-muted" style="margin:0 0 6px;"></p>' +
       '<div id="od-collab-team-list" class="od-collab-team-list"></div>' +
       '<div class="od-collab-add-row"><div class="form-group" style="margin:0;flex:1;min-width:150px;"><label for="od-collab-member-name">New member</label><input id="od-collab-member-name" type="text" maxlength="60" placeholder="Name" /></div>' +
       '<div class="form-group" style="margin:0;"><label for="od-collab-member-role">Role</label><select id="od-collab-member-role"><option value="editor">Editor</option><option value="viewer">Viewer</option><option value="owner">Owner</option></select></div>' +
       '<button type="button" id="od-collab-member-add" class="btn btn-success btn-sm">Add member</button></div>' +
-      '<p class="small-muted" style="margin:6px 0 0;">Owners manage the team and cases; editors can edit cases; viewers are read-only. Each browser tab can run as a different active user to try live collaboration.</p></div>' +
-      '<div class="od-collab-section"><h4>Live presence</h4><div id="od-collab-presence-list" class="od-collab-presence-list"></div></div>' +
+      '<p class="small-muted" style="margin:6px 0 0;">Owners manage the team and cases; editors can edit cases; viewers are read-only. Each browser tab can run as a different active user to try live collaboration.</p></div></div>' +
+      '<div class="od-collab-tab-panel" id="od-collab-panel-case" data-collab-panel="case" role="tabpanel" aria-label="Case" hidden>' +
       '<div class="od-collab-section"><h4>Active case &amp; access</h4><div id="od-collab-case-info" class="small-muted" style="margin-bottom:6px;"></div>' +
       '<div id="od-collab-case-lock" class="od-collab-lock" role="status" aria-live="polite"></div>' +
       '<div class="od-collab-add-row"><div class="form-group" style="margin:0;flex:1;min-width:170px;"><label for="od-collab-case-assignee">Assign owner</label><select id="od-collab-case-assignee"></select></div>' +
-      '<button type="button" id="od-collab-case-assign" class="btn btn-secondary btn-sm">Assign to active case</button></div>' +
+      '<button type="button" id="od-collab-case-assign" class="btn btn-success btn-sm">Assign to active case</button></div>' +
       '<div class="od-collab-case-access"><label class="od-collab-check" for="od-collab-restrict" style="display:flex;gap:6px;align-items:center;margin:8px 0 4px;"><input type="checkbox" id="od-collab-restrict" /> Restrict this case to listed members (workspace owners keep admin access)</label>' +
       '<p id="od-collab-case-access-hint" class="small-muted" style="margin:0 0 6px;"></p>' +
       '<div id="od-collab-case-members" class="od-collab-case-members"></div>' +
-      '<div class="od-plugin-actions" style="margin-top:6px;"><button type="button" id="od-collab-case-export" class="btn btn-secondary btn-sm">Export case with team</button><span id="od-collab-case-status" class="small-muted" role="status" aria-live="polite"></span></div></div></div>' +
+      '<div class="od-plugin-actions" style="margin-top:6px;"><button type="button" id="od-collab-case-export" class="btn btn-secondary btn-sm">Export case with team</button><span id="od-collab-case-status" class="small-muted" role="status" aria-live="polite"></span></div></div></div></div>' +
+      '<div class="od-collab-tab-panel" id="od-collab-panel-comments" data-collab-panel="comments" role="tabpanel" aria-label="Comments" hidden>' +
       '<div class="od-collab-section"><h4>Comments &amp; mentions</h4>' +
       '<div id="od-collab-comment-case" class="small-muted" style="margin-bottom:6px;"></div>' +
       '<div class="od-plugin-form-grid">' +
@@ -963,7 +1032,8 @@
       '<div class="form-group od-plugin-span"><label for="od-collab-comment-text">New comment</label><textarea id="od-collab-comment-text" rows="2" maxlength="2000" placeholder="Write a comment… use @Name to mention a teammate"></textarea></div>' +
       '</div>' +
       '<div class="od-plugin-actions"><button type="button" id="od-collab-comment-add" class="btn btn-success btn-sm">Add comment</button><span id="od-collab-comment-status" class="small-muted" role="status" aria-live="polite"></span></div>' +
-      '<div id="od-collab-comment-list" class="od-collab-comment-list"></div></div>' +
+      '<div id="od-collab-comment-list" class="od-collab-comment-list"></div></div></div>' +
+      '<div class="od-collab-tab-panel" id="od-collab-panel-sync" data-collab-panel="sync" role="tabpanel" aria-label="Sync and activity" hidden>' +
       '<div class="od-collab-section"><h4>Live sync &amp; workspace endpoint</h4>' +
       '<p class="small-muted" style="margin:0 0 8px;">Open tabs in this browser share case changes live. For other machines, connect a JSON workspace endpoint (GET returns the workspace, POST saves it) or export/import a workspace file. Newer case updates win by updatedAt; the API key is stored only in this browser.</p>' +
       '<div class="od-plugin-form-grid">' +
@@ -976,11 +1046,25 @@
       '<label class="od-file-pick"><span>Import workspace file</span><input type="file" id="od-collab-import-file" class="od-file-native" accept=".json,application/json" /></label></div>' +
       '<div id="od-collab-sync-status" class="small-muted" role="status" aria-live="polite" style="margin-top:6px;"></div>' +
       '<div id="od-collab-sync-detail" class="small-muted" style="margin-top:4px;"></div></div>' +
-      '<div class="od-collab-section"><h4>Activity</h4><div id="od-collab-activity" class="od-collab-activity"></div></div>' +
+      '<div class="od-collab-section"><h4>Activity</h4><div id="od-collab-activity" class="od-collab-activity"></div></div></div>' +
       '</div>';
     document.body.appendChild(overlay);
     overlay.addEventListener('click', function (e) { if (e.target === overlay) closePanel(); });
     $('od-collab-close').addEventListener('click', closePanel);
+    overlay.querySelectorAll('[data-collab-tab]').forEach(function (b) {
+      b.addEventListener('click', function () { setCollabTab(b.getAttribute('data-collab-tab')); });
+    });
+    var tabBar = $('od-collab-tabs');
+    if (tabBar) tabBar.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var list = Array.prototype.slice.call(tabBar.querySelectorAll('[data-collab-tab]'));
+      var idx = list.indexOf(document.activeElement);
+      if (idx < 0) return;
+      e.preventDefault();
+      idx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length;
+      list[idx].focus();
+      setCollabTab(list[idx].getAttribute('data-collab-tab'));
+    });
     $('od-collab-active-select').addEventListener('change', function () { setActive(this.value); });
     $('od-collab-name').addEventListener('change', function () { setName(this.value); });
     $('od-collab-color').addEventListener('change', function () { setColor(this.value); });
@@ -1271,7 +1355,10 @@
     overlay.hidden = false;
     var btn = $('od-collab-btn');
     if (btn) btn.setAttribute('aria-expanded', 'true');
+    loadCollabTab();
+    if (unreadComments() > 0) collabTab = 'comments';
     renderPanel();
+    setCollabTab(collabTab);
     announcePresence();
     var c = $('od-collab-close'); if (c) setTimeout(function () { try { c.focus(); } catch (e) {} }, 30);
   }
