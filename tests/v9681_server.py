@@ -123,6 +123,13 @@ def get(path):
         return e.code, json.loads(e.read().decode('utf-8'))
 
 
+def control_req(url, timeout=3, data=None, method=None):
+    req = Request(url, data=(json.dumps(data).encode('utf-8') if data is not None else None),
+                  headers={'Content-Type': 'application/json', 'Origin': 'null'}, method=method)
+    with urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode('utf-8'))
+
+
 def check(name, cond, detail=''):
     if not cond:
         print('FAIL', name, detail)
@@ -132,8 +139,8 @@ def check(name, cond, detail=''):
 
 try:
     st, j = get('/status')
-    check('status v5.3 + active scan capabilities',
-          st == 200 and j.get('ok') and j.get('version') == '5.3' and j.get('active_scan') is True
+    check('status v5.4 + active scan + collab capabilities',
+          st == 200 and j.get('ok') and j.get('version') == '5.4' and j.get('active_scan') is True and j.get('collab') is True
           and j.get('ftp') is True and isinstance(j.get('sftp'), bool), str(j)[:200])
 
     st, j = get('/net_ports?host=127.0.0.1&ports=%d,%d&timeout=0.3' % (raw_port, closed_port))
@@ -178,12 +185,30 @@ try:
     st, j = get('/net_sftp?host=127.0.0.1&port=1&action=list&timeout=2')
     check('SFTP endpoint responds cleanly', st == 200 and 'ok' in j and (j.get('ok') is False), str(j)[:200])
 
+    # v5.4 built-in collaboration workspace + presence server
+    st, cw = get('/collab/workspace')
+    check('collab workspace starts empty', st == 200 and cw.get('ok') is True and cw.get('cases') == [] and cw.get('team') == [])
+    post_payload = {'workspaceId': 'ws-test', 'cases': [{'id': 'case_c1', 'title': 'Server Collab Case', 'updatedAt': '2026-12-15T10:00:00Z', 'summary': 'v1'}],
+                    'team': [{'id': 'u_a', 'name': 'Alice', 'role': 'editor', 'updatedAt': '2026-12-15T10:00:00Z'}],
+                    'tombstones': {}, 'reports': [{'id': 'rep_1', 'targetName': 'Bob', 'reason': 'test', 'at': '2026-12-15T10:00:00Z'}],
+                    'plugins': [{'id': 'p_srv', 'type': 'engine', 'name': 'Srv Engine', 'url': 'https://s.example/?q={query}'}],
+                    'resources': [{'id': 'preset:Srv Set', 'type': 'usertab-preset', 'name': 'Srv Set', 'updatedAt': '2026-12-15T10:00:00Z', 'pins': [{'ref': 'dork'}]}]}
+    cj = control_req('http://127.0.0.1:%d/collab/workspace' % port, data=post_payload, method='POST')
+    check('collab workspace POST merges and returns revision', cj.get('ok') is True and cj.get('cases') == 1 and cj.get('team') == 1 and cj.get('reports') == 1 and cj.get('plugins') == 1 and cj.get('resources') == 1, str(cj)[:220])
+    st, cw2 = get('/collab/workspace')
+    check('collab workspace GET returns stored data', st == 200 and cw2.get('workspaceId') == 'ws-test' and len(cw2.get('cases', [])) == 1 and len(cw2.get('team', [])) == 1 and len(cw2.get('plugins', [])) == 1 and len(cw2.get('resources', [])) == 1 and cw2['resources'][0].get('name') == 'Srv Set')
+    pj = control_req('http://127.0.0.1:%d/collab/presence' % port, data={'tab': 't_server_test', 'entry': {'memberId': 'u_a', 'at': 1, 'caseId': 'case_c1', 'caseTitle': 'Server Collab Case', 'view': 'Case Management', 'editingCaseId': 'case_c1'}}, method='POST')
+    check('collab presence POST stores entry', pj.get('ok') is True and 't_server_test' in pj.get('entries', {}), str(pj)[:200])
+    st, pg = get('/collab/presence')
+    check('collab presence GET returns entry', st == 200 and pg.get('entries', {}).get('t_server_test', {}).get('memberId') == 'u_a')
+    enc = {'huginEncrypted': True, 'alg': 'AES-GCM', 'kdf': 'PBKDF2-SHA256', 'iter': 1000, 'salt': 'c2FsdA==', 'iv': 'aXY=', 'data': 'ZGF0YQ=='}
+    ej = control_req('http://127.0.0.1:%d/collab/workspace' % port, data=enc, method='POST')
+    check('collab workspace stores encrypted envelope', ej.get('ok') is True and ej.get('encrypted') is True)
+    st, eg = get('/collab/workspace')
+    check('collab workspace GET returns encrypted envelope', st == 200 and eg.get('huginEncrypted') is True and eg.get('data') == 'ZGF0YQ==')
+
     # v5.3 automation CLI + start/stop control server on custom ports
     import io
-    def control_req(url, timeout=3):
-        with urlopen(url, timeout=timeout) as r:
-            return json.loads(r.read().decode('utf-8'))
-
     def wait_worker(port, want, timeout=6):
         end = time.time() + timeout
         while time.time() < end:
@@ -202,7 +227,7 @@ try:
         so = socket.socket(); so.bind(('127.0.0.1', 0)); pp = so.getsockname()[1]; so.close(); return pp
 
     ver = subprocess.run([sys.executable, SRC, '--version'], capture_output=True, text=True, timeout=8)
-    check('CLI --version reports v5.3', ver.returncode == 0 and 'v5.3' in ver.stdout, ver.stdout + ver.stderr)
+    check('CLI --version reports v5.4', ver.returncode == 0 and 'v5.4' in ver.stdout, ver.stdout + ver.stderr)
     wp, cp = free_port(), free_port()
     while cp == wp:
         cp = free_port()
@@ -210,7 +235,7 @@ try:
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
         jj = wait_worker(wp, True)
-        check('CLI --port/--control-port starts manager + worker', bool(jj and jj.get('ok') and jj.get('version') == '5.3'), str(jj)[:180])
+        check('CLI --port/--control-port starts manager + worker', bool(jj and jj.get('ok') and jj.get('version') == '5.4'), str(jj)[:180])
         stj = subprocess.run([sys.executable, SRC, '--status', '--port', str(wp), '--control-port', str(cp)],
                              capture_output=True, text=True, timeout=8)
         data = json.loads(stj.stdout or '{}')

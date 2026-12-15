@@ -163,7 +163,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
         const u = String(url);
         scanCalls.push(u);
         const j = (obj) => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(obj) });
-        if (u.indexOf('/status') >= 0) return j({ ok: true, version: '5.3', worker: true, active_scan: true, ftp: true, sftp: false });
+        if (u.indexOf('/status') >= 0) return j({ ok: true, version: '5.4', worker: true, active_scan: true, ftp: true, collab: true, sftp: false });
         if (u.indexOf('/net_ports') >= 0) return j({ ok: true, host: 'scan.test', address: '203.0.113.5', scanned: 4, timeout: 0.8, open: [21, 80], elapsed: 0.12 });
         if (u.indexOf('/net_banner') >= 0) return j({ ok: true, host: 'scan.test', port: 21, probe: 'auto', address: '203.0.113.5', banner: '220 scan.test FTP ready', bytes: 24, service: 'ftp', tls: null, elapsed: 0.05 });
         if (u.indexOf('/net_ftp') >= 0) {
@@ -207,7 +207,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       await sleep(100);
       const scanOut = document.getElementById('od-scan-ports-out').textContent;
       const bannerBtns = [...document.querySelectorAll('#od-scan-ports-banners button')];
-      step('port scan UI', /v5\.3/.test(pingText) && /FTP ready/.test(pingText) && /SFTP unavailable/.test(pingText) &&
+      step('port scan UI', /v5\.4/.test(pingText) && /FTP ready/.test(pingText) && /SFTP unavailable/.test(pingText) &&
         /21\/tcp\s+ftp/.test(scanOut) && /80\/tcp\s+http/.test(scanOut) && !/443\/tcp/.test(scanOut) &&
         bannerBtns.length === 2 && scanCalls.some((u) => /\/net_ports\?/.test(u) && /host=scan\.test/.test(u) && /ports=21%2C80%2C443%2C8080/.test(u)),
         JSON.stringify({ pingText, scanOut: scanOut.slice(0, 180), btns: bannerBtns.map((b) => b.textContent), calls: scanCalls.slice(0, 3) }));

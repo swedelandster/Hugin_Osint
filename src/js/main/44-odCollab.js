@@ -9,6 +9,11 @@
   var READ_KEY = 'hugin_collab_reads_v1';
   var PRESENCE_KEY = 'hugin_collab_presence_v1';
   var REPORTS_KEY = 'hugin_collab_reports_v1';
+  var REPORT_TOMB_KEY = 'hugin_collab_report_tombstones_v1';
+  var CONFLICTS_KEY = 'hugin_collab_conflicts_v1';
+  var DIRTY_KEY = 'hugin_collab_dirty_v1';
+  var RES_META_KEY = 'hugin_collab_resource_meta_v1';
+  var USER_PRESETS_KEY = 'hugin-usertab-presets-v1';
   var CASE_KEY = 'hugin_case_management_v1';
   var ROLES = ['owner', 'editor', 'viewer'];
   var COLORS = ['#22d3ee', '#a78bfa', '#4ade80', '#fb7185', '#fbbf24', '#f472b6', '#60a5fa', '#2dd4bf'];
@@ -21,6 +26,10 @@
   var presence = {};
   var reads = {};
   var reports = [];
+  var conflicts = [];
+  var pendingAttachments = [];
+  var activityFilter = '';
+  var initializedSyncPass = false;
   var myEditing = { caseId: '', until: 0 };
   var collabTab = 'overview';
   var presenceTimer = null;
@@ -28,6 +37,7 @@
   var reloadTimer = null;
   var lastEditLog = 0;
   var syncTimer = null;
+  var retryTimer = null;
   var initDone = false;
 
   function $(id) { return document.getElementById(id); }
@@ -39,6 +49,19 @@
     });
   }
   function toast(m, k) { if (typeof window.odToast === 'function') { try { window.odToast(m, k || 'success'); } catch (e) {} } }
+  function collabNotify(title, body, kind) {
+    toast(String(title || '') + (body ? ': ' + body : ''), kind || 'success');
+    try {
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && syncConfig().notifyBrowser) {
+        new Notification(String(title || 'Hugin Collaboration'), { body: String(body || '') });
+      }
+    } catch (e) {}
+  }
+  async function askConfirm(message, opts) {
+    opts = opts || {};
+    if (window.odAsk) { try { return await window.odAsk(message, opts); } catch (e) { return false; } }
+    try { return window.confirm(message); } catch (e) { return false; }
+  }
   function parse(raw, def) { try { var v = JSON.parse(raw); return v == null ? def : v; } catch (e) { return def; } }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -222,13 +245,21 @@
     writeCases(list);
     return true;
   }
-  function addComment(text, targetType, targetId) {
+  function addComment(text, targetType, targetId, attachments) {
     var c = activeCase();
     if (role() === 'viewer') { denyEdit(); setCommentStatus('Viewers cannot write comments.'); return false; }
     if (!c) { setCommentStatus('Open a case in Case Management first.'); return false; }
     if (!canEditCase(c)) { denyCaseEdit(); setCommentStatus('No edit access to this case.'); return false; }
     text = String(text == null ? '' : text).trim().slice(0, 2000);
-    if (!text) { setCommentStatus('Write a comment first.'); return false; }
+    var atts = [];
+    if (Array.isArray(attachments)) {
+      attachments.slice(0, 5).forEach(function (a) {
+        if (a && a.name && typeof a.dataUrl === 'string' && /^data:/i.test(a.dataUrl) && a.dataUrl.length <= 800000) {
+          atts.push({ name: String(a.name).slice(0, 120), type: String(a.type || 'application/octet-stream').slice(0, 80), size: Number(a.size) || 0, dataUrl: a.dataUrl });
+        }
+      });
+    }
+    if (!text && !atts.length) { setCommentStatus('Write a comment or attach a file first.'); return false; }
     if (targetType !== 'finding') { targetType = 'case'; targetId = ''; }
     var targetTitle = String(c.title || c.id);
     if (targetType === 'finding') {
@@ -238,17 +269,19 @@
     }
     var mentions = parseMentions(text);
     var comment = {
-      id: uid('c'), at: stamp(), authorId: me.id, authorName: me.name,
-      text: text, targetType: targetType, targetId: targetId, targetTitle: targetTitle, mentions: mentions
+      id: uid('c'), at: stamp(), updatedAt: stamp(), authorId: me.id, authorName: me.name,
+      text: text, targetType: targetType, targetId: targetId, targetTitle: targetTitle, mentions: mentions, attachments: atts
     };
     c.comments = Array.isArray(c.comments) ? c.comments : [];
     c.comments.push(comment);
     c.updatedAt = stamp();
     saveCaseObject(c);
+    recordCaseVersion(activeCase(), 'comment added');
+    markWorkspaceDirty(c.id);
     logEvent('commented on ' + (targetType === 'finding' ? 'finding' : 'case') + ' "' + targetTitle + '"' +
       (mentions.length ? ' (' + mentions.map(function (id) { var m = memberById(id); return '@' + (m ? m.name : id); }).join(', ') + ')' : ''), me);
     markEditing(c);
-    channelPost({ type: 'cases', by: { id: me.id, name: me.name }, action: 'comment', title: c.title || c.id, at: Date.now() });
+    channelPost({ type: 'cases', by: { id: me.id, name: me.name }, action: 'comment', title: c.title || c.id, at: Date.now(), notifyTo: mentions, notifyBody: me.name + ' on ' + targetTitle + ': ' + (text || (atts.length + ' attachment(s)')).slice(0, 160) });
     renderPanel();
     setCommentStatus('Comment added.');
     updateTopbar();
@@ -317,12 +350,95 @@
         '<span class="od-collab-comment-target">' + esc(targetLabel) + '</span>' +
         '<span class="od-collab-comment-time">' + esc(time) + '</span></div>';
       html += '<div class="od-collab-comment-body">' + formatCommentText(cm.text) + '</div>';
+      if (Array.isArray(cm.attachments) && cm.attachments.length) {
+        html += '<div class="od-collab-comment-atts">';
+        cm.attachments.forEach(function (a) {
+          if (!a || !a.dataUrl) return;
+          html += '<a class="od-collab-att" href="' + esc(a.dataUrl) + '" download="' + esc(a.name || 'attachment') + '" target="_blank" rel="noopener">' + esc(a.name || 'attachment') + ' (' + esc(String(a.size || 0)) + ' B)</a>';
+        });
+        html += '</div>';
+      }
       if (mentionMe) html += '<div class="od-collab-mention-you">Mentions you</div>';
+      if (me && (cm.authorId === me.id || role() === 'owner' || canManageCase(c)) && editable) {
+        html += '<div class="od-collab-comment-actions"><button type="button" class="btn btn-secondary btn-sm" data-comment-edit="' + esc(cm.id) + '">Edit comment</button> ' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-comment-delete="' + esc(cm.id) + '">Delete comment</button></div>';
+      }
       html += '</div>';
       if (overlay && !overlay.hidden && collabTab === 'comments') markCommentRead(cm.id);
       return html;
     }).join('');
+    list.querySelectorAll('[data-comment-delete]').forEach(function (b) {
+      b.addEventListener('click', function () { deleteComment(activeCase() ? activeCase().id : '', b.getAttribute('data-comment-delete')); });
+    });
+    list.querySelectorAll('[data-comment-edit]').forEach(function (b) {
+      b.addEventListener('click', function () { editCommentPrompt(activeCase() ? activeCase().id : '', b.getAttribute('data-comment-edit')); });
+    });
     updateTopbar();
+  }
+  async function editCommentPrompt(caseId, commentId) {
+    var c = caseId ? findCaseById(caseId) : activeCase();
+    if (!c) return false;
+    var cm = (c.comments || []).find(function (x) { return x.id === commentId; });
+    if (!cm) return false;
+    var msg = 'Edit comment:';
+    var next = window.odAskPrompt ? await window.odAskPrompt(msg, cm.text || '', { title: 'Edit comment' }) : window.prompt(msg, cm.text || '');
+    if (next == null) return false;
+    return editComment(caseId, commentId, next);
+  }
+  function editComment(caseId, commentId, newText) {
+    if (role() === 'viewer') { denyEdit(); return false; }
+    var c = caseId ? findCaseById(caseId) : activeCase();
+    if (!c) return false;
+    if (!canEditCase(c)) { denyCaseEdit(); return false; }
+    var list = Array.isArray(c.comments) ? c.comments.slice() : [];
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) if (list[i].id === commentId) { idx = i; break; }
+    if (idx < 0) return false;
+    var cm = list[idx];
+    if (!(me && cm.authorId === me.id) && !canManageCase(c) && role() !== 'owner') { toast('Only the author, a case owner or a workspace owner can edit this comment.', 'warn'); return false; }
+    var text = String(newText == null ? '' : newText).trim().slice(0, 2000);
+    if (!text && !(Array.isArray(cm.attachments) && cm.attachments.length)) { setCommentStatus('Write a comment first.'); return false; }
+    cm.text = text;
+    cm.updatedAt = stamp();
+    cm.editedAt = stamp();
+    var mentions = parseMentions(text);
+    cm.mentions = mentions;
+    list[idx] = cm;
+    c.comments = list;
+    c.updatedAt = stamp();
+    saveCaseObject(c);
+    recordCaseVersion(activeCase(), 'comment edited');
+    markWorkspaceDirty(c.id);
+    logEvent('edited a comment on "' + (c.title || c.id) + '"', me);
+    channelPost({ type: 'cases', by: { id: me.id, name: me.name }, action: 'comment-edit', title: c.title || c.id, at: Date.now(), notifyTo: mentions, notifyBody: me.name + ' edited a comment on ' + (c.title || c.id) + ': ' + text.slice(0, 140) });
+    renderPanel();
+    setCommentStatus('Comment updated.');
+    updateTopbar();
+    return true;
+  }
+  function deleteComment(caseId, commentId) {
+    if (role() === 'viewer') { denyEdit(); return false; }
+    var c = caseId ? findCaseById(caseId) : activeCase();
+    if (!c) return false;
+    if (!canEditCase(c)) { denyCaseEdit(); return false; }
+    var list = Array.isArray(c.comments) ? c.comments.slice() : [];
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) if (list[i].id === commentId) { idx = i; break; }
+    if (idx < 0) return false;
+    var target = list[idx];
+    if (!(me && target.authorId === me.id) && !canManageCase(c)) { toast('Only the author or a case owner can delete this comment.', 'warn'); return false; }
+    list.splice(idx, 1);
+    c.comments = list;
+    c.updatedAt = stamp();
+    saveCaseObject(c);
+    recordCaseVersion(activeCase(), 'comment deleted');
+    markWorkspaceDirty(c.id);
+    logEvent('deleted a comment on "' + (c.title || c.id) + '"', me);
+    channelPost({ type: 'cases', by: { id: me.id, name: me.name }, action: 'comment-delete', title: c.title || c.id, at: Date.now() });
+    renderPanel();
+    setCommentStatus('Comment deleted.');
+    updateTopbar();
+    return true;
   }
   function setCaseRestricted(flag) {
     var c = activeCase();
@@ -337,6 +453,7 @@
     logEvent((flag ? 'restricted access for case "' : 'opened access for case "') + (c.title || c.id) + '"', me);
     channelPost({ type: 'cases', by: { id: me.id, name: me.name }, action: flag ? 'restrict' : 'unrestrict', title: c.title || c.id, at: Date.now() });
     markEditing(c);
+    markWorkspaceDirty(c.id);
     renderPanel();
     updateTopbar();
     return true;
@@ -357,6 +474,7 @@
     logEvent('set case access for ' + m.name + ' to ' + r, me);
     channelPost({ type: 'cases', by: { id: me.id, name: me.name }, action: 'case-access', title: c.title || c.id, at: Date.now() });
     markEditing(c);
+    markWorkspaceDirty(c.id);
     renderPanel();
     return true;
   }
@@ -454,6 +572,7 @@
     channelPost({ type: 'presence', tab: tabId, member: { id: me.id, name: me.name, role: me.role, color: me.color }, entry: presence[tabId] });
     cleanupPresence();
     updatePresenceUI();
+    if (collabPresenceUrl()) { try { syncRemotePresence(); } catch (e) {} }
   }
   function schedulePresenceAnnounce() {
     if (!me) return;
@@ -495,8 +614,24 @@
   function renderActivity() {
     var box = $('od-collab-activity');
     if (!box) return;
-    if (!events.length) { box.innerHTML = '<p class="small-muted" style="margin:0;">No activity yet. Team changes, shares and syncs are logged here.</p>'; return; }
-    box.innerHTML = events.slice(0, 40).map(function (ev) {
+    var filt = $('od-collab-activity-filter');
+    if (filt) {
+      var selected = activityFilter || filt.value || '';
+      var membersSeen = {};
+      events.forEach(function (ev) { if (ev.memberId && !membersSeen[ev.memberId]) membersSeen[ev.memberId] = ev.name || ev.memberId; });
+      filt.innerHTML = '<option value="">All activity</option>';
+      Object.keys(membersSeen).forEach(function (id) {
+        var o = document.createElement('option');
+        o.value = id; o.textContent = membersSeen[id];
+        if (id === selected) o.selected = true;
+        filt.appendChild(o);
+      });
+      if (selected && !membersSeen[selected]) { selected = ''; activityFilter = ''; filt.value = ''; }
+      filt.value = selected;
+    }
+    var list = filteredEvents();
+    if (!list.length) { box.innerHTML = '<p class="small-muted" style="margin:0;">' + (events.length ? 'No activity from this member.' : 'No activity yet. Team changes, shares and syncs are logged here.') + '</p>'; return; }
+    box.innerHTML = list.slice(0, 80).map(function (ev) {
       var t = '';
       try { t = new Date(ev.at).toLocaleTimeString(); } catch (e) {}
       var mem = team.find(function (x) { return x.id === ev.memberId; });
@@ -648,7 +783,8 @@
     if (rEl) rEl.textContent = String(openReportCount());
     if (sEl) {
       var cfg = syncConfig();
-      sEl.textContent = cfg.endpoint ? (cfg.lastSyncAt ? 'Synced' : 'Endpoint') : 'Local';
+      var pending = pendingSyncCount();
+      sEl.textContent = pending ? ('Pending ' + pending) : (cfg.endpoint ? (cfg.lastSyncAt ? 'Synced' : 'Endpoint') : 'Local');
     }
   }
   function setCollabTab(name) {
@@ -676,6 +812,8 @@
     return {
       endpoint: typeof s.endpoint === 'string' ? s.endpoint : '',
       key: typeof s.key === 'string' ? s.key : '',
+      passphrase: typeof s.passphrase === 'string' ? s.passphrase : '',
+      notifyBrowser: s.notifyBrowser === true,
       auto: s.auto === true,
       lastSyncAt: s.lastSyncAt || '',
       lastResult: s.lastResult || ''
@@ -685,8 +823,11 @@
   function saveSyncConfigFromUI() {
     var cfg = syncConfig();
     var ep = $('od-collab-endpoint'), key = $('od-collab-key'), auto = $('od-collab-autosync');
+    var pass = $('od-collab-passphrase'), notifyB = $('od-collab-notify-browser');
     if (ep) cfg.endpoint = String(ep.value || '').trim();
     if (key) cfg.key = String(key.value || '');
+    if (pass) cfg.passphrase = String(pass.value || '');
+    if (notifyB) cfg.notifyBrowser = !!notifyB.checked;
     if (auto) cfg.auto = !!auto.checked;
     saveSync(cfg);
     return cfg;
@@ -698,6 +839,9 @@
     if (!d) return;
     var parts = [];
     parts.push(cfg.endpoint ? 'Endpoint: ' + cfg.endpoint : 'No endpoint configured (local tabs + file workspace only)');
+    if (cfg.passphrase) parts.push('E2E encryption: on (AES-GCM)');
+    var pending = pendingSyncCount();
+    if (pending) parts.push('Pending sync: ' + pending);
     parts.push('Auto-sync: ' + (cfg.auto ? 'every 30 s' : 'off'));
     if (cfg.lastSyncAt) parts.push('Last sync: ' + (function () { try { return new Date(cfg.lastSyncAt).toLocaleString(); } catch (e) { return cfg.lastSyncAt; } })());
     if (cfg.lastResult && cfg.lastResult !== 'ok') parts.push(cfg.lastResult);
@@ -712,6 +856,459 @@
         if (syncConfig().endpoint) syncNow(true);
       }, 30000);
     }
+  }
+
+  function b64Bytes(bytes) { var a = new Uint8Array(bytes), s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+  function bytesB64(str) { var b = atob(str || ''), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function isEncryptedEnvelope(o) { return !!(o && o.huginEncrypted && typeof o.data === 'string' && o.salt && o.iv); }
+  async function deriveCollabKey(passphrase, salt, iter) {
+    var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(passphrase)), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter || 120000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function encryptPayloadJson(obj, passphrase) {
+    if (!(window.crypto && crypto.subtle)) throw new Error('WebCrypto unavailable');
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var key = await deriveCollabKey(passphrase, salt, 120000);
+    var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+    return { huginEncrypted: true, alg: 'AES-GCM', kdf: 'PBKDF2-SHA256', iter: 120000, salt: b64Bytes(salt), iv: b64Bytes(iv), data: b64Bytes(ct), workspaceId: obj && obj.workspaceId || 'hugin-local-workspace', sentAt: stamp() };
+  }
+  async function decryptPayloadJson(env, passphrase) {
+    if (!isEncryptedEnvelope(env)) return env;
+    if (!passphrase) throw new Error('Workspace is encrypted – enter the passphrase');
+    try {
+      var key = await deriveCollabKey(passphrase, bytesB64(env.salt), Number(env.iter) || 120000);
+      var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytesB64(env.iv) }, key, bytesB64(env.data));
+      return JSON.parse(new TextDecoder().decode(pt));
+    } catch (e) { throw new Error('Could not decrypt workspace – wrong passphrase or corrupted data'); }
+  }
+  function buildInviteCode() {
+    var cfg = syncConfig();
+    if (!cfg.endpoint) return '';
+    var obj = { app: 'Hugin Collab Invite', version: 1, endpoint: cfg.endpoint, key: cfg.key || '' };
+    var raw = JSON.stringify(obj);
+    var code = btoa(unescape(encodeURIComponent(raw)));
+    return location.href.split('#')[0] + '#collab=' + encodeURIComponent(code);
+  }
+  function joinInvite(input) {
+    var text = String(input || '').trim();
+    if (!text) return { ok: false, error: 'No invitation entered' };
+    var m = text.match(/#collab=([^&\s]+)/);
+    if (m) text = decodeURIComponent(m[1]);
+    var obj = null;
+    try { obj = JSON.parse(decodeURIComponent(escape(atob(text)))); }
+    catch (e) {
+      try { obj = JSON.parse(text); } catch (e2) { return { ok: false, error: 'Invalid invitation code or link' }; }
+    }
+    if (!obj || (obj.app && obj.app !== 'Hugin Collab Invite')) return { ok: false, error: 'Not a Hugin collaboration invitation' };
+    var ep = String(obj.endpoint || '').trim();
+    if (!/^https?:\/\//i.test(ep)) return { ok: false, error: 'Invitation endpoint must be http(s)' };
+    var cfg = syncConfig();
+    cfg.endpoint = ep;
+    cfg.key = String(obj.key || '');
+    saveSync(cfg);
+    setupAutoSync();
+    logEvent('joined workspace via invitation', me);
+    renderPanel();
+    return { ok: true, endpoint: ep };
+  }
+  function helperBaseUrl() {
+    if (typeof window.odSrvGet === 'function') { try { return window.odSrvGet(); } catch (e) {} }
+    return 'http://127.0.0.1:8666';
+  }
+  function useLocalHelperWorkspace() {
+    var ep = helperBaseUrl().replace(/\/+$/, '') + '/collab/workspace';
+    var cfg = syncConfig();
+    cfg.endpoint = ep; cfg.key = '';
+    saveSync(cfg);
+    setupAutoSync();
+    logEvent('connected to local helper workspace', me);
+    setSyncStatus('Using local helper workspace: ' + ep);
+    renderPanel();
+    return ep;
+  }
+  function collabPresenceUrl() {
+    var cfg = syncConfig();
+    if (!cfg.endpoint) return '';
+    return /\/collab\/workspace\/?$/i.test(cfg.endpoint) ? cfg.endpoint.replace(/\/workspace\/?$/i, '/presence') : '';
+  }
+  function loadDirty() { var d = parse(lsGet(DIRTY_KEY), {}); return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {}; }
+  function pendingSyncCount() { return Object.keys(loadDirty()).length; }
+  function markWorkspaceDirty(id) {
+    var d = loadDirty();
+    d[id || 'workspace'] = Date.now();
+    lsSet(DIRTY_KEY, JSON.stringify(d));
+    updateSyncIndicators();
+    return d;
+  }
+  function clearDirty() { lsSet(DIRTY_KEY, JSON.stringify({})); updateSyncIndicators(); }
+  function touchFieldMeta(field) {
+    if (!field) return;
+    var c = activeCase();
+    if (!c) return;
+    var list = loadLocalCases();
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) if (list[i].id === c.id) { idx = i; break; }
+    if (idx < 0) return;
+    var cur = list[idx];
+    cur.fieldMeta = cur.fieldMeta || {};
+    cur.fieldMeta[field] = stamp();
+    c.fieldMeta = c.fieldMeta || {};
+    c.fieldMeta[field] = cur.fieldMeta[field];
+    lsSet(CASE_KEY, JSON.stringify({ version: 2, cases: list, updatedAt: stamp() }));
+  }
+  function applyCaseSyncBadges() {
+    var d = loadDirty();
+    document.querySelectorAll('#hc-list .hc-case-item[data-hc-id]').forEach(function (el) {
+      var dirty = !!d[el.getAttribute('data-hc-id')];
+      var b = el.querySelector('.hc-sync-pending');
+      if (dirty && !b) {
+        b = document.createElement('span');
+        b.className = 'hc-sync-pending';
+        b.textContent = 'Pending sync';
+        el.appendChild(b);
+      } else if (!dirty && b) { b.remove(); }
+    });
+  }
+  function updateSyncIndicators() {
+    var cfg = syncConfig(), pending = pendingSyncCount();
+    try { applyCaseSyncBadges(); } catch (e) {}
+    var sEl = $('od-collab-stat-sync');
+    if (sEl) sEl.textContent = pending ? ('Pending ' + pending) : (cfg.endpoint ? (cfg.lastSyncAt ? 'Synced' : 'Endpoint') : 'Local');
+    var d = $('od-collab-sync-detail');
+    if (d) updateSyncDetail();
+    var cEl = $('od-collab-case-info');
+    if (cEl) {
+      var c = activeCase();
+      var dirty = loadDirty();
+      if (c && cEl.textContent.indexOf('Active case:') >= 0) {
+        var base = cEl.textContent.replace(/ · pending sync$/, '');
+        cEl.textContent = base + (dirty[c.id] || dirty.workspace ? ' · pending sync' : '');
+      }
+    }
+  }
+  function loadConflicts() {
+    var c = parse(lsGet(CONFLICTS_KEY), []);
+    conflicts = Array.isArray(c) ? c.filter(function (x) { return x && x.id && x.caseId && x.field; }).slice(0, 100) : [];
+  }
+  function saveConflicts() { lsSet(CONFLICTS_KEY, JSON.stringify(conflicts.slice(0, 100))); }
+  function mergeConflicts(incoming) {
+    if (!Array.isArray(incoming) || !incoming.length) return;
+    incoming.forEach(function (cf) {
+      cf.id = cf.id || uid('cf');
+      cf.detectedAt = cf.detectedAt || stamp();
+      var idx = -1;
+      for (var i = 0; i < conflicts.length; i++) {
+        if (conflicts[i].caseId === cf.caseId && conflicts[i].field === cf.field) { idx = i; break; }
+      }
+      if (idx >= 0) conflicts[idx] = cf; else conflicts.unshift(cf);
+    });
+    conflicts = conflicts.slice(0, 100);
+    saveConflicts();
+  }
+  function renderConflicts() {
+    var wrap = $('od-collab-conflicts-wrap'), box = $('od-collab-conflicts');
+    if (!wrap || !box) return;
+    if (!conflicts.length) { wrap.hidden = true; box.innerHTML = ''; return; }
+    wrap.hidden = false;
+    box.innerHTML = '';
+    conflicts.forEach(function (cf) {
+      var row = document.createElement('div');
+      row.className = 'od-collab-conflict';
+      row.setAttribute('data-conflict-id', cf.id);
+      var head = document.createElement('div');
+      head.className = 'od-collab-report-head';
+      var strong = document.createElement('strong');
+      strong.textContent = (cf.caseTitle || cf.caseId) + ' · ' + cf.field;
+      head.appendChild(strong);
+      row.appendChild(head);
+      var vals = document.createElement('div');
+      vals.className = 'od-collab-conflict-vals';
+      var l = document.createElement('div'); l.className = 'od-collab-conflict-side local'; l.textContent = 'Mine: ' + String(cf.local == null ? '' : cf.local).slice(0, 300);
+      var r = document.createElement('div'); r.className = 'od-collab-conflict-side remote'; r.textContent = 'Remote: ' + String(cf.remote == null ? '' : cf.remote).slice(0, 300);
+      vals.appendChild(l); vals.appendChild(r); row.appendChild(vals);
+      var act = document.createElement('div'); act.className = 'od-collab-report-actions';
+      [['mine', 'Keep mine'], ['remote', 'Keep remote'], ['merge', 'Merge values']].forEach(function (p) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn btn-sm ' + (p[0] === 'mine' ? 'btn-success' : 'btn-secondary');
+        b.textContent = p[1];
+        b.addEventListener('click', function () { resolveConflict(cf.id, p[0]); });
+        act.appendChild(b);
+      });
+      row.appendChild(act);
+      box.appendChild(row);
+    });
+  }
+  function resolveConflict(id, mode) {
+    var idx = -1;
+    for (var i = 0; i < conflicts.length; i++) if (conflicts[i].id === id) { idx = i; break; }
+    if (idx < 0) return false;
+    var cf = conflicts[idx];
+    var c = findCaseById(cf.caseId);
+    if (!c) { conflicts.splice(idx, 1); saveConflicts(); renderPanel(); return false; }
+    if (role() === 'viewer') { denyEdit(); return false; }
+    if (!canEditCase(c)) { denyCaseEdit(); return false; }
+    var val = mode === 'remote' ? cf.remote : (mode === 'merge' ? [cf.local, cf.remote].filter(function (x) { return x !== '' && x != null; }).join(' / ') : cf.local);
+    c[cf.field] = val;
+    c.fieldMeta = c.fieldMeta || {};
+    c.fieldMeta[cf.field] = stamp();
+    c.updatedAt = stamp();
+    saveCaseObject(c);
+    conflicts.splice(idx, 1);
+    saveConflicts();
+    logEvent('resolved merge conflict on ' + c.title + ' (' + cf.field + ')', me);
+    channelPost({ type: 'cases', by: { id: me.id, name: me.name }, action: 'conflict-resolved', title: c.title, at: Date.now() });
+    markWorkspaceDirty(c.id);
+    renderPanel();
+    return true;
+  }
+  function loadReportTombstones() {
+    var t = parse(lsGet(REPORT_TOMB_KEY), {});
+    return (t && typeof t === 'object' && !Array.isArray(t)) ? t : {};
+  }
+  function saveReportTombstones(t) { lsSet(REPORT_TOMB_KEY, JSON.stringify(t || {})); }
+  function mergeReports(remoteReports, remoteTomb) {
+    var changed = false;
+    var tomb = loadReportTombstones();
+    if (remoteTomb && typeof remoteTomb === 'object' && !Array.isArray(remoteTomb)) {
+      Object.keys(remoteTomb).forEach(function (id) {
+        var ts = Number(remoteTomb[id]) || 0;
+        if (ts > (Number(tomb[id]) || 0)) { tomb[id] = ts; changed = true; }
+      });
+    }
+    saveReportTombstones(tomb);
+    var before = JSON.stringify(reports);
+    (Array.isArray(remoteReports) ? remoteReports : []).forEach(function (r) {
+      if (!r || !r.id || !r.targetName || !r.reason) return;
+      if (tomb[r.id] && Number(tomb[r.id]) > (Number(r.updatedAtMs) || Date.parse(r.updatedAt || r.at || '') || 0)) return;
+      var cur = reports.find(function (x) { return x.id === r.id; });
+      if (!cur) { reports.unshift(r); }
+      else if (String(r.updatedAt || r.at || '') > String(cur.updatedAt || cur.at || '')) {
+        Object.assign(cur, r);
+      }
+    });
+    reports = reports.filter(function (r) { return !(tomb[r.id] && Number(tomb[r.id]) > (Number(r.updatedAtMs) || Date.parse(r.updatedAt || r.at || '') || 0)); });
+    reports = reports.slice(0, 100);
+    if (JSON.stringify(reports) !== before) { saveReports(); changed = true; }
+    return changed;
+  }
+  function loadPlugins() { var p = parse(lsGet('hugin_plugins_v1'), []); return Array.isArray(p) ? p : []; }
+  function loadResMeta() { var m = parse(lsGet(RES_META_KEY), {}); return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {}; }
+  function saveResMeta(m) { lsSet(RES_META_KEY, JSON.stringify(m || {})); }
+  function readUserPresets() { var p = parse(lsGet(USER_PRESETS_KEY), { sets: [] }); return (p && Array.isArray(p.sets)) ? p : { sets: [] }; }
+  function loadResources() {
+    var meta = loadResMeta(), sets = readUserPresets().sets, out = [];
+    sets.forEach(function (st) {
+      if (!st || !st.name || !Array.isArray(st.pins)) return;
+      var ts = Number(meta[st.name]) || 0;
+      out.push({ id: 'preset:' + st.name, type: 'usertab-preset', name: String(st.name).slice(0, 80), updatedAt: ts ? new Date(ts).toISOString() : '', pins: JSON.parse(JSON.stringify(st.pins)) });
+    });
+    return out;
+  }
+  function mergeResources(remoteResources) {
+    if (!Array.isArray(remoteResources) || !remoteResources.length) return false;
+    var meta = loadResMeta(), p = readUserPresets(), changed = false;
+    remoteResources.forEach(function (r) {
+      if (!r || r.type !== 'usertab-preset' || !r.name || !Array.isArray(r.pins)) return;
+      var name = String(r.name).slice(0, 80), rts = Date.parse(r.updatedAt || '') || 0, lts = Number(meta[name]) || 0;
+      var st = null;
+      for (var i = 0; i < p.sets.length; i++) if (p.sets[i] && p.sets[i].name === name) { st = p.sets[i]; break; }
+      if (st && rts <= lts) return;
+      if (!st) { p.sets.push({ name: name, pins: JSON.parse(JSON.stringify(r.pins)) }); changed = true; }
+      else if (rts > lts) { st.pins = JSON.parse(JSON.stringify(r.pins)); changed = true; }
+      else return;
+      if (rts > lts) meta[name] = rts;
+    });
+    if (changed) {
+      lsSet(USER_PRESETS_KEY, JSON.stringify(p));
+      saveResMeta(meta);
+      try { if (typeof window.odUserPresetRender === 'function') window.odUserPresetRender(); } catch (e) {}
+    }
+    return changed;
+  }
+  window.odCollabOnPresetsSaved = function (p) {
+    try {
+      var meta = loadResMeta(), sets = (p && Array.isArray(p.sets)) ? p.sets : [];
+      var names = {};
+      sets.forEach(function (st) { if (st && st.name) { names[st.name] = true; meta[st.name] = Date.now(); } });
+      Object.keys(meta).forEach(function (k) { if (!names[k]) delete meta[k]; });
+      saveResMeta(meta);
+      markWorkspaceDirty('workspace');
+    } catch (e) {}
+  };
+  function mergePlugins(remotePlugins) {
+    if (!Array.isArray(remotePlugins) || !remotePlugins.length) return false;
+    var local = loadPlugins();
+    var changed = false;
+    remotePlugins.forEach(function (p) {
+      if (!p || !p.id || !p.name || !p.url) return;
+      if (!local.some(function (x) { return x.id === p.id; })) {
+        local.push({ id: String(p.id).toLowerCase().slice(0, 40), type: p.type === 'tool' ? 'tool' : 'engine', name: String(p.name).slice(0, 80), description: String(p.description || '').slice(0, 300), url: String(p.url).slice(0, 2000), enabled: p.enabled !== false, action: p.action === 'fetch' ? 'fetch' : 'open', method: String(p.method || 'GET'), inputLabel: String(p.inputLabel || ''), headers: p.headers || {}, body: String(p.body || '') });
+        changed = true;
+      }
+    });
+    if (changed) {
+      lsSet('hugin_plugins_v1', JSON.stringify(local.slice(0, 50)));
+      try { window.dispatchEvent(new Event('hugin-plugins-sync')); } catch (e) {}
+    }
+    return changed;
+  }
+  function stripVersionSnapshot(c) {
+    var o = JSON.parse(JSON.stringify(c));
+    delete o.versions;
+    (o.findings || []).forEach(function (f) {
+      (f.evidence || []).forEach(function (e) { if (e.dataUrl && String(e.dataUrl).length > 4096) delete e.dataUrl; });
+    });
+    return o;
+  }
+  function recordCaseVersion(c, action) {
+    if (!c || !c.id) return;
+    var list = loadLocalCases();
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) if (list[i].id === c.id) { idx = i; break; }
+    if (idx < 0) return;
+    var cur = list[idx];
+    var snap = stripVersionSnapshot(cur);
+    var versions = Array.isArray(cur.versions) ? cur.versions.slice() : [];
+    var last = versions[versions.length - 1];
+    if (last && JSON.stringify(last.snapshot) === JSON.stringify(snap)) return;
+    versions.push({ id: uid('ver'), at: stamp(), byId: me ? me.id : '', byName: me ? me.name : '', action: action || 'updated', snapshot: snap });
+    if (versions.length > 8) versions = versions.slice(-8);
+    cur.versions = versions;
+    if (c && c.id === cur.id) c.versions = versions;
+    lsSet(CASE_KEY, JSON.stringify({ version: 2, cases: list, updatedAt: stamp() }));
+  }
+  function renderHistory() {
+    var box = $('od-collab-history-list');
+    if (!box) return;
+    var c = activeCase();
+    if (!c) { box.innerHTML = '<p class="small-muted" style="margin:0;">No active case.</p>'; return; }
+    var versions = Array.isArray(c.versions) ? c.versions.slice().reverse() : [];
+    if (!versions.length) { box.innerHTML = '<p class="small-muted" style="margin:0;">No saved versions yet – edits create snapshots automatically.</p>'; return; }
+    box.innerHTML = '';
+    versions.forEach(function (v) {
+      var row = document.createElement('div');
+      row.className = 'od-collab-history-row';
+      row.setAttribute('data-version-id', v.id);
+      var meta = document.createElement('div');
+      meta.className = 'od-collab-history-meta';
+      var time = '';
+      try { time = new Date(v.at).toLocaleString(); } catch (e) {}
+      meta.textContent = time + ' · ' + (v.byName || 'member') + ' · ' + (v.action || 'updated');
+      row.appendChild(meta);
+      if (canEditCase(c)) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn btn-secondary btn-sm';
+        b.textContent = 'Restore';
+        b.addEventListener('click', function () { restoreCaseVersion(c.id, v.id); });
+        row.appendChild(b);
+      }
+      box.appendChild(row);
+    });
+  }
+  function restoreCaseVersion(caseId, versionId) {
+    if (role() === 'viewer') { denyEdit(); return false; }
+    var c = findCaseById(caseId);
+    if (!c) return false;
+    if (!canEditCase(c)) { denyCaseEdit(); return false; }
+    var v = (c.versions || []).find(function (x) { return x.id === versionId; });
+    if (!v || !v.snapshot) return false;
+    var restored = JSON.parse(JSON.stringify(v.snapshot));
+    restored.id = c.id;
+    restored.versions = c.versions || [];
+    if (c.collab) restored.collab = c.collab;
+    else delete restored.collab;
+    restored.updatedAt = stamp();
+    restored.fieldMeta = c.fieldMeta || {};
+    saveCaseObject(restored);
+    recordCaseVersion(restored, 'restored version');
+    logEvent('restored an earlier version of "' + (restored.title || restored.id) + '"', me);
+    channelPost({ type: 'cases', by: { id: me.id, name: me.name }, action: 'restore-version', title: restored.title || restored.id, at: Date.now() });
+    markWorkspaceDirty(c.id);
+    renderPanel();
+    return true;
+  }
+  function renderMyTasks() {
+    var box = $('od-collab-my-tasks');
+    if (!box || !me) return;
+    var list = [];
+    loadLocalCases().forEach(function (c) {
+      if (caseRoleFor(c, me.id) === 'none') return;
+      (Array.isArray(c.tasks) ? c.tasks : []).forEach(function (t) {
+        if (t && String(t.assignee || '').trim().toLowerCase() === String(me.name || '').trim().toLowerCase()) {
+          list.push({ caseId: c.id, caseTitle: c.title || c.id, task: t });
+        }
+      });
+    });
+    if (!list.length) { box.innerHTML = '<p class="small-muted" style="margin:0;">No tasks assigned to you.</p>'; return; }
+    box.innerHTML = '';
+    list.forEach(function (it) {
+      var row = document.createElement('div');
+      row.className = 'od-collab-task-row';
+      var status = (it.task.status || 'todo');
+      row.innerHTML = '<strong>' + esc(it.task.title || 'Task') + '</strong><span class="od-collab-task-meta">' + esc(it.caseTitle) + ' · ' + esc(status) + (it.task.due ? ' · due ' + esc(it.task.due) : '') + '</span>';
+      box.appendChild(row);
+    });
+  }
+  function taskAssigned(assignee, title) {
+    if (!assignee) return;
+    markWorkspaceDirty('workspace');
+    logEvent('assigned task "' + title + '" to ' + assignee, me);
+  }
+  function filteredEvents() {
+    return events.filter(function (ev) { return !activityFilter || ev.memberId === activityFilter; });
+  }
+  function activityCsvText() {
+    var rows = [['time', 'member', 'activity'].map(function (x) { return '"' + x + '"'; }).join(';')];
+    filteredEvents().forEach(function (ev) {
+      var q = function (x) { return '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"'; };
+      rows.push([new Date(ev.at).toISOString(), ev.name || '', ev.text || ''].map(q).join(';'));
+    });
+    return rows.join('\r\n');
+  }
+  function activityJsonText() {
+    return JSON.stringify({
+      app: 'Hugin Collab Activity', exportedAt: stamp(), filter: activityFilter || '',
+      events: filteredEvents().map(function (ev) { return { id: ev.id || '', at: new Date(ev.at).toISOString(), memberId: ev.memberId || '', name: ev.name || '', text: ev.text || '' }; })
+    }, null, 2);
+  }
+  function downloadActivityBlob(text, name, mime, label) {
+    try {
+      var blob = new Blob([text], { type: mime });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name + '-' + new Date().toISOString().slice(0, 10) + '.' + (mime.indexOf('json') >= 0 ? 'json' : 'csv');
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} a.remove(); }, 600);
+      toast('Activity exported as ' + label, 'success');
+      return true;
+    } catch (e) { toast('Activity export failed', 'warn'); return false; }
+  }
+  function exportActivity() {
+    return downloadActivityBlob('\ufeff' + activityCsvText(), 'hugin-collab-activity', 'text/csv;charset=utf-8', 'CSV');
+  }
+  function exportActivityJson() {
+    return downloadActivityBlob(activityJsonText(), 'hugin-collab-activity', 'application/json;charset=utf-8', 'JSON');
+  }
+  function syncRemotePresence() {
+    var url = collabPresenceUrl();
+    if (!url || !me) return Promise.resolve(null);
+    var cfg = syncConfig();
+    var headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+    if (cfg.key) headers['Authorization'] = 'Bearer ' + cfg.key;
+    var own = presence[tabId] || { memberId: me.id, at: Date.now(), caseId: '', caseTitle: '', view: currentViewLabel(), editingCaseId: myEditing.until > Date.now() ? myEditing.caseId : '' };
+    return fetch(url, { method: 'POST', headers: headers, body: JSON.stringify({ tab: tabId, entry: own }) }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.entries) return j;
+      Object.keys(presence).forEach(function (k) { if (k.indexOf('r:') === 0) delete presence[k]; });
+      Object.keys(j.entries).forEach(function (k) {
+        if (k === tabId) return;
+        var p = j.entries[k];
+        if (p && p.memberId) presence['r:' + k] = p;
+      });
+      cleanupPresence();
+      updatePresenceUI();
+      return j;
+    }).catch(function () { return null; });
   }
 
   function caseTime(c) {
@@ -758,17 +1355,92 @@
     return changed;
   }
 
-  function mergeWorkspace(remoteCases, remoteTeam, remoteTomb) {
+  function mergeByIdList(a, b) {
+    var out = [], map = {};
+    function key(x) {
+      if (!x || typeof x !== 'object') return '';
+      if (x.id != null) return String(x.id);
+      if (x.seq != null) return String(x.seq) + '|' + String(x.hash || '');
+      try { return JSON.stringify(x); } catch (e) { return ''; }
+    }
+    function ts(x) { return Date.parse(x.updatedAt || x.at || x.createdAt || x.addedAt || x.resolvedAt || '') || 0; }
+    [a, b].forEach(function (seq) {
+      if (!Array.isArray(seq)) return;
+      seq.forEach(function (x) {
+        if (!x || typeof x !== 'object') return;
+        var k = key(x);
+        if (!k) return;
+        if (map[k] === undefined) { map[k] = out.length; out.push(x); }
+        else { var i = map[k]; if (ts(x) > ts(out[i])) out[i] = x; }
+      });
+    });
+    return out;
+  }
+  function mergeCaseFields(local, remote, sinceMs) {
+    var merged = JSON.parse(JSON.stringify(local || {}));
+    var cons = [];
+    var scalar = ['title', 'summary', 'status', 'priority', 'owner', 'folder'];
+    scalar.forEach(function (field) {
+      if (remote[field] === undefined) return;
+      var lv = local[field], rv = remote[field];
+      if (JSON.stringify(lv) === JSON.stringify(rv)) { merged[field] = lv; return; }
+      var lm = local.fieldMeta && local.fieldMeta[field];
+      var rm = remote.fieldMeta && remote.fieldMeta[field];
+      var ltime = lm ? (Date.parse(lm) || 0) : caseTime(local);
+      var rtime = rm ? (Date.parse(rm) || 0) : caseTime(remote);
+      var pickRemote = rtime > ltime || (rtime === ltime && caseTime(remote) > caseTime(local));
+      if (lv != null && rv != null && lm && rm && ((Date.parse(lm) || 0) > (sinceMs || 0) && (Date.parse(rm) || 0) > (sinceMs || 0) || !sinceMs)) {
+        cons.push({ field: field, local: lv, remote: rv, localAt: lm, remoteAt: rm });
+      }
+      merged[field] = pickRemote ? rv : lv;
+    });
+    ['findings', 'notes', 'links', 'tasks', 'comments', 'snapshots', 'custody', 'timeAttestations', 'versions'].forEach(function (field) {
+      var a = Array.isArray(local[field]) ? local[field] : [];
+      var b = Array.isArray(remote[field]) ? remote[field] : [];
+      if (a.length || b.length) merged[field] = mergeByIdList(a, b);
+    });
+    if (Array.isArray(local.tags) || Array.isArray(remote.tags)) {
+      var tags = [];
+      (local.tags || []).concat(remote.tags || []).forEach(function (t) { if (t && tags.indexOf(t) < 0) tags.push(t); });
+      merged.tags = tags;
+    }
+    var fm = {};
+    var keys = {};
+    Object.keys(local.fieldMeta || {}).forEach(function (k) { keys[k] = 1; });
+    Object.keys(remote.fieldMeta || {}).forEach(function (k) { keys[k] = 1; });
+    Object.keys(keys).forEach(function (k) {
+      var a = local.fieldMeta && local.fieldMeta[k], b = remote.fieldMeta && remote.fieldMeta[k];
+      fm[k] = (!a || (b && String(b) > String(a))) ? b : a;
+    });
+    if (Object.keys(fm).length) merged.fieldMeta = fm;
+    if (local.collab || remote.collab) {
+      var lm2 = local.fieldMeta && local.fieldMeta.collab, rm2 = remote.fieldMeta && remote.fieldMeta.collab;
+      var pickR = rm2 ? (!lm2 || String(rm2) > String(lm2)) : (!lm2 && caseTime(remote) > caseTime(local));
+      if (pickR && remote.collab) merged.collab = JSON.parse(JSON.stringify(remote.collab));
+      else if (local.collab) merged.collab = JSON.parse(JSON.stringify(local.collab));
+    }
+    merged.createdAt = [local.createdAt, remote.createdAt].filter(Boolean).sort()[0] || merged.createdAt;
+    merged.updatedAt = String(local.updatedAt || '') >= String(remote.updatedAt || '') ? local.updatedAt : remote.updatedAt;
+    return { caseObj: merged, conflicts: cons };
+  }
+  function mergeWorkspace(remoteCases, remoteTeam, remoteTomb, opts) {
+    opts = opts || {};
+    var since = opts.since || 0;
     var local = loadLocalCases();
     var map = {};
     local.forEach(function (c) { map[c.id] = c; });
     var added = 0, updated = 0, skipped = 0;
+    var newConflicts = [];
     (Array.isArray(remoteCases) ? remoteCases : []).forEach(function (c) {
       if (!c || !c.id || !c.title) { skipped++; return; }
       var cur = map[c.id];
       if (!cur) { map[c.id] = c; added++; return; }
-      if (caseTime(c) > caseTime(cur)) { map[c.id] = c; updated++; }
-      else skipped++;
+      var m = mergeCaseFields(cur, c, since);
+      if (JSON.stringify(m.caseObj) !== JSON.stringify(cur)) updated++; else skipped++;
+      map[c.id] = m.caseObj;
+      m.conflicts.forEach(function (cf) {
+        newConflicts.push(Object.assign({ id: uid('cf'), caseId: c.id, caseTitle: m.caseObj.title || c.title || c.id, detectedAt: stamp() }, cf));
+      });
     });
     var tombstones = loadTombstones();
     if (remoteTomb && typeof remoteTomb === 'object' && !Array.isArray(remoteTomb)) {
@@ -784,7 +1456,11 @@
     });
     var cases = Object.keys(map).map(function (id) { return map[id]; });
     var teamChanged = mergeTeamFrom(remoteTeam);
-    return { cases: cases, added: added, updated: updated, skipped: skipped, removed: removed, teamChanged: teamChanged };
+    var reportsChanged = mergeReports(opts.reports, opts.reportTombstones);
+    var pluginsChanged = mergePlugins(opts.plugins);
+    var resourcesChanged = mergeResources(opts.resources);
+    mergeConflicts(newConflicts);
+    return { cases: cases, added: added, updated: updated, skipped: skipped, removed: removed, teamChanged: teamChanged, reportsChanged: reportsChanged, pluginsChanged: pluginsChanged, resourcesChanged: resourcesChanged, conflicts: newConflicts };
   }
 
   function importWorkspaceJson(text) {
@@ -795,8 +1471,15 @@
       var d = JSON.parse(text);
       var cases = Array.isArray(d) ? d : (d && Array.isArray(d.cases) ? d.cases : null);
       if (!cases) return { ok: false, error: 'Workspace JSON must contain a cases array' };
-      var res = mergeWorkspace(cases, d && Array.isArray(d.team) ? d.team : null, d && d.tombstones);
+      var res = mergeWorkspace(cases, d && Array.isArray(d.team) ? d.team : null, d && d.tombstones, {
+        since: 0,
+        reports: d && d.reports,
+        reportTombstones: d && d.reportTombstones,
+        plugins: d && d.plugins,
+        resources: d && d.resources
+      });
       writeCases(res.cases);
+      markWorkspaceDirty('workspace');
       logEvent('imported workspace file (' + cases.length + ' cases; ' + res.added + ' added, ' + res.updated + ' updated)', me);
       if (typeof window.odCollabPollCases === 'function') { try { window.odCollabPollCases(); } catch (e) {} }
       renderPanel();
@@ -815,7 +1498,8 @@
     var payload = {
       app: 'Hugin Collab Workspace', version: 1, exportedAt: stamp(),
       exportedBy: { id: me.id, name: me.name, role: me.role },
-      team: team, cases: loadLocalCases(), events: events.slice(0, 40), tombstones: loadTombstones()
+      team: team, cases: loadLocalCases(), events: events.slice(0, 40), tombstones: loadTombstones(),
+      reports: reports, reportTombstones: loadReportTombstones(), plugins: loadPlugins(), resources: loadResources()
     };
     return JSON.stringify(payload, null, 2);
   }
@@ -837,56 +1521,70 @@
     }
   }
 
-  function syncNow(silent) {
+  async function syncNow(silent) {
     var cfg = silent ? syncConfig() : saveSyncConfigFromUI();
     if (!cfg.endpoint) {
       var msg = 'No workspace endpoint configured. Live sync works across tabs; export/import workspace JSON for other machines.';
       if (!silent) setSyncStatus(msg);
-      return Promise.resolve({ ok: false, error: 'No endpoint' });
+      return { ok: false, error: 'No endpoint' };
     }
     var headers = { 'Accept': 'application/json' };
     if (cfg.key) headers['Authorization'] = 'Bearer ' + cfg.key;
-    if (!silent) setSyncStatus('Syncing with ' + cfg.endpoint + ' …');
-    var remoteObj = null;
-    return Promise.resolve().then(function () {
-      return fetch(cfg.endpoint, { method: 'GET', headers: headers, cache: 'no-store' });
-    }).then(function (res) {
-      if (res.status === 404) return null;
-      if (!res.ok) throw new Error('GET HTTP ' + res.status);
-      return res.json();
-    }).then(function (remote) {
-      remoteObj = remote && typeof remote === 'object' && !Array.isArray(remote) ? remote : { cases: Array.isArray(remote) ? remote : [] };
-      var remoteCases = Array.isArray(remoteObj.cases) ? remoteObj.cases : (Array.isArray(remoteObj) ? remoteObj : []);
-      var res = mergeWorkspace(remoteCases, remoteObj.team, remoteObj.tombstones);
+    if (!silent) setSyncStatus('Syncing with ' + cfg.endpoint + (cfg.passphrase ? ' (E2E encrypted)' : '') + ' …');
+    try {
+      var getRes = await fetch(cfg.endpoint, { method: 'GET', headers: headers, cache: 'no-store' });
+      var remote = null;
+      if (getRes.status !== 404) {
+        if (!getRes.ok) throw new Error('GET HTTP ' + getRes.status);
+        remote = await getRes.json();
+      }
+      var remoteObj = remote && typeof remote === 'object' && !Array.isArray(remote) ? remote : { cases: Array.isArray(remote) ? remote : [] };
+      if (isEncryptedEnvelope(remoteObj) || remoteObj.huginEncrypted) {
+        remoteObj = await decryptPayloadJson(remoteObj, cfg.passphrase);
+        if (remoteObj && remoteObj.ok === undefined) remoteObj = remoteObj;
+      }
+      var remoteCases = Array.isArray(remoteObj.cases) ? remoteObj.cases : [];
+      var lastSyncMs = cfg.lastSyncAt ? (Date.parse(cfg.lastSyncAt) || 0) : 0;
+      var res = mergeWorkspace(remoteCases, remoteObj.team, remoteObj.tombstones, {
+        since: lastSyncMs,
+        reports: remoteObj.reports,
+        reportTombstones: remoteObj.reportTombstones,
+        plugins: remoteObj.plugins,
+        resources: remoteObj.resources
+      });
       writeCases(res.cases);
       var payload = {
         app: 'Hugin Collab', version: 1,
         workspaceId: remoteObj.workspaceId || 'hugin-local-workspace',
         revision: Date.now(), sentAt: stamp(),
         sentBy: { id: me.id, name: me.name, role: me.role, color: me.color },
-        cases: res.cases, team: team, tombstones: loadTombstones()
+        cases: res.cases, team: team, tombstones: loadTombstones(),
+        reports: reports, reportTombstones: loadReportTombstones(), plugins: loadPlugins(), resources: loadResources()
       };
+      var body = cfg.passphrase ? await encryptPayloadJson(payload, cfg.passphrase) : payload;
       var ph = { 'Accept': 'application/json', 'Content-Type': 'application/json' };
       if (cfg.key) ph['Authorization'] = 'Bearer ' + cfg.key;
-      return fetch(cfg.endpoint, { method: 'POST', headers: ph, body: JSON.stringify(payload) }).then(function (postRes) {
-        if (!postRes.ok) throw new Error('POST HTTP ' + postRes.status);
-        return { payload: payload, merge: res };
-      });
-    }).then(function (out) {
+      var postRes = await fetch(cfg.endpoint, { method: 'POST', headers: ph, body: JSON.stringify(body) });
+      if (!postRes.ok) {
+        var errBody = null;
+        try { errBody = await postRes.json(); } catch (e) {}
+        throw new Error((errBody && errBody.error) || ('POST HTTP ' + postRes.status));
+      }
       cfg.lastSyncAt = stamp(); cfg.lastResult = 'ok'; saveSync(cfg);
-      logEvent('synced workspace with endpoint (' + out.payload.cases.length + ' cases)', me);
+      clearDirty();
+      logEvent('synced workspace with endpoint (' + payload.cases.length + ' cases' + (cfg.passphrase ? ', E2E encrypted' : '') + ')', me);
       channelPost({ type: 'cases', by: { id: me.id, name: me.name }, action: 'sync', title: 'workspace sync', at: Date.now() });
       renderPanel();
       updateSyncDetail();
-      if (!silent) setSyncStatus('Synced ' + out.payload.cases.length + ' cases (' + out.merge.added + ' added, ' + out.merge.updated + ' updated).');
-      return { ok: true, cases: out.payload.cases.length, added: out.merge.added, updated: out.merge.updated, endpoint: cfg.endpoint };
-    }).catch(function (err) {
+      if (!silent) setSyncStatus('Synced ' + payload.cases.length + ' cases (' + res.added + ' added, ' + res.updated + ' updated' + (res.conflicts && res.conflicts.length ? ', ' + res.conflicts.length + ' conflicts' : '') + ').');
+      return { ok: true, cases: payload.cases.length, added: res.added, updated: res.updated, conflicts: res.conflicts ? res.conflicts.length : 0, endpoint: cfg.endpoint, encrypted: !!cfg.passphrase };
+    } catch (err) {
       var msg = 'Sync failed: ' + ((err && err.message) || err);
       cfg.lastResult = msg; saveSync(cfg);
       updateSyncDetail();
       if (!silent) setSyncStatus(msg);
       return { ok: false, error: msg };
-    });
+    }
   }
 
   function scheduleCaseBroadcast(actionName, label) {
@@ -898,7 +1596,12 @@
       lastEditLog = t;
       logEvent((MUTATOR_TEXT[actionName] || 'updated workspace') + (title ? ': ' + title : ''), me);
     }
+    var cNow = activeCase();
+    var caseId = cNow ? cNow.id : 'workspace';
+    markWorkspaceDirty(caseId);
     caseTimer = setTimeout(function () {
+      try { recordCaseVersion(activeCase(), MUTATOR_TEXT[actionName] || 'updated'); } catch (e) {}
+      if (overlay && !overlay.hidden) { try { renderHistory(); } catch (e) {} }
       channelPost({ type: 'cases', by: { id: me.id, name: me.name }, action: actionName, title: title, at: Date.now() });
     }, 320);
   }
@@ -941,6 +1644,7 @@
         else if (name === 'huginCasePurge') { if (args[0]) tombIds = [String(args[0])]; }
         else if (name === 'huginRetentionPurge') { tombIds = loadLocalCases().map(function (c) { return c.id; }); }
         var res = orig.apply(this, args);
+        if (name === 'huginCaseField' && args && args[0]) { try { touchFieldMeta(String(args[0])); } catch (e) {} }
         if (/_Delete$|Purge$/.test(name)) recordDeletions(name, tombIds, res);
         if (typeof res === 'object' && res && typeof res.then === 'function') {
           return res.then(function (v) { scheduleCaseBroadcast(name); markEditing(activeCase()); return v; }, function (e) { throw e; });
@@ -979,8 +1683,14 @@
       if (msg.event && msg.event.id) {
         if (!events.some(function (x) { return x.id === msg.event.id; })) { events.unshift(msg.event); events = events.slice(0, 120); }
         renderActivity();
+        var ev = msg.event;
+        if (me && ev.memberId && ev.memberId !== me.id) {
+          if (/^reported /.test(ev.text) && role() === 'owner') collabNotify('New member report', ev.name + ': ' + ev.text);
+          else if (/^assigned task /.test(ev.text) && ev.text.indexOf(' to ' + me.name) >= 0) collabNotify('Task assigned to you', ev.name + ': ' + ev.text);
+        }
       }
     } else if (msg.type === 'cases') {
+      if (msg.notifyTo && me && msg.notifyTo.indexOf(me.id) >= 0) collabNotify('You were mentioned', msg.notifyBody || msg.title || 'New comment');
       scheduleReloadCases();
     } else if (msg.type === 'team') {
       reloadTeamKeepActive();
@@ -1024,6 +1734,7 @@
       '</div><div class="od-plugin-actions" style="margin-top:8px;"><label class="od-file-pick"><span>Upload profile photo</span><input type="file" id="od-collab-avatar-file" class="od-file-native" accept="image/*" /></label><button type="button" id="od-collab-avatar-remove" class="btn btn-secondary btn-sm">Remove photo</button><span id="od-collab-avatar-status" class="small-muted" role="status" aria-live="polite"></span></div>' +
       '<p class="small-muted" style="margin:6px 0 0;">Role: <span id="od-collab-role-badge" class="od-collab-role"></span> · <span id="od-collab-presence"></span></p></div>' +
       '<div class="od-collab-section"><h4>Live presence</h4><div id="od-collab-presence-list" class="od-collab-presence-list"></div></div>' +
+      '<div class="od-collab-section"><h4>My tasks</h4><div id="od-collab-my-tasks" class="od-collab-my-tasks"></div></div>' +
       '</div>' +
       '<div class="od-collab-tab-panel" id="od-collab-panel-team" data-collab-panel="team" role="tabpanel" aria-label="Team" hidden>' +
       '<div class="od-collab-section"><h4>Team members &amp; roles</h4>' +
@@ -1033,6 +1744,7 @@
       '<div class="form-group" style="margin:0;"><label for="od-collab-member-role">Role</label><select id="od-collab-member-role"><option value="editor">Editor</option><option value="viewer">Viewer</option><option value="owner">Owner</option></select></div>' +
       '<button type="button" id="od-collab-member-add" class="btn btn-success btn-sm">Add member</button></div>' +
       '<p class="small-muted" style="margin:6px 0 0;">Owners manage the team and cases; editors can edit cases; viewers are read-only. Each browser tab can run as a different active user to try live collaboration.</p>' +
+      '<div class="od-collab-team-actions"><button type="button" id="od-collab-leave-btn" class="btn btn-secondary btn-sm">Leave team</button><select id="od-collab-transfer-select" class="od-collab-role-select" aria-label="New workspace owner"></select><button type="button" id="od-collab-transfer-btn" class="btn btn-secondary btn-sm">Transfer ownership</button></div>' +
       '<div id="od-collab-reports-wrap" class="od-collab-reports-wrap" hidden><h5>Member reports</h5><p id="od-collab-reports-hint" class="small-muted" style="margin:0 0 6px;"></p><div id="od-collab-reports" class="od-collab-reports"></div></div>' +
       '<div class="od-collab-danger"><div><strong>Delete team</strong><p id="od-collab-team-delete-hint" class="small-muted" style="margin:2px 0 0;"></p></div>' +
       '<button type="button" id="od-collab-team-delete" class="btn btn-danger btn-sm">Delete team</button></div></div></div>' +
@@ -1044,7 +1756,8 @@
       '<div class="od-collab-case-access"><label class="od-collab-check" for="od-collab-restrict" style="display:flex;gap:6px;align-items:center;margin:8px 0 4px;"><input type="checkbox" id="od-collab-restrict" /> Restrict this case to listed members (workspace owners keep admin access)</label>' +
       '<p id="od-collab-case-access-hint" class="small-muted" style="margin:0 0 6px;"></p>' +
       '<div id="od-collab-case-members" class="od-collab-case-members"></div>' +
-      '<div class="od-plugin-actions" style="margin-top:6px;"><button type="button" id="od-collab-case-export" class="btn btn-secondary btn-sm">Export case with team</button><span id="od-collab-case-status" class="small-muted" role="status" aria-live="polite"></span></div></div></div></div>' +
+      '<div class="od-plugin-actions" style="margin-top:6px;"><button type="button" id="od-collab-case-export" class="btn btn-secondary btn-sm">Export case with team</button><span id="od-collab-case-status" class="small-muted" role="status" aria-live="polite"></span></div>' +
+      '<div class="od-collab-history"><h5>Version history</h5><div id="od-collab-history-list" class="od-collab-history-list"></div></div></div></div></div>' +
       '<div class="od-collab-tab-panel" id="od-collab-panel-comments" data-collab-panel="comments" role="tabpanel" aria-label="Comments" hidden>' +
       '<div class="od-collab-section"><h4>Comments &amp; mentions</h4>' +
       '<div id="od-collab-comment-case" class="small-muted" style="margin-bottom:6px;"></div>' +
@@ -1052,6 +1765,7 @@
       '<div class="form-group od-plugin-span"><label for="od-collab-comment-target">Comment on</label><select id="od-collab-comment-target"></select></div>' +
       '<div class="form-group od-plugin-span"><label for="od-collab-comment-text">New comment</label><textarea id="od-collab-comment-text" rows="2" maxlength="2000" placeholder="Write a comment… use @Name to mention a teammate"></textarea></div>' +
       '</div>' +
+      '<div class="od-plugin-actions" style="margin-top:6px;"><label class="od-file-pick"><span>Attach files (max 5, 512 KB each)</span><input type="file" id="od-collab-comment-files" class="od-file-native" multiple /></label><span id="od-collab-comment-files-info" class="small-muted"></span></div>' +
       '<div class="od-plugin-actions"><button type="button" id="od-collab-comment-add" class="btn btn-success btn-sm">Add comment</button><span id="od-collab-comment-status" class="small-muted" role="status" aria-live="polite"></span></div>' +
       '<div id="od-collab-comment-list" class="od-collab-comment-list"></div></div></div>' +
       '<div class="od-collab-tab-panel" id="od-collab-panel-sync" data-collab-panel="sync" role="tabpanel" aria-label="Sync and activity" hidden>' +
@@ -1060,14 +1774,24 @@
       '<div class="od-plugin-form-grid">' +
       '<div class="form-group od-plugin-span"><label for="od-collab-endpoint">Workspace endpoint URL (optional)</label><input id="od-collab-endpoint" type="url" placeholder="https://sync.example.com/workspace" /></div>' +
       '<div class="form-group"><label for="od-collab-key">API key / bearer token (optional)</label><input id="od-collab-key" type="password" autocomplete="off" /></div>' +
+      '<div class="form-group"><label for="od-collab-passphrase">Encryption passphrase (optional, E2E AES-GCM)</label><input id="od-collab-passphrase" type="password" autocomplete="off" /></div>' +
       '<div class="form-group" style="display:flex;align-items:end;"><label class="od-collab-check" for="od-collab-autosync" style="display:flex;gap:6px;align-items:center;margin:0;"><input type="checkbox" id="od-collab-autosync" /> Auto sync every 30 s</label></div>' +
+      '<div class="form-group" style="display:flex;align-items:end;"><label class="od-collab-check" for="od-collab-notify-browser" style="display:flex;gap:6px;align-items:center;margin:0;"><input type="checkbox" id="od-collab-notify-browser" /> Browser notifications</label></div>' +
       '</div>' +
       '<div class="od-plugin-actions"><button type="button" id="od-collab-sync-btn" class="btn btn-success btn-sm">Sync now</button>' +
       '<button type="button" id="od-collab-export-btn" class="btn btn-secondary btn-sm">Export workspace</button>' +
       '<label class="od-file-pick"><span>Import workspace file</span><input type="file" id="od-collab-import-file" class="od-file-native" accept=".json,application/json" /></label></div>' +
       '<div id="od-collab-sync-status" class="small-muted" role="status" aria-live="polite" style="margin-top:6px;"></div>' +
       '<div id="od-collab-sync-detail" class="small-muted" style="margin-top:4px;"></div></div>' +
-      '<div class="od-collab-section"><h4>Activity</h4><div id="od-collab-activity" class="od-collab-activity"></div></div></div>' +
+      '<div class="od-collab-section"><h4>Invite &amp; join workspace</h4>' +
+      '<p class="small-muted" style="margin:0 0 8px;">Create a join link/code containing the endpoint and optional API key (the passphrase is never included). Paste a link or code here and click Join from invite, or connect the built-in local helper workspace.</p>' +
+      '<textarea id="od-collab-invite-text" rows="2" placeholder="Invite link or code"></textarea>' +
+      '<div class="od-plugin-actions"><button type="button" id="od-collab-invite-create" class="btn btn-success btn-sm">Generate invite link</button>' +
+      '<button type="button" id="od-collab-invite-join" class="btn btn-success btn-sm">Join from invite</button>' +
+      '<button type="button" id="od-collab-use-helper" class="btn btn-secondary btn-sm">Use local helper workspace</button></div>' +
+      '<div id="od-collab-invite-status" class="small-muted" role="status" aria-live="polite" style="margin-top:6px;"></div></div>' +
+      '<div id="od-collab-conflicts-wrap" class="od-collab-conflicts-wrap" hidden><h5>Merge conflicts</h5><p class="small-muted" style="margin:0 0 6px;">Both sides changed the same case field. Choose which value to keep or merge both.</p><div id="od-collab-conflicts" class="od-collab-conflicts"></div></div>' +
+      '<div class="od-collab-section"><h4>Activity</h4><div class="od-plugin-actions" style="margin-top:0;margin-bottom:6px;"><select id="od-collab-activity-filter" class="od-collab-role-select" aria-label="Filter activity"><option value="">All activity</option></select><button type="button" id="od-collab-activity-export" class="btn btn-secondary btn-sm">Export activity CSV</button><button type="button" id="od-collab-activity-export-json" class="btn btn-secondary btn-sm">Export activity JSON</button></div><div id="od-collab-activity" class="od-collab-activity"></div></div></div>' +
       '</div>';
     document.body.appendChild(overlay);
     overlay.addEventListener('click', function (e) { if (e.target === overlay) closePanel(); });
@@ -1102,6 +1826,46 @@
     });
     $('od-collab-case-assign').addEventListener('click', function () { assignCase(val('od-collab-case-assignee')); });
     $('od-collab-team-delete').addEventListener('click', function () { deleteTeam(); });
+    $('od-collab-leave-btn').addEventListener('click', function () { leaveTeam(); });
+    $('od-collab-transfer-btn').addEventListener('click', function () { transferOwnership(val('od-collab-transfer-select')); });
+    $('od-collab-comment-files').addEventListener('change', function (e) {
+      var files = Array.prototype.slice.call(e.target.files || []).slice(0, 5);
+      pendingAttachments = [];
+      var pending = files.length;
+      if (!pending) { var info0 = $('od-collab-comment-files-info'); if (info0) info0.textContent = ''; return; }
+      files.forEach(function (f) {
+        if (f.size > 512 * 1024) { pending--; if (pending <= 0) { $('od-collab-comment-files-info').textContent = 'Files too large (max 512 KB each)'; } return; }
+        var rd = new FileReader();
+        rd.onload = function () {
+          pendingAttachments.push({ name: f.name, type: f.type || 'application/octet-stream', size: f.size, dataUrl: String(rd.result || '') });
+          pending--;
+          if (pending <= 0) { var info = $('od-collab-comment-files-info'); if (info) info.textContent = pendingAttachments.map(function (a) { return a.name; }).join(', '); }
+        };
+        rd.onerror = function () { pending--; };
+        rd.readAsDataURL(f);
+      });
+      e.target.value = '';
+    });
+    $('od-collab-invite-create').addEventListener('click', function () {
+      var code = buildInviteCode();
+      var ta = $('od-collab-invite-text');
+      if (!code) { var st0 = $('od-collab-invite-status'); if (st0) st0.textContent = 'Set a workspace endpoint first.'; return; }
+      if (ta) ta.value = code;
+      var st = $('od-collab-invite-status'); if (st) st.textContent = 'Invite link ready – copy it to a teammate.';
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code); } catch (e) {}
+    });
+    $('od-collab-invite-join').addEventListener('click', function () {
+      var res = joinInvite(val('od-collab-invite-text'));
+      var st = $('od-collab-invite-status');
+      if (st) st.textContent = res.ok ? 'Joined workspace: ' + res.endpoint : res.error;
+    });
+    $('od-collab-use-helper').addEventListener('click', function () {
+      var ep = useLocalHelperWorkspace();
+      var st = $('od-collab-invite-status'); if (st) st.textContent = 'Connected to local helper workspace: ' + ep;
+    });
+    $('od-collab-activity-filter').addEventListener('change', function () { activityFilter = String(this.value || ''); renderActivity(); });
+    $('od-collab-activity-export').addEventListener('click', exportActivity);
+    $('od-collab-activity-export-json').addEventListener('click', exportActivityJson);
     $('od-collab-restrict').addEventListener('change', function () { setCaseRestricted(this.checked); });
     $('od-collab-case-export').addEventListener('click', exportCase);
     $('od-collab-comment-add').addEventListener('click', function () {
@@ -1110,11 +1874,16 @@
       var idx = raw.indexOf(':');
       var type = idx >= 0 ? raw.slice(0, idx) : 'case';
       var id = idx >= 0 ? raw.slice(idx + 1) : '';
-      var res = addComment(ta ? ta.value : '', type, id);
-      if (res && ta) ta.value = '';
+      var res = addComment(ta ? ta.value : '', type, id, pendingAttachments.slice());
+      if (res) { if (ta) ta.value = ''; pendingAttachments = []; var fi = $('od-collab-comment-files-info'); if (fi) fi.textContent = ''; }
     });
     $('od-collab-endpoint').addEventListener('change', function () { saveSyncConfigFromUI(); updateSyncDetail(); });
     $('od-collab-key').addEventListener('change', function () { saveSyncConfigFromUI(); });
+    $('od-collab-passphrase').addEventListener('change', function () { saveSyncConfigFromUI(); updateSyncDetail(); });
+    $('od-collab-notify-browser').addEventListener('change', function () {
+      if (this.checked && typeof Notification !== 'undefined' && Notification.requestPermission) { try { Notification.requestPermission(); } catch (e) {} }
+      saveSyncConfigFromUI(); updateSyncDetail();
+    });
     $('od-collab-autosync').addEventListener('change', function () { saveSyncConfigFromUI(); setupAutoSync(); updateSyncDetail(); });
     $('od-collab-sync-btn').addEventListener('click', function () { syncNow(false); });
     $('od-collab-export-btn').addEventListener('click', exportWorkspace);
@@ -1198,12 +1967,13 @@
     reason = String(reason).trim().slice(0, 500);
     if (!reason) { toast('Enter a short report reason.', 'warn'); return false; }
     var rep = {
-      id: uid('rep'), at: stamp(), reporterId: me.id, reporterName: me.name,
+      id: uid('rep'), at: stamp(), updatedAt: stamp(), updatedAtMs: Date.now(), reporterId: me.id, reporterName: me.name,
       targetId: target.id, targetName: target.name, reason: reason, status: 'open'
     };
     reports.unshift(rep);
     reports = reports.slice(0, 100);
     saveReports();
+    markWorkspaceDirty('workspace');
     logEvent('reported ' + target.name + ': ' + reason, me);
     channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
     renderPanel();
@@ -1216,8 +1986,11 @@
     var r = reports.find(function (x) { return x.id === id; });
     if (!r) return false;
     r.status = status === 'resolved' ? 'resolved' : 'open';
+    r.updatedAt = stamp();
+    r.updatedAtMs = Date.now();
     if (r.status === 'resolved') { r.resolvedBy = me.name; r.resolvedAt = stamp(); }
     saveReports();
+    markWorkspaceDirty('workspace');
     logEvent((r.status === 'resolved' ? 'resolved report about ' : 'reopened report about ') + r.targetName, me);
     channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
     renderPanel();
@@ -1232,6 +2005,8 @@
     if (role() !== 'owner' && !(me && r.reporterId === me.id)) { toast('Only a workspace owner or the reporter can delete this report.', 'warn'); return false; }
     reports.splice(idx, 1);
     saveReports();
+    var rt = loadReportTombstones(); rt[r.id] = Date.now(); saveReportTombstones(rt);
+    markWorkspaceDirty('workspace');
     logEvent('deleted report about ' + r.targetName, me);
     channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
     renderPanel();
@@ -1304,6 +2079,19 @@
       }
       box.appendChild(row);
     });
+    var leaveBtn = $('od-collab-leave-btn');
+    if (leaveBtn) leaveBtn.disabled = !me || (role() === 'owner' && ownerCount() <= 1);
+    var trSel = $('od-collab-transfer-select'), trBtn = $('od-collab-transfer-btn');
+    if (trSel) {
+      trSel.innerHTML = '';
+      team.filter(function (m) { return m.id !== (me && me.id); }).forEach(function (m) {
+        var o = document.createElement('option');
+        o.value = m.id; o.textContent = m.name + ' (' + m.role + ')';
+        trSel.appendChild(o);
+      });
+      trSel.disabled = role() !== 'owner' || team.length < 2;
+    }
+    if (trBtn) trBtn.disabled = role() !== 'owner' || team.length < 2;
     updatePresenceUI();
   }
 
@@ -1322,6 +2110,10 @@
         ' · your case role: ' + access +
         (c.updatedAt ? ' · updated ' + (function () { try { return new Date(c.updatedAt).toLocaleString(); } catch (e) { return c.updatedAt; } })() : '')
         : 'No active case in Case Management. Open or create a case first.';
+      if (c) {
+        var dirty = loadDirty();
+        if (dirty[c.id] || dirty.workspace) info.textContent += ' · pending sync';
+      }
     }
     if (sel) {
       sel.innerHTML = '';
@@ -1379,9 +2171,13 @@
   function renderSyncInputs() {
     var cfg = syncConfig();
     var ep = $('od-collab-endpoint'), key = $('od-collab-key'), auto = $('od-collab-autosync');
+    var pass = $('od-collab-passphrase'), nb = $('od-collab-notify-browser');
     if (ep) ep.value = cfg.endpoint;
     if (key) key.value = cfg.key;
+    if (initializedSyncPass !== true && pass) { pass.value = cfg.passphrase; }
+    if (nb) nb.checked = !!cfg.notifyBrowser;
     if (auto) auto.checked = !!cfg.auto;
+    initializedSyncPass = true;
     updateSyncDetail();
   }
 
@@ -1423,8 +2219,11 @@
     renderTeamList();
     renderReports();
     renderCaseSection();
+    renderHistory();
     renderComments();
     renderSyncInputs();
+    renderConflicts();
+    renderMyTasks();
     renderActivity();
     updatePresenceUI();
   }
@@ -1468,6 +2267,7 @@
       me.avatar = dataUrl;
       me.updatedAt = stamp();
       saveTeam();
+      markWorkspaceDirty('workspace');
       logEvent('uploaded a profile photo', me);
       channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
       renderPanel();
@@ -1485,6 +2285,7 @@
     me.avatar = '';
     me.updatedAt = stamp();
     saveTeam();
+    markWorkspaceDirty('workspace');
     logEvent('removed profile photo', me);
     channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
     renderPanel();
@@ -1532,6 +2333,7 @@
     var old = me.name;
     me.name = name; me.updatedAt = stamp();
     saveTeam();
+    markWorkspaceDirty('workspace');
     lsSet('hugin_actor_v1', me.name);
     logEvent('renamed ' + (old || 'user') + ' to ' + me.name, me);
     channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
@@ -1542,6 +2344,7 @@
     if (!/^#[0-9a-f]{6}$/i.test(String(color || ''))) return false;
     me.color = String(color); me.updatedAt = stamp();
     saveTeam();
+    markWorkspaceDirty('workspace');
     channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
     renderPanel();
     return true;
@@ -1555,6 +2358,7 @@
     var m = { id: uid('u'), name: name, role: r, color: COLORS[team.length % COLORS.length], createdAt: stamp(), updatedAt: stamp() };
     team.push(m);
     saveTeam();
+    markWorkspaceDirty('workspace');
     logEvent('added team member ' + name + ' (' + r + ')', me);
     channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
     renderPanel();
@@ -1571,7 +2375,45 @@
     var name = team[idx].name;
     team.splice(idx, 1);
     saveTeam();
+    markWorkspaceDirty('workspace');
     logEvent('removed team member ' + name, me);
+    channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
+    renderPanel();
+    updateTopbar();
+    return true;
+  }
+  async function leaveTeam() {
+    if (!me) return false;
+    if (role() === 'owner' && ownerCount() <= 1) { toast('Transfer ownership or delete the team before leaving.', 'warn'); return false; }
+    var ok = await askConfirm('Leave the team workspace? You will lose access until invited again.', { danger: true, title: 'Leave team', okLabel: 'Leave team', cancelLabel: 'Cancel' });
+    if (!ok) return false;
+    var leaving = JSON.parse(JSON.stringify(me));
+    team = team.filter(function (m) { return m.id !== leaving.id; });
+    if (!team.some(function (m) { return m.role === 'owner'; })) team[0].role = 'owner';
+    saveTeam();
+    me = team.find(function (m) { return m.role === 'owner'; }) || team[0];
+    ssSet(ACTIVE_SKEY, me.id);
+    lsSet('hugin_actor_v1', me.name);
+    myEditing = { caseId: '', until: 0 };
+    markWorkspaceDirty('workspace');
+    logEvent(leaving.name + ' left the team workspace', leaving);
+    channelPost({ type: 'team', by: { id: leaving.id, name: leaving.name }, at: Date.now() });
+    announcePresence();
+    renderPanel();
+    updateTopbar();
+    return true;
+  }
+  async function transferOwnership(memberId) {
+    if (role() !== 'owner') { toast('Only a workspace owner can transfer ownership.', 'warn'); return false; }
+    var target = memberById(memberId);
+    if (!target || target.id === me.id) { toast('Choose another team member.', 'warn'); return false; }
+    var ok = await askConfirm('Transfer workspace ownership to ' + target.name + '? You will become an Editor.', { title: 'Transfer ownership', okLabel: 'Transfer ownership', cancelLabel: 'Cancel' });
+    if (!ok) return false;
+    target.role = 'owner'; target.updatedAt = stamp();
+    me.role = 'editor'; me.updatedAt = stamp();
+    saveTeam();
+    markWorkspaceDirty('workspace');
+    logEvent(me.name + ' transferred workspace ownership to ' + target.name, me);
     channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
     renderPanel();
     updateTopbar();
@@ -1605,16 +2447,21 @@
     events = [];
     reads = {};
     reports = [];
+    conflicts = [];
     presence = {};
     try {
       localStorage.removeItem(EVENT_KEY);
       localStorage.removeItem(READ_KEY);
       localStorage.removeItem(REPORTS_KEY);
+      localStorage.removeItem(REPORT_TOMB_KEY);
+      localStorage.removeItem(CONFLICTS_KEY);
+      localStorage.removeItem(DIRTY_KEY);
       localStorage.removeItem(TOMB_KEY);
       localStorage.removeItem(PRESENCE_KEY);
       localStorage.removeItem(SYNC_KEY);
     } catch (e) {}
     myEditing = { caseId: '', until: 0 };
+    initializedSyncPass = false;
     if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
     logEvent('deleted the team workspace and started a fresh workspace', me);
     channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
@@ -1633,6 +2480,7 @@
     if (m.role === 'owner' && r !== 'owner' && ownerCount() <= 1) { toast('The workspace needs at least one owner.', 'warn'); renderPanel(); return false; }
     m.role = r; m.updatedAt = stamp();
     saveTeam();
+    markWorkspaceDirty('workspace');
     logEvent('changed role for ' + m.name + ' to ' + r, me);
     channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
     renderPanel();
@@ -1647,6 +2495,7 @@
     if (!c) { toast('No active case in Case Management.', 'warn'); return false; }
     if (!canEditCase(c)) { denyCaseEdit(); return false; }
     if (typeof window.huginCaseField === 'function') window.huginCaseField('owner', m.name);
+    markWorkspaceDirty(c.id);
     logEvent('assigned case "' + (c.title || c.id) + '" to ' + m.name, me);
     channelPost({ type: 'cases', by: { id: me.id, name: me.name }, action: 'assign', title: c.title || c.id, at: Date.now() });
     renderPanel();
@@ -1660,6 +2509,7 @@
     loadEvents();
     loadReads();
     loadReports();
+    loadConflicts();
     mergePresenceFromStorage();
     installGuards();
     try {
@@ -1675,6 +2525,9 @@
       else if (e.key === EVENT_KEY) { loadEvents(); renderActivity(); }
       else if (e.key === READ_KEY) { loadReads(); updateTopbar(); if (overlay && !overlay.hidden) renderComments(); }
       else if (e.key === REPORTS_KEY) { loadReports(); renderReports(); updateTopbar(); }
+      else if (e.key === REPORT_TOMB_KEY) { loadReports(); renderReports(); updateTopbar(); }
+      else if (e.key === CONFLICTS_KEY) { loadConflicts(); renderConflicts(); updateTopbar(); }
+      else if (e.key === DIRTY_KEY) { updateSyncIndicators(); }
       else if (e.key === PRESENCE_KEY) { mergePresenceFromStorage(); updatePresenceUI(); }
     });
     window.addEventListener('beforeunload', function () {
@@ -1691,6 +2544,27 @@
     announcePresence();
     setInterval(function () { announcePresence(); }, 4500);
     setupAutoSync();
+    window.addEventListener('online', function () {
+      var cfg = syncConfig();
+      if (!cfg.endpoint) return;
+      if (cfg.auto || pendingSyncCount()) syncNow(true);
+    });
+    window.addEventListener('offline', function () {
+      if (syncConfig().endpoint) { setSyncStatus('Offline – changes are queued and will retry when online.'); updateSyncIndicators(); }
+    });
+    retryTimer = setInterval(function () {
+      var cfg = syncConfig();
+      if (!cfg.endpoint || !pendingSyncCount()) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      syncNow(true);
+    }, 20000);
+    try {
+      if (location.hash && location.hash.indexOf('#collab=') === 0) {
+        var inv = joinInvite(location.hash);
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+        if (inv.ok) collabNotify('Invitation applied', inv.endpoint);
+      }
+    } catch (e) {}
     updateTopbar();
   }
 
@@ -1715,6 +2589,36 @@
   window.odCollabSetReportStatus = setReportStatus;
   window.odCollabDeleteReport = deleteReport;
   window.odCollabReports = function () { return reports.map(function (r) { return JSON.parse(JSON.stringify(r)); }); };
+  window.odCollabLeaveTeam = leaveTeam;
+  window.odCollabTransferOwnership = transferOwnership;
+  window.odCollabDeleteComment = deleteComment;
+  window.odCollabPendingSync = pendingSyncCount;
+  window.odCollabMarkWorkspaceDirty = markWorkspaceDirty;
+  window.odCollabClearDirty = clearDirty;
+  window.odCollabDirtyMap = function () { return JSON.parse(JSON.stringify(loadDirty())); };
+  window.odCollabEncryptJson = encryptPayloadJson;
+  window.odCollabDecryptJson = decryptPayloadJson;
+  window.odCollabCreateInvite = buildInviteCode;
+  window.odCollabJoinInvite = joinInvite;
+  window.odCollabUseLocalHelper = useLocalHelperWorkspace;
+  window.odCollabTaskAssigned = taskAssigned;
+  window.odCollabConflicts = function () { return conflicts.map(function (x) { return JSON.parse(JSON.stringify(x)); }); };
+  window.odCollabResolveConflict = resolveConflict;
+  window.odCollabVersions = function (caseId) { var c = caseId ? findCaseById(caseId) : activeCase(); return c && Array.isArray(c.versions) ? JSON.parse(JSON.stringify(c.versions)) : []; };
+  window.odCollabRestoreVersion = restoreCaseVersion;
+  window.odCollabActivityCsv = activityCsvText;
+  window.odCollabExportActivity = exportActivity;
+  window.odCollabExportActivityJson = exportActivityJson;
+  window.odCollabActivityJson = activityJsonText;
+  window.odCollabEditComment = editComment;
+  window.odCollabEditCommentPrompt = editCommentPrompt;
+  window.odCollabResources = loadResources;
+  window.odCollabMergeResources = mergeResources;
+  window.odCollabCasePending = function (id) { var d = loadDirty(); return !!(d[id] || d.workspace); };
+  window.odCollabSyncRemotePresence = syncRemotePresence;
+  window.odCollabNotify = collabNotify;
+  window.odCollabPresenceUrl = collabPresenceUrl;
+  window.odCollabPlugins = loadPlugins;
   window.odCollabSetRole = setRole;
   window.odCollabAssignCase = assignCase;
   window.odCollabCaseRole = function (c) { return caseRoleFor(c === undefined ? activeCase() : c, me && me.id); };

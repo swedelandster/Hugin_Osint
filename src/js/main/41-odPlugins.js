@@ -552,6 +552,12 @@
   window.odPluginRunTool = runTool;
   window.odPluginGet = getPlugins;
 
+  window.addEventListener('hugin-plugins-sync', function () {
+    load();
+    renderInstalled();
+    renderTools();
+    renderEnginePlugins();
+  });
   function init() {
     load();
     typeChanged();

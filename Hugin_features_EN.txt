@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.690)
+HUGIN:OSINT - Complete feature list (v9.691)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -80,7 +80,7 @@ HUGIN:OSINT - Complete feature list (v9.690)
 - File type/entropy/strings, video metadata + first-frame OCR, QR/barcode decoding, LSB steganalysis
 - OpenPGP key lookup, Bitcoin address activity, screenshot-archive OCR search, local sanctions-list screening
 - ZIP evidence bundles with case data, screenshots and a SHA-256 manifest
-- Active network scanner (local helper server v5.3): TCP port scan with Top 30/Web/FTP presets and custom comma/range lists (max 2048 ports, configurable timeout, open-port table with one-click banner buttons); banner grabbing with auto/raw/HTTP HEAD/TLS/FTP/SSH/SMTP probes plus TLS version, cipher and certificate size; FTP client (list folders, open subfolders, download files) and SFTP client (requires pip install paramiko); downloadable hugin-holehe-server.py now exposes /net_ports, /net_banner, /net_ftp and /net_sftp on 127.0.0.1:8666 and reports version 5.3 / capability flags in /status
+- Active network scanner (local helper server v5.4): TCP port scan with Top 30/Web/FTP presets and custom comma/range lists (max 2048 ports, configurable timeout, open-port table with one-click banner buttons); banner grabbing with auto/raw/HTTP HEAD/TLS/FTP/SSH/SMTP probes plus TLS version, cipher and certificate size; FTP client (list folders, open subfolders, download files) and SFTP client (requires pip install paramiko); downloadable hugin-holehe-server.py now exposes /net_ports, /net_banner, /net_ftp and /net_sftp on 127.0.0.1:8666 and reports version 5.4 / capability flags in /status including collab
 - Drag-to-redact image export, native-browser OCR; every tool output can be sent to case/graph and exported as CSV/JSON
 
 10. Image Analysis
@@ -124,7 +124,7 @@ HUGIN:OSINT - Complete feature list (v9.690)
 17. Desktop Wrapper
 - Electron app in desktop/ opens the same single-file build
 - .hugin backup association and restore, optional auto-update
-- Automatic local helper server: on launch the wrapper extracts the embedded hugin-holehe-server.py (v5.3) from Hugin.html into its user-data folder, finds Python 3 (PATH/common macOS paths, Windows py -3, or HUGIN_PYTHON override), starts it with --quiet on 127.0.0.1:8666/8667 and stops it on quit; an already running helper (worker or control server) is reused without being stopped; HUGIN_NO_HELPER=1 disables it and HUGIN_DESKTOP_DEBUG=1 logs lifecycle messages
+- Automatic local helper server: on launch the wrapper extracts the embedded hugin-holehe-server.py (v5.4) from Hugin.html into its user-data folder, finds Python 3 (PATH/common macOS paths, Windows py -3, or HUGIN_PYTHON override), starts it with --quiet on 127.0.0.1:8666/8667 and stops it on quit; an already running helper (worker or control server) is reused without being stopped; HUGIN_NO_HELPER=1 disables it and HUGIN_DESKTOP_DEBUG=1 logs lifecycle messages
 - desktop/helper-server.js is packaged with the Electron app and covered by tests/desktop-helper.js
 
 18. Desktop Mode (optional, Windows 7 style)
@@ -261,7 +261,8 @@ HUGIN:OSINT - Complete feature list (v9.690)
 20. Local Helper Server & Automation
 - Local helper server card in Tools (Local & advanced tools) shows live state, a capability matrix (holehe, maigret, sherlock, theHarvester, exiftool, YouTube lookup, AI upscale, port scan + banners, FTP, SFTP), and the shared helper URL used by the helper card, email section and active network scanner
 - Dependency pills on the local-OSINT tools, email holehe section, YouTube section and active network scanner show whether the helper is running; Start/Stop Server toggles appear in the Tools nav and dependent cards, plus Check status, Download helper server, Copy start command and downloadable hugin-helper-start.sh / .bat launchers
-- Helper server v5.3 CLI: --port, --control-port, --status (JSON status, exit 0 when worker is up), --version, --quiet and HUGIN_PORT / HUGIN_CTRL_PORT environment variables
+- Helper server v5.4 CLI: --port, --control-port, --status (JSON status, exit 0 when worker is up), --version, --quiet and HUGIN_PORT / HUGIN_CTRL_PORT environment variables
+- Built-in collaboration endpoints (v5.4) on 127.0.0.1:8666: GET/POST /collab/workspace merges cases, team, tombstones, reports, plugins and resources (or stores an encrypted envelope) and GET/POST /collab/presence exchanges live presence/editing entries; /status reports collab: true
 - Control API on port 8667: /status, /start and /stop; manual /stop is respected by the watchdog (it does not auto-restart until /start) and /start brings the worker back
 
 21. Collaboration (multi-user, roles, live sync)
@@ -271,7 +272,16 @@ HUGIN:OSINT - Complete feature list (v9.690)
 - Profile photos: the active user can upload a photo in the Collaboration panel (max 8 MB; cropped and resized locally to a 128x128 JPEG avatar under 60 KB) or remove it again; avatars are stored on the team member (team.avatar), shown in the identity card, team roster and activity log, and sync live across tabs, workspace endpoint sync and .hugin-collab.json export/import
 - Role permissions: Owners manage team members and roles (at least one owner is always kept) and edit cases; Editors edit cases and assign owners; Viewers are read-only - case mutations are blocked with a clear notice and the top-bar badge shows RO; team management is blocked for non-owners
 - Active case owner assignment from the Collaboration panel; case changes broadcast through BroadcastChannel and storage events so other tabs reload cases, team and activity live
-- Activity log stored locally (hugin_collab_events_v1) with timestamps, member names and actions (roles, joins, edits, imports, syncs)
+- Activity log stored locally (hugin_collab_events_v1) with timestamps, member names and actions (roles, joins, edits, imports, syncs); the Sync & log tab filters activity by member and exports the filtered audit trail as CSV or JSON
+- Field-level case merge with a merge conflict list: when both sides changed the same case field (title, summary, status, priority, owner, folder) a conflict card shows Mine vs Remote with Keep mine, Keep remote and Merge values actions; per-case version history keeps snapshots of edits with Restore; case lists show a per-case Pending sync badge
+- E2E encrypted workspace sync: optional passphrase encrypts the whole workspace payload with WebCrypto AES-GCM + PBKDF2-SHA-256 before upload and decrypts it on pull (wrong passphrase fails cleanly); Generate invite link creates a join URL/code carrying the endpoint and optional API key (never the passphrase), Join from invite applies it and Use local helper workspace connects the built-in helper server
+- Remote presence & editing lock: when connected to the helper server / workspace endpoint, presence entries are exchanged through /collab/presence; other machines see online members, their tab/case/editing status and the soft Editing now warning
+- Collaboration notifications: mentions, member reports to owners and assigned tasks notify through odToast (also shown in the desktop notification centre) with an optional browser Notification toggle
+- Task assignees: the case task form suggests team member names via a datalist; My tasks in the Overview tab lists every task assigned to the active member with case, status and due date
+- Reports are included in workspace sync, export and import with report tombstones for deletions; shared plugins (hugin_plugins_v1) and My Tab presets (hugin-usertab-presets-v1) sync/merge across the workspace
+- Comment attachments, edit and delete: attach up to 5 local files (max 512 KB each, stored as data URLs) to a comment, edit a comment's text (author, case owner or workspace owner) and delete comments with activity logging
+- Leave team and Transfer ownership in the Team tab: owners can transfer ownership to another member (becoming an Editor) and any member can leave (the last owner must transfer or delete the team first)
+- Offline dirty queue: case/team/report changes mark the workspace dirty, show Pending sync in Overview/details and a per-case badge, survive failed syncs, retry automatically every 20 s and immediately when the browser comes back online
 - Optional workspace endpoint (hugin_collab_sync_v1): GET returns {cases, team, tombstones}, POST saves the merged workspace {app, version, workspaceId, revision, sentAt, sentBy, cases, team, tombstones}; optional Bearer API key; merge keeps the newer updatedAt per case and tracks deletions with tombstones; auto-sync every 30 s option and manual Sync now
 - Workspace export/import as .hugin-collab.json (team, cases, events, tombstones) with newer-wins merge and conflict reporting
 - Delete team (Team tab, workspace owners only): danger confirmation resets the workspace to a single owner (the current user), removes all other members and roles, strips per-case access metadata from cases, clears reads, tombstones, presence and workspace endpoint/key/auto-sync settings, and restarts the activity log with a fresh-workspace entry; cases, findings and comments are kept in Case Management

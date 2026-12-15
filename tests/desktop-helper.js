@@ -26,8 +26,8 @@ function freePort() {
 
 (async () => {
   const src = extractServerSource(FILE);
-  check('embedded helper server extraction', !!src && /VERSION = '5\.3'/.test(src), 'source length ' + src.length);
-  check('embedded helper server version', extractServerVersion(src) === '5.3', extractServerVersion(src));
+  check('embedded helper server extraction', !!src && /VERSION = '5\.4'/.test(src), 'source length ' + src.length);
+  check('embedded helper server version', extractServerVersion(src) === '5.4', extractServerVersion(src));
 
   const off = new HelperServer({ enabled: false, htmlPath: FILE, userDataDir: os.tmpdir() });
   const offRes = await off.start();
@@ -47,12 +47,12 @@ function freePort() {
   const helper = new HelperServer({ htmlPath: FILE, userDataDir: tmp, port: p1, controlPort: p2, python: py });
   try {
     const started = await helper.start();
-    check('auto-start extracts script and starts helper', started.ok === true && started.started === true && started.version === '5.3' && helper.isStartedByUs(),
+    check('auto-start extracts script and starts helper', started.ok === true && started.started === true && started.version === '5.4' && helper.isStartedByUs(),
       JSON.stringify(started));
     const scriptPath = path.join(tmp, 'hugin-holehe-server.py');
     check('helper script written to user-data folder', fs.existsSync(scriptPath) && fs.readFileSync(scriptPath, 'utf8') === src);
     const status = await getJson('http://127.0.0.1:' + p1 + '/status', 1000);
-    check('worker responds with v5.3 + capabilities', !!status && status.ok === true && status.version === '5.3' && status.active_scan === true,
+    check('worker responds with v5.4 + capabilities', !!status && status.ok === true && status.version === '5.4' && status.active_scan === true,
       JSON.stringify(status).slice(0, 200));
     const ctrl = await getJson('http://127.0.0.1:' + p2 + '/status', 1000);
     check('control server reports worker running', !!ctrl && ctrl.ok === true && ctrl.worker === true);

@@ -24,7 +24,8 @@
     box.appendChild(cap('exiftool', !!j.exiftool, 'ready', 'not installed'));
     box.appendChild(cap('YouTube lookup', j.youtube !== false, 'ready', 'unavailable'));
     box.appendChild(cap('AI upscale', !!j.upscale, 'ready', 'not installed'));
-    box.appendChild(cap('port scan + banners', !!j.active_scan, 'ready', 'older server – download v5.3'));
+    box.appendChild(cap('port scan + banners', !!j.active_scan, 'ready', 'older server – download v5.4'));
+    box.appendChild(cap('collab workspace + presence', !!j.collab, 'ready', 'older server – download v5.4'));
     box.appendChild(cap('FTP client', !!j.ftp, 'ready', 'unavailable'));
     box.appendChild(cap('SFTP client', !!j.sftp, 'ready', 'pip install paramiko'));
   }
@@ -46,7 +47,8 @@
     if (ok) {
       if (running) {
         if (st) st.textContent = 'Running · v' + (j.version || '?') +
-          (j.active_scan ? ' · active scan ready' : ' · older server – download v5.3 for active scanning') +
+          (j.active_scan ? ' · active scan ready' : ' · older server – download v5.4 for active scanning') +
+          (j.collab ? ' · collaboration ready' : ' · older server – download v5.4 for collaboration') +
           (j.sftp ? ' · SFTP available' : ' · SFTP unavailable (pip install paramiko)');
         if (dot) { dot.classList.add('on'); dot.classList.remove('off'); }
         renderCaps(j);
