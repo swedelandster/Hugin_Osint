@@ -37,6 +37,10 @@
   function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function ssSet(k, v) { try { sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }
 
+  function cleanAvatar(v) {
+    var s = String(v == null ? '' : v);
+    return /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s) && s.length <= 60000 ? s : '';
+  }
   function cleanMember(m) {
     if (!m || typeof m !== 'object' || !m.id || !m.name) return null;
     return {
@@ -44,6 +48,7 @@
       name: String(m.name).slice(0, 60),
       role: ROLES.indexOf(m.role) >= 0 ? m.role : 'editor',
       color: /^#[0-9a-f]{6}$/i.test(String(m.color || '')) ? String(m.color) : COLORS[0],
+      avatar: cleanAvatar(m.avatar),
       createdAt: m.createdAt || stamp(),
       updatedAt: m.updatedAt || m.createdAt || stamp()
     };
@@ -152,7 +157,11 @@
     box.innerHTML = events.slice(0, 40).map(function (ev) {
       var t = '';
       try { t = new Date(ev.at).toLocaleTimeString(); } catch (e) {}
-      return '<div class="od-collab-event"><span class="od-collab-event-time">' + esc(t) + '</span><b>' + esc(ev.name || 'system') + '</b> ' + esc(ev.text) + '</div>';
+      var mem = team.find(function (x) { return x.id === ev.memberId; });
+      var av = mem && mem.avatar
+        ? '<img class="od-collab-event-avatar" src="' + esc(mem.avatar) + '" alt="" />'
+        : '<span class="od-collab-event-avatar fallback" aria-hidden="true">' + esc(String(ev.name || '?').slice(0, 1).toUpperCase()) + '</span>';
+      return '<div class="od-collab-event">' + av + '<span class="od-collab-event-time">' + esc(t) + '</span><b>' + esc(ev.name || 'system') + '</b> ' + esc(ev.text) + '</div>';
     }).join('');
   }
 
@@ -271,6 +280,7 @@
         cur.role = m.role;
         cur.name = cur.id === me.id ? cur.name : m.name;
         cur.color = m.color;
+        cur.avatar = m.avatar || '';
         cur.updatedAt = m.updatedAt;
         changed = true;
       }
@@ -528,7 +538,8 @@
       '<div style="flex:1;min-width:180px;"><label for="od-collab-active-select">Active user (this tab)</label><select id="od-collab-active-select"></select></div>' +
       '<div style="min-width:150px;"><label for="od-collab-name">Display name</label><input id="od-collab-name" type="text" maxlength="60" /></div>' +
       '<div><label for="od-collab-color">Colour</label><input id="od-collab-color" type="color" /></div>' +
-      '</div><p class="small-muted" style="margin:6px 0 0;">Role: <span id="od-collab-role-badge" class="od-collab-role"></span> · <span id="od-collab-presence"></span></p></div>' +
+      '</div><div class="od-plugin-actions" style="margin-top:8px;"><label class="od-file-pick"><span>Upload profile photo</span><input type="file" id="od-collab-avatar-file" class="od-file-native" accept="image/*" /></label><button type="button" id="od-collab-avatar-remove" class="btn btn-secondary btn-sm">Remove photo</button><span id="od-collab-avatar-status" class="small-muted" role="status" aria-live="polite"></span></div>' +
+      '<p class="small-muted" style="margin:6px 0 0;">Role: <span id="od-collab-role-badge" class="od-collab-role"></span> · <span id="od-collab-presence"></span></p></div>' +
       '<div class="od-collab-section"><h4>Team members &amp; roles</h4>' +
       '<p id="od-collab-team-hint" class="small-muted" style="margin:0 0 6px;"></p>' +
       '<div id="od-collab-team-list" class="od-collab-team-list"></div>' +
@@ -559,6 +570,13 @@
     $('od-collab-active-select').addEventListener('change', function () { setActive(this.value); });
     $('od-collab-name').addEventListener('change', function () { setName(this.value); });
     $('od-collab-color').addEventListener('change', function () { setColor(this.value); });
+    $('od-collab-avatar-file').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      uploadAvatarFile(f);
+      e.target.value = '';
+    });
+    $('od-collab-avatar-remove').addEventListener('click', function () { removeAvatar(); });
     $('od-collab-member-add').addEventListener('click', function () {
       var inp = $('od-collab-member-name');
       if (addMember(inp ? inp.value : '', val('od-collab-member-role'))) { if (inp) inp.value = ''; }
@@ -596,10 +614,18 @@
       var row = document.createElement('div');
       row.className = 'od-collab-member';
       row.setAttribute('data-member-id', m.id);
-      var av = document.createElement('span');
-      av.className = 'od-collab-mini-avatar';
-      av.style.background = m.color;
-      av.textContent = String(m.name || '?').trim().slice(0, 2).toUpperCase();
+      var av;
+      if (m.avatar) {
+        av = document.createElement('img');
+        av.className = 'od-collab-mini-avatar photo';
+        av.src = m.avatar;
+        av.alt = '';
+      } else {
+        av = document.createElement('span');
+        av.className = 'od-collab-mini-avatar';
+        av.style.background = m.color;
+        av.textContent = String(m.name || '?').trim().slice(0, 2).toUpperCase();
+      }
       var dot = document.createElement('span');
       dot.className = 'od-collab-online-dot';
       dot.setAttribute('data-od-collab-online', m.id);
@@ -677,13 +703,94 @@
     var nm = $('od-collab-name'); if (nm) nm.value = me.name;
     var col = $('od-collab-color'); if (col) col.value = me.color;
     var av = $('od-collab-avatar');
-    if (av) { av.style.background = me.color; av.textContent = String(me.name || '?').trim().slice(0, 2).toUpperCase(); }
+    if (av) {
+      av.innerHTML = '';
+      av.classList.toggle('photo', !!me.avatar);
+      if (me.avatar) {
+        var avImg = document.createElement('img');
+        avImg.src = me.avatar;
+        avImg.alt = '';
+        av.appendChild(avImg);
+        av.style.background = '';
+      } else {
+        av.style.background = me.color;
+        av.textContent = String(me.name || '?').trim().slice(0, 2).toUpperCase();
+      }
+    }
+    var remBtn = $('od-collab-avatar-remove');
+    if (remBtn) remBtn.disabled = !me.avatar;
+    var avStatus = $('od-collab-avatar-status');
+    if (avStatus) avStatus.textContent = me.avatar ? 'Profile photo set.' : 'No photo – initials are shown.';
     renderRoleBanner();
     renderTeamList();
     renderCaseSection();
     renderSyncInputs();
     renderActivity();
     updatePresenceUI();
+  }
+
+  function setAvatarStatus(msg) { var e = $('od-collab-avatar-status'); if (e) e.textContent = msg || ''; }
+  function resizeAvatarFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//i.test(file.type || '')) { reject(new Error('Choose an image file.')); return; }
+      if (file.size > 8 * 1024 * 1024) { reject(new Error('Image is too large (max 8 MB).')); return; }
+      var fr = new FileReader();
+      fr.onerror = function () { reject(new Error('Could not read the image file.')); };
+      fr.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+            if (!sw || !sh) throw new Error('Image has no dimensions.');
+            var outSize = 128;
+            var c = document.createElement('canvas');
+            c.width = outSize; c.height = outSize;
+            var ctx = c.getContext('2d');
+            if (!ctx) throw new Error('Canvas unavailable.');
+            var side = Math.min(sw, sh), sx = (sw - side) / 2, sy = (sh - side) / 2;
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, outSize, outSize);
+            var data = c.toDataURL('image/jpeg', 0.82);
+            if (data.length > 45000) data = c.toDataURL('image/jpeg', 0.65);
+            if (data.length > 60000) throw new Error('Image is too large after resizing.');
+            resolve(data);
+          } catch (e) { reject(e); }
+        };
+        img.onerror = function () { reject(new Error('Could not decode the image.')); };
+        img.src = String(fr.result || '');
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  function uploadAvatarFile(file) {
+    if (!me) return Promise.resolve(null);
+    setAvatarStatus('Processing profile photo…');
+    return resizeAvatarFile(file).then(function (dataUrl) {
+      me.avatar = dataUrl;
+      me.updatedAt = stamp();
+      saveTeam();
+      logEvent('uploaded a profile photo', me);
+      channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
+      renderPanel();
+      setAvatarStatus('Profile photo updated.');
+      updateTopbar();
+      return dataUrl;
+    }).catch(function (err) {
+      setAvatarStatus('Photo upload failed: ' + ((err && err.message) || err));
+      return null;
+    });
+  }
+  function removeAvatar() {
+    if (!me) return false;
+    if (!me.avatar) { setAvatarStatus('No profile photo to remove.'); return false; }
+    me.avatar = '';
+    me.updatedAt = stamp();
+    saveTeam();
+    logEvent('removed profile photo', me);
+    channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
+    renderPanel();
+    setAvatarStatus('Profile photo removed.');
+    updateTopbar();
+    return true;
   }
 
   function openPanel() {
@@ -835,6 +942,8 @@
   window.odCollabSetActive = setActive;
   window.odCollabSetName = setName;
   window.odCollabSetColor = setColor;
+  window.odCollabUploadAvatar = uploadAvatarFile;
+  window.odCollabRemoveAvatar = removeAvatar;
   window.odCollabAddMember = addMember;
   window.odCollabRemoveMember = removeMember;
   window.odCollabSetRole = setRole;

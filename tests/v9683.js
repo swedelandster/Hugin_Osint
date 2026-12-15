@@ -71,6 +71,44 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
         lastOwnerBlocked && alicePromoted && aliceDemoted,
         JSON.stringify({ renamed, lastOwnerBlocked, alicePromoted, aliceDemoted }));
 
+      /* Profile photo upload: any active member can upload a local photo. */
+      const canvas = document.createElement('canvas');
+      canvas.width = 32; canvas.height = 20;
+      const cx = canvas.getContext('2d');
+      cx.fillStyle = '#ff00aa'; cx.fillRect(0, 0, 32, 20);
+      const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+      const file = new File([blob], 'avatar.png', { type: 'image/png' });
+      const avInput = document.getElementById('od-collab-avatar-file');
+      let dtOk = false;
+      try { const dt = new DataTransfer(); dt.items.add(file); avInput.files = dt.files; dtOk = true; } catch (e) {}
+      if (dtOk) avInput.dispatchEvent(new Event('change', { bubbles: true }));
+      for (let i = 0; i < 50 && !(window.odCollabMe() && window.odCollabMe().avatar); i++) await sleep(40);
+      const avData = window.odCollabMe().avatar || '';
+      const identityImg = document.querySelector('#od-collab-avatar img');
+      const teamPhoto = [...document.querySelectorAll('#od-collab-team-list .od-collab-mini-avatar.photo')].some((i) => i.src === avData);
+      const storedAvatar = (window.odCollabTeam().find((m) => m.id === owner.id) || {}).avatar || '';
+      const badAv = await window.odCollabUploadAvatar(new File(['not an image'], 'x.txt', { type: 'text/plain' }));
+      const avStatus = document.getElementById('od-collab-avatar-status').textContent;
+      step('profile photo upload', !!avInput && avInput.accept === 'image/*' && /^data:image\/jpeg;base64,/.test(avData) && avData.length <= 60000 &&
+        teamPhoto && identityImg && identityImg.src === avData && storedAvatar === avData && badAv === null && /Photo upload failed/.test(avStatus),
+        JSON.stringify({ input: !!avInput, accept: avInput && avInput.accept, len: avData.length, img: !!identityImg, teamPhoto, stored: storedAvatar === avData, badAv, avStatus }));
+
+      // A second member (Alice) can upload her own photo too; both photos remain on the team.
+      window.odCollabSetActive(alice.id);
+      await sleep(60);
+      const c2 = document.createElement('canvas'); c2.width = 24; c2.height = 24;
+      const c2x = c2.getContext('2d'); c2x.fillStyle = '#00cc88'; c2x.fillRect(0, 0, 24, 24);
+      const blob2 = await new Promise((res) => c2.toBlob(res, 'image/png'));
+      const aliceAv = await window.odCollabUploadAvatar(new File([blob2], 'alice.png', { type: 'image/png' }));
+      window.odCollabSetActive(owner.id);
+      await sleep(60);
+      const photosInTeam = [...document.querySelectorAll('#od-collab-team-list .od-collab-mini-avatar.photo')].length;
+      const aliceStored = (window.odCollabTeam().find((m) => m.id === alice.id) || {}).avatar || '';
+      const ownerStored = (window.odCollabTeam().find((m) => m.id === owner.id) || {}).avatar || '';
+      step('profile photo for multiple members', /^data:image\/jpeg;base64,/.test(aliceAv || '') && aliceAv !== avData &&
+        aliceStored === aliceAv && ownerStored === avData && photosInTeam >= 2,
+        JSON.stringify({ aliceLen: (aliceAv || '').length, aliceStored: aliceStored === aliceAv, ownerStored: ownerStored === avData, photosInTeam }));
+
       /* Create a case and assign it to Bob. */
       await window.huginCaseNew();
       window.huginCaseField('title', 'Collab Case');
@@ -220,8 +258,20 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
         liveVisible && caseDom && eventsStored.length >= 3 &&
         eventsStored.some((e) => /synced workspace/.test(e.text)) &&
         eventsStored.some((e) => /imported workspace/.test(e.text)) &&
+        eventsStored.some((e) => /uploaded a profile photo/.test(e.text)) &&
         /imported workspace file/.test(activityText),
         JSON.stringify({ events: eventsStored.slice(0, 5).map((e) => e.text), activity: activityText.slice(0, 180) }));
+
+      /* Remove the active user's photo again (other members keep theirs). */
+      document.getElementById('od-collab-avatar-remove').click();
+      await sleep(80);
+      const afterRemoveMe = window.odCollabMe();
+      const fallbackAvatar = document.getElementById('od-collab-avatar');
+      const aliceStillHasPhoto = (window.odCollabTeam().find((m) => m.id === alice.id) || {}).avatar === aliceAv;
+      step('profile photo remove', !afterRemoveMe.avatar && fallbackAvatar && /^[A-Z0-9]{1,2}$/.test(fallbackAvatar.textContent.trim()) &&
+        !fallbackAvatar.querySelector('img') && !fallbackAvatar.classList.contains('photo') &&
+        /Profile photo removed/.test(document.getElementById('od-collab-avatar-status').textContent) && aliceStillHasPhoto,
+        JSON.stringify({ after: afterRemoveMe.avatar, fallback: fallbackAvatar && fallbackAvatar.textContent, status: document.getElementById('od-collab-avatar-status').textContent, aliceStillHasPhoto }));
 
       /* Close panel with Escape; topbar aria-expanded resets. */
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -235,8 +285,10 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   });
 
   const expected = ['topbar icon', 'panel opens with owner identity', 'add team members via panel', 'identity + role management',
+    'profile photo upload', 'profile photo for multiple members',
     'assign active case', 'viewer read-only guard', 'owner edits + member removal', 'endpoint sync (GET + merge + POST)',
-    'sync failure reported', 'auto sync preference saved', 'export + import workspace', 'live tab reload + activity log', 'panel closes'];
+    'sync failure reported', 'auto sync preference saved', 'export + import workspace', 'live tab reload + activity log',
+    'profile photo remove', 'panel closes'];
   const failed = Object.entries(r.steps).filter(([, v]) => !v.ok);
   const missing = expected.filter((k) => !r.steps[k]);
   await browser.close();
@@ -244,5 +296,5 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     console.error('fail  collaboration: ' + JSON.stringify({ failed, missing, pageErrors: pageErrors.slice(0, 3) }, null, 1));
     process.exit(1);
   }
-  console.log('ok    collaboration: topbar icon, team roles, viewer read-only, live reload, endpoint sync, workspace export/import');
+  console.log('ok    collaboration: topbar icon, team roles, profile photos, viewer read-only, live reload, endpoint sync, workspace export/import');
 })().catch((e) => { console.error(e); process.exit(1); });
