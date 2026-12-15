@@ -102,39 +102,174 @@
   /* v9.678: keyword -> dork-operator suggestions. Typing e.g. "confidential"
      suggests government/military scopes, leak paths and document types. */
   const KEYWORDS = [
+    /* People, identity & credentials */
     { keys: ['confidential', 'classified', 'fortrolig', 'klassificeret', 'hemmelig'],
       tips: ['site:.gov', 'site:.mil', 'inurl:leaks', 'filetype:pdf', 'intitle:"confidential"'] },
     { keys: ['leak', 'læk', 'whistleblow'],
       tips: ['site:wikileaks.org', 'inurl:leaks', 'filetype:pdf'] },
     { keys: ['password', 'passwd', 'adgangskode'],
       tips: ['inurl:passwd', 'filetype:txt', 'intitle:"index of" password'] },
-    { keys: ['apikey', 'token', 'secret'],
+    { keys: ['apikey', 'api key', 'token', 'secret', 'credential', 'credentials'],
       tips: ['inurl:apikey', 'filetype:env', 'intext:"api_key"'] },
-    { keys: ['backup'],
-      tips: ['intitle:"index of" backup', 'filetype:sql', 'filetype:bak'] },
-    { keys: ['database', 'sql'],
-      tips: ['filetype:sql', 'filetype:mdb', 'inurl:dump'] },
-    { keys: ['camera', 'cctv', 'webcam'],
-      tips: ['inurl:view/view.shtml', 'intitle:"network camera"', 'inurl:axis-cgi'] },
+    { keys: ['env', 'dotenv', 'environment file'],
+      tips: ['filetype:env', 'inurl:.env', 'intitle:"index of" .env'] },
+    { keys: ['ssh', 'id_rsa', 'pem', 'private key', 'nøgle'],
+      tips: ['inurl:id_rsa', 'filetype:pem', 'intitle:"index of" .ssh'] },
+    { keys: ['tls', 'ssl', 'certificate', 'certifikat', 'crt'],
+      tips: ['filetype:pem', 'inurl:fullchain.pem', 'inurl:ssl'] },
+    { keys: ['username', 'brugernavn', 'handle', 'nickname'],
+      tips: ['site:github.com', 'site:reddit.com', 'site:instagram.com'] },
+    { keys: ['email', 'mail', 'e-mail', 'emailadresse'],
+      tips: ['inurl:email', 'filetype:eml', 'inurl:contact'] },
+    { keys: ['phone', 'telefon', 'mobile', 'mobil', 'msisdn'],
+      tips: ['inurl:phone', 'filetype:csv "phone"', 'site:truecaller.com'] },
+    { keys: ['profile', 'person', 'people', 'identity', 'profil'],
+      tips: ['site:linkedin.com', 'site:facebook.com', 'filetype:pdf "CV"'] },
+    { keys: ['resume', 'cv', 'curriculum', 'job', 'jobansøgning'],
+      tips: ['filetype:pdf "Curriculum Vitae"', 'intitle:"Resume"', 'filetype:doc "experience"'] },
+    { keys: ['passport', 'visa', 'national id', 'cpr', 'personnummer'],
+      tips: ['filetype:pdf "passport"', 'inurl:passport', 'site:.gov'] },
+    { keys: ['gravatar', 'avatar'],
+      tips: ['site:gravatar.com', 'inurl:avatar'] },
+    { keys: ['social', 'instagram', 'twitter', 'tiktok', 'facebook', 'linkedin', 'social media'],
+      tips: ['site:instagram.com', 'site:x.com', 'site:tiktok.com', 'site:linkedin.com'] },
+    { keys: ['youtube', 'video', 'videoer', 'vimeo'],
+      tips: ['site:youtube.com', 'site:vimeo.com', 'filetype:mp4 "youtube"'] },
+    { keys: ['audio', 'podcast', 'music', 'musik'],
+      tips: ['filetype:mp3', 'filetype:wav', 'intitle:"index of" mp3'] },
+
+    /* Cloud, code & infrastructure */
+    { keys: ['aws', 's3', 'amazonaws'],
+      tips: ['site:s3.amazonaws.com', 'inurl:s3.amazonaws.com', 'intext:"AKIA"'] },
+    { keys: ['azure', 'blob storage', 'azure blob'],
+      tips: ['site:blob.core.windows.net', 'inurl:blob.core.windows.net', 'filetype:json'] },
+    { keys: ['gcp', 'firebase', 'google cloud', 'bigquery'],
+      tips: ['site:storage.googleapis.com', 'site:firebaseio.com', 'inurl:firebaseio.com'] },
+    { keys: ['docker', 'dockerfile', 'container', 'containerfile'],
+      tips: ['inurl:docker-compose.yml', 'inurl:Dockerfile', 'filetype:yml "services:"'] },
+    { keys: ['kubernetes', 'k8s', 'helm', 'kubeconfig'],
+      tips: ['inurl:kubeconfig', 'filetype:yaml "kind: Secret"', 'inurl:kubernetes'] },
+    { keys: ['github', 'gitlab'],
+      tips: ['site:github.com', 'site:gitlab.com', 'filetype:env'] },
+    { keys: ['sourcecode', 'source code', 'programming', 'kode', 'repository', 'repo'],
+      tips: ['site:github.com', 'site:gitlab.com', 'filetype:py "import"'] },
+    { keys: ['npm', 'package.json', 'node_modules', 'dependency'],
+      tips: ['inurl:package.json', 'inurl:node_modules', 'filetype:json "dependencies"'] },
+    { keys: ['php', 'laravel', 'symfony', 'composer'],
+      tips: ['inurl:.env', 'inurl:composer.json', 'filetype:php "<?php"'] },
+    { keys: ['jenkins', 'gitlab-ci', 'circleci', 'travis'],
+      tips: ['inurl:jenkins', 'inurl:gitlab-ci.yml', 'intitle:"Dashboard [Jenkins]"'] },
+    { keys: ['grafana', 'prometheus', 'monitoring', 'kibana'],
+      tips: ['inurl:grafana', 'inurl:graph/dashboard', 'intitle:"Prometheus"'] },
+
+    /* Web apps, databases & admin panels */
+    { keys: ['wordpress', 'wp-admin', 'wp-config', 'wp-content'],
+      tips: ['inurl:wp-config.php', 'inurl:wp-content', 'inurl:wp-json'] },
+    { keys: ['joomla', 'drupal', 'magento', 'prestashop'],
+      tips: ['inurl:configuration.php', 'inurl:settings.php', 'inurl:local.xml'] },
+    { keys: ['phpinfo', 'debug', 'stacktrace', 'stack trace'],
+      tips: ['inurl:phpinfo.php', 'intitle:phpinfo', 'intext:"Fatal error"'] },
     { keys: ['admin', 'administrator', 'login', 'panel'],
       tips: ['inurl:admin', 'intitle:"admin login"', 'inurl:login'] },
-    { keys: ['config', 'configuration', 'settings'],
+    { keys: ['config', 'configuration', 'settings', 'indstillinger'],
       tips: ['filetype:conf', 'filetype:ini', 'inurl:config'] },
-    { keys: ['csv', 'spreadsheet', 'excel'],
-      tips: ['filetype:csv', 'filetype:xlsx'] },
-    { keys: ['pdf', 'document', 'dokument'],
-      tips: ['filetype:pdf', 'filetype:doc', 'filetype:docx'] },
-    { keys: ['image', 'photo', 'billede'],
-      tips: ['filetype:jpg', 'filetype:png', 'filetype:tiff'] },
+    { keys: ['database', 'sql', 'sqldump'],
+      tips: ['filetype:sql', 'filetype:mdb', 'inurl:dump'] },
+    { keys: ['mysql', 'phpmyadmin', 'mariadb', 'adminer'],
+      tips: ['inurl:phpmyadmin', 'filetype:sql "INSERT INTO"', 'inurl:adminer'] },
+    { keys: ['postgres', 'postgresql', 'pgadmin'],
+      tips: ['inurl:pgadmin', 'filetype:sql "COPY "', 'inurl:postgresql'] },
+    { keys: ['mongodb', 'mongo', 'bson'],
+      tips: ['intitle:"MongoDB"', 'inurl:mongodb', 'filetype:bson'] },
+    { keys: ['redis', 'rdb'],
+      tips: ['intitle:"redis"', 'inurl:redis-cli', 'filetype:rdb'] },
+    { keys: ['elasticsearch', 'elastic', 'kibana'],
+      tips: ['inurl:_cat/indices', 'inurl:_search?', 'intitle:"Kibana"'] },
+    { keys: ['backup', 'backup archive', 'sikkerhedskopi'],
+      tips: ['intitle:"index of" backup', 'filetype:sql', 'filetype:bak'] },
+
+    /* Files, secrets & vulnerabilities */
+    { keys: ['cve', 'vulnerability', 'sårbarhed', 'sarbarhed'],
+      tips: ['site:exploit-db.com', 'site:nvd.nist.gov', 'inurl:cve-'] },
+    { keys: ['exploit', 'poc', 'proof of concept'],
+      tips: ['site:github.com "CVE-" "PoC"', 'site:exploit-db.com', 'inurl:exploit'] },
+    { keys: ['webshell', 'backdoor', 'shell'],
+      tips: ['inurl:shell.php', 'inurl:c99.php', 'intitle:"Web Shell"'] },
+    { keys: ['rce', 'sqli', 'xss', 'lfi', 'injection'],
+      tips: ['inurl:index.php?id=', 'filetype:pdf "SQL injection"', 'site:github.com "exploit"'] },
+    { keys: ['log', 'logs', 'logfil'],
+      tips: ['filetype:log', 'inurl:access.log', 'inurl:error.log'] },
+    { keys: ['archive', 'zip', 'rar', 'tar', 'arkival'],
+      tips: ['filetype:zip', 'filetype:rar', 'intitle:"index of" archive'] },
     { keys: ['index of', 'open directory'],
       tips: ['intitle:"index of"', 'intext:"parent directory"'] },
     { keys: ['ftp'],
       tips: ['inurl:/ftp/', 'intitle:"index of" ftp', 'ftp://'] },
-    { keys: ['gravatar', 'avatar'],
-      tips: ['site:gravatar.com', 'inurl:avatar'] },
-    { keys: ['github', 'gitlab'],
-      tips: ['site:github.com', 'site:gitlab.com', 'filetype:env'] }
+    { keys: ['pastebin', 'paste', 'ghostbin', 'paste site'],
+      tips: ['site:pastebin.com', 'site:ghostbin.org', 'inurl:paste'] },
+    { keys: ['csv', 'spreadsheet', 'excel', 'regneark'],
+      tips: ['filetype:csv', 'filetype:xlsx'] },
+    { keys: ['pdf', 'document', 'dokument'],
+      tips: ['filetype:pdf', 'filetype:doc', 'filetype:docx'] },
+    { keys: ['image', 'photo', 'billede', 'foto'],
+      tips: ['filetype:jpg', 'filetype:png', 'filetype:tiff'] },
+
+    /* Network, devices & operations */
+    { keys: ['port', 'ports', 'shodan', 'open port'],
+      tips: ['site:shodan.io', 'site:censys.io', 'inurl:port'] },
+    { keys: ['dns', 'subdomain', 'subdomains', 'axfr', 'zone transfer'],
+      tips: ['site:crt.sh', 'inurl:dns', 'intext:"zone transfer"'] },
+    { keys: ['whois', 'rdap', 'asn', 'bgp'],
+      tips: ['site:whois.domaintools.com', 'site:bgp.he.net', 'site:rdap.org'] },
+    { keys: ['vpn', 'rdp', 'remote desktop', 'citrix'],
+      tips: ['inurl:remote/login', 'intitle:"Remote Desktop"', 'inurl:vpn'] },
+    { keys: ['router', 'printer', 'nas', 'iot', 'scada', 'ics', 'plc'],
+      tips: ['inurl:login.cgi', 'intitle:"Router"', 'inurl:webfig', 'intitle:"SCADA"'] },
+    { keys: ['camera', 'cctv', 'webcam', 'ip camera'],
+      tips: ['inurl:view/view.shtml', 'intitle:"network camera"', 'inurl:axis-cgi'] },
+    { keys: ['crypto', 'bitcoin', 'wallet', 'ethereum', 'btc', 'eth'],
+      tips: ['filetype:txt "wallet"', 'inurl:wallet.dat', 'site:blockchain.com'] },
+
+    /* Documents, business, government & research */
+    { keys: ['invoice', 'receipt', 'faktura', 'billing'],
+      tips: ['filetype:pdf "invoice"', 'intitle:"Invoice"', 'filetype:xlsx "invoice"'] },
+    { keys: ['bank', 'iban', 'swift', 'bank account', 'banking'],
+      tips: ['filetype:pdf "IBAN"', 'inurl:iban', 'filetype:csv "IBAN"'] },
+    { keys: ['company', 'corporate', 'virksomhed', 'business'],
+      tips: ['site:opencorporates.com', 'site:companieshouse.gov.uk', 'filetype:pdf "annual report"'] },
+    { keys: ['contract', 'legal', 'court', 'kontrakt', 'dom'],
+      tips: ['filetype:pdf "contract"', 'site:courtlistener.com', 'inurl:judgment'] },
+    { keys: ['patent', 'trademark', 'varemærke'],
+      tips: ['site:patents.google.com', 'site:uspto.gov', 'filetype:pdf "patent"'] },
+    { keys: ['government', 'gov', 'ministry', 'regering'],
+      tips: ['site:.gov', 'site:.gov.uk', 'filetype:pdf "report"'] },
+    { keys: ['military', 'army', 'defense', 'forsvar', 'nato'],
+      tips: ['site:.mil', 'inurl:mil', 'filetype:pdf "classified"'] },
+    { keys: ['police', 'politi', 'sheriff', 'law enforcement'],
+      tips: ['site:.gov "police"', 'inurl:police', 'filetype:pdf "report"'] },
+    { keys: ['election', 'valg', 'voting', 'ballot'],
+      tips: ['site:.gov "election"', 'filetype:pdf "voter"', 'inurl:election'] },
+    { keys: ['salary', 'payroll', 'løn', 'compensation'],
+      tips: ['filetype:xlsx "salary"', 'filetype:pdf "payroll"', 'intitle:"salary"'] },
+    { keys: ['medical', 'patient', 'health', 'sundhed'],
+      tips: ['filetype:pdf "patient"', 'filetype:csv "patient"', 'intitle:"medical record"'] },
+    { keys: ['student', 'university', 'school', 'education', 'skole'],
+      tips: ['site:.edu', 'filetype:pdf "student"', 'inurl:student'] },
+    { keys: ['tax', 'skat', 'vat', 'moms'],
+      tips: ['filetype:pdf "tax return"', 'site:.gov "tax"', 'filetype:xlsx "tax"'] },
+    { keys: ['insurance', 'policy', 'forsikring'],
+      tips: ['filetype:pdf "insurance policy"', 'inurl:policy', 'filetype:doc "policy"'] },
+
+    /* Travel, transport & geodata */
+    { keys: ['gps', 'coordinates', 'exif', 'geolocation', 'koordinater'],
+      tips: ['intext:"GPS"', 'filetype:jpg "GPS"', 'site:wikimapia.org'] },
+    { keys: ['flight', 'aircraft', 'plane', 'fly'],
+      tips: ['site:flightradar24.com', 'site:adsbexchange.com', 'filetype:pdf "flight"'] },
+    { keys: ['ship', 'vessel', 'maritime', 'skib'],
+      tips: ['site:marinetraffic.com', 'site:vesselfinder.com', 'inurl:vessel'] }
   ];
+  window.odDorkTipConcepts = KEYWORDS.map(function(k){ return k.keys.slice(); });
+  window.odDorkTipConceptCount = KEYWORDS.length;
   let off = odLsGet('od-tips-off') === '1';
   function curLang(){ const el = document.getElementById('languageSelect'); return (el && el.value) || 'en'; }
   function field(){ return document.getElementById('dork-quick'); }
@@ -195,11 +330,20 @@
     });
     const words = low.match(/[a-z0-9æøåäöü._-]{2,}/g) || [];
     const prefixHit = function(word, key){
-      if (word.length < 3) return false;
+      if (word === key) return true;
+      if (key.length < 3 || word.length < 3) return false;
       return key.indexOf(word) === 0 || word.indexOf(key) === 0;
     };
     KEYWORDS.forEach(function(k){
-      if (!k.keys.some(function(key){ return words.some(function(w){ return prefixHit(w, key); }); })) return;
+      var hit = k.keys.some(function(key){
+        if (key.indexOf(' ') !== -1) {
+          if (low.indexOf(key) !== -1) return true;
+          var first = key.split(' ')[0];
+          return words.length === 1 && prefixHit(words[0], first);
+        }
+        return words.some(function(w){ return prefixHit(w, key); });
+      });
+      if (!hit) return;
       k.tips.forEach(function(t){ push(t, t); });
     });
     /* every input gets generic refinements for its last word, so the

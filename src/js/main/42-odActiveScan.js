@@ -35,9 +35,16 @@
 
   function baseUrl() {
     var inp = $('od-scan-url');
-    var u = ((inp && inp.value) || 'http://127.0.0.1:8666').trim().replace(/\/+$/, '');
-    if (!/^https?:\/\//i.test(u)) u = 'http://' + u;
-    if (inp && inp.value !== u) inp.value = u;
+    var raw = (inp && inp.value) ? inp.value : (typeof window.odSrvGet === 'function' ? window.odSrvGet() : 'http://127.0.0.1:8666');
+    var u;
+    if (typeof window.odSrvSet === 'function') {
+      u = window.odSrvSet(raw, 'od-scan-url');
+    } else {
+      u = String(raw || '').trim().replace(/\/+$/, '');
+      if (!/^https?:\/\//i.test(u)) u = 'http://' + u;
+      if (inp && inp.value !== u) inp.value = u;
+      try { localStorage.setItem('od-scan-url', u); } catch (e) {}
+    }
     try { localStorage.setItem('od-scan-url', u); } catch (e) {}
     return u;
   }
@@ -74,10 +81,12 @@
       parts.push(j.sftp ? 'SFTP available' : 'SFTP unavailable (pip install paramiko)');
       var msg = parts.join(' · ');
       setText(sId, msg);
+      if (typeof window.odSrvRenderStatus === 'function') { try { window.odSrvRenderStatus(j); } catch (e) {} }
       if (typeof window.odToast === 'function') { try { window.odToast('Helper server v' + (j.version || '?') + ' is running', 'success'); } catch (e) {} }
       return j;
     }).catch(function (e) {
       setText(sId, 'Error: ' + ((e && e.message) || e));
+      if (typeof window.odSrvRenderStatus === 'function') { try { window.odSrvRenderStatus(null, (e && e.message) || 'Could not reach the helper server'); } catch (er) {} }
     });
   }
 
@@ -395,11 +404,13 @@
 
   function init() {
     try {
-      var u = localStorage.getItem('od-scan-url') || localStorage.getItem('od-holehe-url');
       var inp = $('od-scan-url');
-      if (u && inp) {
-        if (!/^https?:\/\//i.test(u)) u = 'http://' + u;
-        inp.value = u;
+      var u = (typeof window.odSrvGet === 'function') ? window.odSrvGet()
+        : (localStorage.getItem('od-scan-url') || localStorage.getItem('od-holehe-url') || '');
+      if (u) {
+        if (typeof window.odSrvSet === 'function') u = window.odSrvSet(u, 'od-scan-url');
+        else if (!/^https?:\/\//i.test(u)) u = 'http://' + u;
+        if (inp) inp.value = u;
       }
     } catch (e) {}
     var ports = $('od-scan-ports');

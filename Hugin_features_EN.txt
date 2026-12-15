@@ -1,10 +1,10 @@
-HUGIN:OSINT - Complete feature list (v9.681)
+HUGIN:OSINT - Complete feature list (v9.682)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
 - Target parameters, batch mode (one domain per line), subdomains toggle (site:*.domain)
 - Logical operators inserted by buttons: AND / OR / NOT (-) / wildcard (*) / AROUND(3) / grouping ( )
-- Keyword-driven tips: type a concept (confidential, leaks, password, camera, backup, github ...) and matching operators (site:.gov, site:.mil, inurl:leaks, filetype:pdf ...) are suggested below the field - click a chip to append it. The suggestions follow the text while it is typed: concepts match on a prefix (`conf` already suggests the confidential set) and any word gets generic refinements (`intitle:`, `intext:`, `inurl:`, plus `site:`/`"@domain"` for domains). Typing `ftp` suggests `inurl:/ftp/`, `intitle:"index of" ftp` and `ftp://`
+- Keyword-driven tips: type a concept (confidential, leaks, password, camera, backup, github ...) and matching operators (site:.gov, site:.mil, inurl:leaks, filetype:pdf ...) are suggested below the field - click a chip to append it. The suggestions follow the text while it is typed: concepts match on a prefix (`conf` already suggests the confidential set) and any word gets generic refinements (`intitle:`, `intext:`, `inurl:`, plus `site:`/`"@domain"` for domains). Typing `ftp` suggests `inurl:/ftp/`, `intitle:"index of" ftp` and `ftp://` The built-in dictionary has 76 concept sets across cloud/code (aws, azure, gcp, docker, kubernetes, npm, php, jenkins), web/databases (wordpress, cms, mysql, postgres, mongodb, redis, elasticsearch, phpinfo), secrets/vulnerabilities (env, ssh, tls, cve, exploit, webshell, logs), identity/people (email, phone, username, passport, cv, social, youtube, audio), business/government (invoice, iban, company, contract, patent, government, military, police, election, salary, tax, medical, student, insurance), network/IoT (port, dns, whois, vpn, router, scada) and travel/transport (gps, flight, ship); multi-word phrases and short keys such as cv match cleanly without collisions.
 - Sandbox preview that asks before opening engine URLs
 - Check in cases: cross-check the current dork/text against selected cases (include/exclude dropdown, read-only)
 - Google parameters: num=100, SafeSearch off, sort by date
@@ -79,7 +79,7 @@ HUGIN:OSINT - Complete feature list (v9.681)
 - File type/entropy/strings, video metadata + first-frame OCR, QR/barcode decoding, LSB steganalysis
 - OpenPGP key lookup, Bitcoin address activity, screenshot-archive OCR search, local sanctions-list screening
 - ZIP evidence bundles with case data, screenshots and a SHA-256 manifest
-- Active network scanner (local helper server v5.2): TCP port scan with Top 30/Web/FTP presets and custom comma/range lists (max 2048 ports, configurable timeout, open-port table with one-click banner buttons); banner grabbing with auto/raw/HTTP HEAD/TLS/FTP/SSH/SMTP probes plus TLS version, cipher and certificate size; FTP client (list folders, open subfolders, download files) and SFTP client (requires pip install paramiko); downloadable hugin-holehe-server.py now exposes /net_ports, /net_banner, /net_ftp and /net_sftp on 127.0.0.1:8666 and reports version 5.2 / capability flags in /status
+- Active network scanner (local helper server v5.3): TCP port scan with Top 30/Web/FTP presets and custom comma/range lists (max 2048 ports, configurable timeout, open-port table with one-click banner buttons); banner grabbing with auto/raw/HTTP HEAD/TLS/FTP/SSH/SMTP probes plus TLS version, cipher and certificate size; FTP client (list folders, open subfolders, download files) and SFTP client (requires pip install paramiko); downloadable hugin-holehe-server.py now exposes /net_ports, /net_banner, /net_ftp and /net_sftp on 127.0.0.1:8666 and reports version 5.3 / capability flags in /status
 - Drag-to-redact image export, native-browser OCR; every tool output can be sent to case/graph and exported as CSV/JSON
 
 10. Image Analysis
@@ -253,3 +253,9 @@ HUGIN:OSINT - Complete feature list (v9.681)
 - Custom tools support open (new tab) or fetch (show response) actions, GET/POST/PUT/PATCH/DELETE methods, URL templates ({input}, {input_raw}, {input_json}, {domain}), optional JSON request headers and body templates with placeholder substitution
 - Plugins are validated (http/https URLs, safe ids, header checks, max 50), stored locally under hugin_plugins_v1, and can be enabled/disabled, deleted, exported as hugin-plugins.json and imported from JSON text or file (single object, array or {plugins:[...]})
 - Export/import round-trips both engines and tools; custom engines are wired into buildEngineUrl, engine labels, sandbox previews and search flows
+
+20. Local Helper Server & Automation
+- Local helper server card in Tools (Local & advanced tools) shows live state, a capability matrix (holehe, maigret, sherlock, theHarvester, exiftool, YouTube lookup, AI upscale, port scan + banners, FTP, SFTP), and the shared helper URL used by the helper card, email section and active network scanner
+- Dependency pills on the local-OSINT tools, email holehe section, YouTube section and active network scanner show whether the helper is running; Start/Stop Server toggles appear in the Tools nav and dependent cards, plus Check status, Download helper server, Copy start command and downloadable hugin-helper-start.sh / .bat launchers
+- Helper server v5.3 CLI: --port, --control-port, --status (JSON status, exit 0 when worker is up), --version, --quiet and HUGIN_PORT / HUGIN_CTRL_PORT environment variables
+- Control API on port 8667: /status, /start and /stop; manual /stop is respected by the watchdog (it does not auto-restart until /start) and /start brings the worker back

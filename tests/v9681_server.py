@@ -2,7 +2,7 @@
 """v9.681: tests for the embedded helper server's active network endpoints.
 Usage: python3 tests/v9681_server.py /path/to/extracted_server.py
 No external network access: test TCP servers run on 127.0.0.1 and ftplib is faked."""
-import base64, json, socket, sys, threading, time, types
+import base64, json, socket, subprocess, sys, threading, time, types
 from http.server import ThreadingHTTPServer
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -132,8 +132,8 @@ def check(name, cond, detail=''):
 
 try:
     st, j = get('/status')
-    check('status v5.2 + active scan capabilities',
-          st == 200 and j.get('ok') and j.get('version') == '5.2' and j.get('active_scan') is True
+    check('status v5.3 + active scan capabilities',
+          st == 200 and j.get('ok') and j.get('version') == '5.3' and j.get('active_scan') is True
           and j.get('ftp') is True and isinstance(j.get('sftp'), bool), str(j)[:200])
 
     st, j = get('/net_ports?host=127.0.0.1&ports=%d,%d&timeout=0.3' % (raw_port, closed_port))
@@ -177,6 +177,65 @@ try:
     check('FTP rejects invalid host', st == 400 and j.get('ok') is False)
     st, j = get('/net_sftp?host=127.0.0.1&port=1&action=list&timeout=2')
     check('SFTP endpoint responds cleanly', st == 200 and 'ok' in j and (j.get('ok') is False), str(j)[:200])
+
+    # v5.3 automation CLI + start/stop control server on custom ports
+    import io
+    def control_req(url, timeout=3):
+        with urlopen(url, timeout=timeout) as r:
+            return json.loads(r.read().decode('utf-8'))
+
+    def wait_worker(port, want, timeout=6):
+        end = time.time() + timeout
+        while time.time() < end:
+            try:
+                jj = control_req('http://127.0.0.1:%d/status' % port, 0.5)
+                if bool(jj.get('ok')) == want:
+                    return jj
+            except Exception:
+                pass
+            if not want:
+                return {'ok': False}
+            time.sleep(0.1)
+        return None
+
+    def free_port():
+        so = socket.socket(); so.bind(('127.0.0.1', 0)); pp = so.getsockname()[1]; so.close(); return pp
+
+    ver = subprocess.run([sys.executable, SRC, '--version'], capture_output=True, text=True, timeout=8)
+    check('CLI --version reports v5.3', ver.returncode == 0 and 'v5.3' in ver.stdout, ver.stdout + ver.stderr)
+    wp, cp = free_port(), free_port()
+    while cp == wp:
+        cp = free_port()
+    proc = subprocess.Popen([sys.executable, SRC, '--quiet', '--port', str(wp), '--control-port', str(cp)],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        jj = wait_worker(wp, True)
+        check('CLI --port/--control-port starts manager + worker', bool(jj and jj.get('ok') and jj.get('version') == '5.3'), str(jj)[:180])
+        stj = subprocess.run([sys.executable, SRC, '--status', '--port', str(wp), '--control-port', str(cp)],
+                             capture_output=True, text=True, timeout=8)
+        data = json.loads(stj.stdout or '{}')
+        check('CLI --status prints JSON status with exit 0', stj.returncode == 0 and data.get('worker', {}).get('ok') is True and data.get('ports', {}).get('worker') == wp, stj.stdout[:220])
+        stopped = control_req('http://127.0.0.1:%d/stop' % cp)
+        check('control /stop stops the worker', stopped.get('ok') is True and stopped.get('worker') is False and stopped.get('stopped') is True, str(stopped)[:200])
+        time.sleep(2.3)
+        try:
+            control_req('http://127.0.0.1:%d/status' % wp, 0.4)
+            still_up = True
+        except Exception:
+            still_up = False
+        check('watchdog does not restart after manual /stop', still_up is False)
+        stj2 = subprocess.run([sys.executable, SRC, '--status', '--port', str(wp), '--control-port', str(cp)],
+                              capture_output=True, text=True, timeout=8)
+        check('CLI --status exits 1 when worker is stopped', stj2.returncode == 1, 'rc=' + str(stj2.returncode))
+        started = control_req('http://127.0.0.1:%d/start' % cp)
+        check('control /start brings the worker back', started.get('ok') is True and started.get('worker') is True, str(started)[:200])
+        check('worker answers after /start', bool(wait_worker(wp, True)))
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except Exception:
+            proc.kill()
 finally:
     stop.set()
     try:

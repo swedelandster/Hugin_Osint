@@ -1,0 +1,139 @@
+/* ===== v9.682: local helper server status, automation helpers and clear dependency UX ===== */
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function setMsg(text) { var e = $('od-srv-msg'); if (e) e.textContent = text || ''; }
+  function toast(msg, kind) { if (typeof window.odToast === 'function') { try { window.odToast(msg, kind || 'success'); } catch (e) {} } }
+
+  function cap(label, ok, okText, offText) {
+    var b = document.createElement('span');
+    b.className = 'od-srv-cap ' + (ok ? 'ok' : 'off');
+    b.textContent = label + ': ' + (ok ? (okText || 'available') : (offText || 'not installed'));
+    return b;
+  }
+
+  function renderCaps(j) {
+    var box = $('od-srv-tools');
+    if (!box) return;
+    box.innerHTML = '';
+    box.appendChild(cap('helper server', true, 'v' + (j.version || '?'), ''));
+    box.appendChild(cap('holehe', !!j.holehe, 'ready', 'not installed (pip install holehe)'));
+    box.appendChild(cap('maigret', !!j.maigret, 'ready', 'not installed (pip install maigret)'));
+    box.appendChild(cap('sherlock', !!j.sherlock, 'ready', 'not installed (pip install sherlock-project)'));
+    box.appendChild(cap('theHarvester', !!j.theharvester, 'ready', 'not installed'));
+    box.appendChild(cap('exiftool', !!j.exiftool, 'ready', 'not installed'));
+    box.appendChild(cap('YouTube lookup', j.youtube !== false, 'ready', 'unavailable'));
+    box.appendChild(cap('AI upscale', !!j.upscale, 'ready', 'not installed'));
+    box.appendChild(cap('port scan + banners', !!j.active_scan, 'ready', 'older server – download v5.3'));
+    box.appendChild(cap('FTP client', !!j.ftp, 'ready', 'unavailable'));
+    box.appendChild(cap('SFTP client', !!j.sftp, 'ready', 'pip install paramiko'));
+  }
+
+  function updatePills(text, on) {
+    document.querySelectorAll('[data-od-srv-pill]').forEach(function (el) {
+      el.textContent = text;
+      el.classList.toggle('on', !!on);
+      el.classList.toggle('off', !on);
+    });
+  }
+
+  window.odSrvRenderStatus = function (j, err) {
+    var st = $('od-srv-status');
+    var dot = $('od-srv-dot');
+    var tools = $('od-srv-tools');
+    var ok = !!(j && j.ok !== false);
+    var running = ok && j.worker !== false;
+    if (ok) {
+      if (running) {
+        if (st) st.textContent = 'Running · v' + (j.version || '?') +
+          (j.active_scan ? ' · active scan ready' : ' · older server – download v5.3 for active scanning') +
+          (j.sftp ? ' · SFTP available' : ' · SFTP unavailable (pip install paramiko)');
+        if (dot) { dot.classList.add('on'); dot.classList.remove('off'); }
+        renderCaps(j);
+        updatePills('Helper server: running v' + (j.version || '?'), true);
+        setMsg('');
+      } else {
+        if (st) st.textContent = 'Worker stopped · click Start Server (the manager is reachable on the control port).';
+        if (dot) { dot.classList.remove('on'); dot.classList.add('off'); }
+        renderCaps(j);
+        updatePills('Helper server: worker stopped', false);
+        setMsg('');
+      }
+    } else {
+      if (st) st.textContent = 'Not running · download and start hugin-holehe-server.py (or click Start Server when the manager is already running).';
+      if (dot) { dot.classList.remove('on'); dot.classList.add('off'); }
+      if (tools) {
+        tools.innerHTML = '';
+        var msg = document.createElement('span');
+        msg.className = 'small-muted';
+        msg.textContent = 'Start the helper server to see which local tools are installed.';
+        tools.appendChild(msg);
+      }
+      updatePills('Helper server: not running', false);
+      if (err) setMsg(String(err));
+    }
+  };
+
+  window.odSrvUrlChanged = function (id) {
+    var e = $(id);
+    if (!e) return '';
+    var u = (typeof window.odSrvSet === 'function') ? window.odSrvSet(e.value, id) : String(e.value || '').trim();
+    e.value = u;
+    setMsg('Helper server URL set to ' + u + '. Click Check status to probe it.');
+    return u;
+  };
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    } catch (e) {}
+  }
+
+  window.odSrvCopyStart = function () {
+    var cmd = 'python3 hugin-holehe-server.py';
+    return copyText(cmd).then(function () {
+      setMsg('Start command copied: ' + cmd);
+      toast('Start command copied', 'success');
+      return cmd;
+    });
+  };
+
+  window.odSrvDownloadLauncher = function (kind) {
+    var bat = String(kind || '').toLowerCase() === 'bat' || String(kind || '').toLowerCase() === 'cmd';
+    var name = bat ? 'hugin-helper-start.bat' : 'hugin-helper-start.sh';
+    var text;
+    if (bat) {
+      text = '@echo off\r\nsetlocal\r\ncd /d "%~dp0"\r\nwhere py >nul 2>nul\r\nif %errorlevel%==0 (\r\n  py "%~dp0hugin-holehe-server.py" %*\r\n  goto :end\r\n)\r\nwhere python >nul 2>nul\r\nif %errorlevel%==0 (\r\n  python "%~dp0hugin-holehe-server.py" %*\r\n  goto :end\r\n)\r\necho Python 3 was not found. Install Python 3 and try again.\r\npause\r\n:end\r\nendlocal\r\n';
+    } else {
+      text = '#!/bin/sh\n# Starts the Hugin OSINT local helper server from the same folder.\n# Linux/macOS: chmod +x hugin-helper-start.sh && ./hugin-helper-start.sh\n# Options are passed through, for example: ./hugin-helper-start.sh --status\nDIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"\nif ! command -v python3 >/dev/null 2>&1; then\n  echo "python3 was not found. Install Python 3 and try again." >&2\n  exit 1\nfi\nexec python3 "$DIR/hugin-holehe-server.py" "$@"\n';
+    }
+    try {
+      var blob = new Blob([text], { type: 'text/plain' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} a.remove(); }, 600);
+      setMsg('Downloaded ' + name + ' – keep it next to hugin-holehe-server.py.' + (bat ? '' : ' On Linux/macOS run: chmod +x ' + name));
+      toast('Launcher downloaded: ' + name, 'success');
+      return name;
+    } catch (e) {
+      setMsg('Launcher download failed: ' + ((e && e.message) || e));
+      return '';
+    }
+  };
+})();
