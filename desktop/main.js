@@ -4,9 +4,12 @@
 const { app, BrowserWindow, Menu, dialog, ipcMain } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const { HelperServer } = require('./helper-server');
 
 let win = null;
 let pendingBackup = null;
+let helper = null;
+let helperQuitHandled = false;
 
 function appFile() {
   const bundled = path.join(__dirname, 'Hugin.html');
@@ -140,6 +143,36 @@ ipcMain.handle('hugin:apply-update', async (event, latest) => {
   } catch (e) { return { ok: false, error: e.message }; }
 });
 
+async function startHelperServer() {
+  try {
+    helper = new HelperServer({
+      htmlPath: appFile(),
+      userDataDir: app.getPath('userData'),
+      enabled: process.env.HUGIN_NO_HELPER !== '1',
+      port: Number(process.env.HUGIN_PORT || 8666),
+      controlPort: Number(process.env.HUGIN_CTRL_PORT || 8667),
+      python: process.env.HUGIN_PYTHON || null,
+      log: (msg) => { if (process.env.HUGIN_DESKTOP_DEBUG) console.log(msg); }
+    });
+    const res = await helper.start();
+    if (process.env.HUGIN_DESKTOP_DEBUG) console.log('Hugin helper server:', res);
+    return res;
+  } catch (e) {
+    if (process.env.HUGIN_DESKTOP_DEBUG) console.log('Hugin helper server error:', e && e.message);
+    return { ok: false, error: (e && e.message) || String(e) };
+  }
+}
+
+/* Stop the helper server we started before Electron quits; reuse an external one untouched. */
+app.on('before-quit', (event) => {
+  if (helperQuitHandled) return;
+  if (!helper || !helper.isStartedByUs()) { helperQuitHandled = true; return; }
+  event.preventDefault();
+  helperQuitHandled = true;
+  helper.stop().catch(() => {}).then(() => { app.quit(); });
+});
+process.on('exit', () => { if (helper) { try { helper.killNow(); } catch (e) {} } });
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 1024, minHeight: 700,
@@ -179,7 +212,8 @@ else {
     if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
     const f = fileFromArgv(argv); if (f) openBackupFile(f);
   });
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
+    await startHelperServer();
     createWindow();
     // Quiet update check a few seconds after boot; prompts only if newer exists.
     setTimeout(() => { promptForUpdate(false); }, 5000);

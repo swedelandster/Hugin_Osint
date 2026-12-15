@@ -20,3 +20,5 @@ npm run dist
 - Publish desktop releases with `npm run dist -- --publish always` (needs `GH_TOKEN`).
 - Code signing is not configured in the repo – Windows/macOS builds are unsigned unless the build machine provides `CSC_LINK` / `CSC_KEY_PASSWORD`.
 - `copy-app.js` copies the current `Hugin.html` and icons into `desktop/` before start/build.
+
+- Automatic helper server: on launch the wrapper extracts the embedded `hugin-holehe-server.py` (v5.3) from `Hugin.html` into the Electron user-data folder, finds Python 3 (`python3`/common macOS paths, `py -3`/`python` on Windows, or `HUGIN_PYTHON`), starts it with `--quiet` on 127.0.0.1:8666/8667 and stops it on quit. An already running helper (worker or control server) is reused and left running. Set `HUGIN_NO_HELPER=1` to disable, `HUGIN_DESKTOP_DEBUG=1` for lifecycle logs, and `HUGIN_PORT`/`HUGIN_CTRL_PORT` to override ports.

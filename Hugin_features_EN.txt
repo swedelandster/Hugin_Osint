@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.685)
+HUGIN:OSINT - Complete feature list (v9.686)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -123,6 +123,8 @@ HUGIN:OSINT - Complete feature list (v9.685)
 17. Desktop Wrapper
 - Electron app in desktop/ opens the same single-file build
 - .hugin backup association and restore, optional auto-update
+- Automatic local helper server: on launch the wrapper extracts the embedded hugin-holehe-server.py (v5.3) from Hugin.html into its user-data folder, finds Python 3 (PATH/common macOS paths, Windows py -3, or HUGIN_PYTHON override), starts it with --quiet on 127.0.0.1:8666/8667 and stops it on quit; an already running helper (worker or control server) is reused without being stopped; HUGIN_NO_HELPER=1 disables it and HUGIN_DESKTOP_DEBUG=1 logs lifecycle messages
+- desktop/helper-server.js is packaged with the Electron app and covered by tests/desktop-helper.js
 
 18. Desktop Mode (optional, Windows 7 style)
 - Top-bar button opens a Win7-inspired desktop with a bottom dock holding every tab

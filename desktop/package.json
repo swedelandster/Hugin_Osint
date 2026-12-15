@@ -25,6 +25,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "helper-server.js",
       "Hugin.html",
       "icon-192.png",
       "icon-512.png"
