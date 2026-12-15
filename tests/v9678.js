@@ -41,11 +41,14 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     await set('github');
     out.github = chips().includes('site:github.com');
 
+    await set('ftp');
+    out.ftp = chips().includes('inurl:/ftp/');
+
     await set('');
     return out;
   });
   await browser.close();
-  if (!r.hasGov || !r.hasLeaks || !r.hasPdf || !r.partial || !r.generic || !r.domain || !r.added || !r.github) {
+  if (!r.hasGov || !r.hasLeaks || !r.hasPdf || !r.partial || !r.generic || !r.domain || !r.added || !r.github || !r.ftp) {
     console.error('fail  keyword-driven dork tips: ' + JSON.stringify(r));
     process.exit(1);
   }

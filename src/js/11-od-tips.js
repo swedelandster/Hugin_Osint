@@ -128,6 +128,8 @@
       tips: ['filetype:jpg', 'filetype:png', 'filetype:tiff'] },
     { keys: ['index of', 'open directory'],
       tips: ['intitle:"index of"', 'intext:"parent directory"'] },
+    { keys: ['ftp'],
+      tips: ['inurl:/ftp/', 'intitle:"index of" ftp', 'ftp://'] },
     { keys: ['gravatar', 'avatar'],
       tips: ['site:gravatar.com', 'inurl:avatar'] },
     { keys: ['github', 'gitlab'],

@@ -373,6 +373,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.680","date":"2026-12-15","t":"Dork tips: typing ftp now suggests inurl:/ftp/, intitle:\"index of\" ftp and ftp:// so open FTP indexes are one click away."},
     {"v":"9.679","date":"2026-12-15","t":"Dork tips now follow every input while you type. Keyword concepts match on a prefix (typing conf already suggests the confidential operators), and any word gets generic refinements such as intitle:\"word\", intext:\"word\" and inurl:word - plus site:domain and \"@domain\" when the word looks like a domain."},
     {"v":"9.678","date":"2026-12-15","t":"Dork tips are now keyword-driven: type a concept such as confidential, leaks, password, camera, backup or github in the dork field and matching operators are suggested below it (site:.gov, site:.mil, inurl:leaks, filetype:pdf ...). Click a chip to append it to the dork. The existing filetype-family and allintitle/allinurl hints are unchanged."},
     {"v":"9.677","date":"2026-12-14","t":"Hugin OS 0.16: the three corner widgets now do something when you click them. Time opens the Win7 calendar again, Cases jumps to Case management, and Windows opens a virtual-desktops overview where you can switch desktop, move the active window or add a new desktop. Clicking a widget no longer starts a desktop selection."},
