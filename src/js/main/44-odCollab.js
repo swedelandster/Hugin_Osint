@@ -8,6 +8,7 @@
   var TOMB_KEY = 'hugin_collab_tombstones_v1';
   var READ_KEY = 'hugin_collab_reads_v1';
   var PRESENCE_KEY = 'hugin_collab_presence_v1';
+  var REPORTS_KEY = 'hugin_collab_reports_v1';
   var CASE_KEY = 'hugin_case_management_v1';
   var ROLES = ['owner', 'editor', 'viewer'];
   var COLORS = ['#22d3ee', '#a78bfa', '#4ade80', '#fb7185', '#fbbf24', '#f472b6', '#60a5fa', '#2dd4bf'];
@@ -19,6 +20,7 @@
   var tabId = 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
   var presence = {};
   var reads = {};
+  var reports = [];
   var myEditing = { caseId: '', until: 0 };
   var collabTab = 'overview';
   var presenceTimer = null;
@@ -135,6 +137,19 @@
     events = Array.isArray(e) ? e.filter(function (x) { return x && x.text; }).slice(0, 120) : [];
   }
   function saveEvents() { lsSet(EVENT_KEY, JSON.stringify(events.slice(0, 120))); }
+  function loadReports() {
+    var r = parse(lsGet(REPORTS_KEY), []);
+    reports = Array.isArray(r) ? r.filter(function (x) { return x && x.id && x.targetName && x.reason; }).slice(0, 100) : [];
+  }
+  function saveReports() { lsSet(REPORTS_KEY, JSON.stringify(reports.slice(0, 100))); }
+  function visibleReports() {
+    if (!me) return [];
+    if (role() === 'owner') return reports.slice();
+    return reports.filter(function (r) { return r.reporterId === me.id; });
+  }
+  function openReportCount() {
+    return visibleReports().filter(function (r) { return r.status !== 'resolved'; }).length;
+  }
 
   function loadTombstones() {
     var t = parse(lsGet(TOMB_KEY), {});
@@ -629,6 +644,8 @@
     if (oEl) oEl.textContent = String(Object.keys(onlineMemberIds()).length);
     if (cEl) { var c = activeCase(); cEl.textContent = c ? String(c.title || c.id).slice(0, 22) : 'None'; }
     if (uEl) uEl.textContent = String(unreadComments());
+    var rEl = $('od-collab-stat-reports');
+    if (rEl) rEl.textContent = String(openReportCount());
     if (sEl) {
       var cfg = syncConfig();
       sEl.textContent = cfg.endpoint ? (cfg.lastSyncAt ? 'Synced' : 'Endpoint') : 'Local';
@@ -995,6 +1012,7 @@
       '<div class="od-collab-stat"><strong id="od-collab-stat-online">0</strong><span>Online now</span></div>' +
       '<div class="od-collab-stat"><strong id="od-collab-stat-case">–</strong><span>Active case</span></div>' +
       '<div class="od-collab-stat"><strong id="od-collab-stat-unread">0</strong><span>Unread comments</span></div>' +
+      '<div class="od-collab-stat"><strong id="od-collab-stat-reports">0</strong><span>Open reports</span></div>' +
       '<div class="od-collab-stat"><strong id="od-collab-stat-sync">Local</strong><span>Sync</span></div>' +
       '</div></div>' +
       '<div class="od-collab-section"><h4>Your identity</h4>' +
@@ -1014,7 +1032,10 @@
       '<div class="od-collab-add-row"><div class="form-group" style="margin:0;flex:1;min-width:150px;"><label for="od-collab-member-name">New member</label><input id="od-collab-member-name" type="text" maxlength="60" placeholder="Name" /></div>' +
       '<div class="form-group" style="margin:0;"><label for="od-collab-member-role">Role</label><select id="od-collab-member-role"><option value="editor">Editor</option><option value="viewer">Viewer</option><option value="owner">Owner</option></select></div>' +
       '<button type="button" id="od-collab-member-add" class="btn btn-success btn-sm">Add member</button></div>' +
-      '<p class="small-muted" style="margin:6px 0 0;">Owners manage the team and cases; editors can edit cases; viewers are read-only. Each browser tab can run as a different active user to try live collaboration.</p></div></div>' +
+      '<p class="small-muted" style="margin:6px 0 0;">Owners manage the team and cases; editors can edit cases; viewers are read-only. Each browser tab can run as a different active user to try live collaboration.</p>' +
+      '<div id="od-collab-reports-wrap" class="od-collab-reports-wrap" hidden><h5>Member reports</h5><p id="od-collab-reports-hint" class="small-muted" style="margin:0 0 6px;"></p><div id="od-collab-reports" class="od-collab-reports"></div></div>' +
+      '<div class="od-collab-danger"><div><strong>Delete team</strong><p id="od-collab-team-delete-hint" class="small-muted" style="margin:2px 0 0;"></p></div>' +
+      '<button type="button" id="od-collab-team-delete" class="btn btn-danger btn-sm">Delete team</button></div></div></div>' +
       '<div class="od-collab-tab-panel" id="od-collab-panel-case" data-collab-panel="case" role="tabpanel" aria-label="Case" hidden>' +
       '<div class="od-collab-section"><h4>Active case &amp; access</h4><div id="od-collab-case-info" class="small-muted" style="margin-bottom:6px;"></div>' +
       '<div id="od-collab-case-lock" class="od-collab-lock" role="status" aria-live="polite"></div>' +
@@ -1080,6 +1101,7 @@
       if (addMember(inp ? inp.value : '', val('od-collab-member-role'))) { if (inp) inp.value = ''; }
     });
     $('od-collab-case-assign').addEventListener('click', function () { assignCase(val('od-collab-case-assignee')); });
+    $('od-collab-team-delete').addEventListener('click', function () { deleteTeam(); });
     $('od-collab-restrict').addEventListener('change', function () { setCaseRestricted(this.checked); });
     $('od-collab-case-export').addEventListener('click', exportCase);
     $('od-collab-comment-add').addEventListener('click', function () {
@@ -1112,12 +1134,123 @@
   }
   function val(id) { var e = $(id); return e ? String(e.value || '') : ''; }
 
+  function renderReports() {
+    var wrap = $('od-collab-reports-wrap'), box = $('od-collab-reports'), hint = $('od-collab-reports-hint');
+    if (!wrap || !box) return;
+    var list = visibleReports();
+    if (!list.length) { wrap.hidden = true; box.innerHTML = ''; return; }
+    wrap.hidden = false;
+    if (hint) hint.textContent = role() === 'owner'
+      ? 'Reports from team members. Resolve or delete them after review.'
+      : 'Reports you submitted. Workspace owners can review them.';
+    box.innerHTML = '';
+    list.slice().sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); }).forEach(function (r) {
+      var row = document.createElement('div');
+      row.className = 'od-collab-report' + (r.status === 'resolved' ? ' resolved' : '');
+      row.setAttribute('data-report-id', r.id);
+      var head = document.createElement('div');
+      head.className = 'od-collab-report-head';
+      var strong = document.createElement('strong');
+      strong.textContent = 'Report: ' + r.targetName;
+      var badge = document.createElement('span');
+      badge.className = 'od-collab-report-status ' + (r.status === 'resolved' ? 'resolved' : 'open');
+      badge.textContent = r.status === 'resolved' ? 'Resolved' : 'Open';
+      var time = document.createElement('span');
+      time.className = 'od-collab-comment-time';
+      try { time.textContent = new Date(r.at).toLocaleString(); } catch (e) {}
+      head.appendChild(strong); head.appendChild(badge); head.appendChild(time);
+      row.appendChild(head);
+      var meta = document.createElement('div');
+      meta.className = 'od-collab-report-meta';
+      meta.textContent = 'Reported by ' + r.reporterName + (r.status === 'resolved' && r.resolvedBy ? ' · resolved by ' + r.resolvedBy : '');
+      row.appendChild(meta);
+      var reason = document.createElement('div');
+      reason.className = 'od-collab-report-reason';
+      reason.textContent = r.reason;
+      row.appendChild(reason);
+      var actions = document.createElement('div');
+      actions.className = 'od-collab-report-actions';
+      if (role() === 'owner' && r.status !== 'resolved') {
+        var res = document.createElement('button');
+        res.type = 'button'; res.className = 'btn btn-success btn-sm';
+        res.textContent = 'Resolve report';
+        res.addEventListener('click', function () { setReportStatus(r.id, 'resolved'); });
+        actions.appendChild(res);
+      }
+      if (role() === 'owner' || (me && r.reporterId === me.id)) {
+        var del = document.createElement('button');
+        del.type = 'button'; del.className = 'btn btn-secondary btn-sm';
+        del.textContent = 'Delete report';
+        del.addEventListener('click', function () { deleteReport(r.id); });
+        actions.appendChild(del);
+      }
+      row.appendChild(actions);
+      box.appendChild(row);
+    });
+  }
+  async function reportMember(targetId) {
+    var target = memberById(targetId);
+    if (!me || !target) return false;
+    if (target.id === me.id) { toast('You cannot report yourself.', 'warn'); return false; }
+    var msg = 'Describe the issue with ' + target.name + ' for the workspace owners:';
+    var reason = window.odAskPrompt ? await window.odAskPrompt(msg, '', { title: 'Report member' }) : window.prompt(msg, '');
+    if (reason == null) return false;
+    reason = String(reason).trim().slice(0, 500);
+    if (!reason) { toast('Enter a short report reason.', 'warn'); return false; }
+    var rep = {
+      id: uid('rep'), at: stamp(), reporterId: me.id, reporterName: me.name,
+      targetId: target.id, targetName: target.name, reason: reason, status: 'open'
+    };
+    reports.unshift(rep);
+    reports = reports.slice(0, 100);
+    saveReports();
+    logEvent('reported ' + target.name + ': ' + reason, me);
+    channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
+    renderPanel();
+    updateTopbar();
+    toast('Report saved for workspace owners', 'success');
+    return rep;
+  }
+  function setReportStatus(id, status) {
+    if (role() !== 'owner') { toast('Only a workspace owner can resolve reports.', 'warn'); return false; }
+    var r = reports.find(function (x) { return x.id === id; });
+    if (!r) return false;
+    r.status = status === 'resolved' ? 'resolved' : 'open';
+    if (r.status === 'resolved') { r.resolvedBy = me.name; r.resolvedAt = stamp(); }
+    saveReports();
+    logEvent((r.status === 'resolved' ? 'resolved report about ' : 'reopened report about ') + r.targetName, me);
+    channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
+    renderPanel();
+    updateTopbar();
+    return true;
+  }
+  function deleteReport(id) {
+    var idx = -1;
+    for (var i = 0; i < reports.length; i++) if (reports[i].id === id) { idx = i; break; }
+    if (idx < 0) return false;
+    var r = reports[idx];
+    if (role() !== 'owner' && !(me && r.reporterId === me.id)) { toast('Only a workspace owner or the reporter can delete this report.', 'warn'); return false; }
+    reports.splice(idx, 1);
+    saveReports();
+    logEvent('deleted report about ' + r.targetName, me);
+    channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
+    renderPanel();
+    updateTopbar();
+    return true;
+  }
+
   function renderTeamList() {
     var box = $('od-collab-team-list');
     if (!box) return;
     var owner = role() === 'owner';
     var hint = $('od-collab-team-hint');
     if (hint) hint.textContent = owner ? 'As owner you can add members, change roles and remove members.' : 'Only an owner can add members or change roles.';
+    var delTeam = $('od-collab-team-delete');
+    var delHint = $('od-collab-team-delete-hint');
+    if (delTeam) delTeam.disabled = !owner;
+    if (delHint) delHint.textContent = owner
+      ? 'Deletes the team roster, roles, case access settings, presence, activity and website sync settings. Cases and comments stay in Case Management.'
+      : 'Only a workspace owner can delete the team.';
     box.innerHTML = '';
     team.forEach(function (m) {
       var row = document.createElement('div');
@@ -1152,12 +1285,22 @@
       sel.disabled = !owner;
       sel.addEventListener('change', function () { setRole(m.id, sel.value); });
       row.appendChild(av); row.appendChild(dot); row.appendChild(nm); row.appendChild(sel);
-      if (owner && m.id !== me.id) {
-        var del = document.createElement('button');
-        del.type = 'button'; del.className = 'btn btn-secondary btn-sm';
-        del.textContent = 'Remove';
-        del.addEventListener('click', function () { removeMember(m.id); });
-        row.appendChild(del);
+      if (m.id !== me.id) {
+        var actions = document.createElement('div');
+        actions.className = 'od-collab-member-actions';
+        var rep = document.createElement('button');
+        rep.type = 'button'; rep.className = 'btn btn-secondary btn-sm';
+        rep.textContent = 'Report'; rep.setAttribute('data-member-report', m.id);
+        rep.addEventListener('click', function () { reportMember(m.id); });
+        actions.appendChild(rep);
+        if (owner) {
+          var del = document.createElement('button');
+          del.type = 'button'; del.className = 'btn btn-danger btn-sm';
+          del.textContent = 'Delete'; del.setAttribute('data-member-delete', m.id);
+          del.addEventListener('click', function () { removeMember(m.id); });
+          actions.appendChild(del);
+        }
+        row.appendChild(actions);
       }
       box.appendChild(row);
     });
@@ -1278,6 +1421,7 @@
     if (avStatus) avStatus.textContent = me.avatar ? 'Profile photo set.' : 'No photo – initials are shown.';
     renderRoleBanner();
     renderTeamList();
+    renderReports();
     renderCaseSection();
     renderComments();
     renderSyncInputs();
@@ -1433,6 +1577,54 @@
     updateTopbar();
     return true;
   }
+  async function deleteTeam() {
+    if (role() !== 'owner') { toast('Only a workspace owner can delete the team.', 'warn'); return false; }
+    var msg = 'Delete the whole team workspace? This removes all other members, workspace roles, case access settings, presence, activity and workspace sync settings. Cases and their comments stay in Case Management.';
+    var ok = window.odAsk
+      ? await window.odAsk(msg, { danger: true, title: 'Delete team', okLabel: 'Delete team', cancelLabel: 'Cancel' })
+      : window.confirm(msg);
+    if (!ok) return false;
+    var keep = me ? JSON.parse(JSON.stringify(me)) : { id: uid('u'), name: 'Local owner', color: COLORS[0] };
+    keep.role = 'owner';
+    keep.updatedAt = stamp();
+    keep.createdAt = keep.createdAt || stamp();
+    team = [keep];
+    me = team[0];
+    saveTeam();
+    ssSet(ACTIVE_SKEY, me.id);
+    lsSet('hugin_actor_v1', me.name);
+
+    /* Strip per-case collaboration settings but keep all case content/comments. */
+    var list = loadLocalCases();
+    var changed = false;
+    list.forEach(function (c) {
+      if (c && Object.prototype.hasOwnProperty.call(c, 'collab')) { delete c.collab; c.updatedAt = stamp(); changed = true; }
+    });
+    if (changed) writeCases(list);
+
+    events = [];
+    reads = {};
+    reports = [];
+    presence = {};
+    try {
+      localStorage.removeItem(EVENT_KEY);
+      localStorage.removeItem(READ_KEY);
+      localStorage.removeItem(REPORTS_KEY);
+      localStorage.removeItem(TOMB_KEY);
+      localStorage.removeItem(PRESENCE_KEY);
+      localStorage.removeItem(SYNC_KEY);
+    } catch (e) {}
+    myEditing = { caseId: '', until: 0 };
+    if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+    logEvent('deleted the team workspace and started a fresh workspace', me);
+    channelPost({ type: 'team', by: { id: me.id, name: me.name }, at: Date.now() });
+    channelPost({ type: 'cases', by: { id: me.id, name: me.name }, action: 'delete-team', title: 'team workspace deleted', at: Date.now() });
+    announcePresence();
+    renderPanel();
+    updateTopbar();
+    toast('Team deleted – fresh workspace started', 'success');
+    return true;
+  }
   function setRole(id, r) {
     if (role() !== 'owner') { toast('Only an owner can change team roles.', 'warn'); renderPanel(); return false; }
     if (ROLES.indexOf(r) < 0) { renderPanel(); return false; }
@@ -1467,6 +1659,7 @@
     ensureTeam();
     loadEvents();
     loadReads();
+    loadReports();
     mergePresenceFromStorage();
     installGuards();
     try {
@@ -1481,6 +1674,7 @@
       else if (e.key === TEAM_KEY) { reloadTeamKeepActive(); renderPanel(); updateTopbar(); }
       else if (e.key === EVENT_KEY) { loadEvents(); renderActivity(); }
       else if (e.key === READ_KEY) { loadReads(); updateTopbar(); if (overlay && !overlay.hidden) renderComments(); }
+      else if (e.key === REPORTS_KEY) { loadReports(); renderReports(); updateTopbar(); }
       else if (e.key === PRESENCE_KEY) { mergePresenceFromStorage(); updatePresenceUI(); }
     });
     window.addEventListener('beforeunload', function () {
@@ -1516,6 +1710,11 @@
   window.odCollabRemoveAvatar = removeAvatar;
   window.odCollabAddMember = addMember;
   window.odCollabRemoveMember = removeMember;
+  window.odCollabDeleteTeam = deleteTeam;
+  window.odCollabReportMember = reportMember;
+  window.odCollabSetReportStatus = setReportStatus;
+  window.odCollabDeleteReport = deleteReport;
+  window.odCollabReports = function () { return reports.map(function (r) { return JSON.parse(JSON.stringify(r)); }); };
   window.odCollabSetRole = setRole;
   window.odCollabAssignCase = assignCase;
   window.odCollabCaseRole = function (c) { return caseRoleFor(c === undefined ? activeCase() : c, me && me.id); };
