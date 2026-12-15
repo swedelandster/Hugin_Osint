@@ -345,7 +345,7 @@
         })();
 
         /* ===== OPDATERINGS- & SUNDHEDSTJEK (Update-tab) ===== */
-        const HUGIN_VERSION = '9.677';
+        const HUGIN_VERSION = '9.678';
         const HUGIN_OS_VERSION = '0.16';
         var odBootOverlayOn = window.odBootOverlayOn || false, odBootShownAt = window.odBootShownAt || 0, odBootClosePending = window.odBootClosePending || false;
         window.odBootOverlayOn = odBootOverlayOn; window.odBootShownAt = odBootShownAt; window.odBootClosePending = odBootClosePending;

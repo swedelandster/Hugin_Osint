@@ -4,6 +4,7 @@ HUGIN:OSINT - Complete feature list (v9.677)
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
 - Target parameters, batch mode (one domain per line), subdomains toggle (site:*.domain)
 - Logical operators inserted by buttons: AND / OR / NOT (-) / wildcard (*) / AROUND(3) / grouping ( )
+- Keyword-driven tips: type a concept (confidential, leaks, password, camera, backup, github ...) and matching operators (site:.gov, site:.mil, inurl:leaks, filetype:pdf ...) are suggested below the field - click a chip to append it
 - Sandbox preview that asks before opening engine URLs
 - Check in cases: cross-check the current dork/text against selected cases (include/exclude dropdown, read-only)
 - Google parameters: num=100, SafeSearch off, sort by date

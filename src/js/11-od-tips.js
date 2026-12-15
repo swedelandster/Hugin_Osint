@@ -99,6 +99,40 @@
     swp:['bak','swo']
   };
   const PARASITE = {intitle:'allintitle',inurl:'allinurl',intext:'allintext'};
+  /* v9.678: keyword -> dork-operator suggestions. Typing e.g. "confidential"
+     suggests government/military scopes, leak paths and document types. */
+  const KEYWORDS = [
+    { re: /\b(confidential|classified|fortrolig|klassificeret|hemmelig)\b/i,
+      tips: ['site:.gov', 'site:.mil', 'inurl:leaks', 'filetype:pdf', 'intitle:"confidential"'] },
+    { re: /\b(leak|leaks|læk|laek|whistleblow)\b/i,
+      tips: ['site:wikileaks.org', 'inurl:leaks', 'filetype:pdf'] },
+    { re: /\b(password|passwords|passwd|adgangskode)\b/i,
+      tips: ['inurl:passwd', 'filetype:txt', 'intitle:"index of" password'] },
+    { re: /\b(api[ _-]?key|apikey|token|secret)\b/i,
+      tips: ['inurl:apikey', 'filetype:env', 'intext:"api_key"'] },
+    { re: /\b(backup|backups)\b/i,
+      tips: ['intitle:"index of" backup', 'filetype:sql', 'filetype:bak'] },
+    { re: /\b(database|databases|db|sql)\b/i,
+      tips: ['filetype:sql', 'filetype:mdb', 'inurl:dump'] },
+    { re: /\b(camera|cameras|cctv|webcam)\b/i,
+      tips: ['inurl:view/view.shtml', 'intitle:"network camera"', 'inurl:axis-cgi'] },
+    { re: /\b(admin|administrator|login|panel)\b/i,
+      tips: ['inurl:admin', 'intitle:"admin login"', 'inurl:login'] },
+    { re: /\b(config|configuration|settings)\b/i,
+      tips: ['filetype:conf', 'filetype:ini', 'inurl:config'] },
+    { re: /\b(csv|spreadsheet|excel)\b/i,
+      tips: ['filetype:csv', 'filetype:xlsx'] },
+    { re: /\b(pdf|document|dokument)\b/i,
+      tips: ['filetype:pdf', 'filetype:doc', 'filetype:docx'] },
+    { re: /\b(image|images|photo|billede)\b/i,
+      tips: ['filetype:jpg', 'filetype:png', 'filetype:tiff'] },
+    { re: /\b(index of|open directory)\b/i,
+      tips: ['intitle:"index of"', 'intext:"parent directory"'] },
+    { re: /\b(gravatar|avatar)\b/i,
+      tips: ['site:gravatar.com', 'inurl:avatar'] },
+    { re: /\b(github|gitlab)\b/i,
+      tips: ['site:github.com', 'site:gitlab.com', 'filetype:env'] }
+  ];
   let off = odLsGet('od-tips-off') === '1';
   function curLang(){ const el = document.getElementById('languageSelect'); return (el && el.value) || 'en'; }
   function field(){ return document.getElementById('dork-quick'); }
@@ -156,6 +190,10 @@
       (FAMILY[ext] || []).forEach(function(e){
         push(e, 'OR filetype:' + e);
       });
+    });
+    KEYWORDS.forEach(function(k){
+      if (!k.re.test(low)) return;
+      k.tips.forEach(function(t){ push(t, t); });
     });
     Object.keys(PARASITE).forEach(function(op){
       if (low.indexOf(op + ':') !== -1 && low.indexOf(PARASITE[op] + ':') === -1){
