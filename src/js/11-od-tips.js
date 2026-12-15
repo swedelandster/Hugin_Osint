@@ -102,35 +102,35 @@
   /* v9.678: keyword -> dork-operator suggestions. Typing e.g. "confidential"
      suggests government/military scopes, leak paths and document types. */
   const KEYWORDS = [
-    { re: /\b(confidential|classified|fortrolig|klassificeret|hemmelig)\b/i,
+    { keys: ['confidential', 'classified', 'fortrolig', 'klassificeret', 'hemmelig'],
       tips: ['site:.gov', 'site:.mil', 'inurl:leaks', 'filetype:pdf', 'intitle:"confidential"'] },
-    { re: /\b(leak|leaks|læk|laek|whistleblow)\b/i,
+    { keys: ['leak', 'læk', 'whistleblow'],
       tips: ['site:wikileaks.org', 'inurl:leaks', 'filetype:pdf'] },
-    { re: /\b(password|passwords|passwd|adgangskode)\b/i,
+    { keys: ['password', 'passwd', 'adgangskode'],
       tips: ['inurl:passwd', 'filetype:txt', 'intitle:"index of" password'] },
-    { re: /\b(api[ _-]?key|apikey|token|secret)\b/i,
+    { keys: ['apikey', 'token', 'secret'],
       tips: ['inurl:apikey', 'filetype:env', 'intext:"api_key"'] },
-    { re: /\b(backup|backups)\b/i,
+    { keys: ['backup'],
       tips: ['intitle:"index of" backup', 'filetype:sql', 'filetype:bak'] },
-    { re: /\b(database|databases|db|sql)\b/i,
+    { keys: ['database', 'sql'],
       tips: ['filetype:sql', 'filetype:mdb', 'inurl:dump'] },
-    { re: /\b(camera|cameras|cctv|webcam)\b/i,
+    { keys: ['camera', 'cctv', 'webcam'],
       tips: ['inurl:view/view.shtml', 'intitle:"network camera"', 'inurl:axis-cgi'] },
-    { re: /\b(admin|administrator|login|panel)\b/i,
+    { keys: ['admin', 'administrator', 'login', 'panel'],
       tips: ['inurl:admin', 'intitle:"admin login"', 'inurl:login'] },
-    { re: /\b(config|configuration|settings)\b/i,
+    { keys: ['config', 'configuration', 'settings'],
       tips: ['filetype:conf', 'filetype:ini', 'inurl:config'] },
-    { re: /\b(csv|spreadsheet|excel)\b/i,
+    { keys: ['csv', 'spreadsheet', 'excel'],
       tips: ['filetype:csv', 'filetype:xlsx'] },
-    { re: /\b(pdf|document|dokument)\b/i,
+    { keys: ['pdf', 'document', 'dokument'],
       tips: ['filetype:pdf', 'filetype:doc', 'filetype:docx'] },
-    { re: /\b(image|images|photo|billede)\b/i,
+    { keys: ['image', 'photo', 'billede'],
       tips: ['filetype:jpg', 'filetype:png', 'filetype:tiff'] },
-    { re: /\b(index of|open directory)\b/i,
+    { keys: ['index of', 'open directory'],
       tips: ['intitle:"index of"', 'intext:"parent directory"'] },
-    { re: /\b(gravatar|avatar)\b/i,
+    { keys: ['gravatar', 'avatar'],
       tips: ['site:gravatar.com', 'inurl:avatar'] },
-    { re: /\b(github|gitlab)\b/i,
+    { keys: ['github', 'gitlab'],
       tips: ['site:github.com', 'site:gitlab.com', 'filetype:env'] }
   ];
   let off = odLsGet('od-tips-off') === '1';
@@ -191,10 +191,28 @@
         push(e, 'OR filetype:' + e);
       });
     });
+    const words = low.match(/[a-z0-9æøåäöü._-]{2,}/g) || [];
+    const prefixHit = function(word, key){
+      if (word.length < 3) return false;
+      return key.indexOf(word) === 0 || word.indexOf(key) === 0;
+    };
     KEYWORDS.forEach(function(k){
-      if (!k.re.test(low)) return;
+      if (!k.keys.some(function(key){ return words.some(function(w){ return prefixHit(w, key); }); })) return;
       k.tips.forEach(function(t){ push(t, t); });
     });
+    /* every input gets generic refinements for its last word, so the
+       suggestions follow the text while it is typed */
+    const lw = words.length ? words[words.length - 1] : '';
+    if (lw.length >= 3){
+      ['intitle', 'intext', 'inurl'].forEach(function(op){
+        if (low.indexOf(op + ':' + lw) !== -1) return;
+        push(op + ':"' + lw + '"', op + ':"' + lw + '"');
+      });
+      if (/^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/.test(lw)){
+        if (low.indexOf('site:' + lw) === -1) push('site:' + lw, 'site:' + lw);
+        push('"@' + lw + '"', '"@' + lw + '"');
+      }
+    }
     Object.keys(PARASITE).forEach(function(op){
       if (low.indexOf(op + ':') !== -1 && low.indexOf(PARASITE[op] + ':') === -1){
         push(PARASITE[op] + ':', op, 'swap', PARASITE[op]);

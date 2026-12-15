@@ -1,4 +1,4 @@
-/* v9.678: keyword-driven dork tips - typing a concept suggests operators. */
+/* v9.679: keyword-driven dork tips - suggestions follow the text for every input. */
 'use strict';
 const path = require('path');
 const FILE = path.join(__dirname, '..', 'Hugin.html');
@@ -14,29 +14,38 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
     const f = document.getElementById('dork-quick');
     const chips = () => [...document.querySelectorAll('#dork-tips .tip-chip')].map((c) => c.textContent);
-    f.value = 'confidential';
-    f.dispatchEvent(new Event('input', { bubbles: true }));
-    await sleep(250);
-    const first = chips();
-    const out = {
-      hasGov: first.includes('site:.gov'),
-      hasLeaks: first.some((c) => /leaks/.test(c)),
-      hasPdf: first.includes('filetype:pdf')
-    };
+    const set = async (v) => { f.value = v; f.dispatchEvent(new Event('input', { bubbles: true })); await sleep(220); };
+    const out = {};
+
+    await set('confidential');
+    const full = chips();
+    out.hasGov = full.includes('site:.gov');
+    out.hasLeaks = full.some((c) => /leaks/.test(c));
+    out.hasPdf = full.includes('filetype:pdf');
+
+    await set('conf');
+    out.partial = chips().includes('site:.gov');
+
+    await set('foobar');
+    out.generic = chips().includes('intitle:"foobar"');
+
+    await set('example.com');
+    out.domain = chips().includes('site:example.com');
+
+    await set('confidential');
     const gov = [...document.querySelectorAll('#dork-tips .tip-chip')].find((c) => c.textContent === 'site:.gov');
     if (gov) gov.click();
     await sleep(250);
     out.added = /site:\.gov/.test(f.value);
-    f.value = 'github';
-    f.dispatchEvent(new Event('input', { bubbles: true }));
-    await sleep(250);
+
+    await set('github');
     out.github = chips().includes('site:github.com');
-    f.value = '';
-    f.dispatchEvent(new Event('input', { bubbles: true }));
+
+    await set('');
     return out;
   });
   await browser.close();
-  if (!r.hasGov || !r.hasLeaks || !r.hasPdf || !r.added || !r.github) {
+  if (!r.hasGov || !r.hasLeaks || !r.hasPdf || !r.partial || !r.generic || !r.domain || !r.added || !r.github) {
     console.error('fail  keyword-driven dork tips: ' + JSON.stringify(r));
     process.exit(1);
   }
