@@ -11,6 +11,7 @@ Single-file OSINT app. `Hugin.html` runs offline in a browser: no CDN, all libra
 - **1238 presets / 46 categories** — preset finder with search, risk and engine filters, favourites, recents, preset packs that carry risk/engine metadata, six curated quick packs, plus last-verified dates and dead-engine marks refreshed by CI (`tools/check-presets.js`). Serious coverage now includes whistleblower support, journalist safety and legal aid, verification and disinformation research, international fact-checking, sanctions and debarment lists, development-bank procurement, national corporate registers, parliaments, research indexes and digital archives.
 - **AI agent** — DeepSeek, OpenAI, Anthropic, OpenRouter, Groq, Ollama and custom endpoints; 15 tools incl. `fetch_url` and `web_search` (Brave/Tavily/Exa); streaming replies; per-call approval; saved history; token budget and daily cap; usage/cost meter; prompt library; scheduled tasks with browser notification/webhook; chat export (.md/.json) and automatic retries on 429/timeout.
 - **Case management** — findings, notes, sources, snapshots, SHA-256 custody chain, a chronological timeline, case merging with de-duplication, tasks with a todo/doing/done board, report templates with redaction/exhibit numbers, bulk CSV/JSON import, endpoint sync, retention/GDPR tools, signing key trust, PDF reports and STIX/MISP/GraphML/CSV exchange.
+- **Collaboration** — a team icon in the top bar opens the Collaboration panel: local team roster with Owner/Editor/Viewer roles (Viewers are read-only and blocked from case edits), one active user per tab, online presence and an activity log. Open tabs sync case and team changes live via BroadcastChannel/storage events; for other machines connect an optional JSON workspace endpoint (GET/POST with bearer key, newer `updatedAt` wins, tombstones for deletions) or export/import a `.hugin-collab.json` workspace file.
 - **Entity graph** — people, domains, IPs, emails and organisations; SVG or Cytoscape layouts, Cypher export, Neo4j/Memgraph sync, GraphML and one-click auto-extraction of entities from cases.
 - **Encryption** — optional AES-256-GCM + PBKDF2-SHA-256 (150,000 iterations) on every text export, automatic decryption on import, and an encrypted API-key vault.
 - **App lock** — password-encrypts case data; 10-minute idle and hidden-tab auto-lock, best-effort lock on close, key rotation, KDF metadata (PBKDF2-SHA-256/150k), optional clipboard auto-clear and full backup/restore from the API tab.
@@ -57,7 +58,7 @@ Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html`
 | `src/manifest.json` | slot order, original tags, file lists |
 | `src/styles/` | the CSS blocks, one file each |
 | `src/js/` | app modules (tips, case management, entity map, …) |
-| `src/js/main/` | the main app script split into 43 named parts |
+| `src/js/main/` | the main app script split into 44 named parts |
 | `src/vendor/` | Chart.js, Cytoscape, fcose + deps, embedded fonts |
 | `tools/extract.js` | lossless HTML → src extractor (`npm run sync`) |
 | `build.js` | src → HTML assembler (`npm run build`) |

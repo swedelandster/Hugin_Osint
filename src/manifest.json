@@ -219,7 +219,8 @@
    "js/main/40-odDesktop.js",
    "js/main/41-odPlugins.js",
    "js/main/42-odActiveScan.js",
-   "js/main/43-odHelperSrv.js"
+   "js/main/43-odHelperSrv.js",
+   "js/main/44-odCollab.js"
   ]
  },
  {
@@ -420,7 +421,8 @@
    "styles/13-od-desktop.css",
    "styles/14-od-wallpaper.css",
    "styles/15-od-plugins.css",
-   "styles/16-od-helper.css"
+   "styles/16-od-helper.css",
+   "styles/17-od-collab.css"
   ]
  }
 ]
