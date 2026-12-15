@@ -165,6 +165,10 @@
         window.odMd5 = odMd5;
 
         function buildEngineUrl(engine, originalQuery) {
+            if (typeof window.odPluginEngineUrl === 'function' && String(engine).indexOf('plg_') === 0) {
+                var pluginUrl = window.odPluginEngineUrl(engine, originalQuery);
+                if (pluginUrl) return pluginUrl;
+            }
             let query = originalQuery;
             if (engine === 'shodan') query = query.replace(/site:/g, 'hostname:');
             else if (engine === 'censys') query = query.replace(/site:/g, 'services.dns.domain:');

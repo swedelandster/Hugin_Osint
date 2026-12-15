@@ -216,7 +216,9 @@
    "js/main/36-odMasonry.js",
    "js/main/38-odOsintTools2.js",
    "js/main/39-odOsintTools3.js",
-   "js/main/40-odDesktop.js"
+   "js/main/40-odDesktop.js",
+   "js/main/41-odPlugins.js",
+   "js/main/42-odActiveScan.js"
   ]
  },
  {
@@ -415,7 +417,8 @@
   "close": "</style>",
   "files": [
    "styles/13-od-desktop.css",
-   "styles/14-od-wallpaper.css"
+   "styles/14-od-wallpaper.css",
+   "styles/15-od-plugins.css"
   ]
  }
 ]
