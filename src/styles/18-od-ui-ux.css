@@ -1299,3 +1299,53 @@ body.light-theme .eng-cat-all{color:#0a5568 !important;background:#e6f4fa !impor
 body.light-theme .eng-cat-all.all{color:#14532d !important;background:#e8f6ed !important;border-color:rgba(20,83,45,.45) !important}
 body.light-theme .eng-cat-all.some{color:#0a5568 !important;background:#e6f4fa !important;border-color:rgba(10,85,104,.5) !important}
 body.light-theme .eng-cat-all.none{color:#b91c1c !important;background:#fee2e2 !important;border-color:rgba(185,28,28,.4) !important}
+
+body.light-theme #od-bootscreen{--hud:#0e7490;--hud-rgb:14,116,144;background:radial-gradient(ellipse at 50% 18%,#f6fbff 0%,#eaf3fc 46%,#dce9f7 100%) !important;color:#16263f !important}
+body.light-theme #od-bootscreen::before{opacity:.3 !important}
+body.light-theme #od-bootscreen::after{display:none !important}
+body.light-theme #od-bootscreen .od-bs-globe{opacity:.06 !important}
+body.light-theme #od-bootscreen .od-bs-deco{display:none !important}
+body.light-theme #od-bootscreen .od-bs-box{width:min(960px,calc(100vw - 32px)) !important;padding:22px 28px 20px !important;border-radius:26px !important;border:1px solid rgba(8,145,178,.16) !important;background:linear-gradient(180deg,#fff 0%,#f6fafd 100%) !important;box-shadow:0 24px 70px rgba(15,23,42,.14),0 2px 6px rgba(15,23,42,.05),inset 0 1px 0 rgba(255,255,255,.9) !important;overflow:hidden !important}
+body.light-theme #od-bootscreen .od-bs-brand{padding:6px 4px 16px !important;border-bottom:1px solid rgba(8,145,178,.12) !important;background:none !important}
+body.light-theme #od-bootscreen .od-bs-meta{color:#0e7490 !important;letter-spacing:2px !important}
+body.light-theme #od-bootscreen .od-bs-ver{color:#475569 !important}
+body.light-theme #od-bootscreen .od-bs-ver strong{color:#0e7490 !important}
+body.light-theme #od-bootscreen .od-bs-badge{border-radius:999px !important;border:1px solid rgba(21,128,61,.25) !important;background:#eefaf3 !important;color:#15803d !important;box-shadow:none !important;padding:7px 14px !important;letter-spacing:1.6px !important;font-weight:700 !important}
+body.light-theme #od-bootscreen .od-bs-badge::after{display:none !important}
+body.light-theme #od-bootscreen .od-bs-badge i{background:#22c55e !important;box-shadow:0 0 0 3px rgba(34,197,94,.18) !important}
+body.light-theme #od-bootscreen .obc-name{color:#334155 !important;letter-spacing:1px !important}
+body.light-theme #od-bootscreen .obc-line{border-radius:14px !important;border:1px solid rgba(51,65,85,.10) !important;background:#f8fbfe !important;box-shadow:none !important;padding:10px 14px !important}
+body.light-theme #od-bootscreen .obc-line.obc-active{border-color:rgba(14,116,144,.35) !important;background:linear-gradient(90deg,rgba(14,116,144,.08),#fff) !important;box-shadow:0 4px 14px rgba(14,116,144,.08) !important}
+body.light-theme #od-bootscreen .obc-line.obc-active .obc-name{color:#0e7490 !important;text-shadow:none !important}
+body.light-theme #od-bootscreen .obc-line.obc-done{border-color:rgba(21,128,61,.25) !important;background:#f3fbf6 !important}
+body.light-theme #od-bootscreen .obc-line.obc-done .obc-ic{color:#15803d !important;border-color:rgba(21,128,61,.4) !important;box-shadow:none !important}
+body.light-theme #od-bootscreen .obc-line.obc-active .obc-ic{color:#0e7490 !important;border-color:#0e7490 !important;box-shadow:none !important}
+body.light-theme #od-bootscreen .obc-line.obc-pending{opacity:.85 !important}
+body.light-theme #od-bootscreen .obc-line.obc-pending .obc-name{color:#64748b !important}
+body.light-theme #od-bootscreen .obc-comps{color:#64748b !important}
+body.light-theme #od-bootscreen .obc-line.obc-done .obc-comps{color:#15803d !important}
+body.light-theme #od-bootscreen .obc-line.obc-active .obc-comps{color:#0e7490 !important}
+body.light-theme #od-bootscreen .obc-line::after{display:none !important}
+body.light-theme #od-bootscreen .od-bs-stage{padding:22px 4px 16px !important}
+body.light-theme #od-bootscreen .od-bs-core{filter:none !important}
+body.light-theme #od-bootscreen .od-bs-core::before{opacity:.3 !important}
+body.light-theme #od-bootscreen .od-bs-core::after{background:radial-gradient(circle,rgba(14,116,144,.07),transparent 64%) !important;box-shadow:none !important}
+body.light-theme #od-bootscreen .od-bs-ring::before{background:radial-gradient(circle,rgba(255,255,255,.98) 0 56%,rgba(255,255,255,.8) 70%,transparent 78%) !important;box-shadow:0 0 28px rgba(14,116,144,.08) !important}
+body.light-theme #od-bootscreen .od-bs-ring{gap:6px !important}
+body.light-theme #od-bootscreen .od-bs-ring-pct{color:#0e7490 !important;text-shadow:none !important;animation:none !important;font-weight:700 !important;letter-spacing:-2px !important}
+body.light-theme #od-bootscreen .od-bs-ring-pct small{color:#14b8a6 !important}
+body.light-theme #od-bootscreen .od-core-label{color:#334155 !important;text-shadow:none !important;letter-spacing:3px !important;font-weight:700 !important}
+body.light-theme #od-bootscreen .od-core-sub{color:#64748b !important}
+body.light-theme #od-bootscreen .obc-bar{height:9px !important;border-radius:999px !important;border:0 !important;background:#e2edf6 !important;box-shadow:none !important;overflow:hidden !important}
+body.light-theme #od-bootscreen .obc-fill{border-radius:999px !important;box-shadow:none !important}
+body.light-theme #od-bootscreen .obc-foot{color:#64748b !important}
+body.light-theme #od-bootscreen .obc-pct{color:#0e7490 !important}
+body.light-theme #od-bootscreen .obc-cursor{color:#0e7490 !important}
+body.light-theme #od-bootscreen .od-bs-footer{padding:0 4px 2px !important}
+body.light-theme #od-bootscreen .obc-verdict{border-radius:14px !important;border:1px solid rgba(21,128,61,.22) !important;background:#f3fbf6 !important;color:#15803d !important;box-shadow:none !important;padding:10px 14px !important;font-weight:600 !important}
+body.light-theme #od-bootscreen .obc-verdict.obc-warn{border-color:rgba(180,83,9,.22) !important;background:#fffbeb !important;color:#b45309 !important}
+body.light-theme #od-bootscreen .obc-verdict.obc-bad{border-color:rgba(185,28,28,.22) !important;background:#fef2f2 !important;color:#b91c1c !important}
+body.light-theme #od-bootscreen .obc-check.obc-ok{color:#15803d !important}
+body.light-theme #od-bootscreen .obc-check.obc-warn{color:#b45309 !important}
+body.light-theme #od-bootscreen .obc-check.obc-bad{color:#b91c1c !important}
+body.light-theme #od-bootscreen .od-bs-hint{border-radius:12px !important;color:#475569 !important;background:#f4f8fc !important;border:1px solid rgba(51,65,85,.10) !important;padding:8px 12px !important}
