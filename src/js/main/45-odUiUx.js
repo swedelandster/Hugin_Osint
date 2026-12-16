@@ -291,6 +291,128 @@
     if (window.MutationObserver) new MutationObserver(syncGraphEmpty).observe(g, { childList: true, subtree: true });
   }
 
+  /* ---------- API & Proxy: subtabs, key search and inline field status (v9.694) ---------- */
+  function enhanceApi() {
+    var sec = $('#api-tab'); if (!sec) return;
+    var card = sec.querySelector(':scope > .card'); if (!card || card.getAttribute('data-od-api-ux') === '1') return;
+    var title = card.querySelector(':scope > h3');
+    var proxyEl = sec.querySelector('#api-proxy-url'); var proxy = proxyEl && proxyEl.closest('.form-group');
+    var keyInput = sec.querySelector('#api-key-github'); var keyGrid = keyInput && keyInput.closest('.grid-2');
+    if (!proxy || !keyGrid) return;
+    card.setAttribute('data-od-api-ux', '1');
+    var custom = card.querySelector('.od-custom-api-box');
+    var expBtn = sec.querySelector('#od-keys-exp-btn'); var keysTools = expBtn && expBtn.parentElement;
+    var applock = sec.querySelector('#od-applock-cfg'), backup = sec.querySelector('#od-backup-ui');
+    var liveSel = sec.querySelector('#api-provider-select'); var liveGrid = liveSel && liveSel.closest('.grid-2');
+    var pivot = sec.querySelector('#od-ip-pivot-card'), results = sec.querySelector('#api-results-container');
+    keyGrid.classList.add('od-api-keys-grid');
+
+    var keyFields = [];
+    function isStored() {
+      try {
+        return !!((window.odKeysPersistEnabled && window.odKeysPersistEnabled()) ||
+          (window.odVaultEnabled && window.odVaultEnabled()));
+      } catch (e) { return false; }
+    }
+    function syncOne(f) {
+      var has = !!(f.inp.value || '').trim(), saved = isStored();
+      f.st.textContent = has ? (saved ? 'Saved' : 'Set') : 'Not set';
+      f.st.classList.toggle('is-set', has);
+      f.st.classList.toggle('is-saved', has && saved);
+      f.fg.classList.toggle('has-key', has);
+    }
+    function syncAll() { keyFields.forEach(syncOne); }
+    $$('.form-group', keyGrid).forEach(function (fg) {
+      var inp = fg.querySelector('input'); if (!inp) return;
+      fg.classList.add('od-api-key-field');
+      var lab = fg.querySelector('label');
+      var st = document.createElement('span'); st.className = 'od-key-state'; st.setAttribute('aria-live', 'polite');
+      if (lab) lab.appendChild(st); else fg.appendChild(st);
+      var rec = { fg: fg, inp: inp, st: st }; keyFields.push(rec);
+      inp.addEventListener('input', function () { syncOne(rec); });
+      inp.addEventListener('change', function () { syncOne(rec); });
+      syncOne(rec);
+    });
+
+    var filterBar = document.createElement('div'); filterBar.className = 'od-keys-filter';
+    filterBar.innerHTML = '<input type="search" class="od-api-key-search" placeholder="Search API keys by name or category…" aria-label="Search API keys" autocomplete="off">' +
+      '<span class="od-api-key-count" aria-live="polite"></span>';
+    var search = filterBar.querySelector('.od-api-key-search'), count = filterBar.querySelector('.od-api-key-count');
+    function applyKeyFilter() {
+      var q = (search.value || '').trim().toLowerCase(), shown = 0;
+      keyFields.forEach(function (f) {
+        var txt = ((f.fg.textContent || '') + ' ' + f.inp.id).toLowerCase();
+        var hit = !q || txt.indexOf(q) >= 0;
+        f.fg.hidden = !hit; if (hit) shown++;
+      });
+      count.textContent = q ? (shown + ' of ' + keyFields.length + ' keys') : (keyFields.length + ' keys');
+    }
+    search.addEventListener('input', applyKeyFilter);
+    search.addEventListener('keydown', function (e) { if (e.key === 'Escape') { search.value = ''; applyKeyFilter(); } });
+    applyKeyFilter();
+
+    var nav = document.createElement('div'); nav.className = 'od-subtabs'; nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'API settings sections');
+    var tabs = {}, panels = [], order = [];
+    function addTab(id, label, els, onShow) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'od-subtab'; b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', 'false'); b.tabIndex = -1; b.setAttribute('data-od-api-tab', id); b.textContent = label;
+      var p = document.createElement('div');
+      p.className = 'od-api-panel'; p.setAttribute('role', 'tabpanel'); p.setAttribute('data-od-api-panel', id); p.hidden = true; p.setAttribute('aria-label', label);
+      els.filter(Boolean).forEach(function (x) { p.appendChild(x); });
+      nav.appendChild(b); panels.push(p); order.push(id); tabs[id] = { btn: b, panel: p, onShow: onShow };
+    }
+    function select(id) {
+      if (!tabs[id]) id = order[0];
+      order.forEach(function (k) {
+        var t = tabs[k], on = k === id;
+        t.panel.hidden = !on; t.btn.setAttribute('aria-selected', on ? 'true' : 'false'); t.btn.tabIndex = on ? 0 : -1;
+        if (on && t.onShow) t.onShow();
+      });
+    }
+    addTab('proxy', 'Proxy & live', [proxy, liveGrid, pivot, results]);
+    addTab('custom', 'Custom APIs', [custom]);
+    addTab('keys', 'API keys', [filterBar, keyGrid, keysTools], function () { syncAll(); });
+    addTab('backup', 'Backup & lock', [applock, backup]);
+    nav.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-od-api-tab]'); if (b) select(b.getAttribute('data-od-api-tab'));
+    });
+    nav.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var cur = order.indexOf((nav.querySelector('[aria-selected="true"]') || {}).getAttribute ? nav.querySelector('[aria-selected="true"]').getAttribute('data-od-api-tab') : '');
+      if (cur < 0) cur = 0;
+      var next = (cur + (e.key === 'ArrowRight' ? 1 : -1) + order.length) % order.length;
+      select(order[next]);
+      if (tabs[order[next]]) tabs[order[next]].btn.focus();
+      e.preventDefault();
+    });
+    if (title && title.parentNode === card) card.insertBefore(nav, title.nextSibling); else card.insertBefore(nav, card.firstChild);
+    panels.forEach(function (p) { card.appendChild(p); });
+    select('proxy');
+    var pBtn = sec.querySelector('#od-keys-persist-btn');
+    if (pBtn) pBtn.addEventListener('click', function () { setTimeout(syncAll, 180); });
+    var impFile = sec.querySelector('#od-keys-imp-file');
+    if (impFile) impFile.addEventListener('change', function () { setTimeout(syncAll, 1500); });
+    sec.addEventListener('click', function () { setTimeout(syncAll, 80); });
+  }
+
+  /* ---------- Connection Graph: hideable tools side panel (v9.694) ---------- */
+  function enhanceGraphTools() {
+    var tab = $('#er-map-tab'); if (!tab) return;
+    var layout = tab.querySelector('.er-layout'), actions = tab.querySelector('.er-toolbar-actions');
+    if (!layout || !actions || actions.querySelector('.od-er-tools-toggle')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'btn btn-secondary btn-sm od-er-tools-toggle';
+    btn.setAttribute('aria-expanded', 'true'); btn.textContent = 'Hide tools';
+    actions.appendChild(btn);
+    btn.addEventListener('click', function () {
+      var hidden = layout.classList.toggle('er-tools-hidden');
+      btn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+      btn.textContent = hidden ? 'Show tools' : 'Hide tools';
+      try { if (window.huginERRender) window.huginERRender(); } catch (e) {}
+    });
+  }
+
   /* ---------- misc: fold-all button label ---------- */
   function enhanceMisc() {
     var fold = $('#od-foldall-btn');
@@ -306,6 +428,8 @@
     try { enhanceUserTab(); } catch (e) {}
     try { enhanceCase(); } catch (e) {}
     try { enhanceGraph(); } catch (e) {}
+    try { enhanceApi(); } catch (e) {}
+    try { enhanceGraphTools(); } catch (e) {}
     try { enhanceMisc(); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -318,6 +442,8 @@
       try { enhanceUserTab(); } catch (e) {}
       try { enhanceCase(); } catch (e) {}
       try { enhanceGraph(); } catch (e) {}
+      try { enhanceApi(); } catch (e) {}
+      try { enhanceGraphTools(); } catch (e) {}
       try { enhanceMisc(); } catch (e) {}
     }, 400);
   });

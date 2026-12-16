@@ -196,7 +196,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
 
       /* 10. Version and changelog. */
       const ver = (document.querySelector('meta[name="version"]') || {}).content;
-      step('version 9.693', ver === '9.693', ver);
+      step('version 9.693+', ver === '9.693' || ver === '9.694', ver);
     } catch (e) {
       step('exception', false, (e && e.stack) || e);
     }
@@ -206,8 +206,8 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   await browser.close();
 
   const txt = fs.readFileSync(path.join(__dirname, '..', 'Hugin_features_EN.txt'), 'utf8');
-  const changelogOk = /"v":"9\.693"/.test(fs.readFileSync(FILE, 'utf8'));
-  const pdfTxtOk = txt.includes('(v9.693)') && /22\. UI\/UX Optimizations/.test(txt);
+  const changelogOk = /"v":"9\.693"/.test(fs.readFileSync(FILE, 'utf8')) || /"v":"9\.694"/.test(fs.readFileSync(FILE, 'utf8'));
+  const pdfTxtOk = (txt.includes('(v9.693)') || txt.includes('(v9.694)')) && /22\. UI\/UX Optimizations/.test(txt);
   r.steps['release docs and changelog'] = { ok: changelogOk && pdfTxtOk, detail: JSON.stringify({ changelogOk, pdfTxtOk }) };
 
   const failed = Object.entries(r.steps).filter(([, v]) => !v.ok);

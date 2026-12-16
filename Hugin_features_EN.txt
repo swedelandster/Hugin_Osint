@@ -298,3 +298,11 @@ HUGIN:OSINT - Complete feature list (v9.693)
 - Readable typography and larger click targets: minimum 12 px metadata, 32-34 px inputs and buttons, 16 px checkboxes, 32 px pin buttons and visible focus rings
 - Less repeated chrome: one heading per tab, hidden duplicate banner title and hero kicker, dashboard opens with KPI/statistics first and saved searches/personal setup collapsed below
 - Helpful empty states: My Pins tab label with guidance and next-step buttons, AI Agent welcome text with example prompt chips and real toggle switches, Connection Graph empty-state actions and Case Management empty-state hiding case-only context
+
+23. UI/UX Audit Follow-up (v9.694)
+- API & Proxy Setup split into four sub-tabs (Proxy & live, Custom APIs, API keys, Backup & lock) to reduce the long setup wall and keep related controls together
+- API key search/filter with live match count and inline Saved/Set/Not set status per field; key grid spacing prevents label/category-tag overlap
+- Connection Graph uses a viewport-filling canvas as the main surface and adds a Hide/Show tools panel toggle so Add entity/Connect controls are collapsible
+- Case Management reduces header/toolbar padding and constrains workspace/list height to the viewport to cut excess scrolling on empty and active cases
+- Consistent card layout rule: form-heavy tabs use a normalised two-column grid while masonry tool collections remain independent columns
+- Shared UI token layer and small inline-style cleanups in the final UI/UX stylesheet without changing existing IDs, handlers or data keys

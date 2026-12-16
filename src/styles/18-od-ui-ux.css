@@ -807,3 +807,106 @@ main.workspace .btn.od-cta-primary:hover {
   padding: 6px 8px;
   margin-bottom: 8px;
 }
+
+/* ==================== v9.694: API subtabs + key UX + layout consistency ==================== */
+/* token layer (consolidation touchpoint) */
+:root{
+  --od-radius:8px;
+  --od-radius-sm:6px;
+  --od-space-1:6px;
+  --od-space-2:10px;
+  --od-space-3:14px;
+  --od-space-4:18px;
+  --od-surface:var(--bg-card);
+  --od-surface-2:rgba(255,255,255,.03);
+  --od-line:rgba(148,163,184,.22);
+  --od-line-strong:rgba(148,163,184,.42);
+  --od-muted:var(--text-muted);
+  --od-focus:rgba(56,189,248,.55);
+}
+
+/* --- API & Proxy sub-tabs --- */
+.od-subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px;padding:4px;border:1px solid var(--od-line);border-radius:10px;background:var(--od-surface-2);width:fit-content;max-width:100%}
+.od-subtab{appearance:none;border:1px solid transparent;background:transparent;color:var(--od-muted);padding:8px 14px;border-radius:8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;line-height:1.2}
+.od-subtab:hover{color:var(--text);background:rgba(148,163,184,.08)}
+.od-subtab[aria-selected="true"]{color:var(--text);background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.35);box-shadow:inset 0 0 0 1px rgba(56,189,248,.12)}
+.od-subtab:focus-visible,.od-api-key-search:focus-visible,.od-er-tools-toggle:focus-visible{outline:2px solid var(--od-focus);outline-offset:2px}
+.od-api-panel[hidden]{display:none !important}
+.od-api-panel{min-width:0}
+.od-api-panel > .form-group:last-child,.od-api-panel > .grid-2:last-child{margin-bottom:0}
+.od-keys-filter{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:2px 0 12px}
+.od-api-key-search{flex:1 1 260px;max-width:520px;min-width:180px;padding:9px 12px;border-radius:8px;border:1px solid var(--od-line);background:rgba(15,23,42,.35);color:var(--text);font:inherit;font-size:13px}
+.od-api-key-count{font-size:12px;color:var(--od-muted);white-space:nowrap}
+.od-api-keys-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr)) !important;gap:10px 14px !important;align-items:start}
+.od-api-key-field label{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;min-width:0}
+.od-api-key-field label .od-api-cat-tag{margin-left:auto}
+.od-key-state{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:999px;border:1px solid rgba(148,163,184,.28);color:var(--od-muted);background:rgba(148,163,184,.06);white-space:nowrap;flex:none}
+.od-key-state.is-set{color:#fbbf24;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
+.od-key-state.is-saved{color:#4ade80;border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.08)}
+.od-api-key-field.has-key input{border-color:rgba(74,222,128,.28)}
+.od-keys-toolbar{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.od-hidden-file{display:none !important}
+#od-keys-status{font-size:12px;color:var(--od-muted)}
+.od-proxy-preview{font-size:11px;color:var(--od-muted);margin-top:4px;word-break:break-all}
+.od-check-row{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:12px;color:var(--od-muted);cursor:pointer;line-height:1.45}
+.od-check-row input[type="checkbox"]{margin-top:2px;flex:none}
+.od-hint{font-size:12px;color:var(--od-muted);margin:4px 0 8px}
+.od-custom-api-name,.od-custom-api-key{flex:1;min-width:160px}
+.od-custom-api-url{flex:2;min-width:240px}
+.od-custom-api-auth{min-width:150px}
+.od-api-live-grid{margin-top:14px}
+#od-ip-pivot-card{margin-top:14px}
+.od-net-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.od-net-input{flex:1;min-width:220px}
+
+/* --- Connection Graph: viewport canvas + hideable tools --- */
+#er-map-tab .er-layout{align-items:stretch;gap:14px}
+#er-map-tab .er-graph-card{display:flex;flex-direction:column;min-width:0}
+#er-map-tab .er-graph-top{flex:0 0 auto}
+#er-map-tab .er-graph{flex:1 1 auto;min-height:clamp(420px,58vh,760px);height:auto}
+#er-map-tab .er-side-col{min-width:0}
+#er-map-tab .er-tools-hidden .er-side-col{display:none !important}
+#er-map-tab .er-tools-hidden{grid-template-columns:minmax(0,1fr) !important}
+#er-map-tab .er-tools-hidden .er-graph{min-height:clamp(460px,64vh,820px)}
+.er-toolbar-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.od-er-tools-toggle{white-space:nowrap}
+
+/* --- Case: reduce vertical bloat, keep workspace usable --- */
+#case-tab .hc-hero{padding:18px 22px;margin-bottom:12px}
+#case-tab .hc-hero h2{font-size:22px}
+#case-tab .hc-toolbar{padding:12px 14px;margin-bottom:12px}
+#case-tab .hc-layout{min-height:clamp(420px,58vh,760px);align-items:stretch}
+#case-tab .hc-list-panel,#case-tab .hc-workspace{min-height:0}
+#case-tab .hc-workspace{overflow:auto;max-height:calc(100vh - 210px)}
+#case-tab .hc-list{max-height:calc(100vh - 280px);overflow:auto}
+#case-tab.od-no-case .hc-layout{min-height:320px}
+#case-tab.od-no-case .hc-workspace{max-height:none}
+
+/* --- Consistent card layout rules (form-heavy vs collection) --- */
+/* collection tabs keep masonry (handled by 36-odMasonry.js / 07-od-img-fix.css). */
+.tab-content .grid-2:not(.od-masonry):not(#od-overpass-grid):not(.od-api-keys-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tab-content .grid-2.od-grid-single:not(.od-masonry){grid-template-columns:minmax(0,1fr) !important}
+/* keep small utility rows inside cards flexible */
+.card .grid-2:not(.od-masonry){grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+@media (max-width:1100px){
+  #er-map-tab .er-graph{min-height:52vh}
+  #case-tab .hc-workspace,#case-tab .hc-list{max-height:none}
+}
+@media (max-width:900px){
+  .tab-content .grid-2:not(.od-masonry):not(#od-overpass-grid):not(.od-api-keys-grid){grid-template-columns:minmax(0,1fr)}
+  .od-api-keys-grid{grid-template-columns:minmax(0,1fr) !important}
+  .od-subtabs{width:100%}
+  .od-subtab{flex:1 1 140px;text-align:center}
+  #er-map-tab .er-graph{min-height:48vh}
+}
+@media (max-width:700px){
+  #case-tab .hc-hero{padding:14px 16px}
+  #case-tab .hc-layout{min-height:0}
+}
+/* v9.694 graph compact header */
+#er-map-tab .er-graph-card{padding:12px 14px}
+#er-map-tab .er-graph-top{gap:8px;margin-bottom:8px}
+#er-map-tab .er-graph-top h3{margin:0}
+#er-map-tab .er-graph{margin-top:8px}
+#er-map-tab .er-toolbar{gap:8px}
