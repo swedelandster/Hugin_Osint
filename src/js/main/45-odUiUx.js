@@ -100,6 +100,16 @@
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { input.value = ''; applyFilter(sec); }
     });
+    // Tools tab: place Start/Stop server button in filter menu before Collapse.
+    if (sec.id === 'tools-tab') {
+      var srvBtn = document.getElementById('od-srv-nav-toggle');
+      var collapseBtn = bar.querySelector('[data-od-filter-act="collapse"]');
+      if (srvBtn && collapseBtn && collapseBtn.parentNode === bar) {
+        srvBtn.classList.add('btn','btn-secondary','btn-sm','od-tab-filter-btn');
+        srvBtn.classList.remove('od-srv-toggle');
+        bar.insertBefore(srvBtn, collapseBtn);
+      }
+    }
     bar.addEventListener('click', function (e) {
       var b = e.target.closest('[data-od-filter-act]');
       if (!b) return;
