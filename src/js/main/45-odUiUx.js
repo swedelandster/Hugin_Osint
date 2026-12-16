@@ -434,9 +434,9 @@
     odThemeApply(light ? 'dark' : 'light');
   }
   function initTheme() {
-    var saved = 'dark';
-    try { saved = localStorage.getItem('dork_engine_theme') || 'dark'; } catch (e) {}
-    odThemeApply(saved === 'light' ? 'light' : 'dark');
+    var saved = 'light';
+    try { saved = localStorage.getItem('dork_engine_theme') || 'light'; } catch (e) {}
+    odThemeApply(saved === 'dark' ? 'dark' : 'light');
   }
   window.odThemeApply = odThemeApply;
   window.odThemeToggle = odThemeToggle;
