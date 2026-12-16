@@ -100,15 +100,6 @@
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { input.value = ''; applyFilter(sec); }
     });
-    // Tools tab: place Start/Stop server button in filter menu before Collapse.
-    if (sec.id === 'tools-tab') {
-      var srvBtn = document.getElementById('od-srv-nav-toggle');
-      var collapseBtn = bar.querySelector('[data-od-filter-act="collapse"]');
-      if (srvBtn && collapseBtn && collapseBtn.parentNode === bar) {
-        srvBtn.className = 'btn btn-secondary btn-sm od-tab-filter-btn od-srv-toggle';
-        bar.insertBefore(srvBtn, collapseBtn);
-      }
-    }
     bar.addEventListener('click', function (e) {
       var b = e.target.closest('[data-od-filter-act]');
       if (!b) return;
@@ -438,8 +429,7 @@
     }
   }
   function odThemeToggle() {
-    var cur = (function(){ try { return localStorage.getItem('hugin_theme_v2') || localStorage.getItem('dork_engine_theme'); } catch(e){ return null; } })();
-    var light = cur === 'light' || (!cur && true) || document.body.classList.contains('light-theme');
+    var light = document.body.classList.contains('light-theme') || document.documentElement.classList.contains('light-theme');
     odThemeApply(light ? 'dark' : 'light');
   }
   function initTheme() {
@@ -457,6 +447,7 @@
   }
 
   function boot() {
+    try { initTheme(); } catch (e) {}
     try { initMenus(); } catch (e) {}
     try { enhanceDashboard(); } catch (e) {}
     try { initFilters(); } catch (e) {}
@@ -473,6 +464,7 @@
   else boot();
   window.addEventListener('load', function () {
     setTimeout(function () {
+      try { initTheme(); } catch (e) {}
       try { enhanceDashboard(); } catch (e) {}
       try { initFilters(); } catch (e) {}
       try { enhanceAi(); } catch (e) {}
