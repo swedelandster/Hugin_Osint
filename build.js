@@ -21,7 +21,16 @@ function build() {
   for (const entry of manifest) {
     const token = '<!--HUGIN-BUILD:' + entry.slot + '-->';
     if (html.indexOf(token) < 0) throw new Error('missing slot ' + entry.slot + ' in shell.html');
-    const body = entry.files.map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('');
+    const readEntry = (f) => {
+      let txt = fs.readFileSync(path.join(SRC, f), 'utf8');
+      /* Safe build-time trimming: files without template literals or
+         backslash line-continuations can lose leading/trailing indentation. */
+      if (f.endsWith('.js') && txt.indexOf('`') === -1 && !/\\\r?\n/.test(txt)) {
+        txt = txt.split(/\r?\n/).map((l) => l.trim()).filter((l) => l).join('\n');
+      }
+      return txt;
+    };
+    const body = entry.files.map(readEntry).join('');
     const replacement = entry.open + body + entry.close;
     html = html.replace(token, () => replacement);
   }

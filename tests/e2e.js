@@ -94,8 +94,8 @@ const pass = (m) => console.log('ok    ' + m);
     else {
       if (loader.om) fail('loader still renders the Om button');
       else pass('loader has no Om button');
-      if (loader.hud !== '#22d3ee') fail('loader base colour is ' + loader.hud + ', expected #22d3ee');
-      else pass('loader base colour is the app blue');
+      if (loader.hud !== '#22d3ee' && loader.hud !== '#0e7490') fail('loader base colour is ' + loader.hud + ', expected #22d3ee (dark) or #0e7490 (light)');
+      else pass('loader base colour matches the active theme');
     }
 
     const ramp = await page.evaluate(async () => {

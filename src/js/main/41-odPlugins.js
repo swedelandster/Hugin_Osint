@@ -58,17 +58,31 @@
     return { ok: true, value: u };
   }
 
+  var CODE_TARGETS = ['all', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'api-tab', 'er-map-tab', 'tools-tab', 'dashboard-tab', 'case-tab', 'ai-tab', 'user-tab'];
+  var CODE_TRIGGERS = ['open', 'load', 'manual'];
   function validatePlugin(obj) {
     if (!isObj(obj)) return { ok: false, error: 'Plugin must be a JSON object' };
     var type = String(obj.type || '').toLowerCase();
-    if (type !== 'engine' && type !== 'tool') return { ok: false, error: 'Plugin type must be "engine" or "tool"' };
+    if (type !== 'engine' && type !== 'tool' && type !== 'code') return { ok: false, error: 'Plugin type must be "engine", "tool" or "code"' };
     var name = cleanStr(obj.name, 80);
     if (!name) return { ok: false, error: 'Plugin name is required' };
-    var tpl = validateTemplate(obj.url, type === 'engine');
-    if (!tpl.ok) return tpl;
     var id = obj.id ? String(obj.id).trim().toLowerCase() : '';
     if (!id) id = makeId();
     if (!/^[a-z0-9][a-z0-9_-]{1,39}$/.test(id)) return { ok: false, error: 'Plugin id must be 2-40 characters: lowercase letters, digits, - or _' };
+    if (type === 'code') {
+      var target = String(obj.target || obj.module || 'all');
+      if (CODE_TARGETS.indexOf(target) === -1) return { ok: false, error: 'Unknown target module: ' + target };
+      var trigger = String(obj.trigger || 'open').toLowerCase();
+      if (CODE_TRIGGERS.indexOf(trigger) === -1) return { ok: false, error: 'Trigger must be "open", "load" or "manual"' };
+      var code = typeof obj.code === 'string' ? obj.code : '';
+      var css = typeof obj.css === 'string' ? obj.css : '';
+      if (!code.trim() && !css.trim()) return { ok: false, error: 'Add some JavaScript or CSS code' };
+      if (code.length > 20000) return { ok: false, error: 'Code is too long (max 20 KB)' };
+      if (css.length > 10000) return { ok: false, error: 'CSS is too long (max 10 KB)' };
+      return { ok: true, plugin: { id: id, type: 'code', name: name, description: cleanStr(obj.description || obj.desc, 300), url: '', enabled: obj.enabled !== false, target: target, trigger: trigger, code: code, css: css } };
+    }
+    var tpl = validateTemplate(obj.url, type === 'engine');
+    if (!tpl.ok) return tpl;
     var p = { id: id, type: type, name: name, description: cleanStr(obj.description || obj.desc, 300), url: tpl.value, enabled: obj.enabled !== false };
     if (type === 'tool') {
       var action = String(obj.action || 'open').toLowerCase();
@@ -304,9 +318,175 @@
     });
   }
 
+  function renderCode() {
+    var box = $('od-plugin-code');
+    if (!box) return;
+    box.innerHTML = '';
+    var codes = plugins.filter(function (p) { return p.type === 'code'; });
+    if (!codes.length) {
+      var empty = document.createElement('p');
+      empty.className = 'small-muted';
+      empty.textContent = 'No code snippets yet.';
+      box.appendChild(empty);
+      return;
+    }
+    codes.forEach(function (p) {
+      var row = document.createElement('div');
+      row.className = 'od-plugin-code-row';
+      row.setAttribute('data-plugin-code-row', p.id);
+      var head = document.createElement('div');
+      head.className = 'od-plugin-row-head';
+      var nm = document.createElement('strong'); nm.textContent = p.name;
+      var badge = document.createElement('span');
+      badge.className = 'od-plugin-badge code' + (p.enabled === false ? ' off' : '');
+      badge.textContent = (p.target === 'all' ? 'All modules' : p.target) + ' · ' + p.trigger + (p.enabled === false ? ' · disabled' : '');
+      head.appendChild(nm); head.appendChild(badge);
+      row.appendChild(head);
+      if (p.description) {
+        var desc = document.createElement('div');
+        desc.className = 'od-plugin-row-desc';
+        desc.textContent = p.description;
+        row.appendChild(desc);
+      }
+      if (p.code && p.code.trim()) {
+        var pre = document.createElement('pre');
+        pre.className = 'od-plugin-code-preview';
+        pre.textContent = p.code.length > 260 ? p.code.slice(0, 260) + '…' : p.code;
+        row.appendChild(pre);
+      }
+      if (p.css && p.css.trim()) {
+        var preC = document.createElement('pre');
+        preC.className = 'od-plugin-code-preview';
+        preC.textContent = p.css.length > 160 ? p.css.slice(0, 160) + '…' : p.css;
+        row.appendChild(preC);
+      }
+      var err = $('od-plugin-code-err-' + p.id);
+      var act = document.createElement('div');
+      act.className = 'od-plugin-row-actions';
+      var run = document.createElement('button');
+      run.type = 'button'; run.className = 'btn btn-secondary btn-sm';
+      run.setAttribute('data-plugin-code-run', p.id);
+      run.textContent = 'Run now';
+      run.disabled = p.enabled === false;
+      run.addEventListener('click', function () { runCode(findPlugin(p.id), true); });
+      var tg = document.createElement('button');
+      tg.type = 'button'; tg.className = 'btn btn-secondary btn-sm';
+      tg.setAttribute('data-plugin-toggle', p.id);
+      tg.textContent = p.enabled === false ? 'Enable' : 'Disable';
+      tg.addEventListener('click', function () { togglePlugin(p.id); });
+      var del = document.createElement('button');
+      del.type = 'button'; del.className = 'btn btn-secondary btn-sm';
+      del.setAttribute('data-plugin-delete', p.id);
+      del.textContent = 'Delete';
+      del.addEventListener('click', function () { deletePlugin(p.id); });
+      act.appendChild(run); act.appendChild(tg); act.appendChild(del);
+      row.appendChild(act);
+      if (err) { var e2 = document.createElement('div'); e2.className = 'od-plugin-code-error'; e2.id = 'od-plugin-code-err-' + p.id; e2.textContent = err.textContent; row.appendChild(e2); }
+      box.appendChild(row);
+    });
+  }
+
+  var codeRuntime = {};
+  function cleanupCode(id) {
+    var rt = codeRuntime[id];
+    if (!rt) return;
+    try { rt.cleanups.forEach(function (fn) { try { fn(); } catch (e) {} }); } catch (e) {}
+    try { if (rt.styleEl && rt.styleEl.parentNode) rt.styleEl.parentNode.removeChild(rt.styleEl); } catch (e) {}
+    delete codeRuntime[id];
+  }
+  function cleanupAllCode() {
+    Object.keys(codeRuntime).forEach(cleanupCode);
+  }
+  function moduleEl(p) {
+    return p.target === 'all' ? document.body : document.getElementById(p.target);
+  }
+  function isModuleOpen(p) {
+    if (p.target === 'all') return true;
+    var el = document.getElementById(p.target);
+    return !!(el && (el.classList.contains('active') || el.classList.contains('od-tab-active')));
+  }
+  function setCodeError(id, msg) {
+    var el = $('od-plugin-code-err-' + id);
+    if (!el) {
+      var row = document.querySelector('[data-plugin-code-row="' + id + '"]');
+      if (row) { el = document.createElement('div'); el.className = 'od-plugin-code-error'; el.id = 'od-plugin-code-err-' + id; row.appendChild(el); }
+    }
+    if (el) el.textContent = msg || '';
+  }
+  function runCode(p, manual) {
+    if (!p || p.type !== 'code' || p.enabled === false) return { ok: false, error: 'disabled' };
+    if (!manual && p.trigger === 'manual') return { ok: false, error: 'manual' };
+    cleanupCode(p.id);
+    var rt = { cleanups: [], styleEl: null };
+    codeRuntime[p.id] = rt;
+    var target = p.target === 'all' ? document.body : document.getElementById(p.target);
+    if (p.target !== 'all' && !target) { setCodeError(p.id, 'Target module not found: ' + p.target); return { ok: false, error: 'module not found' }; }
+    if (p.css && p.css.trim()) {
+      var st = document.createElement('style');
+      st.setAttribute('data-od-plugin-css', p.id);
+      st.textContent = p.css;
+      document.head.appendChild(st);
+      rt.styleEl = st;
+    }
+    if (p.code && p.code.trim()) {
+      var api = {
+        id: p.id,
+        name: p.name,
+        target: p.target,
+        module: target,
+        query: function (sel) { return target ? target.querySelector(sel) : null; },
+        queryAll: function (sel) { return target ? Array.prototype.slice.call(target.querySelectorAll(sel)) : []; },
+        onCleanup: function (fn) { if (typeof fn === 'function') rt.cleanups.push(fn); },
+        toast: function (msg, level) { toast(String(msg), level || 'info'); },
+        log: function () { try { console.log.apply(console, ['[plugin ' + p.id + ']'].concat(Array.prototype.slice.call(arguments))); } catch (e) {} }
+      };
+      try {
+        var fn = new Function('api', p.code);
+        fn(api);
+        setCodeError(p.id, '');
+      } catch (e) {
+        var msg = 'Error: ' + ((e && e.message) || e);
+        setCodeError(p.id, msg);
+        toast('Plugin "' + p.name + '": ' + msg, 'error');
+        return { ok: false, error: msg };
+      }
+    }
+    return { ok: true };
+  }
+  function applyCodeForActiveTab() {
+    plugins.forEach(function (p) {
+      if (p.type !== 'code' || p.enabled === false) return;
+      if (p.trigger === 'manual') return;
+      if (p.trigger === 'load') return; /* handled on init only */
+      if (p.target === 'all' || isModuleOpen(p)) {
+        if (!codeRuntime[p.id]) runCode(p);
+      }
+    });
+  }
+  var codeTabBound = false;
+  function bindCodeTabWatcher() {
+    if (codeTabBound) return;
+    codeTabBound = true;
+    var ws = document.querySelector('main.workspace');
+    if (ws && window.MutationObserver) {
+      new MutationObserver(function () { applyCodeForActiveTab(); }).observe(ws, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    }
+    var list = document.getElementById('tab-list');
+    if (list) list.addEventListener('click', function () { setTimeout(applyCodeForActiveTab, 30); });
+  }
+  function applyCodeOnLoad() {
+    bindCodeTabWatcher();
+    plugins.forEach(function (p) {
+      if (p.type !== 'code' || p.enabled === false) return;
+      if (p.trigger === 'load' || p.target === 'all') runCode(p);
+      else if (p.trigger === 'open' && isModuleOpen(p)) runCode(p);
+    });
+  }
+
   function renderAll() {
     renderInstalled();
     renderTools();
+    renderCode();
     renderEnginePlugins();
   }
 
@@ -359,8 +539,13 @@
   function typeChanged() {
     var type = val('od-plugin-type') || 'engine';
     document.querySelectorAll('#od-plugins-card .od-plugin-tool-only').forEach(function (el) {
-      if (type === 'tool') el.hidden = false; else el.hidden = true;
+      el.hidden = type !== 'tool';
     });
+    document.querySelectorAll('#od-plugins-card .od-plugin-code-only').forEach(function (el) {
+      el.hidden = type !== 'code';
+    });
+    var urlGrp = $('od-plugin-url') && $('od-plugin-url').closest('.form-group');
+    if (urlGrp) urlGrp.style.display = type === 'code' ? 'none' : '';
     var url = $('od-plugin-url');
     if (url) url.placeholder = type === 'engine' ? 'https://example.com/search?q={query}' : 'https://api.example.com/lookup?q={input}';
   }
@@ -400,6 +585,13 @@
       }
       obj.body = val('od-plugin-body');
     }
+    if (type === 'code') {
+      obj.target = val('od-plugin-target') || 'all';
+      obj.trigger = val('od-plugin-trigger') || 'open';
+      obj.code = val('od-plugin-code');
+      obj.css = val('od-plugin-css');
+      obj.enabled = true;
+    }
     var res = validatePlugin(obj);
     if (!res.ok) {
       var err = 'Error: ' + res.error;
@@ -415,9 +607,13 @@
     }
     plugins.push(res.plugin);
     if (commit('Added plugin "' + res.plugin.name + '"')) {
-      ['od-plugin-name', 'od-plugin-desc', 'od-plugin-url', 'od-plugin-input-label', 'od-plugin-headers', 'od-plugin-body'].forEach(function (id) {
+      ['od-plugin-name', 'od-plugin-desc', 'od-plugin-url', 'od-plugin-input-label', 'od-plugin-headers', 'od-plugin-body', 'od-plugin-code', 'od-plugin-css'].forEach(function (id) {
         var e = $(id); if (e) e.value = '';
       });
+      if (res.plugin.type === 'code') {
+        if (res.plugin.trigger === 'load' || (res.plugin.target === 'all' && res.plugin.trigger !== 'manual')) runCode(res.plugin, true);
+        else applyCodeForActiveTab();
+      }
     }
   }
 
@@ -438,6 +634,8 @@
         var r = validatePlugin(arr[i]);
         if (!r.ok) return { ok: false, error: 'Plugin ' + (i + 1) + ': ' + r.error };
         if (pending[r.plugin.id]) return { ok: false, error: 'Duplicate plugin id: ' + r.plugin.id };
+        /* Imported code snippets start disabled until the user enables them. */
+        if (r.plugin.type === 'code' && !findPlugin(r.plugin.id)) r.plugin.enabled = false;
         pending[r.plugin.id] = r.plugin;
         order.push(r.plugin.id);
       }
@@ -452,6 +650,8 @@
       });
       if (!save()) return { ok: false, error: 'Could not save plugins (localStorage is full or blocked)' };
       renderAll();
+      cleanupAllCode();
+      applyCodeOnLoad();
       var msg = 'Imported ' + order.length + ' plugin' + (order.length === 1 ? '' : 's') + (updated ? ' (' + updated + ' updated)' : '');
       status('od-plugin-status', msg);
       status('od-plugin-form-status', msg);
@@ -522,6 +722,10 @@
     var p = findPlugin(id);
     if (!p) return false;
     p.enabled = p.enabled === false;
+    if (p.type === 'code') {
+      if (p.enabled === false) cleanupCode(p.id);
+      else if (p.trigger === 'load' || p.target === 'all' || isModuleOpen(p)) runCode(p, true);
+    }
     commit(p.name + (p.enabled === false ? ' disabled' : ' enabled'));
     return true;
   }
@@ -531,6 +735,7 @@
     for (var i = 0; i < plugins.length; i++) if (plugins[i].id === id) { idx = i; break; }
     if (idx < 0) return false;
     var name = plugins[idx].name;
+    if (plugins[idx].type === 'code') cleanupCode(id);
     plugins.splice(idx, 1);
     commit('Deleted plugin "' + name + '"');
     return true;
@@ -550,20 +755,26 @@
   window.odPluginToggle = togglePlugin;
   window.odPluginDelete = deletePlugin;
   window.odPluginRunTool = runTool;
+  window.odPluginRunCode = runCode;
   window.odPluginGet = getPlugins;
 
   window.addEventListener('hugin-plugins-sync', function () {
+    cleanupAllCode();
     load();
     renderInstalled();
     renderTools();
+    renderCode();
     renderEnginePlugins();
+    applyCodeOnLoad();
   });
   function init() {
     load();
     typeChanged();
     renderInstalled();
     renderTools();
+    renderCode();
     renderEnginePlugins();
+    setTimeout(applyCodeOnLoad, 0);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });
   else setTimeout(init, 0);

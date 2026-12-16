@@ -2598,7 +2598,7 @@ curl http://127.0.0.1:8667/status</pre>
  </details>
  <details class="card" id="od-plugins-card" data-od-tool-group="plugins" style="margin-top:20px;">
  <summary><h3>Plugins &amp; custom engines</h3></summary>
- <p class="small-muted" style="margin:4px 0 10px;">Add your own search engines or custom lookup tools without editing Hugin.html. Plugins are saved locally in this browser and can be exported or imported as JSON.</p>
+ <p class="small-muted" style="margin:4px 0 10px;">Add your own search engines or custom lookup tools without editing Hugin.html. Plugins are saved locally in this browser and can be exported or imported as JSON. Code snippets run custom JavaScript/CSS in a chosen module – imported snippets start disabled until you enable them.</p>
  <div class="od-plugin-section">
  <h4>Add a plugin</h4>
  <div class="od-plugin-form-grid">
@@ -2606,6 +2606,7 @@ curl http://127.0.0.1:8667/status</pre>
  <select id="od-plugin-type" onchange="odPluginTypeChanged()">
  <option value="engine">Custom search engine</option>
  <option value="tool">Custom tool</option>
+ <option value="code">Custom code / snippet</option>
  </select></div>
  <div class="form-group"><label for="od-plugin-name">Name</label><input id="od-plugin-name" type="text" placeholder="My search engine or lookup tool" /></div>
  <div class="form-group od-plugin-span"><label for="od-plugin-url">URL template</label><input id="od-plugin-url" type="text" placeholder="https://example.com/search?q={query}" /><small class="small-muted">Placeholders: {query} is URL-encoded, {domain} extracts the domain from a dork, {query_raw} stays raw. Tools can also use {input}, {input_raw} and {input_json}.</small></div>
@@ -2615,6 +2616,28 @@ curl http://127.0.0.1:8667/status</pre>
  <div class="form-group od-plugin-tool-only"><label for="od-plugin-method">HTTP method</label><select id="od-plugin-method"><option value="GET">GET</option><option value="POST">POST</option><option value="PUT">PUT</option><option value="PATCH">PATCH</option><option value="DELETE">DELETE</option></select></div>
  <div class="form-group od-plugin-tool-only od-plugin-span"><label for="od-plugin-headers">Request headers (JSON object, optional)</label><textarea id="od-plugin-headers" rows="2" placeholder='{"X-API-Key": "your-key"}'></textarea></div>
  <div class="form-group od-plugin-tool-only od-plugin-span"><label for="od-plugin-body">Request body template (optional)</label><textarea id="od-plugin-body" rows="2" placeholder='{"q": "{input_raw}"}'></textarea></div>
+ <div class="form-group od-plugin-code-only"><label for="od-plugin-target">Insert into module</label><select id="od-plugin-target">
+ <option value="all">Whole app (all tabs)</option>
+ <option value="generator-tab">Dork Generator</option>
+ <option value="geo-tab">Geo Location</option>
+ <option value="bc-net-tab">Network</option>
+ <option value="bc-img-tab">Images</option>
+ <option value="bc-id-tab">Identity</option>
+ <option value="api-tab">API &amp; Proxy</option>
+ <option value="er-map-tab">Graph</option>
+ <option value="tools-tab">Quick Tools</option>
+ <option value="dashboard-tab">Dashboard</option>
+ <option value="case-tab">Cases</option>
+ <option value="ai-tab">AI Agent</option>
+ <option value="user-tab">My Pins</option>
+ </select></div>
+ <div class="form-group od-plugin-code-only"><label for="od-plugin-trigger">Run</label><select id="od-plugin-trigger">
+ <option value="open">When module opens</option>
+ <option value="load">Once after page load</option>
+ <option value="manual">Manual button only</option>
+ </select></div>
+ <div class="form-group od-plugin-code-only od-plugin-span"><label for="od-plugin-code">Code (JavaScript, optional if CSS is set)</label><textarea id="od-plugin-code" rows="4" placeholder="api.query('h3').forEach(el => el.textContent += ' ✓')" spellcheck="false"></textarea></div>
+ <div class="form-group od-plugin-code-only od-plugin-span"><label for="od-plugin-css">CSS (optional – prefix with #module-id to scope)</label><textarea id="od-plugin-css" rows="2" placeholder="#tools-tab .card { border-radius: 14px; }" spellcheck="false"></textarea></div>
  </div>
  <div class="od-plugin-actions">
  <button type="button" class="btn btn-success btn-sm" id="od-plugin-add-btn" onclick="odPluginAddFromForm()">Add plugin</button>
@@ -2640,6 +2663,10 @@ curl http://127.0.0.1:8667/status</pre>
  <h4>Custom tools</h4>
  <div id="od-plugin-tools"><p class="small-muted">No custom tools yet.</p></div>
  </div>
+ <div class="od-plugin-section">
+ <h4>Custom code snippets</h4>
+ <div id="od-plugin-code"><p class="small-muted">No code snippets yet.</p></div>
+ </div>
  <details class="od-plugin-help">
  <summary>Example plugin JSON</summary>
  <pre>{
@@ -2656,6 +2683,14 @@ curl http://127.0.0.1:8667/status</pre>
       "inputLabel": "IP address",
       "action": "fetch",
       "url": "https://ipwho.is/{input}"
+    },
+    {
+      "type": "code",
+      "name": "Highlight Quick Tools",
+      "target": "tools-tab",
+      "trigger": "open",
+      "css": "#tools-tab .card { border-radius: 16px; }",
+      "code": "api.queryAll('.card h3').forEach(function (h) { h.style.letterSpacing = '.08em'; });"
     }
   ]
 }</pre>
