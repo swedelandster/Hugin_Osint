@@ -8,7 +8,7 @@
  <title>Hugin</title>
  <meta name="version" content="9.694">
  <meta name="theme-color" content="#eef4fb">
- <script>(function(){try{var t=localStorage.getItem("hugin_theme");if(t!=="dark"){document.documentElement.classList.add("light-theme");document.addEventListener("DOMContentLoaded",function(){document.body.classList.add("light-theme");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eef4fb');});}}catch(e){}})();</script>
+ <script>(function(){try{var t=localStorage.getItem("hugin_theme_v2");if(t!=="dark"){document.documentElement.classList.add("light-theme");document.addEventListener("DOMContentLoaded",function(){document.body.classList.add("light-theme");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eef4fb');});}}catch(e){}})();</script>
  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self' https: http:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
  <link rel="manifest" href="manifest.webmanifest">
  <link rel="apple-touch-icon" href="icon-192.png">
@@ -66,7 +66,6 @@
 
  <!-- v9.628: global afsendelse af seneste søgning til aktiv sag -->
  <button type="button" id="od-case-send-last" class="transparent-control" onclick="huginCaseSendLast()" data-case-title-key="case-send-last"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 14h6M13 11l3 3-3 3"/></svg></button>
- <button type="button" class="od-srv-toggle transparent-control" id="od-srv-nav-toggle" data-holehe-toggle onclick="odHoleheToggleServer()" title="Start/Stop local helper server" aria-label="Start/Stop local helper server"><span class="od-srv-nav-label">▶ Server</span></button>
  <button type="button" id="od-snap-btn" class="transparent-control" onclick="odSnapToggle(event)" aria-label="Snapshot" aria-haspopup="menu"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
  <input type="file" id="od-snap-file" accept=".json,application/json" style="display:none;" onchange="odSnapImportFile(this)">
  <!-- v9.628: huskeliste / noter (Ctrl+Alt+N) -->
@@ -2367,6 +2366,7 @@
  <button type="button" data-od-tool-group="text" data-soc-key="tgrp-text">Text &amp; encoding</button>
  <button type="button" data-od-tool-group="intel" data-key="tgrp-intel">Local &amp; advanced tools</button>
  <button type="button" data-od-tool-group="plugins">Plugins</button>
+ <button type="button" class="od-srv-toggle" id="od-srv-nav-toggle" data-holehe-toggle onclick="odHoleheToggleServer()">▶ Start Server</button>
 
  <button type="button" id="od-tempmail-btn" onclick="odOpenTempMail()" data-soc-key="tm-btn">Burner email</button>
  </nav>
