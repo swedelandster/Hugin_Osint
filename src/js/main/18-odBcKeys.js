@@ -322,6 +322,22 @@
                 if (busy && key) b.textContent = socT(key);
             });
         }
+        function odHoleheSetTip(key){
+            /* the app turns native title attributes into data-tip tooltips - set those directly */
+            var txt = key ? String(socT(key)).trim() : '';
+            document.querySelectorAll('[data-holehe-toggle]').forEach(function(b){
+                b.removeAttribute('title');
+                if (txt) {
+                    b.setAttribute('data-tip', txt);
+                    b.classList.add('has-tip');
+                    b.setAttribute('aria-label', txt);
+                } else {
+                    b.removeAttribute('data-tip');
+                    b.classList.remove('has-tip');
+                    b.removeAttribute('aria-label');
+                }
+            });
+        }
         function odHoleheSetToggle(running){
             OD_HH_WORKER_ON = !!running;
             document.querySelectorAll('[data-holehe-toggle]').forEach(function(b){
@@ -349,11 +365,13 @@
                 return fetch(u + '/status', { mode: 'cors', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){
                     if (!j) return null;
                     if (s) s.textContent = (j && j.ok) ? socT('hh-ping-ok') + (j.holehe ? '' : ' ' + socT('hh-ping-nokey')) : socT('hh-err');
+                    odHoleheSetTip(j.holehe === false ? 'hh-tip-no-holehe' : '');
                     if (typeof window.odSrvRenderStatus === 'function') { try { window.odSrvRenderStatus(j); } catch(e) {} }
                     return j;
                 });
             }).catch(function(err){
                 odHoleheSetToggle(false);
+                odHoleheSetTip('hh-tip-no-srv');
                 if (s) s.textContent = socT('hh-err');
                 if (typeof window.odSrvRenderStatus === 'function') { try { window.odSrvRenderStatus(null, (err && err.message) || socT('hh-err')); } catch(e) {} }
             });
@@ -374,10 +392,12 @@
                 odHoleheSetToggle(running);
                 if (s) s.textContent = running ? socT('hh-started') : socT('hh-stopped');
                 if (msgEl) msgEl.textContent = running ? 'Helper server worker started.' : 'Helper server worker stopped.';
+                odHoleheSetTip(j && j.holehe === false ? 'hh-tip-no-holehe' : '');
                 if (typeof window.odSrvRenderStatus === 'function') { try { window.odSrvRenderStatus(j); } catch(e) {} }
                 return j;
             }).catch(function(err){
                 odHoleheSetToggle(false);
+                odHoleheSetTip('hh-tip-no-srv');
                 var msg = socT('hh-toggle-err');
                 if (s) s.textContent = msg;
                 if (msgEl) msgEl.textContent = msg;
