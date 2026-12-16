@@ -413,6 +413,34 @@
     });
   }
 
+  /* ---------- theme: light/dark (v9.695) ---------- */
+  function odThemeApply(theme) {
+    var light = theme === 'light';
+    document.body.classList.toggle('light-theme', light);
+    document.documentElement.classList.toggle('light-theme', light);
+    try { localStorage.setItem('dork_engine_theme', light ? 'light' : 'dark'); } catch (e) {}
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', light ? '#eef4fb' : '#02070c');
+    var btn = document.getElementById('od-theme-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', light ? 'true' : 'false');
+      btn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+      btn.title = light ? 'Switch to dark theme' : 'Switch to light theme';
+    }
+  }
+  function odThemeToggle() {
+    var cur = (function(){ try { return localStorage.getItem('dork_engine_theme'); } catch(e){ return null; } })();
+    var light = cur === 'light' || document.body.classList.contains('light-theme');
+    odThemeApply(light ? 'dark' : 'light');
+  }
+  function initTheme() {
+    var saved = 'dark';
+    try { saved = localStorage.getItem('dork_engine_theme') || 'dark'; } catch (e) {}
+    odThemeApply(saved === 'light' ? 'light' : 'dark');
+  }
+  window.odThemeApply = odThemeApply;
+  window.odThemeToggle = odThemeToggle;
+
   /* ---------- misc: fold-all button label ---------- */
   function enhanceMisc() {
     var fold = $('#od-foldall-btn');

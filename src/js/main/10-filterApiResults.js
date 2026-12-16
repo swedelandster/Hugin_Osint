@@ -302,8 +302,8 @@
                 try {
                     const cfg = JSON.parse(reader.result);
                     if (!cfg || cfg.app !== 'Hugin') throw new Error('Ikke en Hugin-ops\u00e6tningsfil');
-                    document.body.classList.remove('light-theme');
-                    odLsSet('dork_engine_theme', 'dark');
+                    var __theme = (cfg.tema === 'light') ? 'light' : 'dark';
+                    if (window.odThemeApply) window.odThemeApply(__theme); else { document.body.classList.toggle('light-theme', __theme === 'light'); odLsSet('dork_engine_theme', __theme); }
                     if (cfg.sprog) {
                         const sel = document.getElementById('languageSelect');
                         if (sel) sel.value = cfg.sprog;
