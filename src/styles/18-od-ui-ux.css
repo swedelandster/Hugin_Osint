@@ -1,0 +1,809 @@
+/* v9.693: UI/UX pass – compact header, slim status banner, local tool filters,
+   clearer button hierarchy, readable controls and helpful empty states. */
+
+/* ---------- 1. Compact topbar + single-row tabs ---------- */
+.topbar {
+  padding: 6px 18px 0 !important;
+}
+.topbar-brand {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 0 !important;
+  height: 44px;
+  gap: 12px !important;
+}
+.topbar-logo-slot {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding: 0 !important;
+  gap: 12px !important;
+  width: auto !important;
+}
+.od-logo-wrap {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+.topbar-logo,
+#od-logo-img {
+  height: 38px !important;
+  width: auto !important;
+  max-width: 190px !important;
+}
+.od-logo-wrap .od-ui-mode {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  margin: 0 !important;
+  align-self: center !important;
+  border-radius: 6px !important;
+}
+.od-ui-mode-opt {
+  padding: 4px 9px !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  min-height: 26px;
+}
+.od-ver-logo-badge {
+  margin: 0 !important;
+  white-space: nowrap;
+}
+.topbar-controls {
+  gap: 4px 8px !important;
+  align-items: center !important;
+}
+.topbar-controls > .transparent-control,
+.topbar-controls > button,
+.topbar-controls > .od-lang-wrap > .transparent-control {
+  min-width: 32px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.topbar .main-tabs {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  margin: 2px 0 0 !important;
+  padding: 0 42px 0 0 !important;
+  align-self: stretch !important;
+  gap: 0 !important;
+  border-radius: 0 !important;
+  scrollbar-width: none;
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(120, 160, 220, .12) !important;
+}
+.topbar .main-tabs::-webkit-scrollbar {
+  height: 0;
+  display: none;
+}
+.topbar .main-tabs li {
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 9px 9px !important;
+  font-size: 11px !important;
+  letter-spacing: .04em !important;
+  white-space: nowrap;
+  gap: 6px !important;
+}
+.topbar .main-tabs li span {
+  white-space: nowrap;
+}
+.topbar .main-tabs li.active {
+  box-shadow: inset 0 -2px 0 var(--tab, var(--accent));
+}
+#od-foldall-btn.od-foldall-float {
+  right: 14px !important;
+  bottom: 4px !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  min-width: 30px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a1325 !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 6px !important;
+  z-index: 120 !important;
+}
+
+/* ---------- 2. Slim status banner (title lives in the tab strip) ---------- */
+main.workspace .cy-banner {
+  min-height: 0 !important;
+  height: 38px !important;
+  padding: 0 14px !important;
+  margin-bottom: 10px !important;
+  gap: 0 !important;
+  border-radius: 6px !important;
+  overflow: hidden;
+}
+main.workspace .cy-banner .cy-title {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  font-size: 1px !important;
+}
+main.workspace .cy-banner .cy-bars {
+  display: none !important;
+}
+main.workspace .cy-banner .cy-tt {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 0 !important;
+  width: 100%;
+}
+main.workspace .cy-banner .cy-kick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  letter-spacing: .08em !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+}
+
+/* ---------- Layout density ---------- */
+main.workspace {
+  padding: 14px 22px 40px !important;
+}
+main.workspace .card {
+  padding: 16px 18px;
+}
+main.workspace details.card > summary {
+  min-height: 36px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+/* ---------- 4. Readable type + comfortable click targets ---------- */
+main.workspace {
+  --od-meta: 12px;
+  --od-ctl-h: 34px;
+}
+main.workspace label,
+main.workspace small,
+main.workspace .small-muted,
+main.workspace .od-api-cat-tag,
+main.workspace .od-hud-vlabel,
+main.workspace .hc-stats span,
+main.workspace .od-sum-count,
+main.workspace .ai-who {
+  font-size: 12px !important;
+}
+main.workspace .od-api-cat-tag {
+  letter-spacing: .04em !important;
+  padding: 3px 6px !important;
+  line-height: 1.2 !important;
+}
+main.workspace input[type="text"],
+main.workspace input[type="number"],
+main.workspace input[type="url"],
+main.workspace input[type="search"],
+main.workspace input[type="password"],
+main.workspace input[type="email"],
+main.workspace input[type="date"],
+main.workspace input[type="datetime-local"],
+main.workspace select {
+  min-height: var(--od-ctl-h);
+}
+main.workspace input[type="checkbox"],
+main.workspace input[type="radio"] {
+  width: 16px !important;
+  height: 16px !important;
+  min-height: 0 !important;
+  accent-color: var(--accent, #22d3ee);
+  cursor: pointer;
+}
+main.workspace label:has(> input[type="checkbox"]),
+main.workspace label:has(> input[type="radio"]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  cursor: pointer;
+}
+main.workspace .btn,
+main.workspace .dash-btn,
+main.workspace .dash-type-btn,
+main.workspace .od-tool-nav button,
+main.workspace .footer-nav-btn {
+  min-height: 32px;
+}
+main.workspace .btn-sm {
+  padding: 6px 11px !important;
+  font-size: 12px !important;
+}
+main.workspace .od-pin-btn {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+}
+main.workspace button,
+main.workspace summary,
+main.workspace a {
+  -webkit-tap-highlight-color: transparent;
+}
+main.workspace :focus-visible {
+  outline: 2px solid var(--accent, #22d3ee);
+  outline-offset: 2px;
+}
+
+/* ---------- 3. Clearer button hierarchy ---------- */
+main.workspace .btn-primary {
+  font-weight: 700;
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, .28), 0 4px 14px rgba(14, 116, 144, .28);
+}
+main.workspace .btn-secondary {
+  background: transparent !important;
+  border: 1px solid var(--border, rgba(148, 163, 215, .28)) !important;
+  color: var(--text, #e2e8f0) !important;
+  box-shadow: none !important;
+}
+main.workspace .btn-secondary:hover {
+  background: rgba(255, 255, 255, .06) !important;
+  border-color: rgba(148, 163, 215, .5) !important;
+  transform: none !important;
+}
+main.workspace .btn-danger,
+main.workspace .dash-btn.danger,
+main.workspace .btn.danger {
+  background: rgba(239, 68, 68, .08) !important;
+  border: 1px solid rgba(248, 113, 113, .42) !important;
+  color: #fca5a5 !important;
+  box-shadow: none !important;
+}
+main.workspace .btn-danger:hover,
+main.workspace .dash-btn.danger:hover,
+main.workspace .btn.danger:hover {
+  background: rgba(239, 68, 68, .18) !important;
+}
+
+/* Generator quick actions: one primary CTA, grouped menus, separated destructive action */
+.od-quick-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.od-quick-actions .btn {
+  margin: 0 !important;
+}
+.od-quick-actions .od-cta-primary {
+  min-height: 36px !important;
+  padding: 8px 16px !important;
+  order: -2;
+}
+.od-quick-actions #od-mode-btn {
+  order: -1;
+}
+.od-quick-actions .od-btn-danger {
+  margin-left: auto !important;
+}
+.od-menu {
+  position: relative;
+  display: inline-block;
+}
+.od-menu > summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+.od-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.od-menu > summary::after {
+  content: '▾';
+  font-size: 10px;
+  opacity: .8;
+}
+.od-menu[open] > summary {
+  border-color: var(--accent, #22d3ee) !important;
+  color: var(--accent, #22d3ee) !important;
+}
+.od-menu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 80;
+  min-width: 196px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #0b1426;
+  border: 1px solid var(--border, rgba(148, 163, 215, .3));
+  border-radius: 8px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .55);
+}
+.od-menu-panel .btn {
+  width: 100%;
+  justify-content: flex-start !important;
+  text-align: left;
+  border-color: transparent !important;
+  background: transparent !important;
+  min-height: 34px !important;
+}
+.od-menu-panel .btn:hover {
+  background: rgba(34, 211, 238, .12) !important;
+  color: #fff !important;
+}
+
+/* ---------- 2. Per-tab filter toolbar ---------- */
+.od-tab-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border, rgba(148, 163, 215, .22));
+  border-radius: 8px;
+  background: rgba(8, 15, 30, .72);
+}
+.od-tab-filter-input {
+  flex: 1 1 200px;
+  max-width: 340px;
+  min-height: 34px !important;
+  margin: 0 !important;
+  font-size: 13px !important;
+}
+.od-tab-filter-count {
+  font-size: 12px;
+  color: var(--text-muted, #94a3b8);
+  white-space: nowrap;
+}
+.od-tab-filter-spacer {
+  flex: 1 1 8px;
+}
+.od-tab-filter .od-tab-filter-btn {
+  white-space: nowrap;
+}
+.od-tab-filter .od-tab-filter-btn[hidden] {
+  display: none !important;
+}
+.od-filter-hidden {
+  display: none !important;
+}
+.od-no-match-note {
+  display: none;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  border: 1px dashed var(--border, rgba(148, 163, 215, .3));
+  border-radius: 8px;
+  color: var(--text-muted, #94a3b8);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---------- 5. Less duplicated chrome on Case / Graph ---------- */
+.hc-hero {
+  padding: 16px 20px !important;
+  margin-bottom: 12px !important;
+}
+.hc-hero .hc-kicker,
+.er-intro .er-kicker {
+  display: none !important;
+}
+.hc-hero h2 {
+  font-size: 22px !important;
+  margin: 0 0 4px !important;
+}
+.er-intro {
+  padding: 16px 20px !important;
+  margin-bottom: 12px !important;
+}
+.er-intro h2 {
+  font-size: 22px !important;
+  margin: 0 0 4px !important;
+}
+.hc-welcome {
+  min-height: 260px !important;
+}
+#case-tab.od-no-case .od-invest-bar,
+#case-tab.od-no-case #od-case-timeline-card,
+#case-tab.od-no-case #od-case-merge-card,
+#case-tab.od-no-case #od-session-notes-card,
+#case-tab.od-no-case #od-bundle-card {
+  display: none !important;
+}
+#case-tab.od-no-case .hc-list-panel {
+  min-height: 280px !important;
+}
+.od-case-steps {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0 0 !important;
+  padding: 0;
+}
+.od-case-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px !important;
+  border: 1px solid var(--border, rgba(148, 163, 215, .24));
+  border-radius: 999px;
+  font-size: 12px !important;
+  color: var(--text-muted, #94a3b8);
+  list-style: none !important;
+}
+.od-case-steps b {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: rgba(34, 211, 238, .16);
+  color: var(--accent, #22d3ee);
+  font-size: 11px;
+}
+
+/* ---------- 6. Empty states ---------- */
+.od-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.od-empty-actions.center {
+  justify-content: center;
+}
+.er-empty {
+  padding: 26px 18px !important;
+}
+.er-empty strong {
+  font-size: 16px;
+}
+.er-empty span {
+  font-size: 13px;
+  line-height: 1.5;
+  max-width: 420px;
+}
+.er-empty .od-empty-actions .btn {
+  min-height: 34px !important;
+}
+
+/* My Pins / personal tab empty state */
+#od-user-card #od-user-title {
+  min-width: 80px;
+  font-size: 20px;
+  border-bottom-style: dashed;
+}
+#od-user-card h3 {
+  border-bottom: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 8px !important;
+}
+.od-user-empty-wrap .od-empty-actions {
+  margin-top: 10px;
+}
+
+/* ---------- 6. AI Agent ---------- */
+#ai-tab .ai-agent-settings {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px 12px !important;
+  align-items: end !important;
+  margin-bottom: 12px !important;
+}
+#ai-tab .ai-agent-settings label {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+  font-size: 12px !important;
+}
+#ai-tab .ai-agent-settings input:not([type="checkbox"]),
+#ai-tab .ai-agent-settings select {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 34px !important;
+  font-size: 13px !important;
+  padding: 6px 8px !important;
+}
+#ai-tab .ai-agent-settings label:has(#ai-webhook) {
+  grid-column: span 2;
+}
+#ai-tab .ai-agent-settings label.ai-agent-check {
+  grid-column: span 1;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  white-space: normal !important;
+  align-self: end !important;
+  font-size: 12px !important;
+  color: var(--text-muted, #a5b4d4);
+  cursor: pointer;
+}
+#ai-tab .ai-agent-settings label.ai-agent-check span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#ai-tab .ai-agent-settings label.ai-agent-check input[type="checkbox"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  width: 38px !important;
+  height: 22px !important;
+  min-width: 38px !important;
+  min-height: 22px !important;
+  flex: 0 0 38px;
+  margin: 0 !important;
+  border-radius: 999px;
+  background: #1b2940;
+  border: 1px solid rgba(148, 163, 215, .35);
+  position: relative;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+#ai-tab .ai-agent-settings label.ai-agent-check input[type="checkbox"]::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #94a3b8;
+  transition: transform .15s, background .15s;
+}
+#ai-tab .ai-agent-settings label.ai-agent-check input[type="checkbox"]:checked {
+  background: var(--accent-btn, #0e7490);
+  border-color: var(--accent-btn, #0e7490);
+}
+#ai-tab .ai-agent-settings label.ai-agent-check input[type="checkbox"]:checked::after {
+  transform: translateX(16px);
+  background: #fff;
+}
+#ai-tab .ai-agent-extra {
+  padding-top: 10px;
+  border-top: 1px solid rgba(148, 163, 215, .14);
+}
+#ai-tab .ai-usage {
+  font-size: 12px !important;
+}
+#ai-tab .ai-chat {
+  height: 300px !important;
+  min-height: 200px;
+  border-radius: 8px !important;
+}
+#ai-tab .ai-chat:empty {
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden;
+}
+.ai-welcome {
+  padding: 18px 20px;
+  margin: 0 0 10px;
+  border: 1px dashed rgba(34, 211, 238, .35);
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(14, 116, 144, .12), rgba(8, 15, 30, .4));
+  text-align: left;
+}
+.ai-welcome[hidden] {
+  display: none !important;
+}
+.ai-welcome-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.ai-welcome-ic {
+  width: 30px;
+  height: 30px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 8px;
+  background: rgba(34, 211, 238, .14);
+  color: var(--accent, #22d3ee);
+  font-size: 16px;
+  flex: 0 0 auto;
+}
+.ai-welcome h4 {
+  font-size: 15px;
+  color: var(--text, #eef2ff);
+  margin: 0;
+}
+.ai-welcome p {
+  font-size: 13px;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.5;
+  margin: 4px 0 0;
+}
+.ai-welcome-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.ai-chip {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 215, .28);
+  background: rgba(255, 255, 255, .03);
+  color: var(--text, #e2e8f0);
+  border-radius: 999px;
+  padding: 7px 12px;
+  min-height: 32px;
+  font-size: 12.5px;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.ai-chip:hover {
+  border-color: var(--accent, #22d3ee);
+  background: rgba(34, 211, 238, .1);
+  color: #fff;
+}
+#ai-tab .ai-compose textarea {
+  min-height: 72px;
+  font-size: 13.5px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1000px) {
+  #ai-tab .ai-agent-settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  #ai-tab .ai-agent-settings label.ai-agent-check {
+    grid-column: span 1;
+  }
+}
+@media (max-width: 860px) {
+  .topbar {
+    padding: 6px 12px 0 !important;
+  }
+  .topbar-brand {
+    height: auto;
+    min-height: 40px !important;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .topbar-logo,
+  #od-logo-img {
+    height: 32px !important;
+  }
+  .topbar-controls {
+    flex-wrap: wrap;
+    gap: 2px 4px !important;
+  }
+  .topbar .main-tabs {
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+  .topbar .main-tabs li {
+    height: 38px;
+    padding: 8px 11px !important;
+  }
+  main.workspace {
+    padding: 10px 12px 32px !important;
+  }
+  main.workspace .card {
+    padding: 14px !important;
+  }
+  .od-tab-filter-input {
+    max-width: none;
+  }
+  #ai-tab .ai-agent-settings {
+    grid-template-columns: 1fr !important;
+  }
+  #ai-tab .ai-agent-settings label:has(#ai-webhook) {
+    grid-column: span 1;
+  }
+  #ai-tab .ai-chat {
+    height: 260px !important;
+  }
+}
+
+/* ---------- v9.693 extras ---------- */
+main.workspace .btn.od-cta-primary {
+  background: linear-gradient(180deg, #0e8aa6, #0b6a82) !important;
+  border: 1px solid #22d3ee !important;
+  color: #fff !important;
+  box-shadow: 0 4px 16px rgba(14, 116, 144, .35) !important;
+  font-weight: 700;
+}
+main.workspace .btn.od-cta-primary:hover {
+  background: linear-gradient(180deg, #12a0bf, #0d7f99) !important;
+}
+.od-dash-tools > summary {
+  cursor: pointer;
+  color: var(--accent, #22d3ee);
+  font-size: 15px !important;
+  font-weight: 600;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.od-dash-tools-hint {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted, #94a3b8);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.od-dash-tools[open] .od-dash-tools-hint {
+  visibility: hidden;
+}
+.od-dash-tools-body {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+.od-dash-tools-body .card {
+  margin: 0 !important;
+  padding: 14px !important;
+  background: rgba(255, 255, 255, .02) !important;
+  border: 1px solid var(--border, rgba(148, 163, 215, .22)) !important;
+  box-shadow: none !important;
+}
+.od-empty-actions .btn-primary {
+  font-weight: 700;
+}
+
+/* version badge stays inside the compact logo frame */
+.od-logo-wrap .od-ver-logo-badge {
+  left: 0 !important;
+  right: auto !important;
+  bottom: 1px !important;
+  max-width: 106px !important;
+  padding: 1px 4px !important;
+  font-size: 7px !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 860px) {
+  .od-logo-wrap .od-ver-logo-badge {
+    max-width: 88px !important;
+  }
+}
+
+/* Compact density setting keeps working with the v9.693 spacing */
+[data-density="compact"] main.workspace .card {
+  padding: 12px 14px !important;
+}
+[data-density="compact"] main.workspace details.card > summary {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+[data-density="compact"] .od-tab-filter {
+  padding: 6px 8px;
+  margin-bottom: 8px;
+}

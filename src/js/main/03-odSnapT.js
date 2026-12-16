@@ -240,7 +240,7 @@
             var cards = tab.querySelectorAll('details.card');
             cards.forEach(function (card, i) {
                 var key = tab.id + ':' + (card.id || i);
-                if (store[key] == null) { card.open = i === 0; }
+                if (store[key] == null) { card.open = i === 0 && tab.id !== 'er-map-tab'; }
                 else card.open = !!store[key];
                 if (!card.dataset.odCardBound) {
                     card.dataset.odCardBound = '1';

@@ -146,9 +146,10 @@
             if (odUserIsDefaultName(name)) name = '';
             /* v9.112: fane og titel er sprogneutrale - kun pin-symbolet, medmindre der er et eget navn */
             var t = document.getElementById('od-user-title');
-            odUserSetIconText(t, name ? ' ' + name : '');
+            /* v9.693: the personal tab always has a readable label ("My Pins") instead of a bare pin icon */
+            odUserSetIconText(t, ' ' + (name || 'My Pins'));
             var li = document.querySelector('#tab-user-li');
-            odUserSetIconText(li, name ? ' ' + name : ''); /* v9.117: med v9.116's rene boot vises det gemte navn trygt i fanerækken igen - og er der intet navn, kun symbolet */
+            odUserSetIconText(li, ' ' + (name || 'My Pins'));
             /* tooltip: egen navn = hvordan det fjernes; ellers hvad symbolet betyder (paa aktuelt sprog) */
             var tip = name ? (odUserDict('user-name-tip') || 'Eget fane-navn – tøm feltet for at fjerne navnet') : (odUserDict('tab-user') || 'Min fane');
             if (t) t.setAttribute('title', tip);

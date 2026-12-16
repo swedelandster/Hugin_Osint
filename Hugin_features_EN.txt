@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.692)
+HUGIN:OSINT - Complete feature list (v9.693)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -290,3 +290,11 @@ HUGIN:OSINT - Complete feature list (v9.692)
 - Per-case access roles: each case can store collab {restricted, members} with No access/Viewer/Editor/Owner per team member; workspace Viewers stay read-only, workspace Owners keep admin access, workspace Editors can edit unrestricted cases or their listed case role when restricted (none = blocked from edits and comments); only a workspace owner or case owner can toggle Restrict this case or change member case roles; case mutations are guarded with a clear notice; Export case with team downloads hugin-case-<id>.hugin-collab.json containing only that case plus the team
 - Live presence & editing status: online members are listed with the tab and case they are viewing and whether they are editing; presence is shared over BroadcastChannel and hugin_collab_presence_v1 storage fallback; an edit marks the active member as editing the case for 7 seconds and other tabs show an "Editing now: <name>" soft-lock warning in the Active case section
 - Documentation: the in-app Documentation tab includes a dedicated Collaboration & local helper section covering every panel tab, role, merge conflict, version history, E2E sync, invite, presence, comment/attachment, notification, task, report, audit export, offline queue, leave/transfer/delete-team action and helper server v5.4 endpoint; Hugin_features_EN.txt and Hugin_features_EN.pdf are updated for v9.692
+
+22. UI/UX Optimizations (v9.693)
+- Compact top bar (~44 px logo row), single-row tab strip with concise labels and horizontal overflow scrolling, slim 38 px status banner and reduced workspace padding to free vertical space
+- Per-tab tool filter with live result count, Expand all / Collapse all / Clear controls, default-open primary tool per tab and remembered card state
+- Clearer button hierarchy: one primary CTA per card, ghost secondary actions, generator Copy and Export dropdown menus, destructive actions separated and styled red
+- Readable typography and larger click targets: minimum 12 px metadata, 32-34 px inputs and buttons, 16 px checkboxes, 32 px pin buttons and visible focus rings
+- Less repeated chrome: one heading per tab, hidden duplicate banner title and hero kicker, dashboard opens with KPI/statistics first and saved searches/personal setup collapsed below
+- Helpful empty states: My Pins tab label with guidance and next-step buttons, AI Agent welcome text with example prompt chips and real toggle switches, Connection Graph empty-state actions and Case Management empty-state hiding case-only context

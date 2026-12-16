@@ -1,0 +1,325 @@
+/* v9.693: UI/UX pass.
+   - per-tab tool filter + local expand/collapse
+   - first-visit default card, automatic active tab scroll into view
+   - dashboard KPI/statistics first; saved searches & setup folded below
+   - AI Agent starter prompts + empty chat state
+   - My Pins readable label + guided empty states for Cases / Graph
+   - generator dropdown menus close cleanly (outside click / Escape / item click)
+*/
+(function () {
+  'use strict';
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function goTab(id) {
+    var li = $('#tab-list li[onclick*="' + id + '"]');
+    if (li) li.click();
+  }
+
+  /* ---------- dropdown menus in the generator ---------- */
+  function initMenus() {
+    if (document.documentElement.getAttribute('data-od-menus') === '1') return;
+    document.documentElement.setAttribute('data-od-menus', '1');
+    document.addEventListener('click', function (e) {
+      $$('.od-menu[open]').forEach(function (m) {
+        if (!m.contains(e.target)) m.removeAttribute('open');
+      });
+      var item = e.target.closest && e.target.closest('.od-menu-panel button');
+      if (item) {
+        var menu = item.closest('.od-menu');
+        if (menu) setTimeout(function () { menu.removeAttribute('open'); }, 0);
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') $$('.od-menu[open]').forEach(function (m) { m.removeAttribute('open'); });
+    });
+  }
+
+  /* ---------- per-tab search / expand / collapse toolbar ---------- */
+  function topCards(sec) {
+    return $$('details.card', sec).filter(function (c) {
+      var p = c.parentElement;
+      while (p && p !== sec) {
+        if (p.tagName === 'DETAILS' && p.classList.contains('card')) return false;
+        p = p.parentElement;
+      }
+      return true;
+    });
+  }
+  function cardLabel(card) {
+    var s = card.querySelector(':scope > summary');
+    return ((s ? s.textContent : '') + ' ' + (card.id || '')).replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  function applyFilter(sec) {
+    var bar = sec.querySelector(':scope > .od-tab-filter');
+    if (!bar) return;
+    var input = bar.querySelector('.od-tab-filter-input');
+    var q = (input && input.value || '').trim().toLowerCase();
+    var cards = topCards(sec);
+    var shown = 0;
+    cards.forEach(function (c) {
+      var hit = !q || cardLabel(c).indexOf(q) >= 0;
+      c.classList.toggle('od-filter-hidden', !hit);
+      if (hit) shown++;
+    });
+    var count = bar.querySelector('.od-tab-filter-count');
+    if (count) count.textContent = q ? (shown + ' of ' + cards.length + ' tools') : (cards.length + ' tools');
+    var clear = bar.querySelector('[data-od-filter-act="clear"]');
+    if (clear) clear.hidden = !q;
+    var note = sec.querySelector(':scope > .od-no-match-note');
+    if (note) note.style.display = (q && !shown) ? 'block' : 'none';
+  }
+  function buildFilter(sec) {
+    if (sec.id === 'user-tab') return;
+    var cards = topCards(sec);
+    if (cards.length < 2) return;
+    if (sec.querySelector(':scope > .od-tab-filter')) return;
+    var bar = document.createElement('div');
+    bar.className = 'od-tab-filter';
+    bar.setAttribute('role', 'search');
+    bar.innerHTML =
+      '<input type="search" class="od-tab-filter-input" placeholder="Filter tools in this tab…" aria-label="Filter tools in this tab" autocomplete="off">' +
+      '<span class="od-tab-filter-count" aria-live="polite"></span>' +
+      '<span class="od-tab-filter-spacer"></span>' +
+      '<button type="button" class="btn btn-secondary btn-sm od-tab-filter-btn" data-od-filter-act="expand">Expand all</button>' +
+      '<button type="button" class="btn btn-secondary btn-sm od-tab-filter-btn" data-od-filter-act="collapse">Collapse all</button>' +
+      '<button type="button" class="btn btn-secondary btn-sm od-tab-filter-btn" data-od-filter-act="clear" hidden>Clear</button>';
+    var anchor = sec.querySelector(':scope > .cy-banner');
+    if (sec.id === 'dashboard-tab') {
+      var dashCard = $('#dash-kpis', sec);
+      dashCard = dashCard && dashCard.closest('.card');
+      anchor = dashCard || anchor;
+    }
+    if (anchor && anchor.nextSibling) sec.insertBefore(bar, anchor.nextSibling);
+    else sec.insertBefore(bar, sec.firstChild);
+    var note = document.createElement('div');
+    note.className = 'od-no-match-note';
+    note.textContent = 'No tools match this filter. Try a shorter word or press Clear.';
+    sec.insertBefore(note, bar.nextSibling);
+    var input = bar.querySelector('.od-tab-filter-input');
+    input.addEventListener('input', function () { applyFilter(sec); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { input.value = ''; applyFilter(sec); }
+    });
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-od-filter-act]');
+      if (!b) return;
+      var act = b.getAttribute('data-od-filter-act');
+      if (act === 'expand') topCards(sec).forEach(function (d) { if (!d.classList.contains('od-filter-hidden')) d.open = true; });
+      else if (act === 'collapse') topCards(sec).forEach(function (d) { d.open = false; });
+      else if (act === 'clear') { input.value = ''; applyFilter(sec); input.focus(); }
+    });
+    applyFilter(sec);
+  }
+  function initFilters() {
+    $$('main.workspace > section.tab-content').forEach(buildFilter);
+  }
+
+  /* ---------- default-open primary tool on first visit ---------- */
+  var visited = {};
+  function ensurePrimary(sec) {
+    /* Default-open first card is handled by odCardStateSync (with remembered state);
+       Graph keeps every card collapsed on first visit so the canvas stays above the fold. */
+    if (!sec || !sec.id || visited[sec.id]) return;
+    visited[sec.id] = true;
+  }
+  function activeSection() { return $('main.workspace > section.tab-content.active'); }
+  function initTabSwitch() {
+    var list = $('#tab-list');
+    if (list && list.getAttribute('data-od-ux-tabs') !== '1') {
+      list.setAttribute('data-od-ux-tabs', '1');
+      list.addEventListener('click', function (e) {
+        var li = e.target.closest('li');
+        if (!li) return;
+        setTimeout(function () {
+          ensurePrimary(activeSection());
+          if (li.scrollIntoView) { try { li.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (err) {} }
+        }, 0);
+      });
+    }
+    ensurePrimary(activeSection());
+  }
+
+  /* ---------- dashboard: statistics first; saved searches + setup folded below ---------- */
+  function enhanceDashboard() {
+    var sec = $('#dashboard-tab');
+    if (!sec || sec.getAttribute('data-od-dash-ux') === '1') return;
+    var stats = $('#dash-kpis', sec);
+    stats = stats && stats.closest('.card');
+    if (!stats) return;
+    var banner = sec.querySelector(':scope > .cy-banner');
+    if (banner && stats.previousElementSibling !== banner) {
+      sec.insertBefore(stats, banner.nextSibling);
+    }
+    var gs = $('#od-gs-card', sec);
+    var setup = $('#od-case-card', sec);
+    if (gs && setup && !$('#od-dash-tools', sec)) {
+      var fold = document.createElement('details');
+      fold.className = 'card od-dash-tools';
+      fold.id = 'od-dash-tools';
+      fold.innerHTML = '<summary><span>Saved searches &amp; personal setup</span><span class="od-dash-tools-hint">collapsed</span></summary><div class="od-dash-tools-body"></div>';
+      var body = fold.querySelector('.od-dash-tools-body');
+      body.appendChild(gs);
+      body.appendChild(setup);
+      sec.appendChild(fold);
+    }
+    sec.setAttribute('data-od-dash-ux', '1');
+  }
+
+  /* ---------- AI Agent starter prompts + empty chat state ---------- */
+  function enhanceAi() {
+    var chat = $('#ai-chat');
+    var welcome = $('#ai-welcome');
+    if (!chat || !welcome) return;
+    function sync() {
+      var has = false;
+      for (var i = 0; i < chat.childNodes.length; i++) {
+        var n = chat.childNodes[i];
+        if (n.nodeType === 1) { has = true; break; }
+      }
+      welcome.hidden = has;
+    }
+    if (welcome.getAttribute('data-od-ai-sync') !== '1') {
+      welcome.setAttribute('data-od-ai-sync', '1');
+      if (window.MutationObserver) new MutationObserver(sync).observe(chat, { childList: true });
+      welcome.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-ai-prompt]');
+        if (!b) return;
+        var input = $('#ai-input');
+        if (!input) return;
+        input.value = b.getAttribute('data-ai-prompt') || '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus();
+        try { input.setSelectionRange(input.value.length, input.value.length); } catch (err) {}
+      });
+    }
+    sync();
+  }
+
+  /* ---------- My Pins: explain the tab and offer next steps ---------- */
+  function enhanceUserTab() {
+    var p = $('#od-user-empty');
+    var card = $('#od-user-card');
+    if (!p || !card || card.querySelector('.od-user-empty-wrap')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'od-user-empty-wrap';
+    p.parentNode.insertBefore(wrap, p);
+    wrap.appendChild(p);
+    var actions = document.createElement('div');
+    actions.className = 'od-empty-actions';
+    actions.innerHTML =
+      '<button type="button" class="btn btn-primary btn-sm" data-od-go="tools-tab">Browse Quick Tools</button>' +
+      '<button type="button" class="btn btn-secondary btn-sm" data-od-go="generator-tab">Open Dork Generator</button>' +
+      '<button type="button" class="btn btn-secondary btn-sm" data-od-go="dashboard-tab">Open Dashboard</button>';
+    wrap.appendChild(actions);
+    actions.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-od-go]');
+      if (b) goTab(b.getAttribute('data-od-go'));
+    });
+    function syncEmpty() {
+      var hidden = p.style.display === 'none';
+      wrap.classList.toggle('od-is-empty', hidden);
+      actions.style.display = hidden ? 'none' : '';
+      p.style.fontSize = '14px';
+    }
+    if (window.MutationObserver) new MutationObserver(syncEmpty).observe(p, { attributes: true, attributeFilter: ['style'] });
+    syncEmpty();
+  }
+
+  /* ---------- Cases: hide link bar / archive extras when there are no cases ---------- */
+  function addCaseSteps() {
+    var w = $('#hc-workspace .hc-welcome');
+    if (!w || w.querySelector('.od-case-steps')) return;
+    var ol = document.createElement('ol');
+    ol.className = 'od-case-steps';
+    ol.innerHTML = '<li><b>1</b>Create a case or pick a template</li><li><b>2</b>Log findings, notes &amp; sources</li><li><b>3</b>Export a report or evidence bundle</li>';
+    w.appendChild(ol);
+  }
+  function enhanceCase() {
+    var sec = $('#case-tab');
+    if (!sec) return;
+    var countEl = $('#hc-count');
+    var n = countEl ? parseInt(countEl.textContent || '0', 10) : 0;
+    if (isNaN(n)) n = 0;
+    var empty = n === 0;
+    sec.classList.toggle('od-no-case', empty);
+    if (empty) addCaseSteps();
+    if (sec.getAttribute('data-od-case-ux') !== '1') {
+      sec.setAttribute('data-od-case-ux', '1');
+      if (window.MutationObserver) {
+        if (countEl) new MutationObserver(function () { enhanceCase(); }).observe(countEl, { childList: true, characterData: true, subtree: true });
+        var ws = $('#hc-workspace');
+        if (ws) new MutationObserver(function () { if (sec.classList.contains('od-no-case')) addCaseSteps(); }).observe(ws, { childList: true });
+      }
+    }
+  }
+
+  /* ---------- Connection graph: guided empty state ---------- */
+  function syncGraphEmpty() {
+    var g = $('#er-graph');
+    if (!g) return;
+    var empty = g.querySelector('.er-empty');
+    if (!empty || empty.querySelector('.od-empty-actions')) return;
+    var actions = document.createElement('div');
+    actions.className = 'od-empty-actions center';
+    actions.innerHTML =
+      '<button type="button" class="btn btn-primary btn-sm" data-er-act="add">Add first entity</button>' +
+      '<button type="button" class="btn btn-secondary btn-sm" data-er-act="extract">Open auto-extract</button>';
+    empty.appendChild(actions);
+    actions.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-er-act]');
+      if (!b) return;
+      if (b.getAttribute('data-er-act') === 'add') {
+        var inp = $('#er-node-name');
+        if (inp) { inp.focus(); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      } else {
+        var card = $('#od-graph-extract-card');
+        if (card) {
+          card.open = true;
+          card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          var scan = card.querySelector('button');
+          if (scan) { try { scan.click(); } catch (err) {} }
+        }
+      }
+    });
+  }
+  function enhanceGraph() {
+    var g = $('#er-graph');
+    if (!g) return;
+    syncGraphEmpty();
+    if (g.getAttribute('data-od-graph-ux') === '1') return;
+    g.setAttribute('data-od-graph-ux', '1');
+    if (window.MutationObserver) new MutationObserver(syncGraphEmpty).observe(g, { childList: true, subtree: true });
+  }
+
+  /* ---------- misc: fold-all button label ---------- */
+  function enhanceMisc() {
+    var fold = $('#od-foldall-btn');
+    if (fold && !fold.getAttribute('aria-label')) fold.setAttribute('aria-label', 'Expand or collapse all cards');
+  }
+
+  function boot() {
+    try { initMenus(); } catch (e) {}
+    try { enhanceDashboard(); } catch (e) {}
+    try { initFilters(); } catch (e) {}
+    try { initTabSwitch(); } catch (e) {}
+    try { enhanceAi(); } catch (e) {}
+    try { enhanceUserTab(); } catch (e) {}
+    try { enhanceCase(); } catch (e) {}
+    try { enhanceGraph(); } catch (e) {}
+    try { enhanceMisc(); } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      try { enhanceDashboard(); } catch (e) {}
+      try { initFilters(); } catch (e) {}
+      try { enhanceAi(); } catch (e) {}
+      try { enhanceUserTab(); } catch (e) {}
+      try { enhanceCase(); } catch (e) {}
+      try { enhanceGraph(); } catch (e) {}
+      try { enhanceMisc(); } catch (e) {}
+    }, 400);
+  });
+  window.odUiUxRefresh = boot;
+})();

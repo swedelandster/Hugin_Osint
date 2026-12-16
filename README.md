@@ -31,6 +31,8 @@ Single-file OSINT app. `Hugin.html` runs offline in a browser: no CDN, all libra
 
 The in-app **Documentation** tab contains a complete feature overview plus a per-module reference in English, including a dedicated Collaboration & local helper section; the full feature list is also distributed as `Hugin_features_EN.txt` and `Hugin_features_EN.pdf`.
 
+The interface (v9.693) uses a compact top bar with a single-row tab strip, per-tab tool filtering with Expand all / Collapse all, one primary action per card with grouped Copy/Export menus, larger readable controls and guided empty states for My Pins, AI Agent, Connection Graph and Case Management.
+
 ## Run
 
 Open `Hugin.html` directly, or serve the folder:
