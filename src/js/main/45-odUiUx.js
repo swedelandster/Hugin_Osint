@@ -100,16 +100,6 @@
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { input.value = ''; applyFilter(sec); }
     });
-    // Tools tab: place Start/Stop server button in filter menu before Collapse.
-    if (sec.id === 'tools-tab') {
-      var srvBtn = document.getElementById('od-srv-nav-toggle');
-      var collapseBtn = bar.querySelector('[data-od-filter-act="collapse"]');
-      if (srvBtn && collapseBtn && collapseBtn.parentNode === bar) {
-        srvBtn.classList.add('btn','btn-secondary','btn-sm','od-tab-filter-btn');
-        srvBtn.classList.remove('od-srv-toggle');
-        bar.insertBefore(srvBtn, collapseBtn);
-      }
-    }
     bar.addEventListener('click', function (e) {
       var b = e.target.closest('[data-od-filter-act]');
       if (!b) return;
@@ -428,7 +418,7 @@
     var light = theme === 'light';
     document.body.classList.toggle('light-theme', light);
     document.documentElement.classList.toggle('light-theme', light);
-    try { localStorage.setItem('dork_engine_theme', light ? 'light' : 'dark'); } catch (e) {}
+    try { localStorage.setItem('dork_engine_theme', light ? 'light' : 'dark'); localStorage.setItem('hugin_theme', light ? 'light' : 'dark'); } catch (e) {}
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', light ? '#eef4fb' : '#02070c');
     var btn = document.getElementById('od-theme-toggle');
@@ -439,13 +429,13 @@
     }
   }
   function odThemeToggle() {
-    var cur = (function(){ try { return localStorage.getItem('dork_engine_theme'); } catch(e){ return null; } })();
-    var light = cur === 'light' || document.body.classList.contains('light-theme');
+    var cur = (function(){ try { return localStorage.getItem('hugin_theme') || localStorage.getItem('dork_engine_theme'); } catch(e){ return null; } })();
+    var light = cur === 'light' || (!cur && true) || document.body.classList.contains('light-theme');
     odThemeApply(light ? 'dark' : 'light');
   }
   function initTheme() {
     var saved = 'light';
-    try { saved = localStorage.getItem('dork_engine_theme') || 'light'; } catch (e) {}
+    try { saved = localStorage.getItem('hugin_theme') || 'light'; } catch (e) {}
     odThemeApply(saved === 'dark' ? 'dark' : 'light');
   }
   window.odThemeApply = odThemeApply;
