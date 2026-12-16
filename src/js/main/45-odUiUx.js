@@ -110,8 +110,12 @@
     });
     applyFilter(sec);
   }
+  /* Tool-catalogue tabs only; skip generator/dashboard/case/etc. */
+  var OD_FILTER_TABS = { 'tools-tab': 1, 'bc-net-tab': 1, 'bc-img-tab': 1, 'bc-id-tab': 1, 'geo-tab': 1 };
   function initFilters() {
-    $$('main.workspace > section.tab-content').forEach(buildFilter);
+    $$('main.workspace > section.tab-content').forEach(function (sec) {
+      if (OD_FILTER_TABS[sec.id]) buildFilter(sec);
+    });
   }
 
   /* ---------- default-open primary tool on first visit ---------- */

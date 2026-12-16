@@ -1329,7 +1329,6 @@ body.light-theme #od-bootscreen .obc-line::after{display:none !important}
 body.light-theme #od-bootscreen .od-bs-stage{padding:22px 4px 16px !important}
 body.light-theme #od-bootscreen .od-bs-core{filter:none !important}
 body.light-theme #od-bootscreen .od-bs-core::before{opacity:.3 !important}
-body.light-theme #od-bootscreen .od-bs-core::after{background:radial-gradient(circle,rgba(14,116,144,.07),transparent 64%) !important;box-shadow:none !important}
 body.light-theme #od-bootscreen .od-bs-ring::before{background:radial-gradient(circle,rgba(255,255,255,.98) 0 56%,rgba(255,255,255,.8) 70%,transparent 78%) !important;box-shadow:0 0 28px rgba(14,116,144,.08) !important}
 body.light-theme #od-bootscreen .od-bs-ring{gap:6px !important}
 body.light-theme #od-bootscreen .od-bs-ring-pct{color:#0e7490 !important;text-shadow:none !important;animation:none !important;font-weight:700 !important;letter-spacing:-2px !important}
