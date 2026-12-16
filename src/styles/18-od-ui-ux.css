@@ -1036,3 +1036,11 @@ body.light-theme .od-theme-ic-dark{display:inline-block !important}
 @media (max-width:900px){
   body.light-theme .main-tabs{background:transparent !important}
 }
+
+/* light theme: ticker/preset counters readable */
+body.light-theme .od-pc-ticker-track{color:#15803d !important}
+body.light-theme .od-pc-ticker-track .od-pc-tick-new{color:#b45309 !important}
+body.light-theme #od-preset-count .od-pc-cats{color:#b45309 !important}
+body.light-theme #od-preset-count .od-pc-presets{color:#15803d !important}
+body.light-theme #od-preset-count.od-pc-split{background:rgba(15,23,42,.05) !important;border-color:rgba(51,65,85,.22) !important}
+body.light-theme .od-sum-count{background:rgba(22,163,74,.1) !important;color:#15803d !important;border-color:rgba(22,163,74,.35) !important}
