@@ -299,7 +299,10 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            document.body.classList.remove('light-theme');
+            try {
+                var __odLight = (localStorage.getItem('hugin_theme_v2') || 'light') !== 'dark';
+                document.body.classList.toggle('light-theme', __odLight);
+            } catch (e) {}
 
             try { updateDashboardChart(); } catch(e) { console.warn('updateDashboardChart fejlede ved start:', e); }
 
