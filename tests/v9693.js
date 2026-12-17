@@ -28,7 +28,8 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       /* 1. Compact topbar, single-row tabs, slim banner. */
       const top = rect(document.querySelector('.topbar'));
       const tabsBar = document.querySelector('.main-tabs');
-      const tabs = [...document.querySelectorAll('#tab-list li')];
+      /* My Pins is merged into Dashboard and hidden, so only visible tabs count. */
+      const tabs = [...document.querySelectorAll('#tab-list li')].filter((li) => li.getClientRects().length);
       const tops = tabs.map((li) => Math.round(li.getBoundingClientRect().top));
       const singleRow = tops.length > 0 && tops.every((t) => Math.abs(t - tops[0]) <= 2);
       const banner = rect(document.querySelector('#generator-tab .cy-banner'));

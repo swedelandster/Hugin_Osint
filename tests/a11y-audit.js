@@ -72,6 +72,15 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
     if (btn) { btn.id = '__a11y_opener'; btn.focus(); btn.click(); }
   });
   await p.waitForTimeout(400);
+  /* Dashboard / My Pins shared tab */
+  await p.evaluate(() => { const d = [...document.querySelectorAll('#tab-list > li')].find((li) => li.textContent.includes('Dashboard')); if (d) d.click(); });
+  await p.waitForTimeout(400);
+  await p.evaluate(() => { const b = document.querySelector('[data-od-dash-pane="pins"]'); if (b) b.click(); });
+  await p.waitForTimeout(300);
+  const pinsAxe = await axeOn(p, null);
+  if (pinsAxe.length) fails.push({ mode: 'light', tab: 'Dashboard / My Pins', violations: pinsAxe });
+  await p.evaluate(() => { const b = document.querySelector('[data-od-dash-pane="overview"]'); if (b) b.click(); });
+
   const modal = await p.evaluate(() => {
     const m = document.getElementById('od-om-modal');
     const inner = m && m.querySelector('.od-om-modal-inner');

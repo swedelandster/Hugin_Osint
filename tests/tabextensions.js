@@ -152,6 +152,25 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     });
     step('my pins filter', pins.shown[0] === 'block' && pins.shown[1] === 'none' && pins.cleared.every((x) => x === 'block'), JSON.stringify(pins));
 
+    /* 9b. Dashboard + My Pins share one tab */
+    const merge = await page.evaluate(async () => {
+      const userLi = document.getElementById('tab-user-li');
+      const hidden = getComputedStyle(userLi).display === 'none';
+      const visibleTabs = [...document.querySelectorAll('#tab-list > li')].filter((li) => li.getClientRects().length).length;
+      const dashLi = [...document.querySelectorAll('#tab-list > li')].find((li) => li.textContent.includes('Dashboard'));
+      dashLi.click();
+      await new Promise((r) => setTimeout(r, 400));
+      const bar = !!document.querySelector('.od-dash-switch');
+      document.querySelector('[data-od-dash-pane="pins"]').click();
+      await new Promise((r) => setTimeout(r, 250));
+      const pinsView = document.getElementById('dashboard-tab').classList.contains('od-show-pins') && getComputedStyle(document.getElementById('user-tab')).display !== 'none';
+      skiftFane('user-tab', userLi);
+      await new Promise((r) => setTimeout(r, 300));
+      const routed = document.querySelector('section.tab-content.active').id === 'dashboard-tab';
+      return { hidden, visibleTabs, bar, pinsView, routed };
+    });
+    step('dashboard + pins merge', merge.hidden && merge.visibleTabs === 11 && merge.bar && merge.pinsView && merge.routed, JSON.stringify(merge));
+
     /* 10. Geo map export + fit */
     const geo = await page.evaluate(async () => {
       const li = [...document.querySelectorAll('#tab-list > li')].find((x) => x.textContent.includes('Geo Location'));

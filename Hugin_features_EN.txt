@@ -369,3 +369,4 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.697)
 - Cases: Duplicate case (metadata and entries; evidence and custody chain are not copied)
 - AI Agent: two new starter prompts (investigation plan and email-header review)
 - My Pins: filter field for pinned modules
+- Dashboard and My Pins share one top-level tab with an Overview / My Pins switch; the old My Pins entry remains reachable through its shortcut and the command palette

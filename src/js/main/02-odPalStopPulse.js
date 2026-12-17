@@ -383,8 +383,10 @@
                 var tabs = Array.prototype.slice.call(document.querySelectorAll('.main-tabs li'));
                 if (!tabs.length) return;
                 function sectionId(tab) { var m = (tab.getAttribute('onclick') || '').match(/skiftFane\('([^']+)'/); return m ? m[1] : ''; }
+                function vis() { return tabs.filter(function (t) { return t.getClientRects().length > 0; }); }
                 function sync() {
-                    var active = tabs.filter(function (t) { return t.classList.contains('active') || t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0];
+                    var v = vis(); if (!v.length) return;
+                    var active = v.filter(function (t) { return t.classList.contains('active') || t.getAttribute('aria-selected') === 'true'; })[0] || v[0];
                     tabs.forEach(function (t) { t.tabIndex = (t === active) ? 0 : -1; });
                 }
                 tabs.forEach(function (tab) {
@@ -397,13 +399,15 @@
                         if (sec) { sec.setAttribute('role', 'tabpanel'); sec.setAttribute('aria-labelledby', tab.id); }
                     }
                     tab.addEventListener('keydown', function (e) {
-                        var i = tabs.indexOf(tab), n = -1;
-                        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % tabs.length;
-                        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i - 1 + tabs.length) % tabs.length;
+                        var v = vis(); if (!v.length) return;
+                        var i = v.indexOf(tab); if (i < 0) i = 0;
+                        var n = -1;
+                        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % v.length;
+                        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i - 1 + v.length) % v.length;
                         else if (e.key === 'Home') n = 0;
-                        else if (e.key === 'End') n = tabs.length - 1;
+                        else if (e.key === 'End') n = v.length - 1;
                         else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tab.click(); return; }
-                        if (n >= 0) { e.preventDefault(); tabs[n].focus(); tabs[n].click(); }
+                        if (n >= 0) { e.preventDefault(); v[n].focus(); v[n].click(); }
                     });
                     tab.addEventListener('click', function () { setTimeout(sync, 0); });
                 });

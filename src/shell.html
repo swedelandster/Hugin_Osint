@@ -3597,7 +3597,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  <div class="btn-group" style="margin-top:12px;">
  <button class="btn btn-secondary btn-sm" onclick="gtClearMap()" data-key="gt-clear-map">Clear kort & resultater</button>
  <button class="btn btn-secondary btn-sm" onclick="gtFitAll()">Fit all</button>
- <select class="btn btn-secondary btn-sm od-menu-select" id="gt-map-export" onchange="if(this.value){gtExportMap(this.value);} this.selectedIndex=0;">
+ <select class="btn btn-secondary btn-sm od-menu-select" id="gt-map-export" aria-label="Export map" onchange="if(this.value){gtExportMap(this.value);} this.selectedIndex=0;">
  <option value="">Export map…</option>
  <option value="geojson">GeoJSON</option>
  <option value="kml">KML</option>

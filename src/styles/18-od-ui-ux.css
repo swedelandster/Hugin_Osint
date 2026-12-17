@@ -1605,3 +1605,14 @@ body.light-theme #dork-explain-list code{color:#0e7490;background:rgba(8,145,178
 .od-bc-recent-chip:hover{background:rgba(var(--accent-rgb),.18);border-color:var(--accent)}
 body.light-theme .od-bc-recent-chip{background:#eef6fb;border-color:rgba(8,145,178,.25);color:#16263f}
 body.light-theme .od-bc-recent-chip:hover{background:#e0f2f9;border-color:#0891b2}
+
+/* v9.697: Dashboard + My Pins in one tab with a two-way switch */
+.od-dash-switch{display:inline-flex;gap:4px;padding:3px;margin:0 0 12px;border:1px solid var(--border);border-radius:999px;background:rgba(148,163,215,.08)}
+.od-dash-switch-btn{border:0;background:none;color:var(--text-muted);font:inherit;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;cursor:pointer}
+.od-dash-switch-btn:hover{color:var(--text)}
+.od-dash-switch-btn.od-active{background:var(--accent);color:#04121a}
+body.light-theme .od-dash-switch-btn.od-active{background:#0e7490;color:#fff}
+#tab-user-li.od-merged-hidden{display:none!important}
+#dashboard-tab.od-show-pins > *:not(.od-dash-switch){display:none!important}
+#user-tab.od-pins-visible{display:block!important;padding-top:0}
+body.light-theme #gt-dark-btn.selected,body.light-theme #gt-esri-btn.selected,body.light-theme #gt-osm-btn.selected{color:#0b5f73!important;border-color:#0b5f73!important;background:#e6f4f9!important}
