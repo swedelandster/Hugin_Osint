@@ -1119,7 +1119,7 @@
                 case 'plate-nl': setPresetField('dork-keywords','site:rdw.nl "kenteken" OR "voertuiggegevens"'); setPresetField('dork-intext','kenteken'); break;
                 case 'crypto-ton': setPresetField('dork-site','tonviewer.com'); break;
                 case 'crypto-tron': setPresetField('dork-site','tronscan.org'); break;
-                case 'dark-dread': setPresetField('dork-site','dreadytofdeflash.com'); break;
+                case 'dark-dread': setPresetField('dork-inurl','dread'); setPresetField('dork-keywords','"Dread" forum'); break;
                 case 'dark-hud': setPresetField('dork-site','dark.fail'); setPresetField('dork-keywords','onion'); break;
                 case 'wb-icj': setPresetField('dork-site','icij.org'); break;
                 case 'wb-occrp': setPresetField('dork-site','occrp.org'); break;
@@ -1237,7 +1237,7 @@
                 case 'chrono-stars': setPresetField('dork-intext','star chart'); setPresetField('dork-filetype','pdf'); break;
                 case 'chrono-solar-eclipse': setPresetField('dork-intext','solar eclipse path'); break;
                 case 'chrono-geolocation-exif': setPresetField('dork-intext','GPSCoordinates'); break;
-                case 'tender-usa-spending': setPresetField('dork-site','usaspanding.gov'); break;
+                case 'tender-usa-spending': setPresetField('dork-site','usaspending.gov'); break;
                 case 'tender-eu-opendata': setPresetField('dork-site','data.europa.eu'); setPresetField('dork-keywords','tender'); break;
                 case 'tender-govuk-contracts': setPresetField('dork-site','matchmaking.contracts.gov.uk'); break;
                 case 'tender-aus-tenders': setPresetField('dork-site','tenders.gov.au'); break;
