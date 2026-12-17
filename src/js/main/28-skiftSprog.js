@@ -209,7 +209,7 @@ const UPD_I18N = { en: {
             'use strict';
             var PF_FAV = 'hugin_preset_favs_v1';
             var PF_REC = 'hugin_preset_recent_v1';
-            var PF_MAX = 100;
+            var PF_MAX = 200;
             var shown = [], picked = [];
             var PF_I18N = { en: { search: 'Search presets…', risk: 'Risk', engine: 'Engine', low: 'Low', medium: 'Medium', high: 'High', fav: 'Favorites only', recent: 'Recently used', empty: 'No presets match.', hint: 'Search above or pick from the category list below.', favOne: 'Add to favorites', unfav: 'Remove from favorites', tags: 'Filter by type' } };
             /* v9.595: coarse type tags derived from each preset's category */

@@ -1572,7 +1572,7 @@ body.light-theme .od-palette-foot{opacity:1;color:#51627f !important}
 @media(min-width:901px){
   .topbar .main-tabs{max-width:calc(100% - 260px)!important;margin-right:auto!important;flex-wrap:nowrap!important;overflow-x:auto!important}
   .od-head-bottom-actions{top:58px!important;right:44px!important}
-  .topbar .main-tabs li{padding-left:8px!important;padding-right:8px!important;font-size:10.5px!important}
+  .topbar .main-tabs li{padding-left:6px!important;padding-right:6px!important;font-size:10.5px!important}
 }
 
 /* v9.697: baggrundsglobussen driver ganske langsomt fra venstre mod hoejre. */
