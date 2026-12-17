@@ -8,7 +8,7 @@
  <title>Hugin</title>
  <meta name="version" content="9.696">
  <meta name="theme-color" content="#eef4fb">
- <script>(function(){try{var t=localStorage.getItem("hugin_theme_v2");if(t!=="dark"){document.documentElement.classList.add("light-theme");document.addEventListener("DOMContentLoaded",function(){document.body.classList.add("light-theme");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eef4fb');});}}catch(e){}})();</script>
+ <script>(function(){try{if(localStorage.getItem("hugin_theme_v2")!=="dark")document.documentElement.classList.add("light-theme");}catch(e){}})();</script>
  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self' https: http:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
  <link rel="manifest" href="manifest.webmanifest">
  <link rel="apple-touch-icon" href="icon-192.png">
@@ -9395,6 +9395,7 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  </style>
 </head>
 <body>
+<script>(function(){try{if(localStorage.getItem("hugin_theme_v2")!=="dark"){document.body.classList.add("light-theme");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#eef4fb');}}catch(e){}})();</script>
 
  <!-- TOPBAR MED SPROG & TEMA -->
  <header class="topbar">
