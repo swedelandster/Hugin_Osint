@@ -327,3 +327,7 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.696)
 - The About modal is centered horizontally and vertically on the page; opening a section expands it downward without moving the modal, and when content is taller than the viewport it remains scrollable
 - System diagnostics stays collapsed by default in About; it opens only on click and then runs
 - Light-theme text on pastel colors is darkened for readable contrast, including category preset groups/counts, recent preset chips, ticker entries and status pills
+
+27. Smooth Preloader Progress (v9.696)
+- The preloader ring, bar and percentage interpolate smoothly between real milestones instead of jumping (0 -> 40 -> 60 ...), and creep slowly while a check is waiting for an answer
+- The ring color follows the displayed percentage continuously: red at 0%, amber at 50% and green at 100%

@@ -159,10 +159,52 @@
            slide-in-animation og spinneren genstartede konstant. Nu gendannes kun ved
            FASE-skift; ellers rettes bare bjaelkebredde og procenttal i ro. */
         var odBcPhaseKey = null;
+        /* v9.697: jaevn, visuel fremdrift - ring, bjaelke og procent animeres mod naeste
+           milepael i stedet for at springe (0 -> 40 -> 60 ...). Ren visuel interpolation. */
+        var odPctAnim = { shown: 0, target: 0, raf: 0, last: 0, start: 0 };
+        function odPctPaint(v) {
+            var screen = document.getElementById('od-bootscreen');
+            if (!screen) return;
+            var fg = screen.querySelector('.od-bs-ring-fg');
+            if (fg) { var C = parseFloat(fg.getAttribute('stroke-dasharray')) || 552.92; fg.style.strokeDashoffset = String(C - C * v / 100); }
+            var rp = screen.querySelector('.od-bs-ring-pct');
+            if (rp) rp.innerHTML = Math.round(v) + '<small>%</small>';
+            try { if (window.odRingApply) window.odRingApply(v); } catch (e) {}
+            var fill = screen.querySelector('.obc-fill');
+            if (fill) fill.style.width = v + '%';
+            var pctEl = screen.querySelector('.obc-pct');
+            if (pctEl) pctEl.textContent = Math.round(v) + '%';
+        }
+        function odPctStop() { if (odPctAnim.raf) cancelAnimationFrame(odPctAnim.raf); odPctAnim.raf = 0; odPctAnim.last = 0; }
+        function odPctReset() { odPctStop(); odPctAnim.shown = 0; odPctAnim.target = 0; odPctAnim.start = 0; }
+        function odPctTick(ts) {
+            var a = odPctAnim;
+            a.raf = 0;
+            if (!odBootOverlayOn || window.odRingLocked) return; /* lukket/afsluttet: stop */
+            if (!a.start) a.start = ts;
+            var dt = a.last ? Math.min(120, ts - a.last) : 16;
+            a.last = ts;
+            /* Visuel bund: kryber mod 96% over tid, saa ringen altid er i bevaegelse,
+               ogsaa mens et rigtigt tjek venter paa svar. Rigtige milepaeler vinder. */
+            var floor = 96 * (1 - Math.exp(-(ts - a.start) / 1300));
+            var goal = Math.max(a.target, floor);
+            var diff = goal - a.shown;
+            if (diff > 0.01) a.shown += diff * Math.min(1, dt / 200);
+            odPctPaint(a.shown);
+            if (document.getElementById('od-bootscreen') && a.shown < 99.5) a.raf = requestAnimationFrame(odPctTick);
+        }
+        function odPctGo(pct) {
+            var a = odPctAnim;
+            pct = Math.max(0, Math.min(100, Number(pct) || 0));
+            if (pct > a.target) a.target = pct;
+            if (!a.raf) { a.last = 0; a.raf = requestAnimationFrame(odPctTick); }
+        }
         function odBootCardUpdate(pct) {
+            if (pct <= 0) odPctReset();
             /* v9.539: knap-triggered opdateringstjek maa ikke genaabne boot-overlayet */
             if (!odBootOverlayOn) return;
             if (pct >= 100) {
+                odPctStop(); odPctAnim.shown = 100; odPctAnim.target = 100;
                 var _s = document.getElementById('od-bootscreen');
                 if (_s) {
                     var _fg = _s.querySelector('.od-bs-ring-fg');
@@ -184,18 +226,7 @@
                 if (!odBootShownAt) { odBootShownAt = Date.now(); window.odBootShownAt = odBootShownAt; }
             }
             if (screen) {
-                const fg = screen.querySelector('.od-bs-ring-fg');
-                if (fg) {
-                    const C = parseFloat(fg.getAttribute('stroke-dasharray')) || 552.92;
-                    fg.style.strokeDashoffset = String(C - C * clamped / 100);
-                }
-                const rp = screen.querySelector('.od-bs-ring-pct');
-                if (rp) rp.innerHTML = clamped + '<small>%</small>';
-                try { if (window.odRingApply) window.odRingApply(clamped); } catch (e) {}
-                const fill = screen.querySelector('.obc-fill');
-                if (fill) fill.style.width = clamped + '%';
-                const pctEl = screen.querySelector('.obc-pct');
-                if (pctEl) pctEl.textContent = clamped + '%';
+                odPctGo(clamped);
                 const clock = screen.querySelector('.obc-clock');
                 if (clock) {
                     const d = new Date();
@@ -225,6 +256,7 @@
             const left = minShow - (Date.now() - (odBootShownAt || Date.now()));
             if (left > 0) { if (!odBootClosePending) { odBootClosePending = true; window.odBootClosePending = true; setTimeout(function(){ odBootClosePending = false; window.odBootClosePending = false; odBootForceClose(); }, left); } return; }
             const box = screen.querySelector('.od-bs-box');
+            odPctStop();
             screen.classList.add('obc-fade');
             setTimeout(function () {
                 screen.classList.remove('obc-on', 'obc-fade');
@@ -262,6 +294,7 @@
                 if (verEl) verEl.innerHTML = '<span class="obc-dim">' + esc(ok ? odHudT().verified : (warn ? odHudT().warning : odHudT().failed)) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + (typeof HUGIN_OS_VERSION !== 'undefined' ? ' / OS v' + esc(String(HUGIN_OS_VERSION)) : '') + '</strong>';
                 const badge = screen.querySelector('.od-bs-badge-txt');
                 if (badge) badge.textContent = ok ? odHudT().granted : (warn ? odHudT().checkWarnings : odHudT().denied);
+                odPctStop();
                 try { if (window.odRingApply) window.odRingApply(ok || warn ? 100 : 0, true); if (window.odRingLock) window.odRingLock(true); } catch (e) {}
                 const fg = screen.querySelector('.od-bs-ring-fg');
                 if (fg) fg.style.strokeDashoffset = '0';
@@ -314,15 +347,7 @@
             const clamped = Math.max(0, Math.min(100, pct));
             const hud = document.getElementById('od-bootscreen');
             if (hud) {
-                const fg = hud.querySelector('.od-bs-ring-fg');
-                if (fg) { const C = parseFloat(fg.getAttribute('stroke-dasharray')) || 552.92; fg.style.strokeDashoffset = String(C - C * clamped / 100); }
-                const rp = hud.querySelector('.od-bs-ring-pct');
-                if (rp) rp.innerHTML = clamped + '<small>%</small>';
-                try { if (window.odRingApply) window.odRingApply(clamped); } catch (e) {}
-                const fill = hud.querySelector('.obc-fill');
-                if (fill) fill.style.width = clamped + '%';
-                const pctEl = hud.querySelector('.obc-pct');
-                if (pctEl) pctEl.textContent = clamped + '%';
+                odPctGo(clamped);
                 const clock = hud.querySelector('.obc-clock');
                 if (clock) { const d = new Date(); clock.textContent = 'SYS ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0'); }
             }
