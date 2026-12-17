@@ -119,7 +119,7 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.696)
 - CSS minified at build time; Chart.js/Cytoscape load only when their tabs open
 - Visual regression baselines for six tabs, axe WCAG A/AA audit, performance budgets
 - Mobile layout below 900 px, keyboard tabs, skip link, reduced-motion support
-- Installable PWA with offline caching when served over http(s); single dark theme
+- Installable PWA with offline caching when served over http(s); light theme by default with an explicit dark theme preserved
 
 17. Desktop Wrapper
 - Electron app in desktop/ opens the same single-file build
@@ -322,3 +322,8 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.696)
 - Auto-capture wrapper around case capture plus an Evidence button in every tool output action bar; duplicate items with the same SHA-256, tool and URL are deduplicated
 - Graph pivot: side-panel Graph pivot card plus right-click context menu on graph nodes (SVG and Cytoscape) with type-aware external lookups, generated dorks, Copy, and Send to dork generator
 - Expand graph with related entities: derives structural relations (for example email domain) and extracts emails, domains, IPs, URLs and @handles from the selected node notes, links and related active-case findings, adds nodes and edges and records the expansion in the evidence library
+
+26. Light Theme Readability and About Modal (v9.696)
+- The About modal is centered horizontally and vertically on the page; when content is taller than the viewport it remains scrollable
+- System diagnostics stays collapsed by default in About; it opens only on click and then runs
+- Light-theme text on pastel colors is darkened for readable contrast, including category preset groups/counts, recent preset chips, ticker entries and status pills

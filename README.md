@@ -31,7 +31,7 @@ local-first OSINT workbench in a single HTML file. `Hugin.html` runs offline in 
 
 The in-app **Documentation** tab contains a complete feature overview plus a per-module reference in English, including a dedicated Collaboration & local helper section; the full feature list is also distributed as `Hugin_features_EN.txt` and `Hugin_features_EN.pdf`.
 
-The interface (v9.696) uses a compact top bar with a single-row tab strip, the Basic/Advanced toggle and Start/Stop Server button in the header, per-tab tool filtering on tool-catalogue tabs with Expand all / Collapse all, one primary action per card with grouped Copy/Export menus, 8px rounded workspace cards, larger readable controls and guided empty states for My Pins, AI Agent, Connection Graph and Case Management.
+The interface (v9.696) uses a compact top bar with a single-row tab strip, the Basic/Advanced toggle and Start/Stop Server button in the header, per-tab tool filtering on tool-catalogue tabs with Expand all / Collapse all, one primary action per card with grouped Copy/Export menus, 8px rounded workspace cards, larger readable controls and guided empty states for My Pins, AI Agent, Connection Graph and Case Management. The Documentation modal is centered on the page, and in light theme pastel-colored text is darkened for readable contrast, including category presets.
 
 ## Run
 
