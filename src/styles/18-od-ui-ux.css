@@ -1581,5 +1581,10 @@ body.light-theme .od-palette-foot{opacity:1;color:#51627f !important}
   100%{transform:translate(-50%,-50%) translateX(32vw)}
 }
 #od-bg-globe{animation:od-globe-drift 240s ease-in-out infinite alternate}
+
+/* v9.697: diskret, konstant netvaerksanimation i topbaren */
+.od-head-net-wrap{flex:1 1 auto;min-width:0;align-self:stretch;position:relative;overflow:hidden;pointer-events:none}
+#od-head-net{display:block;width:100%;height:100%}
+@media(max-width:900px){.od-head-net-wrap{display:none}}
 #ai-img-url-label{color:var(--accent)}
 body.light-theme #ai-img-url-label{color:#0e7490 !important}
