@@ -367,16 +367,38 @@
                 window.odSyncTabUnderline = sync;
             })();
 
-            document.querySelectorAll('.main-tabs li').forEach(tab => {
-                tab.setAttribute('tabindex', '0');
-                tab.setAttribute('role', 'tab');
-                tab.addEventListener('keydown', e => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        tab.click();
+            /* v9.697: fuld tab-semantik - roving tabindex, piletaster, aria-controls/tabpanel */
+            (function () {
+                var tabs = Array.prototype.slice.call(document.querySelectorAll('.main-tabs li'));
+                if (!tabs.length) return;
+                function sectionId(tab) { var m = (tab.getAttribute('onclick') || '').match(/skiftFane\('([^']+)'/); return m ? m[1] : ''; }
+                function sync() {
+                    var active = tabs.filter(function (t) { return t.classList.contains('active') || t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0];
+                    tabs.forEach(function (t) { t.tabIndex = (t === active) ? 0 : -1; });
+                }
+                tabs.forEach(function (tab) {
+                    var sid = sectionId(tab);
+                    tab.setAttribute('role', 'tab');
+                    if (!tab.id) tab.id = 'od-tab-' + sid;
+                    if (sid) {
+                        tab.setAttribute('aria-controls', sid);
+                        var sec = document.getElementById(sid);
+                        if (sec) { sec.setAttribute('role', 'tabpanel'); sec.setAttribute('aria-labelledby', tab.id); }
                     }
+                    tab.addEventListener('keydown', function (e) {
+                        var i = tabs.indexOf(tab), n = -1;
+                        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % tabs.length;
+                        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i - 1 + tabs.length) % tabs.length;
+                        else if (e.key === 'Home') n = 0;
+                        else if (e.key === 'End') n = tabs.length - 1;
+                        else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tab.click(); return; }
+                        if (n >= 0) { e.preventDefault(); tabs[n].focus(); tabs[n].click(); }
+                    });
+                    tab.addEventListener('click', function () { setTimeout(sync, 0); });
                 });
-            });
+                sync();
+                window.odTabsA11ySync = sync;
+            })();
         });
 
         function odUiIcon(name) {

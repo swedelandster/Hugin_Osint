@@ -2460,7 +2460,7 @@
       if (!m) return;
       var labelEl = li.querySelector('.od-tab-label') || li;
       var label = (labelEl.textContent || '').replace(/\s+/g, ' ').trim();
-      if (!label) label = m[1] === 'user-tab' ? 'My Tab' : m[1];
+      if (!label) label = m[1] === 'user-tab' ? 'My Pins' : m[1];
       /* the app already sets a full tooltip (description + Alt shortcut) on each tab */
       var tip = (li.getAttribute('data-tip') || '').trim() || label;
       out.push({ li: li, tab: m[1], label: label, tip: tip, icon: ICONS[m[1]] || FALLBACK });

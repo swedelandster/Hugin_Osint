@@ -4,7 +4,7 @@
             /* English only (v9.571) */
             const TIPS = {
                 "mode-btn-tip": "Switches between Single search (one domain) and Batch search (one domain per line – one dork is generated per domain).",
-                "user-pin-tip": "Move the module to My Tab – press again to send it home.",
+                "user-pin-tip": "Move the module to My Pins – press again to send it home.",
                 "btn-share": "Creates a shareable link with the dork embedded – the recipient opens the app with the same dork.",
                 "sandbox": "When active, all URLs open in a confirmation modal first – nothing opens automatically. The choice is saved.",
                 "sess-hdr-load": "Pick a saved session and load it – fields, engines and history are restored.",
@@ -190,7 +190,7 @@
                 "tab-er-map": "Connection graph: visualise relationships between domains, IPs, emails and findings.",
                 "tab-case": "Case management: save findings, notes and export a complete case per investigation.",
                 "tab-ai": "AI Agent: chat with the built-in agent – it can search, run tools and work with cases and the graph.",
-                "tab-user": "My Tab: gather the modules you use most on one personal workspace.",
+                "tab-user": "My Pins: gather the modules you use most on one personal workspace.",
                 "quick": "Plain search box: search entirely without operators or parameters – the text is used as a free query and appears directly in the dork box. Press Enter to run it: uses your selected engines, or Google if none are selected.",
                 "mode-single": "One target only: builds a single combined dork from your criteria.",
                 "mode-batch": "Multiple targets: one domain per line – one dork is generated per domain.",

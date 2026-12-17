@@ -74,7 +74,7 @@ window.OD_ENGINE_HEALTH = {};
     b.innerHTML =
       '<p class="od-live-intro">' + esc(t('intro')) + '</p>' +
       '<div class="od-live-block"><div class="od-live-h">◈ ' + esc(t('osirisTitle')) + '</div><p>' + esc(t('osirisHint')) + '</p>' +
-      '<div class="od-live-row"><input type="url" id="od-osiris-url" value="' + esc(savedURL) + '" spellcheck="false" autocomplete="off"/><button type="button" class="btn btn-primary btn-sm" id="od-osiris-open">' + esc(t('open')) + '</button></div>' +
+      '<div class="od-live-row"><input type="url" id="od-osiris-url" aria-label="OSIRIS server URL" value="' + esc(savedURL) + '" spellcheck="false" autocomplete="off"/><button type="button" class="btn btn-primary btn-sm" id="od-osiris-open">' + esc(t('open')) + '</button></div>' +
       '<p class="od-live-note">' + esc(t('flightsNote')) + '</p></div>' +
       '<div class="od-live-h">' + esc(t('layers')) + '</div><div class="od-live-grid">' + btns + '</div>' +
       '<div class="od-live-row od-live-actions"><button type="button" class="btn btn-secondary btn-sm" id="od-live-refresh">↻ ' + esc(t('refresh')) + '</button>' +
@@ -825,7 +825,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
     if(document.getElementById('od-watch-card'))return;
     var sec=document.getElementById('bc-net-tab');if(!sec)return;
     var d=document.createElement('details');d.className='card';d.id='od-watch-card';
-    d.innerHTML='<summary><span>'+esc(t('title'))+'</span></summary><div class="od-watch-body"><div class="od-watch-form"><input id="od-watch-query" placeholder="'+esc(t('query'))+'"/><select id="od-watch-engine"><option value="google">Google</option><option value="bing">Bing</option><option value="duckduckgo">DuckDuckGo</option></select><select id="od-watch-interval"><option value="0">'+esc(t('manual'))+'</option><option value="15">'+esc(t('min15'))+'</option><option value="60" selected>'+esc(t('h1'))+'</option><option value="1440">'+esc(t('h24'))+'</option></select><button type="button" class="btn btn-primary btn-sm" id="od-watch-add">'+esc(t('add'))+'</button></div><div id="od-watch-list" class="od-watch-list"></div><p class="od-watch-hint">'+esc(t('hint'))+'</p></div>';
+    d.innerHTML='<summary><span>'+esc(t('title'))+'</span></summary><div class="od-watch-body"><div class="od-watch-form"><input id="od-watch-query" aria-label="Watch query" placeholder="'+esc(t('query'))+'"/><select id="od-watch-engine" aria-label="Watch search engine"><option value="google">Google</option><option value="bing">Bing</option><option value="duckduckgo">DuckDuckGo</option></select><select id="od-watch-interval" aria-label="Watch interval"><option value="0">'+esc(t('manual'))+'</option><option value="15">'+esc(t('min15'))+'</option><option value="60" selected>'+esc(t('h1'))+'</option><option value="1440">'+esc(t('h24'))+'</option></select><button type="button" class="btn btn-primary btn-sm" id="od-watch-add">'+esc(t('add'))+'</button></div><div id="od-watch-list" class="od-watch-list"></div><p class="od-watch-hint">'+esc(t('hint'))+'</p></div>';
      var vp=document.getElementById('od-vp-card');
      if(vp&&vp.parentElement)vp.parentElement.insertBefore(d,vp.nextSibling);
      else{var grid=sec.querySelector('.grid-2')||sec;grid.appendChild(d);}

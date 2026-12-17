@@ -341,3 +341,9 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.696)
 - Card rows in the tabs are independent masonry columns: opening or closing one card never moves its neighbours
 - Geo Location uses one continuous two-column flow for the whole tab, so closed cards stack without gaps
 - The collection tabs, dashboard and tools rows follow the same policy; mobile keeps the normal stacked grid
+
+30. Accessibility & Data-Quality Pass (v9.696)
+- Tab bar now exposes proper tab semantics: roving tabindex, arrow/Home/End keys, aria-controls and labelled tabpanels
+- All axe WCAG A/AA violations across the twelve top-menu tabs are resolved (accessible names for selects and inputs, light-theme contrast)
+- Preset curation: USAspending domain corrected, Dread lookup rebuilt, Hashes.com, Twilio Lookup and ACOS Alliance updated
+- Corrupted Danish fallback labels in the source corrected (the English UI was already correct)

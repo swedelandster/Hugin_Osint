@@ -151,7 +151,7 @@
             var li = document.querySelector('#tab-user-li');
             odUserSetIconText(li, ' ' + (name || 'My Pins'));
             /* tooltip: egen navn = hvordan det fjernes; ellers hvad symbolet betyder (paa aktuelt sprog) */
-            var tip = name ? (odUserDict('user-name-tip') || 'Eget fane-navn – tøm feltet for at fjerne navnet') : (odUserDict('tab-user') || 'Min fane');
+            var tip = name ? (odUserDict('user-name-tip') || 'Eget fane-navn – tøm feltet for at fjerne navnet') : (odUserDict('tab-user') || 'My Pins');
             if (t) t.setAttribute('title', tip);
             /* v9.160: native title-tooltip på -fanen fjernet - den åbner et OS-tooltipvindue
                der kan 'låse' hover på fanerækken, så ⇕ (åbn/luk alt) ikke registreres bagefter */

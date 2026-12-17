@@ -1230,7 +1230,7 @@
                 case 'wc-mountain': setPresetField('dork-intext','mountain webcam'); break;
                 case 'wc-street': setPresetField('dork-intext','street webcam'); break;
                 case 'ph-validator': setPresetField('dork-site','phonevalidation.com'); break;
-                case 'ph-opencnam': setPresetField('dork-site','opencnam.com'); break;
+                case 'ph-opencnam': setPresetField('dork-site','twilio.com'); setPresetField('dork-inurl','lookup'); break;
                 case 'ph-callername': setPresetField('dork-site','callername.com'); break;
                 case 'ph-lookout': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','phone list'); break;
                 case 'chrono-moon-illumination': setPresetField('dork-intext','moon illumination'); break;
@@ -1366,7 +1366,7 @@
                 case 'social-reddit-comments': setPresetField('dork-site','reddit.com'); break;
                 case 'social-linkedin-posts': setPresetField('dork-site','linkedin.com/posts'); break;
                 case 'social-instagram-tags': setPresetField('dork-site','instagram.com/explore/tags'); break;
-                case 'breach-hashesorg': setPresetField('dork-site','hashes.org'); break;
+                case 'breach-hashesorg': setPresetField('dork-site','hashes.com'); break;
                 case 'breach-crackstation': setPresetField('dork-site','crackstation.net'); break;
                 case 'recon-serper': setPresetField('dork-site','google.serper.dev'); break;
                 case 'tender-ungm': setPresetField('dork-site','ungm.org'); break;
@@ -1598,7 +1598,7 @@
                 case 'wb-fpf': setPresetField('dork-site','pressfreedomfoundation.org'); break;
                 case 'wb-uspressfreedom': setPresetField('dork-site','pressfreedomtracker.us'); break;
                 case 'wb-rorypeck': setPresetField('dork-site','rorypecktrust.org'); break;
-                case 'wb-acos': setPresetField('dork-site','acosalliance.com'); break;
+                case 'wb-acos': setPresetField('dork-site','acosalliance.org'); break;
                 case 'wb-dartcenter': setPresetField('dork-site','dartcenter.org'); break;
                 case 'wb-whistleblower-aid': setPresetField('dork-site','whistlebloweraid.org'); break;
                 case 'wb-gap': setPresetField('dork-site','whistleblower.org'); break;
