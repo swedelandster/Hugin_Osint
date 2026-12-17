@@ -491,7 +491,7 @@
  </details>
 
  <details class="card">
- <summary><span data-key="presets-cat">Presets Efter Kategori</span><span class="od-pc-ticker" id="od-pc-ticker" aria-hidden="true"><span class="od-pc-ticker-track" id="od-pc-ticker-track"></span></span><span class="od-sum-count od-pc-split" id="od-preset-count"><span class="od-pc-cats">46</span><span class="od-pc-sep">/</span><span class="od-pc-presets">1238</span></span></summary>
+ <summary><span data-key="presets-cat">Presets Efter Kategori</span><span class="od-pc-ticker" id="od-pc-ticker" aria-hidden="true"><span class="od-pc-ticker-track" id="od-pc-ticker-track"></span></span><span class="od-sum-count od-pc-split" id="od-preset-count"><span class="od-pc-cats">46</span><span class="od-pc-sep">/</span><span class="od-pc-presets">1280</span></span></summary>
  <div class="form-group" style="margin-top: 15px;">
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
  <label class="radio-inline-group" style="margin:0; cursor: pointer;">
@@ -724,6 +724,20 @@
  <option value="n8n" data-key="opt-n8n">n8n</option>
  <option value="login-ipmi-supermicro" data-key="opt-login-ipmi-supermicro">Supermicro IPMI</option>
  <option value="login-ssh-banner" data-key="opt-login-ssh-banner">SSH-bannere</option>
+ <option value="login-consul" data-key="opt-login-consul">HashiCorp Consul</option>
+ <option value="login-nomad" data-key="opt-login-nomad">HashiCorp Nomad</option>
+ <option value="login-metabase" data-key="opt-login-metabase">Metabase</option>
+ <option value="login-superset" data-key="opt-login-superset">Apache Superset</option>
+ <option value="login-airflow" data-key="opt-login-airflow">Apache Airflow</option>
+ <option value="login-jupyter" data-key="opt-login-jupyter">Jupyter Notebook</option>
+ <option value="login-openwebui" data-key="opt-login-openwebui">Open WebUI</option>
+ <option value="login-ollama" data-key="opt-login-ollama">Ollama API</option>
+ <option value="login-gitea" data-key="opt-login-gitea">Gitea</option>
+ <option value="login-harbor" data-key="opt-login-harbor">Harbor registry</option>
+ <option value="login-jaeger" data-key="opt-login-jaeger">Jaeger UI</option>
+ <option value="login-kafka-ui" data-key="opt-login-kafka-ui">Kafka UI</option>
+ <option value="login-pgadmin" data-key="opt-login-pgadmin">pgAdmin</option>
+ <option value="login-mongo-express" data-key="opt-login-mongo-express">Mongo Express</option>
 </optgroup>
 
  <optgroup label="Eksponerede Filer & Backups" data-group-key="grp-files">
@@ -1302,6 +1316,7 @@
  <option value="per-spokeo" data-key="opt-per-spokeo">Spokeo</option>
  <option value="per-fastpeoplesearch" data-key="opt-per-fastpeoplesearch">FastPeopleSearch</option>
  <option value="per-radaris" data-key="opt-per-radaris">Radaris</option>
+ <option value="per-professional-license" data-key="opt-per-professional-license">Professional license lookup</option>
 </optgroup>
  <optgroup label="Telefon & numre" data-group-key="grp-phone">
  <option value="ph-xlsx" data-key="opt-ph-xlsx">Telefonlister (Excel)</option>
@@ -1360,6 +1375,8 @@
  <option value="ds-wayback-cdx" data-key="opt-ds-wayback-cdx">Wayback CDX-søgning</option>
  <option value="ds-wikidata-sparql" data-key="opt-ds-wikidata-sparql">Wikidata SPARQL</option>
  <option value="ds-dbpedia" data-key="opt-ds-dbpedia">DBpedia</option>
+ <option value="ds-eurostat" data-key="opt-ds-eurostat">Eurostat</option>
+ <option value="ds-un-comtrade" data-key="opt-ds-un-comtrade">UN Comtrade</option>
 </optgroup>
  <optgroup label="Miljø & infrastruktur" data-group-key="grp-infra">
  <option value="inf-eia" data-key="opt-inf-eia">Miljøvurderinger (VVM)</option>
@@ -1484,7 +1501,10 @@
  <option value="he-faers" data-key="opt-he-faers">FDA adverse event reports</option>
  <option value="he-gho" data-key="opt-he-gho">WHO Global Health Observatory</option>
  <option value="he-nice" data-key="opt-he-nice">NICE guidance (UK)</option>
- <option value="he-tga" data-key="opt-he-tga">TGA (Australia)</option></optgroup>
+ <option value="he-tga" data-key="opt-he-tga">TGA (Australia)</option>
+ <option value="he-open-payments" data-key="opt-he-open-payments">CMS Open Payments</option>
+ <option value="he-fda-warning-letters" data-key="opt-he-fda-warning-letters">FDA warning letters</option>
+</optgroup>
  <optgroup label="Arkiver & Usenet" data-group-key="grp-archives">
  <option value="ar-listserv" data-key="opt-ar-listserv">LISTSERV-arkiver</option>
  <option value="ar-usenet" data-key="opt-ar-usenet">Usenet-arkiver</option>
@@ -1524,7 +1544,10 @@
  <option value="ar-openlibrary" data-key="opt-ar-openlibrary">Open Library</option>
  <option value="ar-gutenberg" data-key="opt-ar-gutenberg">Project Gutenberg</option>
  <option value="ar-tvnews" data-key="opt-ar-tvnews">Internet Archive TV News</option>
- <option value="ar-scholar" data-key="opt-ar-scholar">Internet Archive Scholar</option></optgroup>
+ <option value="ar-scholar" data-key="opt-ar-scholar">Internet Archive Scholar</option>
+ <option value="ar-cia-readingroom" data-key="opt-ar-cia-readingroom">CIA FOIA reading room</option>
+ <option value="ar-fbi-vault" data-key="opt-ar-fbi-vault">FBI Vault</option>
+</optgroup>
                             
  <optgroup label="Sårbarheder & CVE/PoC" data-group-key="grp-vuln">
  <option value="vuln-sqli" data-key="opt-vuln-sqli">SQL-injektion (id= / UNION)</option>
@@ -1548,6 +1571,14 @@
  <option value="vuln-nvd-search" data-key="opt-vuln-nvd-search">NVD-søgning (NIST)</option>
  <option value="vuln-cisa-kev" data-key="opt-vuln-cisa-kev">CISA KEV-katalog</option>
  <option value="vuln-gh-advisory" data-key="opt-vuln-gh-advisory">GitHub Advisory Database</option>
+ <option value="vuln-docker-registry" data-key="opt-vuln-docker-registry">Docker registry catalog</option>
+ <option value="vuln-etcd-keys" data-key="opt-vuln-etcd-keys">etcd key browser</option>
+ <option value="vuln-prometheus-targets" data-key="opt-vuln-prometheus-targets">Prometheus targets</option>
+ <option value="vuln-alertmanager" data-key="opt-vuln-alertmanager">Alertmanager</option>
+ <option value="vuln-kubelet-pods" data-key="opt-vuln-kubelet-pods">Kubelet pods</option>
+ <option value="vuln-node-exporter" data-key="opt-vuln-node-exporter">Node exporter metrics</option>
+ <option value="vuln-grafana-snapshot" data-key="opt-vuln-grafana-snapshot">Grafana snapshots</option>
+ <option value="vuln-aws-metadata" data-key="opt-vuln-aws-metadata">AWS metadata endpoint</option>
 </optgroup>
  <optgroup label="Kodehosting & Gists" data-group-key="grp-code">
  <option value="code-github-raw" data-key="opt-code-github-raw">Rå GitHub-filer med hemmeligheder</option>
@@ -1688,7 +1719,15 @@
  <option value="legal-poland-krs" data-key="opt-legal-poland-krs">KRS (Poland)</option>
  <option value="legal-czech-justice" data-key="opt-legal-czech-justice">Justice.cz (Czechia)</option>
  <option value="legal-brazil-cnpj" data-key="opt-legal-brazil-cnpj">CNPJ (Brazil)</option>
- <option value="legal-canada-corporations" data-key="opt-legal-canada-corporations">Corporations Canada</option></optgroup>
+ <option value="legal-canada-corporations" data-key="opt-legal-canada-corporations">Corporations Canada</option>
+ <option value="legal-sec-litigation" data-key="opt-legal-sec-litigation">SEC litigation releases</option>
+ <option value="legal-eu-transparency" data-key="opt-legal-eu-transparency">EU Transparency Register</option>
+ <option value="legal-us-lda" data-key="opt-legal-us-lda">US lobbying disclosures (LDA)</option>
+ <option value="legal-uk-charity" data-key="opt-legal-uk-charity">UK Charity Commission</option>
+ <option value="legal-icc-cpi" data-key="opt-legal-icc-cpi">ICC proceedings</option>
+ <option value="legal-un-docs" data-key="opt-legal-un-docs">UN documents</option>
+ <option value="legal-fcpa" data-key="opt-legal-fcpa">FCPA enforcement</option>
+</optgroup>
  <optgroup label="Beskedplatforme" data-group-key="grp-chat">
  <option value="chat-telegram" data-key="opt-chat-telegram">Telegram (t.me)</option>
  <option value="chat-discord" data-key="opt-chat-discord">Discord-invites</option>
@@ -1759,6 +1798,10 @@
  <option value="sanc-worldbank-debarment" data-key="opt-sanc-worldbank-debarment">World Bank debarment list</option>
  <option value="sanc-adb-debarment" data-key="opt-sanc-adb-debarment">ADB debarment list</option>
  <option value="sanc-afdb-debarment" data-key="opt-sanc-afdb-debarment">AfDB debarment list</option>
+ <option value="sanc-fincen-files" data-key="opt-sanc-fincen-files">FinCEN Files</option>
+ <option value="sanc-pandora-papers" data-key="opt-sanc-pandora-papers">Pandora Papers</option>
+ <option value="sanc-us-entity-list" data-key="opt-sanc-us-entity-list">US Entity List (BIS)</option>
+ <option value="sanc-fatf-typologies" data-key="opt-sanc-fatf-typologies">FATF typologies</option>
 </optgroup>
 
  <optgroup label="Udbud &amp; offentlige indkøb" data-group-key="grp-tender">
@@ -1784,7 +1827,10 @@
  <option value="tender-prozorro" data-key="opt-tender-prozorro">ProZorro (Ukraine)</option>
  <option value="tender-opencontracting" data-key="opt-tender-opencontracting">Open Contracting Partnership</option>
  <option value="tender-eu-funding" data-key="opt-tender-eu-funding">EU Funding &amp; Tenders</option>
- <option value="tender-uk-find" data-key="opt-tender-uk-find">UK Find a Tender</option></optgroup>
+ <option value="tender-uk-find" data-key="opt-tender-uk-find">UK Find a Tender</option>
+ <option value="tender-ted-awards" data-key="opt-tender-ted-awards">TED contract awards</option>
+ <option value="tender-nato" data-key="opt-tender-nato">NATO procurement</option>
+</optgroup>
 
  <optgroup label="Dokumentmetadata &amp; billedspor" data-group-key="grp-meta">
  <option value="meta-pdf" data-key="opt-meta-pdf">PDF-metadata</option>

@@ -15,7 +15,7 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.696)
 - Engine URLs are built locally; results open in new tabs
 - Plugin engines: add your own search engine to the engine wall from the Plugins tool group using a URL template ({query} URL-encoded, {domain} extracted domain, {query_raw}); custom engines appear in a Plugins category with the same selection, sandbox and launch flow as built-in engines
 
-3. Presets (1238 / 46 categories)
+3. Presets (1280 / 46 categories)
 - 46 categories covering cloud, APIs, secrets, databases, CMS, e-commerce, CI/CD, login panels,
   exposed files & backups, office documents, recon & threat intelligence, IoT & cameras,
   social media, email & identity, geodata, finance, education, media, military, transport,
@@ -331,3 +331,8 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.696)
 27. Smooth Preloader Progress (v9.696)
 - The preloader ring, bar and percentage interpolate smoothly between real milestones instead of jumping (0 -> 40 -> 60 ...), and creep slowly while a check is waiting for an answer
 - The ring color follows the displayed percentage continuously: red at 0%, amber at 50% and green at 100%
+
+28. Preset Library Expansion (v9.696)
+- 42 new serious presets in existing categories, bringing the library to 1280 presets in 46 categories
+- Investigation and open-source: SEC litigation releases, EU Transparency Register, US LDA lobbying disclosures, UK Charity Commission, ICC proceedings, UN documents, FCPA enforcement, FinCEN Files, Pandora Papers, BIS Entity List, FATF typologies, TED contract awards, NATO procurement, CIA FOIA reading room, FBI Vault, Eurostat, UN Comtrade, professional license lookup, CMS Open Payments and FDA warning letters
+- Security and exposure: Consul, Nomad, Metabase, Superset, Airflow, Jupyter, Open WebUI, Ollama, Gitea, Harbor, Jaeger, Kafka UI, pgAdmin and Mongo Express panels; Docker registry catalog, etcd key browser, Prometheus targets, Alertmanager, Kubelet pods, Node exporter metrics, Grafana snapshots and the AWS metadata endpoint
