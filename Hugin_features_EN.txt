@@ -324,6 +324,6 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.696)
 - Expand graph with related entities: derives structural relations (for example email domain) and extracts emails, domains, IPs, URLs and @handles from the selected node notes, links and related active-case findings, adds nodes and edges and records the expansion in the evidence library
 
 26. Light Theme Readability and About Modal (v9.696)
-- The About modal is centered horizontally and vertically on the page; when content is taller than the viewport it remains scrollable
+- The About modal is centered horizontally and vertically on the page; opening a section expands it downward without moving the modal, and when content is taller than the viewport it remains scrollable
 - System diagnostics stays collapsed by default in About; it opens only on click and then runs
 - Light-theme text on pastel colors is darkened for readable contrast, including category preset groups/counts, recent preset chips, ticker entries and status pills
