@@ -336,3 +336,8 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.696)
 - 42 new serious presets in existing categories, bringing the library to 1280 presets in 46 categories
 - Investigation and open-source: SEC litigation releases, EU Transparency Register, US LDA lobbying disclosures, UK Charity Commission, ICC proceedings, UN documents, FCPA enforcement, FinCEN Files, Pandora Papers, BIS Entity List, FATF typologies, TED contract awards, NATO procurement, CIA FOIA reading room, FBI Vault, Eurostat, UN Comtrade, professional license lookup, CMS Open Payments and FDA warning letters
 - Security and exposure: Consul, Nomad, Metabase, Superset, Airflow, Jupyter, Open WebUI, Ollama, Gitea, Harbor, Jaeger, Kafka UI, pgAdmin and Mongo Express panels; Docker registry catalog, etcd key browser, Prometheus targets, Alertmanager, Kubelet pods, Node exporter metrics, Grafana snapshots and the AWS metadata endpoint
+
+29. Independent Card Columns (v9.696)
+- Card rows in the tabs are independent masonry columns: opening or closing one card never moves its neighbours
+- Geo Location uses one continuous two-column flow for the whole tab, so closed cards stack without gaps
+- The collection tabs, dashboard and tools rows follow the same policy; mobile keeps the normal stacked grid

@@ -3549,7 +3549,7 @@ curl http://127.0.0.1:8667/status</pre>
  <pre id="gt-details" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;font-size:12px;"></pre>
  </div>
  </details>
- <div class="card">
+ <div class="card" id="geo-card-map">
  <h3><span data-key="geo-sec-map"> Fælles Kort</span><span class="od-sum-count" id="gt-map-layer-count">2</span></h3>
  <p style="font-size:11px;color:var(--text-muted);margin-bottom:8px;" data-key="gt-net-note">Bemærk: Kortet og geolokation kræver internetadgang (ipwho.is / freeipapi.com / ip-api.com / ipapi.co, dns.google, Esri/OpenStreetMap-fliser). Åbn HTML-filen lokalt i din browser – i preview/sandbox uden netværk vises et forenklet koordinatgitter med IP-markører. Prøver automatisk næste tjeneste hvis én er blokeret.</p>
  <div id="gt-map" data-key="gt-map-empty" style="height:320px;border-radius:8px;background:var(--input-bg,#eef2f7);display:flex;align-items:center;justify-content:center;color:var(--text-muted,#64748b);">Kortet udfyldes automatisk, når du slår lokationer op.</div>
@@ -3568,7 +3568,7 @@ curl http://127.0.0.1:8667/status</pre>
  </div>
 
  <div class="grid-2">
- <div class="card">
+ <div class="card" id="geo-card-batch">
  <h3 data-key="geo-sec-batch">Batch-geolokation (én IP/domæne pr. linje)</h3>
  <textarea id="gt-batch" rows="5" data-placeholder-key="gt-batch-ph" placeholder="8.8.8.8&#10;1.1.1.1&#10;example.com"></textarea>
  <div class="btn-group">
@@ -3579,7 +3579,7 @@ curl http://127.0.0.1:8667/status</pre>
  </div>
  <pre id="gt-batch-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
  </div>
- <div class="card">
+ <div class="card" id="geo-card-revdns">
  <h3 data-key="geo-sec-revdns">Reverse DNS (PTR)</h3>
  <div class="form-group">
  <label data-key="gt-revdns-label">IP-adresse</label>
@@ -3591,7 +3591,7 @@ curl http://127.0.0.1:8667/status</pre>
  </div>
 
  <div class="grid-2">
- <div class="card">
+ <div class="card" id="geo-card-cidr">
  <h3 data-key="geo-sec-cidr">CIDR-beregner</h3>
  <div class="form-group">
  <label data-key="gt-cidr-label">Netværk (CIDR)</label>
@@ -3600,7 +3600,7 @@ curl http://127.0.0.1:8667/status</pre>
  <button class="btn btn-primary btn-sm" onclick="gtCidr()" data-key="gt-cidr-btn">Beregn</button>
  <pre id="gt-cidr-out" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;font-size:12px;"></pre>
  </div>
- <div class="card">
+ <div class="card" id="geo-card-distance">
  <h3 data-key="geo-sec-dist">Afstand mellem koordinater</h3>
  <div class="grid-2">
  <div class="form-group">
@@ -3718,7 +3718,7 @@ curl http://127.0.0.1:8667/status</pre>
 
  <!-- v9.628: Bellingcat «Geolokalisering & tid» hører hjemme i Geo Lokation -->
  
- <details class="card" data-od-tool-group="geo" style="text-align:left !important;">
+ <details class="card" id="geo-card-bc" data-od-tool-group="geo" style="text-align:left !important;">
  <summary><span data-soc-key="bc-geo-title">Geolokalisering &amp; tid</span></summary>
  <div style="margin-top:10px;">
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-soc-key="bc-common">Opens a free service in a new tab without an API key. The lookup is saved automatically to the active case.</p>
