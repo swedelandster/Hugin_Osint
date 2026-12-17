@@ -117,7 +117,7 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.697)
 16. Quality, Performance & PWA
 - Single portable HTML file: Chart.js, Cytoscape, fcose and Leaflet bundled, no CDN
 - CSS minified at build time; Chart.js/Cytoscape load only when their tabs open
-- Visual regression baselines for six tabs, axe WCAG A/AA audit, performance budgets
+- Visual regression baselines for 14 views (desktop + mobile), axe WCAG 2.0/2.1/2.2 A/AA across all 12 tabs in light/dark/mobile plus the About modal and command palette, preset-domain and inline-SVG health checks, plugin API regression tests and performance budgets
 - Mobile layout below 900 px, keyboard tabs, skip link, reduced-motion support
 - Installable PWA with offline caching when served over http(s); light theme by default with an explicit dark theme preserved
 

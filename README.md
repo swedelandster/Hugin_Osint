@@ -23,7 +23,7 @@ local-first OSINT workbench in a single HTML file. `Hugin.html` runs offline in 
 - **Deep OSINT Lab** — EXIF GPS on a local map with `geo:` handoff, reverse IP and analytics/tag IDs, a full DNS-over-HTTPS overview (DMARC, MTA-STS, TLS-RPT, BIMI, DKIM, DNSSEC), a local tech fingerprint, offline phone parsing, per-engine dork translation (Bing/Yandex/Baidu/DDG), snapshot capture with line diffs and page-change alerts, and local TF-IDF/n-gram case similarity (explicitly not neural embeddings).
 - **Mobile, accessibility & PWA** — single-column layout below 900 px with a horizontally scrollable tab bar, skip link, keyboard tabs and focus traps, reduced-motion support, and an installable PWA with offline caching when served over http(s).
 - **Performance** — CSS is minified at build time, Leaflet is bundled locally, and Chart.js/Cytoscape are only executed when their tabs are opened.
-- **Quality** — CI runs visual regression baselines across 14 views, an axe WCAG A/AA audit and performance budgets (size, DOMContentLoaded, load, JS heap).
+- **Quality** — CI runs visual regression baselines across 14 views, a full axe WCAG 2.0/2.1/2.2 A/AA audit on every tab in light, dark and mobile mode plus the About modal and command palette, preset-domain and inline-SVG health checks, plugin API regression tests and performance budgets (size, DOMContentLoaded, load, JS heap).
 - **Desktop** — an Electron wrapper in `desktop/` opens the same app, associates `.hugin` backups, restores them directly, supports optional auto-update and automatically extracts, starts and stops the embedded local helper server (Python 3 detected; `HUGIN_NO_HELPER=1` disables it; an already running helper is reused).
 - **Desktop mode** — optional Windows 7-style shell with a floating, customisable dock, a Start menu (Ctrl+Esc or the Windows key) with app/function search and running-window buttons, Aero-glass windows for every tab and block, Aero Snap (half-screen/maximize), a window switcher (Alt+`), a notification centre with unread badge, desktop widgets (time, cases, open windows), glass-styled icons, shortcuts, categories/folders, a Recycle Bin, an Explorer window and virtual desktops. The dock has no tray, clock or Start orb – just your apps, window buttons and Show desktop. Every module inside a window is re-skinned as a native Win7 application (light Aero surfaces, Segoe UI, classic controls and scrollbars), native alert/confirm/prompt calls become Win7 dialogs, and the normal tab UI is one click away. Hugin OS adds window-management polish (Alt+F4, Win-key shortcuts, title-bar system menu), window session restore, a lock screen and desktop multi-select, arrange, rename and properties. The desktop background is the embedded Hugin OSINT key art (raven and globe), so no external assets are needed; right-click the desktop to personalise how it adapts (fit by default, fill, stretch, center, tile or hidden), its transparency, your own wallpaper image, the accent colour, comfort modes and themes.
 - **Monitoring** — save dork searches with an engine and interval; each check compares a SHA-256 hash and flags “Changed!” (browser notification optional).
@@ -69,13 +69,15 @@ Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html`
 
 ```bash
 npm install          # only needed for the browser tests
-npm test             # build check + static + e2e + agent + v9.628 feature tests
+npm test             # build check + static + e2e + data health + plugin API + full a11y audit + feature tests
 npm run test:static  # fast, no dependencies or browser
 ```
 
 `tests/static.js` needs only Node: CSS that leaked into markup, brace balance, JS syntax, preset option/handler parity, badge counts, preset i18n keys, version/changelog agreement, offline assets, diagnostics placement, loader colour contract, standard import/export surface.
 
 `tests/e2e.js` starts its own server and drives Chromium: boot without runtime errors, no CSS rendered as text, loader colour ramp (red → amber → green), diagnostics result, evidence hashing + custody chain + snapshots, STIX/MISP/GraphML/CSV round-trip, PDF report, and the mobile loader fitting the viewport. It skips (exit 0) when Playwright or Chromium is missing.
+
+`tests/datahealth.js` resolves every preset host through DNS-over-HTTPS (NXDOMAIN fails) and checks all inline SVG path data in a browser. `tests/plugins.js` covers the snippet library, per-plugin storage, events, timers and cleanup. `tests/a11y-audit.js` runs axe WCAG 2.0/2.1/2.2 A/AA on all 12 tabs in light, dark and mobile mode plus the About modal and command palette, including focus-trap and focus-return checks.
 
 `tests/agent.js` covers tool approval + the Anthropic adapter. `tests/v9510.js` covers SSE streaming, chat persistence, token budget, 429 retry, lock defaults and engine-health badges. `tests/liveosint.js` covers the Geo live layers and the OSIRIS launcher (providers stubbed).
 
