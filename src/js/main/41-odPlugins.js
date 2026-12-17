@@ -319,7 +319,7 @@
   }
 
   function renderCode() {
-    var box = $('od-plugin-code');
+    var box = $('od-plugin-code-list');
     if (!box) return;
     box.innerHTML = '';
     var codes = plugins.filter(function (p) { return p.type === 'code'; });

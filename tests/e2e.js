@@ -143,6 +143,11 @@ const pass = (m) => console.log('ok    ' + m);
           const logo = document.getElementById('od-logo-img');
           if (!badge || !logo) return false;
           const b = badge.getBoundingClientRect(), l = logo.getBoundingClientRect();
+          /* the top-left logo is hidden in v9.695, so the badge lives directly in the top bar */
+          if (!l.width || !l.height) {
+            const tb = (document.querySelector('.topbar') || document.body).getBoundingClientRect();
+            return b.width > 0 && b.height > 0 && b.left >= tb.left - 0.5 && b.right <= tb.right + 0.5 && b.top >= tb.top - 0.5 && b.bottom <= tb.bottom + 0.5;
+          }
           return b.left >= l.left - 0.5 && b.right <= l.right + 0.5 && b.top >= l.top - 0.5 && b.bottom <= l.bottom + 0.5;
         })(),
         badgeClick: badge ? String(badge.getAttribute('onclick') || '') : ''
