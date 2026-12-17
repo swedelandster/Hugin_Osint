@@ -1,71 +1,24 @@
 #!/usr/bin/env node
 /* Hugin source extractor: splits Hugin.html losslessly into src/.
    Run after editing Hugin.html directly (npm run sync) to refresh src/.
-   The reverse operation is build.js (npm run build). */
+   The reverse operation is build.js (npm run build).
+
+   Block names and multi-file boundaries come from src/manifest.json and the
+   HUGIN-FILE markers build.js emits. Everything is staged first and only
+   swapped into src/ once the whole extraction has succeeded. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
-const html = fs.readFileSync(path.join(ROOT, 'Hugin.html'), 'utf8');
+const HTML_FILE = path.join(ROOT, 'Hugin.html');
+const STAGE = path.join(SRC, '.extract-tmp');
+const FILE_MARKER = /\/\*!HUGIN-FILE:([^*]+)\*\//g;
 
-const STYLE_NAMES = {
-  0: 'vendor/leaflet.css',
-  1: 'styles/00-main.css',
-  2: 'vendor/fonts.css',
-  3: 'styles/02-hugin-skin.css',
-  4: 'styles/03-od-wb-chart.css',
-  5: 'styles/04-od-tools-compact.css',
-  6: 'styles/05-od-skin-cyber.css',
-  7: 'styles/06-od-eng-compact.css',
-  8: 'styles/07-od-img-fix.css',
-  9: 'styles/08-hugin-update-ui.css',
-  10: 'styles/09-hugin-boot-visual.css',
-  11: 'styles/10-hugin-boot-gradient-fix.css',
-  12: 'styles/11-hugin-enc-ui.css',
-  13: 'styles/12-deep-osint.css'
-};
-const SCRIPT_NAMES = {
-  0: 'js/00-errorlog.js',
-  1: 'vendor/chart.umd.js',
-  2: 'vendor/cytoscape.min.js',
-  3: 'vendor/layout-base.js',
-  4: 'vendor/cose-base.js',
-  5: 'vendor/fcose.js',
-  6: 'vendor/leaflet.js',
-  7: 'js/main',
-  8: 'js/07-ext-v9231.js',
-  9: 'js/08-tips-i18n.js',
-  10: 'js/09-tip-i18n-data.js',
-  11: 'js/10-warn-popup.js',
-  12: 'js/11-od-tips.js',
-  13: 'js/12-od-net.js',
-  14: 'js/13-om-stats.js',
-  15: 'js/14-om-modal.js',
-  16: 'js/15-dashboard-compare.js',
-  17: 'js/16-hugin-ui.js',
-  18: 'js/17-entity-map.js',
-  19: 'js/18-case-management.js',
-  20: 'js/19-tooltip-clamp.js',
-  21: 'js/20-enc-ui.js',
-  22: 'js/21-sysdiag.js',
-  23: 'js/22-dataset-search.js',
-  24: 'js/main/33-engineHealth.js',
-  25: 'js/main/37-presetHealthData.js',
-  26: 'js/23-deep-osint.js'
-};
-
-function vendorName(body, idx) {
-  const m = body.match(/root\["([^"]+)"\]\s*=\s*factory/) || body.match(/root\.(\w+)\s*=\s*factory/);
-  const names = { layoutBase: 'vendor/layout-base.js', coseBase: 'vendor/cose-base.js', cytoscapeFcose: 'vendor/fcose.js' };
-  if (m && names[m[1]]) return names[m[1]];
-  return 'vendor/webpack-' + idx + '.js';
-}
-
-function findBlocks() {
+function findBlocks(html) {
   /* Sequential scan: a <style> or <script> literal inside another block's
-     body (e.g. the PDF report's HTML template string) is NOT a real block. */
+     body is NOT a real block. */
   const out = [];
   const counts = { style: 0, script: 0 };
   let pos = 0;
@@ -78,86 +31,143 @@ function findBlocks() {
     const gt = html.indexOf('>', a);
     const b = html.indexOf('</' + tag + '>', gt);
     if (b < 0) throw new Error('unclosed ' + tag + ' at ' + a);
-    out.push({ tag, idx: counts[tag], start: a, bodyStart: gt + 1, bodyEnd: b, end: b + tag.length + 3, open: html.slice(a, gt + 1), body: html.slice(gt + 1, b) });
+    out.push({ tag, idx: counts[tag], start: a, open: html.slice(a, gt + 1), close: '</' + tag + '>', body: html.slice(gt + 1, b), end: b + tag.length + 3 });
     counts[tag]++;
     pos = b + tag.length + 3;
   }
   return out;
 }
 
-function splitMain(body) {
-  const lines = body.split('\n');
-  const parts = [];
-  let cur = [], curName = 'boot';
-  const boundary = /^        (?:function ([A-Za-z_$][\w$]*)|window\.([A-Za-z_$][\w$]*)\s*=|const ([A-Za-z_$][\w$]*)|let ([A-Za-z_$][\w$]*)|\/\* (v[\d.]+))/;
-  const flush = () => {
-    if (!cur.length) return;
-    const n = String(parts.length).padStart(2, '0');
-    parts.push({ name: 'js/main/' + n + '-' + curName + '.js', text: cur.join('\n') });
-    cur = [];
-  };
-  for (let i = 0; i < lines.length; i++) {
-    const m = lines[i].match(boundary);
-    if (m && cur.join('\n').split('\n').length >= 400) {
-      flush();
-      curName = (m[1] || m[2] || m[3] || m[4] || m[5] || 'part').replace(/[^\w$-]/g, '').slice(0, 40);
+function parseShell(shell) {
+  /* Document-order list of the literal theme blocks and the build slot tokens. */
+  const items = [];
+  let pos = 0;
+  for (;;) {
+    const tok = shell.indexOf('<!--HUGIN-BUILD:', pos);
+    const aS = shell.indexOf('<style', pos);
+    const aJ = shell.indexOf('<script', pos);
+    const tagPos = aS < 0 ? aJ : (aJ < 0 ? aS : Math.min(aS, aJ));
+    let kind = null, next = -1;
+    if (tok >= 0) { kind = 'slot'; next = tok; }
+    if (tagPos >= 0 && (next < 0 || tagPos < next)) { kind = 'literal'; next = tagPos; }
+    if (next < 0) break;
+    if (kind === 'slot') {
+      const m = shell.slice(next).match(/^<!--HUGIN-BUILD:(\d+)-->/);
+      if (!m) throw new Error('bad build slot at ' + next);
+      items.push({ kind: 'slot', slot: Number(m[1]) });
+      pos = next + m[0].length;
+    } else {
+      const tag = shell.startsWith('<style', next) ? 'style' : 'script';
+      const gt = shell.indexOf('>', next);
+      const b = shell.indexOf('</' + tag + '>', gt);
+      if (gt < 0 || b < 0) throw new Error('unclosed literal ' + tag + ' in shell.html at ' + next);
+      const end = b + tag.length + 3;
+      items.push({ kind: 'literal', html: shell.slice(next, end) });
+      pos = end;
     }
-    cur.push(lines[i]);
   }
-  flush();
-  /* parts must concatenate back to the exact original: split('\n') dropped the separators */
-  for (let i = 0; i < parts.length - 1; i++) parts[i].text += '\n';
-  return parts;
+  return items;
+}
+
+function splitByMarkers(body, files, slot) {
+  const marks = [];
+  FILE_MARKER.lastIndex = 0;
+  let m;
+  while ((m = FILE_MARKER.exec(body))) marks.push({ rel: m[1], start: m.index, end: FILE_MARKER.lastIndex });
+  if (!marks.length) throw new Error('slot ' + slot + ' has ' + files.length + ' files but no HUGIN-FILE markers — run npm run build first');
+  if (marks[0].start !== 0) throw new Error('slot ' + slot + ' has content before the first file marker');
+  const names = marks.map((x) => x.rel);
+  if (names.join('|') !== files.join('|')) throw new Error('slot ' + slot + ' markers [' + names.join(', ') + '] do not match manifest files [' + files.join(', ') + ']');
+  const chunks = {};
+  for (let i = 0; i < marks.length; i++) {
+    const start = marks[i].end;
+    const end = i + 1 < marks.length ? marks[i + 1].start : body.length;
+    chunks[marks[i].rel] = body.slice(start, end);
+  }
+  return chunks;
 }
 
 function main() {
-  const blocks = findBlocks();
-  /* Ryd gamle kildefiler, så forældede dele fra tidligere splits ikke efterlades og forvirrer buildet. */
-  for (const dir of ['styles', 'js', 'vendor']) {
-    const d = path.join(SRC, dir);
-    if (fs.existsSync(d)) fs.rmSync(d, { recursive: true, force: true });
+  const html = fs.readFileSync(HTML_FILE, 'utf8');
+  const shellBefore = fs.readFileSync(path.join(SRC, 'shell.html'), 'utf8');
+  const oldManifest = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8'));
+  const oldFiles = new Set(oldManifest.flatMap((e) => e.files));
+  const manifest = oldManifest;
+  const bySlot = new Map(manifest.map((e) => [e.slot, e]));
+  const blocks = findBlocks(html);
+  const items = parseShell(shellBefore);
+  if (blocks.length !== items.length) {
+    throw new Error('Hugin.html has ' + blocks.length + ' blocks but shell.html describes ' + items.length + ' — run npm run build first');
   }
-  const manifest = [];
-  let shell = '';
-  let pos = 0;
-  let slot = 0;
-  const written = [];
-  const write = (rel, text) => {
-    const p = path.join(SRC, rel);
-    fs.mkdirSync(path.dirname(p), { recursive: true });
-    fs.writeFileSync(p, text);
-    written.push(rel);
-  };
-  for (const b of blocks) {
-    shell += html.slice(pos, b.start);
-    shell += '<!--HUGIN-BUILD:' + slot + '-->';
-    pos = b.end;
-    let files;
-    if (b.tag === 'style') {
-      const rel = STYLE_NAMES[b.idx];
-      if (!rel) throw new Error('no style name for block ' + b.idx);
-      write(rel, b.body);
-      files = [rel];
-    } else {
-      let rel = SCRIPT_NAMES[b.idx];
-      if (rel === null) rel = vendorName(b.body, b.idx);
-      if (!rel) throw new Error('no script name for block ' + b.idx);
-      if (rel === 'js/main') {
-        const parts = splitMain(b.body);
-        if (parts.map((p) => p.text).join('') !== b.body) throw new Error('main split is not lossless');
-        for (const p of parts) write(p.name, p.text);
-        files = parts.map((p) => p.name);
-      } else {
-        write(rel, b.body);
-        files = [rel];
-      }
+
+  const files = new Map();
+  const replacements = [];
+  let literals = 0;
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i], b = blocks[i];
+    if (it.kind === 'literal') {
+      if (html.slice(b.start, b.end) !== it.html) throw new Error('literal block ' + i + ' in Hugin.html differs from shell.html');
+      literals++;
+      continue;
     }
-    manifest.push({ slot, type: b.tag, open: b.open, close: '</' + b.tag + '>', files });
-    slot++;
+    const entry = bySlot.get(it.slot);
+    if (!entry) throw new Error('shell slot ' + it.slot + ' is missing from manifest.json');
+    if (b.tag !== entry.type || b.open !== entry.open || b.close !== entry.close) {
+      throw new Error('slot ' + it.slot + ' block does not match manifest open/close tags');
+    }
+    if (entry.files.length === 1) {
+      files.set(entry.files[0], b.body);
+    } else {
+      const chunks = splitByMarkers(b.body, entry.files, it.slot);
+      for (const f of entry.files) files.set(f, chunks[f]);
+    }
+    replacements.push({ start: b.start, end: b.end, token: '<!--HUGIN-BUILD:' + it.slot + '-->' });
   }
-  shell += html.slice(pos);
-  write('shell.html', shell);
-  fs.writeFileSync(path.join(SRC, 'manifest.json'), JSON.stringify(manifest, null, 1) + '\n');
-  console.log('extracted ' + blocks.length + ' blocks -> ' + written.length + ' source files + shell.html + manifest.json');
+
+  let shell = html;
+  replacements.sort((a, b) => b.start - a.start).forEach((r) => {
+    shell = shell.slice(0, r.start) + r.token + shell.slice(r.end);
+  });
+  if (shell !== shellBefore) throw new Error('reconstructed shell.html differs from src/shell.html — refusing to write');
+
+  fs.rmSync(STAGE, { recursive: true, force: true });
+  fs.mkdirSync(STAGE, { recursive: true });
+  const written = [];
+  try {
+    for (const [rel, text] of files) {
+      const p = path.join(STAGE, rel);
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(p, text);
+      written.push(rel);
+    }
+    fs.writeFileSync(path.join(STAGE, 'shell.html'), shell);
+    fs.writeFileSync(path.join(STAGE, 'manifest.json'), JSON.stringify(manifest, null, 1) + '\n');
+    /* Keep files that were never part of the manifest (e.g. binary assets). */
+    const walk = (dir, prefix) => {
+      if (!fs.existsSync(dir)) return;
+      for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+        const rel = prefix ? prefix + '/' + ent.name : ent.name;
+        if (ent.isDirectory()) walk(path.join(dir, ent.name), rel);
+        else if (!oldFiles.has(rel) && !files.has(rel)) {
+          const dst = path.join(STAGE, rel);
+          fs.mkdirSync(path.dirname(dst), { recursive: true });
+          fs.copyFileSync(path.join(dir, ent.name), dst);
+        }
+      }
+    };
+    for (const dir of ['styles', 'js', 'vendor']) walk(path.join(SRC, dir), dir);
+    for (const dir of ['styles', 'js', 'vendor']) {
+      const oldDir = path.join(SRC, dir), staged = path.join(STAGE, dir);
+      if (fs.existsSync(oldDir)) fs.rmSync(oldDir, { recursive: true, force: true });
+      if (fs.existsSync(staged)) fs.renameSync(staged, oldDir);
+      else fs.mkdirSync(oldDir, { recursive: true });
+    }
+    fs.renameSync(path.join(STAGE, 'shell.html'), path.join(SRC, 'shell.html'));
+    fs.renameSync(path.join(STAGE, 'manifest.json'), path.join(SRC, 'manifest.json'));
+  } finally {
+    fs.rmSync(STAGE, { recursive: true, force: true });
+  }
+  console.log('extracted ' + blocks.length + ' blocks (' + literals + ' literal kept in shell) -> ' + written.length + ' source files + shell.html + manifest.json');
 }
+
 main();

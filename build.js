@@ -30,7 +30,7 @@ function build() {
       }
       return txt;
     };
-    const body = entry.files.map(readEntry).join('');
+    const body = entry.files.map((f) => (entry.files.length > 1 ? '/*!HUGIN-FILE:' + f + '*/' : '') + readEntry(f)).join('');
     const replacement = entry.open + body + entry.close;
     html = html.replace(token, () => replacement);
   }
