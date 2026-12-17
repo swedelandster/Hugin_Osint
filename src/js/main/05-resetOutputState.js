@@ -1014,7 +1014,7 @@
                 case 'paste-privatebin': setPresetField('dork-intitle','PrivateBin'); break;
                 case 'paste-termbin': setPresetField('dork-site','termbin.com'); break;
                 case 'arch-archiveph': setPresetField('dork-site','archive.ph'); break;
-                case 'arch-memento': setPresetField('dork-site','timetravel.mementoweb.org'); break;
+                case 'arch-memento': setPresetField('dork-site','mementoweb.org'); break;
                 case 'meta-tineye': setPresetField('dork-site','tineye.com'); break;
                 case 'meta-fotoforensics': setPresetField('dork-site','fotoforensics.com'); break;
                 case 'meta-invid': setPresetField('dork-site','invid-project.eu'); break;
@@ -1181,7 +1181,7 @@
                 case 'ds-fr': setPresetField('dork-site','data.gouv.fr'); break;
                 case 'ds-de': setPresetField('dork-site','govdata.de'); break;
                 case 'tender-uk': setPresetField('dork-site','contractsfinder.service.gov.uk'); break;
-                case 'tender-canada': setPresetField('dork-site','buyandsell.gc.ca'); break;
+                case 'tender-canada': setPresetField('dork-site','canadabuys.canada.ca'); break;
                 case 'sanc-uk-ofsi': setPresetField('dork-site','gov.uk'); setPresetField('dork-intext','OFSI consolidated list'); break;
                 case 'sanc-swiss': setPresetField('dork-site','seco.admin.ch'); break;
                 case 'legal-sweden': setPresetField('dork-site','bolagsverket.se'); break;
@@ -1398,7 +1398,7 @@
                 case 'legal-ireland': setPresetField('dork-site','courts.ie'); break;
                 case 'legal-japan': setPresetField('dork-site','courts.go.jp'); break;
                 case 'legal-korea': setPresetField('dork-site','scourt.go.kr'); break;
-                case 'legal-malaysia': setPresetField('dork-site','judgment.malaysia.gov.my'); break;
+                case 'legal-malaysia': setPresetField('dork-site','ejudgment.kehakiman.gov.my'); break;
                 case 'legal-philippines': setPresetField('dork-site','judiciary.gov.ph'); break;
                 case 'legal-indonesia': setPresetField('dork-site','mahkamahagung.go.id'); break;
                 case 'legal-turkey': setPresetField('dork-site','resmigazete.gov.tr'); break;
@@ -1635,7 +1635,7 @@
                 case 'tender-adb': setPresetField('dork-site','adb.org'); setPresetField('dork-keywords','procurement'); break;
                 case 'tender-afdb': setPresetField('dork-site','afdb.org'); setPresetField('dork-keywords','procurement'); break;
                 case 'tender-prozorro': setPresetField('dork-site','prozorro.gov.ua'); break;
-                case 'tender-opencontracting': setPresetField('dork-site','opencontractingpartnership.org'); break;
+                case 'tender-opencontracting': setPresetField('dork-site','opencontracting.org'); break;
                 case 'tender-eu-funding': setPresetField('dork-site','ec.europa.eu/info/funding-tenders'); break;
                 case 'tender-uk-find': setPresetField('dork-site','find-tender.service.gov.uk'); break;
                 case 'legal-zefix': setPresetField('dork-site','zefix.ch'); break;
@@ -1659,7 +1659,7 @@
                 case 'ar-scholar': setPresetField('dork-site','scholar.archive.org'); break;
                 case 'legal-sec-litigation': setPresetField('dork-site','sec.gov'); setPresetField('dork-inurl','/litigation'); setPresetField('dork-keywords','"Litigation Release"'); break;
                 case 'legal-eu-transparency': setPresetField('dork-site','ec.europa.eu'); setPresetField('dork-inurl','transparencyregister'); setPresetField('dork-keywords','organisation'); break;
-                case 'legal-us-lda': setPresetField('dork-site','lda.senate.gov'); setPresetField('dork-keywords','lobbying'); break;
+                case 'legal-us-lda': setPresetField('dork-site','lda.gov'); setPresetField('dork-keywords','lobbying'); break;
                 case 'legal-uk-charity': setPresetField('dork-site','register-of-charities.charitycommission.gov.uk'); break;
                 case 'legal-icc-cpi': setPresetField('dork-site','icc-cpi.int'); setPresetField('dork-intext','Situation in'); break;
                 case 'legal-un-docs': setPresetField('dork-site','undocs.org'); setPresetField('dork-intext','S/RES'); break;
