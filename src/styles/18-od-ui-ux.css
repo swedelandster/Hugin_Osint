@@ -1397,4 +1397,4 @@ body.light-theme #od-bootscreen .od-bs-hint{border-radius:12px !important;color:
 /* ---------- slightly rounder card corners (was 0 in cyber skin) ---------- */
 main.workspace .card,
 main.workspace details.card,
-main.workspace div.card { border-radius: 4px; }
+main.workspace div.card { border-radius: 6px; }
