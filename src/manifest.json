@@ -426,5 +426,23 @@
    "styles/17-od-collab.css",
    "styles/18-od-ui-ux.css"
   ]
+ },
+ {
+  "slot": 40,
+  "type": "script",
+  "open": "<script id=\"hugin-workflows\">",
+  "close": "</script>",
+  "files": [
+   "js/24-workflows.js"
+  ]
+ },
+ {
+  "slot": 41,
+  "type": "style",
+  "open": "<style id=\"hugin-workflows-css\">",
+  "close": "</style>",
+  "files": [
+   "styles/19-od-workflows.css"
+  ]
  }
 ]

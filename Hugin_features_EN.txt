@@ -1,4 +1,4 @@
-HUGIN:OSINT - Complete feature list (v9.695)
+HUGIN:OSINT - Complete feature list (v9.696)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -313,3 +313,12 @@ HUGIN:OSINT - Complete feature list (v9.695)
 - The local helper server starts automatically on login or through the Hugin launcher; the server button shows a tooltip when the helper server cannot be reached or when the holehe command is missing
 - Plugins gains a Custom code / snippet type with a target module dropdown, JavaScript and CSS editors, trigger on module open/load/manual, Run now, cleanup on disable/delete and imported snippets starting disabled
 - The per-tab tool filter is limited to tool-catalogue tabs (Quick Tools, Network, Images, Identity, Geo) instead of every tab
+
+25. Playbooks, Evidence Library and Graph Pivot (v9.696)
+- Playbooks: built-in one-click investigation playlists for Email, Domain, Username, IP and Organisation targets, stored in hugin_playbooks_v1 with target, case link and timestamps
+- Checklist per run with Open step, per-step toggle, Reset, Open next step, progress bar and completion state; each completed step is captured to the active case and the evidence library automatically
+- Evidence library: captured tool outputs and playbook steps stored locally in hugin_evidence_library_v1 with title, tool, engine, URL, capturedAt, SHA-256, size, text, kind and tags
+- Filter by title, tool, URL, hash or tag; copy text, re-verify the SHA-256 hash, attach to the active case while preserving the item hash in the finding evidence, delete, and export the library as JSON
+- Auto-capture wrapper around case capture plus an Evidence button in every tool output action bar; duplicate items with the same SHA-256, tool and URL are deduplicated
+- Graph pivot: side-panel Graph pivot card plus right-click context menu on graph nodes (SVG and Cytoscape) with type-aware external lookups, generated dorks, Copy, and Send to dork generator
+- Expand graph with related entities: derives structural relations (for example email domain) and extracts emails, domains, IPs, URLs and @handles from the selected node notes, links and related active-case findings, adds nodes and edges and records the expansion in the evidence library

@@ -841,6 +841,26 @@ const I18N_EXT = {"findingType":{"da":"Type","en":"Type","de":"Typ","es":"Tipo",
    save();render();
  };
 
+ window.huginCaseAttachEvidence=async function(item){
+   if(!item||!item.sha256)return false;
+   var id=linkLoad().caseId;if(!id){try{id=localStorage.getItem('od-case-active');}catch(e){}}
+   var c=state.cases.find(function(x){return x.id===id;})||current()||state.cases.find(function(x){return x.status==='open';})||state.cases[0];
+   var nowIso=stamp();
+   if(!c){
+     c={id:'case_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),title:tr('capCaseTitle')||'Evidence case',status:'open',priority:'normal',summary:'',owner:'',createdAt:nowIso,updatedAt:nowIso,notes:[],links:[],findings:[],custody:[],snapshots:[],timeAttestations:[]};
+     state.cases.unshift(c);
+     try{await custodyAdd(c,'case.create.auto',c.title);}catch(e){}
+   }
+   state.selected=c.id;syncActive(c.id);
+   c.findings=c.findings||[];
+   if(c.findings.some(function(f){return (f.evidence||[]).some(function(e){return e.sha256===item.sha256;});})){notify('Evidence already attached to case','warn');return false;}
+   var text=String(item.text==null?'':item.text);
+   var f={id:'entry_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,5),title:('Evidence: '+(item.title||item.tool||'tool')).slice(0,180),description:text.slice(0,3000),value:'',url:String(item.url||'').slice(0,900),source:String(item.tool||'evidence-library').slice(0,60),type:'other',confidence:'medium',status:'unverified',tags:['evidence'],relations:[],evidence:[{id:'ev_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,5),kind:'text',title:String(item.title||'Evidence').slice(0,120),sha256:item.sha256,size:Number(item.size||text.length),capturedAt:item.capturedAt||nowIso,value:text.slice(0,20000)}],createdAt:nowIso,addedAt:nowIso};
+   c.findings.unshift(f);if(c.findings.length>250)c.findings.length=250;c.updatedAt=nowIso;
+   try{await custodyAdd(c,'evidence.add',(f.title+' · '+item.sha256.slice(0,12)).slice(0,200));}catch(e){}
+   save();if($('case-tab')&&$('case-tab').classList.contains('active'))render();
+   return true;
+ };
  window.huginCaseSnapshot=async function(){
    const c=current();if(!c)return;
    try{

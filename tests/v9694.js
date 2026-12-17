@@ -117,7 +117,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
 
     // version
     const ver = await page.evaluate(() => (document.querySelector('meta[name="version"]') || {}).content);
-    step('version 9.694+', ver === '9.694' || ver === '9.695', ver);
+    step('version 9.694+', ver === '9.694' || ver === '9.695' || ver === '9.696', ver);
   } catch (e) {
     step('exception', false, (e && e.stack) || String(e));
   }
@@ -125,7 +125,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
 
   const txt = fs.readFileSync(path.join(__dirname, '..', 'Hugin_features_EN.txt'), 'utf8');
   const html = fs.readFileSync(FILE, 'utf8');
-  step('changelog has 9.694+', /"v":"9\.694"/.test(html) || /"v":"9\.695"/.test(html), '');
+  step('changelog has 9.694+', /"v":"9\.694"/.test(html) || /"v":"9\.695"/.test(html) || /"v":"9\.696"/.test(html), '');
   step('features txt has 23. UI/UX Audit Follow-up', /23\. UI\/UX Audit Follow-up \(v9\.694\)/.test(txt), '');
 
   const failed = Object.entries(steps).filter(([, v]) => !v.ok);
