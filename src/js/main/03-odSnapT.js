@@ -280,6 +280,7 @@
                 if (faneId === 'case-tab') { setTimeout(function () { if (window.huginCaseRender) window.huginCaseRender(); }, 60); }
                 if (faneId === 'dashboard-tab') { if (window.odLoadVendor) window.odLoadVendor('chart'); setTimeout(function () { if (window.odCaseDiag) window.odCaseDiag(); }, 200); } /* v9.159: Personlig opsætning bor nu her - diagnostik koeres ved aabning */ /* v9.139: diagnostik naar sagen aabnes */
                 odCardStateSync(maalFane); /* v9.609: consistent, remembered card open state */
+                try { if (window.odPluginEmit) window.odPluginEmit('tab-change', { tab: faneId, element: element || null }); } catch (e) {}
             } catch (e) {
                 if (typeof odToast === 'function') odToast(odCaseI18N('case-err-switch', 'Fanen kunne ikke skiftes: ') + e.message, 'warn');
             }

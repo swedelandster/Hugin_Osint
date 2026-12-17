@@ -2695,6 +2695,11 @@ curl http://127.0.0.1:8667/status</pre>
  </div>
  </div>
  <div class="od-plugin-section">
+ <h4>Snippet library</h4>
+ <p class="small-muted" style="margin:0 0 8px;">One-click examples for the extended snippet API (storage, events, timers and cleanups).</p>
+ <div id="od-plugin-examples"></div>
+ </div>
+ <div class="od-plugin-section">
  <h4>Import / export</h4>
  <div class="od-plugin-actions">
  <button type="button" class="btn btn-secondary btn-sm" onclick="odPluginExport()">Export plugins</button>
@@ -2744,6 +2749,15 @@ curl http://127.0.0.1:8667/status</pre>
     }
   ]
 }</pre>
+ </details>
+ <details class="od-plugin-help">
+ <summary>Snippet API</summary>
+ <pre>api.query(sel) · api.queryAll(sel)
+api.storage.get(key, fallback) · set(key, value) · remove(key) · keys()
+api.on('tab-change' | 'dork-update', fn) · api.off(...) · api.emit(name, detail)
+api.interval(fn, ms) · api.timeout(fn, ms)   // cleaned up automatically
+api.addStyle(css) · api.copy(text) · api.download(name, content, mime)
+api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  </details>
  </details>
  </section>

@@ -5,6 +5,17 @@
   var MAX_PLUGINS = 50;
   var MAX_JSON = 200 * 1024;
   var plugins = [];
+  /* v9.697: udvidelser til snippet-API'et - begivenheder, lagring og auto-cleanup */
+  var codeEvents = {};
+  function emitCodeEvent(name, detail) {
+    var key = String(name || '');
+    var hs = codeEvents[key];
+    if (!hs || !hs.length) return;
+    hs.slice().forEach(function (h) { try { h.fn(detail); } catch (e) { try { console.warn('[plugin event ' + key + ']', e); } catch (e2) {} } });
+  }
+  window.odPluginEmit = emitCodeEvent;
+  function pluginStoreKey(id, key) { return 'hugin_plugin_data_v1:' + id + ':' + String(key == null ? '' : key); }
+  function pluginStoreClear(id) { try { var pre = pluginStoreKey(id, ''); for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf(pre) === 0) localStorage.removeItem(k); } } catch (e) {} }
 
   function $(id) { return document.getElementById(id); }
   function isObj(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
@@ -391,6 +402,14 @@
     var rt = codeRuntime[id];
     if (!rt) return;
     try { rt.cleanups.forEach(function (fn) { try { fn(); } catch (e) {} }); } catch (e) {}
+    try { (rt.timers || []).forEach(function (t) { try { clearInterval(t); clearTimeout(t); } catch (e) {} }); } catch (e) {}
+    try { (rt.extraStyles || []).forEach(function (st) { try { if (st && st.parentNode) st.parentNode.removeChild(st); } catch (e) {} }); } catch (e) {}
+    try {
+      (rt.listeners || []).forEach(function (l) {
+        var arr = codeEvents[l.key] || [];
+        for (var i = arr.length - 1; i >= 0; i--) if (arr[i].fn === l.fn) arr.splice(i, 1);
+      });
+    } catch (e) {}
     try { if (rt.styleEl && rt.styleEl.parentNode) rt.styleEl.parentNode.removeChild(rt.styleEl); } catch (e) {}
     delete codeRuntime[id];
   }
@@ -417,7 +436,7 @@
     if (!p || p.type !== 'code' || p.enabled === false) return { ok: false, error: 'disabled' };
     if (!manual && p.trigger === 'manual') return { ok: false, error: 'manual' };
     cleanupCode(p.id);
-    var rt = { cleanups: [], styleEl: null };
+    var rt = { cleanups: [], styleEl: null, timers: [], extraStyles: [], listeners: [] };
     codeRuntime[p.id] = rt;
     var target = p.target === 'all' ? document.body : document.getElementById(p.target);
     if (p.target !== 'all' && !target) { setCodeError(p.id, 'Target module not found: ' + p.target); return { ok: false, error: 'module not found' }; }
@@ -438,7 +457,42 @@
         queryAll: function (sel) { return target ? Array.prototype.slice.call(target.querySelectorAll(sel)) : []; },
         onCleanup: function (fn) { if (typeof fn === 'function') rt.cleanups.push(fn); },
         toast: function (msg, level) { toast(String(msg), level || 'info'); },
-        log: function () { try { console.log.apply(console, ['[plugin ' + p.id + ']'].concat(Array.prototype.slice.call(arguments))); } catch (e) {} }
+        log: function () { try { console.log.apply(console, ['[plugin ' + p.id + ']'].concat(Array.prototype.slice.call(arguments))); } catch (e) {} },
+        storage: {
+          get: function (k, fb) { try { var v = localStorage.getItem(pluginStoreKey(p.id, k)); return v == null ? fb : JSON.parse(v); } catch (e) { return fb; } },
+          set: function (k, v) { try { localStorage.setItem(pluginStoreKey(p.id, k), JSON.stringify(v)); return true; } catch (e) { return false; } },
+          remove: function (k) { try { localStorage.removeItem(pluginStoreKey(p.id, k)); } catch (e) {} },
+          keys: function () { var out = []; try { var pre = pluginStoreKey(p.id, ''); for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(pre) === 0) out.push(k.slice(pre.length)); } } catch (e) {} return out; }
+        },
+        on: function (evt, fn) {
+          if (typeof fn !== 'function') return;
+          var key = String(evt || ''); if (!key) return;
+          (codeEvents[key] = codeEvents[key] || []).push({ id: p.id, fn: fn });
+          rt.listeners.push({ key: key, fn: fn });
+        },
+        off: function (evt, fn) {
+          var key = String(evt || ''); var arr = codeEvents[key] || [];
+          for (var i = arr.length - 1; i >= 0; i--) if (arr[i].id === p.id && (!fn || arr[i].fn === fn)) arr.splice(i, 1);
+        },
+        emit: function (evt, detail) { emitCodeEvent(evt, detail); },
+        interval: function (fn, ms) { var id = setInterval(fn, Math.max(50, Number(ms) || 1000)); rt.timers.push(id); return id; },
+        timeout: function (fn, ms) { var id = setTimeout(fn, Math.max(0, Number(ms) || 0)); rt.timers.push(id); return id; },
+        addStyle: function (css) { if (!css) return null; var st = document.createElement('style'); st.textContent = String(css); document.head.appendChild(st); rt.extraStyles.push(st); return st; },
+        copy: function (text) {
+          var v = String(text == null ? '' : text);
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function () { toast('Copied', 'success'); }, function () { toast('Copy failed', 'warn'); });
+            else toast('Clipboard unavailable', 'warn');
+          } catch (e) { toast('Copy failed', 'warn'); }
+        },
+        download: function (name, content, mime) {
+          try {
+            var blob = new Blob([String(content == null ? '' : content)], { type: mime || 'text/plain' });
+            var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = String(name || 'plugin-export.txt');
+            document.body.appendChild(a); a.click();
+            setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 600);
+          } catch (e) { toast('Download failed', 'warn'); }
+        }
       };
       try {
         var fn = new Function('api', p.code);
@@ -483,11 +537,54 @@
     });
   }
 
+  /* v9.697: snippet-bibliotek - klar-til-brug eksempler paa de nye API-udvidelser */
+  var EXAMPLES = [
+    { id: 'ex_sticky_headers', type: 'code', name: 'Sticky card headers', description: 'Keeps a card header visible while scrolling inside the card.', target: 'all', trigger: 'open', css: 'details.card > summary{position:sticky;top:0;z-index:5;background:var(--card,#fff);border-radius:10px 10px 0 0}' },
+    { id: 'ex_autofocus_dork', type: 'code', name: 'Auto-focus the dork field', description: 'Puts the cursor in the keyword field when the generator opens.', target: 'generator-tab', trigger: 'open', code: "var el=api.query('#dork-keywords'); if(el) el.focus();" },
+    { id: 'ex_remember_dork', type: 'code', name: 'Remember the last dork keywords', description: 'Restores the last keyword text and keeps it saved locally.', target: 'generator-tab', trigger: 'open', code: "var el=api.query('#dork-keywords');\nif(el){\n  el.value=api.storage.get('last','');\n  var h=function(){ api.storage.set('last',el.value); };\n  el.addEventListener('input',h);\n  api.onCleanup(function(){ el.removeEventListener('input',h); });\n}" },
+    { id: 'ex_tab_toast', type: 'code', name: 'Tab-switch toast', description: 'Shows a small toast with the module name when you switch tabs.', target: 'all', trigger: 'load', code: "api.on('tab-change',function(e){ api.toast('Tab: '+e.tab); });" },
+    { id: 'ex_compact_output', type: 'code', name: 'Compact result text', description: 'Slightly smaller monospace text in result boxes.', target: 'all', trigger: 'open', css: '#dork-output,#gt-details,#gt-batch-out,#od-tsdec-out{font-size:11.5px}' }
+  ];
+  function renderExamples() {
+    var box = $('od-plugin-examples');
+    if (!box) return;
+    box.innerHTML = '';
+    EXAMPLES.forEach(function (ex, i) {
+      var row = document.createElement('div');
+      row.className = 'od-plugin-example';
+      var info = document.createElement('div');
+      info.className = 'od-plugin-example-info';
+      var nm = document.createElement('strong'); nm.textContent = ex.name;
+      var ds = document.createElement('span'); ds.className = 'small-muted'; ds.textContent = ex.description;
+      info.appendChild(nm); info.appendChild(ds);
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'btn btn-secondary btn-sm'; btn.textContent = 'Add';
+      btn.addEventListener('click', function () { addExample(i); });
+      row.appendChild(info); row.appendChild(btn);
+      box.appendChild(row);
+    });
+  }
+  function addExample(i) {
+    var ex = EXAMPLES[i];
+    if (!ex) return;
+    if (findPlugin(ex.id)) { toast('Snippet already added', 'info'); return; }
+    var res = validatePlugin(ex);
+    if (!res.ok) { toast('Could not add snippet: ' + res.error, 'error'); return; }
+    plugins.push(res.plugin);
+    if (!commit('Added snippet "' + res.plugin.name + '"')) { plugins.pop(); return; }
+    if (res.plugin.type === 'code') {
+      if (res.plugin.trigger === 'load' || res.plugin.target === 'all') runCode(res.plugin, true);
+      else applyCodeForActiveTab();
+    }
+  }
+  window.odPluginAddExample = addExample;
+
   function renderAll() {
     renderInstalled();
     renderTools();
     renderCode();
     renderEnginePlugins();
+    renderExamples();
   }
 
   function runTool(id) {
@@ -736,6 +833,7 @@
     if (idx < 0) return false;
     var name = plugins[idx].name;
     if (plugins[idx].type === 'code') cleanupCode(id);
+    pluginStoreClear(id);
     plugins.splice(idx, 1);
     commit('Deleted plugin "' + name + '"');
     return true;
@@ -761,19 +859,13 @@
   window.addEventListener('hugin-plugins-sync', function () {
     cleanupAllCode();
     load();
-    renderInstalled();
-    renderTools();
-    renderCode();
-    renderEnginePlugins();
+    renderAll();
     applyCodeOnLoad();
   });
   function init() {
     load();
     typeChanged();
-    renderInstalled();
-    renderTools();
-    renderCode();
-    renderEnginePlugins();
+    renderAll();
     setTimeout(applyCodeOnLoad, 0);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });

@@ -388,6 +388,7 @@
                     resetOutputState(healthBox, resultBox);
                 }
             }
+            try { if (window.odPluginEmit) window.odPluginEmit('dork-update', { dork: resultBox ? String(resultBox.textContent || '').trim() : '' }); } catch (e) {}
         }
 
         /* Vis alle advarsler som tooltip på statuslinjen – teksten viser kun den første */

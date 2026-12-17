@@ -257,6 +257,8 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.696)
 - Custom tools support open (new tab) or fetch (show response) actions, GET/POST/PUT/PATCH/DELETE methods, URL templates ({input}, {input_raw}, {input_json}, {domain}), optional JSON request headers and body templates with placeholder substitution
 - Plugins are validated (http/https URLs, safe ids, header checks, max 50), stored locally under hugin_plugins_v1, and can be enabled/disabled, deleted, exported as hugin-plugins.json and imported from JSON text or file (single object, array or {plugins:[...]})
 - Export/import round-trips both engines and tools; custom engines are wired into buildEngineUrl, engine labels, sandbox previews and search flows
+- Code snippets get an extended API: per-plugin storage (get/set/remove/keys), an event bus (on/off/emit) with tab-change and dork-update events, auto-cleaned interval/timeout, addStyle, copy, download and onCleanup helpers
+- Snippet library with five one-click examples: sticky card headers, auto-focus, remembered dork keywords, tab-switch toast and compact result text
 
 20. Local Helper Server & Automation
 - Local helper server card in Tools (Local & advanced tools) shows live state, a capability matrix (holehe, maigret, sherlock, theHarvester, exiftool, YouTube lookup, AI upscale, port scan + banners, FTP, SFTP), and the shared helper URL used by the helper card, email section and active network scanner
