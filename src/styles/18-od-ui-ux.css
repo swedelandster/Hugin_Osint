@@ -1574,5 +1574,12 @@ body.light-theme .od-palette-foot{opacity:1;color:#51627f !important}
   .od-head-bottom-actions{top:58px!important;right:44px!important}
   .topbar .main-tabs li{padding-left:8px!important;padding-right:8px!important;font-size:10.5px!important}
 }
+
+/* v9.697: baggrundsglobussen driver ganske langsomt fra venstre mod hoejre. */
+@keyframes od-globe-drift{
+  0%{transform:translate(-50%,-50%) translateX(-32vw)}
+  100%{transform:translate(-50%,-50%) translateX(32vw)}
+}
+#od-bg-globe{animation:od-globe-drift 240s ease-in-out infinite alternate}
 #ai-img-url-label{color:var(--accent)}
 body.light-theme #ai-img-url-label{color:#0e7490 !important}
