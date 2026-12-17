@@ -65,7 +65,7 @@
             var k=o.getAttribute('data-key')||'';
             var lbl=((typeof translations==='object'&&translations&&translations.en&&translations.en[k])||o.textContent||v).trim();
             var col=catColorFor(o);
-            var style=col ? ' style="color:'+col+'"' : '';
+            var style=col ? ' class="od-pc-tick-cat" style="--cat:'+col+'"' : '';
             return '<span'+style+'><span class="od-pc-tick-new">NEW</span> '+lbl+'</span>';
           });
           if(!items.length){ var t=document.getElementById('od-pc-ticker'); if(t) t.style.display='none'; return; }
