@@ -306,3 +306,10 @@ HUGIN:OSINT - Complete feature list (v9.693)
 - Case Management reduces header/toolbar padding and constrains workspace/list height to the viewport to cut excess scrolling on empty and active cases
 - Consistent card layout rule: form-heavy tabs use a normalised two-column grid while masonry tool collections remain independent columns
 - Shared UI token layer and small inline-style cleanups in the final UI/UX stylesheet without changing existing IDs, handlers or data keys
+
+24. Light Theme, Header Server Control and Plugin Snippets (v9.695)
+- Light theme is now the default for the whole app while an explicit dark choice is preserved; the preloader uses a white rounded card with teal accents instead of HUD corners and scan lines
+- Start/Stop Server button sits in the header just before the collapse arrow with slightly rounded corners, and the Basic/Advanced view toggle sits beside it; the top-left logo is hidden and workspace cards use 4px rounded corners
+- The local helper server starts automatically on login or through the Hugin launcher; the server button shows a tooltip when the helper server cannot be reached or when the holehe command is missing
+- Plugins gains a Custom code / snippet type with a target module dropdown, JavaScript and CSS editors, trigger on module open/load/manual, Run now, cleanup on disable/delete and imported snippets starting disabled
+- The per-tab tool filter is limited to tool-catalogue tabs (Quick Tools, Network, Images, Identity, Geo) instead of every tab
