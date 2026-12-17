@@ -1388,3 +1388,9 @@ body.light-theme #od-bootscreen .obc-check.obc-ok{color:#15803d !important}
 body.light-theme #od-bootscreen .obc-check.obc-warn{color:#b45309 !important}
 body.light-theme #od-bootscreen .obc-check.obc-bad{color:#b91c1c !important}
 body.light-theme #od-bootscreen .od-bs-hint{border-radius:12px !important;color:#475569 !important;background:#f4f8fc !important;border:1px solid rgba(51,65,85,.10) !important;padding:8px 12px !important}
+
+/* ---------- remove top-left logo; keep the frame for version badge ---------- */
+#od-logo-img { display: none !important; }
+.topbar-logo-slot { min-height: 0 !important; height: 0 !important; }
+.od-logo-wrap { position: relative; display: block !important; }
+.od-logo-wrap .od-ver-logo-badge { position: static !important; max-width: 180px !important; font-size: 10px !important; }
