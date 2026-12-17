@@ -72,3 +72,8 @@ body.light-theme .er-pivot-menu{background:#fff;color:#16263f}
 .er-pivot-menu-h{font-size:11px;font-weight:700;padding:4px 7px 6px;border-bottom:1px solid var(--border);margin-bottom:2px;overflow-wrap:anywhere;color:var(--wf-accent,#22d3ee)}
 .er-pivot-menu button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:7px 8px;font:inherit;font-size:12px;color:inherit;cursor:pointer}
 .er-pivot-menu button:hover,.er-pivot-menu button:focus-visible{background:rgba(var(--accent-rgb,34,211,238),.14);outline:none}
+
+/* Graph detail block: selected entity heading on its own line above the action buttons */
+.er-detail-head{flex-direction:column;align-items:stretch;gap:8px}
+.er-detail-head h3{width:100%;flex:0 0 auto}
+.er-del-actions{justify-content:flex-start;width:100%}
