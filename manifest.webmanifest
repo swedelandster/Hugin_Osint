@@ -1,7 +1,7 @@
 {
   "name": "Hugin OSINT",
   "short_name": "Hugin",
-  "description": "Single-file OSINT field terminal: dorks, presets, AI agent, graph, cases and encryption.",
+  "description": "lokal-first OSINT-workbench: dorks, presets, AI agent, graph, cases and encryption.",
   "start_url": "./Hugin.html",
   "scope": "./",
   "display": "standalone",

@@ -400,13 +400,13 @@
             if (!wrap || !txt) return;
             var ver = (typeof HUGIN_VERSION !== 'undefined') ? ('v' + HUGIN_VERSION) : '';
             if (odVerCls) {
-                /* v9.355: versions- og opdateringstidspunkt vises i 10 sek. efter tjekket, derefter "OSINT Engine" */
+                /* v9.355: versions- og opdateringstidspunkt vises i 10 sek. efter tjekket, derefter "lokal-first OSINT-workbench" */
                 if (!odLogoTagline && !odLogoTagTimer) {
                     odLogoTagTimer = setTimeout(function () { odLogoTagline = true; odLogoVerRender(); }, 10000);
                 }
                 wrap.title = odVerMsg();
                 if (odLogoTagline) {
-                    txt.textContent = 'OSINT Engine - Made in Denmark';
+                    txt.textContent = 'lokal-first OSINT-workbench - Made in Denmark';
                     wrap.className = 'od-logo-ver od-ver-' + odVerCls + ' od-ver-tag';
                 } else {
                     txt.textContent = ver + ' · ' + odVerMsg();

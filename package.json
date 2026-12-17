@@ -2,7 +2,7 @@
   "name": "hugin-osint",
   "version": "9.696.0",
   "private": true,
-  "description": "Hugin OSINT Engine - single-file offline OSINT app",
+  "description": "Hugin OSINT – lokal-first OSINT-workbench (single-file offline OSINT app)",
   "scripts": {
     "build": "node build.js",
     "sync": "node tools/extract.js",

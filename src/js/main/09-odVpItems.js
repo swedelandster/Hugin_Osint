@@ -246,7 +246,7 @@
                     } else if (provider === 'github') {
                         const apiKey = document.getElementById('api-key-github').value.trim();
                         if (!apiKey) { showApiNotice(dict["msg-no-github"] || "GitHub Code Search kræver en Personal Access Token – utokeniserede kald afvises med HTTP 401."); break; }
-                        const headers = apiKey ? { "Authorization": `token ${apiKey}`, "User-Agent": "DorkEngine" } : { "User-Agent": "DorkEngine" };
+                        const headers = apiKey ? { "Authorization": `token ${apiKey}`, "User-Agent": "Hugin-OSINT-Workbench" } : { "User-Agent": "Hugin-OSINT-Workbench" };
                         const res = await odFetch(wrapUrl(`https://api.github.com/search/code?q=${encodeURIComponent(domain)}`), { headers });
                         if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: resultat OK -
                             const data = await res.json();
