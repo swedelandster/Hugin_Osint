@@ -1567,10 +1567,12 @@ body.light-theme .od-palette-tab{opacity:1;color:#51627f}
 body:not(.light-theme) .od-palette-tab{opacity:1;color:#a5b4d4}
 body.light-theme .od-palette-foot{opacity:1;color:#51627f !important}
 
-/* v9.697: topbar-handlingerne laa oven paa den sidste fane (My Pins) - flyt dem
-   op i brandraekken, saa alle faner er frit klikbare. Samme hoejde bevares. */
+/* v9.697: topbar-handlingerne laa oven paa den sidste fane (My Pins). Behold
+   dem paa fane-raekken, men reserver plads og kompaktér fanerne en smule. */
 @media(min-width:901px){
-  .od-head-bottom-actions{top:11px !important;right:400px !important}
+  .topbar .main-tabs{max-width:calc(100% - 260px)!important;margin-right:auto!important;flex-wrap:nowrap!important;overflow-x:auto!important}
+  .od-head-bottom-actions{top:58px!important;right:44px!important}
+  .topbar .main-tabs li{padding-left:8px!important;padding-right:8px!important;font-size:10.5px!important}
 }
 #ai-img-url-label{color:var(--accent)}
 body.light-theme #ai-img-url-label{color:#0e7490 !important}
