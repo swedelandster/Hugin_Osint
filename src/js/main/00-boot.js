@@ -52,6 +52,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
         function odToast(msg, type) {
             var wrap = document.getElementById('od-toast-wrap');
             if (!wrap) { wrap = document.createElement('div'); wrap.id = 'od-toast-wrap'; wrap.className = 'od-toast-wrap'; document.body.appendChild(wrap); }
+            wrap.setAttribute('role', 'status'); wrap.setAttribute('aria-live', 'polite');
             while (wrap.children.length >= 4) { wrap.removeChild(wrap.firstChild); }
             var t = document.createElement('div');
             t.className = 'od-toast ' + (type || 'info');

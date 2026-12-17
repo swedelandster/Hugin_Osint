@@ -1562,5 +1562,15 @@ body.light-theme .od-link-strong{color:#0e7490 !important}
 body.light-theme .anon-tor-link{color:#0e7490 !important}
 body.light-theme .od-live-h{color:#0e7490 !important}
 body.light-theme #bc-img-tab .card h3{color:#0e7490 !important}
+body.light-theme .od-extra-h{color:#0e7490 !important}
+body.light-theme .od-palette-tab{opacity:1;color:#51627f}
+body:not(.light-theme) .od-palette-tab{opacity:1;color:#a5b4d4}
+body.light-theme .od-palette-foot{opacity:1;color:#51627f !important}
+
+/* v9.697: topbar-handlingerne laa oven paa den sidste fane (My Pins) - flyt dem
+   op i brandraekken, saa alle faner er frit klikbare. Samme hoejde bevares. */
+@media(min-width:901px){
+  .od-head-bottom-actions{top:11px !important;right:400px !important}
+}
 #ai-img-url-label{color:var(--accent)}
 body.light-theme #ai-img-url-label{color:#0e7490 !important}

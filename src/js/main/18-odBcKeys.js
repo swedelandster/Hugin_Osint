@@ -330,12 +330,12 @@
                 if (txt) {
                     b.setAttribute('data-tip', txt);
                     b.classList.add('has-tip');
-                    b.setAttribute('aria-label', txt);
                 } else {
                     b.removeAttribute('data-tip');
                     b.classList.remove('has-tip');
-                    b.removeAttribute('aria-label');
                 }
+                /* knapens synlige tekst ("Start/Stop Server") er dens tilgaengelige navn */
+                b.removeAttribute('aria-label');
             });
         }
         function odHoleheSetToggle(running){

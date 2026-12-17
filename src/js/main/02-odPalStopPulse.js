@@ -69,9 +69,9 @@
             odPalCollect().forEach(function (it) { var sc = odPalMatch(q, it.label + ' ' + it.tab); if (sc) scored.push({ it: it, sc: sc }); });
             scored.sort(function (a, b) { return (b.sc - a.sc) || a.it.label.localeCompare(b.it.label); });
             odPalItems = scored.slice(0, 60); odPalSel = 0; list.innerHTML = '';
-            if (!odPalItems.length) { var li = document.createElement('li'); li.className = 'od-palette-empty'; li.textContent = odCaseI18N('od-pal-empty', 'Ingen funktioner matcher'); list.appendChild(li); return; }
+            if (!odPalItems.length) { var li = document.createElement('li'); li.className = 'od-palette-empty'; li.setAttribute('role', 'option'); li.setAttribute('aria-disabled', 'true'); li.textContent = odCaseI18N('od-pal-empty', 'No functions match'); list.appendChild(li); return; }
             odPalItems.forEach(function (o, i) {
-                var li = document.createElement('li'); li.textContent = o.it.label;
+                var li = document.createElement('li'); li.textContent = o.it.label; li.id = 'od-pal-opt-' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
                 var b = document.createElement('span'); b.className = 'od-palette-tab'; b.textContent = o.it.tab; li.appendChild(b);
                 li.onmousedown = function (ev) { ev.preventDefault(); odPalRun(o.it, true); }; /* v9.246: ogsaa mus-klik pulserer indtil aabnet */
                 list.appendChild(li);
@@ -80,7 +80,8 @@
         }
         function odPalPaint() {
             var list = document.getElementById('od-palette-list'); var els = list.querySelectorAll('li');
-            for (var i = 0; i < els.length; i++) { els[i].classList.toggle('od-palette-sel', i === odPalSel); if (i === odPalSel) { try { els[i].scrollIntoView({ block: 'nearest' }); } catch (e) { } } }
+            for (var i = 0; i < els.length; i++) { els[i].classList.toggle('od-palette-sel', i === odPalSel); els[i].setAttribute('aria-selected', i === odPalSel ? 'true' : 'false'); if (i === odPalSel) { try { els[i].scrollIntoView({ block: 'nearest' }); } catch (e) { } } }
+            var inp0 = document.getElementById('od-palette-input'); if (inp0) inp0.setAttribute('aria-activedescendant', els[odPalSel] && els[odPalSel].id ? els[odPalSel].id : '');
         }
         function odPalRun(it, kunFokus) {
             odPalClose();
@@ -112,12 +113,13 @@
         }
         function odPalOpen() {
             var p = document.getElementById('od-palette'), inp = document.getElementById('od-palette-input');
+            window.odPalReturnFocus = document.activeElement;
             p.hidden = false; inp.value = '';
             inp.placeholder = odCaseI18N('od-pal-ph', 'S\u00f8g i alle funktioner\u2026');
             document.getElementById('od-palette-hint').textContent = odCaseI18N('od-pal-hint', '\u2191\u2193 v\u00e6lg \u00b7 Enter k\u00f8r \u00b7 Esc luk');
             odPalRender(''); inp.focus(); try { inp.scrollIntoView({ block: 'center' }); } catch (e) { } /* v9.250: sikkerhed hvis paletten ikke er i viewport */
         }
-        function odPalClose() { var p = document.getElementById('od-palette'); if (p) p.hidden = true; window.odPalJustClosedAt = Date.now(); var inp = document.getElementById('od-palette-input'); if (inp) inp.blur(); }
+        function odPalClose() { var p = document.getElementById('od-palette'); if (p) p.hidden = true; window.odPalJustClosedAt = Date.now(); var inp = document.getElementById('od-palette-input'); if (inp) inp.blur(); var rf = window.odPalReturnFocus; window.odPalReturnFocus = null; if (rf && rf.focus) { try { rf.focus({ preventScroll: true }); } catch (e) { try { rf.focus(); } catch (e2) {} } } }
         window.odPalOpen = odPalOpen; window.odPalClose = odPalClose;
         function odPalInit() {
             var inp = document.getElementById('od-palette-input');
@@ -135,6 +137,15 @@
                 else if (p && !p.hidden && e.key === 'Escape') { odPalClose(); e.stopPropagation(); }
             }, true);
         }
+        document.addEventListener('keydown', function (e) {
+            var p = document.getElementById('od-palette');
+            if (!p || p.hidden || e.key !== 'Tab') return;
+            var f = [document.getElementById('od-palette-input'), document.getElementById('od-palette-list')].filter(Boolean);
+            if (!f.length) return;
+            var i = f.indexOf(document.activeElement);
+            var next = i < 0 ? (e.shiftKey ? f[f.length - 1] : f[0]) : f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length];
+            e.preventDefault(); next.focus();
+        });
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', odPalInit); else odPalInit();
         })();
 

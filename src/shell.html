@@ -97,7 +97,7 @@
  <li onclick="skiftFane('dashboard-tab', this)" data-key="tab-dash" data-ui="adv"><span>Dashboard</span></li>
  <li onclick="skiftFane('case-tab', this); setTimeout(()=>window.huginCaseRender&&window.huginCaseRender(),60)" data-case-tab data-hc-i18n="navTab" data-ui="basic"><svg class="od-ui-ic od-tab-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Cases</span></li>
  <li onclick="skiftFane('ai-tab', this)" data-key="tab-ai" data-ui="adv"><span>AI Agent</span></li>
- <li onclick="skiftFane('user-tab', this)" id="tab-user-li" data-ui="adv"><span class="od-tab-label"></span></li>
+ <li onclick="skiftFane('user-tab', this)" id="tab-user-li" data-ui="adv" aria-label="My Pins"><span class="od-tab-label">My Pins</span></li>
  </ul>
 
  <!-- v9.628: Åbn/Luk-alt-knap flyttet ud af fanerækken - svæver på fanerækkens linje, flugter under om-knappen -->
@@ -3754,12 +3754,12 @@ curl http://127.0.0.1:8667/status</pre>
  </section>
 
  <!-- FANE 6: OPDATERINGER & SUNDHEDSTJEK -->
- <div class="od-om-modal" id="od-om-modal" onclick="if(event.target===this)lukOmModal()"><div class="od-om-modal-inner">
+ <div class="od-om-modal" id="od-om-modal" onclick="if(event.target===this)lukOmModal()"><div class="od-om-modal-inner" role="dialog" aria-modal="true" aria-labelledby="od-om-title">
  <section id="om-tab" class="tab-content">
  <div class="cy-banner" aria-hidden="true"><div class="cy-tt"><div class="cy-kick"><i class="cy-dot"></i>SYS//<span class="cy-net-state">ONLINE</span><span class="cy-clock"></span></div><div class="cy-title"></div></div><div class="cy-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
  <div class="om-hero">
  <div class="om-hero-glow"></div>
- <h1>Hugin</h1>
+ <h1 id="od-om-title">Hugin</h1>
  <p data-key="om-sub">local-first OSINT workbench &ndash; alt sker i din browser.</p>
  <span class="om-chip" id="om-verchip">v9.628</span>
  </div>
@@ -3842,7 +3842,7 @@ curl http://127.0.0.1:8667/status</pre>
  <button type="button" class="transparent-control" onclick="odOpenServerGuide()" data-key-title="doc-guide-open-title" title="Open the quick guide file directly" style="margin:10px 0 2px 6px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;">↗ <span data-key="doc-guide-file">Quickguide-fil</span></button>
  <button type="button" class="transparent-control" onclick="odOpenServerGuide('python')" data-key-title="doc-py-title" title="Open the Python installation guide" style="margin:10px 0 2px 6px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;"> <span data-key="doc-py-file">Python-installation</span></button>
  <div class="od-doc-layout">
- <nav id="od-doc-nav" class="od-doc-nav"></nav>
+ <nav id="od-doc-nav" class="od-doc-nav" aria-label="Documentation sections"></nav>
  <div id="od-doc-panel"></div>
  </div>
  </div>
@@ -4058,7 +4058,7 @@ curl http://127.0.0.1:8667/status</pre>
 </div>
 </div>
 
-<div id="od-palette" hidden><div class="od-palette-box"><input id="od-palette-input" type="text" autocomplete="off" spellcheck="false"><ul id="od-palette-list"></ul><div class="od-palette-foot" id="od-palette-hint"></div></div></div>
+<div id="od-palette" hidden><div class="od-palette-box" role="dialog" aria-modal="true" aria-label="Command palette"><input id="od-palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="od-palette-list" aria-autocomplete="list" aria-label="Search functions" autocomplete="off" spellcheck="false"><ul id="od-palette-list" role="listbox" aria-label="Functions" tabindex="0"></ul><div class="od-palette-foot" id="od-palette-hint"></div></div></div>
 
 <!--HUGIN-BUILD:30-->
 

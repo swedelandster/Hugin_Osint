@@ -50,7 +50,6 @@
                 btn.setAttribute('aria-haspopup', 'listbox');
                 btn.setAttribute('aria-expanded', 'false');
                 btn.setAttribute('aria-controls', 'od-cs-pop');
-                btn.setAttribute('aria-label', odCsLabelOf(sel) || id);
                 btn.addEventListener('click', function (ev) { odCsToggle(ev, id); });
                 sel.insertAdjacentElement('afterend', btn);
                 sel.style.display = 'none';

@@ -118,7 +118,10 @@
     if (t.length < 2) return;
     el.setAttribute('data-tip', t);
     if (el.classList) el.classList.add('has-tip');
-    if (LABELABLE.test(el.tagName) && !el.getAttribute('aria-label')) el.setAttribute('aria-label', t);
+    /* v9.697: kun icon-only kontroller maa faa aria-label fra tooltip-teksten.
+       Ellers overskrives elementets synlige tekst som tilgaengeligt navn (WCAG 2.5.3). */
+    var hasText = (el.textContent || '').replace(/\s+/g, ' ').trim().length > 0;
+    if (LABELABLE.test(el.tagName) && !hasText && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby')) el.setAttribute('aria-label', t);
   }
   function unify() {
     var els = document.querySelectorAll('[title]');

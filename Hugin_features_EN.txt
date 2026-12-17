@@ -347,3 +347,7 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.696)
 - All axe WCAG A/AA violations across the twelve top-menu tabs are resolved (accessible names for selects and inputs, light-theme contrast)
 - Preset curation: USAspending domain corrected, Dread lookup rebuilt, Hashes.com, Twilio Lookup and ACOS Alliance updated
 - Corrupted Danish fallback labels in the source corrected (the English UI was already correct)
+- About modal and command palette are now proper dialogs with focus moved in, trapped and returned to the opener; the palette exposes combobox/listbox semantics
+- Top-bar controls moved off the tab row, so the My Pins tab is no longer partially covered
+- Extended WCAG 2.2 axe pass across all twelve tabs, the About modal, the palette, dark theme and mobile viewport
+- Documentation subtitles translated to English (the app is English only)

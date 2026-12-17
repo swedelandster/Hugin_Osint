@@ -155,7 +155,7 @@
             if (t) t.setAttribute('title', tip);
             /* v9.160: native title-tooltip på -fanen fjernet - den åbner et OS-tooltipvindue
                der kan 'låse' hover på fanerækken, så ⇕ (åbn/luk alt) ikke registreres bagefter */
-            if (li) { li.removeAttribute('title'); li.setAttribute('aria-label', tip); }
+            if (li) { li.removeAttribute('title'); li.setAttribute('aria-label', name || 'My Pins'); }
         }
         function odUserPresetDel(btn) {
             if (!btn) return;
