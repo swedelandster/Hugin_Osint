@@ -1026,6 +1026,9 @@ body.light-theme .anon-body,
 body.light-theme .od-sbx-box,
 body.light-theme .hc-case-item,
 body.light-theme .api-item{background:var(--bg-card) !important;color:var(--text) !important;border-color:var(--border) !important}
+body.light-theme .hc-case-item.hc-prio-normal{border-color:rgba(34,197,94,.7) !important}
+body.light-theme .hc-case-item.hc-prio-high{border-color:rgba(239,68,68,.72) !important}
+body.light-theme .hc-case-item.hc-prio-urgent{border-color:rgba(239,68,68,.9) !important}
 body.light-theme .card h3,
 body.light-theme details.card summary{color:#0e7490 !important;border-bottom-color:var(--border) !important}
 body.light-theme label,
