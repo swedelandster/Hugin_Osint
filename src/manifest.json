@@ -222,7 +222,9 @@
    "js/main/43-odHelperSrv.js",
    "js/main/44-odCollab.js",
    "js/main/45-odUiUx.js",
-   "js/main/46-odHeaderNet.js"
+   "js/main/46-odHeaderNet.js",
+   "js/main/47-odDorkExplain.js",
+   "js/main/48-odJsonTools.js"
   ]
  },
  {

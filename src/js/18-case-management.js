@@ -903,6 +903,22 @@ window.huginCustodyVerifyUI=async function(){
    }catch(err){notify(tr('sigFail'),'error');}
    e.target.value='';
  };
+ window.huginCaseDuplicate=async function(){
+   const c=current(); if(!c) return;
+   const msg='Duplicate "'+(c.title||c.id)+'" as a new case? Evidence and the custody chain are not copied.';
+   const ok=window.odAsk?await window.odAsk(msg,{title:'Duplicate case'}):confirm(msg);
+   if(!ok) return;
+   const copy=JSON.parse(JSON.stringify(c));
+   copy.id='case_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+   copy.title=(c.title||'Case')+' (copy)';
+   delete copy.titleKey;
+   copy.createdAt=stamp(); copy.updatedAt=stamp();
+   copy.custody=[];
+   state.cases.unshift(copy);
+   state.selected=copy.id;
+   save(); render();
+   if(typeof notify==='function') notify('Case duplicated','success');
+ };
  window.huginCaseDelete=async function(){const c=current();if(!c||!(window.odAsk?await window.odAsk(tr('delCaseConfirm').replace('{r}',c.title),{danger:true,title:'Delete case'}):confirm(tr('delCaseConfirm').replace('{r}',c.title))))return;state.cases=state.cases.filter(x=>x.id!==c.id);state.selected=state.cases[0]?.id||null;save();render();};
  function download(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1200);}
  window.huginCaseExport=async function(){

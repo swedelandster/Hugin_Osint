@@ -1589,3 +1589,19 @@ body.light-theme .od-palette-foot{opacity:1;color:#51627f !important}
 @media(max-width:900px){.od-head-net-wrap{display:none}}
 #ai-img-url-label{color:var(--accent)}
 body.light-theme #ai-img-url-label{color:#0e7490 !important}
+
+/* v9.697: dork explainer under the generated dork */
+.od-dork-explain{margin-top:10px;border:1px dashed var(--border);border-radius:8px;padding:8px 10px;background:rgba(148,163,215,.05)}
+.od-dork-explain summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--text-muted)}
+#dork-explain-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+#dork-explain-list li{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.45}
+#dork-explain-list code{flex:none;max-width:44%;overflow-wrap:anywhere;padding:1px 6px;border-radius:5px;background:rgba(var(--accent-rgb),.12);color:var(--accent);font-size:11px}
+body.light-theme #dork-explain-list code{color:#0e7490;background:rgba(8,145,178,.1)}
+
+/* v9.697: recently used tools in the collection tabs */
+.od-bc-recent{display:none;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
+.od-bc-recent-lbl{font-size:11px;color:var(--text-muted)}
+.od-bc-recent-chip{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);background:rgba(var(--accent-rgb),.08);color:var(--text);cursor:pointer}
+.od-bc-recent-chip:hover{background:rgba(var(--accent-rgb),.18);border-color:var(--accent)}
+body.light-theme .od-bc-recent-chip{background:#eef6fb;border-color:rgba(8,145,178,.25);color:#16263f}
+body.light-theme .od-bc-recent-chip:hover{background:#e0f2f9;border-color:#0891b2}

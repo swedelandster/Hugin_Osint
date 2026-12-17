@@ -188,6 +188,7 @@
     if(cyInst&&erEngine==='cy'){erApplyDegrees(cyInst);cyInst.layout(erLayoutOpts(true)).run()}
     if(window.odToast)odToast('Layout: '+erResolveLayoutName(),'success');
   };
+  window.huginERFit=function(){ if(cyInst){ try{ cyInst.fit(undefined,30); }catch(e){} } else { var g=document.getElementById('er-graph'); if(g&&g.scrollIntoView){ try{ g.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){ g.scrollIntoView(); } } } };
   window.huginERRender=render;
   window.huginERReload=function(){load();render();};
   window.huginERSelected=function(){return state.nodes.find(function(x){return x.id===state.selected})||null;};
@@ -662,5 +663,6 @@
   function translate(){document.querySelectorAll('[data-er-i18n]').forEach(el=>{const k=el.getAttribute('data-er-i18n');if(I18N.en[k]){const svg=el.querySelector(':scope > svg');if(svg){[...el.childNodes].forEach(n=>{if(n.nodeType===3)n.textContent=' '+tr(k);});}else el.textContent=tr(k);}});document.querySelectorAll('[data-er-i18n-placeholder]').forEach(el=>{el.placeholder=tr(el.getAttribute('data-er-i18n-placeholder'));});document.querySelectorAll('[data-er-i18n-title]').forEach(el=>{const k=el.getAttribute('data-er-i18n-title');if(I18N.en[k])el.title=tr(k);});document.querySelectorAll('[data-er-i18n-aria]').forEach(el=>{const k=el.getAttribute('data-er-i18n-aria');if(I18N.en[k])el.setAttribute('aria-label',tr(k));});const sel=$('er-node-type');if(sel){[...sel.options].forEach(o=>o.textContent=typeName(o.value));}render();}
   window.huginERTranslate = translate;
   function init(){load();translate();const l=$('languageSelect');if(l)l.addEventListener('change',translate);const tab=$('er-map-tab');if(tab){new MutationObserver(()=>{if(tab.classList.contains('active'))render();}).observe(tab,{attributes:true,attributeFilter:['class']});}}
+  (function(){ var s=document.getElementById('er-layout-sel'); if(s){ try{ s.value=localStorage.getItem('hugin_er_layout')||'auto'; }catch(e){} } })();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

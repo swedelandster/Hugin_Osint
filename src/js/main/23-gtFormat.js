@@ -146,6 +146,39 @@
             gtStatus(gtD('gt-exported', 'Eksporteret {n} rækker.').replace('{n}', gtResults.length));
         }
 
+        function gtXmlEsc(v) {
+            return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]; });
+        }
+        function gtFitAll() {
+            if (!gtMap || !gtMarkers.length) { gtStatus(gtD('gt-no-results', 'Ingen resultater at eksportere.')); return; }
+            try { gtMap.fitBounds(gtMarkers.map(function (m) { return m.getLatLng(); }), { padding: [25, 25] }); } catch (e) {}
+        }
+        function gtExportMap(fmt) {
+            if (!gtMarkers.length) { gtStatus(gtD('gt-no-results', 'Ingen resultater at eksportere.')); return; }
+            var pts = gtMarkers.map(function (m, i) {
+                var ll = m.getLatLng();
+                var pop = m.getPopup && m.getPopup();
+                var name = pop ? String(pop.getContent()) : ('Point ' + (i + 1));
+                name = name.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+                return { lat: ll.lat, lon: ll.lng, name: name };
+            });
+            if (fmt === 'kml') {
+                var body = pts.map(function (pt) {
+                    return '  <Placemark><name>' + gtXmlEsc(pt.name) + '</name><Point><coordinates>' + pt.lon + ',' + pt.lat + ',0</coordinates></Point></Placemark>';
+                }).join('\n');
+                gtDownload('hugin-map.kml', '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document>\n' + body + '\n</Document></kml>', 'application/vnd.google-earth.kml+xml');
+            } else {
+                var fc = {
+                    type: 'FeatureCollection',
+                    features: pts.map(function (pt) {
+                        return { type: 'Feature', geometry: { type: 'Point', coordinates: [pt.lon, pt.lat] }, properties: { name: pt.name } };
+                    })
+                };
+                gtDownload('hugin-map.geojson', JSON.stringify(fc, null, 2), 'application/geo+json');
+            }
+            gtStatus('Map exported (' + pts.length + ' points).');
+        }
+
         function gtClearMap() {
             gtMarkers.forEach(m => m.remove()); gtMarkers.length = 0; gtResults.length = 0;
             if (gtCircle) { gtCircle.remove(); gtCircle = null; }

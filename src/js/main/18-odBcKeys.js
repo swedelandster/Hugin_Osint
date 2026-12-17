@@ -28,6 +28,13 @@
               sel.appendChild(o);
             });
             if (keep && sel.querySelector('option[value="' + keep + '"]')) sel.value = keep;
+            var hint = document.getElementById('od-bc-hint-' + g);
+            if (hint && !document.getElementById('od-bc-recent-' + g)) {
+                var host = document.createElement('div');
+                host.id = 'od-bc-recent-' + g;
+                host.className = 'od-bc-recent';
+                hint.parentNode.insertBefore(host, hint.nextSibling);
+            }
             odBcHint(g);
             odBcBadge(g, keys.length);
           });
@@ -42,10 +49,45 @@
           if (!k) return;
           out.textContent = socT('bc-tip-' + k);
           out.setAttribute('data-soc-key', 'bc-tip-' + k);
+          odBcRecentRender(g);
           if (inp) {
             inp.placeholder = socT(OD_BC_TOOLS[k].ph);
             inp.setAttribute('data-soc-ph', OD_BC_TOOLS[k].ph);
           }
+        }
+        /* v9.697: recently used tools per collection tab */
+        var OD_BC_RECENT_KEY = 'hugin_bc_recent_v1';
+        function odBcRecentData() { try { var d = JSON.parse(odLsGet(OD_BC_RECENT_KEY) || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } }
+        function odBcRecentAdd(g, k) {
+            if (!g || !k) return;
+            var d = odBcRecentData();
+            var arr = (d[g] || []).filter(function (x) { return x !== k; });
+            arr.unshift(k);
+            d[g] = arr.slice(0, 5);
+            try { odLsSet(OD_BC_RECENT_KEY, JSON.stringify(d)); } catch (e) {}
+        }
+        function odBcRecentRender(g) {
+            var host = document.getElementById('od-bc-recent-' + g);
+            if (!host) return;
+            var arr = (odBcRecentData()[g] || []).filter(function (k) { return !!OD_BC_TOOLS[k]; });
+            host.innerHTML = '';
+            if (!arr.length) { host.style.display = 'none'; return; }
+            host.style.display = 'flex';
+            var lab = document.createElement('span');
+            lab.className = 'od-bc-recent-lbl';
+            lab.textContent = 'Recent:';
+            host.appendChild(lab);
+            arr.forEach(function (k) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'od-bc-recent-chip';
+                btn.textContent = socT('bc-opt-' + k);
+                btn.addEventListener('click', function () {
+                    var sel = document.getElementById('od-bc-sel-' + g);
+                    if (sel) { sel.value = k; odBcHint(g); sel.focus(); }
+                });
+                host.appendChild(btn);
+            });
         }
         function odBcOpen(g){
           var sel = document.getElementById('od-bc-sel-' + g);
@@ -57,6 +99,8 @@
           if (t.need && !q) { odToast(socT('bc-need-q'), 'warn'); if (inp) inp.focus(); return; }
           var url = t.u(q);
           window.open(url, '_blank', 'noopener');
+          odBcRecentAdd(g, k);
+          odBcRecentRender(g);
           var label = socT('bc-opt-' + k);
           odCaseLog('Bellingcat', label + (q ? ': ' + q : ''), q);
         }

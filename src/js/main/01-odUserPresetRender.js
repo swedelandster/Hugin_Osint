@@ -434,3 +434,25 @@
         /* ===== v9.241: CTRL+K KOMMANDOPALET (alle funktioner via tastatur) ===== */
         var odPalItems = [], odPalSel = 0;
         var odPalPulseEl = null, odPalPulseTimer = null;
+
+        /* v9.697: filter pinned modules in My Pins */
+        (function(){
+            var defaultText = null;
+            window.odUserFilter = function(q){
+                var list = document.getElementById('od-user-list');
+                if (!list) return;
+                var emp = document.getElementById('od-user-empty');
+                if (emp && defaultText === null) defaultText = emp.textContent;
+                q = String(q || '').toLowerCase().trim();
+                var shown = 0;
+                Array.prototype.forEach.call(list.children, function(c){
+                    if (c.nodeType !== 1) return;
+                    var hit = !q || (c.textContent || '').toLowerCase().indexOf(q) >= 0;
+                    c.style.display = hit ? '' : 'none';
+                    if (hit) shown++;
+                });
+                if (!emp) return;
+                if (q) { emp.style.display = shown ? 'none' : 'block'; emp.textContent = 'No pinned modules match this filter.'; }
+                else { emp.textContent = defaultText || ''; emp.style.display = (typeof odUserEmpty === 'function' && odUserEmpty()) ? 'block' : 'none'; }
+            };
+        })();

@@ -357,3 +357,15 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.697)
 31. Animated Header Network (v9.696)
 - A subtle canvas network (18 drifting nodes with distance-based edges) runs in the top bar's empty middle area; it is decorative (aria-hidden), pointer-events none and hidden below 900 px
 - Motion pauses when the page is hidden and becomes a single static frame under prefers-reduced-motion; the static layout is deterministic for visual regression tests
+
+32. Tab-by-Tab Extensions (v9.696)
+- Dork Generator: live dork explainer that breaks the generated query into operators with plain-English explanations, including batch mode
+- Geo Location: Fit all markers and export the map as GeoJSON or KML
+- Network / Images / Identity: recently used tools per tab, remembered locally
+- API & Proxy: live count of saved API keys and settings
+- Graph: layout selector (auto/fcose/cose/circle) and Fit view
+- Quick Tools: JSON formatter, minifier and validator
+- Dashboard: Copy summary of KPIs and top queries
+- Cases: Duplicate case (metadata and entries; evidence and custody chain are not copied)
+- AI Agent: two new starter prompts (investigation plan and email-header review)
+- My Pins: filter field for pinned modules

@@ -379,6 +379,18 @@
             } catch (e) { }
             odKeysPersistSync();
         }
+        function odKeysSummaryUpdate() {
+            var el = document.getElementById('od-keys-summary');
+            if (!el) return;
+            var all = OD_API_KEY_IDS.map(function (id) { return document.getElementById(id); }).filter(function (x) { return x && x.type !== 'hidden'; });
+            var set = all.filter(function (x) { return String(x.value || '').trim(); }).length;
+            el.textContent = 'API keys & settings saved: ' + set + ' of ' + all.length + '. Stored in this browser.';
+        }
+        window.odKeysSummaryUpdate = odKeysSummaryUpdate;
+        document.addEventListener('input', function (e) {
+            if (e.target && e.target.id && e.target.id.indexOf('api-key-') === 0) odKeysSummaryUpdate();
+        }, true);
+        setTimeout(odKeysSummaryUpdate, 0);
         function odKeysPersistSync() {
             var btn = document.getElementById('od-keys-persist-btn');
             var lbl = document.getElementById('od-keys-persist-label');
@@ -389,6 +401,7 @@
             btn.classList.toggle('od-keys-on', on || von);
             if (lbl) lbl.textContent = von ? (dict['vault-active'] || 'Krypteret vault aktiv') : (on ? (dict['keys-persist-on'] || 'Browser-lagring: TIL') : (dict['keys-persist-off'] || 'Gem i browser'));
             try { if (typeof odVaultSync === 'function') odVaultSync(); } catch (e) {}
+            try { odKeysSummaryUpdate(); } catch (e) {}
         }
         async function odKeysPersistToggle() {
             var dict = odSessDict();

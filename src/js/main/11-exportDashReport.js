@@ -57,6 +57,25 @@
                 card(dict['dash-kpi-latest'] || 'Seneste k\u00f8rsel', latest.count, dashTimeAgo(latest.ts), '#a78bfa');
         }
 
+        function copyDashSummary() {
+            const H = dashHistSlice();
+            if (!H.length) { if (window.odToast) window.odToast('No searches yet', 'info'); return; }
+            const total = H.reduce((s, h) => s + h.count, 0);
+            const best = H.reduce((b, h) => Math.max(b, h.count), 0);
+            const avg = Math.round((total / H.length) * 10) / 10;
+            const latest = H[H.length - 1];
+            const top = Object.keys(dashQueryUsage || {}).sort((a, b) => dashQueryUsage[b] - dashQueryUsage[a]).slice(0, 5);
+            const lines = ['Hugin dashboard summary', 'Runs: ' + H.length, 'Total results: ' + total, 'Average per run: ' + avg, 'Best run: ' + best, 'Latest: ' + latest.label + ' (' + latest.count + ')'];
+            if (top.length) lines.push('Top queries: ' + top.join(', '));
+            const txt = lines.join('\n');
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(txt).then(function () { if (window.odToast) window.odToast('Summary copied', 'success'); }, function () { if (window.odToast) window.odToast('Copy failed', 'warn'); });
+                } else if (window.odToast) window.odToast('Clipboard unavailable', 'warn');
+            } catch (e) { if (window.odToast) window.odToast('Copy failed', 'warn'); }
+        }
+        window.copyDashSummary = copyDashSummary;
+
         function renderDashTopAndEngines(dict) {
             const H = dashHistSlice();
             const topEl = document.getElementById('dash-top-list');
