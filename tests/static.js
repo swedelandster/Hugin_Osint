@@ -422,6 +422,17 @@ function stripBlocks(html) {
   else pass('RDAP and threat-map filter translations present in English');
 })();
 
+/* 15. Input placeholders must be English - no Danish leftovers. */
+(function englishPlaceholders() {
+  const danish = /[æøåÆØÅ]|\b(fx|f\.eks\.|eller|og|til|fra|skriv|søg|indtast|valgfri|valgfrit|gem|navn|nøgle|kilder|vælg|eksempel|billede|filtrér|enheder)\b/i;
+  const bad = [];
+  for (const m of app.matchAll(/placeholder="([^"]*)"/g)) {
+    if (danish.test(m[1]) && !bad.includes(m[1])) bad.push(m[1]);
+  }
+  if (bad.length) fail('non-English input placeholders: ' + bad.slice(0, 5).join(' | '));
+  else pass('all input placeholders are English');
+})();
+
 console.log('');
 if (failures) { console.error(failures + ' static check(s) failed'); process.exit(1); }
 console.log('all static checks passed');

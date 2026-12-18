@@ -2066,7 +2066,7 @@
  </div>
  <div class="form-group">
  <label data-key="lbl-intext">Ord i sidens tekst (intext:)</label>
- <input type="text" id="dork-intext" data-placeholder-key="ph-intext" placeholder="f.eks. dokumentation" oninput="updateDork()"/>
+ <input type="text" id="dork-intext" data-placeholder-key="ph-intext" placeholder="e.g. documentation" oninput="updateDork()"/>
  </div>
  <div class="form-group">
  <label data-key="lbl-exclude-intext">Ekskludér i tekst (-intext:)</label>
@@ -2078,7 +2078,7 @@
  </div>
  <div class="form-group">
  <label data-key="lbl-or">OR-alternativer (komma-separeret)</label>
- <input type="text" id="dork-or" data-placeholder-key="ph-or" placeholder="password, passwd eller filetype:pdf, filetype:docx" oninput="updateDork()"/>
+ <input type="text" id="dork-or" data-placeholder-key="ph-or" placeholder="password, passwd or filetype:pdf, filetype:docx" oninput="updateDork()"/>
  <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;" data-key="or-hint">Almindelige termer citeres automatisk: "a" OR "b". Termer med: (fx filetype:pdf) citeres ikke – så kan du OR-kombinere operatorer og filtyper.</p>
  </div>
  <div class="form-group" data-ui="adv">
@@ -2096,7 +2096,7 @@
  </div>
  <div class="form-group" data-ui="adv">
  <label data-key="lbl-numrange">Nummerområde (numrange:)</label>
- <input type="text" id="dork-numrange" data-placeholder-key="ph-numrange" placeholder="f.eks. 2019-2024 eller 1-100" oninput="updateDork()"/>
+ <input type="text" id="dork-numrange" data-placeholder-key="ph-numrange" placeholder="e.g. 2019-2024 or 1-100" oninput="updateDork()"/>
  </div>
  <div class="grid-2">
  <div class="form-group">
@@ -2186,7 +2186,7 @@
  <div class="card">
  <h3 data-key="api-title">Avanceret API & Proxy Opsætning (Fuld Live Eksekvering)</h3>
  <div class="form-group">
- <input type="text" id="api-proxy-url" data-placeholder-key="ph-proxy" placeholder="CORS-proxy (fx https://api.allorigins.win/raw?url= eller https://corsproxy.io/?url= – tom = direkte)" oninput="updateProxyPreview()"/>
+ <input type="text" id="api-proxy-url" data-placeholder-key="ph-proxy" placeholder="CORS proxy (e.g. https://api.allorigins.win/raw?url= or https://corsproxy.io/?url= – empty = direct)" oninput="updateProxyPreview()"/>
  <p id="proxy-preview" class="od-proxy-preview"></p>
  <label class="od-check-row">
  <input type="checkbox" id="api-proxy-public" onchange="odSocPublicProxySet(this.checked)"/>
@@ -2288,7 +2288,7 @@
  <h4 data-key="net-title">IP &amp; Netværk – hurtigpivot</h4>
  <p class="od-hint" data-key="net-hint">Indtast et domæne eller en IP og klik en handling – forespørgslen bygges automatisk og kører i den valgte udbyder.</p>
  <div class="od-net-row">
- <input type="text" id="od-net-input" class="od-net-input" data-placeholder-key="net-ph" placeholder="example.com eller 8.8.8.8"/>
+ <input type="text" id="od-net-input" class="od-net-input" data-placeholder-key="net-ph" placeholder="example.com or 8.8.8.8"/>
  <button type="button" class="btn btn-sm" onclick="odNetRun('crtsh')" data-key="net-crtsh">crt.sh subdomæner</button>
  <button type="button" class="btn btn-sm" onclick="odNetRun('shodan')" data-key="net-shodan">Shodan host</button>
  <button type="button" class="btn btn-sm" onclick="odNetRun('censys')" data-key="net-censys">Censys host</button>
@@ -2569,8 +2569,8 @@
  <p style="margin:0 0 4px;font-size:13px;"><b data-soc-key="th-title"> theHarvester – domæne-OSINT</b></p>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-soc-key="th-hint"></p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
- <input type="text" id="od-th-domain" data-soc-ph="th-ph" placeholder="eksempel.dk" style="flex:1;min-width:200px;" onkeydown="if(event.key==='Enter')odDomainScan()"/>
- <input type="text" id="od-th-sources" data-soc-ph="th-sources-ph" placeholder="kilder (valgfrit)" style="flex:1;min-width:200px;"/>
+ <input type="text" id="od-th-domain" data-soc-ph="th-ph" placeholder="example.com" style="flex:1;min-width:200px;" onkeydown="if(event.key==='Enter')odDomainScan()"/>
+ <input type="text" id="od-th-sources" data-soc-ph="th-sources-ph" placeholder="sources (optional)" style="flex:1;min-width:200px;"/>
  <button type="button" class="btn btn-sm" onclick="odDomainScan()" data-soc-key="th-btn">Scan domæne</button>
  </div>
  <div id="od-th-status" style="font-size:11px;color:var(--text-muted);margin-top:6px;"></div>
@@ -2589,7 +2589,7 @@
  <p style="margin:0 0 4px;font-size:13px;"><b data-soc-key="wb-title"> Wayback – arkivtidslinje</b></p>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-soc-key="wb-hint"></p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
- <input type="text" id="od-wb-url" data-soc-ph="wb-ph" placeholder="https://eksempel.dk" style="flex:2;min-width:220px;" onkeydown="if(event.key==='Enter')odWayback()"/>
+ <input type="text" id="od-wb-url" data-soc-ph="wb-ph" placeholder="https://example.com" style="flex:2;min-width:220px;" onkeydown="if(event.key==='Enter')odWayback()"/>
  <input type="text" id="od-wb-from" data-soc-ph="wb-from-ph" placeholder="from year" style="flex:1;min-width:110px;"/>
  <input type="text" id="od-wb-to" data-soc-ph="wb-to-ph" placeholder="to year" style="flex:1;min-width:110px;"/>
  <button type="button" class="btn btn-sm" onclick="odWayback()" data-soc-key="wb-btn"> Vis tidslinje</button>
@@ -2796,7 +2796,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
 <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="rdap-hint">Fetches registration data for domains and IP addresses via RDAP (the modern WHOIS) – registrar, status, nameservers and dates, free and without a key.</p>
 <div class="form-group">
 <label for="od-rdap-input" data-key="rdap-label">Domain or IP address</label>
-<input id="od-rdap-input" type="text" data-placeholder-key="rdap-ph" placeholder="example.com eller 8.8.8.8" onkeydown="if(event.key==='Enter')odRdapLookup()"/>
+<input id="od-rdap-input" type="text" data-placeholder-key="rdap-ph" placeholder="example.com or 8.8.8.8" onkeydown="if(event.key==='Enter')odRdapLookup()"/>
 </div>
 <button type="button" class="btn btn-secondary btn-sm" onclick="odRdapLookup()" data-key="rdap-btn">Look up</button>
 <pre id="od-rdap-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
@@ -2820,7 +2820,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-soc-key="ioc-desc">Paste a selector – IP, domain, URL, email, hash, CVE, phone or coordinates – and get one-click pivots to the relevant tools.</p>
  <div class="form-group">
  <label for="od-ioc-input" data-soc-key="ioc-label">Selector:</label>
- <input id="od-ioc-input" type="text" data-soc-ph="ioc-ph" placeholder="8.8.8.8 · example.com · navn@example.com · CVE-2021-44228" onkeydown="if(event.key==='Enter') odIocPivotRun()"/>
+ <input id="od-ioc-input" type="text" data-soc-ph="ioc-ph" placeholder="8.8.8.8 · example.com · name@example.com · CVE-2021-44228" onkeydown="if(event.key==='Enter') odIocPivotRun()"/>
  </div>
  <button type="button" class="btn btn-secondary btn-sm" onclick="odIocPivotRun()" data-soc-key="ioc-run">Analyze &amp; pivot</button>
  <div id="od-ioc-out" aria-live="polite" style="margin-top:10px;"></div>
@@ -2834,10 +2834,10 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  </div>
  <div class="form-group" style="margin:0 0 8px;">
  <label data-key="vp-workspace-lbl">Workspace ID (valgfrit, business)</label>
- <input type="text" id="api-visualping-workspace" data-placeholder-key="ph-vp-workspace" placeholder="fx 137389" style="max-width:220px;"/>
+ <input type="text" id="api-visualping-workspace" data-placeholder-key="ph-vp-workspace" placeholder="e.g. 137389" style="max-width:220px;"/>
  </div>
  <div class="od-custom-api-row">
- <input type="text" id="od-vp-input" data-placeholder-key="ph-vp-input" placeholder="URL eller job-ID" style="flex:2;min-width:240px;"/>
+ <input type="text" id="od-vp-input" data-placeholder-key="ph-vp-input" placeholder="URL or job ID" style="flex:2;min-width:240px;"/>
  <button type="button" class="btn btn-sm" onclick="odVpRun('describe')" data-key="vp-btn-test">Test nøgle</button>
  <button type="button" class="btn btn-sm" onclick="odVpRun('list')" data-key="vp-btn-list">List overvågninger</button>
  <button type="button" class="btn btn-sm" onclick="odVpRun('history')" data-key="vp-btn-history">Jobhistorik</button>
@@ -2869,7 +2869,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="rep-desc">Tjek om et domæne, en IP eller URL allerede er kendt som ondsindet. Åbner gratis eksterne tjenester i ny fane – opslaget logges automatisk i den aktive sag.</p>
  <div class="form-group">
  <label for="rep-target" data-key="rep-label">Mål (domæne, IP eller URL):</label>
- <input type="text" id="rep-target" data-placeholder-key="rep-ph" placeholder="e.g. example.com, 8.8.8.8, https://… eller sha256-hash">
+ <input type="text" id="rep-target" data-placeholder-key="rep-ph" placeholder="e.g. example.com, 8.8.8.8, https://… or a SHA-256 hash">
  </div>
  <div class="btn-group" style="margin-top:10px;">
 <select class="btn btn-secondary btn-sm od-menu-select" aria-label="Open reputation lookup" onchange="if(this.value){huginRepOpen(this.value);} this.selectedIndex=0">
@@ -2944,7 +2944,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="asn-hint">Annonceret prefix, ASN, holder og nabonetværk via RIPEstat – gratis og uden nøgle.</p>
  <div class="form-group">
  <label for="od-asn-input" data-key="asn-label">IP-adresse eller AS-nummer</label>
- <input id="od-asn-input" type="text" data-placeholder-key="asn-ph" placeholder="8.8.8.8 eller AS15169" onkeydown="if(event.key==='Enter')odAsnLookup()"/>
+ <input id="od-asn-input" type="text" data-placeholder-key="asn-ph" placeholder="8.8.8.8 or AS15169" onkeydown="if(event.key==='Enter')odAsnLookup()"/>
  </div>
  <button type="button" class="btn btn-secondary btn-sm" onclick="odAsnLookup()" data-key="asn-btn">Slå routing op</button>
  <pre id="od-asn-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
@@ -2955,7 +2955,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="osv-hint">Slå en pakke og version op i OSVs database (GitHub Advisory, PyPA, RustSec m.fl.) – viser sårbarheder og rettede versioner, gratis og uden nøgle.</p>
  <div class="form-group">
  <label for="od-osv-input" data-key="osv-label">Pakke og version</label>
- <input id="od-osv-input" type="text" data-placeholder-key="osv-ph" placeholder="npm:lodash@4.17.20 eller PyPI:requests@2.31.0" onkeydown="if(event.key==='Enter')odOsvLookup()"/>
+ <input id="od-osv-input" type="text" data-placeholder-key="osv-ph" placeholder="npm:lodash@4.17.20 or PyPI:requests@2.31.0" onkeydown="if(event.key==='Enter')odOsvLookup()"/>
  </div>
  <button type="button" class="btn btn-secondary btn-sm" onclick="odOsvLookup()" data-key="osv-btn">Slå pakke op</button>
  <pre id="od-osv-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
@@ -3170,7 +3170,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  <label class="od-file-pick" style="margin-bottom:8px;"><span data-key="file-pick">Choose file</span><input type="file" id="ai-img-input" class="od-file-native" accept="image/*" onchange="checkAIImage(this)"></label>
  <div class="form-group" style="text-align:left !important;margin-top:10px;">
  <label data-key="ai-img-url-label" style="display:block;width:100%;margin:0;padding:0;text-align:left !important;">Or image URL (uses CORS proxy from the API &amp; Proxy tab)</label>
- <input type="text" id="ai-img-url" data-placeholder-key="ai-img-url-ph" placeholder="https://example.com/billede.jpg" onkeydown="if(event.key==='Enter') checkAIImageUrl()" style="display:block;width:100%;text-align:left;">
+ <input type="text" id="ai-img-url" data-placeholder-key="ai-img-url-ph" placeholder="https://example.com/image.jpg" onkeydown="if(event.key==='Enter') checkAIImageUrl()" style="display:block;width:100%;text-align:left;">
  <button type="button" class="btn btn-secondary btn-sm" style="margin-top:6px;" onclick="checkAIImageUrl()" data-key="ai-img-url-btn">Analyze from URL</button>
  </div>
  <div id="ai-img-result" style="font-size:13px;color:var(--text);text-align:left !important;line-height:1.55;"></div>
@@ -3381,7 +3381,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  <p style="margin:0 0 4px;font-size:13px;"><svg class="od-yt-mark" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path fill="#FF0033" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.628 3.545 12 3.545 12 3.545s-7.505 0-9.628.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.628.505 9.628.505s7.505 0 9.628-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/><path fill="#fff" d="M9.628 15.568V8.432L15.818 12l-6.273 3.568z"/></svg><b data-soc-key="yt-title">YouTube – offentlig kanal</b></p>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-soc-key="yt-hint"></p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
- <input type="text" id="od-yt-input" data-soc-ph="yt-ph" placeholder="@handle eller kanal-URL" style="flex:1;min-width:220px;"/>
+ <input type="text" id="od-yt-input" data-soc-ph="yt-ph" placeholder="@handle or channel URL" style="flex:1;min-width:220px;"/>
  <button type="button" class="btn btn-sm" onclick="odYoutubeLookup()" data-soc-key="yt-btn">Find kanal</button>
  </div>
  <div id="od-yt-status" style="font-size:11px;color:var(--text-muted);margin-top:6px;"></div>
@@ -3394,7 +3394,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  <h4 data-soc-key="eml-title">Email-Scan – hvor er mailen brugt?</h4>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-soc-key="eml-hint">Indtast en email og tryk Scan: appen tjekker automatisk Gravatar (avatar + profil) og viser ét-klik-links til læk-databaser, OSINT-tjenester, web-, sociale- og paste-søgning. Åbn alle kan blive blokeret af browserens pop op-værn.</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
- <input type="text" id="od-eml-input" data-soc-ph="eml-ph" placeholder="navn@eksempel.dk" style="flex:1;min-width:220px;"/>
+ <input type="text" id="od-eml-input" data-soc-ph="eml-ph" placeholder="name@example.com" style="flex:1;min-width:220px;"/>
  <button type="button" class="btn btn-success btn-sm" onclick="odEmlScan()" data-soc-key="eml-scan">Scan email</button>
  <button type="button" class="btn btn-sm" onclick="odEmlOpenAll()" data-soc-key="eml-openall">Åbn alle</button>
  <a class="btn btn-sm" href="https://github.com/pyupio/socialscan" target="_blank" rel="noopener noreferrer" data-soc-key="eml-socialscan" data-soc-title="eml-socialscan-tip">Social Scan ↗</a>
@@ -3412,7 +3412,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  <button type="button" class="btn btn-sm" onclick="odHoleheGet()" data-soc-key="hh-get"> Hent server-fil</button>
  </div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;">
- <input type="text" id="od-user-input" data-soc-ph="user-ph" placeholder="brugernavn (valgfrit – ellers fra mailen)" style="flex:1;min-width:180px;"/>
+ <input type="text" id="od-user-input" data-soc-ph="user-ph" placeholder="username (optional – otherwise from the email)" style="flex:1;min-width:180px;"/>
  <button type="button" class="btn btn-sm" onclick="odUserStart('maigret')" data-soc-key="user-maigret"> maigret</button>
  <button type="button" class="btn btn-sm" onclick="odUserStart('sherlock')" data-soc-key="user-sherlock">sherlock</button>
  </div>
@@ -3428,7 +3428,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-key="lei-hint">Juridiske enheder og LEI-koder fra GLEIF – status, jurisdiktion, adresse og registreringsnummer, gratis og uden nøgle.</p>
  <div class="form-group">
  <label for="od-lei-input" data-key="lei-label">Virksomhedsnavn eller LEI</label>
- <input id="od-lei-input" type="text" data-placeholder-key="lei-ph" placeholder="Apple Inc. eller HWUPKR0MPOU8FGXBT394" onkeydown="if(event.key==='Enter')odLeiLookup()"/>
+ <input id="od-lei-input" type="text" data-placeholder-key="lei-ph" placeholder="Apple Inc. or HWUPKR0MPOU8FGXBT394" onkeydown="if(event.key==='Enter')odLeiLookup()"/>
  </div>
  <button type="button" class="btn btn-secondary btn-sm" onclick="odLeiLookup()" data-key="lei-btn">Slå virksomhed op</button>
  <pre id="od-lei-out" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin-top:12px;font-size:12px;"></pre>
@@ -3553,7 +3553,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  <div class="er-layout">
  <div class="er-main-col">
  <div class="card er-graph-card">
- <div class="er-toolbar"><div><h3 data-er-i18n="graphTitle">Forbindelsesdiagram</h3><small data-er-i18n="graphHint">Vælg en node for at se detaljer. Diagrammet opdateres automatisk.</small></div><div class="er-toolbar-actions"><input id="er-search" type="search" placeholder="Filtrér enheder…" data-er-i18n-placeholder="search" oninput="huginERRender()"><span class="er-engine-btns" role="group" aria-label="Graf-motor" data-er-i18n-aria="engineAria"><button type="button" class="btn btn-secondary btn-sm er-eng-active" id="er-eng-svg" onclick="huginERSetEngine('svg')" title="Built-in SVG graph" data-er-i18n-title="engSvgTitle">SVG</button><button type="button" class="btn btn-secondary btn-sm" id="er-eng-cy" onclick="huginERSetEngine('cy')" title="Cytoscape.js">Cytoscape</button></span><select id="er-layout-sel" class="btn btn-secondary btn-sm od-menu-select" aria-label="Graph layout" onchange="huginERSetLayout(this.value)">
+ <div class="er-toolbar"><div><h3 data-er-i18n="graphTitle">Forbindelsesdiagram</h3><small data-er-i18n="graphHint">Vælg en node for at se detaljer. Diagrammet opdateres automatisk.</small></div><div class="er-toolbar-actions"><input id="er-search" type="search" placeholder="Filter entities…" data-er-i18n-placeholder="search" oninput="huginERRender()"><span class="er-engine-btns" role="group" aria-label="Graf-motor" data-er-i18n-aria="engineAria"><button type="button" class="btn btn-secondary btn-sm er-eng-active" id="er-eng-svg" onclick="huginERSetEngine('svg')" title="Built-in SVG graph" data-er-i18n-title="engSvgTitle">SVG</button><button type="button" class="btn btn-secondary btn-sm" id="er-eng-cy" onclick="huginERSetEngine('cy')" title="Cytoscape.js">Cytoscape</button></span><select id="er-layout-sel" class="btn btn-secondary btn-sm od-menu-select" aria-label="Graph layout" onchange="huginERSetLayout(this.value)">
 <option value="auto">Layout: Auto</option>
 <option value="fcose">Force (fcose)</option>
 <option value="cose">Cose</option>
@@ -3564,8 +3564,8 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  </div>
  </div>
  <aside class="er-side-col">
- <div class="card er-form-card"><h3 data-er-i18n="addEntity">＋ Tilføj enhed</h3><form id="er-node-form" onsubmit="huginERAddNode(event)"><label for="er-node-name" data-er-i18n="entityName">Navn / værdi</label><input id="er-node-name" required maxlength="180" placeholder="e.g. example.com" data-er-i18n-placeholder="phName"><label for="er-node-type" data-er-i18n="entityType">Enhedstype</label><select id="er-node-type" onchange="(function(s){var C={person:'#a78bfa',domain:'#22d3ee',ip:'#4ade80',email:'#fbbf24',org:'#f472b6',other:'#94a3b8'};s.style.borderColor=C[s.value]||C.other;s.style.boxShadow='0 0 0 1px '+(C[s.value]||C.other)})(this)"><option value="person">Person</option><option value="domain">Domæne</option><option value="ip">IP-adresse</option><option value="email">E-mail</option><option value="org">Organisation</option><option value="other">Andet</option></select><label for="er-node-notes" data-er-i18n="notes">Noter / kilde</label><textarea id="er-node-notes" rows="2" maxlength="1200" placeholder="Hvor stammer oplysningen fra?" data-er-i18n-placeholder="phNotes"></textarea><button class="btn btn-primary" type="submit" data-er-i18n="createEntity">Opret enhed</button></form></div>
- <div class="card er-form-card"><h3 data-er-i18n="connectEntities">↔ Forbind enheder</h3><form id="er-edge-form" onsubmit="huginERAddEdge(event)"><label for="er-from" data-er-i18n="from">Fra enhed</label><select id="er-from" required></select><label for="er-relation" data-er-i18n="relation">Relation</label><input id="er-relation" required maxlength="100" placeholder="fx ejer, hoster, bruger" data-er-i18n-placeholder="phRelation"><label for="er-to" data-er-i18n="to">Til enhed</label><select id="er-to" required></select><button class="btn btn-primary" type="submit" data-er-i18n="createRelation">Opret relation</button></form></div>
+ <div class="card er-form-card"><h3 data-er-i18n="addEntity">＋ Tilføj enhed</h3><form id="er-node-form" onsubmit="huginERAddNode(event)"><label for="er-node-name" data-er-i18n="entityName">Navn / værdi</label><input id="er-node-name" required maxlength="180" placeholder="e.g. example.com" data-er-i18n-placeholder="phName"><label for="er-node-type" data-er-i18n="entityType">Enhedstype</label><select id="er-node-type" onchange="(function(s){var C={person:'#a78bfa',domain:'#22d3ee',ip:'#4ade80',email:'#fbbf24',org:'#f472b6',other:'#94a3b8'};s.style.borderColor=C[s.value]||C.other;s.style.boxShadow='0 0 0 1px '+(C[s.value]||C.other)})(this)"><option value="person">Person</option><option value="domain">Domæne</option><option value="ip">IP-adresse</option><option value="email">E-mail</option><option value="org">Organisation</option><option value="other">Andet</option></select><label for="er-node-notes" data-er-i18n="notes">Noter / kilde</label><textarea id="er-node-notes" rows="2" maxlength="1200" placeholder="Where does the information come from?" data-er-i18n-placeholder="phNotes"></textarea><button class="btn btn-primary" type="submit" data-er-i18n="createEntity">Opret enhed</button></form></div>
+ <div class="card er-form-card"><h3 data-er-i18n="connectEntities">↔ Forbind enheder</h3><form id="er-edge-form" onsubmit="huginERAddEdge(event)"><label for="er-from" data-er-i18n="from">Fra enhed</label><select id="er-from" required></select><label for="er-relation" data-er-i18n="relation">Relation</label><input id="er-relation" required maxlength="100" placeholder="e.g. owns, hosts, uses" data-er-i18n-placeholder="phRelation"><label for="er-to" data-er-i18n="to">Til enhed</label><select id="er-to" required></select><button class="btn btn-primary" type="submit" data-er-i18n="createRelation">Opret relation</button></form></div>
  <div class="card er-detail-card"><div class="er-detail-head"><h3 data-er-i18n="selectedEntity">Valgt enhed</h3><div class="er-del-actions"><button class="btn btn-secondary btn-sm" type="button" onclick="odCaseCrossCheck(document.getElementById('er-details').innerText)">Check in cases</button><button class="btn btn-danger btn-sm" id="er-delete-node" onclick="huginERDeleteSelected()" disabled title="Delete the selected entity" data-er-i18n="delete" data-er-i18n-title="delSelTitle">Slet</button><button class="btn btn-secondary btn-sm" id="er-delete-multi" onclick="huginERDeleteMultiOpen()" title="Select several entities to delete" data-er-i18n="deleteMulti" data-er-i18n-title="delMultiTitle">Slet flere</button><button class="btn btn-secondary btn-sm" id="er-delete-all" onclick="huginERDeleteAll()" title="Delete all entities and relationships" data-er-i18n="deleteAll" data-er-i18n-title="delAllTitle">Slet alle</button></div></div><div id="er-details"><p class="muted" data-er-i18n="selectHint">Klik på en enhed i diagrammet for at se dens oplysninger.</p></div></div>
  </aside>
  </div>
@@ -3581,7 +3581,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  <div class="od-detail-body">
  <div class="form-group">
  <label data-key="gt-input-label">IP-adresse eller domæne</label>
- <input type="text" id="gt-input" data-placeholder-key="gt-ph" placeholder="8.8.8.8 eller example.com" onkeydown="if(event.key==='Enter') gtLookup()">
+ <input type="text" id="gt-input" data-placeholder-key="gt-ph" placeholder="8.8.8.8 or example.com" onkeydown="if(event.key==='Enter') gtLookup()">
  <div class="btn-group">
  <button class="btn btn-primary btn-sm" onclick="gtLookup()" data-key="gt-lookup-btn">Look up</button> <button type="button" class="btn btn-secondary btn-sm" onclick="gtCorroborate()" title="Second provider + comparison">Corroborate</button>
  <button class="btn btn-secondary btn-sm" onclick="gtMyIp()" data-key="gt-myip-btn">Min egen IP</button>
@@ -3671,7 +3671,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  <div style="margin-top:10px;">
  <div class="form-group">
  <label data-key="gt-rad-label">Centrum (IP, domæne eller lat,lon)</label>
- <input type="text" id="gt-radius-target" data-placeholder-key="gt-rad-ph" placeholder="f.eks. 8.8.8.8 eller 55.6761,12.5683" onkeydown="if(event.key==='Enter') gtRadius()">
+ <input type="text" id="gt-radius-target" data-placeholder-key="gt-rad-ph" placeholder="e.g. 8.8.8.8 or 55.6761,12.5683" onkeydown="if(event.key==='Enter') gtRadius()">
  </div>
  <div class="form-group">
  <label for="gt-radius-km" data-key="gt-rad-km">Radius (km)</label>
@@ -3772,7 +3772,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  <p style="font-size:12px;color:var(--text-muted);margin:4px 0 8px;" data-soc-key="bc-common">Opens a free service in a new tab without an API key. The lookup is saved automatically to the active case.</p>
  <div class="form-group">
  <label data-soc-key="bc-lbl-place">Sted, koordinater eller søgning:</label>
- <input type="text" id="od-bc-q-geo" data-soc-ph="bc-ph-place" placeholder="fx 55.6761,12.5683 eller amenity=pub in Copenhagen">
+ <input type="text" id="od-bc-q-geo" data-soc-ph="bc-ph-place" placeholder="e.g. 55.6761,12.5683 or amenity=pub in Copenhagen">
  </div>
  <div class="form-group">
  <label for="od-bc-sel-geo" data-soc-key="bc-select">Tool:</label>
@@ -4129,7 +4129,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
 </div>
 <ul id="od-memo-list" class="od-memo-list"></ul>
 <label class="od-memo-label" for="od-memo-text" data-key="memo-notes-label">Noter</label>
-<textarea id="od-memo-text" rows="5" data-placeholder-key="memo-notes-ph" placeholder="Skriv dine noter …" oninput="odMemoText(this)"></textarea>
+<textarea id="od-memo-text" rows="5" data-placeholder-key="memo-notes-ph" placeholder="Write your notes …" oninput="odMemoText(this)"></textarea>
 <div class="od-memo-actions">
 <button type="button" id="od-memo-to-case" onclick="odMemoToCase()" data-key="memo-to-case">Til sag</button>
 <button type="button" id="od-memo-sync" onclick="odMemoSync()" data-key="memo-sync-case">↔ Synk med sagens noter</button>

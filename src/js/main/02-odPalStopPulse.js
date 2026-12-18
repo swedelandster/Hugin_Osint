@@ -119,7 +119,7 @@
             var p = document.getElementById('od-palette'), inp = document.getElementById('od-palette-input');
             window.odPalReturnFocus = document.activeElement;
             p.hidden = false; inp.value = '';
-            inp.placeholder = odCaseI18N('od-pal-ph', 'S\u00f8g i alle funktioner\u2026');
+            inp.placeholder = odCaseI18N('od-pal-ph', 'Search all features…');
             document.getElementById('od-palette-hint').textContent = odCaseI18N('od-pal-hint', '\u2191\u2193 v\u00e6lg \u00b7 Enter k\u00f8r \u00b7 Esc luk');
             odPalRender(''); inp.focus(); try { inp.scrollIntoView({ block: 'center' }); } catch (e) { } /* v9.250: sikkerhed hvis paletten ikke er i viewport */
         }
