@@ -66,6 +66,7 @@
     ]
   },
   "dependencies": {
-    "electron-updater": "^6.3.9"
+    "electron-updater": "^6.3.9",
+    "playwright": "^1.65.2"
   }
 }

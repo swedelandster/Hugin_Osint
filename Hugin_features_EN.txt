@@ -399,3 +399,4 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.700)
 - Activity timeline on the Dashboard: recent actions across modules, stored locally with JSON export and clear
 - Graph: Merge duplicates combines same-name entities (notes, types and relations) and removes duplicate relations
 - Case Management: bulk selection with set status, add tag and delete, plus saved views for the current search and tag filter
+- Browser bridge for the AI agent (desktop): an optional Playwright bridge on 127.0.0.1:8668 adds the browser_fetch tool with click/type/wait/press actions, a persistent page session and an http/https-only URL guard (HUGIN_NO_BROWSER_BRIDGE=1 disables it, HUGIN_BROWSER_PORT changes the port)

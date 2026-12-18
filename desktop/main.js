@@ -5,11 +5,13 @@ const { app, BrowserWindow, Menu, dialog, ipcMain } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { HelperServer } = require('./helper-server');
+const { BrowserBridge } = require('./browser-bridge');
 
 let win = null;
 let pendingBackup = null;
 let helper = null;
 let helperQuitHandled = false;
+let browserBridge = null;
 
 function appFile() {
   const bundled = path.join(__dirname, 'Hugin.html');
@@ -163,8 +165,23 @@ async function startHelperServer() {
   }
 }
 
+/* Optional browser bridge for the AI agent (Playwright). Disabled by HUGIN_NO_BROWSER_BRIDGE=1. */
+async function startBrowserBridge() {
+  try {
+    browserBridge = new BrowserBridge({ port: Number(process.env.HUGIN_BROWSER_PORT || 8668) });
+    const res = await browserBridge.start();
+    if (process.env.HUGIN_DESKTOP_DEBUG) console.log('Hugin browser bridge:', res);
+    return res;
+  } catch (e) {
+    if (process.env.HUGIN_DESKTOP_DEBUG) console.log('Hugin browser bridge error:', e && e.message);
+    browserBridge = null;
+    return { ok: false, error: (e && e.message) || String(e) };
+  }
+}
+
 /* Stop the helper server we started before Electron quits; reuse an external one untouched. */
 app.on('before-quit', (event) => {
+  if (browserBridge) { const b = browserBridge; browserBridge = null; b.stop().catch(() => {}); }
   if (helperQuitHandled) return;
   if (!helper || !helper.isStartedByUs()) { helperQuitHandled = true; return; }
   event.preventDefault();
@@ -214,6 +231,7 @@ else {
   });
   app.whenReady().then(async () => {
     await startHelperServer();
+    if (process.env.HUGIN_NO_BROWSER_BRIDGE !== '1') await startBrowserBridge();
     createWindow();
     // Quiet update check a few seconds after boot; prompts only if newer exists.
     setTimeout(() => { promptForUpdate(false); }, 5000);
