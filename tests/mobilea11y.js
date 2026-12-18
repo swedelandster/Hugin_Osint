@@ -47,8 +47,53 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     document.querySelector('li[data-key="tab-ai"]').click(); await wait(900);
     if (document.getElementById('ai-tab').getBoundingClientRect().width < 200) fail('AI tab not visible');
     if (document.documentElement.scrollWidth > innerWidth + 1) fail('horizontal overflow on AI tab');
+
+    /* v9.698: header actions must sit on their own row under the tabs, never on top of them. */
+    const act = document.querySelector('.od-head-bottom-actions').getBoundingClientRect();
+    const tabsBox = tabs.getBoundingClientRect();
+    if (act.top < tabsBox.bottom - 1) fail('header actions overlap the tab strip');
+
+    /* Search-engine header wraps instead of collapsing the label to ~1px. */
+    const genTab = document.querySelector('li[data-key="tab-gen"]');
+    if (genTab) genTab.click();
+    await wait(350);
+    const engHead = document.querySelector('.eng-collapse-head');
+    const engToggle = document.querySelector('.eng-collapse-toggle');
+    const engRight = document.querySelector('.eng-head-right');
+    if (engHead && engToggle && engRight) {
+      const tr = engToggle.getBoundingClientRect(), rr = engRight.getBoundingClientRect();
+      if (rr.top < tr.bottom - 1) fail('search-engine header controls overlap the label');
+      if (engToggle.getBoundingClientRect().width < 150) fail('search-engine label collapsed');
+      if (engHead.scrollWidth > engHead.clientWidth + 1) fail('search-engine header overflows');
+    }
+
+    /* Opening Dashboard must not show internal setup diagnostics as a toast. */
+    const dashTab = document.querySelector('li[data-key="tab-dash"]');
+    if (dashTab) dashTab.click();
+    await wait(900);
+    const diagToast = [...document.querySelectorAll('.od-toast')].some((t) => /Setup:|focus was stolen|Opsætning:/.test(t.textContent || ''));
+    if (diagToast) fail('internal setup diagnostic toast leaked on Dashboard open');
     return out;
   });
+
+  /* Narrow phone (320 px): workflow cards must stay inside the tab column. */
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.waitForTimeout(300);
+  const narrow = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+    const caseTab = document.querySelector('li[data-case-tab]');
+    if (caseTab) caseTab.click();
+    await wait(500);
+    document.querySelectorAll('#case-tab details.card').forEach((d) => { d.open = true; });
+    await wait(250);
+    const card = document.getElementById('od-pb-card');
+    const root = document.getElementById('case-tab');
+    const c = card ? card.getBoundingClientRect() : { right: 0 };
+    const r = root ? root.getBoundingClientRect() : { right: 0 };
+    return { overflow: c.right > r.right + 1, docOverflow: document.documentElement.scrollWidth > innerWidth + 1 };
+  });
+  if (narrow.overflow) { r.ok = false; r.notes.push('workflow card overflows at 320px'); }
+  if (narrow.docOverflow) { r.ok = false; r.notes.push('horizontal overflow at 320px on Cases'); }
   if (errors.length) { r.ok = false; r.notes.push('page errors: ' + errors.join(' | ')); }
   await browser.close();
   if (!r.ok) { console.error('fail  mobile/a11y ' + r.notes.join(' | ')); process.exit(1); }

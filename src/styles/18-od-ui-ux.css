@@ -976,6 +976,7 @@ main.workspace .btn.od-cta-primary:hover {
 /* v9.694 graph compact header */
 #er-map-tab .er-graph-card{padding:12px 14px}
 #er-map-tab .er-graph-top{gap:8px;margin-bottom:8px}
+#er-map-tab .er-graph-card .er-toolbar{margin-bottom:8px}
 #er-map-tab .er-graph-top h3{margin:0}
 #er-map-tab .er-graph{margin-top:8px}
 #er-map-tab .er-toolbar{gap:8px}
@@ -1616,3 +1617,60 @@ body.light-theme .od-dash-switch-btn.od-active{background:#0e7490;color:#fff}
 #dashboard-tab.od-show-pins > *:not(.od-dash-switch){display:none!important}
 #user-tab.od-pins-visible{display:block!important;padding-top:0}
 body.light-theme #gt-dark-btn.selected,body.light-theme #gt-esri-btn.selected,body.light-theme #gt-osm-btn.selected{color:#0b5f73!important;border-color:#0b5f73!important;background:#e6f4f9!important}
+
+/* v9.698: mobile & tablet header fixes found in the responsive audit.
+   1) View mode + Start/Stop Server get their own row below the tab strip
+      instead of floating on top of the tabs (320-900 px).
+   2) The search-engine header wraps into two rows so the label never
+      collapses or overlaps the category picker / Select all / counter. */
+@media (max-width: 900px) {
+  .od-head-bottom-actions {
+    position: static;
+    right: auto;
+    bottom: auto;
+    top: auto;
+    z-index: auto;
+    width: 100%;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 40px 6px 0;
+  }
+  .od-head-bottom-actions .od-ui-mode { height: 28px; }
+  .od-head-bottom-actions .od-ui-mode-opt { padding: 0 10px; }
+  .od-head-bottom-actions .od-srv-toggle.od-srv-head { height: 28px; padding: 0 10px; }
+}
+@media (max-width: 700px) {
+  .eng-collapse-head {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding: 10px 12px;
+  }
+  .eng-collapse-toggle {
+    flex: 1 1 100%;
+    width: 100%;
+    line-height: 1.35;
+  }
+  .eng-collapse-toggle > span {
+    white-space: normal;
+  }
+  .eng-head-right {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-width: 0;
+  }
+  .eng-head-right .eng-cat-select {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    max-width: none;
+    padding-left: 6px;
+    padding-right: 4px;
+  }
+  .eng-head-right .eng-cat-all { flex: 0 0 auto; }
+  .eng-head-right .eng-count,
+  .eng-head-right .eng-caret { flex: 0 0 auto; }
+}

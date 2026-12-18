@@ -54,8 +54,19 @@
         }
         window.odCaseRender = odCaseRender;
         setTimeout(odCaseRender, 0); /* v9.136: sag-fanen er klar fra start; udskudt som odLogoVerRender, fordi translations deklareres senere i blokken */
+        /* v9.698: internal diagnostics are opt-in only (localStorage hugin_case_diag=1,
+           ?diag=1 or window.OD_CASE_DIAG=true) so normal users never see developer
+           toasts when they open a tab. */
+        function odCaseDiagEnabled() {
+            try {
+                if (window.OD_CASE_DIAG === true) return true;
+                if (/[?&]diag=1(?:&|$)/.test(window.location.search || '')) return true;
+                return window.localStorage && localStorage.getItem('hugin_case_diag') === '1';
+            } catch (e) { return false; }
+        }
         /* ===== v9.139: SAG-DIAGNOSTIK - hvis felterne er 'doede' i browseren, ses aarsagen her som toast ===== */
         function odCaseDiag() {
+            if (!odCaseDiagEnabled()) return;
             try {
                 var n = document.getElementById('od-case-name');
                 if (!n) return;
@@ -154,6 +165,7 @@
         /* v9.140: skarpe additional tests i odCaseDiag - fokus-stjaeling, usynlig tekst, og engangs-kvittering pa input */
         var odCaseDiagBase = odCaseDiag;
         odCaseDiag = function () {
+            if (!odCaseDiagEnabled()) return;
             odCaseDiagBase();
             try {
                 var n = document.getElementById('od-case-name');
@@ -180,13 +192,14 @@
             var felt = document.getElementById(idf);
             if (!felt) return;
             felt.addEventListener('input', function () {
-                if (window.__odCaseInputSet) return;
+                if (!odCaseDiagEnabled() || window.__odCaseInputSet) return;
                 window.__odCaseInputSet = true;
                 try { if (typeof odToast === 'function') odToast(odCaseI18N('case-diag-typed', 'Sag: input virker - tekst registreret'), 'ok'); } catch (e) {}
             });
         });
         /* v9.139: selvtest 800 ms efter boot - opdager manglende/beroevede felter og fejl-placeret sektion */
         setTimeout(function () {
+            if (!odCaseDiagEnabled()) return;
             try {
                 var sec = document.getElementById('od-case-card'); /* v9.159: kortet er flyttet til dashboard */
                 var navn = document.getElementById('od-case-name');

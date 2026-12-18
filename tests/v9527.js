@@ -47,11 +47,12 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     const ws = document.getElementById('hc-workspace');
     const actions = [...document.querySelectorAll('.hc-toolbar .hc-actions button')].map((b) => b.textContent.trim());
     document.querySelector('li[data-key="tab-bc-id"]').click();
-    const grid = document.querySelector('#bc-id-tab > .grid-2');
-    /* v9.632: the identity grid uses independent masonry columns – compare
-       the first card of each column (the first row), not direct children. */
-    const cols = [...grid.querySelectorAll(':scope > .od-mason-col')];
-    const idCards = cols.length ? cols.map((c) => c.firstElementChild).filter(Boolean) : [...grid.querySelectorAll(':scope > .card')].slice(0, 3);
+    /* v9.697: collection tabs use one continuous masonry flow; older builds
+       kept the cards inside a .grid-2. Read the columns from either form. */
+    const flow = document.querySelector('#bc-id-tab > .od-masonry-flow');
+    const grid = flow || document.querySelector('#bc-id-tab > .grid-2');
+    const cols = grid ? [...grid.querySelectorAll(':scope > .od-mason-col')] : [];
+    const idCards = cols.length ? cols.map((c) => c.firstElementChild).filter(Boolean) : (grid ? [...grid.querySelectorAll(':scope > .card')].slice(0, 3) : []);
     const tops = idCards.map((e) => Math.round(e.getBoundingClientRect().top));
     return {
       label: li.textContent.trim(),

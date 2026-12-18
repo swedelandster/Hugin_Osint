@@ -278,7 +278,7 @@
                 if (faneId === 'geo-tab') { setTimeout(function () { try { Promise.resolve(gtEnsureMap()).then(function () { if (window.gtRefreshMap) gtRefreshMap(); }).catch(function () {}); } catch (e) {} }, 150); }
                 if (faneId === 'er-map-tab') { setTimeout(function () { if (window.huginERRender) window.huginERRender(); }, 80); }
                 if (faneId === 'case-tab') { setTimeout(function () { if (window.huginCaseRender) window.huginCaseRender(); }, 60); }
-                if (faneId === 'dashboard-tab') { if (window.odLoadVendor) window.odLoadVendor('chart'); setTimeout(function () { if (window.odCaseDiag) window.odCaseDiag(); }, 200); } /* v9.159: Personlig opsætning bor nu her - diagnostik koeres ved aabning */ /* v9.139: diagnostik naar sagen aabnes */
+                if (faneId === 'dashboard-tab') { if (window.odLoadVendor) window.odLoadVendor('chart'); }
                 odCardStateSync(maalFane); /* v9.609: consistent, remembered card open state */
                 try { if (window.odPluginEmit) window.odPluginEmit('tab-change', { tab: faneId, element: element || null }); } catch (e) {}
             } catch (e) {
