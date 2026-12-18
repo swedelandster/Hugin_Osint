@@ -221,7 +221,7 @@
                             if (n >= 1 && n <= OD_TABS.length) {
                                 e.preventDefault();
                                 var lis = document.querySelectorAll('.main-tabs li');
-                                if (typeof skiftFane === 'function') { skiftFane(OD_TABS[n - 1], lis[n - 1] || null); }
+                                if (typeof odSwitchTab === 'function') { odSwitchTab(OD_TABS[n - 1], lis[n - 1] || null); }
                             }
                         }
                         return;
@@ -325,7 +325,7 @@
             if (document.getElementById('languageSelect')) {
                 document.getElementById('languageSelect').value = savedLang;
             }
-            skiftSprog(savedLang);
+            switchLanguage(savedLang);
             /* v9.19: language auto-detection at startup - browser language first, country code second, English as last default (manual choice wins) */
             odDetectCountryLang();
             /* v9.116: clean boot - search history is not restored; storage is cleared so boot is always default */
@@ -386,7 +386,7 @@
             (function () {
                 var tabs = Array.prototype.slice.call(document.querySelectorAll('.main-tabs li'));
                 if (!tabs.length) return;
-                function sectionId(tab) { var m = (tab.getAttribute('onclick') || '').match(/skiftFane\('([^']+)'/); return m ? m[1] : ''; }
+                function sectionId(tab) { var m = (tab.getAttribute('onclick') || '').match(/odSwitchTab\('([^']+)'/); return m ? m[1] : ''; }
                 function vis() { return tabs.filter(function (t) { return t.getClientRects().length > 0; }); }
                 function sync() {
                     var v = vis(); if (!v.length) return;

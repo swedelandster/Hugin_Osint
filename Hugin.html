@@ -9430,25 +9430,25 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <option value="en" selected>EN</option>
  </select>
  <button type="button" id="od-density-btn" onclick="odDensityToggle()" style="display:none">Use compact density</button>
- <button type="button" id="om-open-btn" class="transparent-control" onclick="aabnOmModal()" aria-label="Documentation"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+ <button type="button" id="om-open-btn" class="transparent-control" onclick="openAboutModal()" aria-label="Documentation"><svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
  </div>
  </div>
 
  <!-- v9.48: NEDRE NAVRAEKKE - faneblade paa fuld bredde -->
 
  <ul class="main-tabs" id="tab-list" role="tablist" aria-label="Hugin tabs">
- <li class="active" onclick="skiftFane('generator-tab', this)" data-key="tab-gen" data-ui="basic"><span>Dork Generator</span></li>
- <li onclick="skiftFane('geo-tab', this); setTimeout(()=>window.gtRefreshMap&&gtRefreshMap(),150)" data-key="tab-geo" data-ui="adv"><span>Geo Location</span></li>
- <li onclick="skiftFane('bc-net-tab', this)" data-key="tab-bc-net" data-ui="adv"><span>Network</span></li>
- <li onclick="skiftFane('bc-img-tab', this)" data-key="tab-bc-img" data-ui="adv"><span>Images</span></li>
- <li onclick="skiftFane('bc-id-tab', this)" data-key="tab-bc-id" data-ui="adv"><span>Identity</span></li>
- <li onclick="skiftFane('api-tab', this)" data-key="tab-api" data-ui="adv"><span>API &amp; Proxy</span></li>
- <li onclick="skiftFane('er-map-tab', this); setTimeout(()=>window.huginERRender&&window.huginERRender(),80)" data-er-i18n="tab" data-ui="adv"><svg class="od-ui-ic od-tab-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7.7 7.2l2.8 8.2M16.3 8.3l-2.8 7.1M8 6.5l8 .5"/></svg><span>Graph</span></li>
- <li onclick="skiftFane('tools-tab', this)" data-key="tab-tools" data-ui="adv"><span>Quick Tools</span></li>
- <li onclick="skiftFane('dashboard-tab', this)" data-key="tab-dash" data-ui="adv"><span>Dashboard</span></li>
- <li onclick="skiftFane('case-tab', this); setTimeout(()=>window.huginCaseRender&&window.huginCaseRender(),60)" data-case-tab data-hc-i18n="navTab" data-ui="basic"><svg class="od-ui-ic od-tab-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Cases</span></li>
- <li onclick="skiftFane('ai-tab', this)" data-key="tab-ai" data-ui="adv"><span>AI Agent</span></li>
- <li onclick="skiftFane('user-tab', this)" id="tab-user-li" data-ui="adv" aria-label="My Pins"><span class="od-tab-label">My Pins</span></li>
+ <li class="active" onclick="odSwitchTab('generator-tab', this)" data-key="tab-gen" data-ui="basic"><span>Dork Generator</span></li>
+ <li onclick="odSwitchTab('geo-tab', this); setTimeout(()=>window.gtRefreshMap&&gtRefreshMap(),150)" data-key="tab-geo" data-ui="adv"><span>Geo Location</span></li>
+ <li onclick="odSwitchTab('bc-net-tab', this)" data-key="tab-bc-net" data-ui="adv"><span>Network</span></li>
+ <li onclick="odSwitchTab('bc-img-tab', this)" data-key="tab-bc-img" data-ui="adv"><span>Images</span></li>
+ <li onclick="odSwitchTab('bc-id-tab', this)" data-key="tab-bc-id" data-ui="adv"><span>Identity</span></li>
+ <li onclick="odSwitchTab('api-tab', this)" data-key="tab-api" data-ui="adv"><span>API &amp; Proxy</span></li>
+ <li onclick="odSwitchTab('er-map-tab', this); setTimeout(()=>window.huginERRender&&window.huginERRender(),80)" data-er-i18n="tab" data-ui="adv"><svg class="od-ui-ic od-tab-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7.7 7.2l2.8 8.2M16.3 8.3l-2.8 7.1M8 6.5l8 .5"/></svg><span>Graph</span></li>
+ <li onclick="odSwitchTab('tools-tab', this)" data-key="tab-tools" data-ui="adv"><span>Quick Tools</span></li>
+ <li onclick="odSwitchTab('dashboard-tab', this)" data-key="tab-dash" data-ui="adv"><span>Dashboard</span></li>
+ <li onclick="odSwitchTab('case-tab', this); setTimeout(()=>window.huginCaseRender&&window.huginCaseRender(),60)" data-case-tab data-hc-i18n="navTab" data-ui="basic"><svg class="od-ui-ic od-tab-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Cases</span></li>
+ <li onclick="odSwitchTab('ai-tab', this)" data-key="tab-ai" data-ui="adv"><span>AI Agent</span></li>
+ <li onclick="odSwitchTab('user-tab', this)" id="tab-user-li" data-ui="adv" aria-label="My Pins"><span class="od-tab-label">My Pins</span></li>
  </ul>
 
  <!-- v9.628: Open/Close all button moved out of the tab row - floats on the tab row line, aligned below the About button -->
@@ -11685,14 +11685,14 @@ module.exports = __WEBPACK_EXTERNAL_MODULE__140__;
  <p id="od-case-status" style="font-size:11.5px;color:var(--text-muted);margin-top:8px;">No setup selected.</p>
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
  <select id="od-case-sel" aria-label="Active case" data-placeholder-key="ph-case-pick" style="font-size:12px;padding:4px 6px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;"></select>
- <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseIndlaes()" data-key="case-load"> Load setup</button>
- <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseSletValgt(this)" data-key="case-del-btn"> Delete setup</button>
- <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseSletAlt(this)" data-key="case-del-all" title="Deletes ALL saved setups - run the self-test to see the list first"> Delete all</button>
+ <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseLoad()" data-key="case-load"> Load setup</button>
+ <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseDeleteSelected(this)" data-key="case-del-btn"> Delete setup</button>
+ <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseDeleteAll(this)" data-key="case-del-all" title="Deletes ALL saved setups - run the self-test to see the list first"> Delete all</button>
  <span style="flex:1;"></span>
  <input type="text" id="od-case-name" class="od-case-input" autocomplete="off" data-placeholder-key="ph-case-name" placeholder="Setup name…" style="font-size:12px;padding:4px 8px;width:150px;background:#fff;color:#0f172a;border:1px solid #94a3b8;border-radius:6px;"/>
  <input type="text" id="od-case-target" class="od-case-input" autocomplete="off" data-placeholder-key="ph-case-target" placeholder="Target: domain/person/username…" style="font-size:12px;padding:4px 8px;flex:1;min-width:180px;background:#fff;color:#0f172a;border:1px solid #94a3b8;border-radius:6px;"/>
- <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseOpret()" data-key="case-save"> Create setup</button>
- <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseOpretDialog()" data-key="case-dialog-btn" title="Enter the case name in a dialog – also works if the fields misbehave"> Dialog</button>
+ <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseCreate()" data-key="case-save"> Create setup</button>
+ <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseCreateDialog()" data-key="case-dialog-btn" title="Enter the case name in a dialog – also works if the fields misbehave"> Dialog</button>
  <button type="button" class="dash-btn" style="font-size:12px;" onclick="odCaseSelvtest()" data-key="case-selftest-btn" title="Check the setup fields and show the result on this page - it does not disappear"> Self-test</button>
  <span id="od-case-cnt" class="od-case-cnt" title="Live counter: if it does not increase while typing, the key never reaches the page">0</span>
  </div>
@@ -13153,7 +13153,7 @@ example.com"></textarea>
  </section>
 
  <!-- TAB 6: UPDATES & HEALTH CHECK -->
- <div class="od-om-modal" id="od-om-modal" onclick="if(event.target===this)lukOmModal()"><div class="od-om-modal-inner" role="dialog" aria-modal="true" aria-labelledby="od-om-title">
+ <div class="od-om-modal" id="od-om-modal" onclick="if(event.target===this)closeAboutModal()"><div class="od-om-modal-inner" role="dialog" aria-modal="true" aria-labelledby="od-om-title">
  <section id="om-tab" class="tab-content">
  <div class="cy-banner" aria-hidden="true"><div class="cy-tt"><div class="cy-kick"><i class="cy-dot"></i>SYS//<span class="cy-net-state">ONLINE</span><span class="cy-clock"></span></div><div class="cy-title"></div></div><div class="cy-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
  <div class="om-hero">
@@ -13188,10 +13188,10 @@ example.com"></textarea>
  <div class="card">
  <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;" data-key="upd-hint">Automatically checks whether libraries, map tiles, geolocation services and API endpoints are up and up to date. The check runs automatically at every app startup; press Run check now for a manual check.</p>
  <div class="btn-group">
- <button type="button" class="btn btn-primary btn-sm" onclick="kørOpdateringstjek(true)" data-key="upd-run">Run check now</button>
- <button type="button" class="btn btn-secondary btn-sm" onclick="exporterOpsaetning()" data-key="upd-cfg-export">Export setup</button>
+ <button type="button" class="btn btn-primary btn-sm" onclick="runUpdateCheck(true)" data-key="upd-run">Run check now</button>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="exportSetup()" data-key="upd-cfg-export">Export setup</button>
  <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('od-cfg-import').click()" data-key="upd-cfg-import">Import setup</button>
- <input type="file" id="od-cfg-import" accept=".json,application/json" style="display:none" onchange="importerOpsaetning(this)">
+ <input type="file" id="od-cfg-import" accept=".json,application/json" style="display:none" onchange="importSetup(this)">
  <span id="upd-version" class="engine-selection-status" style="align-self:center;"></span>
  </div>
  <!-- v9.628 + v9.628: versions-register mod GitHub - tjek + direkte download -->
@@ -13351,7 +13351,7 @@ example.com"></textarea>
  <nav class="footer-nav" aria-label="Footer">
  <button type="button" class="footer-nav-btn" onclick="odOpenServerGuide('python')"> <span data-key="doc-py-file">Python installation</span></button>
  <button type="button" class="footer-nav-btn" onclick="odOpenServerGuide()"> <span data-key="doc-guide">Server setup</span></button>
- <button type="button" class="footer-nav-btn" onclick="aabnOmModal()">ℹ <span data-key="footer-om">Documentation</span> <span id="od-foot-ver"></span></button>
+ <button type="button" class="footer-nav-btn" onclick="openAboutModal()">ℹ <span data-key="footer-om">Documentation</span> <span id="od-foot-ver"></span></button>
  </nav>
  </div>
  </footer>
@@ -13861,8 +13861,8 @@ odUserHomePut(card, pp);
 var b = card.querySelector('.od-pin-btn'); if (b) b.classList.remove('pinned');
 flip();
 });
-var nyPins = Array.isArray(data.pins) ? data.pins : [];
-odUserSave({ name: (typeof data.navn === 'string' ? data.navn : ''), pins: nyPins });
+var newPins = Array.isArray(data.pins) ? data.pins : [];
+odUserSave({ name: (typeof data.navn === 'string' ? data.navn : ''), pins: newPins });
 odUserRestore();
 try { odUserAddPinButtons(); odUserPinSync(); } catch (e) {}
 odUserPresetRender();
@@ -14429,7 +14429,7 @@ else { emp.textContent = defaultText || ''; emp.style.display = (typeof odUserEm
                             if (n >= 1 && n <= OD_TABS.length) {
                                 e.preventDefault();
                                 var lis = document.querySelectorAll('.main-tabs li');
-                                if (typeof skiftFane === 'function') { skiftFane(OD_TABS[n - 1], lis[n - 1] || null); }
+                                if (typeof odSwitchTab === 'function') { odSwitchTab(OD_TABS[n - 1], lis[n - 1] || null); }
                             }
                         }
                         return;
@@ -14533,7 +14533,7 @@ else { emp.textContent = defaultText || ''; emp.style.display = (typeof odUserEm
             if (document.getElementById('languageSelect')) {
                 document.getElementById('languageSelect').value = savedLang;
             }
-            skiftSprog(savedLang);
+            switchLanguage(savedLang);
             /* v9.19: language auto-detection at startup - browser language first, country code second, English as last default (manual choice wins) */
             odDetectCountryLang();
             /* v9.116: clean boot - search history is not restored; storage is cleared so boot is always default */
@@ -14594,7 +14594,7 @@ else { emp.textContent = defaultText || ''; emp.style.display = (typeof odUserEm
             (function () {
                 var tabs = Array.prototype.slice.call(document.querySelectorAll('.main-tabs li'));
                 if (!tabs.length) return;
-                function sectionId(tab) { var m = (tab.getAttribute('onclick') || '').match(/skiftFane\('([^']+)'/); return m ? m[1] : ''; }
+                function sectionId(tab) { var m = (tab.getAttribute('onclick') || '').match(/odSwitchTab\('([^']+)'/); return m ? m[1] : ''; }
                 function vis() { return tabs.filter(function (t) { return t.getClientRects().length > 0; }); }
                 function sync() {
                     var v = vis(); if (!v.length) return;
@@ -14681,7 +14681,7 @@ Object.keys(ls).forEach(function (k) { if (!OD_SNAP_SECRET.test(k)) odLsSet(k, l
 var langSel = document.getElementById('languageSelect');
 if (langSel && langSel.value !== 'en') {
 langSel.value = 'en';
-skiftSprog('en', true);
+switchLanguage('en', true);
 }
 Object.keys(form).forEach(function (id) {
 var el = document.getElementById(id), f = form[id];
@@ -14845,7 +14845,7 @@ try {
 var active = document.querySelector('.main-tabs li.active');
 if (active && active.getAttribute('data-ui') === 'adv') {
 var gen = document.querySelector('.main-tabs li[data-key="tab-gen"]');
-if (gen) skiftFane('generator-tab', gen);
+if (gen) odSwitchTab('generator-tab', gen);
 }
 } catch (e) {}
 }
@@ -14904,18 +14904,18 @@ window.odCardStateSync = odCardStateSync;
 var init = function () { setTimeout(function () { var active = document.querySelector('.tab-content.active'); if (active) odCardStateSync(active); }, 120); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
-function skiftFane(faneId, element) {
+function odSwitchTab(faneId, element) {
 try {
-var maalFane = document.getElementById(faneId);
-if (!maalFane) { if (typeof odToast === 'function') odToast(odCaseI18N('case-err-tab', 'The tab does not exist: ') + faneId, 'warn'); return; }
+var targetTab = document.getElementById(faneId);
+if (!targetTab) { if (typeof odToast === 'function') odToast(odCaseI18N('case-err-tab', 'The tab does not exist: ') + faneId, 'warn'); return; }
 // Basic/Advanced: tabs are hidden via CSS in basic mode; allow programmatic switches.
 document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
 document.querySelectorAll('.main-tabs li').forEach(function(t){
 t.classList.remove('active');
 t.setAttribute('aria-selected', 'false');
 });
-maalFane.classList.add('active');
-try { maalFane.style.animation = 'none'; void maalFane.offsetWidth; maalFane.style.animation = ''; } catch (e) {}
+targetTab.classList.add('active');
+try { targetTab.style.animation = 'none'; void targetTab.offsetWidth; targetTab.style.animation = ''; } catch (e) {}
 if (element && element.classList) {
 element.classList.add('active');
 element.setAttribute('aria-selected', 'true');
@@ -14926,7 +14926,7 @@ if (faneId === 'geo-tab') { setTimeout(function () { try { Promise.resolve(gtEns
 if (faneId === 'er-map-tab') { setTimeout(function () { if (window.huginERRender) window.huginERRender(); }, 80); }
 if (faneId === 'case-tab') { setTimeout(function () { if (window.huginCaseRender) window.huginCaseRender(); }, 60); }
 if (faneId === 'dashboard-tab') { if (window.odLoadVendor) window.odLoadVendor('chart'); }
-odCardStateSync(maalFane); /* v9.609: consistent, remembered card open state */
+odCardStateSync(targetTab); /* v9.609: consistent, remembered card open state */
 try { if (window.odPluginEmit) window.odPluginEmit('tab-change', { tab: faneId, element: element || null }); } catch (e) {}
 } catch (e) {
 if (typeof odToast === 'function') odToast(odCaseI18N('case-err-switch', 'Could not switch tab: ') + e.message, 'warn');
@@ -14970,7 +14970,7 @@ var d = (typeof translations === 'object' && translations) ? (translations[lang]
 return d[noegle] || fald || noegle;
 }
 function odCases() { try { return JSON.parse(odLsGet('od-cases')) || []; } catch (e) { return []; } }
-function odCasesGem(liste) {
+function odCasesSave(liste) {
 var ok = false;
 try { ok = odLsSet('od-cases', JSON.stringify(liste.slice(0, 50))); } catch (e) { ok = false; }
 if (!ok && typeof odToast === 'function') {
@@ -14982,65 +14982,65 @@ odToast(msg, 'err');
 return ok;
 }
 function odCaseFind(id) { return odCases().find(function (c) { return c.id === id; }) || null; }
-function odCaseGemEn(c) { var l = odCases(); var i = l.findIndex(function (x) { return x.id === c.id; }); if (i > -1) { l[i] = c; odCasesGem(l); } }
-function odCaseOpret() {
+function odCaseSaveOne(c) { var l = odCases(); var i = l.findIndex(function (x) { return x.id === c.id; }); if (i > -1) { l[i] = c; odCasesSave(l); } }
+function odCaseCreate() {
 var navn = (document.getElementById('od-case-name') || {}).value || '';
 var maal = (document.getElementById('od-case-target') || {}).value || '';
 navn = String(navn).trim(); maal = String(maal).trim();
 if (!navn) { /* v9.145: empty field -> open the browser dialog so creation always works */
-if (typeof odCaseOpretDialog === 'function') { return odCaseOpretDialog(); }
+if (typeof odCaseCreateDialog === 'function') { return odCaseCreateDialog(); }
 odToast(odCaseI18N('case-err-name', 'Enter a case name.'), 'warn'); return; }
 var c = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), navn: navn, maal: maal, noter: '', oprettet: Date.now(), opdateret: Date.now(), log: [] };
-var l = odCases(); l.unshift(c); odCasesGem(l);
+var l = odCases(); l.unshift(c); odCasesSave(l);
 odLsSet('od-case-active', c.id);
 if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(c.id, c.navn);
 document.getElementById('od-case-name').value = ''; document.getElementById('od-case-target').value = '';
 odCaseRender();
 odToast('' + navn, 'ok');
 }
-window.odCaseOpret = odCaseOpret;
+window.odCaseCreate = odCaseCreate;
 function odCaseAktiver(id) { odLsSet('od-case-active', id); if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(id); odCaseRender(); }
 window.odCaseAktiver = odCaseAktiver;
-function odCaseSletNu(id) {
+function odCaseDeleteNow(id) {
 var l = odCases().filter(function (c) { return c.id !== id; });
-odCasesGem(l);
+odCasesSave(l);
 if (odLsGet('od-case-active') === id) odLsDel('od-case-active');
 odCaseRender();
 if (typeof odToast === 'function') odToast(odCaseI18N('case-del-done', 'The setup was deleted'), 'ok');
 }
-window.odCaseSletNu = odCaseSletNu;
+window.odCaseDeleteNow = odCaseDeleteNow;
 /* ===== v9.151: delete-one without a confirm() dialog (Brave can block dialogs, so confirm always answers no) - double-click like Delete all ===== */
-function odCaseSletArm(id, btn) {
-if (!btn) { odCaseSletNu(id); return; }
+function odCaseDeleteArm(id, btn) {
+if (!btn) { odCaseDeleteNow(id); return; }
 if (btn.getAttribute('data-arm') === '1') {
 btn.removeAttribute('data-arm');
 var g = btn.getAttribute('data-gammel'); if (g) btn.innerHTML = g;
-odCaseSletNu(id);
+odCaseDeleteNow(id);
 return;
 }
-var cSlet = odCaseFind(id);
+var cDelete = odCaseFind(id);
 btn.setAttribute('data-arm', '1');
 btn.setAttribute('data-gammel', btn.innerHTML);
-btn.innerHTML = odCaseI18N('case-del-again', ' Klik igen') + ' ' + esc((cSlet && cSlet.navn) || id);
+btn.innerHTML = odCaseI18N('case-del-again', ' Klik igen') + ' ' + esc((cDelete && cDelete.navn) || id);
 setTimeout(function () { try { btn.removeAttribute('data-arm'); var g2 = btn.getAttribute('data-gammel'); if (g2) btn.innerHTML = g2; } catch (e) {} }, 4000);
 }
-window.odCaseSletArm = odCaseSletArm;
-async function odCaseSlet(id) {
-/* v9.147: the confirmation mentions the name - used only if someone calls odCaseSlet directly */
-var cSlet = odCaseFind(id);
-var odDelMsg = odCaseI18N('case-confirm-del', 'Delete the setup {r} and its log?').replace('{r}', (cSlet && cSlet.navn) ? cSlet.navn : id);
+window.odCaseDeleteArm = odCaseDeleteArm;
+async function odCaseDelete(id) {
+/* v9.147: the confirmation mentions the name - used only if someone calls odCaseDelete directly */
+var cDelete = odCaseFind(id);
+var odDelMsg = odCaseI18N('case-confirm-del', 'Delete the setup {r} and its log?').replace('{r}', (cDelete && cDelete.navn) ? cDelete.navn : id);
 var odDelOk = window.odAsk ? await window.odAsk(odDelMsg, { danger: true, title: 'Delete case' }) : window.confirm(odDelMsg);
 if (!odDelOk) return;
-odCaseSletNu(id);
+odCaseDeleteNow(id);
 }
-window.odCaseSlet = odCaseSlet;
-function odCaseNoterGem(v) { var c = odCaseFind(odLsGet('od-case-active')); if (!c) return; c.noter = String(v || '').slice(0, 8000); c.opdateret = Date.now(); odCaseGemEn(c); }
-window.odCaseNoterGem = odCaseNoterGem;
+window.odCaseDelete = odCaseDelete;
+function odCaseNotesSave(v) { var c = odCaseFind(odLsGet('od-case-active')); if (!c) return; c.noter = String(v || '').slice(0, 8000); c.opdateret = Date.now(); odCaseSaveOne(c); }
+window.odCaseNotesSave = odCaseNotesSave;
 var odCaseLogFilter = '';
 window.odCaseLogFilterSet = function (v) { odCaseLogFilter = String(v || ''); odCaseRender(); };
-function odCaseRydLog() { var c = odCaseFind(odLsGet('od-case-active')); if (!c) return; c.log = []; c.opdateret = Date.now(); odCaseGemEn(c); odCaseRender(); }
-window.odCaseRydLog = odCaseRydLog;
-function odCaseEksport() {
+function odCaseClearLog() { var c = odCaseFind(odLsGet('od-case-active')); if (!c) return; c.log = []; c.opdateret = Date.now(); odCaseSaveOne(c); odCaseRender(); }
+window.odCaseClearLog = odCaseClearLog;
+function odCaseExport() {
 var c = odCaseFind(odLsGet('od-case-active')); if (!c) return;
 var blob = new Blob([JSON.stringify(c, null, 2)], { type: 'application/json' });
 var a = document.createElement('a');
@@ -15049,7 +15049,7 @@ a.download = 'hugin-sag-' + String(c.navn).replace(/[^a-zA-Z0-9_-]+/g, '_').slic
 document.body.appendChild(a); a.click(); a.remove();
 setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
 }
-window.odCaseEksport = odCaseEksport;
+window.odCaseExport = odCaseExport;
 /* v9.276: Threat reputation - opens free external services with the active target and logs it in the case */
 window.huginRepOpen = function (tool) {
 var el = document.getElementById(String.fromCharCode(114,101,112,45,116,97,114,103,101,116));
@@ -15093,12 +15093,12 @@ if (!c) return false;
 c.log.unshift({ ts: Date.now(), kilde: k.slice(0, 24), tekst: t, detalje: d.slice(0, 600) });
 if (c.log.length > 500) c.log.length = 500;
 c.opdateret = Date.now();
-odCaseGemEn(c);
+odCaseSaveOne(c);
 odCaseRender();
 return true;
 }
 window.odCaseLog = odCaseLog;
-function odCaseFraSession(navn) {
+function odCaseFromSession(navn) {
 /* v9.137: the case follows the session - activated (and created if needed) automatically when a session is activated */
 navn = String(navn || '').trim();
 if (!navn) return;
@@ -15106,39 +15106,39 @@ var l = odCases();
 var c = l.find(function (x) { return x.navn === navn; });
 if (!c) {
 c = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), navn: navn, maal: '', noter: '', oprettet: Date.now(), opdateret: Date.now(), log: [] };
-l.unshift(c); odCasesGem(l);
+l.unshift(c); odCasesSave(l);
 }
 odLsSet('od-case-active', c.id);
 if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(c.id, c.navn);
 odCaseRender();
 }
-window.odCaseFraSession = odCaseFraSession;
-function odCaseValgt() {
+window.odCaseFromSession = odCaseFromSession;
+function odCaseSelected() {
 var sel = document.getElementById('od-case-sel');
 var id = sel ? sel.value : '';
 return (id && odCaseFind(id)) ? id : '';
 }
-function odCaseIndlaes() {
-var id = odCaseValgt();
+function odCaseLoad() {
+var id = odCaseSelected();
 if (id) { odCaseAktiver(id); return; } /* v9.138: load/save style like sessions and the dork archive */
 /* v9.145: no case selected -> explain visibly instead of no answer */
 var stat = document.getElementById('od-case-status');
 if (stat) stat.textContent = odCaseI18N('case-none-yet', 'No setups yet – press Create setup or Dialog to create the first one.');
 if (typeof odToast === 'function') odToast(odCaseI18N('case-none-yet', 'No setups yet – press Create setup or Dialog to create the first one.'), 'warn');
 }
-window.odCaseIndlaes = odCaseIndlaes;
-function odCaseSletValgt(btn) {
-var id = odCaseValgt();
+window.odCaseLoad = odCaseLoad;
+function odCaseDeleteSelected(btn) {
+var id = odCaseSelected();
 if (!id) { if (typeof odToast === 'function') odToast(odCaseI18N('case-del-need-pick', 'Select a setup in the dropdown first'), 'warn'); return; }
-odCaseSletArm(id, btn);
+odCaseDeleteArm(id, btn);
 }
-window.odCaseSletValgt = odCaseSletValgt;
+window.odCaseDeleteSelected = odCaseDeleteSelected;
 /* ===== v9.150: Delete all - double-click confirmation in the style of Clear tab ===== */
-function odCaseSletAlt(btn) {
+function odCaseDeleteAll(btn) {
 if (!btn) return;
 if (btn.getAttribute('data-arm') === '1') {
 var antal = odCases().length;
-odCasesGem([]);
+odCasesSave([]);
 odLsDel('od-case-active');
 odCaseRender();
 if (typeof odToast === 'function') odToast(odCaseI18N('case-del-all-done', 'All setups deleted') + ' (' + antal + ')', 'ok');
@@ -15150,7 +15150,7 @@ btn.setAttribute('data-arm', '1');
 btn.innerHTML = odCaseI18N('case-del-all-confirm', ' Click again: delete ALL');
 setTimeout(function () { try { btn.removeAttribute('data-arm'); btn.innerHTML = odCaseI18N('case-del-all', 'Delete all'); } catch (e) {} }, 4000);
 }
-window.odCaseSletAlt = odCaseSletAlt;/*!HUGIN-FILE:js/main/04-odCaseRender.js*/        function odCaseRender() {
+window.odCaseDeleteAll = odCaseDeleteAll;/*!HUGIN-FILE:js/main/04-odCaseRender.js*/        function odCaseRender() {
             var l = odCases(); var akt = odLsGet('od-case-active');
             var listEl = document.getElementById('od-case-list');
             var detEl = document.getElementById('od-case-detail');
@@ -15181,11 +15181,11 @@ window.odCaseSletAlt = odCaseSletAlt;/*!HUGIN-FILE:js/main/04-odCaseRender.js*/ 
                     + '</div>';
             }).join('');
             Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-akt]'), function (b) { b.onclick = function () { odCaseAktiver(b.getAttribute('data-odc-akt')); }; });
-            Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-slet]'), function (b) { b.onclick = function () { odCaseSletArm(b.getAttribute('data-odc-slet'), b); }; });
+            Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-slet]'), function (b) { b.onclick = function () { odCaseDeleteArm(b.getAttribute('data-odc-slet'), b); }; });
             var c = odCaseFind(akt);
             if (!c) { detEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">' + esc(odCaseI18N('case-none', 'No case selected.')) + '</p>'; return; }
-            var logVis = odCaseLogFilter ? c.log.filter(function (e) { return e.kilde === odCaseLogFilter; }) : c.log;
-            var logHtml = logVis.length ? logVis.map(function (e) {
+            var logShow = odCaseLogFilter ? c.log.filter(function (e) { return e.kilde === odCaseLogFilter; }) : c.log;
+            var logHtml = logShow.length ? logShow.map(function (e) {
                 var d = new Date(e.ts); var tid = d.toISOString().slice(0, 16).replace('T', ' ');
                 return '<div style="border-left:2px solid var(--accent,#0e7490);padding:4px 8px;margin-bottom:4px;font-size:12px;">'
                     + '<span style="color:var(--text-muted);">' + esc(tid) + '</span> <strong>[' + esc(e.kilde) + ']</strong> ' + esc(e.tekst)
@@ -15195,13 +15195,13 @@ window.odCaseSletAlt = odCaseSletAlt;/*!HUGIN-FILE:js/main/04-odCaseRender.js*/ 
             var logFilterHtml = (function(){ var ks = []; c.log.forEach(function (e) { var k = e.kilde || ''; if (k && ks.indexOf(k) < 0) ks.push(k); }); if (!ks.length) return ''; var opts = '<option value="">' + esc(odCaseI18N('case-log-all', 'All sources')) + '</option>' + ks.map(function (k) { return '<option value="' + esc(k) + '"' + (k === odCaseLogFilter ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join(''); return '<div style="margin:6px 0 4px;"><label style="font-size:12px;color:var(--text-muted);margin-right:6px;">' + esc(odCaseI18N('case-log-filter', 'Filter by source:')) + '</label><select onchange="odCaseLogFilterSet(this.value)" style="font-size:12px;padding:2px 6px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;">' + opts + '</select></div>'; })();
             detEl.innerHTML = '<div style="border-top:1px solid var(--border,#334155);padding-top:10px;">'
                 + '<div style="font-size:13px;font-weight:600;margin-bottom:6px;">' + esc(odCaseI18N('case-target', 'Target')) + ': ' + esc(c.maal || '-') + '</div>'
-                + '<textarea onchange="odCaseNoterGem(this.value)" placeholder="' + esc(odCaseI18N('case-notes', 'Notes')) + '" style="width:100%;min-height:54px;font-size:12px;padding:6px 8px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;box-sizing:border-box;">' + esc(c.noter || '') + '</textarea>'
+                + '<textarea onchange="odCaseNotesSave(this.value)" placeholder="' + esc(odCaseI18N('case-notes', 'Notes')) + '" style="width:100%;min-height:54px;font-size:12px;padding:6px 8px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;box-sizing:border-box;">' + esc(c.noter || '') + '</textarea>'
                 + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">'
-                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseEksport()" data-key="case-export"> ' + esc(odCaseI18N('case-export', 'Export case (JSON)')) + '</button>'
+                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseExport()" data-key="case-export"> ' + esc(odCaseI18N('case-export', 'Export case (JSON)')) + '</button>'
                 + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseRapport()" data-key="case-report">' + esc(odCaseI18N('case-report', 'Rapport (Markdown)')) + '</button>'
-                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseRydLog()" data-key="case-clear-log">' + esc(odCaseI18N('case-clear-log', 'Clear log')) + '</button>'
+                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseClearLog()" data-key="case-clear-log">' + esc(odCaseI18N('case-clear-log', 'Clear log')) + '</button>'
                 + '</div>'
-                + logFilterHtml + '<div style="font-size:13px;font-weight:600;margin:6px 0;">' + esc(odCaseI18N('case-log', 'Event log')) + ' (' + logVis.length + '/' + c.log.length + ')</div>'
+                + logFilterHtml + '<div style="font-size:13px;font-weight:600;margin:6px 0;">' + esc(odCaseI18N('case-log', 'Event log')) + ' (' + logShow.length + '/' + c.log.length + ')</div>'
                 + logHtml + '</div>';
         }
         window.odCaseRender = odCaseRender;
@@ -15256,11 +15256,11 @@ window.odCaseSletAlt = odCaseSletAlt;/*!HUGIN-FILE:js/main/04-odCaseRender.js*/ 
                 felt.addEventListener(hnd, function () { odCaseCntOpdater(); });
             });
         });
-        async function odCaseOpretDialog() {
+        async function odCaseCreateDialog() {
             var nEl = document.getElementById('od-case-name');
             var tEl = document.getElementById('od-case-target');
-            var odNavnMsg = odCaseI18N('case-prompt-name', 'Case name:');
-            var navn = window.odAskPrompt ? await window.odAskPrompt(odNavnMsg, (nEl && nEl.value) || '', { title: 'New case' }) : window.prompt(odNavnMsg, (nEl && nEl.value) || '');
+            var odNameMsg = odCaseI18N('case-prompt-name', 'Case name:');
+            var navn = window.odAskPrompt ? await window.odAskPrompt(odNameMsg, (nEl && nEl.value) || '', { title: 'New case' }) : window.prompt(odNameMsg, (nEl && nEl.value) || '');
             if (navn === null) return;
             var odMaalMsg = odCaseI18N('case-prompt-target', 'Target – domain/person/username (optional):');
             var maal = window.odAskPrompt ? await window.odAskPrompt(odMaalMsg, (tEl && tEl.value) || '', { title: 'New case' }) : window.prompt(odMaalMsg, (tEl && tEl.value) || '');
@@ -15268,9 +15268,9 @@ window.odCaseSletAlt = odCaseSletAlt;/*!HUGIN-FILE:js/main/04-odCaseRender.js*/ 
             if (nEl) { nEl.value = String(navn); }
             if (tEl) { tEl.value = String(maal); }
             odCaseCntOpdater();
-            odCaseOpret();
+            odCaseCreate();
         }
-        window.odCaseOpretDialog = odCaseOpretDialog;
+        window.odCaseCreateDialog = odCaseCreateDialog;
         /* ===== v9.145: self-test - diagnostics written PERMANENTLY into the Case card, not as a disappearing toast ===== */
         function odCaseSelvtest() {
             var ud = document.getElementById('od-case-selftest');
@@ -17433,7 +17433,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
             if (apiBox) { apiBox.style.display = 'none'; apiBox.innerHTML = ''; }
             rawApiItems = [];
             apiNoticeMsg = '';
-            skiftFane('generator-tab', document.querySelector('.main-tabs li'));
+            odSwitchTab('generator-tab', document.querySelector('.main-tabs li'));
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -19232,7 +19232,7 @@ catch (e) { odVpStatus(dict['vp-badjson'] || 'Visualping did not return valid JS
             if (!q) return;
             const inp = document.getElementById('dork-quick');
             if (inp) { inp.value = q; try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
-            skiftFane('generator-tab', document.querySelector('#tab-list li'));
+            odSwitchTab('generator-tab', document.querySelector('#tab-list li'));
         }
         function exportDashReportMD() {
             const now = new Date();
@@ -19304,11 +19304,11 @@ catch (e) { odVpStatus(dict['vp-badjson'] || 'Visualping did not return valid JS
         window.setDashPeriod = setDashPeriod; window.odDashReuse = odDashReuse; window.exportDashReportMD = exportDashReportMD;
 
         /* ===== v8.11: DORK-DELING VIA LINK ===== */
-        function odStrTilB64(str) {
+        function odStrToB64(str) {
             try { return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
             catch (e) { return ''; }
         }
-        function odB64TilStr(b64) {
+        function odB64ToStr(b64) {
             b64 = b64.replace(/-/g, '+').replace(/_/g, '/');
             while (b64.length % 4) b64 += '=';
             return decodeURIComponent(escape(atob(b64)));
@@ -19318,7 +19318,7 @@ catch (e) { odVpStatus(dict['vp-badjson'] || 'Visualping did not return valid JS
             const dork = (out && out.getAttribute('data-active') === 'true') ? out.textContent.trim() : '';
             const d = odDict();
             if (!dork) { odToast(d['msg-share-first'] || 'Gener\u00e9r f\u00f8rst en dork \u2013 s\u00e5 kan du dele den som link.', 'warn'); return; }
-            const link = location.href.split('#')[0] + '#d=' + odStrTilB64(dork);
+            const link = location.href.split('#')[0] + '#d=' + odStrToB64(dork);
             copyText(link)
                 .then(() => odToast(d['msg-link-copied'] || ' Link kopieret!', 'ok'))
                 .catch(() => odToast(link, 'info'));
@@ -19329,7 +19329,7 @@ catch (e) { odVpStatus(dict['vp-badjson'] || 'Visualping did not return valid JS
             const m = location.hash.match(/^#d=([A-Za-z0-9\-_]+)/);
             if (!m) return;
             let dork = '';
-            try { dork = odB64TilStr(m[1]); }
+            try { dork = odB64ToStr(m[1]); }
             catch (e) { try { dork = decodeURIComponent(m[1]); } catch (e2) { return; } }
             if (!dork) return;
             const out = document.getElementById('dork-output');
@@ -19342,7 +19342,7 @@ catch (e) { odVpStatus(dict['vp-badjson'] || 'Visualping did not return valid JS
         window.anvendDorkHash = anvendDorkHash;
 
         /* ===== v8.11: OPSAETNINGS-EKSPORT/IMPORT ===== */
-        function exporterOpsaetning() {
+        function exportSetup() {
             let dash = null;
             try { dash = JSON.parse(odLsGet(DASH_STORE_KEY) || 'null'); } catch (e) { }
             const cfg = {
@@ -19362,9 +19362,9 @@ catch (e) { odVpStatus(dict['vp-badjson'] || 'Visualping did not return valid JS
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
         }
-        window.exporterOpsaetning = exporterOpsaetning;
+        window.exportSetup = exportSetup;
 
-        function importerOpsaetning(input) {
+        function importSetup(input) {
             const f = input.files && input.files[0];
             if (!f) return;
             const reader = new FileReader();
@@ -19378,7 +19378,7 @@ catch (e) { odVpStatus(dict['vp-badjson'] || 'Visualping did not return valid JS
                         const sel = document.getElementById('languageSelect');
                         if (sel) sel.value = cfg.sprog;
                         odLsSet('dork_engine_lang', cfg.sprog);
-                        skiftSprog(cfg.sprog);
+                        switchLanguage(cfg.sprog);
                     }
                     if (Array.isArray(cfg.motorer)) {
                         selectedSearchEngines.clear();
@@ -19405,7 +19405,7 @@ catch (e) { odVpStatus(dict['vp-badjson'] || 'Visualping did not return valid JS
             };
             reader.readAsText(f);
         }
-        window.importerOpsaetning = importerOpsaetning;
+        window.importSetup = importSetup;
 
         /* ===== v8.10: CDN-FALLBACK ===== */
         function odCanvasChart(canvas, labels, values, type) {
@@ -19551,7 +19551,7 @@ const H = dashHistSlice();
 const el = document.getElementById('dash-kpis');
 if (!el) return;
 if (!H.length) {
-el.innerHTML = '<button class="btn" style="width:100%;" onclick="skiftFane(\'generator-tab\', document.querySelector(\'#tab-list li\'))">' +
+el.innerHTML = '<button class="btn" style="width:100%;" onclick="odSwitchTab(\'generator-tab\', document.querySelector(\'#tab-list li\'))">' +
 esc(dict['dash-empty-cta'] || 'Run your first search') + '</button>';
 return;
 }
@@ -20037,7 +20037,7 @@ odUpdateEngineCatBtn();
                     d.open = false; /* v9.357: søgemaskine-grupperne er lukkede ved opstart */
                 });
                 list.setAttribute('data-od-grouped', '1');
-                /* nye overskrifter straks oversaette - skiftSprog opdaterer dem senere via [data-key] */
+                /* nye overskrifter straks oversaette - switchLanguage opdaterer dem senere via [data-key] */
                 try {
                     var lg = document.documentElement.getAttribute('lang') || 'en';
                     var dict = Object.assign({}, translations['en'] || {}, translations[lg] || {});
@@ -24233,7 +24233,7 @@ wrap.className = 'od-logo-ver od-ver-idle';
 wrap.title = updT('upd-title');
 }
 }/*!HUGIN-FILE:js/main/22-odLogoVerRender.js*/window.odLogoVerRender = odLogoVerRender;
-async function kørOpdateringstjek(fromButton) {
+async function runUpdateCheck(fromButton) {
 const box = document.getElementById('upd-results');
 const verEl = document.getElementById('upd-version');
 if (verEl) verEl.textContent = 'Hugin v' + HUGIN_VERSION + (typeof HUGIN_OS_VERSION !== 'undefined' ? ' / OS ' + HUGIN_OS_VERSION : '');
@@ -24537,7 +24537,7 @@ if (state === 'ok') updBadgeTime = odClock();
 updBadgeRender();
 }
 window.updBadgeRender = updBadgeRender;
-window.kørOpdateringstjek = kørOpdateringstjek;
+window.runUpdateCheck = runUpdateCheck;
 function gtStatus(msg){ const s = document.getElementById('gt-status'); if (s) s.textContent = msg; }
 function gtD(k, fb){ try { const lg = document.getElementById('languageSelect'); const dict = (typeof translations !== 'undefined' && translations[(lg && lg.value) || 'en']) || (typeof translations !== 'undefined' && translations['en']) || {}; return dict[k] || fb; } catch (e) { return fb; } }
 function gtEnsureOfflineMap(el) {
@@ -26476,7 +26476,7 @@ if (String(nn).toLowerCase().indexOf(q) !== -1) hits.push(odGsRow(T('gs-net', 'N
 if (!hits.length) { out.innerHTML = '<p style="font-size:12.5px;color:var(--text-muted);">' + esc(T('gs-nores', 'No hits – try another word.')) + '</p>'; return; }
 out.innerHTML = hits.join('');
 }
-function odGsUseDork(d){ var o = document.getElementById('dork-output'); if (o) { o.textContent = d; o.setAttribute('data-active', 'true'); o.hidden = false; try { o.dispatchEvent(new Event('input', { bubbles: true })); } catch(e){} } if (typeof skiftFane === 'function') { try { skiftFane('generator-tab', document.querySelector('#tab-list li')); } catch(e){} } if (typeof odToast === 'function') odToast(odCaseI18N('fav-applied', 'Dork placed in the search field'), 'ok'); }
+function odGsUseDork(d){ var o = document.getElementById('dork-output'); if (o) { o.textContent = d; o.setAttribute('data-active', 'true'); o.hidden = false; try { o.dispatchEvent(new Event('input', { bubbles: true })); } catch(e){} } if (typeof odSwitchTab === 'function') { try { odSwitchTab('generator-tab', document.querySelector('#tab-list li')); } catch(e){} } if (typeof odToast === 'function') odToast(odCaseI18N('fav-applied', 'Dork placed in the search field'), 'ok'); }
 function odGsUseNet(nn){ var o = document.getElementById('od-net-input'); if (o) { o.value = nn; try { o.dispatchEvent(new Event('input', { bubbles: true })); } catch(e){} } }
 window.odGlobalSearch = odGlobalSearch;
 window.odGsUseDork = odGsUseDork; window.odGsUseNet = odGsUseNet;
@@ -26826,15 +26826,15 @@ head.onkeydown = function (ev) { if (ev && (ev.key === 'Enter' || ev.key === ' '
 }
 /* ===== v9.19: language auto-detection at startup =====
 English only: the app always runs in English. A manual choice still wins. */
-function odSprogAnvend(lang) {
+function odLanguageApply(lang) {
 var sel = document.getElementById('languageSelect');
 if (sel) sel.value = 'en';
-skiftSprog('en');
+switchLanguage('en');
 }
 function odDetectCountryLang() {
 try {
 if (odLsGet('dork_engine_lang_manual') === '1') return; /* manuelt valg vinder */
-odSprogAnvend('en');
+odLanguageApply('en');
 } catch (e) { }
 }
 /* ===== v9.22: SVG icon system =====
@@ -27128,8 +27128,8 @@ var ok = false;
 try {
 if (c.modern && typeof window.huginCaseNoteAdd === 'function') {
 ok = window.huginCaseNoteAdd(allText().slice(0, 5000));
-} else if (!c.modern && typeof odCaseNoterGem === 'function') {
-odCaseNoterGem(allText().slice(0, 8000)); ok = true;
+} else if (!c.modern && typeof odCaseNotesSave === 'function') {
+odCaseNotesSave(allText().slice(0, 8000)); ok = true;
 }
 } catch (e) { }
 status(ok ? 'memo-synced' : 'memo-no-case');
@@ -27167,13 +27167,13 @@ document.addEventListener('mouseup', function () { if (drag) { drag = null; save
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(init, 0); });
 else setTimeout(init, 0);
 })();
-})();/*!HUGIN-FILE:js/main/28-skiftSprog.js*/        function skiftSprog(lang, odManual) { lang = 'en'; /* v9.571: English only */
+})();/*!HUGIN-FILE:js/main/28-skiftSprog.js*/        function switchLanguage(lang, odManual) { lang = 'en'; /* v9.571: English only */
             odLsSet('dork_engine_lang', lang);
             try { if (typeof odCsSyncAll === 'function') odCsSyncAll(); } catch (e) { }
             /* v9.18: manuelt sprogvalg i dropdownen vinder altid over landekode-tjek */
             if (odManual) { try { odLsSet('dork_engine_lang_manual', '1'); } catch (e) { } }
             /* v8.26: each sub-step is error-isolated - a single error can never stop the language switch */
-            function tryStep(name, fn){ try { fn(); } catch(e){ console.warn('skiftSprog(' + lang + '): ' + name + ' failed:', e); } }
+            function tryStep(name, fn){ try { fn(); } catch(e){ console.warn('switchLanguage(' + lang + '): ' + name + ' failed:', e); } }
             tryStep('updateProxyPreview', function(){ if (typeof updateProxyPreview === 'function') updateProxyPreview(); });
             tryStep('odCustomApiRender', function(){ if (typeof odCustomApiRender === 'function') odCustomApiRender(); });
             tryStep('odKeysApplyTexts', function(){ if (typeof odKeysApplyTexts === 'function') odKeysApplyTexts(); });
@@ -27975,7 +27975,7 @@ const UPD_I18N = { en: {
                     if (typeof odSetMode === 'function') { try { odSetMode('batch'); } catch (e) { } }
                 }
                 if (typeof updateDork === 'function') { try { updateDork(); } catch (e) { } }
-                if (typeof skiftFane === 'function') { try { skiftFane('generator-tab', document.querySelector('#tab-list li')); } catch (e) { } }
+                if (typeof odSwitchTab === 'function') { try { odSwitchTab('generator-tab', document.querySelector('#tab-list li')); } catch (e) { } }
                 return readDork();
             }
             async function fetchPage(url, maxChars) {
@@ -29078,7 +29078,7 @@ function initTabs() {
 var list = document.getElementById('tab-list'); if (!list) return;
 var lis = Array.prototype.slice.call(list.querySelectorAll('li'));
 lis.forEach(function (li) {
-var m = String(li.getAttribute('onclick') || '').match(/skiftFane\('([^']+)'/);
+var m = String(li.getAttribute('onclick') || '').match(/odSwitchTab\('([^']+)'/);
 var sec = m ? m[1] : '';
 li.setAttribute('role', 'tab');
 li.setAttribute('tabindex', '0');
@@ -29094,10 +29094,10 @@ lis[n].focus();
 });
 });
 sync();
-var orig = window.skiftFane;
+var orig = window.odSwitchTab;
 if (typeof orig === 'function' && !orig.__a11yWrapped) {
 var wrapped = function () { var r = orig.apply(this, arguments); setTimeout(sync, 0); return r; };
-wrapped.__a11yWrapped = true; window.skiftFane = wrapped;
+wrapped.__a11yWrapped = true; window.odSwitchTab = wrapped;
 }
 }
 function sync() {
@@ -29707,7 +29707,7 @@ out.querySelectorAll('[data-cc-open]').forEach(function (btn) {
 btn.addEventListener('click', function () {
 var id = btn.getAttribute('data-cc-open');
 if (window.huginCaseSetActive) window.huginCaseSetActive(id);
-if (typeof skiftFane === 'function') skiftFane('case-tab', document.querySelector('.main-tabs li[data-case-tab]'));
+if (typeof odSwitchTab === 'function') odSwitchTab('case-tab', document.querySelector('.main-tabs li[data-case-tab]'));
 });
 });
 }
@@ -30274,8 +30274,8 @@ return { lat: la, lon: lo, zoom: zoom, label: label || 'geo: link' };
 function openGeo(p) {
 if (!p) return;
 try {
-var li = document.querySelector('[onclick*="skiftFane(\'geo-tab\'"]');
-if (typeof window.skiftFane === 'function' && li) window.skiftFane('geo-tab', li);
+var li = document.querySelector('[onclick*="odSwitchTab(\'geo-tab\'"]');
+if (typeof window.odSwitchTab === 'function' && li) window.odSwitchTab('geo-tab', li);
 } catch (e) {}
 setTimeout(function () {
 if (typeof window.gtOpenPoint === 'function') window.gtOpenPoint(p.lat, p.lon, p.label, p.zoom);
@@ -32450,7 +32450,7 @@ return { text: text, p: chiSquareP(counts), strings: (text.match(/[ -~]{8,}/g) |
   var marqueeEl = null;
   var DOCK_KEY = 'hugin_desk_dock_v1';
   var dockState = { order: [], hidden: [], side: 'bottom' };
-  var built = false, realSkiftFane = null;
+  var built = false, realSwitchTab = null;
   var SHORTCUT_KEY = 'hugin_desk_shortcuts_v1';
   var shortcuts = [];
   var FOLDER_KEY = 'hugin_desk_folders_v1';
@@ -32647,8 +32647,8 @@ return { text: text, p: chiSquareP(counts), strings: (text.match(/[ -~]{8,}/g) |
               refs.filter(function (r) { return r.label === sc.label; })[0];
     if (!ref) { toast('This function is no longer available.', 'warn'); return; }
     var sec = document.getElementById(ref.tab);
-    if (realSkiftFane && sec && !sec.classList.contains('active')) {
-      try { realSkiftFane(ref.tab, ref.li); } catch (e) {}
+    if (realSwitchTab && sec && !sec.classList.contains('active')) {
+      try { realSwitchTab(ref.tab, ref.li); } catch (e) {}
     }
     openBlock(ref.el, ref.tab, ref.label, sc.color || ref.color);
   }
@@ -34268,8 +34268,8 @@ return { text: text, p: chiSquareP(counts), strings: (text.match(/[ -~]{8,}/g) |
               refs.filter(function (r) { return r.label === it.label; })[0];
     if (!ref) { toast('This function is no longer available.', 'warn'); return; }
     var sec = document.getElementById(ref.tab);
-    if (realSkiftFane && sec && !sec.classList.contains('active')) {
-      try { realSkiftFane(ref.tab, ref.li); } catch (e) {}
+    if (realSwitchTab && sec && !sec.classList.contains('active')) {
+      try { realSwitchTab(ref.tab, ref.li); } catch (e) {}
     }
     openBlock(ref.el, ref.tab, ref.label, it.color || ref.color);
   }
@@ -34867,7 +34867,7 @@ return { text: text, p: chiSquareP(counts), strings: (text.match(/[ -~]{8,}/g) |
     var out = [];
     Array.prototype.forEach.call(document.querySelectorAll('.main-tabs > li'), function (li) {
       var oc = li.getAttribute('onclick') || '';
-      var m = /skiftFane\('([^']+)'/.exec(oc);
+      var m = /odSwitchTab\('([^']+)'/.exec(oc);
       if (!m) return;
       var labelEl = li.querySelector('.od-tab-label') || li;
       var label = (labelEl.textContent || '').replace(/\s+/g, ' ').trim();
@@ -35853,8 +35853,8 @@ return { text: text, p: chiSquareP(counts), strings: (text.match(/[ -~]{8,}/g) |
     var sec = document.getElementById(item.tab);
     var blocks = blocksOf(sec);
     /* keep the hidden tab initialised (map, chart, graph) without leaving the shell */
-    if (realSkiftFane && sec && !sec.classList.contains('active')) {
-      try { realSkiftFane(item.tab, item.li); } catch (e) {}
+    if (realSwitchTab && sec && !sec.classList.contains('active')) {
+      try { realSwitchTab(item.tab, item.li); } catch (e) {}
     }
     win = document.createElement('div');
     win.className = 'od-desk-win od-desk-win-app';
@@ -36688,10 +36688,10 @@ return { text: text, p: chiSquareP(counts), strings: (text.match(/[ -~]{8,}/g) |
     window.addEventListener('beforeunload', saveSession);
     toggleBtn = $('od-desktop-toggle');
     /* the button in the shell already has onclick="odDesktopToggle()" */
-    realSkiftFane = window.skiftFane;
-    if (typeof realSkiftFane === 'function' && !realSkiftFane.__odDeskWrapped) {
+    realSwitchTab = window.odSwitchTab;
+    if (typeof realSwitchTab === 'function' && !realSwitchTab.__odDeskWrapped) {
       var wrapped = function (id, element) {
-        var res = realSkiftFane.apply(this, arguments);
+        var res = realSwitchTab.apply(this, arguments);
         try {
           if (root && !root.hidden) {
             var item = tabItems().filter(function (x) { return x.tab === id; })[0];
@@ -36701,7 +36701,7 @@ return { text: text, p: chiSquareP(counts), strings: (text.match(/[ -~]{8,}/g) |
         return res;
       };
       wrapped.__odDeskWrapped = true;
-      window.skiftFane = wrapped;
+      window.odSwitchTab = wrapped;
     }
   }
   window.odDesktopToggle = toggle;
@@ -41448,9 +41448,9 @@ if (!b) return;
 if (b.getAttribute('data-od-dash-pane') === 'pins') showPins(); else showOverview();
 });
 /* route the old My Pins entry (menu, Alt+12, palette, pins) through Dashboard */
-var orig = window.skiftFane;
+var orig = window.odSwitchTab;
 if (typeof orig === 'function') {
-window.skiftFane = function (id, el) {
+window.odSwitchTab = function (id, el) {
 if (id === 'user-tab') {
 var dashLi = document.querySelector('#tab-list li[data-key="tab-dash"]') || document.querySelector('#tab-list li[onclick*="dashboard-tab"]');
 var r = orig('dashboard-tab', dashLi);
@@ -42564,7 +42564,7 @@ const TIP_TARGETS = [
 ['button[onclick="runTool(\'extractBitcoin\')"]', 'tool-btc'],
 ['button[onclick="runTool(\'extractCustom\')"]', 'tool-custom'],
 ['#tool-custom-regex', 'tool-customregex'],
-['li[onclick^="skiftFane(\'geo-tab\'"]', 'tab-geo-tip'],
+['li[onclick^="odSwitchTab(\'geo-tab\'"]', 'tab-geo-tip'],
 ['#gt-input', 'gt-tip-lookup'],
 ['button[onclick="gtLookup()"]', 'gt-tip-lookup'],
 ['button[onclick="gtMyIp()"]', 'gt-tip-myip'],
@@ -42715,9 +42715,9 @@ updateDashboardChart('Google', 1);
 searchEngine('google');
 }
 };
-const _origSkiftSprog = window.skiftSprog;
-window.skiftSprog = function (lang) {
-_origSkiftSprog(lang);
+const _origSwitchLanguage = window.switchLanguage;
+window.switchLanguage = function (lang) {
+_origSwitchLanguage(lang);
 applyTooltips(lang);
 if (typeof odRenderChangelog === 'function') odRenderChangelog();
 if (typeof window.odUpdRetranslate === 'function') window.odUpdRetranslate();
@@ -42746,8 +42746,8 @@ z.setAttribute('data-tip', t);
 });
 }
 try {
-const _odSS = skiftSprog;
-skiftSprog = function(l) { _odSS(l); try { odApplyHeaderTips(l); } catch (e) {} };
+const _odSS = switchLanguage;
+switchLanguage = function(l) { _odSS(l); try { odApplyHeaderTips(l); } catch (e) {} };
 odApplyHeaderTips((typeof currentLang !== 'undefined' && currentLang) || 'en');
 } catch (e) { console.warn('od tips init:', e); }</script>
 <script>/* ===== v9.49: warning popup for .warn-tri (GDPR/tracking) — ONLY on click =====
@@ -43208,14 +43208,14 @@ window.odNetGeo = function(){
 const v = netVal(); if (!v) return; histAdd(v);
 const gi = document.getElementById('gt-input'); if (gi) gi.value = v;
 const btn = document.querySelector('[onclick*="geo-tab"]');
-if (typeof skiftFane === 'function' && btn) skiftFane('geo-tab', btn);
+if (typeof odSwitchTab === 'function' && btn) odSwitchTab('geo-tab', btn);
 setTimeout(function(){ if (typeof window.gtLookup === 'function') window.gtLookup(); }, 150);
 };
 window.odNetRev = function(){
 const v = netVal(); if (!v) return; histAdd(v);
 const ri = document.getElementById('gt-revdns'); if (ri) ri.value = v;
 const btn = document.querySelector('[onclick*="geo-tab"]');
-if (typeof skiftFane === 'function' && btn) skiftFane('geo-tab', btn);
+if (typeof odSwitchTab === 'function' && btn) odSwitchTab('geo-tab', btn);
 setTimeout(function(){ if (typeof window.gtRevDns === 'function') window.gtRevDns(); }, 150);
 };
 /* ===== v8.90: history, RDAP, CIDR, run-all-free, result pivot ===== */
@@ -44003,7 +44003,7 @@ window.odThreatMapClear = odThreatMapClear;
 })();</script>
 <script>/* ===== OM-STATS (v8.93): hero-statistik + donut i Om-fanen ===== */
 (function(){
-function omCountTools(){
+function aboutCountTools(){
 var root=document.getElementById('tools-tab'); if(!root)return 0;
 var uniq=new Set();
 root.querySelectorAll('[onclick*="runTool("]').forEach(function(el){var m=/runTool\('([^']+)'\)/.exec(el.getAttribute('onclick')||'');if(m)uniq.add('run:'+m[1]);});
@@ -44028,7 +44028,7 @@ uniq.add(arg?('user:'+arg[1]):('fn:'+fn));
 });
 return uniq.size;
 }
-function omFill(){
+function aboutFill(){
 try {
 const chip = document.getElementById('om-verchip');
 if (chip && typeof HUGIN_VERSION !== 'undefined') chip.textContent = 'v' + HUGIN_VERSION;
@@ -44041,7 +44041,7 @@ const presets = Math.max(0, document.querySelectorAll('#dork-preset-category opt
 const cats = document.querySelectorAll('#dork-preset-category optgroup').length;
 const langs = document.querySelectorAll('#languageSelect option').length;
 const apis = document.querySelectorAll('#api-provider-select option').length;
-const tools = omCountTools();
+const tools = aboutCountTools();
 /* v9.217: Paneler & moduler – kurateret id-liste, kun id'er der findes i DOM taelles */
 const OM_PANEL_IDS = ['od-eml-card','od-soc-card','od-net-card','od-gs-card','gt-input','hc-search','er-node-form','od-case-card','od-sess-wrap'];
 const panels = OM_PANEL_IDS.filter(function(id){ return !!document.getElementById(id); }).length;
@@ -44076,14 +44076,14 @@ row.appendChild(dot); row.appendChild(t); leg.appendChild(row);
 }
 } catch(e){ /* stat-tavshed */ }
 }
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', omFill); else omFill();
-const _osk = window.skiftSprog;
-if (typeof _osk === 'function') window.skiftSprog = function(l){ _osk(l); omFill(); };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aboutFill); else aboutFill();
+const _osk = window.switchLanguage;
+if (typeof _osk === 'function') window.switchLanguage = function(l){ _osk(l); aboutFill(); };
 })();</script>
 <script>/* v8.95: About modal + Dashboard button in the header */
 /* v9.697: lock the modal's top on opening so an expanded block always opens
 DOWNWARDS instead of flex centring pushing the whole window up over the top menu */
-function odOmLockTop() {
+function odAboutLockTop() {
 var m = document.getElementById('od-om-modal');
 if (!m || !m.classList.contains('od-open')) return;
 var inner = m.querySelector('.od-om-modal-inner');
@@ -44094,21 +44094,21 @@ inner.style.marginTop = Math.max(0, Math.round(free / 2)) + 'px';
 }
 /* v9.697: modal dialog semantics – focus moves in, is trapped in the dialog and
 returned to the opener on close (WCAG 2.4.3 / 2.1.2) */
-var odOmReturnFocus = null;
-function odOmFocusables() {
+var odAboutReturnFocus = null;
+function odAboutFocusables() {
 var m = document.getElementById('od-om-modal');
 if (!m) return [];
 return Array.prototype.slice.call(m.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')).filter(function (el) {
 return el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
 });
 }
-function aabnOmModal() {
+function openAboutModal() {
 var m = document.getElementById('od-om-modal');
 if (!m) return;
-if (!m.classList.contains('od-open')) odOmReturnFocus = document.activeElement;
+if (!m.classList.contains('od-open')) odAboutReturnFocus = document.activeElement;
 m.classList.add('od-open');
 document.body.style.overflow = 'hidden';
-odOmLockTop();
+odAboutLockTop();
 var v = document.getElementById('od-foot-ver');
 if (v && !v.textContent) v.textContent = 'v' + HUGIN_VERSION;
 setTimeout(function () {
@@ -44118,7 +44118,7 @@ inner.setAttribute('tabindex', '-1');
 try { inner.focus({ preventScroll: true }); } catch (e) { try { inner.focus(); } catch (e2) {} }
 }, 30);
 }
-function lukOmModal() {
+function closeAboutModal() {
 var m = document.getElementById('od-om-modal');
 if (!m) return;
 var wasOpen = m.classList.contains('od-open');
@@ -44126,17 +44126,17 @@ m.classList.remove('od-open');
 var inner = m.querySelector('.od-om-modal-inner');
 if (inner) inner.style.marginTop = '';
 document.body.style.overflow = '';
-if (wasOpen && odOmReturnFocus && odOmReturnFocus.focus) {
-try { odOmReturnFocus.focus({ preventScroll: true }); } catch (e) { try { odOmReturnFocus.focus(); } catch (e2) {} }
+if (wasOpen && odAboutReturnFocus && odAboutReturnFocus.focus) {
+try { odAboutReturnFocus.focus({ preventScroll: true }); } catch (e) { try { odAboutReturnFocus.focus(); } catch (e2) {} }
 }
-odOmReturnFocus = null;
+odAboutReturnFocus = null;
 }
 document.addEventListener('keydown', function (e) {
 var m = document.getElementById('od-om-modal');
 if (!m || !m.classList.contains('od-open')) return;
-if (e.key === 'Escape') { lukOmModal(); return; }
+if (e.key === 'Escape') { closeAboutModal(); return; }
 if (e.key !== 'Tab') return;
-var f = odOmFocusables();
+var f = odAboutFocusables();
 if (!f.length) return;
 /* deterministic focus trap: compute the next element yourself so focus
 can never escape to the body/background via the browser's default tabbing */
@@ -44149,7 +44149,7 @@ try { next.focus({ preventScroll: true }); } catch (e2) { next.focus(); }
 });
 /* v9.27: klik paa Opdateret/chippet aabner Opdateringer-modulet direkte */
 function odOpenUpdateModule() {
-aabnOmModal();
+openAboutModal();
 setTimeout(function () {
 var u = document.getElementById('update-tab');
 if (u) u.open = true;
@@ -44261,9 +44261,9 @@ var dict = translations[document.getElementById('languageSelect').value] || tran
 if (box) box.innerHTML = '<p style="color:var(--text-muted);font-size:13px;margin-top:10px;">' + esc(dict['dash-cmp-empty'] || '') + '</p>';
 }
 (function () {
-var prev = window.skiftSprog;
+var prev = window.switchLanguage;
 if (typeof prev === 'function') {
-window.skiftSprog = function (v) {
+window.switchLanguage = function (v) {
 prev(v);
 try { odRenderCmpOptions(); var box = document.getElementById('dash-compare-results'); if (box && box.querySelector('table')) odCompareCurrent(); else if (box && odCompareSets.length === 0) odClearCompare(); } catch (e) { }
 };
@@ -44636,7 +44636,7 @@ var input=document.getElementById('gt-input');
 if(batch) batch.value=ips.join('\n');
 if(input) input.value=ips[0];
 var btn=document.querySelector('[onclick*="geo-tab"]');
-if(typeof skiftFane==='function'&&btn) skiftFane('geo-tab',btn);
+if(typeof odSwitchTab==='function'&&btn) odSwitchTab('geo-tab',btn);
 setTimeout(function(){if(typeof gtBatch==='function'&&ips.length>1)gtBatch(); else if(typeof gtLookup==='function')gtLookup();},200);
 erIPClose();
 };
@@ -46983,7 +46983,7 @@ return orig.call(self, blob);
     var ff=0;
     try{ for(var k=0;k<document.styleSheets.length;k++){ var rr=null;try{rr=document.styleSheets[k].cssRules;}catch(e){} if(!rr)continue; for(var q=0;q<rr.length;q++){ if(rr[q].type===5)ff++; } } }catch(e){}
     add(rows,'deps',T('diag-check-fonts'),ff>0?'ok':'warn',ff>0?('@font-face: '+ff):T('diag-bad')+'@font-face: 0');
-    var req=['handleCategoryPreset','updateDork','skiftFane','odSumCountsRefresh','odPresetBadgeRender','odToast'];
+    var req=['handleCategoryPreset','updateDork','odSwitchTab','odSumCountsRefresh','odPresetBadgeRender','odToast'];
     var src=scripts().map(function(sc){return sc.textContent||'';}).join('\n');
     var miss=req.filter(function(n){return typeof window[n]!=='function'&&src.indexOf('function '+n+'(')<0;});
     add(rows,'deps',T('diag-check-core'),miss.length?'fail':'ok',miss.length?T('diag-core-bad')+miss.join(', '):T('diag-ok'));
@@ -47043,7 +47043,7 @@ return orig.call(self, blob);
   window.odSysDiagCopy=odSysDiagCopy;
   window.odCaseRunLegacySelftest=function(){
     try{ if(typeof odCaseSelvtest==='function') odCaseSelvtest(); }catch(e){}
-    try{ var li=document.querySelector('.main-tabs li[data-key="tab-dash"]'); if(li&&typeof skiftFane==='function') skiftFane('dashboard-tab',li); }catch(e){}
+    try{ var li=document.querySelector('.main-tabs li[data-key="tab-dash"]'); if(li&&typeof odSwitchTab==='function') odSwitchTab('dashboard-tab',li); }catch(e){}
   };
   function boot(){ try{ odSysDiagRun(); }catch(e){} }
   var langSel=document.getElementById('languageSelect');
@@ -47390,7 +47390,7 @@ document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.rem
 function switchTab(id) {
 try {
 var li = document.querySelector('[onclick*="' + id + '"]');
-if (li && typeof window.skiftFane === 'function') window.skiftFane(id, li);
+if (li && typeof window.odSwitchTab === 'function') window.odSwitchTab(id, li);
 } catch (e) { }
 }
 function switchCase(id) {
@@ -48793,7 +48793,7 @@ var out=$('dork-output');
 if(out){out.textContent=dork;out.setAttribute('data-active','true');out.hidden=false;try{out.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}
 if(typeof window.applyQuickSearch==='function'){try{window.applyQuickSearch(dork);}catch(e){}}
 if(typeof window.updateDork==='function'){try{window.updateDork();}catch(e){}}
-if(typeof window.skiftFane==='function'){try{window.skiftFane('generator-tab',document.querySelector('#tab-list li')||document.querySelector('.main-tabs li'));}catch(e){}}
+if(typeof window.odSwitchTab==='function'){try{window.odSwitchTab('generator-tab',document.querySelector('#tab-list li')||document.querySelector('.main-tabs li'));}catch(e){}}
 }
 window.huginGraphPivotDork=function(nodeId,idx,mode){
 var node=window.huginERNode?window.huginERNode(nodeId):null;if(!node)return '';

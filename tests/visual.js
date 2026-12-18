@@ -57,7 +57,7 @@ const VIEWS = [
   await page.addStyleTag({ content: '#od-bootscreen{display:none!important} *{animation:none!important;transition:none!important;caret-color:transparent!important} .cy-clock{visibility:hidden!important}' });
   await page.evaluate(() => {
     var boot = document.getElementById('od-bootscreen'); if (boot) boot.remove();
-    try { var ls = document.getElementById('languageSelect'); ls.value = 'en'; skiftSprog('en', true); } catch (e) { }
+    try { var ls = document.getElementById('languageSelect'); ls.value = 'en'; switchLanguage('en', true); } catch (e) { }
     document.querySelectorAll('details.card').forEach(function (d) { d.open = false; });
     if (document.activeElement) document.activeElement.blur();
   });
@@ -70,7 +70,7 @@ const VIEWS = [
   await mobilePage.addStyleTag({ content: '#od-bootscreen{display:none!important} *{animation:none!important;transition:none!important;caret-color:transparent!important} .cy-clock{visibility:hidden!important}' });
   await mobilePage.evaluate(() => {
     var boot = document.getElementById('od-bootscreen'); if (boot) boot.remove();
-    try { var ls = document.getElementById('languageSelect'); ls.value = 'en'; skiftSprog('en', true); } catch (e) { }
+    try { var ls = document.getElementById('languageSelect'); ls.value = 'en'; switchLanguage('en', true); } catch (e) { }
     document.querySelectorAll('details.card').forEach(function (d) { d.open = false; });
     if (document.activeElement) document.activeElement.blur();
   });

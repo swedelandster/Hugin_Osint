@@ -21,7 +21,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   const r = await page.evaluate(() => {
     window.odBootOverlayOn = false;
     var b = document.getElementById('od-bootscreen'); if (b) b.remove();
-    var ls = document.getElementById('languageSelect'); ls.value = 'en'; skiftSprog('en', true);
+    var ls = document.getElementById('languageSelect'); ls.value = 'en'; switchLanguage('en', true);
     document.querySelectorAll('details.card').forEach(function (d) { d.open = true; });
     var out = { ok: true, notes: [] };
     function fail(m) { out.ok = false; out.notes.push(m); }

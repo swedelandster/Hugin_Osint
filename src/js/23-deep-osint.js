@@ -144,7 +144,7 @@
   function switchTab(id) {
     try {
       var li = document.querySelector('[onclick*="' + id + '"]');
-      if (li && typeof window.skiftFane === 'function') window.skiftFane(id, li);
+      if (li && typeof window.odSwitchTab === 'function') window.odSwitchTab(id, li);
     } catch (e) { }
   }
   function switchCase(id) {

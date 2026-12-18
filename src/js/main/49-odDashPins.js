@@ -46,9 +46,9 @@
   });
 
   /* route the old My Pins entry (menu, Alt+12, palette, pins) through Dashboard */
-  var orig = window.skiftFane;
+  var orig = window.odSwitchTab;
   if (typeof orig === 'function') {
-    window.skiftFane = function (id, el) {
+    window.odSwitchTab = function (id, el) {
       if (id === 'user-tab') {
         var dashLi = document.querySelector('#tab-list li[data-key="tab-dash"]') || document.querySelector('#tab-list li[onclick*="dashboard-tab"]');
         var r = orig('dashboard-tab', dashLi);

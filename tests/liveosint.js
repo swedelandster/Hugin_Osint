@@ -24,7 +24,7 @@ async function main() {
     window.odBootOverlayOn = false;
     var boot = document.getElementById('od-bootscreen'); if (boot) boot.remove();
     var ls = document.getElementById('languageSelect');
-    if (ls) { ls.value = 'en'; try { skiftSprog('en', true); } catch (e) {} }
+    if (ls) { ls.value = 'en'; try { switchLanguage('en', true); } catch (e) {} }
     document.querySelectorAll('details.card').forEach(function (d) { d.open = true; });
     var out = { ok: true, notes: [] };
     function fail(m) { out.ok = false; out.notes.push(m); }

@@ -162,7 +162,7 @@
             if (!q) return;
             const inp = document.getElementById('dork-quick');
             if (inp) { inp.value = q; try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
-            skiftFane('generator-tab', document.querySelector('#tab-list li'));
+            odSwitchTab('generator-tab', document.querySelector('#tab-list li'));
         }
         function exportDashReportMD() {
             const now = new Date();
@@ -234,11 +234,11 @@
         window.setDashPeriod = setDashPeriod; window.odDashReuse = odDashReuse; window.exportDashReportMD = exportDashReportMD;
 
         /* ===== v8.11: DORK-DELING VIA LINK ===== */
-        function odStrTilB64(str) {
+        function odStrToB64(str) {
             try { return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
             catch (e) { return ''; }
         }
-        function odB64TilStr(b64) {
+        function odB64ToStr(b64) {
             b64 = b64.replace(/-/g, '+').replace(/_/g, '/');
             while (b64.length % 4) b64 += '=';
             return decodeURIComponent(escape(atob(b64)));
@@ -248,7 +248,7 @@
             const dork = (out && out.getAttribute('data-active') === 'true') ? out.textContent.trim() : '';
             const d = odDict();
             if (!dork) { odToast(d['msg-share-first'] || 'Gener\u00e9r f\u00f8rst en dork \u2013 s\u00e5 kan du dele den som link.', 'warn'); return; }
-            const link = location.href.split('#')[0] + '#d=' + odStrTilB64(dork);
+            const link = location.href.split('#')[0] + '#d=' + odStrToB64(dork);
             copyText(link)
                 .then(() => odToast(d['msg-link-copied'] || ' Link kopieret!', 'ok'))
                 .catch(() => odToast(link, 'info'));
@@ -259,7 +259,7 @@
             const m = location.hash.match(/^#d=([A-Za-z0-9\-_]+)/);
             if (!m) return;
             let dork = '';
-            try { dork = odB64TilStr(m[1]); }
+            try { dork = odB64ToStr(m[1]); }
             catch (e) { try { dork = decodeURIComponent(m[1]); } catch (e2) { return; } }
             if (!dork) return;
             const out = document.getElementById('dork-output');
@@ -272,7 +272,7 @@
         window.anvendDorkHash = anvendDorkHash;
 
         /* ===== v8.11: OPSAETNINGS-EKSPORT/IMPORT ===== */
-        function exporterOpsaetning() {
+        function exportSetup() {
             let dash = null;
             try { dash = JSON.parse(odLsGet(DASH_STORE_KEY) || 'null'); } catch (e) { }
             const cfg = {
@@ -292,9 +292,9 @@
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
         }
-        window.exporterOpsaetning = exporterOpsaetning;
+        window.exportSetup = exportSetup;
 
-        function importerOpsaetning(input) {
+        function importSetup(input) {
             const f = input.files && input.files[0];
             if (!f) return;
             const reader = new FileReader();
@@ -308,7 +308,7 @@
                         const sel = document.getElementById('languageSelect');
                         if (sel) sel.value = cfg.sprog;
                         odLsSet('dork_engine_lang', cfg.sprog);
-                        skiftSprog(cfg.sprog);
+                        switchLanguage(cfg.sprog);
                     }
                     if (Array.isArray(cfg.motorer)) {
                         selectedSearchEngines.clear();
@@ -335,7 +335,7 @@
             };
             reader.readAsText(f);
         }
-        window.importerOpsaetning = importerOpsaetning;
+        window.importSetup = importSetup;
 
         /* ===== v8.10: CDN-FALLBACK ===== */
         function odCanvasChart(canvas, labels, values, type) {

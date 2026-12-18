@@ -341,7 +341,7 @@
     if(batch) batch.value=ips.join('\n');
     if(input) input.value=ips[0];
     var btn=document.querySelector('[onclick*="geo-tab"]');
-    if(typeof skiftFane==='function'&&btn) skiftFane('geo-tab',btn);
+    if(typeof odSwitchTab==='function'&&btn) odSwitchTab('geo-tab',btn);
     setTimeout(function(){if(typeof gtBatch==='function'&&ips.length>1)gtBatch(); else if(typeof gtLookup==='function')gtLookup();},200);
     erIPClose();
   };

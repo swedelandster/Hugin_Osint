@@ -203,10 +203,10 @@ function stripBlocks(html) {
   if (app.indexOf('id="diag-section"') < 0) fail('diagnostics section missing');
   else pass('diagnostics section present');
   if (/data-key="tab-diag"/.test(app)) fail('diagnostics still has its own top-menu tab');
-  const omStart = app.indexOf('<section id="om-tab"');
-  const omEnd = app.indexOf('</section> <!-- om-tab slut -->', omStart);
+  const aboutStart = app.indexOf('<section id="om-tab"');
+  const aboutEnd = app.indexOf('</section> <!-- om-tab slut -->', aboutStart);
   const diagAt = app.indexOf('id="diag-section"');
-  if (omStart < 0 || omEnd < 0 || diagAt < omStart || diagAt > omEnd) fail('diagnostics is not inside the Om tab');
+  if (aboutStart < 0 || aboutEnd < 0 || diagAt < aboutStart || diagAt > aboutEnd) fail('diagnostics is not inside the Om tab');
   else pass('diagnostics lives inside Om');
 })();
 
@@ -369,11 +369,11 @@ function stripBlocks(html) {
   if (absent.length) fail('embedded guide entry points missing: ' + absent.join(', '));
   else pass('footer/doc guide buttons open the embedded quickguide');
 
-  const omStart = app.indexOf('function aabnOmModal');
-  const omEnd = app.indexOf('function lukOmModal');
-  const omFn = omStart >= 0 && omEnd > omStart ? app.slice(omStart, omEnd) : '';
-  if (!omFn) fail('aabnOmModal not found');
-  else if (omFn.indexOf('kørOpdateringstjek') >= 0) fail('Documentation button still starts an update check');
+  const aboutStart = app.indexOf('function openAboutModal');
+  const aboutEnd = app.indexOf('function closeAboutModal');
+  const aboutFn = aboutStart >= 0 && aboutEnd > aboutStart ? app.slice(aboutStart, aboutEnd) : '';
+  if (!aboutFn) fail('openAboutModal not found');
+  else if (aboutFn.indexOf('runUpdateCheck') >= 0) fail('Documentation button still starts an update check');
   else pass('Documentation button opens the panel without starting an update check');
 })();
 

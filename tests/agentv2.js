@@ -24,7 +24,7 @@ async function main() {
   const result = await page.evaluate(async () => {
     var boot = document.getElementById('od-bootscreen'); if (boot) boot.remove();
     window.odBootOverlayOn = false;
-    var ls = document.getElementById('languageSelect'); if (ls) { ls.value = 'en'; try { skiftSprog('en', true); } catch (e) {} }
+    var ls = document.getElementById('languageSelect'); if (ls) { ls.value = 'en'; try { switchLanguage('en', true); } catch (e) {} }
     var card = document.getElementById('ai-agent-card'); if (card) card.open = true;
     var aiTab = document.querySelector('li[data-key="tab-ai"]'); if (aiTab) aiTab.click();
     await new Promise(function (r) { setTimeout(r, 800); });

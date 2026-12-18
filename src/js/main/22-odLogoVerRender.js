@@ -1,6 +1,6 @@
         window.odLogoVerRender = odLogoVerRender;
 
-        async function kørOpdateringstjek(fromButton) {
+        async function runUpdateCheck(fromButton) {
             const box = document.getElementById('upd-results');
             const verEl = document.getElementById('upd-version');
             if (verEl) verEl.textContent = 'Hugin v' + HUGIN_VERSION + (typeof HUGIN_OS_VERSION !== 'undefined' ? ' / OS ' + HUGIN_OS_VERSION : '');
@@ -324,7 +324,7 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout in ms (defa
         }
         window.updBadgeRender = updBadgeRender;
 
-                window.kørOpdateringstjek = kørOpdateringstjek;
+                window.runUpdateCheck = runUpdateCheck;
 
         function gtStatus(msg){ const s = document.getElementById('gt-status'); if (s) s.textContent = msg; }
         function gtD(k, fb){ try { const lg = document.getElementById('languageSelect'); const dict = (typeof translations !== 'undefined' && translations[(lg && lg.value) || 'en']) || (typeof translations !== 'undefined' && translations['en']) || {}; return dict[k] || fb; } catch (e) { return fb; } }

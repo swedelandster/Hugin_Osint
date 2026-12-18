@@ -10,7 +10,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   const page = await browser.newPage({ viewport: { width: 1680, height: 1000 } });
   await page.goto('file://' + FILE);
   await page.waitForTimeout(5500);
-  await page.evaluate(() => { try { skiftFane('geo-tab', document.querySelector('.main-tabs li[data-key="tab-geo"]')); } catch (e) { } const c = document.getElementById('geo-card-lab'); if (c) c.open = true; });
+  await page.evaluate(() => { try { odSwitchTab('geo-tab', document.querySelector('.main-tabs li[data-key="tab-geo"]')); } catch (e) { } const c = document.getElementById('geo-card-lab'); if (c) c.open = true; });
   await page.waitForTimeout(400);
   const r = await page.evaluate(() => {
     const inp = document.getElementById('gt-lab-input');

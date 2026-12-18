@@ -37,7 +37,7 @@
             const el = document.getElementById('dash-kpis');
             if (!el) return;
             if (!H.length) {
-                el.innerHTML = '<button class="btn" style="width:100%;" onclick="skiftFane(\'generator-tab\', document.querySelector(\'#tab-list li\'))">' +
+                el.innerHTML = '<button class="btn" style="width:100%;" onclick="odSwitchTab(\'generator-tab\', document.querySelector(\'#tab-list li\'))">' +
  esc(dict['dash-empty-cta'] || 'Run your first search') + '</button>';
                 return;
             }

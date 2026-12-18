@@ -20,7 +20,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
     await p.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
     await p.evaluate(() => {
       const b = document.getElementById('od-bootscreen'); if (b) b.remove();
-      try { const ls = document.getElementById('languageSelect'); ls.value = 'en'; skiftSprog('en', true); } catch (e) {}
+      try { const ls = document.getElementById('languageSelect'); ls.value = 'en'; switchLanguage('en', true); } catch (e) {}
     });
     await p.waitForTimeout(300);
   }
@@ -68,7 +68,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   await p.goto('file://' + FILE);
   await prepare(p);
   await p.evaluate(() => {
-    const btn = document.querySelector('footer button[onclick="aabnOmModal()"]');
+    const btn = document.querySelector('footer button[onclick="openAboutModal()"]');
     if (btn) { btn.id = '__a11y_opener'; btn.focus(); btn.click(); }
   });
   await p.waitForTimeout(400);

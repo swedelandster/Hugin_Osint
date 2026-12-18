@@ -22,7 +22,7 @@ const DECOR = /^[✦✧★☆✚➕＋↔⇄⏱☑✪❖◆●▪⚡⌚⏰⏳]/;
   ];
   const bad = [];
   for (const [tab, re] of targets) {
-    await page.evaluate((id) => { const el = document.querySelector(`[onclick*="skiftFane('${id}'"]`); if (el) el.click(); const root = document.getElementById(id) || document; root.querySelectorAll('details').forEach(d => d.open = true); }, tab);
+    await page.evaluate((id) => { const el = document.querySelector(`[onclick*="odSwitchTab('${id}'"]`); if (el) el.click(); const root = document.getElementById(id) || document; root.querySelectorAll('details').forEach(d => d.open = true); }, tab);
     await page.waitForTimeout(900);
     const r = await page.evaluate((reSrc) => {
       const re = new RegExp(reSrc, 'i');

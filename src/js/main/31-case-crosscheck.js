@@ -80,7 +80,7 @@
       btn.addEventListener('click', function () {
         var id = btn.getAttribute('data-cc-open');
         if (window.huginCaseSetActive) window.huginCaseSetActive(id);
-        if (typeof skiftFane === 'function') skiftFane('case-tab', document.querySelector('.main-tabs li[data-case-tab]'));
+        if (typeof odSwitchTab === 'function') odSwitchTab('case-tab', document.querySelector('.main-tabs li[data-case-tab]'));
       });
     });
   }

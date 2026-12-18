@@ -2,7 +2,7 @@
         /* v8.95: About modal + Dashboard button in the header */
         /* v9.697: lock the modal's top on opening so an expanded block always opens
            DOWNWARDS instead of flex centring pushing the whole window up over the top menu */
-        function odOmLockTop() {
+        function odAboutLockTop() {
             var m = document.getElementById('od-om-modal');
             if (!m || !m.classList.contains('od-open')) return;
             var inner = m.querySelector('.od-om-modal-inner');
@@ -13,21 +13,21 @@
         }
         /* v9.697: modal dialog semantics – focus moves in, is trapped in the dialog and
            returned to the opener on close (WCAG 2.4.3 / 2.1.2) */
-        var odOmReturnFocus = null;
-        function odOmFocusables() {
+        var odAboutReturnFocus = null;
+        function odAboutFocusables() {
             var m = document.getElementById('od-om-modal');
             if (!m) return [];
             return Array.prototype.slice.call(m.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')).filter(function (el) {
                 return el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
             });
         }
-        function aabnOmModal() {
+        function openAboutModal() {
             var m = document.getElementById('od-om-modal');
             if (!m) return;
-            if (!m.classList.contains('od-open')) odOmReturnFocus = document.activeElement;
+            if (!m.classList.contains('od-open')) odAboutReturnFocus = document.activeElement;
             m.classList.add('od-open');
             document.body.style.overflow = 'hidden';
-            odOmLockTop();
+            odAboutLockTop();
             var v = document.getElementById('od-foot-ver');
             if (v && !v.textContent) v.textContent = 'v' + HUGIN_VERSION;
             setTimeout(function () {
@@ -37,7 +37,7 @@
                 try { inner.focus({ preventScroll: true }); } catch (e) { try { inner.focus(); } catch (e2) {} }
             }, 30);
         }
-        function lukOmModal() {
+        function closeAboutModal() {
             var m = document.getElementById('od-om-modal');
             if (!m) return;
             var wasOpen = m.classList.contains('od-open');
@@ -45,17 +45,17 @@
             var inner = m.querySelector('.od-om-modal-inner');
             if (inner) inner.style.marginTop = '';
             document.body.style.overflow = '';
-            if (wasOpen && odOmReturnFocus && odOmReturnFocus.focus) {
-                try { odOmReturnFocus.focus({ preventScroll: true }); } catch (e) { try { odOmReturnFocus.focus(); } catch (e2) {} }
+            if (wasOpen && odAboutReturnFocus && odAboutReturnFocus.focus) {
+                try { odAboutReturnFocus.focus({ preventScroll: true }); } catch (e) { try { odAboutReturnFocus.focus(); } catch (e2) {} }
             }
-            odOmReturnFocus = null;
+            odAboutReturnFocus = null;
         }
         document.addEventListener('keydown', function (e) {
             var m = document.getElementById('od-om-modal');
             if (!m || !m.classList.contains('od-open')) return;
-            if (e.key === 'Escape') { lukOmModal(); return; }
+            if (e.key === 'Escape') { closeAboutModal(); return; }
             if (e.key !== 'Tab') return;
-            var f = odOmFocusables();
+            var f = odAboutFocusables();
             if (!f.length) return;
             /* deterministic focus trap: compute the next element yourself so focus
                can never escape to the body/background via the browser's default tabbing */
@@ -68,7 +68,7 @@
         });
         /* v9.27: klik paa Opdateret/chippet aabner Opdateringer-modulet direkte */
         function odOpenUpdateModule() {
-            aabnOmModal();
+            openAboutModal();
             setTimeout(function () {
                 var u = document.getElementById('update-tab');
                 if (u) u.open = true;

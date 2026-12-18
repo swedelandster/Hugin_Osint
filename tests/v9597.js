@@ -17,7 +17,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   });
   await page.reload();
   await page.waitForTimeout(5500);
-  await page.evaluate(() => { try { skiftFane('case-tab', document.querySelector('.main-tabs li[data-case-tab]')); } catch (e) { } });
+  await page.evaluate(() => { try { odSwitchTab('case-tab', document.querySelector('.main-tabs li[data-case-tab]')); } catch (e) { } });
   await page.waitForTimeout(700);
   await page.evaluate(() => { const c = document.getElementById('od-case-timeline-card'); if (c) c.open = true; });
   const downloads = [];

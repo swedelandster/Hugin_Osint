@@ -145,7 +145,7 @@
     var ff=0;
     try{ for(var k=0;k<document.styleSheets.length;k++){ var rr=null;try{rr=document.styleSheets[k].cssRules;}catch(e){} if(!rr)continue; for(var q=0;q<rr.length;q++){ if(rr[q].type===5)ff++; } } }catch(e){}
     add(rows,'deps',T('diag-check-fonts'),ff>0?'ok':'warn',ff>0?('@font-face: '+ff):T('diag-bad')+'@font-face: 0');
-    var req=['handleCategoryPreset','updateDork','skiftFane','odSumCountsRefresh','odPresetBadgeRender','odToast'];
+    var req=['handleCategoryPreset','updateDork','odSwitchTab','odSumCountsRefresh','odPresetBadgeRender','odToast'];
     var src=scripts().map(function(sc){return sc.textContent||'';}).join('\n');
     var miss=req.filter(function(n){return typeof window[n]!=='function'&&src.indexOf('function '+n+'(')<0;});
     add(rows,'deps',T('diag-check-core'),miss.length?'fail':'ok',miss.length?T('diag-core-bad')+miss.join(', '):T('diag-ok'));
@@ -205,7 +205,7 @@
   window.odSysDiagCopy=odSysDiagCopy;
   window.odCaseRunLegacySelftest=function(){
     try{ if(typeof odCaseSelvtest==='function') odCaseSelvtest(); }catch(e){}
-    try{ var li=document.querySelector('.main-tabs li[data-key="tab-dash"]'); if(li&&typeof skiftFane==='function') skiftFane('dashboard-tab',li); }catch(e){}
+    try{ var li=document.querySelector('.main-tabs li[data-key="tab-dash"]'); if(li&&typeof odSwitchTab==='function') odSwitchTab('dashboard-tab',li); }catch(e){}
   };
   function boot(){ try{ odSysDiagRun(); }catch(e){} }
   var langSel=document.getElementById('languageSelect');

@@ -107,7 +107,7 @@
                     d.open = false; /* v9.357: søgemaskine-grupperne er lukkede ved opstart */
                 });
                 list.setAttribute('data-od-grouped', '1');
-                /* nye overskrifter straks oversaette - skiftSprog opdaterer dem senere via [data-key] */
+                /* nye overskrifter straks oversaette - switchLanguage opdaterer dem senere via [data-key] */
                 try {
                     var lg = document.documentElement.getAttribute('lang') || 'en';
                     var dict = Object.assign({}, translations['en'] || {}, translations[lg] || {});

@@ -18,7 +18,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   });
   await page.reload();
   await page.waitForTimeout(5500);
-  await page.evaluate(() => { try { skiftFane('case-tab', document.querySelector('.main-tabs li[data-case-tab]')); } catch (e) { } });
+  await page.evaluate(() => { try { odSwitchTab('case-tab', document.querySelector('.main-tabs li[data-case-tab]')); } catch (e) { } });
   await page.waitForTimeout(600);
   await page.click('button[onclick="huginCaseDiff()"]');
   await page.waitForTimeout(250);

@@ -11,7 +11,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   await page.goto('file://' + FILE);
   await page.waitForTimeout(5500);
   for (const t of ['generator-tab', 'geo-tab', 'bc-net-tab', 'bc-id-tab', 'api-tab', 'tools-tab', 'er-map-tab', 'case-tab', 'ai-tab']) {
-    await page.evaluate((id) => { const el = document.querySelector(`[onclick*="skiftFane('${id}'"]`); if (el) el.click(); const r = document.getElementById(id) || document; r.querySelectorAll('details').forEach(d => d.open = true); }, t);
+    await page.evaluate((id) => { const el = document.querySelector(`[onclick*="odSwitchTab('${id}'"]`); if (el) el.click(); const r = document.getElementById(id) || document; r.querySelectorAll('details').forEach(d => d.open = true); }, t);
     await page.waitForTimeout(450);
   }
   await page.waitForTimeout(500);

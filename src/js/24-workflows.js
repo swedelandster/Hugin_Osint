@@ -295,7 +295,7 @@
     if(out){out.textContent=dork;out.setAttribute('data-active','true');out.hidden=false;try{out.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}
     if(typeof window.applyQuickSearch==='function'){try{window.applyQuickSearch(dork);}catch(e){}}
     if(typeof window.updateDork==='function'){try{window.updateDork();}catch(e){}}
-    if(typeof window.skiftFane==='function'){try{window.skiftFane('generator-tab',document.querySelector('#tab-list li')||document.querySelector('.main-tabs li'));}catch(e){}}
+    if(typeof window.odSwitchTab==='function'){try{window.odSwitchTab('generator-tab',document.querySelector('#tab-list li')||document.querySelector('.main-tabs li'));}catch(e){}}
   }
   window.huginGraphPivotDork=function(nodeId,idx,mode){
     var node=window.huginERNode?window.huginERNode(nodeId):null;if(!node)return '';

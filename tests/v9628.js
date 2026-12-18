@@ -10,7 +10,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   const page = await browser.newPage({ viewport: { width: 1680, height: 1000 } });
   await page.goto('file://' + FILE);
   await page.waitForTimeout(5500);
-  await page.evaluate(() => { const el = document.querySelector(`[onclick*="skiftFane('bc-img-tab'"]`); if (el) el.click(); });
+  await page.evaluate(() => { const el = document.querySelector(`[onclick*="odSwitchTab('bc-img-tab'"]`); if (el) el.click(); });
   await page.waitForTimeout(800);
   const snap = () => page.evaluate(() => [...document.querySelectorAll('#bc-img-tab details.card')].map((c) => ({ id: c.id, x: Math.round(c.getBoundingClientRect().x), y: Math.round(c.getBoundingClientRect().y), h: Math.round(c.getBoundingClientRect().height) })));
   const before = await snap();

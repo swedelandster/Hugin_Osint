@@ -343,7 +343,7 @@
                     if (typeof odSetMode === 'function') { try { odSetMode('batch'); } catch (e) { } }
                 }
                 if (typeof updateDork === 'function') { try { updateDork(); } catch (e) { } }
-                if (typeof skiftFane === 'function') { try { skiftFane('generator-tab', document.querySelector('#tab-list li')); } catch (e) { } }
+                if (typeof odSwitchTab === 'function') { try { odSwitchTab('generator-tab', document.querySelector('#tab-list li')); } catch (e) { } }
                 return readDork();
             }
             async function fetchPage(url, maxChars) {

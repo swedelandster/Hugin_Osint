@@ -1148,7 +1148,7 @@ const pass = (m) => console.log('ok    ' + m);
 
     /* 5g. Documentation button opens the panel without starting an update check. */
     const docBtn = await page.evaluate(async () => {
-      const btn = document.querySelector('footer button[onclick="aabnOmModal()"]');
+      const btn = document.querySelector('footer button[onclick="openAboutModal()"]');
       if (!btn) return { missing: true };
       btn.click();
       await new Promise((r) => setTimeout(r, 400));
@@ -1160,7 +1160,7 @@ const pass = (m) => console.log('ok    ' + m);
         boot: !!(bs && bs.offsetHeight),
         running: typeof updIsRunning !== 'undefined' && updIsRunning
       };
-      if (typeof lukOmModal === 'function') lukOmModal();
+      if (typeof closeAboutModal === 'function') closeAboutModal();
       return out;
     });
     const docBtnOk = !docBtn.missing && docBtn.open && docBtn.visible && !docBtn.boot && !docBtn.running;

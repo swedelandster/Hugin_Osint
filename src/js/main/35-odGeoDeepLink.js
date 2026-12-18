@@ -28,8 +28,8 @@
   function openGeo(p) {
     if (!p) return;
     try {
-      var li = document.querySelector('[onclick*="skiftFane(\'geo-tab\'"]');
-      if (typeof window.skiftFane === 'function' && li) window.skiftFane('geo-tab', li);
+      var li = document.querySelector('[onclick*="odSwitchTab(\'geo-tab\'"]');
+      if (typeof window.odSwitchTab === 'function' && li) window.odSwitchTab('geo-tab', li);
     } catch (e) {}
     setTimeout(function () {
       if (typeof window.gtOpenPoint === 'function') window.gtOpenPoint(p.lat, p.lon, p.label, p.zoom);

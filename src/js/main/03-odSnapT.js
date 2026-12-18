@@ -30,7 +30,7 @@
             var langSel = document.getElementById('languageSelect');
             if (langSel && langSel.value !== 'en') {
                 langSel.value = 'en';
-                skiftSprog('en', true);
+                switchLanguage('en', true);
             }
             Object.keys(form).forEach(function (id) {
                 var el = document.getElementById(id), f = form[id];
@@ -195,7 +195,7 @@
                     var active = document.querySelector('.main-tabs li.active');
                     if (active && active.getAttribute('data-ui') === 'adv') {
                         var gen = document.querySelector('.main-tabs li[data-key="tab-gen"]');
-                        if (gen) skiftFane('generator-tab', gen);
+                        if (gen) odSwitchTab('generator-tab', gen);
                     }
                 } catch (e) {}
             }
@@ -257,18 +257,18 @@
             var init = function () { setTimeout(function () { var active = document.querySelector('.tab-content.active'); if (active) odCardStateSync(active); }, 120); };
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
         })();
-        function skiftFane(faneId, element) {
+        function odSwitchTab(faneId, element) {
             try {
-                var maalFane = document.getElementById(faneId);
-                if (!maalFane) { if (typeof odToast === 'function') odToast(odCaseI18N('case-err-tab', 'The tab does not exist: ') + faneId, 'warn'); return; }
+                var targetTab = document.getElementById(faneId);
+                if (!targetTab) { if (typeof odToast === 'function') odToast(odCaseI18N('case-err-tab', 'The tab does not exist: ') + faneId, 'warn'); return; }
                 // Basic/Advanced: tabs are hidden via CSS in basic mode; allow programmatic switches.
                 document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
                 document.querySelectorAll('.main-tabs li').forEach(function(t){
                     t.classList.remove('active');
                     t.setAttribute('aria-selected', 'false');
                 });
-                maalFane.classList.add('active');
-                try { maalFane.style.animation = 'none'; void maalFane.offsetWidth; maalFane.style.animation = ''; } catch (e) {}
+                targetTab.classList.add('active');
+                try { targetTab.style.animation = 'none'; void targetTab.offsetWidth; targetTab.style.animation = ''; } catch (e) {}
                 if (element && element.classList) {
                     element.classList.add('active');
                     element.setAttribute('aria-selected', 'true');
@@ -279,7 +279,7 @@
                 if (faneId === 'er-map-tab') { setTimeout(function () { if (window.huginERRender) window.huginERRender(); }, 80); }
                 if (faneId === 'case-tab') { setTimeout(function () { if (window.huginCaseRender) window.huginCaseRender(); }, 60); }
                 if (faneId === 'dashboard-tab') { if (window.odLoadVendor) window.odLoadVendor('chart'); }
-                odCardStateSync(maalFane); /* v9.609: consistent, remembered card open state */
+                odCardStateSync(targetTab); /* v9.609: consistent, remembered card open state */
                 try { if (window.odPluginEmit) window.odPluginEmit('tab-change', { tab: faneId, element: element || null }); } catch (e) {}
             } catch (e) {
                 if (typeof odToast === 'function') odToast(odCaseI18N('case-err-switch', 'Could not switch tab: ') + e.message, 'warn');
@@ -326,7 +326,7 @@
             return d[noegle] || fald || noegle;
         }
         function odCases() { try { return JSON.parse(odLsGet('od-cases')) || []; } catch (e) { return []; } }
-        function odCasesGem(liste) {
+        function odCasesSave(liste) {
             var ok = false;
             try { ok = odLsSet('od-cases', JSON.stringify(liste.slice(0, 50))); } catch (e) { ok = false; }
             if (!ok && typeof odToast === 'function') {
@@ -338,65 +338,65 @@
             return ok;
         }
         function odCaseFind(id) { return odCases().find(function (c) { return c.id === id; }) || null; }
-        function odCaseGemEn(c) { var l = odCases(); var i = l.findIndex(function (x) { return x.id === c.id; }); if (i > -1) { l[i] = c; odCasesGem(l); } }
-        function odCaseOpret() {
+        function odCaseSaveOne(c) { var l = odCases(); var i = l.findIndex(function (x) { return x.id === c.id; }); if (i > -1) { l[i] = c; odCasesSave(l); } }
+        function odCaseCreate() {
             var navn = (document.getElementById('od-case-name') || {}).value || '';
             var maal = (document.getElementById('od-case-target') || {}).value || '';
             navn = String(navn).trim(); maal = String(maal).trim();
             if (!navn) { /* v9.145: empty field -> open the browser dialog so creation always works */
-                if (typeof odCaseOpretDialog === 'function') { return odCaseOpretDialog(); }
+                if (typeof odCaseCreateDialog === 'function') { return odCaseCreateDialog(); }
                 odToast(odCaseI18N('case-err-name', 'Enter a case name.'), 'warn'); return; }
             var c = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), navn: navn, maal: maal, noter: '', oprettet: Date.now(), opdateret: Date.now(), log: [] };
-            var l = odCases(); l.unshift(c); odCasesGem(l);
+            var l = odCases(); l.unshift(c); odCasesSave(l);
             odLsSet('od-case-active', c.id);
             if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(c.id, c.navn);
             document.getElementById('od-case-name').value = ''; document.getElementById('od-case-target').value = '';
             odCaseRender();
             odToast('' + navn, 'ok');
         }
-        window.odCaseOpret = odCaseOpret;
+        window.odCaseCreate = odCaseCreate;
         function odCaseAktiver(id) { odLsSet('od-case-active', id); if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(id); odCaseRender(); }
         window.odCaseAktiver = odCaseAktiver;
-        function odCaseSletNu(id) {
+        function odCaseDeleteNow(id) {
             var l = odCases().filter(function (c) { return c.id !== id; });
-            odCasesGem(l);
+            odCasesSave(l);
             if (odLsGet('od-case-active') === id) odLsDel('od-case-active');
             odCaseRender();
             if (typeof odToast === 'function') odToast(odCaseI18N('case-del-done', 'The setup was deleted'), 'ok');
         }
-        window.odCaseSletNu = odCaseSletNu;
+        window.odCaseDeleteNow = odCaseDeleteNow;
         /* ===== v9.151: delete-one without a confirm() dialog (Brave can block dialogs, so confirm always answers no) - double-click like Delete all ===== */
-        function odCaseSletArm(id, btn) {
-            if (!btn) { odCaseSletNu(id); return; }
+        function odCaseDeleteArm(id, btn) {
+            if (!btn) { odCaseDeleteNow(id); return; }
             if (btn.getAttribute('data-arm') === '1') {
                 btn.removeAttribute('data-arm');
                 var g = btn.getAttribute('data-gammel'); if (g) btn.innerHTML = g;
-                odCaseSletNu(id);
+                odCaseDeleteNow(id);
                 return;
             }
-            var cSlet = odCaseFind(id);
+            var cDelete = odCaseFind(id);
             btn.setAttribute('data-arm', '1');
             btn.setAttribute('data-gammel', btn.innerHTML);
-            btn.innerHTML = odCaseI18N('case-del-again', ' Klik igen') + ' ' + esc((cSlet && cSlet.navn) || id);
+            btn.innerHTML = odCaseI18N('case-del-again', ' Klik igen') + ' ' + esc((cDelete && cDelete.navn) || id);
             setTimeout(function () { try { btn.removeAttribute('data-arm'); var g2 = btn.getAttribute('data-gammel'); if (g2) btn.innerHTML = g2; } catch (e) {} }, 4000);
         }
-        window.odCaseSletArm = odCaseSletArm;
-        async function odCaseSlet(id) {
-            /* v9.147: the confirmation mentions the name - used only if someone calls odCaseSlet directly */
-            var cSlet = odCaseFind(id);
-            var odDelMsg = odCaseI18N('case-confirm-del', 'Delete the setup {r} and its log?').replace('{r}', (cSlet && cSlet.navn) ? cSlet.navn : id);
+        window.odCaseDeleteArm = odCaseDeleteArm;
+        async function odCaseDelete(id) {
+            /* v9.147: the confirmation mentions the name - used only if someone calls odCaseDelete directly */
+            var cDelete = odCaseFind(id);
+            var odDelMsg = odCaseI18N('case-confirm-del', 'Delete the setup {r} and its log?').replace('{r}', (cDelete && cDelete.navn) ? cDelete.navn : id);
             var odDelOk = window.odAsk ? await window.odAsk(odDelMsg, { danger: true, title: 'Delete case' }) : window.confirm(odDelMsg);
             if (!odDelOk) return;
-            odCaseSletNu(id);
+            odCaseDeleteNow(id);
         }
-        window.odCaseSlet = odCaseSlet;
-        function odCaseNoterGem(v) { var c = odCaseFind(odLsGet('od-case-active')); if (!c) return; c.noter = String(v || '').slice(0, 8000); c.opdateret = Date.now(); odCaseGemEn(c); }
-        window.odCaseNoterGem = odCaseNoterGem;
+        window.odCaseDelete = odCaseDelete;
+        function odCaseNotesSave(v) { var c = odCaseFind(odLsGet('od-case-active')); if (!c) return; c.noter = String(v || '').slice(0, 8000); c.opdateret = Date.now(); odCaseSaveOne(c); }
+        window.odCaseNotesSave = odCaseNotesSave;
         var odCaseLogFilter = '';
         window.odCaseLogFilterSet = function (v) { odCaseLogFilter = String(v || ''); odCaseRender(); };
-        function odCaseRydLog() { var c = odCaseFind(odLsGet('od-case-active')); if (!c) return; c.log = []; c.opdateret = Date.now(); odCaseGemEn(c); odCaseRender(); }
-        window.odCaseRydLog = odCaseRydLog;
-        function odCaseEksport() {
+        function odCaseClearLog() { var c = odCaseFind(odLsGet('od-case-active')); if (!c) return; c.log = []; c.opdateret = Date.now(); odCaseSaveOne(c); odCaseRender(); }
+        window.odCaseClearLog = odCaseClearLog;
+        function odCaseExport() {
             var c = odCaseFind(odLsGet('od-case-active')); if (!c) return;
             var blob = new Blob([JSON.stringify(c, null, 2)], { type: 'application/json' });
             var a = document.createElement('a');
@@ -405,7 +405,7 @@
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
         }
-        window.odCaseEksport = odCaseEksport;
+        window.odCaseExport = odCaseExport;
         /* v9.276: Threat reputation - opens free external services with the active target and logs it in the case */
         window.huginRepOpen = function (tool) {
             var el = document.getElementById(String.fromCharCode(114,101,112,45,116,97,114,103,101,116));
@@ -450,12 +450,12 @@
             c.log.unshift({ ts: Date.now(), kilde: k.slice(0, 24), tekst: t, detalje: d.slice(0, 600) });
             if (c.log.length > 500) c.log.length = 500;
             c.opdateret = Date.now();
-            odCaseGemEn(c);
+            odCaseSaveOne(c);
             odCaseRender();
             return true;
         }
         window.odCaseLog = odCaseLog;
-        function odCaseFraSession(navn) {
+        function odCaseFromSession(navn) {
             /* v9.137: the case follows the session - activated (and created if needed) automatically when a session is activated */
             navn = String(navn || '').trim();
             if (!navn) return;
@@ -463,39 +463,39 @@
             var c = l.find(function (x) { return x.navn === navn; });
             if (!c) {
                 c = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), navn: navn, maal: '', noter: '', oprettet: Date.now(), opdateret: Date.now(), log: [] };
-                l.unshift(c); odCasesGem(l);
+                l.unshift(c); odCasesSave(l);
             }
             odLsSet('od-case-active', c.id);
             if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(c.id, c.navn);
             odCaseRender();
         }
-        window.odCaseFraSession = odCaseFraSession;
-        function odCaseValgt() {
+        window.odCaseFromSession = odCaseFromSession;
+        function odCaseSelected() {
             var sel = document.getElementById('od-case-sel');
             var id = sel ? sel.value : '';
             return (id && odCaseFind(id)) ? id : '';
         }
-        function odCaseIndlaes() {
-            var id = odCaseValgt();
+        function odCaseLoad() {
+            var id = odCaseSelected();
             if (id) { odCaseAktiver(id); return; } /* v9.138: load/save style like sessions and the dork archive */
             /* v9.145: no case selected -> explain visibly instead of no answer */
             var stat = document.getElementById('od-case-status');
             if (stat) stat.textContent = odCaseI18N('case-none-yet', 'No setups yet – press Create setup or Dialog to create the first one.');
             if (typeof odToast === 'function') odToast(odCaseI18N('case-none-yet', 'No setups yet – press Create setup or Dialog to create the first one.'), 'warn');
         }
-        window.odCaseIndlaes = odCaseIndlaes;
-        function odCaseSletValgt(btn) {
-            var id = odCaseValgt();
+        window.odCaseLoad = odCaseLoad;
+        function odCaseDeleteSelected(btn) {
+            var id = odCaseSelected();
             if (!id) { if (typeof odToast === 'function') odToast(odCaseI18N('case-del-need-pick', 'Select a setup in the dropdown first'), 'warn'); return; }
-            odCaseSletArm(id, btn);
+            odCaseDeleteArm(id, btn);
         }
-        window.odCaseSletValgt = odCaseSletValgt;
+        window.odCaseDeleteSelected = odCaseDeleteSelected;
         /* ===== v9.150: Delete all - double-click confirmation in the style of Clear tab ===== */
-        function odCaseSletAlt(btn) {
+        function odCaseDeleteAll(btn) {
             if (!btn) return;
             if (btn.getAttribute('data-arm') === '1') {
                 var antal = odCases().length;
-                odCasesGem([]);
+                odCasesSave([]);
                 odLsDel('od-case-active');
                 odCaseRender();
                 if (typeof odToast === 'function') odToast(odCaseI18N('case-del-all-done', 'All setups deleted') + ' (' + antal + ')', 'ok');
@@ -507,4 +507,4 @@
             btn.innerHTML = odCaseI18N('case-del-all-confirm', ' Click again: delete ALL');
             setTimeout(function () { try { btn.removeAttribute('data-arm'); btn.innerHTML = odCaseI18N('case-del-all', 'Delete all'); } catch (e) {} }, 4000);
         }
-        window.odCaseSletAlt = odCaseSletAlt;
+        window.odCaseDeleteAll = odCaseDeleteAll;

@@ -18,7 +18,7 @@ function odApplyHeaderTips(lang) {
   });
 }
 try {
-  const _odSS = skiftSprog;
-  skiftSprog = function(l) { _odSS(l); try { odApplyHeaderTips(l); } catch (e) {} };
+  const _odSS = switchLanguage;
+  switchLanguage = function(l) { _odSS(l); try { odApplyHeaderTips(l); } catch (e) {} };
   odApplyHeaderTips((typeof currentLang !== 'undefined' && currentLang) || 'en');
 } catch (e) { console.warn('od tips init:', e); }

@@ -63,15 +63,15 @@
         }
         /* ===== v9.19: language auto-detection at startup =====
            English only: the app always runs in English. A manual choice still wins. */
-        function odSprogAnvend(lang) {
+        function odLanguageApply(lang) {
             var sel = document.getElementById('languageSelect');
             if (sel) sel.value = 'en';
-            skiftSprog('en');
+            switchLanguage('en');
         }
         function odDetectCountryLang() {
             try {
                 if (odLsGet('dork_engine_lang_manual') === '1') return; /* manuelt valg vinder */
-                odSprogAnvend('en');
+                odLanguageApply('en');
             } catch (e) { }
         }
 
@@ -368,8 +368,8 @@
                 try {
                     if (c.modern && typeof window.huginCaseNoteAdd === 'function') {
                         ok = window.huginCaseNoteAdd(allText().slice(0, 5000));
-                    } else if (!c.modern && typeof odCaseNoterGem === 'function') {
-                        odCaseNoterGem(allText().slice(0, 8000)); ok = true;
+                    } else if (!c.modern && typeof odCaseNotesSave === 'function') {
+                        odCaseNotesSave(allText().slice(0, 8000)); ok = true;
                     }
                 } catch (e) { }
                 status(ok ? 'memo-synced' : 'memo-no-case');

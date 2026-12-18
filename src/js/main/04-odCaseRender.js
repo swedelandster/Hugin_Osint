@@ -29,11 +29,11 @@
                     + '</div>';
             }).join('');
             Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-akt]'), function (b) { b.onclick = function () { odCaseAktiver(b.getAttribute('data-odc-akt')); }; });
-            Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-slet]'), function (b) { b.onclick = function () { odCaseSletArm(b.getAttribute('data-odc-slet'), b); }; });
+            Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-slet]'), function (b) { b.onclick = function () { odCaseDeleteArm(b.getAttribute('data-odc-slet'), b); }; });
             var c = odCaseFind(akt);
             if (!c) { detEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">' + esc(odCaseI18N('case-none', 'No case selected.')) + '</p>'; return; }
-            var logVis = odCaseLogFilter ? c.log.filter(function (e) { return e.kilde === odCaseLogFilter; }) : c.log;
-            var logHtml = logVis.length ? logVis.map(function (e) {
+            var logShow = odCaseLogFilter ? c.log.filter(function (e) { return e.kilde === odCaseLogFilter; }) : c.log;
+            var logHtml = logShow.length ? logShow.map(function (e) {
                 var d = new Date(e.ts); var tid = d.toISOString().slice(0, 16).replace('T', ' ');
                 return '<div style="border-left:2px solid var(--accent,#0e7490);padding:4px 8px;margin-bottom:4px;font-size:12px;">'
                     + '<span style="color:var(--text-muted);">' + esc(tid) + '</span> <strong>[' + esc(e.kilde) + ']</strong> ' + esc(e.tekst)
@@ -43,13 +43,13 @@
             var logFilterHtml = (function(){ var ks = []; c.log.forEach(function (e) { var k = e.kilde || ''; if (k && ks.indexOf(k) < 0) ks.push(k); }); if (!ks.length) return ''; var opts = '<option value="">' + esc(odCaseI18N('case-log-all', 'All sources')) + '</option>' + ks.map(function (k) { return '<option value="' + esc(k) + '"' + (k === odCaseLogFilter ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join(''); return '<div style="margin:6px 0 4px;"><label style="font-size:12px;color:var(--text-muted);margin-right:6px;">' + esc(odCaseI18N('case-log-filter', 'Filter by source:')) + '</label><select onchange="odCaseLogFilterSet(this.value)" style="font-size:12px;padding:2px 6px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;">' + opts + '</select></div>'; })();
             detEl.innerHTML = '<div style="border-top:1px solid var(--border,#334155);padding-top:10px;">'
                 + '<div style="font-size:13px;font-weight:600;margin-bottom:6px;">' + esc(odCaseI18N('case-target', 'Target')) + ': ' + esc(c.maal || '-') + '</div>'
-                + '<textarea onchange="odCaseNoterGem(this.value)" placeholder="' + esc(odCaseI18N('case-notes', 'Notes')) + '" style="width:100%;min-height:54px;font-size:12px;padding:6px 8px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;box-sizing:border-box;">' + esc(c.noter || '') + '</textarea>'
+                + '<textarea onchange="odCaseNotesSave(this.value)" placeholder="' + esc(odCaseI18N('case-notes', 'Notes')) + '" style="width:100%;min-height:54px;font-size:12px;padding:6px 8px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;box-sizing:border-box;">' + esc(c.noter || '') + '</textarea>'
                 + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">'
-                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseEksport()" data-key="case-export"> ' + esc(odCaseI18N('case-export', 'Export case (JSON)')) + '</button>'
+                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseExport()" data-key="case-export"> ' + esc(odCaseI18N('case-export', 'Export case (JSON)')) + '</button>'
                 + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseRapport()" data-key="case-report">' + esc(odCaseI18N('case-report', 'Rapport (Markdown)')) + '</button>'
-                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseRydLog()" data-key="case-clear-log">' + esc(odCaseI18N('case-clear-log', 'Clear log')) + '</button>'
+                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseClearLog()" data-key="case-clear-log">' + esc(odCaseI18N('case-clear-log', 'Clear log')) + '</button>'
                 + '</div>'
-                + logFilterHtml + '<div style="font-size:13px;font-weight:600;margin:6px 0;">' + esc(odCaseI18N('case-log', 'Event log')) + ' (' + logVis.length + '/' + c.log.length + ')</div>'
+                + logFilterHtml + '<div style="font-size:13px;font-weight:600;margin:6px 0;">' + esc(odCaseI18N('case-log', 'Event log')) + ' (' + logShow.length + '/' + c.log.length + ')</div>'
                 + logHtml + '</div>';
         }
         window.odCaseRender = odCaseRender;
@@ -104,11 +104,11 @@
                 felt.addEventListener(hnd, function () { odCaseCntOpdater(); });
             });
         });
-        async function odCaseOpretDialog() {
+        async function odCaseCreateDialog() {
             var nEl = document.getElementById('od-case-name');
             var tEl = document.getElementById('od-case-target');
-            var odNavnMsg = odCaseI18N('case-prompt-name', 'Case name:');
-            var navn = window.odAskPrompt ? await window.odAskPrompt(odNavnMsg, (nEl && nEl.value) || '', { title: 'New case' }) : window.prompt(odNavnMsg, (nEl && nEl.value) || '');
+            var odNameMsg = odCaseI18N('case-prompt-name', 'Case name:');
+            var navn = window.odAskPrompt ? await window.odAskPrompt(odNameMsg, (nEl && nEl.value) || '', { title: 'New case' }) : window.prompt(odNameMsg, (nEl && nEl.value) || '');
             if (navn === null) return;
             var odMaalMsg = odCaseI18N('case-prompt-target', 'Target – domain/person/username (optional):');
             var maal = window.odAskPrompt ? await window.odAskPrompt(odMaalMsg, (tEl && tEl.value) || '', { title: 'New case' }) : window.prompt(odMaalMsg, (tEl && tEl.value) || '');
@@ -116,9 +116,9 @@
             if (nEl) { nEl.value = String(navn); }
             if (tEl) { tEl.value = String(maal); }
             odCaseCntOpdater();
-            odCaseOpret();
+            odCaseCreate();
         }
-        window.odCaseOpretDialog = odCaseOpretDialog;
+        window.odCaseCreateDialog = odCaseCreateDialog;
         /* ===== v9.145: self-test - diagnostics written PERMANENTLY into the Case card, not as a disappearing toast ===== */
         function odCaseSelvtest() {
             var ud = document.getElementById('od-case-selftest');

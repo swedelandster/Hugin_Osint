@@ -37,7 +37,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   await page.addStyleTag({ content: '#od-bootscreen{display:none!important}' });
   const r = await page.evaluate(async () => {
     const boot = document.getElementById('od-bootscreen'); if (boot) boot.remove();
-    const ls = document.getElementById('languageSelect'); ls.value = 'en'; skiftSprog('en', true);
+    const ls = document.getElementById('languageSelect'); ls.value = 'en'; switchLanguage('en', true);
     const wait = (ms) => new Promise((res) => setTimeout(res, ms));
     const $ = (id) => document.getElementById(id);
     const store = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || '') || d; } catch (e) { return d; } };

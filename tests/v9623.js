@@ -12,7 +12,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   page.on('pageerror', e => errs.push(String(e).slice(0, 120)));
   await page.goto('file://' + FILE);
   await page.waitForTimeout(5500);
-  const tab = async (id) => { await page.evaluate((x) => { const el = document.querySelector(`[onclick*="skiftFane('${x}'"]`); if (el) el.click(); const r = document.getElementById(x) || document; r.querySelectorAll('details').forEach(d => d.open = true); }, id); await page.waitForTimeout(800); };
+  const tab = async (id) => { await page.evaluate((x) => { const el = document.querySelector(`[onclick*="odSwitchTab('${x}'"]`); if (el) el.click(); const r = document.getElementById(x) || document; r.querySelectorAll('details').forEach(d => d.open = true); }, id); await page.waitForTimeout(800); };
 
   // 1. Screenshot archive
   await tab('bc-img-tab');

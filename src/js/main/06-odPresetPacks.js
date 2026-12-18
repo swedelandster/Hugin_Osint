@@ -154,7 +154,7 @@
             if (apiBox) { apiBox.style.display = 'none'; apiBox.innerHTML = ''; }
             rawApiItems = [];
             apiNoticeMsg = '';
-            skiftFane('generator-tab', document.querySelector('.main-tabs li'));
+            odSwitchTab('generator-tab', document.querySelector('.main-tabs li'));
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 

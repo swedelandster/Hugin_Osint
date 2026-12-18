@@ -1,10 +1,10 @@
-        function skiftSprog(lang, odManual) { lang = 'en'; /* v9.571: English only */
+        function switchLanguage(lang, odManual) { lang = 'en'; /* v9.571: English only */
             odLsSet('dork_engine_lang', lang);
             try { if (typeof odCsSyncAll === 'function') odCsSyncAll(); } catch (e) { }
             /* v9.18: manuelt sprogvalg i dropdownen vinder altid over landekode-tjek */
             if (odManual) { try { odLsSet('dork_engine_lang_manual', '1'); } catch (e) { } }
             /* v8.26: each sub-step is error-isolated - a single error can never stop the language switch */
-            function tryStep(name, fn){ try { fn(); } catch(e){ console.warn('skiftSprog(' + lang + '): ' + name + ' failed:', e); } }
+            function tryStep(name, fn){ try { fn(); } catch(e){ console.warn('switchLanguage(' + lang + '): ' + name + ' failed:', e); } }
             tryStep('updateProxyPreview', function(){ if (typeof updateProxyPreview === 'function') updateProxyPreview(); });
             tryStep('odCustomApiRender', function(){ if (typeof odCustomApiRender === 'function') odCustomApiRender(); });
             tryStep('odKeysApplyTexts', function(){ if (typeof odKeysApplyTexts === 'function') odKeysApplyTexts(); });

@@ -10,7 +10,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto('file://' + FILE);
   await page.waitForTimeout(5500);
-  await page.evaluate(() => { try { skiftFane('case-tab', document.querySelector('.main-tabs li[data-case-tab]')); } catch (e) { } });
+  await page.evaluate(() => { try { odSwitchTab('case-tab', document.querySelector('.main-tabs li[data-case-tab]')); } catch (e) { } });
   await page.waitForTimeout(600);
   const r = await page.evaluate(async () => {
     const sel = document.getElementById('hc-tpl-sel');

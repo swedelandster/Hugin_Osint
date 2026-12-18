@@ -1,7 +1,7 @@
 
 /* ===== OM-STATS (v8.93): hero-statistik + donut i Om-fanen ===== */
 (function(){
-  function omCountTools(){
+  function aboutCountTools(){
     var root=document.getElementById('tools-tab'); if(!root)return 0;
     var uniq=new Set();
     root.querySelectorAll('[onclick*="runTool("]').forEach(function(el){var m=/runTool\('([^']+)'\)/.exec(el.getAttribute('onclick')||'');if(m)uniq.add('run:'+m[1]);});
@@ -26,7 +26,7 @@
     });
     return uniq.size;
   }
-  function omFill(){
+  function aboutFill(){
     try {
       const chip = document.getElementById('om-verchip');
       if (chip && typeof HUGIN_VERSION !== 'undefined') chip.textContent = 'v' + HUGIN_VERSION;
@@ -39,7 +39,7 @@
       const cats = document.querySelectorAll('#dork-preset-category optgroup').length;
       const langs = document.querySelectorAll('#languageSelect option').length;
       const apis = document.querySelectorAll('#api-provider-select option').length;
-      const tools = omCountTools();
+      const tools = aboutCountTools();
       /* v9.217: Paneler & moduler – kurateret id-liste, kun id'er der findes i DOM taelles */
       const OM_PANEL_IDS = ['od-eml-card','od-soc-card','od-net-card','od-gs-card','gt-input','hc-search','er-node-form','od-case-card','od-sess-wrap'];
       const panels = OM_PANEL_IDS.filter(function(id){ return !!document.getElementById(id); }).length;
@@ -74,7 +74,7 @@
       }
     } catch(e){ /* stat-tavshed */ }
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', omFill); else omFill();
-  const _osk = window.skiftSprog;
-  if (typeof _osk === 'function') window.skiftSprog = function(l){ _osk(l); omFill(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aboutFill); else aboutFill();
+  const _osk = window.switchLanguage;
+  if (typeof _osk === 'function') window.switchLanguage = function(l){ _osk(l); aboutFill(); };
 })();

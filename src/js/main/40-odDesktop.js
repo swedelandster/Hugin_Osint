@@ -39,7 +39,7 @@
   var marqueeEl = null;
   var DOCK_KEY = 'hugin_desk_dock_v1';
   var dockState = { order: [], hidden: [], side: 'bottom' };
-  var built = false, realSkiftFane = null;
+  var built = false, realSwitchTab = null;
   var SHORTCUT_KEY = 'hugin_desk_shortcuts_v1';
   var shortcuts = [];
   var FOLDER_KEY = 'hugin_desk_folders_v1';
@@ -236,8 +236,8 @@
               refs.filter(function (r) { return r.label === sc.label; })[0];
     if (!ref) { toast('This function is no longer available.', 'warn'); return; }
     var sec = document.getElementById(ref.tab);
-    if (realSkiftFane && sec && !sec.classList.contains('active')) {
-      try { realSkiftFane(ref.tab, ref.li); } catch (e) {}
+    if (realSwitchTab && sec && !sec.classList.contains('active')) {
+      try { realSwitchTab(ref.tab, ref.li); } catch (e) {}
     }
     openBlock(ref.el, ref.tab, ref.label, sc.color || ref.color);
   }
@@ -1857,8 +1857,8 @@
               refs.filter(function (r) { return r.label === it.label; })[0];
     if (!ref) { toast('This function is no longer available.', 'warn'); return; }
     var sec = document.getElementById(ref.tab);
-    if (realSkiftFane && sec && !sec.classList.contains('active')) {
-      try { realSkiftFane(ref.tab, ref.li); } catch (e) {}
+    if (realSwitchTab && sec && !sec.classList.contains('active')) {
+      try { realSwitchTab(ref.tab, ref.li); } catch (e) {}
     }
     openBlock(ref.el, ref.tab, ref.label, it.color || ref.color);
   }
@@ -2456,7 +2456,7 @@
     var out = [];
     Array.prototype.forEach.call(document.querySelectorAll('.main-tabs > li'), function (li) {
       var oc = li.getAttribute('onclick') || '';
-      var m = /skiftFane\('([^']+)'/.exec(oc);
+      var m = /odSwitchTab\('([^']+)'/.exec(oc);
       if (!m) return;
       var labelEl = li.querySelector('.od-tab-label') || li;
       var label = (labelEl.textContent || '').replace(/\s+/g, ' ').trim();
@@ -3442,8 +3442,8 @@
     var sec = document.getElementById(item.tab);
     var blocks = blocksOf(sec);
     /* keep the hidden tab initialised (map, chart, graph) without leaving the shell */
-    if (realSkiftFane && sec && !sec.classList.contains('active')) {
-      try { realSkiftFane(item.tab, item.li); } catch (e) {}
+    if (realSwitchTab && sec && !sec.classList.contains('active')) {
+      try { realSwitchTab(item.tab, item.li); } catch (e) {}
     }
     win = document.createElement('div');
     win.className = 'od-desk-win od-desk-win-app';
@@ -4277,10 +4277,10 @@
     window.addEventListener('beforeunload', saveSession);
     toggleBtn = $('od-desktop-toggle');
     /* the button in the shell already has onclick="odDesktopToggle()" */
-    realSkiftFane = window.skiftFane;
-    if (typeof realSkiftFane === 'function' && !realSkiftFane.__odDeskWrapped) {
+    realSwitchTab = window.odSwitchTab;
+    if (typeof realSwitchTab === 'function' && !realSwitchTab.__odDeskWrapped) {
       var wrapped = function (id, element) {
-        var res = realSkiftFane.apply(this, arguments);
+        var res = realSwitchTab.apply(this, arguments);
         try {
           if (root && !root.hidden) {
             var item = tabItems().filter(function (x) { return x.tab === id; })[0];
@@ -4290,7 +4290,7 @@
         return res;
       };
       wrapped.__odDeskWrapped = true;
-      window.skiftFane = wrapped;
+      window.odSwitchTab = wrapped;
     }
   }
   window.odDesktopToggle = toggle;

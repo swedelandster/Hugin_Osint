@@ -21,7 +21,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     await page.waitForTimeout(2800);
     await page.evaluate(() => {
       const b = document.getElementById('od-bootscreen'); if (b) b.remove();
-      try { const ls = document.getElementById('languageSelect'); ls.value = 'en'; skiftSprog('en', true); } catch (e) {}
+      try { const ls = document.getElementById('languageSelect'); ls.value = 'en'; switchLanguage('en', true); } catch (e) {}
     });
     await page.waitForTimeout(400);
 

@@ -21,7 +21,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   await page.addStyleTag({ content: '#od-bootscreen{display:none!important}' });
   const r = await page.evaluate(async () => {
     const boot = document.getElementById('od-bootscreen'); if (boot) boot.remove();
-    var ls = document.getElementById('languageSelect'); ls.value = 'en'; skiftSprog('en', true);
+    var ls = document.getElementById('languageSelect'); ls.value = 'en'; switchLanguage('en', true);
     var wait = (ms) => new Promise((res) => setTimeout(res, ms));
     var now = new Date().toISOString();
     var cases = [

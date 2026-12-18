@@ -414,7 +414,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
     var list = document.getElementById('tab-list'); if (!list) return;
     var lis = Array.prototype.slice.call(list.querySelectorAll('li'));
     lis.forEach(function (li) {
-      var m = String(li.getAttribute('onclick') || '').match(/skiftFane\('([^']+)'/);
+      var m = String(li.getAttribute('onclick') || '').match(/odSwitchTab\('([^']+)'/);
       var sec = m ? m[1] : '';
       li.setAttribute('role', 'tab');
       li.setAttribute('tabindex', '0');
@@ -430,10 +430,10 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
       });
     });
     sync();
-    var orig = window.skiftFane;
+    var orig = window.odSwitchTab;
     if (typeof orig === 'function' && !orig.__a11yWrapped) {
       var wrapped = function () { var r = orig.apply(this, arguments); setTimeout(sync, 0); return r; };
-      wrapped.__a11yWrapped = true; window.skiftFane = wrapped;
+      wrapped.__a11yWrapped = true; window.odSwitchTab = wrapped;
     }
   }
   function sync() {

@@ -21,7 +21,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     await page.waitForTimeout(2800);
     await page.evaluate(() => {
       const b = document.getElementById('od-bootscreen'); if (b) b.remove();
-      try { const ls = document.getElementById('languageSelect'); ls.value = 'en'; skiftSprog('en', true); } catch (e) {}
+      try { const ls = document.getElementById('languageSelect'); ls.value = 'en'; switchLanguage('en', true); } catch (e) {}
     });
     await page.waitForTimeout(300);
 
@@ -164,7 +164,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       document.querySelector('[data-od-dash-pane="pins"]').click();
       await new Promise((r) => setTimeout(r, 250));
       const pinsView = document.getElementById('dashboard-tab').classList.contains('od-show-pins') && getComputedStyle(document.getElementById('user-tab')).display !== 'none';
-      skiftFane('user-tab', userLi);
+      odSwitchTab('user-tab', userLi);
       await new Promise((r) => setTimeout(r, 300));
       const routed = document.querySelector('section.tab-content.active').id === 'dashboard-tab';
       return { hidden, visibleTabs, bar, pinsView, routed };

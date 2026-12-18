@@ -37,7 +37,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     const c = { id:'c1', title:'Operation Nightfall', owner:'Analyst', status:'open', priority:'high', summary:'Test', createdAt:now, updatedAt:now, findings:[], notes:[], links:[], custody:[], snapshots:[], tasks:[] };
     localStorage.setItem('hugin_case_management_v1', JSON.stringify({ version:2, cases:[c] }));
     localStorage.setItem('od-case-active', 'c1');
-    const ls = document.getElementById('languageSelect'); ls.value = 'en'; ls.dispatchEvent(new Event('change', { bubbles:true })); skiftSprog('en', true);
+    const ls = document.getElementById('languageSelect'); ls.value = 'en'; ls.dispatchEvent(new Event('change', { bubbles:true })); switchLanguage('en', true);
     if (window.huginCaseReload) window.huginCaseReload();
     document.querySelector('li[data-case-tab]').click();
     const bar = document.querySelector('.main-tabs');

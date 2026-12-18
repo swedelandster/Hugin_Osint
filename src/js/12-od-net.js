@@ -25,14 +25,14 @@
     const v = netVal(); if (!v) return; histAdd(v);
     const gi = document.getElementById('gt-input'); if (gi) gi.value = v;
     const btn = document.querySelector('[onclick*="geo-tab"]');
-    if (typeof skiftFane === 'function' && btn) skiftFane('geo-tab', btn);
+    if (typeof odSwitchTab === 'function' && btn) odSwitchTab('geo-tab', btn);
     setTimeout(function(){ if (typeof window.gtLookup === 'function') window.gtLookup(); }, 150);
   };
   window.odNetRev = function(){
     const v = netVal(); if (!v) return; histAdd(v);
     const ri = document.getElementById('gt-revdns'); if (ri) ri.value = v;
     const btn = document.querySelector('[onclick*="geo-tab"]');
-    if (typeof skiftFane === 'function' && btn) skiftFane('geo-tab', btn);
+    if (typeof odSwitchTab === 'function' && btn) odSwitchTab('geo-tab', btn);
     setTimeout(function(){ if (typeof window.gtRevDns === 'function') window.gtRevDns(); }, 150);
   };
 

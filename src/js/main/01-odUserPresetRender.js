@@ -105,8 +105,8 @@
                         var b = card.querySelector('.od-pin-btn'); if (b) b.classList.remove('pinned');
                         flip();
                     });
-                    var nyPins = Array.isArray(data.pins) ? data.pins : [];
-                    odUserSave({ name: (typeof data.navn === 'string' ? data.navn : ''), pins: nyPins });
+                    var newPins = Array.isArray(data.pins) ? data.pins : [];
+                    odUserSave({ name: (typeof data.navn === 'string' ? data.navn : ''), pins: newPins });
                     odUserRestore();
                     try { odUserAddPinButtons(); odUserPinSync(); } catch (e) {}
                     odUserPresetRender();

@@ -100,9 +100,9 @@
             if (box) box.innerHTML = '<p style="color:var(--text-muted);font-size:13px;margin-top:10px;">' + esc(dict['dash-cmp-empty'] || '') + '</p>';
         }
         (function () {
-            var prev = window.skiftSprog;
+            var prev = window.switchLanguage;
             if (typeof prev === 'function') {
-                window.skiftSprog = function (v) {
+                window.switchLanguage = function (v) {
                     prev(v);
                     try { odRenderCmpOptions(); var box = document.getElementById('dash-compare-results'); if (box && box.querySelector('table')) odCompareCurrent(); else if (box && odCompareSets.length === 0) odClearCompare(); } catch (e) { }
                 };

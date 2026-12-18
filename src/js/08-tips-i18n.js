@@ -549,7 +549,7 @@
                 ['button[onclick="runTool(\'extractBitcoin\')"]', 'tool-btc'],
                 ['button[onclick="runTool(\'extractCustom\')"]', 'tool-custom'],
                 ['#tool-custom-regex', 'tool-customregex'],
-                ['li[onclick^="skiftFane(\'geo-tab\'"]', 'tab-geo-tip'],
+                ['li[onclick^="odSwitchTab(\'geo-tab\'"]', 'tab-geo-tip'],
                 ['#gt-input', 'gt-tip-lookup'],
                 ['button[onclick="gtLookup()"]', 'gt-tip-lookup'],
                 ['button[onclick="gtMyIp()"]', 'gt-tip-myip'],
@@ -704,9 +704,9 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
                     searchEngine('google');
                 }
             };
-            const _origSkiftSprog = window.skiftSprog;
-            window.skiftSprog = function (lang) {
-                _origSkiftSprog(lang);
+            const _origSwitchLanguage = window.switchLanguage;
+            window.switchLanguage = function (lang) {
+                _origSwitchLanguage(lang);
                 applyTooltips(lang);
                 if (typeof odRenderChangelog === 'function') odRenderChangelog();
                 if (typeof window.odUpdRetranslate === 'function') window.odUpdRetranslate();

@@ -391,7 +391,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     out.dockLeft = dockBar.classList.contains('side-left') && dockBar.classList.contains('vertical');
 
     /* internal navigation must stay in the shell */
-    window.skiftFane('geo-tab');
+    window.odSwitchTab('geo-tab');
     await sleep(400);
     out.geoWindow = !!document.getElementById('od-win-geo-tab');
     out.stillOpen = !document.getElementById('od-desktop').hidden;
@@ -426,7 +426,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     await sleep(200);
     out.dlgPromptValue = promptResult === 'secret';
 
-    window.odCaseOpretDialog();
+    window.odCaseCreateDialog();
     await sleep(240);
     out.dlgModule = !!dlg() && !dlg().hidden && /Setup name|Sag-navn|Case name/.test(dlg().textContent);
     const nameInput = dlg() && dlg().querySelector('.od-desk-dialog-input');
