@@ -321,6 +321,30 @@ const EXPECTED = 14;
     }
     step('triage modal and topbar button fit 320–1440px without overflow', responsive.every((r) => r.visible && r.fits && !r.overflow), JSON.stringify(responsive));
 
+    /* 12b. Case finding file picker uses a custom English control, not the native file input. */
+    const picker = await page.evaluate(() => {
+      const inp = document.getElementById('hc-finding-file');
+      const lbl = document.getElementById('hc-finding-file-label');
+      const wrap = inp ? inp.closest('label') : null;
+      if (!inp) return { missing: true };
+      const cs = getComputedStyle(inp);
+      const wr = wrap ? wrap.getBoundingClientRect() : null;
+      const nativeVisible = [...document.querySelectorAll('#case-tab input[type=file]')].filter((el) => {
+        const s = getComputedStyle(el), r = el.getBoundingClientRect();
+        return s.display !== 'none' && s.visibility !== 'hidden' && s.opacity !== '0' && r.width > 2 && r.height > 2;
+      }).length;
+      return { cls: inp.className, wrapCls: wrap ? wrap.className : '', labelText: lbl ? lbl.textContent.trim() : '', hidden: cs.opacity === '0' && cs.position === 'absolute' && inp.getBoundingClientRect().width <= 2, wrapVisible: !!(wr && wr.width > 0 && wr.height > 0), nativeVisible };
+    });
+    let pickerClickOk = false, pickerLabel = '';
+    try {
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 3000 }), page.click('.hc-file-pick')]);
+      await chooser.setFiles({ name: 'fictional-case-note.txt', mimeType: 'text/plain', buffer: Buffer.from('fictional demo evidence') });
+      await page.waitForTimeout(120);
+      pickerLabel = await page.evaluate(() => (document.getElementById('hc-finding-file-label') || {}).textContent || '');
+      pickerClickOk = pickerLabel === 'fictional-case-note.txt';
+    } catch (e) { pickerClickOk = false; pickerLabel = String(e && e.message || e); }
+    step('case finding file picker is custom English, hides native input and shows selected file', !picker.missing && /od-file-native/.test(picker.cls || '') && /od-file-pick/.test(picker.wrapCls || '') && picker.labelText === 'Choose file' && picker.hidden && picker.wrapVisible && picker.nativeVisible === 0 && pickerClickOk, JSON.stringify({ picker, pickerLabel, pickerClickOk }));
+
     /* 13. In-app Documentation section + outer file version/changelog. */
     await page.setViewportSize({ width: 1440, height: 900 });
     const doc = await page.evaluate(async () => {
