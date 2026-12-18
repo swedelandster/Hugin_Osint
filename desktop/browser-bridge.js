@@ -22,7 +22,7 @@ class BrowserBridge {
     this.context = null;
     this.page = null;
     this.idle = null;
-    this.headless = opts.headless !== false;
+    this.headless = opts.headless !== false && process.env.HUGIN_BROWSER_HEADFUL !== '1';
     this.profileDir = opts.profileDir || process.env.HUGIN_BROWSER_PROFILE || path.join(os.homedir(), '.hugin-browser');
     this.allowlist = (Array.isArray(opts.allowlist) ? opts.allowlist : []).map((d) => String(d).trim().toLowerCase()).filter(Boolean);
   }
@@ -64,8 +64,13 @@ class BrowserBridge {
     if (this.page) { this.touch(); return this.page; }
     fs.mkdirSync(this.profileDir, { recursive: true });
     /* Persistent profile: cookies, logins and storage survive restarts. */
-    this.context = await chromium.launchPersistentContext(this.profileDir, { headless: this.headless, args: ['--no-sandbox'], locale: 'en-US', viewport: { width: 1280, height: 800 } });
+    const opts = { headless: this.headless, args: ['--no-sandbox'], locale: 'en-US', viewport: { width: 1280, height: 800 }, acceptDownloads: true };
+    if (process.env.HUGIN_BROWSER_PROXY) opts.proxy = { server: process.env.HUGIN_BROWSER_PROXY };
+    this.context = await chromium.launchPersistentContext(this.profileDir, opts);
     this.page = this.context.pages()[0] || await this.context.newPage();
+    this.logs = { console: [], failed: [] };
+    this.page.on('console', (msg) => { if (this.logs.console.length < 50) this.logs.console.push(String(msg.type()) + ': ' + String(msg.text()).slice(0, 300)); });
+    this.page.on('requestfailed', (req) => { if (this.logs.failed.length < 50) this.logs.failed.push(String(req.method()) + ' ' + String(req.url()).slice(0, 200) + ' - ' + String((req.failure() && req.failure().errorText) || 'failed')); });
     this.touch();
     return this.page;
   }
@@ -131,6 +136,7 @@ class BrowserBridge {
     const actions = Array.isArray(payload.actions) ? payload.actions.slice(0, 25) : [];
     const maxChars = Math.max(1000, Math.min(30000, Number(payload.maxChars) || 12000));
     const page = await this.ensurePage();
+    this.logs = { console: [], failed: [] };
     await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 30000 });
     for (const a of actions) {
       if (!a || typeof a !== 'object') continue;
@@ -142,6 +148,7 @@ class BrowserBridge {
       else if (type === 'waitFor' && a.selector) await page.waitForSelector(String(a.selector), { timeout: 15000 });
       else if (type === 'goto' && /^https?:\/\//i.test(String(a.url || ''))) await page.goto(String(a.url), { waitUntil: 'domcontentloaded', timeout: 30000 });
     }
+    await page.waitForTimeout(150);
     const title = await page.title();
     const text = await page.evaluate(() => (document.body ? document.body.innerText : '') || '');
     let screenshot;
@@ -151,6 +158,8 @@ class BrowserBridge {
     }
     this.touch();
     const out = { ok: true, url: page.url(), title: title, text: String(text).slice(0, maxChars), chars: String(text).length };
+    if (this.logs.console.length) out.console = this.logs.console.slice();
+    if (this.logs.failed.length) out.failedRequests = this.logs.failed.slice();
     if (screenshot) out.screenshot = screenshot;
     return out;
   }

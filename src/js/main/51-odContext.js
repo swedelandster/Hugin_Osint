@@ -54,7 +54,10 @@
     var box = document.getElementById('od-activity-list');
     if (!box) return;
     var a = activity();
-    if (!a.length) { box.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">No activity yet.</p>'; return; }
+    var fi = document.getElementById('od-activity-filter');
+    var q = fi ? String(fi.value || '').toLowerCase().trim() : '';
+    if (q) a = a.filter(function (x) { return ((x.type || '') + ' ' + (x.title || '') + ' ' + (x.detail || '')).toLowerCase().indexOf(q) >= 0; });
+    if (!a.length) { box.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">' + (activity().length ? 'No activity matches the filter.' : 'No activity yet.') + '</p>'; return; }
     box.innerHTML = a.slice(0, 60).map(function (x) {
       var d = x.ts;
       try { d = new Date(x.ts).toLocaleString(); } catch (e) {}

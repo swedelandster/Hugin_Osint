@@ -11,7 +11,7 @@ const { BrowserBridge } = require('../desktop/browser-bridge');
 (async () => {
   const site = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><title>Bridge Test</title><body><h1>Hello bridge</h1><p>local page</p></body>');
+    res.end('<!doctype html><title>Bridge Test</title><body><h1>Hello bridge</h1><p>local page</p><script>console.error("boom");fetch("http://127.0.0.1:1/x").catch(function(){});</script></body>');
   });
   await new Promise((r) => site.listen(0, '127.0.0.1', r));
   const siteUrl = 'http://127.0.0.1:' + site.address().port + '/';
@@ -33,6 +33,8 @@ const { BrowserBridge } = require('../desktop/browser-bridge');
     assert.strictEqual(page.title, 'Bridge Test');
     assert.ok(page.text.indexOf('Hello bridge') >= 0);
     assert.ok(page.text.indexOf('local page') >= 0);
+    assert.ok((page.console || []).some((l) => l.indexOf('boom') >= 0), 'console output captured');
+    assert.ok((page.failedRequests || []).length > 0, 'failed requests captured');
     assert.ok(fs.existsSync(profile), 'persistent profile dir exists');
 
     const shot = await (await fetch(base + '/browse', {
