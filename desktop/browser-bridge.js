@@ -3,6 +3,9 @@
    (or playwright-core plus an installed Chromium) in the desktop package. */
 'use strict';
 const http = require('http');
+const os = require('os');
+const path = require('path');
+const fs = require('fs');
 
 let chromium = null;
 try { chromium = require('playwright').chromium; } catch (e) { try { chromium = require('playwright-core').chromium; } catch (e2) { chromium = null; } }
@@ -14,13 +17,20 @@ class BrowserBridge {
   constructor(opts) {
     opts = opts || {};
     this.host = '127.0.0.1';
-    this.port = Number(opts.port || process.env.HUGIN_BROWSER_PORT || 8668);
+    this.port = Number(opts.port != null ? opts.port : (process.env.HUGIN_BROWSER_PORT || 8668));
     this.server = null;
-    this.browser = null;
     this.context = null;
     this.page = null;
     this.idle = null;
     this.headless = opts.headless !== false;
+    this.profileDir = opts.profileDir || process.env.HUGIN_BROWSER_PROFILE || path.join(os.homedir(), '.hugin-browser');
+    this.allowlist = (Array.isArray(opts.allowlist) ? opts.allowlist : []).map((d) => String(d).trim().toLowerCase()).filter(Boolean);
+  }
+
+  allowed(host) {
+    host = String(host || '').toLowerCase();
+    if (!this.allowlist.length) return true;
+    return this.allowlist.some((d) => host === d || host.endsWith('.' + d));
   }
 
   available() { return !!chromium; }
@@ -28,7 +38,14 @@ class BrowserBridge {
   async start() {
     if (!chromium) throw new Error('playwright is not installed');
     if (this.server) return { port: this.port };
-    this.server = http.createServer((req, res) => { this.handle(req, res).catch((e) => this.send(res, 500, { ok: false, error: String(e && e.message || e) })); });
+    if (!this.allowlist.length) {
+      try {
+        const raw = process.env.HUGIN_BROWSER_ALLOW || fs.readFileSync(path.join(this.profileDir, 'allowlist.json'), 'utf8');
+        const list = raw.trim().startsWith('[') ? JSON.parse(raw) : raw.split(',');
+        if (Array.isArray(list)) this.allowlist = list.map((d) => String(d).trim().toLowerCase()).filter(Boolean);
+      } catch (e) {}
+    }
+    this.server = http.createServer((req, res) => { this.handle(req, res).catch((e) => this.send(res, (e && e.status) || 500, { ok: false, error: String(e && e.message || e) })); });
     await new Promise((resolve, reject) => {
       this.server.once('error', reject);
       this.server.listen(this.port, this.host, resolve);
@@ -38,18 +55,17 @@ class BrowserBridge {
   }
 
   async stop() {
-    if (this.idle) { clearTimeout(this.idle); this.idle = null; }
-    try { if (this.browser) await this.browser.close(); } catch (e) {}
-    this.browser = this.context = this.page = null;
+    await this.closeBrowser();
     if (this.server) await new Promise((resolve) => { try { this.server.close(resolve); } catch (e) { resolve(); } });
     this.server = null;
   }
 
   async ensurePage() {
     if (this.page) { this.touch(); return this.page; }
-    this.browser = await chromium.launch({ headless: this.headless, args: ['--no-sandbox'] });
-    this.context = await this.browser.newContext({ locale: 'en-US' });
-    this.page = await this.context.newPage();
+    fs.mkdirSync(this.profileDir, { recursive: true });
+    /* Persistent profile: cookies, logins and storage survive restarts. */
+    this.context = await chromium.launchPersistentContext(this.profileDir, { headless: this.headless, args: ['--no-sandbox'], locale: 'en-US', viewport: { width: 1280, height: 800 } });
+    this.page = this.context.pages()[0] || await this.context.newPage();
     this.touch();
     return this.page;
   }
@@ -62,8 +78,8 @@ class BrowserBridge {
 
   async closeBrowser() {
     if (this.idle) { clearTimeout(this.idle); this.idle = null; }
-    try { if (this.browser) await this.browser.close(); } catch (e) {}
-    this.browser = this.context = this.page = null;
+    try { if (this.context) await this.context.close(); } catch (e) {}
+    this.context = this.page = null;
   }
 
   send(res, code, data) {
@@ -83,7 +99,7 @@ class BrowserBridge {
     if (req.method === 'OPTIONS') return this.send(res, 204, {});
     const url = new URL(req.url, 'http://' + this.host);
     if (req.method === 'GET' && url.pathname === '/status') {
-      return this.send(res, 200, { ok: true, bridge: 'hugin-browser', available: this.available(), browser: this.browser ? 'running' : 'idle', port: this.port });
+      return this.send(res, 200, { ok: true, bridge: 'hugin-browser', available: this.available(), browser: this.context ? 'running' : 'idle', port: this.port, profile: this.profileDir, allowlist: this.allowlist });
     }
     if (req.method === 'POST' && url.pathname === '/browse') {
       let size = 0;
@@ -99,8 +115,8 @@ class BrowserBridge {
         const out = await this.browse(payload);
         return this.send(res, 200, out);
       } catch (e) {
-        await this.closeBrowser();
-        return this.send(res, 500, { ok: false, error: String(e && e.message || e) });
+        if (!(e && e.status === 403)) await this.closeBrowser();
+        return this.send(res, (e && e.status) || 500, { ok: false, error: String(e && e.message || e) });
       }
     }
     return this.send(res, 404, { ok: false, error: 'not found' });
@@ -109,6 +125,9 @@ class BrowserBridge {
   async browse(payload) {
     const target = String(payload.url || '');
     if (!/^https?:\/\//i.test(target)) throw new Error('only http/https URLs are allowed');
+    let host = '';
+    try { host = new URL(target).hostname; } catch (e) { throw new Error('invalid URL'); }
+    if (!this.allowed(host)) { const err = new Error('domain not allowed: ' + host); err.status = 403; throw err; }
     const actions = Array.isArray(payload.actions) ? payload.actions.slice(0, 25) : [];
     const maxChars = Math.max(1000, Math.min(30000, Number(payload.maxChars) || 12000));
     const page = await this.ensurePage();
@@ -125,8 +144,15 @@ class BrowserBridge {
     }
     const title = await page.title();
     const text = await page.evaluate(() => (document.body ? document.body.innerText : '') || '');
+    let screenshot;
+    if (payload.screenshot) {
+      const buf = await page.screenshot({ type: 'png', fullPage: !!payload.fullPage });
+      screenshot = 'data:image/png;base64,' + buf.toString('base64');
+    }
     this.touch();
-    return { ok: true, url: page.url(), title: title, text: String(text).slice(0, maxChars), chars: String(text).length };
+    const out = { ok: true, url: page.url(), title: title, text: String(text).slice(0, maxChars), chars: String(text).length };
+    if (screenshot) out.screenshot = screenshot;
+    return out;
   }
 }
 

@@ -346,7 +346,7 @@
                 if (typeof odSwitchTab === 'function') { try { odSwitchTab('generator-tab', document.querySelector('#tab-list li')); } catch (e) { } }
                 return readDork();
             }
-            async function browserFetch(url, actions, maxChars) {
+            async function browserFetch(url, actions, maxChars, screenshot) {
                 if (!/^https?:\/\//i.test(String(url || ''))) throw new Error('invalid URL');
                 var base = 'http://127.0.0.1:8668';
                 try { var ov = localStorage.getItem('hugin_browser_bridge_url'); if (ov) base = ov; } catch (e) {}
@@ -355,7 +355,7 @@
                 try {
                     r = await fetch(base.replace(/\/+$/, '') + '/browse', {
                         method: 'POST', headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ url: url, actions: Array.isArray(actions) ? actions : [], maxChars: Math.max(1000, Math.min(30000, Number(maxChars) || 12000)) }),
+                        body: JSON.stringify({ url: url, actions: Array.isArray(actions) ? actions : [], maxChars: Math.max(1000, Math.min(30000, Number(maxChars) || 12000)), screenshot: !!screenshot }),
                         signal: ctrl.signal
                     });
                 } catch (e) {
@@ -364,7 +364,16 @@
                 }
                 clearTimeout(tid);
                 if (!r.ok) throw new Error('browser bridge HTTP ' + r.status);
-                return await r.json();
+                var data = await r.json();
+                if (data && data.screenshot) {
+                    try {
+                        var blob = await (await fetch(data.screenshot)).blob();
+                        if (typeof window.odShotAdd === 'function') { await window.odShotAdd(blob, data.url || url, 'AI agent browser'); data.screenshotSaved = true; }
+                        else data.screenshotSaved = false;
+                    } catch (e) { data.screenshotSaved = false; }
+                    delete data.screenshot;
+                }
+                return data;
             }
             async function fetchPage(url, maxChars) {
                 if (!/^https?:\/\//i.test(String(url || ''))) throw new Error('invalid URL');
@@ -392,7 +401,7 @@
                 a = a || {};
                 switch (name) {
                     case 'fetch_url': return await fetchPage(a.url, a.max_chars);
-                    case 'browser_fetch': return await browserFetch(a.url, a.actions, a.max_chars);
+                    case 'browser_fetch': return await browserFetch(a.url, a.actions, a.max_chars, a.screenshot);
                     case 'build_dork': return buildDork(a);
                     case 'read_dork': return readDork();
                     case 'list_cases': {
@@ -572,7 +581,7 @@
                 { type: 'function', function: { name: 'engine_urls', description: 'Build engine search URLs for a query without opening them.', parameters: { type: 'object', properties: { query: { type: 'string' }, engines: { type: 'array', items: { type: 'string' } } }, required: ['query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'open_engine', description: 'Open an engine search in a new tab.', parameters: { type: 'object', properties: { engine: { type: 'string' }, query: { type: 'string' } }, required: ['engine', 'query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'fetch_url', description: 'Fetch a public web page and return its title, meta description and visible text (max 20k chars). CORS may require the CORS proxy option.', parameters: { type: 'object', properties: { url: { type: 'string' }, max_chars: { type: 'number' } }, required: ['url'], additionalProperties: false } } },
-                { type: 'function', function: { name: 'browser_fetch', description: 'Open a URL in a real browser via the Hugin desktop browser bridge and return the title and visible text. Optional actions: click/type/wait/waitFor/press/goto. Requires the Hugin desktop app.', parameters: { type: 'object', properties: { url: { type: 'string' }, actions: { type: 'array', items: { type: 'object' } }, max_chars: { type: 'number' } }, required: ['url'], additionalProperties: false } } },
+                { type: 'function', function: { name: 'browser_fetch', description: 'Open a URL in a real browser via the Hugin desktop browser bridge and return the title and visible text. Optional actions: click/type/wait/waitFor/press/goto. Requires the Hugin desktop app.', parameters: { type: 'object', properties: { url: { type: 'string' }, actions: { type: 'array', items: { type: 'object' } }, max_chars: { type: 'number' }, screenshot: { type: 'boolean' } }, required: ['url'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'web_search', description: 'Search the web via Brave/Tavily/Exa/Serper/You.com/Kagi APIs (only sources with an API key configured under API & Proxy are used) and return titles/snippets/URLs.', parameters: { type: 'object', properties: { query: { type: 'string' }, sources: { type: 'array', items: { type: 'string', enum: ['brave', 'tavily', 'exa', 'serper', 'youcom', 'kagi'] } } }, required: ['query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'global_search', description: 'Search stored cases, dork history and network history.', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'], additionalProperties: false } } }
             ];

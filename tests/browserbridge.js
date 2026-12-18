@@ -1,7 +1,10 @@
 #!/usr/bin/env node
-/* Browser bridge (desktop): status endpoint and a real Playwright page fetch. */
+/* Browser bridge (desktop): status endpoint, page fetch, screenshot and allowlist. */
 'use strict';
 const http = require('http');
+const os = require('os');
+const fs = require('fs');
+const path = require('path');
 const assert = require('assert');
 const { BrowserBridge } = require('../desktop/browser-bridge');
 
@@ -11,9 +14,9 @@ const { BrowserBridge } = require('../desktop/browser-bridge');
     res.end('<!doctype html><title>Bridge Test</title><body><h1>Hello bridge</h1><p>local page</p></body>');
   });
   await new Promise((r) => site.listen(0, '127.0.0.1', r));
-  const sitePort = site.address().port;
-
-  const bridge = new BrowserBridge({ port: 0, headless: true });
+  const siteUrl = 'http://127.0.0.1:' + site.address().port + '/';
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'hugin-bridge-'));
+  const bridge = new BrowserBridge({ port: 0, headless: true, profileDir: profile });
   const info = await bridge.start();
   const base = 'http://127.0.0.1:' + info.port;
   try {
@@ -24,18 +27,40 @@ const { BrowserBridge } = require('../desktop/browser-bridge');
     const page = await (await fetch(base + '/browse', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: 'http://127.0.0.1:' + sitePort + '/', maxChars: 5000 })
+      body: JSON.stringify({ url: siteUrl, maxChars: 5000 })
     })).json();
     assert.strictEqual(page.ok, true);
     assert.strictEqual(page.title, 'Bridge Test');
     assert.ok(page.text.indexOf('Hello bridge') >= 0);
     assert.ok(page.text.indexOf('local page') >= 0);
+    assert.ok(fs.existsSync(profile), 'persistent profile dir exists');
+
+    const shot = await (await fetch(base + '/browse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: siteUrl, screenshot: true })
+    })).json();
+    assert.strictEqual(shot.ok, true);
+    assert.ok(String(shot.screenshot || '').startsWith('data:image/png;base64,'), 'screenshot is a PNG data URL');
 
     const bad = await (await fetch(base + '/browse', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: 'file:///etc/passwd' }) })).json();
     assert.strictEqual(bad.ok, false);
-    console.log('ok    browser bridge: status, page fetch and URL guard');
+    console.log('ok    browser bridge: status, page fetch, screenshot, profile and URL guard');
   } finally {
     await bridge.stop();
+  }
+
+  const locked = new BrowserBridge({ port: 0, headless: true, profileDir: profile, allowlist: ['example.com'] });
+  const lockedInfo = await locked.start();
+  try {
+    const res = await fetch('http://127.0.0.1:' + lockedInfo.port + '/browse', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: siteUrl }) });
+    const blocked = await res.json();
+    assert.strictEqual(res.status, 403);
+    assert.strictEqual(blocked.ok, false);
+    assert.ok(/not allowed/.test(blocked.error));
+    console.log('ok    browser bridge: allowlist blocks other domains');
+  } finally {
+    await locked.stop();
     site.close();
   }
 })().catch((e) => { console.log('fail  browser bridge: ' + (e && e.message || e)); process.exit(1); });
