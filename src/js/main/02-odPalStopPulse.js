@@ -430,14 +430,14 @@
         }
 
         var OD_SNAP_T = {
-            title: {da:'Snapshot', en:'Snapshot', de:'Snapshot', es:'Instantánea', zh:'快照', ru:'Снимок'},
-            save: {da:'Gem snapshot nu', en:'Save snapshot now', de:'Snapshot jetzt speichern', es:'Guardar instantánea ahora', zh:'立即保存快照', ru:'Сохранить снимок сейчас'},
-            restore: {da:'Gendan seneste snapshot', en:'Restore latest snapshot', de:'Letzten Snapshot wiederherstellen', es:'Restaurar última instantánea', zh:'恢复最新快照', ru:'Восстановить последний снимок'},
-            exportj: {da:'Eksportér snapshot (JSON)', en:'Export snapshot (JSON)', de:'Snapshot exportieren (JSON)', es:'Exportar instantánea (JSON)', zh:'导出快照 (JSON)', ru:'Экспорт снимка (JSON)'},
-            importj: {da:'Importér snapshot', en:'Import snapshot', de:'Snapshot importieren', es:'Importar instantánea', zh:'导入快照', ru:'Импорт снимка'},
-            note: {da:'API-nøgler og hemmeligheder indgår ikke.', en:'API keys and secrets are not included.', de:'API-Schlüssel und Geheimnisse sind nicht enthalten.', es:'Las claves API y secretos no se incluyen.', zh:'不包含 API 密钥和机密信息。', ru:'API-ключи и секреты не включаются.'},
-            saved: {da:'Snapshot gemt', en:'Snapshot saved', de:'Snapshot gespeichert', es:'Instantánea guardada', zh:'快照已保存', ru:'Снимок сохранён'},
-            restored: {da:'Snapshot gendannet', en:'Snapshot restored', de:'Snapshot wiederhergestellt', es:'Instantánea restaurada', zh:'快照已恢复', ru:'Снимок восстановлен'},
-            none: {da:'Intet snapshot gemt endnu', en:'No snapshot saved yet', de:'Noch kein Snapshot gespeichert', es:'Aún no hay instantánea guardada', zh:'尚未保存快照', ru:'Снимок ещё не сохранён'},
-            invalid: {da:'Ikke en gyldig Hugin-snapshotfil', en:'Not a valid Hugin snapshot file', de:'Keine gültige Hugin-Snapshot-Datei', es:'No es un archivo de instantánea de Hugin válido', zh:'不是有效的 Hugin 快照文件', ru:'Это не файл снимка Hugin'}
+            title: {en:'Snapshot', de:'Snapshot', es:'Instantánea', zh:'快照', ru:'Снимок'},
+            save: {en:'Save snapshot now', de:'Snapshot jetzt speichern', es:'Guardar instantánea ahora', zh:'立即保存快照', ru:'Сохранить снимок сейчас'},
+            restore: {en:'Restore latest snapshot', de:'Letzten Snapshot wiederherstellen', es:'Restaurar última instantánea', zh:'恢复最新快照', ru:'Восстановить последний снимок'},
+            exportj: {en:'Export snapshot (JSON)', de:'Snapshot exportieren (JSON)', es:'Exportar instantánea (JSON)', zh:'导出快照 (JSON)', ru:'Экспорт снимка (JSON)'},
+            importj: {en:'Import snapshot', de:'Snapshot importieren', es:'Importar instantánea', zh:'导入快照', ru:'Импорт снимка'},
+            note: {en:'API keys and secrets are not included.', de:'API-Schlüssel und Geheimnisse sind nicht enthalten.', es:'Las claves API y secretos no se incluyen.', zh:'不包含 API 密钥和机密信息。', ru:'API-ключи и секреты не включаются.'},
+            saved: {en:'Snapshot saved', de:'Snapshot gespeichert', es:'Instantánea guardada', zh:'快照已保存', ru:'Снимок сохранён'},
+            restored: {en:'Snapshot restored', de:'Snapshot wiederhergestellt', es:'Instantánea restaurada', zh:'快照已恢复', ru:'Снимок восстановлен'},
+            none: {en:'No snapshot saved yet', de:'Noch kein Snapshot gespeichert', es:'Aún no hay instantánea guardada', zh:'尚未保存快照', ru:'Снимок ещё не сохранён'},
+            invalid: {en:'Not a valid Hugin snapshot file', de:'Keine gültige Hugin-Snapshot-Datei', es:'No es un archivo de instantánea de Hugin válido', zh:'不是有效的 Hugin 快照文件', ru:'Это не файл снимка Hugin'}
         };

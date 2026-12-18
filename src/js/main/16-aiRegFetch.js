@@ -316,14 +316,14 @@
         }
         function odDocFilter(){ odDocPanel(); }
         /* v9.166: Print Documentation - udskriver ALLE sektioner i et rent, let laeseligt format (ingen grafik) */
-        const OD_DOC_PRINT_TIP = { da: 'Udskriv hele dokumentationen i et let læseligt format', en: 'Print the entire documentation in an easy-to-read format', de: 'Die gesamte Dokumentation in einem leicht lesbaren Format drucken', es: 'Imprime toda la documentación en un formato fácil de leer', zh: '以易读格式打印全部文档', ru: 'Распечатать всю документацию в удобном для чтения формате' };
+        const OD_DOC_PRINT_TIP = { en: 'Print the entire documentation in an easy-to-read format', de: 'Die gesamte Dokumentation in einem leicht lesbaren Format drucken', es: 'Imprime toda la documentación en un formato fácil de leer', zh: '以易读格式打印全部文档', ru: 'Распечатать всю документацию в удобном для чтения формате' };
         function odDocPrintTip(){
             var b = document.getElementById('od-doc-print');
             if (b) b.title = OD_DOC_PRINT_TIP[odDocLang()] || OD_DOC_PRINT_TIP.en;
         }
         function odDocPrint(){
             var L = odDocLang();
-            var titler = { da: 'Hugin – Dokumentation', en: 'Hugin – Documentation', de: 'Hugin – Dokumentation', es: 'Hugin – Documentación', zh: 'Hugin – 文档', ru: 'Hugin – Документация' };
+            var titler = { en: 'Hugin – Documentation', de: 'Hugin – Dokumentation', es: 'Hugin – Documentación', zh: 'Hugin – 文档', ru: 'Hugin – Документация' };
             var escDoc = window.odEsc || function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
             function itemHTML(it){
                 var h = '<div class="it"><h4>' + escDoc(odT(it.n||'')) + '</h4>';

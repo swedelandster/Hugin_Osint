@@ -90,12 +90,12 @@
         window.odPresetPackImportFile=odPresetPackImportFile;
         window.odPresetCollect=odPresetCollect;
         window.OD_PRESET_PACK_I18N = {
-            packEmpty:{da:'Ingen presets at eksportere',en:'No presets to export',de:'Keine Presets zum Exportieren',es:'No hay presets para exportar',zh:'没有可导出的预设',ru:'Нет пресетов для экспорта'},
-            packExported:{da:'{n} presets eksporteret',en:'{n} presets exported',de:'{n} Presets exportiert',es:'{n} presets exportados',zh:'已导出 {n} 个预设',ru:'Экспортировано пресетов: {n}'},
-            packImported:{da:'{n} presets importeret',en:'{n} presets imported',de:'{n} Presets importiert',es:'{n} presets importados',zh:'已导入 {n} 个预设',ru:'Импортировано пресетов: {n}'},
-            packBadFile:{da:'Ikke en gyldig preset-pakke',en:'Not a valid preset pack',de:'Kein gültiges Preset-Paket',es:'No es un paquete de presets válido',zh:'不是有效的预设包',ru:'Недействительный пакет пресетов'},
-            packExport:{da:'Eksportér presets',en:'Export presets',de:'Presets exportieren',es:'Exportar presets',zh:'导出预设',ru:'Экспорт пресетов'},
-            packImport:{da:'Importér pakke',en:'Import pack',de:'Paket importieren',es:'Importar paquete',zh:'导入包',ru:'Импорт пакета'}
+            packEmpty:{en:'No presets to export',de:'Keine Presets zum Exportieren',es:'No hay presets para exportar',zh:'没有可导出的预设',ru:'Нет пресетов для экспорта'},
+            packExported:{en:'{n} presets exported',de:'{n} Presets exportiert',es:'{n} presets exportados',zh:'已导出 {n} 个预设',ru:'Экспортировано пресетов: {n}'},
+            packImported:{en:'{n} presets imported',de:'{n} Presets importiert',es:'{n} presets importados',zh:'已导入 {n} 个预设',ru:'Импортировано пресетов: {n}'},
+            packBadFile:{en:'Not a valid preset pack',de:'Kein gültiges Preset-Paket',es:'No es un paquete de presets válido',zh:'不是有效的预设包',ru:'Недействительный пакет пресетов'},
+            packExport:{en:'Export presets',de:'Presets exportieren',es:'Exportar presets',zh:'导出预设',ru:'Экспорт пресетов'},
+            packImport:{en:'Import pack',de:'Paket importieren',es:'Importar paquete',zh:'导入包',ru:'Импорт пакета'}
         };
         function odPresetPackUI(){
             var sel=document.getElementById('dork-preset-category'); if(!sel) return;
