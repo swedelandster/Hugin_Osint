@@ -1007,9 +1007,9 @@ window.huginCustodyVerifyUI=async function(){
   };
  window.huginCaseNoteAdd=function(text){const c=current();if(!c)return false;const v=String(text||'').trim();if(!v)return false;const now=stamp();c.notes=c.notes||[];c.notes.push({id:'entry_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,5),text:v.slice(0,5000),createdAt:now,addedAt:now});c.updatedAt=now;save();render();return true;};
  window.huginCaseSetActive=function(id,title){if(!id)return;syncActive(id);if(title){const L=linkLoad();L.sessionName=String(title).slice(0,120);linkSave(L);}if(state.selected!==id){state.selected=id;if($('case-tab')&&$('case-tab').classList.contains('active'))render();}};
- window.huginCaseCapture=function(kilde,term,detail,url,force){
+ window.huginCaseCapture=function(origin,term,detail,url,force){
    if(!capOn()&&force!==true)return false;
-   const src=String(kilde||tr('capKicker')).slice(0,60), q=String(term||'').slice(0,200), det=String(detail||'').slice(0,900), u=String(url||'').slice(0,900);
+   const src=String(origin||tr('capKicker')).slice(0,60), q=String(term||'').slice(0,200), det=String(detail||'').slice(0,900), u=String(url||'').slice(0,900);
    if(!src&&!q&&!det&&!u)return false;
    let id=linkLoad().caseId;if(!id){try{id=localStorage.getItem('od-case-active');}catch(e){}}
    let c=state.cases.find(x=>x.id===id)||current()||state.cases.find(x=>x.status==='open')||state.cases[0];

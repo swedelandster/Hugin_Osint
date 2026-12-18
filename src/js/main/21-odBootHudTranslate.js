@@ -76,9 +76,9 @@
                 }
                 if (src) { try { box.style.setProperty('--od-boot-logo', 'url("' + src + '")'); } catch (e) {} }
                 brand.innerHTML = logoHtml +
-                    '<div class="od-bs-meta">' + esc(odHudT().brand) + '</div>' +
-                    '<div class="od-bs-ver"><span class="obc-dim">' + esc((typeof updT === 'function' ? updT('ver-updating') : odHudT().coreSub)) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + '</strong></div>' +
-                    '<div class="od-bs-badge-wrap"><div class="od-bs-badge"><i></i><span class="od-bs-badge-txt">' + esc(odHudT().scanning) + '</span></div></div>';
+                    '<div class="od-bs-meta">' + esc(odHudText().brand) + '</div>' +
+                    '<div class="od-bs-ver"><span class="obc-dim">' + esc((typeof updT === 'function' ? updT('ver-updating') : odHudText().coreSub)) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + '</strong></div>' +
+                    '<div class="od-bs-badge-wrap"><div class="od-bs-badge"><i></i><span class="od-bs-badge-txt">' + esc(odHudText().scanning) + '</span></div></div>';
                 box.appendChild(brand);
 
                 let ticks = '';
@@ -108,7 +108,7 @@
                     '<div class="od-core-orbit o1"><i></i><i></i><i></i></div>' +
                     '<div class="od-core-orbit o2"><i></i><i></i></div>' +
                     '<div class="od-core-scan"></div>' +
-                    '<div class="od-bs-ring"><span class="od-bs-ring-pct">0<small>%</small></span><span class="od-core-label">' + esc(odHudT().coreLabel) + '</span><span class="od-core-sub">' + esc(odHudT().coreSub) + '</span></div>' +
+                    '<div class="od-bs-ring"><span class="od-bs-ring-pct">0<small>%</small></span><span class="od-core-label">' + esc(odHudText().coreLabel) + '</span><span class="od-core-sub">' + esc(odHudText().coreSub) + '</span></div>' +
                     '</div>' +
                     '<div class="od-bs-body"></div>';
                 box.appendChild(stage);
@@ -232,11 +232,11 @@
                     const d = new Date();
                     clock.textContent = 'SYS ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
                 }
-                const metaEl = screen.querySelector('.od-bs-meta'); if (metaEl) metaEl.textContent = odHudT().brand;
-                const labEl = screen.querySelector('.od-core-label'); if (labEl) labEl.textContent = odHudT().coreLabel;
-                const subEl = screen.querySelector('.od-core-sub'); if (subEl) subEl.textContent = odHudT().coreSub;
+                const metaEl = screen.querySelector('.od-bs-meta'); if (metaEl) metaEl.textContent = odHudText().brand;
+                const labEl = screen.querySelector('.od-core-label'); if (labEl) labEl.textContent = odHudText().coreLabel;
+                const subEl = screen.querySelector('.od-core-sub'); if (subEl) subEl.textContent = odHudText().coreSub;
                 const badge = screen.querySelector('.od-bs-badge-txt');
-                if (badge) badge.textContent = odHudT().scanning;
+                if (badge) badge.textContent = odHudText().scanning;
             }
             let firstOpen = -1;
             for (let i = 0; i < OD_BOOT_PHASES.length; i++) {
@@ -291,9 +291,9 @@
                 screen.classList.remove('od-loading', 'od-ok', 'od-warn', 'od-bad');
                 screen.classList.add(ok ? 'od-ok' : (warn ? 'od-warn' : 'od-bad'));
                 const verEl = screen.querySelector('.od-bs-ver');
-                if (verEl) verEl.innerHTML = '<span class="obc-dim">' + esc(ok ? odHudT().verified : (warn ? odHudT().warning : odHudT().failed)) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + (typeof HUGIN_OS_VERSION !== 'undefined' ? ' / OS v' + esc(String(HUGIN_OS_VERSION)) : '') + '</strong>';
+                if (verEl) verEl.innerHTML = '<span class="obc-dim">' + esc(ok ? odHudText().verified : (warn ? odHudText().warning : odHudText().failed)) + '</span> <span class="od-bs-dot">·</span> <strong>v' + esc(String(HUGIN_VERSION || '')) + (typeof HUGIN_OS_VERSION !== 'undefined' ? ' / OS v' + esc(String(HUGIN_OS_VERSION)) : '') + '</strong>';
                 const badge = screen.querySelector('.od-bs-badge-txt');
-                if (badge) badge.textContent = ok ? odHudT().granted : (warn ? odHudT().checkWarnings : odHudT().denied);
+                if (badge) badge.textContent = ok ? odHudText().granted : (warn ? odHudText().checkWarnings : odHudText().denied);
                 odPctStop();
                 try { if (window.odRingApply) window.odRingApply(ok || warn ? 100 : 0, true); if (window.odRingLock) window.odRingLock(true); } catch (e) {}
                 const fg = screen.querySelector('.od-bs-ring-fg');
@@ -301,15 +301,15 @@
                 const rp = screen.querySelector('.od-bs-ring-pct');
                 if (rp) rp.innerHTML = '100<small>%</small>';
                 const label = screen.querySelector('.od-core-label');
-                if (label) label.textContent = ok ? odHudT().verified : (warn ? odHudT().warning : odHudT().failed);
+                if (label) label.textContent = ok ? odHudText().verified : (warn ? odHudText().warning : odHudText().failed);
                 const sub = screen.querySelector('.od-core-sub');
-                if (sub) sub.textContent = ok ? odHudT().nominal : (warn ? odHudT().review : odHudT().checkFailed);
+                if (sub) sub.textContent = ok ? odHudText().nominal : (warn ? odHudText().review : odHudText().checkFailed);
                 const fill = screen.querySelector('.obc-fill');
                 if (fill) fill.style.width = '100%';
                 const pctEl = screen.querySelector('.obc-pct');
                 if (pctEl) pctEl.textContent = '100%';
                 const foot = screen.querySelector('.obc-foot-label');
-                if (foot) foot.textContent = ok ? odHudT().complete : (warn ? odHudT().completeWarn : odHudT().completeErr);
+                if (foot) foot.textContent = ok ? odHudText().complete : (warn ? odHudText().completeWarn : odHudText().completeErr);
             }
             const icon = cls === 'obc-ok'
                 ? '<svg class="obc-checksvg" viewBox="0 0 52 52" width="46" height="46" aria-hidden="true"><circle class="obc-c1" cx="26" cy="26" r="23" fill="none" stroke="currentColor" stroke-width="2.5"/><path class="obc-p1" d="M15 27l8 8 15-16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'

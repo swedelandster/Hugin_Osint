@@ -350,11 +350,11 @@
                 if (!/^https?:\/\//i.test(String(url || ''))) throw new Error('invalid URL');
                 var useP = !!(el('ai-proxy') && el('ai-proxy').checked);
                 var target = proxyURL(url, useP);
-                var ctrl = new AbortController(), tid = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, 20000);
+                var ctrl = new AbortController(), moment = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, 20000);
                 var r, raw;
                 try { r = await fetch(target, { signal: ctrl.signal }); }
-                catch (e) { clearTimeout(tid); throw new Error('fetch failed (CORS or network) – enable CORS proxy or use a proxy URL'); }
-                clearTimeout(tid);
+                catch (e) { clearTimeout(moment); throw new Error('fetch failed (CORS or network) – enable CORS proxy or use a proxy URL'); }
+                clearTimeout(moment);
                 if (!r.ok) throw new Error('HTTP ' + r.status);
                 var ct = String(r.headers && r.headers.get('content-type') || '').toLowerCase();
                 raw = await r.text();
@@ -627,12 +627,12 @@
             }
             async function fetchSSE(url, headers, body) {
                 abortCtl = new AbortController();
-                var tid = setTimeout(function () { try { abortCtl.abort(); } catch (e) { } }, 120000);
+                var moment = setTimeout(function () { try { abortCtl.abort(); } catch (e) { } }, 120000);
                 try {
                     var res = await fetch(url, { method: 'POST', headers: headers, signal: abortCtl.signal, body: JSON.stringify(body) });
                     if (!res.ok) { var txt = ''; try { txt = await res.text(); } catch (e) { } throw mkHttpError(res.status, txt, res.headers && res.headers.get('retry-after')); }
-                    return { res: res, done: function () { clearTimeout(tid); abortCtl = null; } };
-                } catch (e) { clearTimeout(tid); abortCtl = null; throw e; }
+                    return { res: res, done: function () { clearTimeout(moment); abortCtl = null; } };
+                } catch (e) { clearTimeout(moment); abortCtl = null; throw e; }
             }
             async function readSSE(res, onData) {
                 if (!res.body || !res.body.getReader) return;

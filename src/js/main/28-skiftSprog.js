@@ -154,11 +154,11 @@ const UPD_I18N = { en: {
             return { ok: !bad.length, dicts: dicts, keys: keys, bad: bad.slice(0, 5) };
         }
 
-        function updRow(ikon, navn, status, detail, linkUrl) {
+        function updRow(iconGlyph, label, status, detail, linkUrl) {
             const link = linkUrl
                 ? ` <a href="${linkUrl}" target="_blank" rel="noopener" data-updt="open-tab" style="color:var(--accent,#3b82f6);font-size:12px;">${esc(updT('open-tab'))}</a>`
                 : '';
-            return `<div class="api-item"><strong>${ikon} ${esc(navn)}</strong><p>${esc(status)}${detail? ' · ' + esc(detail): ''}${link}</p></div>`;
+            return `<div class="api-item"><strong>${iconGlyph} ${esc(label)}</strong><p>${esc(status)}${detail? ' · ' + esc(detail): ''}${link}</p></div>`;
         }
 
         function checkImage(url) {
@@ -180,12 +180,12 @@ const UPD_I18N = { en: {
                does not drag out crt.sh's dead time; a manual check keeps 12 sec. */
             const tms = ms || 12000;
             const ctrl = new AbortController();
-            const tid = setTimeout(function () { ctrl.abort(); }, tms);
+            const moment = setTimeout(function () { ctrl.abort(); }, tms);
             try {
                 const o = Object.assign({}, opts || {}, { signal: ctrl.signal });
                 const r = await fetch(url, o);
                 return r.status;
-            } catch (e) { return 0; } finally { clearTimeout(tid); }
+            } catch (e) { return 0; } finally { clearTimeout(moment); }
         }
 
         async function jsdelivrVersion(pkg) {

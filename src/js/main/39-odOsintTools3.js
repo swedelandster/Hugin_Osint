@@ -1012,7 +1012,7 @@
     var y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
     return s * y;
   }
-  async function stegRun(input) {
+  async function stageRun(input) {
     var file = input && input.files && input.files[0];
     if (!file) { out('od-steg-out', 'Choose an image first.'); return; }
     out('od-steg-out', 'Analysing LSB planes …');
@@ -1214,11 +1214,11 @@
   window.odPgpRun = pgpRun;
   window.odBtcRun = btcRun;
   window.odOcrSearchRun = ocrSearchRun;
-  window.odStegRun = stegRun;
+  window.odStegRun = stageRun;
   window.odSanctionsRun = sanctionsRun;
   window.odBundleRun = bundleRun;
   window.odFileTypeFile = fileTypeAnalyze;
-  window.odStegFile = stegRun;
+  window.odStegFile = stageRun;
   window.odZipStore = zipStore;
   window.odStegDetectText = function (blob, channel) {
     return loadBitmap(blob, 1600).then(function (canvas) {

@@ -44,18 +44,18 @@
                     var it = arw.closest('.od-cl-item');
                     if (!it) return;
                     var d = it.querySelector('.od-cl-detail');
-                    var vis = d.style.display === 'none' || !d.style.display;
-                    d.style.display = vis ? 'block' : 'none';
-                    arw.innerHTML = vis ? '&#9662;' : '&#9656;';
+                    var display = d.style.display === 'none' || !d.style.display;
+                    d.style.display = display ? 'block' : 'none';
+                    arw.innerHTML = display ? '&#9662;' : '&#9656;';
                 };
             });
             var head = document.getElementById('od-cl-archhead');
             if (head) {
                 var flip = function () {
                     var b = document.getElementById('od-cl-archbox');
-                    var vis = b.style.display === 'none' || !b.style.display;
-                    b.style.display = vis ? 'block' : 'none';
-                    head.innerHTML = (vis ? '&#9662; ' : '&#9656; ') + (dict['chlog-archive'] || 'Arkiv') + ' (' + arch.length + ')';
+                    var display = b.style.display === 'none' || !b.style.display;
+                    b.style.display = display ? 'block' : 'none';
+                    head.innerHTML = (display ? '&#9662; ' : '&#9656; ') + (dict['chlog-archive'] || 'Arkiv') + ' (' + arch.length + ')';
                 };
                 head.onclick = flip;
                 head.onkeydown = function (ev) { if (ev && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); flip(); } };
@@ -68,7 +68,7 @@
             if (sel) sel.value = 'en';
             switchLanguage('en');
         }
-        function odDetectCountryLang() {
+        function odApplyEnglish() {
             try {
                 if (odLsGet('dork_engine_lang_manual') === '1') return; /* manuelt valg vinder */
                 odLanguageApply('en');

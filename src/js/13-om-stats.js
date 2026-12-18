@@ -41,8 +41,8 @@
       const apis = document.querySelectorAll('#api-provider-select option').length;
       const tools = aboutCountTools();
       /* v9.217: Paneler & moduler – kurateret id-liste, kun id'er der findes i DOM taelles */
-      const OM_PANEL_IDS = ['od-eml-card','od-soc-card','od-net-card','od-gs-card','gt-input','hc-search','er-node-form','od-case-card','od-sess-wrap'];
-      const panels = OM_PANEL_IDS.filter(function(id){ return !!document.getElementById(id); }).length;
+      const ABOUT_PANEL_IDS = ['od-eml-card','od-soc-card','od-net-card','od-gs-card','gt-input','hc-search','er-node-form','od-case-card','od-sess-wrap'];
+      const panels = ABOUT_PANEL_IDS.filter(function(id){ return !!document.getElementById(id); }).length;
       set('om-n-engines', engines); set('om-n-presets', presets); set('om-n-cats', cats);
       set('om-n-langs', langs); set('om-n-api', apis);
       const segs = [

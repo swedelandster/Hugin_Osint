@@ -122,9 +122,9 @@ window.OD_ENGINE_HEALTH = {};
   async function ensureMap() { try { if (typeof gtEnsureMap === 'function') { var m = await gtEnsureMap(); bindZoom(); return m; } } catch (e) {} return null; }
   function pointFeature(layer, lat, lon, props) { return { type:'Feature', geometry:{ type:'Point', coordinates:[lon, lat] }, properties: Object.assign({ layer:layer }, props) }; }
   async function fetchJSON(url) {
-    var ctrl = new AbortController(), tid = setTimeout(function () { ctrl.abort(); }, 15000);
+    var ctrl = new AbortController(), moment = setTimeout(function () { ctrl.abort(); }, 15000);
     try { var r = await fetch(url, { signal: ctrl.signal, cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
-    finally { clearTimeout(tid); }
+    finally { clearTimeout(moment); }
   }
   function cutoff() { return Date.now() - timeRange * 3600000; }
   function quakeFeatures(j) {

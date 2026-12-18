@@ -59,15 +59,15 @@
                 var filtering = !!(q || ac);
                 groups().forEach(function (d) {
                     var all = [].slice.call(d.querySelectorAll('.engine-btn'));
-                    var vis = all.filter(function (b) {
+                    var display = all.filter(function (b) {
                         return !b.classList.contains('search-hide') && !b.classList.contains('cat-hide');
                     });
                     var sel = all.filter(function (b) { return b.classList.contains('selected'); }).length;
                     var n = d.querySelector('.od-eng-n');
                     if (n) n.textContent = sel ? sel + '/' + all.length : String(all.length);
-                    d.hidden = filtering && !vis.length;
+                    d.hidden = filtering && !display.length;
                     if (o.reset) d.open = d.getAttribute('data-od-cat') === 'gen';
-                    if (o.openMatches && q && vis.length) d.open = true;
+                    if (o.openMatches && q && display.length) d.open = true;
                     if (o.openMatches && ac) d.open = d.getAttribute('data-od-cat') === ac;
                 });
             }

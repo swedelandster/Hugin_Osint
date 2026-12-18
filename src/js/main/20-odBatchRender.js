@@ -403,11 +403,11 @@
         window.odRingLock = function(v){ odRingLocked = !!v; window.odRingLocked = odRingLocked; if (!v) { odRingLastPct = -1; window.odRingLastPct = -1; } };
         /* v9.628: HUD labels for the interface */
         var OD_HUD_I18N = { en: { brand:'HUGIN // OSINT CORE', coreLabel:'OSINT CORE', coreSub:'MODULE INTEGRITY', scanning:'SCANNING', verified:'VERIFIED', warning:'WARNING', failed:'FAILED', granted:'ACCESS GRANTED', checkWarnings:'CHECK WARNINGS', denied:'ACCESS DENIED', nominal:'ALL SYSTEMS NOMINAL', review:'REVIEW REQUIRED', checkFailed:'CHECK FAILED', complete:'COMPLETE', completeWarn:'COMPLETE WITH WARNINGS', completeErr:'COMPLETE WITH ERRORS' } };
-        function odHudLang() { try { var l = odLsGet('dork_engine_lang'); if (l) return l; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'en'; }
-        function odHudT() { return OD_HUD_I18N[odHudLang()] || OD_HUD_I18N.en; }
+        function odHudLanguage() { try { var l = odLsGet('dork_engine_lang'); if (l) return l; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'en'; }
+        function odHudText() { return OD_HUD_I18N[odHudLanguage()] || OD_HUD_I18N.en; }
         function odBootHudTranslate() {
             var s = document.getElementById('od-bootscreen'); if (!s) return;
-            var d = odHudT();
+            var d = odHudText();
             var ok = s.classList.contains('od-ok'), warn = s.classList.contains('od-warn'), bad = s.classList.contains('od-bad');
             var meta = s.querySelector('.od-bs-meta'); if (meta) meta.textContent = d.brand;
             var label = s.querySelector('.od-core-label');

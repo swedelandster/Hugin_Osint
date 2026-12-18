@@ -200,12 +200,12 @@
             const ctrl = new AbortController();
             const o = opts || {};
             const ms = Number(o.timeout) > 0 ? Number(o.timeout) : 20000;
-            const tid = setTimeout(function () { ctrl.abort(); }, ms);
+            const moment = setTimeout(function () { ctrl.abort(); }, ms);
             try {
                 const init = Object.assign({}, o, { signal: ctrl.signal });
                 delete init.timeout;
                 return await fetch(url, init);
-            } finally { clearTimeout(tid); }
+            } finally { clearTimeout(moment); }
         }
         window.odFetch = odFetch;
 
@@ -284,17 +284,17 @@
             try {
                 var enc = await odCryptEncryptState(data, pw);
                 var txt = JSON.stringify(enc, null, 2);
-                var skrevet = false;
+                var written = false;
                 if (typeof odBakHandle !== 'undefined' && odBakHandle && await odBakPerm(odBakHandle, false)) {
                     try {
                         var fh = await odBakHandle.getFileHandle('hugin-api-noegler.krypt.json', { create: true });
                         var w = await fh.createWritable();
                         await w.write(txt);
                         await w.close();
-                        skrevet = true;
+                        written = true;
                     } catch (e) { }
                 }
-                if (!skrevet) {
+                if (!written) {
                     var blob = new Blob([txt], { type: 'application/json' });
                     var a = document.createElement('a');
                     a.href = URL.createObjectURL(blob);
@@ -302,7 +302,7 @@
                     document.body.appendChild(a); a.click(); a.remove();
                     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
                 }
-                odKeysStatus((dict['keys-ok'] || 'Keys saved encrypted') + (skrevet ? ' \u2192 Lagringsboks-mappen' : ''));
+                odKeysStatus((dict['keys-ok'] || 'Keys saved encrypted') + (written ? ' \u2192 Lagringsboks-mappen' : ''));
                 odKeysDirtySet(false);
             } catch (e) { odKeysStatus(dict['keys-err'] || 'Encryption error'); }
         }

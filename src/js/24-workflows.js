@@ -199,9 +199,9 @@
   }
   (function(){
     var orig=window.huginCaseCapture;if(typeof orig!=='function')return;
-    window.huginCaseCapture=function(kilde,term,detail,url,force){
+    window.huginCaseCapture=function(origin,term,detail,url,force){
       var res=orig.apply(this,arguments);
-      if(res){var txt=String(detail==null?'':detail);if(txt.trim()){try{window.huginEvidenceSave({title:(String(kilde||'Capture')+' → '+String(term||'')).slice(0,180),tool:String(kilde||'capture'),url:String(url||''),text:txt,kind:'case-capture'});}catch(e){}}}
+      if(res){var txt=String(detail==null?'':detail);if(txt.trim()){try{window.huginEvidenceSave({title:(String(origin||'Capture')+' → '+String(term||'')).slice(0,180),tool:String(origin||'capture'),url:String(url||''),text:txt,kind:'case-capture'});}catch(e){}}}
       return res;
     };
   })();

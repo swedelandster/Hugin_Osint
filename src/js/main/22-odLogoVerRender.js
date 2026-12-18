@@ -26,7 +26,7 @@
             try {
                 updSummary = '';
                 updBad = false;
-                const rows = await kørAlleTjek(!fromButton); /* v9.79: boot = kortere timeout i API-fasen */
+                const rows = await runAllChecks(!fromButton); /* v9.79: boot = kortere timeout i API-fasen */
                 box.innerHTML = updVerdictHtml() + rows.join('');
                 if (typeof updBadgeSet === 'function') updBadgeSet(!updSummary && !updBad ? 'ok' : (updSummary ? 'warn' : 'bad'));
             } catch (e) {
@@ -53,14 +53,14 @@
             }
             var tms = ms || 12000;
             var ctrl = new AbortController();
-            var tid = setTimeout(function () { ctrl.abort(); }, tms); /* v9.79: timeout paa no-cors-pingen */
+            var moment = setTimeout(function () { ctrl.abort(); }, tms); /* v9.79: timeout paa no-cors-pingen */
             try {
                 await fetch(target, { mode: 'no-cors', signal: ctrl.signal });
                 return { via: 'direct', status: 200 };
             } catch (e) {
                 return { via: 'direct', status: 0 };
             } finally {
-                clearTimeout(tid);
+                clearTimeout(moment);
             }
         }
 
@@ -78,7 +78,7 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout in ms (defa
             if (direct !== 0) return { via: 'direct', status: direct };
             var tms = ms || 12000;
             var ctrl = new AbortController();
-            var tid = setTimeout(function () { ctrl.abort(); }, tms); /* v9.79: the no-cors ping had NO timeout - crt.sh could hang for 40 sec. */
+            var moment = setTimeout(function () { ctrl.abort(); }, tms); /* v9.79: the no-cors ping had NO timeout - crt.sh could hang for 40 sec. */
             try {
                 var o = Object.assign({}, opts || {});
                 o.mode = 'no-cors';
@@ -91,7 +91,7 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout in ms (defa
             } catch (e2) {
                 return { via: 'nocors', status: 0 };
             } finally {
-                clearTimeout(tid);
+                clearTimeout(moment);
             }
         }
 
@@ -118,7 +118,7 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout in ms (defa
                     return (r2.status !== 0 && r2.status < 500) ? r2 : r1;
                 }
                 window.checkApiRetry = checkApiRetry;
-                async function kørAlleTjek(isBoot) { /* v9.79: isBoot sand ved opstart -> kortere API-timeout */
+                async function runAllChecks(isBoot) { /* v9.79: isBoot sand ved opstart -> kortere API-timeout */
             /* v9.58 fix: updProgress is now called BEFORE each step, so the overlay spinner
                shows the phase that is actually running. Before, "geolocation" was active during the whole
                API check (up to 20 sec. due to the crt.sh timeout), because the signal came afterwards. */

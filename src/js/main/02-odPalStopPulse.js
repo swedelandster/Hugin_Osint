@@ -327,7 +327,7 @@
             }
             switchLanguage(savedLang);
             /* v9.19: language auto-detection at startup - browser language first, country code second, English as last default (manual choice wins) */
-            odDetectCountryLang();
+            odApplyEnglish();
             /* v9.116: clean boot - search history is not restored; storage is cleared so boot is always default */
             try { odLsDel('dork_engine_history'); } catch (e) {}
             historyList = [];

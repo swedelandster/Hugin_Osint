@@ -373,19 +373,19 @@
             const cnt = document.getElementById('eng-search-count');
             const empty = document.getElementById('eng-search-empty');
             const btns = document.querySelectorAll('#search-engine-list .engine-btn');
-            let vis = 0;
+            let display = 0;
             btns.forEach(b => {
-                const navn = ((b.getAttribute('data-engine') || '') + ' ' + (b.textContent || '')).toLowerCase();
-                const hit = !q || navn.indexOf(q) !== -1;
+                const itemLabel = ((b.getAttribute('data-engine') || '') + ' ' + (b.textContent || '')).toLowerCase();
+                const hit = !q || itemLabel.indexOf(q) !== -1;
                 b.classList.toggle('search-hide', !hit);
-                if (hit) vis++;
+                if (hit) display++;
             });
             if (clear) { clear.hidden = !q; clear.title = dict['eng-search-clear'] || 'Clear search filter'; }
-            if (cnt) cnt.textContent = q ? (vis + ' / ' + btns.length) : '';
+            if (cnt) cnt.textContent = q ? (display + ' / ' + btns.length) : '';
             if (empty) {
-                const ingen = vis === 0 && !!q;
-                empty.style.display = ingen ? 'block' : 'none';
-                empty.textContent = ingen ? (dict['eng-search-none'] || 'No search engines match “{q}”').replace('{q}', q) : '';
+                const noItems = display === 0 && !!q;
+                empty.style.display = noItems ? 'block' : 'none';
+                empty.textContent = noItems ? (dict['eng-search-none'] || 'No search engines match “{q}”').replace('{q}', q) : '';
             }
             /* v9.291: the groups follow along, so empty categories are hidden and hits are shown */
             if (window.odEngSyncGroups) window.odEngSyncGroups({q:q, openMatches:!!q});

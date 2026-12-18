@@ -355,10 +355,10 @@
             return new Promise(function (resolve) {
                 var fin = function (ok) { resolve({ u: u, ok: !!ok }); };
                 var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-                var tid = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e1) {} } fin(false); }, m);
+                var moment = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e1) {} } fin(false); }, m);
                 var o = { mode: 'no-cors' };
                 if (ctrl) { o.signal = ctrl.signal; }
-                fetch(u, o).then(function () { clearTimeout(tid); fin(true); }).catch(function () { clearTimeout(tid); fin(false); });
+                fetch(u, o).then(function () { clearTimeout(moment); fin(true); }).catch(function () { clearTimeout(moment); fin(false); });
             });
         }
         window.aiSvcPing = aiSvcPing;
