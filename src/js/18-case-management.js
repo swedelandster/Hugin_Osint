@@ -609,6 +609,32 @@ const I18N_EXT = {"findingType":{"en":"Type"},"findingValue":{"en":"Value"},"fin
     over.querySelectorAll('[data-dup-open]').forEach(function(btn){ btn.addEventListener('click',function(){ var id=btn.getAttribute('data-dup-open'); if(window.huginCaseSetActive)window.huginCaseSetActive(id); over.remove(); }); });
   }
   window.huginCaseDuplicates=dupModal;
+  /* v9.700: related cases scored by shared tags, findings, links and title words. */
+  function relatedModal(){
+    var c=current(); if(!c)return;
+    var over=document.getElementById('hc-rel-overlay');
+    if(over){ over.remove(); return; }
+    var tags=new Set(c.tags||[]);
+    var vals=new Set((c.findings||[]).map(function(f){return normKey(f.value||f.title)}).filter(Boolean));
+    var urls=new Set((c.links||[]).map(function(l){return normKey(l.url)}).filter(Boolean));
+    var words=new Set(String(caseTitle(c)+' '+(c.summary||'')).toLowerCase().split(/[^a-z0-9]+/).filter(function(w){return w.length>3}));
+    var rows=state.cases.filter(function(x){return x.id!==c.id}).map(function(x){
+      var score=0, why=[];
+      (x.tags||[]).forEach(function(t){ if(tags.has(t)){score+=2;why.push('#'+t);} });
+      (x.findings||[]).forEach(function(f){ if(vals.has(normKey(f.value||f.title))){score+=3;why.push('finding');} });
+      (x.links||[]).forEach(function(l){ if(urls.has(normKey(l.url))){score+=2;why.push('link');} });
+      String(caseTitle(x)+' '+(x.summary||'')).toLowerCase().split(/[^a-z0-9]+/).forEach(function(w){ if(w.length>3&&words.has(w))score+=1; });
+      return {id:x.id,title:caseTitle(x),score:score,why:[...new Set(why)].join(', ')};
+    }).filter(function(x){return x.score>0}).sort(function(a,b){return b.score-a.score}).slice(0,20);
+    over=document.createElement('div'); over.id='hc-rel-overlay'; over.className='er-del-overlay open';
+    over.addEventListener('click',function(e){ if(e.target===over) over.remove(); });
+    over.innerHTML='<div class="er-del-box"><h3>Related cases</h3><p>Scored by shared tags, findings, links and title words – read-only.</p>'
+      +(rows.length?rows.map(function(x){ return '<div class="hc-dup-row"><span class="hc-dup-kind">'+x.score+'</span><strong>'+esc(x.title)+'</strong> <span style="color:var(--text-muted);font-size:11px;">'+esc(x.why)+'</span> <button type="button" class="hc-mini" data-rel-open="'+esc(x.id)+'">Open</button></div>'; }).join(''):'<div class="hc-diff-row">No related cases found.</div>')
+      +'</div>';
+    document.body.appendChild(over);
+    over.querySelectorAll('[data-rel-open]').forEach(function(btn){ btn.addEventListener('click',function(){ var id=btn.getAttribute('data-rel-open'); if(window.huginCaseSetActive)window.huginCaseSetActive(id); over.remove(); }); });
+  }
+  window.huginCaseRelated=relatedModal;
   /* v9.593: print-friendly view of the existing report. */
   window.huginCasePrintReport=function(){
     var c=current(); if(!c)return;
