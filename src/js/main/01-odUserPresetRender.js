@@ -64,7 +64,7 @@
             var d = odUserData();
             var p = odUserPresets();
             if (!d.pins.length && !p.sets.length) { if (typeof odToast === 'function') odToast(odUserDict('user-profile-empty') || ' Intet at eksportere endnu', 'err'); return; }
-            var data = { v: 1, app: 'hugin', navn: (d.name || ''), pins: d.pins, sets: p.sets };
+            var data = { v: 1, app: 'hugin', name: (d.name || ''), pins: d.pins, sets: p.sets };
             var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
             var a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
@@ -106,7 +106,7 @@
                         flip();
                     });
                     var newPins = Array.isArray(data.pins) ? data.pins : [];
-                    odUserSave({ name: (typeof data.navn === 'string' ? data.navn : ''), pins: newPins });
+                    odUserSave({ name: (typeof data.name === 'string' ? data.name : ''), pins: newPins });
                     odUserRestore();
                     try { odUserAddPinButtons(); odUserPinSync(); } catch (e) {}
                     odUserPresetRender();

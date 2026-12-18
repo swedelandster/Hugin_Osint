@@ -13820,7 +13820,7 @@ function odUserProfileExport() {
 var d = odUserData();
 var p = odUserPresets();
 if (!d.pins.length && !p.sets.length) { if (typeof odToast === 'function') odToast(odUserDict('user-profile-empty') || ' Intet at eksportere endnu', 'err'); return; }
-var data = { v: 1, app: 'hugin', navn: (d.name || ''), pins: d.pins, sets: p.sets };
+var data = { v: 1, app: 'hugin', name: (d.name || ''), pins: d.pins, sets: p.sets };
 var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
 var a = document.createElement('a');
 a.href = URL.createObjectURL(blob);
@@ -13862,7 +13862,7 @@ var b = card.querySelector('.od-pin-btn'); if (b) b.classList.remove('pinned');
 flip();
 });
 var newPins = Array.isArray(data.pins) ? data.pins : [];
-odUserSave({ name: (typeof data.navn === 'string' ? data.navn : ''), pins: newPins });
+odUserSave({ name: (typeof data.name === 'string' ? data.name : ''), pins: newPins });
 odUserRestore();
 try { odUserAddPinButtons(); odUserPinSync(); } catch (e) {}
 odUserPresetRender();
@@ -14990,10 +14990,10 @@ navn = String(navn).trim(); maal = String(maal).trim();
 if (!navn) { /* v9.145: empty field -> open the browser dialog so creation always works */
 if (typeof odCaseCreateDialog === 'function') { return odCaseCreateDialog(); }
 odToast(odCaseI18N('case-err-name', 'Enter a case name.'), 'warn'); return; }
-var c = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), navn: navn, maal: maal, noter: '', oprettet: Date.now(), opdateret: Date.now(), log: [] };
+var c = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: navn, target: maal, notes: '', oprettet: Date.now(), updated: Date.now(), log: [] };
 var l = odCases(); l.unshift(c); odCasesSave(l);
 odLsSet('od-case-active', c.id);
-if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(c.id, c.navn);
+if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(c.id, c.name);
 document.getElementById('od-case-name').value = ''; document.getElementById('od-case-target').value = '';
 odCaseRender();
 odToast('' + navn, 'ok');
@@ -15021,31 +15021,31 @@ return;
 var cDelete = odCaseFind(id);
 btn.setAttribute('data-arm', '1');
 btn.setAttribute('data-gammel', btn.innerHTML);
-btn.innerHTML = odCaseI18N('case-del-again', ' Klik igen') + ' ' + esc((cDelete && cDelete.navn) || id);
+btn.innerHTML = odCaseI18N('case-del-again', ' Klik igen') + ' ' + esc((cDelete && cDelete.name) || id);
 setTimeout(function () { try { btn.removeAttribute('data-arm'); var g2 = btn.getAttribute('data-gammel'); if (g2) btn.innerHTML = g2; } catch (e) {} }, 4000);
 }
 window.odCaseDeleteArm = odCaseDeleteArm;
 async function odCaseDelete(id) {
 /* v9.147: the confirmation mentions the name - used only if someone calls odCaseDelete directly */
 var cDelete = odCaseFind(id);
-var odDelMsg = odCaseI18N('case-confirm-del', 'Delete the setup {r} and its log?').replace('{r}', (cDelete && cDelete.navn) ? cDelete.navn : id);
+var odDelMsg = odCaseI18N('case-confirm-del', 'Delete the setup {r} and its log?').replace('{r}', (cDelete && cDelete.name) ? cDelete.name : id);
 var odDelOk = window.odAsk ? await window.odAsk(odDelMsg, { danger: true, title: 'Delete case' }) : window.confirm(odDelMsg);
 if (!odDelOk) return;
 odCaseDeleteNow(id);
 }
 window.odCaseDelete = odCaseDelete;
-function odCaseNotesSave(v) { var c = odCaseFind(odLsGet('od-case-active')); if (!c) return; c.noter = String(v || '').slice(0, 8000); c.opdateret = Date.now(); odCaseSaveOne(c); }
+function odCaseNotesSave(v) { var c = odCaseFind(odLsGet('od-case-active')); if (!c) return; c.notes = String(v || '').slice(0, 8000); c.updated = Date.now(); odCaseSaveOne(c); }
 window.odCaseNotesSave = odCaseNotesSave;
 var odCaseLogFilter = '';
 window.odCaseLogFilterSet = function (v) { odCaseLogFilter = String(v || ''); odCaseRender(); };
-function odCaseClearLog() { var c = odCaseFind(odLsGet('od-case-active')); if (!c) return; c.log = []; c.opdateret = Date.now(); odCaseSaveOne(c); odCaseRender(); }
+function odCaseClearLog() { var c = odCaseFind(odLsGet('od-case-active')); if (!c) return; c.log = []; c.updated = Date.now(); odCaseSaveOne(c); odCaseRender(); }
 window.odCaseClearLog = odCaseClearLog;
 function odCaseExport() {
 var c = odCaseFind(odLsGet('od-case-active')); if (!c) return;
 var blob = new Blob([JSON.stringify(c, null, 2)], { type: 'application/json' });
 var a = document.createElement('a');
 a.href = URL.createObjectURL(blob);
-a.download = 'hugin-sag-' + String(c.navn).replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40) + '-' + new Date().toISOString().slice(0, 10) + '.json';
+a.download = 'hugin-sag-' + String(c.name).replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40) + '-' + new Date().toISOString().slice(0, 10) + '.json';
 document.body.appendChild(a); a.click(); a.remove();
 setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
 }
@@ -15085,14 +15085,14 @@ if (typeof odCaseLog === "function") { try { odCaseLog(dict["rep-log"] || "Threa
 function odCaseLog(kilde, tekst, detalje) {
 /* v9.302: every search is also saved as a finding in the active case */
 var k = String(kilde || '').slice(0, 40), t = String(tekst || '').slice(0, 300), d = String(detalje || '').slice(0, 900);
-try { window.huginCaseLast = { kilde: k, tekst: t, detalje: d, ts: Date.now() }; } catch (eL) { }
+try { window.huginCaseLast = { source: k, text: t, detail: d, ts: Date.now() }; } catch (eL) { }
 try { odLsSet('od-case-last', JSON.stringify(window.huginCaseLast)); } catch (eL2) { }
 try { if (k !== 'API→sag' && typeof window.huginCaseCapture === 'function') window.huginCaseCapture(k, t, d, ''); } catch (eC) { }
 var c = odCaseFind(odLsGet('od-case-active'));
 if (!c) return false;
-c.log.unshift({ ts: Date.now(), kilde: k.slice(0, 24), tekst: t, detalje: d.slice(0, 600) });
+c.log.unshift({ ts: Date.now(), source: k.slice(0, 24), text: t, detail: d.slice(0, 600) });
 if (c.log.length > 500) c.log.length = 500;
-c.opdateret = Date.now();
+c.updated = Date.now();
 odCaseSaveOne(c);
 odCaseRender();
 return true;
@@ -15103,13 +15103,13 @@ function odCaseFromSession(navn) {
 navn = String(navn || '').trim();
 if (!navn) return;
 var l = odCases();
-var c = l.find(function (x) { return x.navn === navn; });
+var c = l.find(function (x) { return x.name === navn; });
 if (!c) {
-c = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), navn: navn, maal: '', noter: '', oprettet: Date.now(), opdateret: Date.now(), log: [] };
+c = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: navn, target: '', notes: '', oprettet: Date.now(), updated: Date.now(), log: [] };
 l.unshift(c); odCasesSave(l);
 }
 odLsSet('od-case-active', c.id);
-if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(c.id, c.navn);
+if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(c.id, c.name);
 odCaseRender();
 }
 window.odCaseFromSession = odCaseFromSession;
@@ -15160,20 +15160,20 @@ window.odCaseDeleteAll = odCaseDeleteAll;/*!HUGIN-FILE:js/main/04-odCaseRender.j
             /* v9.138: dropdown + statuslabel i load/save-stil */
             if (selEl) {
                 selEl.innerHTML = l.map(function (c) {
-                    return '<option value="' + esc(c.id) + '"' + (c.id === akt ? ' selected' : '') + '>' + esc(c.navn) + (c.maal? ' (' + esc(c.maal) + ')': '') + ' [' + c.log.length + ']</option>';
+                    return '<option value="' + esc(c.id) + '"' + (c.id === akt ? ' selected' : '') + '>' + esc(c.name) + (c.target? ' (' + esc(c.target) + ')': '') + ' [' + c.log.length + ']</option>';
                 }).join('');
             }
             if (statEl) {
                 var a = odCaseFind(akt);
-                statEl.textContent = a ? ' ' + a.navn + (a.maal ? ' ·  ' + a.maal : '') + ' (' + a.log.length + ')' : odCaseI18N('case-none', 'No case selected.');
+                statEl.textContent = a ? ' ' + a.name + (a.target ? ' ·  ' + a.target : '') + ' (' + a.log.length + ')' : odCaseI18N('case-none', 'No case selected.');
             }
             if (!l.length) { listEl.innerHTML = ''; detEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">' + esc(odCaseI18N('case-none', 'No case selected.')) + '</p>'; return; }
             listEl.innerHTML = l.map(function (c) {
                 var erAktiv = c.id === akt;
                 return '<div style="border:1px solid var(--border,#334155);border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;' + (erAktiv ? 'background:var(--bg-card,#111a2e);' : '') + '">'
-                    + '<strong style="font-size:13px;">' + esc(c.navn) + '</strong>'
+                    + '<strong style="font-size:13px;">' + esc(c.name) + '</strong>'
                     + (erAktiv ? ' <span style="font-size:11px;color:var(--ok,#22c55e);">' + esc(odCaseI18N('case-active', ' Aktiv')) + '</span>' : '')
-                    + (c.maal ? ' <span style="font-size:12px;color:var(--text-muted);">' + esc(c.maal) + '</span>' : '')
+                    + (c.target ? ' <span style="font-size:12px;color:var(--text-muted);">' + esc(c.target) + '</span>' : '')
                     + ' <span style="font-size:12px;color:var(--text-muted);">' + c.log.length + '</span>'
                     + '<span style="flex:1;"></span>'
                     + (erAktiv ? '' : '<button type="button" class="dash-btn" style="font-size:11px;" data-odc-akt="' + c.id + '">' + esc(odCaseI18N('case-activate', 'Make active')) + '</button>')
@@ -15184,18 +15184,18 @@ window.odCaseDeleteAll = odCaseDeleteAll;/*!HUGIN-FILE:js/main/04-odCaseRender.j
             Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-slet]'), function (b) { b.onclick = function () { odCaseDeleteArm(b.getAttribute('data-odc-slet'), b); }; });
             var c = odCaseFind(akt);
             if (!c) { detEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">' + esc(odCaseI18N('case-none', 'No case selected.')) + '</p>'; return; }
-            var logShow = odCaseLogFilter ? c.log.filter(function (e) { return e.kilde === odCaseLogFilter; }) : c.log;
+            var logShow = odCaseLogFilter ? c.log.filter(function (e) { return e.source === odCaseLogFilter; }) : c.log;
             var logHtml = logShow.length ? logShow.map(function (e) {
                 var d = new Date(e.ts); var tid = d.toISOString().slice(0, 16).replace('T', ' ');
                 return '<div style="border-left:2px solid var(--accent,#0e7490);padding:4px 8px;margin-bottom:4px;font-size:12px;">'
-                    + '<span style="color:var(--text-muted);">' + esc(tid) + '</span> <strong>[' + esc(e.kilde) + ']</strong> ' + esc(e.tekst)
-                    + (e.detalje ? '<details style="margin-top:2px;"><summary style="display:flex;align-items:center;gap:8px;justify-content:flex-start; cursor:pointer;color:var(--text-muted);">…</summary><pre style="white-space:pre-wrap;word-break:break-all;margin:4px 0;">' + esc(e.detalje) + '</pre></details>' : '')
+                    + '<span style="color:var(--text-muted);">' + esc(tid) + '</span> <strong>[' + esc(e.source) + ']</strong> ' + esc(e.text)
+                    + (e.detail ? '<details style="margin-top:2px;"><summary style="display:flex;align-items:center;gap:8px;justify-content:flex-start; cursor:pointer;color:var(--text-muted);">…</summary><pre style="white-space:pre-wrap;word-break:break-all;margin:4px 0;">' + esc(e.detail) + '</pre></details>' : '')
                     + '</div>';
             }).join('') : '<p style="color:var(--text-muted);font-size:12px;">' + esc(odCaseI18N('case-log-empty', 'No events logged yet.')) + '</p>';
-            var logFilterHtml = (function(){ var ks = []; c.log.forEach(function (e) { var k = e.kilde || ''; if (k && ks.indexOf(k) < 0) ks.push(k); }); if (!ks.length) return ''; var opts = '<option value="">' + esc(odCaseI18N('case-log-all', 'All sources')) + '</option>' + ks.map(function (k) { return '<option value="' + esc(k) + '"' + (k === odCaseLogFilter ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join(''); return '<div style="margin:6px 0 4px;"><label style="font-size:12px;color:var(--text-muted);margin-right:6px;">' + esc(odCaseI18N('case-log-filter', 'Filter by source:')) + '</label><select onchange="odCaseLogFilterSet(this.value)" style="font-size:12px;padding:2px 6px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;">' + opts + '</select></div>'; })();
+            var logFilterHtml = (function(){ var ks = []; c.log.forEach(function (e) { var k = e.source || ''; if (k && ks.indexOf(k) < 0) ks.push(k); }); if (!ks.length) return ''; var opts = '<option value="">' + esc(odCaseI18N('case-log-all', 'All sources')) + '</option>' + ks.map(function (k) { return '<option value="' + esc(k) + '"' + (k === odCaseLogFilter ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join(''); return '<div style="margin:6px 0 4px;"><label style="font-size:12px;color:var(--text-muted);margin-right:6px;">' + esc(odCaseI18N('case-log-filter', 'Filter by source:')) + '</label><select onchange="odCaseLogFilterSet(this.value)" style="font-size:12px;padding:2px 6px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;">' + opts + '</select></div>'; })();
             detEl.innerHTML = '<div style="border-top:1px solid var(--border,#334155);padding-top:10px;">'
-                + '<div style="font-size:13px;font-weight:600;margin-bottom:6px;">' + esc(odCaseI18N('case-target', 'Target')) + ': ' + esc(c.maal || '-') + '</div>'
-                + '<textarea onchange="odCaseNotesSave(this.value)" placeholder="' + esc(odCaseI18N('case-notes', 'Notes')) + '" style="width:100%;min-height:54px;font-size:12px;padding:6px 8px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;box-sizing:border-box;">' + esc(c.noter || '') + '</textarea>'
+                + '<div style="font-size:13px;font-weight:600;margin-bottom:6px;">' + esc(odCaseI18N('case-target', 'Target')) + ': ' + esc(c.target || '-') + '</div>'
+                + '<textarea onchange="odCaseNotesSave(this.value)" placeholder="' + esc(odCaseI18N('case-notes', 'Notes')) + '" style="width:100%;min-height:54px;font-size:12px;padding:6px 8px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;box-sizing:border-box;">' + esc(c.notes || '') + '</textarea>'
                 + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">'
                 + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseExport()" data-key="case-export"> ' + esc(odCaseI18N('case-export', 'Export case (JSON)')) + '</button>'
                 + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseRapport()" data-key="case-report">' + esc(odCaseI18N('case-report', 'Rapport (Markdown)')) + '</button>'
@@ -15308,7 +15308,7 @@ window.odCaseDeleteAll = odCaseDeleteAll;/*!HUGIN-FILE:js/main/04-odCaseRender.j
             }
             try {
                 var sager = odCases();
-                lin.push(T('case-st-cases', 'Gemte sager: {r}', String(sager.length) + (sager.length ? ' (' + sager.map(function (c) { return c.navn; }).join(', ') + ')' : odCaseI18N('case-st-none', ' - none yet'))));
+                lin.push(T('case-st-cases', 'Gemte sager: {r}', String(sager.length) + (sager.length ? ' (' + sager.map(function (c) { return c.name; }).join(', ') + ')' : odCaseI18N('case-st-none', ' - none yet'))));
             } catch (e) { lin.push(T('case-st-cases', 'Gemte sager: {r}', T('case-st-err', 'error: {r}', e.message))); }
             ud.innerHTML = '<div style="border:1px solid var(--border,#334155);border-radius:8px;padding:10px;margin-top:10px;font-size:12px;line-height:1.8;white-space:pre-wrap;background:var(--bg,#0f1115);">' + lin.map(function (l) { return '\u2022 ' + l; }).join('\n') + '</div>';
             if (typeof odToast === 'function') odToast(odCaseI18N('case-selftest-done', 'Selvtest faerdig - resultatet staaer nu fast i Sag-kortet'), 'ok');
@@ -19349,10 +19349,10 @@ catch (e) { odVpStatus(dict['vp-badjson'] || 'Visualping did not return valid JS
                 app: 'Hugin',
                 version: (document.querySelector('meta[name="version"]') || { content: '' }).content,
                 exporteret: new Date().toISOString(),
-                tema: odLsGet('dork_engine_theme') || 'dark',
-                sprog: odLsGet('dork_engine_lang') || 'en',
-                motorer: Array.from(selectedSearchEngines),
-                dorkHistorik: historyList.slice(),
+                theme: odLsGet('dork_engine_theme') || 'dark',
+                language: odLsGet('dork_engine_lang') || 'en',
+                engines: Array.from(selectedSearchEngines),
+                dorkHistory: historyList.slice(),
                 dashboard: dash
             };
             const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
@@ -19372,26 +19372,26 @@ catch (e) { odVpStatus(dict['vp-badjson'] || 'Visualping did not return valid JS
                 try {
                     const cfg = JSON.parse(reader.result);
                     if (!cfg || cfg.app !== 'Hugin') throw new Error('Ikke en Hugin-ops\u00e6tningsfil');
-                    var __theme = (cfg.tema === 'light') ? 'light' : 'dark';
+                    var __theme = (cfg.theme === 'light') ? 'light' : 'dark';
                     if (window.odThemeApply) window.odThemeApply(__theme); else { document.body.classList.toggle('light-theme', __theme === 'light'); odLsSet('dork_engine_theme', __theme); }
-                    if (cfg.sprog) {
+                    if (cfg.language) {
                         const sel = document.getElementById('languageSelect');
-                        if (sel) sel.value = cfg.sprog;
-                        odLsSet('dork_engine_lang', cfg.sprog);
-                        switchLanguage(cfg.sprog);
+                        if (sel) sel.value = cfg.language;
+                        odLsSet('dork_engine_lang', cfg.language);
+                        switchLanguage(cfg.language);
                     }
-                    if (Array.isArray(cfg.motorer)) {
+                    if (Array.isArray(cfg.engines)) {
                         selectedSearchEngines.clear();
                         document.querySelectorAll('#search-engine-list [data-engine]').forEach(function (btn) {
-                            const on = cfg.motorer.indexOf(btn.dataset.engine) !== -1;
+                            const on = cfg.engines.indexOf(btn.dataset.engine) !== -1;
                             if (on) selectedSearchEngines.add(btn.dataset.engine);
                             btn.classList.toggle('selected', on);
                             btn.setAttribute('aria-pressed', String(on));
                         });
                         updateEngineSelectionStatus();
                     }
-                    if (Array.isArray(cfg.dorkHistorik)) {
-                        historyList = cfg.dorkHistorik.filter(function (d) { return typeof d === 'string' && d.length > 0; }).slice(0, 15);
+                    if (Array.isArray(cfg.dorkHistory)) {
+                        historyList = cfg.dorkHistory.filter(function (d) { return typeof d === 'string' && d.length > 0; }).slice(0, 15);
                         try { odLsSet('dork_engine_history', JSON.stringify(historyList)); } catch (e) { }
                         renderHistory();
                     }
@@ -19399,7 +19399,7 @@ catch (e) { odVpStatus(dict['vp-badjson'] || 'Visualping did not return valid JS
                         try { odLsSet(DASH_STORE_KEY, JSON.stringify(cfg.dashboard)); } catch (e) { }
                         loadDashStats(); renderDashboard();
                     }
-                    odToast((odDict()['msg-cfg-imported'] || 'Ops\u00e6tning importeret') + ' \u00b7 Motorer: ' + selectedSearchEngines.size + ' \u00b7 Dork-historik: ' + historyList.length + ' \u00b7 Sprog: ' + (cfg.sprog || '') + ' \u00b7 Sessioner: ' + Object.keys(odGetSessions()).length, 'ok');
+                    odToast((odDict()['msg-cfg-imported'] || 'Ops\u00e6tning importeret') + ' \u00b7 Motorer: ' + selectedSearchEngines.size + ' \u00b7 Dork-historik: ' + historyList.length + ' \u00b7 Sprog: ' + (cfg.language || '') + ' \u00b7 Sessioner: ' + Object.keys(odGetSessions()).length, 'ok');
                 } catch (e) { odToast((odDict()['msg-cfg-import-fail'] || 'Import fejlede') + ': ' + e.message, 'err'); }
                 input.value = '';
             };
@@ -26389,20 +26389,20 @@ var EXTRA = {"od-pal-ph":"Search all functions…","od-pal-empty":"No functions 
 var c = odCaseFind(odLsGet('od-case-active'));
 if (!c) { if (typeof odToast === 'function') odToast(odCaseI18N('case-none', 'No setup selected – create or activate a setup above.'), 'warn'); return; }
 var L = [];
-L.push('# Hugin-rapport: ' + (c.navn || '-'));
+L.push('# Hugin-rapport: ' + (c.name || '-'));
 L.push('');
-L.push('- **' + odCaseI18N('case-target', 'Target') + ':** ' + (c.maal || '-'));
+L.push('- **' + odCaseI18N('case-target', 'Target') + ':** ' + (c.target || '-'));
 L.push('- **Dato:** ' + new Date().toLocaleString());
 L.push('');
 L.push('## ' + odCaseI18N('case-notes', 'Notes'));
-L.push(c.noter ? String(c.noter) : '-');
+L.push(c.notes ? String(c.notes) : '-');
 L.push('');
 L.push('## ' + odCaseI18N('case-log', 'Event log') + ' (' + (c.log || []).length + ')');
-(c.log || []).forEach(function(e){ L.push('- [' + new Date(e.ts || Date.now()).toLocaleString() + '] **' + (e.kilde || '') + '** ' + (e.tekst || '') + ((e.detalje) ? ' – ' + e.detalje : '')); });
+(c.log || []).forEach(function(e){ L.push('- [' + new Date(e.ts || Date.now()).toLocaleString() + '] **' + (e.source || '') + '** ' + (e.text || '') + ((e.detail) ? ' – ' + e.detail : '')); });
 if (!(c.log || []).length) L.push('- ' + odCaseI18N('case-log-empty', 'No events logged yet.'));
 var dl = document.createElement('a');
 dl.href = URL.createObjectURL(new Blob([L.join('\n')], { type: 'text/markdown' }));
-dl.download = 'hugin-rapport-' + String(c.navn || 'opsaetning').replace(/[^\wæøåÆØÅ-]+/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.md';
+dl.download = 'hugin-rapport-' + String(c.name || 'opsaetning').replace(/[^\wæøåÆØÅ-]+/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.md';
 document.body.appendChild(dl); dl.click(); dl.remove();
 if (typeof odToast === 'function') odToast(odCaseI18N('case-report-done', 'Rapport downloadet (Markdown)'), 'ok');
 }
@@ -26464,8 +26464,8 @@ if (typeof fn === 'function') { try { fn(); } catch(err) { if (window.odToast) o
 if (!q) { out.innerHTML = '<p style="font-size:12.5px;color:var(--text-muted);">' + esc(T('gs-hint', 'Searches all setups, sessions, dork history and network history.')) + '</p>'; return; }
 var hits = [];
 try { odCases().forEach(function(c){
-var hay = [c.navn, c.maal, c.noter, (c.log || []).map(function(e){ return (e.kilde || '') + ' ' + (e.tekst || '') + ' ' + (e.detalje || ''); }).join(' ')].join(' ').toLowerCase();
-if (hay.indexOf(q) !== -1) hits.push(odGsRow(T('gs-cases', 'Setup'), (c.navn || '?') + ((c.maal) ? ' – ' + c.maal : ''), (c.maal || ''), function(){ odCaseAktiver(c.id || ''); }));
+var hay = [c.name, c.target, c.notes, (c.log || []).map(function(e){ return (e.source || '') + ' ' + (e.text || '') + ' ' + (e.detail || ''); }).join(' ')].join(' ').toLowerCase();
+if (hay.indexOf(q) !== -1) hits.push(odGsRow(T('gs-cases', 'Setup'), (c.name || '?') + ((c.target) ? ' – ' + c.target : ''), (c.target || ''), function(){ odCaseAktiver(c.id || ''); }));
 }); } catch(e){}
 try { (JSON.parse(odLsGet('dork_engine_history') || '[]') || []).forEach(function(h){
 if (String(h).toLowerCase().indexOf(q) !== -1) hits.push(odGsRow(T('gs-hist', 'Dork-historik'), String(h), '', function(){ odGsUseDork(String(h)); }));
@@ -28011,7 +28011,7 @@ const UPD_I18N = { en: {
                         return {
                             activeCase: (typeof huginCaseActiveId === 'function') ? huginCaseActiveId() : null,
                             modern: c.modern.slice(0, 40).map(function (x) { return { id: x.id, title: x.title || x.titleKey || '', status: x.status, priority: x.priority, findings: (x.findings || []).length }; }),
-                            legacy: c.legacy.slice(0, 40).map(function (x) { return { id: x.id, name: x.navn, target: x.maal, log: (x.log || []).length }; })
+                            legacy: c.legacy.slice(0, 40).map(function (x) { return { id: x.id, name: x.name, target: x.target, log: (x.log || []).length }; })
                         };
                     }
                     case 'create_case': {
@@ -28083,7 +28083,7 @@ const UPD_I18N = { en: {
                         var res = [];
                         var cs2 = readCases();
                         cs2.modern.forEach(function (x) { var hay = (x.title || '') + ' ' + (x.summary || '') + ' ' + (x.notes || []).map(function (n) { return n.text; }).join(' '); if (hay.toLowerCase().indexOf(q) >= 0) res.push({ type: 'case', id: x.id, title: x.title || x.id }); });
-                        cs2.legacy.forEach(function (x) { var hay = (x.navn || '') + ' ' + (x.maal || '') + ' ' + (x.log || []).map(function (l) { return l.tekst; }).join(' '); if (hay.toLowerCase().indexOf(q) >= 0) res.push({ type: 'case', id: x.id, title: x.navn || x.id }); });
+                        cs2.legacy.forEach(function (x) { var hay = (x.name || '') + ' ' + (x.target || '') + ' ' + (x.log || []).map(function (l) { return l.text; }).join(' '); if (hay.toLowerCase().indexOf(q) >= 0) res.push({ type: 'case', id: x.id, title: x.name || x.id }); });
                         try { JSON.parse(odLsGet('dork_engine_history') || '[]').forEach(function (d) { if (String(d).toLowerCase().indexOf(q) >= 0) res.push({ type: 'dork', title: d }); }); } catch (e) { }
                         try { JSON.parse(odLsGet('od-net-history') || '[]').forEach(function (d) { if (String(d).toLowerCase().indexOf(q) >= 0) res.push({ type: 'network', title: String(d) }); }); } catch (e) { }
                         return { results: res.slice(0, 40) };
@@ -35233,7 +35233,7 @@ return { text: text, p: chiSquareP(counts), strings: (text.match(/[ -~]{8,}/g) |
     try { active = localStorage.getItem('od-case-active') || ''; } catch (e) {}
     var ac = cases.filter(function (c) { return c && c.id === active; })[0];
     if (casesEl) casesEl.textContent = String(cases.length);
-    if (caseEl) caseEl.textContent = ac ? (ac.navn || 'Active case') : (cases.length ? 'No active case' : 'No cases yet');
+    if (caseEl) caseEl.textContent = ac ? (ac.name || 'Active case') : (cases.length ? 'No active case' : 'No cases yet');
     var spaceWins = root ? Array.prototype.slice.call(root.querySelectorAll('.od-desk-win')).filter(function (w) { return !w.classList.contains('od-space-hidden'); }) : [];
     var wins = spaceWins.length;
     var min = spaceWins.filter(function (w) { return w.hidden; }).length;
@@ -41793,7 +41793,7 @@ function download(obj,name){var blob=new Blob([JSON.stringify(obj,null,2)],{type
 function getLink(){return safeParse(lsGet(LINK_KEY))||{caseId:null,sessionId:null,sessionName:null,graphLinked:false,updatedAt:null}}
 function setLink(L){L.updatedAt=new Date().toISOString();lsSet(LINK_KEY,JSON.stringify(L));renderMeta()}
 function graphStats(){try{var d=safeParse(lsGet('hugin_entity_graph_v1'))||{};return{nodes:(d.nodes||[]).length,edges:(d.edges||[]).length}}catch(e){return{nodes:0,edges:0}}}
-function sessionName(id){try{if(typeof odGetSessions==='function'){var map=odGetSessions();if(map&&map[id])return map[id].navn||id}}catch(e){}return id||'—'}
+function sessionName(id){try{if(typeof odGetSessions==='function'){var map=odGetSessions();if(map&&map[id])return map[id].name||id}}catch(e){}return id||'—'}
 function renderMeta(){
 var el=document.getElementById('od-invest-meta');if(!el)return;
 var L=getLink(),g=graphStats(),parts=[];
@@ -46135,8 +46135,8 @@ window.huginCustodyVerifyUI=async function(){
  window.huginCaseSendLast=function(){
    let last=window.huginCaseLast;
    if(!last){try{last=JSON.parse(localStorage.getItem('od-case-last')||'null');}catch(e){}}
-   if(!last||(!last.tekst&&!last.detalje)){notify(tt('case-nothing','Intet at sende'),'warn');return false;}
-   const ok=window.huginCaseCapture(last.kilde||tr('capKicker'),last.tekst||'',last.detalje||'','',true);
+   if(!last||(!last.text&&!last.detail)){notify(tt('case-nothing','Intet at sende'),'warn');return false;}
+   const ok=window.huginCaseCapture(last.source||tr('capKicker'),last.text||'',last.detail||'','',true);
    notify(tt('case-sent','Sendt til sag'),'success');return ok;
  };
  window.huginCaseSendGeo=function(){

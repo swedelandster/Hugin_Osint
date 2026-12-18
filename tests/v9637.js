@@ -441,7 +441,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     await sleep(320);
     let createdCases = [];
     try { createdCases = JSON.parse(localStorage.getItem('od-cases')) || []; } catch (e) {}
-    out.dlgCaseCreated = createdCases.some((c) => c.navn === 'OS Dialog Case');
+    out.dlgCaseCreated = createdCases.some((c) => c.name === 'OS Dialog Case');
     out.dlgClosedAfter = dlg().hidden;
 
     /* v9.659: Aero Snap, window switcher, notification centre and desktop widgets */

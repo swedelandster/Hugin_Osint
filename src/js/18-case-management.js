@@ -969,8 +969,8 @@ window.huginCustodyVerifyUI=async function(){
  window.huginCaseSendLast=function(){
    let last=window.huginCaseLast;
    if(!last){try{last=JSON.parse(localStorage.getItem('od-case-last')||'null');}catch(e){}}
-   if(!last||(!last.tekst&&!last.detalje)){notify(tt('case-nothing','Intet at sende'),'warn');return false;}
-   const ok=window.huginCaseCapture(last.kilde||tr('capKicker'),last.tekst||'',last.detalje||'','',true);
+   if(!last||(!last.text&&!last.detail)){notify(tt('case-nothing','Intet at sende'),'warn');return false;}
+   const ok=window.huginCaseCapture(last.source||tr('capKicker'),last.text||'',last.detail||'','',true);
    notify(tt('case-sent','Sendt til sag'),'success');return ok;
  };
  window.huginCaseSendGeo=function(){

@@ -279,10 +279,10 @@
                 app: 'Hugin',
                 version: (document.querySelector('meta[name="version"]') || { content: '' }).content,
                 exporteret: new Date().toISOString(),
-                tema: odLsGet('dork_engine_theme') || 'dark',
-                sprog: odLsGet('dork_engine_lang') || 'en',
-                motorer: Array.from(selectedSearchEngines),
-                dorkHistorik: historyList.slice(),
+                theme: odLsGet('dork_engine_theme') || 'dark',
+                language: odLsGet('dork_engine_lang') || 'en',
+                engines: Array.from(selectedSearchEngines),
+                dorkHistory: historyList.slice(),
                 dashboard: dash
             };
             const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
@@ -302,26 +302,26 @@
                 try {
                     const cfg = JSON.parse(reader.result);
                     if (!cfg || cfg.app !== 'Hugin') throw new Error('Ikke en Hugin-ops\u00e6tningsfil');
-                    var __theme = (cfg.tema === 'light') ? 'light' : 'dark';
+                    var __theme = (cfg.theme === 'light') ? 'light' : 'dark';
                     if (window.odThemeApply) window.odThemeApply(__theme); else { document.body.classList.toggle('light-theme', __theme === 'light'); odLsSet('dork_engine_theme', __theme); }
-                    if (cfg.sprog) {
+                    if (cfg.language) {
                         const sel = document.getElementById('languageSelect');
-                        if (sel) sel.value = cfg.sprog;
-                        odLsSet('dork_engine_lang', cfg.sprog);
-                        switchLanguage(cfg.sprog);
+                        if (sel) sel.value = cfg.language;
+                        odLsSet('dork_engine_lang', cfg.language);
+                        switchLanguage(cfg.language);
                     }
-                    if (Array.isArray(cfg.motorer)) {
+                    if (Array.isArray(cfg.engines)) {
                         selectedSearchEngines.clear();
                         document.querySelectorAll('#search-engine-list [data-engine]').forEach(function (btn) {
-                            const on = cfg.motorer.indexOf(btn.dataset.engine) !== -1;
+                            const on = cfg.engines.indexOf(btn.dataset.engine) !== -1;
                             if (on) selectedSearchEngines.add(btn.dataset.engine);
                             btn.classList.toggle('selected', on);
                             btn.setAttribute('aria-pressed', String(on));
                         });
                         updateEngineSelectionStatus();
                     }
-                    if (Array.isArray(cfg.dorkHistorik)) {
-                        historyList = cfg.dorkHistorik.filter(function (d) { return typeof d === 'string' && d.length > 0; }).slice(0, 15);
+                    if (Array.isArray(cfg.dorkHistory)) {
+                        historyList = cfg.dorkHistory.filter(function (d) { return typeof d === 'string' && d.length > 0; }).slice(0, 15);
                         try { odLsSet('dork_engine_history', JSON.stringify(historyList)); } catch (e) { }
                         renderHistory();
                     }
@@ -329,7 +329,7 @@
                         try { odLsSet(DASH_STORE_KEY, JSON.stringify(cfg.dashboard)); } catch (e) { }
                         loadDashStats(); renderDashboard();
                     }
-                    odToast((odDict()['msg-cfg-imported'] || 'Ops\u00e6tning importeret') + ' \u00b7 Motorer: ' + selectedSearchEngines.size + ' \u00b7 Dork-historik: ' + historyList.length + ' \u00b7 Sprog: ' + (cfg.sprog || '') + ' \u00b7 Sessioner: ' + Object.keys(odGetSessions()).length, 'ok');
+                    odToast((odDict()['msg-cfg-imported'] || 'Ops\u00e6tning importeret') + ' \u00b7 Motorer: ' + selectedSearchEngines.size + ' \u00b7 Dork-historik: ' + historyList.length + ' \u00b7 Sprog: ' + (cfg.language || '') + ' \u00b7 Sessioner: ' + Object.keys(odGetSessions()).length, 'ok');
                 } catch (e) { odToast((odDict()['msg-cfg-import-fail'] || 'Import fejlede') + ': ' + e.message, 'err'); }
                 input.value = '';
             };

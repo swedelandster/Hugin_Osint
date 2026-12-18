@@ -2,20 +2,20 @@
             var c = odCaseFind(odLsGet('od-case-active'));
             if (!c) { if (typeof odToast === 'function') odToast(odCaseI18N('case-none', 'No setup selected – create or activate a setup above.'), 'warn'); return; }
             var L = [];
-            L.push('# Hugin-rapport: ' + (c.navn || '-'));
+            L.push('# Hugin-rapport: ' + (c.name || '-'));
             L.push('');
-            L.push('- **' + odCaseI18N('case-target', 'Target') + ':** ' + (c.maal || '-'));
+            L.push('- **' + odCaseI18N('case-target', 'Target') + ':** ' + (c.target || '-'));
             L.push('- **Dato:** ' + new Date().toLocaleString());
             L.push('');
             L.push('## ' + odCaseI18N('case-notes', 'Notes'));
-            L.push(c.noter ? String(c.noter) : '-');
+            L.push(c.notes ? String(c.notes) : '-');
             L.push('');
             L.push('## ' + odCaseI18N('case-log', 'Event log') + ' (' + (c.log || []).length + ')');
-            (c.log || []).forEach(function(e){ L.push('- [' + new Date(e.ts || Date.now()).toLocaleString() + '] **' + (e.kilde || '') + '** ' + (e.tekst || '') + ((e.detalje) ? ' – ' + e.detalje : '')); });
+            (c.log || []).forEach(function(e){ L.push('- [' + new Date(e.ts || Date.now()).toLocaleString() + '] **' + (e.source || '') + '** ' + (e.text || '') + ((e.detail) ? ' – ' + e.detail : '')); });
             if (!(c.log || []).length) L.push('- ' + odCaseI18N('case-log-empty', 'No events logged yet.'));
             var dl = document.createElement('a');
             dl.href = URL.createObjectURL(new Blob([L.join('\n')], { type: 'text/markdown' }));
-            dl.download = 'hugin-rapport-' + String(c.navn || 'opsaetning').replace(/[^\wæøåÆØÅ-]+/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.md';
+            dl.download = 'hugin-rapport-' + String(c.name || 'opsaetning').replace(/[^\wæøåÆØÅ-]+/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.md';
             document.body.appendChild(dl); dl.click(); dl.remove();
             if (typeof odToast === 'function') odToast(odCaseI18N('case-report-done', 'Rapport downloadet (Markdown)'), 'ok');
         }
@@ -77,8 +77,8 @@
             if (!q) { out.innerHTML = '<p style="font-size:12.5px;color:var(--text-muted);">' + esc(T('gs-hint', 'Searches all setups, sessions, dork history and network history.')) + '</p>'; return; }
             var hits = [];
             try { odCases().forEach(function(c){
-                var hay = [c.navn, c.maal, c.noter, (c.log || []).map(function(e){ return (e.kilde || '') + ' ' + (e.tekst || '') + ' ' + (e.detalje || ''); }).join(' ')].join(' ').toLowerCase();
-                if (hay.indexOf(q) !== -1) hits.push(odGsRow(T('gs-cases', 'Setup'), (c.navn || '?') + ((c.maal) ? ' – ' + c.maal : ''), (c.maal || ''), function(){ odCaseAktiver(c.id || ''); }));
+                var hay = [c.name, c.target, c.notes, (c.log || []).map(function(e){ return (e.source || '') + ' ' + (e.text || '') + ' ' + (e.detail || ''); }).join(' ')].join(' ').toLowerCase();
+                if (hay.indexOf(q) !== -1) hits.push(odGsRow(T('gs-cases', 'Setup'), (c.name || '?') + ((c.target) ? ' – ' + c.target : ''), (c.target || ''), function(){ odCaseAktiver(c.id || ''); }));
             }); } catch(e){}
             try { (JSON.parse(odLsGet('dork_engine_history') || '[]') || []).forEach(function(h){
                 if (String(h).toLowerCase().indexOf(q) !== -1) hits.push(odGsRow(T('gs-hist', 'Dork-historik'), String(h), '', function(){ odGsUseDork(String(h)); }));

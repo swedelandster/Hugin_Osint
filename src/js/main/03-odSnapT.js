@@ -346,10 +346,10 @@
             if (!navn) { /* v9.145: empty field -> open the browser dialog so creation always works */
                 if (typeof odCaseCreateDialog === 'function') { return odCaseCreateDialog(); }
                 odToast(odCaseI18N('case-err-name', 'Enter a case name.'), 'warn'); return; }
-            var c = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), navn: navn, maal: maal, noter: '', oprettet: Date.now(), opdateret: Date.now(), log: [] };
+            var c = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: navn, target: maal, notes: '', oprettet: Date.now(), updated: Date.now(), log: [] };
             var l = odCases(); l.unshift(c); odCasesSave(l);
             odLsSet('od-case-active', c.id);
-            if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(c.id, c.navn);
+            if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(c.id, c.name);
             document.getElementById('od-case-name').value = ''; document.getElementById('od-case-target').value = '';
             odCaseRender();
             odToast('' + navn, 'ok');
@@ -377,31 +377,31 @@
             var cDelete = odCaseFind(id);
             btn.setAttribute('data-arm', '1');
             btn.setAttribute('data-gammel', btn.innerHTML);
-            btn.innerHTML = odCaseI18N('case-del-again', ' Klik igen') + ' ' + esc((cDelete && cDelete.navn) || id);
+            btn.innerHTML = odCaseI18N('case-del-again', ' Klik igen') + ' ' + esc((cDelete && cDelete.name) || id);
             setTimeout(function () { try { btn.removeAttribute('data-arm'); var g2 = btn.getAttribute('data-gammel'); if (g2) btn.innerHTML = g2; } catch (e) {} }, 4000);
         }
         window.odCaseDeleteArm = odCaseDeleteArm;
         async function odCaseDelete(id) {
             /* v9.147: the confirmation mentions the name - used only if someone calls odCaseDelete directly */
             var cDelete = odCaseFind(id);
-            var odDelMsg = odCaseI18N('case-confirm-del', 'Delete the setup {r} and its log?').replace('{r}', (cDelete && cDelete.navn) ? cDelete.navn : id);
+            var odDelMsg = odCaseI18N('case-confirm-del', 'Delete the setup {r} and its log?').replace('{r}', (cDelete && cDelete.name) ? cDelete.name : id);
             var odDelOk = window.odAsk ? await window.odAsk(odDelMsg, { danger: true, title: 'Delete case' }) : window.confirm(odDelMsg);
             if (!odDelOk) return;
             odCaseDeleteNow(id);
         }
         window.odCaseDelete = odCaseDelete;
-        function odCaseNotesSave(v) { var c = odCaseFind(odLsGet('od-case-active')); if (!c) return; c.noter = String(v || '').slice(0, 8000); c.opdateret = Date.now(); odCaseSaveOne(c); }
+        function odCaseNotesSave(v) { var c = odCaseFind(odLsGet('od-case-active')); if (!c) return; c.notes = String(v || '').slice(0, 8000); c.updated = Date.now(); odCaseSaveOne(c); }
         window.odCaseNotesSave = odCaseNotesSave;
         var odCaseLogFilter = '';
         window.odCaseLogFilterSet = function (v) { odCaseLogFilter = String(v || ''); odCaseRender(); };
-        function odCaseClearLog() { var c = odCaseFind(odLsGet('od-case-active')); if (!c) return; c.log = []; c.opdateret = Date.now(); odCaseSaveOne(c); odCaseRender(); }
+        function odCaseClearLog() { var c = odCaseFind(odLsGet('od-case-active')); if (!c) return; c.log = []; c.updated = Date.now(); odCaseSaveOne(c); odCaseRender(); }
         window.odCaseClearLog = odCaseClearLog;
         function odCaseExport() {
             var c = odCaseFind(odLsGet('od-case-active')); if (!c) return;
             var blob = new Blob([JSON.stringify(c, null, 2)], { type: 'application/json' });
             var a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'hugin-sag-' + String(c.navn).replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40) + '-' + new Date().toISOString().slice(0, 10) + '.json';
+            a.download = 'hugin-sag-' + String(c.name).replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40) + '-' + new Date().toISOString().slice(0, 10) + '.json';
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
         }
@@ -442,14 +442,14 @@
         function odCaseLog(kilde, tekst, detalje) {
             /* v9.302: every search is also saved as a finding in the active case */
             var k = String(kilde || '').slice(0, 40), t = String(tekst || '').slice(0, 300), d = String(detalje || '').slice(0, 900);
-            try { window.huginCaseLast = { kilde: k, tekst: t, detalje: d, ts: Date.now() }; } catch (eL) { }
+            try { window.huginCaseLast = { source: k, text: t, detail: d, ts: Date.now() }; } catch (eL) { }
             try { odLsSet('od-case-last', JSON.stringify(window.huginCaseLast)); } catch (eL2) { }
             try { if (k !== 'API→sag' && typeof window.huginCaseCapture === 'function') window.huginCaseCapture(k, t, d, ''); } catch (eC) { }
             var c = odCaseFind(odLsGet('od-case-active'));
             if (!c) return false;
-            c.log.unshift({ ts: Date.now(), kilde: k.slice(0, 24), tekst: t, detalje: d.slice(0, 600) });
+            c.log.unshift({ ts: Date.now(), source: k.slice(0, 24), text: t, detail: d.slice(0, 600) });
             if (c.log.length > 500) c.log.length = 500;
-            c.opdateret = Date.now();
+            c.updated = Date.now();
             odCaseSaveOne(c);
             odCaseRender();
             return true;
@@ -460,13 +460,13 @@
             navn = String(navn || '').trim();
             if (!navn) return;
             var l = odCases();
-            var c = l.find(function (x) { return x.navn === navn; });
+            var c = l.find(function (x) { return x.name === navn; });
             if (!c) {
-                c = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), navn: navn, maal: '', noter: '', oprettet: Date.now(), opdateret: Date.now(), log: [] };
+                c = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: navn, target: '', notes: '', oprettet: Date.now(), updated: Date.now(), log: [] };
                 l.unshift(c); odCasesSave(l);
             }
             odLsSet('od-case-active', c.id);
-            if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(c.id, c.navn);
+            if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(c.id, c.name);
             odCaseRender();
         }
         window.odCaseFromSession = odCaseFromSession;

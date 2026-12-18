@@ -8,20 +8,20 @@
             /* v9.138: dropdown + statuslabel i load/save-stil */
             if (selEl) {
                 selEl.innerHTML = l.map(function (c) {
-                    return '<option value="' + esc(c.id) + '"' + (c.id === akt ? ' selected' : '') + '>' + esc(c.navn) + (c.maal? ' (' + esc(c.maal) + ')': '') + ' [' + c.log.length + ']</option>';
+                    return '<option value="' + esc(c.id) + '"' + (c.id === akt ? ' selected' : '') + '>' + esc(c.name) + (c.target? ' (' + esc(c.target) + ')': '') + ' [' + c.log.length + ']</option>';
                 }).join('');
             }
             if (statEl) {
                 var a = odCaseFind(akt);
-                statEl.textContent = a ? ' ' + a.navn + (a.maal ? ' ·  ' + a.maal : '') + ' (' + a.log.length + ')' : odCaseI18N('case-none', 'No case selected.');
+                statEl.textContent = a ? ' ' + a.name + (a.target ? ' ·  ' + a.target : '') + ' (' + a.log.length + ')' : odCaseI18N('case-none', 'No case selected.');
             }
             if (!l.length) { listEl.innerHTML = ''; detEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">' + esc(odCaseI18N('case-none', 'No case selected.')) + '</p>'; return; }
             listEl.innerHTML = l.map(function (c) {
                 var erAktiv = c.id === akt;
                 return '<div style="border:1px solid var(--border,#334155);border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;' + (erAktiv ? 'background:var(--bg-card,#111a2e);' : '') + '">'
-                    + '<strong style="font-size:13px;">' + esc(c.navn) + '</strong>'
+                    + '<strong style="font-size:13px;">' + esc(c.name) + '</strong>'
                     + (erAktiv ? ' <span style="font-size:11px;color:var(--ok,#22c55e);">' + esc(odCaseI18N('case-active', ' Aktiv')) + '</span>' : '')
-                    + (c.maal ? ' <span style="font-size:12px;color:var(--text-muted);">' + esc(c.maal) + '</span>' : '')
+                    + (c.target ? ' <span style="font-size:12px;color:var(--text-muted);">' + esc(c.target) + '</span>' : '')
                     + ' <span style="font-size:12px;color:var(--text-muted);">' + c.log.length + '</span>'
                     + '<span style="flex:1;"></span>'
                     + (erAktiv ? '' : '<button type="button" class="dash-btn" style="font-size:11px;" data-odc-akt="' + c.id + '">' + esc(odCaseI18N('case-activate', 'Make active')) + '</button>')
@@ -32,18 +32,18 @@
             Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-slet]'), function (b) { b.onclick = function () { odCaseDeleteArm(b.getAttribute('data-odc-slet'), b); }; });
             var c = odCaseFind(akt);
             if (!c) { detEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">' + esc(odCaseI18N('case-none', 'No case selected.')) + '</p>'; return; }
-            var logShow = odCaseLogFilter ? c.log.filter(function (e) { return e.kilde === odCaseLogFilter; }) : c.log;
+            var logShow = odCaseLogFilter ? c.log.filter(function (e) { return e.source === odCaseLogFilter; }) : c.log;
             var logHtml = logShow.length ? logShow.map(function (e) {
                 var d = new Date(e.ts); var tid = d.toISOString().slice(0, 16).replace('T', ' ');
                 return '<div style="border-left:2px solid var(--accent,#0e7490);padding:4px 8px;margin-bottom:4px;font-size:12px;">'
-                    + '<span style="color:var(--text-muted);">' + esc(tid) + '</span> <strong>[' + esc(e.kilde) + ']</strong> ' + esc(e.tekst)
-                    + (e.detalje ? '<details style="margin-top:2px;"><summary style="display:flex;align-items:center;gap:8px;justify-content:flex-start; cursor:pointer;color:var(--text-muted);">…</summary><pre style="white-space:pre-wrap;word-break:break-all;margin:4px 0;">' + esc(e.detalje) + '</pre></details>' : '')
+                    + '<span style="color:var(--text-muted);">' + esc(tid) + '</span> <strong>[' + esc(e.source) + ']</strong> ' + esc(e.text)
+                    + (e.detail ? '<details style="margin-top:2px;"><summary style="display:flex;align-items:center;gap:8px;justify-content:flex-start; cursor:pointer;color:var(--text-muted);">…</summary><pre style="white-space:pre-wrap;word-break:break-all;margin:4px 0;">' + esc(e.detail) + '</pre></details>' : '')
                     + '</div>';
             }).join('') : '<p style="color:var(--text-muted);font-size:12px;">' + esc(odCaseI18N('case-log-empty', 'No events logged yet.')) + '</p>';
-            var logFilterHtml = (function(){ var ks = []; c.log.forEach(function (e) { var k = e.kilde || ''; if (k && ks.indexOf(k) < 0) ks.push(k); }); if (!ks.length) return ''; var opts = '<option value="">' + esc(odCaseI18N('case-log-all', 'All sources')) + '</option>' + ks.map(function (k) { return '<option value="' + esc(k) + '"' + (k === odCaseLogFilter ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join(''); return '<div style="margin:6px 0 4px;"><label style="font-size:12px;color:var(--text-muted);margin-right:6px;">' + esc(odCaseI18N('case-log-filter', 'Filter by source:')) + '</label><select onchange="odCaseLogFilterSet(this.value)" style="font-size:12px;padding:2px 6px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;">' + opts + '</select></div>'; })();
+            var logFilterHtml = (function(){ var ks = []; c.log.forEach(function (e) { var k = e.source || ''; if (k && ks.indexOf(k) < 0) ks.push(k); }); if (!ks.length) return ''; var opts = '<option value="">' + esc(odCaseI18N('case-log-all', 'All sources')) + '</option>' + ks.map(function (k) { return '<option value="' + esc(k) + '"' + (k === odCaseLogFilter ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join(''); return '<div style="margin:6px 0 4px;"><label style="font-size:12px;color:var(--text-muted);margin-right:6px;">' + esc(odCaseI18N('case-log-filter', 'Filter by source:')) + '</label><select onchange="odCaseLogFilterSet(this.value)" style="font-size:12px;padding:2px 6px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;">' + opts + '</select></div>'; })();
             detEl.innerHTML = '<div style="border-top:1px solid var(--border,#334155);padding-top:10px;">'
-                + '<div style="font-size:13px;font-weight:600;margin-bottom:6px;">' + esc(odCaseI18N('case-target', 'Target')) + ': ' + esc(c.maal || '-') + '</div>'
-                + '<textarea onchange="odCaseNotesSave(this.value)" placeholder="' + esc(odCaseI18N('case-notes', 'Notes')) + '" style="width:100%;min-height:54px;font-size:12px;padding:6px 8px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;box-sizing:border-box;">' + esc(c.noter || '') + '</textarea>'
+                + '<div style="font-size:13px;font-weight:600;margin-bottom:6px;">' + esc(odCaseI18N('case-target', 'Target')) + ': ' + esc(c.target || '-') + '</div>'
+                + '<textarea onchange="odCaseNotesSave(this.value)" placeholder="' + esc(odCaseI18N('case-notes', 'Notes')) + '" style="width:100%;min-height:54px;font-size:12px;padding:6px 8px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;box-sizing:border-box;">' + esc(c.notes || '') + '</textarea>'
                 + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">'
                 + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseExport()" data-key="case-export"> ' + esc(odCaseI18N('case-export', 'Export case (JSON)')) + '</button>'
                 + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseRapport()" data-key="case-report">' + esc(odCaseI18N('case-report', 'Rapport (Markdown)')) + '</button>'
@@ -156,7 +156,7 @@
             }
             try {
                 var sager = odCases();
-                lin.push(T('case-st-cases', 'Gemte sager: {r}', String(sager.length) + (sager.length ? ' (' + sager.map(function (c) { return c.navn; }).join(', ') + ')' : odCaseI18N('case-st-none', ' - none yet'))));
+                lin.push(T('case-st-cases', 'Gemte sager: {r}', String(sager.length) + (sager.length ? ' (' + sager.map(function (c) { return c.name; }).join(', ') + ')' : odCaseI18N('case-st-none', ' - none yet'))));
             } catch (e) { lin.push(T('case-st-cases', 'Gemte sager: {r}', T('case-st-err', 'error: {r}', e.message))); }
             ud.innerHTML = '<div style="border:1px solid var(--border,#334155);border-radius:8px;padding:10px;margin-top:10px;font-size:12px;line-height:1.8;white-space:pre-wrap;background:var(--bg,#0f1115);">' + lin.map(function (l) { return '\u2022 ' + l; }).join('\n') + '</div>';
             if (typeof odToast === 'function') odToast(odCaseI18N('case-selftest-done', 'Selvtest faerdig - resultatet staaer nu fast i Sag-kortet'), 'ok');

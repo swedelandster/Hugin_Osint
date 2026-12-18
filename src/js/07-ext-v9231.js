@@ -13,7 +13,7 @@
   function getLink(){return safeParse(lsGet(LINK_KEY))||{caseId:null,sessionId:null,sessionName:null,graphLinked:false,updatedAt:null}}
   function setLink(L){L.updatedAt=new Date().toISOString();lsSet(LINK_KEY,JSON.stringify(L));renderMeta()}
   function graphStats(){try{var d=safeParse(lsGet('hugin_entity_graph_v1'))||{};return{nodes:(d.nodes||[]).length,edges:(d.edges||[]).length}}catch(e){return{nodes:0,edges:0}}}
-  function sessionName(id){try{if(typeof odGetSessions==='function'){var map=odGetSessions();if(map&&map[id])return map[id].navn||id}}catch(e){}return id||'—'}
+  function sessionName(id){try{if(typeof odGetSessions==='function'){var map=odGetSessions();if(map&&map[id])return map[id].name||id}}catch(e){}return id||'—'}
   function renderMeta(){
     var el=document.getElementById('od-invest-meta');if(!el)return;
     var L=getLink(),g=graphStats(),parts=[];

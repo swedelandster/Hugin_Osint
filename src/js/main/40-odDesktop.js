@@ -2822,7 +2822,7 @@
     try { active = localStorage.getItem('od-case-active') || ''; } catch (e) {}
     var ac = cases.filter(function (c) { return c && c.id === active; })[0];
     if (casesEl) casesEl.textContent = String(cases.length);
-    if (caseEl) caseEl.textContent = ac ? (ac.navn || 'Active case') : (cases.length ? 'No active case' : 'No cases yet');
+    if (caseEl) caseEl.textContent = ac ? (ac.name || 'Active case') : (cases.length ? 'No active case' : 'No cases yet');
     var spaceWins = root ? Array.prototype.slice.call(root.querySelectorAll('.od-desk-win')).filter(function (w) { return !w.classList.contains('od-space-hidden'); }) : [];
     var wins = spaceWins.length;
     var min = spaceWins.filter(function (w) { return w.hidden; }).length;

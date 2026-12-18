@@ -379,7 +379,7 @@
                         return {
                             activeCase: (typeof huginCaseActiveId === 'function') ? huginCaseActiveId() : null,
                             modern: c.modern.slice(0, 40).map(function (x) { return { id: x.id, title: x.title || x.titleKey || '', status: x.status, priority: x.priority, findings: (x.findings || []).length }; }),
-                            legacy: c.legacy.slice(0, 40).map(function (x) { return { id: x.id, name: x.navn, target: x.maal, log: (x.log || []).length }; })
+                            legacy: c.legacy.slice(0, 40).map(function (x) { return { id: x.id, name: x.name, target: x.target, log: (x.log || []).length }; })
                         };
                     }
                     case 'create_case': {
@@ -451,7 +451,7 @@
                         var res = [];
                         var cs2 = readCases();
                         cs2.modern.forEach(function (x) { var hay = (x.title || '') + ' ' + (x.summary || '') + ' ' + (x.notes || []).map(function (n) { return n.text; }).join(' '); if (hay.toLowerCase().indexOf(q) >= 0) res.push({ type: 'case', id: x.id, title: x.title || x.id }); });
-                        cs2.legacy.forEach(function (x) { var hay = (x.navn || '') + ' ' + (x.maal || '') + ' ' + (x.log || []).map(function (l) { return l.tekst; }).join(' '); if (hay.toLowerCase().indexOf(q) >= 0) res.push({ type: 'case', id: x.id, title: x.navn || x.id }); });
+                        cs2.legacy.forEach(function (x) { var hay = (x.name || '') + ' ' + (x.target || '') + ' ' + (x.log || []).map(function (l) { return l.text; }).join(' '); if (hay.toLowerCase().indexOf(q) >= 0) res.push({ type: 'case', id: x.id, title: x.name || x.id }); });
                         try { JSON.parse(odLsGet('dork_engine_history') || '[]').forEach(function (d) { if (String(d).toLowerCase().indexOf(q) >= 0) res.push({ type: 'dork', title: d }); }); } catch (e) { }
                         try { JSON.parse(odLsGet('od-net-history') || '[]').forEach(function (d) { if (String(d).toLowerCase().indexOf(q) >= 0) res.push({ type: 'network', title: String(d) }); }); } catch (e) { }
                         return { results: res.slice(0, 40) };
