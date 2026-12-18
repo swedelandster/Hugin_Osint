@@ -1674,3 +1674,57 @@ body.light-theme #gt-dark-btn.selected,body.light-theme #gt-esri-btn.selected,bo
   .eng-head-right .eng-count,
   .eng-head-right .eng-caret { flex: 0 0 auto; }
 }
+
+/* v9.698: Paste & Triage inbox + demo case trigger */
+.hc-welcome-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.hc-welcome-actions .btn{margin:0}
+.od-triage{padding-top:6vh!important;align-items:flex-start!important}
+.od-triage-box{width:min(820px,94vw)!important;max-height:88vh!important;min-height:0}
+.od-triage-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 18px 8px;flex:0 0 auto}
+.od-triage-kicker{font-size:10px;letter-spacing:.12em;color:#22d3ee;font-weight:700}
+body.light-theme .od-triage-kicker{color:#0e7490!important}
+.od-triage-head h2{margin:2px 0 0;font-size:19px;line-height:1.2}
+.od-triage-close{min-width:32px;min-height:32px;border-radius:8px;border:1px solid rgba(148,163,184,.3);background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer}
+.od-triage-close:hover{background:rgba(148,163,184,.16)}
+.od-triage-body{padding:0 18px 12px;overflow:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px}
+.od-triage-lbl{font-size:12px;font-weight:600;color:var(--text-muted)}
+body.light-theme .od-triage-lbl{color:#51627f!important}
+#od-triage-input{width:100%;box-sizing:border-box;resize:vertical;min-height:92px;max-height:220px;padding:10px 12px;border-radius:9px;border:1px solid rgba(148,163,184,.28);background:rgba(2,6,23,.45);color:var(--text);font:12.5px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;outline:none}
+#od-triage-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(34,211,238,.25)}
+body.light-theme #od-triage-input{background:#f7fafc!important;color:#16263f!important;border-color:rgba(51,65,85,.25)!important}
+.od-triage-summary{font-size:12px;color:var(--text-muted);min-height:17px}
+body.light-theme .od-triage-summary{color:#51627f!important}
+.od-triage-list{display:flex;flex-direction:column;gap:8px;min-height:56px}
+.od-triage-empty{padding:14px;border:1px dashed rgba(148,163,184,.3);border-radius:9px;color:var(--text-muted);font-size:12.5px;text-align:center}
+body.light-theme .od-triage-empty{color:#51627f!important;border-color:rgba(51,65,85,.22)!important}
+.od-triage-group{border:1px solid rgba(148,163,184,.2);border-radius:9px;overflow:hidden;background:rgba(15,23,42,.35)}
+body.light-theme .od-triage-group{background:#f7fafc!important;border-color:rgba(51,65,85,.16)!important}
+.od-triage-ghead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;font-size:12px;font-weight:700;background:rgba(148,163,184,.08);border-bottom:1px solid rgba(148,163,184,.14)}
+body.light-theme .od-triage-ghead{background:#eef5fb!important;border-bottom-color:rgba(51,65,85,.14)!important}
+.od-triage-ghead label{display:flex;align-items:center;gap:7px;cursor:pointer;min-width:0}
+.od-triage-cnt{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:999px;background:rgba(34,211,238,.14);color:#22d3ee}
+body.light-theme .od-triage-cnt{background:rgba(8,145,178,.12)!important;color:#0e7490!important}
+.od-triage-items{list-style:none;margin:0;padding:4px 0}
+.od-triage-item{display:flex;align-items:center;gap:8px;padding:5px 10px;font-size:12.5px;min-width:0}
+.od-triage-item label{display:flex;align-items:center;gap:8px;min-width:0;flex:1;cursor:pointer}
+.od-triage-item code{font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;word-break:break-word;color:inherit}
+.od-triage-badge{flex:0 0 auto;font-size:10px;padding:1px 6px;border-radius:5px;border:1px solid rgba(148,163,184,.3);color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em}
+body.light-theme .od-triage-badge{color:#51627f!important;border-color:rgba(51,65,85,.22)!important}
+.od-triage-actions{display:flex;flex-wrap:wrap;gap:8px;padding:10px 18px 9px;border-top:1px solid rgba(148,163,184,.16);align-items:center;flex:0 0 auto}
+body.light-theme .od-triage-actions{border-top-color:rgba(51,65,85,.14)!important}
+.od-triage-spacer{flex:1 1 auto}
+.od-triage-status{font-size:12px;min-height:17px;padding:0 18px 5px;color:#22d3ee;flex:0 0 auto}
+body.light-theme .od-triage-status{color:#0e7490!important}
+.od-triage-foot{padding:0 18px 12px;font-size:11px;color:var(--text-muted);flex:0 0 auto}
+body.light-theme .od-triage-foot{color:#51627f!important}
+.od-triage input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;flex:0 0 auto}
+@media(max-width:640px){
+  .od-triage{padding-top:0!important}
+  .od-triage-box{width:100vw!important;max-height:100vh!important;height:100%!important;border-radius:0!important}
+  .od-triage-head{padding:12px 14px 6px}
+  .od-triage-body{padding:0 14px 10px}
+  .od-triage-actions{padding:10px 14px 8px}
+  .od-triage-actions .btn{flex:1 1 auto}
+  .od-triage-status{padding:0 14px 5px}
+  .od-triage-foot{padding:0 14px 10px}
+}

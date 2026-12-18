@@ -26,7 +26,7 @@
                 push(lb, 'Fane', li);
             });
             document.querySelectorAll('[onclick], button[type=submit], #od-user-clear, #od-user-preset-save, #od-user-preset-del, details > summary, .card > h3').forEach(function (el) {
-                if (el.closest('#od-palette') || el.closest('.main-tabs') || el.disabled) return;
+                if (el.closest('#od-palette') || el.closest('#od-triage') || el.closest('.main-tabs') || el.disabled) return;
                 if (el.getAttribute('aria-hidden') === 'true' || el.closest('[aria-hidden="true"]')) return; /* v9.244: dekor/bannere ud */
                 if (el.id === 'od-hist-btn') { /* v9.244: knappen viser dynamisk den valgte historikpost (datoer+soegemaskiner) - brug fast, oversat label */
                     push(odCaseI18N('opt-hist-default', 'Tidligere genererede dorks...'), odPalTabName(el.closest('.tab-content')), el); return;
@@ -36,6 +36,9 @@
                 }
                 if (el.id === 'od-memo-btn') { /* v9.323: ikon-knap med meningsfuldt, oversat palettenavn */
                     push(odCaseI18N('memo-pal', 'Huskeliste / noter'), odCaseI18N('om-pal-name', 'Om Hugin'), el); return;
+                }
+                if (el.getAttribute('onclick') === 'huginCaseDemoLoad()') { /* v9.698: demo case always reachable from palette */
+                    push('Try a demo case', 'Cases', el); return;
                 }
                 if (el.id === 'od-density-btn') { push('Toggle compact density', 'Interface', el); return; }
                 var label = '';
@@ -88,6 +91,7 @@
             var sec = it.el.closest ? it.el.closest('.tab-content') : null;
             if (it.el.id === 'om-open-btn') { try { it.el.click(); } catch (e) { } return; } /* v9.259: Om Hugin-knappen aabner modalen direkte - ikke puls */
             if (it.el.id === 'od-density-btn') { try { odDensityToggle(); } catch (e) { } return; } /* v9.600: run the density toggle directly */
+            if (it.el.getAttribute && it.el.getAttribute('onclick') === 'huginCaseDemoLoad()') { try { window.huginCaseDemoLoad(); } catch (e) { } return; } /* v9.698: load demo case directly */
             if (sec && sec.id === 'om-tab') { var omb = document.getElementById('om-open-btn'); if (omb) { try { omb.click(); } catch (e) { } } } /* v9.259: maal inde i Om Hugin-modalen - aabn modalen foerst, ellers er elementet skjult */
             else if (sec && !sec.classList.contains('active')) { var li = odPalTabNavli(sec.id); if (li) li.click(); }
             setTimeout(function () {

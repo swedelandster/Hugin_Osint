@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.697)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.698)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -370,3 +370,13 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.697)
 - AI Agent: two new starter prompts (investigation plan and email-header review)
 - My Pins: filter field for pinned modules
 - Dashboard and My Pins share one top-level tab with an Overview / My Pins switch; the old My Pins entry remains reachable through its shortcut and the command palette
+
+33. Paste & Triage and Demo Case (v9.698)
+- Paste & Triage inbox in the top bar (Ctrl+Shift+V outside text fields, or via the command palette) opens a local modal with a large paste box and live extraction of indicators
+- Detects and deduplicates domains, IPv4 and IPv6 addresses, email addresses, URLs, MD5/SHA-1/SHA-256 hashes, CVE IDs, and BTC/ETH addresses; domains inside URLs and emails are also listed
+- Every indicator has a checkbox and every group has a select-all checkbox with an indeterminate state; the summary shows total and selected counts
+- Add selected indicators to the active case: creates findings with SHA-256 text evidence, custody chain entry and triage tag, auto-creating a Triage inbox case when no case exists; duplicate values in the case are skipped
+- Add selected indicators to the Graph: maps domains/URLs to Domain, emails to Email, IPs to IP and other indicators to Other, skips names already in the graph, and updates the graph view
+- Copy selected values to the clipboard or clear the inbox; nothing is persisted or sent over the network
+- Cases empty state and command palette include Try a demo case, loading a fictional seeded investigation (case_demo_northwind) with notes, links, findings, SHA-256 text evidence, a verified custody chain, snapshot and timeline-visible entries
+- The demo case uses stable id case_demo_northwind: clicking again selects it instead of duplicating, and all existing user cases are preserved

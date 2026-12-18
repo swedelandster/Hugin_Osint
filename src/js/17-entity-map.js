@@ -347,6 +347,24 @@
   };
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){erIPClose();if(window.huginERDeleteMultiClose)huginERDeleteMultiClose();}});
 
+  /* v9.698: bulk add indicators from Paste & Triage, deduplicated by name. */
+  window.huginERAddNodes=function(items){
+    if(!Array.isArray(items))return {added:0,skipped:0,total:state.nodes.length};
+    var mapType=function(t){return t==='domain'||t==='url'?'domain':(t==='ip'||t==='email'||t==='person'||t==='org')?t:'other';};
+    var have={};state.nodes.forEach(function(n){have[String(n.name||'').toLowerCase()]=1;});
+    var added=0,skipped=0,now=new Date().toISOString();
+    items.forEach(function(it){
+      var raw=it&&(it.value!=null?it.value:it.name),name=String(raw==null?'':raw).trim();
+      if(!name)return;
+      var k=name.toLowerCase();
+      if(have[k]){skipped++;return;}
+      have[k]=1;
+      state.nodes.push({id:'er_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),name:name.slice(0,300),type:mapType(it&&it.type),notes:'Added from Paste & Triage',createdAt:now});
+      added++;
+    });
+    if(added){state.selected=state.nodes[state.nodes.length-1].id;save();render();updateSelects();}
+    return {added:added,skipped:skipped,total:state.nodes.length};
+  };
   window.huginERAddNode=function(e){e.preventDefault();const name=$('er-node-name').value.trim();if(!name)return;if(state.nodes.some(n=>n.name.toLowerCase()===name.toLowerCase())){window.odToast?odToast(tr('duplicate'),'warn'):alert(tr('duplicate'));return;}const n={id:'er_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),name,type:$('er-node-type').value,notes:$('er-node-notes').value.trim(),createdAt:new Date().toISOString()};state.nodes.push(n);state.selected=n.id;save();var keepType=n.type;$('er-node-form').reset();if($('er-node-type'))$('er-node-type').value=keepType;render();if(erEngine==='cy'){setTimeout(function(){erPulseNode(n.id)},480)}window.odToast&&odToast(tr('created'),'success');};
   window.huginERAddEdge=function(e){e.preventDefault();const from=$('er-from').value,to=$('er-to').value,label=$('er-relation').value.trim();if(!from||!to||!label)return;if(from===to){window.odToast&&odToast(tr('chooseDifferent'),'warn');return;}if(state.edges.some(x=>x.from===from&&x.to===to&&x.label.toLowerCase()===label.toLowerCase())){window.odToast&&odToast(tr('duplicate'),'warn');return;}state.edges.push({id:'rel_'+Date.now().toString(36),from,to,label,createdAt:new Date().toISOString()});state.selected=from;save();$('er-relation').value='';render();window.odToast&&odToast(tr('connected'),'success');};
   window.huginERDeleteSelected=async function(){if(!state.selected)return;var odDelMsg=tr('confirmDelete')||'Slet denne enhed?';if(!(window.odAsk?await window.odAsk(odDelMsg,{danger:true,title:'Delete entity'}):confirm(odDelMsg)))return;const id=state.selected;state.nodes=state.nodes.filter(n=>n.id!==id);state.edges=state.edges.filter(e=>e.from!==id&&e.to!==id);state.selected=null;save();render();if(window.odToast)odToast(odCaseI18N('er-node-deleted', 'Enhed slettet'),'success');};
