@@ -63,7 +63,7 @@
       const leg = document.getElementById('om-legend');
       if (leg){
         leg.innerHTML = '';
-        const L = (document.getElementById('languageSelect') || {}).value || 'da';
+        const L = (document.getElementById('languageSelect') || {}).value || 'en';
         const dict = (typeof translations !== 'undefined') ? (translations[L] || translations['en']) : {};
         segs.forEach(function(sg){
           const row = document.createElement('div'); row.className = 'om-leg-row';

@@ -2,9 +2,9 @@
 /* ===== OD TIPS (v8.86): forslag-linje under Dork-feltet ===== */
 (function(){
   const OD_TIPS_I18N = {
-    "label":{"en":"Tips:","de":"Tipps:","es":"Consejos:","zh":"提示：","ru":"Советы:"},
-    "hide":{"en":"Hide tips – click to show again","de":"Tipps ausblenden – klicken zum Einblenden","es":"Ocultar consejos: pulsa para mostrarlos de nuevo","zh":"隐藏提示——点击 重新显示","ru":"Скрыть советы — нажмите, чтобы показать снова"},
-    "show":{"en":"Show tips","de":"Tipps zeigen","es":"Mostrar consejos","zh":"显示提示","ru":"Показать советы"}
+    "label":{"en":"Tips:"},
+    "hide":{"en":"Hide tips – click to show again"},
+    "show":{"en":"Show tips"}
   };
   window.OD_TIPS_I18N = OD_TIPS_I18N;
   const FAMILY = {

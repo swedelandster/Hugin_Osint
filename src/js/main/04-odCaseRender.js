@@ -224,7 +224,7 @@
             switchMode(mode);
             var btn = document.getElementById('od-mode-btn');
             if (!btn) return;
-            var lang = (document.getElementById('languageSelect') && document.getElementById('languageSelect').value) || 'da';
+            var lang = (document.getElementById('languageSelect') && document.getElementById('languageSelect').value) || 'en';
             var tr = (typeof translations !== 'undefined' && translations[lang]) || {};
             var key = (mode === 'batch') ? 'mode-single' : 'mode-batch';
             btn.setAttribute('data-key', key);

@@ -72,7 +72,7 @@
 
         function getDashDict() {
             const sel = document.getElementById('languageSelect');
-            const lang = sel ? sel.value : 'da';
+            const lang = sel ? sel.value : 'en';
             return translations[lang] || translations['en'];
         }
 
@@ -280,7 +280,7 @@
                 version: (document.querySelector('meta[name="version"]') || { content: '' }).content,
                 exporteret: new Date().toISOString(),
                 tema: odLsGet('dork_engine_theme') || 'dark',
-                sprog: odLsGet('dork_engine_lang') || 'da',
+                sprog: odLsGet('dork_engine_lang') || 'en',
                 motorer: Array.from(selectedSearchEngines),
                 dorkHistorik: historyList.slice(),
                 dashboard: dash
@@ -413,7 +413,7 @@
             }).join('');
             const dorkLis = dorkHist.map(function(d){ return '<li><code>' + esc(d) + '</code></li>'; }).join('');
             const ver = (document.querySelector('meta[name="version"]') || {}).content || 'Hugin';
-            const html = '<!DOCTYPE html><html lang="da"><head><meta charset="UTF-8"><title>Hugin-rapport ' + now.toISOString().slice(0, 10) + '</title>'
+            const html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Hugin-rapport ' + now.toISOString().slice(0, 10) + '</title>'
                 + '<style>body{font-family:Segoe UI,sans-serif;background:#0b1026;color:#eef2ff;padding:32px;max-width:900px;margin:0 auto}'
                 + 'h1{color:#22d3ee}'
                 + 'h2{border-bottom:1px solid rgba(148,163,215,.3);padding-bottom:6px;margin-top:28px;color:#a78bfa}'

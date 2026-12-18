@@ -3,7 +3,7 @@
 var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be saved as-is or encrypted with a password (AES-256).', decTitle:'Decrypt file', decSub:'This file is encrypted. Enter the password to open it.', no:'No, save as-is', yes:'Yes, encrypt', go:'Encrypt and save', decGo:'Decrypt', cancel:'Cancel', pass:'Password', pass2:'Repeat password', mismatch:'Passwords do not match.', short:'Password must be at least 4 characters.', wrong:'Wrong password – try again.', fail:'Encryption failed', file:'File' } };
 (function () {
   var modal = null, resolveFn = null, mode = 'export', stage = 'ask';
-  function langT() { var l = (document.getElementById('languageSelect') || {}).value || 'da'; return OD_ENC_T[l] || OD_ENC_T.en; }
+  function langT() { var l = (document.getElementById('languageSelect') || {}).value || 'en'; return OD_ENC_T[l] || OD_ENC_T.en; }
   function build() {
     if (modal) return;
     modal = document.createElement('div');
@@ -119,7 +119,7 @@ var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be 
       nativeDownload(nb, name + '.krypteret.json');
       try { document.dispatchEvent(new CustomEvent('od-enc-exported', { detail: { name: name, size: nb.size } })); } catch (e) {}
     } catch (e) {
-      var _l = (document.getElementById('languageSelect') || {}).value || 'da';
+      var _l = (document.getElementById('languageSelect') || {}).value || 'en';
       var _t = OD_ENC_T[_l] || OD_ENC_T.en;
       if (window.odToast) odToast(_t.fail + ': ' + (e.message || e), 'err');
     }

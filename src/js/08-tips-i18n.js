@@ -622,7 +622,6 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
                 copernicus: 'eng-copernicus', firms: 'eng-firms', overpass: 'eng-overpass'
             };
 
-            const LANG_INDEX = { da: 0, en: 1, de: 2, es: 3, zh: 4, ru: 5 };
             /* v9.468: tastaturgenveje vises sammen med fanebeskrivelsen i den fælles tooltip-stil */
             /* v9.611: keep in sync with OD_TABS in 02-odPalStopPulse.js */
             const TAB_SHORTCUTS = {

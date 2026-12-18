@@ -692,7 +692,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
 (function () {
   'use strict';
   var T = { en:{title:'Chronolocation',lat:'Latitude',lon:'Longitude',date:'Date (UTC)',time:'Time (UTC)',height:'Object height (m)',sun:'Sun & shadow',tide:'Tide',dist:'Distance & bearing',lat2:'Point B – latitude',lon2:'Point B – longitude',calc:'Calculate',sunOut:'Solar elevation: {e}° · azimuth: {a}° · shadow length: {s}',noShadow:'The sun is below the horizon.',tideOut:'Tide (next 24 h):',distOut:'Distance: {km} km · bearing: {b}°',err:'Could not fetch data.',loading:'Loading…',tz:'Time zone: {tz}'} };
-  function lang(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&T[s])return s;}catch(e){}var e=document.getElementById('languageSelect');return (e&&T[e.value])?e.value:'da';}
+  function lang(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&T[s])return s;}catch(e){}var e=document.getElementById('languageSelect');return (e&&T[e.value])?e.value:'en';}
   function t(k){var d=T[lang()]||T.en;return d[k]==null?(T.en[k]||k):d[k];}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function solar(lat,lon,date,time,height){
@@ -739,7 +739,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
   'use strict';
   var CK='hugin_case_management_v1', GK='hugin_entity_graph_v1', AK='od-case-active';
   var T={ en:{title:'Tasks, report & import',tasks:'Tasks',taskTitle:'Task',assignee:'Assignee',due:'Due',add:'Add',todo:'To do',doing:'In progress',done:'Done',noTasks:'No tasks yet.',report:'Report',template:'Template',standard:'Standard',brief:'Brief',technical:'Technical',redact:'Redact personal data',export:'Export HTML',import:'Bulk import',target:'Import to',findings:'Findings',graph:'Graph',choose:'Choose file (CSV/JSON)',run:'Import',endpoint:'Endpoint sync (JSON)',url:'URL',key:'API key',send:'Send case',imported:'Imported: {n}',none:'Nothing to import.',sent:'Case sent.',failed:'Import/sync failed.',exhibit:'Exhibit'} };
-  function lang(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&T[s])return s;}catch(e){}var e=document.getElementById('languageSelect');return (e&&T[e.value])?e.value:'da';}
+  function lang(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&T[s])return s;}catch(e){}var e=document.getElementById('languageSelect');return (e&&T[e.value])?e.value:'en';}
   function t(k){var d=T[lang()]||T.en;return d[k]==null?(T.en[k]||k):d[k];}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function cases(){try{var d=JSON.parse(localStorage.getItem(CK)||'{}');return Array.isArray(d.cases)?d.cases:[];}catch(e){return[];}}
@@ -785,7 +785,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
   'use strict';
   var KEY='od_watchlist_v1';
    var T={ en:{title:'Watchlist',query:'Dork / search',engine:'Engine',interval:'Interval',add:'Add',manual:'Manual',min15:'15 min',h1:'1 hour',h24:'24 hours',check:'Check now',del:'Delete',none:'No watches yet.',first:'First check',same:'No change',changed:'Changed!',error:'Error',running:'Checking…',diff:'View diff',diffTitle:'Content diff',noDiff:'No stored content to compare yet.',imgChanged:'Image changed',hint:'Checks the page through the CORS proxy in API & Proxy. Changes are compared by hash; View diff shows what changed. Runs only while the app is open.'} };
-  function lang(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&T[s])return s;}catch(e){}var e=document.getElementById('languageSelect');return (e&&T[e.value])?e.value:'da';}
+  function lang(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&T[s])return s;}catch(e){}var e=document.getElementById('languageSelect');return (e&&T[e.value])?e.value:'en';}
   function t(k){var d=T[lang()]||T.en;return d[k]==null?(T.en[k]||k):d[k];}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}

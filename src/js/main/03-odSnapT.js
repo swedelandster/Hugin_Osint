@@ -1,5 +1,5 @@
         function odSnapT(k) {
-            var L = odLsGet('dork_engine_lang') || 'da';
+            var L = odLsGet('dork_engine_lang') || 'en';
             var d = OD_SNAP_T[k] || {};
             return d[L] || d.en || d.en || k;
         }
@@ -321,7 +321,7 @@
 
         /* ===== v9.136: SAG & MÅL - alt arbejde om ét mål samles automatisk på tværs af faner ===== */
         function odCaseI18N(noegle, fald) {
-            var lang = document.getElementById('languageSelect') ? document.getElementById('languageSelect').value : 'da';
+            var lang = document.getElementById('languageSelect') ? document.getElementById('languageSelect').value : 'en';
             var d = (typeof translations === 'object' && translations) ? (translations[lang] || translations['en'] || {}) : {};
             return d[noegle] || fald || noegle;
         }
@@ -330,7 +330,7 @@
             var ok = false;
             try { ok = odLsSet('od-cases', JSON.stringify(liste.slice(0, 50))); } catch (e) { ok = false; }
             if (!ok && typeof odToast === 'function') {
-                var L = (document.getElementById('languageSelect') || {}).value || 'da';
+                var L = (document.getElementById('languageSelect') || {}).value || 'en';
                 var msg = (typeof translations !== 'undefined' && translations[L] && translations[L]['storage-full'])
                     || 'Kunne ikke gemme – browserens lager er fuldt. Eksportér dine sager som JSON.';
                 odToast(msg, 'err');

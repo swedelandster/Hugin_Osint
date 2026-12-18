@@ -327,7 +327,7 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
                 window.kørOpdateringstjek = kørOpdateringstjek;
 
         function gtStatus(msg){ const s = document.getElementById('gt-status'); if (s) s.textContent = msg; }
-        function gtD(k, fb){ try { const lg = document.getElementById('languageSelect'); const dict = (typeof translations !== 'undefined' && translations[(lg && lg.value) || 'da']) || (typeof translations !== 'undefined' && translations['en']) || {}; return dict[k] || fb; } catch (e) { return fb; } }
+        function gtD(k, fb){ try { const lg = document.getElementById('languageSelect'); const dict = (typeof translations !== 'undefined' && translations[(lg && lg.value) || 'en']) || (typeof translations !== 'undefined' && translations['en']) || {}; return dict[k] || fb; } catch (e) { return fb; } }
 
         function gtEnsureOfflineMap(el) {
             if (gtOfflineMap && gtOfflineMap.isConnected && el.contains(gtOfflineMap)) return gtOfflineMap;

@@ -148,7 +148,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
         }
         function odUserSave(d) { try { odLsSet(OD_USER_KEY, JSON.stringify(d)); } catch (e) {} }
         function odUserDict(key) {
-            var lang = (document.getElementById('languageSelect') && document.getElementById('languageSelect').value) || 'da';
+            var lang = (document.getElementById('languageSelect') && document.getElementById('languageSelect').value) || 'en';
             try { if (typeof translations !== 'undefined' && translations[lang] && translations[lang][key]) return translations[lang][key]; } catch (e) {}
             return '';
         }

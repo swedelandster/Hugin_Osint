@@ -146,7 +146,7 @@
         var odAnonLast = null; /* {ip,city,country,isp,asn,proxy,hosting,ts} */
         function odAnonDict() {
             const el = document.getElementById('languageSelect');
-            const lang = el ? el.value : 'da';
+            const lang = el ? el.value : 'en';
             return (typeof translations !== 'undefined' && (translations[lang] || translations.en)) || {};
         }
         function odToggleAnon() {

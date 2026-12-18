@@ -364,9 +364,7 @@
         };
         window.OD_LABEL_FIX = OD_LABEL_FIX;
           Object.keys(OD_LABEL_FIX).forEach(function(k){
-            ['da','en','de','es','zh','ru'].forEach(function(l){
-              if (translations[l] && OD_LABEL_FIX[k][l]) translations[l][k] = OD_LABEL_FIX[k][l];
-            });
+            if (translations.en) translations.en[k] = OD_LABEL_FIX[k];
           });
 
         })();

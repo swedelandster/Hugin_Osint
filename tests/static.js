@@ -286,7 +286,7 @@ function stripBlocks(html) {
   const iocKeys = ['ioc-title', 'ioc-desc', 'ioc-run', 'ioc-t-ip', 'ioc-t-domain', 'ioc-t-email', 'ioc-t-hash', 'ioc-t-phone', 'bc-opt-socialscan', 'bc-opt-deadtrap'];
   const badKeys = iocKeys.filter((k) => {
     const m = app.match(new RegExp("'" + k + "': \\{[^}]*\\}"));
-    return !m || !['en:', 'de:', 'es:', 'zh:', 'ru:'].every((l) => m[0].indexOf(l) >= 0);
+    return !m || m[0].indexOf('en:') < 0;
   });
   if (badKeys.length) fail('IOC translations incomplete: ' + badKeys.join(', '));
   else pass('IOC translations present in English');

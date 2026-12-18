@@ -9,7 +9,7 @@
 
   function lang() {
     var s = document.getElementById('languageSelect');
-    return (s && s.value) || 'da';
+    return (s && s.value) || 'en';
   }
   var T = { en: { title: 'Dataset search', hint: 'Import CSV/JSON/text locally and search with dork operators (AND/OR/NOT, filetype:, site:, after:/before:). Everything stays in the browser.', pick: 'Import files', search: 'Search datasets', empty: 'No datasets imported yet.', files: 'files', hits: 'hits', noHits: 'No hits.', err: 'Could not read the file.', tooBig: 'File too large (max ~2 MB of text).', cleared: 'Datasets cleared.' } };
   function t(k) { var d = T[lang()] || T.en; return d[k] || k; }

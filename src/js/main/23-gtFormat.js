@@ -187,7 +187,7 @@
             if (gtOfflineMap) gtOfflineMap.querySelectorAll('.gt-offline-pin').forEach(n => n.remove());
             ['gt-details', 'gt-batch-out', 'gt-radius-out', 'gt-route-out'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ''; });
             const ck = document.getElementById('gt-click-out');
-            if (ck) { try { const lg = document.getElementById('languageSelect'); const dict = (typeof translations !== 'undefined' && translations[(lg && lg.value) || 'da']) || (typeof translations !== 'undefined' && translations['en']) || {}; ck.textContent = dict['gt-click-hint'] || 'Klik på kortet for at hente koordinater og nærmeste adresse…'; } catch (e) { ck.textContent = ''; } }
+            if (ck) { try { const lg = document.getElementById('languageSelect'); const dict = (typeof translations !== 'undefined' && translations[(lg && lg.value) || 'en']) || (typeof translations !== 'undefined' && translations['en']) || {}; ck.textContent = dict['gt-click-hint'] || 'Klik på kortet for at hente koordinater og nærmeste adresse…'; } catch (e) { ck.textContent = ''; } }
             gtStatus(gtD('gt-cleared', 'Kort og resultater ryddet.'));
         }
 
@@ -228,7 +228,7 @@
                 gtD('gt-net-first', 'Første host: ') + first,
                 gtD('gt-net-last', 'Sidste host:  ') + last,
                 gtD('gt-net-broadcast', 'Broadcast:  ') + intToIp(broadcast),
-                gtD('gt-net-hosts', 'Brugbare hosts: ') + hosts.toLocaleString('da-DK'),
+                gtD('gt-net-hosts', 'Brugbare hosts: ') + hosts.toLocaleString('en-US'),
                 gtD('gt-net-wildcard', 'Wildcard-maske: ') + intToIp((~mask) >>> 0)
             ].join('\n');
         }

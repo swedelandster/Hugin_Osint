@@ -224,7 +224,7 @@
         async function odUpscaleRun() {
             var inp = document.getElementById('up-input');
             var out = document.getElementById('up-out');
-            var lang = (document.getElementById('languageSelect') || {}).value || 'da';
+            var lang = (document.getElementById('languageSelect') || {}).value || 'en';
             var dict = (window.translations && translations[lang]) || translations.en || translations.en || {};
             var file = inp && inp.files && inp.files[0];
             if (!file) { odUpscaleStatus(dict['up-no-file'] || 'Vælg et billede først.', true); return; }

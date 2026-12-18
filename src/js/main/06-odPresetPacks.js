@@ -68,7 +68,7 @@
             reader.readAsText(f);
         }
         function odPresetPackT(k){
-            var lang=(document.getElementById('languageSelect')||{}).value||'da';
+            var lang=(document.getElementById('languageSelect')||{}).value||'en';
             var D=window.OD_PRESET_PACK_I18N||{};
             return (D[k]&&(D[k][lang]||D[k].en))||k;
         }
@@ -90,12 +90,12 @@
         window.odPresetPackImportFile=odPresetPackImportFile;
         window.odPresetCollect=odPresetCollect;
         window.OD_PRESET_PACK_I18N = {
-            packEmpty:{en:'No presets to export',de:'Keine Presets zum Exportieren',es:'No hay presets para exportar',zh:'没有可导出的预设',ru:'Нет пресетов для экспорта'},
-            packExported:{en:'{n} presets exported',de:'{n} Presets exportiert',es:'{n} presets exportados',zh:'已导出 {n} 个预设',ru:'Экспортировано пресетов: {n}'},
-            packImported:{en:'{n} presets imported',de:'{n} Presets importiert',es:'{n} presets importados',zh:'已导入 {n} 个预设',ru:'Импортировано пресетов: {n}'},
-            packBadFile:{en:'Not a valid preset pack',de:'Kein gültiges Preset-Paket',es:'No es un paquete de presets válido',zh:'不是有效的预设包',ru:'Недействительный пакет пресетов'},
-            packExport:{en:'Export presets',de:'Presets exportieren',es:'Exportar presets',zh:'导出预设',ru:'Экспорт пресетов'},
-            packImport:{en:'Import pack',de:'Paket importieren',es:'Importar paquete',zh:'导入包',ru:'Импорт пакета'}
+            packEmpty:{en:'No presets to export'},
+            packExported:{en:'{n} presets exported'},
+            packImported:{en:'{n} presets imported'},
+            packBadFile:{en:'Not a valid preset pack'},
+            packExport:{en:'Export presets'},
+            packImport:{en:'Import pack'}
         };
         function odPresetPackUI(){
             var sel=document.getElementById('dork-preset-category'); if(!sel) return;
@@ -104,7 +104,7 @@
             var row=document.createElement('div');
             row.className='od-preset-pack-row';
             row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;';
-            var lang=(document.getElementById('languageSelect')||{}).value||'da';
+            var lang=(document.getElementById('languageSelect')||{}).value||'en';
             var t=function(k){var D=window.OD_PRESET_PACK_I18N;return (D[k]&&(D[k][lang]||D[k].en))||k;};
             row.innerHTML='<button type="button" class="btn btn-secondary btn-sm" onclick="odPresetPackExport()">'+t('packExport')+'</button>'
                 +'<button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById(\'od-preset-pack-file\').click()">'+t('packImport')+'</button>'
@@ -128,7 +128,7 @@
 
         /* Logo-klik = fuld nulstilling: formular, historik, motorvalg, kategori-filter, kort og API-boks */
         async function resetAllParameters() {
-            const currentLang = document.getElementById('languageSelect') ? document.getElementById('languageSelect').value : 'da';
+            const currentLang = document.getElementById('languageSelect') ? document.getElementById('languageSelect').value : 'en';
             const dict = translations[currentLang] || translations['en'];
             const odResetMsg = dict['logo-reset-confirm'] || 'Nulstil alt? Alle felter, motorvalg og filtre ryddes.';
             const odResetOk = window.odAsk ? await window.odAsk(odResetMsg, { danger: true, title: 'Reset everything' }) : confirm(odResetMsg);

@@ -323,7 +323,7 @@
             var opt=sel.options[sel.selectedIndex];
             if(!opt||!opt.value){ box.innerHTML=''; odPresetResetStateSync(); return; }
             var _stored=(typeof odLsGet==='function')?odLsGet('dork_engine_lang'):'';
-            var lang=forcedLang||_stored||(document.getElementById('languageSelect')||{}).value||'da';
+            var lang=forcedLang||_stored||(document.getElementById('languageSelect')||{}).value||'en';
             var t=OD_PM_I18N[lang]||OD_PM_I18N.en;
             var m=odPresetMetaFromOption(opt);
             var html='<span class="od-pm-lbl">'+odPmEsc(t.risk)+':</span><span class="od-pm-chip '+m.risk+'">'+odPmEsc(t[m.risk])+'</span>'+

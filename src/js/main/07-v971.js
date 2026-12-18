@@ -99,7 +99,7 @@
         async function odBakPerm() { return false; }
         function odSessDict() {
             const sel = document.getElementById('languageSelect');
-            return translations[(sel && sel.value) || 'da'] || translations['en'];
+            return translations[(sel && sel.value) || 'en'] || translations['en'];
         }
         function odB64(u8) { let t = ''; for (let i = 0; i < u8.length; i++) t += String.fromCharCode(u8[i]); return btoa(t); }
         function odB64d(str) { const t = atob(str); const u8 = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u8[i] = t.charCodeAt(i); return u8; }
