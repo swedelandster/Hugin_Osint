@@ -424,7 +424,7 @@ function stripBlocks(html) {
 
 /* 15. Input placeholders must be English - no Danish leftovers. */
 (function englishPlaceholders() {
-  const danish = /[æøåÆØÅ]|\b(fx|f\.eks\.|eller|og|til|fra|skriv|søg|indtast|valgfri|valgfrit|gem|navn|nøgle|kilder|vælg|eksempel|billede|filtrér|enheder)\b/i;
+  const danish = /[\u00e6\u00f8\u00e5\u00c6\u00d8\u00c5]|\b(fx|f\.eks\.|eller|og|til|fra|skriv|søg|indtast|valgfri|valgfrit|gem|navn|nøgle|kilder|vælg|eksempel|billede|filtrér|enheder)\b/i;
   const bad = [];
   for (const m of app.matchAll(/placeholder="([^"]*)"/g)) {
     if (danish.test(m[1]) && !bad.includes(m[1])) bad.push(m[1]);

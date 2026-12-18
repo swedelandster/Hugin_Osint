@@ -38,7 +38,7 @@
         }
         window.toggleEngineWall = toggleEngineWall;
 
-        /* ===== v9.291: kompakt motorvaeg - alle motorer samles i 12 lukbare kategorier ===== */
+        /* ===== v9.291: compact engine wall - all engines gathered in 12 collapsible categories ===== */
         (function () {
             var CATS = [
                 ['gen','#22d3ee'], ['cyber','#a78bfa'], ['code','#4ade80'], ['osint','#f87171'],

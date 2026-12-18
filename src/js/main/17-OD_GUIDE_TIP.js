@@ -365,12 +365,12 @@
             window.open(fn(q), '_blank', 'noopener');
             odCaseLog('Sociale data', 'link: ' + k, q);
         }
-        /* v9.382: midlertidig e-mail – åbner 10minutemail.com uden at bruge søgefeltet */
+        /* v9.382: temporary email – opens 10minutemail.com without using the search field */
         function odOpenTempMail() {
             window.open('https://10minutemail.com/', '_blank', 'noopener,noreferrer');
             odCaseLog('Quick tools', '10minutemail.com', '');
         }
-        /* v9.344: Bellingcat no-API værktøjer – placeret efter fagområde, ikke i én stor liste */
+        /* v9.344: Bellingcat no-API tools – placed by subject area, not in one big list */
         var OD_BC_TOOLS = {
           idn:         { g:'net', need:true,  ph:'bc-ph-domain', u:function(){ return 'https://holdintegrity.com/checker'; } },
           icann:       { g:'net', need:true,  ph:'bc-ph-domain', u:function(q){ return 'https://lookup.icann.org/lookup?q=' + encodeURIComponent(q); } },

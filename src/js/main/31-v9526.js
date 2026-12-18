@@ -1,5 +1,5 @@
-        /* v9.526: IOC Pivot – klassificér en selector og pivotér til de relevante værktøjer.
-           Ren offline-klassificering; åbner kun eksterne værktøjer i nye faner på brugerens klik. */
+        /* v9.526: IOC Pivot – classify a selector and pivot to the relevant tools.
+           Pure offline classification; opens external tools in new tabs only on the user's click. */
         var OD_IOC_ENGINES = {
             ip:       ['shodan', 'censys', 'abuseipdb', 'otx', 'maltiverse', 'virustotal', 'greynoise', 'ipinfo', 'netlas', 'criminalip', 'onyphe', 'bgphe'],
             domain:   ['crtsh', 'securitytrails', 'virustotal', 'otx', 'urlscan', 'builtwith', 'wappalyzer', 'netcraft', 'dnsviz', 'intelx', 'hunter', 'netlas', 'dnsdumpster', 'viewdns'],

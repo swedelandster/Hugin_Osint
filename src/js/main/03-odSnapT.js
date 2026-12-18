@@ -174,7 +174,7 @@
             try { prev = document.documentElement.getAttribute('data-ui-mode') || (document.body && document.body.getAttribute('data-ui-mode')) || ''; } catch (e) {}
             try { document.documentElement.setAttribute('data-ui-mode', m); } catch (e) {}
             try { if (document.body) document.body.setAttribute('data-ui-mode', m); } catch (e) {}
-            // Når der skiftes til basis, luk alle åbne blokke
+            // When switching to basic, close all open blocks
             if (m === 'basic' && prev !== 'basic' && !(opts && opts.noStore)) {
                 try { document.querySelectorAll('details[open]').forEach(function(d){ d.open = false; d.removeAttribute('open'); }); } catch (e) {}
                 try { if (typeof odCardStateSync === 'function') odCardStateSync(document.querySelector('.tab-content.active')); } catch (e) {}
@@ -294,7 +294,7 @@
             });
         })();
 
-        /* ===== v9.65: hover over en header-fane skifter til den (140 ms forsinkelse, klik virker stadig) ===== */
+        /* ===== v9.65: hovering a header tab switches to it (140 ms delay, click still works) ===== */
         (function () {
             var ul = document.getElementById('tab-list');
             if (!ul) return;
@@ -302,15 +302,15 @@
             Array.prototype.forEach.call(ul.children, function (li) {
                 li.addEventListener('mouseenter', function () {
                     clearTimeout(tmr);
-                    /* v9.251: museenter genudloeses naar paletten lukker under markoeren og kaprer ellers fane-skiftet */
+                    /* v9.251: mouseenter is re-triggered when the palette closes under the cursor and would otherwise capture the tab switch */
                     var pal = document.getElementById('od-palette');
                     var lukket = window.odPalJustClosedAt || 0;
                     if ((pal && !pal.hidden) || (Date.now() - lukket) < 700) return;
                     tmr = setTimeout(function () {
-                        /* v9.344: er Sessioner-panelet aabent, maa hover-skiftet ikke sende et kunstigt klik.
-                           Klikket boblede op til dokumentets "klik udenfor"-handler, som lukkede panelet, saa
-                           understregningen sprang tilbage til den aktive fane (Sagsstyring), naar musen
-                           strejfede en anden fane paa vej ned til panelet. */
+                        /* v9.344: if the Sessions panel is open, hover switching must not send an artificial click.
+                           The click bubbled up to the document's "click outside" handler, which closed the panel, so
+                           the underline jumped back to the active tab (Case Management) when the mouse
+                           brushed another tab on its way down to the panel. */
 
                         li.click();
                     }, 100);
@@ -319,7 +319,7 @@
             ul.addEventListener('mouseleave', function () { clearTimeout(tmr); });
         })();
 
-        /* ===== v9.136: SAG & MÅL - alt arbejde om ét mål samles automatisk på tværs af faner ===== */
+        /* ===== v9.136: CASE & TARGET - all work on one target is gathered automatically across tabs ===== */
         function odCaseI18N(noegle, fald) {
             var lang = document.getElementById('languageSelect') ? document.getElementById('languageSelect').value : 'en';
             var d = (typeof translations === 'object' && translations) ? (translations[lang] || translations['en'] || {}) : {};
@@ -343,7 +343,7 @@
             var navn = (document.getElementById('od-case-name') || {}).value || '';
             var maal = (document.getElementById('od-case-target') || {}).value || '';
             navn = String(navn).trim(); maal = String(maal).trim();
-            if (!navn) { /* v9.145: tomt felt -> aabn browser-dialogen, saa oprettelse altid virker */
+            if (!navn) { /* v9.145: empty field -> open the browser dialog so creation always works */
                 if (typeof odCaseOpretDialog === 'function') { return odCaseOpretDialog(); }
                 odToast(odCaseI18N('case-err-name', 'Enter a case name.'), 'warn'); return; }
             var c = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), navn: navn, maal: maal, noter: '', oprettet: Date.now(), opdateret: Date.now(), log: [] };
@@ -365,7 +365,7 @@
             if (typeof odToast === 'function') odToast(odCaseI18N('case-del-done', 'The setup was deleted'), 'ok');
         }
         window.odCaseSletNu = odCaseSletNu;
-        /* ===== v9.151: slet-enkel uden confirm()-dialog (Brave kan blokere dialogbokse, saa confirm altid svarer nej) - dobbeltklik som Delete all ===== */
+        /* ===== v9.151: delete-one without a confirm() dialog (Brave can block dialogs, so confirm always answers no) - double-click like Delete all ===== */
         function odCaseSletArm(id, btn) {
             if (!btn) { odCaseSletNu(id); return; }
             if (btn.getAttribute('data-arm') === '1') {
@@ -382,7 +382,7 @@
         }
         window.odCaseSletArm = odCaseSletArm;
         async function odCaseSlet(id) {
-            /* v9.147: bekraeftelsen naevner navnet - bruges kun hvis nogen kalder odCaseSlet direkte */
+            /* v9.147: the confirmation mentions the name - used only if someone calls odCaseSlet directly */
             var cSlet = odCaseFind(id);
             var odDelMsg = odCaseI18N('case-confirm-del', 'Delete the setup {r} and its log?').replace('{r}', (cSlet && cSlet.navn) ? cSlet.navn : id);
             var odDelOk = window.odAsk ? await window.odAsk(odDelMsg, { danger: true, title: 'Delete case' }) : window.confirm(odDelMsg);
@@ -406,7 +406,7 @@
             setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
         }
         window.odCaseEksport = odCaseEksport;
-        /* v9.276: Trussels-omdoemme - aabner gratis eksterne tjenester med aktivt maaI og logger i sagen */
+        /* v9.276: Threat reputation - opens free external services with the active target and logs it in the case */
         window.huginRepOpen = function (tool) {
             var el = document.getElementById(String.fromCharCode(114,101,112,45,116,97,114,103,101,116));
             var t = (el && el.value || String()).trim();
@@ -440,7 +440,7 @@
         };
 
         function odCaseLog(kilde, tekst, detalje) {
-            /* v9.302: hver søgning gemmes ogsaa som fund i den aktive sag */
+            /* v9.302: every search is also saved as a finding in the active case */
             var k = String(kilde || '').slice(0, 40), t = String(tekst || '').slice(0, 300), d = String(detalje || '').slice(0, 900);
             try { window.huginCaseLast = { kilde: k, tekst: t, detalje: d, ts: Date.now() }; } catch (eL) { }
             try { odLsSet('od-case-last', JSON.stringify(window.huginCaseLast)); } catch (eL2) { }
@@ -456,7 +456,7 @@
         }
         window.odCaseLog = odCaseLog;
         function odCaseFraSession(navn) {
-            /* v9.137: sagen følger sessionen - aktiveres (og oprettes evt.) automatisk når en session aktiveres */
+            /* v9.137: the case follows the session - activated (and created if needed) automatically when a session is activated */
             navn = String(navn || '').trim();
             if (!navn) return;
             var l = odCases();
@@ -477,8 +477,8 @@
         }
         function odCaseIndlaes() {
             var id = odCaseValgt();
-            if (id) { odCaseAktiver(id); return; } /* v9.138: load/save-stil som sessioner og dork-arkiv */
-            /* v9.145: ingen sag valgt -> forklar synligt i stedet for intet svar */
+            if (id) { odCaseAktiver(id); return; } /* v9.138: load/save style like sessions and the dork archive */
+            /* v9.145: no case selected -> explain visibly instead of no answer */
             var stat = document.getElementById('od-case-status');
             if (stat) stat.textContent = odCaseI18N('case-none-yet', 'No setups yet – press Create setup or Dialog to create the first one.');
             if (typeof odToast === 'function') odToast(odCaseI18N('case-none-yet', 'No setups yet – press Create setup or Dialog to create the first one.'), 'warn');
@@ -490,7 +490,7 @@
             odCaseSletArm(id, btn);
         }
         window.odCaseSletValgt = odCaseSletValgt;
-        /* ===== v9.150: Delete all - dobbelt-klik-bekraeftelse i stil med Ryd fane ===== */
+        /* ===== v9.150: Delete all - double-click confirmation in the style of Clear tab ===== */
         function odCaseSletAlt(btn) {
             if (!btn) return;
             if (btn.getAttribute('data-arm') === '1') {

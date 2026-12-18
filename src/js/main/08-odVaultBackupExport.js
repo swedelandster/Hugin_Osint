@@ -139,7 +139,7 @@
         setTimeout(odKeysPersistRestore, 0);
         setTimeout(odKeysDirtyBind, 0);
 
-        /* v9.404: øje-ikon efter hvert API-nøglefelt - vis/skjul værdien */
+        /* v9.404: eye icon after each API key field - show/hide the value */
         var OD_KEY_EYE_OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
         var OD_KEY_EYE_SHUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 6.2A10.7 10.7 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 3.7M6.2 8.1A17 17 0 0 0 2 12s3.5 6 10 6a10.5 10.5 0 0 0 3.8-.7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.9 10a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
         function odKeyEyeTexts() {
@@ -364,7 +364,7 @@
         window.odCustomApiExport = odCustomApiExport;
         setTimeout(odCustomApiRender, 0);
 
-        /* ===== v9.396: Visualping-integration (Bearer-token, egen CORS-proxy ved lokal fil) ===== */
+        /* ===== v9.396: Visualping integration (Bearer token, own CORS proxy for local files) ===== */
         var OD_VP_ACC = 'https://account.api.visualping.io';
         var OD_VP_JOB = 'https://job.api.visualping.io';
         function odVpSyncKey(source) {

@@ -1,4 +1,4 @@
-        function odPalStopPulse() { /* v9.249: JS-interval-blink, immun over for prefers-reduced-motion og animation:!important */
+        function odPalStopPulse() { /* v9.249: JS interval blink, immune to prefers-reduced-motion and animation:!important */
             if (odPalPulseTimer) { clearInterval(odPalPulseTimer); odPalPulseTimer = null; }
             if (odPalPulseEl) { try { odPalPulseEl.style.boxShadow = ''; odPalPulseEl.style.animation = ''; odPalPulseEl.style.borderRadius = ''; } catch (e) { } odPalPulseEl = null; }
         }
@@ -9,7 +9,7 @@
         }
         function odPalTabName(sec) {
             if (!sec || !sec.id) return 'Global';
-            if (sec.id === 'om-tab') return odCaseI18N('om-pal-name', 'Om Hugin'); /* v9.259: Om Hugin er en modal, ikke en fane - vis navnet i stedet for 'Global' */
+            if (sec.id === 'om-tab') return odCaseI18N('om-pal-name', 'Om Hugin'); /* v9.259: About Hugin is a modal, not a tab - show the name instead of 'Global' */
             var li = odPalTabNavli(sec.id);
             return li ? ((li.innerText || '').replace(/\s+/g, ' ').trim() || sec.id) : 'Global';
         }
@@ -34,7 +34,7 @@
                 if (el.id === 'om-open-btn') { /* v9.259: knappen viser kun et emoji - giv den et meningsfuldt, oversat label i paletten */
                     push(odCaseI18N('om-pal-doc', 'About Hugin – Documentation'), odCaseI18N('om-pal-name', 'Om Hugin'), el); return;
                 }
-                if (el.id === 'od-memo-btn') { /* v9.323: ikon-knap med meningsfuldt, oversat palettenavn */
+                if (el.id === 'od-memo-btn') { /* v9.323: icon button with a meaningful, translated palette name */
                     push(odCaseI18N('memo-pal', 'Checklist / notes'), odCaseI18N('om-pal-name', 'Om Hugin'), el); return;
                 }
                 if (el.getAttribute('onclick') === 'huginCaseDemoLoad()') { /* v9.698: demo case always reachable from palette */
@@ -42,12 +42,12 @@
                 }
                 if (el.id === 'od-density-btn') { push('Toggle compact density', 'Interface', el); return; }
                 var label = '';
-                if (el.querySelector && el.querySelector('.eng-type-badge')) { /* v9.243: engine-knappens API/URL-badge er dekor, ikke label */
+                if (el.querySelector && el.querySelector('.eng-type-badge')) { /* v9.243: the engine button's API/URL badge is decoration, not a label */
                     var cl = el.cloneNode(true); var bg = cl.querySelector('.eng-type-badge'); if (bg) bg.remove();
                     label = (cl.textContent || '').replace(/\s+/g, ' ').trim();
                 }
                 label = label || (el.innerText || '').replace(/\s+/g, ' ').trim() || el.getAttribute('title') || el.getAttribute('aria-label') || el.value || '';
-                if (label.length > 100) { /* v9.244: wrapper-elementer der samler dynamisk/hel tekst er ikke diskrete funktioner */
+                if (label.length > 100) { /* v9.244: wrapper elements that gather dynamic/whole text are not discrete functions */
                     label = (el.getAttribute('title') || '').replace(/\s+/g, ' ').trim() || (el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim() || '';
                     if (!label || label.length > 100) return;
                 }
@@ -55,7 +55,7 @@
             });
             return items;
         }
-        function odPalNorm(x) { /* v9.252: bindestreger, skraa streg og lignende er lig mellemrum i soegning - 'hash generator' skal ramme 'Hash-generator' */
+        function odPalNorm(x) { /* v9.252: hyphens, slashes and the like equal spaces in search - 'hash generator' must hit 'Hash-generator' */
             return (x || '').toLowerCase().replace(/[^a-z0-9\u00e6\u00f8\u00e5\u00e0-\u024f\u03a0-\u04ff\u4e00-\u9fff]+/g, ' ').replace(/\s+/g, ' ').trim();
         }
         function odPalMatch(q, s) {
@@ -76,7 +76,7 @@
             odPalItems.forEach(function (o, i) {
                 var li = document.createElement('li'); li.textContent = o.it.label; li.id = 'od-pal-opt-' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
                 var b = document.createElement('span'); b.className = 'od-palette-tab'; b.textContent = o.it.tab; li.appendChild(b);
-                li.onmousedown = function (ev) { ev.preventDefault(); odPalRun(o.it, true); }; /* v9.246: ogsaa mus-klik pulserer indtil aabnet */
+                li.onmousedown = function (ev) { ev.preventDefault(); odPalRun(o.it, true); }; /* v9.246: mouse clicks also pulse until opened */
                 list.appendChild(li);
             });
             odPalPaint();
@@ -89,10 +89,10 @@
         function odPalRun(it, kunFokus) {
             odPalClose();
             var sec = it.el.closest ? it.el.closest('.tab-content') : null;
-            if (it.el.id === 'om-open-btn') { try { it.el.click(); } catch (e) { } return; } /* v9.259: Om Hugin-knappen aabner modalen direkte - ikke puls */
+            if (it.el.id === 'om-open-btn') { try { it.el.click(); } catch (e) { } return; } /* v9.259: the About Hugin button opens the modal directly - no pulse */
             if (it.el.id === 'od-density-btn') { try { odDensityToggle(); } catch (e) { } return; } /* v9.600: run the density toggle directly */
             if (it.el.getAttribute && it.el.getAttribute('onclick') === 'huginCaseDemoLoad()') { try { window.huginCaseDemoLoad(); } catch (e) { } return; } /* v9.698: load demo case directly */
-            if (sec && sec.id === 'om-tab') { var omb = document.getElementById('om-open-btn'); if (omb) { try { omb.click(); } catch (e) { } } } /* v9.259: maal inde i Om Hugin-modalen - aabn modalen foerst, ellers er elementet skjult */
+            if (sec && sec.id === 'om-tab') { var omb = document.getElementById('om-open-btn'); if (omb) { try { omb.click(); } catch (e) { } } } /* v9.259: measure inside the About Hugin modal - open the modal first, otherwise the element is hidden */
             else if (sec && !sec.classList.contains('active')) { var li = odPalTabNavli(sec.id); if (li) li.click(); }
             setTimeout(function () {
                 try { it.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { try { it.el.scrollIntoView(); } catch (e2) { } }
@@ -103,8 +103,8 @@
                     try { odPalStopPulse(); } catch (e) { }
                     odPalPulseEl = maal;
                     var pOn = true;
-                    try { maal.style.borderRadius = '14px'; maal.style.boxShadow = '0 0 0 8px rgba(56,189,248,.3)'; } catch (e) { } /* v9.257: ringen foelger kortets afrundede hjørner */
-                    odPalPulseTimer = setInterval(function () { pOn = !pOn; try { maal.style.boxShadow = pOn ? '0 0 0 8px rgba(56,189,248,.3)' : '0 0 0 0 rgba(56,189,248,0)'; } catch (e) { } }, 1300); /* v9.254: yderligere langsommere puls efter oenske - ca. 1,3 sekund pr. takt - og ringen er nu tyndere (4px i stedet for 8px) */
+                    try { maal.style.borderRadius = '14px'; maal.style.boxShadow = '0 0 0 8px rgba(56,189,248,.3)'; } catch (e) { } /* v9.257: the ring follows the card's rounded corners */
+                    odPalPulseTimer = setInterval(function () { pOn = !pOn; try { maal.style.boxShadow = pOn ? '0 0 0 8px rgba(56,189,248,.3)' : '0 0 0 0 rgba(56,189,248,0)'; } catch (e) { } }, 1300); /* v9.254: further slower pulse on request - about 1.3 seconds per beat - and the ring is now thinner (4px instead of 8px) */
                     if (det && !det.open) { det.addEventListener('toggle', function h() { if (det.open) { odPalStopPulse(); det.removeEventListener('toggle', h); } }); }
                     maal.addEventListener('click', odPalStopPulse, { once: true });
                     document.addEventListener('mousedown', odPalStopPulse, { once: true });
@@ -121,7 +121,7 @@
             p.hidden = false; inp.value = '';
             inp.placeholder = odCaseI18N('od-pal-ph', 'Search all features…');
             document.getElementById('od-palette-hint').textContent = odCaseI18N('od-pal-hint', '\u2191\u2193 select \u00b7 Enter run \u00b7 Esc close');
-            odPalRender(''); inp.focus(); try { inp.scrollIntoView({ block: 'center' }); } catch (e) { } /* v9.250: sikkerhed hvis paletten ikke er i viewport */
+            odPalRender(''); inp.focus(); try { inp.scrollIntoView({ block: 'center' }); } catch (e) { } /* v9.250: safety in case the palette is not in the viewport */
         }
         function odPalClose() { var p = document.getElementById('od-palette'); if (p) p.hidden = true; window.odPalJustClosedAt = Date.now(); var inp = document.getElementById('od-palette-input'); if (inp) inp.blur(); var rf = window.odPalReturnFocus; window.odPalReturnFocus = null; if (rf && rf.focus) { try { rf.focus({ preventScroll: true }); } catch (e) { try { rf.focus(); } catch (e2) {} } } }
         window.odPalOpen = odPalOpen; window.odPalClose = odPalClose;
@@ -153,9 +153,9 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', odPalInit); else odPalInit();
         })();
 
-        /* ===== v9.157: "Luk/Åbn alt"-knap i header (efter tegnestiften) ===== */
-        /* v9.371: knappen spurgte "er nogen lukket?" – Geo's Radius/Rute-vagt holder altid ét kort lukket,
-           så den kunne aldrig lukke. Nu: er nogen ÅBEN, luk alle – ellers åbn alle. */
+        /* ===== v9.157: "Close/Open all" button in the header (after the pin) ===== */
+        /* v9.371: the button asked "is anything closed?" – Geo's Radius/Route guard always keeps one card closed,
+           so it could never close. Now: if anything is OPEN, close all – otherwise open all. */
         function odFoldAllToggle() {
             var dets = document.querySelectorAll('main.workspace details.card, details.om-subsection');
             var anyOpen = false;
@@ -164,7 +164,7 @@
                 if (anyOpen) d.removeAttribute('open'); else d.setAttribute('open', '');
             });
             odFoldAllSync();
-            /* toggle-events opdaterer v9.154-persistensen automatisk; værdier/inputs røres ikke */
+            /* toggle events update the v9.154 persistence automatically; values/inputs are not touched */
         }
         function odFoldAllSync() {
             var btn = document.getElementById('od-foldall-btn');
@@ -179,7 +179,7 @@
             var tipText = anyOpen
                 ? (tr['tab-foldall-close'] || 'Closes all open cards – your values and input are preserved.')
                 : (tr['tab-foldall-tip'] || 'Opens all cards – your values and input are preserved.');
-            /* v9.468: samme custom tooltip-stil som de øvrige topbar-kontroller - ingen native title */
+            /* v9.468: same custom tooltip style as the other topbar controls - no native title */
             if (btn.getAttribute('data-tip') !== tipText) btn.setAttribute('data-tip', tipText);
             btn.classList.add('has-tip');
             btn.removeAttribute('title');
@@ -288,7 +288,7 @@
         }
         window.updateProxyPreview = updateProxyPreview;
 
-        /* Synliggør HTTP-fejl (401 = forkert nøgle, 403 = rate limit/blokering, 5xx = server) i resultatlisten */
+        /* Surface HTTP errors (401 = wrong key, 403 = rate limit/block, 5xx = server) in the result list */
         function pushApiError(provider, status) {
             const currentLang = document.getElementById('languageSelect').value;
             const dict = translations[currentLang] || translations['en'];
@@ -326,25 +326,25 @@
                 document.getElementById('languageSelect').value = savedLang;
             }
             skiftSprog(savedLang);
-            /* v9.19: sprog-auto-detektion ved opstart - browser-sprog foerst, landekode sekundaert, engelsk sidste default (manuelt valg vinder) */
+            /* v9.19: language auto-detection at startup - browser language first, country code second, English as last default (manual choice wins) */
             odDetectCountryLang();
-            /* v9.116: ren boot - soegehiorikken genoprettes ikke; lagret ryddes saa boot altid er default */
+            /* v9.116: clean boot - search history is not restored; storage is cleared so boot is always default */
             try { odLsDel('dork_engine_history'); } catch (e) {}
             historyList = [];
             renderHistory();
-            /* v9.04: ingen browser-dialog ved reload - chippen pulserer, hvis ingen session er aktiv */
+            /* v9.04: no browser dialog on reload - the chip pulses if no session is active */
             anvendDorkHash();
             updateProxyPreview();
 
-            /* v9.354: sundhedstjekket koerer IKKE laengere automatisk ved boot.
-               Det sendte ~20 tredjeparts-kald (crt.sh, Censys, Shodan, Hunter, VirusTotal, ...)
-               med dummy-noegler, foer brugeren havde gjort noget som helst. Tjekket koeres nu
-               naar Opdateringer-fanen aabnes, eller via knappen "Koer tjek nu". */
+            /* v9.354: the health check no longer runs automatically at boot.
+               It sent ~20 third-party calls (crt.sh, Censys, Shodan, Hunter, VirusTotal, ...)
+               with dummy keys before the user had done anything. The check now runs
+               when the Updates tab is opened, or via the "Run check now" button. */
             if (typeof updBadgeSet === 'function') updBadgeSet('idle');
 
-            /* v9.340: praecis understregning i hovedmenuen - uafhaengig af :has() og ::after.
-               Kun ÉN fane er understreget ad gangen: den hoverede, eller - naar Sessioner-
-               popoveret er aabent - Sessioner, ellers den aktive fane. */
+            /* v9.340: precise underline in the main menu - independent of :has() and ::after.
+               Only ONE tab is underlined at a time: the hovered one, or - when the Sessions
+               popover is open - Sessions, otherwise the active tab. */
             (function () {
                 const bar = document.querySelector('.main-tabs');
                 if (!bar) return;
@@ -365,9 +365,9 @@
                 });
                 bar.addEventListener('mouseout', function (e) {
                     const li = e.target && e.target.closest ? e.target.closest('li') : null;
-                    /* v9.341: ryd kun hover - kald ikke sync her. Ellers naar understregningen
-                       at hoppe tilbage til den aktive fane i det par ms, der gaar, mens musen
-                       flytter sig fra Sagsstyring til Sessioner (det saa ud som et ryk). */
+                    /* v9.341: clear hover only - do not call sync here. Otherwise the underline
+                       would jump back to the active tab in the few ms it takes while the mouse
+                       moves from Case Management to Sessions (it looked like a jolt). */
                     if (li && (!e.relatedTarget || !li.contains(e.relatedTarget))) hoverLi = null;
                 });
                 bar.addEventListener('mouseleave', function () { hoverLi = null; sync(); });

@@ -250,7 +250,7 @@
 
         window.gtRefreshMap = () => { if (gtMap) gtMap.invalidateSize(); };
 
-        /* ===== v9.81: klik-opslag, morkt kortlag, radius og rute ===== */
+        /* ===== v9.81: click lookup, dark map layer, radius and route ===== */
         function gtHavKm(a, b) {
             const R = 6371, toRad = d => d * Math.PI / 180;
             const dLat = toRad(b[0] - a[0]), dLon = toRad(b[1] - a[1]);
@@ -276,7 +276,7 @@
             try {
                 const mk = L.marker([lat, lon]).addTo(gtMap).bindPopup('Klik: ' + lat.toFixed(5) + ', ' + lon.toFixed(5));
                 gtMarkers.push(mk);
-            } catch (mkErr) { /* kort kan vaere offline */ }
+            } catch (mkErr) { /* the map may be offline */ }
             out.textContent += '\nAddress: looking up…';
             try {
                 const r = await odFetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon));

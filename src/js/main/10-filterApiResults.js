@@ -11,7 +11,7 @@
 
             if (rawApiItems.length === 0) {
                 if (countEl) countEl.textContent = (dict['filter-count'] || 'Showing {shown} of {total} results').replace('{shown}', '0').replace('{total}', '0');
-                /* Bevar en evt. notice (f.eks. 'Mangler API-nøgle') i stedet for at overskrive den */
+                /* Preserve any notice (e.g. 'Missing API key') instead of overwriting it */
                 container.innerHTML = apiNoticeMsg
                     ? `<p style="color: #f59e0b;">${esc(apiNoticeMsg)}</p>`
                     : `<p style="color: #f59e0b;">${dict["no-results"] || 'No results found.'}</p>`;
@@ -96,7 +96,7 @@
                     queries: dashQueryUsage,
                     type: dashChartType
                 }));
-            } catch (e) { /* localStorage kan vaere utilgaengelig (f.eks. privat tilstand) */ }
+            } catch (e) { /* localStorage may be unavailable (e.g. private mode) */ }
         }
 
         function loadDashStats() {
@@ -108,7 +108,7 @@
                 engineUsage = (d.engines && typeof d.engines === 'object') ? d.engines : {};
                 dashQueryUsage = (d.queries && typeof d.queries === 'object') ? d.queries : {};
                 if (['bar', 'line', 'pie'].indexOf(d.type) !== -1) dashChartType = d.type;
-            } catch (e) { /* ignorerer korrupt gemt data */ }
+            } catch (e) { /* ignores corrupt stored data */ }
         }
         loadDashStats();
 
@@ -124,7 +124,7 @@
         function resetDashStats() {
             const btn = document.getElementById('dash-reset-btn');
             if (!dashResetArmed) {
-                /* v9.85: to-trins bekræftelse – første klik væbner knappen, andet klik inden 4 sek. nulstiller */
+                /* v9.85: two-step confirmation – the first click arms the button, a second click within 4 sec resets */
                 dashResetArmed = true;
                 if (btn) { btn.classList.add('armed'); btn.textContent = getDashDict()['dash-reset-confirm'] || 'Nulstil al dashboard-statistik?'; }
                 clearTimeout(dashResetTimer);

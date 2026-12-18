@@ -5,7 +5,7 @@
   var MAX_PLUGINS = 50;
   var MAX_JSON = 200 * 1024;
   var plugins = [];
-  /* v9.697: udvidelser til snippet-API'et - begivenheder, lagring og auto-cleanup */
+  /* v9.697: extensions to the snippet API - events, storage and auto-cleanup */
   var codeEvents = {};
   function emitCodeEvent(name, detail) {
     var key = String(name || '');
@@ -537,7 +537,7 @@
     });
   }
 
-  /* v9.697: snippet-bibliotek - klar-til-brug eksempler paa de nye API-udvidelser */
+  /* v9.697: snippet library - ready-to-use examples of the new API extensions */
   var EXAMPLES = [
     { id: 'ex_sticky_headers', type: 'code', name: 'Sticky card headers', description: 'Keeps a card header visible while scrolling inside the card.', target: 'all', trigger: 'open', css: 'details.card > summary{position:sticky;top:0;z-index:5;background:var(--card,#fff);border-radius:10px 10px 0 0}' },
     { id: 'ex_autofocus_dork', type: 'code', name: 'Auto-focus the dork field', description: 'Puts the cursor in the keyword field when the generator opens.', target: 'generator-tab', trigger: 'open', code: "var el=api.query('#dork-keywords'); if(el) el.focus();" },

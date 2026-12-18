@@ -1076,7 +1076,7 @@ const pass = (m) => console.log('ok    ' + m);
       const realDownload = window.gtDownload;
       window.gtDownload = (name, content, mime) => captured.push({ name, content, mime });
       window.gtOverpassLastElements = [
-        { type: 'node', id: 101, lat: 55.6761, lon: 12.5683, tags: { name: 'Test Pub', amenity: 'pub', 'addr:street': 'Testvej', 'addr:housenumber': '1', 'addr:city': 'København' } },
+        { type: 'node', id: 101, lat: 55.6761, lon: 12.5683, tags: { name: 'Test Pub', amenity: 'pub', 'addr:street': 'Test Street', 'addr:housenumber': '1', 'addr:city': 'Copenhagen' } },
         { type: 'way', id: 202, center: { lat: 55.68, lon: 12.57 }, tags: { name: 'Test Cafe', amenity: 'cafe' } },
         { type: 'node', id: 303, tags: { name: 'No Coordinates' } }
       ];
@@ -1104,7 +1104,7 @@ const pass = (m) => console.log('ok    ' + m);
       && overpass.captured.length === 2
       && overpass.captured[0].name.endsWith('.csv') && overpass.captured[1].name.endsWith('.geojson')
       && overpass.csv.indexOf('name,type,id,lat,lon,address') >= 0
-      && overpass.csv.indexOf('"Test Pub","node","101","55.6761","12.5683","Testvej 1 København"') >= 0
+      && overpass.csv.indexOf('"Test Pub","node","101","55.6761","12.5683","Test Street 1 Copenhagen"') >= 0
       && overpass.csv.indexOf('No Coordinates') >= 0
       && overpass.geo && overpass.geo.type === 'FeatureCollection' && overpass.geo.features.length === 2
       && overpass.geo.features[0].geometry.coordinates[0] === 12.5683

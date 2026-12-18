@@ -1,6 +1,6 @@
         function isNotDateLike(m) {
             if (/^\d{4}-\d{2}-\d{2}$/.test(m) || /^\d{2}\.\d{2}\.\d{4}$/.test(m)) return false;
-            /* v9.289-fix: afvis også årstal-agtige strenge (fx CVE-2024-1234 / 2024-1234) */
+            /* v9.289 fix: also reject year-like strings (e.g. CVE-2024-1234 / 2024-1234) */
             if (/^(?:19|20)\d{2}[-.]\d{1,4}$/.test(m)) return false;
             if (!m.includes('+') && m.replace(/\D/g, '').length > 8) return false;
             return true;
@@ -73,7 +73,7 @@
         }
         window.checkAIImage = checkAIImage;
 
-        /* v9.82: faelles render af billedresultat (fil + URL) */
+        /* v9.82: shared render of image result (file + URL) */
         function aiImgRender(dict, r, box) {
             const kb = (r.size / 1024).toFixed(0);
             const verdictKey = r.verdict === 'ai' ? 'ai-img-verdict-ai' : r.verdict === 'noexif' ? 'ai-img-verdict-noexif' : 'ai-img-verdict-clean';
@@ -95,7 +95,7 @@
         }
         window.aiImgRender = aiImgRender;
 
-        /* v9.82: billedanalyse direkte fra URL (via CORS-proxy fra API & Proxy-fanen) */
+        /* v9.82: image analysis directly from URL (via the CORS proxy from the API & Proxy tab) */
         async function checkAIImageUrl() {
             const url = (document.getElementById('ai-img-url').value || '').trim();
             const box = document.getElementById('ai-img-result');
@@ -234,7 +234,7 @@
         }
         window.aiRevOpen = aiRevOpen;
 
-        /* EXIF: find 'Exif\0\0-nytte' og parse TIFF IFD0 (+GPS), 100% lokalt */
+        /* EXIF: find the 'Exif\0\0' marker and parse TIFF IFD0 (+GPS), 100% local */
         function aiExifParse(u8) {
             try {
                 var lim = Math.min(u8.length, 2097152);
@@ -331,7 +331,7 @@
         }
         window.aiC2PARun = aiC2PARun;
 
-        /* Faelles decode-hjaelper: Image fra ArrayBuffer */
+        /* Shared decode helper: Image from ArrayBuffer */
         function aiDecode(arrayBuf, cb) {
             try {
                 var objURL = URL.createObjectURL(new Blob([arrayBuf], { type: 'image/*' }));
@@ -353,7 +353,7 @@
         }
         window.aiGray = aiGray;
 
-        /* Frekvensanalyse: 2D-DFT 64x64 (to buffer-pass, korrekt kompleks), log-magnitude heat-kort */
+        /* Frequency analysis: 2D DFT 64x64 (two buffer passes, correct complex), log-magnitude heat map */
         function aiFreqCalc(arrayBuf) {
             return new Promise(function (resolve) {
                 aiDecode(arrayBuf, function (img) {

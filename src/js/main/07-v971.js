@@ -1,6 +1,6 @@
-        /* v9.71: faelles placering af popovers. Foer blev top sat til Math.min(r.bottom + 6, window.innerHeight - 60),
-           hvilket klemt popuppen fast i skærmens underkant, naar knappen sad lavt - kun en lille slids var synlig,
-           og man kunne hverken scrolle eller vaelge. Nu: fold OP over knappen, hvis der ikke er plads nedenunder. */
+        /* v9.71: shared popover placement. Previously top was set to Math.min(r.bottom + 6, window.innerHeight - 60),
+           which pinned the popup to the bottom of the screen when the button was low - only a small slit was visible,
+           and you could neither scroll nor choose. Now: fold UP over the button if there is not room below. */
         function odPopPlace(pop, r) {
             const ph = pop.offsetHeight || 320;
             let top = r.bottom + 6;
@@ -20,7 +20,7 @@
             odCsSetExpanded(id, true);
             odCsRender();
             if (id === 'dork-preset-category') {
-                /* v9.363: preset-kategorier er en rigtig dropdown: åbner under feltet og skubber indholdet ned */
+                /* v9.363: preset categories are a real dropdown: opens below the field and pushes the content down */
                 btn.insertAdjacentElement('afterend', pop);
                 pop.classList.add('od-cs-inline');
                 pop.style.display = 'block';
@@ -94,7 +94,7 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', odCsBuild);
         else odCsBuild();
 
-        /* Session-modul fjernet – kun sprog- og kryptohjælpere bevaret til øvrige funktioner */
+        /* Session module removed – only language and crypto helpers kept for other functions */
         var odBakHandle = null;
         async function odBakPerm() { return false; }
         function odSessDict() {
@@ -148,7 +148,7 @@
             }
         }
 
-        /* Udtræk det primære mål (domæne) fra en dork, så motorer der kun tager et domæne (Hunter.io, WiGLE) får et brugbart mål i stedet for hele operator-suppen */
+        /* Extract the primary target (domain) from a dork so engines that only take a domain (Hunter.io, WiGLE) get a usable target instead of the whole operator soup */
         function domainFromDork(query) {
             const m = query.match(/(?:^|\s)site:([^\s"]+)/i);
             if (m && isValidDomain(m[1])) return m[1];
@@ -173,7 +173,7 @@
             const currentLang = document.getElementById('languageSelect').value;
             const dict = translations[currentLang] || translations['en'];
             if (!output.hasAttribute('data-active')) return;
-            /* Én cURL pr. dork – i batch-tilstand får du dermed alle mål med, ikke kun det første */
+            /* One cURL per dork – in batch mode you thus get all targets, not just the first */
             const curls = getActiveDorkQueries(output).map(q =>
                 `curl -s "https://www.google.com/search?q=${encodeURIComponent(q)}" -H "User-Agent: Mozilla/5.0"`);
             if (!curls.length) return;
@@ -209,7 +209,7 @@
         }
         window.odFetch = odFetch;
 
-        /* ===== v9.63: API-noegler - AES-GCM-krypteret fil, INGEN localStorage ===== */
+        /* ===== v9.63: API keys - AES-GCM encrypted file, NO localStorage ===== */
         var OD_API_KEY_IDS = ['api-proxy-url','api-key-github','api-key-shodan','api-key-censys','api-key-securitytrails','api-key-fofa','api-key-zoomeye','api-key-leakix','api-key-virustotal','api-key-deepseek','api-key-openai','api-key-anthropic','api-key-openrouter','api-key-groq','api-key-googlecse','api-key-googlecse-cx','api-key-brave','api-key-tavily','api-key-exa','api-key-serper','api-key-youcom','api-key-kagi','api-key-hunter','api-key-hibp','api-key-dehashed','api-key-urlscan','api-key-greynoise','api-key-ipinfo','api-key-visualping','api-visualping-workspace'];
         /* v9.594: colour API key fields by category – same palette as presets */
         var OD_API_CATS = [
@@ -341,7 +341,7 @@
         }
         window.odKeysImportFile = odKeysImportFile;
 
-        /* v9.403: valgfri browser-lagring af noegler - IKKE aktiveret som standard */
+        /* v9.403: optional browser storage of keys - NOT enabled by default */
         var OD_KEYS_PERSIST_KEY = 'od_api_keys_browser';
         function odKeysPersistEnabled() {
             try { return localStorage.getItem(OD_KEYS_PERSIST_KEY) !== null; } catch (e) { return false; }
@@ -423,7 +423,7 @@
         window.odKeysPersistEnabled = odKeysPersistEnabled;
         window.odKeysPersistSave = odKeysPersistSave;
 
-        /* v9.479: krypteret vault – API-nøgler + signaturnøgle, PBKDF2 + AES-GCM, auto-lock */
+        /* v9.479: encrypted vault – API keys + signing key, PBKDF2 + AES-GCM, auto-lock */
         var OD_VAULT_KEY = 'hugin_keys_vault_v1';
         var OD_VAULT_META = 'hugin_keys_vault_meta_v1';
         var OD_VAULT_SIGNK = 'hugin_evidence_signing_v1';

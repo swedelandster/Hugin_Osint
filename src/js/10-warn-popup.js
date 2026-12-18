@@ -1,9 +1,9 @@
 
-/* ===== v9.49: advarsels-popup for .warn-tri (GDPR/sporing) — KUN ved klik =====
-   Første forsøg (hover-popup) dækkede stadig nabo-knapperne i motor-gridet.
-   Nu:  aabner advarslen ved klik (stopperPropagation så motoren ikke toggles),
-   popuppen er position:fixed og clamples mod viewport-kanterne. Lukkes ved klik
-   udenfor, nyt klik på  eller Escape. Hover udløser INTET længere. */
+/* ===== v9.49: warning popup for .warn-tri (GDPR/tracking) — ONLY on click =====
+   The first attempt (hover popup) still covered the neighbouring buttons in the engine grid.
+   Now: the warning opens on click (stops propagation so the engine is not toggled),
+   the popup is position:fixed and clamps to the viewport edges. Closed by clicking
+   outside, clicking again on or Escape. Hover no longer triggers ANYTHING. */
 (function () {
     var odWarnPop = null;
     function odWarnHide() {
@@ -15,15 +15,15 @@
         if (!txt) return;
         odWarnPop = document.createElement('div');
         odWarnPop.className = 'od-warn-pop';
-        /* popuppen maa gerne kunne lukkes med klik på den selv */
+        /* the popup should also be closable by clicking it */
         odWarnPop.style.pointerEvents = 'auto';
         odWarnPop.textContent = txt;
         document.body.appendChild(odWarnPop);
         var r = el.getBoundingClientRect();
         var pw = odWarnPop.offsetWidth, ph = odWarnPop.offsetHeight;
-        /* venstrekant clampes mellem 8px og (viewport - bredde - 8px) */
+        /* left edge clamped between 8px and (viewport - width - 8px) */
         var left = Math.min(Math.max(8, r.right - pw), window.innerWidth - pw - 8);
-        /* foretræk ovenfor; flip nedenunder hvis der er mindre end 8px plads */
+        /* prefer above; flip below if there is less than 8px of space */
         var top = r.top - ph - 8;
         if (top < 8) { top = Math.min(r.bottom + 8, window.innerHeight - ph - 8); }
         odWarnPop.style.left = left + 'px';
@@ -32,14 +32,14 @@
     document.addEventListener('click', function (e) {
         var t = e.target && e.target.closest ? e.target.closest('.warn-tri[data-tip]') : null;
         if (t) {
-            /*  ligger inde i motorknappen - undgå at klikket toggler motoren */
+            /* is inside the engine button - avoid the click toggling the engine */
             e.preventDefault();
             e.stopPropagation();
             if (odWarnPop) { odWarnHide(); } else { odWarnShow(t); }
             return;
         }
         if (!odWarnPop) return;
-        /* klik udenfor lukker (popuppen selv tæller som "indenfor") */
+        /* click outside closes (the popup itself counts as "inside") */
         if (odWarnPop.contains(e.target)) return;
         odWarnHide();
     }, true);

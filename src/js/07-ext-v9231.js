@@ -1,5 +1,5 @@
 
-/* HUGIN v9.231 extensions: undersøgelsespakke, send-til-sag/graf, motor-badges */
+/* HUGIN v9.231 extensions: investigation package, send-to-case/graph, engine badges */
 (function(){
   'use strict';
   var LINK_KEY='hugin_invest_link_v1';
@@ -91,7 +91,7 @@
       toast(odCaseI18N('ext-graph-added', 'Added to connection graph'),'success');
     }catch(e){toast(odCaseI18N('ext-graph-add-fail', 'Could not add to graph'),'error')}
   };
-  /* v9.368: eksterne sider der åbnes uden søgeord – badge LINK */
+  /* v9.368: external pages opened without a search term – LINK badge */
   var LINK_ONLY={dnsdumpster:1,leakcheck:1,viewdns:1,pimeyes:1,facecheck:1,search4faces:1,telemetr:1,libraryofleaks:1,namechk:1,deepseek:1,epieos:1,usersearch:1,onionsearchengine:1,tor66:1,hiddenwiki:1,torproject:1,marinetraffic:1,fleetmon:1,tornodes:1,ghunt:1,insecam:1};
   var DEAD_T={en:'Dead source (404/410)'};
   function deadTxt(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&DEAD_T[s])return DEAD_T[s];var e=document.getElementById('languageSelect');if(e&&DEAD_T[e.value])return DEAD_T[e.value];}catch(err){}return DEAD_T.en;}
@@ -109,7 +109,7 @@
       var isApi=!!API_ENGINES[eng],isLink=!isApi&&!!LINK_ONLY[eng];
       btn.classList.add(isApi?'eng-api':(isLink?'eng-link-only':'eng-url-only'));
       var b=document.createElement('span');b.className='eng-type-badge';b.textContent=isApi?'API':(isLink?'LINK':'URL');
-      /* v9.374: ingen nativ title på badgen – den giver en ustyret/transparent tooltip. Motorens egen tooltip forklarer typen. */
+      /* v9.374: no native title on the badge – it gives an unstyled/transparent tooltip. The engine's own tooltip explains the type. */
       btn.appendChild(b);
     });
   }
@@ -118,8 +118,8 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 
-/* v9.544: generisk handlingsraekke ("Til sag", "Til graf", "Kopiér") paa alle vaerktoejs-output.
-   Raekken tilfoejes automatisk, saa nye vaerktoejer ogsaa faar funktionerne. */
+/* v9.544: generic action row ("To case", "To graph", "Copy") on every tool output.
+   The row is added automatically so new tools get the same functions. */
 (function () {
   'use strict';
   function t(k, f) { try { return (window.odCaseI18N ? window.odCaseI18N(k, f) : f) || f; } catch (e) { return f; } }

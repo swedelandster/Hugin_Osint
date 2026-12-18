@@ -217,7 +217,7 @@
                     try { const r=await odFetch('https://dns.google/resolve?name='+encodeURIComponent(domain)+'&type='+type); const j=await r.json(); return type+':\n'+((j.Answer||[]).map(a=>a.data).join('\n')||'No records'); }
                     catch(e){return type+': lookup failed';}
                 }));
-                /* v9.526: DNSSEC-status – AD-flag fra resolveren plus DS/DNSKEY-poster */
+                /* v9.526: DNSSEC status – AD flag from the resolver plus DS/DNSKEY records */
                 let dnssec='DNSSEC:\nAD (validated by resolver): ?\nDS: check failed\nDNSKEY: check failed';
                 try {
                     const rq=async type=>{ const r=await odFetch('https://dns.google/resolve?name='+encodeURIComponent(domain)+'&type='+type+'&do=1'); return r.json(); };
@@ -260,7 +260,7 @@
             } catch(e){out.textContent='Hash error: '+e.message;}
         }
 
-        /* ===== v9.83: MD5 (Web Crypto understøtter ikke MD5 – ren RFC 1321-implementering) ===== */
+        /* ===== v9.83: MD5 (Web Crypto does not support MD5 – pure RFC 1321 implementation) ===== */
         /* RFC 1321 MD5, 32-bit via Int32/|0. Returnerer hex (lowercase). */
 function odMD5(str) {
   const K = new Int32Array(64);
@@ -322,7 +322,7 @@ function odMD5(str) {
             tsOut('Unix: ' + Math.floor(d.getTime() / 1000) + '\nISO (UTC): ' + d.toISOString());
         }
 
-        /* ===== v9.440: OSINT Timestamp-dekoder (lokal, ingen netværk) ===== */
+        /* ===== v9.440: OSINT timestamp decoder (local, no network) ===== */
         var OD_TSDEC_LAST = [];
         function odTsDecEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
         function odTsDecStatus(msg, err){ var el=document.getElementById('od-tsdec-status'); if(!el) return; el.style.color=err?'#f87171':'var(--text-muted)'; el.textContent=msg||''; }

@@ -38,13 +38,13 @@
             updIsRunning = false;
         }
 
-        /* Cache af seneste tjek-resultater, så sprogskift kan gengive uden nye kald */
+        /* Cache of the latest check results so a language switch can re-render without new calls */
         let updLast = null;
 
         async function checkWayback(ms) { /* v9.79: ms = timeout i ms */
-            /* CDX sender ingen CORS-headers (testet nov. 2026): browseren kan ikke aflæse status direkte.
-               Med proxyfelt udfyldt testes gennem proxyn (som Wayback-søgningen selv bruger);
-               ellers no-cors-ping: fetch lykkes hvis serveren er opnåelig, fejler hvis nede/blokeret. */
+            /* CDX sends no CORS headers (tested Nov 2026): the browser cannot read the status directly.
+               With the proxy field filled in, test through the proxy (which the Wayback search itself uses);
+               otherwise a no-cors ping: fetch succeeds if the server is reachable, fails if down/blocked. */
             var pu = document.getElementById('api-proxy-url');
             var proxyUrl = pu ? pu.value.trim() : '';
             var target = 'https://web.archive.org/cdx/search/cdx?url=example.com&output=json&limit=1';
@@ -64,11 +64,11 @@
             }
         }
 
-async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (standard via fetchStatus) */
-            /* Generisk API-test: 1) via proxyfelt hvis udfyldt, 2) direkte (laesbar hvis API-et sender CORS-headers),
-               3) no-cors-ping hvis CORS blokerer: fetch lykkes hvis serveren er opnaaelig (status kan ikke aflaes).
-               Censys sender ingen CORS-headers og POST+application/json udløser preflight, som fejler;
-               i no-cors er application/json ikke tilladt, saa body sendes som text/plain. */
+async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout in ms (default via fetchStatus) */
+            /* Generic API test: 1) via the proxy field if filled in, 2) direct (readable if the API sends CORS headers),
+               3) no-cors ping if CORS blocks: fetch succeeds if the server is reachable (status cannot be read).
+               Censys sends no CORS headers and POST+application/json triggers a preflight that fails;
+               in no-cors application/json is not allowed, so the body is sent as text/plain. */
             var pu = document.getElementById('api-proxy-url');
             var proxyUrl = pu ? pu.value.trim() : '';
             if (proxyUrl) {
@@ -78,7 +78,7 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
             if (direct !== 0) return { via: 'direct', status: direct };
             var tms = ms || 12000;
             var ctrl = new AbortController();
-            var tid = setTimeout(function () { ctrl.abort(); }, tms); /* v9.79: no-cors-pingen havde INGEN timeout - crt.sh kunne haelnge i 40 sek. */
+            var tid = setTimeout(function () { ctrl.abort(); }, tms); /* v9.79: the no-cors ping had NO timeout - crt.sh could hang for 40 sec. */
             try {
                 var o = Object.assign({}, opts || {});
                 o.mode = 'no-cors';
@@ -95,8 +95,8 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
             }
         }
 
-                /* v9.68: de 9 nye API-udbydere - sundhedstjek-URL + raekkenavn (egennavne, ingen i18n noedvendig).
-                   fri = sand: endpoint er gratis og svarer uden noegle. */
+                /* v9.68: the 9 new API providers - health-check URL + row name (proper names, no i18n needed).
+                   free = true: the endpoint is free and answers without a key. */
                 const OD_V968_APIS = [
                     { k: 'gcse',    n: 'Google Custom Search API', u: 'https://www.googleapis.com/customsearch/v1?key=test&cx=test&q=test', fri: false },
                     { k: 'brave',   n: 'Brave Search API', u: 'https://api.search.brave.com/res/v1/web/search?q=test', fri: false },
@@ -108,9 +108,9 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
                     { k: 'ipinfo',  n: 'ipinfo.io API', u: 'https://ipinfo.io/8.8.8.8/json', fri: true },
                     { k: 'ripe',    n: 'RIPEstat / RDAP Whois', u: 'https://stat.ripe.net/data/whois/data.json?resource=8.8.8.8', fri: true }
                 ];
-                /* v9.87: RIPEstats whois-endpoint er pt. intermitterende ustabil (tilfaeldige
-                   timeouts og 500-fejl hos RIPE selv). Eet fejlslaet kald taelles ikke som nede:
-                   status 0 (timeout/CORS) eller 5xx giver eet ekstra forsog, foer raekken markeres rød. */
+                /* v9.87: RIPEstat's whois endpoint is currently intermittently unstable (random
+                   timeouts and 500 errors at RIPE itself). One failed call does not count as down:
+                   status 0 (timeout/CORS) or 5xx gets one extra attempt before the row is marked red. */
                 async function checkApiRetry(url, ms) {
                     var r1 = await checkApiSmart(url, null, ms);
                     if (r1.status !== 0 && r1.status < 500) return r1;
@@ -119,36 +119,36 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
                 }
                 window.checkApiRetry = checkApiRetry;
                 async function kørAlleTjek(isBoot) { /* v9.79: isBoot sand ved opstart -> kortere API-timeout */
-            /* v9.58-fix: updProgress kaldes nu FOER hvert trin, saa overlayets spinner
-               staar paa den fase der reelt koerer. Foer stod "geolokation" aktiv i hele
-               API-tjekket (op til 20 sek. pga. crt.sh-timeout), fordi signalet kom bagefter. */
+            /* v9.58 fix: updProgress is now called BEFORE each step, so the overlay spinner
+               shows the phase that is actually running. Before, "geolocation" was active during the whole
+               API check (up to 20 sec. due to the crt.sh timeout), because the signal came afterwards. */
             /* Biblioteker via jsDelivr */
             const [chartVer, leafletVer] = await Promise.all([jsdelivrVersion('chart.js'), jsdelivrVersion('leaflet')]);
-            updProgress(40); /* 1/4 færdig: biblioteker -> kortfliser vises nu som aktiv */
+            updProgress(40); /* 1/4 done: libraries -> map tiles are now shown as active */
 
             /* Kortfliser */
             const [esri, osm] = await Promise.all([
                 checkImage('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/3/4/3'),
                 checkImage('https://tile.openstreetmap.org/3/4/3.png')
             ]);
-            updProgress(60); /* 2/4 færdig: kortfliser -> geolokation vises nu som aktiv */
+            updProgress(60); /* 2/4 done: map tiles -> geolocation is now shown as active */
 
             /* Geolokationstjenester */
             const [ipwho, dns] = await Promise.all([
                 fetchStatus('https://ipwho.is/'),
                 fetchStatus('https://dns.google/resolve?name=example.com&type=A')
             ]);
-            updProgress(80); /* 3/4 færdig: geolokation -> API-endpoints vises nu som aktiv */
+            updProgress(80); /* 3/4 done: geolocation -> API endpoints are now shown as active */
 
-            /* API-endpoints: 401/403 = aktiv men kræver nøgle; 0 = CORS-blokering i browseren */
-            /* v9.67: fremdrifts-kryb - bjaelken bevaeger sig synligt gennem hele API-fasen
-               (crt.sh kan haelnge i op til 40 sek. med CORS-ping), saa den ikke ligner et stall */
+            /* API endpoints: 401/403 = active but requires a key; 0 = CORS blocking in the browser */
+            /* v9.67: progress creep - the bar moves visibly through the whole API phase
+               (crt.sh can hang for up to 40 sec. with the CORS ping), so it does not look like a stall */
             const apiStart = Date.now();
             const apiCreep = setInterval(function () {
                 const sek = (Date.now() - apiStart) / 1000;
                 updProgress(80 + Math.min(14, Math.floor(sek * 0.8)));
             }, 400);
-            const apiMs = isBoot ? 5000 : 12000; /* v9.79: opstartstjek maa ikke lagge pga. langsomme endpoints */
+            const apiMs = isBoot ? 5000 : 12000; /* v9.79: the startup check must not lag due to slow endpoints */
             let apiRes;
             try {
                 apiRes = await Promise.all([
@@ -163,15 +163,15 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
             }
             const [crt, wb, censys, shodan] = [apiRes[0], apiRes[1], apiRes[2], apiRes[3]];
             const v968 = apiRes.slice(4);
-            updProgress(95); /* 4/4 færdig: API-endpoints - bjaelken naesten fuld mens resultatet bygges */
+            updProgress(95); /* 4/4 done: API endpoints - the bar is almost full while the result is built */
 
-            /* v9.202: eksterne AI-tjenester pinges (no-cors, som Wayback) - status saettes paa knapperne i AI-fanen */
+            /* v9.202: external AI services are pinged (no-cors, like Wayback) - status is set on the buttons in the AI tab */
             const aiSvcRes = await Promise.all(aiSvcAll().map(function (sv) { return aiSvcPing(sv.u, isBoot ? 5000 : 10000); }));
             updLast = { chartVer, leafletVer, esri, osm, ipwho, dns, crt, wb, censys, shodan, v968: v968, ai: aiSvcRes };
             return buildUpdRows(updLast);
         }
 
-        /* Bygger rækkerne ud fra cachede statusser – kaldes igen ved sprogskift (updT følger sproget) */
+        /* Builds the rows from cached statuses – called again on language switch (updT follows the language) */
         function buildUpdRows(r) {
             const rows = [];
             updSummary = '';
@@ -227,11 +227,11 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
             else if (r.shodan.via === 'nocors') { shTxt = r.shodan.status === 200 ? updT('api-reach') : updT('cors'); shSub = r.shodan.status === 200 ? updT('apikey') : ''; }
             else { shTxt = shOk ? updT('ok-active') : 'HTTP' + r.shodan.status; }
             rows.push(updRow('', updT('shodan-name'), shTxt, shSub, null));
-            /* v9.68: de 9 nye API-udbydere - ens generisk statuslogik:
-               200 = OK, 401/403/400/422 = naaet men kraever noegle, 0 = CORS-blokering */
-            /* v9.69: valgfri API-udbydere: 2xx-4xx = endpoint svarer (404 er NORMAL respons
-               fra fx GreyNoise for usete IP'er); kun 5xx/netvaerksfejl er et problem - og kun
-               en GUL advarsel, ikke roedt banner (de er valgfrie tilbud, ikke kraevet infrastruktur) */
+            /* v9.68: the 9 new API providers - same generic status logic:
+               200 = OK, 401/403/400/422 = reached but requires a key, 0 = CORS blocking */
+            /* v9.69: optional API providers: 2xx-4xx = endpoint answers (404 is a NORMAL response
+               from e.g. GreyNoise for unseen IPs); only 5xx/network errors are a problem - and only
+               a YELLOW warning, not a red banner (they are optional offerings, not required infrastructure) */
             if (r.v968) {
                 const v968warn = [];
                 r.v968.forEach(function (a, ix) {
@@ -264,16 +264,16 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
                 });
             }
 
-            /* /-vurdering: reelle fejl = fliser nede eller tjenester med HTTP-fejl (CORS-blokering tæller ikke) */
+            /* verdict: real errors = tiles down or services with HTTP errors (CORS blocking does not count) */
             if (!r.esri) updBad = true;
             if (r.ipwho !== 200 && r.ipwho !== 0) updBad = true;
             if (r.dns !== 200 && r.dns !== 0) updBad = true;
-            /* v8.99: crt.sh er gratis og kendt ustabil (502/timeout under load) - giver advarsel i raekken, men goer ikke banneret roedt */
+            /* v8.99: crt.sh is free and known to be unstable (502/timeout under load) - it gives a warning in the row but does not make the banner red */
             if (r.wb.via === 'proxy' && r.wb.status !== 200 && r.wb.status !== 0) updBad = true;
             if (r.censys.via !== 'nocors' && r.censys.status !== 401 && r.censys.status !== 403 && r.censys.status !== 200 && r.censys.status !== 0) updBad = true;
             if (r.shodan.via !== 'nocors' && r.shodan.status !== 401 && r.shodan.status !== 403 && r.shodan.status !== 200 && r.shodan.status !== 0) updBad = true;
 
-            /* v9.300: i18n-selvtjek - vises som almindelig sundhedsraekke */
+            /* v9.300: i18n self-check - shown as an ordinary health row */
             var i18nRes = odI18nCheck();
             rows.push(updRow('', updT('i18n-name'), i18nRes.ok ? updT('i18n-ok') : updT('i18n-bad'),
                 updT('i18n-detail').replace('{n}', i18nRes.dicts).replace('{k}', i18nRes.keys)));
@@ -281,7 +281,7 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
             return rows;
         }
 
-        /* Banner (/) som genbruges ved både tjek og sprogskift */
+        /* Banner reused by both the check and the language switch */
         function updVerdictHtml() {
             const verdictOk = !updSummary && !updBad;
             const verdictColor = verdictOk
@@ -292,18 +292,18 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
                 '"><span style="font-size:16px;">' + (verdictOk? '': '') + '</span> ' + esc(verdictText) + '</div>';
         }
 
-        /* Gengiv cachede resultater på det aktuelle sprog (bruges ved sprogskift – ingen nye kald) */
+        /* Render cached results in the current language (used on language switch – no new calls) */
         function rerenderUpdResults() {
             if (!updLast) return;
             const box = document.getElementById('upd-results');
             if (!box || (box.innerHTML || '').indexOf('api-item') === -1) return;
-            if (typeof odLogoVerRender === 'function') odLogoVerRender(); /* v9.77: statuslinje paaa nyt sprog */
+            if (typeof odLogoVerRender === 'function') odLogoVerRender(); /* v9.77: status line in the new language */
             box.innerHTML = updVerdictHtml() + buildUpdRows(updLast).join('');
         }
         window.rerenderUpdResults = rerenderUpdResults;
 
         /* v9.00: groent opdateret-symbol i headeren – koerer med baggrundstjekket */
-        /* v9.27: klokkeslaet altid i kolon-format - dansk locale viser prikker (21.27.16), der ligner et versionsnummer */
+        /* v9.27: time always in colon format - a Danish locale shows dots (21.27.16) that look like a version number */
         function odClock() {
             const d = new Date();
             const p = function (n) { return ('0' + n).slice(-2); };
@@ -311,8 +311,8 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
         }
         let updBadgeState = null;
         let updBadgeTime = '';
-        /* v9.50d: logo-farvning, versionschip og flueben er fjernet fra soegesiden -
-           opdateringsstatus vises kun i boot-overlayet og Opdateringer-fanen. Funktionen beholdes som no-op. */
+        /* v9.50d: logo colouring, version chip and tick have been removed from the search page -
+           update status is shown only in the boot overlay and the Updates tab. The function is kept as a no-op. */
         function updBadgeRender() {
             const pill = document.getElementById('od-upd-pill');
             if (pill) pill.style.display = 'none';
@@ -345,8 +345,8 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
         }
 
         function gtMakeBaseLayer(mode) {
-            /* v9.390: tile.openstreetmap.org blokerer ofte lokale file://-sider ("Access blocked").
-               OSM France-serveren er OSM-baseret, kræver ingen nøgle og tillader browserfliser. */
+            /* v9.390: tile.openstreetmap.org often blocks local file:// pages ("Access blocked").
+               The OSM France server is OSM-based, requires no key and allows browser tiles. */
             if (mode === 'osm') return L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
                 attribution: '&copy; OpenStreetMap contributors, tiles &copy; OSM France',
                 subdomains: 'abc', maxZoom: 19
@@ -364,12 +364,12 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
             }
             if (gtOfflineMap) { gtOfflineMap.remove(); gtOfflineMap = null; }
             if (!gtMap) {
-                /* v9.346: hvis containeren tidligere er initialiseret af Leaflet, ryddes den gamle markoer foer genbrug */
+                /* v9.346: if the container was previously initialised by Leaflet, the old marker is cleared before reuse */
                 if (el._leaflet_id) { try { delete el._leaflet_id; } catch (e) {} }
                 el.textContent = ''; el.style.display = 'block';
                 gtMap = L.map(el).setView([20, 0], 2);
                 gtMap.on('click', function (ev) { if (typeof gtMapClick === 'function') gtMapClick(ev); });
-                /* v9.389: Esri er stadig standard, men OSM kan vælges direkte knappen herunder */
+                /* v9.389: Esri is still the default, but OSM can be selected directly with the button below */
                 gtTileLayer = gtMakeBaseLayer(gtBaseLayer).addTo(gtMap);
                 gtSyncBaseButtons();
                 let tileErrors = 0, switched = false;

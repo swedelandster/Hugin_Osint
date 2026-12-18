@@ -415,7 +415,7 @@
                 ['#od-collab-btn', 'top-collab'],
                 ['#od-desktop-toggle', 'top-desk'],
                 ['#om-open-btn', 'top-about'],
-                /* #od-foldall-btn har sin egen åbn/luk-tekst og styres af odFoldAllSync() */
+                /* #od-foldall-btn has its own open/close text and is controlled by odFoldAllSync() */
                 ['#lang-tip-wrap', 'lang'],
                 ['#dork-quick', 'quick'],
                 ['span[data-key="mode-single"]', 'mode-single'],
@@ -622,7 +622,7 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
                 copernicus: 'eng-copernicus', firms: 'eng-firms', overpass: 'eng-overpass'
             };
 
-            /* v9.468: tastaturgenveje vises sammen med fanebeskrivelsen i den fælles tooltip-stil */
+            /* v9.468: keyboard shortcuts are shown together with the tab description in the shared tooltip style */
             /* v9.611: keep in sync with OD_TABS in 02-odPalStopPulse.js */
             const TAB_SHORTCUTS = {
                 'tab-gen': 'Alt+1', 'tab-geo-tip': 'Alt+2', 'tab-bc-net': 'Alt+3', 'tab-bc-img': 'Alt+4',
@@ -638,7 +638,7 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
                     const tipText = (typeof tip === 'string' ? tip : String(tip[idx] || '')) + (TAB_SHORTCUTS[key] ? '  ·  ' + TAB_SHORTCUTS[key] : '');
                     document.querySelectorAll(sel).forEach(el => {
                         if (el.classList && el.classList.contains('od-kbdchip')) {
-                            /* v9.283: ::after er reserveret til Ctrl+Enter-chippen - tooltip laegges paa et tipzone-span, saa chippen bliver i flowet ved hover */
+                            /* v9.283: ::after is reserved for the Ctrl+Enter chip - the tooltip is placed on a tipzone span so the chip stays in flow on hover */
                             var z9 = el.querySelector('.od-tipzone');
                             if (!z9) { z9 = document.createElement('span'); z9.className = 'od-tipzone'; el.appendChild(z9); }
                             if (z9.getAttribute('data-tip') !== tipText) z9.setAttribute('data-tip', tipText);
@@ -660,11 +660,11 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
                 });
             }
 
-            /* Kør ved start og hver gang sproget skiftes */
+            /* Runs at startup and every time the language changes */
             document.addEventListener('DOMContentLoaded', () => {
                 applyTooltips(odLsGet('dork_engine_lang') || 'en');
             });
-            /* v9.374: vend motor-tooltip nedad, når knappen er tæt på den gennemsigtige sticky-header */
+            /* v9.374: flip the engine tooltip downwards when the button is close to the transparent sticky header */
             document.addEventListener('mouseover', function (e) {
                 var t = e.target;
                 var b = t && t.closest ? t.closest('.engine-btn.has-tip[data-tip]') : null;
@@ -673,9 +673,9 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
                 var h = tb && tb.getBoundingClientRect ? tb.getBoundingClientRect().bottom : 145;
                 b.classList.toggle('od-tip-down', b.getBoundingClientRect().top < h + 20);
             }, true);
-            /* v9.91: bruger-fanen genindstter pin-knapper EFTER dette tidspunkt – giv adgang til tooltip-funktionen */
+            /* v9.91: the user tab re-inserts pin buttons AFTER this point – expose the tooltip function */
             window.odApplyTooltips = applyTooltips;
-            /* Enkel søgning: skriver den frie tekst ind i søgeords-feltet, så al eksisterende logik virker */
+            /* Simple search: writes the free text into the keyword field so all existing logic works */
             window.applyQuickSearch = function (value) {
                 const kw = document.getElementById('dork-keywords');
                 if (kw) {
@@ -683,7 +683,7 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
                     updateDork();
                 }
             };
-            /* Enter i enkel søgning: eksekverer søgningen med de valgte søgemaskiner – eller Google som standard */
+            /* Enter in simple search: runs the search with the selected engines – or Google by default */
             window.handleQuickSearchKey = function (event) {
                 if (event.key !== 'Enter') return;
                 event.preventDefault();
@@ -698,7 +698,7 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
                 if (typeof selectedSearchEngines !== 'undefined' && selectedSearchEngines.size > 0) {
                     searchSelectedEngines();
                 } else {
-                    /* Standard-søgemaskine: Google – registreres også i Live Dashboard */
+                    /* Default engine: Google – also registered in the Live Dashboard */
                     engineUsage['google'] = (engineUsage['google'] || 0) + 1;
                     updateDashboardChart('Google', 1);
                     searchEngine('google');

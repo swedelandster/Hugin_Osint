@@ -20,7 +20,7 @@
             if (typeof odToast === 'function') odToast(odCaseI18N('case-report-done', 'Rapport downloadet (Markdown)'), 'ok');
         }
         window.odCaseRapport = odCaseRapport;
-        /* ===== v9.175: fuld backup & gendan af ALLE localStorage-data ===== */
+        /* ===== v9.175: full backup & restore of ALL localStorage data ===== */
         function odFullBackup(){
             var data = {};
             try { for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); data[k] = localStorage.getItem(k); } } catch(e){}
@@ -48,9 +48,9 @@
         }
         window.odFullBackup = odFullBackup; window.odFullRestore = odFullRestore;
         /* ===== v9.175: Global soegning i Dashboard ===== */
-        /* v9.354: klik-handleren blev foer bygget som en inline JS-streng med JSON.stringify,
-           hvilket sprængte det dobbelt-quotede onclick-attribut og gjorde ALLE soegeresultater
-           doede. Nu bruges data-attribut + delegeret listener. */
+        /* v9.354: the click handler used to be built as an inline JS string with JSON.stringify,
+           which broke the double-quoted onclick attribute and made ALL search results
+           dead. Now a data attribute + delegated listener are used. */
         var OD_GS_ACTIONS = {};
         var OD_GS_SEQ = 0;
         function odGsRow(cat, txt, sub, fn){
@@ -102,7 +102,7 @@
               translations.en[k] = (typeof v === 'string') ? v : (v && v.en);
             }
           });
-        /* v9.363: nye OSINT-presets – oversættelser for alle sprog */
+        /* v9.363: new OSINT presets – translations */
         var OD_PRESET_I18N = {
             "opt-githubactions": "GitHub Actions workflows",
             "opt-ansiblevault": "Ansible Vault files",
@@ -148,7 +148,7 @@
         Object.keys(OD_PRESET_I18N).forEach(function(k){
           if (translations.en && typeof OD_PRESET_I18N[k] === 'string') translations.en[k] = OD_PRESET_I18N[k];
         });
-        /* v9.364: anden batch OSINT-presets – oversættelser */
+        /* v9.364: second batch of OSINT presets – translations */
         var OD_PRESET_I18N2 = {
             "opt-tech-wappalyzer": "Wappalyzer technology lookup",
             "opt-tech-builtwith": "BuiltWith technology lookup",
@@ -314,7 +314,7 @@
         Object.keys(OD_PRESET_I18N2).forEach(function(k){
           if (translations.en && typeof OD_PRESET_I18N2[k] === 'string') translations.en[k] = OD_PRESET_I18N2[k];
         });
-        /* v9.477: Diagnostics-oversættelser */
+        /* v9.477: Diagnostics translations */
         var OD_DIAG_I18N = {"tab-diag":"Diagnostics","diag-title":"System diagnostics","diag-sub":"Runs automatic checks of presets, translations, counters, dependencies, tooltips and runtime errors. Everything runs locally.","diag-run":"Run diagnostics","diag-copy":"Copy report","diag-copied":"Report copied","diag-empty":"No report yet – run the diagnostics.","diag-report":"HUGIN DIAGNOSTICS","diag-time":"Run","diag-status-ok":"OK","diag-status-warn":"WARNING","diag-status-fail":"FAIL","diag-sec-presets":"Presets","diag-sec-i18n":"Translations","diag-sec-dom":"Counters & DOM","diag-sec-deps":"Dependencies & offline","diag-sec-runtime":"Runtime errors","diag-sec-tooltip":"Tooltip contrast","diag-check-handlers":"Preset options ↔ switch handlers","diag-check-dupes":"Duplicate presets","diag-check-i18n-presets":"Preset translations","diag-check-i18n-ui":"UI translations","diag-check-counts":"Badge and DOM counters","diag-check-ext":"No external load resources","diag-check-libs":"Inlined JS libraries","diag-check-fonts":"Inlined fonts","diag-check-errors":"JavaScript errors","diag-check-tooltip":"Top-bar tooltips","diag-check-core":"Core functions","diag-check-storage":"localStorage","diag-ok":"Everything looks good.","diag-missing":"Missing: ","diag-extra":"Handler without option: ","diag-dupes":"Duplicates: ","diag-partial":"Missing in some languages (falls back): ","diag-bad":"Mismatch: ","diag-too-many":"… and {n} more","diag-ext-bad":"External load resources: ","diag-libs-bad":"Missing: ","diag-tooltip-bad":"Old tooltip background found: ","diag-core-bad":"Missing: ","diag-errors-bad":"Recorded errors: ","diag-dict-fail":"Could not read the translations object.","diag-badge-split":"od-preset-count: split spans missing","diag-legacy-selftest":"Run setup self-test"};
         Object.keys(OD_DIAG_I18N).forEach(function(k){
           if (translations.en && !Object.prototype.hasOwnProperty.call(translations.en,k) && typeof OD_DIAG_I18N[k] === 'string') translations.en[k] = OD_DIAG_I18N[k];
@@ -323,7 +323,7 @@
         Object.keys(OD_VAULT_I18N).forEach(function(k){
           if (translations.en && !Object.prototype.hasOwnProperty.call(translations.en,k) && typeof OD_VAULT_I18N[k] === 'string') translations.en[k] = OD_VAULT_I18N[k];
         });
-        /* v9.290: ens rettelser af generiske labels – produktnavne og filformater bevares */
+        /* v9.290: uniform fixes for generic labels – product names and file formats are preserved */
         var OD_LABEL_FIX = {
         "grp-api":"API & Endpoints",
         "grp-cicd":"CI/CD & Source Control",

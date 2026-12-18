@@ -13,7 +13,7 @@ const STABLE = path.join(ROOT, 'Hugin_features_EN.pdf');
 const HTML = path.join(ROOT, '.features-pdf.html');
 
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
-function slug(s) { return s.toLowerCase().replace(/[^a-z0-9æøå]+/g, '-').replace(/^-|-$/g, '').slice(0, 80); }
+function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80); }
 
 const lines = fs.readFileSync(TXT, 'utf8').replace(/\r/g, '').split('\n');
 const docVer = (lines[0].match(/v([\d.]+)/) || [])[1] || '9.627';
@@ -51,18 +51,18 @@ function bodyHtml(lines) {
 const cover = `<section class="cover">
   <div class="cover-kicker">HUGIN // local-first OSINT workbench</div>
   <div class="cover-logo">HUGIN:OSINT</div>
-  <h1>${EN ? 'Complete feature list v' + docVer : 'Komplet featureliste v' + docVer}</h1>
-  <p class="cover-sub">${EN ? 'All tabs, tools and features in Hugin OSINT' : 'Alle faner, værktøjer og funktioner i Hugin OSINT'}</p>
-  <div class="cover-meta">Version ${docVer} &nbsp;·&nbsp; ${new Date().toISOString().slice(0, 10)} &nbsp;·&nbsp; ${sections.length} ${EN ? 'sections' : 'sektioner'}</div>
+  <h1>Complete feature list v${docVer}</h1>
+  <p class="cover-sub">All tabs, tools and features in Hugin OSINT</p>
+  <div class="cover-meta">Version ${docVer} &nbsp;·&nbsp; ${new Date().toISOString().slice(0, 10)} &nbsp;·&nbsp; ${sections.length} sections</div>
   <div class="cover-line"></div>
   <p class="cover-note">${'local-first OSINT workbench · single-file · offline core · 228 engines · 1280 presets / 46 categories · English · 14 AI tools'}</p>
 </section>`;
 
-const toc = `<section class="toc"><h2>${EN ? 'Contents' : 'Indhold'}</h2><ol start="0">${sections.map((s) => `<li><a href="#${s.id}">${esc(s.title.replace(/^\d+\.\s*/, ''))}</a></li>`).join('')}</ol></section>`;
+const toc = `<section class="toc"><h2>Contents</h2><ol start="0">${sections.map((s) => `<li><a href="#${s.id}">${esc(s.title.replace(/^\d+\.\s*/, ''))}</a></li>`).join('')}</ol></section>`;
 
 const body = sections.map((s) => `<section class="doc-section" id="${s.id}"><h2>${esc(s.title)}</h2>${bodyHtml(s.body)}</section>`).join('');
 
-const html = `<!doctype html><html lang="${EN ? 'en' : 'da'}"><head><meta charset="utf-8"/><title>${EN ? 'Hugin OSINT – Feature List v' + docVer : 'Hugin OSINT – Featureliste v' + docVer}</title>
+const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>Hugin OSINT – Feature List v${docVer}</title>
 <style>
 @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
 * { box-sizing: border-box; }

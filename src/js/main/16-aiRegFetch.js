@@ -1,7 +1,7 @@
         window.aiRegFetch = aiRegFetch;
 
-        /* v9.207 + v9.499: versions-register mod GitHub.
-           JSON-format: { "v": "9.499", "url": "https://.../Hugin.html", "note": "valgfri" } */
+        /* v9.207 + v9.499: version registry against GitHub.
+           JSON format: { "v": "9.499", "url": "https://.../Hugin.html", "note": "optional" } */
         function verRegValid(j) {
             return (j && typeof j === 'object' && typeof j.v === 'string' && /^v?\d+\.\d+$/.test(j.v) &&
                     typeof j.url === 'string' && /^https?:\/\//i.test(j.url))
@@ -137,7 +137,7 @@
             }
         }
         window.verRegDownload = verRegDownload;
-        /* genskab URL + cache-status ved boot; auto-tjek kun mod standard-GitHub-URL, max hver 6. time */
+        /* restore URL + cache status at boot; auto-check only against the default GitHub URL, at most every 6 hours */
         (function () {
             var uEl = document.getElementById('od-ver-reg-url');
             var def = uEl ? String(uEl.getAttribute('data-od-default-url') || '') : '';
@@ -289,7 +289,7 @@
                 if (!q) return true;
                 return (odT(it.n||'')+' '+odT(it.s||'')+' '+odT(it.d||'')).toLowerCase().indexOf(q)>-1;
             }
-            /* v8.26: kort fejlisoleret - intet kort eller gruppe kan stoppe panelet */
+            /* v8.26: each card is error-isolated - no card or group can stop the panel */
             function safeCard(it, accent){
                 try { return odDocCard(it, accent); } catch(e){ console.warn('odDocCard fejlede:', e); return ''; }
             }
@@ -315,7 +315,7 @@
             });
         }
         function odDocFilter(){ odDocPanel(); }
-        /* v9.166: Print Documentation - udskriver ALLE sektioner i et rent, let laeseligt format (ingen grafik) */
+        /* v9.166: Print Documentation - prints ALL sections in a clean, easy-to-read format (no graphics) */
         const OD_DOC_PRINT_TIP = { en: 'Print the entire documentation in an easy-to-read format' };
         function odDocPrintTip(){
             var b = document.getElementById('od-doc-print');

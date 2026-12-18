@@ -1,4 +1,4 @@
-        /* v9.505: motor-badges - link-only og kraever konto/API-noegle */
+        /* v9.505: engine badges - link-only and requires an account/API key */
         (function () {
             'use strict';
             var LINK_ONLY = ['dnsdumpster','leakcheck','pimeyes','facecheck','search4faces','libraryofleaks','namechk','telemetr','marinetraffic','fleetmon','torproject','ghunt','deepseek','epieos','usersearch','onionsearchengine','tor66','hiddenwiki','insecam','tornodes','copernicus','firms','overpass'];

@@ -53,7 +53,7 @@
                 + logHtml + '</div>';
         }
         window.odCaseRender = odCaseRender;
-        setTimeout(odCaseRender, 0); /* v9.136: sag-fanen er klar fra start; udskudt som odLogoVerRender, fordi translations deklareres senere i blokken */
+        setTimeout(odCaseRender, 0); /* v9.136: the case tab is ready from the start; deferred like odLogoVerRender because translations are declared later in the block */
         /* v9.698: internal diagnostics are opt-in only (localStorage hugin_case_diag=1,
            ?diag=1 or window.OD_CASE_DIAG=true) so normal users never see developer
            toasts when they open a tab. */
@@ -64,7 +64,7 @@
                 return window.localStorage && localStorage.getItem('hugin_case_diag') === '1';
             } catch (e) { return false; }
         }
-        /* ===== v9.139: SAG-DIAGNOSTIK - hvis felterne er 'doede' i browseren, ses aarsagen her som toast ===== */
+        /* ===== v9.139: CASE DIAGNOSTICS - if the fields are 'dead' in the browser, the cause is shown here as a toast ===== */
         function odCaseDiag() {
             if (!odCaseDiagEnabled()) return;
             try {
@@ -119,7 +119,7 @@
             odCaseOpret();
         }
         window.odCaseOpretDialog = odCaseOpretDialog;
-        /* ===== v9.145: selvtest - diagnose skrevet FAST ind i Sag-kortet, ikke som forsvindende toast ===== */
+        /* ===== v9.145: self-test - diagnostics written PERMANENTLY into the Case card, not as a disappearing toast ===== */
         function odCaseSelvtest() {
             var ud = document.getElementById('od-case-selftest');
             if (!ud) return;
@@ -162,7 +162,7 @@
             if (typeof odToast === 'function') odToast(odCaseI18N('case-selftest-done', 'Selvtest faerdig - resultatet staaer nu fast i Sag-kortet'), 'ok');
         }
         window.odCaseSelvtest = odCaseSelvtest;
-        /* v9.140: skarpe additional tests i odCaseDiag - fokus-stjaeling, usynlig tekst, og engangs-kvittering pa input */
+        /* v9.140: sharp additional tests in odCaseDiag - focus stealing, invisible text, and one-shot receipt on input */
         var odCaseDiagBase = odCaseDiag;
         odCaseDiag = function () {
             if (!odCaseDiagEnabled()) return;
@@ -187,7 +187,7 @@
             } catch (e) {}
         };
         window.odCaseDiag = odCaseDiag;
-        /* v9.140: engangs-kvittering - forste tastetryk i et sag-felt giver en groen toast, ellers naar tasten aldrig feltet */
+        /* v9.140: one-shot receipt - the first keystroke in a case field gives a green toast, otherwise the key never reaches the field */
         Array.prototype.forEach.call(['od-case-name', 'od-case-target'], function (idf) {
             var felt = document.getElementById(idf);
             if (!felt) return;
@@ -197,11 +197,11 @@
                 try { if (typeof odToast === 'function') odToast(odCaseI18N('case-diag-typed', 'Sag: input virker - tekst registreret'), 'ok'); } catch (e) {}
             });
         });
-        /* v9.139: selvtest 800 ms efter boot - opdager manglende/beroevede felter og fejl-placeret sektion */
+        /* v9.139: self-test 800 ms after boot - detects missing/removed fields and a misplaced section */
         setTimeout(function () {
             if (!odCaseDiagEnabled()) return;
             try {
-                var sec = document.getElementById('od-case-card'); /* v9.159: kortet er flyttet til dashboard */
+                var sec = document.getElementById('od-case-card'); /* v9.159: the card has moved to the dashboard */
                 var navn = document.getElementById('od-case-name');
                 var maal = document.getElementById('od-case-target');
                 var sel = document.getElementById('od-case-sel');
@@ -404,7 +404,7 @@
             try { if (window.odPluginEmit) window.odPluginEmit('dork-update', { dork: resultBox ? String(resultBox.textContent || '').trim() : '' }); } catch (e) {}
         }
 
-        /* Vis alle advarsler som tooltip på statuslinjen – teksten viser kun den første */
+        /* Show all warnings as a tooltip on the status line – the text shows only the first */
         function setHealthTooltip(healthBox, warnings) {
             if (warnings && warnings.length) {
                 healthBox.classList.add('has-tip');

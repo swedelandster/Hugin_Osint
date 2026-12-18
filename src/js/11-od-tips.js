@@ -105,7 +105,7 @@
     /* People, identity & credentials */
     { keys: ['confidential', 'classified', 'fortrolig', 'klassificeret', 'hemmelig'],
       tips: ['site:.gov', 'site:.mil', 'inurl:leaks', 'filetype:pdf', 'intitle:"confidential"'] },
-    { keys: ['leak', 'læk', 'whistleblow'],
+    { keys: ['leak', 'whistleblow'],
       tips: ['site:wikileaks.org', 'inurl:leaks', 'filetype:pdf'] },
     { keys: ['password', 'passwd', 'adgangskode'],
       tips: ['inurl:passwd', 'filetype:txt', 'intitle:"index of" password'] },
@@ -113,7 +113,7 @@
       tips: ['inurl:apikey', 'filetype:env', 'intext:"api_key"'] },
     { keys: ['env', 'dotenv', 'environment file'],
       tips: ['filetype:env', 'inurl:.env', 'intitle:"index of" .env'] },
-    { keys: ['ssh', 'id_rsa', 'pem', 'private key', 'nøgle'],
+    { keys: ['ssh', 'id_rsa', 'pem', 'private key'],
       tips: ['inurl:id_rsa', 'filetype:pem', 'intitle:"index of" .ssh'] },
     { keys: ['tls', 'ssl', 'certificate', 'certifikat', 'crt'],
       tips: ['filetype:pem', 'inurl:fullchain.pem', 'inurl:ssl'] },
@@ -125,7 +125,7 @@
       tips: ['inurl:phone', 'filetype:csv "phone"', 'site:truecaller.com'] },
     { keys: ['profile', 'person', 'people', 'identity', 'profil'],
       tips: ['site:linkedin.com', 'site:facebook.com', 'filetype:pdf "CV"'] },
-    { keys: ['resume', 'cv', 'curriculum', 'job', 'jobansøgning'],
+    { keys: ['resume', 'cv', 'curriculum', 'job'],
       tips: ['filetype:pdf "Curriculum Vitae"', 'intitle:"Resume"', 'filetype:doc "experience"'] },
     { keys: ['passport', 'visa', 'national id', 'cpr', 'personnummer'],
       tips: ['filetype:pdf "passport"', 'inurl:passport', 'site:.gov'] },
@@ -189,7 +189,7 @@
       tips: ['intitle:"index of" backup', 'filetype:sql', 'filetype:bak'] },
 
     /* Files, secrets & vulnerabilities */
-    { keys: ['cve', 'vulnerability', 'sårbarhed', 'sarbarhed'],
+    { keys: ['cve', 'vulnerability'],
       tips: ['site:exploit-db.com', 'site:nvd.nist.gov', 'inurl:cve-'] },
     { keys: ['exploit', 'poc', 'proof of concept'],
       tips: ['site:github.com "CVE-" "PoC"', 'site:exploit-db.com', 'inurl:exploit'] },
@@ -211,7 +211,7 @@
       tips: ['filetype:csv', 'filetype:xlsx'] },
     { keys: ['pdf', 'document', 'dokument'],
       tips: ['filetype:pdf', 'filetype:doc', 'filetype:docx'] },
-    { keys: ['image', 'photo', 'billede', 'foto'],
+    { keys: ['image', 'photo', 'foto'],
       tips: ['filetype:jpg', 'filetype:png', 'filetype:tiff'] },
 
     /* Network, devices & operations */
@@ -239,7 +239,7 @@
       tips: ['site:opencorporates.com', 'site:companieshouse.gov.uk', 'filetype:pdf "annual report"'] },
     { keys: ['contract', 'legal', 'court', 'kontrakt', 'dom'],
       tips: ['filetype:pdf "contract"', 'site:courtlistener.com', 'inurl:judgment'] },
-    { keys: ['patent', 'trademark', 'varemærke'],
+    { keys: ['patent', 'trademark'],
       tips: ['site:patents.google.com', 'site:uspto.gov', 'filetype:pdf "patent"'] },
     { keys: ['government', 'gov', 'ministry', 'regering'],
       tips: ['site:.gov', 'site:.gov.uk', 'filetype:pdf "report"'] },
@@ -249,7 +249,7 @@
       tips: ['site:.gov "police"', 'inurl:police', 'filetype:pdf "report"'] },
     { keys: ['election', 'valg', 'voting', 'ballot'],
       tips: ['site:.gov "election"', 'filetype:pdf "voter"', 'inurl:election'] },
-    { keys: ['salary', 'payroll', 'løn', 'compensation'],
+    { keys: ['salary', 'payroll', 'compensation'],
       tips: ['filetype:xlsx "salary"', 'filetype:pdf "payroll"', 'intitle:"salary"'] },
     { keys: ['medical', 'patient', 'health', 'sundhed'],
       tips: ['filetype:pdf "patient"', 'filetype:csv "patient"', 'intitle:"medical record"'] },
@@ -377,7 +377,7 @@
   window.applyQuickSearch = function(v){ if (_origAQS) _origAQS(v); window.odUpdateTips(v); };
   const f = field();
   if (f) f.addEventListener('input', function(){ window.odUpdateTips(f.value); });
-  /* dork bygget via UI spejles programmatisk (ingen input-event) – let polling kun når feltet ikke er i fokus */
+  /* dork built via UI is mirrored programmatically (no input event) – light polling only while the field is not focused */
   setInterval(function(){
     if (document.hidden) return;
     if (!off){ const q = field(); if (q && document.activeElement !== q && q.value) window.odUpdateTips(q.value); }

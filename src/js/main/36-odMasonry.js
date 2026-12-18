@@ -29,10 +29,10 @@
       new MutationObserver(function () { sync(grid); }).observe(grid, { childList: true });
     } catch (e) {}
   }
-  /* v9.697: ét sammenhaengende masonry-flow for hele fanen (Geo, Images,
-     Network, Identity). Foer laa kortene i separate grid-raekker: naar eet kort
-     blev aabnet/lukket, aendrede raekken hoejde og skubbede alle blokke
-     nedenunder. Nu har hver kolonne sin egen stak. */
+  /* v9.697: one continuous masonry flow for the whole tab (Geo, Images,
+     Network, Identity). Before, cards were in separate grid rows: when one card
+     was opened/closed, the row changed height and pushed all blocks
+     below it. Now each column has its own stack. */
   var FLOW_TABS = ['geo-tab', 'bc-img-tab', 'bc-net-tab', 'bc-id-tab'];
   function flowAppendLate(tab) {
     var wrap = tab.querySelector(':scope > .od-masonry-flow');
@@ -81,9 +81,9 @@
     flowResizeTmr = setTimeout(initFlows, 150);
   });
   var SEL = '#bc-img-tab > .grid-2.od-grid-single, #bc-id-tab > .grid-2, #bc-net-tab > .grid-2.od-grid-single';
-  /* v9.697: app-wide politik - alle kort-raekker i fanerne bliver uafhaengige
-     kolonner, saa et aabnet kort ikke skubber sine naboer. Kun rene kort-
-     containere rammes; formular-grids inde i kortene roeres ikke. */
+  /* v9.697: app-wide policy - all card rows in the tabs become independent
+     columns so an opened card does not push its neighbours. Only pure card
+     containers are affected; form grids inside cards are untouched. */
   function genericEligible(g) {
     if (!g || g.classList.contains('od-masonry') || g.classList.contains('od-grid-single')) return false;
     if (g.closest('#case-tab, #er-map-tab, #user-tab')) return false;

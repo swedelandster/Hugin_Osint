@@ -42,7 +42,7 @@
             var st = null;
             for (var i = 0; i < p.sets.length; i++) { if (p.sets[i].name === sel.value) { st = p.sets[i]; break; } }
             if (!st) return;
-            /* send nuværende moduler hjem (som Ryd-knap) */
+            /* send current modules home (like the Clear button) */
             var d = odUserData();
             d.pins.slice().sort(function (a, b) {
                 return String(a.home || '').localeCompare(String(b.home || '')) || (typeof a.idx === 'number' ? a.idx : 999) - (typeof b.idx === 'number' ? b.idx : 999);
@@ -59,7 +59,7 @@
             odUserTitleSync();
             if (typeof odToast === 'function') odToast(odUserDict('user-preset-loaded') || 'Tab set loaded', 'ok');
         }
-        /* v9.120: Eksport/import af Min-profilen som JSON-fil (navn + pins + alle gemte saet) */
+        /* v9.120: export/import of the My profile as a JSON file (name + pins + all saved sets) */
         function odUserProfileExport() {
             var d = odUserData();
             var p = odUserPresets();
@@ -84,7 +84,7 @@
                     var setsOk = !data.sets || (Array.isArray(data.sets) && data.sets.every(function (st) { return st && typeof st.name === 'string' && Array.isArray(st.pins); }));
                     var pinsOk = !data.pins || (Array.isArray(data.pins) && data.pins.every(function (p) { return p && typeof p.ref !== 'undefined'; }));
                     if (!setsOk || !pinsOk) throw new Error('bad profile');
-                    /* gemte saet flettes ind (importeret vinder ved samme navn) */
+                    /* saved sets are merged in (imported wins on the same name) */
                     if (data.sets && data.sets.length) {
                         var p = odUserPresets();
                         data.sets.forEach(function (st) {
@@ -94,7 +94,7 @@
                         });
                         odUserPresetsSave(p);
                     }
-                    /* aktiv fane: nuvaerende moduler sendes foerst hjem (som saet-indlaesning), derefter anvendes profilens navn+pins */
+                    /* active tab: current modules are sent home first (like set loading), then the profile's name+pins are applied */
                     var cur = odUserData();
                     cur.pins.slice().sort(function (a, b) {
                         return String(a.home || '').localeCompare(String(b.home || '')) || (typeof a.idx === 'number' ? a.idx : 999) - (typeof b.idx === 'number' ? b.idx : 999);
@@ -122,7 +122,7 @@
             reader.readAsText(f);
         }
         window.odUserProfileImportFile = odUserProfileImportFile;
-        /* v9.96: fanens titel foelger saettets navn med det samme (nav-linje + titel-span) */
+        /* v9.96: the tab title follows the set name immediately (nav line + title span) */
         var odUserTitleTmr = null;
         function odUserPinIconHtml() {
             return '<svg class="odicon od-pin-ic" viewBox="0 0 24 24" width="1.05em" height="1.05em" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1V14H19v-2c-1.66 0-3-1.34-3-3z"/></svg>';
@@ -144,17 +144,17 @@
             var d = odUserData();
             var name = (d.name || '').trim();
             if (odUserIsDefaultName(name)) name = '';
-            /* v9.112: fane og titel er sprogneutrale - kun pin-symbolet, medmindre der er et eget navn */
+            /* v9.112: tab and title are language-neutral - only the pin symbol, unless there is a custom name */
             var t = document.getElementById('od-user-title');
             /* v9.693: the personal tab always has a readable label ("My Pins") instead of a bare pin icon */
             odUserSetIconText(t, ' ' + (name || 'My Pins'));
             var li = document.querySelector('#tab-user-li');
             odUserSetIconText(li, ' ' + (name || 'My Pins'));
-            /* tooltip: egen navn = hvordan det fjernes; ellers hvad symbolet betyder (paa aktuelt sprog) */
+            /* tooltip: custom name = how to remove it; otherwise what the symbol means (in the current language) */
             var tip = name ? (odUserDict('user-name-tip') || 'Custom tab name – clear the field to remove the name') : (odUserDict('tab-user') || 'My Pins');
             if (t) t.setAttribute('title', tip);
-            /* v9.160: native title-tooltip på -fanen fjernet - den åbner et OS-tooltipvindue
-               der kan 'låse' hover på fanerækken, så ⇕ (åbn/luk alt) ikke registreres bagefter */
+            /* v9.160: native title tooltip on the tab removed - it opens an OS tooltip window
+               that can 'lock' hover on the tab row, so ⇕ (open/close all) is not registered afterwards */
             if (li) { li.removeAttribute('title'); li.setAttribute('aria-label', name || 'My Pins'); }
         }
         function odUserPresetDel(btn) {
@@ -179,7 +179,7 @@
             p.sets = p.sets.filter(function (st) { return st.name !== name; });
             odUserPresetsSave(p);
             odUserPresetRender();
-            /* v9.119: "Slet saet" sender alle pinnede moduler hjem til deres oprindelige pladser (samme logik som Roed fane) og rydder fane-navnet til pin-symbolet */
+            /* v9.119: "Delete set" sends all pinned modules home to their original places (same logic as Clear tab) and resets the tab name to the pin symbol */
             var dd = odUserData();
             dd.pins.slice().sort(function (a, b) {
                 return String(a.home || '').localeCompare(String(b.home || '')) || (typeof a.idx === 'number' ? a.idx : 999) - (typeof b.idx === 'number' ? b.idx : 999);
@@ -192,7 +192,7 @@
                 if (b) b.classList.remove('pinned');
                 flip();
             });
-            /* sikkerhedspas: ingen kort maa blive haengende i Min fane */
+            /* safety pass: no card may be left hanging in My Tab */
             var dlist = document.getElementById('od-user-list');
             var ws = document.querySelector('main.workspace');
             if (ws && dlist) {
@@ -224,7 +224,7 @@
                 odUserAddPinButtons();
                 odUserPinSync();
                 if (window.odApplyTooltips) { try { window.odApplyTooltips(odLsGet('dork_engine_lang') || 'en'); } catch (e2) {} }
-                /* v9.116: ren boot - gemt fane-navn og pinnede moduler genoprettes IKKE ved start; lagret ryddes saa alt starter default. Gemte fane-saet (dropdown) bevares og kan loades manuelt. */
+                /* v9.116: clean boot - saved tab name and pinned modules are NOT restored at startup; storage is cleared so everything starts at default. Saved tab sets (dropdown) are kept and can be loaded manually. */
                 try { odLsDel(OD_USER_KEY); } catch (e) {}
                 odUserWatch();
                 var t = document.getElementById('od-user-title');
@@ -233,7 +233,7 @@
                         var d = odUserData();
                         d.name = odUserIsDefaultName(t.textContent.trim()) ? '' : t.textContent.trim();
                         odUserSave(d);
-                        odUserTitleSync(); /* v9.117: fanen opdateres med det samme ved blur-gem */
+                        odUserTitleSync(); /* v9.117: the tab updates immediately on blur-save */
                     };
                     t.addEventListener('blur', saveName);
                     t.addEventListener('input', function () {
@@ -259,7 +259,7 @@
             } catch (e) { try { console.warn('odUserInit: ' + e.message); } catch (e2) {} }
         }
         window.odUserInit = odUserInit; window.odUserToggle = odUserToggle; window.odUserData = odUserData; window.odUserSave = odUserSave; window.odUserAddPinButtons = odUserAddPinButtons; window.odUserPinSync = odUserPinSync; window.odUserClear = odUserClear; window.odUserCards = odUserCards; window.odUserRef = odUserRef; window.odUserPresetRender = odUserPresetRender; window.odUserPresetSaveNow = odUserPresetSaveNow; window.odUserPresetLoad = odUserPresetLoad; window.odUserPresetDel = odUserPresetDel;
-        /* ===== v9.154: ALLE kategorier/kort lukket pr. default (foldbare) + husk åbne kort ===== */
+        /* ===== v9.154: ALL categories/cards closed by default (collapsible) + remember open cards ===== */
         (function () {
             var OD_FOLD_KEY = 'od-fold-open-v1';
             var OD_DORK_SEED_KEY = 'od-fold-dork-seeded-v1';
@@ -284,8 +284,8 @@
             function odFoldCard(card) {
                 if (card.tagName !== 'DIV' || !card.classList.contains('card')) return null;
                 if (card.id === 'od-user-card' || card.id === 'od-case-card') return null;
-                if (card.closest('#case-tab, #er-map-tab')) return null; /* v9.209: sagspanelerne er app-UI, ikke foldbare info-kort - huginCaseRender() overskriver #hc-workspace, og uden denne linje slettes summary'en og browseren viser sin indbyggede kontrol ('Detaljer' i dansk Chrome). v9.210: ER-fanens kort er ligeledes app-UI - fold flyttede deres h3-titler ind i en summary-raekke, hvilket forskød titlerne i forhold til kortkasserne */
-                /* v9.315: Dork-kortet er nu selv et details.card - ingen div-konvertering */
+                if (card.closest('#case-tab, #er-map-tab')) return null; /* v9.209: the case panels are app UI, not collapsible info cards - huginCaseRender() overwrites #hc-workspace, and without this line the summary is deleted and the browser shows its built-in control ('Details' in Danish Chrome). v9.210: the ER tab's cards are likewise app UI - folding moved their h3 titles into a summary row, which shifted the titles relative to the card boxes */
+                /* v9.315: the Dork card is now itself a details.card - no div conversion */
                 var head = card.querySelector('h2, h3, summary, label[data-key]');
                 if (!head) return null;
                 var det = document.createElement('details');
@@ -314,8 +314,8 @@
                     det.removeAttribute('open');
                     odFoldTrack(det);
                 });
-                /* v9.316: Dork-kortet var tidligere et altid åbent div.card. Saet det én gang i
-                   listen over aabne kort; derefter bestemmer brugerens egen fold. */
+                /* v9.316: the Dork card used to be an always-open div.card. Put it once in
+                   the list of open cards; after that the user's own folding decides. */
                 var seeded = false;
                 try { seeded = localStorage.getItem(OD_DORK_SEED_KEY) === '1'; } catch (e) {}
                 if (!seeded) {
@@ -327,14 +327,14 @@
                     }
                     try { localStorage.setItem(OD_DORK_SEED_KEY, '1'); } catch (e) {}
                 }
-                /* v9.357: alle moduler er lukkede ved opstart - gemte åbne moduler gendannes ikke */
+                /* v9.357: all modules are closed at startup - saved open modules are not restored */
                 var open = [];
             }
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(odFoldInit, 0); });
             else setTimeout(odFoldInit, 0);
         })();
 
-        /* v9.346: Radius og Rute er et par - kun ét af de to kort kan vaere aabent */
+        /* v9.346: Radius and Route are a pair - only one of the two cards can be open */
         (function () {
             function odGeoPairGuard() {
                 var a = document.getElementById('geo-card-radius'), b = document.getElementById('geo-card-route');
@@ -349,7 +349,7 @@
             else setTimeout(odGeoPairGuard, 1);
         })();
 
-        /* v9.400: Domænetjek og Visualping foldes kun af deres egen overskrift */
+        /* v9.400: the Domain check and Visualping are folded only by their own heading */
         (function () {
             function odNetFoldGuard() {
                 var a = document.getElementById('od-net-card'), b = document.getElementById('od-vp-card');
@@ -369,9 +369,9 @@
             else setTimeout(odNetFoldGuard, 2);
         })();
 
-        /* ===== v9.155: hover-glimpse - "forstoerret tooltip" med glimt af indholdet i sammenlagte kort ===== */
+        /* ===== v9.155: hover glimpse - "magnified tooltip" with a glimpse of content in collapsed cards ===== */
         (function () {
-            /* v9.177: glimt er kun til enheder med mus - paa touchskærme giver hover usynlige fejlklik */
+            /* v9.177: glimpse is only for mouse devices - on touch screens hover causes invisible misclicks */
             var canHover = !window.matchMedia || window.matchMedia('(hover: hover)').matches;
             if (!canHover) return;
             var tip = null, cur = null;
@@ -386,7 +386,7 @@
                 var inner = det.cloneNode(true);
                 var s = inner.querySelector('summary'); if (s) s.remove();
                 inner.removeAttribute('id'); inner.removeAttribute('class'); inner.removeAttribute('style');
-                inner.setAttribute('open', ''); /* v9.156: klonen ER et details - uden open skjules indholdet og der kommer kun en 'detaljer'-knapperesten */
+                inner.setAttribute('open', ''); /* v9.156: the clone IS a details - without open the content is hidden and only a 'details' button remnant remains */
                 inner.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
                 inner.querySelectorAll('script, iframe, canvas, video, audio, .od-moved-ghost').forEach(function (n) { n.remove(); });
                 inner.querySelectorAll('[style]').forEach(function (n) { n.removeAttribute('style'); });
@@ -407,7 +407,7 @@
                 if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 7);
                 tip.style.left = left + 'px';
                 tip.style.top = top + 'px';
-                if (top < r.top) tip.classList.add('od-up'); /* v9.156: boblen staar over overskriften - halen peger ned */
+                if (top < r.top) tip.classList.add('od-up'); /* v9.156: the bubble sits above the heading - the tail points down */
                 requestAnimationFrame(function () { if (tip) tip.classList.add('od-on'); });
             }
             document.addEventListener('mouseover', function (e) {
@@ -431,7 +431,7 @@
             document.addEventListener('click', odGlimpseHide, true);
             document.addEventListener('keydown', function (e) { if (e.key === 'Escape') odGlimpseHide(); }, true);
 
-        /* ===== v9.241: CTRL+K KOMMANDOPALET (alle funktioner via tastatur) ===== */
+        /* ===== v9.241: CTRL+K COMMAND PALETTE (all functions via keyboard) ===== */
         var odPalItems = [], odPalSel = 0;
         var odPalPulseEl = null, odPalPulseTimer = null;
 

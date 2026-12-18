@@ -154,13 +154,13 @@
             }
             return lines;
         }
-        /* v9.70: hop-fix - foer blev HELE overlayet gendannet ved hvert fremdrifts-signal
-           (siden v9.67 hvert 400 ms i API-fasen), saa fase-linjerne genkoredes deres
-           slide-in-animation og spinneren genstartede konstant. Nu gendannes kun ved
-           FASE-skift; ellers rettes bare bjaelkebredde og procenttal i ro. */
+        /* v9.70: jump fix - before, the WHOLE overlay was rebuilt on every progress signal
+           (every 400 ms in the API phase since v9.67), so the phase lines re-ran their
+           slide-in animation and the spinner restarted constantly. Now it is rebuilt only on
+           PHASE changes; otherwise just the bar width and percentage are corrected in place. */
         var odBcPhaseKey = null;
-        /* v9.697: jaevn, visuel fremdrift - ring, bjaelke og procent animeres mod naeste
-           milepael i stedet for at springe (0 -> 40 -> 60 ...). Ren visuel interpolation. */
+        /* v9.697: smooth, visual progress - ring, bar and percentage animate towards the next
+           milestone instead of jumping (0 -> 40 -> 60 ...). Pure visual interpolation. */
         var odPctAnim = { shown: 0, target: 0, raf: 0, last: 0, start: 0 };
         function odPctPaint(v) {
             var screen = document.getElementById('od-bootscreen');
@@ -184,8 +184,8 @@
             if (!a.start) a.start = ts;
             var dt = a.last ? Math.min(120, ts - a.last) : 16;
             a.last = ts;
-            /* Visuel bund: kryber mod 96% over tid, saa ringen altid er i bevaegelse,
-               ogsaa mens et rigtigt tjek venter paa svar. Rigtige milepaeler vinder. */
+            /* Visual floor: creeps towards 96% over time so the ring is always moving,
+               even while a real check waits for an answer. Real milestones win. */
             var floor = 96 * (1 - Math.exp(-(ts - a.start) / 1300));
             var goal = Math.max(a.target, floor);
             var diff = goal - a.shown;
@@ -201,7 +201,7 @@
         }
         function odBootCardUpdate(pct) {
             if (pct <= 0) odPctReset();
-            /* v9.539: knap-triggered opdateringstjek maa ikke genaabne boot-overlayet */
+            /* v9.539: a button-triggered update check must not reopen the boot overlay */
             if (!odBootOverlayOn) return;
             if (pct >= 100) {
                 odPctStop(); odPctAnim.shown = 100; odPctAnim.target = 100;
@@ -248,7 +248,7 @@
                 body.innerHTML = odBootCardLines(clamped, false);
             }
         }
-        /* v9.115: luk overlayet uanset tjekkets tilstand - kaldes fra 2-sekunders-deadlinen ved opstart */
+        /* v9.115: close the overlay regardless of the check state - called from the 2-second deadline at startup */
         function odBootForceClose() {
             const screen = document.getElementById('od-bootscreen');
             if (!screen || !odBootOverlayOn) return;
@@ -267,7 +267,7 @@
             }, 520);
         }
         window.odBootForceClose = odBootForceClose;
-        /* v9.486: vis preloaderen straks ved opstart, så cirklen og Om-knappen faktisk ses */
+        /* v9.486: show the preloader immediately at startup so the circle and About button are actually seen */
         (function(){
             function showBoot(){
                 try{
@@ -328,11 +328,11 @@
                 box.title = (typeof updT === 'function') ? updT('upd-title') : '';
                 box.onclick = function () { if (typeof odOpenUpdateModule === 'function') odOpenUpdateModule(); };
             }
-            /* v9.115: ingen 3,8s-venten - 2-sekunders-deadlinen fra opstart lukker overlayet */
-            odBcPhaseKey = null; /* v9.70: klar til naeste boot */
+            /* v9.115: no 3.8s wait - the 2-second deadline from startup closes the overlay */
+            odBcPhaseKey = null; /* v9.70: ready for the next boot */
         }
 
-        /* Progress-bar: opdaterer fyld og trin-tekst (pct 0-100) */
+        /* Progress bar: updates fill and step text (pct 0-100) */
         function updProgress(pct) {
             const bar = document.getElementById('upd-progress');
             const wrap = document.getElementById('upd-progress-wrap');
@@ -343,7 +343,7 @@
                 if (pct >= 100) { txt.style.display = 'none'; txt.textContent = ''; }
                 else { txt.style.display = 'block'; txt.textContent = updT('prog-step') + ' ' + pct + '%'; }
             }
-            /* v9.472: HUD-kernen, footer og ur opdateres uafhaengigt af fase */
+            /* v9.472: HUD core, footer and clock update independently of phase */
             const clamped = Math.max(0, Math.min(100, pct));
             const hud = document.getElementById('od-bootscreen');
             if (hud) {
@@ -351,9 +351,9 @@
                 const clock = hud.querySelector('.obc-clock');
                 if (clock) { const d = new Date(); clock.textContent = 'SYS ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0'); }
             }
-            /* v9.50: boot-overlay opdateres - den gamle topbar-bootlog er fjernet fra soegesiden */
+            /* v9.50: boot overlay updated - the old topbar boot log has been removed from the search page */
             if (pct < 100) odBootCardUpdate(pct);
-            /* v9.07: logo-pillen viser logo+maskiner-status og fase live */
+            /* v9.07: the logo pill shows logo+engine status and phase live */
             const pill = document.getElementById('od-upd-pill');
             const ptxt = document.getElementById('od-upd-pill-txt');
             if (pill) {
@@ -370,9 +370,9 @@
                 }
             }
         }
-        /* v9.50: boot faerdig - dom vises kun i overlay-boksen; topbar-bootlog er fjernet */
-        /* v9.69: liste over tjenester med reelle fejl - vises i boot-overlayet under dommen,
-           sá dommen aldrig star alene med en reference til tekst der ikke findes der */
+        /* v9.50: boot finished - verdict shown only in the overlay box; topbar boot log removed */
+        /* v9.69: list of services with real errors - shown in the boot overlay under the verdict,
+           so the verdict is never alone with a reference to text that is not there */
         function updProblemList() {
             const out = [];
             if (!updLast) return out;
@@ -411,7 +411,7 @@
             odVerCls = (cls === 'obc-warn') ? 'warn' : ((cls === 'obc-bad') ? 'bad' : 'ok');
             odLogoVerRender();
         }
-        /* v9.77: versions- og opdateringsstatus under logoet - altid synlig, genbruger opdateringstjekkets domme */
+        /* v9.77: version and update status under the logo - always visible, reuses the update check verdicts */
         var odVerCls = null; /* null = boot/optjek i gang, ellers 'ok' | 'warn' | 'bad' */
         function odVerMsg() {
             if (odVerCls === 'warn') return (typeof updSummary !== 'undefined' && updSummary) ? updSummary : updT('issues');
@@ -425,7 +425,7 @@
             if (!wrap || !txt) return;
             var ver = (typeof HUGIN_VERSION !== 'undefined') ? ('v' + HUGIN_VERSION) : '';
             if (odVerCls) {
-                /* v9.355: versions- og opdateringstidspunkt vises i 10 sek. efter tjekket, derefter "local-first OSINT workbench" */
+                /* v9.355: version and update time are shown for 10 sec. after the check, then "local-first OSINT workbench" */
                 if (!odLogoTagline && !odLogoTagTimer) {
                     odLogoTagTimer = setTimeout(function () { odLogoTagline = true; odLogoVerRender(); }, 10000);
                 }
@@ -442,7 +442,7 @@
                 wrap.className = 'od-logo-ver od-ver-busy';
                 wrap.title = updT('ver-updating');
             } else {
-                /* v9.354: intet automatisk tjek ved boot -> vis kun version, ikke en evig "Opdaterer..." */
+                /* v9.354: no automatic check at boot -> show only the version, not an endless "Updating..." */
                 txt.textContent = ver;
                 wrap.className = 'od-logo-ver od-ver-idle';
                 wrap.title = updT('upd-title');

@@ -119,14 +119,14 @@
             document.querySelectorAll('#generator-tab select').forEach(s => s.selectedIndex = 0);
             const subChk = document.getElementById('dork-subdomains'); if (subChk) subChk.checked = false;
             ['od-gp-num','od-gp-safe','od-gp-sort'].forEach(function(id){ var c = document.getElementById(id); if (c) c.checked = false; });
-            /* Nulstil også til enkelt-søgning og ryd batch-feltets tilstand */
+            /* Also reset to single search and clear the batch field state */
             odSetMode('single');
             const additive = document.getElementById('preset-additive');
             if (additive) additive.checked = false;
             updateDork();
         }
 
-        /* Logo-klik = fuld nulstilling: formular, historik, motorvalg, kategori-filter, kort og API-boks */
+        /* Logo click = full reset: form, history, engine selection, category filter, map and API box */
         async function resetAllParameters() {
             const currentLang = document.getElementById('languageSelect') ? document.getElementById('languageSelect').value : 'en';
             const dict = translations[currentLang] || translations['en'];
@@ -136,11 +136,11 @@
             resetForm();
             if (typeof clearHistory === 'function') clearHistory();
             clearEngineSelection();
-            /* Kategori-filter tilbage til default: ALLE motorer vises */
+            /* Category filter back to default: ALL engines are shown */
             document.querySelectorAll('#engine-legend .lg-item').forEach(i => i.classList.remove('active'));
             document.querySelectorAll('#search-engine-list .engine-btn').forEach(b => b.classList.remove('cat-hide'));
             if (typeof gtClearMap === 'function') gtClearMap();
-            /* Dokumentations-fanen tilbage til default (foerste sektion + ryddet soegning) */
+            /* Documentation tab back to default (first section + cleared search) */
             if (typeof OD_DOC !== 'undefined' && OD_DOC.length && typeof odDocNav === 'function') {
                 try {
                     odDocActive = OD_DOC[0].id;
@@ -182,7 +182,7 @@
             odHistRefresh();
         }
 
-        /* ===== v9.28: custom Session Historik-dropdown (native select-popup ligger bag indhold paa Linux) ===== */
+        /* ===== v9.28: custom Session History dropdown (native select popup sits behind content on Linux) ===== */
         function odHistBtnLabel(txt) {
             const bl = document.getElementById('od-hist-btn-txt');
             if (bl) bl.textContent = (txt && txt.length > 70) ? txt.slice(0, 67) + '...' : (txt || '');
@@ -232,7 +232,7 @@
             let pop = document.getElementById('od-hist-pop');
             const btn = document.getElementById('od-hist-btn');
             if (!btn) return;
-            /* v9.48 fix: #od-hist-pop blev aldrig oprettet - popoveren kunne derfor aldrig aabne. Lazy-create her. */
+            /* v9.48 fix: #od-hist-pop was never created - the popover could therefore never open. Lazy-create here. */
             if (!pop) {
                 pop = document.createElement('div');
                 pop.id = 'od-hist-pop';
@@ -261,7 +261,7 @@
         });
         window.addEventListener('resize', odCloseHistPop);
 
-        /* ===== v9.29: alle resterende native selects -> egen dropdown ===== */
+        /* ===== v9.29: all remaining native selects -> custom dropdown ===== */
         const OD_CS_IDS = ['dork-preset-category', 'dork-filetype', 'api-provider-select', 'dash-compare-select']; /* v9.572: language selector removed (English only) */
         let odCsCurrent = null;
 
@@ -326,7 +326,7 @@
                                     else { it.style.display = n ? '' : 'none'; odCsCollapseGroup(it, n > 0); }
                                     if (n) hits++;
                                 } else if (cl.indexOf('od-cs-sub-body') > -1 || cl.indexOf('od-cs-group-body') > -1) {
-                                    /* v9.190 rettelse: en body-beholder styres allerede via sin tilhorende header og maa ikke faa display sat som et almindeligt item */
+                                    /* v9.190 fix: a body container is already controlled via its header and must not get display set like an ordinary item */
                                 } else {
                                     const hit = !q || (it.textContent || '').toLowerCase().indexOf(q) > -1;
                                     it.style.display = hit ? '' : 'none';
@@ -368,7 +368,7 @@
                 const tgt = target || pop;
                 const it = document.createElement('div');
                 it.className = 'od-cs-item' + (opt.text === selTxt ? ' od-cs-active' : '');
-                it.textContent = opt.text || opt.value; /* v9.71: fald tilbage til value, saa raekken aldrig staar blank */
+                it.textContent = opt.text || opt.value; /* v9.71: fall back to value so the row is never blank */
                 it.title = opt.text || opt.value;
                 it.addEventListener('click', function () {
                     const s2 = odCsSel(odCsCurrent);
@@ -404,7 +404,7 @@
                         gb.className = 'od-cs-group-body';
                         gb.style.display = 'none';
                         pop.appendChild(gb);
-                        /* v9.190: optioner med data-sub faar en sammenklappelig subkategori-header (fx Billeder & RAW) */
+                        /* v9.190: options with data-sub get a collapsible subcategory header (e.g. Images & RAW) */
                         var subKey = null, subHdr = null, subBody = null;
                         Array.from(ch.children).forEach(function (o) {
                             var sk = (o.getAttribute ? o.getAttribute('data-sub') : null);

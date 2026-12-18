@@ -1,7 +1,7 @@
 
-        /* v8.95: Om-modal + Dashboard-knap i headeren */
-        /* v9.697: laas modalens top ved aabning, saa en udfoldet blok altid aabner
-           NEDAD i stedet for at flex-centreringen skubber hele vinduet op over topmenuen */
+        /* v8.95: About modal + Dashboard button in the header */
+        /* v9.697: lock the modal's top on opening so an expanded block always opens
+           DOWNWARDS instead of flex centring pushing the whole window up over the top menu */
         function odOmLockTop() {
             var m = document.getElementById('od-om-modal');
             if (!m || !m.classList.contains('od-open')) return;
@@ -11,8 +11,8 @@
             var free = m.clientHeight - pad * 2 - inner.offsetHeight;
             inner.style.marginTop = Math.max(0, Math.round(free / 2)) + 'px';
         }
-        /* v9.697: modal-dialog-semantik - fokus flyttes ind, fanges i dialogen og
-           gives tilbage til udloeseren ved luk (WCAG 2.4.3 / 2.1.2) */
+        /* v9.697: modal dialog semantics – focus moves in, is trapped in the dialog and
+           returned to the opener on close (WCAG 2.4.3 / 2.1.2) */
         var odOmReturnFocus = null;
         function odOmFocusables() {
             var m = document.getElementById('od-om-modal');
@@ -57,8 +57,8 @@
             if (e.key !== 'Tab') return;
             var f = odOmFocusables();
             if (!f.length) return;
-            /* deterministisk fokusfælde: beregn naeste element selv, saa fokus
-               aldrig kan undslippe til body/baggrunden via browserens standardtabbing */
+            /* deterministic focus trap: compute the next element yourself so focus
+               can never escape to the body/background via the browser's default tabbing */
             var i = f.indexOf(document.activeElement);
             var next = i < 0
                 ? (e.shiftKey ? f[f.length - 1] : f[0])
@@ -77,6 +77,6 @@
         }
         (function () {
             var v = document.getElementById('od-foot-ver'); if (v) v.textContent = 'v' + HUGIN_VERSION;
-            /* v9.50d: versionschippet findes ikke laengere - intet at saette op */
+            /* v9.50d: the version chip no longer exists - nothing to set up */
         })();
  

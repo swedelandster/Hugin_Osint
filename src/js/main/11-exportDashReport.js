@@ -45,7 +45,7 @@
             const best = H.reduce((b, h) => (h.count > b ? h.count : b), 0);
             const avg = Math.round((total / H.length) * 10) / 10;
             const latest = H[H.length - 1];
-            /* v9.57: hvert KPI-kort faar sin egen farve - vaerdi, kant og svag baggrundstint */
+            /* v9.57: each KPI card gets its own colour - value, border and a faint background tint */
             const card = (label, value, sub, col) =>
                 '<div class="kpi-card"' + (col ? ' style="border-color:' + col + '66;background:' + col + '14;"' : '') + '><div class="kpi-value"' + (col ? ' style="color:' + col + ';"' : '') + '>' + esc(String(value)) + '</div><div class="kpi-label">' +
                 esc(label) + (sub ? '<div class="kpi-sub">' + esc(sub) + '</div>' : '') + '</div></div>';
@@ -304,8 +304,8 @@
             updateEngineSelectionStatus();
         }
 
-        /* Vælg/fravælg alle motorer i den kategori der står i kategori-vælgeren.
-           Knappen er grøn når alle er valgt, rød når ingen er valgt. */
+        /* Select/deselect all engines in the category in the category selector.
+           The button is green when all are selected, red when none are selected. */
         var OD_ENG_CAT_COLORS = { gen:'#22d3ee', cyber:'#a78bfa', code:'#4ade80', osint:'#f87171', dns:'#fbbf24', reg:'#94a3b8', img:'#fb7185', tor:'#d946ef', social:'#2dd4bf', track:'#fb923c', threat:'#60a5fa', tech:'#38bdf8' };
         function odUpdateEngineCatBtn() {
             const sel = document.getElementById('eng-cat-select');
@@ -347,7 +347,7 @@
         }
         window.odSelectEngineCategory = odSelectEngineCategory;
 
-        /* Kategori-filter: vis kun motorer i den valgte kategori (klik igen = vis alle) */
+        /* Category filter: show only engines in the selected category (click again = show all) */
         function filterEnginesByCat(cat, el) {
             const items = document.querySelectorAll('#engine-legend .lg-item');
             const wasActive = el.classList.contains('active');
@@ -387,7 +387,7 @@
                 empty.style.display = ingen ? 'block' : 'none';
                 empty.textContent = ingen ? (dict['eng-search-none'] || 'No search engines match “{q}”').replace('{q}', q) : '';
             }
-            /* v9.291: grupperne foelger med, saa tomme kategorier skjules og træffe vises */
+            /* v9.291: the groups follow along, so empty categories are hidden and hits are shown */
             if (window.odEngSyncGroups) window.odEngSyncGroups({q:q, openMatches:!!q});
         }
         window.odFilterEngineSearch = odFilterEngineSearch;

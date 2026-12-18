@@ -1,5 +1,5 @@
 
-/* ===== OD NET (v8.89): IP & Netværk-hurtigpivot i API-fanen ===== */
+/* ===== OD NET (v8.89): IP & Network quick pivot in the API tab ===== */
 (function(){
   function netVal(){
     const el = document.getElementById('od-net-input');
@@ -36,7 +36,7 @@
     setTimeout(function(){ if (typeof window.gtRevDns === 'function') window.gtRevDns(); }, 150);
   };
 
-  /* ===== v8.90: historik, RDAP, CIDR, koer-alle-gratis, resultat-pivot ===== */
+  /* ===== v8.90: history, RDAP, CIDR, run-all-free, result pivot ===== */
   function histGet(){ try { return JSON.parse(odLsGet('od-net-history') || '[]'); } catch(e){ return []; } }
   function histAdd(v){
     let h = histGet().filter(function(x){ return x !== v; });
@@ -113,7 +113,7 @@
     }
     histAdd(m[1] + '/' + bits);
   };
-  /* v8.90: klik paa API-resultat -> IP/hostnamae sendes til netvaerkskortets input */
+  /* v8.90: click an API result -> IP/hostname is sent to the network card input */
   const cont = document.getElementById('api-results-container');
   if (cont) cont.addEventListener('click', function(ev){
     if (ev.target && ev.target.closest && ev.target.closest('a')) return;
@@ -129,9 +129,9 @@
   histRender();
 })();
 
-/* v9.529: nøglefri in-app OSINT-værktøjer – IP Intelligence, CVE-opslag og
-   Certificate Transparency. Alle tre bruger gratis, CORS-venlige API'er og
-   skriver rent tekst til deres <pre>, så intet eksternt data bliver HTML. */
+/* v9.529: key-free in-app OSINT tools – IP Intelligence, CVE lookup and
+   Certificate Transparency. All three use free, CORS-friendly APIs and
+   write plain text to their <pre>, so no external data becomes HTML. */
 (function () {
   'use strict';
 
@@ -222,8 +222,8 @@
     if (!id) { setOut('od-cve-out', T('tool-bad-input', 'Invalid input.')); return; }
     setOut('od-cve-out', T('tool-loading', 'Looking up…'));
     try {
-      /* MITRE leverer CVE-teksten; NVD supplerer CVSS, CWE og CISA KEV,
-         når MITRE mangler felterne. Begge er gratis og CORS-venlige. */
+      /* MITRE provides the CVE text; NVD supplements CVSS, CWE and CISA KEV
+         when MITRE is missing the fields. Both are free and CORS-friendly. */
       var pair = await Promise.allSettled([
         odFetch('https://cveawg.mitre.org/api/cve/' + encodeURIComponent(id)),
         odFetch('https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=' + encodeURIComponent(id)),
@@ -340,7 +340,7 @@
     var seen = Object.create(null);
     var source = 'crt.sh', errors = [];
     try {
-      /* crt.sh kan vaere meget langsom (30-60 s paa store domaener) - derfor egen, laengere timeout */
+      /* crt.sh can be very slow (30-60 s on large domains) - hence our own longer timeout */
       var r = await ctFetch('https://crt.sh/?q=' + encodeURIComponent('%.' + domain) + '&output=json', 65000);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       var rows = await r.json();
@@ -561,7 +561,7 @@
     } catch (e) { setOut('od-rdap-out', errText(e)); }
   }
 
-  /* ---------- Pakke-sårbarheder (OSV) ---------- */
+  /* ---------- Package vulnerabilities (OSV) ---------- */
   var OSV_ECOSYSTEMS = { npm: 'npm', pypi: 'PyPI', python: 'PyPI', pip: 'PyPI', go: 'Go', golang: 'Go', maven: 'Maven', nuget: 'NuGet', packagist: 'Packagist', composer: 'Packagist', rubygems: 'RubyGems', gem: 'RubyGems', cargo: 'crates.io', 'crates.io': 'crates.io', rust: 'crates.io', hex: 'Hex', pub: 'Pub', dart: 'Pub' };
   function osvParse(raw) {
     var s = String(raw || '').trim();

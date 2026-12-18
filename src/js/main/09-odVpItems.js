@@ -409,12 +409,12 @@
                         /* v9.69: RIPEstat-whois kraever IP/ASN - domaener gaar via RDAP (rdap.org, gratis) */
                         const ipMatch2 = query.match(/\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\b/);
                         if (ipMatch2) {
-                            /* v9.87: RIPEstat er ustabil - eet retry foer fejlen taelles */
+                            /* v9.87: RIPEstat is unstable - one retry before the error is counted */
                             const ripeUrl = wrapUrl(`https://stat.ripe.net/data/whois/data.json?resource=${encodeURIComponent(ipMatch2[1])}`);
                             let res = await odFetch(ripeUrl);
                             if (!res.ok) { try { await new Promise(r2 => setTimeout(r2, 700)); } catch (e2) {} res = await odFetch(ripeUrl); }
                             if (!res.ok) {
-                                /* v9.87: RDAP-fallback for IP - rdap.org viderestiller til RIR'ernes RDAP-tjenester (gratis, stabil) */
+                                /* v9.87: RDAP fallback for IP - rdap.org redirects to the RIRs' RDAP services (free, stable) */
                                 try {
                                     const resR = await odFetch(wrapUrl(`https://rdap.org/ip/${encodeURIComponent(ipMatch2[1])}`));
                                     if (resR.ok) {

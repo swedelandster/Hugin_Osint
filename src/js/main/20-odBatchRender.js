@@ -148,7 +148,7 @@
                     ((j.statuses) || []).forEach(function(st){
                         var txt = String((st && st.content) || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
                         rows.push({ t: txt.slice(0, 160) || '(opslag)', u: st.url || '', m: '@' + ((st.account && st.account.acct) || '?') + ' · ' + new Date(st.created_at).toLocaleDateString() }); });
-                } else if (src === 'bluesky'){ /* v9.628: Bluesky-opslagsoegning via offentligt API - ingen noegle */
+                } else if (src === 'bluesky'){ /* v9.628: Bluesky post search via public API - no key */
                     r = await odFetch('https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=' + encodeURIComponent(q) + '&limit=20');
                     if (!r.ok) throw new Error('HTTP ' + r.status);
                     j = JSON.parse(await r.text());
@@ -182,7 +182,7 @@
                             ((j.items) || []).forEach(function(it){ it = it || {};
                                 rows.push({ t: it.title || '', u: it.link || '',
                                     m: seSites[si] + ' · @' + ((it.owner && it.owner.display_name) || '?') + ' ·  ' + (it.score || 0) + '·' + (it.answer_count || 0) + ' · ' + odSocDate((it.creation_date || 0) * 1000) }); });
-                        } catch(eSite){ /* et enkelt site maa gerne fejle */ }
+                        } catch(eSite){ /* a single site may fail */ }
                     }
                     if (seQuota) rateInfo = socT('rate-se').replace('{n}', seQuota.rem).replace('{max}', seQuota.max);
                 } else if (src === 'github'){
@@ -282,7 +282,7 @@
                     var key = (kEl && kEl.value || '').trim();
                     odLsSet('od-soc-ytkey', key);
                     if (!key) {
-                        /* v9.628: laeser-proxy kan vise offentlige soegeresultater uden API-nøgle */
+                        /* v9.628: reader proxy can show public search results without an API key */
                         try {
                             var yf = await odSocFetch('https://r.jina.ai/https://www.youtube.com/results?search_query=' + encodeURIComponent(q), socStep);
                             if (yf.ok) {
@@ -297,7 +297,7 @@
                                         m: 'YouTube · ' + socT('yt-nolkey') + (cm ? ' · ' + cm[1] : '') });
                                 });
                             }
-                        } catch(eYtFb) { /* falder tilbage til nøglebeskeden */ }
+                        } catch(eYtFb) { /* falls back to the key message */ }
                     }
                     if (!rows.length){
                         if (!key) {
@@ -401,7 +401,7 @@
         }
         window.odRingApply = odRingApply;
         window.odRingLock = function(v){ odRingLocked = !!v; window.odRingLocked = odRingLocked; if (!v) { odRingLastPct = -1; window.odRingLastPct = -1; } };
-        /* v9.628: HUD-labels paa alle seks sprog */
+        /* v9.628: HUD labels for the interface */
         var OD_HUD_I18N = { en: { brand:'HUGIN // OSINT CORE', coreLabel:'OSINT CORE', coreSub:'MODULE INTEGRITY', scanning:'SCANNING', verified:'VERIFIED', warning:'WARNING', failed:'FAILED', granted:'ACCESS GRANTED', checkWarnings:'CHECK WARNINGS', denied:'ACCESS DENIED', nominal:'ALL SYSTEMS NOMINAL', review:'REVIEW REQUIRED', checkFailed:'CHECK FAILED', complete:'COMPLETE', completeWarn:'COMPLETE WITH WARNINGS', completeErr:'COMPLETE WITH ERRORS' } };
         function odHudLang() { try { var l = odLsGet('dork_engine_lang'); if (l) return l; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'en'; }
         function odHudT() { return OD_HUD_I18N[odHudLang()] || OD_HUD_I18N.en; }

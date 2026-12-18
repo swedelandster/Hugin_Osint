@@ -71,7 +71,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     const dashTab = document.querySelector('li[data-key="tab-dash"]');
     if (dashTab) dashTab.click();
     await wait(900);
-    const diagToast = [...document.querySelectorAll('.od-toast')].some((t) => /Setup:|focus was stolen|Opsætning:/.test(t.textContent || ''));
+    const diagToast = [...document.querySelectorAll('.od-toast')].some((t) => /Setup:|focus was stolen/.test(t.textContent || ''));
     if (diagToast) fail('internal setup diagnostic toast leaked on Dashboard open');
     return out;
   });

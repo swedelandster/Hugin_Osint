@@ -4,8 +4,8 @@
    - Bumper title/meta/HUGIN_VERSION til nyVersion (bevarer appnavn i <title>)
    - Indsaetter changelog-post forrest pr. sprog og trimmer til noejagtig 3 poster
    - Koerer node --check paa alle inline <script>-blokke og tjekker changelog
-   - Sprogene findes automatisk i OD_CHANGELOG (appen er nu engelsk-only).
-     Tekster angives i raekkefoelgen da en de es zh ru; mangler en tekst, genbruges den foerste. */
+   - Languages are detected automatically in OD_CHANGELOG (the app is English-only now).
+     Texts are given per language; if a text is missing, the first is reused. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -30,7 +30,7 @@ const langs = detectLangs(s);
 const CL = {};
 langs.forEach((l) => { const i = ALL_LANGS.indexOf(l); CL[l] = texts[i] || texts[0]; });
 const primary = langs[0];
-if (!CL[primary] || CL[primary].length < 40) { console.error('Changelog-teksten skal vaere mindst 40 tegn.'); process.exit(1); }
+if (!CL[primary] || CL[primary].length < 40) { console.error('The changelog text must be at least 40 characters.'); process.exit(1); }
 /* 1) versionstriplet */
 const verReps = [
   /* title is optional: the browser tab may intentionally show no version */

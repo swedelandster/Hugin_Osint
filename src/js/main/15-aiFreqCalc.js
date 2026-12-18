@@ -71,7 +71,7 @@
         }
         window.aiPhashRun = aiPhashRun;
 
-        /* Hurtig-ELA metrics (til batch; ingen visualisering) */
+        /* Quick ELA metrics (for batch; no visualisation) */
         function aiElaQuick(arrayBuf) {
             return new Promise(function (resolve) {
                 aiDecode(arrayBuf, function (img) {
@@ -107,7 +107,7 @@
         }
         window.aiElaQuick = aiElaQuick;
 
-        /* Faelles koordinator: koeres fra checkAIImage/checkAIImageUrl efter ELA */
+        /* Shared coordinator: runs from checkAIImage/checkAIImageUrl after ELA */
         function aiExtraRun(dict, box, arrayBuf, url) {
             try {
                 window.__odScore = window.__odScore || {};
@@ -124,7 +124,7 @@
         }
         window.aiExtraRun = aiExtraRun;
 
-        /* Batch-analyse: fil for fil lokalt (metadata + ELA-metrics + pHash) */
+        /* Batch analysis: file by file locally (metadata + ELA metrics + pHash) */
         async function aiBatchRun(input) {
             var out = document.getElementById('ai-batch-out');
             var files = Array.prototype.slice.call((input.files || []));
@@ -161,7 +161,7 @@
         }
         window.aiBatchRun = aiBatchRun;
 
-        /* ===== Lokal billed-opskalering: AI via Hugin-server, fallback til canvas ===== */
+        /* ===== Local image upscaling: AI via the Hugin server, fallback to canvas ===== */
         function odUpscaleClear() {
             var out = document.getElementById('up-out');
             var st = document.getElementById('up-status');
@@ -277,7 +277,7 @@
         }
         window.odUpscaleRun = odUpscaleRun;
 
-        /* ===== v9.202: AI-tjeneste-liste - live-tjek ved opstart + valgfrit dynamisk register ===== */
+        /* ===== v9.202: AI service list - live check at startup + optional dynamic registry ===== */
         var OD_AI_SVCS = [
             { k: 'gptzero', n: 'GPTZero', u: 'https://gptzero.me', g: 'ai' },
             { k: 'zerogpt', n: 'ZeroGPT', u: 'https://zerogpt.com', g: 'ai' },
@@ -327,8 +327,8 @@
         }
         window.aiSvcAll = aiSvcAll;
         function aiSvcBtn(sv) {
-            /* v9.354: URL'en blev foer indsat i en inline onclick via esc(), hvilket gav
-               kodeudfoerelse fra et ondt register (esc dekoder &#39; til ' igen). Nu data-attribut. */
+            /* v9.354: the URL used to be inserted into an inline onclick via esc(), which allowed
+               code execution from a malicious registry (esc decodes &#39; back to '). Now a data attribute. */
             return '<button type="button" class="btn btn-secondary btn-sm" data-svc-u="' + esc(sv.u) + '" data-svc-open="1">' + esc(sv.n) +
                 '<span class="od-svc-dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);margin-left:6px;vertical-align:middle;"></span></button>';
         }

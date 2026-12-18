@@ -1,5 +1,5 @@
 
-/* v9.471: valgfri kryptering ved eksport + dekryptering ved import */
+/* v9.471: optional encryption on export + decryption on import */
 var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be saved as-is or encrypted with a password (AES-256).', decTitle:'Decrypt file', decSub:'This file is encrypted. Enter the password to open it.', no:'No, save as-is', yes:'Yes, encrypt', go:'Encrypt and save', decGo:'Decrypt', cancel:'Cancel', pass:'Password', pass2:'Repeat password', mismatch:'Passwords do not match.', short:'Password must be at least 4 characters.', wrong:'Wrong password – try again.', fail:'Encryption failed', file:'File' } };
 (function () {
   var modal = null, resolveFn = null, mode = 'export', stage = 'ask';

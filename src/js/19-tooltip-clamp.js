@@ -1,5 +1,5 @@
 
-/* v9.471: hold tooltips inde paa skaermen - kant- og top-flip */
+/* v9.471: keep tooltips on screen - edge and top flip */
 (function () {
   function clampTip(el) {
     if (!el || !el.classList || !el.classList.contains('has-tip')) return;
@@ -17,9 +17,9 @@
   document.addEventListener('focusin', function (e) { var el = pick(e); if (el) clampTip(el); }, true);
 })();
 
-/* v9.529: top-menu tooltips renderes i et fast lag (portal) i stedet for ::after.
-   Det giver fuldt uigennemsigtig baggrund, hoejere z-index end alt andet og ingen
-   afklipning fra .main-tabs/overflow eller sticky topbar. */
+/* v9.529: top-menu tooltips are rendered in a fixed layer (portal) instead of ::after.
+   This gives a fully opaque background, a higher z-index than everything else and no
+   clipping from .main-tabs/overflow or the sticky topbar. */
 (function () {
   'use strict';
   var canHover = !window.matchMedia || window.matchMedia('(hover: hover)').matches;
@@ -40,7 +40,7 @@
     return tip;
   }
 
-  /* Kun top-menuen bruger portalen; resten beholder de lette CSS-tooltips. */
+  /* Only the top menu uses the portal; the rest keeps the lightweight CSS tooltips. */
   function sourceOf(e) {
     var t = e.target;
     if (!t || !t.closest) return null;
@@ -78,7 +78,7 @@
     t.style.transition = 'opacity .12s ease';
     t.style.opacity = '0';
     place(el);
-    void t.offsetWidth; /* tving layout, saa fade-in virker */
+    void t.offsetWidth; /* force layout so fade-in works */
     t.style.opacity = '1';
   }
 
@@ -103,8 +103,8 @@
   window.addEventListener('resize', function () { if (cur) place(cur); });
 })();
 
-/* v9.622: enhedlige tooltips - native title-attributter bliver til appens has-tip/data-tip-stil,
-   saa ingen kontroller bruger browserens system-tooltip. Fangere ogsaa titles sat dynamisk af i18n. */
+/* v9.622: uniform tooltips - native title attributes become the app's has-tip/data-tip style,
+   so no control uses the browser's system tooltip. Also catches titles set dynamically by i18n. */
 (function () {
   'use strict';
   var SKIP = /^(IFRAME|TITLE|SCRIPT|STYLE|LINK|META)$/;
@@ -118,8 +118,8 @@
     if (t.length < 2) return;
     el.setAttribute('data-tip', t);
     if (el.classList) el.classList.add('has-tip');
-    /* v9.697: kun icon-only kontroller maa faa aria-label fra tooltip-teksten.
-       Ellers overskrives elementets synlige tekst som tilgaengeligt navn (WCAG 2.5.3). */
+    /* v9.697: only icon-only controls may get aria-label from the tooltip text.
+       Otherwise the element's visible text is overwritten as the accessible name (WCAG 2.5.3). */
     var hasText = (el.textContent || '').replace(/\s+/g, ' ').trim().length > 0;
     if (LABELABLE.test(el.tagName) && !hasText && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby')) el.setAttribute('aria-label', t);
   }

@@ -25,8 +25,8 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return true;
   }
-  /* deterministisk PRNG: den statiske frame (reduced motion) skal vaere identisk
-     hver gang, saa visuelle regressionstests ikke bliver tilfaeldige */
+  /* deterministic PRNG: the static frame (reduced motion) must be identical
+     every time so visual regression tests do not become random */
   var seedState = 0x9e3779b9;
   function rnd() {
     seedState = (seedState + 0x6D2B79F5) | 0;

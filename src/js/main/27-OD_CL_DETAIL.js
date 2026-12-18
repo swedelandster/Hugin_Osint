@@ -12,8 +12,8 @@
             var dict = (sel && translations[sel.value]) || translations.en || {};
             var box = document.getElementById('od-changelog');
             if (!box) return;
-            var vnum = function (v) { var m = /v?(\d+)\.(\d+)/.exec(String(v || '')); return m ? (parseInt(m[1], 10) * 100 + parseInt(m[2], 10)) : 0; }; /* v9.206: 'v'-præfiks er nu valgfrit - både '9.205' og 'v9.164' tolkes korrekt */
-            /* v9.218: preview i changelog-listen - foerste 10 ord + '…mere'; den fulde tekst staar i detaljen (Klik for detaljer) */
+            var vnum = function (v) { var m = /v?(\d+)\.(\d+)/.exec(String(v || '')); return m ? (parseInt(m[1], 10) * 100 + parseInt(m[2], 10)) : 0; }; /* v9.206: the 'v' prefix is now optional - both '9.205' and 'v9.164' are parsed correctly */
+            /* v9.218: preview in the changelog list - first 10 words + '…more'; the full text is in the detail (Click for details) */
             var odClCut = function (t) {
                 var tt = String(t || '').trim().replace(/\s+/g, ' ');
                 var w = tt.split(' ');
@@ -61,7 +61,7 @@
                 head.onkeydown = function (ev) { if (ev && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); flip(); } };
             }
         }
-        /* ===== v9.19: sprog-auto-detektion ved opstart =====
+        /* ===== v9.19: language auto-detection at startup =====
            English only: the app always runs in English. A manual choice still wins. */
         function odSprogAnvend(lang) {
             var sel = document.getElementById('languageSelect');
@@ -75,10 +75,10 @@
             } catch (e) { }
         }
 
-        /* ===== v9.22: SVG-ikonsystem =====
-           Alle emoji i UI erstattes runtime med konsistente streg-ikoner (stroke=currentColor,
-           arver tekstfarven i baade moerkt og lyst tema). Kort + TreeWalker + MutationObserver:
-           aendrer tekst nogen sted i DOM'en (ogsaa dynamiske beskeder), opdateres ikonerne automatisk. */
+        /* ===== v9.22: SVG icon system =====
+           All emoji in the UI are replaced at runtime with consistent stroke icons (stroke=currentColor,
+           inheriting the text colour in both dark and light theme). Map + TreeWalker + MutationObserver:
+           when text changes anywhere in the DOM (including dynamic messages), the icons update automatically. */
         const OD_ICON_SVG = {
             '\u26a0': '<path d="M12 3 2.5 20h19z"/><path d="M12 9v5"/><circle cx="12" cy="17.2" r="0.5" fill="currentColor" stroke="none"/>',
             '\u2713': '<path d="M4 12.5l5 5L20 6.5"/>',
@@ -237,7 +237,7 @@
         }
         window.odSortPresets = odSortPresets;
 
-        /* ===== v9.323: Huskeliste / noter - flydende panel, gemmes lokalt ===== */
+        /* ===== v9.323: Checklist / notes - floating panel, saved locally ===== */
         (function () {
             var KEY = 'od-memo-v1';
             var st = { items: [], text: '', open: false, min: false, x: 0, y: 0, status: 'memo-status-idle' };

@@ -136,10 +136,10 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
                 el.onclick = function () { favDel(parseInt(el.getAttribute('data-fav-del'), 10)); };
  });
  }
- /* ===== v9.89-9.92: Bruger-fane – saml egne moduler med =====
- v9.92: pins gemmes som STABILE REFERENCER (card-id / overskriftens data-key) – ikke DOM-positioner.
- v1-lager (positions-uid'er) var skraevt: appen indsætter dynamisk indhold ved opstart, så indeks forskøv sig
-           og gendannelse kunne flytte de forkerte moduler ind i fanen. Nyt lager (v2) starter tomt. */
+ /* ===== v9.89-9.92: User tab – collect your own modules with =====
+ v9.92: pins are saved as STABLE REFERENCES (card-id / heading data-key) – not DOM positions.
+ The v1 store (position uids) was fragile: the app inserts dynamic content at startup, so indices shifted
+           and restore could move the wrong modules into the tab. The new store (v2) starts empty. */
         var OD_USER_KEY = 'hugin-usertab-v2';
         var odUserClearTmr = null;
         function odUserData() {
@@ -152,7 +152,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             try { if (typeof translations !== 'undefined' && translations[lang] && translations[lang][key]) return translations[lang][key]; } catch (e) {}
             return '';
         }
-        /* v9.109: default-titlen ("Min fane" m.fl.) maa aldrig gemmes som et rigtigt navn */
+        /* v9.109: the default title ("My Tab" etc.) must never be saved as a real name */
         function odUserIsDefaultName(t) {
             var v = String(t == null ? '' : t).replace(/^/, '').trim();
             if (!v) return true;
@@ -168,7 +168,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             var list = document.getElementById('od-user-list');
             return !list || !list.children.length;
         }
-        /* stabil reference: card-id eller overskriftens data-key (uafhængig af DOM-ordre) */
+        /* stable reference: card id or the heading's data-key (independent of DOM order) */
         function odUserRef(card) {
             if (!card) return null;
             if (card.id) return 'id:' + card.id;
@@ -183,9 +183,9 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
         function odUserCards() {
             var out = [];
             document.querySelectorAll('main.workspace section.tab-content .card, main.workspace details.om-subsection > .card').forEach(function (card) {
-                if (card.id === 'od-user-card' || card.id === 'od-case-card') return; /* v9.144: Sag er et fast arbejdsomraade, ikke et parameter-modul */
+                if (card.id === 'od-user-card' || card.id === 'od-case-card') return; /* v9.144: Case is a fixed workspace area, not a parameter module */
                 var anc = (card.parentNode && card.parentNode.closest) ? card.parentNode.closest('.card') : null;
-                if (anc && anc.id !== 'od-user-card') return; /* kun topniveau-kort (+ pinnede kort i user-listet) */
+                if (anc && anc.id !== 'od-user-card') return; /* top-level cards only (+ pinned cards in the user list) */
                 if (!card.querySelector('h3, summary')) return;
                 out.push(card);
             });
@@ -195,8 +195,8 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             if (!ref) return null;
             var cards = odUserCards();
             for (var i = 0; i < cards.length; i++) { if (odUserRef(cards[i]) === ref) return cards[i]; }
-            /* v9.529: bagudkompatibilitet - kort der senere har faaet et id kan stadig
-               findes via den gamle 'key:'-reference fra pins og gemte fane-saet. */
+            /* v9.529: backward compatibility - cards that later got an id can still
+               be found via the old 'key:' reference from pins and saved tab sets. */
             if (ref.indexOf('key:') === 0) {
                 var k = ref.slice(4);
                 for (var j = 0; j < cards.length; j++) {
@@ -206,7 +206,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             }
             return null;
         }
-        /* v9.98: hjem = den faktiske forælder ved pin-tid (fx details.om-subsection med id), ikke bare sektionen */
+        /* v9.98: home = the actual parent at pin time (e.g. details.om-subsection with an id), not just the section */
         function odUserHome(card) {
             var n = card && card.parentNode;
             while (n && n.nodeType === 1 && n !== document.body) {
@@ -218,7 +218,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
         }
         function odUserHomePut(card, p) {
             if (p && p.ref) odUserGhostDel(p.ref);
-            /* hjem-sendelse: oprindeligt indeks først, derefter nabo-reference, ellers append */
+            /* sending home: original index first, then neighbour reference, otherwise append */
             var home = (p.home && document.getElementById(p.home)) || document.querySelector('main.workspace');
             if (!home) return;
             var placed = false;
@@ -252,7 +252,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             g.textContent = '' + (odUserDict('moved-to-min') || 'Moved to My Tab') + (nm ? ': ' + nm : '');
             card.parentNode.insertBefore(g, card);
         }
-        /* v9.97: FLIP-animation – kortet glider til sin nye plads i stedet for at hoppe */
+        /* v9.97: FLIP animation – the card glides to its new place instead of jumping */
         function odUserFlipSnap(card) {
             try {
                 if (!card || !card.getBoundingClientRect) return function () {};
@@ -353,7 +353,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             var emp = document.getElementById('od-user-empty');
             if (emp) emp.style.display = odUserEmpty() ? 'block' : 'none';
         }
-        /*  Ryd-knap: to-trins (v9.85-konvention) */
+        /* Clear button: two-step (v9.85 convention) */
         function odUserClear(btn) {
             if (!btn) return;
             if (!btn.classList.contains('armed')) {
@@ -381,7 +381,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
                 if (b) b.classList.remove('pinned');
                 flip();
             });
-            /* sikkerhedspas: ingen kort må blive hængende i Min fane */
+            /* safety pass: no card may be left hanging in My Tab */
             var list = document.getElementById('od-user-list');
             var ws = document.querySelector('main.workspace');
             if (ws) {
@@ -394,7 +394,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             if (emp) emp.style.display = odUserEmpty() ? 'block' : 'none';
             if (typeof odToast === 'function') odToast(odUserDict('user-cleared') || 'The tab is cleared – the modules were sent home', 'ok');
         }
-        /* v9.95: Fane-sæt – gemte modulkombinationer til Min fane */
+        /* v9.95: Tab sets – saved module combinations for My Tab */
         var OD_USER_PRESETS = 'hugin-usertab-presets-v1';
         var odUserPresetDelTmr = null;
         function odUserPresets() {

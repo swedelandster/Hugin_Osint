@@ -11,7 +11,7 @@
    var el=b.querySelector('.cy-title'); if(el&&el.textContent!==t)el.textContent=t;
   });
  }
- /* v9.464: i stedet for ur vises oppetid - og nedetid naar forbindelsen er nede */
+ /* v9.464: uptime is shown instead of a clock - and downtime when the connection is down */
  var odNet={online:navigator.onLine!==false,since:Date.now(),acc:0,offAt:0};
  if(!odNet.online){odNet.since=0;odNet.offAt=Date.now();}
  window.addEventListener('online',function(){if(!odNet.online){odNet.online=true;odNet.since=Date.now();}});

@@ -5,7 +5,7 @@
             const currentLang = document.getElementById('languageSelect').value;
             const dict = translations[currentLang] || translations['en'];
             healthBox.innerText = dict["status-waiting"] || "Status: Awaiting input";
-            /* v9.49: ryd inline-farven, så .od-waiting's røde puls vises */
+            /* v9.49: clear the inline colour so .od-waiting's red pulse shows */
             healthBox.style.color = "";
             healthBox.classList.add("od-waiting");
             resultBox.innerText = dict["default-result"] || "Enter search criteria...";
@@ -291,7 +291,7 @@
 
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', odSumCountsRefresh); else odSumCountsRefresh();
         window.addEventListener('load', function(){ try{ odSumCountsRefresh(); }catch(e){} });
-        /* v9.503: preset metadata - risiko + anbefalet motor */
+        /* v9.503: preset metadata - risk + recommended engine */
         var OD_PM_I18N = { en:{risk:'Risk',engine:'Recommended engine',low:'Low',medium:'Medium',high:'High',verified:'Verified',dead:'Dead engine',unverified:'Not verified'} };
         var OD_PM_RISK_HIGH = {'grp-secrets':1,'grp-db':1,'grp-login':1,'grp-files':1,'grp-crypto':1,'grp-dark':1,'grp-persons':1,'grp-phone':1,'grp-health':1};
         var OD_PM_RISK_LOW = {'grp-office':1,'grp-archives':1,'grp-vuln':1,'grp-code':1,'grp-paste':1,'grp-dns':1,'grp-legal':1,'grp-mil':1,'grp-whistle':1,'grp-media':1,'grp-edu':1,'grp-academic':1,'grp-datasets':1,'grp-religion':1,'grp-geo':1,'grp-property':1,'grp-tender':1,'grp-chrono':1,'grp-meta':1,'grp-sanc':1};

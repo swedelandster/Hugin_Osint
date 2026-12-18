@@ -3,7 +3,7 @@
             try { if (typeof odCsSyncAll === 'function') odCsSyncAll(); } catch (e) { }
             /* v9.18: manuelt sprogvalg i dropdownen vinder altid over landekode-tjek */
             if (odManual) { try { odLsSet('dork_engine_lang_manual', '1'); } catch (e) { } }
-            /* v8.26: hvert deltrin er fejlisoleret - en enkelt fejl kan aldrig stoppe sprogskiftet */
+            /* v8.26: each sub-step is error-isolated - a single error can never stop the language switch */
             function tryStep(name, fn){ try { fn(); } catch(e){ console.warn('skiftSprog(' + lang + '): ' + name + ' failed:', e); } }
             tryStep('updateProxyPreview', function(){ if (typeof updateProxyPreview === 'function') updateProxyPreview(); });
             tryStep('odCustomApiRender', function(){ if (typeof odCustomApiRender === 'function') odCustomApiRender(); });
@@ -30,19 +30,19 @@
             tryStep('odLpSync', function(){ if (typeof odLpSync === 'function') odLpSync(); });
             tryStep('renderHistory', function(){ if (typeof renderHistory === 'function') renderHistory(); });
             tryStep('odAnonRerender', function(){ if (typeof odAnonRender === 'function') odAnonRender(); if (typeof odAnonTrackRender === 'function') odAnonTrackRender(); });
-            /* v9.354: elementer med egne sprog-listeners (vaerktoejsgrupper, forbindelsesgraf,
-               sagsstyring) blev aldrig oversat naar sproget blev sat programmatisk ved boot/fx
-               landekode-tjek - kun ved manuelt valg i dropdownen. Nu kaldes de altid. */
+            /* v9.354: elements with their own language listeners (tool groups, connection graph,
+               case management) were never translated when the language was set programmatically at boot/e.g.
+               country check - only on manual selection in the dropdown. Now they are always called. */
             tryStep('odSocApply', function(){ if (typeof odSocApply === 'function') odSocApply(); });
             tryStep('huginERTranslate', function(){ if (typeof window.huginERTranslate === 'function') window.huginERTranslate(); });
             tryStep('huginCaseTranslate', function(){ if (typeof window.huginCaseTranslate === 'function') window.huginCaseTranslate(); });
-            // Opdaterer html-taggets lang-attribut, så browseren kender det aktive sprog til datofelter m.m.
+            // Updates the html tag's lang attribute so the browser knows the active language for date fields etc.
             document.documentElement.setAttribute('lang', lang);
 
             const dict = (typeof translations === 'object' && translations && translations['en']) || {}; /* English only */
             document.querySelectorAll('[data-key]').forEach(el => {
-                // Spring kort-containere over: Leaflet har erstattet indholdet med sit eget DOM,
-                // og innerText-overskrivning ville ellers ødelægge kortet ved sprogskift
+                // Skip map containers: Leaflet has replaced the content with its own DOM,
+                // and innerText overwriting would otherwise destroy the map on language switch
                 if (el.classList && el.classList.contains('leaflet-container')) return;
                 const key = el.getAttribute('data-key');
                 if (!dict[key]) return;
@@ -67,7 +67,7 @@
             });
             /* v9.576: custom dropdown labels must refresh after the option texts have been translated */
             tryStep('odCsSyncAll', function(){ if (typeof odCsSyncAll === 'function') odCsSyncAll(); });
-            /* v9.204: kategorierne vises altid alfabetisk paa det aktive sprog */
+            /* v9.204: categories are always shown alphabetically in the active language */
             tryStep('odSortPresets', function(){ odSortPresets(); });
             tryStep('odPresetMetaUpdate', function(){ if(typeof window.odPresetMetaUpdate==='function') window.odPresetMetaUpdate(lang); });
             tryStep('odPresetFinderRender', function(){ if(typeof window.odPresetFinderRender==='function') window.odPresetFinderRender(); });
@@ -84,7 +84,7 @@
             }
             updateEngineSelectionStatus();
             if (typeof rawApiItems !== 'undefined' && document.getElementById('api-filter-count')) renderFilteredResults();
-            // Genberegn kort-størrelse efter sprogskift (tekster kan ændre layoutet)
+            // Recalculate map size after language switch (texts can change the layout)
             if (typeof gtMap !== 'undefined' && gtMap) setTimeout(() => gtMap.invalidateSize(), 100);
             if (typeof geoMapInstance !== 'undefined' && geoMapInstance) setTimeout(() => geoMapInstance.invalidateSize(), 100);
         }
@@ -172,12 +172,12 @@ const UPD_I18N = { en: {
         }
 
         async function fetchStatus(url, opts, ms) {
-            /* v8.99: 20 sek. timeout - crt.sh kan haelnge i minutter under load;
-               uden timeout stod hele sundhedstjekket og sparede paa ventetid.
-               v9.67: 12 sek. er rigeligt til et sundhedstjek - crt.sh har staaset op til
-               40 sek. i praksis (fetch + no-cors-ping), hvilket sa bjaelken fast.
-               v9.79: valgfri ms-parameter - ved opstart bruges 5 sek., saa API-fasen
-               ikke lagger crt.sh's doed tid ud; manuelt tjek beholder 12 sek. */
+            /* v8.99: 20 sec. timeout - crt.sh can hang for minutes under load;
+               without a timeout the whole health check stood waiting.
+               v9.67: 12 sec. is plenty for a health check - crt.sh has taken up to
+               40 sec. in practice (fetch + no-cors ping), which pinned the bar.
+               v9.79: optional ms parameter - 5 sec. at startup so the API phase
+               does not drag out crt.sh's dead time; a manual check keeps 12 sec. */
             const tms = ms || 12000;
             const ctrl = new AbortController();
             const tid = setTimeout(function () { ctrl.abort(); }, tms);
@@ -195,8 +195,8 @@ const UPD_I18N = { en: {
                 return (await r.json()).version || null;
             } catch (e) { return null; }
         }
-        /* v9.546: luk boot lokalt uden netværkskald. Det fulde tjek kører først,
-           når brugeren åbner opdateringspanelet eller trykker "Kør tjek nu". */
+        /* v9.546: close boot locally without network calls. The full check runs only
+           when the user opens the updates panel or presses "Run check now". */
         setTimeout(function () {
             try {
                 if (typeof odBootFinish === 'function') odBootFinish(true);
@@ -204,7 +204,7 @@ const UPD_I18N = { en: {
             } catch (e) {}
             if (typeof odBootForceClose === 'function') setTimeout(odBootForceClose, 900);
         }, 3500);
-        /* v9.504: preset finder - soegning, risiko/motor-filtre, favoritter og senest brugte */
+        /* v9.504: preset finder - search, risk/engine filters, favourites and recently used */
         (function () {
             'use strict';
             var PF_FAV = 'hugin_preset_favs_v1';

@@ -795,7 +795,7 @@
 "opt-wb-foia":"FOIA / public records portals",
 "sub-aud":"Audio"
 ,
-"ver-reg-ph":"https://dit-sted/hugin-version.json",
+"ver-reg-ph":"https://your-site/hugin-version.json",
 "ver-reg-btn":" Check for new Hugin",
 "ver-get-btn":" Get latest Hugin",
 "ver-new-avail":"new version %v available!",

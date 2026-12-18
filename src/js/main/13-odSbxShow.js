@@ -35,7 +35,7 @@
                 if (!isNaN(i) && items[i]) odSbxOpenUrl(items[i].url, items[i].engine, items[i].label);
             });
         }
-        /* ===== v9.281: Anonym tilstand - sporingsfrie motorer + valgfri SearX-instans ===== */
+        /* ===== v9.281: Anonymous mode - tracking-free engines + optional SearX instance ===== */
         var OD_ANON_MODE_KEY = 'od-anon-mode-v1';
         function odAnonModeOn() { var t = document.getElementById('od-anon-mode'); return !!(t && t.checked); }
         function odSearxInstance() { var s = document.getElementById('od-searx-instance'); return (s && s.value && s.value.indexOf('https://') === 0) ? s.value : ''; }
@@ -85,7 +85,7 @@
         function launchDorksForEngines(enginesIn, queries, dict) {
             var engines = enginesIn;
             const labels = getEngineLabels();
-            /* v9.281: anonym tilstand - filtrer til sporingsfrie motorer eller rundt gennem SearX-instans */
+            /* v9.281: anonymous mode - filter to tracking-free engines or route through a SearX instance */
             if (odAnonModeOn()) {
                 if (odSearxInstance()) { engines = ['searxproxy']; }
                 else {
@@ -97,7 +97,7 @@
             const launchLinks = document.getElementById('engine-launch-links');
             launchLinks.innerHTML = '';
 
-            /* v8.60: Sandbox-mode – aabn intet, vis preview i stedet */
+            /* v8.60: Sandbox mode – open nothing, show a preview instead */
             if (odSandboxOn()) {
                 const sbxItems = [];
                 engines.forEach(engine => {
@@ -142,7 +142,7 @@
             return { launched, linkCount, labels };
         }
 
-        /* ===== v8.74: Anonymitet før søgning ===== */
+        /* ===== v8.74: Anonymity before searching ===== */
         var odAnonLast = null; /* {ip,city,country,isp,asn,proxy,hosting,ts} */
         function odAnonDict() {
             const el = document.getElementById('languageSelect');
@@ -192,11 +192,11 @@
                     asn: c.asn ? 'AS' + c.asn : '',
                     proxy: null, hosting: null, ts: Date.now()
                 };
-                /* VPN/proxy-detektion: ip-api.com (gratis, kun http) – fejler stille på https-hosting */
+                /* VPN/proxy detection: ip-api.com (free, http only) – fails silently on https hosting */
                 try {
                     const pr = await geoFetchJson('http://ip-api.com/json/?fields=status,proxy,hosting');
                     if (pr && pr.status === 'success') { rec.proxy = !!pr.proxy; rec.hosting = !!pr.hosting; }
-                } catch (e2) { /* detektion utilgængelig – proxy forbliver ukendt */ }
+                } catch (e2) { /* detection unavailable – proxy stays unknown */ }
                 odAnonLast = rec;
                 odAnonRender();
             } catch (e) {
@@ -247,7 +247,7 @@
         async function odAnonEnsure() {
             if (odSandboxOn()) return;
             const fresh = odAnonLast && (Date.now() - odAnonLast.ts < 600000);
-            if (!fresh) { try { await odAnonCheck(); } catch (e) { /* besked-visning falder tilbage til no-status-tekst */ } }
+            if (!fresh) { try { await odAnonCheck(); } catch (e) { /* message display falls back to no-status text */ } }
         }
         function odAnonSearchNote(engines, labels) {
             odAnonTrackRender(); /* v8.77: sporings-oversigt f\u00f8lger altid s\u00f8gningen */
@@ -271,13 +271,13 @@
             }
         }
 
-        /* ===== v8.77: Hvem logger og sporer dig? ===== */
+        /* ===== v8.77: Who logs and tracks you? ===== */
         const OD_TRACK_LOW = ['startpage','searxng','mojeek','duckduckgo','ecosia','qwant','metager','marginalia','brave','kagi','swisscows'];
         const OD_TRACK_HIGH = ['google','bing','yahoo','yahoojp','yandex','baidu','mailru','rambler','sogou','naver','seznam','ask','shenma','360'];
         function odTrackLevel(engine) {
             if (OD_TRACK_LOW.indexOf(engine) !== -1) return 'low';
             if (OD_TRACK_HIGH.indexOf(engine) !== -1) return 'high';
-            return 'mid'; /* OSINT/cyber/DNS-tjenester: kr\u00e6ver typisk konto/API og logger foresp\u00f8rgsler */
+            return 'mid'; /* OSINT/cyber/DNS services: typically require an account/API key and log queries */
         }
         function odAnonTrackRender() {
             const box = document.getElementById('anon-track');
@@ -335,11 +335,11 @@
             }
 
             const engines = [...selectedSearchEngines];
-            /* Historik gemmes kun ved 'commit'-øjeblikke' (kopiér/søg/eksportér) – ikke ved hvert tastetryk */
+            /* History is saved only at 'commit' moments (copy/search/export) – not on every keystroke */
             queries.forEach(addToHistory);
             odCaseLog('Dork', queries.length + ' → ' + engines.length + ' maskine(r)', queries.slice(0, 3).join(' | '));
             const result = launchDorksForEngines(engines, queries, dict);
-            /* v8.74: anonymitets-notits – hvem har fået din IP og forespørgsel */
+            /* v8.74: anonymity notice – who received your IP and query */
             await odAnonEnsure();
             odAnonSearchNote(engines, result.labels);
             const status = document.getElementById('engine-selection-status');
@@ -354,8 +354,8 @@
             const batchText = queries.length > 1 ? ` · ${queries.length} Dorks × ${engines.length} ${dict['dash-engines'] || 'engines'}` : '';
             status.textContent = `${total} ${dict['engine-launched'] || 'engines opened – use the links below if popups are blocked'}${batchText}`;
             }
-            /* v8.72: efter søgning lukkes motorvæggen og visningen ryger op til Dork-feltet
-               (undtagen Sandbox, hvor URL-linkene skal kunne ses og bekræftes) */
+            /* v8.72: after searching, the engine wall is closed and the view scrolls up to the Dork field
+               (except Sandbox, where the URL links must remain visible and confirmable) */
             if (!odSandboxOn()) {
                 const wall = document.getElementById('eng-collapse');
                 if (wall && !wall.hasAttribute('hidden')) toggleEngineWall();
@@ -380,7 +380,7 @@
             odCaseLog('Dork', engine, queries.slice(0, 3).join(' | '));
 
             const result = launchDorksForEngines([engine], queries, dict);
-            /* v8.74: anonymitets-notits – hvem har fået din IP og forespørgsel */
+            /* v8.74: anonymity notice – who received your IP and query */
             await odAnonEnsure();
             odAnonSearchNote([engine], result.labels);
             const status = document.getElementById('engine-selection-status');
@@ -394,7 +394,7 @@
             }
         }
 
-        /* ===== UDVIDEDE EXTRACTORS: [regex, oversættelsesnøgle for tom resultat, evt. filter-funktion] ===== */
+        /* ===== EXTENDED EXTRACTORS: [regex, translation key for empty result, optional filter function] ===== */
         function isValidIPv6(s) {
             if (/^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/.test(s)) return false; /* MAC-adresse */
             const parts = s.split(':');
