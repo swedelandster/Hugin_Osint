@@ -1085,7 +1085,7 @@ window.huginCustodyVerifyUI=async function(){
     var list=(Array.isArray(items)?items:[]).map(function(it){
       var value=String(it&&(it.value!=null?it.value:it.name)||'').trim();
       if(!value)return null;
-      return {type:String(it&&it.type||'other').toLowerCase(),value:value.slice(0,300)};
+      return {type:String(it&&it.type||'other').toLowerCase(),value:value.slice(0,300),title:String(it&&it.title||'').slice(0,180),summary:String(it&&it.summary||'').slice(0,1200)};
     }).filter(Boolean);
     if(!list.length)return {added:0,skipped:0,caseId:null,caseTitle:'',created:false};
     var id=linkLoad().caseId;
@@ -1093,7 +1093,7 @@ window.huginCustodyVerifyUI=async function(){
     var created=false;
     if(!c){
       var now0=stamp();
-      c={id:'case_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),title:opts.title||'Triage inbox',status:'open',priority:'normal',summary:'Indicators imported from Paste & Triage.',owner:'',folder:'',tags:['triage'],createdAt:now0,updatedAt:now0,notes:[],links:[],findings:[],custody:[],snapshots:[],timeAttestations:[]};
+      c={id:'case_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),title:opts.title||'Triage inbox',status:'open',priority:'normal',summary:opts.caseSummary||'Indicators imported from Paste & Triage.',owner:'',folder:'',tags:[opts.tag||'triage'],createdAt:now0,updatedAt:now0,notes:[],links:[],findings:[],custody:[],snapshots:[],timeAttestations:[]};
       state.cases.unshift(c);created=true;
       try{await custodyAdd(c,'case.create',c.title);}catch(e){}
     }
@@ -1108,17 +1108,18 @@ window.huginCustodyVerifyUI=async function(){
       if(have[k]){skipped++;continue;}
       have[k]=1;
       var ftype=mapType(it.type),label=labels[it.type]||it.type;
-      var title=(label+': '+it.value).slice(0,180);
-      var desc='Imported from Paste & Triage.';
+      var title=it.title||(label+': '+it.value).slice(0,180);
+      var desc=it.summary||opts.description||'Imported from Paste & Triage.';
       var source=opts.source||'Paste & Triage';
+      var tag=opts.tag||'triage';
       var payload=canon({title:title,description:desc,value:it.value,source:source,type:ftype,confidence:'medium'});
       var h='';try{h=await sha256Hex(payload);}catch(e){}
-      var f={id:'entry_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,5),title:title,description:desc,value:it.value,source:source,url:/^https?:\/\//i.test(it.value)?it.value:'',type:ftype,confidence:'medium',status:'unverified',tags:['triage'],relations:[],evidence:h?[{id:'ev_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,5),kind:'text',title:'Triage import',sha256:h,size:payload.length,capturedAt:now,value:payload}]:[],createdAt:now,addedAt:now};
+      var f={id:'entry_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,5),title:title,description:desc,value:it.value,source:source,url:/^https?:\/\//i.test(it.value)?it.value:'',type:ftype,confidence:'medium',status:'unverified',tags:[tag],relations:[],evidence:h?[{id:'ev_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,5),kind:'text',title:'Triage import',sha256:h,size:payload.length,capturedAt:now,value:payload}]:[],createdAt:now,addedAt:now};
       c.findings.unshift(f);added++;
     }
     if(c.findings.length>250)c.findings.length=250;
     c.updatedAt=stamp();
-    if(added){try{await custodyAdd(c,'finding.add','Paste & Triage · '+added+' indicator'+(added===1?'':'s'));}catch(e){}}
+    if(added){try{await custodyAdd(c,'finding.add',(opts.source||'Paste & Triage')+' · '+added+' indicator'+(added===1?'':'s'));}catch(e){}}
     save();render();
     try{if(window.odCaseToolsRender&&$('case-tab')&&$('case-tab').classList.contains('active'))window.odCaseToolsRender();}catch(e){}
     notify(added+' indicator'+(added===1?'':'s')+' added to '+caseTitle(c)+(skipped?' · '+skipped+' duplicate'+(skipped===1?'':'s')+' skipped':''),added?'success':'warn');

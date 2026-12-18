@@ -345,7 +345,198 @@
     setTimeout(function(){if(typeof gtBatch==='function'&&ips.length>1)gtBatch(); else if(typeof gtLookup==='function')gtLookup();},200);
     erIPClose();
   };
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){erIPClose();if(window.huginERDeleteMultiClose)huginERDeleteMultiClose();}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){erIPClose();if(window.huginEREnrichClose)window.huginEREnrichClose();if(window.huginERDeleteMultiClose)huginERDeleteMultiClose();}});
+
+  /* v9.699: batch enrichment of graph entities */
+  var E_SEL={},E_ROWS={},E_ORD=[],E_SEQ=0,E_BUSY=false,E_DONE=false,E_RET=null;
+  var E_LBL={ip:'IP',domain:'Domain',email:'Email',org:'Organisation',person:'Person',other:'Other'},E_HINT={ip:'geo + InternetDB',domain:'RDAP + DNS',email:'MX + SPF/DMARC',org:'GLEIF LEI',person:'local only',other:'local only'},E_ST={working:'Working…',ok:'Enriched',partial:'Partial',error:'Failed',local:'Local',none:'No data'};
+  function eOv(){return $('er-enrich-overlay')}
+  function eDom(v){var s=String(v==null?'':v).trim().toLowerCase();if(!s)return '';s=s.replace(/^[a-z][a-z0-9+.-]*:\/\//,'').replace(/^www\./,'').split(/[\/?#]/)[0].split(':')[0].replace(/\.$/,'');return /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(s)?s:'';}
+  function eResDom(d){d=String(d==null?'':d).toLowerCase().replace(/\.$/,'');return /(^|\.)(example|test|invalid|localhost)$/.test(d);}
+  function eIpCls(ip){var p=erIPPrivateInfo(ip);if(!p.priv&&erIsIPv4(ip)){var o=ip.split('.').map(Number);if(o[0]===192&&o[1]===0&&o[2]===2)p={priv:1,kind:'Documentation TEST-NET-1'};else if(o[0]===198&&o[1]===51&&o[2]===100)p={priv:1,kind:'Documentation TEST-NET-2'};else if(o[0]===203&&o[1]===0&&o[2]===113)p={priv:1,kind:'Documentation TEST-NET-3'};else if(o[0]===100&&o[1]>=64&&o[1]<=127)p={priv:1,kind:'Carrier-grade NAT'};}if(!p.priv&&erIsIPv6(ip)&&/^2001:db8:/i.test(ip))p={priv:1,kind:'Documentation 2001:db8::/32'};return p;}
+  function eKind(n){var v=String(n&&n.name||'').trim(),t=String(n&&n.type||'other').toLowerCase();if(erIsIP(v))return 'ip';if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return 'email';if(eDom(v))return 'domain';return t==='ip'||t==='domain'||t==='email'||t==='org'||t==='person'?t:'other';}
+  function eHint(n){var k=eKind(n),v=String(n.name||'').trim(),h=E_HINT[k]||'local only';if(k==='ip'&&erIsIP(v)&&eIpCls(v).priv)h='reserved · local';else if((k==='domain'||k==='email')&&eResDom(k==='email'?v.split('@').pop():v))h='reserved · local';return h;}
+  function eDot(k){return ['ip','domain','email','person','org'].indexOf(k)>=0?k:'other';}
+  function eFetch(u,o){var f=typeof window.odFetch==='function'?window.odFetch:fetch;return f(u,Object.assign({cache:'no-store',timeout:12000},o||{}));}
+  async function eJson(u,o){var r=await eFetch(u,o);if(!r)throw Error('No response');if(r.status===404)return {__none:1};if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
+  async function eDoh(name,type){var us=['https://dns.google/resolve?name='+encodeURIComponent(name)+'&type='+encodeURIComponent(type),'https://cloudflare-dns.com/dns-query?name='+encodeURIComponent(name)+'&type='+encodeURIComponent(type)],last;for(var i=0;i<2;i++){try{var r=await eFetch(us[i],{headers:{Accept:'application/dns-json'}});if(!r||!r.ok){last=Error('HTTP '+(r&&r.status));continue;}return await r.json()||{};}catch(e){last=e;}}throw last||Error('DNS lookup failed');}
+  function eVals(j,type){var o=[];((j&&j.Answer)||[]).forEach(function(a){if(!a||a.type!==type)return;var v=String(a.data==null?'':a.data).trim();if(type===16)v=v.replace(/^"/,'').replace(/"$/,'').replace(/"\s+"/g,'').replace(/\s+/g,' ');if(type===15)v=v.replace(/\.$/,'');if(v&&o.indexOf(v)<0)o.push(v);});return o;}
+  function eRNames(es,role){var o=[];(function w(l){(l||[]).forEach(function(e){if(!e)return;if(!role||(e.roles||[]).indexOf(role)>=0){var vc=e.vcardArray&&e.vcardArray[1];if(Array.isArray(vc))vc.forEach(function(x){if(x&&x[0]==='fn'&&x[3]){var v=String(x[3]).trim();if(v&&o.indexOf(v)<0)o.push(v);}});}if(e.entities)w(e.entities);});})(es);return o.slice(0,2);}
+  function eRDate(d,a){var e=(d&&d.events||[]).filter(function(x){return x&&x.eventAction===a;})[0];return e&&e.eventDate?String(e.eventDate).slice(0,10):'';}
+  function eLocal(n,r){var v=String(n.name||'').trim();r.status='local';if(r.kind==='person')r.lines.push('Person name — no key-free lookup; use the Graph pivot for search engines and username checks');else if(/^CVE-\d{4}-\d{4,7}$/i.test(v))r.lines.push('CVE identifier — use the CVE lookup or OSV tools');else if(/^[a-f0-9]{32}$/i.test(v))r.lines.push('MD5 hash — no key-free lookup');else if(/^[a-f0-9]{40}$/i.test(v))r.lines.push('SHA-1 hash — no key-free lookup');else if(/^[a-f0-9]{64}$/i.test(v))r.lines.push('SHA-256 hash — no key-free lookup');else r.lines.push('Local only — no key-free lookup for this entity type');}
+  async function eIP(n,r){
+    var ip=String(n.name||'').trim();
+    if(!erIsIP(ip)){r.status='error';r.errors.push('Invalid IP address');return;}
+    var c=eIpCls(ip);
+    if(c.priv){r.status='local';r.lines.push('Reserved/private: '+c.kind+' — no external lookup');return;}
+    if(navigator.onLine===false){r.status='local';r.lines.push('Offline — public IP lookups skipped');return;}
+    var rs=await Promise.all([
+      eJson('https://ipwho.is/'+encodeURIComponent(ip)).catch(function(e){return {__err:e.message||String(e)};}),
+      eJson('https://internetdb.shodan.io/'+encodeURIComponent(ip)).catch(function(e){return {__err:e.message||String(e)};})
+    ]),g=rs[0]||{},d=rs[1]||{};
+    if(g.__err)r.errors.push('Geo lookup failed ('+g.__err+')');else if(g.__none)r.errors.push('Geo lookup returned no data');else if(g.success===false){if(g.message)r.errors.push('Geo: '+g.message);}else if(g.city||g.country||g.connection||g.latitude!=null){var loc=[g.city,g.region,g.country].filter(Boolean).join(', '),cn=g.connection||{},as=cn.asn?'AS'+String(cn.asn).replace(/^AS/i,''):'',isp=cn.isp||cn.org||'',p=[];if(loc)p.push(loc+(g.country_code?' ('+g.country_code+')':''));if(as||isp)p.push([as,isp].filter(Boolean).join(' · '));if(p.length)r.lines.push('Geo/ISP: '+p.join(' · '));}
+    if(d.__err)r.errors.push('InternetDB failed ('+d.__err+')');else if(!d.__none){var q=[];function ls(k,arr,limit){if(Array.isArray(arr)&&arr.length)q.push(k+' '+arr.slice(0,limit).join(', ')+(arr.length>limit?' (+'+(arr.length-limit)+')':''));}ls('ports',d.ports,12);ls('hostnames',d.hostnames,3);ls('tags',d.tags,4);ls('CPEs',d.cpes,2);ls('vulns',d.vulns,4);if(q.length)r.lines.push('InternetDB: '+q.join(' · '));}
+    if(r.lines.length)r.status=r.errors.length?'partial':'ok';else if(r.errors.length)r.status='error';else{r.status='none';r.lines.push('No public geo/InternetDB data found');}
+  }
+  function eDnsLines(r,a,mx,txt){
+    if(a.__err)r.errors.push('DNS A failed ('+a.__err+')');else{var ips=eVals(a,1);if(ips.length)r.lines.push('DNS A: '+ips.slice(0,4).join(', ')+(ips.length>4?' (+'+(ips.length-4)+')':''));}
+    if(mx.__err)r.errors.push('DNS MX failed ('+mx.__err+')');else{var mv=eVals(mx,15);if(mv.length)r.lines.push('MX: '+mv.slice(0,4).join(', ')+(mv.length>4?' (+'+(mv.length-4)+')':''));}
+    if(txt.__err)r.errors.push('DNS TXT failed ('+txt.__err+')');else{var sp=eVals(txt,16).filter(function(x){return /^v=spf1/i.test(x);})[0];if(sp)r.lines.push('SPF: '+sp.slice(0,160));}
+  }
+  async function eDomain(n,r){
+    var dom=eDom(n.name);if(!dom){r.status='error';r.errors.push('Invalid domain name');return;}r.domain=dom;
+    if(eResDom(dom)){r.status='local';r.lines.push('Reserved/fictional domain ('+dom+') — no external lookup');return;}
+    if(navigator.onLine===false){r.status='local';r.lines.push('Offline — RDAP/DNS lookups skipped');return;}
+    var o=await Promise.all([
+      eJson('https://rdap.org/domain/'+encodeURIComponent(dom)).catch(function(e){return {__err:e.message||String(e)};}),
+      eDoh(dom,'A').catch(function(e){return {__err:e.message||String(e)};}),
+      eDoh(dom,'MX').catch(function(e){return {__err:e.message||String(e)};}),
+      eDoh(dom,'TXT').catch(function(e){return {__err:e.message||String(e)};})
+    ]),rd=o[0]||{};
+    eDnsLines(r,o[1]||{},o[2]||{},o[3]||{});
+    if(rd.__err)r.errors.push('RDAP failed ('+rd.__err+')');else if(!rd.__none){
+      var p=[],reg=eRNames(rd.entities,'registrar');if(reg.length)p.push('registrar '+reg.join('/'));
+      var st=(rd.status||[]).slice(0,3).join(', ');if(st)p.push(st);
+      var cr=eRDate(rd,'registration');if(cr)p.push('created '+cr);
+      var ex=eRDate(rd,'expiration');if(ex)p.push('expires '+ex);
+      var up=eRDate(rd,'last changed');if(up)p.push('updated '+up);
+      if(p.length)r.lines.push('RDAP: '+p.join(' · '));
+      var ns=(rd.nameservers||[]).map(function(x){return String(x&&x.ldhName||'').toLowerCase().replace(/\.$/,'');}).filter(Boolean);
+      if(ns.length)r.lines.push('Nameservers: '+ns.slice(0,4).join(', ')+(ns.length>4?' (+'+(ns.length-4)+')':''));
+    }
+    if(r.lines.length)r.status=r.errors.length?'partial':'ok';else if(r.errors.length)r.status='error';else{r.status='none';r.lines.push('No DNS/RDAP records found for '+dom);}
+  }
+  async function eEmail(n,r){
+    var em=String(n.name||'').trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){r.status='error';r.errors.push('Invalid email address');return;}
+    var lp=em.split('@')[0].toLowerCase(),dom=em.split('@').pop().toLowerCase();r.domain=dom;
+    if(/^(admin|info|ops|support|security|sales|contact|hello|abuse|postmaster|webmaster|noreply|no-reply)$/.test(lp))r.lines.push('Mailbox: role-style address ('+lp+')');
+    if(eResDom(dom)){r.status='local';r.lines.push('Reserved/fictional domain ('+dom+') — no external lookup');return;}
+    if(navigator.onLine===false){r.status='local';r.lines.push('Offline — MX/SPF/DMARC lookups skipped');return;}
+    var o=await Promise.all([
+      eDoh(dom,'MX').catch(function(e){return {__err:e.message||String(e)};}),
+      eDoh(dom,'TXT').catch(function(e){return {__err:e.message||String(e)};}),
+      eDoh('_dmarc.'+dom,'TXT').catch(function(e){return {__err:e.message||String(e)};})
+    ]);
+    if(o[0].__err)r.errors.push('MX lookup failed ('+o[0].__err+')');else{var mv=eVals(o[0],15);if(mv.length)r.lines.push('MX: '+mv.slice(0,4).join(', ')+(mv.length>4?' (+'+(mv.length-4)+')':''));}
+    if(o[1].__err)r.errors.push('SPF/TXT lookup failed ('+o[1].__err+')');else{var sp=eVals(o[1],16).filter(function(x){return /^v=spf1/i.test(x);})[0];if(sp)r.lines.push('SPF: '+sp.slice(0,160));}
+    if(o[2].__err)r.errors.push('DMARC lookup failed ('+o[2].__err+')');else{var dm=eVals(o[2],16).filter(function(x){return /^v=DMARC1/i.test(x);})[0];if(dm)r.lines.push('DMARC: '+dm.slice(0,160));}
+    var ml=r.lines.filter(function(x){return x.indexOf('Mailbox:')!==0;});
+    if(ml.length)r.status=r.errors.length?'partial':'ok';else if(r.errors.length)r.status='error';else{r.status='none';r.lines.push('No MX/SPF/DMARC records found for '+dom);}
+  }
+  async function eOrg(n,r){
+    var name=String(n.name||'').trim();if(!name){r.status='error';r.errors.push('Empty organisation name');return;}
+    if(navigator.onLine===false){r.status='local';r.lines.push('Offline — GLEIF lookup skipped');return;}
+    var lei=/^[0-9A-Z]{20}$/i.test(name)&&/[0-9]/.test(name);
+    var url=lei?'https://api.gleif.org/api/v1/lei-records/'+encodeURIComponent(name.toUpperCase()):'https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D='+encodeURIComponent(name)+'&page%5Bsize%5D=3',d;
+    try{d=await eJson(url);}catch(e){r.status='error';r.errors.push('GLEIF lookup failed ('+(e.message||String(e))+')');return;}
+    if(!d||d.__none){r.status='none';r.lines.push('No GLEIF LEI record found');return;}
+    var list=Array.isArray(d.data)?d.data:(d.data?[d.data]:[]);
+    if(!list.length){r.status='none';r.lines.push('No GLEIF LEI match found for "'+name+'"');return;}
+    var a=list[0].attributes||{},ent=a.entity||{},adr=ent.legalAddress||{},reg=a.registration||{},legal=ent.legalName&&(ent.legalName.name||ent.legalName)||'',lid=a.lei||list[0].id||'',p=[];
+    if(lid)p.push('LEI '+lid);if(legal)p.push(legal);if(p.length)r.lines.push(p.join(' · '));
+    var meta=[];if(ent.jurisdiction)meta.push('jurisdiction '+ent.jurisdiction);if(adr.country)meta.push('country '+adr.country);var stat=ent.status||reg.status;if(stat)meta.push('status '+stat);if(meta.length)r.lines.push('Registry: '+meta.join(' · '));
+    if(list.length>1)r.lines.push('Matches: '+list.length+' (showing first)');
+    if(r.lines.length)r.status='ok';else{r.status='none';r.lines.push('GLEIF record has no displayable details');}
+  }
+  async function eNode(n){
+    var r={nodeId:n.id,name:n.name,type:n.type||'other',kind:eKind(n),status:'working',lines:[],errors:[],at:new Date().toISOString()};
+    try{if(r.kind==='ip')await eIP(n,r);else if(r.kind==='domain')await eDomain(n,r);else if(r.kind==='email')await eEmail(n,r);else if(r.kind==='org')await eOrg(n,r);else eLocal(n,r);}catch(e){r.status='error';r.errors.push('Lookup failed: '+(e.message||String(e)));}
+    return r;
+  }
+  function eStat(m){var el=$('er-enrich-status');if(el)el.textContent=m||'';}
+  function eCount(){
+    var t=state.nodes.length,s=state.nodes.filter(function(n){return E_SEL[n.id]!==false;}).length;
+    var c=$('er-enrich-count');if(c)c.textContent=t?(s+' of '+t+' selected'):'No entities';
+    var run=$('er-enrich-run');if(run)run.disabled=!s||E_BUSY;
+    var sum=$('er-enrich-summary');if(sum)sum.textContent='Local classification plus key-free lookups: IP geo + Shodan InternetDB, domain RDAP + DoH DNS, email MX/SPF/DMARC, org GLEIF LEI. Results stay in this browser until you apply them.';
+  }
+  function eList(){
+    var list=$('er-enrich-list');if(!list)return;
+    if(!state.nodes.length){list.innerHTML='<div class="er-enrich-empty">No entities in the graph yet. Create entities in the right-hand panel first.</div>';eCount();return;}
+    var h='';state.nodes.forEach(function(n){var k=eKind(n),on=E_SEL[n.id]!==false;h+='<label class="er-enrich-item"><input type="checkbox" data-er-enrich-node="'+esc(n.id)+'"'+(on?' checked':'')+'><i class="er-dot '+esc(eDot(k))+'"></i><span class="er-enrich-name">'+esc(n.name)+'</span><span class="er-enrich-kind">'+esc(E_LBL[k]||k)+'</span><span class="er-enrich-hint">'+esc(eHint(n))+'</span></label>';});
+    list.innerHTML=h;eCount();
+  }
+  function eView(show){
+    [['er-enrich-select',!show],['er-enrich-results',show],['er-enrich-back',show],['er-enrich-run',!show],['er-enrich-apply',show],['er-enrich-case',show],['er-enrich-copy',show],['er-enrich-summary',!show]].forEach(function(p){var el=$(p[0]);if(el)el.hidden=!p[1];});
+  }
+  function eUpdate(n,r){
+    var el=null;Array.prototype.forEach.call(document.querySelectorAll('[data-er-enrich-row]'),function(x){if(x.getAttribute('data-er-enrich-row')===n.id)el=x;});
+    if(!el)return;var tag=el.querySelector('[data-er-enrich-tag]');if(tag){tag.className='er-enrich-tag '+r.status;tag.textContent=E_ST[r.status]||r.status;}
+    var out=el.querySelector('[data-er-enrich-out]');if(!out)return;var h='';
+    (r.lines||[]).forEach(function(l){h+='<div class="er-enrich-line">'+esc(l)+'</div>';});
+    (r.errors||[]).forEach(function(l){h+='<div class="er-enrich-line err">'+esc(l)+'</div>';});
+    out.innerHTML=h||'<div class="er-enrich-line muted">No details</div>';
+  }
+  window.huginEREnrichOpen=function(){
+    var ov=eOv();if(!ov)return false;E_RET=document.activeElement||null;
+    E_BUSY=false;E_DONE=false;E_ROWS={};E_ORD=[];eView(false);
+    var res=$('er-enrich-list-results');if(res)res.innerHTML='';var pr=$('er-enrich-progress');if(pr)pr.textContent='';var bar=$('er-enrich-prog-bar');if(bar)bar.style.width='0%';
+    ['er-enrich-apply','er-enrich-case','er-enrich-copy'].forEach(function(id){var b=$(id);if(b)b.disabled=true;});
+    eList();eStat('Choose entities, then run key-free lookups.');ov.classList.add('er-enrich-open');
+    try{var run=$('er-enrich-run');if(run&&!run.disabled)run.focus();else{var f=ov.querySelector('input,button');if(f)f.focus();}}catch(e){}
+    return true;
+  };
+  window.huginEREnrichClose=function(){
+    var ov=eOv();if(!ov)return false;if(E_BUSY){E_SEQ++;E_BUSY=false;}ov.classList.remove('er-enrich-open');
+    var f=E_RET;E_RET=null;if(f&&f.focus){try{f.focus();}catch(e){}}return true;
+  };
+  window.huginEREnrichSelectAll=function(mode){
+    state.nodes.forEach(function(n){if(mode==='all')E_SEL[n.id]=true;else if(mode==='none')E_SEL[n.id]=false;else E_SEL[n.id]=['ip','domain','email','org'].indexOf(eKind(n))>=0;});
+    eList();eStat('');return state.nodes.filter(function(n){return E_SEL[n.id]!==false;}).length;
+  };
+  window.huginEREnrichRun=async function(){
+    if(E_BUSY)return null;
+    var nodes=state.nodes.filter(function(n){return E_SEL[n.id]!==false;});
+    if(!nodes.length){eStat('Select at least one entity.');if(window.odToast)odToast('Select at least one entity','warn');return null;}
+    var seq=++E_SEQ;E_BUSY=true;E_DONE=false;E_ROWS={};E_ORD=nodes.map(function(n){return n.id;});
+    eView(true);
+    var list=$('er-enrich-list-results');
+    if(list)list.innerHTML=nodes.map(function(n){var k=eKind(n);return '<div class="er-enrich-row" data-er-enrich-row="'+esc(n.id)+'"><div class="er-enrich-rowh"><i class="er-dot '+esc(eDot(k))+'"></i><strong>'+esc(n.name)+'</strong><span class="er-enrich-kind">'+esc(E_LBL[k]||k)+'</span><span class="er-enrich-tag working" data-er-enrich-tag>Working…</span></div><div class="er-enrich-out" data-er-enrich-out>Queued…</div></div>';}).join('');
+    var done=0;
+    function prog(){var pr=$('er-enrich-progress');if(pr)pr.textContent='Enriching '+done+'/'+nodes.length+'…';var bar=$('er-enrich-prog-bar');if(bar)bar.style.width=(nodes.length?Math.round(done/nodes.length*100):0)+'%';}
+    prog();eCount();eStat('Running key-free lookups…');
+    var idx=0;
+    async function worker(){while(idx<nodes.length){var n=nodes[idx++],r=await eNode(n);if(seq!==E_SEQ)return;E_ROWS[n.id]=r;done++;eUpdate(n,r);prog();}}
+    var ws=[];for(var w=0;w<Math.min(3,nodes.length);w++)ws.push(worker());
+    await Promise.all(ws);if(seq!==E_SEQ)return null;
+    E_BUSY=false;E_DONE=true;var cnt={ok:0,partial:0,error:0,local:0,none:0};
+    E_ORD.forEach(function(id){var r=E_ROWS[id];if(r&&cnt[r.status]!=null)cnt[r.status]++;});
+    var pr=$('er-enrich-progress');if(pr)pr.textContent='Done · '+nodes.length+' entit'+(nodes.length===1?'y':'ies')+': '+cnt.ok+' enriched'+(cnt.partial?', '+cnt.partial+' partial':'')+(cnt.local?', '+cnt.local+' local':'')+(cnt.none?', '+cnt.none+' no data':'')+(cnt.error?', '+cnt.error+' failed':'');
+    var bar=$('er-enrich-prog-bar');if(bar)bar.style.width='100%';
+    ['er-enrich-apply','er-enrich-case','er-enrich-copy'].forEach(function(id){var b=$(id);if(b)b.disabled=false;});
+    eCount();eStat('Results ready. Apply to notes, save to case or copy the report.');
+    if(window.odToast)odToast('Enrichment complete ('+nodes.length+')','success');return {count:nodes.length,counts:cnt};
+  };
+  window.huginEREnrichBack=function(){if(E_BUSY){E_SEQ++;E_BUSY=false;}eView(false);eList();eStat('Choose entities, then run key-free lookups.');return true;};
+  window.huginEREnrichApply=function(){
+    if(!E_DONE&&!Object.keys(E_ROWS).length)return {updated:0};
+    var day=new Date().toISOString().slice(0,10),updated=0;
+    state.nodes.forEach(function(n){
+      var r=E_ROWS[n.id];if(!r)return;var text=(r.lines&&r.lines.length?r.lines:(r.errors||[])).join(' | ');if(!text)return;
+      var kept=String(n.notes||'').split('\n').filter(function(l){return l.indexOf('[Enrichment')!==0;}).join('\n').trim();
+      n.notes=(kept?kept+'\n':'')+('[Enrichment '+day+'] '+r.kind+': '+text).slice(0,900);
+      if(r.kind==='ip'&&erIsIP(n.name))n.type='ip';else if(r.kind==='email'&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(n.name))n.type='email';else if(r.kind==='domain'&&eDom(n.name)&&n.type!=='person'&&n.type!=='org')n.type='domain';
+      n.enrichedAt=new Date().toISOString();updated++;
+    });
+    if(updated){save();render();if(window.odToast)odToast('Notes updated ('+updated+')','success');}
+    eStat(updated?'Wrote enrichment to '+updated+' '+(updated===1?'entity note.':'entity notes.'):'Nothing to write.');return {updated:updated};
+  };
+  function eReport(){
+    var L=['Enrichment report ('+new Date().toISOString().replace('T',' ').slice(0,19)+' UTC)',''];
+    E_ORD.forEach(function(id){var r=E_ROWS[id];if(!r)return;L.push(r.name+' ['+(E_LBL[r.kind]||r.kind)+'] — '+(E_ST[r.status]||r.status));(r.lines||[]).forEach(function(x){L.push('  '+x);});(r.errors||[]).forEach(function(x){L.push('  ! '+x);});L.push('');});
+    return L.join('\n').trim();
+  }
+  function eCopy(t){try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(function(){return true;},function(){return false;});}catch(e){}try{var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.remove();return Promise.resolve(ok);}catch(e){return Promise.resolve(false);}}
+  window.huginEREnrichCopy=async function(){var text=eReport(),ok=await eCopy(text);if(window.odToast)odToast(ok?'Enrichment report copied':'Copy failed',ok?'success':'warn');eStat(ok?'Report copied to clipboard.':'Could not copy report.');return {ok:ok,text:text};};
+  window.huginEREnrichSaveCase=async function(){
+    if(typeof window.huginCaseImportIndicators!=='function'){if(window.odToast)odToast('Case management unavailable','error');return {added:0,skipped:0};}
+    var items=[];E_ORD.forEach(function(id){var r=E_ROWS[id];if(!r)return;var sum=(r.lines&&r.lines.length?r.lines:(r.errors||[])).join(' · ');if(!sum)return;items.push({type:['ip','domain','email'].indexOf(r.kind)>=0?r.kind:'other',value:r.name,title:'Enrichment: '+r.name,summary:'Batch enrichment ('+r.kind+'): '+sum});});
+    if(!items.length){eStat('Nothing to save to case.');return {added:0,skipped:0};}
+    var res=await window.huginCaseImportIndicators(items,{source:'Batch enrichment',tag:'enrichment',title:'Enrichment inbox',description:'Imported from Batch enrichment.',caseSummary:'Graph entities enriched with key-free lookups.'});
+    eStat(res.added+' added to case'+(res.skipped?' · '+res.skipped+' skipped':'')+(res.caseTitle?' ('+res.caseTitle+')':''));return res;
+  };
+  window.huginEREnrichState=function(){return {busy:E_BUSY,done:E_DONE,order:E_ORD.slice(),rows:E_ORD.map(function(id){return E_ROWS[id]||null;})};};
+  window.huginEREnrichKind=function(n){return eKind(typeof n==='string'?{name:n}:n);};
 
   /* v9.698: bulk add indicators from Paste & Triage, deduplicated by name. */
   window.huginERAddNodes=function(items){
@@ -680,7 +871,7 @@
   window.huginERImport=function(e){const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.nodes)||!Array.isArray(d.edges))throw Error('invalid');const ids=new Set(d.nodes.map(n=>n.id));if(d.nodes.some(n=>!n.id||!n.name)||d.edges.some(x=>!x.id||!ids.has(x.from)||!ids.has(x.to)||!x.label))throw Error('invalid');state.nodes=d.nodes;state.edges=d.edges;state.selected=null;save();render();window.odToast&&odToast(tr('importOk'),'success');}catch(err){window.odToast?odToast(tr('importErr'),'error'):alert(tr('importErr'));}e.target.value='';};r.readAsText(f);};
   function translate(){document.querySelectorAll('[data-er-i18n]').forEach(el=>{const k=el.getAttribute('data-er-i18n');if(I18N.en[k]){const svg=el.querySelector(':scope > svg');if(svg){[...el.childNodes].forEach(n=>{if(n.nodeType===3)n.textContent=' '+tr(k);});}else el.textContent=tr(k);}});document.querySelectorAll('[data-er-i18n-placeholder]').forEach(el=>{el.placeholder=tr(el.getAttribute('data-er-i18n-placeholder'));});document.querySelectorAll('[data-er-i18n-title]').forEach(el=>{const k=el.getAttribute('data-er-i18n-title');if(I18N.en[k])el.title=tr(k);});document.querySelectorAll('[data-er-i18n-aria]').forEach(el=>{const k=el.getAttribute('data-er-i18n-aria');if(I18N.en[k])el.setAttribute('aria-label',tr(k));});const sel=$('er-node-type');if(sel){[...sel.options].forEach(o=>o.textContent=typeName(o.value));}render();}
   window.huginERTranslate = translate;
-  function init(){load();translate();const l=$('languageSelect');if(l)l.addEventListener('change',translate);const tab=$('er-map-tab');if(tab){new MutationObserver(()=>{if(tab.classList.contains('active'))render();}).observe(tab,{attributes:true,attributeFilter:['class']});}}
+  function init(){load();translate();const l=$('languageSelect');if(l)l.addEventListener('change',translate);const tab=$('er-map-tab');if(tab){new MutationObserver(()=>{if(tab.classList.contains('active'))render();}).observe(tab,{attributes:true,attributeFilter:['class']});}var el=$('er-enrich-list');if(el)el.addEventListener('change',function(ev){var cb=ev.target&&ev.target.closest?ev.target.closest('input[data-er-enrich-node]'):null;if(!cb)return;E_SEL[cb.getAttribute('data-er-enrich-node')]=!!cb.checked;eCount();eStat('');});}
   (function(){ var s=document.getElementById('er-layout-sel'); if(s){ try{ s.value=localStorage.getItem('hugin_er_layout')||'auto'; }catch(e){} } })();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

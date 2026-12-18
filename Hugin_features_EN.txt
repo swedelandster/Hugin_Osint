@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.698)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.699)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -380,3 +380,14 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.698)
 - Copy selected values to the clipboard or clear the inbox; nothing is persisted or sent over the network
 - Cases empty state and command palette include Try a demo case, loading a fictional seeded investigation (case_demo_northwind) with notes, links, findings, SHA-256 text evidence, a verified custody chain, snapshot and timeline-visible entries
 - The demo case uses stable id case_demo_northwind: clicking again selects it instead of duplicating, and all existing user cases are preserved
+
+34. Batch Enrichment of Graph Entities (v9.699)
+- Batch enrich button in the Graph tab toolbar opens a modal listing graph entities with type hints, a select-all/none/lookup-capable bar and an entity checklist
+- Runs key-free lookups with a concurrency limit of three, live progress bar and per-entity status rows (Working, Enriched, Partial, Local, No data, Failed)
+- IP addresses: public IPs query ipwho.is geolocation/ASN and Shodan InternetDB ports, hostnames, tags, CPEs and vulnerabilities; private, loopback, link-local, CGNAT, documentation, multicast and reserved ranges stay local
+- Domains: rdap.org registration data plus DNS-over-HTTPS A, MX and TXT (SPF) records with Cloudflare fallback; .example, .test, .invalid and .localhost stay local
+- Emails: syntax validation and role-address hint, then MX, SPF and DMARC (_dmarc TXT) checks for the domain; reserved domains stay local
+- Organisations: GLEIF LEI records by LEI or legal name; people, hashes, CVEs, wallets and other entities stay local with a hint
+- Offline mode skips network calls; failures are recorded per service without stopping the batch
+- Write to notes replaces earlier [Enrichment lines, stores a dated summary and promotes detected IP/domain/email types; Save to case imports findings with SHA-256 evidence and custody chain into the active or new Enrichment inbox case (deduplicating values); Copy report copies a plain-text report
+- Works in light and dark themes and fits viewports from 320px to 1440px
