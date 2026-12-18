@@ -433,6 +433,23 @@ function stripBlocks(html) {
   else pass('all input placeholders are English');
 })();
 
+/* 16. Visible markup text must be English - no Danish leftovers. */
+(function englishMarkup() {
+  const markup = stripBlocks(app);
+  const danish = /[æøåÆØÅ]|\b(fx|f\.eks\.|eller|søg|skriv|indtast|vælg|nøgle|kilder|filtrér|eksempel)\b/i;
+  const allowed = /^(Yesh Din|Brønnøysundregistrene)$/;
+  const bad = [];
+  for (const m of markup.matchAll(/>([^<>]+)</g)) {
+    const t = m[1].trim();
+    if (t && danish.test(t) && !allowed.test(t) && !bad.includes(t)) bad.push(t);
+  }
+  for (const m of markup.matchAll(/(placeholder|title|aria-label|alt|label|value)="([^"]*)"/g)) {
+    if (danish.test(m[2]) && !bad.includes(m[2])) bad.push(m[2]);
+  }
+  if (bad.length) fail('non-English markup text: ' + bad.slice(0, 5).join(' | '));
+  else pass('all visible markup text is English');
+})();
+
 console.log('');
 if (failures) { console.error(failures + ' static check(s) failed'); process.exit(1); }
 console.log('all static checks passed');
