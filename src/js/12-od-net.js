@@ -7,7 +7,7 @@
     if (!v){
       const L = (document.getElementById('languageSelect') || {}).value || 'en';
       const dict = (typeof translations !== 'undefined') ? (translations[L] || translations['en']) : {};
-      odToast(dict['net-no-input'] || 'Indtast et domæne eller en IP.', 'warn');
+      odToast(dict['net-no-input'] || 'Enter a domain or an IP.', 'warn');
       return null;
     }
     return v;
@@ -91,7 +91,7 @@
     const dict = (typeof translations !== 'undefined') ? (translations[L] || translations['en']) : {};
     const err = function(){ out.style.display = 'flex'; out.innerHTML = '';
       const sp = document.createElement('span'); sp.style.color = '#f87171';
-      sp.textContent = dict['net-cidr-err'] || 'Ugyldigt CIDR - brug /24 til /32 (fx 192.168.1.0/24).';
+      sp.textContent = dict['net-cidr-err'] || 'Invalid CIDR - use /24 to /32 (e.g. 192.168.1.0/24).';
       out.appendChild(sp); };
     const m = raw.match(/^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/);
     if (!m || +m[2] < 24 || +m[2] > 32){ err(); return; }
@@ -740,8 +740,8 @@
       });
       var sectors = claims.map(function (c) { return c.activity; }).filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
       var countries = claims.map(function (c) { return c.country; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
-      tmFillSelect('od-threatmap-sector', sectors, T('tm-all', 'Alle'));
-      tmFillSelect('od-threatmap-country', countries, T('tm-all', 'Alle'));
+      tmFillSelect('od-threatmap-sector', sectors, T('tm-all', 'All'));
+      tmFillSelect('od-threatmap-country', countries, T('tm-all', 'All'));
       var sectorSel = (el('od-threatmap-sector') || {}).value || '';
       var countrySel = (el('od-threatmap-country') || {}).value || '';
       var filtered = claims.filter(function (c) {
@@ -822,8 +822,8 @@
     if (!lines.length) lines.push(T('tool-none', 'No data found.'));
     if (out) out.textContent = lines.join('\n').replace(/\n+$/, '');
     if (st) st.textContent = failed.length
-      ? T('tm-partial', 'Kunne ikke hente: ') + failed.join(', ') + ' – ' + T('tm-partial-hint', 'prøv igen eller tjek CORS-proxy.')
-      : T('tm-done', 'Færdig') + ' · ' + new Date().toLocaleTimeString();
+      ? T('tm-partial', 'Could not fetch: ') + failed.join(', ') + ' – ' + T('tm-partial-hint', 'try again or check the CORS proxy.')
+      : T('tm-done', 'Done') + ' · ' + new Date().toLocaleTimeString();
   }
 
   window.odIpIntel = odIpIntel;

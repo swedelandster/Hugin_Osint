@@ -1,10 +1,10 @@
         function odTsDecRender(rows){
             var host=document.getElementById('od-tsdec-out'); if(!host) return;
             OD_TSDEC_LAST = rows || [];
-            if(!rows || !rows.length){ host.innerHTML='<div class="small-muted">Ingen tydelige tidsstempler fundet.</div>'; return; }
+            if(!rows || !rows.length){ host.innerHTML='<div class="small-muted">No clear timestamps found.</div>'; return; }
             var h='<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr>'+
                 '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">Type</th>'+
-                '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">Værdi</th>'+
+                '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">Value</th>'+
                 '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">UTC</th>'+
                 '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">Lokal</th>'+
                 '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">Tillid</th></tr></thead><tbody>';
@@ -24,10 +24,10 @@
         function odTsDecRun(){
             var inp=document.getElementById('od-tsdec-input');
             var v=inp?inp.value.trim():'';
-            if(!v){ odTsDecStatus('Indtast et tidsstempel, ID, URL eller tekst.', true); odTsDecRender([]); return; }
+            if(!v){ odTsDecStatus('Enter a timestamp, ID, URL or text.', true); odTsDecRender([]); return; }
             var rows=odTsDecCollect(v);
             odTsDecRender(rows);
-            odTsDecStatus(rows.length ? ('Fandt '+rows.length+' mulige tidsstempler.') : 'Ingen tydelige tidsstempler fundet.', !rows.length);
+            odTsDecStatus(rows.length ? ('Fandt '+rows.length+' mulige tidsstempler.') : 'No clear timestamps found.', !rows.length);
             try { if(typeof odCaseLog==='function' && rows.length) odCaseLog('Timestamp decoder', rows[0].type+': '+rows[0].iso, rows[0].value); } catch(e){}
         }
         function odTsDecNow(){
@@ -40,13 +40,13 @@
             OD_TSDEC_LAST=[]; odTsDecRender([]); odTsDecStatus('Ryddet.');
         }
         function odTsDecCopy(){
-            if(!OD_TSDEC_LAST.length){ odTsDecStatus('Intet resultat at kopiere.', true); return; }
+            if(!OD_TSDEC_LAST.length){ odTsDecStatus('Nothing to copy.', true); return; }
             var txt=OD_TSDEC_LAST.map(function(r){ return [r.type,r.value,r.iso,r.local,r.confidence+'%'].join('\t'); }).join('\n');
-            if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ odTsDecStatus('Resultat kopieret.'); }, function(){ odTsDecStatus('Kunne ikke kopiere.', true); }); }
-            else { odTsDecStatus('Udklipsholder ikke tilgængelig.', true); }
+            if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ odTsDecStatus('Result copied.'); }, function(){ odTsDecStatus('Could not copy.', true); }); }
+            else { odTsDecStatus('Clipboard unavailable.', true); }
         }
         function odTsDecExportCsv(){
-            if(!OD_TSDEC_LAST.length){ odTsDecStatus('Intet resultat at eksportere.', true); return; }
+            if(!OD_TSDEC_LAST.length){ odTsDecStatus('Nothing to export.', true); return; }
             var esc=function(s){ s=String(s==null?'':s); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
             var csv='type,value,utc,local,confidence,note\n'+OD_TSDEC_LAST.map(function(r){ return [r.type,r.value,r.iso,r.local,r.confidence+'%',r.note].map(esc).join(','); }).join('\n');
             var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});

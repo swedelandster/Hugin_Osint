@@ -336,11 +336,11 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
             wrap.className = 'gt-offline-map';
             const note = document.createElement('div');
             note.className = 'gt-offline-note';
-            note.textContent = gtD('gt-offline-map-note', 'Offline-visning: IP’er vises som punkter på et forenklet bredde/længde-gitter, fordi kortfliser ikke kunne hentes.');
+            note.textContent = gtD('gt-offline-map-note', 'Offline view: IPs are shown as points on a simplified lat/lon grid because map tiles could not be fetched.');
             wrap.appendChild(note);
             el.appendChild(wrap);
             gtOfflineMap = wrap;
-            gtStatus(gtD('gt-offline-status', 'Offline: kort kan ikke vises uden internet.'));
+            gtStatus(gtD('gt-offline-status', 'Offline: the map cannot be shown without internet.'));
             return wrap;
         }
 
@@ -383,8 +383,8 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout i ms (stand
                         gtTileLayer = gtMakeBaseLayer(next).addTo(gtMap);
                         gtSyncBaseButtons();
                         gtStatus(next === 'osm'
-                            ? gtD('gt-tiles-fallback', 'Esri-fliser fejlede – skiftede automatisk til OpenStreetMap-kort.')
-                            : gtD('gt-osm-fallback', 'OpenStreetMap-fliser fejlede – skiftede automatisk tilbage til Esri-kort.'));
+                            ? gtD('gt-tiles-fallback', 'Esri tiles failed – automatically switched to the OpenStreetMap layer.')
+                            : gtD('gt-osm-fallback', 'OpenStreetMap tiles failed – automatically switched back to the Esri map.'));
                     }
                 });
             }

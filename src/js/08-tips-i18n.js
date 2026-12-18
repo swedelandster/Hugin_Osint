@@ -692,7 +692,7 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
                 const dict = translations[currentLang] || translations['en'];
                 const text = output ? output.textContent : '';
                 if (!text || !output.hasAttribute('data-active')) {
-                    odToast(dict['msg-gen-first'] || 'Generer venligst forespørgsler først.', 'warn');
+                    odToast(dict['msg-gen-first'] || 'Please generate queries first.', 'warn');
                     return;
                 }
                 if (typeof selectedSearchEngines !== 'undefined' && selectedSearchEngines.size > 0) {

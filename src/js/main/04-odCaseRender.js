@@ -13,9 +13,9 @@
             }
             if (statEl) {
                 var a = odCaseFind(akt);
-                statEl.textContent = a ? ' ' + a.navn + (a.maal ? ' ·  ' + a.maal : '') + ' (' + a.log.length + ')' : odCaseI18N('case-none', 'Ingen sag valgt.');
+                statEl.textContent = a ? ' ' + a.navn + (a.maal ? ' ·  ' + a.maal : '') + ' (' + a.log.length + ')' : odCaseI18N('case-none', 'No case selected.');
             }
-            if (!l.length) { listEl.innerHTML = ''; detEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">' + esc(odCaseI18N('case-none', 'Ingen sag valgt.')) + '</p>'; return; }
+            if (!l.length) { listEl.innerHTML = ''; detEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">' + esc(odCaseI18N('case-none', 'No case selected.')) + '</p>'; return; }
             listEl.innerHTML = l.map(function (c) {
                 var erAktiv = c.id === akt;
                 return '<div style="border:1px solid var(--border,#334155);border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;' + (erAktiv ? 'background:var(--bg-card,#111a2e);' : '') + '">'
@@ -24,14 +24,14 @@
                     + (c.maal ? ' <span style="font-size:12px;color:var(--text-muted);">' + esc(c.maal) + '</span>' : '')
                     + ' <span style="font-size:12px;color:var(--text-muted);">' + c.log.length + '</span>'
                     + '<span style="flex:1;"></span>'
-                    + (erAktiv ? '' : '<button type="button" class="dash-btn" style="font-size:11px;" data-odc-akt="' + c.id + '">' + esc(odCaseI18N('case-activate', 'Gør aktiv')) + '</button>')
-                    + '<button type="button" class="dash-btn" style="font-size:11px;" data-odc-slet="' + c.id + '">' + esc(odCaseI18N('case-del-btn', ' Slet opsætning')) + '</button>'
+                    + (erAktiv ? '' : '<button type="button" class="dash-btn" style="font-size:11px;" data-odc-akt="' + c.id + '">' + esc(odCaseI18N('case-activate', 'Make active')) + '</button>')
+                    + '<button type="button" class="dash-btn" style="font-size:11px;" data-odc-slet="' + c.id + '">' + esc(odCaseI18N('case-del-btn', ' Delete setup')) + '</button>'
                     + '</div>';
             }).join('');
             Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-akt]'), function (b) { b.onclick = function () { odCaseAktiver(b.getAttribute('data-odc-akt')); }; });
             Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-slet]'), function (b) { b.onclick = function () { odCaseSletArm(b.getAttribute('data-odc-slet'), b); }; });
             var c = odCaseFind(akt);
-            if (!c) { detEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">' + esc(odCaseI18N('case-none', 'Ingen sag valgt.')) + '</p>'; return; }
+            if (!c) { detEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">' + esc(odCaseI18N('case-none', 'No case selected.')) + '</p>'; return; }
             var logVis = odCaseLogFilter ? c.log.filter(function (e) { return e.kilde === odCaseLogFilter; }) : c.log;
             var logHtml = logVis.length ? logVis.map(function (e) {
                 var d = new Date(e.ts); var tid = d.toISOString().slice(0, 16).replace('T', ' ');
@@ -39,17 +39,17 @@
                     + '<span style="color:var(--text-muted);">' + esc(tid) + '</span> <strong>[' + esc(e.kilde) + ']</strong> ' + esc(e.tekst)
                     + (e.detalje ? '<details style="margin-top:2px;"><summary style="display:flex;align-items:center;gap:8px;justify-content:flex-start; cursor:pointer;color:var(--text-muted);">…</summary><pre style="white-space:pre-wrap;word-break:break-all;margin:4px 0;">' + esc(e.detalje) + '</pre></details>' : '')
                     + '</div>';
-            }).join('') : '<p style="color:var(--text-muted);font-size:12px;">' + esc(odCaseI18N('case-log-empty', 'Ingen hændelser logget endnu.')) + '</p>';
-            var logFilterHtml = (function(){ var ks = []; c.log.forEach(function (e) { var k = e.kilde || ''; if (k && ks.indexOf(k) < 0) ks.push(k); }); if (!ks.length) return ''; var opts = '<option value="">' + esc(odCaseI18N('case-log-all', 'Alle kilder')) + '</option>' + ks.map(function (k) { return '<option value="' + esc(k) + '"' + (k === odCaseLogFilter ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join(''); return '<div style="margin:6px 0 4px;"><label style="font-size:12px;color:var(--text-muted);margin-right:6px;">' + esc(odCaseI18N('case-log-filter', 'Filtrér pr. kilde:')) + '</label><select onchange="odCaseLogFilterSet(this.value)" style="font-size:12px;padding:2px 6px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;">' + opts + '</select></div>'; })();
+            }).join('') : '<p style="color:var(--text-muted);font-size:12px;">' + esc(odCaseI18N('case-log-empty', 'No events logged yet.')) + '</p>';
+            var logFilterHtml = (function(){ var ks = []; c.log.forEach(function (e) { var k = e.kilde || ''; if (k && ks.indexOf(k) < 0) ks.push(k); }); if (!ks.length) return ''; var opts = '<option value="">' + esc(odCaseI18N('case-log-all', 'All sources')) + '</option>' + ks.map(function (k) { return '<option value="' + esc(k) + '"' + (k === odCaseLogFilter ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join(''); return '<div style="margin:6px 0 4px;"><label style="font-size:12px;color:var(--text-muted);margin-right:6px;">' + esc(odCaseI18N('case-log-filter', 'Filter by source:')) + '</label><select onchange="odCaseLogFilterSet(this.value)" style="font-size:12px;padding:2px 6px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;">' + opts + '</select></div>'; })();
             detEl.innerHTML = '<div style="border-top:1px solid var(--border,#334155);padding-top:10px;">'
-                + '<div style="font-size:13px;font-weight:600;margin-bottom:6px;">' + esc(odCaseI18N('case-target', 'Mål')) + ': ' + esc(c.maal || '-') + '</div>'
+                + '<div style="font-size:13px;font-weight:600;margin-bottom:6px;">' + esc(odCaseI18N('case-target', 'Target')) + ': ' + esc(c.maal || '-') + '</div>'
                 + '<textarea onchange="odCaseNoterGem(this.value)" placeholder="' + esc(odCaseI18N('case-notes', 'Notes')) + '" style="width:100%;min-height:54px;font-size:12px;padding:6px 8px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;box-sizing:border-box;">' + esc(c.noter || '') + '</textarea>'
                 + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">'
-                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseEksport()" data-key="case-export"> ' + esc(odCaseI18N('case-export', 'Eksportér sag (JSON)')) + '</button>'
+                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseEksport()" data-key="case-export"> ' + esc(odCaseI18N('case-export', 'Export case (JSON)')) + '</button>'
                 + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseRapport()" data-key="case-report">' + esc(odCaseI18N('case-report', 'Rapport (Markdown)')) + '</button>'
-                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseRydLog()" data-key="case-clear-log">' + esc(odCaseI18N('case-clear-log', 'Ryd log')) + '</button>'
+                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseRydLog()" data-key="case-clear-log">' + esc(odCaseI18N('case-clear-log', 'Clear log')) + '</button>'
                 + '</div>'
-                + logFilterHtml + '<div style="font-size:13px;font-weight:600;margin:6px 0;">' + esc(odCaseI18N('case-log', 'Hændelseslog')) + ' (' + logVis.length + '/' + c.log.length + ')</div>'
+                + logFilterHtml + '<div style="font-size:13px;font-weight:600;margin:6px 0;">' + esc(odCaseI18N('case-log', 'Event log')) + ' (' + logVis.length + '/' + c.log.length + ')</div>'
                 + logHtml + '</div>';
         }
         window.odCaseRender = odCaseRender;
@@ -77,14 +77,14 @@
                     var top = (r.width > 0 && r.height > 0) ? document.elementFromPoint(x, y) : null;
                     if (top && top !== n && !(n.contains && n.contains(top)) && !(top.contains && top.contains(n))) {
                         var besk = '<' + top.tagName + (top.id ? '#' + top.id : ((top.className && typeof top.className === 'string' && top.className) ? '.' + top.className.split(/\s+/)[0] : ''));
-                        if (typeof odToast === 'function') odToast(odCaseI18N('case-diag-cover', 'Sag: feltet er daekket af ') + besk + '>', 'warn');
+                        if (typeof odToast === 'function') odToast(odCaseI18N('case-diag-cover', 'Case: the field is covered by ') + besk + '>', 'warn');
                     }
                 }
                 var problemer = [];
-                if (n.disabled || n.readOnly) problemer.push(odCaseI18N('case-diag-lock', 'navn-felt lasst'));
+                if (n.disabled || n.readOnly) problemer.push(odCaseI18N('case-diag-lock', 'name field locked'));
                 var t = document.getElementById('od-case-target');
-                if (t && (t.disabled || t.readOnly)) problemer.push(odCaseI18N('case-diag-lock2', 'maal-felt lasst'));
-                if (problemer.length && typeof odToast === 'function') odToast(odCaseI18N('case-diag-prefix', 'Opsætning: ') + problemer.join(', '), 'warn');
+                if (t && (t.disabled || t.readOnly)) problemer.push(odCaseI18N('case-diag-lock2', 'target field locked'));
+                if (problemer.length && typeof odToast === 'function') odToast(odCaseI18N('case-diag-prefix', 'Setup: ') + problemer.join(', '), 'warn');
             } catch (e) {}
         }
         window.odCaseDiag = odCaseDiag;
@@ -127,20 +127,20 @@
             var T = function (k, fald, r, r2) { var t = odCaseI18N(k, fald); if (r !== undefined) t = t.replace('{r}', String(r)); if (r2 !== undefined) t = t.replace('{r2}', String(r2)); return t; };
             var n = document.getElementById('od-case-name');
             var t2 = document.getElementById('od-case-target');
-            lin.push(T('case-st-fields', 'Felter fundet: {r}', (n && t2) ? odCaseI18N('case-st-yes', 'JA') : 'NEJ - sigen mangler!'));
-            if (n) lin.push(T('case-st-lock', 'Navn-felt laast (disabled/readOnly): {r}', (n.disabled || n.readOnly) ? odCaseI18N('case-st-lockyes', 'JA - PROBLEM') : odCaseI18N('case-st-no', 'nej')));
+            lin.push(T('case-st-fields', 'Felter fundet: {r}', (n && t2) ? odCaseI18N('case-st-yes', 'YES') : 'NO - the case is missing!'));
+            if (n) lin.push(T('case-st-lock', 'Name field locked (disabled/readOnly): {r}', (n.disabled || n.readOnly) ? odCaseI18N('case-st-lockyes', 'YES - PROBLEM') : odCaseI18N('case-st-no', 'no')));
             if (n) {
-                try { n.focus(); var ae = document.activeElement; lin.push(T('case-st-focus', 'Fokus kan saettes i feltet: {r}', (ae === n) ? odCaseI18N('case-st-yes', 'JA') : T('case-st-stolen', 'NEJ - stjaelet af <{r}>', ((ae && ae.tagName) || '?') + ((ae && ae.id) ? '#' + ae.id : '')))); } catch (e) { lin.push(T('case-st-focus', 'Fokus kan saettes i feltet: {r}', T('case-st-err', 'fejl: {r}', e.message))); }
+                try { n.focus(); var ae = document.activeElement; lin.push(T('case-st-focus', 'Focus can be set in the field: {r}', (ae === n) ? odCaseI18N('case-st-yes', 'YES') : T('case-st-stolen', 'NO - stolen by <{r}>', ((ae && ae.tagName) || '?') + ((ae && ae.id) ? '#' + ae.id : '')))); } catch (e) { lin.push(T('case-st-focus', 'Focus can be set in the field: {r}', T('case-st-err', 'error: {r}', e.message))); }
             }
             if (n && typeof document.elementFromPoint === 'function' && typeof n.getBoundingClientRect === 'function') {
                 try {
                     var r = n.getBoundingClientRect();
                     var top = (r.width > 0 && r.height > 0) ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
-                    lin.push(T('case-st-cover', 'Feltet ligger oeverst ved klik-punkt: {r}', (!top || top === n || (n.contains && n.contains(top))) ? odCaseI18N('case-st-yes', 'JA') : T('case-st-covered', 'NEJ - daekket af <{r}>', top.tagName + (top.id ? '#' + top.id : ''))));
-                } catch (e) { lin.push(T('case-st-cover', 'Feltet ligger oeverst ved klik-punkt: {r}', T('case-st-err', 'fejl: {r}', e.message))); }
+                    lin.push(T('case-st-cover', 'The field is on top at the click point: {r}', (!top || top === n || (n.contains && n.contains(top))) ? odCaseI18N('case-st-yes', 'YES') : T('case-st-covered', 'NO - covered by <{r}>', top.tagName + (top.id ? '#' + top.id : ''))));
+                } catch (e) { lin.push(T('case-st-cover', 'The field is on top at the click point: {r}', T('case-st-err', 'error: {r}', e.message))); }
             }
             if (n && typeof getComputedStyle === 'function') {
-                try { var cs = getComputedStyle(n); lin.push(T('case-st-color', 'Tekstfarve: {r} | Baggrund: {r2}', cs.color, cs.backgroundColor)); } catch (e) { lin.push(T('case-st-color', 'Tekstfarve: {r} | Baggrund: {r2}', T('case-st-err', 'fejl: {r}', e.message), '')); }
+                try { var cs = getComputedStyle(n); lin.push(T('case-st-color', 'Tekstfarve: {r} | Baggrund: {r2}', cs.color, cs.backgroundColor)); } catch (e) { lin.push(T('case-st-color', 'Tekstfarve: {r} | Baggrund: {r2}', T('case-st-err', 'error: {r}', e.message), '')); }
             }
             if (n) {
                 try {
@@ -149,15 +149,15 @@
                     var forrig = n.value;
                     n.value = 'x';
                     if (typeof n.dispatchEvent === 'function' && typeof Event === 'function') n.dispatchEvent(new Event('input'));
-                    lin.push(T('case-st-event', 'Input-event rammer siden: {r}', (ga > 0) ? odCaseI18N('case-st-yes', 'JA') : odCaseI18N('case-st-eventno', 'NEJ - PROBLEM')));
+                    lin.push(T('case-st-event', 'Input-event rammer siden: {r}', (ga > 0) ? odCaseI18N('case-st-yes', 'YES') : odCaseI18N('case-st-eventno', 'NO - PROBLEM')));
                     n.value = forrig;
                     if (typeof odCaseCntOpdater === 'function') odCaseCntOpdater();
-                } catch (e) { lin.push(T('case-st-event', 'Input-event rammer siden: {r}', T('case-st-err', 'fejl: {r}', e.message))); }
+                } catch (e) { lin.push(T('case-st-event', 'Input-event rammer siden: {r}', T('case-st-err', 'error: {r}', e.message))); }
             }
             try {
                 var sager = odCases();
-                lin.push(T('case-st-cases', 'Gemte sager: {r}', String(sager.length) + (sager.length ? ' (' + sager.map(function (c) { return c.navn; }).join(', ') + ')' : odCaseI18N('case-st-none', ' - ingen endnu'))));
-            } catch (e) { lin.push(T('case-st-cases', 'Gemte sager: {r}', T('case-st-err', 'fejl: {r}', e.message))); }
+                lin.push(T('case-st-cases', 'Gemte sager: {r}', String(sager.length) + (sager.length ? ' (' + sager.map(function (c) { return c.navn; }).join(', ') + ')' : odCaseI18N('case-st-none', ' - none yet'))));
+            } catch (e) { lin.push(T('case-st-cases', 'Gemte sager: {r}', T('case-st-err', 'error: {r}', e.message))); }
             ud.innerHTML = '<div style="border:1px solid var(--border,#334155);border-radius:8px;padding:10px;margin-top:10px;font-size:12px;line-height:1.8;white-space:pre-wrap;background:var(--bg,#0f1115);">' + lin.map(function (l) { return '\u2022 ' + l; }).join('\n') + '</div>';
             if (typeof odToast === 'function') odToast(odCaseI18N('case-selftest-done', 'Selvtest faerdig - resultatet staaer nu fast i Sag-kortet'), 'ok');
         }
@@ -173,7 +173,7 @@
                 try { n.focus(); } catch (e3) {}
                 var akt = document.activeElement;
                 if (akt !== n) {
-                    if (typeof odToast === 'function') odToast(odCaseI18N('case-diag-focus', 'Sag: fokus blev stjaelet af <' + ((akt && akt.tagName) || '?') + ((akt && akt.id) ? '#' + akt.id : '') + '>. Klik direkte i feltet og skriv straks.'), 'warn');
+                    if (typeof odToast === 'function') odToast(odCaseI18N('case-diag-focus', 'Case: focus was stolen by <' + ((akt && akt.tagName) || '?') + ((akt && akt.id) ? '#' + akt.id : '') + '>. Click directly in the field and type immediately.'), 'warn');
                     return;
                 }
                 if (typeof getComputedStyle === 'function') {
@@ -206,10 +206,10 @@
                 var maal = document.getElementById('od-case-target');
                 var sel = document.getElementById('od-case-sel');
                 var problemer = [];
-                if (!sec) problemer.push(odCaseI18N('case-diag-nosec', 'sektion mangler'));
-                if (!navn || !maal || !sel) problemer.push(odCaseI18N('case-diag-nofield', 'felter mangler'));
+                if (!sec) problemer.push(odCaseI18N('case-diag-nosec', 'section missing'));
+                if (!navn || !maal || !sel) problemer.push(odCaseI18N('case-diag-nofield', 'fields missing'));
                 if (sec && document.querySelector('main.workspace') && !document.querySelector('main.workspace').contains(sec)) problemer.push(odCaseI18N('case-diag-outside', 'sektion ligger udenfor main'));
-                if (problemer.length && typeof odToast === 'function') odToast(odCaseI18N('case-diag-prefix', 'Opsætning: ') + problemer.join(', '), 'warn');
+                if (problemer.length && typeof odToast === 'function') odToast(odCaseI18N('case-diag-prefix', 'Setup: ') + problemer.join(', '), 'warn');
             } catch (e) {}
         }, 800);
 
@@ -228,7 +228,7 @@
             var tr = (typeof translations !== 'undefined' && translations[lang]) || {};
             var key = (mode === 'batch') ? 'mode-single' : 'mode-batch';
             btn.setAttribute('data-key', key);
-            btn.textContent = tr[key] || ((mode === 'batch') ? 'Enkelt Søgning (Single)' : 'Batch-søgning (Multi-target)');
+            btn.textContent = tr[key] || ((mode === 'batch') ? 'Single Search' : 'Batch Search (Multi-target)');
         }
 
         function toggleSearchMode(btn) {
@@ -325,14 +325,14 @@
                     const allinCount = [allintitle, allinurl, allintext].filter(Boolean).length;
                     const dateInvalid = after && before && after > before;
                     const warnings = [];
-                    if (allinCount > 1) warnings.push(dict["warn-allin"] || "Advarsel: Brug kun én allin-operator ad gangen – kun den første anvendes");
-                    if (dateInvalid) warnings.push(dict["warn-dates"] || "Advarsel: 'Efter dato' ligger efter 'Før dato'");
+                    if (allinCount > 1) warnings.push(dict["warn-allin"] || "Warning: use only one allin operator at a time – only the first is applied");
+                    if (dateInvalid) warnings.push(dict["warn-dates"] || "Warning: 'After date' is after 'Before date'");
                     const dorkWords = fullDork.split(/\s+/).length;
                     if (dorkWords > 32 || fullDork.length > 256) {
-                        warnings.push((dict["warn-length"] || "Advarsel: Dorken er meget lang og kan blive afkortet af Google") + ` (${fullDork.length} / 256 tegn, ${dorkWords} / 32 ord)`);
+                        warnings.push((dict["warn-length"] || "Warning: the dork is very long and may be truncated by Google") + ` (${fullDork.length} / 256 tegn, ${dorkWords} / 32 ord)`);
                     }
                     [site, ...splitExclusions(excludeSite)].forEach(d => {
-                        if (d && !isValidDomain(d)) warnings.push((dict["warn-domain"] || "Advarsel: Ugyldigt domæneformat") + `: "${d}"`);
+                        if (d && !isValidDomain(d)) warnings.push((dict["warn-domain"] || "Warning: invalid domain format") + `: "${d}"`);
                     });
                     setHealthTooltip(healthBox, warnings);
                     if (warnings.length) {
@@ -340,7 +340,7 @@
                         healthBox.style.color = "#f59e0b";
                         healthBox.classList.remove("od-waiting");
                     } else {
-                        healthBox.innerText = dict["status-precise"] || "Status: Målrettet og præcis";
+                        healthBox.innerText = dict["status-precise"] || "Status: targeted and precise";
                         healthBox.style.color = "#4ade80";
                         healthBox.classList.remove("od-waiting");
                     }
@@ -382,11 +382,11 @@
                     resultBox.style.resize = 'vertical';
                     const warnings = [];
                     const dateInvalid = after && before && after > before;
-                    if (dateInvalid) warnings.push(dict["warn-dates"] || "Advarsel: 'Efter dato' ligger efter 'Før dato'");
+                    if (dateInvalid) warnings.push(dict["warn-dates"] || "Warning: 'After date' is after 'Before date'");
                     const invalidDomains = sites.filter(s => !isValidDomain(s));
-                    if (invalidDomains.length) warnings.push((dict["warn-domain"] || "Advarsel: Ugyldigt domæneformat") + `: ${invalidDomains.join(', ')}`);
+                    if (invalidDomains.length) warnings.push((dict["warn-domain"] || "Warning: invalid domain format") + `: ${invalidDomains.join(', ')}`);
                     const longestDork = Math.max(...batchDorks.map(d => d.length));
-                    if (longestDork > 256) warnings.push((dict["warn-length"] || "Advarsel: Dorken er meget lang og kan blive afkortet af Google") + ` (${longestDork} / 256 tegn)`);
+                    if (longestDork > 256) warnings.push((dict["warn-length"] || "Warning: the dork is very long and may be truncated by Google") + ` (${longestDork} / 256 tegn)`);
                     setHealthTooltip(healthBox, warnings);
                     if (warnings.length) {
                         healthBox.innerText = warnings.join(' · ');

@@ -32,10 +32,10 @@
                     push(odCaseI18N('opt-hist-default', 'Tidligere genererede dorks...'), odPalTabName(el.closest('.tab-content')), el); return;
                 }
                 if (el.id === 'om-open-btn') { /* v9.259: knappen viser kun et emoji - giv den et meningsfuldt, oversat label i paletten */
-                    push(odCaseI18N('om-pal-doc', 'Om Hugin – Dokumentation'), odCaseI18N('om-pal-name', 'Om Hugin'), el); return;
+                    push(odCaseI18N('om-pal-doc', 'About Hugin – Documentation'), odCaseI18N('om-pal-name', 'Om Hugin'), el); return;
                 }
                 if (el.id === 'od-memo-btn') { /* v9.323: ikon-knap med meningsfuldt, oversat palettenavn */
-                    push(odCaseI18N('memo-pal', 'Huskeliste / noter'), odCaseI18N('om-pal-name', 'Om Hugin'), el); return;
+                    push(odCaseI18N('memo-pal', 'Checklist / notes'), odCaseI18N('om-pal-name', 'Om Hugin'), el); return;
                 }
                 if (el.getAttribute('onclick') === 'huginCaseDemoLoad()') { /* v9.698: demo case always reachable from palette */
                     push('Try a demo case', 'Cases', el); return;
@@ -120,7 +120,7 @@
             window.odPalReturnFocus = document.activeElement;
             p.hidden = false; inp.value = '';
             inp.placeholder = odCaseI18N('od-pal-ph', 'Search all features…');
-            document.getElementById('od-palette-hint').textContent = odCaseI18N('od-pal-hint', '\u2191\u2193 v\u00e6lg \u00b7 Enter k\u00f8r \u00b7 Esc luk');
+            document.getElementById('od-palette-hint').textContent = odCaseI18N('od-pal-hint', '\u2191\u2193 select \u00b7 Enter run \u00b7 Esc close');
             odPalRender(''); inp.focus(); try { inp.scrollIntoView({ block: 'center' }); } catch (e) { } /* v9.250: sikkerhed hvis paletten ikke er i viewport */
         }
         function odPalClose() { var p = document.getElementById('od-palette'); if (p) p.hidden = true; window.odPalJustClosedAt = Date.now(); var inp = document.getElementById('od-palette-input'); if (inp) inp.blur(); var rf = window.odPalReturnFocus; window.odPalReturnFocus = null; if (rf && rf.focus) { try { rf.focus({ preventScroll: true }); } catch (e) { try { rf.focus(); } catch (e2) {} } } }
@@ -177,8 +177,8 @@
             var lang = (document.getElementById('languageSelect') || {}).value || 'en';
             var tr = (typeof translations !== 'undefined' && translations[lang]) || {};
             var tipText = anyOpen
-                ? (tr['tab-foldall-close'] || 'Lukker alle åbne kort – dine værdier og indtastninger bevares.')
-                : (tr['tab-foldall-tip'] || 'Åbn alle kort – dine værdier og indtastninger bevares.');
+                ? (tr['tab-foldall-close'] || 'Closes all open cards – your values and input are preserved.')
+                : (tr['tab-foldall-tip'] || 'Opens all cards – your values and input are preserved.');
             /* v9.468: samme custom tooltip-stil som de øvrige topbar-kontroller - ingen native title */
             if (btn.getAttribute('data-tip') !== tipText) btn.setAttribute('data-tip', tipText);
             btn.classList.add('has-tip');
@@ -278,13 +278,13 @@
             const currentLang = document.getElementById('languageSelect').value;
             const dict = translations[currentLang] || translations['en'];
             if (!proxyUrl) {
-                pv.textContent = dict['proxy-preview-none'] || 'Ingen proxy - forespørgsler sendes direkte';
+                pv.textContent = dict['proxy-preview-none'] || 'No proxy – requests are sent directly';
                 return;
             }
             const example = proxyUrl + encodeURIComponent('https://crt.sh/?q=example.com&output=json');
             const shown = example.length > 110 ? example.slice(0, 110) + '…' : example;
-            pv.innerHTML = (dict['proxy-preview-used'] || 'Forespørgsler sendes via: {url}').replace('{url}', esc(shown))
-                + '<br> ' + esc(dict['proxy-preview-warn'] || 'Offentlige proxy-udbydere kan aflæse al trafik – og de videresender sjældent Authorization/APIKEY/x-apikey-headere, så nøgle-baserede API\'er (Shodan, Censys, SecurityTrails, VirusTotal, GitHub) fejler ofte igennem en proxy. Overvej din egen proxy.');
+            pv.innerHTML = (dict['proxy-preview-used'] || 'Requests are sent via: {url}').replace('{url}', esc(shown))
+                + '<br> ' + esc(dict['proxy-preview-warn'] || 'Public proxy providers can read all traffic – and they rarely forward Authorization/APIKEY/x-apikey headers, so key-based APIs (Shodan, Censys, SecurityTrails, VirusTotal, GitHub) often fail through a proxy. Consider your own proxy.');
         }
         window.updateProxyPreview = updateProxyPreview;
 
@@ -292,7 +292,7 @@
         function pushApiError(provider, status) {
             const currentLang = document.getElementById('languageSelect').value;
             const dict = translations[currentLang] || translations['en'];
-            const msg = (dict['api-err-http'] || '→ HTTP {s} – tjek API-nøgle, rate limit eller CORS-proxy').replace('{s}', status);
+            const msg = (dict['api-err-http'] || '→ HTTP {s} – check API key, rate limit or CORS proxy').replace('{s}', status);
             rawApiItems.push({ html: `<div class="api-item"><p style="color:#f59e0b;">[!] ${esc(provider)} ${esc(msg)}</p></div>`, searchableText: `HTTP ${status} ${provider}` });
         }
 

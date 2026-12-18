@@ -22,7 +22,7 @@
         }
         function gtOverpassExportCSV() {
             var rows = gtOverpassRows();
-            if (!rows.length) { gtOverpassStatus(gtD('gt-overpass-export-empty', 'Ingen resultater at eksportere – kør en forespørgsel først.')); return; }
+            if (!rows.length) { gtOverpassStatus(gtD('gt-overpass-export-empty', 'No results to export – run a query first.')); return; }
             var cols = ['name', 'type', 'id', 'lat', 'lon', 'address'];
             var quote = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
             var csv = [cols.join(',')].concat(rows.map(function (r) {
@@ -33,7 +33,7 @@
         }
         function gtOverpassExportGeoJSON() {
             var rows = gtOverpassRows();
-            if (!rows.length) { gtOverpassStatus(gtD('gt-overpass-export-empty', 'Ingen resultater at eksportere – kør en forespørgsel først.')); return; }
+            if (!rows.length) { gtOverpassStatus(gtD('gt-overpass-export-empty', 'No results to export – run a query first.')); return; }
             var features = rows.filter(function (r) { return r.lat !== '' && r.lon !== ''; }).map(function (r) {
                 var props = { osm_type: r.type, osm_id: r.id, name: r.name, address: r.address };
                 Object.keys(r.tags || {}).forEach(function (k) { if (!(k in props)) props[k] = r.tags[k]; });
@@ -169,7 +169,7 @@
             return [d && d.city, d && d.region, d && d.country].filter(Boolean).join(', ');
         }
         function geoCompare(a, b) {
-            if (!a || !b) return { country: false, city: false, summary: 'Mangler data' };
+            if (!a || !b) return { country: false, city: false, summary: 'Missing data' };
             var ctry = !!(a.country || b.country) && String(a.country || '').toLowerCase() === String(b.country || '').toLowerCase();
             var city = !!(a.city || b.city) && String(a.city || '').toLowerCase() === String(b.city || '').toLowerCase();
             var parts = [];

@@ -368,7 +368,7 @@
         /* v9.382: midlertidig e-mail – åbner 10minutemail.com uden at bruge søgefeltet */
         function odOpenTempMail() {
             window.open('https://10minutemail.com/', '_blank', 'noopener,noreferrer');
-            odCaseLog('Hurtige værktøjer', '10minutemail.com', '');
+            odCaseLog('Quick tools', '10minutemail.com', '');
         }
         /* v9.344: Bellingcat no-API værktøjer – placeret efter fagområde, ikke i én stor liste */
         var OD_BC_TOOLS = {

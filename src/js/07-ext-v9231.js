@@ -27,7 +27,7 @@
     var sid=null;try{if(typeof OD_ACTIVE_ID!=='undefined'&&typeof odLsGet==='function')sid=odLsGet(OD_ACTIVE_ID)}catch(e){}
     if(!sid)sid=lsGet('od_active_id_v2');
     var L=getLink();L.sessionId=sid;L.sessionName=sessionName(sid);L.graphLinked=true;setLink(L);
-    toast(odCaseI18N('ext-invest-linked', 'Undersøgelseskontekst koblet'),'success');
+    toast(odCaseI18N('ext-invest-linked', 'Investigation context linked'),'success');
   };
   window.huginInvestUnlink=function(){lsDel(LINK_KEY);renderMeta();toast('Kobling fjernet','success')};
   window.huginInvestExport=function(){
@@ -36,7 +36,7 @@
     var notes='';try{var n=document.getElementById('session-notes');if(n)notes=n.value}catch(e){}
     var pkg={app:'HUGIN Investigation Package',version:1,hugin:(typeof HUGIN_VERSION!=='undefined'?HUGIN_VERSION:'9.231'),exportedAt:new Date().toISOString(),link:getLink(),activeSessionId:activeId,sessionNotes:notes,sessions:sessions,odCases:safeParse(lsGet('od-cases')),caseManagement:safeParse(lsGet('hugin_case_management_v1')),entityGraph:safeParse(lsGet('hugin_entity_graph_v1')),dashboard:safeParse(lsGet('hugin-dash-v1'))};
     download(pkg,'hugin-undersoegelse-'+new Date().toISOString().slice(0,10)+'.json');
-    toast(odCaseI18N('ext-invest-exported', 'Undersøgelsespakke eksporteret'),'success');
+    toast(odCaseI18N('ext-invest-exported', 'Investigation package exported'),'success');
   };
   window.huginInvestImport=function(ev){
     var f=ev&&ev.target&&ev.target.files&&ev.target.files[0];if(!f)return;
@@ -50,9 +50,9 @@
       if(d.dashboard)lsSet('hugin-dash-v1',JSON.stringify(d.dashboard));
       if(d.link)lsSet(LINK_KEY,JSON.stringify(d.link));
       if(d.sessionNotes){var n=document.getElementById('session-notes');if(n)n.value=d.sessionNotes}
-      toast(odCaseI18N('ext-invest-imported', 'Undersøgelsespakke importeret – genindlæser…'),'success');
+      toast(odCaseI18N('ext-invest-imported', 'Investigation package imported – reloading…'),'success');
       setTimeout(function(){location.reload()},1200);
-    }catch(err){toast(odCaseI18N('ext-invest-import-fail', 'Kunne ikke importere pakke'),'error')}try{ev.target.value=''}catch(e){}};
+    }catch(err){toast(odCaseI18N('ext-invest-import-fail', 'Could not import package'),'error')}try{ev.target.value=''}catch(e){}};
     r.readAsText(f);
   };
   window.huginSendToCase=function(text,url){
@@ -64,7 +64,7 @@
       if(L.caseId)c=cases.find(function(x){return x.id===L.caseId});
       if(!c)c=cases.find(function(x){return x.status==='open'})||cases[0];
       if(!c){c={id:'case_'+Date.now().toString(36),title:'API-fund',status:'open',priority:'normal',summary:'',owner:'',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),notes:[],links:[],findings:[]};cases.unshift(c);L.caseId=c.id;setLink(L)}
-      c.findings=c.findings||[];c.findings.push({id:'entry_'+Date.now().toString(36),title:text.slice(0,180)||'API-resultat',description:text,createdAt:new Date().toISOString()});
+      c.findings=c.findings||[];c.findings.push({id:'entry_'+Date.now().toString(36),title:text.slice(0,180)||'API result',description:text,createdAt:new Date().toISOString()});
       if(url){c.links=c.links||[];c.links.push({id:'entry_'+Date.now().toString(36)+'l',title:text.slice(0,80)||'Kilde',url:url,createdAt:new Date().toISOString()})}
       c.updatedAt=new Date().toISOString();
       raw.cases=cases.map(function(x){return x.id===c.id?c:x});
@@ -72,8 +72,8 @@
       lsSet('hugin_case_management_v1',JSON.stringify(raw));
       if(typeof window.huginCaseRender==='function')window.huginCaseRender();
       try{if(typeof odCaseLog==='function')odCaseLog('API→sag',text.slice(0,200),url)}catch(e){}
-      toast(odCaseI18N('case-sent','Sendt til sag'),'success');
-    }catch(e){toast(odCaseI18N('ext-case-save-fail', 'Kunne ikke gemme i sag'),'warn')}
+      toast(odCaseI18N('case-sent','Sent to case'),'success');
+    }catch(e){toast(odCaseI18N('ext-case-save-fail', 'Could not save to case'),'warn')}
   };
   window.huginSendToGraph=function(text){
     text=String(text||'').trim();if(!text){toast(odCaseI18N('case-nothing','Intet at sende'),'warn');return}
@@ -84,12 +84,12 @@
     try{
       var d=safeParse(lsGet('hugin_entity_graph_v1'))||{version:1,nodes:[],edges:[]};
       d.nodes=d.nodes||[];var name=text.split(/\s+/)[0].slice(0,180);
-      if(d.nodes.some(function(n){return String(n.name).toLowerCase()===name.toLowerCase()})){toast('Enheden findes allerede','warn');return}
-      d.nodes.push({id:'er_'+Date.now().toString(36),name:name,type:type,notes:'Fra API '+new Date().toISOString().slice(0,19),createdAt:new Date().toISOString()});
+      if(d.nodes.some(function(n){return String(n.name).toLowerCase()===name.toLowerCase()})){toast('The entity already exists','warn');return}
+      d.nodes.push({id:'er_'+Date.now().toString(36),name:name,type:type,notes:'From API '+new Date().toISOString().slice(0,19),createdAt:new Date().toISOString()});
       lsSet('hugin_entity_graph_v1',JSON.stringify(d));
       if(typeof window.huginERRender==='function')window.huginERRender();
-      toast(odCaseI18N('ext-graph-added', 'Tilføjet til forbindelsesgraf'),'success');
-    }catch(e){toast(odCaseI18N('ext-graph-add-fail', 'Kunne ikke tilføje til graf'),'error')}
+      toast(odCaseI18N('ext-graph-added', 'Added to connection graph'),'success');
+    }catch(e){toast(odCaseI18N('ext-graph-add-fail', 'Could not add to graph'),'error')}
   };
   /* v9.368: eksterne sider der åbnes uden søgeord – badge LINK */
   var LINK_ONLY={dnsdumpster:1,leakcheck:1,viewdns:1,pimeyes:1,facecheck:1,search4faces:1,telemetr:1,libraryofleaks:1,namechk:1,deepseek:1,epieos:1,usersearch:1,onionsearchengine:1,tor66:1,hiddenwiki:1,torproject:1,marinetraffic:1,fleetmon:1,tornodes:1,ghunt:1,insecam:1};
@@ -170,8 +170,8 @@
       pre.dataset.caseBtn = '1';
       var row = document.createElement('div');
       row.className = 'od-tool-out-actions';
-      var send = mkBtn('od-case-send-btn', 'case-send', 'Til sag');
-      var graph = mkBtn('od-case-graph-btn', 'case-graph', 'Til graf');
+      var send = mkBtn('od-case-send-btn', 'case-send', 'To case');
+      var graph = mkBtn('od-case-graph-btn', 'case-graph', 'To graph');
       var copy = mkBtn('od-case-copy-btn', 'trustCopy', 'Kopiér');
       var csvBtn = mkBtn('od-case-csv-btn', 'exportCsv', 'CSV');
       var jsonBtn = mkBtn('od-case-json-btn', 'exportJson', 'JSON');
@@ -187,7 +187,7 @@
         var first = txt.split('\n')[0].slice(0, 200);
         var ok = false;
         try { ok = window.huginCaseCapture ? window.huginCaseCapture(toolName(pre), first, txt.slice(0, 9000), '', true) : false; } catch (e) { ok = false; }
-        if (window.odToast) odToast(ok ? t('case-sent', 'Sendt til sag') : t('ext-case-save-fail', 'Kunne ikke gemme i sag'), ok ? 'success' : 'warn');
+        if (window.odToast) odToast(ok ? t('case-sent', 'Sent to case') : t('ext-case-save-fail', 'Could not save to case'), ok ? 'success' : 'warn');
       });
       graph.addEventListener('click', function () {
         var txt = String(pre.textContent || '').trim();
@@ -199,7 +199,7 @@
         var txt = String(pre.textContent || '').trim();
         if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
         copyText(txt).then(function (ok) {
-          if (window.odToast) odToast(ok ? t('outCopied', 'Resultat kopieret') : t('ext-case-save-fail', 'Kunne ikke gemme i sag'), ok ? 'success' : 'warn');
+          if (window.odToast) odToast(ok ? t('outCopied', 'Result copied') : t('ext-case-save-fail', 'Could not save to case'), ok ? 'success' : 'warn');
         });
       });
       csvBtn.addEventListener('click', function () {
@@ -232,8 +232,8 @@
   var ls = document.getElementById('languageSelect');
   if (ls) ls.addEventListener('change', function () {
     document.querySelectorAll('.od-tool-out-actions').forEach(function (row) {
-      var b = row.querySelector('.od-case-send-btn'); if (b) b.textContent = t('case-send', 'Til sag');
-      b = row.querySelector('.od-case-graph-btn'); if (b) b.textContent = t('case-graph', 'Til graf');
+      var b = row.querySelector('.od-case-send-btn'); if (b) b.textContent = t('case-send', 'To case');
+      b = row.querySelector('.od-case-graph-btn'); if (b) b.textContent = t('case-graph', 'To graph');
       b = row.querySelector('.od-case-copy-btn'); if (b) b.textContent = t('trustCopy', 'Kopiér');
     });
   });

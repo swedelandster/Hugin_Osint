@@ -17,7 +17,7 @@
                     out.push((h.created || '') + ' | ' + detail);
                 });
             } else if (action === 'create') {
-                out.push(String(dict['vp-created'] || 'Overvågning oprettet: {id}').replace('{id}', (data.id || data.jobId || '')));
+                out.push(String(dict['vp-created'] || 'Monitor created: {id}').replace('{id}', (data.id || data.jobId || '')));
             }
             return out;
         }
@@ -61,8 +61,8 @@
             updateDashboardChart('Visualping', items.length, 'api');
             odCaseLog('Visualping', action, items.slice(0, 3).join(' | '));
             odVpStatus(items.length
-                ? String(dict['vp-ok'] || 'Visualping: {n} resultater').replace('{n}', items.length)
-                : (dict['vp-noresults'] || 'Ingen resultater fra Visualping.'));
+                ? String(dict['vp-ok'] || 'Visualping: {n} results').replace('{n}', items.length)
+                : (dict['vp-noresults'] || 'No results from Visualping.'));
         }
         window.odVpRun = odVpRun;
         /* v9.62-migrering: engangs-laesning af gamle localStorage-noegler, derefter fjernes localStorage helt */
@@ -74,7 +74,7 @@
 
         async function odDeepSeekRun(queries, container, dict) {
             var apiKey = ((document.getElementById('api-key-deepseek') || {}).value || '').trim();
-            if (!apiKey) { showApiNotice(dict["ds-nokey"] || "Mangler DeepSeek API-noegle"); return; }
+            if (!apiKey) { showApiNotice(dict["ds-nokey"] || "Missing DeepSeek API key"); return; }
             container.style.display = 'block';
             container.innerHTML = '<p style="color: var(--accent);">' + (dict["ds-thinking"] || "DeepSeek taenker...") + '</p>';
             var sys = 'You are a senior OSINT analyst. The user gives Google dorks from a dork generator. Reply ONLY with a JSON object {"forslag":[...]} with 8-12 items, each {"t": short title, "q": a ready-to-run Google query, "w": one sentence explaining why this finds what standard searches miss}. Suggest non-obvious pivots: niche operators, alternative wording and synonyms, cached or archived sources, unusual file types, numeric ranges, related platforms and identifiers. Keep site: scoping from the input. Reply in the language of the input queries.';
@@ -126,7 +126,7 @@
             const dict = translations[currentLang] || translations['en'];
 
             if (!text || !output.hasAttribute('data-active')) {
-                odToast(dict["msg-gen-first"] || 'Generer venligst forespørgsler først.', 'warn');
+                odToast(dict["msg-gen-first"] || 'Please generate queries first.', 'warn');
                 return;
             }
 
@@ -146,7 +146,7 @@
                     const safeUrl = odSafeHref(url);
                     if (safeUrl === '#') return;
                     rawApiItems.push({
-                        html: `<div class="api-item"><a href="${safeUrl}" target="_blank" rel="noopener noreferrer">Åbn ${esc(label)} – søgning ${index + 1}</a><p>${esc(query)}</p></div>`,
+                        html: `<div class="api-item"><a href="${safeUrl}" target="_blank" rel="noopener noreferrer">Open ${esc(label)} – search ${index + 1}</a><p>${esc(query)}</p></div>`,
                         searchableText: `${label} ${query}`
                     });
                 });
@@ -164,7 +164,7 @@
                 var customId = provider.slice(7);
                 var customApi = null;
                 OD_CUSTOM_APIS.forEach(function (a) { if (a.id === customId) customApi = a; });
-                if (!customApi) { odToast(dict['custom-api-missing'] || 'API\'et findes ikke længere.', 'warn'); return; }
+                if (!customApi) { odToast(dict['custom-api-missing'] || 'The API no longer exists.', 'warn'); return; }
                 await odCustomApiRun(customApi, queries, container, dict, wrapUrl);
                 return;
             }
@@ -342,7 +342,7 @@
                         if (!res.ok) { pushApiError(provider, res.status); continue; } {
                             const data = await res.json();
                             const emails = (data.data && data.data.emails) || [];
-                            if (emails.length === 0) rawApiItems.push({ html: `<div class="api-item"><p>[Hunter.io] Ingen e-mails fundet for ${esc(domain)}</p></div>`, searchableText: domain });
+                            if (emails.length === 0) rawApiItems.push({ html: `<div class="api-item"><p>[Hunter.io] No emails found for ${esc(domain)}</p></div>`, searchableText: domain });
                             emails.forEach(em => {
                                 rawApiItems.push({ html: `<div class="api-item"><strong>${esc(em.value)}</strong><p>${esc(em.type || '')} ${esc(em.position || '')}</p></div>`, searchableText: em.value });
                             });
@@ -355,19 +355,19 @@
                             const data = await res.json();
                             const norm = domain.toLowerCase().replace(/^www\./, '');
                             const hits = (data || []).filter(b => b.Domain && b.Domain.toLowerCase().replace(/^www\./, '') === norm);
-                            if (hits.length === 0) rawApiItems.push({ html: `<div class="api-item"><p>[HIBP] ${esc(domain)}: ingen kendte brud</p></div>`, searchableText: domain });
+                            if (hits.length === 0) rawApiItems.push({ html: `<div class="api-item"><p>[HIBP] ${esc(domain)}: no known breaches</p></div>`, searchableText: domain });
                             hits.forEach(b => {
                                 rawApiItems.push({ html: `<div class="api-item"><a href="https://haveibeenpwned.com/breach/${encodeURIComponent(b.Name || '')}" target="_blank" rel="noopener noreferrer">${esc(b.Title)}</a><p>${esc(b.BreachDate || '')} · ${esc((b.DataClasses || []).join(', '))}</p></div>`, searchableText: `${b.Title} ${b.BreachDate}` });
                             });
                         }
                     } else if (provider === 'dehashed') {
                         const dk = document.getElementById('api-key-dehashed').value.trim();
-                        if (!dk) { showApiNotice(dict["msg-no-dehashed"] || "Mangler DeHashed-login (e-mail|nøgle)"); break; }
+                        if (!dk) { showApiNotice(dict["msg-no-dehashed"] || "Missing DeHashed login (email|key)"); break; }
                         const res = await odFetch(wrapUrl(`https://api.dehashed.com/search?query=${encodeURIComponent(query)}`), { headers: { "Accept": "application/json", "Authorization": "Basic " + btoa(dk) } });
                         if (!res.ok) { pushApiError(provider, res.status); continue; } {
                             const data = await res.json();
                             const entries = data.entries || [];
-                            if (entries.length === 0) rawApiItems.push({ html: `<div class="api-item"><p>[DeHashed] Ingen hits</p></div>`, searchableText: query });
+                            if (entries.length === 0) rawApiItems.push({ html: `<div class="api-item"><p>[DeHashed] No hits</p></div>`, searchableText: query });
                             entries.slice(0, 25).forEach(e => {
                                 rawApiItems.push({ html: `<div class="api-item"><strong>${esc(e.email || e.username || '—')}</strong><p>${esc(e.database_name || '')}</p></div>`, searchableText: `${e.email || ''} ${e.username || ''}` });
                             });
@@ -382,16 +382,16 @@
                         }
                     } else if (provider === 'greynoise') {
                         const ipMatch = query.match(/\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\b/);
-                        if (!ipMatch) { showApiNotice(dict["msg-no-greynoise"] || "GreyNoise kræver en ren IP-adresse som forespørgsel"); break; }
+                        if (!ipMatch) { showApiNotice(dict["msg-no-greynoise"] || "GreyNoise requires a plain IP address as the query"); break; }
                         const gk = document.getElementById('api-key-greynoise').value.trim();
                         const gnOpts = gk ? { headers: { "GN-Key": gk } } : {};
                         const res = await odFetch(wrapUrl(`https://api.greynoise.io/v3/community/${ipMatch[1]}`), gnOpts);
                         if (res.status !== 200 && res.status !== 404) { pushApiError(provider, res.status); continue; } { /* 404 = uset IP, svarer stadig med JSON */
                             const data = await res.json();
                             if (data.noise === false) {
-                                rawApiItems.push({ html: `<div class="api-item"><p>[GreyNoise] ${esc(ipMatch[1])}: ikke set i datasættet</p></div>`, searchableText: ipMatch[1] });
+                                rawApiItems.push({ html: `<div class="api-item"><p>[GreyNoise] ${esc(ipMatch[1])}: not seen in the dataset</p></div>`, searchableText: ipMatch[1] });
                             } else {
-                                rawApiItems.push({ html: `<div class="api-item"><strong>${esc(data.ip || ipMatch[1])}</strong><p>${esc(data.classification || '')} · RIOT: ${esc(data.riot? 'ja': 'nej')}</p></div>`, searchableText: `${data.ip || ''} ${data.classification || ''}` });
+                                rawApiItems.push({ html: `<div class="api-item"><strong>${esc(data.ip || ipMatch[1])}</strong><p>${esc(data.classification || '')} · RIOT: ${esc(data.riot? 'yes': 'no')}</p></div>`, searchableText: `${data.ip || ''} ${data.classification || ''}` });
                             }
                         }
                     } else if (provider === 'ipinfo') {
@@ -400,7 +400,7 @@
                         if (!res.ok) { pushApiError(provider, res.status); continue; } {
                             const data = await res.json();
                             if (data.error) {
-                                rawApiItems.push({ html: `<div class="api-item"><p>[ipinfo] ${esc(data.error.message || 'Fejl')}</p></div>`, searchableText: query });
+                                rawApiItems.push({ html: `<div class="api-item"><p>[ipinfo] ${esc(data.error.message || 'Error')}</p></div>`, searchableText: query });
                                 continue;
                             }
                             rawApiItems.push({ html: `<div class="api-item"><strong>${esc(data.ip || query)}</strong><p>${esc([data.hostname, data.city, data.country, data.org].filter(Boolean).join(' | '))}</p></div>`, searchableText: `${data.ip || ''} ${data.org || ''}` });
@@ -428,7 +428,7 @@
                             } {
                                 const data = await res.json();
                                 const recs = (data.data && data.data.records) || [];
-                                if (recs.length === 0) rawApiItems.push({ html: `<div class="api-item"><p>[RIPEstat] Ingen whois-poster for ${esc(ipMatch2[1])}</p></div>`, searchableText: ipMatch2[1] });
+                                if (recs.length === 0) rawApiItems.push({ html: `<div class="api-item"><p>[RIPEstat] No whois records for ${esc(ipMatch2[1])}</p></div>`, searchableText: ipMatch2[1] });
                                 recs.slice(0, 8).forEach(grp => (grp || []).forEach(kv => {
                                     if (kv && kv.key) rawApiItems.push({ html: `<div class="api-item"><p>${esc(kv.key)}: ${esc(kv.value || '')}</p></div>`, searchableText: `${kv.key} ${kv.value || ''}` });
                                 }));
@@ -442,7 +442,7 @@
                             }
                         }
                     } else {
-                        rawApiItems.push({ html: `<div class="api-item"><p>${esc(dict["msg-executed"] || 'Forespørgsel udført for')} ${esc(domain)} via ${esc(provider)}</p></div>`, searchableText: domain });
+                        rawApiItems.push({ html: `<div class="api-item"><p>${esc(dict["msg-executed"] || 'Query executed for')} ${esc(domain)} via ${esc(provider)}</p></div>`, searchableText: domain });
                     }
                 }
 
@@ -450,8 +450,8 @@
                 updateDashboardChart(provider, rawApiItems.length, 'api');
             } catch (e) {
                 const msg = (e && e.name === 'AbortError')
-                    ? (dict['api-err-timeout'] || ' Timeout (20 sek.) – API\'et eller proxyn svarer ikke. Tjek din forbindelse, eller prøv en anden proxy.')
-                    : 'API Fejl: ' + e.message;
+                    ? (dict['api-err-timeout'] || ' Timeout (20 sec.) – the API or proxy is not responding. Check your connection or try another proxy.')
+                    : 'API error: ' + e.message;
                 container.innerHTML = `<p style="color: #ef4444;">${esc(msg)}</p>`;
             }
         }

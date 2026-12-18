@@ -4,7 +4,7 @@
             var p = odUserPresets();
             sel.innerHTML = '';
             var o0 = document.createElement('option');
-            o0.value = ''; o0.textContent = odUserDict('user-preset-none') || '– Fane-sæt –';
+            o0.value = ''; o0.textContent = odUserDict('user-preset-none') || '– Tab set –';
             sel.appendChild(o0);
             p.sets.forEach(function (st) {
                 var o = document.createElement('option');
@@ -18,9 +18,9 @@
             var inp = document.getElementById('od-user-preset-name');
             var sel = document.getElementById('od-user-preset-sel');
             var name = (inp && inp.value.trim()) || (sel && sel.value) || '';
-            if (!name) { if (typeof odToast === 'function') odToast(odUserDict('user-preset-need-name') || ' Giv sættet et navn eller vælg et gemt', 'err'); return; }
+            if (!name) { if (typeof odToast === 'function') odToast(odUserDict('user-preset-need-name') || ' Give the set a name or choose a saved one', 'err'); return; }
             var d = odUserData();
-            if (!d.pins.length) { if (typeof odToast === 'function') odToast(odUserDict('user-preset-empty-tab') || ' Pin først nogle moduler', 'err'); return; }
+            if (!d.pins.length) { if (typeof odToast === 'function') odToast(odUserDict('user-preset-empty-tab') || ' Pin some modules first', 'err'); return; }
             var p = odUserPresets();
             var copy = JSON.parse(JSON.stringify(d.pins));
             var found = null;
@@ -33,7 +33,7 @@
             if (sel) sel.value = name;
             var dn = odUserData(); dn.name = name; odUserSave(dn);
             odUserTitleSync();
-            if (typeof odToast === 'function') odToast(odUserDict('user-preset-saved') || 'Fane-sæt gemt', 'ok');
+            if (typeof odToast === 'function') odToast(odUserDict('user-preset-saved') || 'Tab set saved', 'ok');
         }
         function odUserPresetLoad() {
             var sel = document.getElementById('od-user-preset-sel');
@@ -57,7 +57,7 @@
             odUserRestore();
             try { odUserAddPinButtons(); odUserPinSync(); } catch (e) {}
             odUserTitleSync();
-            if (typeof odToast === 'function') odToast(odUserDict('user-preset-loaded') || 'Fane-sæt indlæst', 'ok');
+            if (typeof odToast === 'function') odToast(odUserDict('user-preset-loaded') || 'Tab set loaded', 'ok');
         }
         /* v9.120: Eksport/import af Min-profilen som JSON-fil (navn + pins + alle gemte saet) */
         function odUserProfileExport() {
@@ -115,7 +115,7 @@
                     if (emp) emp.style.display = odUserEmpty() ? 'block' : 'none';
                     if (typeof odToast === 'function') odToast(odUserDict('user-profile-imp-ok') || ' Profil importeret', 'ok');
                 } catch (e) {
-                    if (typeof odToast === 'function') odToast(odUserDict('user-profile-imp-err') || 'Ikke en gyldig profil-fil', 'err');
+                    if (typeof odToast === 'function') odToast(odUserDict('user-profile-imp-err') || 'Not a valid profile file', 'err');
                 }
                 input.value = '';
             };
@@ -151,7 +151,7 @@
             var li = document.querySelector('#tab-user-li');
             odUserSetIconText(li, ' ' + (name || 'My Pins'));
             /* tooltip: egen navn = hvordan det fjernes; ellers hvad symbolet betyder (paa aktuelt sprog) */
-            var tip = name ? (odUserDict('user-name-tip') || 'Eget fane-navn – tøm feltet for at fjerne navnet') : (odUserDict('tab-user') || 'My Pins');
+            var tip = name ? (odUserDict('user-name-tip') || 'Custom tab name – clear the field to remove the name') : (odUserDict('tab-user') || 'My Pins');
             if (t) t.setAttribute('title', tip);
             /* v9.160: native title-tooltip på -fanen fjernet - den åbner et OS-tooltipvindue
                der kan 'låse' hover på fanerækken, så ⇕ (åbn/luk alt) ikke registreres bagefter */
@@ -160,20 +160,20 @@
         function odUserPresetDel(btn) {
             if (!btn) return;
             var sel = document.getElementById('od-user-preset-sel');
-            if (!sel || !sel.value) { if (typeof odToast === 'function') odToast(odUserDict('user-preset-need-name') || ' Vælg først et gemt sæt', 'err'); return; }
+            if (!sel || !sel.value) { if (typeof odToast === 'function') odToast(odUserDict('user-preset-need-name') || ' Choose a saved set first', 'err'); return; }
             if (!btn.classList.contains('armed')) {
                 btn.classList.add('armed');
                 btn.textContent = odUserDict('user-preset-del-confirm') || 'Klik igen for at slette';
                 clearTimeout(odUserPresetDelTmr);
                 odUserPresetDelTmr = setTimeout(function () {
                     btn.classList.remove('armed');
-                    btn.textContent = odUserDict('user-preset-del') || 'Slet sæt';
+                    btn.textContent = odUserDict('user-preset-del') || 'Delete set';
                 }, 4000);
                 return;
             }
             clearTimeout(odUserPresetDelTmr);
             btn.classList.remove('armed');
-            btn.textContent = odUserDict('user-preset-del') || 'Slet sæt';
+            btn.textContent = odUserDict('user-preset-del') || 'Delete set';
             var p = odUserPresets();
             var name = sel.value;
             p.sets = p.sets.filter(function (st) { return st.name !== name; });
@@ -206,7 +206,7 @@
             odUserTitleSync();
             var empEl = document.getElementById('od-user-empty');
             if (empEl) empEl.style.display = odUserEmpty() ? 'block' : 'none';
-            if (typeof odToast === 'function') odToast(odUserDict('user-preset-deleted') || 'Fane-sæt slettet', 'ok');
+            if (typeof odToast === 'function') odToast(odUserDict('user-preset-deleted') || 'Tab set deleted', 'ok');
         }
         var odUserPinTmr = null;
         function odUserWatch() {

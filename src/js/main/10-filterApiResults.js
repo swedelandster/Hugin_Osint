@@ -14,7 +14,7 @@
                 /* Bevar en evt. notice (f.eks. 'Mangler API-nøgle') i stedet for at overskrive den */
                 container.innerHTML = apiNoticeMsg
                     ? `<p style="color: #f59e0b;">${esc(apiNoticeMsg)}</p>`
-                    : `<p style="color: #f59e0b;">${dict["no-results"] || 'Ingen resultater fundet.'}</p>`;
+                    : `<p style="color: #f59e0b;">${dict["no-results"] || 'No results found.'}</p>`;
                 return;
             }
 
@@ -54,13 +54,13 @@
                     var safeTxt = jsAttr(txt);
                     var safeUrl = jsAttr(url);
                     var btns = '<div class="od-api-actions">'
-                      + '<button type="button" onclick="huginSendToCase(\''+safeTxt+'\',\''+safeUrl+'\')">' + odCaseI18N('case-send',' Til sag') + '</button>'
-                      + '<button type="button" onclick="huginSendToGraph(\''+safeTxt+'\')">' + odCaseI18N('case-graph',' Til graf') + '</button>'
+                      + '<button type="button" onclick="huginSendToCase(\''+safeTxt+'\',\''+safeUrl+'\')">' + odCaseI18N('case-send',' To case') + '</button>'
+                      + '<button type="button" onclick="huginSendToGraph(\''+safeTxt+'\')">' + odCaseI18N('case-graph',' To graph') + '</button>'
                       + '</div>';
                     if (base.indexOf('</div>') !== -1) return base.replace(/<\/div>\s*$/, btns + '</div>');
                     return base + btns;
                   }).join('')
-                : `<p style="color: #f59e0b;">${dict['filter-empty'] || 'Ingen resultater matcher filteret.'}</p>`;
+                : `<p style="color: #f59e0b;">${dict['filter-empty'] || 'No results match the filter.'}</p>`;
         }
 
         let dashboardHistory = [];
@@ -155,8 +155,8 @@
                 return '<div onclick="odDashReuse(this.getAttribute(\'data-q\'))" data-q="' + q + '" title="' + esc(dict['dash-recent-hint'] || '') + '" style="display:flex;gap:10px;align-items:center;padding:6px 8px;border:1px solid rgba(128,128,128,.22);border-radius:8px;cursor:pointer;">' +
                     '<span style="color:var(--text-muted);white-space:nowrap;font-size:12px;">' + esc(tstr) + '</span>' +
                     '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(h.label) + '</span>' +
-                    '<span style="color:var(--text-muted);white-space:nowrap;font-size:12.5px;">' + esc(String(h.count)) + ' ' + esc(dict['dash-results'] || 'Resultater') + '</span></div>';
-            }).join('') : '<p style="color:var(--text-muted);">' + esc(dict['dash-top-empty'] || 'Ingen s\u00f8gninger endnu') + '</p>';
+                    '<span style="color:var(--text-muted);white-space:nowrap;font-size:12.5px;">' + esc(String(h.count)) + ' ' + esc(dict['dash-results'] || 'Results') + '</span></div>';
+            }).join('') : '<p style="color:var(--text-muted);">' + esc(dict['dash-top-empty'] || 'No searches yet') + '</p>';
         }
         function odDashReuse(q) {
             if (!q) return;
@@ -175,7 +175,7 @@
             const cell = v => String(v == null ? '' : v).replace(/|/g, '\|');
             let md = '# HUGIN \u2013 Dashboard-rapport\n\n**Genereret:** ' + now.toLocaleString() + '\n\n';
             md += '## KPI\n\n| N\u00f8gle | V\u00e6rdi |\n|---|---|\n';
-            md += '| K\u00f8rsler | ' + hist.length + ' |\n| Resultater i alt | ' + total + ' |\n| Gennemsnit/k\u00f8rsel | ' + avg + ' |\n| Bedste k\u00f8rsel | ' + best + ' |\n\n';
+            md += '| K\u00f8rsler | ' + hist.length + ' |\n| Results in total | ' + total + ' |\n| Gennemsnit/k\u00f8rsel | ' + avg + ' |\n| Bedste k\u00f8rsel | ' + best + ' |\n\n';
             if (top.length) {
                 md += '## Top 5 s\u00f8gninger\n\n| # | S\u00f8gning | K\u00f8rsler |\n|---|---|---|\n';
                 top.forEach((e, i) => { md += '| ' + (i + 1) + ' | ' + cell(e[0]) + ' | ' + e[1] + ' |\n'; });
@@ -187,7 +187,7 @@
                 md += '\n';
             }
             if (hist.length) {
-                md += '## Seneste s\u00f8gninger\n\n| Tid | S\u00f8gning | Resultater |\n|---|---|---|\n';
+                md += '## Recent searches\n\n| Time | Search | Results |\n|---|---|---|\n';
                 hist.slice().reverse().forEach(h => { md += '| ' + (h.ts ? new Date(h.ts).toLocaleString() : '') + ' | ' + cell(h.label) + ' | ' + (h.count || 0) + ' |\n'; });
             }
             const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
@@ -433,7 +433,7 @@
                 + '<div class="kpi"><b>' + best + '</b><span>bedste k\u00f8rsel</span></div></div>'
                 + '<h2>\u{1F50D} S\u00f8gemaskine-forbrug</h2>' + (bars || '<p class="muted">Ingen data endnu.</p>')
                 + (topRows ? '<h2>\u{1F3C6} Top 5 s\u00f8gninger</h2><ul>' + topRows + '</ul>' : '')
-                + (histRows ? '<h2>\u{1F4CB} K\u00f8rselshistorik (seneste 50)</h2><table><tr><th>Tidspunkt</th><th>S\u00f8gning</th><th>Resultater</th><th>Type</th></tr>' + histRows + '</table>' : '')
+                + (histRows ? '<h2>\u{1F4CB} K\u00f8rselshistorik (seneste 50)</h2><table><tr><th>Tidspunkt</th><th>S\u00f8gning</th><th>Results</th><th>Type</th></tr>' + histRows + '</table>' : '')
                 + (dorkLis ? '<h2>\u{1F5DD}\u{FE0F} Dork-historik (seneste 15)</h2><ul>' + dorkLis + '</ul>' : '')
                 + '<p class="muted" style="margin-top:30px">Tip: \u00c5bn denne fil i en browser og tryk Ctrl+P for PDF.</p>'
                 + '</body></html>';

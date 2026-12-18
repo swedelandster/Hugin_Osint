@@ -536,7 +536,7 @@ const I18N_EXT = {"findingType":{"en":"Type"},"findingValue":{"en":"Value"},"fin
       +'<table><tr><th>#</th><th>'+esc(t('entryCreated'))+'</th><th>'+esc(t('act_other'))+'</th><th>&nbsp;</th><th>SHA-256</th></tr>'+cust+'</table>'
       +'<h2>'+esc(t('secSnapshots'))+' ('+((c.snapshots||[]).length)+')</h2>'
       +'<table><tr><th>'+esc(t('entryCreated'))+'</th><th>SHA-256</th><th>Bytes</th></tr>'+snaps+'</table>'
-      +'<div class="warn">'+esc(t('sigOk'))+': SHA-256-værdierne ovenfor er beregnet på det gemte indhold. Verificér dem mod '.replace('{v}','')+'Hugin → '+esc(t('secIntegrity'))+' → '+esc(t('btnVerifyChain'))+'.</div>'
+      +'<div class="warn">'+esc(t('sigOk'))+': The SHA-256 values above are computed on the stored content. Verify them against '.replace('{v}','')+'Hugin → '+esc(t('secIntegrity'))+' → '+esc(t('btnVerifyChain'))+'.</div>'
       +'</body></html>';
   }
   /* v9.593: read-only diff between two cases or two snapshots. */

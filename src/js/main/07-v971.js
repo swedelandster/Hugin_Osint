@@ -276,7 +276,7 @@
         window.odKeysDirtyBind = odKeysDirtyBind;
         async function odKeysExport() {
             var dict = odSessDict();
-            var odPwMsg = dict['keys-pw'] || 'Adgangskode til noeglefilen:';
+            var odPwMsg = dict['keys-pw'] || 'Password for the key file:';
             var pw = window.odAskPrompt ? await window.odAskPrompt(odPwMsg, '', { password: true, title: 'Export keys' }) : window.prompt(odPwMsg);
             if (!pw) return;
             if (pw.length < 4) { odKeysStatus(dict['keys-short'] || 'Mindst 4 tegn'); return; }
@@ -302,9 +302,9 @@
                     document.body.appendChild(a); a.click(); a.remove();
                     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
                 }
-                odKeysStatus((dict['keys-ok'] || 'Noegler gemt krypteret') + (skrevet ? ' \u2192 Lagringsboks-mappen' : ''));
+                odKeysStatus((dict['keys-ok'] || 'Keys saved encrypted') + (skrevet ? ' \u2192 Lagringsboks-mappen' : ''));
                 odKeysDirtySet(false);
-            } catch (e) { odKeysStatus(dict['keys-err'] || 'Fejl ved kryptering'); }
+            } catch (e) { odKeysStatus(dict['keys-err'] || 'Encryption error'); }
         }
         window.odKeysExport = odKeysExport;
         function odKeysImportFile(input) {
@@ -316,8 +316,8 @@
             reader.onload = async function () {
                 var enc = null;
                 try { enc = JSON.parse(String(reader.result || '')); } catch (e) { }
-                if (!enc || !enc.payload || !enc.salt || !enc.iv) { odKeysStatus(dict['keys-invalid'] || 'Ikke en gyldig noeglefil'); return; }
-                var odPw2Msg = dict['keys-pw2'] || 'Adgangskode til noeglefilen:';
+                if (!enc || !enc.payload || !enc.salt || !enc.iv) { odKeysStatus(dict['keys-invalid'] || 'Not a valid key file'); return; }
+                var odPw2Msg = dict['keys-pw2'] || 'Password for the key file:';
                 var pw = window.odAskPrompt ? await window.odAskPrompt(odPw2Msg, '', { password: true, title: 'Import keys' }) : window.prompt(odPw2Msg);
                 if (!pw) return;
                 try {
@@ -335,7 +335,7 @@
                     var msg = dict['keys-imp-ok'] || 'noegler importeret';
                     if (customCount) msg += ' · ' + String(dict['custom-api-imported'] || '{n} egne API\'er gendannet').replace('{n}', customCount);
                     odKeysStatus(' ' + n + ' ' + msg);
-                } catch (e) { odKeysStatus(dict['keys-wrong'] || 'Forkert adgangskode eller korrupt fil'); }
+                } catch (e) { odKeysStatus(dict['keys-wrong'] || 'Wrong password or corrupt file'); }
             };
             reader.readAsText(f);
         }
@@ -361,7 +361,7 @@
             if (typeof odVaultEnabled === 'function' && odVaultEnabled()) {
                 if (typeof odVaultSync === 'function') odVaultSync();
                 odKeysPersistSync();
-                if (!odVaultPass) notifyVault((odSessDict()['vault-locked-msg'] || 'Vault låst') + ' – åbn for at gendanne nøgler');
+                if (!odVaultPass) notifyVault((odSessDict()['vault-locked-msg'] || 'Vault locked') + ' – open to restore keys');
                 return;
             }
             var raw = null;
@@ -399,25 +399,25 @@
             var on = odKeysPersistEnabled();
             var von = (typeof odVaultEnabled === 'function' && odVaultEnabled());
             btn.classList.toggle('od-keys-on', on || von);
-            if (lbl) lbl.textContent = von ? (dict['vault-active'] || 'Krypteret vault aktiv') : (on ? (dict['keys-persist-on'] || 'Browser-lagring: TIL') : (dict['keys-persist-off'] || 'Gem i browser'));
+            if (lbl) lbl.textContent = von ? (dict['vault-active'] || 'Krypteret vault aktiv') : (on ? (dict['keys-persist-on'] || 'Browser storage: ON') : (dict['keys-persist-off'] || 'Save in browser'));
             try { if (typeof odVaultSync === 'function') odVaultSync(); } catch (e) {}
             try { odKeysSummaryUpdate(); } catch (e) {}
         }
         async function odKeysPersistToggle() {
             var dict = odSessDict();
-            if (typeof odVaultEnabled === 'function' && odVaultEnabled()) { notifyVault(dict['vault-active'] || 'Krypteret vault er aktiv – slå den fra først'); return; }
+            if (typeof odVaultEnabled === 'function' && odVaultEnabled()) { notifyVault(dict['vault-active'] || 'The encrypted vault is active – disable it first'); return; }
             if (odKeysPersistEnabled()) {
                 try { localStorage.removeItem(OD_KEYS_PERSIST_KEY); } catch (e) { }
                 odKeysPersistSync();
-                odKeysStatus(dict['keys-persist-off-msg'] || 'Browser-lagring fra – nøgler nulstilles ved refresh');
+                odKeysStatus(dict['keys-persist-off-msg'] || 'Browser storage off – keys are reset on refresh');
                 return;
             }
-            var warn = dict['keys-persist-confirm'] || 'ADVARSEL: Nøgler gemmes i klar tekst i denne browser. Brug kun på en privat, betroet maskine. Fortsæt?';
+            var warn = dict['keys-persist-confirm'] || 'WARNING: keys are stored in plain text in this browser. Use only on a private, trusted machine. Continue?';
             var odKeysOk = window.odAsk ? await window.odAsk(warn, { danger: true, title: 'Save keys in this browser' }) : window.confirm(warn);
             if (!odKeysOk) return;
             odKeysPersistSave(true);
             odKeysPersistSync();
-            odKeysStatus(dict['keys-persist-on-msg'] || 'Browser-lagring TIL – nøgler gemmes ukrypteret i denne browser');
+            odKeysStatus(dict['keys-persist-on-msg'] || 'Browser storage ON – keys are stored unencrypted in this browser');
         }
         window.odKeysPersistToggle = odKeysPersistToggle;
         window.odKeysPersistEnabled = odKeysPersistEnabled;
@@ -455,7 +455,7 @@
             var data = odVaultCollect();
             data.signingKey = odVaultSigningKey || null;
             var enc = await odCryptEncryptState(data, odVaultPass);
-            try { localStorage.setItem(OD_VAULT_KEY, JSON.stringify(enc)); } catch (e) { notifyVault(odSessDict()['vault-storage-fail'] || 'Kunne ikke gemme vault (plads?)'); }
+            try { localStorage.setItem(OD_VAULT_KEY, JSON.stringify(enc)); } catch (e) { notifyVault(odSessDict()['vault-storage-fail'] || 'Could not save the vault (storage?)'); }
         }
         function odVaultSaveDebounced() {
             if (!odVaultEnabled() || !odVaultPass) return;
@@ -466,16 +466,16 @@
         async function odVaultEnable() {
             var dict = odSessDict();
             if (odVaultEnabled()) { if (!odVaultPass) odVaultUnlock(); return; }
-            var odVaultWarn = dict['vault-enable-warn'] || 'ADVARSEL: Adgangskoden kan IKKE gendannes. Glemmer du den, er API-nøgler og signaturnøgle tabt for altid. Tag en backup, lige efter nøgleboksen er aktiveret. Fortsæt?';
+            var odVaultWarn = dict['vault-enable-warn'] || 'WARNING: the password CANNOT be recovered. If you forget it, API keys and the signing key are lost forever. Take a backup right after the vault is enabled. Continue?';
             var odVaultOk = window.odAsk ? await window.odAsk(odVaultWarn, { danger: true, title: 'Encrypted key vault' }) : window.confirm(odVaultWarn);
             if (!odVaultOk) return;
-            var odVaultPwMsg = dict['vault-pw'] || 'Vælg adgangskode til vault (min. 8 tegn):';
+            var odVaultPwMsg = dict['vault-pw'] || 'Choose a vault password (min. 8 characters):';
             var p1 = window.odAskPrompt ? await window.odAskPrompt(odVaultPwMsg, '', { password: true, title: 'Choose vault password' }) : window.prompt(odVaultPwMsg);
             if (!p1) return;
-            if (p1.length < 8) { notifyVault(dict['vault-short'] || 'Adgangskoden skal være mindst 8 tegn'); return; }
+            if (p1.length < 8) { notifyVault(dict['vault-short'] || 'The password must be at least 8 characters'); return; }
             var odVaultPw2Msg = dict['vault-pw2'] || 'Gentag adgangskoden:';
             var p2 = window.odAskPrompt ? await window.odAskPrompt(odVaultPw2Msg, '', { password: true, title: 'Repeat password' }) : window.prompt(odVaultPw2Msg);
-            if (p1 !== p2) { notifyVault(dict['vault-mismatch'] || 'Adgangskoderne matcher ikke'); return; }
+            if (p1 !== p2) { notifyVault(dict['vault-mismatch'] || 'The passwords do not match'); return; }
             odVaultPass = p1;
             try { var sk = JSON.parse(localStorage.getItem(OD_VAULT_SIGNK) || 'null'); if (sk && sk.privateJwk) odVaultSigningKey = sk; } catch (e) {}
             try { await odVaultSaveNow(true); } catch (e) { odVaultPass = null; notifyVault(dict['vault-wrong'] || 'Kryptering fejlede'); return; }
@@ -483,7 +483,7 @@
             try { localStorage.removeItem('od_api_keys_browser'); localStorage.removeItem(OD_VAULT_SIGNK); } catch (e) {}
             odVaultTouch(); odVaultSync(); odKeysDirtySet(false); if(typeof odKeysPersistSync==='function')odKeysPersistSync();
             notifyVault(dict['vault-enabled'] || 'Krypteret vault aktiveret');
-            var odBakMsg = dict['vault-backup-offer'] || 'Tag en krypteret backup af nøgleboksen nu? Den kan gendannes på en anden maskine med samme adgangskode.';
+            var odBakMsg = dict['vault-backup-offer'] || 'Take an encrypted backup of the vault now? It can be restored on another machine with the same password.';
             var odBakOk = window.odAsk ? await window.odAsk(odBakMsg, { title: 'Vault backup' }) : window.confirm(odBakMsg);
             if (odBakOk) odVaultBackupExport();
         }

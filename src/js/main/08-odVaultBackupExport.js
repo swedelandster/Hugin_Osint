@@ -1,13 +1,13 @@
         function odVaultBackupExport() {
             var dict = odSessDict();
             var raw = null; try { raw = localStorage.getItem(OD_VAULT_KEY); } catch (e) {}
-            if (!raw) { notifyVault(dict['vault-empty'] || 'Ingen vault fundet'); return; }
+            if (!raw) { notifyVault(dict['vault-empty'] || 'No vault found'); return; }
             var doc = { type: 'hugin-vault-backup', version: 1, exportedAt: new Date().toISOString(), vault: JSON.parse(raw) };
             var blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
             var u = URL.createObjectURL(blob), a = document.createElement('a');
             a.href = u; a.download = 'hugin-noegleboks-backup.json'; document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
-            notifyVault(dict['vault-backup-saved'] || 'Krypteret backup gemt – opbevar den sikkert');
+            notifyVault(dict['vault-backup-saved'] || 'Encrypted backup saved – store it safely');
         }
         async function odVaultBackupImport(ev) {
             var dict = odSessDict();
@@ -16,12 +16,12 @@
             try {
                 var doc = JSON.parse(await f.text());
                 if (!doc || doc.type !== 'hugin-vault-backup' || !doc.vault || !doc.vault.salt || !doc.vault.iv || !doc.vault.payload) throw new Error('format');
-                var odOwMsg = dict['vault-backup-overwrite'] || 'Der findes allerede en nøgleboks i denne browser. Erstat den med backuppen?';
+                var odOwMsg = dict['vault-backup-overwrite'] || 'A vault already exists in this browser. Replace it with the backup?';
                 if (odVaultEnabled()) {
                     var odOwOk = window.odAsk ? await window.odAsk(odOwMsg, { danger: true, title: 'Replace key vault' }) : window.confirm(odOwMsg);
                     if (!odOwOk) return;
                 }
-                var odUnlockMsg = dict['vault-unlock-pw'] || 'Adgangskode til vault:';
+                var odUnlockMsg = dict['vault-unlock-pw'] || 'Vault password:';
                 var pw = window.odAskPrompt ? await window.odAskPrompt(odUnlockMsg, '', { password: true, title: 'Unlock key vault' }) : window.prompt(odUnlockMsg);
                 if (!pw) return;
                 var data = await odCryptDecryptState(doc.vault, pw);
@@ -35,14 +35,14 @@
                 if (typeof odVpSyncKey === 'function') odVpSyncKey('api');
                 if (typeof odCustomApiRestore === 'function') odCustomApiRestore(data.egneApi || []);
                 odVaultTouch(); odVaultSync(); odKeysDirtySet(false); if(typeof odKeysPersistSync==='function')odKeysPersistSync();
-                notifyVault(dict['vault-backup-restored'] || 'Backup gendannet – nøgleboksen er åben');
-            } catch (e) { notifyVault(e && e.message === 'format' ? (dict['vault-backup-badfile'] || 'Filen er ikke en Hugin-nøgleboks-backup') : (dict['vault-wrong'] || 'Forkert adgangskode')); }
+                notifyVault(dict['vault-backup-restored'] || 'Backup restored – the vault is open');
+            } catch (e) { notifyVault(e && e.message === 'format' ? (dict['vault-backup-badfile'] || 'The file is not a Hugin vault backup') : (dict['vault-wrong'] || 'Forkert adgangskode')); }
         }
         async function odVaultUnlock() {
             var dict = odSessDict();
             var raw = null; try { raw = localStorage.getItem(OD_VAULT_KEY); } catch (e) {}
-            if (!raw) { notifyVault(dict['vault-empty'] || 'Ingen vault fundet'); return; }
-            var odUnlockMsg2 = dict['vault-unlock-pw'] || 'Adgangskode til vault:';
+            if (!raw) { notifyVault(dict['vault-empty'] || 'No vault found'); return; }
+            var odUnlockMsg2 = dict['vault-unlock-pw'] || 'Vault password:';
             var pw = window.odAskPrompt ? await window.odAskPrompt(odUnlockMsg2, '', { password: true, title: 'Unlock key vault' }) : window.prompt(odUnlockMsg2);
             if (!pw) return;
             try {
@@ -55,7 +55,7 @@
                 if (typeof odVpSyncKey === 'function') odVpSyncKey('api');
                 if (typeof odCustomApiRestore === 'function') odCustomApiRestore(data.egneApi || []);
                 odVaultTouch(); odVaultSync(); odKeysDirtySet(false); if(typeof odKeysPersistSync==='function')odKeysPersistSync();
-                notifyVault(dict['vault-unlocked'] || 'Vault åbnet');
+                notifyVault(dict['vault-unlocked'] || 'Vault opened');
             } catch (e) { notifyVault(dict['vault-wrong'] || 'Forkert adgangskode'); }
         }
         function odVaultLock(reason) {
@@ -66,19 +66,19 @@
             OD_API_KEY_IDS.forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
             if (typeof odVpSyncKey === 'function') odVpSyncKey('api');
             odVaultSync(); if(typeof odKeysPersistSync==='function')odKeysPersistSync();
-            if (reason !== 'silent') notifyVault((odSessDict()['vault-locked-msg'] || 'Vault låst') + (reason === 'timeout' ? ' (auto-lock)' : ''));
+            if (reason !== 'silent') notifyVault((odSessDict()['vault-locked-msg'] || 'Vault locked') + (reason === 'timeout' ? ' (auto-lock)' : ''));
         }
         async function odVaultDisable() {
             var dict = odSessDict();
             if (!odVaultEnabled()) return;
-            var odDisMsg = dict['vault-disable-confirm'] || 'Slå krypteret vault fra? Nøglerne fjernes fra browseren.';
+            var odDisMsg = dict['vault-disable-confirm'] || 'Disable the encrypted vault? The keys are removed from the browser.';
             var odDisOk = window.odAsk ? await window.odAsk(odDisMsg, { danger: true, title: 'Disable key vault' }) : window.confirm(odDisMsg);
             if (!odDisOk) return;
             if (odVaultPass) await odVaultSaveNow().catch(function () {});
             try { if (odVaultSigningKey) localStorage.setItem(OD_VAULT_SIGNK, JSON.stringify(odVaultSigningKey)); } catch (e) {}
             try { localStorage.removeItem(OD_VAULT_KEY); localStorage.removeItem(OD_VAULT_META); } catch (e) {}
             odVaultPass = null; odVaultSigningKey = null; clearTimeout(odVaultTimer); clearTimeout(odVaultSaveTmr);
-            odVaultSync(); if(typeof odKeysPersistSync==='function')odKeysPersistSync(); notifyVault(dict['vault-disabled'] || 'Vault slået fra');
+            odVaultSync(); if(typeof odKeysPersistSync==='function')odKeysPersistSync(); notifyVault(dict['vault-disabled'] || 'Vault disabled');
         }
         function odVaultToggle() {
             if (!odVaultEnabled()) { odVaultEnable(); return; }
@@ -93,9 +93,9 @@
             var on = odVaultEnabled();
             btn.classList.toggle('od-vault-on', on);
             btn.classList.toggle('od-vault-open', !!(on && odVaultPass));
-            btn.textContent = !on ? (dict['vault-off'] || 'Vault: fra') : (odVaultPass ? (dict['vault-open'] || 'Vault: åben') : (dict['vault-locked'] || 'Vault: låst'));
-            btn.title = dict['vault-auto-lock'] ? (dict['vault-auto-lock'] + ': ' + odVaultAutoLockMin() + ' min') : 'Krypteret nøgleboks';
-            var off=document.getElementById('od-keys-vault-disable'); if(off){off.style.display=on?'inline-flex':'none';off.textContent=dict['vault-disable']||'Slå fra';}
+            btn.textContent = !on ? (dict['vault-off'] || 'Vault: off') : (odVaultPass ? (dict['vault-open'] || 'Vault: open') : (dict['vault-locked'] || 'Vault: locked'));
+            btn.title = dict['vault-auto-lock'] ? (dict['vault-auto-lock'] + ': ' + odVaultAutoLockMin() + ' min') : 'Encrypted vault';
+            var off=document.getElementById('od-keys-vault-disable'); if(off){off.style.display=on?'inline-flex':'none';off.textContent=dict['vault-disable']||'Disable';}
             var bex=document.getElementById('od-keys-vault-backup'); if(bex){bex.style.display=on?'inline-flex':'none';bex.textContent=dict['vault-backup']||'Backup';}
             var bim=document.getElementById('od-keys-vault-restore'); if(bim){bim.textContent=dict['vault-restore']||'Gendan backup';}
         }
@@ -147,7 +147,7 @@
             document.querySelectorAll('.od-key-eye').forEach(function (btn) {
                 var inp = btn.previousElementSibling;
                 var shown = inp && inp.type === 'text';
-                var txt = shown ? (dict['key-eye-hide'] || 'Skjul nøgle') : (dict['key-eye-show'] || 'Vis nøgle');
+                var txt = shown ? (dict['key-eye-hide'] || 'Hide key') : (dict['key-eye-show'] || 'Show key');
                 btn.setAttribute('data-tip', txt);
                 btn.setAttribute('aria-label', txt);
             });
@@ -207,7 +207,7 @@
             if (!OD_CUSTOM_APIS.length) {
                 var empty = document.createElement('p');
                 empty.style.cssText = 'font-size:12px;color:var(--text-muted);margin:4px 0;';
-                empty.textContent = dict['custom-api-empty'] || 'Ingen egne API\'er tilføjet endnu.';
+                empty.textContent = dict['custom-api-empty'] || 'No custom APIs added yet.';
                 list.appendChild(empty);
                 odCustomApiSyncSelect();
                 return;
@@ -261,15 +261,15 @@
             var url = (urlEl.value || '').trim();
             var key = keyEl ? (keyEl.value || '') : '';
             var auth = authEl ? authEl.value : 'none';
-            if (!name || !url) { odCustomApiStatus(dict['custom-api-need'] || 'Angiv både navn og en http(s)-URL.'); return; }
-            if (!odCustomApiValidUrl(url)) { odCustomApiStatus(dict['custom-api-badurl'] || 'URL\'en skal starte med http:// eller https://.'); return; }
+            if (!name || !url) { odCustomApiStatus(dict['custom-api-need'] || 'Enter both a name and an http(s) URL.'); return; }
+            if (!odCustomApiValidUrl(url)) { odCustomApiStatus(dict['custom-api-badurl'] || 'The URL must start with http:// or https://.'); return; }
             OD_CUSTOM_APIS.push({ id: odCustomApiNewId(), name: name, url: url, key: key, auth: auth });
             nameEl.value = ''; urlEl.value = '';
             if (keyEl) keyEl.value = '';
             if (authEl) authEl.value = 'none';
             odCustomApiRender();
             odKeysDirtyMark();
-            odCustomApiStatus(String(dict['custom-api-added'] || '{name} tilføjet').replace('{name}', name));
+            odCustomApiStatus(String(dict['custom-api-added'] || '{name} added').replace('{name}', name));
         }
         function odCustomApiRemove(id) {
             var dict = odSessDict();
@@ -389,7 +389,7 @@
             var dict = odSessDict();
             var keyEl = document.getElementById('api-key-visualping');
             var key = keyEl ? (keyEl.value || '').trim() : '';
-            if (!key) { odVpStatus(dict['vp-nokey'] || 'Indsæt Visualping API-nøglen i nøglefeltet.'); return null; }
+            if (!key) { odVpStatus(dict['vp-nokey'] || 'Paste the Visualping API key into the key field.'); return null; }
             var headers = { 'Authorization': 'Bearer ' + key };
             var opts = { method: method, headers: headers };
             if (body !== null && body !== undefined) {
@@ -405,5 +405,5 @@
                 return null;
             }
             try { return await res.json(); }
-            catch (e) { odVpStatus(dict['vp-badjson'] || 'Visualping returnerede ikke gyldig JSON.'); return null; }
+            catch (e) { odVpStatus(dict['vp-badjson'] || 'Visualping did not return valid JSON.'); return null; }
         }

@@ -130,7 +130,7 @@
         async function resetAllParameters() {
             const currentLang = document.getElementById('languageSelect') ? document.getElementById('languageSelect').value : 'en';
             const dict = translations[currentLang] || translations['en'];
-            const odResetMsg = dict['logo-reset-confirm'] || 'Nulstil alt? Alle felter, motorvalg og filtre ryddes.';
+            const odResetMsg = dict['logo-reset-confirm'] || 'Reset everything? All fields, engine selections and filters are cleared.';
             const odResetOk = window.odAsk ? await window.odAsk(odResetMsg, { danger: true, title: 'Reset everything' }) : confirm(odResetMsg);
             if (!odResetOk) return;
             resetForm();

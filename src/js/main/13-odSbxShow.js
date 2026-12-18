@@ -7,16 +7,16 @@
             var rows = items.map(function (it, i) {
                 return '<div class="od-sbx-item"><div class="od-sbx-eng">' + esc(it.label) + '</div>'
                     + '<div class="od-sbx-url" id="od-sbx-url-' + i + '">' + esc(it.url) + '</div>'
-                    + '<div class="od-sbx-rowopen"><button type="button" data-sbx-i="' + i + '">' + esc(d['sbx-open'] || 'Åbn nu') + '</button></div></div>';
+                    + '<div class="od-sbx-rowopen"><button type="button" data-sbx-i="' + i + '">' + esc(d['sbx-open'] || 'Open now') + '</button></div></div>';
             }).join('');
             o.innerHTML = '<div class="od-sbx-box" role="dialog" aria-modal="true">'
                 + '<h3>' + esc(d['sbx-title'] || 'Sandbox-preview') + '</h3>'
                 + '<p class="od-sbx-hint">' + esc(d['sbx-hint'] || '') + '</p>'
                 + rows
                 + '<div class="od-sbx-actions">'
-                + '<button type="button" class="od-sbx-go" data-sbx-all="1">' + esc(d['sbx-open-all'] || 'Åbn alle') + '</button>'
-                + '<button type="button" data-sbx-copy="1">' + esc(d['sbx-copy'] || 'Kopiér alle links') + '</button>'
-                + '<button type="button" data-sbx-close="1">' + esc(d['sbx-close'] || 'Luk') + '</button>'
+                + '<button type="button" class="od-sbx-go" data-sbx-all="1">' + esc(d['sbx-open-all'] || 'Open all') + '</button>'
+                + '<button type="button" data-sbx-copy="1">' + esc(d['sbx-copy'] || 'Copy all links') + '</button>'
+                + '<button type="button" data-sbx-close="1">' + esc(d['sbx-close'] || 'Close') + '</button>'
                 + '</div></div>';
             document.body.appendChild(o);
             o.addEventListener('click', function (e) {
@@ -64,10 +64,10 @@
             var d = odAnonDict();
             odAnonModeApply();
             odAnonModePersist();
-            if (typeof odToast === 'function') odToast(d[on ? 'anon-mode-on' : 'anon-mode-off'] || (on ? 'Anonym tilstand slået til' : 'Anonym tilstand slået fra'), on ? 'ok' : 'warn');
+            if (typeof odToast === 'function') odToast(d[on ? 'anon-mode-on' : 'anon-mode-off'] || (on ? 'Anonymous mode enabled' : 'Anonymous mode disabled'), on ? 'ok' : 'warn');
             if (on) {
                 odAnonEnsure().then(function () {
-                    if (odAnonLast && odAnonLast.proxy === false && typeof odToast === 'function') odToast(d['anon-mode-warn'] || 'Ingen VPN/proxy fundet', 'warn');
+                    if (odAnonLast && odAnonLast.proxy === false && typeof odToast === 'function') odToast(d['anon-mode-warn'] || 'No VPN/proxy found', 'warn');
                 }).catch(function () {});
             }
         }
@@ -90,7 +90,7 @@
                 if (odSearxInstance()) { engines = ['searxproxy']; }
                 else {
                     engines = engines.filter(function (e) { return (typeof OD_TRACK_LOW !== 'undefined') && (OD_TRACK_LOW.indexOf(e) !== -1); });
-                    if (!engines.length) { odToast(odAnonDict()['anon-mode-none'] || 'Vaelg en sporingsfri motor eller en SearX-instans.', 'warn'); return { labels: labels, linkCount: 0 }; }
+                    if (!engines.length) { odToast(odAnonDict()['anon-mode-none'] || 'Choose a tracking-free engine or a SearX instance.', 'warn'); return { labels: labels, linkCount: 0 }; }
                 }
             }
 
@@ -180,7 +180,7 @@
         async function odAnonCheck() {
             const st = document.getElementById('anon-status');
             const d = odAnonDict();
-            if (st) st.textContent = d['anon-checking'] || 'Tjekker din forbindelse…';
+            if (st) st.textContent = d['anon-checking'] || 'Checking your connection…';
             try {
                 const raw = await geoFetchJson('https://ipwho.is/');
                 const c = (raw && raw.connection) || {};
@@ -200,7 +200,7 @@
                 odAnonLast = rec;
                 odAnonRender();
             } catch (e) {
-                if (st) st.textContent = d['anon-err'] || 'Kunne ikke hente din status – tjek din internetforbindelse.';
+                if (st) st.textContent = d['anon-err'] || 'Could not fetch your status – check your internet connection.';
             }
         }
         function odAnonRender() {
@@ -210,13 +210,13 @@
             if (!odAnonLast) return;
             const r = odAnonLast;
             let vpnTxt;
-            if (r.proxy === null) vpnTxt = d['anon-proxy-unknown'] || 'VPN/proxy: ukendt (detektion utilgængelig)';
-            else if (r.proxy) vpnTxt = d['anon-proxy-yes'] || 'VPN/proxy registreret: JA';
-            else vpnTxt = d['anon-proxy-no'] || 'VPN/proxy registreret: nej – tjenesterne ser din rigtige IP';
+            if (r.proxy === null) vpnTxt = d['anon-proxy-unknown'] || 'VPN/proxy: unknown (detection unavailable)';
+            else if (r.proxy) vpnTxt = d['anon-proxy-yes'] || 'VPN/proxy detected: YES';
+            else vpnTxt = d['anon-proxy-no'] || 'VPN/proxy detected: no – the services see your real IP';
             if (st) {
                 st.innerHTML = '';
                 const rows = [
-                    [d['anon-ip'] || 'Din IP', r.ip],
+                    [d['anon-ip'] || 'Your IP', r.ip],
                     [d['anon-loc'] || 'Lokation', (r.city ? r.city + ', ' : '') + r.country],
                     [d['anon-isp'] || 'Udbyder', r.isp + (r.asn ? ' · ' + r.asn : '')],
                     [d['anon-proxy'] || 'Anonymitet', vpnTxt]
@@ -256,17 +256,17 @@
             const d = odAnonDict();
             const names = engines.map(function (e) { return (labels && labels[e]) || e; }).join(', ');
             if (odSandboxOn()) {
-                note.textContent = (d['anon-note-sbx'] || 'Sandbox: intet er sendt endnu – URL\'erne åbnes først, når du bekræfter dem.');
+                note.textContent = (d['anon-note-sbx'] || 'Sandbox: nothing sent yet – the URLs open only after you confirm them.');
                 return;
             }
             if (odAnonLast && odAnonLast.ip) {
                 const r = odAnonLast;
-                note.textContent = (d['anon-note'] || 'Logget forbindelse: din søgning er sendt til {eng} fra din IP {ip} ({loc} · {isp}) – hver af tjenesterne kan logge din IP og din forespørgsel.')
+                note.textContent = (d['anon-note'] || 'Logged connection: your search was sent to {eng} from your IP {ip} ({loc} · {isp}) – each of the services can log your IP and your query.')
                     .replace('{eng}', names).replace('{ip}', r.ip)
                     .replace('{loc}', (r.city ? r.city + ', ' : '') + r.country)
                     .replace('{isp}', r.isp || '–');
             } else {
-                note.textContent = (d['anon-note-nostatus'] || 'Din søgning er sendt til {eng} – hver af tjenesterne kan logge din IP og din forespørgsel.')
+                note.textContent = (d['anon-note-nostatus'] || 'Your search was sent to {eng} – each of the services can log your IP and your query.')
                     .replace('{eng}', names);
             }
         }
@@ -284,12 +284,12 @@
             if (!box) return;
             const d = odAnonDict();
             const html = [];
-            html.push('<p class="anon-track-title">' + esc(d['anon-track-title'] || 'Hvem logger og sporer dig ved søgning?') + '</p>');
-            html.push('<p class="anon-track-fixtitle"> ' + esc(d['anon-fix-title'] || 'Hvad kan du gøre for at forhindre det?') + '</p>');
+            html.push('<p class="anon-track-title">' + esc(d['anon-track-title'] || 'Who logs and tracks you when you search?') + '</p>');
+            html.push('<p class="anon-track-fixtitle"> ' + esc(d['anon-fix-title'] || 'What can you do to prevent it?') + '</p>');
             const isp = (odAnonLast && odAnonLast.isp) ? odAnonLast.isp : (d['anon-track-unknown'] || 'ukendt');
-            html.push('<div class="anon-track-row"><span class="od-ic"></span><span><b>' + esc(d['anon-track-isp'] || 'Din internetudbyder') + '</b> (' + esc(isp) + '): ' + esc(d['anon-track-isp-desc'] || '') + '</span></div>');
+            html.push('<div class="anon-track-row"><span class="od-ic"></span><span><b>' + esc(d['anon-track-isp'] || 'Your internet provider') + '</b> (' + esc(isp) + '): ' + esc(d['anon-track-isp-desc'] || '') + '</span></div>');
             html.push('<div class="anon-track-fix">' + esc(d['anon-fix-isp'] || '') + '</div>');
-            html.push('<div class="anon-track-row"><span class="od-ic"></span><span><b>' + esc(d['anon-track-browser'] || 'Din browser') + '</b>: ' + esc(d['anon-track-browser-desc'] || '') + '</span></div>');
+            html.push('<div class="anon-track-row"><span class="od-ic"></span><span><b>' + esc(d['anon-track-browser'] || 'Your browser') + '</b>: ' + esc(d['anon-track-browser-desc'] || '') + '</span></div>');
             html.push('<div class="anon-track-fix">' + esc(d['anon-fix-browser'] || '') + '</div>');
             if (odAnonLast && odAnonLast.proxy) {
                 html.push('<div class="anon-track-row"><span class="od-ic"></span><span><b>' + esc(d['anon-track-vpn'] || 'VPN-/proxy-udbyder') + '</b>: ' + esc(d['anon-track-vpn-desc'] || '') + '</span></div>');
@@ -315,7 +315,7 @@
                 if (lv.mid) html.push('<div class="anon-track-fix lvl mid"> ' + esc(d['anon-fix-mid'] || '') + '</div>');
                 if (lv.low) html.push('<div class="anon-track-fix lvl low"> ' + esc(d['anon-fix-low'] || '') + '</div>');
             }
-            html.push('<div class="anon-track-fixbox"><p class="anon-track-fixbox-title">' + esc(d['anon-fix-box-title'] || 'Gør det nu') + '</p><p class="anon-track-fixbox-body">' + esc(d['anon-fix-box'] || '') + '</p></div>');
+            html.push('<div class="anon-track-fixbox"><p class="anon-track-fixbox-title">' + esc(d['anon-fix-box-title'] || 'Do it now') + '</p><p class="anon-track-fixbox-body">' + esc(d['anon-fix-box'] || '') + '</p></div>');
             box.innerHTML = html.join('');
         }
 
@@ -326,11 +326,11 @@
             const queries = getActiveDorkQueries(output);
 
             if (!queries.length) {
-                odToast(dict['msg-gen-first'] || 'Generér en søgning først.', 'warn');
+                odToast(dict['msg-gen-first'] || 'Generate a search first.', 'warn');
                 return;
             }
             if (!selectedSearchEngines.size) {
-                odToast(dict['engine-pick-first'] || 'Vælg mindst én søgemaskine.', 'warn');
+                odToast(dict['engine-pick-first'] || 'Select at least one search engine.', 'warn');
                 return;
             }
 
@@ -373,7 +373,7 @@
             const queries = getActiveDorkQueries(output);
 
             if (!queries.length) {
-                odToast(dict['msg-gen-first'] || 'Generér en søgning først.', 'warn');
+                odToast(dict['msg-gen-first'] || 'Generate a search first.', 'warn');
                 return;
             }
             queries.forEach(addToHistory);

@@ -161,7 +161,7 @@
                     j = JSON.parse(await r.text());
                     ((j.posts) || []).forEach(function(p){ var po = (p && p.post) || {}, co = (p && p.community) || {}, cr = (p && p.creator) || {}, cnt = (p && p.counts) || {};
                         var host = String(co.actor_id || '').replace(/^https?:\/\//, '').split('/')[0];
-                        rows.push({ t: po.name || '(indlæg)', u: po.ap_id || po.url || '',
+                        rows.push({ t: po.name || '(posts)', u: po.ap_id || po.url || '',
                             m: '!' + (co.name || '?') + (host ? '@' + host : '') + ' · @' + (cr.name || '?') + ' ·  ' + (cnt.upvotes || 0) + '·' + (cnt.comments || 0) + ' · ' + odSocDate(po.published) }); });
                 } else if (src === 'hn'){
                     r = await odSocFetch('https://hn.algolia.com/api/v1/search?query=' + encodeURIComponent(q) + '&tags=story&hitsPerPage=20', socStep);
@@ -317,7 +317,7 @@
                 if (!rows.length){ out.innerHTML = '<p>' + esc(socT('nores')) + '</p>'; }
                 else {
                     out.innerHTML = '<h4 style="margin:6px 0 4px;">' + rows.length + ' ' + esc(socT('results')) + '</h4>'
-                        + rows.map(function(x){ return '<div class="od-soc-res"><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a><span>' + esc(x.m) + '</span><button type="button" class="od-case-cap" data-case-capture="1" data-case-src="' + esc('Sociale data: ' + src) + '" data-case-q="' + esc(q) + '" data-case-title="' + esc(x.t) + '" data-case-url="' + esc(x.u) + '" title="' + esc(odCaseI18N('case-send',' Til sag')) + '"></button></div>'; }).join('');
+                        + rows.map(function(x){ return '<div class="od-soc-res"><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a><span>' + esc(x.m) + '</span><button type="button" class="od-case-cap" data-case-capture="1" data-case-src="' + esc('Sociale data: ' + src) + '" data-case-q="' + esc(q) + '" data-case-title="' + esc(x.t) + '" data-case-url="' + esc(x.u) + '" title="' + esc(odCaseI18N('case-send',' To case')) + '"></button></div>'; }).join('');
                     odCaseLog('Sociale data', src + ': ' + rows.length + ' ' + socT('results'), q);
                     odToast(' ' + rows.length + ' ' + socT('results'), 'ok');
                 }

@@ -27,14 +27,14 @@
                 try {
                     var d = JSON.parse(reader.result);
                     if (!(Array.isArray(d.history) || (d.engineUsage && typeof d.engineUsage === 'object'))) {
-                        odToast(dict['cmp-invalid'] || 'Filen indeholder ikke gyldigt dashboard-data.', 'err');
+                        odToast(dict['cmp-invalid'] || 'The file does not contain valid dashboard data.', 'err');
                         return;
                     }
                     odCompareSets.push({ name: odImpName(d, odCompareSets.length + 1), data: d });
                     odRenderCmpOptions();
                     odCompareCurrent();
                 } catch (e) {
-                    odToast(dict['cmp-invalid'] || 'Filen kunne ikke læses som dashboard-JSON.', 'err');
+                    odToast(dict['cmp-invalid'] || 'The file could not be read as dashboard JSON.', 'err');
                 }
                 input.value = '';
             };
@@ -83,7 +83,7 @@
             }
             var topCur = cur.top ? esc(cur.top) + ' (' + cur.topN + ')' : '–';
             var topImp = imp.top ? esc(imp.top) + ' (' + imp.topN + ')' : '–';
-            var html = '<table class="od-cmp-table"><thead><tr><th></th><th>' + esc(dict['cmp-current'] || 'Nuværende') + '</th><th>' + esc(d.name) + '</th><th>' + esc(dict['cmp-delta'] || 'Ændring') + '</th></tr></thead><tbody>'
+            var html = '<table class="od-cmp-table"><thead><tr><th></th><th>' + esc(dict['cmp-current'] || 'Current') + '</th><th>' + esc(d.name) + '</th><th>' + esc(dict['cmp-delta'] || 'Change') + '</th></tr></thead><tbody>'
                 + row(esc(dict['cmp-searches'] || ''), cur.searches, imp.searches, odDelta(cur.searches, imp.searches), true)
                 + row(esc(dict['cmp-results'] || ''), cur.results, imp.results, odDelta(cur.results, imp.results), true)
                 + row(esc(dict['cmp-engines'] || ''), cur.engines, imp.engines, odDelta(cur.engines, imp.engines), true)

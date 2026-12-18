@@ -142,7 +142,7 @@
     var idSet={};nodes.forEach(function(n){idSet[n.id]=1});
     var edges=state.edges.filter(function(e){return idSet[e.from]&&idSet[e.to]});
     $('er-node-count').textContent=state.nodes.length;$('er-edge-count').textContent=state.edges.length;updateSelects();details();
-    if(typeof cytoscape==='undefined'){destroyCy();graph.innerHTML='<div class="cy-fallback">Cytoscape.js kunne ikke indlæses. Skifter til SVG.</div>';erEngine='svg';try{localStorage.setItem('hugin_er_engine','svg')}catch(e){}erSyncEngineButtons();setTimeout(function(){renderSvg()},300);return}
+    if(typeof cytoscape==='undefined'){destroyCy();graph.innerHTML='<div class="cy-fallback">Cytoscape.js could not be loaded. Switching to SVG.</div>';erEngine='svg';try{localStorage.setItem('hugin_er_engine','svg')}catch(e){}erSyncEngineButtons();setTimeout(function(){renderSvg()},300);return}
     if(!nodes.length){destroyCy();graph.innerHTML='<div class="er-empty"><div class="er-empty-icon">◎</div><strong>'+esc(state.nodes.length?tr('emptyGraph'):tr('emptyTitle'))+'</strong><span>'+esc(state.nodes.length?'':tr('emptyText'))+'</span></div>';return}
     var elements=nodes.map(function(n){var tp=n.type||'other';return{data:{id:n.id,label:n.name,type:tp,color:erTypeColor(tp),notes:n.notes||'',degree:0}}}).concat(edges.map(function(e){return{data:{id:e.id,source:e.from,target:e.to,label:e.label||''}}}));
     graph.classList.add('er-cy-on');
@@ -180,7 +180,7 @@
     setTimeout(function(){ if(cyInst){ erApplyDegrees(cyInst); highlightCy(state.selected||null);} }, 500);
   }
   function render(){erSyncEngineButtons();if(erEngine==='cy'){try{renderCy()}catch(e){console.warn(e);erEngine='svg';try{localStorage.setItem('hugin_er_engine','svg')}catch(e2){}destroyCy();renderSvg()}}else{destroyCy();renderSvg()}}
-  window.huginERSetEngine=function(mode){erEngine=mode==='cy'?'cy':'svg';try{localStorage.setItem('hugin_er_engine',erEngine)}catch(e){}destroyCy();render();if(window.odToast)odToast(erEngine==='cy'?'Graf-motor: Cytoscape.js':'Graf-motor: SVG','success')};
+  window.huginERSetEngine=function(mode){erEngine=mode==='cy'?'cy':'svg';try{localStorage.setItem('hugin_er_engine',erEngine)}catch(e){}destroyCy();render();if(window.odToast)odToast(erEngine==='cy'?'Graph engine: Cytoscape.js':'Graph engine: SVG','success')};
   window.huginERSetLayout=function(name){
     var allowed={auto:1,fcose:1,cose:1,circle:1};
     erLayoutName=allowed[name]?name:'auto';
@@ -262,39 +262,39 @@
     var box=$('er-ip-results');
     var overlay=$('er-ip-overlay');
     var applyBtn=$('er-ip-apply');
-    if(!overlay||!box){if(window.odToast)odToast(odCaseI18N('er-ip-panel-missing', 'IP-panel mangler'),'error');return}
+    if(!overlay||!box){if(window.odToast)odToast(odCaseI18N('er-ip-panel-missing', 'IP panel missing'),'error');return}
     erIPLastResults=[];
     if(applyBtn)applyBtn.disabled=true;
     if(!items.length){
-      box.innerHTML='<div class="er-ip-row"><span class="tag warn">Ingen IP</span><div class="meta">Opret enheder med type «IP-adresse», eller skriv en IP i navn/noter.</div></div>';
+      box.innerHTML='<div class="er-ip-row"><span class="tag warn">No IP</span><div class="meta">Create entities of type “IP address”, or put an IP in the name/notes.</div></div>';
       overlay.classList.add('er-ip-open');
       return;
     }
-    box.innerHTML='<div class="er-ip-row"><span class="tag ok">Scanner</span> '+items.length+' IP-reference(r)…</div>';
+    box.innerHTML='<div class="er-ip-row"><span class="tag ok">Scanning</span> '+items.length+' IP reference(s)…</div>';
     overlay.classList.add('er-ip-open');
     var html=[];
     for(var i=0;i<items.length;i++){
       var it=items[i];
       var row={nodeId:it.nodeId,nodeName:it.nodeName,ip:it.ip,priv:it.priv,geo:null,error:null};
       if(it.priv.priv){
-        row.summary='Privat/reserveret — '+it.priv.kind+' (intet eksternt geo-opslag).';
+        row.summary='Private/reserved — '+it.priv.kind+' (no external geo lookup).';
       } else if(typeof gtResolve==='function'){
         try{
           var data=await gtResolve(it.ip);
           row.geo=data;
           var loc=[data.city,data.region,data.country].filter(Boolean).join(', ');
           var isp=(data.connection&& (data.connection.isp||data.connection.org))||data.org||data.isp||'';
-          row.summary=(data.ip||it.ip)+(loc?' · '+loc:'')+(isp?' · '+isp:'')+(data.latitude!=null?' · '+data.latitude+', '+data.longitude:'')+(data.source?' · kilde: '+data.source:'')+(data.cached?' (cache)':'');
+          row.summary=(data.ip||it.ip)+(loc?' · '+loc:'')+(isp?' · '+isp:'')+(data.latitude!=null?' · '+data.latitude+', '+data.longitude:'')+(data.source?' · source: '+data.source:'')+(data.cached?' (cache)':'');
         }catch(e){
           row.error=e.message||String(e);
-          row.summary='Opslag fejlede: '+row.error;
+          row.summary='Lookup failed: '+row.error;
         }
       } else {
-        row.summary='Geo-modul (gtResolve) ikke tilgængeligt — kun lokal klassifikation: '+it.priv.kind;
+        row.summary='Geo module (gtResolve) unavailable — local classification only: '+it.priv.kind;
       }
       erIPLastResults.push(row);
       var tag=it.priv.priv?'priv':(row.error?'err':'ok');
-      var tagTxt=it.priv.priv?'Privat':(row.error?'Fejl':'Offentlig');
+      var tagTxt=it.priv.priv?'Private':(row.error?'Error':'Public');
       html.push(
         '<div class="er-ip-row">'
         +'<div><span class="tag '+tag+'">'+tagTxt+'</span> <strong>'+esc(it.ip)+'</strong>'
@@ -313,9 +313,9 @@
     var updated=0;
     erIPLastResults.forEach(function(r){
       var n=nMap[r.nodeId]; if(!n)return;
-      var line='[IP-analyse] '+r.ip+' — '+(r.summary||'');
+      var line='[IP analysis] '+r.ip+' — '+(r.summary||'');
       var notes=String(n.notes||'');
-      if(notes.indexOf('[IP-analyse] '+r.ip)!==-1){
+      if(notes.indexOf('[IP analysis] '+r.ip)!==-1){
         // replace existing analysis line for this IP
         notes=notes.replace(new RegExp('(?:^|\\n)\\[IP-analyse\\] '+r.ip.replace(/\./g,'\\.')+'[^\\n]*', 'g'),'').trim();
       }
@@ -325,7 +325,7 @@
       updated++;
     });
     save(); render();
-    if(window.odToast)odToast('Noter opdateret ('+updated+')','success');
+    if(window.odToast)odToast('Notes updated ('+updated+')','success');
   };
   window.huginERIPToGeo=function(){
     var ips=[];
@@ -335,7 +335,7 @@
       // fallback collect
       erCollectGraphIPs().forEach(function(it){if(!it.priv.priv&&!seen[it.ip]){seen[it.ip]=1;ips.push(it.ip)}});
     }
-    if(!ips.length){if(window.odToast)odToast(odCaseI18N('er-ip-none', 'Ingen offentlige IP’er'),'warn');return}
+    if(!ips.length){if(window.odToast)odToast(odCaseI18N('er-ip-none', 'No public IPs'),'warn');return}
     var batch=document.getElementById('gt-batch');
     var input=document.getElementById('gt-input');
     if(batch) batch.value=ips.join('\n');
@@ -558,16 +558,16 @@
   };
   window.huginERAddNode=function(e){e.preventDefault();const name=$('er-node-name').value.trim();if(!name)return;if(state.nodes.some(n=>n.name.toLowerCase()===name.toLowerCase())){window.odToast?odToast(tr('duplicate'),'warn'):alert(tr('duplicate'));return;}const n={id:'er_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),name,type:$('er-node-type').value,notes:$('er-node-notes').value.trim(),createdAt:new Date().toISOString()};state.nodes.push(n);state.selected=n.id;save();var keepType=n.type;$('er-node-form').reset();if($('er-node-type'))$('er-node-type').value=keepType;render();if(erEngine==='cy'){setTimeout(function(){erPulseNode(n.id)},480)}window.odToast&&odToast(tr('created'),'success');};
   window.huginERAddEdge=function(e){e.preventDefault();const from=$('er-from').value,to=$('er-to').value,label=$('er-relation').value.trim();if(!from||!to||!label)return;if(from===to){window.odToast&&odToast(tr('chooseDifferent'),'warn');return;}if(state.edges.some(x=>x.from===from&&x.to===to&&x.label.toLowerCase()===label.toLowerCase())){window.odToast&&odToast(tr('duplicate'),'warn');return;}state.edges.push({id:'rel_'+Date.now().toString(36),from,to,label,createdAt:new Date().toISOString()});state.selected=from;save();$('er-relation').value='';render();window.odToast&&odToast(tr('connected'),'success');};
-  window.huginERDeleteSelected=async function(){if(!state.selected)return;var odDelMsg=tr('confirmDelete')||'Slet denne enhed?';if(!(window.odAsk?await window.odAsk(odDelMsg,{danger:true,title:'Delete entity'}):confirm(odDelMsg)))return;const id=state.selected;state.nodes=state.nodes.filter(n=>n.id!==id);state.edges=state.edges.filter(e=>e.from!==id&&e.to!==id);state.selected=null;save();render();if(window.odToast)odToast(odCaseI18N('er-node-deleted', 'Enhed slettet'),'success');};
+  window.huginERDeleteSelected=async function(){if(!state.selected)return;var odDelMsg=tr('confirmDelete')||'Delete this entity?';if(!(window.odAsk?await window.odAsk(odDelMsg,{danger:true,title:'Delete entity'}):confirm(odDelMsg)))return;const id=state.selected;state.nodes=state.nodes.filter(n=>n.id!==id);state.edges=state.edges.filter(e=>e.from!==id&&e.to!==id);state.selected=null;save();render();if(window.odToast)odToast(odCaseI18N('er-node-deleted', 'Entity deleted'),'success');};
 
   window.huginERDeleteAll=async function(){
-    if(!state.nodes.length){if(window.odToast)odToast(odCaseI18N('er-no-nodes-delete', 'Ingen enheder at slette'),'warn');return;}
-    var msg='Slet ALLE '+state.nodes.length+' enheder og '+state.edges.length+' relationer? Dette kan ikke fortrydes.';
+    if(!state.nodes.length){if(window.odToast)odToast(odCaseI18N('er-no-nodes-delete', 'No entities to delete'),'warn');return;}
+    var msg='Delete ALL '+state.nodes.length+' entities and '+state.edges.length+' relationships? This cannot be undone.';
     if(!(window.odAsk?await window.odAsk(msg,{danger:true,title:'Delete all entities'}):confirm(msg)))return;
-    var msg2=odCaseI18N('er-del-all-confirm', 'Bekræft igen: slet hele forbindelsesgrafen?');
+    var msg2=odCaseI18N('er-del-all-confirm', 'Confirm again: delete the entire connection graph?');
     if(!(window.odAsk?await window.odAsk(msg2,{danger:true,title:'Confirm delete all'}):confirm(msg2)))return;
     state.nodes=[];state.edges=[];state.selected=null;save();render();
-    if(window.odToast)odToast(odCaseI18N('er-all-deleted', 'Alle enheder slettet'),'success');
+    if(window.odToast)odToast(odCaseI18N('er-all-deleted', 'All entities deleted'),'success');
   };
 
   window.huginERDeleteMultiClose=function(){
@@ -579,12 +579,12 @@
   };
   window.huginERDeleteMultiUpdateCount=function(){
     var n=document.querySelectorAll('#er-del-list input[type=checkbox]:checked').length;
-    var el=$('er-del-count');if(el)el.textContent=n+' valgt';
+    var el=$('er-del-count');if(el)el.textContent=n+' selected';
   };
   window.huginERDeleteMultiOpen=function(){
     var list=$('er-del-list'), overlay=$('er-del-overlay');
     if(!list||!overlay)return;
-    if(!state.nodes.length){if(window.odToast)odToast(odCaseI18N('er-no-nodes-delete', 'Ingen enheder at slette'),'warn');return;}
+    if(!state.nodes.length){if(window.odToast)odToast(odCaseI18N('er-no-nodes-delete', 'No entities to delete'),'warn');return;}
     var C=typeof ER_TYPE_COLOR!=='undefined'?ER_TYPE_COLOR:{person:'#a78bfa',domain:'#22d3ee',ip:'#4ade80',email:'#fbbf24',org:'#f472b6',other:'#94a3b8'};
     list.innerHTML=state.nodes.map(function(n){
       var col=C[n.type]||C.other;
@@ -597,8 +597,8 @@
   window.huginERDeleteMultiConfirm=async function(){
     var ids=[];
     document.querySelectorAll('#er-del-list input[type=checkbox]:checked').forEach(function(cb){ids.push(cb.value)});
-    if(!ids.length){if(window.odToast)odToast(odCaseI18N('er-pick-one', 'Vælg mindst én enhed'),'warn');return;}
-    var odMultiMsg='Slet '+ids.length+' enhed(er) og deres relationer?';
+    if(!ids.length){if(window.odToast)odToast(odCaseI18N('er-pick-one', 'Select at least one entity'),'warn');return;}
+    var odMultiMsg='Delete '+ids.length+' entity(ies) and their relationships?';
     if(!(window.odAsk?await window.odAsk(odMultiMsg,{danger:true,title:'Delete entities'}):confirm(odMultiMsg)))return;
     var set={};ids.forEach(function(id){set[id]=1});
     state.nodes=state.nodes.filter(function(n){return !set[n.id]});
@@ -606,7 +606,7 @@
     if(state.selected&&set[state.selected])state.selected=null;
     save();render();
     huginERDeleteMultiClose();
-    if(window.odToast)odToast(ids.length+' enhed(er) slettet','success');
+    if(window.odToast)odToast(ids.length+' entity(ies) deleted','success');
   };
 
   window.huginERExport=function(){const data={app:'HUGIN Entity Relationship Mapping',version:1,exportedAt:new Date().toISOString(),nodes:state.nodes,edges:state.edges};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=tr('exportName');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);};
@@ -655,7 +655,7 @@
     document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1500);
   }
   window.huginERExportCypher=function(){
-    if(!state.nodes.length){if(window.odToast)odToast(odCaseI18N('er-no-export', 'Ingen enheder at eksportere'),'warn');return;}
+    if(!state.nodes.length){if(window.odToast)odToast(odCaseI18N('er-no-export', 'No entities to export'),'warn');return;}
     erNeoDownload('hugin-graph.cypher', erNeoCypher({clear:true}), 'text/plain');
     if(window.odToast)odToast('Cypher downloadet','success');
   };
@@ -663,7 +663,7 @@
     return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
   window.huginERExportGraphML=function(){
-    if(!state.nodes.length){if(window.odToast)odToast(odCaseI18N('er-no-export', 'Ingen enheder at eksportere'),'warn');return;}
+    if(!state.nodes.length){if(window.odToast)odToast(odCaseI18N('er-no-export', 'No entities to export'),'warn');return;}
     var lines=[];
     lines.push('<?xml version="1.0" encoding="UTF-8"?>');
     lines.push('<graphml xmlns="http://graphml.graphdrawing.org/xmlns"');
@@ -791,7 +791,7 @@
     }
   };
   window.huginERNeo4jPush=async function(){
-    if(!state.nodes.length){erNeoStatus('Ingen enheder at sende','err');return;}
+    if(!state.nodes.length){erNeoStatus('No entities to send','err');return;}
     erNeoStatus(tr('stPushing')+state.nodes.length+' '+tr('nodesLbl')+' + '+state.edges.length+' '+tr('relLbl')+'…','');
     try{
       var cfg0=erNeoSaveCfg();
@@ -829,7 +829,7 @@
       var syncMsg='Push '+new Date().toLocaleString()+' · '+state.nodes.length+' noder / '+state.edges.length+' rel';
       try{localStorage.setItem('hugin_neo_last_sync',syncMsg)}catch(e){}
       erNeoStatus(tr('stPushDone')+state.nodes.length+' '+tr('nodesLbl')+', '+state.edges.length+' '+tr('relLbl'),'ok');
-      if(window.odToast)odToast('Graf pushet til graf-DB','success');
+      if(window.odToast)odToast('Graph pushed to graph DB','success');
     }catch(e){
       erNeoStatus(tr('stPushFail')+e.message,'err');
       if(window.odToast)odToast('Neo4j push: '+e.message,'error');
@@ -859,7 +859,7 @@
       var syncMsg='Pull '+new Date().toLocaleString()+' · '+nodes.length+' noder / '+edges.length+' rel';
       try{localStorage.setItem('hugin_neo_last_sync',syncMsg)}catch(e){}
       erNeoStatus(tr('stPullOk')+nodes.length+' '+tr('nodesLbl')+', '+edges.length+' '+tr('relLbl'),'ok');
-      if(window.odToast)odToast('Graf hentet fra graf-DB','success');
+      if(window.odToast)odToast('Graph pulled from graph DB','success');
     }catch(e){
       erNeoStatus(tr('stPullFail')+e.message,'err');
       if(window.odToast)odToast('Neo4j pull: '+e.message,'error');

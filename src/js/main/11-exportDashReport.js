@@ -38,7 +38,7 @@
             if (!el) return;
             if (!H.length) {
                 el.innerHTML = '<button class="btn" style="width:100%;" onclick="skiftFane(\'generator-tab\', document.querySelector(\'#tab-list li\'))">' +
- esc(dict['dash-empty-cta'] || 'K\u00f8r din f\u00f8rste s\u00f8gning') + '</button>';
+ esc(dict['dash-empty-cta'] || 'Run your first search') + '</button>';
                 return;
             }
             const total = H.reduce((s, h) => s + h.count, 0);
@@ -51,7 +51,7 @@
                 esc(label) + (sub ? '<div class="kpi-sub">' + esc(sub) + '</div>' : '') + '</div></div>';
             el.innerHTML =
                 card(dict['dash-kpi-runs'] || 'K\u00f8rsler', H.length, null, '#4ade80') +
-                card(dict['dash-kpi-total'] || 'Resultater i alt', total, null, '#facc15') +
+                card(dict['dash-kpi-total'] || 'Results in total', total, null, '#facc15') +
                 card(dict['dash-kpi-avg'] || 'Gennemsnit/k\u00f8rsel', avg, null, '#22d3ee') +
                 card(dict['dash-kpi-best'] || 'Bedste k\u00f8rsel', best, null, '#fb923c') +
                 card(dict['dash-kpi-latest'] || 'Seneste k\u00f8rsel', latest.count, dashTimeAgo(latest.ts), '#a78bfa');
@@ -90,8 +90,8 @@
                         '<li style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(128,128,128,.2);"><span>' + (i + 1) + '. ' +
  esc(e.q.length > 60? e.q.slice(0, 57) + '\u2026': e.q) +
  '</span><span style="color:var(--text-muted);white-space:nowrap;">' +
- esc(String(e.results)) + ' ' + esc(dict['dash-results'] || 'Resultater') + ' \u00b7 ' + esc(String(e.runs)) + '\u00d7</span></li>').join('')
-                    : '<li style="color:var(--text-muted);">' + esc(dict['dash-top-empty'] || 'Ingen s\u00f8gninger endnu') + '</li>';
+ esc(String(e.results)) + ' ' + esc(dict['dash-results'] || 'Results') + ' \u00b7 ' + esc(String(e.runs)) + '\u00d7</span></li>').join('')
+                    : '<li style="color:var(--text-muted);">' + esc(dict['dash-top-empty'] || 'No searches yet') + '</li>';
             }
             const OD_CAT_COLORS = { gen: '#22d3ee', cyber: '#a78bfa', code: '#4ade80', osint: '#f87171', dns: '#fbbf24', reg: '#94a3b8', img: '#fb7185', tor: '#d946ef', social: '#2dd4bf' };
             /* v8.44: Advarsels-skala (serioshed/risiko): gron = hverdagssogning, roed/nesten-sort = Tor/darknet */
@@ -221,7 +221,7 @@
             if (!H.length) {
                 osintChartInstance = new Chart(ctx, {
                     type: 'bar',
-                    data: { labels: [dict['dash-await'] || 'Afventer søgning...'], datasets: [{ data: [0], backgroundColor: 'rgba(128,128,128,0.25)' }] },
+                    data: { labels: [dict['dash-await'] || 'Awaiting search...'], datasets: [{ data: [0], backgroundColor: 'rgba(128,128,128,0.25)' }] },
                     options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: textColour } }, y: { beginAtZero: true, ticks: { color: textColour, precision: 0 } } }, plugins: { legend: { display: false } } }
                 });
                 return;
@@ -239,7 +239,7 @@
                 const timeLabels = H.map(h => h.ts ? new Date(h.ts).toLocaleTimeString() : '');
                 osintChartInstance = new Chart(ctx, {
                     type: 'line',
-                    data: { labels: timeLabels, datasets: [{ label: dict['dash-results'] || 'Resultater', data: counts, borderColor: '#22d3ee', backgroundColor: 'rgba(34,211,238,.15)', fill: true, tension: 0.3 }] },
+                    data: { labels: timeLabels, datasets: [{ label: dict['dash-results'] || 'Results', data: counts, borderColor: '#22d3ee', backgroundColor: 'rgba(34,211,238,.15)', fill: true, tension: 0.3 }] },
                     options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: textColour, maxRotation: 45, minRotation: 0 } }, y: { beginAtZero: true, ticks: { color: textColour, precision: 0 } } }, plugins: { legend: { labels: { color: textColour } } } }
                 });
             } else {
@@ -247,7 +247,7 @@
                     type: 'bar',
                     data: {
                         labels: labels,
-                        datasets: [{ label: dict['dash-results'] || 'Resultater', data: counts, backgroundColor: '#22d3ee', borderRadius: 4 }]
+                        datasets: [{ label: dict['dash-results'] || 'Results', data: counts, backgroundColor: '#22d3ee', borderRadius: 4 }]
                     },
                     options: {
                         responsive: true, maintainAspectRatio: false,
@@ -380,12 +380,12 @@
                 b.classList.toggle('search-hide', !hit);
                 if (hit) vis++;
             });
-            if (clear) { clear.hidden = !q; clear.title = dict['eng-search-clear'] || 'Ryd søgefilter'; }
+            if (clear) { clear.hidden = !q; clear.title = dict['eng-search-clear'] || 'Clear search filter'; }
             if (cnt) cnt.textContent = q ? (vis + ' / ' + btns.length) : '';
             if (empty) {
                 const ingen = vis === 0 && !!q;
                 empty.style.display = ingen ? 'block' : 'none';
-                empty.textContent = ingen ? (dict['eng-search-none'] || 'Ingen søgemaskiner matcher “{q}”').replace('{q}', q) : '';
+                empty.textContent = ingen ? (dict['eng-search-none'] || 'No search engines match “{q}”').replace('{q}', q) : '';
             }
             /* v9.291: grupperne foelger med, saa tomme kategorier skjules og træffe vises */
             if (window.odEngSyncGroups) window.odEngSyncGroups({q:q, openMatches:!!q});

@@ -147,7 +147,7 @@
                     var ela = await aiElaQuick(buf);
                     var ph = await aiPhashCalc(buf);
                     all.push({
-                        name: f.name, size: f.size, exif: ex ? (ex.make || ex.model || ex.dt || 'ja') : '',
+                        name: f.name, size: f.size, exif: ex ? (ex.make || ex.model || ex.dt || 'yes') : '',
                         c2pa: !!(r.hasC2pa || r.hasJumbf), ver: (dict[verKey] || verKey), verCol: verCol,
                         ela: ela ? (ela.mean + ' / ' + ela.hotPct + '%') : '-', phash: ph || '-'
                     });
@@ -227,7 +227,7 @@
             var lang = (document.getElementById('languageSelect') || {}).value || 'en';
             var dict = (window.translations && translations[lang]) || translations.en || translations.en || {};
             var file = inp && inp.files && inp.files[0];
-            if (!file) { odUpscaleStatus(dict['up-no-file'] || 'Vælg et billede først.', true); return; }
+            if (!file) { odUpscaleStatus(dict['up-no-file'] || 'Choose an image first.', true); return; }
             var scale = parseInt(((document.getElementById('up-scale') || {}).value || '2'), 10) === 4 ? 4 : 2;
             var mode = ((document.getElementById('up-mode') || {}).value || 'auto');
             odUpscaleStatus(dict['up-working'] || 'Opskalerer…', false);
@@ -240,7 +240,7 @@
             async function doCanvas(reason) {
                 var r = await odCanvasUpscale(file, scale);
                 if (out) out.innerHTML += odUpscaleCard('Canvas ' + scale + '×', r.url, r.width + '×' + r.height + ' · ' + Math.round(r.size / 1024) + ' KB', r.name);
-                odUpscaleStatus((reason ? reason + ' ' : '') + (dict['up-canvas-ok'] || 'Canvas-opskalering fuldført (simpel, ingen AI-detaljer).'), false);
+                odUpscaleStatus((reason ? reason + ' ' : '') + (dict['up-canvas-ok'] || 'Canvas upscaling complete (simple, no AI details).'), false);
             }
 
             if (mode === 'canvas') {
@@ -257,7 +257,7 @@
                     var meta = (data.output && data.output.width ? (data.output.width + '×' + data.output.height + ' · ') : '') + Math.round(((data.output && data.output.size) || 0) / 1024) + ' KB · ' + esc(data.backend || 'AI');
                     var name = (file.name.replace(/\.[^.]+$/, '') || 'image') + '-x' + scale + '-ai.png';
                     if (out) out.innerHTML += odUpscaleCard('AI ' + scale + '×', data.image, meta, name);
-                    odUpscaleStatus(dict['up-ai-ok'] || 'AI-opskalering fuldført lokalt.', false);
+                    odUpscaleStatus(dict['up-ai-ok'] || 'AI upscaling completed locally.', false);
                     return;
                 }
                 var msg = (data && (data.error || data.message)) || ('HTTP ' + resp.status);
@@ -265,13 +265,13 @@
                     odUpscaleStatus((dict['up-err'] || 'Opskalering fejlede.') + ' ' + msg, true);
                     return;
                 }
-                await doCanvas((dict['up-ai-missing'] || 'Lokal AI-upscaler ikke tilgængelig – bruger canvas-fallback.') + ' (' + msg + ')');
+                await doCanvas((dict['up-ai-missing'] || 'Local AI upscaler unavailable – using canvas fallback.') + ' (' + msg + ')');
             } catch (e) {
                 if (mode === 'ai') {
                     odUpscaleStatus((dict['up-err'] || 'Opskalering fejlede.') + ' ' + (e && e.message ? e.message : String(e)), true);
                     return;
                 }
-                try { await doCanvas(dict['up-ai-missing'] || 'Lokal AI-upscaler ikke tilgængelig – bruger canvas-fallback.'); }
+                try { await doCanvas(dict['up-ai-missing'] || 'Local AI upscaler unavailable – using canvas fallback.'); }
                 catch (e2) { odUpscaleStatus((dict['up-err'] || 'Opskalering fejlede.') + ' ' + (e2 && e2.message ? e2.message : String(e2)), true); }
             }
         }

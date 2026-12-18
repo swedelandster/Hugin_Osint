@@ -85,8 +85,8 @@
                     '<div style="margin-top:6px;color:var(--text);">' +
                     row('ai-img-type', r.type) +
                     row('ai-img-size', kb + ' KB') +
-                    row('ai-img-exif', r.hasExif ? (dict['lbl-yes'] || 'Ja') : (dict['lbl-no'] || 'Nej')) +
-                    row('ai-img-c2pa', (r.hasC2pa || r.hasJumbf) ? (dict['lbl-yes'] || 'Ja') : (dict['lbl-no'] || 'Nej')) +
+                    row('ai-img-exif', r.hasExif ? (dict['lbl-yes'] || 'Yes') : (dict['lbl-no'] || 'No')) +
+                    row('ai-img-c2pa', (r.hasC2pa || r.hasJumbf) ? (dict['lbl-yes'] || 'Yes') : (dict['lbl-no'] || 'No')) +
                     (r.credKeywords.length ? row('ai-img-kw', r.credKeywords.join(', ')) : '') +
                     (r.aiKeywords.length ? row('ai-img-kw', r.aiKeywords.join(', ')) : '') +
                     '</div>' +
@@ -116,7 +116,7 @@
                 aiELARun(dict, box, buf);
                 aiExtraRun(dict, box, buf, url);
             } catch (e) {
-                box.innerHTML = '<p style="font-size:13px;color:var(--danger,#f87171);">Kunne ikke hente billedet: ' + esc(e.message || e) + (proxy? '': ' \u2013 pr\u00f8v en CORS-proxy i API & Proxy-fanen.') + '</p>';
+                box.innerHTML = '<p style="font-size:13px;color:var(--danger,#f87171);">Could not fetch the image: ' + esc(e.message || e) + (proxy? '': ' \u2013 pr\u00f8v en CORS-proxy i API & Proxy-fanen.') + '</p>';
             }
         }
         window.checkAIImageUrl = checkAIImageUrl;

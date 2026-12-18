@@ -79,19 +79,19 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             var d = odDict();
             var out = document.getElementById('dork-output');
             var dork = (out && out.getAttribute('data-active') === 'true') ? out.textContent.trim() : '';
-            if (!dork) { odToast(d['msg-share-first'] || 'Gener\u00e9r f\u00f8rst en dork.', 'warn'); return; }
+            if (!dork) { odToast(d['msg-share-first'] || 'Generate a dork first.', 'warn'); return; }
             var favs = favLoad();
             var first = dork.split('\n')[0].trim();
-            if (favs.some(function (f) { return f.q === first; })) { odToast(d['fav-exists'] || 'Favoritten findes allerede.', 'warn'); return; }
+            if (favs.some(function (f) { return f.q === first; })) { odToast(d['fav-exists'] || 'The favourite already exists.', 'warn'); return; }
             favs.unshift({ q: first, ts: new Date().toISOString() });
             favSave(favs);
             favRender();
-            odToast(d['fav-saved'] || 'Favorit gemt', 'ok');
+            odToast(d['fav-saved'] || 'Favourite saved', 'ok');
         }
         function favApply(q) {
             var inp = document.getElementById('dork-quick');
             if (inp && q) { inp.value = q; try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
-            odToast(odDict()['fav-applied'] || 'Favorit lagt i s\u00f8gefeltet', 'ok');
+            odToast(odDict()['fav-applied'] || 'Favourite added to the search field', 'ok');
         }
         var favDelArmed = null, favDelTimer = null;
         function favDel(i) {
@@ -113,7 +113,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             favDelArmed = null;
             if (favDelTimer) { clearTimeout(favDelTimer); favDelTimer = null; }
             favRender();
-            odToast(odDict()['fav-deleted'] || 'Favorit slettet', 'info');
+            odToast(odDict()['fav-deleted'] || 'Favourite deleted', 'info');
         }
         function favRender() {
             var box = document.getElementById('fav-list');
@@ -249,7 +249,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             g.setAttribute('data-od-ghost', ref);
             var head = card.querySelector('h3, summary');
             var nm = head ? (head.textContent || '').replace(/^\s*\s*/, '').trim() : '';
-            g.textContent = '' + (odUserDict('moved-to-min') || 'Flyttet til Min-fane') + (nm ? ': ' + nm : '');
+            g.textContent = '' + (odUserDict('moved-to-min') || 'Moved to My Tab') + (nm ? ': ' + nm : '');
             card.parentNode.insertBefore(g, card);
         }
         /* v9.97: FLIP-animation – kortet glider til sin nye plads i stedet for at hoppe */
@@ -358,17 +358,17 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             if (!btn) return;
             if (!btn.classList.contains('armed')) {
                 btn.classList.add('armed');
-                btn.textContent = odUserDict('user-clear-confirm') || 'Klik igen for at tømme fane';
+                btn.textContent = odUserDict('user-clear-confirm') || 'Click again to clear tab';
                 clearTimeout(odUserClearTmr);
                 odUserClearTmr = setTimeout(function () {
                     btn.classList.remove('armed');
-                    btn.textContent = odUserDict('user-clear') || 'Ryd fane';
+                    btn.textContent = odUserDict('user-clear') || 'Clear tab';
                 }, 4000);
                 return;
             }
             clearTimeout(odUserClearTmr);
             btn.classList.remove('armed');
-            btn.textContent = odUserDict('user-clear') || 'Ryd fane';
+            btn.textContent = odUserDict('user-clear') || 'Clear tab';
             var d = odUserData();
             d.pins.slice().sort(function (a, b) {
                 return String(a.home || '').localeCompare(String(b.home || '')) || (typeof a.idx === 'number' ? a.idx : 999) - (typeof b.idx === 'number' ? b.idx : 999);
@@ -392,7 +392,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             odUserSave({ name: d.name, pins: [] });
             var emp = document.getElementById('od-user-empty');
             if (emp) emp.style.display = odUserEmpty() ? 'block' : 'none';
-            if (typeof odToast === 'function') odToast(odUserDict('user-cleared') || 'Fanen er tømt – modulerne er sendt hjem', 'ok');
+            if (typeof odToast === 'function') odToast(odUserDict('user-cleared') || 'The tab is cleared – the modules were sent home', 'ok');
         }
         /* v9.95: Fane-sæt – gemte modulkombinationer til Min fane */
         var OD_USER_PRESETS = 'hugin-usertab-presets-v1';

@@ -1,18 +1,18 @@
         function odCaseRapport(){
             var c = odCaseFind(odLsGet('od-case-active'));
-            if (!c) { if (typeof odToast === 'function') odToast(odCaseI18N('case-none', 'Ingen opsætning valgt – opret eller aktivér en opsætning ovenfor.'), 'warn'); return; }
+            if (!c) { if (typeof odToast === 'function') odToast(odCaseI18N('case-none', 'No setup selected – create or activate a setup above.'), 'warn'); return; }
             var L = [];
             L.push('# Hugin-rapport: ' + (c.navn || '-'));
             L.push('');
-            L.push('- **' + odCaseI18N('case-target', 'Mål') + ':** ' + (c.maal || '-'));
+            L.push('- **' + odCaseI18N('case-target', 'Target') + ':** ' + (c.maal || '-'));
             L.push('- **Dato:** ' + new Date().toLocaleString());
             L.push('');
-            L.push('## ' + odCaseI18N('case-notes', 'Noter'));
+            L.push('## ' + odCaseI18N('case-notes', 'Notes'));
             L.push(c.noter ? String(c.noter) : '-');
             L.push('');
-            L.push('## ' + odCaseI18N('case-log', 'Hændelseslog') + ' (' + (c.log || []).length + ')');
+            L.push('## ' + odCaseI18N('case-log', 'Event log') + ' (' + (c.log || []).length + ')');
             (c.log || []).forEach(function(e){ L.push('- [' + new Date(e.ts || Date.now()).toLocaleString() + '] **' + (e.kilde || '') + '** ' + (e.tekst || '') + ((e.detalje) ? ' – ' + e.detalje : '')); });
-            if (!(c.log || []).length) L.push('- ' + odCaseI18N('case-log-empty', 'Ingen hændelser logget endnu.'));
+            if (!(c.log || []).length) L.push('- ' + odCaseI18N('case-log-empty', 'No events logged yet.'));
             var dl = document.createElement('a');
             dl.href = URL.createObjectURL(new Blob([L.join('\n')], { type: 'text/markdown' }));
             dl.download = 'hugin-rapport-' + String(c.navn || 'opsaetning').replace(/[^\wæøåÆØÅ-]+/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.md';
@@ -28,7 +28,7 @@
             dl.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'hugin', ver: '9.175', ts: new Date().toISOString(), data: data }, null, 2)], { type: 'application/json' }));
             dl.download = 'hugin-fuld-backup-' + new Date().toISOString().slice(0, 10) + '.json';
             document.body.appendChild(dl); dl.click(); dl.remove();
-            if (typeof odToast === 'function') odToast(odUserDict('bak-full-ok') || 'Fuld backup downloadet (alle data i én JSON-fil)', 'ok');
+            if (typeof odToast === 'function') odToast(odUserDict('bak-full-ok') || 'Full backup downloaded (all data in one JSON file)', 'ok');
         }
         function odFullRestore(inp){
             var f = inp && inp.files && inp.files[0];
@@ -39,9 +39,9 @@
                     var j = JSON.parse(String(fr.result || ''));
                     if (!j || j.app !== 'hugin' || !j.data) throw new Error('bad');
                     Object.keys(j.data).forEach(function(k){ try { localStorage.setItem(k, j.data[k]); } catch(eE){} });
-                    if (typeof odToast === 'function') odToast(odUserDict('bak-restore-ok') || 'Alt er gendat – appen genindlæses…', 'ok');
+                    if (typeof odToast === 'function') odToast(odUserDict('bak-restore-ok') || 'Everything is restored – the app reloads…', 'ok');
                     setTimeout(function(){ location.reload(); }, 1400);
-                } catch(e){ if (typeof odToast === 'function') odToast(odUserDict('bak-restore-err') || 'Ikke en gyldig Hugin-backup-fil', 'err'); }
+                } catch(e){ if (typeof odToast === 'function') odToast(odUserDict('bak-restore-err') || 'Not a valid Hugin backup file', 'err'); }
                 try { inp.value = ''; } catch(eC){}
             };
             fr.readAsText(f);
@@ -74,22 +74,22 @@
                     if (typeof fn === 'function') { try { fn(); } catch(err) { if (window.odToast) odToast(String(err.message || err), 'err'); } }
                 });
             }
-            if (!q) { out.innerHTML = '<p style="font-size:12.5px;color:var(--text-muted);">' + esc(T('gs-hint', 'Søger i alle opsætninger, sessioner, dork-historik og netværks-historik.')) + '</p>'; return; }
+            if (!q) { out.innerHTML = '<p style="font-size:12.5px;color:var(--text-muted);">' + esc(T('gs-hint', 'Searches all setups, sessions, dork history and network history.')) + '</p>'; return; }
             var hits = [];
             try { odCases().forEach(function(c){
                 var hay = [c.navn, c.maal, c.noter, (c.log || []).map(function(e){ return (e.kilde || '') + ' ' + (e.tekst || '') + ' ' + (e.detalje || ''); }).join(' ')].join(' ').toLowerCase();
-                if (hay.indexOf(q) !== -1) hits.push(odGsRow(T('gs-cases', 'Opsætning'), (c.navn || '?') + ((c.maal) ? ' – ' + c.maal : ''), (c.maal || ''), function(){ odCaseAktiver(c.id || ''); }));
+                if (hay.indexOf(q) !== -1) hits.push(odGsRow(T('gs-cases', 'Setup'), (c.navn || '?') + ((c.maal) ? ' – ' + c.maal : ''), (c.maal || ''), function(){ odCaseAktiver(c.id || ''); }));
             }); } catch(e){}
             try { (JSON.parse(odLsGet('dork_engine_history') || '[]') || []).forEach(function(h){
                 if (String(h).toLowerCase().indexOf(q) !== -1) hits.push(odGsRow(T('gs-hist', 'Dork-historik'), String(h), '', function(){ odGsUseDork(String(h)); }));
             }); } catch(e){}
             try { (JSON.parse(odLsGet('od-net-history') || '[]') || []).forEach(function(nn){
-                if (String(nn).toLowerCase().indexOf(q) !== -1) hits.push(odGsRow(T('gs-net', 'Netværk'), String(nn), '', function(){ odGsUseNet(String(nn)); }));
+                if (String(nn).toLowerCase().indexOf(q) !== -1) hits.push(odGsRow(T('gs-net', 'Network'), String(nn), '', function(){ odGsUseNet(String(nn)); }));
             }); } catch(e){}
-            if (!hits.length) { out.innerHTML = '<p style="font-size:12.5px;color:var(--text-muted);">' + esc(T('gs-nores', 'Ingen treffere – prøv et andet ord.')) + '</p>'; return; }
+            if (!hits.length) { out.innerHTML = '<p style="font-size:12.5px;color:var(--text-muted);">' + esc(T('gs-nores', 'No hits – try another word.')) + '</p>'; return; }
             out.innerHTML = hits.join('');
         }
-        function odGsUseDork(d){ var o = document.getElementById('dork-output'); if (o) { o.textContent = d; o.setAttribute('data-active', 'true'); o.hidden = false; try { o.dispatchEvent(new Event('input', { bubbles: true })); } catch(e){} } if (typeof skiftFane === 'function') { try { skiftFane('generator-tab', document.querySelector('#tab-list li')); } catch(e){} } if (typeof odToast === 'function') odToast(odCaseI18N('fav-applied', 'Dork lagt i søgefeltet'), 'ok'); }
+        function odGsUseDork(d){ var o = document.getElementById('dork-output'); if (o) { o.textContent = d; o.setAttribute('data-active', 'true'); o.hidden = false; try { o.dispatchEvent(new Event('input', { bubbles: true })); } catch(e){} } if (typeof skiftFane === 'function') { try { skiftFane('generator-tab', document.querySelector('#tab-list li')); } catch(e){} } if (typeof odToast === 'function') odToast(odCaseI18N('fav-applied', 'Dork placed in the search field'), 'ok'); }
         function odGsUseNet(nn){ var o = document.getElementById('od-net-input'); if (o) { o.value = nn; try { o.dispatchEvent(new Event('input', { bubbles: true })); } catch(e){} } }
         window.odGlobalSearch = odGlobalSearch;
         window.odGsUseDork = odGsUseDork; window.odGsUseNet = odGsUseNet;
