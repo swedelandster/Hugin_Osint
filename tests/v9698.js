@@ -345,6 +345,20 @@ const EXPECTED = 14;
     } catch (e) { pickerClickOk = false; pickerLabel = String(e && e.message || e); }
     step('case finding file picker is custom English, hides native input and shows selected file', !picker.missing && /od-file-native/.test(picker.cls || '') && /od-file-pick/.test(picker.wrapCls || '') && picker.labelText === 'Choose file' && picker.hidden && picker.wrapVisible && picker.nativeVisible === 0 && pickerClickOk, JSON.stringify({ picker, pickerLabel, pickerClickOk }));
 
+
+    /* 12c. All input boxes in the Verify chain / integrity area share one size. */
+    const verifyInputs = await page.evaluate(() => {
+      const ids = ['hc-actor', 'hc-retention', 'hc-time-url'];
+      return ids.map((id) => {
+        const el = document.getElementById(id);
+        if (!el) return { id, missing: true };
+        const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+        return { id, w: Math.round(r.width), h: Math.round(r.height), font: cs.fontSize, radius: cs.borderRadius };
+      });
+    });
+    const vi0 = verifyInputs[0];
+    step('verify chain input boxes share the same size', verifyInputs.every((x) => !x.missing && x.w === 340 && x.h === 36 && x.font === '12px' && x.radius === verifyInputs[0].radius), JSON.stringify(verifyInputs));
+
     /* 13. In-app Documentation section + outer file version/changelog. */
     await page.setViewportSize({ width: 1440, height: 900 });
     const doc = await page.evaluate(async () => {
