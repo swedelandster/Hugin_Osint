@@ -609,6 +609,50 @@
     if(window.odToast)odToast(ids.length+' entity(ies) deleted','success');
   };
 
+  /* v9.700: merge entities that share the same name (case-insensitive), keeping the
+     best-typed node and combining notes, types and relations. */
+  window.huginERMergeDuplicates=function(){
+    var groups={};
+    state.nodes.forEach(function(n){
+      var k=String(n.name||'').trim().toLowerCase();
+      if(!k)return;
+      (groups[k]=groups[k]||[]).push(n);
+    });
+    var mergedGroups=0, removed=0;
+    Object.keys(groups).forEach(function(k){
+      var g=groups[k];
+      if(g.length<2)return;
+      var keep=g.filter(function(n){return n.type&&n.type!=='other';})[0]||g[0];
+      var drop=g.filter(function(n){return n!==keep;});
+      var notes=[];
+      String(keep.notes||'').split('\n').forEach(function(l){if(l.trim())notes.push(l);});
+      drop.forEach(function(o){
+        String(o.notes||'').split('\n').forEach(function(l){if(l.trim()&&notes.indexOf(l)<0)notes.push(l);});
+        if((keep.type==='other'||!keep.type)&&o.type&&o.type!=='other')keep.type=o.type;
+        state.edges.forEach(function(e){
+          if(e.from===o.id)e.from=keep.id;
+          if(e.to===o.id)e.to=keep.id;
+        });
+        if(state.selected===o.id)state.selected=keep.id;
+      });
+      keep.notes=notes.join('\n').slice(0,4000);
+      var dropIds={};drop.forEach(function(o){dropIds[o.id]=1;});
+      state.nodes=state.nodes.filter(function(n){return !dropIds[n.id];});
+      removed+=drop.length;mergedGroups++;
+    });
+    var seen={};
+    state.edges=state.edges.filter(function(e){
+      if(e.from===e.to)return false;
+      var k=e.from+'|'+e.to+'|'+String(e.label||'').toLowerCase();
+      if(seen[k])return false;
+      seen[k]=1;return true;
+    });
+    if(!mergedGroups){if(window.odToast)odToast('No duplicate entities found','info');return;}
+    save();render();
+    if(window.odToast)odToast(mergedGroups+' duplicate group(s) merged ('+removed+' entities removed)','success');
+    if(window.odActivity)try{window.odActivity('graph','Merged duplicates',removed+' entities removed');}catch(e){}
+  };
+
   window.huginERExport=function(){const data={app:'HUGIN Entity Relationship Mapping',version:1,exportedAt:new Date().toISOString(),nodes:state.nodes,edges:state.edges};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=tr('exportName');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);};
 
   /* ===== Neo4j integration (v9.264) ===== */

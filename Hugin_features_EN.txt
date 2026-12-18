@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.699)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.700)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -391,3 +391,11 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.699)
 - Offline mode skips network calls; failures are recorded per service without stopping the batch
 - Write to notes replaces earlier [Enrichment lines, stores a dated summary and promotes detected IP/domain/email types; Save to case imports findings with SHA-256 evidence and custody chain into the active or new Enrichment inbox case (deduplicating values); Copy report copies a plain-text report
 - Works in light and dark themes and fits viewports from 320px to 1440px
+
+35. English-Only Sweep and Cross-App Tools (v9.700)
+- Every translation dictionary, UI fallback and source comment is English; the remaining Danish identifiers and stored data fields were renamed to English (older saved cases and sessions are no longer readable)
+- Send-to bus: tool outputs can be sent to the Geo tab or the Dork Generator, and window.odSendTo(target, value) exposes case/graph/geo/dork actions to other modules
+- Global target context (odCtx): one target shared across modules, set from the Case tab
+- Activity timeline on the Dashboard: recent actions across modules, stored locally with JSON export and clear
+- Graph: Merge duplicates combines same-name entities (notes, types and relations) and removes duplicate relations
+- Case Management: bulk selection with set status, add tag and delete, plus saved views for the current search and tag filter

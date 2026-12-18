@@ -1822,3 +1822,15 @@ body.light-theme .er-enrich-row{background:#f7fafc!important}
   .er-enrich-hint{display:none}
   .er-enrich-prog{flex-basis:100px}
 }
+
+/* v9.700: activity timeline rows (Dashboard) */
+.od-activity-list{display:flex;flex-direction:column;gap:2px;max-height:320px;overflow:auto}
+.od-activity-row{display:flex;gap:8px;align-items:baseline;font-size:12px;padding:5px 6px;border-bottom:1px solid var(--border,rgba(148,163,184,.15))}
+.od-activity-time{color:var(--text-muted,#94a3b8);white-space:nowrap;min-width:132px}
+.od-activity-type{font-weight:600;text-transform:uppercase;font-size:10px;letter-spacing:.04em;color:var(--accent,#38bdf8);min-width:52px}
+.od-activity-title{color:var(--text,#e2e8f0)}
+.od-activity-detail{color:var(--text-muted,#94a3b8);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40ch}
+
+/* v9.700: case list bulk selection */
+.hc-case-item.hc-bulk-sel{outline:2px solid var(--ok,#22c55e);outline-offset:-2px;background:rgba(34,197,94,.12)}
+.hc-bulk-mark{margin-right:6px;font-weight:700;color:var(--ok,#22c55e)}

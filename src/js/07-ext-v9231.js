@@ -18,9 +18,9 @@
     var el=document.getElementById('od-invest-meta');if(!el)return;
     var L=getLink(),g=graphStats(),parts=[];
     if(L.sessionName||L.sessionId)parts.push('Session: '+(L.sessionName||L.sessionId));
-    if(L.caseId)parts.push('Sag: '+String(L.caseId).slice(-8));
+    if(L.caseId)parts.push('Case: '+String(L.caseId).slice(-8));
     parts.push('Graph: '+g.nodes+'/'+g.edges);
-    if(L.graphLinked)parts.push('koblet');
+    if(L.graphLinked)parts.push('linked');
     el.textContent=parts.join(' · ')||'—';
   }
   window.huginInvestLinkActive=function(){
@@ -29,7 +29,7 @@
     var L=getLink();L.sessionId=sid;L.sessionName=sessionName(sid);L.graphLinked=true;setLink(L);
     toast(odCaseI18N('ext-invest-linked', 'Investigation context linked'),'success');
   };
-  window.huginInvestUnlink=function(){lsDel(LINK_KEY);renderMeta();toast('Kobling fjernet','success')};
+  window.huginInvestUnlink=function(){lsDel(LINK_KEY);renderMeta();toast('Link removed','success')};
   window.huginInvestExport=function(){
     var sessions=null;try{sessions=(typeof odGetSessions==='function')?odGetSessions():((safeParse(lsGet('od_sessions_v2'))||{}).data||{})}catch(e){}
     var activeId=null;try{if(typeof OD_ACTIVE_ID!=='undefined'&&typeof odLsGet==='function')activeId=odLsGet(OD_ACTIVE_ID)}catch(e){}
@@ -63,15 +63,15 @@
       var cases=raw.cases||[],L=getLink(),c=null;
       if(L.caseId)c=cases.find(function(x){return x.id===L.caseId});
       if(!c)c=cases.find(function(x){return x.status==='open'})||cases[0];
-      if(!c){c={id:'case_'+Date.now().toString(36),title:'API-fund',status:'open',priority:'normal',summary:'',owner:'',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),notes:[],links:[],findings:[]};cases.unshift(c);L.caseId=c.id;setLink(L)}
+      if(!c){c={id:'case_'+Date.now().toString(36),title:'API finding',status:'open',priority:'normal',summary:'',owner:'',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),notes:[],links:[],findings:[]};cases.unshift(c);L.caseId=c.id;setLink(L)}
       c.findings=c.findings||[];c.findings.push({id:'entry_'+Date.now().toString(36),title:text.slice(0,180)||'API result',description:text,createdAt:new Date().toISOString()});
-      if(url){c.links=c.links||[];c.links.push({id:'entry_'+Date.now().toString(36)+'l',title:text.slice(0,80)||'Kilde',url:url,createdAt:new Date().toISOString()})}
+      if(url){c.links=c.links||[];c.links.push({id:'entry_'+Date.now().toString(36)+'l',title:text.slice(0,80)||'Source',url:url,createdAt:new Date().toISOString()})}
       c.updatedAt=new Date().toISOString();
       raw.cases=cases.map(function(x){return x.id===c.id?c:x});
       if(!cases.some(function(x){return x.id===c.id}))raw.cases.unshift(c);
       lsSet('hugin_case_management_v1',JSON.stringify(raw));
       if(typeof window.huginCaseRender==='function')window.huginCaseRender();
-      try{if(typeof odCaseLog==='function')odCaseLog('API→sag',text.slice(0,200),url)}catch(e){}
+      try{if(typeof odCaseLog==='function')odCaseLog('API→case',text.slice(0,200),url)}catch(e){}
       toast(odCaseI18N('case-sent','Sent to case'),'success');
     }catch(e){toast(odCaseI18N('ext-case-save-fail', 'Could not save to case'),'warn')}
   };
@@ -137,6 +137,46 @@
     b.setAttribute('data-case-title-key', key);
     return b;
   }
+  function firstIndicator(txt) {
+    var s = String(txt || '');
+    var m = s.match(/\b\d{1,3}(?:\.\d{1,3}){3}\b/) || s.match(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b/i);
+    return m ? m[0] : (s.split('\n').filter(function (l) { return l.trim(); })[0] || '').trim().slice(0, 200);
+  }
+  function switchTo(id) {
+    try { if (typeof window.odSwitchTab === 'function') window.odSwitchTab(id); } catch (e) {}
+  }
+  function fill(id, value) {
+    var el = document.getElementById(id);
+    if (!el) return false;
+    el.value = value;
+    try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+    return true;
+  }
+  function sendToGeo(txt) {
+    var v = firstIndicator(txt);
+    if (!v) { toast(t('case-nothing', 'Nothing to send'), 'warn'); return false; }
+    fill('gt-input', v);
+    switchTo('geo-tab');
+    toast(t('case-geo-sent', 'Sent to Geo') + ': ' + v, 'success');
+    return true;
+  }
+  function sendToDork(txt) {
+    var v = String(txt || '').split('\n').filter(function (l) { return l.trim(); }).slice(0, 8).join('\n').slice(0, 500);
+    if (!v) { toast(t('case-nothing', 'Nothing to send'), 'warn'); return false; }
+    fill('dork-quick', v);
+    switchTo('generator-tab');
+    toast(t('case-dork-sent', 'Sent to Dork Generator'), 'success');
+    return true;
+  }
+  window.odSendTo = function (target, value) {
+    switch (String(target || '')) {
+      case 'geo': return sendToGeo(value);
+      case 'dork': return sendToDork(value);
+      case 'case': return window.huginSendToCase(value) || true;
+      case 'graph': return window.huginSendToGraph(value) || true;
+      default: return false;
+    }
+  };
   function slug(v) { return String(v || 'output').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'output'; }
   function download(name, content, mime) {
     try {
@@ -181,6 +221,14 @@
         if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Nothing to send'), 'warn'); return; }
         if (window.odCaseCrossCheck) window.odCaseCrossCheck(txt.slice(0, 4000));
       });
+      var geoBtn = mkBtn('od-case-geo-btn', 'case-geo', 'To Geo');
+      geoBtn.removeAttribute('data-case-title-key');
+      geoBtn.title = 'Send the first indicator to the Geo tab';
+      geoBtn.addEventListener('click', function () { sendToGeo(pre.textContent || ''); });
+      var dorkBtn = mkBtn('od-case-dork-btn', 'case-dork', 'To Dork');
+      dorkBtn.removeAttribute('data-case-title-key');
+      dorkBtn.title = 'Send the output to the Dork Generator';
+      dorkBtn.addEventListener('click', function () { sendToDork(pre.textContent || ''); });
       send.addEventListener('click', function () {
         var txt = String(pre.textContent || '').trim();
         if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
@@ -216,7 +264,7 @@
         var name = 'hugin-' + slug(toolName(pre)) + '-' + new Date().toISOString().slice(0, 10) + '.json';
         if (download(name, JSON.stringify(data, null, 2), 'application/json')) { if (window.odToast) odToast(t('exportDone', 'Eksporteret') + ': ' + name, 'success'); }
       });
-      row.appendChild(send); row.appendChild(graph); row.appendChild(copy); row.appendChild(csvBtn); row.appendChild(jsonBtn); row.appendChild(crossBtn);
+      row.appendChild(send); row.appendChild(graph); row.appendChild(geoBtn); row.appendChild(dorkBtn); row.appendChild(copy); row.appendChild(csvBtn); row.appendChild(jsonBtn); row.appendChild(crossBtn);
       pre.parentNode.insertBefore(row, pre);
     });
   }
