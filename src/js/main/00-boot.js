@@ -162,7 +162,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
                     if (dv) { dv = String(dv).replace(/^/, '').trim(); if (v === dv) return true; }
                 }
             } catch (e) { }
-            return v === 'Min fane' || v === 'My Pins';
+            return v === 'My Tab' || v === 'My Pins';
         }
         function odUserEmpty() {
             var list = document.getElementById('od-user-list');

@@ -23,7 +23,7 @@
             document.querySelectorAll('.main-tabs li').forEach(function (li) {
                 var lb = (li.innerText || '').replace(/\s+/g, ' ').trim();
                 if (!lb || !/[a-zA-Z0-9\u00e6\u00f8\u00e5\u00c6\u00d8\u00c5\u4e00-\u9fff\u0400-\u04FF]/.test(lb)) lb = odCaseI18N('tab-user', lb || '');
-                push(lb, 'Fane', li);
+                push(lb, 'Tab', li);
             });
             document.querySelectorAll('[onclick], button[type=submit], #od-user-clear, #od-user-preset-save, #od-user-preset-del, details > summary, .card > h3').forEach(function (el) {
                 if (el.closest('#od-palette') || el.closest('#od-triage') || el.closest('.main-tabs') || el.disabled) return;

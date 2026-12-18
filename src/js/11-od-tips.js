@@ -107,7 +107,7 @@
       tips: ['site:.gov', 'site:.mil', 'inurl:leaks', 'filetype:pdf', 'intitle:"confidential"'] },
     { keys: ['leak', 'whistleblow'],
       tips: ['site:wikileaks.org', 'inurl:leaks', 'filetype:pdf'] },
-    { keys: ['password', 'passwd', 'adgangskode'],
+    { keys: ['password', 'passwd'],
       tips: ['inurl:passwd', 'filetype:txt', 'intitle:"index of" password'] },
     { keys: ['apikey', 'api key', 'token', 'secret', 'credential', 'credentials'],
       tips: ['inurl:apikey', 'filetype:env', 'intext:"api_key"'] },

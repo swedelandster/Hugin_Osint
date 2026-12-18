@@ -664,7 +664,7 @@
                 case 'plate-format': setPresetField('dork-keywords','site:europlates.eu OR site:worldlicenseplates.com OR site:globallicenseplates.com'); setPresetField('dork-intext','license plate format'); break;
                 case 'plate-codes': setPresetField('dork-keywords','"international registration letter" OR "vehicle registration code"'); break;
                 case 'plate-bellingcat': setPresetField('dork-keywords','site:bellingcat.com "license plate" OR site:bellingcat.gitbook.io "license plate"'); break;
-                /* v9.333: Underkategori "Landeopslag" – officielle køretøjsdata, ikke ejeropslag */
+                /* v9.333: Underkategori "Landeopslag" – official vehicle data, not owner lookups */
                 case 'plate-dk': setPresetField('dork-keywords','"nummerplade opslag" OR "Motorregistret" "synshistorik"'); break;
                 case 'plate-uk': setPresetField('dork-keywords','site:vehicleenquiry.service.gov.uk OR site:gov.uk "get vehicle information from DVLA"'); setPresetField('dork-intext','registration number'); break;
                 case 'plate-us': setPresetField('dork-keywords','site:dmv.gov "vehicle information" OR site:dmv.ny.gov/records/drivers-privacy-protection-act-dppa'); setPresetField('dork-intext','DPPA'); break;

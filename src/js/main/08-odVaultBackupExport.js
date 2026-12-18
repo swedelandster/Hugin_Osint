@@ -36,7 +36,7 @@
                 if (typeof odCustomApiRestore === 'function') odCustomApiRestore(data.egneApi || []);
                 odVaultTouch(); odVaultSync(); odKeysDirtySet(false); if(typeof odKeysPersistSync==='function')odKeysPersistSync();
                 notifyVault(dict['vault-backup-restored'] || 'Backup restored – the vault is open');
-            } catch (e) { notifyVault(e && e.message === 'format' ? (dict['vault-backup-badfile'] || 'The file is not a Hugin vault backup') : (dict['vault-wrong'] || 'Forkert adgangskode')); }
+            } catch (e) { notifyVault(e && e.message === 'format' ? (dict['vault-backup-badfile'] || 'The file is not a Hugin vault backup') : (dict['vault-wrong'] || 'Wrong password')); }
         }
         async function odVaultUnlock() {
             var dict = odSessDict();
@@ -56,7 +56,7 @@
                 if (typeof odCustomApiRestore === 'function') odCustomApiRestore(data.egneApi || []);
                 odVaultTouch(); odVaultSync(); odKeysDirtySet(false); if(typeof odKeysPersistSync==='function')odKeysPersistSync();
                 notifyVault(dict['vault-unlocked'] || 'Vault opened');
-            } catch (e) { notifyVault(dict['vault-wrong'] || 'Forkert adgangskode'); }
+            } catch (e) { notifyVault(dict['vault-wrong'] || 'Wrong password'); }
         }
         function odVaultLock(reason) {
             if (!odVaultEnabled()) return;

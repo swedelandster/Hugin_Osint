@@ -124,7 +124,7 @@
             var q = (qEl && qEl.value || '').trim();
             if (!q) { odToast(socT('need-q'), 'warn'); return; }
             var out = document.getElementById('od-soc-out');
-            /* v9.628: live statuslinje - viser hvilken rute der prøves og forloebne sekunder, saa en frossen soegning kan skelnes fra en travl */
+            /* v9.628: live status line - shows which route is being tried and the elapsed seconds, so a frozen search can be told apart from a busy one */
             var socStepTxt = socT('searching');
             var socStart = Date.now();
             var socStat = function(){ out.innerHTML = '<p> ' + esc(socStepTxt) + ' · ' + Math.floor((Date.now() - socStart) / 1000) + ' s</p>'; };

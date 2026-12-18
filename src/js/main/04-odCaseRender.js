@@ -25,11 +25,11 @@
                     + ' <span style="font-size:12px;color:var(--text-muted);">' + c.log.length + '</span>'
                     + '<span style="flex:1;"></span>'
                     + (erAktiv ? '' : '<button type="button" class="dash-btn" style="font-size:11px;" data-odc-akt="' + c.id + '">' + esc(odCaseI18N('case-activate', 'Make active')) + '</button>')
-                    + '<button type="button" class="dash-btn" style="font-size:11px;" data-odc-slet="' + c.id + '">' + esc(odCaseI18N('case-del-btn', ' Delete setup')) + '</button>'
+                    + '<button type="button" class="dash-btn" style="font-size:11px;" data-odc-delete="' + c.id + '">' + esc(odCaseI18N('case-del-btn', ' Delete setup')) + '</button>'
                     + '</div>';
             }).join('');
             Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-akt]'), function (b) { b.onclick = function () { odCaseAktiver(b.getAttribute('data-odc-akt')); }; });
-            Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-slet]'), function (b) { b.onclick = function () { odCaseDeleteArm(b.getAttribute('data-odc-slet'), b); }; });
+            Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-delete]'), function (b) { b.onclick = function () { odCaseDeleteArm(b.getAttribute('data-odc-delete'), b); }; });
             var c = odCaseFind(akt);
             if (!c) { detEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">' + esc(odCaseI18N('case-none', 'No case selected.')) + '</p>'; return; }
             var logShow = odCaseLogFilter ? c.log.filter(function (e) { return e.source === odCaseLogFilter; }) : c.log;
@@ -156,8 +156,8 @@
             }
             try {
                 var sager = odCases();
-                lin.push(T('case-st-cases', 'Gemte sager: {r}', String(sager.length) + (sager.length ? ' (' + sager.map(function (c) { return c.name; }).join(', ') + ')' : odCaseI18N('case-st-none', ' - none yet'))));
-            } catch (e) { lin.push(T('case-st-cases', 'Gemte sager: {r}', T('case-st-err', 'error: {r}', e.message))); }
+                lin.push(T('case-st-cases', 'Saved setups: {r}', String(sager.length) + (sager.length ? ' (' + sager.map(function (c) { return c.name; }).join(', ') + ')' : odCaseI18N('case-st-none', ' - none yet'))));
+            } catch (e) { lin.push(T('case-st-cases', 'Saved setups: {r}', T('case-st-err', 'error: {r}', e.message))); }
             ud.innerHTML = '<div style="border:1px solid var(--border,#334155);border-radius:8px;padding:10px;margin-top:10px;font-size:12px;line-height:1.8;white-space:pre-wrap;background:var(--bg,#0f1115);">' + lin.map(function (l) { return '\u2022 ' + l; }).join('\n') + '</div>';
             if (typeof odToast === 'function') odToast(odCaseI18N('case-selftest-done', 'Selvtest faerdig - resultatet staaer nu fast i Sag-kortet'), 'ok');
         }

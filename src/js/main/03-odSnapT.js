@@ -377,7 +377,7 @@
             var cDelete = odCaseFind(id);
             btn.setAttribute('data-arm', '1');
             btn.setAttribute('data-gammel', btn.innerHTML);
-            btn.innerHTML = odCaseI18N('case-del-again', ' Klik igen') + ' ' + esc((cDelete && cDelete.name) || id);
+            btn.innerHTML = odCaseI18N('case-del-again', ' Click again') + ' ' + esc((cDelete && cDelete.name) || id);
             setTimeout(function () { try { btn.removeAttribute('data-arm'); var g2 = btn.getAttribute('data-gammel'); if (g2) btn.innerHTML = g2; } catch (e) {} }, 4000);
         }
         window.odCaseDeleteArm = odCaseDeleteArm;

@@ -68,7 +68,7 @@
             var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
             var a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'hugin-fane-profil.json';
+            a.download = 'hugin-tab-profile.json';
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
             if (typeof odToast === 'function') odToast(odUserDict('user-profile-exp-ok') || ' Profil eksporteret', 'ok');
@@ -163,7 +163,7 @@
             if (!sel || !sel.value) { if (typeof odToast === 'function') odToast(odUserDict('user-preset-need-name') || ' Choose a saved set first', 'err'); return; }
             if (!btn.classList.contains('armed')) {
                 btn.classList.add('armed');
-                btn.textContent = odUserDict('user-preset-del-confirm') || 'Klik igen for at slette';
+                btn.textContent = odUserDict('user-preset-del-confirm') || 'Click again to delete';
                 clearTimeout(odUserPresetDelTmr);
                 odUserPresetDelTmr = setTimeout(function () {
                     btn.classList.remove('armed');
