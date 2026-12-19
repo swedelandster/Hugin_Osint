@@ -157,7 +157,7 @@
         /* v9.371: the button asked "is anything closed?" – Geo's Radius/Route guard always keeps one card closed,
            so it could never close. Now: if anything is OPEN, close all – otherwise open all. */
         function odFoldAllToggle() {
-            var dets = document.querySelectorAll('main.workspace details.card, details.om-subsection');
+            var dets = Array.prototype.slice.call(document.querySelectorAll('main.workspace details.card, details.om-subsection')).filter(function (d) { return !d.hasAttribute('data-od-hub-member'); });
             var anyOpen = false;
             dets.forEach(function (d) { if (d.open) anyOpen = true; });
             dets.forEach(function (d) {
@@ -170,7 +170,7 @@
             var btn = document.getElementById('od-foldall-btn');
             if (!btn) return;
             var anyOpen = false;
-            document.querySelectorAll('main.workspace details.card, details.om-subsection').forEach(function (d) { if (d.open) anyOpen = true; });
+            document.querySelectorAll('main.workspace details.card:not([data-od-hub-member]), details.om-subsection').forEach(function (d) { if (d.open) anyOpen = true; });
             btn.classList.toggle('od-foldall-open', anyOpen);
             btn.classList.toggle('od-foldall-closed', !anyOpen);
             btn.setAttribute('aria-pressed', String(anyOpen));

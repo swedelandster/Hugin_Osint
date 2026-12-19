@@ -273,14 +273,16 @@
       var b = e.target.closest('[data-er-act]');
       if (!b) return;
       if (b.getAttribute('data-er-act') === 'add') {
+        try { if (window.odHubShowCard) window.odHubShowCard('er-add-card'); } catch (err) { }
         var inp = $('#er-node-name');
         if (inp) { inp.focus(); inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       } else {
         var card = $('#od-graph-extract-card');
         if (card) {
+          try { if (window.odHubShowCard) window.odHubShowCard('od-graph-extract-card'); } catch (err2) { }
           card.open = true;
           card.scrollIntoView({ block: 'center', behavior: 'smooth' });
-          var scan = card.querySelector('button');
+          var scan = card.querySelector('#od-ge-scan') || card.querySelector('.od-hub-slot button:not(.od-pin-btn)');
           if (scan) { try { scan.click(); } catch (err) {} }
         }
       }
@@ -310,6 +312,7 @@
     var applock = sec.querySelector('#od-applock-cfg'), backup = sec.querySelector('#od-backup-ui');
     var liveSel = sec.querySelector('#api-provider-select'); var liveGrid = liveSel && liveSel.closest('.grid-2');
     var pivot = sec.querySelector('#od-ip-pivot-card'), results = sec.querySelector('#api-results-container');
+    var bridgeCard = sec.querySelector('#od-bridge-card');
     keyGrid.classList.add('od-api-keys-grid');
 
     var keyFields = [];
@@ -378,6 +381,7 @@
     addTab('proxy', 'Proxy & live', [proxy, liveGrid, pivot, results]);
     addTab('custom', 'Custom APIs', [custom]);
     addTab('keys', 'API keys', [filterBar, keyGrid, keysTools], function () { syncAll(); });
+    if (bridgeCard) { bridgeCard.classList.remove('card'); addTab('bridge', 'Desktop bridge', [bridgeCard]); }
     addTab('backup', 'Backup & lock', [applock, backup]);
     nav.addEventListener('click', function (e) {
       var b = e.target.closest('[data-od-api-tab]'); if (b) select(b.getAttribute('data-od-api-tab'));

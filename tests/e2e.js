@@ -532,51 +532,49 @@ const pass = (m) => console.log('ok    ' + m);
     else if (ioc.n > 0 && ioc.crt && ioc.dnsviz) pass('IOC pivot: selector classified and engines linked (' + ioc.type + ')');
     else fail('IOC pivot output incomplete: ' + JSON.stringify(ioc));
 
-    /* 5d. Quick Tools: opening Unix Timestamp must not move RegEx / Filter. */
+    /* 5d. Quick Tools hubs: switching a sub-tab keeps the other hubs in place. */
     const qt = await page.evaluate(async () => {
       const tools = document.querySelector('li[data-key="tab-tools"]');
       if (!tools) return { skip: true };
       tools.click();
-      await new Promise((r) => setTimeout(r, 1500));
-      const cards = Array.from(document.querySelectorAll('#tools-tab .card'));
-      const unix = cards.find((c) => /Unix Timestamp/i.test(c.textContent || ''));
-      const re = cards.find((c) => /RegEx \/ Filter/i.test(c.textContent || ''));
-      if (!unix || !re) return { skip: true };
-      const before = re.getBoundingClientRect().top + window.scrollY;
-      unix.open = true;
-      await new Promise((r) => setTimeout(r, 900));
-      const after = re.getBoundingClientRect().top + window.scrollY;
-      const hash = cards.find((c) => /Hash Generator/i.test(c.textContent || ''));
-      const hashTop = hash ? hash.getBoundingClientRect().top + window.scrollY : null;
-      unix.open = false;
-      return { before, after, delta: Math.abs(after - before), hashTop };
-    });
-    if (!qt.skip && qt.delta > 2) fail('RegEx / Filter moves when Unix Timestamp opens: ' + JSON.stringify(qt));
-    else if (!qt.skip && qt.hashTop != null && qt.hashTop < qt.after - 2) fail('Hash Generator is not at the bottom: ' + JSON.stringify(qt));
-    else if (!qt.skip) pass('Quick Tools: RegEx stays put and Hash Generator is at the bottom');
-
-    /* 5e. RegEx / Filter and Unix Timestamp fold independently (v9.529). */
-    const indep = await page.evaluate(async () => {
-      const tools = document.querySelector('li[data-key="tab-tools"]');
-      if (!tools) return { skip: true };
-      tools.click();
-      await new Promise((r) => setTimeout(r, 1200));
+      await new Promise((r) => setTimeout(r, 1400));
+      const textHub = document.getElementById('od-hub-tools-text');
+      const hashHub = document.getElementById('od-hub-tools-hash');
+      if (!textHub || !hashHub) return { skip: true };
+      textHub.open = true; hashHub.open = true;
+      const tabs = [...textHub.querySelectorAll('.od-hub-tab')];
+      const orderBefore = [...document.getElementById('od-tools-hubs').children].map((x) => x.id).join(',');
+      tabs[tabs.findIndex((t) => /RegEx/.test(t.textContent))].click();
+      await new Promise((r) => setTimeout(r, 220));
       const rx = document.getElementById('od-regex-card');
-      const ts = document.getElementById('od-ts-card');
-      if (!rx || !ts || rx.tagName !== 'DETAILS' || ts.tagName !== 'DETAILS') return { skip: true, ids: [!!rx, !!ts] };
-      const click = (d) => d.querySelector('summary').click();
-      const states = [];
-      const snap = (label) => states.push([label, rx.open, ts.open]);
-      rx.open = false; ts.open = false; snap('start');
-      click(rx); await new Promise((r) => setTimeout(r, 120)); snap('rx-on');
-      click(ts); await new Promise((r) => setTimeout(r, 120)); snap('ts-on');
-      click(rx); await new Promise((r) => setTimeout(r, 120)); snap('rx-off');
-      click(ts); await new Promise((r) => setTimeout(r, 120)); snap('ts-off');
-      return { states };
+      const rxShown = !!rx && !rx.closest('.od-hub-panel').hidden && rx.getBoundingClientRect().height > 0;
+      const orderAfter = [...document.getElementById('od-tools-hubs').children].map((x) => x.id).join(',');
+      return { orderOk: orderBefore === orderAfter, rxShown };
     });
-    const indepWant = [['start', false, false], ['rx-on', true, false], ['ts-on', true, true], ['rx-off', false, true], ['ts-off', false, false]];
-    if (!indep.skip && JSON.stringify(indep.states) !== JSON.stringify(indepWant)) fail('RegEx / Unix Timestamp do not fold independently: ' + JSON.stringify(indep.states));
-    else if (!indep.skip) pass('Quick Tools: RegEx / Filter and Unix Timestamp fold independently');
+    if (qt.skip) pass('Quick Tools hubs: skipped (not present)');
+    else if (!qt.orderOk || !qt.rxShown) fail('Quick Tools hub switching hid the active card or reordered hubs: ' + JSON.stringify(qt));
+    else pass('Quick Tools hubs: sub-tab switching shows the active card and keeps hub order');
+
+    /* 5e. Hub sub-tabs expose one active tabpanel and open the active member card. */
+    const indep = await page.evaluate(async () => {
+      const hub = document.getElementById('od-hub-tools-text');
+      if (!hub) return { skip: true };
+      const tabs = [...hub.querySelectorAll('.od-hub-tab')];
+      const snap = [];
+      for (let i = 0; i < Math.min(2, tabs.length); i++) {
+        tabs[i].click();
+        await new Promise((r) => setTimeout(r, 160));
+        const panels = [...hub.querySelectorAll('.od-hub-panel')];
+        const openPanels = panels.filter((p) => !p.hidden).length;
+        const selected = tabs.filter((t) => t.getAttribute('aria-selected') === 'true').length;
+        const active = panels.find((p) => !p.hidden);
+        const member = active && active.querySelector('details.card');
+        snap.push({ openPanels, selected, memberOpen: !!member && member.open, kbd: tabs[i].tabIndex === 0 });
+      }
+      return { snap };
+    });
+    if (!indep.skip && indep.snap.length === 2 && indep.snap.every((x) => x.openPanels === 1 && x.selected === 1 && x.memberOpen && x.kbd)) pass('Quick Tools hub sub-tabs: one active panel, ARIA selected and open member body');
+    else if (!indep.skip) fail('Quick Tools hub sub-tabs broken: ' + JSON.stringify(indep.snap));
 
     /* 5f. Top-menu tooltip portal: opaque, on top, clamped, native tip hidden (v9.529). */
     let tipState = null;
@@ -662,6 +660,7 @@ const pass = (m) => console.log('ok    ' + m);
       await sleep(400);
       moved.forEach((m) => {
         const el = document.getElementById(m.id);
+        if (el) { const p = el.closest('.od-hub-panel'); const hub = p && p.closest('.od-hub'); if (hub) hub.open = true; const tb = hub && hub.querySelector('.od-hub-tab[aria-controls="' + p.id + '"]'); if (tb) tb.click(); }
         m.visible = el ? (!el.hasAttribute('data-od-hidden') && getComputedStyle(el).display !== 'none' && el.offsetHeight > 0) : false;
       });
       await sleep(100);

@@ -80,8 +80,10 @@
   };
   window.odNetRDAP = function(){
     const v = netVal(); if (!v) return; histAdd(v);
-    const di = document.getElementById('dns-input'); if (di) di.value = v;
-    if (typeof lookupRDAP === 'function') lookupRDAP();
+    const ri = document.getElementById('od-rdap-input'); if (ri) ri.value = v;
+    try { if (window.odHubShowCard) window.odHubShowCard('od-rdap-card'); } catch (e) {}
+    if (typeof odRdapLookup === 'function') odRdapLookup();
+    else if (typeof lookupRDAP === 'function') { const di = document.getElementById('dns-input'); if (di) di.value = v; lookupRDAP(); }
   };
   window.odNetCIDR = function(){
     const raw = (document.getElementById('od-net-input').value || '').trim();

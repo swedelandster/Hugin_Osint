@@ -54,7 +54,7 @@ const VIEWS = [
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('file://' + FILE);
   await page.waitForTimeout(2800);
-  await page.addStyleTag({ content: '#od-bootscreen{display:none!important} *{animation:none!important;transition:none!important;caret-color:transparent!important} .cy-clock{visibility:hidden!important}' });
+  await page.addStyleTag({ content: '#od-bootscreen{display:none!important} *{animation:none!important;transition:none!important;caret-color:transparent!important} .cy-clock{visibility:hidden!important} .leaflet-tile-pane{visibility:hidden!important}' });
   await page.evaluate(() => {
     var boot = document.getElementById('od-bootscreen'); if (boot) boot.remove();
     try { var ls = document.getElementById('languageSelect'); ls.value = 'en'; switchLanguage('en', true); } catch (e) { }
@@ -67,7 +67,7 @@ const VIEWS = [
   page.on('pageerror', (e) => errors.push(e.message));
   await mobilePage.goto('file://' + FILE);
   await mobilePage.waitForTimeout(2800);
-  await mobilePage.addStyleTag({ content: '#od-bootscreen{display:none!important} *{animation:none!important;transition:none!important;caret-color:transparent!important} .cy-clock{visibility:hidden!important}' });
+  await mobilePage.addStyleTag({ content: '#od-bootscreen{display:none!important} *{animation:none!important;transition:none!important;caret-color:transparent!important} .cy-clock{visibility:hidden!important} .leaflet-tile-pane{visibility:hidden!important}' });
   await mobilePage.evaluate(() => {
     var boot = document.getElementById('od-bootscreen'); if (boot) boot.remove();
     try { var ls = document.getElementById('languageSelect'); ls.value = 'en'; switchLanguage('en', true); } catch (e) { }

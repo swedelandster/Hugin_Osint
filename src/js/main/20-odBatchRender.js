@@ -40,7 +40,10 @@
         /* v9.628: split the Quick Tools cards into two independent columns,
            so opening one card only moves the cards below it in the same column */
         var OD_TOOLS_CARDS = null;
+        window.odToolsRefreshGroup = function(){ try { odToolsSetGroup(OD_TOOL_GROUP); } catch (e) {} };
         function odToolsMasonry(){
+            /* v9.707: Quick Tools cards live in hub cards (#od-tools-hubs); the old masonry columns are retired */
+            if (document.getElementById('od-tools-hubs')) return;
             var grid = document.getElementById('od-tools-grid');
             if (!grid || grid.getAttribute('data-od-masonry') === '1') return;
             var cards = Array.prototype.slice.call(grid.children).filter(function(c){ return c.classList && c.classList.contains('card'); });
@@ -55,6 +58,7 @@
             odToolsReflow();
         }
         function odToolsReflow(){
+            if (document.getElementById('od-tools-hubs')) return;
             var grid = document.getElementById('od-tools-grid');
             if (!grid || !OD_TOOLS_CARDS) return;
             var cols = grid.querySelectorAll(':scope > .od-tools-col');
@@ -345,7 +349,7 @@
         })();
 
         /* ===== OPDATERINGS- & SUNDHEDSTJEK (Update-tab) ===== */
-        const HUGIN_VERSION = '9.706';
+        const HUGIN_VERSION = '9.707';
         const HUGIN_OS_VERSION = '0.16';
         var odBootOverlayOn = window.odBootOverlayOn || false, odBootShownAt = window.odBootShownAt || 0, odBootClosePending = window.odBootClosePending || false;
         window.odBootOverlayOn = odBootOverlayOn; window.odBootShownAt = odBootShownAt; window.odBootClosePending = odBootClosePending;

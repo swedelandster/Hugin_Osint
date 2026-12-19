@@ -267,7 +267,7 @@
   function ensurePivotCard(){
     var col=document.querySelector('#er-map-tab .er-side-col');if(!col)return null;
     var card=$('er-pivot-card');
-    if(!card){card=document.createElement('div');card.id='er-pivot-card';card.className='card er-pivot-card';card.hidden=true;var detail=col.querySelector('.er-detail-card');if(detail&&detail.parentNode===col)detail.insertAdjacentElement('afterend',card);else col.appendChild(card);
+    if(!card){card=document.createElement('div');card.id='er-pivot-card';card.className='card er-pivot-card';card.hidden=true;var pslot=document.querySelector('[data-od-hub-slot="er-pivot-card"]');if(pslot)pslot.appendChild(card);else{var detail=col.querySelector('.er-detail-card');if(detail&&detail.parentNode===col)detail.insertAdjacentElement('afterend',card);else col.appendChild(card);}
       card.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('button'):null;if(!b)return;var act=b.getAttribute('data-pivot-act'),nid=b.getAttribute('data-node-id')||'';if(act==='lookup')window.huginGraphPivotLookup(nid,b.getAttribute('data-pivot-val'));else if(act==='expand')window.huginGraphPivotExpand(nid);else if(act==='dork-use')window.huginGraphPivotDork(nid,Number(b.getAttribute('data-dork-i')||0),'use');else if(act==='dork-copy')window.huginGraphPivotDork(nid,Number(b.getAttribute('data-dork-i')||0),'copy');});
     }
     return card;
@@ -284,6 +284,7 @@
     if(cands.length)h+='<div class="er-pivot-cands">'+cands.slice(0,6).map(function(c){return '<span>'+esc(c.type)+': '+esc(c.value)+'</span>';}).join('')+(cands.length>6?'<span>+'+(cands.length-6)+' more</span>':'')+'</div>';
     else h+='<small class="er-pivot-hint">No unlinked entities found in the selected node notes or related case findings.</small>';
     h+='</div>';card.innerHTML=h;card.hidden=false;
+    try{if(window.odHubShowCard&&card.closest&&card.closest('.od-hub-panel'))window.odHubShowCard('er-pivot-card');}catch(e){}
   };
   window.huginGraphPivotLookup=function(nodeId,engine){
     var node=window.huginERNode?window.huginERNode(nodeId):null;if(!node)return '';

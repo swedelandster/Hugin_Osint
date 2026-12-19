@@ -47,6 +47,8 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     localStorage.setItem('od-case-active', 'c1');
     if (window.huginCaseReload) window.huginCaseReload();
     document.querySelector('li[data-case-tab]').click(); await wait(700);
+    var extraHub = document.getElementById('od-hub-case-handover'); if (extraHub) extraHub.open = true;
+    var extraTab = document.querySelector('#od-hub-case-handover .od-hub-tab[aria-controls="od-hub-case-handover-panel-0"]'); if (extraTab) extraTab.click();
     document.getElementById('od-case-extra-card').open = true; await wait(200);
     document.getElementById('od-task-title').value = 'Task A';
     document.getElementById('od-task-assignee').value = 'Bob';

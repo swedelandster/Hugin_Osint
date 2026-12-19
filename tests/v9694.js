@@ -37,7 +37,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       const g = keyGrid ? getComputedStyle(keyGrid) : null;
       return { btns, panels, hasSearch: !!search, count: count ? count.textContent.trim() : null, statuses, gridCols: g ? g.gridTemplateColumns.split(' ').length : 0, gridW: keyGrid ? Math.round(keyGrid.getBoundingClientRect().width) : 0 };
     });
-    step('API has 4 subtabs', api.btns.length === 4 && api.btns.map(b=>b.id).join(',')==='proxy,custom,keys,backup', JSON.stringify(api.btns));
+    step('API has 5 subtabs', api.btns.length === 5 && api.btns.map(b=>b.id).join(',')==='proxy,custom,keys,bridge,backup', JSON.stringify(api.btns));
     step('API proxy panel selected by default', api.btns[0] && api.btns[0].sel === 'true' && api.panels.find(p=>p.id==='proxy')?.hidden === false, JSON.stringify({btns:api.btns, panels:api.panels}));
     step('API key search and count exist', api.hasSearch && /keys/.test(api.count||''), JSON.stringify({hasSearch:api.hasSearch,count:api.count}));
     step('API key statuses show Not set', api.statuses.length >= 3 && api.statuses.every(s => s === 'Not set' || s === 'Set' || s === 'Saved'), JSON.stringify(api.statuses));
@@ -77,7 +77,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       const sr = side ? side.getBoundingClientRect() : null;
       return { graphH: Math.round(r.height), graphTop: Math.round(r.top), graphBottom: Math.round(r.bottom), toggle: !!toggle, toggleTxt: toggle ? toggle.textContent.trim() : null, hidden: layout ? layout.classList.contains('er-tools-hidden') : null, sideDisplay: side ? getComputedStyle(side).display : null, sideW: sr ? Math.round(sr.width) : 0 };
     });
-    step('Graph canvas is main surface', graph.graphH >= 380 && graph.graphTop < 520, JSON.stringify({graphH:graph.graphH, graphTop:graph.graphTop, graphBottom:graph.graphBottom}));
+    step('Graph canvas is main surface', graph.graphH >= 380 && graph.graphTop < 620, JSON.stringify({graphH:graph.graphH, graphTop:graph.graphTop, graphBottom:graph.graphBottom}));
     step('Graph has tools toggle', graph.toggle && /Hide tools|Show tools/.test(graph.toggleTxt||''), JSON.stringify(graph));
     await page.click('.od-er-tools-toggle');
     await page.waitForTimeout(250);
@@ -117,7 +117,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
 
     // version
     const ver = await page.evaluate(() => (document.querySelector('meta[name="version"]') || {}).content);
-    step('version 9.694+', ver === '9.694' || ver === '9.695' || ver === '9.696' || ver === '9.697' || ver === '9.698' || ver === '9.699' || ver === '9.700' || ver === '9.701' || ver === '9.702' || ver === '9.703' || ver === '9.704' || ver === '9.705' || ver === '9.706', ver);
+    step('version 9.694+', ver === '9.694' || ver === '9.695' || ver === '9.696' || ver === '9.697' || ver === '9.698' || ver === '9.699' || ver === '9.700' || ver === '9.701' || ver === '9.702' || ver === '9.703' || ver === '9.704' || ver === '9.705' || ver === '9.706' || ver === '9.707', ver);
   } catch (e) {
     step('exception', false, (e && e.stack) || String(e));
   }

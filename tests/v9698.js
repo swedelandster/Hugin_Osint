@@ -416,8 +416,8 @@ const EXPECTED = 14;
     const srcShell = fs.readFileSync(path.join(__dirname, '..', 'src', 'shell.html'), 'utf8');
     const txt = fs.readFileSync(path.join(__dirname, '..', 'Hugin_features_EN.txt'), 'utf8');
     const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-    const verOk = /<meta name="version" content="9\.706">/.test(html) && /const HUGIN_VERSION = '9\.706'/.test(html) && /"v":"9\.706"/.test(html) && /content="9\.706"/.test(srcShell) && pkg.version === '9.706.0';
-    const txtOk = /Complete feature list \(v9\.706\)/.test(txt) && /33\. Paste & Triage and Demo Case \(v9\.698\)/.test(txt) && fs.existsSync(path.join(__dirname, '..', 'Hugin_features_EN.pdf'));
+    const verOk = /<meta name="version" content="9\.707">/.test(html) && /const HUGIN_VERSION = '9\.707'/.test(html) && /"v":"9\.707"/.test(html) && /content="9\.707"/.test(srcShell) && pkg.version === '9.707.0';
+    const txtOk = /Complete feature list \(v9\.707\)/.test(txt) && /33\. Paste & Triage and Demo Case \(v9\.698\)/.test(txt) && fs.existsSync(path.join(__dirname, '..', 'Hugin_features_EN.pdf'));
     step('version 9.699 and docs updated', verOk && txtOk, JSON.stringify({ verOk, txtOk, pkg: pkg.version }));
   } catch (e) {
     step('version/docs check', false, String(e));

@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.706)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.707)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -423,3 +423,16 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.706)
 - AI agent case tools (v9.703): query_cases searches local cases and returns matching cases with finding/note/link references; add_case_tag tags the active case
 - Graph highlight and export (v9.703): shortest path and cluster selection highlight nodes and edges in SVG and Cytoscape, clusters are clickable, and the graph exports as PNG or SVG
 - Uniform green action buttons (v9.702): every confirmation and input-action button - primary, success, search CTA, encryption dialog confirm, desktop dialog OK and the task/report/import buttons - shares the same green style in light and dark theme
+
+37. Hub Cards and Duplicate Cleanup (v9.707)
+- Hub cards: related cards share one hub card with a tablist of sub-tabs (role=tablist/tab/tabpanel, ArrowLeft/ArrowRight, Home and End, aria-selected, roving tabindex); the first sub-tab is visible by default and the last chosen sub-tab is remembered per hub in localStorage
+- Hub membership: Network 22 cards -> 6 hubs (Domains & DNS, IP ASN & routing, Email & web posture, Threat & monitoring, Vulnerabilities & packages, Analysis & active tools); Images 16 -> 4 (Verify image, Documents & media, Process & extract, Screenshots & batch); Geo 14 -> 3 hubs plus the always-visible Shared Map (Lookup & network, Coordinates & routes, Chronolocation & live layers); Tools 10 -> 4 (Text & encoding, Hashes & JSON, OSINT lookups & helper, Plugins & custom data); Identity 8 -> 2 (People email & social, Companies sanctions & crypto); Cases 6 auxiliary -> 3 (Playbooks & evidence, Timeline & merge, Tasks report & handover); Graph 7 -> 3 (Graph & extraction, Tools & pivot, Build graph); Dashboard 9 -> 3 (Statistics & top searches, History & comparison, Saved searches & personal setup); Generator 5 side cards -> 2 hubs beside the main dork field (Presets & target, Operators history & anonymity); API & Proxy 2 -> 1 card with the Desktop bridge as a fifth sub-tab
+- Tools group filter: Text & encoding, OSINT lookups and Plugins still filter the Tools hubs by data-od-tool-group; the old Quick Tools masonry columns are replaced by hub cards
+- Graph canvas default: Relationship graph is the first visible panel of the Graph & extraction hub, auto-extract entities is the second; selecting a node opens the Tools & pivot hub on the Graph pivot panel; the empty-state Add entity / Open auto-extract buttons reveal the matching hub panel
+- Collapse-all and Basic mode skip hub member cards so member bodies stay visible inside their tabs; odHubShowCard(cardId) opens the right hub and sub-tab
+- RDAP dedup: only the dedicated RDAP / WHOIS card performs WHOIS/RDAP; the DNS card is now DNS records lookup, the dashboard Network RDAP/WHOIS button fills the RDAP card and selects its tab, and the external Domain check list drops ICANN WHOIS (IDN Checker and WhatCMS remain)
+- Timestamp dedup: the separate Unix Timestamp card is removed from Tools; the OSINT Timestamp Decoder now shows a Unix (s) column for every decoded date, covering both Unix -> date and date -> Unix plus Now
+- Monitoring dedup: Visualping website-change monitors and the page/dork Watchlist share one "Website & dork monitoring" sub-tab in the Threat & monitoring hub
+- GLEIF dedup: the Ownership chain is an integrated subsection inside LEI / company lookup; typing a company name in the LEI field mirrors into the ownership input, and the ownership-to-graph button still works
+- Screenshot/OCR dedup: OCR and metadata search across the archive is an integrated subsection inside the Screenshot archive card (native TextDetector, cached OCR text, up to 25 images, metadata search)
+- Existing element ids, output fields, send-to-case buttons and window functions remain valid; tests include hub switching, ARIA/keyboard state, persistence and each merged tool

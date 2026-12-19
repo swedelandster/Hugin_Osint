@@ -1941,3 +1941,32 @@ body:not(.light-theme) .od-bridge-status.bad,body.dark .od-bridge-status.bad{col
 #od-user-list.od-ws-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 #od-user-list.od-ws-grid > .card{grid-column:auto !important;margin-bottom:0}
 @media(max-width:900px){#od-user-list.od-ws-grid{display:block}}
+
+/* v9.707: hub cards - several related cards in one card with sub-tabs */
+.od-hub > summary { cursor: pointer; }
+.od-hub-tabs { margin: 2px 0 12px; }
+.od-hub-panels { min-width: 0; }
+.od-hub-panel[hidden] { display: none !important; }
+.od-hub-panel > .od-hub-slot > .card {
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+.od-hub-panel > .od-hub-slot > details.card > summary { display: none !important; }
+.od-hub-panel > .od-hub-slot + .od-hub-slot { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--od-line, var(--border)); }
+.od-hub .od-subtab { font-size: 11.5px; padding: 7px 11px; }
+/* nested sub-tools merged into a primary card (GLEIF ownership, archive OCR search) */
+.od-subcard { display: block; margin-top: 12px; padding-top: 10px; border: 0 !important; border-top: 1px dashed var(--od-line, var(--border)) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+.od-subcard > summary { cursor: pointer; display: flex; align-items: center; gap: 6px; list-style: none; font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+.od-subcard > summary::-webkit-details-marker { display: none; }
+.od-subcard > summary::before { content: '▸'; font-size: 11px; }
+.od-subcard[open] > summary::before { content: '▾'; }
+.od-subcard[open] > summary { margin-bottom: 8px; }
+.od-subcard > summary h3 { display: inline; margin: 0 !important; font-size: 12.5px !important; letter-spacing: .02em; color: inherit !important; }
+.od-shot-ocrsearch { margin-top: 14px; }
+/* dashboard reuse of the existing saved-searches fold as a hub */
+#od-dash-tools.od-hub > .od-subtabs, #od-dash-tools.od-hub > .od-hub-panels { margin-left: 2px; margin-right: 2px; }
+.od-api-panel > #od-bridge-card { border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }

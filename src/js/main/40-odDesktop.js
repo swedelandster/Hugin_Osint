@@ -2509,6 +2509,7 @@
     function walk(container) {
       Array.prototype.forEach.call(container.children, function (c) {
         if (!c.classList || !c.classList.contains('card')) { walk(c); return; }
+        if (c.classList.contains('od-hub')) { walk(c); return; }
         var label = headingOf(c);
         if (label) { out.push({ el: c, label: label }); return; }
         walk(c);

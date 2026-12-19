@@ -54,7 +54,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       await sleep(300);
       const tools = document.getElementById('tools-tab');
       const input = tools.querySelector('.od-tab-filter-input');
-      const cards = [...tools.querySelectorAll('details.card')];
+      const cards = [...tools.querySelectorAll('details.card')].filter((d) => !d.closest('.od-hub-panel'));
       input.value = 'hash';
       input.dispatchEvent(new Event('input', { bubbles: true }));
       await sleep(120);
@@ -197,7 +197,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
 
       /* 10. Version and changelog. */
       const ver = (document.querySelector('meta[name="version"]') || {}).content;
-      step('version 9.693+', ver === '9.693' || ver === '9.694' || ver === '9.695' || ver === '9.696' || ver === '9.697' || ver === '9.698' || ver === '9.699' || ver === '9.700' || ver === '9.701' || ver === '9.702' || ver === '9.703' || ver === '9.704' || ver === '9.705' || ver === '9.706', ver);
+      step('version 9.693+', ver === '9.693' || ver === '9.694' || ver === '9.695' || ver === '9.696' || ver === '9.697' || ver === '9.698' || ver === '9.699' || ver === '9.700' || ver === '9.701' || ver === '9.702' || ver === '9.703' || ver === '9.704' || ver === '9.705' || ver === '9.706' || ver === '9.707', ver);
     } catch (e) {
       step('exception', false, (e && e.stack) || e);
     }

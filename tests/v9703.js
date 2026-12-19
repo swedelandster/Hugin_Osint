@@ -27,8 +27,8 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     /* 1) Browser bridge UI card: status, allowlist save, allowlist file. */
     await page.evaluate(() => { try { odSwitchTab('api-tab'); } catch (e) {} });
     await page.waitForTimeout(600);
-    await page.evaluate(() => { const c = document.getElementById('od-bridge-card'); if (c) c.open = true; });
-    await page.waitForTimeout(200);
+    await page.evaluate(() => { const c = document.getElementById('od-bridge-card'); if (c) c.open = true; const b = document.querySelector('.od-subtab[data-od-api-tab="bridge"]'); if (b) b.click(); });
+    await page.waitForTimeout(250);
     await page.click('button[onclick="odBridgeStatus(true)"]');
     await page.waitForTimeout(900);
     const status1 = await page.evaluate(() => document.getElementById('od-bridge-status').textContent);

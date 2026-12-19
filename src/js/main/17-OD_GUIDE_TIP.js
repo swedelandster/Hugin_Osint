@@ -373,7 +373,6 @@
         /* v9.344: Bellingcat no-API tools – placed by subject area, not in one big list */
         var OD_BC_TOOLS = {
           idn:         { g:'net', need:true,  ph:'bc-ph-domain', u:function(){ return 'https://holdintegrity.com/checker'; } },
-          icann:       { g:'net', need:true,  ph:'bc-ph-domain', u:function(q){ return 'https://lookup.icann.org/lookup?q=' + encodeURIComponent(q); } },
           whatcms:     { g:'net', need:true,  ph:'bc-ph-domain', u:function(q){ return 'https://whatcms.org/?url=' + encodeURIComponent(q); } },
           suncalc:     { g:'geo', need:false, ph:'bc-ph-place',  u:function(q){
                            var m = q && q.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);

@@ -176,7 +176,7 @@
             try { if (document.body) document.body.setAttribute('data-ui-mode', m); } catch (e) {}
             // When switching to basic, close all open blocks
             if (m === 'basic' && prev !== 'basic' && !(opts && opts.noStore)) {
-                try { document.querySelectorAll('details[open]').forEach(function(d){ d.open = false; d.removeAttribute('open'); }); } catch (e) {}
+                try { document.querySelectorAll('details[open]:not([data-od-hub-member])').forEach(function(d){ d.open = false; d.removeAttribute('open'); }); } catch (e) {}
                 try { if (typeof odCardStateSync === 'function') odCardStateSync(document.querySelector('.tab-content.active')); } catch (e) {}
             }
             var bBasic = document.getElementById('od-ui-mode-basic');
@@ -238,10 +238,17 @@
             if (!tab || !tab.id) return;
             var store = odCardStateLoad();
             var cards = tab.querySelectorAll('details.card');
+            var plainSeen = 0, hubSeen = 0;
             cards.forEach(function (card, i) {
+                /* v9.707: member cards inside a hub panel are always open - the hub sub-tabs handle switching */
+                if (card.closest && card.closest('.od-hub-panel')) { var hp = card.closest('.od-hub-panel'); if (card.tagName === 'DETAILS' && !hp.hidden) card.open = true; return; }
                 var key = tab.id + ':' + (card.id || i);
-                if (store[key] == null) { card.open = i === 0 && tab.id !== 'er-map-tab'; }
-                else card.open = !!store[key];
+                var isHub = card.classList.contains('od-hub');
+                if (store[key] == null) {
+                    if (isHub) { card.open = (hubSeen === 0); }
+                    else { card.open = (plainSeen === 0 && tab.id !== 'er-map-tab'); plainSeen++; }
+                } else { card.open = !!store[key]; }
+                if (isHub) hubSeen++;
                 if (!card.dataset.odCardBound) {
                     card.dataset.odCardBound = '1';
                     card.addEventListener('toggle', function () {

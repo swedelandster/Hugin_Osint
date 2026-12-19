@@ -229,7 +229,8 @@
    "js/main/50-odPasteTriage.js",
    "js/main/51-odContext.js",
    "js/main/52-odBridgeUi.js",
-   "js/main/53-odWorkspaces.js"
+   "js/main/53-odWorkspaces.js",
+   "js/main/54-odHubs.js"
   ]
  },
  {

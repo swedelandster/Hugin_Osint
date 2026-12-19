@@ -6,6 +6,7 @@
                 '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">Type</th>'+
                 '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">Value</th>'+
                 '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">UTC</th>'+
+                '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">Unix (s)</th>'+
                 '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">Lokal</th>'+
                 '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">Tillid</th></tr></thead><tbody>';
             rows.forEach(function(r){
@@ -14,6 +15,7 @@
                    '<td style="padding:6px 8px;border-bottom:1px solid rgba(148,163,184,.15);vertical-align:top"><b>'+odTsDecEsc(r.type)+'</b>'+(r.note?'<div style="color:var(--text-muted);font-size:11px">'+odTsDecEsc(r.note)+'</div>':'')+'</td>'+
                    '<td style="padding:6px 8px;border-bottom:1px solid rgba(148,163,184,.15);vertical-align:top;font-family:var(--mono,monospace);word-break:break-all">'+odTsDecEsc(r.value)+'</td>'+
                    '<td style="padding:6px 8px;border-bottom:1px solid rgba(148,163,184,.15);vertical-align:top;white-space:nowrap">'+odTsDecEsc(r.iso)+'</td>'+
+                   '<td style="padding:6px 8px;border-bottom:1px solid rgba(148,163,184,.15);vertical-align:top;white-space:nowrap">'+odTsDecEsc(Math.floor((r.ms || 0) / 1000))+'</td>'+
                    '<td style="padding:6px 8px;border-bottom:1px solid rgba(148,163,184,.15);vertical-align:top;white-space:nowrap">'+odTsDecEsc(r.local)+'</td>'+
                    '<td style="padding:6px 8px;border-bottom:1px solid rgba(148,163,184,.15);vertical-align:top"><span style="color:'+confColor+';font-weight:700">'+r.confidence+'%</span></td>'+
                    '</tr>';
@@ -460,7 +462,7 @@
                 "geo-locate": "Locate",
                 "geo-help": "Looks up public IP geolocation and ASN information.",
                 "geo-map-empty": "Map will appear after lookup",
-                "dns-heading": "DNS & RDAP Lookup",
+                "dns-heading": "DNS records lookup",
                 "dns-label": "Domain or IP address",
                 "dns-records": "DNS Records",
                 "rdap-button": "WHOIS / RDAP",
