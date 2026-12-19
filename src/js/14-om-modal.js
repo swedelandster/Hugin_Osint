@@ -66,7 +66,7 @@
             e.preventDefault();
             try { next.focus({ preventScroll: true }); } catch (e2) { next.focus(); }
         });
-        /* v9.27: klik paa Opdateret/chippet aabner Opdateringer-modulet direkte */
+        /* v9.27: clicking Updated/chip opens the Updates module directly */
         function odOpenUpdateModule() {
             openAboutModal();
             setTimeout(function () {

@@ -428,7 +428,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
 
     window.odCaseCreateDialog();
     await sleep(240);
-    out.dlgModule = !!dlg() && !dlg().hidden && /Setup name|Sag-navn|Case name/.test(dlg().textContent);
+    out.dlgModule = !!dlg() && !dlg().hidden && /Setup name|Case name/.test(dlg().textContent);
     const nameInput = dlg() && dlg().querySelector('.od-desk-dialog-input');
     if (nameInput) {
       nameInput.value = 'OS Dialog Case';

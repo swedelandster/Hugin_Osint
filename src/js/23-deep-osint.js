@@ -942,9 +942,9 @@
     if (!/^https?:\/\//i.test(x.url)) { toast('Invalid URL', 'warn'); return null; }
     x.shotState = 'capturing'; saveWatches(a); renderWatch();
     try {
-      var ctrl = new AbortController(), tid = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, 50000);
+      var ctrl = new AbortController(), timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, 50000);
       var r = await fetch(watchBridgeBase().replace(/\/+$/, '') + '/browse', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: x.url, screenshot: true, maxChars: 1000 }), signal: ctrl.signal });
-      clearTimeout(tid);
+      clearTimeout(timer);
       if (!r.ok) throw new Error('bridge HTTP ' + r.status);
       var d = await r.json();
       if (!d || !d.ok || !d.screenshot) throw new Error((d && d.error) || 'no screenshot');
@@ -1005,7 +1005,7 @@
 
   /* ---------------- 9. Local case similarity ---------------- */
   function tokenize(s) {
-    return String(s || '').toLowerCase().replace(/[^a-z0-9æøåäöüßéèêçñ]+/gi, ' ').split(/\s+/).filter(function (t) { return t.length > 1 && !STOP[t]; });
+    return String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').split(/\s+/).filter(function (t) { return t.length > 1 && !STOP[t]; });
   }
   function caseText(c) {
     var parts = [c.title, c.summary, c.owner, c.folder, (c.tags || []).join(' ')];
@@ -1165,7 +1165,7 @@
       if (host) host.insertAdjacentHTML('beforeend', cardHtml());
     }
     // Launcher in the tool-group bar, so the lab is reachable even when the
-    // "OSINT-opslag" card group is filtered out.
+    // "OSINT lookup" card group is filtered out.
     if (!$('od-deep-nav-btn')) {
       var nav = $('od-tool-nav');
       if (nav) {

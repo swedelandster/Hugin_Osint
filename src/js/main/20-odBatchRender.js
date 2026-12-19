@@ -20,7 +20,7 @@
             setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
         }
 
-        /* v9.628: kompakte værktøjsgrupper, menuer og lokalt OSINT-accordion */
+        /* v9.628: compact tool groups, menus and local OSINT accordion */
         var OD_TOOL_GROUP = 'text', OD_LOCAL_TOOL = 'th';
         function odToolsSetGroup(g){
             if (!document.querySelector('#od-tool-nav [data-od-tool-group="' + g + '"]')) g = 'text';
@@ -64,7 +64,7 @@
                     var b = e.target.closest('[data-od-local]');
                     if (b) odLocalSet(b.getAttribute('data-od-local'));
                 });
-                /* v9.628: hover skifter underkategori/panel - samme 100 ms moenster som hovedmenuen; klik virker stadig */
+                /* v9.628: hover switches subcategory/panel - same 100 ms pattern as the main menu; click still works */
                 function odAddHoverSwitch(root, sel, attr, fn){
                     if (!root) return;
                     var tmr = null;
@@ -115,14 +115,14 @@
                     j = JSON.parse(await r.text());
                     ((j.statuses) || []).forEach(function(st){
                         var txt = String((st && st.content) || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-                        rows.push({ t: txt.slice(0, 160) || '(opslag)', u: st.url || '', m: '@' + ((st.account && st.account.acct) || '?') + ' · ' + new Date(st.created_at).toLocaleDateString() }); });
+                        rows.push({ t: txt.slice(0, 160) || '(post)', u: st.url || '', m: '@' + ((st.account && st.account.acct) || '?') + ' · ' + new Date(st.created_at).toLocaleDateString() }); });
                 } else if (src === 'bluesky'){ /* v9.628: Bluesky post search via public API - no key */
                     r = await odFetch('https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=' + encodeURIComponent(q) + '&limit=20');
                     if (!r.ok) throw new Error('HTTP ' + r.status);
                     j = JSON.parse(await r.text());
                     ((j.posts) || []).forEach(function(p){ var po = (p && p.post) || {}; var rec = po.record || {}; var au = po.author || {};
                         var pid = String(po.uri || '').split('/').pop();
-                        rows.push({ t: String(rec.text || '').slice(0, 160) || '(opslag)', u: 'https://bsky.app/profile/' + (au.handle || '') + '/post/' + pid, m: '@' + (au.handle || '?') + ' · ' + String(rec.createdAt || po.indexedAt || '').slice(0, 10) }); });
+                        rows.push({ t: String(rec.text || '').slice(0, 160) || '(post)', u: 'https://bsky.app/profile/' + (au.handle || '') + '/post/' + pid, m: '@' + (au.handle || '?') + ' · ' + String(rec.createdAt || po.indexedAt || '').slice(0, 10) }); });
                 } else if (src === 'lemmy'){
                     r = await odSocFetch('https://lemmy.world/api/v3/search?q=' + encodeURIComponent(q) + '&type_=Posts&sort=TopAll&limit=20', socStep);
                     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -189,7 +189,7 @@
                         if (!tm) return;
                         var hm = chunk.match(/<a class="tgme_widget_message_date"[^>]*href="([^"]+)"/i);
                         var dm = chunk.match(/<time[^>]*datetime="([^"]+)"/i);
-                        rows.push({ t: odSocStrip(tm[1]).slice(0, 160) || '(opslag)', u: (hm ? hm[1] : ('https://t.me/' + ch)),
+                        rows.push({ t: odSocStrip(tm[1]).slice(0, 160) || '(post)', u: (hm ? hm[1] : ('https://t.me/' + ch)),
                             m: '@' + ch + ' · ' + odSocDate(dm ? dm[1] : '') }); });
                 } else if (src === 'disqus'){
                     var forum = q.replace(/^https?:\/\/(?:www\.)?disqus\.com\//i, '').replace(/^by\//, '').replace(/\?.*$/, '').replace(/\/.*$/, '').trim();
@@ -205,7 +205,7 @@
                     dqItems.slice(0, 20).forEach(function(block){
                         var title = odSocRssTag(block, 'title');
                         var desc = odSocRssTag(block, 'description');
-                        rows.push({ t: title || desc.slice(0, 160) || '(kommentar)', u: odSocRssTag(block, 'link'),
+                        rows.push({ t: title || desc.slice(0, 160) || '(comment)', u: odSocRssTag(block, 'link'),
                             m: 'DISQUS · ' + forum + ' · @' + (odSocRssTag(block, 'dc:creator') || '?') + ' · ' + odSocRssTag(block, 'pubDate').slice(0, 22) }); });
                 } else if (src === 'threads'){
                     var thUser = q.replace(/^@/, '').replace(/^https?:\/\/(?:www\.)?threads\.(?:net|com)\//i, '').replace(/\?.*$/, '').replace(/\/.*$/, '').trim();
@@ -285,8 +285,8 @@
                 if (!rows.length){ out.innerHTML = '<p>' + esc(socT('nores')) + '</p>'; }
                 else {
                     out.innerHTML = '<h4 style="margin:6px 0 4px;">' + rows.length + ' ' + esc(socT('results')) + '</h4>'
-                        + rows.map(function(x){ return '<div class="od-soc-res"><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a><span>' + esc(x.m) + '</span><button type="button" class="od-case-cap" data-case-capture="1" data-case-src="' + esc('Sociale data: ' + src) + '" data-case-q="' + esc(q) + '" data-case-title="' + esc(x.t) + '" data-case-url="' + esc(x.u) + '" title="' + esc(odCaseI18N('case-send',' To case')) + '"></button></div>'; }).join('');
-                    odCaseLog('Sociale data', src + ': ' + rows.length + ' ' + socT('results'), q);
+                        + rows.map(function(x){ return '<div class="od-soc-res"><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a><span>' + esc(x.m) + '</span><button type="button" class="od-case-cap" data-case-capture="1" data-case-src="' + esc('Social data: ' + src) + '" data-case-q="' + esc(q) + '" data-case-title="' + esc(x.t) + '" data-case-url="' + esc(x.u) + '" title="' + esc(odCaseI18N('case-send',' To case')) + '"></button></div>'; }).join('');
+                    odCaseLog('Social data', src + ': ' + rows.length + ' ' + socT('results'), q);
                     odToast(' ' + rows.length + ' ' + socT('results'), 'ok');
                 }
                 if (rateInfo) out.innerHTML += '<p style="color:var(--text-muted);font-size:11px;margin:6px 0 0;">' + esc(rateInfo) + '</p>';
@@ -312,8 +312,8 @@
             } catch(e) { console.warn('odSoc init failed:', e); }
         })();
 
-        /* ===== OPDATERINGS- & SUNDHEDSTJEK (Update-tab) ===== */
-        const HUGIN_VERSION = '9.709';
+        /* ===== UPDATE & HEALTH CHECK (Update tab) ===== */
+        const HUGIN_VERSION = '9.710';
         const HUGIN_OS_VERSION = '0.16';
         var odBootOverlayOn = window.odBootOverlayOn || false, odBootShownAt = window.odBootShownAt || 0, odBootClosePending = window.odBootClosePending || false;
         window.odBootOverlayOn = odBootOverlayOn; window.odBootShownAt = odBootShownAt; window.odBootClosePending = odBootClosePending;

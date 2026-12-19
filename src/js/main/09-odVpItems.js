@@ -65,7 +65,7 @@
                 : (dict['vp-noresults'] || 'No results from Visualping.'));
         }
         window.odVpRun = odVpRun;
-        /* v9.62-migrering: engangs-laesning af gamle localStorage-noegler, derefter fjernes localStorage helt */
+        /* v9.62 migration: one-time read of old localStorage keys, then localStorage is removed entirely */
         (function () {
             var o = null;
             try { o = JSON.parse(odLsGet('od-api-keys') || 'null'); odLsDel('od-api-keys'); } catch (e) { }
@@ -76,8 +76,8 @@
             var apiKey = ((document.getElementById('api-key-deepseek') || {}).value || '').trim();
             if (!apiKey) { showApiNotice(dict["ds-nokey"] || "Missing DeepSeek API key"); return; }
             container.style.display = 'block';
-            container.innerHTML = '<p style="color: var(--accent);">' + (dict["ds-thinking"] || "DeepSeek taenker...") + '</p>';
-            var sys = 'You are a senior OSINT analyst. The user gives Google dorks from a dork generator. Reply ONLY with a JSON object {"forslag":[...]} with 8-12 items, each {"t": short title, "q": a ready-to-run Google query, "w": one sentence explaining why this finds what standard searches miss}. Suggest non-obvious pivots: niche operators, alternative wording and synonyms, cached or archived sources, unusual file types, numeric ranges, related platforms and identifiers. Keep site: scoping from the input. Reply in the language of the input queries.';
+            container.innerHTML = '<p style="color: var(--accent);">' + (dict["ds-thinking"] || "DeepSeek thinking…") + '</p>';
+            var sys = 'You are a senior OSINT analyst. The user gives Google dorks from a dork generator. Reply ONLY with a JSON object {"suggestions":[...]} with 8-12 items, each {"t": short title, "q": a ready-to-run Google query, "w": one sentence explaining why this finds what standard searches miss}. Suggest non-obvious pivots: niche operators, alternative wording and synonyms, cached or archived sources, unusual file types, numeric ranges, related platforms and identifiers. Keep site: scoping from the input. Reply in the language of the input queries.';
             var out = '';
             try {
                 var res = await odFetch('https://api.deepseek.com/chat/completions', {
@@ -89,17 +89,17 @@
                 var data = await res.json();
                 out = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
             } catch (e) {
-                showApiNotice(dict["ds-net"] || "Netvaerksfejl mod api.deepseek.com");
+                showApiNotice(dict["ds-net"] || "Network error contacting api.deepseek.com");
                 return;
             }
             var arr = [];
             try {
                 var j = JSON.parse(out.replace(/```json|```/g, '').trim());
                 if (Array.isArray(j)) arr = j;
-                else if (j && Array.isArray(j.forslag)) arr = j.forslag;
+                else if (j && Array.isArray(j.suggestions)) arr = j.suggestions;
                 else { for (var k in j) { if (j[k] && Array.isArray(j[k])) { arr = j[k]; break; } } }
             } catch (e) { }
-            if (!arr.length) { showApiNotice(dict["ds-parse"] || "Uventet format"); return; }
+            if (!arr.length) { showApiNotice(dict["ds-parse"] || "Unexpected format"); return; }
             arr.forEach(function (it) {
                 if (!it) return;
                 var t = esc(String(it.t || '')), q = String(it.q || ''), w = esc(String(it.w || ''));
@@ -151,7 +151,7 @@
                     });
                 });
                 renderFilteredResults();
-                updateDashboardChart(`${label} (direkte)`, rawApiItems.length, 'api');
+                updateDashboardChart(`${label} (direct)`, rawApiItems.length, 'api');
                 return;
             }
 
@@ -178,7 +178,7 @@
 
                     if (provider === 'crtsh') {
                         const res = await odFetch(wrapUrl(`https://crt.sh/?q=${encodeURIComponent(domain)}&output=json`));
-                        if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: resultat OK -
+                        if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: result OK -
                             const data = await res.json();
                             if (data && data.length > 0) {
                                 [...new Set(data.map(i => i.name_value))].forEach(sub => {
@@ -188,7 +188,7 @@
                         }
                     } else if (provider === 'wayback') {
                         const res = await odFetch(wrapUrl(`https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(domain)}/*&output=json&limit=10`));
-                        if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: resultat OK -
+                        if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: result OK -
                             const data = await res.json();
                             if (data && data.length > 1) {
                                 data.slice(1).forEach(row => {
@@ -202,7 +202,7 @@
                         const apiKey = document.getElementById('api-key-shodan').value.trim();
                         if (!apiKey) { showApiNotice(dict["msg-no-shodan"] || 'Missing Shodan API key'); break; }
                         const res = await odFetch(wrapUrl(`https://api.shodan.io/shodan/host/search?key=${encodeURIComponent(apiKey)}&query=hostname:${encodeURIComponent(domain)}`));
-                        if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: resultat OK -
+                        if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: result OK -
                             const data = await res.json();
                             if (data && data.matches) {
                                 data.matches.forEach(m => {
@@ -213,13 +213,13 @@
                     } else if (provider === 'censys') {
                         const apiKey = document.getElementById('api-key-censys').value.trim();
                         if (!apiKey) { showApiNotice(dict["msg-no-censys"] || 'Missing Censys API key'); break; }
-                        /* Censys Legacy Search (v2) blev nedlagt 30. sep. 2026 – brug Platform API: POST /v3/global/search/query med Bearer PAT */
+                        /* Censys Legacy Search (v2) was retired on 30 Sep 2026 – use Platform API: POST /v3/global/search/query with Bearer PAT */
                         const res = await odFetch(wrapUrl(`https://api.platform.censys.io/v3/global/search/query`), {
                             method: 'POST',
                             headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
                             body: JSON.stringify({ query: `host.names: ${domain}`, page_size: 25 })
                         });
-                        if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: resultat OK -
+                        if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: result OK -
                             const data = await res.json();
                             const hits = (data && data.result && data.result.hits) || [];
                             hits.forEach(h => {
@@ -234,7 +234,7 @@
                         const res = await odFetch(wrapUrl(`https://api.securitytrails.com/v1/domain/${encodeURIComponent(domain)}/subdomains`), {
                             headers: { "APIKEY": apiKey }
                         });
-                        if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: resultat OK -
+                        if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: result OK -
                             const data = await res.json();
                             if (data && data.subdomains) {
                                 data.subdomains.forEach(sub => {
@@ -248,7 +248,7 @@
                         if (!apiKey) { showApiNotice(dict["msg-no-github"] || 'GitHub Code Search requires a Personal Access Token – unauthenticated calls are rejected with HTTP 401.'); break; }
                         const headers = apiKey ? { "Authorization": `token ${apiKey}`, "User-Agent": "Hugin-OSINT-Workbench" } : { "User-Agent": "Hugin-OSINT-Workbench" };
                         const res = await odFetch(wrapUrl(`https://api.github.com/search/code?q=${encodeURIComponent(domain)}`), { headers });
-                        if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: resultat OK -
+                        if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: result OK -
                             const data = await res.json();
                             if (data && data.items) {
                                 data.items.forEach(item => {
@@ -260,7 +260,7 @@
                         const apiKey = document.getElementById('api-key-virustotal').value.trim();
                         if (!apiKey) { showApiNotice(dict["msg-no-vt"] || 'Missing VirusTotal API key'); break; }
                         const res = await odFetch(wrapUrl(`https://www.virustotal.com/api/v3/domains/${encodeURIComponent(domain)}`), { headers: { "x-apikey": apiKey } });
-                        if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: resultat OK -
+                        if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: result OK -
                             const data = await res.json();
                             if (data && data.data) {
                                 const stats = data.data.attributes.last_analysis_stats || {};
@@ -386,7 +386,7 @@
                         const gk = document.getElementById('api-key-greynoise').value.trim();
                         const gnOpts = gk ? { headers: { "GN-Key": gk } } : {};
                         const res = await odFetch(wrapUrl(`https://api.greynoise.io/v3/community/${ipMatch[1]}`), gnOpts);
-                        if (res.status !== 200 && res.status !== 404) { pushApiError(provider, res.status); continue; } { /* 404 = uset IP, svarer stadig med JSON */
+                        if (res.status !== 200 && res.status !== 404) { pushApiError(provider, res.status); continue; } { /* 404 = unused IP, still responds with JSON */
                             const data = await res.json();
                             if (data.noise === false) {
                                 rawApiItems.push({ html: `<div class="api-item"><p>[GreyNoise] ${esc(ipMatch[1])}: not seen in the dataset</p></div>`, searchableText: ipMatch[1] });
@@ -406,7 +406,7 @@
                             rawApiItems.push({ html: `<div class="api-item"><strong>${esc(data.ip || query)}</strong><p>${esc([data.hostname, data.city, data.country, data.org].filter(Boolean).join(' | '))}</p></div>`, searchableText: `${data.ip || ''} ${data.org || ''}` });
                         }
                     } else if (provider === 'ripestat') {
-                        /* v9.69: RIPEstat-whois kraever IP/ASN - domaener gaar via RDAP (rdap.org, gratis) */
+                        /* v9.69: RIPEstat-whois requires IP/ASN - domains go via RDAP (rdap.org, free) */
                         const ipMatch2 = query.match(/\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\b/);
                         if (ipMatch2) {
                             /* v9.87: RIPEstat is unstable - one retry before the error is counted */

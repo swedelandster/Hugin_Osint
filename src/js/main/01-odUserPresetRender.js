@@ -382,7 +382,7 @@
             function odGlimpseShow(sum) {
                 var det = sum.parentElement;
                 if (!det || det.tagName !== 'DETAILS' || !det.classList.contains('card') || det.open) return;
-                /* klon indholdet som glimt: uden summary, uden tunge elementer, uden dublet-id'er */
+                /* clone the content as a glimpse: without summary, heavy elements or duplicate ids */
                 var inner = det.cloneNode(true);
                 var s = inner.querySelector('summary'); if (s) s.remove();
                 inner.removeAttribute('id'); inner.removeAttribute('class'); inner.removeAttribute('style');
@@ -399,7 +399,7 @@
                 wrap.appendChild(inner);
                 tip.appendChild(wrap);
                 document.body.appendChild(tip);
-                /* placering: under overskriften, holdes inden for viewporten */
+                /* placement: below the heading, kept inside the viewport */
                 var r = sum.getBoundingClientRect();
                 var w = tip.offsetWidth, h = tip.offsetHeight;
                 var left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));

@@ -104,10 +104,10 @@
                 });
                 CATS.forEach(function (c) {
                     var d = byCat[c[0]];
-                    d.open = false; /* v9.357: søgemaskine-grupperne er lukkede ved opstart */
+                    d.open = false; /* v9.357: search engine groups are closed at startup */
                 });
                 list.setAttribute('data-od-grouped', '1');
-                /* nye overskrifter straks oversaette - switchLanguage opdaterer dem senere via [data-key] */
+                /* translate new headings immediately - switchLanguage updates them later via [data-key] */
                 try {
                     var lg = document.documentElement.getAttribute('lang') || 'en';
                     var dict = Object.assign({}, translations['en'] || {}, translations[lg] || {});
@@ -122,8 +122,8 @@
             else init();
         })();
 
-        /* v8.47: MD5 til Gravatar-opslag (e-mail-hash) - Web Crypto har ikke MD5, derfor en kompakt RFC 1321-implementering
-           med K-tabellen beregnet via Math.sin (undgaar 64 haandskrevne konstanter); testet mod kendte MD5-vektorer */
+        /* v8.47: MD5 for Gravatar lookup (e-mail hash) - Web Crypto lacks MD5, so a compact RFC 1321 implementation
+           with the K table computed via Math.sin (avoids 64 hand-written constants); tested against known MD5 vectors */
         function odMd5(str) {
             const K = new Uint32Array(64);
             for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) >>> 0;
@@ -424,7 +424,7 @@
             if (st) {
                 var L = (document.getElementById('languageSelect') || {}).value || 'en';
                 var d = (typeof translations !== 'undefined' && (translations[L] || translations.en)) || {};
-                st.textContent = on ? (d['sbx-on'] || 'Aktiv') : (d['sbx-off'] || 'Fra');
+                st.textContent = on ? (d['sbx-on'] || 'On') : (d['sbx-off'] || 'Off');
             }
         }
         function odSandboxToggle() {
@@ -433,7 +433,7 @@
             odLsSet('od_sandbox', on ? '1' : '0');
             odSandboxSync();
         }
-        /* Kør efter parsing, så translations-objektet er klar */
+        /* Run after parsing so the translations object is ready */
         setTimeout(odSandboxSync, 0);
         function odSbxClose() {
             var o = document.getElementById('od-sbx-overlay');

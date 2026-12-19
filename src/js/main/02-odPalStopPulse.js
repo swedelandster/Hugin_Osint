@@ -27,11 +27,11 @@
             });
             document.querySelectorAll('[onclick], button[type=submit], #od-user-clear, #od-user-preset-save, #od-user-preset-del, details > summary, .card > h3').forEach(function (el) {
                 if (el.closest('#od-palette') || el.closest('#od-triage') || el.closest('.main-tabs') || el.disabled) return;
-                if (el.getAttribute('aria-hidden') === 'true' || el.closest('[aria-hidden="true"]')) return; /* v9.244: dekor/bannere ud */
-                if (el.id === 'od-hist-btn') { /* v9.244: knappen viser dynamisk den valgte historikpost (datoer+soegemaskiner) - brug fast, oversat label */
+                if (el.getAttribute('aria-hidden') === 'true' || el.closest('[aria-hidden="true"]')) return; /* v9.244: hide decoration/banners */
+                if (el.id === 'od-hist-btn') { /* v9.244: the button dynamically shows the selected history item (dates+search engines) - use a fixed, translated label */
                     push(odCaseI18N('opt-hist-default', 'Previously generated dorks...'), odPalTabName(el.closest('.tab-content')), el); return;
                 }
-                if (el.id === 'om-open-btn') { /* v9.259: knappen viser kun et emoji - giv den et meningsfuldt, oversat label i paletten */
+                if (el.id === 'om-open-btn') { /* v9.259: the button shows only an emoji - give it a meaningful, translated label in the palette */
                     push(odCaseI18N('om-pal-doc', 'About Hugin – Documentation'), odCaseI18N('om-pal-name', 'About Hugin'), el); return;
                 }
                 if (el.id === 'od-memo-btn') { /* v9.323: icon button with a meaningful, translated palette name */
@@ -126,17 +126,17 @@
             else if (sec && !sec.classList.contains('active')) { var li = odPalTabNavli(sec.id); if (li) li.click(); }
             setTimeout(function () {
                 try { it.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { try { it.el.scrollIntoView(); } catch (e2) { } }
-                if (kunFokus) { /* v9.247: Enter/mus-klik i paletten: fokus + vedholdende pulsering indtil aabnet. Inline-style slaa'r CSS-kaskaden */
+                if (kunFokus) { /* v9.247: Enter/mouse click in the palette: focus + persistent pulsing until opened. Inline style overrides the CSS cascade */
                     try { it.el.focus(); } catch (e) { }
                     var det = it.el.closest ? it.el.closest('details') : null;
-                    var maal = (det && !det.open) ? (det.querySelector('summary') || det) : it.el;
+                    var pulseTarget = (det && !det.open) ? (det.querySelector('summary') || det) : it.el;
                     try { odPalStopPulse(); } catch (e) { }
-                    odPalPulseEl = maal;
+                    odPalPulseEl = pulseTarget;
                     var pOn = true;
-                    try { maal.style.borderRadius = '14px'; maal.style.boxShadow = '0 0 0 8px rgba(56,189,248,.3)'; } catch (e) { } /* v9.257: the ring follows the card's rounded corners */
-                    odPalPulseTimer = setInterval(function () { pOn = !pOn; try { maal.style.boxShadow = pOn ? '0 0 0 8px rgba(56,189,248,.3)' : '0 0 0 0 rgba(56,189,248,0)'; } catch (e) { } }, 1300); /* v9.254: further slower pulse on request - about 1.3 seconds per beat - and the ring is now thinner (4px instead of 8px) */
+                    try { pulseTarget.style.borderRadius = '14px'; pulseTarget.style.boxShadow = '0 0 0 8px rgba(56,189,248,.3)'; } catch (e) { } /* v9.257: the ring follows the card's rounded corners */
+                    odPalPulseTimer = setInterval(function () { pOn = !pOn; try { pulseTarget.style.boxShadow = pOn ? '0 0 0 8px rgba(56,189,248,.3)' : '0 0 0 0 rgba(56,189,248,0)'; } catch (e) { } }, 1300); /* v9.254: further slower pulse on request - about 1.3 seconds per beat - and the ring is now thinner (4px instead of 8px) */
                     if (det && !det.open) { det.addEventListener('toggle', function h() { if (det.open) { odPalStopPulse(); det.removeEventListener('toggle', h); } }); }
-                    maal.addEventListener('click', odPalStopPulse, { once: true });
+                    pulseTarget.addEventListener('click', odPalStopPulse, { once: true });
                     document.addEventListener('mousedown', odPalStopPulse, { once: true });
                     return;
                 }
@@ -234,9 +234,9 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(odUserInit, 0); });
         else setTimeout(odUserInit, 0);
 
-        /* ===== v9.86: tastaturgenveje ===== */
+        /* ===== v9.86: keyboard shortcuts ===== */
         (function () {
-            var OD_TABS = ['generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab', 'dashboard-tab']; /* v9.350: dashboard efter forbindelsesgraf */
+            var OD_TABS = ['generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab', 'dashboard-tab']; /* v9.350: dashboard after the connection graph */
             try {
                 document.addEventListener('keydown', function (e) {
                     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -300,7 +300,7 @@
             container.innerHTML = `<p style="color: #f59e0b;">${esc(msg)}</p>`;
         }
 
-        /* Live preview af hvordan API-URL'er wrappes med CORS-proxyn */
+        /* Live preview of how API URLs are wrapped with the CORS proxy */
         function updateProxyPreview() {
             const pv = document.getElementById('proxy-preview');
             if (!pv) return;
@@ -412,14 +412,14 @@
                 window.odSyncTabUnderline = sync;
             })();
 
-            /* v9.697: fuld tab-semantik - roving tabindex, piletaster, aria-controls/tabpanel */
+            /* v9.697: full tab semantics - roving tabindex, arrow keys, aria-controls/tabpanel */
             (function () {
                 var tabs = Array.prototype.slice.call(document.querySelectorAll('.main-tabs li'));
                 if (!tabs.length) return;
                 function sectionId(tab) { var m = (tab.getAttribute('onclick') || '').match(/odSwitchTab\('([^']+)'/); return m ? m[1] : ''; }
-                function vis() { return tabs.filter(function (t) { return t.getClientRects().length > 0; }); }
+                function visibleTabs() { return tabs.filter(function (t) { return t.getClientRects().length > 0; }); }
                 function sync() {
-                    var v = vis(); if (!v.length) return;
+                    var v = visibleTabs(); if (!v.length) return;
                     var active = v.filter(function (t) { return t.classList.contains('active') || t.getAttribute('aria-selected') === 'true'; })[0] || v[0];
                     tabs.forEach(function (t) { t.tabIndex = (t === active) ? 0 : -1; });
                 }
@@ -433,7 +433,7 @@
                         if (sec) { sec.setAttribute('role', 'tabpanel'); sec.setAttribute('aria-labelledby', tab.id); }
                     }
                     tab.addEventListener('keydown', function (e) {
-                        var v = vis(); if (!v.length) return;
+                        var v = visibleTabs(); if (!v.length) return;
                         var i = v.indexOf(tab); if (i < 0) i = 0;
                         var n = -1;
                         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % v.length;

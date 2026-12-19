@@ -72,7 +72,7 @@
             var D=window.OD_PRESET_PACK_I18N||{};
             return (D[k]&&(D[k][lang]||D[k].en))||k;
         }
-        /* hook: anvend importerede pakke-presets via felter */
+        /* hook: apply imported pack presets via fields */
         (function(){
             var orig=window.handleCategoryPreset;
             if(typeof orig!=='function') return;
@@ -265,7 +265,7 @@
         const OD_CS_IDS = ['dork-preset-category', 'dork-filetype', 'api-provider-select', 'dash-compare-select']; /* v9.572: language selector removed (English only) */
         let odCsCurrent = null;
 
-        /* v9.362: én farve pr. kategori i preset-listen */
+        /* v9.362: one colour per category in the preset list */
         const OD_CS_CAT_COLORS = ['#22d3ee', '#a78bfa', '#34d399', '#fbbf24', '#f87171', '#60a5fa', '#f472b6', '#fb923c', '#4ade80', '#2dd4bf', '#c084fc', '#facc15'];
         function odCsSel(id) { return document.getElementById(id); }
         function odCsBtn(id) { return document.getElementById('od-cs-btn-' + id); }
@@ -304,7 +304,7 @@
             const pop = document.getElementById('od-cs-pop');
             if (!sel || !pop) return;
             while (pop.firstChild) pop.removeChild(pop.firstChild);
-            /* v9.71: soegefelt i toppen af lister med mange valg (presets, API-udbydere) */
+            /* v9.71: search field at the top of lists with many options (presets, API providers) */
             if (sel.options && sel.options.length > 20) {
                 const sr = document.createElement('input');
                 sr.type = 'search';
@@ -314,7 +314,7 @@
                 sr.addEventListener('input', function () {
                     const q = (sr.value || '').trim().toLowerCase();
                     if (window.__odCsCollapsible && odCsCurrent === 'dork-preset-category') {
-                        /* v9.187/9.190: accordion-mode med subkategorier: rekursivt soegefilter */
+                        /* v9.187/9.190: accordion mode with subcategories: recursive search filter */
                         function fb(body) {
                             if (!body) return 0;
                             let hits = 0;
@@ -379,7 +379,7 @@
                 });
                 tgt.appendChild(it);
             }
-            /* v9.187: preset-listen viser KUN kategorier; klik folderr gruppen ud (accordion) */
+            /* v9.187: the preset list shows ONLY categories; click expands the group (accordion) */
             window.__odCsCollapsible = (odCsCurrent === 'dork-preset-category');
             window.odCsCollapseGroup = function (g, open) {
                 const body = g.nextElementSibling;

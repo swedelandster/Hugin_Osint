@@ -1,11 +1,11 @@
         const OD_GUIDE_TIP = "Open the Windows, macOS and Linux guide in a new tab";
         const OD_GUIDE_UI = {"en":{"t":"Server setup (quick guide)","n":"↗ Open in new tab","c":"Close"}};
         odDocNav(); odDocPanel();
-        odDocPrintTip(); /* v9.166: oversat tooltip paa print-knappen */
+        odDocPrintTip(); /* v9.166: translated tooltip on the print button */
         odGuideTip();
         (function(){ var sel = document.getElementById('languageSelect'); if (sel) sel.addEventListener('change', odDocPrintTip); })();
 
-        /* ===== v9.168: SOCIALE DATA-TRAEK (Reddit / Mastodon / YouTube) ===== */
+        /* ===== v9.168: SOCIAL DATA TRACES (Reddit / Mastodon / YouTube) ===== */
         const OD_SOC_I18N = {
             title: { en: 'Social media data pulls' },
             hint: { en: 'Pull results straight into the app from public sources: Reddit, Mastodon, Bluesky, Lemmy, Hacker News, Stack Exchange, GitHub and YouTube (key). Telegram reads public channels, DISQUS reads a forum RSS feed, Threads reads public profiles, and Pinterest opens a search link (data requires login). If a lookup fails, fill in the CORS proxy on the API & Proxy tab.' },
@@ -326,7 +326,7 @@
             if (typeof OD_BATCH_ROWS !== 'undefined' && OD_BATCH_ROWS.length && typeof odBatchRender === 'function') odBatchRender();
             if (typeof odSocSetLast === 'function') odSocSetLast(odSocLastSrc());
         }
-        /* v9.299: husk senest valgte kilde + 15 hurtige links */
+        /* v9.299: remember last selected source + 15 quick links */
         var OD_SOC_SRC = ['reddit','mastodon','youtube','bluesky','lemmy','hn','se','github','telegram','disqus','threads','pinterest'];
         var OD_SOC_LINKS = {
             facebook: function(q){ return 'https://www.facebook.com/search/top?q=' + encodeURIComponent(q); },
@@ -363,7 +363,7 @@
             var noQuery = ['whatsapp','messenger','snapchat','wechat','qq','discord'];
             if (!q && noQuery.indexOf(k) < 0) { odToast(socT('need-q'), 'warn'); return; }
             window.open(fn(q), '_blank', 'noopener');
-            odCaseLog('Sociale data', 'link: ' + k, q);
+            odCaseLog('Social data', 'link: ' + k, q);
         }
         /* v9.382: temporary email – opens 10minutemail.com without using the search field */
         function odOpenTempMail() {

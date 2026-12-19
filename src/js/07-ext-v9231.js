@@ -35,7 +35,7 @@
     var activeId=null;try{if(typeof OD_ACTIVE_ID!=='undefined'&&typeof odLsGet==='function')activeId=odLsGet(OD_ACTIVE_ID)}catch(e){}
     var notes='';try{var n=document.getElementById('session-notes');if(n)notes=n.value}catch(e){}
     var pkg={app:'HUGIN Investigation Package',version:1,hugin:(typeof HUGIN_VERSION!=='undefined'?HUGIN_VERSION:'9.231'),exportedAt:new Date().toISOString(),link:getLink(),activeSessionId:activeId,sessionNotes:notes,sessions:sessions,odCases:safeParse(lsGet('od-cases')),caseManagement:safeParse(lsGet('hugin_case_management_v1')),entityGraph:safeParse(lsGet('hugin_entity_graph_v1')),dashboard:safeParse(lsGet('hugin-dash-v1'))};
-    download(pkg,'hugin-undersoegelse-'+new Date().toISOString().slice(0,10)+'.json');
+    download(pkg,'hugin-investigation-'+new Date().toISOString().slice(0,10)+'.json');
     toast(odCaseI18N('ext-invest-exported', 'Investigation package exported'),'success');
   };
   window.huginInvestImport=function(ev){

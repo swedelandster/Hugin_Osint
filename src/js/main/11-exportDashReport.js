@@ -94,10 +94,10 @@
                     : '<li style="color:var(--text-muted);">' + esc(dict['dash-top-empty'] || 'No searches yet') + '</li>';
             }
             const OD_CAT_COLORS = { gen: '#22d3ee', cyber: '#a78bfa', code: '#4ade80', osint: '#f87171', dns: '#fbbf24', reg: '#94a3b8', img: '#fb7185', tor: '#d946ef', social: '#2dd4bf' };
-            /* v8.44: Advarsels-skala (serioshed/risiko): gron = hverdagssogning, roed/nesten-sort = Tor/darknet */
+            /* v8.44: warning scale (severity/risk): green = everyday search, red/near-black = Tor/darknet */
             const OD_WARN_COLORS = { gen: '#22d3ee', reg: '#94a3b8', img: '#fb7185', social: '#2dd4bf', code: '#4ade80', dns: '#fbbf24', osint: '#f87171', cyber: '#a78bfa', tor: '#d946ef', track: '#fb923c', threat: '#60a5fa', tech: '#38bdf8' };
             const OD_WARN_STARTA = { gen: 0.6, reg: 0.85, img: 0.85, social: 0.95, code: 0.95, dns: 1, osint: 1, cyber: 1, tor: 1, track: 0.9, threat: 1, tech: 0.9 };
-            /* v8.46: logisk raekkefoelge i dashboard = advarsels-niveau (groen hverdag foerst, Tor sidst) */
+            /* v8.46: logical order in dashboard = warning level (green everyday first, Tor last) */
             const OD_WARN_LEVEL = { gen: 1, reg: 2, img: 2, social: 3, code: 3, dns: 4, osint: 5, cyber: 5, tor: 6, track: 4, threat: 5, tech: 5 };
             function odEngineCatOf(key) {
                 const b = document.querySelector('#search-engine-list .engine-btn[data-engine="' + key + '"]');
@@ -122,7 +122,7 @@
             const engCanvas = document.getElementById('dash-engine-chart');
             if (!engCanvas) return;
             const usageEntries = Object.entries(engineUsage).sort((a, b) => (OD_WARN_LEVEL[odEngineCatOf(a[0])] || 9) - (OD_WARN_LEVEL[odEngineCatOf(b[0])] || 9) || b[1] - a[1]);
-            /* v9.84: kategorifordeling (risiko-andel) over samlet motorforbrug */
+            /* v9.84: category distribution (risk share) across total engine usage */
             const catEl = document.getElementById('dash-cat-dist');
             if (catEl) {
                 const cats = {}; let catTot = 0;
@@ -365,7 +365,7 @@
             if (window.odEngSyncGroups) window.odEngSyncGroups({reset:true});
         }
 
-        /* v8.54: fritekst-soegning i motorvaeggen */
+        /* v8.54: free-text search in the engine wall */
         function odFilterEngineSearch(q) {
             q = (q || '').trim().toLowerCase();
             const dict = (typeof odSessDict === 'function') ? odSessDict() : {};

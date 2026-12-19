@@ -16,7 +16,7 @@
         }
         window.aiFreqRun = aiFreqRun;
 
-        /* pHash: 32x32 DCT-II, 8x8 lavfrekvens vs median -> 64-bit hex */
+        /* pHash: 32x32 DCT-II, 8x8 low frequency vs median -> 64-bit hex */
         function aiPhashCalc(arrayBuf) {
             return new Promise(function (resolve) {
                 aiDecode(arrayBuf, function (img) {
@@ -120,7 +120,7 @@
                 aiFreqRun(dict, box, arrayBuf);
                 aiPhashRun(dict, box, arrayBuf);
                 aiScoreUpdate(dict);
-            } catch (e) { /* lokal analyse */ }
+            } catch (e) { /* local analysis */ }
         }
         window.aiExtraRun = aiExtraRun;
 

@@ -180,7 +180,7 @@
         function odPctTick(ts) {
             var a = odPctAnim;
             a.raf = 0;
-            if (!odBootOverlayOn || window.odRingLocked) return; /* lukket/afsluttet: stop */
+            if (!odBootOverlayOn || window.odRingLocked) return; /* closed/finished: stop */
             if (!a.start) a.start = ts;
             var dt = a.last ? Math.min(120, ts - a.last) : 16;
             a.last = ts;
@@ -407,12 +407,12 @@
                 if (window.odRingLock) window.odRingLock(true);
             } catch (e) {}
             odBootCardFinish(okState, cls, msg, extra);
-            /* v9.77: opdater statuslinjen under logoet */
+            /* v9.77: update the status line under the logo */
             odVerCls = (cls === 'obc-warn') ? 'warn' : ((cls === 'obc-bad') ? 'bad' : 'ok');
             odLogoVerRender();
         }
         /* v9.77: version and update status under the logo - always visible, reuses the update check verdicts */
-        var odVerCls = null; /* null = boot/optjek i gang, ellers 'ok' | 'warn' | 'bad' */
+        var odVerCls = null; /* null = boot/check in progress, otherwise 'ok' | 'warn' | 'bad' */
         function odVerMsg() {
             if (odVerCls === 'warn') return (typeof updSummary !== 'undefined' && updSummary) ? updSummary : updT('issues');
             if (odVerCls === 'bad') return updT('issues');

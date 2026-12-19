@@ -818,7 +818,7 @@
     {
       "value": "legal-cvr",
       "engine": "OpenCorporates",
-      "dork": "site:cvr.dk intext:\"CVR-nummer\"",
+      "dork": "site:cvr.dk intext:\"CVR\"",
       "state": "OK"
     },
     {
@@ -3278,7 +3278,7 @@
     {
       "value": "plate-dk",
       "engine": "Google",
-      "dork": "\"nummerplade opslag\" OR \"Motorregistret\" \"synshistorik\"",
+      "dork": "\"license plate lookup\" OR \"motor registry\" \"inspection history\"",
       "state": "OK"
     },
     {

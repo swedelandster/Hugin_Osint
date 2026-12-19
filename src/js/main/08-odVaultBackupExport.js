@@ -5,7 +5,7 @@
             var doc = { type: 'hugin-vault-backup', version: 1, exportedAt: new Date().toISOString(), vault: JSON.parse(raw) };
             var blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
             var u = URL.createObjectURL(blob), a = document.createElement('a');
-            a.href = u; a.download = 'hugin-noegleboks-backup.json'; document.body.appendChild(a); a.click(); a.remove();
+            a.href = u; a.download = 'hugin-keyvault-backup.json'; document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
             notifyVault(dict['vault-backup-saved'] || 'Encrypted backup saved – store it safely');
         }
@@ -30,10 +30,10 @@
                 try { localStorage.removeItem('od_api_keys_browser'); localStorage.removeItem(OD_VAULT_SIGNK); } catch (e) {}
                 odVaultPass = pw;
                 odVaultSigningKey = data.signingKey || null;
-                var o = data.noegler || {};
+                var o = data.keys || {};
                 OD_API_KEY_IDS.forEach(function (id) { var el = document.getElementById(id); if (el && typeof o[id] === 'string') el.value = o[id]; });
                 if (typeof odVpSyncKey === 'function') odVpSyncKey('api');
-                if (typeof odCustomApiRestore === 'function') odCustomApiRestore(data.egneApi || []);
+                if (typeof odCustomApiRestore === 'function') odCustomApiRestore(data.customApis || []);
                 odVaultTouch(); odVaultSync(); odKeysDirtySet(false); if(typeof odKeysPersistSync==='function')odKeysPersistSync();
                 notifyVault(dict['vault-backup-restored'] || 'Backup restored – the vault is open');
             } catch (e) { notifyVault(e && e.message === 'format' ? (dict['vault-backup-badfile'] || 'The file is not a Hugin vault backup') : (dict['vault-wrong'] || 'Wrong password')); }
@@ -50,10 +50,10 @@
                 var data = await odCryptDecryptState(enc, pw);
                 odVaultPass = pw;
                 odVaultSigningKey = data.signingKey || null;
-                var o = data.noegler || {};
+                var o = data.keys || {};
                 OD_API_KEY_IDS.forEach(function (id) { var el = document.getElementById(id); if (el && typeof o[id] === 'string') el.value = o[id]; });
                 if (typeof odVpSyncKey === 'function') odVpSyncKey('api');
-                if (typeof odCustomApiRestore === 'function') odCustomApiRestore(data.egneApi || []);
+                if (typeof odCustomApiRestore === 'function') odCustomApiRestore(data.customApis || []);
                 odVaultTouch(); odVaultSync(); odKeysDirtySet(false); if(typeof odKeysPersistSync==='function')odKeysPersistSync();
                 notifyVault(dict['vault-unlocked'] || 'Vault opened');
             } catch (e) { notifyVault(dict['vault-wrong'] || 'Wrong password'); }
@@ -189,7 +189,7 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(odKeyEyeInit, 0); });
         else setTimeout(odKeyEyeInit, 0);
 
-        /* ===== v9.394: egne API'er under API & Proxy ===== */
+        /* ===== v9.394: custom APIs under API & Proxy ===== */
         var OD_CUSTOM_APIS = [];
         function odCustomApiNewId() {
             return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);

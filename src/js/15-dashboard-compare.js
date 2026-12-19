@@ -1,5 +1,5 @@
 
-        /* v8.96: Dashboard import & sammenligning */
+        /* v8.96: Dashboard import & comparison */
         var odCompareSets = [];
         function odCmpMetrics(d) {
             var hist = (d && Array.isArray(d.history)) ? d.history : [];

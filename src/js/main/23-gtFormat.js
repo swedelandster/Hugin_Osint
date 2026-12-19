@@ -1,13 +1,13 @@
         function gtFormat(d) {
             return [
                 'IP: ' + (d.ip || '—'), 'Type: ' + (d.type || '—'),
-                'Lokation: ' + ([d.city, d.region, d.country].filter(Boolean).join(', ') || '—'),
-                'Koordinater: ' + d.latitude + ', ' + d.longitude,
+                'Location: ' + ([d.city, d.region, d.country].filter(Boolean).join(', ') || '—'),
+                'Coordinates: ' + d.latitude + ', ' + d.longitude,
                 'ISP: ' + (d.connection?.isp || '—'),
                 'Organisation: ' + (d.connection?.org || '—'),
                 'ASN: ' + (d.connection?.asn ? 'AS' + d.connection.asn : '—'),
-                'Tidszone: ' + (d.timezone?.id || '—'),
-                'Kilde: ' + (d.source || '—') + (d.cached ? ' (cache)' : '')
+                'Timezone: ' + (d.timezone?.id || '—'),
+                'Source: ' + (d.source || '—') + (d.cached ? ' (cache)' : '')
             ].join('\n');
         }
 
@@ -83,7 +83,7 @@
                 out.textContent = gtFormat(data);
                 gtStore(data.ip, data);
                 await gtEnsureMap();
-                gtAddMarker(data, data.ip + ' (dig)');
+                gtAddMarker(data, data.ip + ' (you)');
                 gtStatus(gtD('gt-done-you', 'Done – this is the approximate location of your public IP.'));
             } catch (e) { gtStatus(gtD('gt-err', 'Error: ') + e.message); }
         }
@@ -115,12 +115,12 @@
                     gtStore(lines[i], d);
                     lines2.push('' + lines[i] + ' → ' + d.ip + ' | ' + [d.city, d.country].filter(Boolean).join(', ') + ' | ' + d.latitude + ', ' + d.longitude + ' | ' + (d.connection?.isp || '—') + (d.connection?.asn ? ' (AS' + d.connection.asn + ')' : '') + ' | ' + (d.source || '') + (d.cached ? ' cache' : ''));
                 } catch (err) {
-                    lines2.push('' + lines[i] + ' → ' + (err && err.message || 'Lookup mislykkedes'));
+                    lines2.push('' + lines[i] + ' → ' + (err && err.message || 'Lookup failed'));
                 }
                 paint();
             }
             paint();
-            odCaseLog('Geo', okCount + '/' + lines.length + ' opslag', lines2.join('\n').slice(0, 600));
+            odCaseLog('Geo', okCount + '/' + lines.length + ' lookups', lines2.join('\n').slice(0, 600));
             if (okCount) { await gtEnsureMap(); results.forEach((r, i) => { if (r.status === 'fulfilled') gtAddMarker(r.value, r.value.ip || lines[i]); }); }
             gtStatus(gtD('gt-batch-done', '{n}/{m} looked up. Results can be exported as CSV/JSON.').replace('{n}', okCount).replace('{m}', lines.length));
         }
@@ -281,7 +281,7 @@
             try {
                 const r = await odFetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon));
                 const d = await r.json();
-                out.textContent = out.textContent.replace('\nAddress: looking up…', d && d.display_name ? '\nAdresse: ' + d.display_name : '\nAddress: none found in Nominatim.');
+                out.textContent = out.textContent.replace('\nAddress: looking up…', d && d.display_name ? '\nAddress: ' + d.display_name : '\nAddress: none found in Nominatim.');
             } catch (geoErr) {
                 out.textContent = out.textContent.replace('\nAddress: looking up…', '\nAddress: could not be fetched (offline?).');
             }
@@ -386,7 +386,7 @@
                 if (!gtMap) { out.textContent = gtD('gt-map-offline', 'The map cannot be shown without internet.'); return; }
                 if (gtRouteLine) { gtRouteLine.remove(); gtRouteLine = null; }
                 gtRouteLine = L.polyline(pts.map(x => x.pt), { color: '#facc15', weight: 2, opacity: 0.85, dashArray: '6 6' }).addTo(gtMap);
-                let total = 0; const lines = ['Punkter: ' + pts.length, ''];
+                let total = 0; const lines = ['Points: ' + pts.length, ''];
                 for (let i = 1; i < pts.length; i++) {
                     const d = gtHavKm(pts[i - 1].pt, pts[i].pt);
                     total += d;

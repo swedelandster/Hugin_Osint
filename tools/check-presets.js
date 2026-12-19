@@ -73,12 +73,12 @@ async function main() {
       while (pi < probe.length) {
         const p = probe[pi++];
         const url = 'https://www.google.com/search?q=' + encodeURIComponent(p.dork.slice(0, 180));
-        const ctrl = new AbortController(); const tid = setTimeout(() => ctrl.abort(), 12000);
+        const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 12000);
         try {
           const r = await fetch(url, { redirect: 'follow', signal: ctrl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (Hugin preset check)' } });
           if (r.status === 404 || r.status === 410) { dead[p.value] = { state: 'DEAD_SOURCE', engine: p.engine, dork: p.dork }; deadCount++; }
         } catch (e) { /* network/timeout is not proof of a dead source */ }
-        finally { clearTimeout(tid); }
+        finally { clearTimeout(timer); }
       }
     };
     await Promise.all(Array.from({ length: 4 }, probeWorker));

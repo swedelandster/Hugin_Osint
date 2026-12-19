@@ -254,7 +254,7 @@ const pass = (m) => console.log('ok    ' + m);
       window.confirm = (m) => { seen.push(m); return false; };
       window.prompt = () => 'vaultpass123';
       await window.odVaultEnable();
-      out.warnFirst = /IKKE gendannes|cannot be recovered|NICHT wiederhergestellt|NO se puede recuperar|无法恢复|НЕВОЗМОЖНО/i.test(seen[0] || '');
+      out.warnFirst = /cannot be recovered|NICHT wiederhergestellt|NO se puede recuperar|无法恢复|НЕВОЗМОЖНО/i.test(seen[0] || '');
       out.declineAborts = !window.odVaultEnabled();
 
       /* accept warning + backup offer */
@@ -669,7 +669,7 @@ const pass = (m) => console.log('ok    ' + m);
       window.odFetch = async (url) => {
         let body = {};
         if (url.indexOf('internetdb') >= 0) body = { ports: [80, 443], hostnames: ['h.test'], vulns: ['CVE-2020-0001'] };
-        else if (url.indexOf('ipwho.is') >= 0) body = { success: true, city: 'Testby', country: 'Danmark', country_code: 'DK', connection: { asn: 12345, org: 'Test Org' }, timezone: { id: 'Europe/Copenhagen', utc: '+01:00' } };
+        else if (url.indexOf('ipwho.is') >= 0) body = { success: true, city: 'Testby', country: 'Denmark', country_code: 'DK', connection: { asn: 12345, org: 'Test Org' }, timezone: { id: 'Europe/Copenhagen', utc: '+01:00' } };
         else if (url.indexOf('cveawg') >= 0) body = { cveMetadata: { state: 'PUBLISHED', datePublished: '2020-01-01T00:00:00.000Z' }, containers: { cna: { descriptions: [{ lang: 'en', value: 'Canned description' }], metrics: [{ cvssV3_1: { baseScore: 9.8, baseSeverity: 'CRITICAL', vectorString: 'CVSS:3.1/AV:N' } }], problemTypes: [{ descriptions: [{ cweId: 'CWE-79' }] }], references: [{ url: 'https://example.test/ref' }] } } };
         else if (url.indexOf('services.nvd.nist.gov') >= 0) body = { vulnerabilities: [{ cve: { id: 'CVE-2020-0001', vulnStatus: 'Analyzed', published: '2020-01-01T00:00:00.000', descriptions: [{ lang: 'en', value: 'Canned NVD description' }], metrics: { cvssMetricV31: [{ cvssData: { version: '3.1', baseScore: 9.8, baseSeverity: 'CRITICAL', vectorString: 'CVSS:3.1/AV:N' } }] }, weaknesses: [{ description: [{ value: 'CWE-79' }] }], references: [{ url: 'https://example.test/nvd' }], cisaExploitAdd: '2022-01-01', cisaVulnerabilityName: 'Canned KEV' } }] };
         else if (url.indexOf('crt.sh') >= 0) body = [{ name_value: 'a.example.com\n*.b.example.com' }, { name_value: 'example.com' }];
@@ -1041,7 +1041,7 @@ const pass = (m) => console.log('ok    ' + m);
 
     /* 5d-2. Threat map (lite): ransomware map, KEV, CVE/EPSS and malicious packages. */
     const tmOk = osint.tm
-      && (osint.tm.indexOf('Ransomware-krav') >= 0 || osint.tm.indexOf('Ransomware claims') >= 0 || osint.tm.indexOf('Ransomware-Ansprüche') >= 0 || osint.tm.indexOf('Reclamaciones de ransomware') >= 0 || osint.tm.indexOf('勒索软件声明') >= 0 || osint.tm.indexOf('Ransomware-') >= 0) && osint.tm.indexOf('US 1') >= 0 && osint.tm.indexOf('DE 1') >= 0
+      && osint.tm.indexOf('Ransomware claims') >= 0 && osint.tm.indexOf('US 1') >= 0 && osint.tm.indexOf('DE 1') >= 0
       && osint.tm.indexOf('Old Victim') < 0
       && osint.tm.indexOf('CISA KEV (2026.12.04)') >= 0 && osint.tm.indexOf('CVE-2026-0001') >= 0
       && osint.tm.indexOf('CVSS 9.8') >= 0 && osint.tm.indexOf('EPSS 42.0%') >= 0

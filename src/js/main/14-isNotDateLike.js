@@ -26,13 +26,13 @@
             extractCVE:       [/\bCVE-\d{4}-\d{4,7}\b/gi, "msg-no-match"]
         };
 
-        /* ===== AI-billedanalyse: lokal C2PA/EXIF/metadata-scanning ===== */
+        /* ===== AI image analysis: local C2PA/EXIF/metadata scanning ===== */
         const AI_IMG_KEYWORDS = ['made with google ai', 'c2pa', 'jumbf', 'dall-e', 'dall·e', 'midjourney',
             'stable diffusion', 'adobe firefly', 'firefly', 'openai', 'gemini', 'imagen', 'craiyon', 'runwayml',
             'flux.1', 'synthid', 'contentcredentials', 'adobe stock id'];
 
         function analyzeImageBytes(bytes) {
-            // ASCII-scan af bytes som latin1-streng
+            // ASCII scan of bytes as a latin1 string
             let str = '';
             const CH = 8192;
             for (let i = 0; i < bytes.length; i += CH) {
@@ -121,7 +121,7 @@
         }
         window.checkAIImageUrl = checkAIImageUrl;
 
-        /* v9.200: lokal ELA (Error Level Analysis) - JPEG-gemmeafvigelse viser redigeringszoner, 100% lokalt */
+        /* v9.200: local ELA (Error Level Analysis) - JPEG compression deviation shows editing zones, 100% local */
         function aiELARun(dict, box, arrayBuf) {
             try {
                 var objURL = (typeof URL !== 'undefined' && URL.createObjectURL) ? URL.createObjectURL(new Blob([arrayBuf], { type: 'image/*' })) : null;
@@ -185,7 +185,7 @@
         }
         window.aiELARun = aiELARun;
 
-        /* ===== v9.201: komplet lokal teknisk billedanalyse (EXIF, C2PA, spektrum, pHash, score, batch) ===== */
+        /* ===== v9.201: complete local technical image analysis (EXIF, C2PA, spectrum, pHash, score, batch) ===== */
         function aiScoreUpdate(dictIn) {
             try {
                 var L = (document.getElementById('languageSelect') || {}).value || 'en';
@@ -312,7 +312,7 @@
         }
         window.aiEXIFRun = aiEXIFRun;
 
-        /* C2PA-manifest-tjek: bytescan efter 'c2pa' / 'jumbf' */
+        /* C2PA manifest check: byte scan for 'c2pa' / 'jumbf' */
         function aiC2PARun(dict, box, u8) {
             var lim = Math.min(u8.length, 1048576);
             var hasC = false, hasJ = false;

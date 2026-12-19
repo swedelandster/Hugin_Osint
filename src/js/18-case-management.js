@@ -46,8 +46,8 @@ const I18N_EXT = {"findingType":{"en":"Type"},"findingValue":{"en":"Value"},"fin
     if(typeof data==='string')buf=new TextEncoder().encode(data);
     else if(data instanceof ArrayBuffer)buf=data;
     else buf=new Uint8Array(data);
-    var dig=await crypto.subtle.digest('SHA-256',buf);
-    return Array.prototype.map.call(new Uint8Array(dig),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
+    var digest=await crypto.subtle.digest('SHA-256',buf);
+    return Array.prototype.map.call(new Uint8Array(digest),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
   }
   function toB64(buf){var a=new Uint8Array(buf),s='';for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s);}
   function fromB64(v){var b=atob(v),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
@@ -70,8 +70,8 @@ const I18N_EXT = {"findingType":{"en":"Type"},"findingValue":{"en":"Value"},"fin
   }
   async function signPayload(payload){
     var data=canon(payload);var k=await getSignKey();
-    var sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},k.priv,new TextEncoder().encode(data));
-    return {algorithm:'ECDSA-P256-SHA256',payloadSha256:await sha256Hex(data),signature:toB64(sig),publicKey:k.pub,keyId:await sha256Hex(canon(k.pub)),signedAt:stamp()};
+    var signature=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},k.priv,new TextEncoder().encode(data));
+    return {algorithm:'ECDSA-P256-SHA256',payloadSha256:await sha256Hex(data),signature:toB64(signature),publicKey:k.pub,keyId:await sha256Hex(canon(k.pub)),signedAt:stamp()};
   }
   async function verifyPayload(payload,integrity){
     try{
@@ -246,7 +246,7 @@ const I18N_EXT = {"findingType":{"en":"Type"},"findingValue":{"en":"Value"},"fin
     try{
       var payload={type:'hugin-time-attestation',version:1,caseId:c.id,requestedAt:stamp(),localTime:new Date().toISOString(),attestations:(c.timeAttestations||[]).slice(0,1)};
       var integrity=await signPayload(payload);
-      downloadText(JSON.stringify(Object.assign({},payload,{integrity:integrity}),null,2),'hugin-tid-'+c.id+'.json','application/json');
+      downloadText(JSON.stringify(Object.assign({},payload,{integrity:integrity}),null,2),'hugin-time-'+c.id+'.json','application/json');
       notify(tr('expDone')+' · '+tr('extTime'),'success');
     }catch(e){notify(e&&e.message==='vault-locked'?tr('vaultLockedSign'):tr('cryptoFail'),'error');}
   };
@@ -371,7 +371,7 @@ const I18N_EXT = {"findingType":{"en":"Type"},"findingValue":{"en":"Value"},"fin
   window.huginCaseExportGraphml=async function(){var c=current();if(!c)return;await downloadWithManifest(graphml(c),'hugin-'+c.id+'.graphml','application/xml');};
   window.huginCaseExportCsv=async function(){var c=current();if(!c)return;await downloadWithManifest(caseCsv(c),'hugin-'+c.id+'.csv','text/csv');};
 
-  /* v9.492: import af standardformater + PDF-rapport med hash-manifest */
+  /* v9.492: import of standard formats + PDF report with hash manifest */
   function impFinding(c, f, srcLabel){
     var now=stamp();
     f.id=f.id||('entry_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,5));
@@ -550,11 +550,11 @@ const I18N_EXT = {"findingType":{"en":"Type"},"findingValue":{"en":"Value"},"fin
     return out;
   }
   function diffLines(a,b){
-    var left={}, adds=[], dels=[];
+    var left={}, adds=[], removals=[];
     a.forEach(function(x){ left[x]=(left[x]||0)+1; });
     b.forEach(function(x){ if(left[x]) left[x]--; else adds.push({k:'add',t:x}); });
-    a.forEach(function(x){ if(left[x]){ left[x]--; dels.push({k:'del',t:x}); } });
-    return {rows:adds.concat(dels), same:a.length-dels.length};
+    a.forEach(function(x){ if(left[x]){ left[x]--; removals.push({k:'del',t:x}); } });
+    return {rows:adds.concat(removals), same:a.length-removals.length};
   }
   function diffModal(){
     var over=document.getElementById('hc-diff-overlay');
@@ -888,7 +888,7 @@ const I18N_EXT = {"findingType":{"en":"Type"},"findingValue":{"en":"Value"},"fin
     if(!arr.length)return '<div class="hc-empty-small">'+esc(tr('noSnapshots'))+'</div>';
     return arr.map(function(s){return '<div class="hc-snapshot-row"><span>'+esc(date(s.createdAt))+'</span><code>'+esc((s.sha256||'').slice(0,20))+'…</code><small>'+esc(String(s.size||0))+' B</small><button type="button" class="hc-mini" onclick="huginSnapshotVerify(\''+esc(s.id)+'\')">'+esc(tr('btnVerify'))+'</button></div>';}).join('');
   }
-  /* v9.501: audit-aktør + GDPR-panel */
+  /* v9.501: audit actor + GDPR panel */
   function governancePanel(c){
     var rd=retentionDays();
     var expired=retentionExpired(c);
@@ -1093,16 +1093,16 @@ window.huginCustodyVerifyUI=async function(){
  function download(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1200);}
  window.huginCaseExport=async function(){
    const payload={app:'HUGIN Case Management',version:2,exportedAt:stamp(),cases:state.cases};
-   try{const integrity=await signPayload(payload);download(Object.assign({},payload,{integrity}),'hugin-sager.json');notify(tr('exportedSigned'),'success');}
-   catch(e){download(payload,'hugin-sager.json');notify(e&&e.message==='vault-locked'?tr('vaultLockedSign'):tr('signFail'),'warn');}
+   try{const integrity=await signPayload(payload);download(Object.assign({},payload,{integrity}),'hugin-cases.json');notify(tr('exportedSigned'),'success');}
+   catch(e){download(payload,'hugin-cases.json');notify(e&&e.message==='vault-locked'?tr('vaultLockedSign'):tr('signFail'),'warn');}
  };
  window.huginCaseExportOne=async function(){
    const c=current();if(!c)return;
    try{await custodyAdd(c,'case.export','signed');}catch(e){}
    save();render();
    const payload={app:'HUGIN Case',version:2,exportedAt:stamp(),case:c};
-   try{const integrity=await signPayload(payload);download(Object.assign({},payload,{integrity}),'hugin-sag-'+c.id+'.json');notify(tr('exportedSigned'),'success');}
-   catch(e){download(payload,'hugin-sag-'+c.id+'.json');notify(e&&e.message==='vault-locked'?tr('vaultLockedSign'):tr('signFail'),'warn');}
+   try{const integrity=await signPayload(payload);download(Object.assign({},payload,{integrity}),'hugin-case-'+c.id+'.json');notify(tr('exportedSigned'),'success');}
+   catch(e){download(payload,'hugin-case-'+c.id+'.json');notify(e&&e.message==='vault-locked'?tr('vaultLockedSign'):tr('signFail'),'warn');}
  };
  window.huginCaseImport=async function(e){
    const f=e.target.files&&e.target.files[0];if(!f)return;
@@ -1202,7 +1202,7 @@ window.huginCustodyVerifyUI=async function(){
    window.huginCaseCapture(b.getAttribute('data-case-src')||'',b.getAttribute('data-case-q')||'',b.getAttribute('data-case-title')||'',b.getAttribute('data-case-url')||'',true);
    }catch(e){}
  });
-  /* v9.501: GDPR – retention, anonymisering og udrensning */
+  /* v9.501: GDPR – retention, anonymisation and purge */
   const RETK='hugin_retention_days_v1';
   function retentionDays(){try{var n=Number(localStorage.getItem(RETK)||0);return (n>0&&n<=3650)?n:0;}catch(e){return 0;}}
   window.huginActorGet=function(){return getActor();};

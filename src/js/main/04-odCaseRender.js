@@ -1,36 +1,36 @@
         function odCaseRender() {
-            var l = odCases(); var akt = odLsGet('od-case-active');
+            var l = odCases(); var activeId = odLsGet('od-case-active');
             var listEl = document.getElementById('od-case-list');
             var detEl = document.getElementById('od-case-detail');
             var selEl = document.getElementById('od-case-sel');
             var statEl = document.getElementById('od-case-status');
             if (!listEl || !detEl) return;
-            /* v9.138: dropdown + statuslabel i load/save-stil */
+            /* v9.138: dropdown + status label in load/save style */
             if (selEl) {
                 selEl.innerHTML = l.map(function (c) {
-                    return '<option value="' + esc(c.id) + '"' + (c.id === akt ? ' selected' : '') + '>' + esc(c.name) + (c.target? ' (' + esc(c.target) + ')': '') + ' [' + c.log.length + ']</option>';
+                    return '<option value="' + esc(c.id) + '"' + (c.id === activeId ? ' selected' : '') + '>' + esc(c.name) + (c.target? ' (' + esc(c.target) + ')': '') + ' [' + c.log.length + ']</option>';
                 }).join('');
             }
             if (statEl) {
-                var a = odCaseFind(akt);
+                var a = odCaseFind(activeId);
                 statEl.textContent = a ? ' ' + a.name + (a.target ? ' ·  ' + a.target : '') + ' (' + a.log.length + ')' : odCaseI18N('case-none', 'No case selected.');
             }
             if (!l.length) { listEl.innerHTML = ''; detEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">' + esc(odCaseI18N('case-none', 'No case selected.')) + '</p>'; return; }
             listEl.innerHTML = l.map(function (c) {
-                var erAktiv = c.id === akt;
-                return '<div style="border:1px solid var(--border,#334155);border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;' + (erAktiv ? 'background:var(--bg-card,#111a2e);' : '') + '">'
+                var isActive = c.id === activeId;
+                return '<div style="border:1px solid var(--border,#334155);border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;' + (isActive ? 'background:var(--bg-card,#111a2e);' : '') + '">'
                     + '<strong style="font-size:13px;">' + esc(c.name) + '</strong>'
-                    + (erAktiv ? ' <span style="font-size:11px;color:var(--ok,#22c55e);">' + esc(odCaseI18N('case-active', ' Active')) + '</span>' : '')
+                    + (isActive ? ' <span style="font-size:11px;color:var(--ok,#22c55e);">' + esc(odCaseI18N('case-active', ' Active')) + '</span>' : '')
                     + (c.target ? ' <span style="font-size:12px;color:var(--text-muted);">' + esc(c.target) + '</span>' : '')
                     + ' <span style="font-size:12px;color:var(--text-muted);">' + c.log.length + '</span>'
                     + '<span style="flex:1;"></span>'
-                    + (erAktiv ? '' : '<button type="button" class="dash-btn" style="font-size:11px;" data-odc-akt="' + c.id + '">' + esc(odCaseI18N('case-activate', 'Make active')) + '</button>')
+                    + (isActive ? '' : '<button type="button" class="dash-btn" style="font-size:11px;" data-odc-activate="' + c.id + '">' + esc(odCaseI18N('case-activate', 'Make active')) + '</button>')
                     + '<button type="button" class="dash-btn" style="font-size:11px;" data-odc-delete="' + c.id + '">' + esc(odCaseI18N('case-del-btn', ' Delete setup')) + '</button>'
                     + '</div>';
             }).join('');
-            Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-akt]'), function (b) { b.onclick = function () { odCaseAktiver(b.getAttribute('data-odc-akt')); }; });
+            Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-activate]'), function (b) { b.onclick = function () { odCaseActivate(b.getAttribute('data-odc-activate')); }; });
             Array.prototype.forEach.call(listEl.querySelectorAll('[data-odc-delete]'), function (b) { b.onclick = function () { odCaseDeleteArm(b.getAttribute('data-odc-delete'), b); }; });
-            var c = odCaseFind(akt);
+            var c = odCaseFind(activeId);
             if (!c) { detEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">' + esc(odCaseI18N('case-none', 'No case selected.')) + '</p>'; return; }
             var logShow = odCaseLogFilter ? c.log.filter(function (e) { return e.source === odCaseLogFilter; }) : c.log;
             var logHtml = logShow.length ? logShow.map(function (e) {
@@ -88,7 +88,7 @@
             } catch (e) {}
         }
         window.odCaseDiag = odCaseDiag;
-        /* ===== v9.142: levende tegn-taeller + dialog-fallback-indtastning ===== */
+        /* ===== v9.142: live character counter + dialog fallback input ===== */
         function odCaseCountUpdate() {
             var n = document.getElementById('od-case-name'), t = document.getElementById('od-case-target');
             var c = document.getElementById('od-case-cnt');
@@ -120,7 +120,7 @@
         }
         window.odCaseCreateDialog = odCaseCreateDialog;
         /* ===== v9.145: self-test - diagnostics written PERMANENTLY into the Case card, not as a disappearing toast ===== */
-        function odCaseSelvtest() {
+        function odCaseSelfTest() {
             var ud = document.getElementById('od-case-selftest');
             if (!ud) return;
             var lin = [];
@@ -161,7 +161,7 @@
             ud.innerHTML = '<div style="border:1px solid var(--border,#334155);border-radius:8px;padding:10px;margin-top:10px;font-size:12px;line-height:1.8;white-space:pre-wrap;background:var(--bg,#0f1115);">' + lin.map(function (l) { return '\u2022 ' + l; }).join('\n') + '</div>';
             if (typeof odToast === 'function') odToast(odCaseI18N('case-selftest-done', 'Self-test done – the result now stays in the Case card'), 'ok');
         }
-        window.odCaseSelvtest = odCaseSelvtest;
+        window.odCaseSelfTest = odCaseSelfTest;
         /* v9.140: sharp additional tests in odCaseDiag - focus stealing, invisible text, and one-shot receipt on input */
         var odCaseDiagBase = odCaseDiag;
         odCaseDiag = function () {
@@ -171,9 +171,9 @@
                 var n = document.getElementById('od-case-name');
                 if (!n) return;
                 try { n.focus(); } catch (e3) {}
-                var akt = document.activeElement;
-                if (akt !== n) {
-                    if (typeof odToast === 'function') odToast(odCaseI18N('case-diag-focus', 'Case: focus was stolen by <' + ((akt && akt.tagName) || '?') + ((akt && akt.id) ? '#' + akt.id : '') + '>. Click directly in the field and type immediately.'), 'warn');
+                var activeId = document.activeElement;
+                if (activeId !== n) {
+                    if (typeof odToast === 'function') odToast(odCaseI18N('case-diag-focus', 'Case: focus was stolen by <' + ((activeId && activeId.tagName) || '?') + ((activeId && activeId.id) ? '#' + activeId.id : '') + '>. Click directly in the field and type immediately.'), 'warn');
                     return;
                 }
                 if (typeof getComputedStyle === 'function') {
@@ -208,7 +208,7 @@
                 var issues = [];
                 if (!sec) issues.push(odCaseI18N('case-diag-nosec', 'section missing'));
                 if (!label || !goal || !sel) issues.push(odCaseI18N('case-diag-nofield', 'fields missing'));
-                if (sec && document.querySelector('main.workspace') && !document.querySelector('main.workspace').contains(sec)) issues.push(odCaseI18N('case-diag-outside', 'sektion ligger udenfor main'));
+                if (sec && document.querySelector('main.workspace') && !document.querySelector('main.workspace').contains(sec)) issues.push(odCaseI18N('case-diag-outside', 'section is outside main'));
                 if (issues.length && typeof odToast === 'function') odToast(odCaseI18N('case-diag-prefix', 'Setup: ') + issues.join(', '), 'warn');
             } catch (e) {}
         }, 800);
@@ -375,7 +375,7 @@
                     const batchDorks = sites.map(s => `${allinPrefix ? allinPrefix + ' ' : ''}site:${subdomains ? '*.' + s : s}${suffix}`);
                     resultBox.textContent = batchDorks.join('\n');
                     resultBox.setAttribute('data-active', 'true');
-                    /* v8.64: batchliste synlig + udvidelig */
+                    /* v8.64: batch list visible + collapsible */
                     resultBox.hidden = false;
                     resultBox.style.maxHeight = '300px';
                     resultBox.style.overflowY = 'auto';

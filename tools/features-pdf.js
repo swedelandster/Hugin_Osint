@@ -1,22 +1,20 @@
 #!/usr/bin/env node
-/* Build a styled PDF from Hugin_features_EN.txt (cover, TOC, sections, page numbers). */
+/* Build the current styled PDF from Hugin_features_EN.txt (cover, TOC, sections, page numbers). */
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const ARGS = process.argv.slice(2);
-const EN = ARGS.includes('--en');
 const POS = ARGS.filter((a) => !a.startsWith('--'));
 const TXT = path.resolve(ROOT, POS[0] || 'Hugin_features_EN.txt');
-const OUT = path.resolve(ROOT, POS[1] || 'Hugin_features_EN_v9.554.pdf');
-const STABLE = path.join(ROOT, 'Hugin_features_EN.pdf');
+const OUT = path.join(ROOT, 'Hugin_features_EN.pdf');
 const HTML = path.join(ROOT, '.features-pdf.html');
 
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
 function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80); }
 
 const lines = fs.readFileSync(TXT, 'utf8').replace(/\r/g, '').split('\n');
-const docVer = (lines[0].match(/v([\d.]+)/) || [])[1] || '9.627';
+const docVer = (lines[0].match(/v([\d.]+)/) || [])[1] || '9.710';
 const sections = [];
 let current = null;
 lines.forEach((line) => {
@@ -100,11 +98,10 @@ fs.writeFileSync(HTML, html);
   await page.pdf({
     path: OUT, format: 'A4', printBackground: true,
     displayHeaderFooter: true, margin: { top: '18mm', bottom: '20mm', left: '16mm', right: '16mm' },
-    headerTemplate: '<div style="font:8px \'DejaVu Sans\';width:100%;padding:0 16mm;color:#94a3b8;display:flex;justify-content:space-between"><span>HUGIN OSINT · ' + (EN ? 'Feature list' : 'Featureliste') + '</span><span>v' + docVer + '</span></div>',
-    footerTemplate: '<div style="font:8px \'DejaVu Sans\';width:100%;padding:0 16mm;color:#94a3b8;display:flex;justify-content:space-between"><span>Hugin OSINT</span><span>' + (EN ? 'Page' : 'Side') + ' <span class="pageNumber"></span> ' + (EN ? 'of' : 'af') + ' <span class="totalPages"></span></span></div>'
+    headerTemplate: '<div style="font:8px \'DejaVu Sans\';width:100%;padding:0 16mm;color:#94a3b8;display:flex;justify-content:space-between"><span>HUGIN OSINT · Feature list</span><span>v' + docVer + '</span></div>',
+    footerTemplate: '<div style="font:8px \'DejaVu Sans\';width:100%;padding:0 16mm;color:#94a3b8;display:flex;justify-content:space-between"><span>Hugin OSINT</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>'
   });
   await browser.close();
-  fs.copyFileSync(OUT, STABLE);
   try { fs.unlinkSync(HTML); } catch (e) { }
-  console.log('wrote ' + path.basename(OUT) + ' and ' + path.basename(STABLE));
+  console.log('wrote ' + path.basename(OUT));
 })();

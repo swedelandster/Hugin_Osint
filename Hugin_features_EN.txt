@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.709)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.710)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -451,3 +451,9 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.709)
 - Command palette hub tools: typing in the command palette searches hub sub-tab labels and shows the tool with its hub name; Enter or click switches tab, opens the hub panel, selects/focuses the tab button and scrolls to it, while the empty palette list is unchanged
 - Dead code cleanup: removed lookupRDAP and its fallback, the retired timestamp converter functions (tsOut/tsNow/tsDecode/tsEncode), old Quick Tools masonry/reflow code (OD_TOOLS_CARDS, odToolsMasonry, odToolsReflow) and its column CSS, and simplified Deep OSINT card insertion into #od-tools-hubs
 - Chart resize regression test: seeded dashboard data verifies Chart.js gets 700x280 dimensions when the hidden Search engine usage hub panel opens, survives hide/show and tab round-trips
+
+40. Final Danish Cleanup and Single Latest PDF (v9.710)
+- Removed the last Danish language traces from src/shell.html fallbacks, JS/CSS/HTML comments, dynamic runtime messages, embedded Python helper errors, guide comments, exported field names and function identifiers
+- Renamed the remaining Danish technical identifiers and data fields to English, including the language module, key/API fields, encryption envelope fields, history backup filename, case activation/self-test helpers and the About modal opener
+- Test guards in tests/static.js and tests/v9708.js keep their Danish word lists base64-encoded so no Danish words remain in test sources; tests/v9710.js checks the cleaned tree
+- Removed all older versioned PDF copies (Hugin_features_EN_v9.*.pdf) from git and kept only Hugin_features_EN.pdf; tools/features-pdf.js always writes the current PDF and .gitignore blocks future versioned copies

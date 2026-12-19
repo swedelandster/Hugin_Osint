@@ -5,7 +5,7 @@
             const verEl = document.getElementById('upd-version');
             if (verEl) verEl.textContent = 'Hugin v' + HUGIN_VERSION + (typeof HUGIN_OS_VERSION !== 'undefined' ? ' / OS ' + HUGIN_OS_VERSION : '');
             if (updIsRunning) {
-                /* Giv synlig feedback i stedet for at ignorere klikket stille */
+                /* Give visible feedback instead of silently ignoring the click */
                 const msgEl = document.getElementById('upd-running-msg');
                 if (fromButton && box) {
                     box.insertAdjacentHTML('afterbegin',
@@ -20,13 +20,13 @@
             if (typeof updBadgeSet === 'function') updBadgeSet('run');
             const currentLang = document.getElementById('languageSelect').value;
             const dict = translations[currentLang] || translations['en'];
-            const startMsg = (dict['upd-checking'] || 'Tjekker…') + ' ' + odClock();
+            const startMsg = (dict['upd-checking'] || 'Checking…') + ' ' + odClock();
             box.innerHTML = '<p style="color:var(--text-muted);">' + esc(startMsg) + '</p>';
             updProgress(0);
             try {
                 updSummary = '';
                 updBad = false;
-                const rows = await runAllChecks(!fromButton); /* v9.79: boot = kortere timeout i API-fasen */
+                const rows = await runAllChecks(!fromButton); /* v9.79: boot = shorter timeout in the API phase */
                 box.innerHTML = updVerdictHtml() + rows.join('');
                 if (typeof updBadgeSet === 'function') updBadgeSet(!updSummary && !updBad ? 'ok' : (updSummary ? 'warn' : 'bad'));
             } catch (e) {
@@ -53,7 +53,7 @@
             }
             var tms = ms || 12000;
             var ctrl = new AbortController();
-            var moment = setTimeout(function () { ctrl.abort(); }, tms); /* v9.79: timeout paa no-cors-pingen */
+            var moment = setTimeout(function () { ctrl.abort(); }, tms); /* v9.79: timeout on the no-cors ping */
             try {
                 await fetch(target, { mode: 'no-cors', signal: ctrl.signal });
                 return { via: 'direct', status: 200 };
@@ -118,11 +118,11 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout in ms (defa
                     return (r2.status !== 0 && r2.status < 500) ? r2 : r1;
                 }
                 window.checkApiRetry = checkApiRetry;
-                async function runAllChecks(isBoot) { /* v9.79: isBoot sand ved opstart -> kortere API-timeout */
+                async function runAllChecks(isBoot) { /* v9.79: isBoot true at startup -> shorter API timeout */
             /* v9.58 fix: updProgress is now called BEFORE each step, so the overlay spinner
                shows the phase that is actually running. Before, "geolocation" was active during the whole
                API check (up to 20 sec. due to the crt.sh timeout), because the signal came afterwards. */
-            /* Biblioteker via jsDelivr */
+            /* Libraries via jsDelivr */
             const [chartVer, leafletVer] = await Promise.all([jsdelivrVersion('chart.js'), jsdelivrVersion('leaflet')]);
             updProgress(40); /* 1/4 done: libraries -> map tiles are now shown as active */
 
@@ -133,7 +133,7 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout in ms (defa
             ]);
             updProgress(60); /* 2/4 done: map tiles -> geolocation is now shown as active */
 
-            /* Geolokationstjenester */
+            /* Geolocation services */
             const [ipwho, dns] = await Promise.all([
                 fetchStatus('https://ipwho.is/'),
                 fetchStatus('https://dns.google/resolve?name=example.com&type=A')
@@ -145,8 +145,8 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout in ms (defa
                (crt.sh can hang for up to 40 sec. with the CORS ping), so it does not look like a stall */
             const apiStart = Date.now();
             const apiCreep = setInterval(function () {
-                const sek = (Date.now() - apiStart) / 1000;
-                updProgress(80 + Math.min(14, Math.floor(sek * 0.8)));
+                const secs = (Date.now() - apiStart) / 1000;
+                updProgress(80 + Math.min(14, Math.floor(secs * 0.8)));
             }, 400);
             const apiMs = isBoot ? 5000 : 12000; /* v9.79: the startup check must not lag due to slow endpoints */
             let apiRes;
@@ -246,7 +246,7 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout in ms (defa
                 });
                 if (v968warn.length && !updSummary) updSummary = updT('v968-warn') + ' ' + v968warn.join(', ');
             }
-            /* v9.202: eksterne AI-tjenester - raekke pr. gruppe + prikker paa knapperne */
+            /* v9.202: external AI services - row per group + dots on the buttons */
             if (r.ai && r.ai.length) {
                 window.odAiDots(r.ai);
                 var aiSvcs = aiSvcAll();
@@ -302,7 +302,7 @@ async function checkApiSmart(url, opts, ms) { /* v9.79: ms = timeout in ms (defa
         }
         window.rerenderUpdResults = rerenderUpdResults;
 
-        /* v9.00: groent opdateret-symbol i headeren – koerer med baggrundstjekket */
+        /* v9.00: green updated icon in the header – runs with the background check */
         /* v9.27: time always in colon format - a Danish locale shows dots (21.27.16) that look like a version number */
         function odClock() {
             const d = new Date();

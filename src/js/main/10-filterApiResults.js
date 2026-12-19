@@ -49,8 +49,8 @@
                     var txt = String(item.searchableText || '').slice(0, 400);
                     var urlM = base.match(/href="([^"]+)"/);
                     var url = urlM ? urlM[1] : '';
-                    /* v9.354: jsAttr() escaper baade for JS-streng og HTML-attribut - foer
-                       sprængte et dobbelt-quote i en API-titel knapperne (og kunne injicere attributter) */
+                    /* v9.354: jsAttr() escapes for both JS strings and HTML attributes - before,
+                       a double quote in an API title broke the buttons (and could inject attributes) */
                     var safeTxt = jsAttr(txt);
                     var safeUrl = jsAttr(url);
                     var btns = '<div class="od-api-actions">'
@@ -233,7 +233,7 @@
         window.exportDashStats = exportDashStats;
         window.setDashPeriod = setDashPeriod; window.odDashReuse = odDashReuse; window.exportDashReportMD = exportDashReportMD;
 
-        /* ===== v8.11: DORK-DELING VIA LINK ===== */
+        /* ===== v8.11: DORK SHARING VIA LINK ===== */
         function odStrToB64(str) {
             try { return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
             catch (e) { return ''; }
@@ -271,7 +271,7 @@
         }
         window.anvendDorkHash = anvendDorkHash;
 
-        /* ===== v8.11: OPSAETNINGS-EKSPORT/IMPORT ===== */
+        /* ===== v8.11: SETUP EXPORT/IMPORT ===== */
         function exportSetup() {
             let dash = null;
             try { dash = JSON.parse(odLsGet(DASH_STORE_KEY) || 'null'); } catch (e) { }
@@ -288,7 +288,7 @@
             const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'hugin-opsaetning-' + new Date().toISOString().slice(0, 10) + '.json';
+            a.download = 'hugin-setup-' + new Date().toISOString().slice(0, 10) + '.json';
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
         }
@@ -390,7 +390,7 @@
         }
         window.odCanvasChart = odCanvasChart;
 
-        /* ===== v8.10: HTML-RAPPORT-EKSPORT ===== */
+        /* ===== v8.10: HTML REPORT EXPORT ===== */
         function exportDashReport() {
             const now = new Date();
             const hist = dashboardHistory.slice(-50);

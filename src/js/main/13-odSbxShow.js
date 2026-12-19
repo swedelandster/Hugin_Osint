@@ -217,9 +217,9 @@
                 st.innerHTML = '';
                 const rows = [
                     [d['anon-ip'] || 'Your IP', r.ip],
-                    [d['anon-loc'] || 'Lokation', (r.city ? r.city + ', ' : '') + r.country],
-                    [d['anon-isp'] || 'Udbyder', r.isp + (r.asn ? ' · ' + r.asn : '')],
-                    [d['anon-proxy'] || 'Anonymitet', vpnTxt]
+                    [d['anon-loc'] || 'Location', (r.city ? r.city + ', ' : '') + r.country],
+                    [d['anon-isp'] || 'Provider', r.isp + (r.asn ? ' · ' + r.asn : '')],
+                    [d['anon-proxy'] || 'Anonymity', vpnTxt]
                 ];
                 rows.forEach(function (row) {
                     const div = document.createElement('div');
@@ -234,13 +234,13 @@
             }
             if (badge) {
                 if (r.proxy === true) { badge.textContent = d['anon-badge-vpn'] || 'VPN '; badge.style.color = '#4ade80'; }
-                else if (r.proxy === false) { badge.textContent = d['anon-badge-direct'] || 'Direkte IP'; badge.style.color = '#f87171'; }
+                else if (r.proxy === false) { badge.textContent = d['anon-badge-direct'] || 'Direct IP'; badge.style.color = '#f87171'; }
                 else { badge.textContent = d['anon-badge-unknown'] || '?'; badge.style.color = ''; }
             }
             const mini = document.getElementById('anon-mini-status');
             if (mini) {
                 if (r.proxy === true) { mini.textContent = d['anon-badge-vpn'] || 'VPN '; mini.className = 'anon-mini-status vpn'; }
-                else if (r.proxy === false) { mini.textContent = d['anon-badge-direct'] || 'Direkte IP'; mini.className = 'anon-mini-status direct'; }
+                else if (r.proxy === false) { mini.textContent = d['anon-badge-direct'] || 'Direct IP'; mini.className = 'anon-mini-status direct'; }
                 else { mini.textContent = d['anon-badge-unknown'] || '?'; mini.className = 'anon-mini-status unknown'; }
             }
         }
@@ -250,7 +250,7 @@
             if (!fresh) { try { await odAnonCheck(); } catch (e) { /* message display falls back to no-status text */ } }
         }
         function odAnonSearchNote(engines, labels) {
-            odAnonTrackRender(); /* v8.77: sporings-oversigt f\u00f8lger altid s\u00f8gningen */
+            odAnonTrackRender(); /* v8.77: tracking overview always follows the search */
             const note = document.getElementById('anon-search-note');
             if (!note) return;
             const d = odAnonDict();
@@ -286,7 +286,7 @@
             const html = [];
             html.push('<p class="anon-track-title">' + esc(d['anon-track-title'] || 'Who logs and tracks you when you search?') + '</p>');
             html.push('<p class="anon-track-fixtitle"> ' + esc(d['anon-fix-title'] || 'What can you do to prevent it?') + '</p>');
-            const isp = (odAnonLast && odAnonLast.isp) ? odAnonLast.isp : (d['anon-track-unknown'] || 'ukendt');
+            const isp = (odAnonLast && odAnonLast.isp) ? odAnonLast.isp : (d['anon-track-unknown'] || 'unknown');
             html.push('<div class="anon-track-row"><span class="od-ic"></span><span><b>' + esc(d['anon-track-isp'] || 'Your internet provider') + '</b> (' + esc(isp) + '): ' + esc(d['anon-track-isp-desc'] || '') + '</span></div>');
             html.push('<div class="anon-track-fix">' + esc(d['anon-fix-isp'] || '') + '</div>');
             html.push('<div class="anon-track-row"><span class="od-ic"></span><span><b>' + esc(d['anon-track-browser'] || 'Your browser') + '</b>: ' + esc(d['anon-track-browser-desc'] || '') + '</span></div>');
@@ -337,7 +337,7 @@
             const engines = [...selectedSearchEngines];
             /* History is saved only at 'commit' moments (copy/search/export) – not on every keystroke */
             queries.forEach(addToHistory);
-            odCaseLog('Dork', queries.length + ' → ' + engines.length + ' maskine(r)', queries.slice(0, 3).join(' | '));
+            odCaseLog('Dork', queries.length + ' → ' + engines.length + ' engine(s)', queries.slice(0, 3).join(' | '));
             const result = launchDorksForEngines(engines, queries, dict);
             /* v8.74: anonymity notice – who received your IP and query */
             await odAnonEnsure();
@@ -396,7 +396,7 @@
 
         /* ===== EXTENDED EXTRACTORS: [regex, translation key for empty result, optional filter function] ===== */
         function isValidIPv6(s) {
-            if (/^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/.test(s)) return false; /* MAC-adresse */
+            if (/^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/.test(s)) return false; /* MAC address */
             const parts = s.split(':');
             if (parts.length < 2 || parts.length > 8) return false;
             const dc = s.match(/::/g); if (dc && dc.length > 1) return false;

@@ -38,9 +38,9 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     if (btn) btn.click();
     await new Promise(r => setTimeout(r, 200));
     const modal = document.querySelector('.od-wdiff-modal');
-    return { btn: !!btn, modal: !!modal, adds: document.querySelectorAll('.od-wdiff-add').length, dels: document.querySelectorAll('.od-wdiff-del').length };
+    return { btn: !!btn, modal: !!modal, adds: document.querySelectorAll('.od-wdiff-add').length, removals: document.querySelectorAll('.od-wdiff-del').length };
   });
-  if (!wdiff.btn || !wdiff.modal || wdiff.adds < 1 || wdiff.dels < 1) { console.error('fail  watchlist diff: ' + JSON.stringify(wdiff)); process.exit(1); }
+  if (!wdiff.btn || !wdiff.modal || wdiff.adds < 1 || wdiff.removals < 1) { console.error('fail  watchlist diff: ' + JSON.stringify(wdiff)); process.exit(1); }
   await page.evaluate(() => { const m = document.querySelector('.od-wdiff-modal'); if (m) m.remove(); });
 
   // 3. geo: deep-links

@@ -1,5 +1,5 @@
 
-/* ===== OM-STATS (v8.93): hero-statistik + donut i Om-fanen ===== */
+/* ===== ABOUT-STATS (v8.93): hero statistics + donut in the About tab ===== */
 (function(){
   function aboutCountTools(){
     var root=document.getElementById('tools-tab'); if(!root)return 0;
@@ -31,7 +31,7 @@
       const chip = document.getElementById('om-verchip');
       if (chip && typeof HUGIN_VERSION !== 'undefined') chip.textContent = 'v' + HUGIN_VERSION;
       const set = function(id, v){ const el = document.getElementById(id); if (el) el.textContent = v; };
-      /* v9.630: samme definition som Dork-generatorens badge – motorer + SearX-instanser. */
+      /* v9.630: same definition as the Dork generator badge – engines + SearX instances. */
       const engineBtns = document.querySelectorAll('#search-engine-list .engine-btn').length;
       const searxInst = document.querySelectorAll('#od-searx-instance option[value^="https://"]').length;
       const engines = engineBtns + searxInst;
@@ -40,7 +40,7 @@
       const langs = document.querySelectorAll('#languageSelect option').length;
       const apis = document.querySelectorAll('#api-provider-select option').length;
       const tools = aboutCountTools();
-      /* v9.217: Paneler & moduler – kurateret id-liste, kun id'er der findes i DOM taelles */
+      /* v9.217: Panels & modules – curated id list, only ids that exist in the DOM are counted */
       const ABOUT_PANEL_IDS = ['od-eml-card','od-soc-card','od-net-card','od-gs-card','gt-input','hc-search','er-node-form','od-case-card','od-sess-wrap'];
       const panels = ABOUT_PANEL_IDS.filter(function(id){ return !!document.getElementById(id); }).length;
       set('om-n-engines', engines); set('om-n-presets', presets); set('om-n-cats', cats);
@@ -72,7 +72,7 @@
           row.appendChild(dot); row.appendChild(t); leg.appendChild(row);
         });
       }
-    } catch(e){ /* stat-tavshed */ }
+    } catch(e){ /* stats failed silently */ }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aboutFill); else aboutFill();
   const _osk = window.switchLanguage;

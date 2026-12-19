@@ -3,7 +3,7 @@
 var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be saved as-is or encrypted with a password (AES-256).', decTitle:'Decrypt file', decSub:'This file is encrypted. Enter the password to open it.', no:'No, save as-is', yes:'Yes, encrypt', go:'Encrypt and save', decGo:'Decrypt', cancel:'Cancel', pass:'Password', pass2:'Repeat password', mismatch:'Passwords do not match.', short:'Password must be at least 4 characters.', wrong:'Wrong password – try again.', fail:'Encryption failed', file:'File' } };
 (function () {
   var modal = null, resolveFn = null, mode = 'export', stage = 'ask';
-  function langT() { var l = (document.getElementById('languageSelect') || {}).value || 'en'; return OD_ENC_T[l] || OD_ENC_T.en; }
+  function encText() { var l = (document.getElementById('languageSelect') || {}).value || 'en'; return OD_ENC_T[l] || OD_ENC_T.en; }
   function build() {
     if (modal) return;
     modal = document.createElement('div');
@@ -26,7 +26,7 @@ var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be 
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal && modal.classList.contains('on')) close(null); });
   }
   function render() {
-    var t = langT();
+    var t = encText();
     var isDec = mode === 'decrypt';
     document.getElementById('od-enc-title').textContent = isDec ? t.decTitle : t.expTitle;
     document.getElementById('od-enc-sub').textContent = isDec ? t.decSub : t.expSub;
@@ -48,7 +48,7 @@ var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be 
     if (showPass) setTimeout(function () { pass.value = ''; if (!isDec) pass2.value = ''; try { pass.focus(); } catch (e) {} }, 0);
   }
   function submitPass() {
-    var t = langT();
+    var t = encText();
     var p = document.getElementById('od-enc-pass').value || '';
     var p2 = document.getElementById('od-enc-pass2').value || '';
     var err = document.getElementById('od-enc-err');
@@ -58,7 +58,7 @@ var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be 
   }
   function submitDec() {
     var p = document.getElementById('od-enc-pass').value || '';
-    if (!p) { document.getElementById('od-enc-err').textContent = langT().wrong; return; }
+    if (!p) { document.getElementById('od-enc-err').textContent = encText().wrong; return; }
     close(p);
   }
   function close(v) {
@@ -74,7 +74,7 @@ var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be 
     build();
     mode = (m === 'decrypt') ? 'decrypt' : 'export';
     stage = 'ask';
-    var t = langT();
+    var t = encText();
     document.getElementById('od-enc-file').textContent = dname ? (t.file + ': ' + dname) : '';
     render();
     modal.classList.add('on');
@@ -93,7 +93,7 @@ var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be 
   URL.revokeObjectURL = function (u) { try { map.delete(u); } catch (e) {} return origRevoke.call(URL, u); };
   function shouldGuard(blob, name) {
     if (!blob || !name || blob.size === 0) return false;
-    if (/\.krypt(\.[^.]*)?$/i.test(name) || /krypteret/i.test(name)) return false;
+    if (/\.encrypted(\.[^.]*)?$/i.test(name)) return false;
     var t = (blob.type || '').toLowerCase();
     if (t.indexOf('image/') === 0 || t.indexOf('video/') === 0 || t.indexOf('audio/') === 0) return false;
     if (t && !(t.indexOf('text/') === 0 || t.indexOf('json') >= 0 || t.indexOf('xml') >= 0 || t.indexOf('csv') >= 0 || t.indexOf('markdown') >= 0 || t.indexOf('javascript') >= 0)) return false;
@@ -114,9 +114,9 @@ var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be 
     try {
       var text = await blob.text();
       var env = await odCryptEncryptState(text, ans.password);
-      var out = { app: 'Hugin', krypteret: true, fil: name, mime: blob.type || '', alg: 'AES-GCM', kdf: 'PBKDF2-SHA-256', iter: 150000, salt: env.salt, iv: env.iv, payload: env.payload };
+      var out = { app: 'Hugin', encrypted: true, filename: name, mime: blob.type || '', alg: 'AES-GCM', kdf: 'PBKDF2-SHA-256', iter: 150000, salt: env.salt, iv: env.iv, payload: env.payload };
       var nb = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
-      nativeDownload(nb, name + '.krypteret.json');
+      nativeDownload(nb, name + '.encrypted.json');
       try { document.dispatchEvent(new CustomEvent('od-enc-exported', { detail: { name: name, size: nb.size } })); } catch (e) {}
     } catch (e) {
       var _l = (document.getElementById('languageSelect') || {}).value || 'en';
@@ -144,10 +144,10 @@ var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be 
       var txt = '', obj = null;
       try { txt = String(self.result || ''); } catch (e) {}
       try { obj = JSON.parse(txt); } catch (e) {}
-      if (obj && obj.krypteret && obj.salt && obj.iv && obj.payload && obj.fil) {
+      if (obj && obj.encrypted && obj.salt && obj.iv && obj.payload && obj.filename) {
         (async function () {
           while (true) {
-            var pw = await window.odEncAsk('decrypt', obj.fil || '');
+            var pw = await window.odEncAsk('decrypt', obj.filename || '');
             if (pw === null) return;
             try {
               var dec = await odCryptDecryptState(obj, pw);

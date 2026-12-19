@@ -18,8 +18,8 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         }
         window.odEsc = esc;
-        /* v9.354: sikker indsaettelse af en vaerdi i en inline JS-streng inde i et HTML-attribut.
-           esc() alene er IKKE nok: &#39; dekodes til ' af HTML-parseren, FOER JS-parseren ser strengen. */
+        /* v9.354: safe insertion of a value in an inline JS string inside an HTML attribute.
+           esc() alone is NOT enough: &#39; is decoded to ' by the HTML parser, BEFORE the JS parser sees the string. */
         function jsAttr(value) {
             var s = String(value == null ? '' : value)
                 .replace(/\\/g, '\\\\')
@@ -42,13 +42,13 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
         }
         window.odSafeHref = odSafeHref;
 
-        /* v9.131: sikker localStorage-adgang - privat browsing/Safari kan kaste ved direkte adgang */
+        /* v9.131: safe localStorage access - private browsing/Safari can throw on direct access */
         function odLsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
-        /* v9.354: returnerer false naar lageret er fuldt, saa kaldere kan advare i stedet for at tabe data lydloest */
+        /* v9.354: returns false when storage is full, so callers can warn instead of losing data silently */
         function odLsSet(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
         function odLsDel(k) { try { window.localStorage.removeItem(k); } catch (e) { } }
 
-        /* ===== v9.86: app-eget toast-system (erstatter native alert-bokse) ===== */
+        /* ===== v9.86: app-owned toast system (replaces native alert boxes) ===== */
         function odToast(msg, type) {
             var wrap = document.getElementById('od-toast-wrap');
             if (!wrap) { wrap = document.createElement('div'); wrap.id = 'od-toast-wrap'; wrap.className = 'od-toast-wrap'; document.body.appendChild(wrap); }
@@ -71,8 +71,8 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
         }
         window.odDict = odDict;
 
-        /* ===== v9.86: favorit-dorks ===== */
-        var OD_FAV_KEY = 'hugin-favoritter-v1';
+        /* ===== v9.86: favourite dorks ===== */
+        var OD_FAV_KEY = 'hugin-favorites-v1';
         function favLoad() { try { var a = JSON.parse(odLsGet(OD_FAV_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
         function favSave(a) { try { odLsSet(OD_FAV_KEY, JSON.stringify(a.slice(0, 50))); } catch (e) {} }
         function favAddFromOutput() {
@@ -234,7 +234,7 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
                 else home.appendChild(card);
             }
         }
-        /* v9.125: flyttet-ghost paa originalpladsen mens modulet er i Min-fanen */
+        /* v9.125: moved-ghost placeholder on the original spot while the module is in My Tab */
         function odUserGhostDel(ref) {
             document.querySelectorAll('.od-moved-ghost').forEach(function (g) {
                 if (!ref || g.getAttribute('data-od-ghost') === ref) g.remove();

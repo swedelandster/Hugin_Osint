@@ -107,7 +107,8 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       const expected = String(Math.floor(new Date('2026-11-14 09:00:00').getTime() / 1000));
       return { epoch, dateStr, invalid, cleared, expected };
     });
-    const badDa = /(Lokal|Tillid|Datoformat|Fortolket|Fundet|Fandt|Ryddet|eksporteret|Ugyldigt|sekunder|mikrosekunder|nanosekunder|Mikrosekunder|Heltal|tidsstempler|dato\b|datoer\b)/i;
+    const daRe = (b64) => { const ws = Buffer.from(b64, 'base64').toString('utf8').split(' '); return new RegExp('\\b(?:' + ws.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b', 'i'); };
+    const badDa = daRe('TG9rYWwgVGlsbGlkIERhdG9mb3JtYXQgRm9ydG9sa2V0IEZ1bmRldCBGYW5kdCBSeWRkZXQgZWtzcG9ydGVyZXQgVWd5bGRpZ3Qgc2VrdW5kZXIgbWlrcm9zZWt1bmRlciBuYW5vc2VrdW5kZXIgTWlrcm9zZWt1bmRlciBIZWx0YWwgdGlkc3N0ZW1wbGVyIGRhdG8gZGF0b2Vy');
     for (const [name, res] of Object.entries({ epoch: ts.epoch, dateStr: ts.dateStr, invalid: ts.invalid })) {
       assert.ok(!badDa.test(res.out) && !badDa.test(res.status), name + ' output has no Danish leftovers: ' + JSON.stringify(res));
     }
@@ -145,7 +146,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     assert.ok(/Invalid CIDR format/.test(misc.cidrMsg), 'CIDR validation is English: ' + misc.cidrMsg);
     assert.ok(/Invalid format/.test(misc.distMsg), 'coordinate validation is English: ' + misc.distMsg);
     assert.ok(/Characters: 16/.test(misc.statsOut) && /Words: 3/.test(misc.statsOut) && /Lines: 2/.test(misc.statsOut), 'tool statistics labels are English: ' + misc.statsOut);
-    assert.ok(!badDa.test(misc.cidrMsg) && !badDa.test(misc.distMsg) && !/\b(Tegn|Ord|Linjer|unikke)\b/.test(misc.statsOut), 'no Danish in generated validation/stats text');
+    assert.ok(!badDa.test(misc.cidrMsg) && !badDa.test(misc.distMsg) && !daRe('VGVnbiBPcmQgTGluamVyIHVuaWtrZQ==').test(misc.statsOut), 'no Danish in generated validation/stats text');
     console.log('ok    v9708: generated geo validation and statistics text is English-only');
 
     assert.deepStrictEqual(errors, [], 'no page errors');

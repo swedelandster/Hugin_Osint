@@ -43,8 +43,8 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     const store = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || '') || d; } catch (e) { return d; } };
     const sha = async (text) => {
       const buf = new TextEncoder().encode(String(text));
-      const dig = await crypto.subtle.digest('SHA-256', buf);
-      return Array.from(new Uint8Array(dig)).map((b) => ('0' + b.toString(16)).slice(-2)).join('');
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(digest)).map((b) => ('0' + b.toString(16)).slice(-2)).join('');
     };
     const out = { ok: true, notes: [] };
     const fail = (m) => { out.ok = false; out.notes.push(m); };

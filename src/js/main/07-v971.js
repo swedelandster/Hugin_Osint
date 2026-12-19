@@ -114,7 +114,7 @@
             const iter = 150000;
             const key = await odCryptKey(pass, salt, iter);
             const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(state)));
-            return { v: 2, krypteret: true, alg: 'AES-GCM', kdf: 'PBKDF2-SHA-256', iter: iter, salt: odB64(salt), iv: odB64(iv), payload: odB64(new Uint8Array(ct)) };
+            return { v: 2, encrypted: true, alg: 'AES-GCM', kdf: 'PBKDF2-SHA-256', iter: iter, salt: odB64(salt), iv: odB64(iv), payload: odB64(new Uint8Array(ct)) };
         }
         async function odCryptDecryptState(en, pass) {
             if (en.kdf && en.kdf !== 'PBKDF2-SHA-256') throw new Error('unsupported KDF: ' + en.kdf);
@@ -195,7 +195,7 @@
             URL.revokeObjectURL(url);
         }
 
-        /* ===== v8.13: fetch med 20 sek. timeout ===== */
+        /* ===== v8.13: fetch with 20 sec. timeout ===== */
         async function odFetch(url, opts) {
             const ctrl = new AbortController();
             const o = opts || {};
@@ -280,7 +280,7 @@
             var pw = window.odAskPrompt ? await window.odAskPrompt(odPwMsg, '', { password: true, title: 'Export keys' }) : window.prompt(odPwMsg);
             if (!pw) return;
             if (pw.length < 4) { odKeysStatus(dict['keys-short'] || 'At least 4 characters'); return; }
-            var data = { app: 'Hugin', v: 1, tid: new Date().toISOString(), noegler: odKeysCollect(), egneApi: odCustomApiExport() };
+            var data = { app: 'Hugin', v: 1, time: new Date().toISOString(), keys: odKeysCollect(), customApis: odCustomApiExport() };
             try {
                 var enc = await odCryptEncryptState(data, pw);
                 var txt = JSON.stringify(enc, null, 2);
@@ -322,14 +322,14 @@
                 if (!pw) return;
                 try {
                     var data = await odCryptDecryptState(enc, pw);
-                    var o = (data && data.noegler) || {};
+                    var o = (data && data.keys) || {};
                     var n = 0;
                     OD_API_KEY_IDS.forEach(function (id) {
                         var el = document.getElementById(id);
                         if (el && typeof o[id] === 'string') { el.value = o[id]; n++; }
                     });
                     odVpSyncKey('api');
-                    var customCount = odCustomApiRestore((data && data.egneApi) || (o && o.egneApi) || []);
+                    var customCount = odCustomApiRestore((data && data.customApis) || (o && o.customApis) || []);
                     odKeysPersistSave();
                     odKeysDirtySet(false);
                     var msg = dict['keys-imp-ok'] || 'keys imported';
@@ -351,8 +351,8 @@
             if (!force && !odKeysPersistEnabled()) return;
             try {
                 var data = {
-                    noegler: odKeysCollect(),
-                    egneApi: (typeof odCustomApiExport === 'function') ? odCustomApiExport() : []
+                    keys: odKeysCollect(),
+                    customApis: (typeof odCustomApiExport === 'function') ? odCustomApiExport() : []
                 };
                 localStorage.setItem(OD_KEYS_PERSIST_KEY, JSON.stringify(data));
             } catch (e) { }
@@ -369,13 +369,13 @@
             if (!raw) { odKeysPersistSync(); return; }
             try {
                 var data = JSON.parse(raw) || {};
-                var o = data.noegler || {};
+                var o = data.keys || {};
                 OD_API_KEY_IDS.forEach(function (id) {
                     var el = document.getElementById(id);
                     if (el && typeof o[id] === 'string') el.value = o[id];
                 });
                 if (typeof odVpSyncKey === 'function') odVpSyncKey('api');
-                if (typeof odCustomApiRestore === 'function') odCustomApiRestore(data.egneApi || []);
+                if (typeof odCustomApiRestore === 'function') odCustomApiRestore(data.customApis || []);
             } catch (e) { }
             odKeysPersistSync();
         }
@@ -397,9 +397,9 @@
             if (!btn) return;
             var dict = odSessDict();
             var on = odKeysPersistEnabled();
-            var von = (typeof odVaultEnabled === 'function' && odVaultEnabled());
-            btn.classList.toggle('od-keys-on', on || von);
-            if (lbl) lbl.textContent = von ? (dict['vault-active'] || 'Encrypted vault active') : (on ? (dict['keys-persist-on'] || 'Browser storage: ON') : (dict['keys-persist-off'] || 'Save in browser'));
+            var vaultOn = (typeof odVaultEnabled === 'function' && odVaultEnabled());
+            btn.classList.toggle('od-keys-on', on || vaultOn);
+            if (lbl) lbl.textContent = vaultOn ? (dict['vault-active'] || 'Encrypted vault active') : (on ? (dict['keys-persist-on'] || 'Browser storage: ON') : (dict['keys-persist-off'] || 'Save in browser'));
             try { if (typeof odVaultSync === 'function') odVaultSync(); } catch (e) {}
             try { odKeysSummaryUpdate(); } catch (e) {}
         }
@@ -444,7 +444,7 @@
             odVaultTimer = setTimeout(function () { odVaultLock('timeout'); }, odVaultAutoLockMin() * 60000);
         }
         function odVaultCollect() {
-            return { noegler: odKeysCollect(), egneApi: (typeof odCustomApiExport === 'function') ? odCustomApiExport() : [] };
+            return { keys: odKeysCollect(), customApis: (typeof odCustomApiExport === 'function') ? odCustomApiExport() : [] };
         }
         async function odVaultSaveNow(force) {
             if (!force && !odVaultEnabled()) return;

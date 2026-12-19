@@ -216,7 +216,7 @@ function createWindow() {
     { label: 'Help', submenu: [
       { label: 'Check for updates…', click: () => { promptForUpdate(true); try { const { autoUpdater } = require('electron-updater'); if (app.isPackaged) autoUpdater.checkForUpdates().catch(() => {}); } catch (e) { } } },
       { type: 'separator' },
-      { label: 'Hugin documentation', click: () => { if (win) win.webContents.executeJavaScript("try{aabnOmModal()}catch(e){}"); } }
+      { label: 'Hugin documentation', click: () => { if (win) win.webContents.executeJavaScript("try{openAboutModal()}catch(e){}"); } }
     ] }
   ]);
   Menu.setApplicationMenu(menu);

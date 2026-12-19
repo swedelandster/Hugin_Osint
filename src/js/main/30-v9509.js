@@ -1,4 +1,4 @@
-        /* v9.509: synlig fuld backup & gendannelse */
+        /* v9.509: visible full backup & restore */
         (function () {
             'use strict';
             var T = { en: { title: 'Full backup & restore', backup: 'Download full backup', restore: 'Restore backup', hint: 'The backup contains all browser data. You can choose encryption when downloading. Restoring overwrites all current data.', warn: 'Restoring overwrites all current data. Continue?', empty: 'Backup function is not available.' } };
@@ -317,7 +317,7 @@ window.OD_ENGINE_HEALTH = {};
   window.odLiveApplyLang = function () { render(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
-/* v9.515: flyt fejlplacerede værktøjer fra Hurtige Værktøjer til de rigtige faner. */
+/* v9.515: move misplaced tools from Quick Tools to the right tabs. */
 (function () {
   'use strict';
   function cardOf(id) { var e = document.getElementById(id); return e ? e.closest('.card') : null; }
@@ -355,8 +355,8 @@ window.OD_ENGINE_HEALTH = {};
       c.removeAttribute('data-od-hidden');
       parent.appendChild(c);
     });
-    /* v9.531: OSINT Timestamp skal altid stå nederst i Netværk & domæne,
-       efter de flyttede kort, så de øvrige kort står side om side. */
+    /* v9.531: OSINT Timestamp must always sit at the bottom of Network & domain,
+       after the moved cards, so the remaining cards sit side by side. */
     var tsdec = document.getElementById('od-tsdec-card');
     if (tsdec && tsdec.parentNode) tsdec.parentNode.appendChild(tsdec);
     document.querySelectorAll('#od-tool-nav [data-od-tool-group="net"], #od-tool-nav [data-od-tool-group="id"], #od-tool-nav [data-od-tool-group="local"]').forEach(function (b) { b.remove(); });
@@ -837,8 +837,8 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
        body='<div class="od-wdiff-stat">'+esc(t('imgChanged'))+'</div><div class="od-wdiff-img"><figure><img src="'+esc(x.prevImg||x.lastImg)+'" alt="previous"><figcaption>Previous</figcaption></figure><figure><img src="'+esc(x.lastImg)+'" alt="current"><figcaption>Current</figcaption></figure></div>';
      }else if(x.lastContent){
        var rows=diffLines(x.prevContent||'',x.lastContent);
-       var adds=rows.filter(function(r){return r.t==='add';}).length,dels=rows.filter(function(r){return r.t==='del';}).length;
-       body='<div class="od-wdiff-stat">+'+adds+' / −'+dels+' lines</div><div class="od-wdiff-body">'+rows.map(function(r){return '<div class="od-wdiff-line od-wdiff-'+r.t+'">'+(r.t==='add'?'+ ':r.t==='del'?'− ':'  ')+esc(r.s)+'</div>';}).join('')+'</div>';
+       var adds=rows.filter(function(r){return r.t==='add';}).length,removals=rows.filter(function(r){return r.t==='del';}).length;
+       body='<div class="od-wdiff-stat">+'+adds+' / −'+removals+' lines</div><div class="od-wdiff-body">'+rows.map(function(r){return '<div class="od-wdiff-line od-wdiff-'+r.t+'">'+(r.t==='add'?'+ ':r.t==='del'?'− ':'  ')+esc(r.s)+'</div>';}).join('')+'</div>';
      }else{body='<div class="od-wdiff-stat">'+esc(t('noDiff'))+'</div>';}
      ov.innerHTML='<div class="od-wdiff-box"><div class="od-wdiff-head"><b>'+esc(t('diffTitle'))+' · '+esc(x.query)+'</b><button type="button" class="od-wdiff-x">✕</button></div>'+body+'</div>';
      document.body.appendChild(ov);

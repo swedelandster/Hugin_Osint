@@ -50,7 +50,7 @@ async function main() {
       const e = list[idx++];
       if (!e.url) { results.push({ ...e, state: 'EMPTY', status: 0, note: 'no URL' }); continue; }
       const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), 12000);
+      const timer = setTimeout(() => ctrl.abort(), 12000);
       try {
         const r = await fetch(e.url, { redirect: 'follow', signal: ctrl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (Hugin engine check)' } });
         let state = 'OK';
@@ -62,7 +62,7 @@ async function main() {
       } catch (err) {
         results.push({ ...e, state: 'ERROR', status: 0, note: (err && err.message) || 'network' });
       } finally {
-        clearTimeout(tid);
+        clearTimeout(timer);
       }
     }
   }

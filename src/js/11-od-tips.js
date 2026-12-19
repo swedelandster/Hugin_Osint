@@ -1,5 +1,5 @@
 
-/* ===== OD TIPS (v8.86): forslag-linje under Dork-feltet ===== */
+/* ===== OD TIPS (v8.86): suggestion line under the Dork field ===== */
 (function(){
   const OD_TIPS_I18N = {
     "label":{"en":"Tips:"},
@@ -103,7 +103,7 @@
      suggests government/military scopes, leak paths and document types. */
   const KEYWORDS = [
     /* People, identity & credentials */
-    { keys: ['confidential', 'classified', 'fortrolig', 'klassificeret', 'hemmelig'],
+    { keys: ['confidential', 'classified'],
       tips: ['site:.gov', 'site:.mil', 'inurl:leaks', 'filetype:pdf', 'intitle:"confidential"'] },
     { keys: ['leak', 'whistleblow'],
       tips: ['site:wikileaks.org', 'inurl:leaks', 'filetype:pdf'] },
@@ -115,27 +115,27 @@
       tips: ['filetype:env', 'inurl:.env', 'intitle:"index of" .env'] },
     { keys: ['ssh', 'id_rsa', 'pem', 'private key'],
       tips: ['inurl:id_rsa', 'filetype:pem', 'intitle:"index of" .ssh'] },
-    { keys: ['tls', 'ssl', 'certificate', 'certifikat', 'crt'],
+    { keys: ['tls', 'ssl', 'certificate', 'crt'],
       tips: ['filetype:pem', 'inurl:fullchain.pem', 'inurl:ssl'] },
-    { keys: ['username', 'brugernavn', 'handle', 'nickname'],
+    { keys: ['username', 'handle', 'nickname'],
       tips: ['site:github.com', 'site:reddit.com', 'site:instagram.com'] },
-    { keys: ['email', 'mail', 'e-mail', 'emailadresse'],
+    { keys: ['email', 'mail', 'e-mail'],
       tips: ['inurl:email', 'filetype:eml', 'inurl:contact'] },
-    { keys: ['phone', 'telefon', 'mobile', 'mobil', 'msisdn'],
+    { keys: ['phone', 'mobile', 'msisdn'],
       tips: ['inurl:phone', 'filetype:csv "phone"', 'site:truecaller.com'] },
-    { keys: ['profile', 'person', 'people', 'identity', 'profil'],
+    { keys: ['profile', 'person', 'people', 'identity'],
       tips: ['site:linkedin.com', 'site:facebook.com', 'filetype:pdf "CV"'] },
     { keys: ['resume', 'cv', 'curriculum', 'job'],
       tips: ['filetype:pdf "Curriculum Vitae"', 'intitle:"Resume"', 'filetype:doc "experience"'] },
-    { keys: ['passport', 'visa', 'national id', 'cpr', 'personnummer'],
+    { keys: ['passport', 'visa', 'national id'],
       tips: ['filetype:pdf "passport"', 'inurl:passport', 'site:.gov'] },
     { keys: ['gravatar', 'avatar'],
       tips: ['site:gravatar.com', 'inurl:avatar'] },
     { keys: ['social', 'instagram', 'twitter', 'tiktok', 'facebook', 'linkedin', 'social media'],
       tips: ['site:instagram.com', 'site:x.com', 'site:tiktok.com', 'site:linkedin.com'] },
-    { keys: ['youtube', 'video', 'videoer', 'vimeo'],
+    { keys: ['youtube', 'video', 'vimeo'],
       tips: ['site:youtube.com', 'site:vimeo.com', 'filetype:mp4 "youtube"'] },
-    { keys: ['audio', 'podcast', 'music', 'musik'],
+    { keys: ['audio', 'podcast', 'music'],
       tips: ['filetype:mp3', 'filetype:wav', 'intitle:"index of" mp3'] },
 
     /* Cloud, code & infrastructure */
@@ -151,7 +151,7 @@
       tips: ['inurl:kubeconfig', 'filetype:yaml "kind: Secret"', 'inurl:kubernetes'] },
     { keys: ['github', 'gitlab'],
       tips: ['site:github.com', 'site:gitlab.com', 'filetype:env'] },
-    { keys: ['sourcecode', 'source code', 'programming', 'kode', 'repository', 'repo'],
+    { keys: ['sourcecode', 'source code', 'programming', 'code', 'repository', 'repo'],
       tips: ['site:github.com', 'site:gitlab.com', 'filetype:py "import"'] },
     { keys: ['npm', 'package.json', 'node_modules', 'dependency'],
       tips: ['inurl:package.json', 'inurl:node_modules', 'filetype:json "dependencies"'] },
@@ -171,7 +171,7 @@
       tips: ['inurl:phpinfo.php', 'intitle:phpinfo', 'intext:"Fatal error"'] },
     { keys: ['admin', 'administrator', 'login', 'panel'],
       tips: ['inurl:admin', 'intitle:"admin login"', 'inurl:login'] },
-    { keys: ['config', 'configuration', 'settings', 'indstillinger'],
+    { keys: ['config', 'configuration', 'settings'],
       tips: ['filetype:conf', 'filetype:ini', 'inurl:config'] },
     { keys: ['database', 'sql', 'sqldump'],
       tips: ['filetype:sql', 'filetype:mdb', 'inurl:dump'] },
@@ -185,7 +185,7 @@
       tips: ['intitle:"redis"', 'inurl:redis-cli', 'filetype:rdb'] },
     { keys: ['elasticsearch', 'elastic', 'kibana'],
       tips: ['inurl:_cat/indices', 'inurl:_search?', 'intitle:"Kibana"'] },
-    { keys: ['backup', 'backup archive', 'sikkerhedskopi'],
+    { keys: ['backup', 'backup archive'],
       tips: ['intitle:"index of" backup', 'filetype:sql', 'filetype:bak'] },
 
     /* Files, secrets & vulnerabilities */
@@ -197,9 +197,9 @@
       tips: ['inurl:shell.php', 'inurl:c99.php', 'intitle:"Web Shell"'] },
     { keys: ['rce', 'sqli', 'xss', 'lfi', 'injection'],
       tips: ['inurl:index.php?id=', 'filetype:pdf "SQL injection"', 'site:github.com "exploit"'] },
-    { keys: ['log', 'logs', 'logfil'],
+    { keys: ['log', 'logs'],
       tips: ['filetype:log', 'inurl:access.log', 'inurl:error.log'] },
-    { keys: ['archive', 'zip', 'rar', 'tar', 'arkival'],
+    { keys: ['archive', 'zip', 'rar', 'tar'],
       tips: ['filetype:zip', 'filetype:rar', 'intitle:"index of" archive'] },
     { keys: ['index of', 'open directory'],
       tips: ['intitle:"index of"', 'intext:"parent directory"'] },
@@ -207,11 +207,11 @@
       tips: ['inurl:/ftp/', 'intitle:"index of" ftp', 'ftp://'] },
     { keys: ['pastebin', 'paste', 'ghostbin', 'paste site'],
       tips: ['site:pastebin.com', 'site:ghostbin.org', 'inurl:paste'] },
-    { keys: ['csv', 'spreadsheet', 'excel', 'regneark'],
+    { keys: ['csv', 'spreadsheet', 'excel'],
       tips: ['filetype:csv', 'filetype:xlsx'] },
-    { keys: ['pdf', 'document', 'dokument'],
+    { keys: ['pdf', 'document'],
       tips: ['filetype:pdf', 'filetype:doc', 'filetype:docx'] },
-    { keys: ['image', 'photo', 'foto'],
+    { keys: ['image', 'photo'],
       tips: ['filetype:jpg', 'filetype:png', 'filetype:tiff'] },
 
     /* Network, devices & operations */
@@ -231,41 +231,41 @@
       tips: ['filetype:txt "wallet"', 'inurl:wallet.dat', 'site:blockchain.com'] },
 
     /* Documents, business, government & research */
-    { keys: ['invoice', 'receipt', 'faktura', 'billing'],
+    { keys: ['invoice', 'receipt', 'billing'],
       tips: ['filetype:pdf "invoice"', 'intitle:"Invoice"', 'filetype:xlsx "invoice"'] },
     { keys: ['bank', 'iban', 'swift', 'bank account', 'banking'],
       tips: ['filetype:pdf "IBAN"', 'inurl:iban', 'filetype:csv "IBAN"'] },
-    { keys: ['company', 'corporate', 'virksomhed', 'business'],
+    { keys: ['company', 'corporate', 'business'],
       tips: ['site:opencorporates.com', 'site:companieshouse.gov.uk', 'filetype:pdf "annual report"'] },
-    { keys: ['contract', 'legal', 'court', 'kontrakt', 'dom'],
+    { keys: ['contract', 'legal', 'court'],
       tips: ['filetype:pdf "contract"', 'site:courtlistener.com', 'inurl:judgment'] },
     { keys: ['patent', 'trademark'],
       tips: ['site:patents.google.com', 'site:uspto.gov', 'filetype:pdf "patent"'] },
-    { keys: ['government', 'gov', 'ministry', 'regering'],
+    { keys: ['government', 'gov', 'ministry'],
       tips: ['site:.gov', 'site:.gov.uk', 'filetype:pdf "report"'] },
-    { keys: ['military', 'army', 'defense', 'forsvar', 'nato'],
+    { keys: ['military', 'army', 'defense', 'nato'],
       tips: ['site:.mil', 'inurl:mil', 'filetype:pdf "classified"'] },
-    { keys: ['police', 'politi', 'sheriff', 'law enforcement'],
+    { keys: ['police', 'sheriff', 'law enforcement'],
       tips: ['site:.gov "police"', 'inurl:police', 'filetype:pdf "report"'] },
-    { keys: ['election', 'valg', 'voting', 'ballot'],
+    { keys: ['election', 'voting', 'ballot'],
       tips: ['site:.gov "election"', 'filetype:pdf "voter"', 'inurl:election'] },
     { keys: ['salary', 'payroll', 'compensation'],
       tips: ['filetype:xlsx "salary"', 'filetype:pdf "payroll"', 'intitle:"salary"'] },
-    { keys: ['medical', 'patient', 'health', 'sundhed'],
+    { keys: ['medical', 'patient', 'health'],
       tips: ['filetype:pdf "patient"', 'filetype:csv "patient"', 'intitle:"medical record"'] },
-    { keys: ['student', 'university', 'school', 'education', 'skole'],
+    { keys: ['student', 'university', 'school', 'education'],
       tips: ['site:.edu', 'filetype:pdf "student"', 'inurl:student'] },
-    { keys: ['tax', 'skat', 'vat', 'moms'],
+    { keys: ['tax', 'vat'],
       tips: ['filetype:pdf "tax return"', 'site:.gov "tax"', 'filetype:xlsx "tax"'] },
-    { keys: ['insurance', 'policy', 'forsikring'],
+    { keys: ['insurance', 'policy'],
       tips: ['filetype:pdf "insurance policy"', 'inurl:policy', 'filetype:doc "policy"'] },
 
     /* Travel, transport & geodata */
-    { keys: ['gps', 'coordinates', 'exif', 'geolocation', 'koordinater'],
+    { keys: ['gps', 'coordinates', 'exif', 'geolocation'],
       tips: ['intext:"GPS"', 'filetype:jpg "GPS"', 'site:wikimapia.org'] },
     { keys: ['flight', 'aircraft', 'plane', 'fly'],
       tips: ['site:flightradar24.com', 'site:adsbexchange.com', 'filetype:pdf "flight"'] },
-    { keys: ['ship', 'vessel', 'maritime', 'skib'],
+    { keys: ['ship', 'vessel', 'maritime'],
       tips: ['site:marinetraffic.com', 'site:vesselfinder.com', 'inurl:vessel'] }
   ];
   window.odDorkTipConcepts = KEYWORDS.map(function(k){ return k.keys.slice(); });
@@ -328,7 +328,7 @@
         push(e, 'OR filetype:' + e);
       });
     });
-    const words = low.match(/[a-z0-9æøåäöü._-]{2,}/g) || [];
+    const words = low.match(/[\p{L}\p{N}._-]{2,}/gu) || [];
     const prefixHit = function(word, key){
       if (word === key) return true;
       if (key.length < 3 || word.length < 3) return false;

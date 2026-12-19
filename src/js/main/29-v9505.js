@@ -22,7 +22,7 @@
             if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(paint,0); });
             else setTimeout(paint,0);
         })();
-        /* v9.505: app-laas - krypterer sagsdata i localStorage med adgangskode */
+        /* v9.505: app lock - encrypts case data in localStorage with a password */
         (function () {
             'use strict';
             var KEY = 'hugin_app_lock_v1';
@@ -100,7 +100,7 @@
                 var env = await odCryptEncryptState(map, pw);
                 var chk = await odCryptDecryptState(env, pw);
                 if (!chk || Object.keys(chk).length !== n) throw new Error('verify');
-                var out = { v: 2, krypteret: true, at: Date.now(), alg: 'AES-GCM', kdf: env.kdf || 'PBKDF2-SHA-256', iter: env.iter || 150000, keys: Object.keys(map), salt: env.salt, iv: env.iv, payload: env.payload };
+                var out = { v: 2, encrypted: true, at: Date.now(), alg: 'AES-GCM', kdf: env.kdf || 'PBKDF2-SHA-256', iter: env.iter || 150000, keys: Object.keys(map), salt: env.salt, iv: env.iv, payload: env.payload };
                 localStorage.setItem(KEY, JSON.stringify(out));
                 var rb = null; try { rb = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
                 if (!rb || rb.payload !== out.payload) throw new Error('store');
@@ -169,7 +169,7 @@
                 var env = await odCryptEncryptState(map, newPw);
                 var chk = await odCryptDecryptState(env, newPw);
                 if (!chk || Object.keys(chk).length !== Object.keys(map).length) throw new Error('verify');
-                var out = { v: 2, krypteret: true, at: Date.now(), alg: 'AES-GCM', kdf: env.kdf || 'PBKDF2-SHA-256', iter: env.iter || 150000, keys: Object.keys(map), salt: env.salt, iv: env.iv, payload: env.payload };
+                var out = { v: 2, encrypted: true, at: Date.now(), alg: 'AES-GCM', kdf: env.kdf || 'PBKDF2-SHA-256', iter: env.iter || 150000, keys: Object.keys(map), salt: env.salt, iv: env.iv, payload: env.payload };
                 localStorage.setItem(KEY, JSON.stringify(out));
                 if (sessionPass()) setSessionPass(newPw);
                 return true;
@@ -197,7 +197,7 @@
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
             else setTimeout(boot, 0);
         })();
-        /* v9.507: AI-agent - OpenAI-kompatibelt vaerktoejskald mod appens funktioner */
+        /* v9.507: AI agent - OpenAI-compatible tool access to the app's functions */
         (function () {
             'use strict';
             var CFG_KEY = 'od_agent_cfg_v1';
@@ -360,9 +360,9 @@
                     var head = [x.name || '', x.target || ''].join(' ').toLowerCase();
                     terms.forEach(function (w) { if (head.indexOf(w) >= 0) { score += 2; matches.push('title/target'); } });
                     (x.log || []).forEach(function (l) {
-                        var lh = String(l && (l.text || l.tekst) || '').toLowerCase();
+                        var lh = String(l && (l.text) || '').toLowerCase();
                         var m = terms.filter(function (w) { return lh.indexOf(w) >= 0; });
-                        if (m.length) { score += 1; matches.push('log: ' + String(l && (l.text || l.tekst) || '').slice(0, 90)); }
+                        if (m.length) { score += 1; matches.push('log: ' + String(l && (l.text) || '').slice(0, 90)); }
                     });
                     if (score > 0) rows.push({ id: x.id, title: x.name || x.id, legacy: true, score: score, matches: matches.slice(0, 8) });
                 });
@@ -409,7 +409,7 @@
                 if (!/^https?:\/\//i.test(String(url || ''))) throw new Error('invalid URL');
                 var base = 'http://127.0.0.1:8668';
                 try { var ov = localStorage.getItem('hugin_browser_bridge_url'); if (ov) base = ov; } catch (e) {}
-                var ctrl = new AbortController(), tid = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 45000);
+                var ctrl = new AbortController(), timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 45000);
                 var r;
                 try {
                     r = await fetch(base.replace(/\/+$/, '') + '/browse', {
@@ -418,10 +418,10 @@
                         signal: ctrl.signal
                     });
                 } catch (e) {
-                    clearTimeout(tid);
+                    clearTimeout(timer);
                     throw new Error('Desktop browser bridge not available – start the Hugin desktop app with the browser bridge');
                 }
-                clearTimeout(tid);
+                clearTimeout(timer);
                 if (!r.ok) throw new Error('browser bridge HTTP ' + r.status);
                 var data = await r.json();
                 if (data && data.screenshot) {

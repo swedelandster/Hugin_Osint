@@ -1,4 +1,4 @@
-        /* v9.291: maigret + sherlock via samme lokale server */
+        /* v9.291: maigret + sherlock via the same local server */
         var OD_USER_POLL = null;
         var OD_USER_LAST = null;
         function odUserTarget(){
@@ -75,7 +75,7 @@
             if (st.done && OD_USER_POLL) { clearInterval(OD_USER_POLL); OD_USER_POLL = null; }
         }
 
-        /* v9.292: offentlig YouTube-kanal via samme lokale server */
+        /* v9.292: public YouTube channel via the same local server */
         var OD_YT_LAST = null;
         function odYoutubeLookup(){
             var el = document.getElementById('od-yt-input');

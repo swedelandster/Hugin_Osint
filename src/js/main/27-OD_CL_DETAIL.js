@@ -1,6 +1,6 @@
         const OD_CL_DETAIL = {};
         function odClCol(str){
-            /* v8.45: [c:#hex]tekst[/c] -> farvet prik + farvet tekst (advarsels-skalaens farver) */
+            /* v8.45: [c:#hex]text[/c] -> coloured dot + coloured text (warning scale colours) */
             return String(str).replace(/\[c:(#[0-9a-fA-F]{6})\]([\s\S]*?)\[\/c\]/g, function(_, hex, txt){
                 return '<span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + hex + ';"></i><b style="color:' + hex + ';">' + txt + '</b></span>';
             });
@@ -18,7 +18,7 @@
                 var tt = String(t || '').trim().replace(/\s+/g, ' ');
                 var w = tt.split(' ');
                 if (w.length <= 10) return odClCol(tt);
-                return odClCol(w.slice(0, 10).join(' ').replace(/[,.;:…]\s*$/, '')) + ' <span style="font-style:normal;">…' + (dict['chlog-more'] || 'mere') + '</span>';
+                return odClCol(w.slice(0, 10).join(' ').replace(/[,.;:…]\s*$/, '')) + ' <span style="font-style:normal;">…' + (dict['chlog-more'] || 'more') + '</span>';
             };
             var item = function (e) {
                 var det = (typeof OD_CL_DETAIL !== 'undefined' && OD_CL_DETAIL[e.v]) || {};
@@ -29,12 +29,12 @@
                     + '<span class="od-cl-arrow" title="Click for details" style="float:right;color:var(--text-muted);font-size:14px;padding:1px 10px;margin:-2px -10px;cursor:pointer;user-select:none;">&#9656;</span>'
                     + '<div class="od-cl-detail" style="display:none;"><div style="font-size:13px;margin-top:2px;">' + odClCol(e.t) + '</div>' + bl + '</div></div>';
             };
-            /* v9.107: listen viser udelukkende de 10 nyeste opdateringer; aeldre versioner samles i arkivet */
+            /* v9.107: the list shows only the 10 newest updates; older versions are collected in the archive */
             var sorted = list.slice().sort(function (a, b) { return vnum(b.v) - vnum(a.v); });
             var recent = sorted.slice(0, 10), arch = sorted.slice(10);
             var html = recent.map(item).join('');
             if (arch.length) {
-                html += '<div class="od-cl-archhead" id="od-cl-archhead" style="padding:10px 0 8px 14px;cursor:pointer;color:var(--text-muted);font-size:12.5px;border-bottom:1px solid rgba(148,163,184,.18);" role="button" tabindex="0">&#9656; ' + (dict['chlog-archive'] || 'Arkiv') + ' (' + arch.length + ')</div>'
+                html += '<div class="od-cl-archhead" id="od-cl-archhead" style="padding:10px 0 8px 14px;cursor:pointer;color:var(--text-muted);font-size:12.5px;border-bottom:1px solid rgba(148,163,184,.18);" role="button" tabindex="0">&#9656; ' + (dict['chlog-archive'] || 'Archive') + ' (' + arch.length + ')</div>'
                     + '<div id="od-cl-archbox" style="display:none;">' + arch.map(item).join('') + '</div>';
             }
             box.innerHTML = html;
@@ -55,7 +55,7 @@
                     var b = document.getElementById('od-cl-archbox');
                     var display = b.style.display === 'none' || !b.style.display;
                     b.style.display = display ? 'block' : 'none';
-                    head.innerHTML = (display ? '&#9662; ' : '&#9656; ') + (dict['chlog-archive'] || 'Arkiv') + ' (' + arch.length + ')';
+                    head.innerHTML = (display ? '&#9662; ' : '&#9656; ') + (dict['chlog-archive'] || 'Archive') + ' (' + arch.length + ')';
                 };
                 head.onclick = flip;
                 head.onkeydown = function (ev) { if (ev && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); flip(); } };
@@ -70,7 +70,7 @@
         }
         function odApplyEnglish() {
             try {
-                if (odLsGet('dork_engine_lang_manual') === '1') return; /* manuelt valg vinder */
+                if (odLsGet('dork_engine_lang_manual') === '1') return; /* manual choice wins */
                 odLanguageApply('en');
             } catch (e) { }
         }
@@ -224,7 +224,7 @@
         odIconifyDom(document.body);
         if (document.body) OD_ICON_MO.observe(document.body, { childList: true, subtree: true, characterData: true });
 
-        /* v9.204: sorterer preset-kategoriernes optgroups alfabetisk efter det aktive sprogs labels */
+        /* v9.204: sorts preset category optgroups alphabetically by the active language labels */
         function odSortPresets(){
             const sel = document.getElementById('dork-preset-category');
             if (!sel) return;
@@ -354,9 +354,9 @@
                 var ok = false;
                 try {
                     if (c.modern && typeof window.huginCaseCapture === 'function') {
-                        ok = window.huginCaseCapture('Memo', txt.slice(0, 300), 'Huskeliste', '', true);
+                        ok = window.huginCaseCapture('Memo', txt.slice(0, 300), 'Checklist / notes', '', true);
                     } else if (!c.modern && typeof odCaseLog === 'function') {
-                        ok = odCaseLog('Memo', txt.slice(0, 300), 'Huskeliste');
+                        ok = odCaseLog('Memo', txt.slice(0, 300), 'Checklist / notes');
                     }
                 } catch (e) { }
                 status(ok ? 'memo-sent' : 'memo-no-case');

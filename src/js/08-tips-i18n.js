@@ -646,7 +646,7 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
                             el.removeAttribute('data-tip');
                             return;
                         }
-                        if (el.getAttribute('data-tip') !== tipText) el.setAttribute('data-tip', tipText); /* v9.139: kun re-saet ved aendring - stopper mutato-lus */
+                        if (el.getAttribute('data-tip') !== tipText) el.setAttribute('data-tip', tipText); /* v9.139: only re-set on change - stops mutation loops */
                         el.classList.add('has-tip');
                     });
                 });
@@ -654,7 +654,7 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
                     const tip = TIPS[key];
                     if (!tip) return;
                     document.querySelectorAll('[data-engine="' + engine + '"]').forEach(el => {
-                        const _tt = (typeof tip === 'string' ? tip : String(tip[idx] || '')); if (el.getAttribute('data-tip') !== _tt) el.setAttribute('data-tip', _tt); /* v9.139: kun re-saet ved aendring - stopper mutato-lus */
+                        const _tt = (typeof tip === 'string' ? tip : String(tip[idx] || '')); if (el.getAttribute('data-tip') !== _tt) el.setAttribute('data-tip', _tt); /* v9.139: only re-set on change - stops mutation loops */
                         el.classList.add('has-tip');
                     });
                 });

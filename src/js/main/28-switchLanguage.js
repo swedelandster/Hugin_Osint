@@ -1,7 +1,7 @@
         function switchLanguage(lang, odManual) { lang = 'en'; /* v9.571: English only */
             odLsSet('dork_engine_lang', lang);
             try { if (typeof odCsSyncAll === 'function') odCsSyncAll(); } catch (e) { }
-            /* v9.18: manuelt sprogvalg i dropdownen vinder altid over landekode-tjek */
+            /* v9.18: manual language selection in the dropdown always wins over country-code detection */
             if (odManual) { try { odLsSet('dork_engine_lang_manual', '1'); } catch (e) { } }
             /* v8.26: each sub-step is error-isolated - a single error can never stop the language switch */
             function tryStep(name, fn){ try { fn(); } catch(e){ console.warn('switchLanguage(' + lang + '): ' + name + ' failed:', e); } }
@@ -22,7 +22,7 @@
             tryStep('odWatchApplyLang', function(){ if (typeof window.odWatchApplyLang === 'function') window.odWatchApplyLang(); });
             tryStep('odDocPanel', function(){ if (typeof odDocPanel === 'function') odDocPanel(); });
             tryStep('odGuideTip', function(){ if (typeof odGuideTip === 'function') odGuideTip(); }); /* v9.335: oversat tooltip paa quickguide-knappen */
-            tryStep('odTitelOpdateret', function(){ if (typeof odTitelOpdateret === 'function') odTitelOpdateret(); });
+            tryStep('odTitleUpdated', function(){ if (typeof odTitleUpdated === 'function') odTitleUpdated(); });
             tryStep('odCaseRender', function(){ if (typeof odCaseRender === 'function') odCaseRender(); });
             tryStep('odRenderSessionList', function(){ if (typeof odRenderSessionList === 'function') odRenderSessionList(); });
             tryStep('odMemoRender', function(){ if (typeof odMemoRender === 'function') odMemoRender(); });
@@ -76,7 +76,7 @@
             tryStep('odBootHudTranslate', function(){ if(typeof window.odBootHudTranslate==='function') window.odBootHudTranslate(); });
             tryStep('odAppLockRenderCfg', function(){ if(typeof window.odAppLockRenderCfg==='function') window.odAppLockRenderCfg(); });
             tryStep('odBackupRender', function(){ if(typeof window.odBackupRender==='function') window.odBackupRender(); });
-            /* v9.207: versions-register-status foelger sproget (cache gen-anvendes uden nye kald) */
+            /* v9.207: version registry status follows the language (cache reused without new calls) */
             tryStep('odVerReapply', function(){ var c = null; try { c = verRegValid(JSON.parse(odLsGet('od-ver-reg-cache') || 'null')); } catch (e2) {} if (c) verRegApply(c); });
             const output = document.getElementById('dork-output');
             if (!output.hasAttribute('data-active')) {
@@ -88,7 +88,7 @@
             if (typeof gtMap !== 'undefined' && gtMap) setTimeout(() => gtMap.invalidateSize(), 100);
             if (typeof geoMapInstance !== 'undefined' && geoMapInstance) setTimeout(() => geoMapInstance.invalidateSize(), 100);
         }
-         /* v9.500-fix: genopretter sundhedstjek-definitioner der forsvandt under refaktorering. */
+         /* v9.500-fix: restores health-check definitions that disappeared during refactoring. */
 const UPD_I18N = { en: {
                 'ok-latest': 'OK – always loads the latest version', 'latest': 'latest: v', 'unknown': 'unknown', 'no-ver': 'could not fetch version info',
                 'leaflet-upd': ' a newer version exists', 'file-uses': 'the file uses v', 'cosmetic': '(cosmetic – works fine)', 'ok-updated': 'OK – up to date',
@@ -129,13 +129,13 @@ const UPD_I18N = { en: {
                 ['OD_LABEL_FIX', typeof OD_LABEL_FIX !== 'undefined' ? OD_LABEL_FIX : null],
                 ['OD_TIP_I18N', typeof OD_TIP_I18N !== 'undefined' ? OD_TIP_I18N : null],
                 ['OD_TIPS_I18N', typeof OD_TIPS_I18N !== 'undefined' ? OD_TIPS_I18N : null],
-                ['OD_OPDATERET_I18N', typeof OD_OPDATERET_I18N !== 'undefined' ? OD_OPDATERET_I18N : null]
+                ['OD_UPDATED_I18N', typeof OD_UPDATED_I18N !== 'undefined' ? OD_UPDATED_I18N : null]
             ];
             var dicts = 0, keys = 0, bad = [];
             sets.forEach(function(pair){
                 var d = pair[1];
                 if (!d || typeof d !== 'object') return;
-                /* flad ordbog med sprogkoder som noegler (OD_OPDATERET_I18N) */
+                /* flat dictionary with language codes as keys (OD_UPDATED_I18N) */
                 if (langs.every(function(l){ return typeof d[l] === 'string'; })) {
                     dicts++;
                     langs.forEach(function(l){ keys++; if (!d[l].trim()) bad.push(pair[0] + ':' + l); });

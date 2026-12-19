@@ -107,7 +107,7 @@
         var bc=b.querySelector('.od-pc-cats'),bp=b.querySelector('.od-pc-presets');
         if(!bc||!bp)problems.push(T('diag-badge-split'));
         else{
-          if(String(bc.textContent).trim()!==String(pd.groups.length))problems.push('badge-kategorier '+bc.textContent+'≠'+pd.groups.length);
+          if(String(bc.textContent).trim()!==String(pd.groups.length))problems.push('badge categories '+bc.textContent+'≠'+pd.groups.length);
           if(String(bp.textContent).trim()!==String(pd.values.length))problems.push('badge-presets '+bp.textContent+'≠'+pd.values.length);
         }
       }
@@ -204,7 +204,7 @@
   window.odSysDiagRun=odSysDiagRun;
   window.odSysDiagCopy=odSysDiagCopy;
   window.odCaseRunLegacySelftest=function(){
-    try{ if(typeof odCaseSelvtest==='function') odCaseSelvtest(); }catch(e){}
+    try{ if(typeof odCaseSelfTest==='function') odCaseSelfTest(); }catch(e){}
     try{ var li=document.querySelector('.main-tabs li[data-key="tab-dash"]'); if(li&&typeof odSwitchTab==='function') odSwitchTab('dashboard-tab',li); }catch(e){}
   };
   function boot(){ try{ odSysDiagRun(); }catch(e){} }

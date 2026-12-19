@@ -70,7 +70,7 @@
             });
             return geoLeafletLoading;
         }
-        /* Geolokation med fallback-kæde: ip-api.com → ipwho.is → freeipapi.com → ipapi.co */
+        /* Geolocation with fallback chain: ip-api.com → ipwho.is → freeipapi.com → ipapi.co */
         function normalizeGeo(d, map, sourceName) {
             var src = sourceName || map || '';
             var out;
@@ -173,8 +173,8 @@
             var ctry = !!(a.country || b.country) && String(a.country || '').toLowerCase() === String(b.country || '').toLowerCase();
             var city = !!(a.city || b.city) && String(a.city || '').toLowerCase() === String(b.city || '').toLowerCase();
             var parts = [];
-            parts.push(ctry ? 'Land: enighed' : 'Land: uenighed (' + (a.country || '—') + ' vs ' + (b.country || '—') + ')');
-            parts.push(city ? 'By: enighed' : 'By: uenighed (' + (a.city || '—') + ' vs ' + (b.city || '—') + ')');
+            parts.push(ctry ? 'Country: match' : 'Country: mismatch (' + (a.country || '—') + ' vs ' + (b.country || '—') + ')');
+            parts.push(city ? 'City: match' : 'City: mismatch (' + (a.city || '—') + ' vs ' + (b.city || '—') + ')');
             return { country: ctry, city: city, summary: parts.join(' · ') };
         }
 
@@ -247,7 +247,7 @@
         }
 
         /* ===== v9.83: MD5 (Web Crypto does not support MD5 – pure RFC 1321 implementation) ===== */
-        /* RFC 1321 MD5, 32-bit via Int32/|0. Returnerer hex (lowercase). */
+        /* RFC 1321 MD5, 32-bit via Int32/|0. Returns hex (lowercase). */
 function odMD5(str) {
   const K = new Int32Array(64);
   for (let i = 0; i < 64; i++) K[i] = (Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296)) | 0;

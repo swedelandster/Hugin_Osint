@@ -211,26 +211,26 @@
             [/geo-sec-overpass/, 'layers'],
             [/geo-sec-map/, 'map'],
             [/bc-geo-title/, 'clockpin'],
-            [/quick-title|dork|søg|search/, 'search'],
-            [/anon|privat|trussel|threat|sikker|secur/, 'shield'],
+            [/quick-title|dork|search/, 'search'],
+            [/anon|privacy|threat|secure|secur/, 'shield'],
             [/fav|star/, 'star'],
-            [/graf|forbindelse|connect/, 'graph'],
-            [/dashboard|live|statistik|stat|forbrug|top 5/, 'bars'],
-            [/sag|case|import/, 'folder'],
-            [/geo|kort|map|rute|route|radius|overpass|lokation|koordinat|coord|afstand|distance|nærhed/, 'map'],
-            [/image|billed|foto|exif|img|c2pa|artefakt|artifact/, 'image'],
-            [/hist|session|cron|seneste|tid\b|time/, 'clock'],
-            [/target|mål|param/, 'target'],
-            [/preset|kategori|categor|list/, 'list'],
-            [/operator|avanc|code|regex/, 'code'],
-            [/link|hurtig/, 'link'],
+            [/graph|connect/, 'graph'],
+            [/dashboard|live|stats|statistics|usage|top 5/, 'bars'],
+            [/case|import/, 'folder'],
+            [/geo|map|route|radius|overpass|location|coord|distance|proximity/, 'map'],
+            [/image|photo|exif|img|c2pa|artifact/, 'image'],
+            [/hist|session|cron|recent|time/, 'clock'],
+            [/target|param/, 'target'],
+            [/preset|category|categor|list/, 'list'],
+            [/operator|advanced|adv|code|regex/, 'code'],
+            [/link|quick/, 'link'],
             [/mail|smtp|burner/, 'mail'],
-            [/user|bruger|ident|profil|social|sociale|username|bc-id/, 'user'],
-            [/dns|rdap|domæn|domain|url|http|ssl|whois|netværk|network|cidr|\bip\b|vpn|proxy|api/, 'globe'],
-            [/tool|værktøj|modul|module|tekst|kodning/, 'tool'],
-            [/dok|doc|changelog|guide|server|installation|python/, 'doc'],
+            [/user|ident|profile|social|username|bc-id/, 'user'],
+            [/dns|rdap|domain|url|http|ssl|whois|network|cidr|\bip\b|vpn|proxy|api/, 'globe'],
+            [/tool|module|text|coding/, 'tool'],
+            [/doc|changelog|guide|server|installation|python/, 'doc'],
             [/timestamp|tsdec|unix|epoch|snowflake/, 'clock'],
-            [/update|opdater|health|sundhed|status|visualping|monitor|overvåg/, 'refresh']
+            [/update|health|status|visualping|monitor|watch/, 'refresh']
         ];
         function odBlkIconName(el, txt){
             var k = el.getAttribute('data-key') || el.getAttribute('data-soc-key') || '';
@@ -277,7 +277,7 @@
         }
         (function odBlkInit(){
             var tmr = null;
-            var run = function(){ try { odBlkTitleIcons(); } catch (e) { console.warn('blok-ikoner:', e); } };
+            var run = function(){ try { odBlkTitleIcons(); } catch (e) { console.warn('block icons:', e); } };
             run();
             window.addEventListener('load', run);
             try {
@@ -456,7 +456,7 @@
                 case 'idrsa': setPresetField('dork-intitle','Index of'); setPresetField('dork-keywords','id_rsa'); break;
                 case 'emaillist': setPresetField('dork-filetype','xlsx'); setPresetField('dork-intext','@gmail.com'); break;
                 case 'cv': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','curriculum vitae'); break;
-                /* v9.185: nye presets (Militaer & Geopolitik + udvidelser) */
+                /* v9.185: new presets (Military & Geopolitics + expansions) */
                 case 'mil-doc': setPresetField('dork-site','.mil'); setPresetField('dork-filetype','pdf'); break;
                 case 'mil-kml': setPresetField('dork-filetype','kml'); setPresetField('dork-intext','base'); break;
                 case 'mil-drone': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','UAV specifications'); break;
@@ -491,7 +491,7 @@
                 case 'breachforum': setPresetField('dork-inurl','/forum/'); setPresetField('dork-intext','leaked database'); break;
                 case 'pastemirror': setPresetField('dork-inurl','/paste'); setPresetField('dork-intext','password'); break;
                 case 'onionmirror': setPresetField('dork-keywords','onion'); setPresetField('dork-intext','mirror'); break;
-                /* v9.189: udfyldte huller i eksisterende kategorier */
+                /* v9.189: filled gaps in existing categories */
                 case 'azureblob': setPresetField('dork-inurl','blob.core.windows.net'); break;
                 case 'gcsbucket': setPresetField('dork-inurl','storage.googleapis.com'); break;
                 case 'k8sdash': setPresetField('dork-intitle','Kubernetes Dashboard'); break;
@@ -510,7 +510,7 @@
                 case 'netdiagram': setPresetField('dork-filetype','vsd'); setPresetField('dork-intext','network'); break;
                 case 'ptreport': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','penetration test report'); break;
                 case 'orgchart': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','organizational chart'); break;
-                /* v9.190: billedformater (subkategori i Medier) */
+                /* v9.190: image formats (subcategory in Media) */
                 case 'img-jpg': setPresetField('dork-filetype','jpg'); break;
                 case 'img-png': setPresetField('dork-filetype','png'); break;
                 case 'img-gif': setPresetField('dork-filetype','gif'); break;
@@ -577,7 +577,7 @@
                 case 'fin-invoice': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','invoice'); break;
                 case 'fin-salary': setPresetField('dork-filetype','xlsx'); setPresetField('dork-intext','salary'); break;
                 case 'fin-bank': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','account statement'); break;
-                case 'fin-cv': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','curriculum vitae'); setPresetField('dork-keywords','CFO OR accountant OR controller'); break; /* v9.72: maalrettet finans-CV */
+                case 'fin-cv': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','curriculum vitae'); setPresetField('dork-keywords','CFO OR accountant OR controller'); break; /* v9.72: targeted finance CV */
                 case 'edu-site': setPresetField('dork-site','edu'); setPresetField('dork-filetype','pdf'); break;
                 case 'edu-theses': setPresetField('dork-filetype','pdf'); setPresetField('dork-intitle','thesis'); break;
                 case 'edu-lecture': setPresetField('dork-filetype','ppt'); setPresetField('dork-intitle','lecture'); break;
@@ -588,7 +588,7 @@
                 case 'med-torrent': setPresetField('dork-intitle','torrent'); setPresetField('dork-inurl','torrent'); break;
                 case 'crtsh': document.getElementById('api-provider-select').value = 'crtsh'; setPresetField('dork-site','crt.sh'); setPresetField('dork-keywords','certificate transparency'); break;
                 case 'virustotal': document.getElementById('api-provider-select').value = 'virustotal'; setPresetField('dork-site','virustotal.com'); setPresetField('dork-keywords','domain report'); break;
-                /* v9.203: nye presets - secrets, infrastruktur, recon, geo, e-handel, whistleblowing */
+                /* v9.203: new presets - secrets, infrastructure, recon, geo, e-commerce, whistleblowing */
                 case 'stripe': setPresetField('dork-intext','sk_live_'); break;
                 case 'gsacct': setPresetField('dork-filetype','json'); setPresetField('dork-intext','client_email'); setPresetField('dork-keywords','private_key'); break;
                 case 'npmrc': setPresetField('dork-inurl','.npmrc'); setPresetField('dork-intext','_authToken'); break;
@@ -611,7 +611,7 @@
                 case 'wb-securedrop': setPresetField('dork-intitle','SecureDrop'); setPresetField('dork-intext','Source'); break;
                 case 'wb-globaleaks': setPresetField('dork-intitle','GlobaLeaks'); break;
                 case 'wb-presskit': setPresetField('dork-intitle','Index of'); setPresetField('dork-keywords','press kit'); break;
-                /* v9.205: 54 nye presets over alle 22 kategorier */
+                /* v9.205: 54 new presets across all 22 categories */
                 case 'kubeconfig': setPresetField('dork-intext','client-certificate-data'); setPresetField('dork-keywords','kubeconfig'); break;
                 case 'sonarqube': setPresetField('dork-intitle','SonarQube'); break;
                 case 'sentrydsn': setPresetField('dork-intext','SENTRY_DSN'); break;
@@ -660,12 +660,12 @@
                 case 'mil-freq': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','frequency list'); break;
                 case 'trans-crew': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','crew list'); break;
                 case 'trans-route': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','route plan'); break;
-                /* v9.332: Nummerplader & køretøjer – dorks til reference/opslag, ikke ejerdata */
+                /* v9.332: License plates & vehicles – dorks for reference/lookup, not owner data */
                 case 'plate-format': setPresetField('dork-keywords','site:europlates.eu OR site:worldlicenseplates.com OR site:globallicenseplates.com'); setPresetField('dork-intext','license plate format'); break;
                 case 'plate-codes': setPresetField('dork-keywords','"international registration letter" OR "vehicle registration code"'); break;
                 case 'plate-bellingcat': setPresetField('dork-keywords','site:bellingcat.com "license plate" OR site:bellingcat.gitbook.io "license plate"'); break;
-                /* v9.333: Underkategori "Landeopslag" – official vehicle data, not owner lookups */
-                case 'plate-dk': setPresetField('dork-keywords','"nummerplade opslag" OR "Motorregistret" "synshistorik"'); break;
+                /* v9.333: subcategory "country lookups" – official vehicle data, not owner lookups */
+                case 'plate-dk': setPresetField('dork-keywords','"license plate lookup" OR "motor registry" "inspection history"'); break;
                 case 'plate-uk': setPresetField('dork-keywords','site:vehicleenquiry.service.gov.uk OR site:gov.uk "get vehicle information from DVLA"'); setPresetField('dork-intext','registration number'); break;
                 case 'plate-us': setPresetField('dork-keywords','site:dmv.gov "vehicle information" OR site:dmv.ny.gov/records/drivers-privacy-protection-act-dppa'); setPresetField('dork-intext','DPPA'); break;
                 case 'plate-de': setPresetField('dork-keywords','site:zentralruf.de "Kennzeichen" OR site:kba.de "Fahrzeugregisterauskunft"'); setPresetField('dork-intext','Halterauskunft'); break;
@@ -750,7 +750,7 @@
                 case 'dns-cname': setPresetField('dork-intext','CNAME'); break;
                 case 'dns-asn': setPresetField('dork-keywords','ASN BGP routing'); break;
                 case 'dns-zonetransfer': setPresetField('dork-keywords','AXFR "zone transfer"'); break;
-                case 'legal-cvr': setPresetField('dork-site','cvr.dk'); setPresetField('dork-intext','CVR-nummer'); break;
+                case 'legal-cvr': setPresetField('dork-site','cvr.dk'); setPresetField('dork-intext','CVR'); break;
                 case 'legal-companieshouse': setPresetField('dork-site','find-and-update.company-information.service.gov.uk'); setPresetField('dork-intext','company number'); break;
                 case 'legal-sec': setPresetField('dork-site','sec.gov'); setPresetField('dork-inurl','/Archives/edgar'); setPresetField('dork-intext','10-K'); break;
                 case 'legal-annual': setPresetField('dork-filetype','pdf'); setPresetField('dork-intext','annual report'); break;
@@ -1704,7 +1704,7 @@
             odPresetMetaUpdate();
         }
 
-        /* ===== v9.501: PRESET-PAKKER – eksport/import af presets som JSON ===== */
+        /* ===== v9.501: PRESET PACKS – export/import of presets as JSON ===== */
         var OD_PRESET_PACK_KEY = 'hugin_preset_packs_v1';
 
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(odPresetMetaUpdate, 0); }); else setTimeout(odPresetMetaUpdate, 0);

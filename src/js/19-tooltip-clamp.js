@@ -7,7 +7,7 @@
     var r = el.getBoundingClientRect();
     var vw = window.innerWidth || document.documentElement.clientWidth || 0;
     var vh = window.innerHeight || document.documentElement.clientHeight || 0;
-    var est = 280; /* omtrentlig tooltip-bredde (max-width) */
+    var est = 280; /* approximate tooltip width (max-width) */
     if (r.left + r.width / 2 + est / 2 > vw - 8) el.classList.add('od-tip-edge-r');
     else if (r.left + r.width / 2 - est / 2 < 8) el.classList.add('od-tip-edge-l');
     if (r.top < 120) el.classList.add('od-tip-down');
