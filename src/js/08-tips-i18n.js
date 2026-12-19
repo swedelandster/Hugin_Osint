@@ -626,8 +626,8 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
             /* v9.611: keep in sync with OD_TABS in 02-odPalStopPulse.js */
             const TAB_SHORTCUTS = {
                 'tab-gen': 'Alt+1', 'tab-geo-tip': 'Alt+2', 'tab-bc-net': 'Alt+3', 'tab-bc-img': 'Alt+4',
-                'tab-bc-id': 'Alt+5', 'tab-api': 'Alt+6', 'tab-er-map': 'Alt+7', 'tab-tools': 'Alt+8',
-                'tab-dash': 'Alt+9', 'tab-case': 'Alt+10', 'tab-ai': 'Alt+11', 'tab-user': 'Alt+12'
+                'tab-bc-id': 'Alt+5', 'tab-er-map': 'Alt+6', 'tab-case': 'Alt+7', 'tab-ai': 'Alt+8',
+                'tab-api': 'Alt+9', 'tab-user': 'Alt+10', 'tab-tools': 'Alt+11', 'tab-dash': 'Alt+12'
             };
 
             function applyTooltips(lang) {

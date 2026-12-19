@@ -69,7 +69,7 @@
     return { ok: true, value: u };
   }
 
-  var CODE_TARGETS = ['all', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'api-tab', 'er-map-tab', 'tools-tab', 'dashboard-tab', 'case-tab', 'ai-tab', 'user-tab'];
+  var CODE_TARGETS = ['all', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab', 'dashboard-tab'];
   var CODE_TRIGGERS = ['open', 'load', 'manual'];
   function validatePlugin(obj) {
     if (!isObj(obj)) return { ok: false, error: 'Plugin must be a JSON object' };

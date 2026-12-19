@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.705)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.706)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -406,6 +406,7 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.705)
 - Browser bridge for the AI agent (desktop): an optional Playwright bridge on 127.0.0.1:8668 adds the browser_fetch tool with click/type/wait/press actions, a persistent browser profile (logins survive restarts), console and failed-request capture, screenshot capture saved to the screenshot archive, HUGIN_BROWSER_HEADFUL=1 for a visible browser and HUGIN_BROWSER_PROXY for a proxy, an optional domain allowlist (HUGIN_BROWSER_ALLOW or allowlist.json) and an http/https-only URL guard (HUGIN_NO_BROWSER_BRIDGE=1 disables it, HUGIN_BROWSER_PORT changes the port, HUGIN_BROWSER_PROFILE the profile folder)
 
 36. Graph, Case and Send-to Additions (v9.701)
+- Tab menu order (v9.706): Dork Generator, Geo Location, Network, Images, Identity, Graph, Cases, AI Agent, API & Proxy, My Pins, Quick Tools, Dashboard - Quick Tools and Dashboard last; Alt+1-12 and tooltips follow the order
 - Dork autofix (v9.705): Apply fixes in the explainer moves allin* first, removes duplicates/conflicts, fixes after/before order and closes quotes
 - Traceroute (v9.705): Active network scanner tab via helper /net_traceroute using traceroute/tracepath/tracert
 - Graph history (v9.705): Undo/Redo, sticky snapshots with diff and a creation-year entity filter
