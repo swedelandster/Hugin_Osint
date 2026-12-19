@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-14T20:25:52.894Z",
+  "checkedAt": "2026-12-19T22:10:28.097Z",
   "counts": {
-    "total": 1238,
+    "total": 1347,
     "dead": 0
   },
   "presets": [
@@ -164,7 +164,7 @@
     {
       "value": "arch-memento",
       "engine": "Google",
-      "dork": "site:timetravel.mementoweb.org",
+      "dork": "site:mementoweb.org",
       "state": "OK"
     },
     {
@@ -339,6 +339,18 @@
       "value": "ar-scholar",
       "engine": "Google",
       "dork": "site:scholar.archive.org",
+      "state": "OK"
+    },
+    {
+      "value": "ar-cia-readingroom",
+      "engine": "Google",
+      "dork": "site:cia.gov inurl:readingroom",
+      "state": "OK"
+    },
+    {
+      "value": "ar-fbi-vault",
+      "engine": "Google",
+      "dork": "site:vault.fbi.gov",
       "state": "OK"
     },
     {
@@ -1238,7 +1250,7 @@
     {
       "value": "legal-malaysia",
       "engine": "OpenCorporates",
-      "dork": "site:judgment.malaysia.gov.my",
+      "dork": "site:ejudgment.kehakiman.gov.my",
       "state": "OK"
     },
     {
@@ -1371,6 +1383,450 @@
       "value": "legal-canada-corporations",
       "engine": "OpenCorporates",
       "dork": "site:ised-isde.canada.ca corporation",
+      "state": "OK"
+    },
+    {
+      "value": "legal-sec-litigation",
+      "engine": "OpenCorporates",
+      "dork": "site:sec.gov inurl:/litigation \"Litigation Release\"",
+      "state": "OK"
+    },
+    {
+      "value": "legal-eu-transparency",
+      "engine": "OpenCorporates",
+      "dork": "site:ec.europa.eu inurl:transparencyregister organisation",
+      "state": "OK"
+    },
+    {
+      "value": "legal-us-lda",
+      "engine": "OpenCorporates",
+      "dork": "site:lda.gov lobbying",
+      "state": "OK"
+    },
+    {
+      "value": "legal-uk-charity",
+      "engine": "OpenCorporates",
+      "dork": "site:register-of-charities.charitycommission.gov.uk",
+      "state": "OK"
+    },
+    {
+      "value": "legal-icc-cpi",
+      "engine": "OpenCorporates",
+      "dork": "site:icc-cpi.int intext:\"Situation in\"",
+      "state": "OK"
+    },
+    {
+      "value": "legal-un-docs",
+      "engine": "OpenCorporates",
+      "dork": "site:undocs.org intext:\"S/RES\"",
+      "state": "OK"
+    },
+    {
+      "value": "legal-fcpa",
+      "engine": "OpenCorporates",
+      "dork": "site:justice.gov intext:\"Foreign Corrupt Practices Act\"",
+      "state": "OK"
+    },
+    {
+      "value": "off-court-opinions",
+      "engine": "Google",
+      "dork": "site:courtlistener.com",
+      "state": "OK"
+    },
+    {
+      "value": "off-doj-cases",
+      "engine": "Google",
+      "dork": "site:justice.gov intext:\"indictment\"",
+      "state": "OK"
+    },
+    {
+      "value": "off-bop-inmates",
+      "engine": "Google",
+      "dork": "site:bop.gov intext:\"inmate\"",
+      "state": "OK"
+    },
+    {
+      "value": "off-convictions",
+      "engine": "Google",
+      "dork": "filetype:pdf (convicted OR sentenced OR \"found guilty\")",
+      "state": "OK"
+    },
+    {
+      "value": "off-indictments",
+      "engine": "Google",
+      "dork": "filetype:pdf (indictment OR \"criminal complaint\")",
+      "state": "OK"
+    },
+    {
+      "value": "off-plea-agreements",
+      "engine": "Google",
+      "dork": "filetype:pdf (\"plea agreement\" OR \"plea deal\")",
+      "state": "OK"
+    },
+    {
+      "value": "off-fbi-wanted",
+      "engine": "Google",
+      "dork": "site:fbi.gov inurl:/wanted/",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-marshals",
+      "engine": "Google",
+      "dork": "site:usmarshals.gov intext:\"most wanted\"",
+      "state": "OK"
+    },
+    {
+      "value": "off-interpol-red",
+      "engine": "Google",
+      "dork": "site:interpol.int intext:\"red notice\"",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-nsopw",
+      "engine": "Google",
+      "dork": "site:nsopw.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-al",
+      "engine": "Google",
+      "dork": "site:communitynotification.com",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-ak",
+      "engine": "Google",
+      "dork": "site:dps.alaska.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-az",
+      "engine": "Google",
+      "dork": "site:azdps.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-ar",
+      "engine": "Google",
+      "dork": "site:ark.org",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-ca",
+      "engine": "Google",
+      "dork": "site:meganslaw.ca.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-co",
+      "engine": "Google",
+      "dork": "site:colorado.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-ct",
+      "engine": "Google",
+      "dork": "site:communitynotification.com",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-de",
+      "engine": "Google",
+      "dork": "site:sexoffender.dsp.delaware.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-dc",
+      "engine": "Google",
+      "dork": "site:sexoffender.dc.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-fl",
+      "engine": "Google",
+      "dork": "site:offender.fdle.state.fl.us",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-ga",
+      "engine": "Google",
+      "dork": "site:state.sor.gbi.ga.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-hi",
+      "engine": "Google",
+      "dork": "site:sexoffenders.ehawaii.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-id",
+      "engine": "Google",
+      "dork": "site:apps.isp.idaho.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-il",
+      "engine": "Google",
+      "dork": "site:isp.illinois.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-in",
+      "engine": "Google",
+      "dork": "site:icrimewatch.net",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-ia",
+      "engine": "Google",
+      "dork": "site:iowasexoffender.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-ks",
+      "engine": "Google",
+      "dork": "site:kansas.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-ky",
+      "engine": "Google",
+      "dork": "site:kspsor.state.ky.us",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-la",
+      "engine": "Google",
+      "dork": "site:icrimewatch.net",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-me",
+      "engine": "Google",
+      "dork": "site:sor.informe.org",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-md",
+      "engine": "Google",
+      "dork": "site:dpscs.maryland.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-ma",
+      "engine": "Google",
+      "dork": "site:mass.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-mi",
+      "engine": "Google",
+      "dork": "site:mspsor.com",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-mn",
+      "engine": "Google",
+      "dork": "site:por.state.mn.us",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-mn-doc",
+      "engine": "Google",
+      "dork": "site:coms.doc.state.mn.us",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-ms",
+      "engine": "Google",
+      "dork": "site:state.sor.dps.ms.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-mo",
+      "engine": "Google",
+      "dork": "site:mshp.dps.missouri.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-mt",
+      "engine": "Google",
+      "dork": "site:app.doj.mt.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-ne",
+      "engine": "Google",
+      "dork": "site:sor.nebraska.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-nv",
+      "engine": "Google",
+      "dork": "site:sexoffenders.nv.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-nh",
+      "engine": "Google",
+      "dork": "site:business.nh.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-nj",
+      "engine": "Google",
+      "dork": "site:njsp.njoag.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-nm",
+      "engine": "Google",
+      "dork": "site:communitynotification.com",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-ny",
+      "engine": "Google",
+      "dork": "site:sor.criminaljustice.ny.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-nc",
+      "engine": "Google",
+      "dork": "site:sexoffender.ncsbi.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-nd",
+      "engine": "Google",
+      "dork": "site:sexoffender.nd.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-oh",
+      "engine": "Google",
+      "dork": "site:communitynotification.com",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-ok",
+      "engine": "Google",
+      "dork": "site:sors.doc.ok.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-or",
+      "engine": "Google",
+      "dork": "site:oregon.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-pa",
+      "engine": "Google",
+      "dork": "site:pameganslaw.state.pa.us",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-ri",
+      "engine": "Google",
+      "dork": "site:sheriffalerts.com",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-sc",
+      "engine": "Google",
+      "dork": "site:scor.sled.sc.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-sd",
+      "engine": "Google",
+      "dork": "site:sor.sd.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-tn",
+      "engine": "Google",
+      "dork": "site:tn.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-tx",
+      "engine": "Google",
+      "dork": "site:publicsite.dps.texas.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-ut",
+      "engine": "Google",
+      "dork": "site:communitynotification.com",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-vt",
+      "engine": "Google",
+      "dork": "site:vcic.vermont.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-va",
+      "engine": "Google",
+      "dork": "site:vspsor.com",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-wa",
+      "engine": "Google",
+      "dork": "site:icrimewatch.net",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-wv",
+      "engine": "Google",
+      "dork": "site:apps.wv.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-wi",
+      "engine": "Google",
+      "dork": "site:appsdoc.wi.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-wy",
+      "engine": "Google",
+      "dork": "site:communitynotification.com",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-as",
+      "engine": "Google",
+      "dork": "site:americansamoa.nsopw.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-gu",
+      "engine": "Google",
+      "dork": "site:sor.guamcourts.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-mp",
+      "engine": "Google",
+      "dork": "site:cnmi.nsopw.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-pr",
+      "engine": "Google",
+      "dork": "site:sor.cjis.pr.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-vi",
+      "engine": "Google",
+      "dork": "site:usvi.nsopw.gov",
       "state": "OK"
     },
     {
@@ -1580,7 +2036,7 @@
     {
       "value": "dark-dread",
       "engine": "Ahmia",
-      "dork": "site:dreadytofdeflash.com",
+      "dork": "inurl:dread \"Dread\" forum",
       "state": "OK"
     },
     {
@@ -3006,6 +3462,18 @@
       "state": "OK"
     },
     {
+      "value": "he-open-payments",
+      "engine": "Google",
+      "dork": "site:openpaymentsdata.cms.gov",
+      "state": "OK"
+    },
+    {
+      "value": "he-fda-warning-letters",
+      "engine": "Google",
+      "dork": "site:fda.gov intext:\"warning letter\"",
+      "state": "OK"
+    },
+    {
       "value": "webcam",
       "engine": "Shodan",
       "dork": "inurl:view/index.shtml intitle:\"Live View / -cam\"",
@@ -3555,6 +4023,90 @@
       "value": "login-ssh-banner",
       "engine": "Shodan",
       "dork": "intext:\"SSH-\" port 22",
+      "state": "OK"
+    },
+    {
+      "value": "login-consul",
+      "engine": "Shodan",
+      "dork": "intitle:\"Consul by HashiCorp\"",
+      "state": "OK"
+    },
+    {
+      "value": "login-nomad",
+      "engine": "Shodan",
+      "dork": "intitle:\"Nomad\"",
+      "state": "OK"
+    },
+    {
+      "value": "login-metabase",
+      "engine": "Shodan",
+      "dork": "intitle:\"Metabase\"",
+      "state": "OK"
+    },
+    {
+      "value": "login-superset",
+      "engine": "Shodan",
+      "dork": "intitle:\"Superset\"",
+      "state": "OK"
+    },
+    {
+      "value": "login-airflow",
+      "engine": "Shodan",
+      "dork": "intitle:\"Airflow\"",
+      "state": "OK"
+    },
+    {
+      "value": "login-jupyter",
+      "engine": "Shodan",
+      "dork": "intitle:\"Jupyter Notebook\"",
+      "state": "OK"
+    },
+    {
+      "value": "login-openwebui",
+      "engine": "Shodan",
+      "dork": "intitle:\"Open WebUI\"",
+      "state": "OK"
+    },
+    {
+      "value": "login-ollama",
+      "engine": "Shodan",
+      "dork": "inurl:11434",
+      "state": "OK"
+    },
+    {
+      "value": "login-gitea",
+      "engine": "Shodan",
+      "dork": "intitle:\"Gitea\"",
+      "state": "OK"
+    },
+    {
+      "value": "login-harbor",
+      "engine": "Shodan",
+      "dork": "intitle:\"Harbor\"",
+      "state": "OK"
+    },
+    {
+      "value": "login-jaeger",
+      "engine": "Shodan",
+      "dork": "intitle:\"Jaeger UI\"",
+      "state": "OK"
+    },
+    {
+      "value": "login-kafka-ui",
+      "engine": "Shodan",
+      "dork": "intitle:\"Kafka UI\"",
+      "state": "OK"
+    },
+    {
+      "value": "login-pgadmin",
+      "engine": "Shodan",
+      "dork": "intitle:\"pgAdmin\"",
+      "state": "OK"
+    },
+    {
+      "value": "login-mongo-express",
+      "engine": "Shodan",
+      "dork": "intitle:\"Mongo Express\"",
       "state": "OK"
     },
     {
@@ -4590,6 +5142,12 @@
       "state": "OK"
     },
     {
+      "value": "per-professional-license",
+      "engine": "Google",
+      "dork": "intext:\"professional license lookup\"",
+      "state": "OK"
+    },
+    {
       "value": "ph-xlsx",
       "engine": "Truecaller",
       "dork": "filetype:xlsx intext:\"phone number\"",
@@ -4658,7 +5216,7 @@
     {
       "value": "ph-opencnam",
       "engine": "Truecaller",
-      "dork": "site:opencnam.com",
+      "dork": "site:twilio.com inurl:lookup",
       "state": "OK"
     },
     {
@@ -4899,6 +5457,18 @@
       "value": "ds-dbpedia",
       "engine": "Google",
       "dork": "site:dbpedia.org",
+      "state": "OK"
+    },
+    {
+      "value": "ds-eurostat",
+      "engine": "Google",
+      "dork": "site:ec.europa.eu inurl:eurostat",
+      "state": "OK"
+    },
+    {
+      "value": "ds-un-comtrade",
+      "engine": "Google",
+      "dork": "site:comtrade.un.org",
       "state": "OK"
     },
     {
@@ -5622,6 +6192,30 @@
       "state": "OK"
     },
     {
+      "value": "sanc-fincen-files",
+      "engine": "OpenSanctions",
+      "dork": "site:icij.org intext:\"FinCEN Files\"",
+      "state": "OK"
+    },
+    {
+      "value": "sanc-pandora-papers",
+      "engine": "OpenSanctions",
+      "dork": "site:icij.org intext:\"Pandora Papers\"",
+      "state": "OK"
+    },
+    {
+      "value": "sanc-us-entity-list",
+      "engine": "OpenSanctions",
+      "dork": "site:bis.gov intext:\"Entity List\"",
+      "state": "OK"
+    },
+    {
+      "value": "sanc-fatf-typologies",
+      "engine": "OpenSanctions",
+      "dork": "site:fatf-gafi.org intext:\"typologies\"",
+      "state": "OK"
+    },
+    {
       "value": "rsa",
       "engine": "GitHub",
       "dork": "filetype:pem intext:\"BEGIN RSA PRIVATE KEY\"",
@@ -5924,7 +6518,7 @@
     {
       "value": "breach-hashesorg",
       "engine": "GitHub",
-      "dork": "site:hashes.org",
+      "dork": "site:hashes.com",
       "state": "OK"
     },
     {
@@ -6296,13 +6890,13 @@
     {
       "value": "tender-canada",
       "engine": "Google",
-      "dork": "site:buyandsell.gc.ca",
+      "dork": "site:canadabuys.canada.ca",
       "state": "OK"
     },
     {
       "value": "tender-usa-spending",
       "engine": "Google",
-      "dork": "site:usaspanding.gov",
+      "dork": "site:usaspending.gov",
       "state": "OK"
     },
     {
@@ -6356,7 +6950,7 @@
     {
       "value": "tender-opencontracting",
       "engine": "Google",
-      "dork": "site:opencontractingpartnership.org",
+      "dork": "site:opencontracting.org",
       "state": "OK"
     },
     {
@@ -6369,6 +6963,18 @@
       "value": "tender-uk-find",
       "engine": "Google",
       "dork": "site:find-tender.service.gov.uk",
+      "state": "OK"
+    },
+    {
+      "value": "tender-ted-awards",
+      "engine": "Google",
+      "dork": "site:ted.europa.eu intext:\"award notice\"",
+      "state": "OK"
+    },
+    {
+      "value": "tender-nato",
+      "engine": "Google",
+      "dork": "site:nato.int intext:\"Invitation for International Bidding\"",
       "state": "OK"
     },
     {
@@ -6687,6 +7293,54 @@
       "value": "vuln-gh-advisory",
       "engine": "Exploit-DB",
       "dork": "site:github.com/advisories",
+      "state": "OK"
+    },
+    {
+      "value": "vuln-docker-registry",
+      "engine": "Exploit-DB",
+      "dork": "inurl:/v2/_catalog",
+      "state": "OK"
+    },
+    {
+      "value": "vuln-etcd-keys",
+      "engine": "Exploit-DB",
+      "dork": "inurl::2379/v2/keys",
+      "state": "OK"
+    },
+    {
+      "value": "vuln-prometheus-targets",
+      "engine": "Exploit-DB",
+      "dork": "inurl:/targets intitle:\"Prometheus\"",
+      "state": "OK"
+    },
+    {
+      "value": "vuln-alertmanager",
+      "engine": "Exploit-DB",
+      "dork": "intitle:\"Alertmanager\"",
+      "state": "OK"
+    },
+    {
+      "value": "vuln-kubelet-pods",
+      "engine": "Exploit-DB",
+      "dork": "inurl::10250/pods",
+      "state": "OK"
+    },
+    {
+      "value": "vuln-node-exporter",
+      "engine": "Exploit-DB",
+      "dork": "inurl::9100/metrics",
+      "state": "OK"
+    },
+    {
+      "value": "vuln-grafana-snapshot",
+      "engine": "Exploit-DB",
+      "dork": "inurl:/dashboard/snapshot/",
+      "state": "OK"
+    },
+    {
+      "value": "vuln-aws-metadata",
+      "engine": "Exploit-DB",
+      "dork": "intext:\"169.254.169.254\"",
       "state": "OK"
     },
     {
@@ -7064,7 +7718,7 @@
     {
       "value": "wb-acos",
       "engine": "Google",
-      "dork": "site:acosalliance.com",
+      "dork": "site:acosalliance.org",
       "state": "OK"
     },
     {

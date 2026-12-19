@@ -183,6 +183,8 @@ function installMock() {
     await page.waitForFunction(() => typeof window.huginEREnrichOpen === 'function' && typeof window.huginERAddNodes === 'function', null, { timeout: 20000 });
     await page.addStyleTag({ content: '#od-bootscreen{display:none!important}' });
     await page.waitForTimeout(250);
+    await page.evaluate(() => { if (typeof window.huginERReload === 'function') window.huginERReload(); });
+    await page.waitForFunction(() => { var el = document.getElementById('er-node-count'); return el && el.textContent.trim() === '25'; }, null, { timeout: 10000 });
     await page.evaluate(() => { var li = document.querySelector('li[onclick*="er-map-tab"]'); if (li) li.click(); });
     await page.waitForTimeout(200);
 
@@ -612,15 +614,15 @@ function installMock() {
     const hv = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'hugin-version.json'), 'utf8'));
     const changelog = fs.readFileSync(path.join(__dirname, '..', 'src', 'js', 'main', '26-odCaseRapport.js'), 'utf8');
     const versionParts = {
-      meta: /<meta name="version" content="9\.711">/.test(html),
-      constV: /const HUGIN_VERSION = '9\.711'/.test(html),
-      embeddedVer: /"v":"9\.711"/.test(html),
-      shell: /content="9\.711"/.test(srcShell),
-      pkg: pkg.version === '9.711.0',
-      hv: hv.v === '9.711'
+      meta: /<meta name="version" content="9\.712">/.test(html),
+      constV: /const HUGIN_VERSION = '9\.712'/.test(html),
+      embeddedVer: /"v":"9\.712"/.test(html),
+      shell: /content="9\.712"/.test(srcShell),
+      pkg: pkg.version === '9.712.0',
+      hv: hv.v === '9.712'
     };
-    const changelogOk = /"v":"9\.711"/.test(changelog) && /Polish release/.test(changelog);
-    const txtOk = /Complete feature list \(v9\.711\)/.test(txt) && /34\. Batch Enrichment of Graph Entities \(v9\.699\)/.test(txt) &&
+    const changelogOk = /"v":"9\.712"/.test(changelog) && /Court and offender records/.test(changelog);
+    const txtOk = /Complete feature list \(v9\.712\)/.test(txt) && /34\. Batch Enrichment of Graph Entities \(v9\.699\)/.test(txt) &&
       /Batch enrich button/.test(txt) && /Shodan InternetDB/.test(txt) && /RDAP/.test(txt) && /GLEIF/.test(txt) && /Offline mode/.test(txt) && /light and dark/.test(txt) &&
       fs.existsSync(path.join(__dirname, '..', 'Hugin_features_EN.pdf')) && fs.statSync(path.join(__dirname, '..', 'Hugin_features_EN.pdf')).size > 100000;
     const readmeOk = /\(v9\.699\)/.test(readme) && /\*\*Batch enrich\*\*/.test(readme) && /Shodan InternetDB/.test(readme) && /GLEIF/.test(readme);

@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.711)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.712)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -15,15 +15,15 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.711)
 - Engine URLs are built locally; results open in new tabs
 - Plugin engines: add your own search engine to the engine wall from the Plugins tool group using a URL template ({query} URL-encoded, {domain} extracted domain, {query_raw}); custom engines appear in a Plugins category with the same selection, sandbox and launch flow as built-in engines
 
-3. Presets (1280 / 46 categories)
-- 46 categories covering cloud, APIs, secrets, databases, CMS, e-commerce, CI/CD, login panels,
+3. Presets (1347 / 47 categories)
+- 47 categories covering cloud, APIs, secrets, databases, CMS, e-commerce, CI/CD, login panels,
   exposed files & backups, office documents, recon & threat intelligence, IoT & cameras,
   social media, email & identity, geodata, finance, education, media, military, transport,
   number plates, crypto, darknet & leaks, whistleblowing, webcams, people, phones,
   property, public data, environment, research, religion, health, archives, vulnerabilities,
   code hosting, pastes, DNS & certificates, company registers, messaging, chronolocation,
   sanctions, procurement, document metadata, patents & IP, parliaments & politics,
-  supply chain & packages
+  supply chain & packages, court & offender records
 - Preset finder with search, risk and engine filters, favourites, recents
 - Preset packs: export/import JSON carrying risk/engine metadata
 - Serious coverage: whistleblower support, journalist safety and legal aid, verification and
@@ -463,3 +463,10 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.711)
 - Translated remaining Danish preset labels for property listings, public tenders and parliament lookups to English while keeping their source URLs and option values intact
 - Renamed the case diagnostics helper and translated the last Danish comment in the language switcher module
 - Verified with the full test suite, including the new tests/v9711.js regression check
+
+42. Court & Offender Records Presets (v9.712)
+- New 47th preset category 'Court & offender records' with 67 presets, bringing the library to 1347 presets in 47 categories
+- US sex offender registries: NSOPW national search, official state registries for all 50 states, District of Columbia and five territories, plus a separate Minnesota DOC predatory offender search
+- Court and public-safety dorks: CourtListener opinions, DOJ indictments, BOP federal prison inmates, convictions and sentencing, indictments and criminal complaints, plea agreements, FBI Wanted, US Marshals most wanted and INTERPOL Red Notices
+- Registry presets fill the site: field with the official domain for a Google dork; court dorks fill filetype, site, intext or keywords so you can add a name and search public judgments
+- English labels, reset handlers, health entries and tests/v9712.js cover every new preset; preset badge and docs show 47 categories / 1347 presets

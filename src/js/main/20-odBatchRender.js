@@ -313,7 +313,7 @@
         })();
 
         /* ===== UPDATE & HEALTH CHECK (Update tab) ===== */
-        const HUGIN_VERSION = '9.711';
+        const HUGIN_VERSION = '9.712';
         const HUGIN_OS_VERSION = '0.16';
         var odBootOverlayOn = window.odBootOverlayOn || false, odBootShownAt = window.odBootShownAt || 0, odBootClosePending = window.odBootClosePending || false;
         window.odBootOverlayOn = odBootOverlayOn; window.odBootShownAt = odBootShownAt; window.odBootClosePending = odBootClosePending;
