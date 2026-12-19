@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.701)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.702)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -404,3 +404,6 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.701)
 - All cases timeline: the case timeline card can aggregate events from every case; CSV/ICS export works on the combined list
 - Send-to bus: a New case target (odSendTo('newcase', value)) imports an indicator into a new case
 - Browser bridge for the AI agent (desktop): an optional Playwright bridge on 127.0.0.1:8668 adds the browser_fetch tool with click/type/wait/press actions, a persistent browser profile (logins survive restarts), console and failed-request capture, screenshot capture saved to the screenshot archive, HUGIN_BROWSER_HEADFUL=1 for a visible browser and HUGIN_BROWSER_PROXY for a proxy, an optional domain allowlist (HUGIN_BROWSER_ALLOW or allowlist.json) and an http/https-only URL guard (HUGIN_NO_BROWSER_BRIDGE=1 disables it, HUGIN_BROWSER_PORT changes the port, HUGIN_BROWSER_PROFILE the profile folder)
+
+36. Graph, Case and Send-to Additions (v9.701)
+- Uniform green action buttons (v9.702): every confirmation and input-action button - primary, success, search CTA, encryption dialog confirm, desktop dialog OK and the task/report/import buttons - shares the same green style in light and dark theme

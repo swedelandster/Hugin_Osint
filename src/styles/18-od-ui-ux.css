@@ -1837,3 +1837,66 @@ body.light-theme .er-enrich-row{background:#f7fafc!important}
 
 /* v9.700: graph tools output */
 .er-cluster-out{font-size:12px;color:var(--text-muted,#94a3b8);line-height:1.5;max-height:140px;overflow:auto;margin-top:6px}
+
+/* v9.702: one green colour for every confirmation and input-action button */
+main.workspace .btn-primary,
+main.workspace .btn-success,
+main.workspace .btn.od-cta-primary,
+main.workspace .dash-btn.primary,
+main.workspace .od-enc-btn.primary,
+main.workspace #od-rep-export,
+main.workspace #od-imp-run,
+main.workspace #od-sync-send,
+.btn-primary,
+.btn-success,
+.btn.od-cta-primary,
+.od-enc-btn.primary,
+.od-desk-dialog-btn.primary {
+  background: linear-gradient(180deg, #34d399, #0f9d6e) !important;
+  border: 1px solid #34d399 !important;
+  color: #021a12 !important;
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, .45), 0 4px 14px -6px rgba(52, 211, 153, .6) !important;
+  font-weight: 700;
+}
+main.workspace .btn-primary:hover,
+main.workspace .btn-success:hover,
+main.workspace .btn.od-cta-primary:hover,
+main.workspace .dash-btn.primary:hover,
+main.workspace .od-enc-btn.primary:hover,
+main.workspace #od-rep-export:hover,
+main.workspace #od-imp-run:hover,
+main.workspace #od-sync-send:hover,
+.btn-primary:hover,
+.btn-success:hover,
+.btn.od-cta-primary:hover,
+.od-enc-btn.primary:hover,
+.od-desk-dialog-btn.primary:hover {
+  background: linear-gradient(180deg, #4ade80, #10b981) !important;
+  border-color: #6ee7b7 !important;
+  color: #021a12 !important;
+}
+body.light-theme .btn-primary,
+body.light-theme .btn-success,
+body.light-theme main.workspace .btn.od-cta-primary,
+body.light-theme .od-enc-btn.primary,
+body.light-theme .od-desk-dialog-btn.primary,
+body.light-theme main.workspace #od-rep-export,
+body.light-theme main.workspace #od-imp-run,
+body.light-theme main.workspace #od-sync-send {
+  background: #15803d !important;
+  border-color: #15803d !important;
+  color: #fff !important;
+  box-shadow: 0 3px 10px rgba(21, 128, 61, .25) !important;
+}
+body.light-theme .btn-primary:hover,
+body.light-theme .btn-success:hover,
+body.light-theme main.workspace .btn.od-cta-primary:hover,
+body.light-theme .od-enc-btn.primary:hover,
+body.light-theme .od-desk-dialog-btn.primary:hover,
+body.light-theme main.workspace #od-rep-export:hover,
+body.light-theme main.workspace #od-imp-run:hover,
+body.light-theme main.workspace #od-sync-send:hover {
+  background: #166534 !important;
+  border-color: #166534 !important;
+  color: #fff !important;
+}
