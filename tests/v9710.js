@@ -49,6 +49,6 @@ assert.ok(/^Hugin_features_EN_v\*\.pdf$/m.test(gitignore), '.gitignore blocks fu
 assert.ok(html.indexOf('"id":"v9710"') >= 0, 'in-app documentation section v9710 present');
 assert.ok(html.indexOf('"v":"9.710"') >= 0 && html.indexOf('Final Danish cleanup and single latest PDF') >= 0, '9.710 changelog entry present');
 const features = fs.readFileSync(path.join(ROOT, 'Hugin_features_EN.txt'), 'utf8');
-assert.ok(/Complete feature list \(v9\.710\)/.test(features) && /40\. Final Danish Cleanup and Single Latest PDF \(v9\.710\)/.test(features), 'feature list is updated to v9.710');
+assert.ok(/Complete feature list \(v9\.\d+\)/.test(features) && /40\. Final Danish Cleanup and Single Latest PDF \(v9\.710\)/.test(features), 'feature list includes the v9.710 section');
 
 console.log('ok    v9710: Danish cleanup, renamed fields and single latest PDF');

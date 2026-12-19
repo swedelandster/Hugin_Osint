@@ -76,8 +76,8 @@
                     var x = r.left + r.width / 2, y = r.top + r.height / 2;
                     var top = (r.width > 0 && r.height > 0) ? document.elementFromPoint(x, y) : null;
                     if (top && top !== n && !(n.contains && n.contains(top)) && !(top.contains && top.contains(n))) {
-                        var besk = '<' + top.tagName + (top.id ? '#' + top.id : ((top.className && typeof top.className === 'string' && top.className) ? '.' + top.className.split(/\s+/)[0] : ''));
-                        if (typeof odToast === 'function') odToast(odCaseI18N('case-diag-cover', 'Case: the field is covered by ') + besk + '>', 'warn');
+                        var coverDesc = '<' + top.tagName + (top.id ? '#' + top.id : ((top.className && typeof top.className === 'string' && top.className) ? '.' + top.className.split(/\s+/)[0] : ''));
+                        if (typeof odToast === 'function') odToast(odCaseI18N('case-diag-cover', 'Case: the field is covered by ') + coverDesc + '>', 'warn');
                     }
                 }
                 var issues = [];

@@ -21,7 +21,7 @@
             tryStep('odCaseExtraApplyLang', function(){ if (typeof window.odCaseExtraApplyLang === 'function') window.odCaseExtraApplyLang(); });
             tryStep('odWatchApplyLang', function(){ if (typeof window.odWatchApplyLang === 'function') window.odWatchApplyLang(); });
             tryStep('odDocPanel', function(){ if (typeof odDocPanel === 'function') odDocPanel(); });
-            tryStep('odGuideTip', function(){ if (typeof odGuideTip === 'function') odGuideTip(); }); /* v9.335: oversat tooltip paa quickguide-knappen */
+            tryStep('odGuideTip', function(){ if (typeof odGuideTip === 'function') odGuideTip(); }); /* v9.335: translated tooltip on the quickguide button */
             tryStep('odTitleUpdated', function(){ if (typeof odTitleUpdated === 'function') odTitleUpdated(); });
             tryStep('odCaseRender', function(){ if (typeof odCaseRender === 'function') odCaseRender(); });
             tryStep('odRenderSessionList', function(){ if (typeof odRenderSessionList === 'function') odRenderSessionList(); });
@@ -60,7 +60,7 @@
                 const key = el.getAttribute('data-group-key');
                 if (dict[key]) el.setAttribute('label', dict[key]);
             });
-            /* v9.354: data-key-title blev brugt i markup men aldrig udfoert */
+            /* v9.354: data-key-title was used in markup but never executed */
             document.querySelectorAll('[data-key-title]').forEach(el => {
                 const key = el.getAttribute('data-key-title');
                 if (dict[key]) el.setAttribute('title', dict[key]);

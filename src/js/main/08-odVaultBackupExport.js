@@ -97,7 +97,7 @@
             btn.title = dict['vault-auto-lock'] ? (dict['vault-auto-lock'] + ': ' + odVaultAutoLockMin() + ' min') : 'Encrypted vault';
             var off=document.getElementById('od-keys-vault-disable'); if(off){off.style.display=on?'inline-flex':'none';off.textContent=dict['vault-disable']||'Disable';}
             var bex=document.getElementById('od-keys-vault-backup'); if(bex){bex.style.display=on?'inline-flex':'none';bex.textContent=dict['vault-backup']||'Backup';}
-            var bim=document.getElementById('od-keys-vault-restore'); if(bim){bim.textContent=dict['vault-restore']||'Gendan backup';}
+            var bim=document.getElementById('od-keys-vault-restore'); if(bim){bim.textContent=dict['vault-restore']||'Restore backup';}
         }
         window.odVaultEnabled = odVaultEnabled;
         window.odVaultGetSigningKey = function () { return odVaultSigningKey; };

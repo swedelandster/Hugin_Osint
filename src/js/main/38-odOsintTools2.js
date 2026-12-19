@@ -683,7 +683,7 @@
     'opt-pol-bundestag': 'Bundestag (Germany)',
     'opt-pol-assemblee': 'Assemblée nationale (France)',
     'opt-pol-congreso': 'Congreso de los Diputados (Spain)',
-    'opt-pol-folketing': 'Folketinget (Denmark)',
+    'opt-pol-folketing': 'Danish Parliament',
     'opt-pol-storting': 'Stortinget (Norway)',
     'opt-pol-riksdag': 'Riksdagen (Sweden)',
     'opt-pol-australia': 'Australian Parliament',

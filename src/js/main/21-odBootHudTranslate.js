@@ -376,7 +376,7 @@
         function updProblemList() {
             const out = [];
             if (!updLast) return out;
-            if (!updLast.esri) out.push('Esri-fliser');
+            if (!updLast.esri) out.push('Esri tiles');
             if (updLast.ipwho !== 200 && updLast.ipwho !== 0) out.push('ipwho.is');
             if (updLast.dns !== 200 && updLast.dns !== 0) out.push('dns.google');
             if (updLast.wb && updLast.wb.via === 'proxy' && updLast.wb.status !== 200 && updLast.wb.status !== 0) out.push('Wayback Machine');

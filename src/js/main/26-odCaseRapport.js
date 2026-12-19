@@ -81,7 +81,7 @@
                 if (hay.indexOf(q) !== -1) hits.push(odGsRow(T('gs-cases', 'Setup'), (c.name || '?') + ((c.target) ? ' – ' + c.target : ''), (c.target || ''), function(){ odCaseActivate(c.id || ''); }));
             }); } catch(e){}
             try { (JSON.parse(odLsGet('dork_engine_history') || '[]') || []).forEach(function(h){
-                if (String(h).toLowerCase().indexOf(q) !== -1) hits.push(odGsRow(T('gs-hist', 'Dork-historik'), String(h), '', function(){ odGsUseDork(String(h)); }));
+                if (String(h).toLowerCase().indexOf(q) !== -1) hits.push(odGsRow(T('gs-hist', 'Dork history'), String(h), '', function(){ odGsUseDork(String(h)); }));
             }); } catch(e){}
             try { (JSON.parse(odLsGet('od-net-history') || '[]') || []).forEach(function(nn){
                 if (String(nn).toLowerCase().indexOf(q) !== -1) hits.push(odGsRow(T('gs-net', 'Network'), String(nn), '', function(){ odGsUseNet(String(nn)); }));
@@ -255,7 +255,7 @@
             "opt-prop-zillow": "Zillow listings",
             "opt-prop-rightmove": "Rightmove listings",
             "opt-prop-idealista": "Idealista listings",
-            "opt-prop-boligsiden": "Boligsiden listings",
+            "opt-prop-boligsiden": "Danish property listings",
             "opt-prop-finn": "Finn.no listings",
             "opt-ph-truecaller": "Truecaller",
             "opt-ph-numlookup": "NumLookup",
@@ -371,6 +371,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.711","date":"2026-12-19","t":"Polish release: fixed remaining Danish fallback labels in vault restore, image frequency title, updater state list, global search history and quickguide comments; renamed the case diagnostics helper; translated remaining Danish preset labels for property, tender and parliament lookups to English."},
     {"v":"9.710","date":"2026-12-19","t":"Final Danish cleanup and single latest PDF: all remaining Danish UI fallbacks, comments, identifiers, exported fields and embedded helper messages are now English; tests/static.js and tests/v9708.js keep their Danish word guards base64-encoded; old versioned Hugin_features_EN_v*.pdf copies were removed and tools/features-pdf.js always writes only Hugin_features_EN.pdf."},
     {"v":"9.709","date":"2026-12-19","t":"Hub navigation and cleanup: every hub summary now shows a tool-count badge (with an accessible label) that stays current when dynamic tools such as the graph pivot appear. Tool deep-links (#tool=<card-id>, e.g. #tool=od-dns-card) switch to the right main tab, open the hub, select the matching sub-tab and scroll/flash the tool; they work for hub cards, nested tools (OCR archive search), hub-less cards and API sub-tabs (bridge), plus hashchange. The command palette now finds hub tools while searching and opens the hub panel on Enter/click. Retired lookupRDAP, legacy timestamp converter functions (tsOut/tsNow/tsDecode/tsEncode) and the old Quick Tools masonry code/CSS were removed, and Chart.js resizing in hidden hub panels is covered by a seeded-data regression test."},
     {"v":"9.708","date":"2026-12-19","t":"Filter and language polish: the per-tab filter is now hub-aware – it searches every sub-tab and member panel (e.g. Shodan, DMARC), automatically opens the matching hub, selects and highlights the matching sub-tab, and reports matching vs total tools without overwriting the remembered tab. Runtime JS output is now English-only across the app: timestamp decoder headers/rows/statuses, dashboard report Markdown/HTML, API missing-key messages, vault prompts, geo validation/CIDR/radius output, image-analysis labels, upscale errors, case self-test, tool statistics and in-app documentation shorthands; a new v9708 test covers the hub filter and generated outputs."},

@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.710)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.711)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -457,3 +457,9 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.710)
 - Renamed the remaining Danish technical identifiers and data fields to English, including the language module, key/API fields, encryption envelope fields, history backup filename, case activation/self-test helpers and the About modal opener
 - Test guards in tests/static.js and tests/v9708.js keep their Danish word lists base64-encoded so no Danish words remain in test sources; tests/v9710.js checks the cleaned tree
 - Removed all older versioned PDF copies (Hugin_features_EN_v9.*.pdf) from git and kept only Hugin_features_EN.pdf; tools/features-pdf.js always writes the current PDF and .gitignore blocks future versioned copies
+
+41. Fallback and Label Bug Fixes (v9.711)
+- Fixed remaining Danish fallback labels: vault restore button (Restore backup), image frequency title (Spectrum), updater state list (Esri tiles), global search history (Dork history)
+- Translated remaining Danish preset labels for property listings, public tenders and parliament lookups to English while keeping their source URLs and option values intact
+- Renamed the case diagnostics helper and translated the last Danish comment in the language switcher module
+- Verified with the full test suite, including the new tests/v9711.js regression check
