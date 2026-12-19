@@ -612,15 +612,15 @@ function installMock() {
     const hv = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'hugin-version.json'), 'utf8'));
     const changelog = fs.readFileSync(path.join(__dirname, '..', 'src', 'js', 'main', '26-odCaseRapport.js'), 'utf8');
     const versionParts = {
-      meta: /<meta name="version" content="9\.700">/.test(html),
-      constV: /const HUGIN_VERSION = '9\.700'/.test(html),
-      embeddedVer: /"v":"9\.700"/.test(html),
-      shell: /content="9\.700"/.test(srcShell),
-      pkg: pkg.version === '9.700.0',
-      hv: hv.v === '9.700'
+      meta: /<meta name="version" content="9\.701">/.test(html),
+      constV: /const HUGIN_VERSION = '9\.701'/.test(html),
+      embeddedVer: /"v":"9\.701"/.test(html),
+      shell: /content="9\.701"/.test(srcShell),
+      pkg: pkg.version === '9.701.0',
+      hv: hv.v === '9.701'
     };
-    const changelogOk = /"v":"9\.700"/.test(changelog) && /Batch enrichment of graph entities/.test(changelog);
-    const txtOk = /Complete feature list \(v9\.700\)/.test(txt) && /34\. Batch Enrichment of Graph Entities \(v9\.699\)/.test(txt) &&
+    const changelogOk = /"v":"9\.701"/.test(changelog) && /Batch enrichment of graph entities/.test(changelog);
+    const txtOk = /Complete feature list \(v9\.701\)/.test(txt) && /34\. Batch Enrichment of Graph Entities \(v9\.699\)/.test(txt) &&
       /Batch enrich button/.test(txt) && /Shodan InternetDB/.test(txt) && /RDAP/.test(txt) && /GLEIF/.test(txt) && /Offline mode/.test(txt) && /light and dark/.test(txt) &&
       fs.existsSync(path.join(__dirname, '..', 'Hugin_features_EN.pdf')) && fs.statSync(path.join(__dirname, '..', 'Hugin_features_EN.pdf')).size > 100000;
     const readmeOk = /\(v9\.699\)/.test(readme) && /\*\*Batch enrich\*\*/.test(readme) && /Shodan InternetDB/.test(readme) && /GLEIF/.test(readme);
