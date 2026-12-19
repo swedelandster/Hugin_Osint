@@ -245,7 +245,9 @@
                 var key = tab.id + ':' + (card.id || i);
                 var isHub = card.classList.contains('od-hub');
                 if (store[key] == null) {
-                    if (isHub) { card.open = (hubSeen === 0); }
+                    var dfltOpen = card.getAttribute('data-od-default-open');
+                    if (dfltOpen === '0' || dfltOpen === '1') { card.open = dfltOpen === '1'; }
+                    else if (isHub) { card.open = (hubSeen === 0); }
                     else { card.open = (plainSeen === 0 && tab.id !== 'er-map-tab'); plainSeen++; }
                 } else { card.open = !!store[key]; }
                 if (isHub) hubSeen++;

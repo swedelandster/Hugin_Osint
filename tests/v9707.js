@@ -200,19 +200,30 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     await page.evaluate(() => { document.querySelector('li[data-key="tab-dash"]').click(); });
     await page.waitForTimeout(800);
     const dash = await page.evaluate(() => {
-      const fold = document.getElementById('od-dash-tools');
-      const hubs = [...document.querySelectorAll('#dashboard-tab .od-hub')];
+      const tools = document.getElementById('od-dash-tools');
+      const stats = document.getElementById('od-hub-dash-stats');
+      const history = document.getElementById('od-hub-dash-history');
+      const gs = document.getElementById('od-gs-card');
+      const setup = document.getElementById('od-case-card');
+      const ov = document.getElementById('od-ov-card');
+      const cf = document.getElementById('od-cf-card');
       return {
-        count: hubs.length, foldOpen: fold.open, foldContains: fold.contains(document.getElementById('od-gs-card')) && fold.contains(document.getElementById('od-case-card')),
-        statsOpen: document.getElementById('od-hub-dash-stats').open,
+        count: document.querySelectorAll('#dashboard-tab .od-hub').length,
+        statsOpen: stats.open, statsTitle: (stats.querySelector(':scope > summary h3') || {}).textContent,
+        historyOpen: history.open, historyTabs: [...history.querySelectorAll('.od-hub-tab')].map((t) => t.textContent.trim()),
+        toolsOpen: tools.open, toolsTabs: [...tools.querySelectorAll('.od-hub-tab')].map((t) => t.textContent.trim()),
+        toolsContains: tools.contains(setup) && !tools.contains(gs),
+        gsTop: !gs.closest('.od-hub'), overviewTop: !!ov && !ov.closest('.od-hub'), feedTop: !!cf && !cf.closest('.od-hub'),
         kpisH: Math.round(document.getElementById('dash-kpis').getBoundingClientRect().height),
-        foldTabs: [...fold.querySelectorAll('.od-hub-tab')].map((t) => t.textContent.trim())
+        children: [...document.getElementById('dashboard-tab').children].slice(0, 5).map((e) => e.id || e.className)
       };
     });
     assert.strictEqual(dash.count, 3, 'three Dashboard hubs');
-    assert.ok(dash.foldOpen === false && dash.foldContains, 'saved searches fold reused as a closed hub containing Global search and setup');
-    assert.ok(dash.statsOpen && dash.kpisH > 10, 'statistics hub is open first and KPIs visible');
-    assert.deepStrictEqual(dash.foldTabs, ['Global search', 'Personal setup'], 'dashboard hub tabs');
+    assert.ok(dash.statsOpen === false && dash.statsTitle === 'Tool usage (local)', 'tool usage hub is closed and renamed: ' + JSON.stringify(dash));
+    assert.ok(dash.historyOpen === true && JSON.stringify(dash.historyTabs) === JSON.stringify(['Recent searches', 'Activity timeline', 'Import & comparison']), 'history hub is open with recent, activity and comparison');
+    assert.ok(dash.toolsOpen === false && dash.toolsContains && JSON.stringify(dash.toolsTabs) === JSON.stringify(['Legacy setup']), 'legacy setup is a closed one-tool hub');
+    assert.ok(dash.gsTop && dash.overviewTop && dash.feedTop && dash.kpisH > 10, 'overview, case feed and global search stay top-level; KPIs still render');
+    assert.deepStrictEqual(dash.children, ['cy-banner', 'od-dash-switch', 'od-ov-card', 'od-cf-card', 'od-gs-card'], 'dashboard top-level order');
 
     await page.evaluate(() => { document.querySelector('li[data-er-i18n="tab"]').click(); });
     await page.waitForTimeout(800);

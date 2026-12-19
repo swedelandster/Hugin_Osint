@@ -108,21 +108,28 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
         sizes.pin >= 32 && sizes.inputH >= 32 && multiH1.length === 0 && bannerTitleHidden,
         JSON.stringify({ sizes, multiH1, bannerTitleHidden }));
 
-      /* 5. Dashboard statistics first; saved searches/setup secondary. */
+      /* 5. Dashboard opens with action-first overview + case feed; tool usage and legacy setup collapse. */
       tab('li[data-key="tab-dash"]');
       await sleep(900);
       const dash = document.getElementById('dashboard-tab');
       const bannerD = dash.querySelector(':scope > .cy-banner');
-      const firstAfterBanner = bannerD ? bannerD.nextElementSibling : null;
+      const switchD = bannerD ? bannerD.nextElementSibling : null;
+      const ov = document.getElementById('od-ov-card');
+      const cf = document.getElementById('od-cf-card');
       const kpis = document.getElementById('dash-kpis');
-      const fold = document.getElementById('od-dash-tools');
+      const statsHub = document.getElementById('od-hub-dash-stats');
+      const toolsHub = document.getElementById('od-dash-tools');
       const gs = document.getElementById('od-gs-card');
       const setup = document.getElementById('od-case-card');
-      const dashOk = !!firstAfterBanner && firstAfterBanner.contains(kpis) && kpis.textContent.trim().length > 0 &&
-        !!fold && fold.tagName === 'DETAILS' && fold.open === false && !!gs && fold.contains(gs) && !!setup && fold.contains(setup);
-      step('dashboard opens with statistics, setup collapsed below', dashOk,
-        JSON.stringify({ first: firstAfterBanner && (firstAfterBanner.id || firstAfterBanner.className), kpi: kpis ? kpis.textContent.trim().length : 0,
-          foldOpen: fold ? fold.open : null, gsInFold: !!(fold && gs && fold.contains(gs)) }));
+      const dashOk = !!switchD && switchD.classList.contains('od-dash-switch') && !!ov && ov.previousElementSibling === switchD &&
+        !!ov.querySelector('#od-ov-actions') && !!ov.querySelector('#od-ov-metrics') && ov.textContent.trim().length > 0 &&
+        !!cf && cf.previousElementSibling === ov && cf.textContent.trim().length > 0 &&
+        !!kpis && kpis.textContent.trim().length > 0 &&
+        !!statsHub && statsHub.open === false && !!toolsHub && toolsHub.open === false &&
+        !!gs && !gs.closest('.od-hub') && !!setup && toolsHub.contains(setup);
+      step('dashboard opens with action overview + case feed, tool usage and setup collapsed', dashOk,
+        JSON.stringify({ switch: switchD && switchD.className, overview: !!ov, feed: !!cf, kpi: kpis ? kpis.textContent.trim().length : 0,
+          statsOpen: statsHub ? statsHub.open : null, toolsOpen: toolsHub ? toolsHub.open : null, gsTop: !!(gs && !gs.closest('.od-hub')) }));
 
       /* 6. AI Agent welcome, prompt chips, real toggle switches. */
       tab('li[data-key="tab-ai"]');
@@ -197,7 +204,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
 
       /* 10. Version and changelog. */
       const ver = (document.querySelector('meta[name="version"]') || {}).content;
-      step('version 9.693+', ver === '9.693' || ver === '9.694' || ver === '9.695' || ver === '9.696' || ver === '9.697' || ver === '9.698' || ver === '9.699' || ver === '9.700' || ver === '9.701' || ver === '9.702' || ver === '9.703' || ver === '9.704' || ver === '9.705' || ver === '9.706' || ver === '9.707' || ver === '9.708' || ver === '9.709' || ver === '9.710' || ver === '9.711' || ver === '9.712' || ver === '9.713' || ver === '9.714', ver);
+      step('version 9.693+', ver === '9.693' || ver === '9.694' || ver === '9.695' || ver === '9.696' || ver === '9.697' || ver === '9.698' || ver === '9.699' || ver === '9.700' || ver === '9.701' || ver === '9.702' || ver === '9.703' || ver === '9.704' || ver === '9.705' || ver === '9.706' || ver === '9.707' || ver === '9.708' || ver === '9.709' || ver === '9.710' || ver === '9.711' || ver === '9.712' || ver === '9.713' || ver === '9.714' || ver === '9.715', ver);
     } catch (e) {
       step('exception', false, (e && e.stack) || e);
     }

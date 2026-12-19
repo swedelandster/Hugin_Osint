@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.714)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.715)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -489,3 +489,12 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.714)
 - Optional local Ollama: Ask local AI sends the question and only matching local snippets to Ollama at 127.0.0.1:11434 (or a configured localhost Ollama endpoint); remote AI configurations are never used for the local ask, and keyword search keeps working when Ollama is unavailable
 - New playbooks: Person / public record, Court / offender records and Company & ownership target types join Email, Domain, Username, IP and Organisation (8 types) with six steps each, including NSOPW, CourtListener, DOJ, FBI Wanted, GLEIF, OpenCorporates, OpenSanctions and SEC EDGAR
 - Test coverage: tests/v9714.js covers presets, source pack health import/export, dossier contents, URL monitoring diff/notification/webhook, local search, local-only Ollama requests and playbook types; tests/workflows.js expects 8 playbook types and tests/v9712.js covers 1352 presets
+
+45. Action-First Dashboard and Case Communications (v9.715)
+- Investigation overview card opens the Dashboard with a prioritized action queue: unread case comments and @mentions, overdue tasks, changed monitored pages, failed or unchecked custom sources, findings awaiting verification, stale open cases, playbooks in progress, cases with findings but no custody entry, unlinked evidence, isolated graph entities and dead presets
+- Seven OSINT metrics replace vanity counts at the top: Active cases (stale, overdue tasks, unread), Findings to verify (verified/rejected), Evidence items (unlinked/custody/snapshots), Changed pages (watched/errors), Source health (OK/error/unverified/dead presets), Playbooks done and Graph entities (relations/isolated)
+- Case updates & comments feed: newest-first entries for New case, Updated case (custody actions such as note added, source added, evidence added, finding added, status or priority changed, snapshot, import/export), Comments and @mentions with author, target case or finding, snippet, attachment count and Unread marker
+- Feed filters show All / New cases / Updated / Comments & mentions with live counts; each row opens the matching case or the Collaboration comments view for that case; opening comments marks them read and clears the unread action
+- Action queue buttons route directly to Collaboration comments, Watchlist, tasks, preset/source packs, Evidence library, Graph or the case workspace
+- Secondary layout: Global search stays visible at the top, History & comparison remains open, Tool usage (local) is renamed and collapsed by default, and Legacy personal setup is a collapsed one-tool hub; older KPI and chart functions keep working inside the collapsed hub
+- Test coverage: tests/v9715.js verifies dashboard order, metrics, action queue sorting and routing, case feed kinds, comments/@mentions/unread markers, feed filters, case opening and empty states; tests/v9693.js, tests/v9707.js and tests/v9709.js reflect the new dashboard order and collapsed hubs

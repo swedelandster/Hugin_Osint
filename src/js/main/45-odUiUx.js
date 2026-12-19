@@ -191,30 +191,11 @@
     ensurePrimary(activeSection());
   }
 
-  /* ---------- dashboard: statistics first; saved searches + setup folded below ---------- */
+  /* ---------- dashboard: action-first overview is arranged by 57-odOverview.js ---------- */
   function enhanceDashboard() {
     var sec = $('#dashboard-tab');
-    if (!sec || sec.getAttribute('data-od-dash-ux') === '1') return;
-    var stats = $('#dash-kpis', sec);
-    stats = stats && stats.closest('.card');
-    if (!stats) return;
-    var banner = sec.querySelector(':scope > .cy-banner');
-    if (banner && stats.previousElementSibling !== banner) {
-      sec.insertBefore(stats, banner.nextSibling);
-    }
-    var gs = $('#od-gs-card', sec);
-    var setup = $('#od-case-card', sec);
-    if (gs && setup && !$('#od-dash-tools', sec)) {
-      var fold = document.createElement('details');
-      fold.className = 'card od-dash-tools';
-      fold.id = 'od-dash-tools';
-      fold.innerHTML = '<summary><span>Saved searches &amp; personal setup</span><span class="od-dash-tools-hint">collapsed</span></summary><div class="od-dash-tools-body"></div>';
-      var body = fold.querySelector('.od-dash-tools-body');
-      body.appendChild(gs);
-      body.appendChild(setup);
-      sec.appendChild(fold);
-    }
-    sec.setAttribute('data-od-dash-ux', '1');
+    if (!sec || sec.getAttribute('data-od-dash-ux') === '2') return;
+    sec.setAttribute('data-od-dash-ux', '2');
   }
 
   /* ---------- AI Agent starter prompts + empty chat state ---------- */

@@ -52,7 +52,7 @@ const URL = 'file://' + FILE;
     assert.strictEqual(badgeMap['od-hub-net-dns'], '6', 'Domains & DNS hub shows 6 tools');
     assert.strictEqual(badgeMap['od-hub-gen-target'], '2', 'Generator target hub shows 2 tools');
     assert.strictEqual(badgeMap['od-hub-img-archive'], '2', 'Screenshot archive hub shows 2 tools');
-    assert.strictEqual(badgeMap['od-dash-tools'], '2', 'reused dashboard hub shows 2 tools');
+    assert.strictEqual(badgeMap['od-dash-tools'], '1', 'legacy dashboard setup hub shows 1 tool');
     console.log('ok    v9709: every hub shows the correct tool-count badge');
 
     /* 3. #tool=<id> deep-links switch tab, open hub and select the matching panel. */
@@ -156,6 +156,7 @@ const URL = 'file://' + FILE;
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       document.querySelector('li[data-key="tab-dash"]').click(); await wait(850);
       const hub = document.getElementById('od-hub-dash-stats');
+      hub.open = true;
       const engineTab = hub.querySelector('.od-hub-tab[aria-controls="od-hub-dash-stats-panel-1"]');
       const statsTab = hub.querySelector('.od-hub-tab[aria-controls="od-hub-dash-stats-panel-0"]');
       const cv = document.getElementById('dash-engine-chart');

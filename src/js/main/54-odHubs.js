@@ -147,20 +147,19 @@
       { card: 'er-detail-card', label: 'Selected entity' }
     ] },
 
-    /* Dashboard: 9 cards -> 3 hubs (existing od-dash-tools fold is reused) */
-    { id: 'od-hub-dash-stats', tab: 'dashboard-tab', title: 'Statistics & top searches', panels: [
+    /* Dashboard: overview + global search stay top-level; history is secondary; tool usage and legacy setup stay collapsed */
+    { id: 'od-hub-dash-stats', tab: 'dashboard-tab', title: 'Tool usage (local)', closed: true, panels: [
       { card: 'od-dash-stats-card', label: 'Live results & stats' },
       { card: 'od-dash-engine-card', label: 'Search engine usage' },
       { card: 'od-dash-top-card', label: 'Top 5 searches' }
     ] },
-    { id: 'od-hub-dash-history', tab: 'dashboard-tab', title: 'History & comparison', panels: [
+    { id: 'od-hub-dash-history', tab: 'dashboard-tab', title: 'History & comparison', openDefault: true, panels: [
       { card: 'od-dash-recent-card', label: 'Recent searches' },
       { card: 'od-dash-activity-card', label: 'Activity timeline' },
       { card: 'od-dash-import-card', label: 'Import & comparison' }
     ] },
-    { id: 'od-dash-tools', tab: 'dashboard-tab', title: 'Saved searches & personal setup', existing: true, panels: [
-      { card: 'od-gs-card', label: 'Global search' },
-      { card: 'od-case-card', label: 'Personal setup' }
+    { id: 'od-dash-tools', tab: 'dashboard-tab', title: 'Legacy personal setup', closed: true, panels: [
+      { card: 'od-case-card', label: 'Legacy setup' }
     ] },
 
     /* Generator: main dork field stays visible; 5 cards -> 2 hubs */
@@ -297,7 +296,8 @@
       }
       if (spec.tab) {
         if (!buildOne._first) buildOne._first = {};
-        if (!buildOne._first[spec.tab]) { buildOne._first[spec.tab] = true; hub.open = true; }
+        if (!buildOne._first[spec.tab]) { buildOne._first[spec.tab] = true; hub.open = !spec.closed; }
+        else if (spec.openDefault) hub.open = true;
       }
     }
     if (spec.existing) {

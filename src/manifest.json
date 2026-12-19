@@ -471,5 +471,23 @@
   "files": [
    "js/main/56-odSourcePacks.js"
   ]
+ },
+ {
+  "slot": 44,
+  "type": "style",
+  "open": "<style id=\"hugin-overview-css\">",
+  "close": "</style>",
+  "files": [
+   "styles/20-od-overview.css"
+  ]
+ },
+ {
+  "slot": 45,
+  "type": "script",
+  "open": "<script id=\"hugin-overview\">",
+  "close": "</script>",
+  "files": [
+   "js/main/57-odOverview.js"
+  ]
  }
 ]
