@@ -225,6 +225,27 @@
     });
   }
 
+  function hubToolCount(hub) {
+    if (!hub) return 0;
+    return hub.querySelectorAll(':scope > .od-hub-panels > .od-hub-panel > .od-hub-slot > *').length;
+  }
+  function updateHubCount(hub) {
+    if (!hub) return;
+    var n = hubToolCount(hub);
+    var badge = hub._odHubCountEl || hub.querySelector(':scope > summary > .od-hub-count');
+    if (!badge) {
+      var sum = hub.querySelector(':scope > summary');
+      if (!sum) return;
+      badge = document.createElement('span');
+      badge.className = 'od-sum-count od-hub-count';
+      sum.appendChild(badge);
+      hub._odHubCountEl = badge;
+    }
+    badge.textContent = String(n);
+    badge.title = n + (n === 1 ? ' tool' : ' tools');
+    badge.setAttribute('aria-label', n + (n === 1 ? ' tool' : ' tools'));
+  }
+
   function buildOne(spec) {
     var tab = document.getElementById(spec.tab); if (!tab) return true;
     var defs = panelDefs(spec);
@@ -351,6 +372,7 @@
     hub.appendChild(wrap);
     hub._odHubRecs = recs;
     hub._odHubOrder = recs.map(function (r) { return r.btn.id; });
+    updateHubCount(hub);
 
     function select(idx, focus, save) {
       if (idx < 0 || idx >= recs.length) idx = 0;
@@ -397,6 +419,7 @@
     try {
       new MutationObserver(function () {
         wrap.querySelectorAll('.od-hub-panel:not([hidden]) > .od-hub-slot > details.card, .od-hub-panel:not([hidden]) > .od-hub-slot > details[data-od-hub-member]').forEach(function (d) { if (!d.open) d.open = true; });
+        updateHubCount(hub);
       }).observe(wrap, { childList: true, subtree: true });
     } catch (e) { }
 
@@ -432,6 +455,7 @@
       qsa('.od-tab-filter .od-tab-filter-input').forEach(function (inp) { inp.dispatchEvent(new Event('input', { bubbles: true })); });
     } catch (e) { }
     try { if (window.odUserAddPinButtons) window.odUserAddPinButtons(); if (window.odUserPinSync) window.odUserPinSync(); } catch (e) { }
+    try { qsa('.od-hub').forEach(updateHubCount); } catch (e) { }
     return allDone;
   }
 
@@ -454,6 +478,65 @@
     try { card.scrollIntoView({ block: 'nearest' }); } catch (e) { }
     return true;
   };
+
+  function tabLiFor(sec) {
+    if (!sec) return null;
+    var lis = document.querySelectorAll('#tab-list > li');
+    for (var i = 0; i < lis.length; i++) if ((lis[i].getAttribute('onclick') || '').indexOf(sec.id) >= 0) return lis[i];
+    return null;
+  }
+  function switchToSection(sec) {
+    if (!sec) return;
+    if (sec.id === 'om-tab') { var om = document.getElementById('om-open-btn'); if (om) { try { om.click(); } catch (e) { } } return; }
+    if (!sec.classList.contains('active')) {
+      var li = tabLiFor(sec);
+      if (typeof window.odSwitchTab === 'function') window.odSwitchTab(sec.id, li);
+      else if (li) li.click();
+    }
+  }
+  function flashTool(el) {
+    try { el.classList.remove('od-flash'); void el.offsetWidth; el.classList.add('od-flash'); setTimeout(function () { el.classList.remove('od-flash'); }, 1500); } catch (e) { }
+  }
+  window.odOpenTool = function (cardId, opts) {
+    var card = document.getElementById(cardId); if (!card) return false;
+    opts = opts || {};
+    var sec = card.closest ? card.closest('.tab-content') : null;
+    switchToSection(sec);
+    try {
+      var ap = card.closest ? card.closest('.od-api-panel') : null;
+      if (ap && ap.hidden) {
+        var apiTab = document.querySelector('#api-tab .od-subtab[data-od-api-tab="' + ap.getAttribute('data-od-api-panel') + '"]');
+        if (apiTab) apiTab.click();
+      }
+      var hub = card.classList.contains('od-hub') ? card : (card.closest ? card.closest('.od-hub') : null);
+      if (hub) {
+        hub.open = true;
+        var panel = card.classList.contains('od-hub') ? null : (card.closest ? card.closest('.od-hub-panel') : null);
+        if (!panel && card.closest) { var slot = card.closest('.od-hub-slot'); if (slot) panel = slot.closest('.od-hub-panel'); }
+        if (panel && hub._odHubRecs && hub._odHubSelect) {
+          var idx = -1;
+          for (var i = 0; i < hub._odHubRecs.length; i++) if (hub._odHubRecs[i].panel === panel) idx = i;
+          if (idx >= 0) hub._odHubSelect(idx, false, false);
+        }
+      } else if (card.tagName === 'DETAILS') { card.open = true; }
+      try { card.scrollIntoView({ block: 'center' }); } catch (e) { try { card.scrollIntoView(); } catch (e2) { } }
+      flashTool(card);
+      if (opts.focus) { try { var f = card.querySelector('input:not([type=hidden]):not(.od-file-native), textarea, select, button:not(.od-pin-btn)'); if (f) f.focus({ preventScroll: true }); } catch (e3) { } }
+    } catch (e4) { }
+    return true;
+  };
+  function routeToolHash() {
+    var m = String(location.hash || '').match(/^#tool=(.+)$/);
+    if (!m) return;
+    var id = m[1]; try { id = decodeURIComponent(id); } catch (e) { }
+    var tries = 0;
+    (function attempt() {
+      if (document.getElementById(id) && document.querySelector('.od-hub')) { if (window.odOpenTool(id, {})) return; }
+      if (tries++ < 40) setTimeout(attempt, 150);
+    })();
+  }
+  window.addEventListener('hashchange', function () { if (/^#tool=/.test(String(location.hash || ''))) routeToolHash(); });
+  setTimeout(routeToolHash, 700);
 
   function init() {
     try { mergeDuplicates(); } catch (e) { }

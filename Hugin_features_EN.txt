@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.708)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.709)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -444,3 +444,10 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.708)
 - Timestamp decoder English output: table headers Local / Confidence, row types Unix seconds/microseconds/milliseconds/nanoseconds, Chrome/WebKit and Windows FILETIME notes, Snowflake, Date format, Parsed date, Found in text, Wayback URL, plus statuses Found N possible timestamps, No clear timestamps found, Cleared and CSV exported
 - English-only runtime messages across the JS: dashboard Markdown/HTML report headings and KPI labels, reset/import/export toasts, API missing-key and job-ID/URL messages, vault/key-file prompts, geo CIDR/distance/radius/compass output, ELA labels, upscaler errors, case self-test diagnostics, tool statistics labels and in-app documentation shorthands
 - Test coverage: tests/v9708.js checks the hub-aware filter (Shodan/DMARC, auto-open, tab selection, saved-tab preservation, no-match and clear states) and the generated English outputs of the timestamp decoder, geo validation and tool statistics
+
+39. Hub Badges, Tool Deep-Links and Cleanup (v9.709)
+- Hub tool-count badge: every hub summary carries an od-sum-count pill with the number of member tool cards (e.g. 6 in Domains & DNS, 2 in Presets & target) plus an accessible N tools label; the count updates when a dynamic member such as the Graph pivot appears
+- #tool=<card-id> deep-links: open Hugin.html#tool=od-dns-card to switch main tab, open the hub, select the matching sub-tab, scroll and flash the tool; supports hub cards, nested tools (od-ocrsearch-card), API sub-tabs (od-bridge-card) and ordinary cards, and handles later hashchange events
+- Command palette hub tools: typing in the command palette searches hub sub-tab labels and shows the tool with its hub name; Enter or click switches tab, opens the hub panel, selects/focuses the tab button and scrolls to it, while the empty palette list is unchanged
+- Dead code cleanup: removed lookupRDAP and its fallback, the retired timestamp converter functions (tsOut/tsNow/tsDecode/tsEncode), old Quick Tools masonry/reflow code (OD_TOOLS_CARDS, odToolsMasonry, odToolsReflow) and its column CSS, and simplified Deep OSINT card insertion into #od-tools-hubs
+- Chart resize regression test: seeded dashboard data verifies Chart.js gets 700x280 dimensions when the hidden Search engine usage hub panel opens, survives hide/show and tab round-trips

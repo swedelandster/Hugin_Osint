@@ -1161,13 +1161,8 @@
   }
   function buildUi() {
     if (!$('od-deeposint-card')) {
-      var grid = $('od-tools-grid');
-      var host = grid || $('tools-tab');
-      if (host) {
-        var col = grid && grid.querySelector(':scope > .od-tools-col');
-        if (col) col.insertAdjacentHTML('afterbegin', cardHtml());
-        else host.insertAdjacentHTML(grid ? 'afterbegin' : 'beforeend', cardHtml());
-      }
+      var host = $('od-tools-hubs') || $('tools-tab');
+      if (host) host.insertAdjacentHTML('beforeend', cardHtml());
     }
     // Launcher in the tool-group bar, so the lab is reachable even when the
     // "OSINT-opslag" card group is filtered out.

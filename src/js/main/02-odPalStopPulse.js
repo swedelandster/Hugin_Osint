@@ -13,12 +13,12 @@
             var li = odPalTabNavli(sec.id);
             return li ? ((li.innerText || '').replace(/\s+/g, ' ').trim() || sec.id) : 'Global';
         }
-        function odPalCollect() {
+        function odPalCollect(q) {
             var items = [], seen = {};
-            function push(label, tab, el) {
+            function push(label, tab, el, toolId) {
                 label = (label || '').replace(/\s+/g, ' ').trim();
                 if (!label || seen[label + '\u00a7' + tab]) return;
-                seen[label + '\u00a7' + tab] = 1; items.push({ label: label, tab: tab, el: el });
+                seen[label + '\u00a7' + tab] = 1; items.push({ label: label, tab: tab, el: el, toolId: toolId || null });
             }
             document.querySelectorAll('.main-tabs li').forEach(function (li) {
                 var lb = (li.innerText || '').replace(/\s+/g, ' ').trim();
@@ -53,6 +53,17 @@
                 }
                 push(label, odPalTabName(el.closest('.tab-content')), el);
             });
+            if (odPalNorm(q || '')) {
+                document.querySelectorAll('.od-hub').forEach(function (hub) {
+                    var hs = hub.querySelector(':scope > summary h3, :scope > summary > span');
+                    var hubTitle = hs ? (hs.textContent || '').replace(/\s+/g, ' ').trim() : 'Hub';
+                    hub.querySelectorAll(':scope > .od-hub-tabs > .od-hub-tab').forEach(function (btn) {
+                        var panel = btn.getAttribute('aria-controls') ? document.getElementById(btn.getAttribute('aria-controls')) : null;
+                        var card = panel ? panel.querySelector(':scope > .od-hub-slot > *') : null;
+                        if (card && card.id) push((btn.textContent || '').trim(), hubTitle, btn, card.id);
+                    });
+                });
+            }
             return items;
         }
         function odPalNorm(x) { /* v9.252: hyphens, slashes and the like equal spaces in search - 'hash generator' must hit 'Hash-generator' */
@@ -69,7 +80,7 @@
         function odPalRender(q) {
             var list = document.getElementById('od-palette-list');
             var scored = [];
-            odPalCollect().forEach(function (it) { var sc = odPalMatch(q, it.label + ' ' + it.tab); if (sc) scored.push({ it: it, sc: sc }); });
+            odPalCollect(q).forEach(function (it) { var sc = odPalMatch(q, it.label + ' ' + it.tab); if (sc) scored.push({ it: it, sc: sc }); });
             scored.sort(function (a, b) { return (b.sc - a.sc) || a.it.label.localeCompare(b.it.label); });
             odPalItems = scored.slice(0, 60); odPalSel = 0; list.innerHTML = '';
             if (!odPalItems.length) { var li = document.createElement('li'); li.className = 'od-palette-empty'; li.setAttribute('role', 'option'); li.setAttribute('aria-disabled', 'true'); li.textContent = odCaseI18N('od-pal-empty', 'No functions match'); list.appendChild(li); return; }
@@ -89,6 +100,25 @@
         function odPalRun(it, kunFokus) {
             odPalClose();
             var sec = it.el.closest ? it.el.closest('.tab-content') : null;
+            if (it.toolId) {
+                setTimeout(function () {
+                    try { if (window.odOpenTool) window.odOpenTool(it.toolId, {}); else if (window.odHubShowCard) window.odHubShowCard(it.toolId); } catch (e) { }
+                    try { it.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { try { it.el.scrollIntoView(); } catch (e2) { } }
+                    if (kunFokus) {
+                        try { it.el.focus(); } catch (e) { }
+                        try { odPalStopPulse(); } catch (e) { }
+                        odPalPulseEl = it.el;
+                        var pOn = true;
+                        try { it.el.style.borderRadius = '14px'; it.el.style.boxShadow = '0 0 0 8px rgba(56,189,248,.3)'; } catch (e) { }
+                        odPalPulseTimer = setInterval(function () { pOn = !pOn; try { it.el.style.boxShadow = pOn ? '0 0 0 8px rgba(56,189,248,.3)' : '0 0 0 0 rgba(56,189,248,0)'; } catch (e) { } }, 1300);
+                        it.el.addEventListener('click', odPalStopPulse, { once: true });
+                        document.addEventListener('mousedown', odPalStopPulse, { once: true });
+                    } else {
+                        try { it.el.classList.remove('od-flash'); void it.el.offsetWidth; it.el.classList.add('od-flash'); setTimeout(function () { it.el.classList.remove('od-flash'); }, 1500); } catch (e) { }
+                    }
+                }, 90);
+                return;
+            }
             if (it.el.id === 'om-open-btn') { try { it.el.click(); } catch (e) { } return; } /* v9.259: the About Hugin button opens the modal directly - no pulse */
             if (it.el.id === 'od-density-btn') { try { odDensityToggle(); } catch (e) { } return; } /* v9.600: run the density toggle directly */
             if (it.el.getAttribute && it.el.getAttribute('onclick') === 'huginCaseDemoLoad()') { try { window.huginCaseDemoLoad(); } catch (e) { } return; } /* v9.698: load demo case directly */

@@ -236,20 +236,6 @@
                 out.textContent=results.join('\n\n')+'\n\n'+dnssec;
             } catch(e){out.textContent='DNS error: '+e.message;}
         }
-        async function lookupRDAP() {
-            const value=document.getElementById('dns-input').value.trim().replace(/^https?:\/\//,'').split('/')[0];
-            const out=document.getElementById('dns-output');
-            if(!value){out.textContent='Enter a domain or IP address.';return;}
-            out.textContent='Querying RDAP…';
-            try {
-                const isIp=/^(?:\d{1,3}\.){3}\d{1,3}$/.test(value) || value.includes(':');
-                const r=await odFetch('https://rdap.org/'+(isIp?'ip/':'domain/')+encodeURIComponent(value));
-                if(!r.ok) throw new Error('RDAP lookup failed (HTTP '+r.status+')');
-                const d=await r.json();
-                const events=(d.events||[]).map(e=>e.eventAction+': '+e.eventDate);
-                out.textContent=JSON.stringify({domain:d.ldhName||d.name,handle:d.handle,status:d.status,nameservers:(d.nameservers||[]).map(n=>n.ldhName),events,entities:(d.entities||[]).map(e=>({roles:e.roles,vcardArray:e.vcardArray}))},null,2);
-            } catch(e){out.textContent='RDAP error: '+e.message+' (Some registries may not publish registration data.)';}
-        }
         async function generateHash(algorithm) {
             const out=document.getElementById('hash-output'), value=document.getElementById('hash-input').value;
             try {
@@ -299,28 +285,6 @@ function odMD5(str) {
   out.setInt32(0, a0, true); out.setInt32(4, b0, true); out.setInt32(8, c0, true); out.setInt32(12, d0, true);
   return Array.from(new Uint8Array(out.buffer), b => b.toString(16).padStart(2, '0')).join('');
 }
-
-        /* ===== v9.83: Unix timestamp-konverter ===== */
-        function tsOut(t) { document.getElementById('ts-output').textContent = t; }
-        function tsNow() { tsOut('Unix: ' + Math.floor(Date.now() / 1000) + '\nISO (UTC): ' + new Date().toISOString()); }
-        function tsDecode() {
-            const v = document.getElementById('ts-input').value.trim();
-            if (!v) { tsOut('—'); return; }
-            if (/^\d{10}$/.test(v)) {
-                const d = new Date(Number(v) * 1000);
-                tsOut('Unix: ' + v + '\nUTC: ' + d.toISOString().replace('T', ' ').replace(/\.\d+Z$/, '') + ' UTC\nLocal: ' + d.toLocaleString());
-            } else {
-                const d = new Date(v);
-                if (isNaN(d)) { tsOut('Invalid input'); return; }
-                tsOut('Unix: ' + Math.floor(d.getTime() / 1000) + '\nISO (UTC): ' + d.toISOString());
-            }
-        }
-        function tsEncode() {
-            const v = document.getElementById('ts-input').value.trim();
-            const d = new Date(v);
-            if (isNaN(d)) { tsOut('Invalid input'); return; }
-            tsOut('Unix: ' + Math.floor(d.getTime() / 1000) + '\nISO (UTC): ' + d.toISOString());
-        }
 
         /* ===== v9.440: OSINT timestamp decoder (local, no network) ===== */
         var OD_TSDEC_LAST = [];
