@@ -1766,6 +1766,11 @@
                 case 'off-us-mp': setPresetField('dork-site','cnmi.nsopw.gov'); break;
                 case 'off-us-pr': setPresetField('dork-site','sor.cjis.pr.gov'); break;
                 case 'off-us-vi': setPresetField('dork-site','usvi.nsopw.gov'); break;
+                case 'off-us-pacer': setPresetField('dork-site','pacer.uscourts.gov'); break;
+                case 'off-us-ice': setPresetField('dork-site','locator.ice.gov'); break;
+                case 'off-us-namus': setPresetField('dork-site','namus.nij.ojp.gov'); break;
+                case 'off-intl-eu-wanted': setPresetField('dork-site','eumostwanted.eu'); break;
+                case 'off-uk-police-wanted': setPresetField('dork-site','police.uk'); break;
             }
             updateDork();
             odPresetMetaUpdate();

@@ -58,6 +58,30 @@
       {t:'CourtListener',engine:'courtlistener'},
       {t:'SEC EDGAR',engine:'edgar'},
       {t:'Aleph (OCCRP)',engine:'aleph'}
+    ]},
+    person:{label:'Person / public record',steps:[
+      {t:'Google dork: court records',engine:'google',dork:'"{v}" (convicted OR sentenced OR indictment OR "plea agreement") filetype:pdf'},
+      {t:'CourtListener opinions',engine:'courtlistener'},
+      {t:'DOJ cases & releases',engine:'google',dork:'site:justice.gov "{v}"'},
+      {t:'NSOPW registry search',engine:'google',dork:'site:nsopw.gov "{v}"'},
+      {t:'OpenSanctions',engine:'opensanctions'},
+      {t:'LinkedIn / public profiles',engine:'google',dork:'site:linkedin.com "{v}"'}
+    ]},
+    court:{label:'Court / offender records',steps:[
+      {t:'NSOPW national registry search',engine:'google',dork:'site:nsopw.gov "{v}"'},
+      {t:'State offender registry dork',engine:'google',dork:'"{v}" ("sex offender registry" OR "offender search")'},
+      {t:'Convictions & sentencing dork',engine:'google',dork:'"{v}" (convicted OR sentenced OR "found guilty") filetype:pdf'},
+      {t:'CourtListener opinions',engine:'courtlistener'},
+      {t:'DOJ indictments & releases',engine:'google',dork:'site:justice.gov "{v}" (indictment OR convicted OR sentenced)'},
+      {t:'FBI Wanted',engine:'google',dork:'site:fbi.gov/wanted "{v}"'}
+    ]},
+    company:{label:'Company & ownership',steps:[
+      {t:'GLEIF LEI',engine:'gleif'},
+      {t:'OpenCorporates',engine:'opencorporates'},
+      {t:'OpenSanctions',engine:'opensanctions'},
+      {t:'SEC EDGAR',engine:'edgar'},
+      {t:'Ownership & beneficial owners dork',engine:'google',dork:'"{v}" ("beneficial owner" OR "ownership structure" OR "annual report")'},
+      {t:'CourtListener',engine:'courtlistener'}
     ]}
   };
   function stepQuery(step,target){var q=String(target||'');if(step.strip)q=q.replace(/^@/,'');return step.dork?step.dork.replace(/\{v\}/g,q):q;}
@@ -343,13 +367,127 @@
     return true;
   };
 
+  /* ===== v9.714: dossier, local search ===== */
+  function localCases(){var d=readJson('hugin_case_management_v1',{cases:[]});return Array.isArray(d.cases)?d.cases:[];}
+  function activeCaseLocal(){var id='';try{id=localStorage.getItem('od-case-active')||'';}catch(e){}var cs=localCases();return cs.find(function(c){return c.id===id;})||cs[0]||null;}
+  function noteItems(a){return (a||[]).map(function(n){if(typeof n==='string')return {text:n,when:''};if(!n)return null;var txt=n.text||n.note||n.description||'';if(!txt)return null;return {text:String(txt),when:String(n.createdAt||n.at||n.ts||n.updatedAt||'')};}).filter(Boolean);}
+  function noteTextList(a){return noteItems(a).map(function(n){return n.text;});}
+  function casePlainText(c){
+    if(!c)return '';
+    var p=[c.title||c.titleKey||'',c.summary||'',c.owner||'',c.status||'',c.priority||'',(c.tags||[]).join(' ')];
+    p=p.concat(noteTextList(c.notes));
+    (c.findings||[]).forEach(function(f){p.push(f.title||'',f.value||'',f.description||'',f.source||'',f.url||'',(f.tags||[]).join(' '));});
+    (c.links||[]).forEach(function(l){p.push(l.title||'',l.url||'');});
+    (c.tasks||[]).forEach(function(t){p.push(t.title||'',t.assignee||'',t.status||'',t.due||'');});
+    (c.custody||[]).forEach(function(e){p.push(e.action||'',e.detail||'');});
+    (c.reports||[]).forEach(function(r){p.push(r.title||'',r.template||'');});
+    return p.filter(Boolean).join('\n');
+  }
+  function localGraphMatches(c){
+    var g=readJson(GK,{nodes:[],edges:[]}),nodes=Array.isArray(g.nodes)?g.nodes:[],edges=Array.isArray(g.edges)?g.edges:[];
+    var text=casePlainText(c).toLowerCase(), sel=nodes.filter(function(n){return n&&n.name&&(n.caseId===c.id||text.indexOf(String(n.name).toLowerCase())>=0);});
+    var ids={};sel.forEach(function(n){ids[n.id]=1;});
+    return {nodes:sel,edges:edges.filter(function(e){return e&&ids[e.from]&&ids[e.to];})};
+  }
+  function dossierHtml(c){
+    if(!c)return '';
+    var title=String(c.title||c.id||'Untitled case');
+    var notes=noteItems(c.notes),findings=c.findings||[],links=c.links||[],tasks=c.tasks||[];
+    var ev=readEv().items.filter(function(x){return x.caseId===c.id;});
+    var pbr=readPb().runs.filter(function(r){return r.caseId===c.id;});
+    var gm=localGraphMatches(c),watch=readJson('od_watchlist_v1',[]);
+    var frows=findings.map(function(f){
+      var evs=(f.evidence||[]).map(function(e){return esc((e.kind||e.title||'evidence')+' · '+String(e.sha256||'').slice(0,16));}).join('<br>');
+      return '<tr><td>'+esc(f.type||'other')+'</td><td><strong>'+esc(f.title||f.value||'')+'</strong>'+(f.value?'<br><code>'+esc(f.value)+'</code>':'')+(f.description?'<br>'+esc(f.description):'')+'</td><td>'+esc(f.source||f.url||'')+'</td><td>'+esc(f.confidence||'')+'</td><td>'+esc(f.status||'')+'</td><td>'+esc((f.tags||[]).join(', '))+'</td><td>'+esc((f.createdAt||'').slice(0,10))+(evs?'<br><span class="mono">'+evs+'</span>':'')+'</td></tr>';
+    }).join('');
+    var nrows=notes.map(function(n){return '<li>'+esc(n.text)+(n.when?' <span class="dim">'+esc(n.when.slice(0,19).replace('T',' '))+'</span>':'')+'</li>';}).join('');
+    var lrows=links.map(function(l){return '<li><strong>'+esc(l.title||'')+'</strong> — '+esc(l.url||'')+'</li>';}).join('');
+    var trows=tasks.map(function(t){return '<tr><td>'+esc(t.title||'')+'</td><td>'+esc(t.assignee||'')+'</td><td>'+esc(t.due||'')+'</td><td>'+esc(t.status||'')+'</td></tr>';}).join('');
+    var erows=ev.map(function(x){return '<tr><td>'+esc(x.title||'')+'</td><td>'+esc(x.tool||'')+'</td><td class="mono">'+esc(x.sha256||'')+'</td><td>'+esc(evDate(x.capturedAt))+'</td></tr>';}).join('');
+    var prows=pbr.map(function(r){var done=r.steps.filter(function(s){return s.done;}).length;return '<tr><td>'+esc(r.label||r.type)+'</td><td>'+esc(r.target||'')+'</td><td>'+done+'/'+r.steps.length+'</td><td>'+esc((r.updatedAt||'').slice(0,16))+'</td></tr>';}).join('');
+    var grows=gm.nodes.map(function(n){return '<tr><td>'+esc(n.name||'')+'</td><td>'+esc(n.type||'')+'</td><td>'+esc(n.notes||'')+'</td></tr>';}).join('');
+    var eedges=gm.edges.map(function(e){var a=gm.nodes.find(function(n){return n.id===e.from;})||{},b=gm.nodes.find(function(n){return n.id===e.to;})||{};return '<li>'+esc(a.name||e.from)+' —['+esc(e.label||'')+']→ '+esc(b.name||e.to)+'</li>';}).join('');
+    var wrows=(Array.isArray(watch)?watch:[]).map(function(w){return '<li>'+esc(w.query||w.url||'')+' · '+esc(w.engine||'url')+' · '+esc(w.state||'')+'</li>';}).join('');
+    var crows=(c.custody||[]).map(function(e){return '<tr><td>'+esc(String(e.seq||''))+'</td><td>'+esc((e.ts||'').slice(0,19))+'</td><td>'+esc(e.action||'')+'</td><td>'+esc(e.detail||'')+'</td><td class="mono">'+esc(e.hash||'')+'</td></tr>';}).join('');
+    var srows=(c.snapshots||[]).map(function(sn){return '<tr><td>'+esc((sn.createdAt||'').slice(0,19))+'</td><td class="mono">'+esc(sn.sha256||'')+'</td><td>'+esc(String(sn.size||0))+'</td></tr>';}).join('');
+    var meta=[c.status,c.priority,c.owner,(c.tags||[]).join(', ')].filter(Boolean).join(' · ');
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>'+esc(title)+' — Dossier</title><style>'+
+      'body{font:12px/1.55 -apple-system,Segoe UI,sans-serif;color:#14203a;margin:28px}h1{font-size:21px;margin:0 0 4px}h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#0b5f78;margin:22px 0 6px;border-bottom:1px solid #c8d4e4;padding-bottom:4px}.meta{color:#4a5b73;font-size:11px}.mono{font-family:ui-monospace,Consolas,monospace;font-size:9.5px;word-break:break-all}.dim{color:#4a5b73}table{width:100%;border-collapse:collapse;font-size:10.5px}th,td{border:1px solid #d5dfec;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eef3f9;font-size:9.5px;text-transform:uppercase;letter-spacing:.05em}code{font-family:ui-monospace,Consolas,monospace;font-size:10.5px}ul{margin:4px 0 8px 18px;padding:0}.warn{background:#fff8e6;border:1px solid #e6c866;padding:8px 10px;font-size:10.5px;margin-top:14px}@media print{body{margin:12mm}h2{page-break-after:avoid}tr{page-break-inside:avoid}}'+
+      '</style></head><body>'+
+      '<h1>'+esc(title)+'</h1><div class="meta">CASE DOSSIER · '+esc(c.id||'')+' · generated '+esc(new Date().toISOString().slice(0,19).replace('T',' '))+' UTC</div>'+
+      (meta?'<p class="meta">'+esc(meta)+'</p>':'')+(c.summary?'<p>'+esc(c.summary)+'</p>':'')+
+      '<h2>Findings ('+findings.length+')</h2><table><tr><th>Type</th><th>Finding</th><th>Source</th><th>Confidence</th><th>Status</th><th>Tags</th><th>Created / Evidence</th></tr>'+frows+'</table>'+
+      '<h2>Notes ('+notes.length+')</h2>'+(nrows?'<ul>'+nrows+'</ul>':'<p class="dim">No notes.</p>')+
+      '<h2>Links ('+links.length+')</h2>'+(lrows?'<ul>'+lrows+'</ul>':'<p class="dim">No links.</p>')+
+      '<h2>Tasks ('+tasks.length+')</h2>'+(trows?'<table><tr><th>Task</th><th>Assignee</th><th>Due</th><th>Status</th></tr>'+trows+'</table>':'<p class="dim">No tasks.</p>')+
+      '<h2>Evidence library ('+ev.length+')</h2>'+(erows?'<table><tr><th>Title</th><th>Tool</th><th>SHA-256</th><th>Captured</th></tr>'+erows+'</table>':'<p class="dim">No linked evidence.</p>')+
+      '<h2>Playbooks ('+pbr.length+')</h2>'+(prows?'<table><tr><th>Playbook</th><th>Target</th><th>Done</th><th>Updated</th></tr>'+prows+'</table>':'<p class="dim">No playbooks linked.</p>')+
+      '<h2>Related graph entities ('+gm.nodes.length+')</h2>'+(grows?'<table><tr><th>Entity</th><th>Type</th><th>Notes</th></tr>'+grows+'</table>':'<p class="dim">No graph entities referenced in the case text.</p>')+(eedges?'<ul>'+eedges+'</ul>':'')+
+      '<h2>Monitoring ('+(Array.isArray(watch)?watch.length:0)+')</h2>'+(wrows?'<ul>'+wrows+'</ul>':'<p class="dim">No watchlist entries.</p>')+
+      '<h2>Custody chain ('+((c.custody||[]).length)+')</h2>'+(crows?'<table><tr><th>#</th><th>Time</th><th>Action</th><th>Detail</th><th>SHA-256</th></tr>'+crows+'</table>':'<p class="dim">No custody entries.</p>')+
+      '<h2>Snapshots ('+((c.snapshots||[]).length)+')</h2>'+(srows?'<table><tr><th>Created</th><th>SHA-256</th><th>Bytes</th></tr>'+srows+'</table>':'<p class="dim">No snapshots.</p>')+
+      '<div class="warn">Generated locally by Hugin OSINT. Verify every result against official sources before relying on it.</div></body></html>';
+  }
+  window.huginCaseDossierHtml=function(c){c=c||activeCaseLocal();return c?dossierHtml(c):'';};
+  window.huginCaseDossier=function(){
+    var c=activeCaseLocal();if(!c){toast('No case to build a dossier for','warn');return null;}
+    var old=$('hc-dossier-overlay');if(old)old.remove();
+    var html=dossierHtml(c),over=document.createElement('div');over.id='hc-dossier-overlay';over.className='od-dossier-overlay';
+    over.innerHTML='<div class="od-dossier-box" role="dialog" aria-modal="true" aria-labelledby="hc-dossier-title"><div class="od-dossier-head"><h3 id="hc-dossier-title">Case dossier · '+esc(c.title||c.id||'')+'</h3><div class="od-dossier-actions"><button type="button" class="btn btn-primary btn-sm" id="od-dossier-print">Print / Save PDF</button><button type="button" class="btn btn-secondary btn-sm" id="od-dossier-download">Download HTML</button><button type="button" class="btn btn-secondary btn-sm" id="od-dossier-close">Close</button></div></div><iframe id="od-dossier-frame" class="od-dossier-frame" title="Case dossier preview"></iframe></div>';
+    document.body.appendChild(over);
+    var frame=over.querySelector('#od-dossier-frame');frame.srcdoc=html;
+    over.querySelector('#od-dossier-close').addEventListener('click',function(){over.remove();});
+    over.addEventListener('click',function(ev){if(ev.target===over)over.remove();});
+    over.querySelector('#od-dossier-print').addEventListener('click',function(){try{frame.contentWindow.focus();frame.contentWindow.print();}catch(e){}});
+    over.querySelector('#od-dossier-download').addEventListener('click',function(){download('hugin-dossier-'+String(c.id||'case')+'.html',html,'text/html');toast('Dossier downloaded','success');});
+    return over;
+  };
+
+  function localSearchRecords(){
+    var out=[],cases=localCases();
+    cases.forEach(function(c){var txt=casePlainText(c);out.push({type:'Case',title:String(c.title||c.id||'Untitled case'),text:txt,caseId:c.id||null});});
+    readEv().items.forEach(function(x){out.push({type:'Evidence',title:String(x.title||x.tool||'Evidence'),text:[x.tool||'',x.url||'',x.text||'',x.sha256||''].join('\n'),caseId:x.caseId||null});});
+    var g=readJson(GK,{nodes:[]});(Array.isArray(g.nodes)?g.nodes:[]).forEach(function(n){out.push({type:'Graph entity',title:String(n.name||''),text:[n.type||'',n.notes||''].join('\n'),caseId:null});});
+    readPb().runs.forEach(function(r){out.push({type:'Playbook',title:String((r.label||r.type||'Playbook')+' · '+(r.target||'')),text:(r.steps||[]).map(function(s){return s.title+' '+(s.url||'');}).join('\n'),caseId:r.caseId||null});});
+    var w=readJson('od_watchlist_v1',[]);(Array.isArray(w)?w:[]).forEach(function(x){out.push({type:'Watchlist',title:String(x.query||x.url||''),text:[x.engine||'',x.state||'',x.lastContent||''].join('\n').slice(0,20000),caseId:null});});
+    return out.map(function(r){r.lowerTitle=r.title.toLowerCase();r.lowerText=String(r.text||'').toLowerCase();return r;});
+  }
+  function localSnippet(text,tokens){var s=String(text||'').replace(/\s+/g,' ').trim(),low=s.toLowerCase(),pos=-1;tokens.some(function(t){var p=low.indexOf(t);if(p>=0){pos=p;return true;}return false;});if(pos<0)return s.slice(0,180);var a=Math.max(0,pos-70);return (a?'…':'')+s.slice(a,a+220)+(s.length>a+220?'…':'');}
+  var LS_STOP={a:1,an:1,and:1,any:1,are:1,as:1,at:1,be:1,by:1,can:1,could:1,did:1,do:1,does:1,find:1,for:1,from:1,has:1,have:1,how:1,i:1,in:1,is:1,it:1,me:1,my:1,of:1,on:1,or:1,our:1,please:1,show:1,should:1,tell:1,that:1,the:1,their:1,there:1,they:1,this:1,to:1,was:1,we:1,were:1,what:1,when:1,where:1,which:1,who:1,whom:1,why:1,will:1,with:1,would:1,you:1,your:1};
+  function lsTokens(q){var raw=String(q==null?'':q).toLowerCase().split(/\s+/).map(function(t){return t.replace(/^[^a-z0-9@._-]+|[^a-z0-9@._-]+$/g,'');}).filter(Boolean);var useful=raw.filter(function(t){return !LS_STOP[t];});return useful.length?useful:raw;}
+  window.huginLocalSearch=function(q,opts){
+    q=String(q==null?'':q).trim();var tokens=lsTokens(q),results=[],any=!!(opts&&opts.any);
+    if(tokens.length){localSearchRecords().forEach(function(r){
+      var hits=0;tokens.forEach(function(t){if(r.lowerTitle.indexOf(t)>=0||r.lowerText.indexOf(t)>=0)hits++;});
+      if(any?!hits:hits!==tokens.length)return;
+      var score=0;tokens.forEach(function(t){var i=0,c=0;while((i=r.lowerTitle.indexOf(t,i))>=0){score+=6;c++;i+=t.length;if(c>30)break;}i=0;c=0;while((i=r.lowerText.indexOf(t,i))>=0){score+=1;c++;i+=t.length;if(c>300)break;}});
+      results.push({type:r.type,title:r.title,caseId:r.caseId,score:score,snippet:localSnippet(r.text,tokens)});
+    });results.sort(function(a,b){return b.score-a.score||a.title.localeCompare(b.title);});}
+    var res={query:q,total:results.length,results:results.slice(0,40)};window._odLsLast=res;
+    var st=$('od-ls-status'),box=$('od-ls-results');
+    if(st)st.textContent=q?(res.total?res.total+' local match'+(res.total===1?'':'es'):'No local matches.'):'Enter a search term.';
+    if(box)box.innerHTML=res.results.map(function(r){return '<div class="od-ls-item"><div class="od-ls-head"><span class="od-ls-type">'+esc(r.type)+'</span><strong>'+esc(r.title)+'</strong>'+(r.caseId?'<button type="button" class="btn btn-secondary btn-sm" data-ls-case="'+esc(r.caseId)+'">Open case</button>':'')+'</div><p>'+esc(r.snippet)+'</p></div>';}).join('');
+    return res;
+  };
+  function localOllamaConfig(){var c={};try{c=JSON.parse(localStorage.getItem('od_agent_cfg_v1')||'{}')||{};}catch(e){}var base=String(c.base||''),local=false;try{var u=new URL(base);local=/^https?:$/.test(u.protocol)&&/^(127\.0\.0\.1|localhost|\[::1\])$/i.test(u.hostname);}catch(e){}if(!local){base='http://127.0.0.1:11434';}base=base.replace(/\/v1\/?$/,'');var localProv=c.provider==='ollama'||c.provider==='custom'||local;return {base:base,model:(localProv&&c.model)?c.model:'llama3.1'};}
+  window.huginLocalAsk=async function(q){
+    var input=$('od-ls-q'),st=$('od-ls-status'),box=$('od-ls-results');q=String(q==null?(input?input.value:''):q).trim();
+    if(!q)return null;var res=window.huginLocalSearch(q,{any:true}),top=res.results.slice(0,8);
+    if(!top.length){if(st)st.textContent='No local matches to send to the local model.';return null;}
+    var prompt='You are a local OSINT assistant. Answer only from the local case and evidence excerpts below. Cite titles, separate facts from inference, and say when the excerpts are insufficient.\n\nQuestion: '+q+'\n\nExcerpts:\n'+top.map(function(r,i){return '['+(i+1)+'] '+r.type+' — '+r.title+'\n'+r.snippet;}).join('\n\n');
+    var cfg=localOllamaConfig();if(st)st.textContent='Asking local Ollama ('+cfg.model+')…';
+    try{var r=await fetch(cfg.base+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:cfg.model,prompt:prompt,stream:false})});if(!r.ok)throw new Error('HTTP '+r.status);var j=await r.json();var ans=String(j.response||j.message&&j.message.content||'').trim();if(!ans)throw new Error('empty response');if(st)st.textContent='Local Ollama answer based on '+top.length+' snippet'+(top.length===1?'':'s');
+      if(box){var div=document.createElement('div');div.className='od-ls-ai';div.innerHTML='<strong>Local Ollama · '+esc(cfg.model)+'</strong><p>'+esc(ans)+'</p>';box.insertBefore(div,box.firstChild);}return ans;
+    }catch(e){if(st)st.textContent='Local Ollama unavailable at '+cfg.base+' — keyword search still works.';return null;}
+  };
+
   function ensureWorkflowCards(){
     if($('od-pb-card')&&$('od-ev-card'))return;
     var sec=$('case-tab');if(!sec)return;
     var host=$('od-wf-cards');
     if(!host){host=document.createElement('div');host.id='od-wf-cards';host.className='od-wf-cards';
-      host.innerHTML='<details class="card od-wf-card" id="od-pb-card"><summary><h3>Playbooks <span class="od-wf-badge" id="od-pb-count">5</span></h3></summary><div class="od-wf-body"><p class="od-wf-intro">One-click investigation playlists for a target type. Each step opens a lookup; completed steps are captured to the active case and evidence library automatically.</p><div class="od-pb-form"><label for="od-pb-type">Target type<select id="od-pb-type"><option value="email">Email</option><option value="domain">Domain</option><option value="username">Username</option><option value="ip">IP address</option><option value="org">Organisation</option></select></label><label for="od-pb-target">Target<input id="od-pb-target" type="text" placeholder="name@example.com / example.com / 8.8.8.8" autocomplete="off" spellcheck="false"/></label><button type="button" class="btn btn-primary btn-sm" id="od-pb-run">Run playbook</button></div><div id="od-pb-run-box" aria-live="polite"></div></div></details>'+
-      '<details class="card od-wf-card" id="od-ev-card"><summary><h3>Evidence library <span class="od-wf-badge" id="od-ev-count">0</span></h3></summary><div class="od-wf-body"><p class="od-wf-intro">Captured tool results and playbook steps are stored locally with a SHA-256 hash, source URL and capture time. Attach an item to preserve its hash as case evidence.</p><div class="od-ev-toolbar"><label class="od-sr-only" for="od-ev-filter">Filter evidence</label><input id="od-ev-filter" type="search" placeholder="Filter by title, tool, URL, hash or tag…"/><button type="button" class="btn btn-secondary btn-sm" id="od-ev-export">Export JSON</button></div><div id="od-ev-list" class="od-ev-list" aria-live="polite"></div></div></details>';
+      host.innerHTML='<details class="card od-wf-card" id="od-pb-card"><summary><h3>Playbooks <span class="od-wf-badge" id="od-pb-count">8</span></h3></summary><div class="od-wf-body"><p class="od-wf-intro">One-click investigation playlists for a target type. Each step opens a lookup; completed steps are captured to the active case and evidence library automatically.</p><div class="od-pb-form"><label for="od-pb-type">Target type<select id="od-pb-type"><option value="email">Email</option><option value="domain">Domain</option><option value="username">Username</option><option value="ip">IP address</option><option value="org">Organisation</option><option value="person">Person / public record</option><option value="court">Court / offender records</option><option value="company">Company &amp; ownership</option></select></label><label for="od-pb-target">Target<input id="od-pb-target" type="text" placeholder="name@example.com / example.com / 8.8.8.8" autocomplete="off" spellcheck="false"/></label><button type="button" class="btn btn-primary btn-sm" id="od-pb-run">Run playbook</button></div><div id="od-pb-run-box" aria-live="polite"></div></div></details>'+
+      '<details class="card od-wf-card" id="od-ev-card"><summary><h3>Evidence library <span class="od-wf-badge" id="od-ev-count">0</span></h3></summary><div class="od-wf-body"><p class="od-wf-intro">Captured tool results and playbook steps are stored locally with a SHA-256 hash, source URL and capture time. Attach an item to preserve its hash as case evidence.</p><div class="od-ev-toolbar"><label class="od-sr-only" for="od-ev-filter">Filter evidence</label><input id="od-ev-filter" type="search" placeholder="Filter by title, tool, URL, hash or tag…"/><button type="button" class="btn btn-secondary btn-sm" id="od-ev-export">Export JSON</button></div><div class="od-ls-box" id="od-ls-box"><h4>Search all cases &amp; evidence</h4><p class="od-ls-hint">Offline keyword search across cases, notes, findings, evidence text, graph entities and playbooks. Optional local AI uses Ollama on 127.0.0.1:11434.</p><div class="od-ls-row"><label class="od-sr-only" for="od-ls-q">Search all cases and evidence</label><input id="od-ls-q" type="search" placeholder="Search cases, evidence, graph and playbooks…"/><button type="button" class="btn btn-secondary btn-sm" id="od-ls-run">Search</button><button type="button" class="btn btn-secondary btn-sm" id="od-ls-ask" title="Ask local Ollama using matching snippets only">Ask local AI</button></div><div id="od-ls-status" class="od-ls-status" role="status"></div><div id="od-ls-results" class="od-ls-results" aria-live="polite"></div></div><div id="od-ev-list" class="od-ev-list" aria-live="polite"></div></div></details>';
       var anchor=$('od-case-timeline-card');
       if(anchor&&anchor.parentNode===sec)sec.insertBefore(host,anchor);else sec.appendChild(host);
     }
@@ -367,6 +505,11 @@
     var exp=$('od-ev-export');if(exp)exp.addEventListener('click',window.huginEvidenceExport);
     var list=$('od-ev-list');
     if(list)list.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('[data-ev-act]'):null;if(!b)return;var it=b.closest('[data-ev-id]');if(!it)return;var id=it.getAttribute('data-ev-id'),act=b.getAttribute('data-ev-act');if(act==='attach')window.huginEvidenceAttach(id);else if(act==='copy')window.huginEvidenceCopy(id);else if(act==='verify')window.huginEvidenceVerify(id);else if(act==='delete')window.huginEvidenceDelete(id);});
+    var lsBtn=$('od-ls-run'),lsQ=$('od-ls-q'),lsAsk=$('od-ls-ask'),lsRes=$('od-ls-results');
+    if(lsBtn)lsBtn.addEventListener('click',function(){window.huginLocalSearch(lsQ?lsQ.value:'');});
+    if(lsQ)lsQ.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();window.huginLocalSearch(lsQ.value);}});
+    if(lsAsk)lsAsk.addEventListener('click',function(){window.huginLocalAsk();});
+    if(lsRes)lsRes.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('[data-ls-case]'):null;if(!b)return;var id=b.getAttribute('data-ls-case');if(window.huginCaseSetActive)window.huginCaseSetActive(id);var li=document.querySelector('li[data-case-tab]');if(li)li.click();});
     var det=$('er-details');if(det&&window.MutationObserver)new MutationObserver(function(){window.huginGraphPivotRender();}).observe(det,{childList:true});
     var graphEl=$('er-graph');
     if(graphEl)graphEl.addEventListener('contextmenu',function(ev){

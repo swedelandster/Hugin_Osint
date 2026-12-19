@@ -428,7 +428,12 @@
         "opt-off-us-gu":"Guam sex offender registry",
         "opt-off-us-mp":"Northern Mariana Islands sex offender registry",
         "opt-off-us-pr":"Puerto Rico sex offender registry",
-        "opt-off-us-vi":"U.S. Virgin Islands sex offender registry"
+        "opt-off-us-vi":"U.S. Virgin Islands sex offender registry",
+        "opt-off-us-pacer":"PACER / US federal courts",
+        "opt-off-us-ice":"ICE detainee locator",
+        "opt-off-us-namus":"NamUs missing & unidentified persons",
+        "opt-off-intl-eu-wanted":"EU Most Wanted",
+        "opt-off-uk-police-wanted":"UK police appeals"
         };
         window.OD_LABEL_FIX = OD_LABEL_FIX;
           Object.keys(OD_LABEL_FIX).forEach(function(k){
@@ -439,6 +444,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.714","date":"2026-12-20","t":"Source packs, case dossiers, page monitoring, local search and new playbooks: custom registry/court source packs add/export/import JSON with generated health metadata and health checks; Case Management gains a Dossier button building print-ready HTML/PDF with findings, notes, sources, tasks, evidence hashes, playbooks, related graph entities, monitoring, custody and snapshots; Watchlist monitors direct court/registry URLs with hash diff, Changed since last timestamps, browser notifications and JSON webhooks; a new offline search across cases, evidence, graph, playbooks and watchlist opens matching cases and can optionally ask a local Ollama model using only matching snippets; Playbooks add Person / public record, Court / offender records and Company & ownership target types (8 total); registry presets grow to 1352 in 47 categories with PACER, ICE detainee locator, NamUs, EU Most Wanted and UK police appeals; tests/v9714.js and updated workflows/v9712 tests cover the release."},
     {"v":"9.713","date":"2026-12-19","t":"General EULA and first-run acceptance: a general English End User License Agreement overlay appears on first start with Accept & continue and Decline actions, is stored locally as hugin_eula_v1 with version and timestamp, and can be reopened from About -> Terms & EULA. The terms cover lawful use, local-law responsibility, result verification, third-party services, local data, no warranty and limitation of liability; automated browser tests bypass the gate unless forced."},
     {"v":"9.712","date":"2026-12-19","t":"Court and offender records category: a new 47th preset category adds the NSOPW national sex offender search, official registries for all 50 states plus DC and five territories (with a separate Minnesota DOC search), and court/conviction dorks for CourtListener, DOJ indictments, BOP inmates, convictions and sentencing, criminal complaints, plea agreements, FBI Wanted, US Marshals and INTERPOL Red Notices. The library now has 1347 presets across 47 categories."},
     {"v":"9.711","date":"2026-12-19","t":"Polish release: fixed remaining Danish fallback labels in vault restore, image frequency title, updater state list, global search history and quickguide comments; renamed the case diagnostics helper; translated remaining Danish preset labels for property, tender and parliament lookups to English."},

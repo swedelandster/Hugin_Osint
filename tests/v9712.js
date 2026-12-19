@@ -13,8 +13,8 @@ const selEnd = html.indexOf('</select>', selStart);
 assert.ok(selStart >= 0 && selEnd > selStart, 'preset selector present');
 const sel = html.slice(selStart, selEnd);
 assert.strictEqual([...sel.matchAll(/<optgroup/g)].length, 47, '47 preset categories');
-assert.strictEqual([...sel.matchAll(/<option\s+value="([^"]+)"/g)].filter((m) => m[1]).length, 1347, '1347 presets');
-assert.ok(/id="od-preset-count"><span class="od-pc-cats">47<\/span><span class="od-pc-sep">\/<\/span><span class="od-pc-presets">1347<\/span>/.test(html), 'badge shows 47/1347');
+assert.strictEqual([...sel.matchAll(/<option\s+value="([^"]+)"/g)].filter((m) => m[1]).length, 1352, '1352 presets');
+assert.ok(/id="od-preset-count"><span class="od-pc-cats">47<\/span><span class="od-pc-sep">\/<\/span><span class="od-pc-presets">1352<\/span>/.test(html), 'badge shows 47/1352');
 
 const grpKeyAt = sel.indexOf('data-group-key="grp-offender"');
 assert.ok(grpKeyAt >= 0, 'grp-offender category present');
@@ -23,9 +23,9 @@ const grpEnd = sel.indexOf('</optgroup>', grpKeyAt);
 const grp = sel.slice(grpStart, grpEnd);
 assert.ok(/label="Court &amp; offender records"/.test(grp), 'category label is English');
 const opts = [...grp.matchAll(/<option value="([^"]+)" data-key="([^"]+)">([^<]+)<\/option>/g)].map((m) => ({ value: m[1], key: m[2], label: m[3] }));
-assert.strictEqual(opts.length, 67, '67 presets in the new category');
+assert.strictEqual(opts.length, 72, '72 presets in the new category');
 const byVal = Object.fromEntries(opts.map((o) => [o.value, o]));
-for (const v of ['off-us-nsopw', 'off-us-al', 'off-us-ca', 'off-us-tx', 'off-us-dc', 'off-us-pr', 'off-us-mn-doc',
+for (const v of ['off-us-nsopw', 'off-us-al', 'off-us-ca', 'off-us-tx', 'off-us-dc', 'off-us-pr', 'off-us-mn-doc', 'off-us-pacer', 'off-us-ice', 'off-us-namus', 'off-intl-eu-wanted', 'off-uk-police-wanted',
   'off-court-opinions', 'off-doj-cases', 'off-bop-inmates', 'off-convictions', 'off-indictments', 'off-plea-agreements',
   'off-fbi-wanted', 'off-us-marshals', 'off-interpol-red']) {
   assert.ok(byVal[v], 'missing preset ' + v);
@@ -84,10 +84,10 @@ assert.ok(resetSrc.indexOf("setPresetField('dork-keywords','(convicted OR senten
       };
     });
     assert.strictEqual(r.groups, 47);
-    assert.strictEqual(r.options, 1347);
-    assert.strictEqual(r.badge, '47/1347');
+    assert.strictEqual(r.options, 1352);
+    assert.strictEqual(r.badge, '47/1352');
     assert.strictEqual(r.grpLabel, 'Court & Offender Records');
-    assert.strictEqual(r.healthTotal, 1347);
+    assert.strictEqual(r.healthTotal, 1352);
     assert.ok(r.ca.site === 'meganslaw.ca.gov' && /site:meganslaw\.ca\.gov/.test(r.ca.out), 'California registry fills site dork');
     assert.ok(r.nsopw.site === 'nsopw.gov' && /site:nsopw\.gov/.test(r.nsopw.out), 'NSOPW fills site dork');
     assert.ok(r.convictions.filetype === 'pdf' && /convicted OR sentenced/.test(r.convictions.keywords) && /filetype:pdf/.test(r.convictions.out), 'convictions preset builds dork');

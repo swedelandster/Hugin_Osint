@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-19T22:10:28.097Z",
+  "checkedAt": "2026-12-19T22:55:11.572Z",
   "counts": {
-    "total": 1347,
+    "total": 1352,
     "dead": 0
   },
   "presets": [
@@ -1827,6 +1827,36 @@
       "value": "off-us-vi",
       "engine": "Google",
       "dork": "site:usvi.nsopw.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-pacer",
+      "engine": "Google",
+      "dork": "site:pacer.uscourts.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-ice",
+      "engine": "Google",
+      "dork": "site:locator.ice.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-us-namus",
+      "engine": "Google",
+      "dork": "site:namus.nij.ojp.gov",
+      "state": "OK"
+    },
+    {
+      "value": "off-intl-eu-wanted",
+      "engine": "Google",
+      "dork": "site:eumostwanted.eu",
+      "state": "OK"
+    },
+    {
+      "value": "off-uk-police-wanted",
+      "engine": "Google",
+      "dork": "site:police.uk",
       "state": "OK"
     },
     {

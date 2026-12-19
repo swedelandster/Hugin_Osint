@@ -63,7 +63,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     const typeSel = $('od-pb-type'), targetInp = $('od-pb-target');
     if (!typeSel || !targetInp || !$('od-pb-run')) fail('playbook form controls missing');
     else {
-      if (typeSel.options.length !== 5) fail('expected 5 playbook target types: ' + typeSel.options.length);
+      if (typeSel.options.length !== 8) fail('expected 8 playbook target types: ' + typeSel.options.length);
       typeSel.value = 'email'; typeSel.dispatchEvent(new Event('change', { bubbles: true }));
       targetInp.value = 'alice@example.com';
       $('od-pb-run').click();

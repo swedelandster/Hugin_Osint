@@ -462,5 +462,14 @@
   "files": [
    "js/main/55-odEula.js"
   ]
+ },
+ {
+  "slot": 43,
+  "type": "script",
+  "open": "<script id=\"hugin-source-packs\">",
+  "close": "</script>",
+  "files": [
+   "js/main/56-odSourcePacks.js"
+  ]
  }
 ]
