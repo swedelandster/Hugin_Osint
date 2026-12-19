@@ -643,6 +643,45 @@ const I18N_EXT = {"findingType":{"en":"Type"},"findingValue":{"en":"Value"},"fin
     w.document.write(reportHtml(c)); w.document.close();
     setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} },400);
   };
+  /* v9.704: portfolio report across selected (bulk) or all cases */
+  function portfolioCases(){
+    if(state.bulkSel && state.bulkSel.size) return state.cases.filter(function(c){return state.bulkSel.has(c.id);});
+    return state.cases.slice();
+  }
+  window.huginCasePortfolioHtml=function(){
+    var list=portfolioCases();
+    if(!list.length) return '';
+    var e=function(v){return esc(v==null?'':v);};
+    var rows=list.map(function(c){
+      var top=(c.findings||[]).slice(0,6).map(function(f){return '<li><b>'+e(f.title||f.value||'')+'</b>'+(f.value?' — <code>'+e(f.value)+'</code>':'')+(f.source?' <span class="dim">('+e(f.source)+')</span>':'')+'</li>';}).join('');
+      return '<section class="pf-case"><h2>'+e(caseTitle(c))+'</h2>'+
+        '<p class="meta">'+e(tr('lblStatus'))+': '+e(c.status||'open')+' · '+e(tr('lblPriority'))+': '+e(c.priority||'normal')+' · '+e(tr('lblOwner'))+': '+e(c.owner||'—')+' '+((c.tags||[]).map(function(t){return '#'+e(t);}).join(' '))+'</p>'+
+        (c.summary?'<p>'+e(c.summary)+'</p>':'')+
+        '<p class="meta">'+e(tr('secFindings'))+': '+(c.findings||[]).length+' · '+e(tr('secNotes'))+': '+(c.notes||[]).length+' · '+e(tr('secSources'))+': '+(c.links||[]).length+' · '+e(tr('secCustody'))+': '+(c.custody||[]).length+'</p>'+
+        (top?'<ul>'+top+'</ul>':'<p class="dim">No findings recorded.</p>')+'</section>';
+    }).join('');
+    var counts={open:0,paused:0,closed:0}; list.forEach(function(c){var st=c.status||'open';if(counts[st]!=null)counts[st]++;});
+    var nf=list.reduce(function(a,c){return a+(c.findings||[]).length;},0);
+    var nn=list.reduce(function(a,c){return a+(c.notes||[]).length;},0);
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>HUGIN portfolio report</title><style>'+
+      'body{font:12px/1.55 -apple-system,Segoe UI,sans-serif;color:#14203a;margin:28px}h1{font-size:22px;margin:0 0 4px}h2{font-size:14px;margin:0 0 4px;color:#0b5f78}'+
+      '.meta{color:#4a5b73;font-size:11px}.dim{color:#4a5b73}code{font-family:ui-monospace,Consolas,monospace;font-size:10.5px}'+
+      '.pf-sum{margin:10px 0 18px;padding:8px 10px;border:1px solid #d5dfec;border-radius:6px;background:#f4f8fc}'+
+      '.pf-case{border:1px solid #d5dfec;border-radius:6px;padding:10px 12px;margin:0 0 12px;page-break-inside:avoid}'+
+      'ul{margin:4px 0 0 18px;padding:0}li{margin:1px 0}@media print{body{margin:12mm}}'+
+      '</style></head><body><h1>HUGIN portfolio report</h1>'+
+      '<p class="meta">Generated '+e(new Date().toISOString().replace('T',' ').slice(0,19))+' UTC · '+list.length+' case(s)</p>'+
+      '<div class="pf-sum"><b>Summary:</b> open '+counts.open+' · paused '+counts.paused+' · closed '+counts.closed+' · findings '+nf+' · notes '+nn+'</div>'+
+      rows+'</body></html>';
+  };
+  window.huginCasePortfolioReport=function(){
+    var html=window.huginCasePortfolioHtml();
+    if(!html){ notify('No cases for the portfolio','warn'); return; }
+    var w=window.open('','_blank');
+    if(!w){ notify('Popup blocked','error'); return; }
+    w.document.write(html); w.document.close();
+    setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} },400);
+  };
   window.huginCasePdfReport=async function(){
     var c=current(); if(!c)return;
     var html=reportHtml(c);

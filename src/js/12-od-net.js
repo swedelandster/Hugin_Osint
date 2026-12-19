@@ -557,9 +557,29 @@
         if (ns.length) { out.push('Nameservers (' + ns.length + '):'); ns.forEach(function (n) { out.push('- ' + n); }); }
         if (d.secureDNS) out.push('DNSSEC: ' + (d.secureDNS.delegationSigned ? 'signed' : 'unsigned'));
       }
+      /* v9.704: local RDAP history and change detection */
+      try {
+        var hk = (ip ? 'ip:' : 'domain:') + raw.toLowerCase();
+        var hist = JSON.parse(localStorage.getItem('hugin_rdap_hist_v1') || '{}');
+        var summary = out.join('\n');
+        var prev = hist[hk];
+        if (prev && prev.text && prev.text !== summary) {
+          var pLines = prev.text.split('\n'), cLines = summary.split('\n');
+          var added = cLines.filter(function (l) { return pLines.indexOf(l) < 0; });
+          var removed = pLines.filter(function (l) { return cLines.indexOf(l) < 0; });
+          out.push('', 'Changes since ' + String(prev.ts || '').slice(0, 19).replace('T', ' ') + ' UTC:');
+          added.forEach(function (l) { out.push('+ ' + l); });
+          removed.forEach(function (l) { out.push('- ' + l); });
+          if (!added.length && !removed.length) out.push('  (no change)');
+        } else if (prev) out.push('', 'Same as last lookup (' + String(prev.ts || '').slice(0, 19).replace('T', ' ') + ' UTC).');
+        hist[hk] = { ts: new Date().toISOString(), text: summary };
+        var hk2 = Object.keys(hist); if (hk2.length > 80) { hk2.sort(function (a, b) { return String(hist[a].ts) < String(hist[b].ts) ? -1 : 1; }); hk2.slice(0, hk2.length - 80).forEach(function (k) { delete hist[k]; }); }
+        localStorage.setItem('hugin_rdap_hist_v1', JSON.stringify(hist));
+      } catch (e2) { }
       setOut('od-rdap-out', out.join('\n'));
     } catch (e) { setOut('od-rdap-out', errText(e)); }
   }
+  window.odRdapHistory = function (key) { try { return (JSON.parse(localStorage.getItem('hugin_rdap_hist_v1') || '{}'))[String(key || '').toLowerCase()] || null; } catch (e) { return null; } };
 
   /* ---------- Package vulnerabilities (OSV) ---------- */
   var OSV_ECOSYSTEMS = { npm: 'npm', pypi: 'PyPI', python: 'PyPI', pip: 'PyPI', go: 'Go', golang: 'Go', maven: 'Maven', nuget: 'NuGet', packagist: 'Packagist', composer: 'Packagist', rubygems: 'RubyGems', gem: 'RubyGems', cargo: 'crates.io', 'crates.io': 'crates.io', rust: 'crates.io', hex: 'Hex', pub: 'Pub', dart: 'Pub' };

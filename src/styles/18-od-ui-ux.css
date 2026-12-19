@@ -1912,3 +1912,7 @@ body.light-theme main.workspace #od-sync-send:hover {
 body:not(.light-theme) .od-bridge-status.ok,body.dark .od-bridge-status.ok{color:#4ade80}
 .od-bridge-status.bad{color:#b91c1c}
 body:not(.light-theme) .od-bridge-status.bad,body.dark .od-bridge-status.bad{color:#f87171}
+
+/* v9.704: screenshot archive search and OCR preview */
+.od-shot-search{width:100%;margin:6px 0 2px;padding:6px 8px;font-size:12px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,rgba(148,163,215,.28));border-radius:4px;box-sizing:border-box}
+.od-shot-ocr{display:block;font-size:10.5px;color:var(--text-muted,#94a3b8);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

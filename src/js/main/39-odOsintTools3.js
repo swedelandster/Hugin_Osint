@@ -1121,6 +1121,25 @@
     out('od-sanctions-out', lines.join('\n'));
   }
   window.odSanctionsScreenText = screenText;
+  /* v9.704: screen every graph node and case finding title/value against the pasted list */
+  function sanctionsScreenAll() {
+    var list = val('od-sanctions-list');
+    if (!list) { out('od-sanctions-out', 'Paste a sanctions list (CSV, TSV or one name per line) first.'); return; }
+    var names = {};
+    try { var g = JSON.parse(localStorage.getItem('hugin_entity_graph_v1') || '{}'); (g.nodes || []).forEach(function (n) { if (n && n.name) names[String(n.name).trim()] = 1; }); } catch (e) { }
+    try { var cm = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}'); (cm.cases || []).forEach(function (c) { if (c.title) names[String(c.title).trim()] = 1; (c.findings || []).forEach(function (f) { if (f.title) names[String(f.title).trim()] = 1; if (f.value) names[String(f.value).trim()] = 1; }); }); } catch (e) { }
+    var keys = Object.keys(names).filter(function (k) { return k.length >= 2 && k.length <= 120; }).slice(0, 300);
+    if (!keys.length) { out('od-sanctions-out', 'No case or graph names to screen.'); return; }
+    var lines = ['Bulk screening: ' + keys.length + ' name(s) from cases and graph', ''], hitCount = 0;
+    keys.forEach(function (name) {
+      var hits = window.odSanctionsScreenText(list, name);
+      if (hits.length) { hitCount++; lines.push('• ' + name + ' → ' + hits.slice(0, 3).map(function (h) { return (h.score * 100).toFixed(0) + '% ' + h.name; }).join(' · ')); }
+    });
+    lines.push('', hitCount ? hitCount + ' name(s) matched above 50% similarity.' : 'No matches above 50% similarity.', 'Local, deterministic matching only. Not a legal determination — verify against the official list.');
+    out('od-sanctions-out', lines.join('\n'));
+    return { screened: keys.length, hits: hitCount };
+  }
+  window.odSanctionsScreenAll = sanctionsScreenAll;
 
   /* ---------------- 14. Evidence bundle (ZIP) ---------------- */
   var CRC_TABLE = (function () {

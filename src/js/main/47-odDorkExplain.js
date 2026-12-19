@@ -5,6 +5,7 @@
   var wrap = document.getElementById('dork-explain');
   var list = document.getElementById('dork-explain-list');
   var meta = document.getElementById('dork-explain-meta');
+  var lintBox = document.getElementById('dork-lint');
   if (!box || !wrap || !list) return;
 
   var OPS = {
@@ -57,6 +58,54 @@
     return { label: tok, text: 'Pages must contain this word.' };
   }
 
+  /* v9.704: dork linter - operator misuse, conflicts and scope tips */
+  function lint(raw) {
+    var out = [], s = String(raw || '').trim();
+    if (!s) return out;
+    var lines = s.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+    lines.forEach(function (line, li) {
+      var pre = lines.length > 1 ? 'Dork ' + (li + 1) + ': ' : '';
+      var toks = tokenize(line);
+      var q = (line.match(/"/g) || []).length;
+      if (q % 2) out.push(pre + 'Unbalanced double quotes.');
+      var ops = {}, after = '', before = '', allin = 0, opCount = 0;
+      toks.forEach(function (t, i) {
+        var neg = t.charAt(0) === '-', body = neg ? t.slice(1) : t;
+        var m = body.match(/^([a-z][a-z0-9_-]*):(.*)$/i);
+        if (!m) return;
+        var op = m[1].toLowerCase(), val = (m[2] || '').toLowerCase();
+        if (['allintitle', 'allinurl', 'allintext'].indexOf(op) >= 0) {
+          allin++;
+          if (i !== 0) out.push(pre + op + ': must be the first word of a dork.');
+        }
+        if (['site', 'filetype', 'inurl', 'intitle', 'intext'].indexOf(op) >= 0) {
+          var k = (neg ? '-' : '') + op + ':' + val;
+          ops[k] = (ops[k] || 0) + 1;
+          if (ops[k] === 2) out.push(pre + 'Duplicate operator ' + k + '.');
+        }
+        if (op === 'after') after = val;
+        if (op === 'before') before = val;
+        var rawVal = body.slice(body.indexOf(':') + 1);
+        if (rawVal && /\s/.test(rawVal) && rawVal.charAt(0) !== '"') out.push(pre + 'Value with spaces after ' + m[1] + ': should be quoted.');
+        opCount++;
+      });
+      if (allin > 1) out.push(pre + 'Only one allin* operator is applied – Google uses the first.');
+      if (after && before && after > before) out.push(pre + 'after:' + after + ' is later than before:' + before + ' – no results will match.');
+      Object.keys(ops).forEach(function (k) { if (k.charAt(0) !== '-' && ops['-' + k]) out.push(pre + 'Both include and exclude: ' + k + '.'); });
+      if (!opCount) out.push(pre + 'Tip: no search operators found – add site:, filetype: or intitle: to narrow the results.');
+      else if (opCount > 12) out.push(pre + 'Very long query (' + opCount + ' operators) – Google may truncate it.');
+      if (!/(^|\s)-?site:/i.test(line)) out.push(pre + 'Tip: no site: scope – results may be too broad.');
+    });
+    return out;
+  }
+  window.odDorkLint = lint;
+  function renderLint(txt) {
+    if (!lintBox) return;
+    var w = lint(txt);
+    var esc2 = function (v) { return String(v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]); }); };
+    lintBox.innerHTML = w.length ? w.map(function (x) { return '<li>' + esc2(x) + '</li>'; }).join('') : '<li class="od-lint-ok">No issues found.</li>';
+  }
+
   function render() {
     var txt = (box.textContent || '').trim();
     if (box.hidden || !txt) { wrap.hidden = true; return; }
@@ -72,6 +121,7 @@
       list.appendChild(li);
     });
     if (meta) meta.textContent = lines.length > 1 ? 'Batch mode: explaining the first of ' + lines.length + ' dorks.' : '';
+    renderLint(txt);
     wrap.hidden = false;
   }
 

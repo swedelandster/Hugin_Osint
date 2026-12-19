@@ -426,8 +426,10 @@
                 var data = await r.json();
                 if (data && data.screenshot) {
                     try {
-                        var blob = await (await fetch(data.screenshot)).blob();
-                        if (typeof window.odShotAdd === 'function') { await window.odShotAdd(blob, data.url || url, 'AI agent browser'); data.screenshotSaved = true; }
+                        var sp = String(data.screenshot).split(','), sm = /^data:([^;]+);base64$/i.exec(sp[0] || '');
+                        var blob = null;
+                        if (sm && sp.length > 1) { var sbin = atob(sp[1] || ''), sarr = new Uint8Array(sbin.length); for (var si = 0; si < sbin.length; si++) sarr[si] = sbin.charCodeAt(si); blob = new Blob([sarr], { type: sm[1] }); }
+                        if (blob && typeof window.odShotAdd === 'function') { await window.odShotAdd(blob, data.url || url, 'AI agent browser'); data.screenshotSaved = true; }
                         else data.screenshotSaved = false;
                     } catch (e) { data.screenshotSaved = false; }
                     delete data.screenshot;

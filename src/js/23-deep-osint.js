@@ -847,10 +847,12 @@
       var st = x.state || '';
       return '<div class="od-deep-watch-item">' +
         '<div class="od-deep-watch-main"><b>' + esc(x.url) + '</b>' +
-        '<small>' + (x.interval ? x.interval + ' min' : 'manual') + ' · ' + esc(x.lastRun ? new Date(x.lastRun).toLocaleString() : 'not checked yet') + (x.autoArchive ? ' · auto-archive' : '') + '</small></div>' +
+        '<small>' + (x.interval ? x.interval + ' min' : 'manual') + ' · ' + esc(x.lastRun ? new Date(x.lastRun).toLocaleString() : 'not checked yet') + (x.autoArchive ? ' · auto-archive' : '') + (x.shotState ? ' · screenshot: ' + esc(x.shotState) : '') + '</small></div>' +
         '<span class="od-deep-state ' + esc(st) + '">' + esc(watchStateLabel(st)) + '</span>' +
         '<div class="od-deep-watch-actions">' +
         '<button type="button" class="btn btn-secondary btn-sm" onclick="odDeepWatchCheck(\'' + esc(x.id) + '\')">Check now</button>' +
+        '<button type="button" class="btn btn-secondary btn-sm" onclick="odDeepWatchShot(\'' + esc(x.id) + '\')">Browser shot</button>' +
+        (x.prevShotId && x.lastShotId ? '<button type="button" class="btn btn-secondary btn-sm" onclick="odDeepWatchShotDiff(\'' + esc(x.id) + '\')">Diff</button>' : '') +
         '<button type="button" class="btn btn-secondary btn-sm" onclick="odDeepSnapView(decodeURIComponent(\'' + encodeURIComponent(x.url) + '\'))">Snapshots</button>' +
         '<button type="button" class="btn btn-secondary btn-sm" onclick="odDeepWatchDel(\'' + esc(x.id) + '\')">✕</button>' +
         '</div></div>';
@@ -911,6 +913,81 @@
     if (!due.length) return;
     due.slice(0, 3).forEach(function (x) { checkWatch(x.id); });
   }
+  /* v9.704: watch browser screenshots and visual diff through the desktop bridge */
+  function watchBridgeBase() { try { return localStorage.getItem('hugin_bridge_url') || 'http://127.0.0.1:8668'; } catch (e) { return 'http://127.0.0.1:8668'; } }
+  function shotGet(id) {
+    return new Promise(function (res) {
+      try {
+        var r = indexedDB.open('hugin_shots_v1', 1);
+        r.onerror = function () { res(null); };
+        r.onsuccess = function () {
+          try {
+            var q = r.result.transaction('shots', 'readonly').objectStore('shots').get(id);
+            q.onsuccess = function () { res(q.result || null); };
+            q.onerror = function () { res(null); };
+          } catch (e) { res(null); }
+        };
+      } catch (e) { res(null); }
+    });
+  }
+  function dataUrlBlob(u) {
+    var p = String(u || '').split(','), m = /^data:([^;]+);base64$/i.exec(p[0] || '');
+    if (!m || p.length < 2) return null;
+    try { var bin = atob(p[1] || ''), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return new Blob([arr], { type: m[1] }); } catch (e) { return null; }
+  }
+  async function watchShot(id) {
+    var a = loadWatches();
+    var x = a.filter(function (y) { return y.id === id; })[0];
+    if (!x) return null;
+    if (!/^https?:\/\//i.test(x.url)) { toast('Invalid URL', 'warn'); return null; }
+    x.shotState = 'capturing'; saveWatches(a); renderWatch();
+    try {
+      var ctrl = new AbortController(), tid = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, 50000);
+      var r = await fetch(watchBridgeBase().replace(/\/+$/, '') + '/browse', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: x.url, screenshot: true, maxChars: 1000 }), signal: ctrl.signal });
+      clearTimeout(tid);
+      if (!r.ok) throw new Error('bridge HTTP ' + r.status);
+      var d = await r.json();
+      if (!d || !d.ok || !d.screenshot) throw new Error((d && d.error) || 'no screenshot');
+      var blob = dataUrlBlob(d.screenshot);
+      if (!blob) throw new Error('invalid screenshot data');
+      if (typeof window.odShotAdd !== 'function') throw new Error('screenshot archive unavailable');
+      var rec = await window.odShotAdd(blob, x.url, 'Watch screenshot: ' + x.url);
+      var hash = (rec && rec.sha256) || '';
+      x.prevShotHash = x.shotHash || '';
+      x.shotHash = hash;
+      x.prevShotId = x.lastShotId || '';
+      x.lastShotId = (rec && rec.id) || '';
+      x.shotState = !x.prevShotHash ? 'first' : (x.prevShotHash === hash ? 'same' : 'changed');
+      x.shotAt = nowIso();
+      a = loadWatches().map(function (y) { return y.id === x.id ? Object.assign({}, y, x) : y; });
+      saveWatches(a); renderWatch();
+      toast('Screenshot captured: ' + x.shotState, 'success');
+      return x;
+    } catch (e) {
+      x.shotState = 'error';
+      x.error = (e && e.message) || String(e);
+      saveWatches(loadWatches().map(function (y) { return y.id === x.id ? Object.assign({}, y, x) : y; }));
+      renderWatch();
+      toast('Browser shot failed: ' + x.error, 'warn');
+      return null;
+    }
+  }
+  async function watchShotDiff(id) {
+    var x = loadWatches().filter(function (y) { return y.id === id; })[0];
+    if (!x || !x.prevShotId || !x.lastShotId) { toast('Take at least two browser screenshots first', 'warn'); return; }
+    var prev = await shotGet(x.prevShotId), cur = await shotGet(x.lastShotId);
+    if (!prev || !cur || !prev.blob || !cur.blob) { toast('Screenshot missing in archive', 'warn'); return; }
+    var ov = document.createElement('div'); ov.className = 'od-shot-modal'; ov.id = 'od-watch-shot-diff';
+    ov.innerHTML = '<div class="od-shot-modal-box" style="max-width:980px"><div class="od-shot-modal-head"><b>Browser screenshot diff – ' + esc(x.url) + '</b><button type="button" class="od-shot-x">✕</button></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><small>Previous · ' + esc((prev.sha256 || '').slice(0, 12)) + '… · ' + esc(new Date(prev.capturedAt).toLocaleString()) + '</small><img style="max-width:100%;display:block" src="' + URL.createObjectURL(prev.blob) + '" alt="Previous screenshot"></div>' +
+      '<div><small>Current · ' + esc((cur.sha256 || '').slice(0, 12)) + '… · ' + esc(new Date(cur.capturedAt).toLocaleString()) + '</small><img style="max-width:100%;display:block" src="' + URL.createObjectURL(cur.blob) + '" alt="Current screenshot"></div></div>' +
+      '<p class="small-muted">' + (prev.sha256 === cur.sha256 ? 'No file change detected between the two screenshots.' : 'Screenshots differ (SHA-256) – compare the two images side by side.') + '</p></div>';
+    document.body.appendChild(ov);
+    function close() { ov.querySelectorAll('img').forEach(function (im) { try { URL.revokeObjectURL(im.src); } catch (e) { } }); ov.remove(); }
+    ov.addEventListener('click', function (e) { if (e.target === ov || e.target.classList.contains('od-shot-x')) close(); });
+  }
+  window.odDeepWatchShot = watchShot;
+  window.odDeepWatchShotDiff = watchShotDiff;
   function watchAddRun() {
     addWatch(val('od-deep-watch-input'), val('od-deep-watch-interval'), $('od-deep-watch-auto') && $('od-deep-watch-auto').checked);
   }

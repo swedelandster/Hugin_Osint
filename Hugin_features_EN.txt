@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.703)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.704)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -406,6 +406,11 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.703)
 - Browser bridge for the AI agent (desktop): an optional Playwright bridge on 127.0.0.1:8668 adds the browser_fetch tool with click/type/wait/press actions, a persistent browser profile (logins survive restarts), console and failed-request capture, screenshot capture saved to the screenshot archive, HUGIN_BROWSER_HEADFUL=1 for a visible browser and HUGIN_BROWSER_PROXY for a proxy, an optional domain allowlist (HUGIN_BROWSER_ALLOW or allowlist.json) and an http/https-only URL guard (HUGIN_NO_BROWSER_BRIDGE=1 disables it, HUGIN_BROWSER_PORT changes the port, HUGIN_BROWSER_PROFILE the profile folder)
 
 36. Graph, Case and Send-to Additions (v9.701)
+- Screenshot archive search and OCR (v9.704): search name, note, source URL, SHA-256 and native OCR text captured when the image is archived
+- Portfolio report (v9.704): print-ready report across selected bulk cases or all cases with summary counts and top findings per case
+- Watch browser screenshots (v9.704): page watches take screenshots through the desktop browser bridge and show two captures side by side for a visual diff
+- Dork linter (v9.704): checks allin* placement, include/exclude conflicts, duplicate operators, after/before order, unquoted values and missing site: scope
+- GLEIF chain to graph, bulk sanctions screening of cases and graph, and local RDAP history with change detection (v9.704)
 - Browser bridge card in API & Proxy (v9.703): live bridge status, domain allowlist editor and Open visible browser
 - AI agent case tools (v9.703): query_cases searches local cases and returns matching cases with finding/note/link references; add_case_tag tags the active case
 - Graph highlight and export (v9.703): shortest path and cluster selection highlight nodes and edges in SVG and Cytoscape, clusters are clickable, and the graph exports as PNG or SVG

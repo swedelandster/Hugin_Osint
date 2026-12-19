@@ -247,6 +247,7 @@
       var lei = await gleifResolve(q);
       if (!lei) { out('od-own-out', 'No LEI record found for "' + q + '".'); return; }
       var lines = ['Ownership chain', ''], seen = {};
+      var chainNodes = [], chainEdges = [];
       var current = lei;
       for (var depth = 0; depth < 8; depth++) {
         if (!current || seen[current]) break;
@@ -255,11 +256,14 @@
         if (!rec) break;
         var a = rec.attributes || {}, ent = a.entity || {};
         var meta = [ent.status, ent.jurisdiction, ent.legalAddress && ent.legalAddress.country].filter(Boolean).join(' · ');
-        lines.push((depth === 0 ? 'Entity: ' : 'Parent: ') + gleifName(rec) + '  [' + current + ']' + (meta ? '  (' + meta + ')' : ''));
+        var cname = gleifName(rec);
+        chainNodes.push({ lei: current, name: cname });
+        lines.push((depth === 0 ? 'Entity: ' : 'Parent: ') + cname + '  [' + current + ']' + (meta ? '  (' + meta + ')' : ''));
         var parent = await gleifRel(current, 'ultimate-parent-relationship');
         var direct = await gleifRel(current, 'direct-parent-relationship');
         var next = parent || direct;
         if (!next) { lines.push('  → no parent relationship in GLEIF'); break; }
+        chainEdges.push({ from: cname, to: next });
         lines.push('  → ' + (parent ? 'ultimate' : 'direct') + ' parent'); 
         current = next;
       }
@@ -267,11 +271,43 @@
       var childResp = await fetchJson('https://api.gleif.org/api/v1/lei-records/' + encodeURIComponent(lei) + '/direct-children?page%5Bsize%5D=15');
       var children = (childResp && childResp.data) || [];
       lines.push('Direct children in GLEIF: ' + children.length + (childResp && childResp.meta && childResp.meta.pagination ? ' of ' + childResp.meta.pagination.total : ''));
-      children.slice(0, 15).forEach(function (c) { lines.push('  • ' + gleifName(c) + '  [' + c.id + ']'); });
+      children.slice(0, 15).forEach(function (c) { lines.push('  • ' + gleifName(c) + '  [' + c.id + ']'); chainNodes.push({ lei: c.id, name: gleifName(c) }); });
+      chainNodes = chainNodes.filter(function (n, i, arr) { return arr.map(function (x) { return x.lei; }).indexOf(n.lei) === i; });
+      window.__odOwnLastChain = { nodes: chainNodes, edges: chainEdges, children: children.map(function (c) { return c.id; }) };
       out('od-own-out', lines.join('\n'));
     } catch (e) { fail('od-own-out', e); }
   }
   window.odOwnershipChain = ownershipChain;
+  /* v9.704: send the GLEIF ownership chain to the entity graph (org nodes + parent relations) */
+  window.odOwnershipToGraph = function () {
+    var data = window.__odOwnLastChain;
+    if (!data || !data.nodes || !data.nodes.length) { out('od-own-out', 'Run the ownership lookup first.'); return null; }
+    var g = {}; try { g = JSON.parse(localStorage.getItem('hugin_entity_graph_v1') || '{}') || {}; } catch (e) { g = {}; }
+    g.nodes = Array.isArray(g.nodes) ? g.nodes : []; g.edges = Array.isArray(g.edges) ? g.edges : [];
+    function byName(name) {
+      var want = String(name || '').toLowerCase();
+      var ex = g.nodes.filter(function (n) { return String(n.name || '').toLowerCase() === want; })[0];
+      if (ex) return ex;
+      var n = { id: 'er_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6), name: String(name || '').slice(0, 180), type: 'org', notes: 'GLEIF ownership chain', createdAt: new Date().toISOString() };
+      g.nodes.push(n); return n;
+    }
+    var ids = {};
+    data.nodes.forEach(function (x) { ids[x.lei] = byName(x.name); });
+    var added = 0;
+    data.edges.forEach(function (e) {
+      var from = ids[e.from] || byName(e.from), to = ids[e.to];
+      if (!to) to = g.nodes.filter(function (n) { return n.name && String(n.name).toLowerCase() === String(e.to).toLowerCase(); })[0] || { id: 'er_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6), name: 'LEI ' + e.to, type: 'org', notes: 'GLEIF parent', createdAt: new Date().toISOString() };
+      if (!g.nodes.some(function (n) { return n.id === to.id; })) g.nodes.push(to);
+      if (!g.edges.some(function (z) { return z.from === from.id && z.to === to.id; })) {
+        g.edges.push({ id: 'rel_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5), from: from.id, to: to.id, label: 'parent', createdAt: new Date().toISOString() });
+        added++;
+      }
+    });
+    try { localStorage.setItem('hugin_entity_graph_v1', JSON.stringify({ version: 1, nodes: g.nodes, edges: g.edges, updatedAt: new Date().toISOString() })); } catch (e) { }
+    if (typeof window.huginERRender === 'function') { try { window.huginERRender(); } catch (e) { } }
+    out('od-own-out', 'Ownership chain sent to the graph: ' + data.nodes.length + ' entity node(s), ' + added + ' new parent relation(s).');
+    return { nodes: data.nodes.length, edges: added };
+  };
 
   /* ---------------- PDF metadata (local) ---------------- */
   function decodePdfString(raw) {

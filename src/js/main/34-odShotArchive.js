@@ -33,15 +33,32 @@
     });
   }
   function toast(m, k) { if (window.odToast) odToast(m, k || 'success'); }
+  var shotQuery = '';
+  /* v9.704: best-effort native OCR at archive time (TextDetector); never blocks archiving. */
+  function readOcr(blob) {
+    return new Promise(function (res) {
+      try {
+        var TD = window.TextDetector || (typeof TextDetector !== 'undefined' ? TextDetector : null);
+        if (!TD || !window.createImageBitmap) return res('');
+        createImageBitmap(blob).then(function (bmp) {
+          return new TD().detect(bmp).then(function (blocks) {
+            res((blocks || []).map(function (b) { return b.rawValue; }).filter(Boolean).join(' ').slice(0, 2000));
+          }, function () { res(''); });
+        }, function () { res(''); });
+      } catch (e) { res(''); }
+    });
+  }
+  function hay(s) { return [s.name, s.note, s.sourceUrl, s.sha256, s.ocr || ''].join(' ').toLowerCase(); }
 
   function addBlob(blob, sourceUrl, note) {
     if (!blob || !/^image\//.test(blob.type || '')) { toast('Only image files are supported', 'warn'); return Promise.resolve(); }
     if (shots.length >= 300) { toast('Archive is full (300) - delete some first', 'warn'); return Promise.resolve(); }
     return blob.arrayBuffer().then(sha256).then(function (h) {
-      return blobToDataUrl(blob).then(function (du) {
+      return Promise.all([blobToDataUrl(blob), readOcr(blob)]).then(function (rr) {
+        var du = rr[0], ocr = rr[1];
         return thumb(du).then(function (th) {
-          var rec = { id: 'sh_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6), name: blob.name || 'screenshot', type: blob.type, size: blob.size, sha256: h, sourceUrl: sourceUrl || '', note: note || '', capturedAt: new Date().toISOString(), blob: blob, thumb: th };
-          return put(rec).then(function () { shots.unshift(rec); render(); toast('Screenshot archived'); });
+          var rec = { id: 'sh_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6), name: blob.name || 'screenshot', type: blob.type, size: blob.size, sha256: h, sourceUrl: sourceUrl || '', note: note || '', ocr: ocr || '', capturedAt: new Date().toISOString(), blob: blob, thumb: th };
+          return put(rec).then(function () { shots.unshift(rec); render(); toast('Screenshot archived'); return rec; });
         });
       });
     }).catch(function () { toast('Could not read the image', 'error'); });
@@ -52,12 +69,16 @@
     var box = document.getElementById('od-shot-gallery'); if (!box) return;
     var cnt = document.getElementById('od-shot-count'); if (cnt) cnt.textContent = String(shots.length);
     if (!shots.length) { box.innerHTML = '<div class="od-shot-empty">No screenshots yet. Upload, paste (Ctrl+V) or drop images here.</div>'; return; }
-    box.innerHTML = shots.map(function (s) {
+    var q = String(shotQuery || '').trim().toLowerCase();
+    var shown = q ? shots.filter(function (s) { return hay(s).indexOf(q) >= 0; }) : shots;
+    if (!shown.length) { box.innerHTML = '<div class="od-shot-empty">No screenshots match the search.</div>'; return; }
+    box.innerHTML = shown.map(function (s) {
       return '<div class="od-shot-item" data-shot="' + esc(s.id) + '">' +
         '<img class="od-shot-th" src="' + esc(s.thumb) + '" alt="' + esc(s.name) + '" loading="lazy">' +
         '<div class="od-shot-meta"><b>' + esc(s.name) + '</b>' +
         '<small>' + esc((s.sha256 || '').slice(0, 12)) + '… · ' + esc(String(s.size)) + ' B</small>' +
         (s.sourceUrl ? '<small class="od-shot-src">' + esc(s.sourceUrl) + '</small>' : '') +
+        (s.ocr ? '<small class="od-shot-ocr" title="' + esc(s.ocr.slice(0, 400)) + '">' + esc(s.ocr.slice(0, 80)) + (s.ocr.length > 80 ? '…' : '') + '</small>' : '') +
         '<div class="od-shot-act">' +
         '<button type="button" data-shot-view="' + esc(s.id) + '">View</button>' +
         '<button type="button" data-shot-case="' + esc(s.id) + '">To case</button>' +
@@ -93,7 +114,7 @@
   function download(id) { var s = find(id); if (!s) return; var a = document.createElement('a'); a.href = URL.createObjectURL(s.blob); a.download = s.name || 'screenshot.png'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); }
   function remove(id) { del(id).then(function () { shots = shots.filter(function (s) { return s.id !== id; }); render(); }); }
   function exportManifest() {
-    var man = shots.map(function (s) { return { id: s.id, name: s.name, type: s.type, size: s.size, sha256: s.sha256, sourceUrl: s.sourceUrl, note: s.note, capturedAt: s.capturedAt }; });
+    var man = shots.map(function (s) { return { id: s.id, name: s.name, type: s.type, size: s.size, sha256: s.sha256, sourceUrl: s.sourceUrl, note: s.note, ocr: (s.ocr || '').slice(0, 2000), capturedAt: s.capturedAt }; });
     var txt = JSON.stringify({ app: 'HUGIN', kind: 'screenshot-archive', exportedAt: new Date().toISOString(), count: man.length, shots: man }, null, 2);
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = 'hugin-screenshot-archive.json'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
   }
@@ -106,6 +127,7 @@
       '<div class="od-shot-body">' +
       '<p class="od-shot-hint">Local evidence gallery. Images are hashed (SHA-256) and stored only in this browser. Attach them to the active case.</p>' +
       '<div class="od-shot-drop" id="od-shot-drop">Drop images here, paste (Ctrl+V), or <label class="od-shot-pick">choose files<input type="file" id="od-shot-file" accept="image/*" multiple hidden></label></div>' +
+      '<input type="search" id="od-shot-search" class="od-shot-search" placeholder="Search screenshots (name, note, source, OCR text)…" aria-label="Search screenshots"/>' +
       '<div class="od-shot-actions"><button type="button" id="od-shot-export">Export manifest</button><button type="button" id="od-shot-clear">Clear all</button></div>' +
       '<div class="od-shot-gallery" id="od-shot-gallery"></div>' +
       '</div>';
@@ -116,6 +138,7 @@
     drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
     drop.addEventListener('drop', function (e) { e.preventDefault(); drop.classList.remove('over'); [].forEach.call((e.dataTransfer && e.dataTransfer.files) || [], function (f) { addBlob(f, '', ''); }); });
     document.getElementById('od-shot-export').addEventListener('click', exportManifest);
+    document.getElementById('od-shot-search').addEventListener('input', function (e) { shotQuery = e.target.value || ''; render(); });
     document.getElementById('od-shot-clear').addEventListener('click', async function () { if (!(window.odAsk ? await window.odAsk('Delete all archived screenshots?', { danger: true, title: 'Clear screenshot archive' }) : confirm('Delete all archived screenshots?'))) return; openDb().then(function () { return new Promise(function (res) { var r = tx('readwrite').clear(); r.onsuccess = r.onerror = function () { res(); }; }); }).then(function () { shots = []; render(); }); });
     d.addEventListener('click', function (e) {
       var t = e.target;
@@ -134,4 +157,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
   window.addEventListener('load', function () { build(); loadAll().then(render); });
   window.odShotAdd = addBlob;
+  window.odShotSearch = function (q) { shotQuery = String(q == null ? '' : q); var inp = document.getElementById('od-shot-search'); if (inp) inp.value = shotQuery; render(); return shots.filter(function (s) { return !shotQuery.trim() || hay(s).indexOf(shotQuery.trim().toLowerCase()) >= 0; }).length; };
 })();
