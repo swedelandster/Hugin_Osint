@@ -327,6 +327,65 @@
                 try { legacy = JSON.parse(odLsGet('od-cases') || '[]') || []; } catch (e) { }
                 return { modern: modern, legacy: legacy };
             }
+
+            /* v9.703: ask your cases + case tags for the agent */
+            function queryCases(query, limit) {
+                query = String(query || '').toLowerCase().trim();
+                var stop = { the: 1, and: 1, for: 1, with: 1, that: 1, this: 1, from: 1, what: 1, which: 1, where: 1, who: 1, when: 1, how: 1, are: 1, was: 1, were: 1, have: 1, has: 1, about: 1, into: 1, over: 1, under: 1, they: 1, them: 1, their: 1, there: 1, these: 1, those: 1, does: 1, did: 1, can: 1, could: 1, should: 1, would: 1, show: 1, list: 1, find: 1, search: 1, any: 1, all: 1 };
+                var terms = query.split(/[^a-z0-9@._-]+/).filter(function (w) { return w.length > 1 && !stop[w]; });
+                if (!terms.length) terms = query ? [query] : [];
+                var cs = readCases(), rows = [];
+                cs.modern.forEach(function (c) {
+                    var score = 0, matches = [];
+                    var head = [c.title || '', c.summary || '', c.owner || '', c.folder || '', (c.tags || []).join(' ')].join(' ').toLowerCase();
+                    terms.forEach(function (w) { if (head.indexOf(w) >= 0) { score += 2; matches.push('title/summary/tags'); } });
+                    (c.findings || []).forEach(function (f) {
+                        var fh = [f.title, f.value, f.source, f.description, (f.tags || []).join(' ')].join(' ').toLowerCase();
+                        var m = terms.filter(function (w) { return fh.indexOf(w) >= 0; });
+                        if (m.length) { score += 3 * m.length; matches.push('finding: ' + String(f.title || f.value || '').slice(0, 90)); }
+                    });
+                    (c.notes || []).forEach(function (n) {
+                        var nh = String(n.text || '').toLowerCase();
+                        var m = terms.filter(function (w) { return nh.indexOf(w) >= 0; });
+                        if (m.length) { score += 2 * m.length; matches.push('note: ' + String(n.text || '').slice(0, 90)); }
+                    });
+                    (c.links || []).forEach(function (l) {
+                        var lh = [l.title || '', l.url || ''].join(' ').toLowerCase();
+                        if (terms.some(function (w) { return lh.indexOf(w) >= 0; })) { score += 1; matches.push('link: ' + String(l.title || l.url || '').slice(0, 90)); }
+                    });
+                    if (score > 0) rows.push({ id: c.id, title: c.title || c.titleKey || c.id, status: c.status || 'open', priority: c.priority || 'normal', tags: c.tags || [], score: score, matches: matches.slice(0, 8), findings: (c.findings || []).length, notes: (c.notes || []).length });
+                });
+                cs.legacy.forEach(function (x) {
+                    var score = 0, matches = [];
+                    var head = [x.name || '', x.target || ''].join(' ').toLowerCase();
+                    terms.forEach(function (w) { if (head.indexOf(w) >= 0) { score += 2; matches.push('title/target'); } });
+                    (x.log || []).forEach(function (l) {
+                        var lh = String(l && (l.text || l.tekst) || '').toLowerCase();
+                        var m = terms.filter(function (w) { return lh.indexOf(w) >= 0; });
+                        if (m.length) { score += 1; matches.push('log: ' + String(l && (l.text || l.tekst) || '').slice(0, 90)); }
+                    });
+                    if (score > 0) rows.push({ id: x.id, title: x.name || x.id, legacy: true, score: score, matches: matches.slice(0, 8) });
+                });
+                rows.sort(function (a, b) { return b.score - a.score; });
+                return { query: query, terms: terms, total: rows.length, cases: rows.slice(0, Math.max(1, Math.min(20, Number(limit) || 8))) };
+            }
+            function addCaseTag(tag) {
+                tag = String(tag || '').trim().replace(/^#/, '');
+                if (!tag) throw new Error('tag required');
+                var activeId = (typeof huginCaseActiveId === 'function') ? huginCaseActiveId() : '';
+                if (!activeId) throw new Error('no active case');
+                var raw = JSON.parse(odLsGet('hugin_case_management_v1') || '{"version":2,"cases":[]}');
+                var c = (raw.cases || []).filter(function (x) { return x.id === activeId; })[0];
+                if (!c) throw new Error('active case not found');
+                c.tags = c.tags || [];
+                if (c.tags.indexOf(tag) < 0) c.tags.push(tag);
+                c.updatedAt = new Date().toISOString();
+                odLsSet('hugin_case_management_v1', JSON.stringify(raw));
+                if (typeof window.huginCaseRender === 'function') { try { window.huginCaseRender(); } catch (e) { } }
+                return { ok: true, caseId: c.id, title: c.title || c.titleKey || c.id, tags: c.tags };
+            }
+            window.huginAgentQueryCases = queryCases;
+            window.huginAgentAddCaseTag = addCaseTag;
             function setField(id, v) {
                 var e = el(id); if (!e) return false;
                 if (e.tagName === 'SELECT') { var ok = Array.prototype.some.call(e.options, function (o) { return o.value === String(v); }); if (!ok) return false; }
@@ -486,6 +545,8 @@
                         try { JSON.parse(odLsGet('od-net-history') || '[]').forEach(function (d) { if (String(d).toLowerCase().indexOf(q) >= 0) res.push({ type: 'network', title: String(d) }); }); } catch (e) { }
                         return { results: res.slice(0, 40) };
                     }
+                    case 'query_cases': return queryCases(a.query, a.limit);
+                    case 'add_case_tag': return addCaseTag(a.tag);
                     case 'web_search': {
                         var query = String(a.query || '').trim();
                         if (!query) return { results: [], note: 'empty query' };
@@ -582,6 +643,8 @@
                 { type: 'function', function: { name: 'open_engine', description: 'Open an engine search in a new tab.', parameters: { type: 'object', properties: { engine: { type: 'string' }, query: { type: 'string' } }, required: ['engine', 'query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'fetch_url', description: 'Fetch a public web page and return its title, meta description and visible text (max 20k chars). CORS may require the CORS proxy option.', parameters: { type: 'object', properties: { url: { type: 'string' }, max_chars: { type: 'number' } }, required: ['url'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'browser_fetch', description: 'Open a URL in a real browser via the Hugin desktop browser bridge and return the title and visible text. Optional actions: click/type/wait/waitFor/press/goto. Requires the Hugin desktop app.', parameters: { type: 'object', properties: { url: { type: 'string' }, actions: { type: 'array', items: { type: 'object' } }, max_chars: { type: 'number' }, screenshot: { type: 'boolean' } }, required: ['url'], additionalProperties: false } } },
+                { type: 'function', function: { name: 'query_cases', description: 'Search local cases (titles, summaries, tags, findings, notes and links) for a question and return the best matching cases with matched snippets.', parameters: { type: 'object', properties: { query: { type: 'string' }, limit: { type: 'number' } }, required: ['query'], additionalProperties: false } } },
+                { type: 'function', function: { name: 'add_case_tag', description: 'Add a tag to the active case.', parameters: { type: 'object', properties: { tag: { type: 'string' } }, required: ['tag'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'web_search', description: 'Search the web via Brave/Tavily/Exa/Serper/You.com/Kagi APIs (only sources with an API key configured under API & Proxy are used) and return titles/snippets/URLs.', parameters: { type: 'object', properties: { query: { type: 'string' }, sources: { type: 'array', items: { type: 'string', enum: ['brave', 'tavily', 'exa', 'serper', 'youcom', 'kagi'] } } }, required: ['query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'global_search', description: 'Search stored cases, dork history and network history.', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'], additionalProperties: false } } }
             ];

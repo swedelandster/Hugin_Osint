@@ -104,18 +104,40 @@ class BrowserBridge {
     if (req.method === 'OPTIONS') return this.send(res, 204, {});
     const url = new URL(req.url, 'http://' + this.host);
     if (req.method === 'GET' && url.pathname === '/status') {
-      return this.send(res, 200, { ok: true, bridge: 'hugin-browser', available: this.available(), browser: this.context ? 'running' : 'idle', port: this.port, profile: this.profileDir, allowlist: this.allowlist });
+      return this.send(res, 200, { ok: true, bridge: 'hugin-browser', available: this.available(), browser: this.context ? 'running' : 'idle', headless: this.headless, port: this.port, profile: this.profileDir, allowlist: this.allowlist });
+    }
+    if (req.method === 'POST' && url.pathname === '/config') {
+      let payload;
+      try { payload = await this.readJson(req); } catch (e) { return this.send(res, e.status || 400, { ok: false, error: e.message }); }
+      if (Array.isArray(payload.allowlist)) {
+        this.allowlist = payload.allowlist.map((x) => String(x).trim().toLowerCase()).filter(Boolean);
+        try { fs.mkdirSync(this.profileDir, { recursive: true }); fs.writeFileSync(path.join(this.profileDir, 'allowlist.json'), JSON.stringify(this.allowlist)); } catch (e) {}
+      }
+      if (typeof payload.headful === 'boolean') { this.headless = !payload.headful; if (this.context) await this.closeBrowser(); }
+      return this.send(res, 200, { ok: true, allowlist: this.allowlist, headless: this.headless, profile: this.profileDir });
+    }
+    if (req.method === 'POST' && url.pathname === '/show') {
+      let payload;
+      try { payload = await this.readJson(req); } catch (e) { return this.send(res, e.status || 400, { ok: false, error: e.message }); }
+      const target = payload.url ? String(payload.url) : '';
+      if (target) {
+        if (!/^https?:\/\//i.test(target)) return this.send(res, 400, { ok: false, error: 'only http/https URLs are allowed' });
+        let host = '';
+        try { host = new URL(target).hostname; } catch (e) { return this.send(res, 400, { ok: false, error: 'invalid URL' }); }
+        if (!this.allowed(host)) return this.send(res, 403, { ok: false, error: 'domain not allowed: ' + host });
+      }
+      try {
+        if (this.context) await this.closeBrowser();
+        this.headless = false;
+        const page = await this.ensurePage();
+        if (target) await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 30000 });
+        this.touch();
+        return this.send(res, 200, { ok: true, url: page.url(), visible: true });
+      } catch (e) { await this.closeBrowser(); return this.send(res, 500, { ok: false, error: String(e && e.message || e) }); }
     }
     if (req.method === 'POST' && url.pathname === '/browse') {
-      let size = 0;
-      const chunks = [];
-      for await (const chunk of req) {
-        size += chunk.length;
-        if (size > MAX_BODY) return this.send(res, 413, { ok: false, error: 'body too large' });
-        chunks.push(chunk);
-      }
       let payload;
-      try { payload = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch (e) { return this.send(res, 400, { ok: false, error: 'invalid JSON' }); }
+      try { payload = await this.readJson(req); } catch (e) { return this.send(res, e.status || 400, { ok: false, error: e.message }); }
       try {
         const out = await this.browse(payload);
         return this.send(res, 200, out);
@@ -125,6 +147,18 @@ class BrowserBridge {
       }
     }
     return this.send(res, 404, { ok: false, error: 'not found' });
+  }
+
+  async readJson(req) {
+    let size = 0;
+    const chunks = [];
+    for await (const chunk of req) {
+      size += chunk.length;
+      if (size > MAX_BODY) { const err = new Error('body too large'); err.status = 413; throw err; }
+      chunks.push(chunk);
+    }
+    try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); }
+    catch (e) { const err = new Error('invalid JSON'); err.status = 400; throw err; }
   }
 
   async browse(payload) {

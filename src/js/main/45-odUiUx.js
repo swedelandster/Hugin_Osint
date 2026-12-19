@@ -298,7 +298,8 @@
   /* ---------- API & Proxy: subtabs, key search and inline field status (v9.694) ---------- */
   function enhanceApi() {
     var sec = $('#api-tab'); if (!sec) return;
-    var card = sec.querySelector(':scope > .card'); if (!card || card.getAttribute('data-od-api-ux') === '1') return;
+    var apiProxyEl = sec.querySelector('#api-proxy-url');
+    var card = (apiProxyEl && apiProxyEl.closest('.card')) || sec.querySelector(':scope > .card'); if (!card || card.getAttribute('data-od-api-ux') === '1') return;
     var title = card.querySelector(':scope > h3');
     var proxyEl = sec.querySelector('#api-proxy-url'); var proxy = proxyEl && proxyEl.closest('.form-group');
     var keyInput = sec.querySelector('#api-key-github'); var keyGrid = keyInput && keyInput.closest('.grid-2');
