@@ -453,5 +453,14 @@
   "files": [
    "styles/19-od-workflows.css"
   ]
+ },
+ {
+  "slot": 42,
+  "type": "script",
+  "open": "<script id=\"hugin-eula\">",
+  "close": "</script>",
+  "files": [
+   "js/main/55-odEula.js"
+  ]
  }
 ]

@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.712)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.713)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -470,3 +470,9 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.712)
 - Court and public-safety dorks: CourtListener opinions, DOJ indictments, BOP federal prison inmates, convictions and sentencing, indictments and criminal complaints, plea agreements, FBI Wanted, US Marshals most wanted and INTERPOL Red Notices
 - Registry presets fill the site: field with the official domain for a Google dork; court dorks fill filetype, site, intext or keywords so you can add a name and search public judgments
 - English labels, reset handlers, health entries and tests/v9712.js cover every new preset; preset badge and docs show 47 categories / 1347 presets
+
+43. General EULA and First-Run Acceptance (v9.713)
+- First start shows a general English End User License Agreement overlay (role=dialog, aria-modal, scrollable body, focus on Accept) until the user accepts
+- Terms cover lawful use, responsibility for local laws, no legal advice, verifying results, third-party services, local-only data, no warranty, limitation of liability and a reminder that mandatory local rights still apply
+- Accept stores hugin_eula_v1 with version and timestamp in localStorage; Decline keeps the gate closed with a clear message; Terms & EULA in About reopens the notice
+- Automated browser tests bypass the gate via navigator.webdriver unless __OD_EULA_FORCE is set; tests/v9713.js exercises the gate, decline, accept, reload persistence and the About link

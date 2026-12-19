@@ -1971,3 +1971,20 @@ body:not(.light-theme) .od-bridge-status.bad,body.dark .od-bridge-status.bad{col
 /* dashboard reuse of the existing saved-searches fold as a hub */
 #od-dash-tools.od-hub > .od-subtabs, #od-dash-tools.od-hub > .od-hub-panels { margin-left: 2px; margin-right: 2px; }
 .od-api-panel > #od-bridge-card { border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+
+/* v9.713: general EULA / acceptable-use gate */
+.od-eula-overlay{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,8,18,.78);backdrop-filter:blur(5px)}
+.od-eula-overlay.on{display:flex}
+.od-eula-box{width:min(720px,96vw);max-height:88vh;display:flex;flex-direction:column;background:var(--card,#0d1628);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.55);padding:20px 22px;font-size:13px;line-height:1.55}
+.od-eula-box h2{margin:0 0 4px;font-size:18px;color:var(--text,#e2e8f0)}
+.od-eula-sub{margin:0 0 10px;color:var(--text-muted,#94a3b8);font-size:12px}
+.od-eula-body{overflow:auto;padding:10px 12px;border:1px solid var(--border,#334155);border-radius:10px;background:rgba(255,255,255,.025);outline:none}
+.od-eula-body p{margin:0 0 8px}
+.od-eula-body p:last-child{margin-bottom:0}
+.od-eula-body strong{color:var(--text,#f8fafc)}
+.od-eula-err{min-height:18px;margin:8px 0 0;color:#f87171;font-size:12px}
+.od-eula-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+body.light-theme .od-eula-box{background:#fff;color:#0f172a;border-color:#cbd5e1}
+body.light-theme .od-eula-body{background:#f8fafc;border-color:#dbe3ee}
+body.light-theme .od-eula-box h2,body.light-theme .od-eula-body strong{color:#0f172a}
+body.light-theme .od-eula-sub{color:#475569}
