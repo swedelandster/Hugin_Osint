@@ -258,7 +258,7 @@
                 if (nameP) nameP.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); odUserPresetSaveNow(); } });
             } catch (e) { try { console.warn('odUserInit: ' + e.message); } catch (e2) {} }
         }
-        window.odUserInit = odUserInit; window.odUserToggle = odUserToggle; window.odUserData = odUserData; window.odUserSave = odUserSave; window.odUserAddPinButtons = odUserAddPinButtons; window.odUserPinSync = odUserPinSync; window.odUserClear = odUserClear; window.odUserCards = odUserCards; window.odUserRef = odUserRef; window.odUserPresetRender = odUserPresetRender; window.odUserPresetSaveNow = odUserPresetSaveNow; window.odUserPresetLoad = odUserPresetLoad; window.odUserPresetDel = odUserPresetDel;
+        window.odUserInit = odUserInit; window.odUserToggle = odUserToggle; window.odUserData = odUserData; window.odUserSave = odUserSave; window.odUserAddPinButtons = odUserAddPinButtons; window.odUserPinSync = odUserPinSync; window.odUserClear = odUserClear; window.odUserCards = odUserCards; window.odUserRef = odUserRef; window.odUserPresetRender = odUserPresetRender; window.odUserRestore = odUserRestore; window.odUserByRef = odUserByRef; window.odUserHomePut = odUserHomePut; window.odUserPresetSaveNow = odUserPresetSaveNow; window.odUserPresetLoad = odUserPresetLoad; window.odUserPresetDel = odUserPresetDel;
         /* ===== v9.154: ALL categories/cards closed by default (collapsible) + remember open cards ===== */
         (function () {
             var OD_FOLD_KEY = 'od-fold-open-v1';

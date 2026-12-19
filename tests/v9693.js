@@ -197,7 +197,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
 
       /* 10. Version and changelog. */
       const ver = (document.querySelector('meta[name="version"]') || {}).content;
-      step('version 9.693+', ver === '9.693' || ver === '9.694' || ver === '9.695' || ver === '9.696' || ver === '9.697' || ver === '9.698' || ver === '9.699' || ver === '9.700' || ver === '9.701' || ver === '9.702' || ver === '9.703' || ver === '9.704', ver);
+      step('version 9.693+', ver === '9.693' || ver === '9.694' || ver === '9.695' || ver === '9.696' || ver === '9.697' || ver === '9.698' || ver === '9.699' || ver === '9.700' || ver === '9.701' || ver === '9.702' || ver === '9.703' || ver === '9.704' || ver === '9.705', ver);
     } catch (e) {
       step('exception', false, (e && e.stack) || e);
     }

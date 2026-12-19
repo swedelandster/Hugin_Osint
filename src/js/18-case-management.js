@@ -682,6 +682,91 @@ const I18N_EXT = {"findingType":{"en":"Type"},"findingValue":{"en":"Value"},"fin
     w.document.write(html); w.document.close();
     setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} },400);
   };
+  /* v9.705: Kanban board and task calendar across all cases */
+  window.huginCaseKanban=function(){
+    return ['open','paused','closed'].map(function(st){
+      return { status:st, title: st==='open'?tr('statusActive'):st==='paused'?tr('statusPaused'):tr('statusClosed'),
+        cases: state.cases.filter(function(c){ return (c.status||'open')===st; }).map(function(c){ return { id:c.id, title:caseTitle(c), priority:c.priority||'normal', owner:c.owner||'', tasks:(c.tasks||[]).length }; }) };
+    });
+  };
+  window.huginCaseCalendar=function(){
+    var items=[];
+    state.cases.forEach(function(c){ (c.tasks||[]).forEach(function(t){ if(t.due) items.push({ caseId:c.id, caseTitle:caseTitle(c), title:t.title||'', due:String(t.due), status:t.status||'todo', assignee:t.assignee||'' }); }); });
+    items.sort(function(a,b){ return a.due<b.due?-1:a.due>b.due?1:0; });
+    var groups=[];
+    items.forEach(function(it){ var k=it.due.slice(0,7), g=groups.filter(function(x){return x.month===k;})[0]; if(!g){ g={month:k,items:[]}; groups.push(g); } g.items.push(it); });
+    return groups;
+  };
+  window.huginCaseBoardMove=function(id,st){ var c=state.cases.filter(function(x){return x.id===id;})[0]; if(!c)return; if(['open','paused','closed'].indexOf(st)<0)return; c.status=st; c.updatedAt=stamp(); save(); render(); };
+  window.huginCaseViewsHtml=function(mode){
+    mode=mode==='calendar'?'calendar':'kanban';
+    var html='<div style="display:flex;gap:8px;margin-bottom:10px;"><button type="button" class="hc-mini" data-hc-view="kanban">Kanban</button><button type="button" class="hc-mini" data-hc-view="calendar">Calendar</button></div>';
+    if(mode==='kanban'){
+      html+='<div class="hc-kb">'+window.huginCaseKanban().map(function(col){
+        return '<div class="hc-kb-col"><h4>'+esc(col.title)+' <span class="hc-kb-count">'+col.cases.length+'</span></h4>'+col.cases.map(function(c){
+          return '<div class="hc-kb-card hc-prio-'+esc(c.priority)+'" data-kb-open="'+esc(c.id)+'"><strong>'+esc(c.title)+'</strong><small>'+esc(c.owner||'No owner')+' · '+(c.tasks||0)+' task(s)</small><select data-kb-move="'+esc(c.id)+'" aria-label="Case status">'+['open','paused','closed'].map(function(st){return '<option value="'+st+'"'+(col.status===st?' selected':'')+'>'+esc(st)+'</option>';}).join('')+'</select></div>';
+        }).join('')+(col.cases.length?'':'<div class="hc-empty-small">No cases</div>')+'</div>';
+      }).join('')+'</div>';
+    } else {
+      var groups=window.huginCaseCalendar();
+      html+=groups.length?groups.map(function(g){
+        return '<div class="hc-cal-month"><h4>'+esc(g.month)+'</h4>'+g.items.map(function(it){
+          var done=it.status==='done'; var overdue=!done&&it.due<new Date().toISOString().slice(0,10);
+          return '<div class="hc-cal-item'+(done?' done':'')+(overdue?' overdue':'')+'"><b>'+esc(it.due)+(overdue?' · overdue':'')+'</b> '+esc(it.title)+' <span class="dim">— '+esc(it.caseTitle)+'</span></div>';
+        }).join('')+'</div>';
+      }).join(''):'<div class="hc-empty-small">No tasks with a due date yet. Add tasks in the task card.</div>';
+    }
+    return html;
+  };
+  window.huginCaseViewsOpen=function(mode){
+    var over=document.getElementById('hc-views-overlay');
+    if(over){ over.remove(); }
+    if(mode===false) return;
+    mode=mode==='calendar'?'calendar':'kanban';
+    over=document.createElement('div'); over.id='hc-views-overlay'; over.className='er-del-overlay open';
+    over.addEventListener('click',function(e){ if(e.target===over) over.remove(); });
+    function paint(m){
+      over.innerHTML='<div class="er-del-box hc-views-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><h3>Case board &amp; calendar</h3><button type="button" class="hc-mini" data-hc-view-close>Close</button></div>'+window.huginCaseViewsHtml(m)+'</div>';
+      over.querySelectorAll('[data-hc-view]').forEach(function(b){ b.addEventListener('click',function(){ paint(b.getAttribute('data-hc-view')); }); });
+      var cl=over.querySelector('[data-hc-view-close]'); if(cl)cl.addEventListener('click',function(){ over.remove(); });
+      over.querySelectorAll('[data-kb-move]').forEach(function(sel){ sel.addEventListener('change',function(){ window.huginCaseBoardMove(sel.getAttribute('data-kb-move'),sel.value); paint('kanban'); }); });
+      over.querySelectorAll('[data-kb-open]').forEach(function(card){ card.addEventListener('click',function(e){ if(e.target&&e.target.tagName==='SELECT')return; var id=card.getAttribute('data-kb-open'); if(window.huginCaseSetActive)window.huginCaseSetActive(id); over.remove(); }); });
+    }
+    paint(mode);
+    document.body.appendChild(over);
+    return over;
+  };
+
+  /* v9.705: explicit relations between cases with a reason */
+  var CASE_LINKS_KEY='hugin_case_links_v1';
+  function caseLinksLoad(){ try { var a=JSON.parse(localStorage.getItem(CASE_LINKS_KEY)||'[]'); return Array.isArray(a)?a:[]; } catch(e){ return []; } }
+  function caseLinksSave(a){ try { localStorage.setItem(CASE_LINKS_KEY, JSON.stringify(a.slice(0,200))); } catch(e){} }
+  window.huginCaseLinksList=function(id){
+    var a=caseLinksLoad(); var out=[];
+    a.forEach(function(l){ if(l.a===id||l.b===id){ var oid=l.a===id?l.b:l.a; var oc=state.cases.filter(function(x){return x.id===oid;})[0]; out.push({ id:l.id, caseId:oid, title:oc?caseTitle(oc):oid, reason:l.reason||'', createdAt:l.createdAt||'' }); } });
+    return out;
+  };
+  window.huginCaseLinkAdd=function(otherId,reason){ var c=current(); if(!c||!otherId||otherId===c.id)return null; var a=caseLinksLoad(); if(a.some(function(l){return (l.a===c.id&&l.b===otherId)||(l.a===otherId&&l.b===c.id);}))return null; var l={id:'lk_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),a:c.id,b:otherId,reason:String(reason||'').slice(0,240),createdAt:stamp()}; a.unshift(l); caseLinksSave(a); return l; };
+  window.huginCaseLinkRemove=function(linkId){ caseLinksSave(caseLinksLoad().filter(function(l){return l.id!==linkId;})); };
+  window.huginCaseLinksOpen=function(){
+    var c=current(); if(!c){ notify('No active case','warn'); return null; }
+    var over=document.getElementById('hc-links-overlay'); if(over){ over.remove(); return null; }
+    over=document.createElement('div'); over.id='hc-links-overlay'; over.className='er-del-overlay open';
+    over.addEventListener('click',function(e){ if(e.target===over) over.remove(); });
+    function paint(){
+      var links=window.huginCaseLinksList(c.id);
+      var others=state.cases.filter(function(x){return x.id!==c.id;});
+      over.innerHTML='<div class="er-del-box"><h3>Case links</h3><p>Link this case to another case and note why they are related.</p>'+
+        '<div class="hc-add-row"><select id="hc-link-target" class="hc-mini-sel">'+others.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(caseTitle(x))+'</option>';}).join('')+'</select><input id="hc-link-reason" type="text" maxlength="240" placeholder="Reason (e.g. same actor, shared infrastructure)"/><button type="button" class="btn btn-primary btn-sm" id="hc-link-add">Link case</button></div>'+
+        '<div id="hc-link-list">'+(links.length?links.map(function(l){return '<div class="hc-dup-row"><strong>'+esc(l.title)+'</strong> <span class="dim">'+esc(l.reason)+'</span> <button type="button" class="hc-mini" data-link-open="'+esc(l.caseId)+'">Open</button> <button type="button" class="hc-mini" data-link-del="'+esc(l.id)+'">Remove</button></div>';}).join(''):'<div class="hc-empty-small">No linked cases yet.</div>')+'</div>'+
+        '<div style="margin-top:8px;"><button type="button" class="hc-mini" id="hc-links-close">Close</button></div></div>';
+      var add=over.querySelector('#hc-link-add'); if(add)add.addEventListener('click',function(){ var tgt=over.querySelector('#hc-link-target'), rs=over.querySelector('#hc-link-reason'); if(tgt&&tgt.value){ window.huginCaseLinkAdd(tgt.value, rs?rs.value:''); paint(); } });
+      over.querySelectorAll('[data-link-open]').forEach(function(b){ b.addEventListener('click',function(){ if(window.huginCaseSetActive)window.huginCaseSetActive(b.getAttribute('data-link-open')); over.remove(); }); });
+      over.querySelectorAll('[data-link-del]').forEach(function(b){ b.addEventListener('click',function(){ window.huginCaseLinkRemove(b.getAttribute('data-link-del')); paint(); }); });
+      var cc=over.querySelector('#hc-links-close'); if(cc)cc.addEventListener('click',function(){ over.remove(); });
+    }
+    paint(); document.body.appendChild(over); return over;
+  };
   window.huginCasePdfReport=async function(){
     var c=current(); if(!c)return;
     var html=reportHtml(c);

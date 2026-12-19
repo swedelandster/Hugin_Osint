@@ -99,11 +99,60 @@
     return out;
   }
   window.odDorkLint = lint;
+  /* v9.705: automatic fixes for the lint warnings */
+  function autofix(raw) {
+    var TRK = { site: 1, filetype: 1, inurl: 1, intitle: 1, intext: 1 };
+    var ALLIN = /^all(intitle|inurl|intext):/i;
+    return String(raw || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean).map(function (line) {
+      var out = line.trim();
+      if (((out.match(/"/g) || []).length % 2)) out += '"';
+      var toks = tokenize(out);
+      var pos = {};
+      toks.forEach(function (t) {
+        if (t.charAt(0) === '-') return;
+        var m = t.match(/^([a-z][a-z0-9_-]*):(.*)$/i);
+        if (m && TRK[m[1].toLowerCase()]) pos[m[1].toLowerCase() + ':' + m[2].toLowerCase()] = 1;
+      });
+      var seen = {}, kept = [];
+      toks.forEach(function (t) {
+        var neg = t.charAt(0) === '-', body = neg ? t.slice(1) : t;
+        var m = body.match(/^([a-z][a-z0-9_-]*):(.*)$/i);
+        if (m) {
+          var op = m[1].toLowerCase(), key = op + ':' + m[2].toLowerCase();
+          if (TRK[op]) {
+            if (neg && pos[key]) return;
+            if (seen[key]) return;
+            seen[key] = 1;
+          }
+        }
+        kept.push(t);
+      });
+      /* allin*: keep only the first and move it to the front */
+      var seenAll = false;
+      kept = kept.filter(function (t) { if (!ALLIN.test(t)) return true; if (seenAll) return false; seenAll = true; return true; });
+      var ai = -1; kept.forEach(function (t, i) { if (ALLIN.test(t)) ai = i; });
+      if (ai > 0) kept.unshift(kept.splice(ai, 1)[0]);
+      /* after/before order */
+      var aI = -1, bI = -1, aV = '', bV = '';
+      kept.forEach(function (t, i) { var m = t.match(/^after:(.*)$/i); if (m) { aI = i; aV = m[1]; } m = t.match(/^before:(.*)$/i); if (m) { bI = i; bV = m[1]; } });
+      if (aI >= 0 && bI >= 0 && aV && bV && aV > bV) { kept[aI] = 'before:' + bV; kept[bI] = 'after:' + aV; }
+      return kept.join(' ');
+    }).join('\n');
+  }
+  window.odDorkAutofix = function () {
+    var txt = (box.textContent || '').trim();
+    if (!txt) return '';
+    var fixed = autofix(txt);
+    var q = document.getElementById('dork-quick');
+    if (q) { q.value = fixed; try { q.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { } }
+    return fixed;
+  };
   function renderLint(txt) {
     if (!lintBox) return;
     var w = lint(txt);
     var esc2 = function (v) { return String(v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]); }); };
     lintBox.innerHTML = w.length ? w.map(function (x) { return '<li>' + esc2(x) + '</li>'; }).join('') : '<li class="od-lint-ok">No issues found.</li>';
+    var fixBtn = document.getElementById('dork-lint-fix'); if (fixBtn) fixBtn.hidden = !w.length;
   }
 
   function render() {

@@ -168,6 +168,28 @@
     });
   }
 
+  function odScanTraceroute() {
+    var host = val('od-trace-host');
+    var hops = clampNum(rawVal('od-trace-hops'), 20, 1, 30);
+    var timeout = clampNum(rawVal('od-trace-timeout'), 2, 0.5, 10);
+    var out = $('od-trace-out');
+    if (!host) { setText('od-trace-status', 'Enter a target host or IP address.'); var hi = $('od-trace-host'); if (hi) hi.focus(); return; }
+    setText('od-trace-status', 'Tracing route to ' + host + ' …');
+    if (out) { out.hidden = false; out.textContent = 'Tracing route to ' + host + ' …'; }
+    var btn = $('od-trace-btn'); if (btn) btn.disabled = true;
+    return scanFetch('/net_traceroute', { host: host, max_hops: Math.round(hops), timeout: timeout }).then(function (j) {
+      var lines = Array.isArray(j.lines) && j.lines.length ? j.lines : ['(no output)'];
+      if (out) { out.textContent = lines.join('\n'); out.hidden = false; }
+      setText('od-trace-status', 'Traceroute done via ' + (j.via || 'system tool') + ' · ' + (j.hops ? j.hops.length : 0) + ' hop(s).');
+      return j;
+    }).catch(function (e) {
+      var msg = 'Error: ' + ((e && e.message) || e);
+      setText('od-trace-status', msg);
+      if (out) { out.hidden = false; out.textContent = msg; }
+    }).finally(function () { if (btn) btn.disabled = false; });
+  }
+  window.odScanTraceroute = odScanTraceroute;
+
   function odScanBanner() {
     var host = val('od-banner-host');
     var portRaw = val('od-banner-port');

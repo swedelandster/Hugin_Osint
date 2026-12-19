@@ -694,8 +694,12 @@
                 return { in: pin, out: pout, total: pin + pout };
             }
             function systemPrompt() {
-                return 'You are Hugin Agent, an OSINT assistant embedded in the Hugin app. Use the provided tools to build dorks, manage cases, add findings, and edit the entity graph. Prefer tools over describing actions. Never invent tool results. Be concise. When a task is done, summarize what changed.';
+                var base = 'You are Hugin Agent, an OSINT assistant embedded in the Hugin app. Use the provided tools to build dorks, manage cases, add findings, and edit the entity graph. Prefer tools over describing actions. Never invent tool results. Be concise. When a task is done, summarize what changed.';
+                var plan = false; try { plan = !!(el('ai-plan-mode') && el('ai-plan-mode').checked); } catch (e) { }
+                if (plan) base += ' PLAN MODE: Before calling any tools, reply with a short numbered plan only and no tool calls. Then stop and wait for the user to approve the plan. When the user replies with approval (for example "go", "yes", "ok" or "approved"), execute the plan using the tools.';
+                return base;
             }
+            window.huginAiSystemPrompt = systemPrompt;
             function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
             function mkHttpError(status, txt, retryAfter) {
                 var e = new Error('HTTP ' + status + (txt ? ' – ' + txt.slice(0, 200) : ''));
@@ -865,7 +869,10 @@
                 var inp = el('ai-input'); var text = forcedText ? String(forcedText).trim() : (inp ? inp.value.trim() : '');
                 if (!text) return;
                 addMsg('user', text); if (inp && !forcedText) inp.value = '';
+                var planNow = false; try { planNow = !!(el('ai-plan-mode') && el('ai-plan-mode').checked); } catch (e) { }
                 if (!conversation.length) conversation.push({ role: 'system', content: systemPrompt() });
+                else if (conversation[0] && conversation[0].role === 'system' && window.__odAiPlanLast !== planNow) conversation[0].content = systemPrompt();
+                window.__odAiPlanLast = planNow;
                 conversation.push({ role: 'user', content: text }); saveChat();
                 setBusy(true);
                 var p = provider();
@@ -1088,7 +1095,8 @@
                 if (el('ai-notify')) el('ai-notify').checked = !!c.notify;
                 if (el('ai-approve')) el('ai-approve').value = c.approve || 'ask';
                 if (el('ai-free-sources')) el('ai-free-sources').checked = !!c.freeSources;
-                ['ai-model', 'ai-endpoint', 'ai-steps', 'ai-maxtok', 'ai-budget', 'ai-daily', 'ai-webhook', 'ai-proxy', 'ai-notify', 'ai-free-sources', 'ai-approve'].forEach(function (id) { var e = el(id); if (e) e.addEventListener('change', saveSettings); });
+                if (el('ai-plan-mode')) el('ai-plan-mode').checked = !!c.plan;
+                ['ai-model', 'ai-endpoint', 'ai-steps', 'ai-maxtok', 'ai-budget', 'ai-daily', 'ai-webhook', 'ai-proxy', 'ai-notify', 'ai-free-sources', 'ai-approve', 'ai-plan-mode'].forEach(function (id) { var e = el(id); if (e) e.addEventListener('change', saveSettings); });
                 if (el('ai-notify')) el('ai-notify').addEventListener('change', function () { if (el('ai-notify').checked && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (e) { } } });
                 promptsRender();
                 loadChat(); renderHistory();
@@ -1120,7 +1128,7 @@
                 applyLang(); setBusy(false);
             }
             function saveSettings() {
-                saveCfg({ provider: provider(), model: (el('ai-model') || {}).value || '', base: (el('ai-endpoint') || {}).value || '', steps: parseInt((el('ai-steps') || {}).value, 10) || 6, daily: parseInt((el('ai-daily') || {}).value, 10) || 0, webhook: ((el('ai-webhook') || {}).value || '').trim(), notify: !!(el('ai-notify') && el('ai-notify').checked), maxtok: parseInt((el('ai-maxtok') || {}).value, 10) || 1200, budget: parseInt((el('ai-budget') || {}).value, 10) || 20000, proxy: !!(el('ai-proxy') && el('ai-proxy').checked), freeSources: !!(el('ai-free-sources') && el('ai-free-sources').checked), approve: (el('ai-approve') || {}).value || 'ask' });
+                saveCfg({ provider: provider(), model: (el('ai-model') || {}).value || '', base: (el('ai-endpoint') || {}).value || '', steps: parseInt((el('ai-steps') || {}).value, 10) || 6, daily: parseInt((el('ai-daily') || {}).value, 10) || 0, webhook: ((el('ai-webhook') || {}).value || '').trim(), notify: !!(el('ai-notify') && el('ai-notify').checked), maxtok: parseInt((el('ai-maxtok') || {}).value, 10) || 1200, budget: parseInt((el('ai-budget') || {}).value, 10) || 20000, proxy: !!(el('ai-proxy') && el('ai-proxy').checked), freeSources: !!(el('ai-free-sources') && el('ai-free-sources').checked), approve: (el('ai-approve') || {}).value || 'ask', plan: !!(el('ai-plan-mode') && el('ai-plan-mode').checked) });
             }
             window.odAgentIsRunning = function () { return !!running; };
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });
