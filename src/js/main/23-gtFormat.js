@@ -32,7 +32,7 @@
                 window._gtLastLookup = { input: input, data: data };
                 await gtEnsureMap();
                 gtAddMarker(data, data.ip || input);
-                gtStatus(gtD('gt-done', 'Done – IP geolocation is an approximate location, not an exact address.') + ' · Kilde: ' + (data.source || '—') + (data.cached ? ' (cache)' : ''));
+                gtStatus(gtD('gt-done', 'Done – IP geolocation is an approximate location, not an exact address.') + ' · Source: ' + (data.source || '—') + (data.cached ? ' (cache)' : ''));
             } catch (e) { gtStatus(gtD('gt-err', 'Error: ') + e.message); }
         }
 
@@ -143,7 +143,7 @@
                 const csv = [cols.join(','), ...gtResults.map(r => cols.map(c => q(r[c])).join(','))].join('\n');
                 gtDownload('geo-results.csv', '\ufeff' + csv, 'text/csv');
             }
-            gtStatus(gtD('gt-exported', 'Eksporteret {n} rækker.').replace('{n}', gtResults.length));
+            gtStatus(gtD('gt-exported', 'Exported {n} rows.').replace('{n}', gtResults.length));
         }
 
         function gtXmlEsc(v) {
@@ -209,10 +209,10 @@
             const input = document.getElementById('gt-cidr').value.trim();
             const out = document.getElementById('gt-cidr-out');
             const m = input.match(/^(?:\d{1,3}\.){3}\d{1,3}\/(\d{1,2})$/);
-            if (!m || +m[1] > 32) { out.textContent = 'Ugyldigt CIDR-format – brug f.eks. 192.168.1.0/24.'; return; }
+            if (!m || +m[1] > 32) { out.textContent = 'Invalid CIDR format – use e.g. 192.168.1.0/24.'; return; }
             const n = +m[1];
             const parts = input.split('/')[0].split('.').map(Number);
-            if (parts.some(p => p > 255)) { out.textContent = 'Ugyldig IP-adresse.'; return; }
+            if (parts.some(p => p > 255)) { out.textContent = 'Invalid IP address.'; return; }
             const ipInt = ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0;
             const mask = n === 0 ? 0 : (0xffffffff << (32 - n)) >>> 0;
             const network = (ipInt & mask) >>> 0;
@@ -224,12 +224,12 @@
             const last = n >= 31 ? intToIp(broadcast) : intToIp(broadcast - 1);
             out.textContent = [
                 gtD('gt-net-network', 'Network:   ') + intToIp(network) + '/' + n,
-                gtD('gt-net-mask', 'Subnetmaske: ') + intToIp(mask),
+                gtD('gt-net-mask', 'Subnet mask: ') + intToIp(mask),
                 gtD('gt-net-first', 'First host: ') + first,
-                gtD('gt-net-last', 'Sidste host:  ') + last,
+                gtD('gt-net-last', 'Last host:  ') + last,
                 gtD('gt-net-broadcast', 'Broadcast:  ') + intToIp(broadcast),
-                gtD('gt-net-hosts', 'Brugbare hosts: ') + hosts.toLocaleString('en-US'),
-                gtD('gt-net-wildcard', 'Wildcard-maske: ') + intToIp((~mask) >>> 0)
+                gtD('gt-net-hosts', 'Usable hosts: ') + hosts.toLocaleString('en-US'),
+                gtD('gt-net-wildcard', 'Wildcard mask: ') + intToIp((~mask) >>> 0)
             ].join('\n');
         }
 
@@ -238,14 +238,14 @@
             const a = parse(document.getElementById('gt-dist-1').value);
             const b = parse(document.getElementById('gt-dist-2').value);
             const out = document.getElementById('gt-dist-out');
-            if (!a || !b) { out.textContent = 'Ugyldigt format – brug "lat,lon", f.eks. 55.6761,12.5683.'; return; }
+            if (!a || !b) { out.textContent = 'Invalid format – use "lat,lon", e.g. 55.6761,12.5683.'; return; }
             const R = 6371;
             const toRad = d => d * Math.PI / 180;
             const dLat = toRad(b[0] - a[0]), dLon = toRad(b[1] - a[1]);
             const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLon / 2) ** 2;
             const km = 2 * R * Math.asin(Math.sqrt(h));
             const mi = km * 0.621371, nm = km * 0.539957;
-            out.textContent = gtD('gt-dist', 'Afstand (great-circle):') + '\n' + km.toFixed(2) + ' km\n' + mi.toFixed(2) + ' miles\n' + nm.toFixed(2) + gtD('gt-dist-nm', ' nautical miles');
+            out.textContent = gtD('gt-dist', 'Distance (great-circle):') + '\n' + km.toFixed(2) + ' km\n' + mi.toFixed(2) + ' miles\n' + nm.toFixed(2) + gtD('gt-dist-nm', ' nautical miles');
         }
 
         window.gtRefreshMap = () => { if (gtMap) gtMap.invalidateSize(); };
@@ -259,7 +259,7 @@
         }
 
         function gtDms(v, isLat) {
-            const dir = isLat ? (v >= 0 ? 'N' : 'S') : (v >= 0 ? gtD('gt-compass-e', 'Ø') : gtD('gt-compass-w', 'V'));
+            const dir = isLat ? (v >= 0 ? 'N' : 'S') : (v >= 0 ? gtD('gt-compass-e', 'E') : gtD('gt-compass-w', 'W'));
             const av = Math.abs(v); let d = Math.floor(av);
             let mFull = (av - d) * 60; let m = Math.floor(mFull);
             let sec = (mFull - m) * 60;
@@ -274,7 +274,7 @@
             if (!out) return;
             out.textContent = 'Lat/Lon: ' + lat.toFixed(5) + ', ' + lon.toFixed(5) + '\nDMS: ' + gtDms(lat, true) + '  ' + gtDms(lon, false);
             try {
-                const mk = L.marker([lat, lon]).addTo(gtMap).bindPopup('Klik: ' + lat.toFixed(5) + ', ' + lon.toFixed(5));
+                const mk = L.marker([lat, lon]).addTo(gtMap).bindPopup('Click: ' + lat.toFixed(5) + ', ' + lon.toFixed(5));
                 gtMarkers.push(mk);
             } catch (mkErr) { /* the map may be offline */ }
             out.textContent += '\nAddress: looking up…';
@@ -345,7 +345,7 @@
             const km = parseFloat(document.getElementById('gt-radius-km').value);
             const out = document.getElementById('gt-radius-out');
             if (!input) { out.textContent = gtD('gt-radius-need', 'Fill in the centre (IP, domain or lat,lon).'); return; }
-            if (!Number.isFinite(km) || km <= 0) { out.textContent = gtD('gt-radius-bad', 'Angiv en gyldig radius i km.'); return; }
+            if (!Number.isFinite(km) || km <= 0) { out.textContent = gtD('gt-radius-bad', 'Enter a valid radius in km.'); return; }
             let lat, lon, label = input;
             const ll = input.match(/^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/);
             if (ll) { lat = +ll[1]; lon = +ll[2]; }
@@ -364,15 +364,15 @@
                 .filter(r => Number.isFinite(+r.latitude) && Number.isFinite(+r.longitude))
                 .map(r => ({ r, d: gtHavKm([lat, lon], [+r.latitude, +r.longitude]) }))
                 .filter(x => x.d <= km).sort((a, b) => a.d - b.d);
-            const lines = [gtD('gt-rad-center', 'Centrum: ') + label + ' (' + lat.toFixed(4) + ', ' + lon.toFixed(4) + ')', gtD('gt-rad-radius', 'Radius: ') + km + ' km', ''];
+            const lines = [gtD('gt-rad-center', 'Center: ') + label + ' (' + lat.toFixed(4) + ', ' + lon.toFixed(4) + ')', gtD('gt-rad-radius', 'Radius: ') + km + ' km', ''];
             if (!gtResults.length) lines.push(gtD('gt-rad-none', 'No saved results yet – look up targets (single or batch), then draw the radius again.'));
             else if (!inside.length) lines.push(gtD('gt-rad-outside', 'None of the {n} saved results are within the radius.').replace('{n}', gtResults.length));
             else {
-                lines.push(gtD('gt-rad-inside', 'Inden for radiusen ({n} af {m}):').replace('{n}', inside.length).replace('{m}', gtResults.length));
+                lines.push(gtD('gt-rad-inside', 'Inside the radius ({n} of {m}):').replace('{n}', inside.length).replace('{m}', gtResults.length));
                 inside.forEach(x => lines.push('  • ' + (x.r.target || x.r.ip || '—') + ' – ' + x.d.toFixed(1) + ' km'));
             }
             out.textContent = lines.join('\n');
-            gtStatus(gtD('gt-radius-drawn', 'Radius tegnet.'));
+            gtStatus(gtD('gt-radius-drawn', 'Radius drawn.'));
         }
 
         function gtRoute() {
@@ -392,9 +392,9 @@
                     total += d;
                     lines.push('  ' + i + '. ' + pts[i - 1].name + ' → ' + pts[i].name + ': ' + d.toFixed(1) + ' km');
                 }
-                lines.push('', gtD('gt-route-total', 'Samlet storcirkel-afstand: ') + total.toFixed(1) + ' km (' + (total * 0.621371).toFixed(1) + gtD('gt-dist-miles', ' miles / ') + (total * 0.539957).toFixed(1) + gtD('gt-dist-nm', ' nautical miles)'));
+                lines.push('', gtD('gt-route-total', 'Total great-circle distance: ') + total.toFixed(1) + ' km (' + (total * 0.621371).toFixed(1) + gtD('gt-dist-miles', ' miles / ') + (total * 0.539957).toFixed(1) + gtD('gt-dist-nm', ' nautical miles)'));
                 out.textContent = lines.join('\n');
-                gtStatus(gtD('gt-route-drawn', 'Rute tegnet – {n} km i alt.').replace('{n}', total.toFixed(0)));
+                gtStatus(gtD('gt-route-drawn', 'Route drawn – {n} km total.').replace('{n}', total.toFixed(0)));
             }).catch(function () { out.textContent = gtD('gt-map-offline', 'The map cannot be shown without internet.'); });
         }
         /* Overpass / OSM query helper */

@@ -9,7 +9,7 @@
         }
         function odPalTabName(sec) {
             if (!sec || !sec.id) return 'Global';
-            if (sec.id === 'om-tab') return odCaseI18N('om-pal-name', 'Om Hugin'); /* v9.259: About Hugin is a modal, not a tab - show the name instead of 'Global' */
+            if (sec.id === 'om-tab') return odCaseI18N('om-pal-name', 'About Hugin'); /* v9.259: About Hugin is a modal, not a tab - show the name instead of 'Global' */
             var li = odPalTabNavli(sec.id);
             return li ? ((li.innerText || '').replace(/\s+/g, ' ').trim() || sec.id) : 'Global';
         }
@@ -29,13 +29,13 @@
                 if (el.closest('#od-palette') || el.closest('#od-triage') || el.closest('.main-tabs') || el.disabled) return;
                 if (el.getAttribute('aria-hidden') === 'true' || el.closest('[aria-hidden="true"]')) return; /* v9.244: dekor/bannere ud */
                 if (el.id === 'od-hist-btn') { /* v9.244: knappen viser dynamisk den valgte historikpost (datoer+soegemaskiner) - brug fast, oversat label */
-                    push(odCaseI18N('opt-hist-default', 'Tidligere genererede dorks...'), odPalTabName(el.closest('.tab-content')), el); return;
+                    push(odCaseI18N('opt-hist-default', 'Previously generated dorks...'), odPalTabName(el.closest('.tab-content')), el); return;
                 }
                 if (el.id === 'om-open-btn') { /* v9.259: knappen viser kun et emoji - giv den et meningsfuldt, oversat label i paletten */
-                    push(odCaseI18N('om-pal-doc', 'About Hugin – Documentation'), odCaseI18N('om-pal-name', 'Om Hugin'), el); return;
+                    push(odCaseI18N('om-pal-doc', 'About Hugin – Documentation'), odCaseI18N('om-pal-name', 'About Hugin'), el); return;
                 }
                 if (el.id === 'od-memo-btn') { /* v9.323: icon button with a meaningful, translated palette name */
-                    push(odCaseI18N('memo-pal', 'Checklist / notes'), odCaseI18N('om-pal-name', 'Om Hugin'), el); return;
+                    push(odCaseI18N('memo-pal', 'Checklist / notes'), odCaseI18N('om-pal-name', 'About Hugin'), el); return;
                 }
                 if (el.getAttribute('onclick') === 'huginCaseDemoLoad()') { /* v9.698: demo case always reachable from palette */
                     push('Try a demo case', 'Cases', el); return;
@@ -319,7 +319,7 @@
                 document.body.classList.toggle('light-theme', __odLight);
             } catch (e) {}
 
-            try { updateDashboardChart(); } catch(e) { console.warn('updateDashboardChart fejlede ved start:', e); }
+            try { updateDashboardChart(); } catch(e) { console.warn('updateDashboardChart failed at startup:', e); }
 
             const savedLang = odLsGet('dork_engine_lang') || 'en';
             if (document.getElementById('languageSelect')) {

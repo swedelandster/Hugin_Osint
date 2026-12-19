@@ -29,7 +29,7 @@
                 return cols.map(function (c) { return quote(r[c]); }).join(',');
             })).join('\n');
             gtDownload('overpass-results-' + new Date().toISOString().slice(0, 10) + '.csv', '\ufeff' + csv, 'text/csv;charset=utf-8');
-            gtOverpassStatus(gtD('gt-overpass-export-done', 'Eksporterede {n} resultater.').replace('{n}', rows.length));
+            gtOverpassStatus(gtD('gt-overpass-export-done', 'Exported {n} results.').replace('{n}', rows.length));
         }
         function gtOverpassExportGeoJSON() {
             var rows = gtOverpassRows();
@@ -41,7 +41,7 @@
             });
             var fc = { type: 'FeatureCollection', features: features };
             gtDownload('overpass-results-' + new Date().toISOString().slice(0, 10) + '.geojson', JSON.stringify(fc, null, 2), 'application/geo+json');
-            gtOverpassStatus(gtD('gt-overpass-export-done', 'Eksporterede {n} resultater.').replace('{n}', features.length));
+            gtOverpassStatus(gtD('gt-overpass-export-done', 'Exported {n} results.').replace('{n}', features.length));
         }
         window.gtOverpassBuild = gtOverpassBuild; window.gtOverpassRun = gtOverpassRun; window.gtOverpassOpen = gtOverpassOpen;
         window.gtOverpassExportCSV = gtOverpassExportCSV; window.gtOverpassExportGeoJSON = gtOverpassExportGeoJSON;
@@ -112,11 +112,11 @@
                     if (b.map === 'ipapi' && raw.error) throw new Error(raw.reason || String(raw.error) || 'failed');
                     const data = normalizeGeo(raw, b.map, b.name);
                     const lat = Number(data.latitude), lon = Number(data.longitude);
-                    if (!Number.isFinite(lat) || !Number.isFinite(lon)) throw new Error('Ingen koordinater');
+                    if (!Number.isFinite(lat) || !Number.isFinite(lon)) throw new Error('No coordinates');
                     return data;
-                } catch (e) { errors.push(b.name + ' → ' + (e.message || 'fejl')); }
+                } catch (e) { errors.push(b.name + ' → ' + (e.message || 'error')); }
             }
-            throw new Error('Alle geolokationstjenester fejlede: ' + errors.join(' | '));
+            throw new Error('All geolocation services failed: ' + errors.join(' | '));
         }
 
         /* ===== Geo cache + throttle (v9.268 A) ===== */
@@ -308,17 +308,17 @@ function odMD5(str) {
             if (!v) { tsOut('—'); return; }
             if (/^\d{10}$/.test(v)) {
                 const d = new Date(Number(v) * 1000);
-                tsOut('Unix: ' + v + '\nUTC: ' + d.toISOString().replace('T', ' ').replace(/\.\d+Z$/, '') + ' UTC\nLokal: ' + d.toLocaleString());
+                tsOut('Unix: ' + v + '\nUTC: ' + d.toISOString().replace('T', ' ').replace(/\.\d+Z$/, '') + ' UTC\nLocal: ' + d.toLocaleString());
             } else {
                 const d = new Date(v);
-                if (isNaN(d)) { tsOut('Ugyldigt input'); return; }
+                if (isNaN(d)) { tsOut('Invalid input'); return; }
                 tsOut('Unix: ' + Math.floor(d.getTime() / 1000) + '\nISO (UTC): ' + d.toISOString());
             }
         }
         function tsEncode() {
             const v = document.getElementById('ts-input').value.trim();
             const d = new Date(v);
-            if (isNaN(d)) { tsOut('Ugyldigt input'); return; }
+            if (isNaN(d)) { tsOut('Invalid input'); return; }
             tsOut('Unix: ' + Math.floor(d.getTime() / 1000) + '\nISO (UTC): ' + d.toISOString());
         }
 
@@ -354,16 +354,16 @@ function odMD5(str) {
             var secs=((bytes[0]<<24)|(bytes[1]<<16)|(bytes[2]<<8)|bytes[3])>>>0;
             var d=new Date(secs*1000);
             if(!odTsDecValid(d)) return null;
-            return {type:'Google ei', date:d, value:m[1], confidence:88, note:'Første 4 bytes af base64url-dekodet ei-parameter'};
+            return {type:'Google ei', date:d, value:m[1], confidence:88, note:'First 4 bytes of the base64url-decoded ei parameter'};
         }
         function odTsDecFromNum(n, source, raw){
             var out=[]; if(!isFinite(n)) return out;
             var abs=Math.abs(n);
             var push=function(type,ms,conf,note){ var d=new Date(ms); if(odTsDecValid(d)) out.push({type:type,date:d,value:raw!=null?raw:String(n),confidence:conf,source:source,note:note||''}); };
-            if(Number.isInteger(n) && abs>=1e16 && abs<1e20){ push('Unix nanosekunder', n/1e6, 62, 'Heltal tolket som ns siden Unix-epoch'); }
-            if(Number.isInteger(n) && abs>=1e14 && abs<1e17){ push('Unix mikrosekunder', n/1e3, 72, 'Heltal tolket som µs siden Unix-epoch'); }
-            if(Number.isInteger(n) && abs>=1e11 && abs<1e14){ push('Unix millisekunder', n, 82, 'Heltal tolket som ms siden Unix-epoch'); }
-            if(Number.isInteger(n) && abs>=1e9 && abs<1e11){ push('Unix sekunder', n*1000, 92, 'Heltal tolket som sekunder siden Unix-epoch'); }
+            if(Number.isInteger(n) && abs>=1e16 && abs<1e20){ push('Unix nanoseconds', n/1e6, 62, 'Integer parsed as ns since Unix epoch'); }
+            if(Number.isInteger(n) && abs>=1e14 && abs<1e17){ push('Unix microseconds', n/1e3, 72, 'Integer parsed as µs since Unix epoch'); }
+            if(Number.isInteger(n) && abs>=1e11 && abs<1e14){ push('Unix milliseconds', n, 82, 'Integer parsed as ms since Unix epoch'); }
+            if(Number.isInteger(n) && abs>=1e9 && abs<1e11){ push('Unix seconds', n*1000, 92, 'Integer parsed as seconds since Unix epoch'); }
             // Twitter/Discord Snowflake
             if(Number.isInteger(n) && abs>=4194304){
                 var sfMs;
@@ -375,14 +375,14 @@ function odMD5(str) {
             if(Number.isInteger(n) && abs>=1e16 && abs<2e17){
                 var chromeMs=(n/1000)-11644473600000;
                 var cd=new Date(chromeMs);
-                if(odTsDecValid(cd)) out.push({type:'Chrome/WebKit', date:cd, value:raw!=null?raw:String(n), confidence:68, source:source, note:'Mikrosekunder siden 1601-01-01'});
+                if(odTsDecValid(cd)) out.push({type:'Chrome/WebKit', date:cd, value:raw!=null?raw:String(n), confidence:68, source:source, note:'Microseconds since 1601-01-01'});
             }
             // Windows FILETIME: 100ns since 1601-01-01
             if(Number.isInteger(n) && abs>=1e17){
                 try {
                     var ftMs=Number((BigInt(String(raw!=null?raw:n))/10000n)-11644473600000n);
                     var fd=new Date(ftMs);
-                    if(odTsDecValid(fd)) out.push({type:'Windows FILETIME', date:fd, value:raw!=null?raw:String(n), confidence:58, source:source, note:'100-nanosekund-intervaller siden 1601-01-01'});
+                    if(odTsDecValid(fd)) out.push({type:'Windows FILETIME', date:fd, value:raw!=null?raw:String(n), confidence:58, source:source, note:'100-nanosecond intervals since 1601-01-01'});
                 } catch(e){}
             }
             return out;
@@ -394,7 +394,7 @@ function odMD5(str) {
             if(odTsDecValid(d)) return d;
             // YYYYMMDDHHmmss (Wayback)
             var m=v.match(/\b(20\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\b/);
-            if(m){ d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6])); if(odTsDecValid(d)) return {date:d, note:'Wayback/kompakt YYYYMMDDHHmmss (UTC)'}; }
+            if(m){ d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6])); if(odTsDecValid(d)) return {date:d, note:'Wayback/compact YYYYMMDDHHmmss (UTC)'}; }
             return null;
         }
         function odTsDecCollect(input){
@@ -408,8 +408,8 @@ function odMD5(str) {
             }
             // explicit date
             var pd=odTsDecParseDateString(text);
-            if(pd && pd.date) odTsDecAdd(out,seen,{type:'Datoformat',date:pd.date,value:text,confidence:95,source:'explicit',note:pd.note||'Fortolket dato'});
-            else if(pd) odTsDecAdd(out,seen,{type:'Datoformat',date:pd,value:text,confidence:92,source:'explicit',note:'Fortolket dato'});
+            if(pd && pd.date) odTsDecAdd(out,seen,{type:'Date format',date:pd.date,value:text,confidence:95,source:'explicit',note:pd.note||'Parsed date'});
+            else if(pd) odTsDecAdd(out,seen,{type:'Date format',date:pd,value:text,confidence:92,source:'explicit',note:'Parsed date'});
 
             // Google ei
             var ei=odTsDecGoogleEi(text);
@@ -420,15 +420,15 @@ function odMD5(str) {
             while((pm=paramRe.exec(text))){
                 var pv=decodeURIComponent(pm[1]||'');
                 if(/^[+-]?\d{10,20}$/.test(pv)) odTsDecFromNum(Number(pv),'text',pv).forEach(function(it){ it.note=(it.note?it.note+' · ':'')+'URL/parameter'; odTsDecAdd(out,seen,it); });
-                var pvd=odTsDecParseDateString(pv); if(pvd && pvd.date) odTsDecAdd(out,seen,{type:'Dato i parameter',date:pvd.date,value:pv,confidence:84,source:'text'});
-                else if(pvd) odTsDecAdd(out,seen,{type:'Dato i parameter',date:pvd,value:pv,confidence:84,source:'text'});
+                var pvd=odTsDecParseDateString(pv); if(pvd && pvd.date) odTsDecAdd(out,seen,{type:'Date in parameter',date:pvd.date,value:pv,confidence:84,source:'text'});
+                else if(pvd) odTsDecAdd(out,seen,{type:'Date in parameter',date:pvd,value:pv,confidence:84,source:'text'});
             }
 
             // Wayback URL timestamps
             var wbRe=/web\.archive\.org\/web\/(\d{14})\//ig, wm;
             while((wm=wbRe.exec(text))){
                 var wd=odTsDecParseDateString(wm[1]);
-                if(wd && wd.date) odTsDecAdd(out,seen,{type:'Wayback',date:wd.date,value:wm[1],confidence:96,source:'text',note:'UTC fra Wayback URL'});
+                if(wd && wd.date) odTsDecAdd(out,seen,{type:'Wayback',date:wd.date,value:wm[1],confidence:96,source:'text',note:'UTC from Wayback URL'});
             }
 
             // Tweet/Discord/status IDs in URLs or raw
@@ -452,7 +452,7 @@ function odMD5(str) {
             var dateRe=/\b\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?\b|\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\s+\d{1,2}\s+[A-Za-z]{3}\s+\d{4}\s+\d{2}:\d{2}:\d{2}(?:\s+[+-]\d{4}| GMT)?\b/g, dm;
             while((dm=dateRe.exec(text))){
                 var dv=dm[0]; var dd=new Date(dv);
-                if(odTsDecValid(dd)) odTsDecAdd(out,seen,{type:'Datoformat',date:dd,value:dv,confidence:90,source:'text',note:'Fundet i tekst'});
+                if(odTsDecValid(dd)) odTsDecAdd(out,seen,{type:'Date format',date:dd,value:dv,confidence:90,source:'text',note:'Found in text'});
             }
 
             out.sort(function(a,b){ return b.confidence-a.confidence || a.ms-b.ms || a.type.localeCompare(b.type); });

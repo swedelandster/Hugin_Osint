@@ -20,7 +20,7 @@
                 var erAktiv = c.id === akt;
                 return '<div style="border:1px solid var(--border,#334155);border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;' + (erAktiv ? 'background:var(--bg-card,#111a2e);' : '') + '">'
                     + '<strong style="font-size:13px;">' + esc(c.name) + '</strong>'
-                    + (erAktiv ? ' <span style="font-size:11px;color:var(--ok,#22c55e);">' + esc(odCaseI18N('case-active', ' Aktiv')) + '</span>' : '')
+                    + (erAktiv ? ' <span style="font-size:11px;color:var(--ok,#22c55e);">' + esc(odCaseI18N('case-active', ' Active')) + '</span>' : '')
                     + (c.target ? ' <span style="font-size:12px;color:var(--text-muted);">' + esc(c.target) + '</span>' : '')
                     + ' <span style="font-size:12px;color:var(--text-muted);">' + c.log.length + '</span>'
                     + '<span style="flex:1;"></span>'
@@ -46,7 +46,7 @@
                 + '<textarea onchange="odCaseNotesSave(this.value)" placeholder="' + esc(odCaseI18N('case-notes', 'Notes')) + '" style="width:100%;min-height:54px;font-size:12px;padding:6px 8px;background:var(--bg,#0f1115);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:6px;box-sizing:border-box;">' + esc(c.notes || '') + '</textarea>'
                 + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">'
                 + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseExport()" data-key="case-export"> ' + esc(odCaseI18N('case-export', 'Export case (JSON)')) + '</button>'
-                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseRapport()" data-key="case-report">' + esc(odCaseI18N('case-report', 'Rapport (Markdown)')) + '</button>'
+                + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseRapport()" data-key="case-report">' + esc(odCaseI18N('case-report', 'Report (Markdown)')) + '</button>'
                 + '<button type="button" class="dash-btn" style="font-size:11px;" onclick="odCaseClearLog()" data-key="case-clear-log">' + esc(odCaseI18N('case-clear-log', 'Clear log')) + '</button>'
                 + '</div>'
                 + logFilterHtml + '<div style="font-size:13px;font-weight:600;margin:6px 0;">' + esc(odCaseI18N('case-log', 'Event log')) + ' (' + logShow.length + '/' + c.log.length + ')</div>'
@@ -127,7 +127,7 @@
             var T = function (k, drop, r, r2) { var t = odCaseI18N(k, drop); if (r !== undefined) t = t.replace('{r}', String(r)); if (r2 !== undefined) t = t.replace('{r2}', String(r2)); return t; };
             var n = document.getElementById('od-case-name');
             var t2 = document.getElementById('od-case-target');
-            lin.push(T('case-st-fields', 'Felter fundet: {r}', (n && t2) ? odCaseI18N('case-st-yes', 'YES') : 'NO - the case is missing!'));
+            lin.push(T('case-st-fields', 'Fields found: {r}', (n && t2) ? odCaseI18N('case-st-yes', 'YES') : 'NO - the case is missing!'));
             if (n) lin.push(T('case-st-lock', 'Name field locked (disabled/readOnly): {r}', (n.disabled || n.readOnly) ? odCaseI18N('case-st-lockyes', 'YES - PROBLEM') : odCaseI18N('case-st-no', 'no')));
             if (n) {
                 try { n.focus(); var ae = document.activeElement; lin.push(T('case-st-focus', 'Focus can be set in the field: {r}', (ae === n) ? odCaseI18N('case-st-yes', 'YES') : T('case-st-stolen', 'NO - stolen by <{r}>', ((ae && ae.tagName) || '?') + ((ae && ae.id) ? '#' + ae.id : '')))); } catch (e) { lin.push(T('case-st-focus', 'Focus can be set in the field: {r}', T('case-st-err', 'error: {r}', e.message))); }
@@ -140,7 +140,7 @@
                 } catch (e) { lin.push(T('case-st-cover', 'The field is on top at the click point: {r}', T('case-st-err', 'error: {r}', e.message))); }
             }
             if (n && typeof getComputedStyle === 'function') {
-                try { var cs = getComputedStyle(n); lin.push(T('case-st-color', 'Tekstfarve: {r} | Baggrund: {r2}', cs.color, cs.backgroundColor)); } catch (e) { lin.push(T('case-st-color', 'Tekstfarve: {r} | Baggrund: {r2}', T('case-st-err', 'error: {r}', e.message), '')); }
+                try { var cs = getComputedStyle(n); lin.push(T('case-st-color', 'Text color: {r} | Background: {r2}', cs.color, cs.backgroundColor)); } catch (e) { lin.push(T('case-st-color', 'Text color: {r} | Background: {r2}', T('case-st-err', 'error: {r}', e.message), '')); }
             }
             if (n) {
                 try {
@@ -149,17 +149,17 @@
                     var forrig = n.value;
                     n.value = 'x';
                     if (typeof n.dispatchEvent === 'function' && typeof Event === 'function') n.dispatchEvent(new Event('input'));
-                    lin.push(T('case-st-event', 'Input-event rammer siden: {r}', (ga > 0) ? odCaseI18N('case-st-yes', 'YES') : odCaseI18N('case-st-eventno', 'NO - PROBLEM')));
+                    lin.push(T('case-st-event', 'Input event reaches the page: {r}', (ga > 0) ? odCaseI18N('case-st-yes', 'YES') : odCaseI18N('case-st-eventno', 'NO - PROBLEM')));
                     n.value = forrig;
                     if (typeof odCaseCountUpdate === 'function') odCaseCountUpdate();
-                } catch (e) { lin.push(T('case-st-event', 'Input-event rammer siden: {r}', T('case-st-err', 'error: {r}', e.message))); }
+                } catch (e) { lin.push(T('case-st-event', 'Input event reaches the page: {r}', T('case-st-err', 'error: {r}', e.message))); }
             }
             try {
                 var records = odCases();
                 lin.push(T('case-st-cases', 'Saved setups: {r}', String(records.length) + (records.length ? ' (' + records.map(function (c) { return c.name; }).join(', ') + ')' : odCaseI18N('case-st-none', ' - none yet'))));
             } catch (e) { lin.push(T('case-st-cases', 'Saved setups: {r}', T('case-st-err', 'error: {r}', e.message))); }
             ud.innerHTML = '<div style="border:1px solid var(--border,#334155);border-radius:8px;padding:10px;margin-top:10px;font-size:12px;line-height:1.8;white-space:pre-wrap;background:var(--bg,#0f1115);">' + lin.map(function (l) { return '\u2022 ' + l; }).join('\n') + '</div>';
-            if (typeof odToast === 'function') odToast(odCaseI18N('case-selftest-done', 'Selvtest faerdig - resultatet staaer nu fast i Sag-kortet'), 'ok');
+            if (typeof odToast === 'function') odToast(odCaseI18N('case-selftest-done', 'Self-test done – the result now stays in the Case card'), 'ok');
         }
         window.odCaseSelvtest = odCaseSelvtest;
         /* v9.140: sharp additional tests in odCaseDiag - focus stealing, invisible text, and one-shot receipt on input */
@@ -181,7 +181,7 @@
                     var ft = (cs.color || '').match(/\d+/g), bg = (cs.backgroundColor || '').match(/\d+/g);
                     if (ft && ft.length >= 3 && bg && bg.length >= 3) {
                         var af = Math.abs((+ft[0]) - (+bg[0])) + Math.abs((+ft[1]) - (+bg[1])) + Math.abs((+ft[2]) - (+bg[2]));
-                        if (af < 60 && typeof odToast === 'function') odToast(odCaseI18N('case-diag-invis', 'Sag: teksten er naesten samme farve som baggrunden - muligvis usynlig (tekst ') + cs.color + ', baggrund ' + cs.backgroundColor + ')', 'warn');
+                        if (af < 60 && typeof odToast === 'function') odToast(odCaseI18N('case-diag-invis', 'Case: text color is nearly the same as the background – possibly invisible (text ') + cs.color + ', background ' + cs.backgroundColor + ')', 'warn');
                     }
                 }
             } catch (e) {}
@@ -194,7 +194,7 @@
             input.addEventListener('input', function () {
                 if (!odCaseDiagEnabled() || window.__odCaseInputSet) return;
                 window.__odCaseInputSet = true;
-                try { if (typeof odToast === 'function') odToast(odCaseI18N('case-diag-typed', 'Sag: input virker - tekst registreret'), 'ok'); } catch (e) {}
+                try { if (typeof odToast === 'function') odToast(odCaseI18N('case-diag-typed', 'Case: input works – text registered'), 'ok'); } catch (e) {}
             });
         });
         /* v9.139: self-test 800 ms after boot - detects missing/removed fields and a misplaced section */
@@ -329,7 +329,7 @@
                     if (dateInvalid) warnings.push(dict["warn-dates"] || "Warning: 'After date' is after 'Before date'");
                     const dorkWords = fullDork.split(/\s+/).length;
                     if (dorkWords > 32 || fullDork.length > 256) {
-                        warnings.push((dict["warn-length"] || "Warning: the dork is very long and may be truncated by Google") + ` (${fullDork.length} / 256 tegn, ${dorkWords} / 32 ord)`);
+                        warnings.push((dict["warn-length"] || "Warning: the dork is very long and may be truncated by Google") + ` (${fullDork.length} / 256 chars, ${dorkWords} / 32 words)`);
                     }
                     [site, ...splitExclusions(excludeSite)].forEach(d => {
                         if (d && !isValidDomain(d)) warnings.push((dict["warn-domain"] || "Warning: invalid domain format") + `: "${d}"`);
@@ -386,14 +386,14 @@
                     const invalidDomains = sites.filter(s => !isValidDomain(s));
                     if (invalidDomains.length) warnings.push((dict["warn-domain"] || "Warning: invalid domain format") + `: ${invalidDomains.join(', ')}`);
                     const longestDork = Math.max(...batchDorks.map(d => d.length));
-                    if (longestDork > 256) warnings.push((dict["warn-length"] || "Warning: the dork is very long and may be truncated by Google") + ` (${longestDork} / 256 tegn)`);
+                    if (longestDork > 256) warnings.push((dict["warn-length"] || "Warning: the dork is very long and may be truncated by Google") + ` (${longestDork} / 256 chars)`);
                     setHealthTooltip(healthBox, warnings);
                     if (warnings.length) {
                         healthBox.innerText = warnings.join(' · ');
                         healthBox.style.color = "#f59e0b";
                         healthBox.classList.remove("od-waiting");
                     } else {
-                        healthBox.innerText = (dict["status-batch"] || "Status: Batch mode aktiv") + ` (${sites.length})`;
+                        healthBox.innerText = (dict["status-batch"] || "Status: Batch mode active") + ` (${sites.length})`;
                         healthBox.style.color = "#4ade80";
                         healthBox.classList.remove("od-waiting");
                     }

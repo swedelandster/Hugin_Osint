@@ -80,12 +80,12 @@
             const dict = getDashDict();
             const diff = Math.max(0, Date.now() - (ts || Date.now()));
             const min = Math.floor(diff / 60000);
-            if (min < 1) return dict['dash-ago-now'] || 'lige nu';
-            if (min < 60) return (dict['dash-ago-min'] || 'for {n} min siden').replace('{n}', String(min));
+            if (min < 1) return dict['dash-ago-now'] || 'just now';
+            if (min < 60) return (dict['dash-ago-min'] || '{n} min ago').replace('{n}', String(min));
             const h = Math.floor(min / 60);
-            if (h < 24) return (dict['dash-ago-hour'] || 'for {n} t siden').replace('{n}', String(h));
+            if (h < 24) return (dict['dash-ago-hour'] || '{n} h ago').replace('{n}', String(h));
             const d = Math.floor(h / 24);
-            return (dict['dash-ago-day'] || 'for {n} d siden').replace('{n}', String(d));
+            return (dict['dash-ago-day'] || '{n} d ago').replace('{n}', String(d));
         }
 
         function saveDashStats() {
@@ -126,17 +126,17 @@
             if (!dashResetArmed) {
                 /* v9.85: two-step confirmation – the first click arms the button, a second click within 4 sec resets */
                 dashResetArmed = true;
-                if (btn) { btn.classList.add('armed'); btn.textContent = getDashDict()['dash-reset-confirm'] || 'Nulstil al dashboard-statistik?'; }
+                if (btn) { btn.classList.add('armed'); btn.textContent = getDashDict()['dash-reset-confirm'] || 'Reset all dashboard statistics?'; }
                 clearTimeout(dashResetTimer);
                 dashResetTimer = setTimeout(function () {
                     dashResetArmed = false;
-                    if (btn) { btn.classList.remove('armed'); btn.textContent = getDashDict()['dash-reset'] || ' Nulstil'; }
+                    if (btn) { btn.classList.remove('armed'); btn.textContent = getDashDict()['dash-reset'] || ' Reset'; }
                 }, 4000);
                 return;
             }
             clearTimeout(dashResetTimer);
             dashResetArmed = false;
-            if (btn) { btn.classList.remove('armed'); btn.textContent = getDashDict()['dash-reset'] || ' Nulstil'; }
+            if (btn) { btn.classList.remove('armed'); btn.textContent = getDashDict()['dash-reset'] || ' Reset'; }
             dashboardHistory = [];
             engineUsage = {};
             dashQueryUsage = {};
@@ -173,16 +173,16 @@
             const best = hist.reduce((b, h) => Math.max(b, h.count || 0), 0);
             const avg = hist.length ? Math.round(total / hist.length * 10) / 10 : 0;
             const cell = v => String(v == null ? '' : v).replace(/|/g, '\|');
-            let md = '# HUGIN \u2013 Dashboard-rapport\n\n**Genereret:** ' + now.toLocaleString() + '\n\n';
-            md += '## KPI\n\n| N\u00f8gle | V\u00e6rdi |\n|---|---|\n';
-            md += '| K\u00f8rsler | ' + hist.length + ' |\n| Results in total | ' + total + ' |\n| Gennemsnit/k\u00f8rsel | ' + avg + ' |\n| Bedste k\u00f8rsel | ' + best + ' |\n\n';
+            let md = '# HUGIN – Dashboard report\n\n**Generated:** ' + now.toLocaleString() + '\n\n';
+            md += '## KPI\n\n| Metric | Value |\n|---|---|\n';
+            md += '| Runs | ' + hist.length + ' |\n| Results in total | ' + total + ' |\n| Average/run | ' + avg + ' |\n| Best run | ' + best + ' |\n\n';
             if (top.length) {
-                md += '## Top 5 s\u00f8gninger\n\n| # | S\u00f8gning | K\u00f8rsler |\n|---|---|---|\n';
+                md += '## Top 5 searches\n\n| # | Search | Runs |\n|---|---|---|\n';
                 top.forEach((e, i) => { md += '| ' + (i + 1) + ' | ' + cell(e[0]) + ' | ' + e[1] + ' |\n'; });
                 md += '\n';
             }
             if (eng.length) {
-                md += '## S\u00f8gemaskine-forbrug\n\n| Motor | Antal |\n|---|---|\n';
+                md += '## Search engine usage\n\n| Engine | Count |\n|---|---|\n';
                 eng.forEach(e => { md += '| ' + cell(e[0]) + ' | ' + e[1] + ' |\n'; });
                 md += '\n';
             }
@@ -193,7 +193,7 @@
             const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url; a.download = 'hugin-dashboard-rapport.md';
+            a.href = url; a.download = 'hugin-dashboard-report.md';
             document.body.appendChild(a); a.click();
             setTimeout(() => { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 500);
         }
@@ -247,10 +247,10 @@
             const out = document.getElementById('dork-output');
             const dork = (out && out.getAttribute('data-active') === 'true') ? out.textContent.trim() : '';
             const d = odDict();
-            if (!dork) { odToast(d['msg-share-first'] || 'Gener\u00e9r f\u00f8rst en dork \u2013 s\u00e5 kan du dele den som link.', 'warn'); return; }
+            if (!dork) { odToast(d['msg-share-first'] || 'Generate a dork first – then you can share it as a link.', 'warn'); return; }
             const link = location.href.split('#')[0] + '#d=' + odStrToB64(dork);
             copyText(link)
-                .then(() => odToast(d['msg-link-copied'] || ' Link kopieret!', 'ok'))
+                .then(() => odToast(d['msg-link-copied'] || ' Link copied!', 'ok'))
                 .catch(() => odToast(link, 'info'));
         }
         window.delDorkLink = delDorkLink;
@@ -301,7 +301,7 @@
             reader.onload = function () {
                 try {
                     const cfg = JSON.parse(reader.result);
-                    if (!cfg || cfg.app !== 'Hugin') throw new Error('Ikke en Hugin-ops\u00e6tningsfil');
+                    if (!cfg || cfg.app !== 'Hugin') throw new Error('Not a Hugin setup file');
                     var __theme = (cfg.theme === 'light') ? 'light' : 'dark';
                     if (window.odThemeApply) window.odThemeApply(__theme); else { document.body.classList.toggle('light-theme', __theme === 'light'); odLsSet('dork_engine_theme', __theme); }
                     if (cfg.language) {
@@ -329,8 +329,8 @@
                         try { odLsSet(DASH_STORE_KEY, JSON.stringify(cfg.dashboard)); } catch (e) { }
                         loadDashStats(); renderDashboard();
                     }
-                    odToast((odDict()['msg-cfg-imported'] || 'Ops\u00e6tning importeret') + ' \u00b7 Motorer: ' + selectedSearchEngines.size + ' \u00b7 Dork-historik: ' + historyList.length + ' \u00b7 Sprog: ' + (cfg.language || '') + ' \u00b7 Sessioner: ' + Object.keys(odGetSessions()).length, 'ok');
-                } catch (e) { odToast((odDict()['msg-cfg-import-fail'] || 'Import fejlede') + ': ' + e.message, 'err'); }
+                    odToast((odDict()['msg-cfg-imported'] || 'Setup imported') + ' · Engines: ' + selectedSearchEngines.size + ' · Dork history: ' + historyList.length + ' · Language: ' + (cfg.language || '') + ' · Sessions: ' + Object.keys(odGetSessions()).length, 'ok');
+                } catch (e) { odToast((odDict()['msg-cfg-import-fail'] || 'Import failed') + ': ' + e.message, 'err'); }
                 input.value = '';
             };
             reader.readAsText(f);
@@ -384,7 +384,7 @@
                     });
                 }
                 ctx.fillStyle = txt; ctx.textAlign = 'left';
-                ctx.fillText('\u{1F4E6} Offline-graf \u2013 Chart.js utilg\u00e6ngelig', 10, 16);
+                ctx.fillText('📦 Offline chart – Chart.js unavailable', 10, 16);
                 return true;
             } catch (e) { return false; }
         }
@@ -413,7 +413,7 @@
             }).join('');
             const dorkLis = dorkHist.map(function(d){ return '<li><code>' + esc(d) + '</code></li>'; }).join('');
             const ver = (document.querySelector('meta[name="version"]') || {}).content || 'Hugin';
-            const html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Hugin-rapport ' + now.toISOString().slice(0, 10) + '</title>'
+            const html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Hugin report ' + now.toISOString().slice(0, 10) + '</title>'
                 + '<style>body{font-family:Segoe UI,sans-serif;background:#0b1026;color:#eef2ff;padding:32px;max-width:900px;margin:0 auto}'
                 + 'h1{color:#22d3ee}'
                 + 'h2{border-bottom:1px solid rgba(148,163,215,.3);padding-bottom:6px;margin-top:28px;color:#a78bfa}'
@@ -425,22 +425,22 @@
                 + 'table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 9px;border-bottom:1px solid rgba(148,163,215,.2);text-align:left}'
                 + 'code{background:rgba(148,163,215,.15);padding:2px 6px;border-radius:6px;font-size:12px}'
                 + '.muted{color:#a5b4d4;font-size:12px}</style></head><body>'
-                + '<h1>\u{1F577}\u{FE0F} Hugin-rapport</h1>'
-                + '<p class="muted">Genereret ' + now.toLocaleString() + ' \u00b7 ' + esc(ver) + ' \u00b7 100 % client-side</p>'
-                + '<div class="kpis"><div class="kpi"><b>' + hist.length + '</b><span>k\u00f8rsler</span></div>'
-                + '<div class="kpi"><b>' + total + '</b><span>resultater i alt</span></div>'
-                + '<div class="kpi"><b>' + avg + '</b><span>gennemsnit/k\u00f8rsel</span></div>'
-                + '<div class="kpi"><b>' + best + '</b><span>bedste k\u00f8rsel</span></div></div>'
-                + '<h2>\u{1F50D} S\u00f8gemaskine-forbrug</h2>' + (bars || '<p class="muted">Ingen data endnu.</p>')
-                + (topRows ? '<h2>\u{1F3C6} Top 5 s\u00f8gninger</h2><ul>' + topRows + '</ul>' : '')
-                + (histRows ? '<h2>\u{1F4CB} K\u00f8rselshistorik (seneste 50)</h2><table><tr><th>Tidspunkt</th><th>S\u00f8gning</th><th>Results</th><th>Type</th></tr>' + histRows + '</table>' : '')
-                + (dorkLis ? '<h2>\u{1F5DD}\u{FE0F} Dork-historik (seneste 15)</h2><ul>' + dorkLis + '</ul>' : '')
-                + '<p class="muted" style="margin-top:30px">Tip: \u00c5bn denne fil i en browser og tryk Ctrl+P for PDF.</p>'
+                + '<h1>\u{1F577}\u{FE0F} Hugin report</h1>'
+                + '<p class="muted">Generated ' + now.toLocaleString() + ' \u00b7 ' + esc(ver) + ' \u00b7 100 % client-side</p>'
+                + '<div class="kpis"><div class="kpi"><b>' + hist.length + '</b><span>runs</span></div>'
+                + '<div class="kpi"><b>' + total + '</b><span>results in total</span></div>'
+                + '<div class="kpi"><b>' + avg + '</b><span>average/run</span></div>'
+                + '<div class="kpi"><b>' + best + '</b><span>best run</span></div></div>'
+                + '<h2>\u{1F50D} Search engine usage</h2>' + (bars || '<p class="muted">No data yet.</p>')
+                + (topRows ? '<h2>\u{1F3C6} Top 5 searches</h2><ul>' + topRows + '</ul>' : '')
+                + (histRows ? '<h2>\u{1F4CB} Run history (latest 50)</h2><table><tr><th>Time</th><th>Search</th><th>Results</th><th>Type</th></tr>' + histRows + '</table>' : '')
+                + (dorkLis ? '<h2>\u{1F5DD}\u{FE0F} Dork history (latest 15)</h2><ul>' + dorkLis + '</ul>' : '')
+                + '<p class="muted" style="margin-top:30px">Tip: open this file in a browser and press Ctrl+P for PDF.</p>'
                 + '</body></html>';
             const blob = new Blob([html], { type: 'text/html' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'hugin-rapport-' + now.toISOString().slice(0, 10) + '.html';
+            a.download = 'hugin-report-' + now.toISOString().slice(0, 10) + '.html';
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
         }

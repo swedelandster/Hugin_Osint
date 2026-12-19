@@ -27,7 +27,7 @@
                     var txt = items.map(function (it) { return it.url; }).join('\n');
                     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt);
                     else { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (er) {} ta.remove(); }
-                    b.textContent = (d['sbx-copied'] || 'Kopieret!');
+                    b.textContent = (d['sbx-copied'] || 'Copied!');
                     return;
                 }
                 if (b.hasAttribute('data-sbx-all')) { items.forEach(function (it) { odSbxOpenUrl(it.url, it.engine, it.label); }); return; }
@@ -292,11 +292,11 @@
             html.push('<div class="anon-track-row"><span class="od-ic"></span><span><b>' + esc(d['anon-track-browser'] || 'Your browser') + '</b>: ' + esc(d['anon-track-browser-desc'] || '') + '</span></div>');
             html.push('<div class="anon-track-fix">' + esc(d['anon-fix-browser'] || '') + '</div>');
             if (odAnonLast && odAnonLast.proxy) {
-                html.push('<div class="anon-track-row"><span class="od-ic"></span><span><b>' + esc(d['anon-track-vpn'] || 'VPN-/proxy-udbyder') + '</b>: ' + esc(d['anon-track-vpn-desc'] || '') + '</span></div>');
+                html.push('<div class="anon-track-row"><span class="od-ic"></span><span><b>' + esc(d['anon-track-vpn'] || 'VPN/proxy provider') + '</b>: ' + esc(d['anon-track-vpn-desc'] || '') + '</span></div>');
                 html.push('<div class="anon-track-fix">' + esc(d['anon-fix-vpn'] || '') + '</div>');
             }
             const sel = (typeof selectedSearchEngines !== 'undefined' && selectedSearchEngines.size) ? [...selectedSearchEngines] : [];
-            const engTitle = (d['anon-track-engines'] || 'Valgte tjenester ({n})').replace('{n}', String(sel.length));
+            const engTitle = (d['anon-track-engines'] || 'Selected services ({n})').replace('{n}', String(sel.length));
             html.push('<div class="anon-track-row" style="margin-top:4px;"><span class="od-ic"></span><span><b>' + esc(engTitle) + '</b></span></div>');
             if (!sel.length) {
                 html.push('<div class="anon-track-row"><span></span><span>' + esc(d['anon-track-nosel'] || '') + '</span></div>');
@@ -348,7 +348,7 @@
             const total = result.linkCount;
             if (status) {
             if (odSandboxOn()) {
-                status.textContent = (dict['sbx-status'] || 'Sandbox: {n} URL\'er klar').replace('{n}', String(total));
+                status.textContent = (dict['sbx-status'] || 'Sandbox: {n} URLs ready').replace('{n}', String(total));
                 return;
             }
             const batchText = queries.length > 1 ? ` · ${queries.length} Dorks × ${engines.length} ${dict['dash-engines'] || 'engines'}` : '';
@@ -386,7 +386,7 @@
             const status = document.getElementById('engine-selection-status');
             if (status) {
                 if (odSandboxOn()) {
-                    status.textContent = (dict['sbx-status'] || 'Sandbox: {n} URL\'er klar').replace('{n}', String(result.linkCount));
+                    status.textContent = (dict['sbx-status'] || 'Sandbox: {n} URLs ready').replace('{n}', String(result.linkCount));
                     return;
                 }
                 const label = result.labels[engine] || engine;

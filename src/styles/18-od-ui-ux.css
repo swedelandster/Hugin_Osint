@@ -1958,6 +1958,7 @@ body:not(.light-theme) .od-bridge-status.bad,body.dark .od-bridge-status.bad{col
 .od-hub-panel > .od-hub-slot > details.card > summary { display: none !important; }
 .od-hub-panel > .od-hub-slot + .od-hub-slot { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--od-line, var(--border)); }
 .od-hub .od-subtab { font-size: 11.5px; padding: 7px 11px; }
+.od-hub-tab.od-filter-match { color: var(--text); border-color: rgba(56,189,248,.45); background: rgba(56,189,248,.08); }
 /* nested sub-tools merged into a primary card (GLEIF ownership, archive OCR search) */
 .od-subcard { display: block; margin-top: 12px; padding-top: 10px; border: 0 !important; border-top: 1px dashed var(--od-line, var(--border)) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
 .od-subcard > summary { cursor: pointer; display: flex; align-items: center; gap: 6px; list-style: none; font-size: 12.5px; font-weight: 600; color: var(--text-muted); }

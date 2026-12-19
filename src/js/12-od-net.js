@@ -726,7 +726,7 @@
   async function odThreatMapRun() {
     var out = el('od-threatmap-out'), st = el('od-threatmap-status');
     if (out) out.textContent = '';
-    if (st) st.textContent = T('tm-loading', 'Henter trusselsdata…');
+    if (st) st.textContent = T('tm-loading', 'Loading threat data…');
     var days = tmDays();
     var from = Date.now() - days * 864e5;
     var iso = new Date(from).toISOString().slice(0, 19) + '.000';

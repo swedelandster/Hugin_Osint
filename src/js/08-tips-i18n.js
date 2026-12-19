@@ -288,7 +288,7 @@
                 "tool-tempmail": "Opens 10minutemail.com in a new tab – a temporary inbox that expires after 10 minutes. No app data is sent with it.",
                 "tool-urlEncode": "Encodes the text so it can be used safely in a URL (spaces become %20 etc.).",
                 "tool-urlDecode": "Turns URL-encoded text back into readable form.",
-                "tool-base64Encode": "Encodes the text as Base64 – supports æøå and other Unicode characters too.",
+                "tool-base64Encode": "Encodes the text as Base64 – supports accented letters and other Unicode characters too.",
                 "tool-base64Decode": "Decodes Base64 back into plain text.",
                 "tool-jwt": "Shows the header and payload of a JWT (xxx.yyy.zzz) as readable JSON – does not verify the signature.",
                 "tool-ips": "Finds all unique IPv4 addresses in the input and lists them.",

@@ -49,20 +49,68 @@
     var s = card.querySelector(':scope > summary');
     return ((s ? s.textContent : '') + ' ' + (card.id || '')).replace(/\s+/g, ' ').trim().toLowerCase();
   }
+  function hubTabs(hub) {
+    return Array.prototype.slice.call(hub.querySelectorAll(':scope > .od-hub-tabs > .od-hub-tab'));
+  }
+  function panelForTab(tab) {
+    var ctl = tab && tab.getAttribute('aria-controls');
+    return ctl ? document.getElementById(ctl) : null;
+  }
+  function panelToolCount(panel) {
+    if (!panel) return 0;
+    var n = panel.querySelectorAll(':scope > .od-hub-slot > *').length;
+    return n || 1;
+  }
   function applyFilter(sec) {
     var bar = sec.querySelector(':scope > .od-tab-filter');
     if (!bar) return;
     var input = bar.querySelector('.od-tab-filter-input');
     var q = (input && input.value || '').trim().toLowerCase();
     var cards = topCards(sec);
-    var shown = 0;
+    var shown = 0, matchedTools = 0, totalTools = 0;
     cards.forEach(function (c) {
-      var hit = !q || cardLabel(c).indexOf(q) >= 0;
-      c.classList.toggle('od-filter-hidden', !hit);
-      if (hit) shown++;
+      var isHub = c.classList.contains('od-hub');
+      var tabs = isHub ? hubTabs(c) : [];
+      var hubTotal = 0;
+      if (isHub) {
+        tabs.forEach(function (t) { t.classList.toggle('od-filter-match', false); hubTotal += panelToolCount(panelForTab(t)); });
+        if (!tabs.length) hubTotal = 1;
+      }
+      totalTools += isHub ? hubTotal : 1;
+      if (!q) {
+        c.classList.remove('od-filter-hidden');
+        shown++;
+        matchedTools += isHub ? hubTotal : 1;
+        return;
+      }
+      if (!isHub) {
+        var hit = cardLabel(c).indexOf(q) >= 0;
+        c.classList.toggle('od-filter-hidden', !hit);
+        if (hit) { shown++; matchedTools++; }
+        return;
+      }
+      var titleHit = cardLabel(c).indexOf(q) >= 0;
+      var tabHits = tabs.map(function (t) {
+        var p = panelForTab(t);
+        var hay = ((t.textContent || '') + ' ' + (p ? p.textContent : '')).replace(/\s+/g, ' ').toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
+      var anyTab = tabHits.some(Boolean);
+      var hubHit = titleHit || anyTab;
+      c.classList.toggle('od-filter-hidden', !hubHit);
+      if (!hubHit) return;
+      shown++;
+      c.open = true;
+      if (anyTab) {
+        tabs.forEach(function (t, i) { t.classList.toggle('od-filter-match', tabHits[i]); if (tabHits[i]) matchedTools += panelToolCount(panelForTab(t)); });
+        var firstHit = tabHits.indexOf(true);
+        if (firstHit >= 0 && typeof c._odHubSelect === 'function') c._odHubSelect(firstHit, false, false);
+      } else {
+        matchedTools += hubTotal;
+      }
     });
     var count = bar.querySelector('.od-tab-filter-count');
-    if (count) count.textContent = q ? (shown + ' of ' + cards.length + ' tools') : (cards.length + ' tools');
+    if (count) count.textContent = q ? (matchedTools + ' of ' + totalTools + ' tools') : (totalTools + ' tools');
     var clear = bar.querySelector('[data-od-filter-act="clear"]');
     if (clear) clear.hidden = !q;
     var note = sec.querySelector(':scope > .od-no-match-note');

@@ -48,7 +48,7 @@
             const isPng = bytes[0] === 0x89 && bytes[1] === 0x50;
             const isWebp = str.startsWith('RIFF') && lower.includes('webp');
             return {
-                size: bytes.length, type: isJpeg ? 'JPEG' : isPng ? 'PNG' : isWebp ? 'WebP' : 'andet',
+                size: bytes.length, type: isJpeg ? 'JPEG' : isPng ? 'PNG' : isWebp ? 'WebP' : 'other',
                 hasExif, hasJumbf, hasC2pa, hasXmp,
                 aiKeywords: found.filter(k => ['c2pa','jumbf','synthid','contentcredentials'].indexOf(k) < 0),
                 credKeywords: found.filter(k => ['c2pa','jumbf','synthid','contentcredentials'].indexOf(k) >= 0),
@@ -101,9 +101,9 @@
             const box = document.getElementById('ai-img-result');
             const currentLang = document.getElementById('languageSelect').value;
             const dict = translations[currentLang] || translations.en;
-            if (!url) { box.innerHTML = '<p style="font-size:13px;color:var(--danger,#f87171);">Inds\u00e6t en billed-URL.</p>'; return; }
-            if (!/^https?:\/\//i.test(url)) { box.innerHTML = '<p style="font-size:13px;color:var(--danger,#f87171);">Ugyldig URL \u2013 brug http:// eller https://.</p>'; return; }
-            box.innerHTML = '<p style="font-size:13px;">Henter billedet\u2026</p>';
+            if (!url) { box.innerHTML = '<p style="font-size:13px;color:var(--danger,#f87171);">Enter an image URL.</p>'; return; }
+            if (!/^https?:\/\//i.test(url)) { box.innerHTML = '<p style="font-size:13px;color:var(--danger,#f87171);">Invalid URL – use http:// or https://.</p>'; return; }
+            box.innerHTML = '<p style="font-size:13px;">Loading image…</p>';
             const proxyEl = document.getElementById('api-proxy-url');
             const proxy = (proxyEl && proxyEl.value) ? proxyEl.value.trim() : '';
             const target = proxy ? proxy + encodeURIComponent(url) : url;
@@ -116,7 +116,7 @@
                 aiELARun(dict, box, buf);
                 aiExtraRun(dict, box, buf, url);
             } catch (e) {
-                box.innerHTML = '<p style="font-size:13px;color:var(--danger,#f87171);">Could not fetch the image: ' + esc(e.message || e) + (proxy? '': ' \u2013 pr\u00f8v en CORS-proxy i API & Proxy-fanen.') + '</p>';
+                box.innerHTML = '<p style="font-size:13px;color:var(--danger,#f87171);">Could not fetch the image: ' + esc(e.message || e) + (proxy? '': ' – try a CORS proxy in the API & Proxy tab.') + '</p>';
             }
         }
         window.checkAIImageUrl = checkAIImageUrl;
@@ -168,8 +168,8 @@
                                     '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;">' +
                                     '<img src="' + elaUrl + '" alt="ELA" style="max-width:100%;width:280px;border:1px solid rgba(255,255,255,.15);border-radius:8px;">' +
                                     '<div style="flex:1 1 180px;min-width:170px;font-size:12.5px;">' +
-                                    '<div>' + (dict['ai-ela-mean'] || 'Gennemsnitligt fejlniveau') + ': <b>' + mean + '</b></div>' +
-                                    '<div>' + (dict['ai-ela-pct'] || 'Pixler over tvaerskel') + ': <b>' + hotPct + ' %</b></div>' +
+                                    '<div>' + (dict['ai-ela-mean'] || 'Mean error level') + ': <b>' + mean + '</b></div>' +
+                                    '<div>' + (dict['ai-ela-pct'] || 'Pixels above threshold') + ': <b>' + hotPct + ' %</b></div>' +
                                     '<div style="color:var(--text-muted,#8b96ad);margin-top:6px;font-style:italic;">' + (dict['ai-ela-note'] || '') + '</div>' +
                                     '</div></div>';
                                 box.appendChild(wrap);

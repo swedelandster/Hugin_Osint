@@ -352,7 +352,7 @@
     hub._odHubRecs = recs;
     hub._odHubOrder = recs.map(function (r) { return r.btn.id; });
 
-    function select(idx, focus) {
+    function select(idx, focus, save) {
       if (idx < 0 || idx >= recs.length) idx = 0;
       recs.forEach(function (r, i) {
         var on = i === idx;
@@ -361,7 +361,8 @@
         r.panel.hidden = !on;
         if (on) r.panel.querySelectorAll(':scope > .od-hub-slot > details.card, :scope > .od-hub-slot > details[data-od-hub-member]').forEach(function (d) { d.open = true; });
       });
-      try { localStorage.setItem('od_hub_tab_' + spec.id, String(idx)); } catch (e) { }
+      /* programmatic filter previews pass save=false so the user's remembered sub-tab is not overwritten */
+      if (save !== false) { try { localStorage.setItem('od_hub_tab_' + spec.id, String(idx)); } catch (e) { } }
       if (focus && recs[idx]) recs[idx].btn.focus();
       setTimeout(function () {
         try {

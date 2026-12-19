@@ -1126,21 +1126,21 @@ window.huginCustodyVerifyUI=async function(){
    e.target.value='';
  };
  const tt=(k,f)=>{try{return (window.odCaseI18N?window.odCaseI18N(k,f):f)||f;}catch(e){return f;}};
- function translateStatic(){document.querySelectorAll('[data-hc-i18n]').forEach(el=>{const k=el.getAttribute('data-hc-i18n');if(I18N.en[k]){const svg=el.querySelector(':scope > svg');if(svg){[...el.childNodes].forEach(n=>{if(n.nodeType===3)n.textContent=' '+tr(k);});}else el.textContent=tr(k);}});document.querySelectorAll('[data-hc-i18n-placeholder]').forEach(el=>{el.placeholder=tr(el.getAttribute('data-hc-i18n-placeholder'));});document.querySelectorAll('[data-hc-i18n-title]').forEach(el=>{const k=el.getAttribute('data-hc-i18n-title');if(I18N.en[k])el.title=tr(k);});document.querySelectorAll('[data-case-title-key]').forEach(el=>{const k=el.getAttribute('data-case-title-key');if(k)el.setAttribute('aria-label',tt(k,k));});document.querySelectorAll('[data-case-capture]').forEach(el=>{el.title=tt('case-send',' Til sag');});}
+ function translateStatic(){document.querySelectorAll('[data-hc-i18n]').forEach(el=>{const k=el.getAttribute('data-hc-i18n');if(I18N.en[k]){const svg=el.querySelector(':scope > svg');if(svg){[...el.childNodes].forEach(n=>{if(n.nodeType===3)n.textContent=' '+tr(k);});}else el.textContent=tr(k);}});document.querySelectorAll('[data-hc-i18n-placeholder]').forEach(el=>{el.placeholder=tr(el.getAttribute('data-hc-i18n-placeholder'));});document.querySelectorAll('[data-hc-i18n-title]').forEach(el=>{const k=el.getAttribute('data-hc-i18n-title');if(I18N.en[k])el.title=tr(k);});document.querySelectorAll('[data-case-title-key]').forEach(el=>{const k=el.getAttribute('data-case-title-key');if(k)el.setAttribute('aria-label',tt(k,k));});document.querySelectorAll('[data-case-capture]').forEach(el=>{el.title=tt('case-send',' To case');});}
  function onLangChange(){const keep={};['hc-note-text','hc-link-title','hc-link-url','hc-finding-title','hc-finding-desc','hc-finding-value','hc-finding-source','hc-finding-tags'].forEach(id=>{const el=$(id);if(el&&el.value)keep[id]=el.value;});translateStatic();render();Object.keys(keep).forEach(id=>{const el=$(id);if(el&&keep[id])el.value=keep[id];});}
  window.huginCaseTranslate = onLangChange;
  window.huginCaseSendLast=function(){
    let last=window.huginCaseLast;
    if(!last){try{last=JSON.parse(localStorage.getItem('od-case-last')||'null');}catch(e){}}
-   if(!last||(!last.text&&!last.detail)){notify(tt('case-nothing','Intet at sende'),'warn');return false;}
+   if(!last||(!last.text&&!last.detail)){notify(tt('case-nothing','Nothing to send'),'warn');return false;}
    const ok=window.huginCaseCapture(last.source||tr('capKicker'),last.text||'',last.detail||'','',true);
-   notify(tt('case-sent','Sendt til sag'),'success');return ok;
+   notify(tt('case-sent','Sent to case'),'success');return ok;
  };
  window.huginCaseSendGeo=function(){
    const out=$('gt-batch-out'), txt=out?String(out.textContent||'').trim():'';
-   if(!txt){notify(tt('case-nothing','Intet at sende'),'warn');return false;}
+   if(!txt){notify(tt('case-nothing','Nothing to send'),'warn');return false;}
    window.huginCaseCapture('Geo',txt.split('\n')[0].slice(0,200),txt.slice(0,900),'',true);
-   notify(tt('case-sent','Sendt til sag'),'success');return true;
+   notify(tt('case-sent','Sent to case'),'success');return true;
  };
  window.huginCaseSendAll=function(){
    const skip={'gt-batch-out':1,'up-out':1};
@@ -1152,7 +1152,7 @@ window.huginCustodyVerifyUI=async function(){
      const src=((head?head.textContent:o.id)||'Tool').replace(/\s+/g,' ').trim().slice(0,60);
      try{if(window.huginCaseCapture(src,txt.split('\n')[0].slice(0,200),txt.slice(0,9000),'',true))n++;}catch(e){}
    });
-   notify(tt('sendAllDone','{n} resultater sendt til sag').replace('{n}',n),n?'success':'warn');
+   notify(tt('sendAllDone','{n} results sent to case').replace('{n}',n),n?'success':'warn');
    return n;
  };
   window.huginCaseActiveId=function(){const id=linkLoad().caseId;if(id&&state.cases.some(x=>x.id===id))return id;const c=current();return c?c.id:null;};

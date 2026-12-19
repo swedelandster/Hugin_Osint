@@ -63,7 +63,7 @@
         function odUserProfileExport() {
             var d = odUserData();
             var p = odUserPresets();
-            if (!d.pins.length && !p.sets.length) { if (typeof odToast === 'function') odToast(odUserDict('user-profile-empty') || ' Intet at eksportere endnu', 'err'); return; }
+            if (!d.pins.length && !p.sets.length) { if (typeof odToast === 'function') odToast(odUserDict('user-profile-empty') || ' Nothing to export yet', 'err'); return; }
             var data = { v: 1, app: 'hugin', name: (d.name || ''), pins: d.pins, sets: p.sets };
             var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
             var a = document.createElement('a');
@@ -71,7 +71,7 @@
             a.download = 'hugin-tab-profile.json';
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-            if (typeof odToast === 'function') odToast(odUserDict('user-profile-exp-ok') || ' Profil eksporteret', 'ok');
+            if (typeof odToast === 'function') odToast(odUserDict('user-profile-exp-ok') || ' Profile exported', 'ok');
         }
         window.odUserProfileExport = odUserProfileExport;
         function odUserProfileImportFile(input) {
@@ -113,7 +113,7 @@
                     odUserTitleSync();
                     var emp = document.getElementById('od-user-empty');
                     if (emp) emp.style.display = odUserEmpty() ? 'block' : 'none';
-                    if (typeof odToast === 'function') odToast(odUserDict('user-profile-imp-ok') || ' Profil importeret', 'ok');
+                    if (typeof odToast === 'function') odToast(odUserDict('user-profile-imp-ok') || ' Profile imported', 'ok');
                 } catch (e) {
                     if (typeof odToast === 'function') odToast(odUserDict('user-profile-imp-err') || 'Not a valid profile file', 'err');
                 }

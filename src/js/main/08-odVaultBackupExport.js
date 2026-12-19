@@ -129,8 +129,8 @@
 
         function odKeysApplyTexts() {
             var dict = odSessDict();
-            var eb = document.getElementById('od-keys-exp-btn'); if (eb) { odUiBtnLabel(eb, 'key', dict['keys-exp-btn'] || 'Eksport\u00E9r n\u00F8gler'); eb.title = dict['keys-exp-title'] || ''; }
-            var ib = document.getElementById('od-keys-imp-btn'); if (ib) { odUiBtnLabel(ib, 'import', dict['keys-imp-btn'] || 'Import\u00E9r n\u00F8gler'); ib.title = dict['keys-imp-title'] || ''; }
+            var eb = document.getElementById('od-keys-exp-btn'); if (eb) { odUiBtnLabel(eb, 'key', dict['keys-exp-btn'] || 'Export keys'); eb.title = dict['keys-exp-title'] || ''; }
+            var ib = document.getElementById('od-keys-imp-btn'); if (ib) { odUiBtnLabel(ib, 'import', dict['keys-imp-btn'] || 'Import keys'); ib.title = dict['keys-imp-title'] || ''; }
             odKeysPersistSync();
             if (typeof odKeyEyeTexts === 'function') odKeyEyeTexts();
         }
@@ -225,7 +225,7 @@
                 var btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'btn btn-sm';
-                btn.textContent = dict['custom-api-remove'] || 'Fjern';
+                btn.textContent = dict['custom-api-remove'] || 'Remove';
                 btn.addEventListener('click', function () { odCustomApiRemove(api.id); });
                 row.appendChild(info);
                 row.appendChild(btn);
@@ -239,7 +239,7 @@
             var old = sel.value;
             Array.prototype.slice.call(sel.querySelectorAll('option[data-od-custom="1"]')).forEach(function (o) { o.remove(); });
             var dict = odSessDict();
-            var label = dict['custom-api-opt'] || 'Egen: {name}';
+            var label = dict['custom-api-opt'] || 'Custom: {name}';
             OD_CUSTOM_APIS.forEach(function (api) {
                 var opt = document.createElement('option');
                 opt.value = 'custom:' + api.id;
@@ -279,7 +279,7 @@
             OD_CUSTOM_APIS = OD_CUSTOM_APIS.filter(function (a) { return a.id !== id; });
             odCustomApiRender();
             odKeysDirtyMark();
-            odCustomApiStatus(String(dict['custom-api-removed'] || '{name} fjernet').replace('{name}', api.name));
+            odCustomApiStatus(String(dict['custom-api-removed'] || '{name} removed').replace('{name}', api.name));
         }
         function odCustomApiExport() {
             return OD_CUSTOM_APIS.map(function (a) { return { id: a.id, name: a.name, url: a.url, key: a.key, auth: a.auth }; });
@@ -320,7 +320,7 @@
         }
         async function odCustomApiRun(api, queries, container, dict, wrapUrl) {
             container.style.display = 'block';
-            container.innerHTML = '<p style="color: var(--accent);">' + esc(dict['msg-fetching'] || 'Henter data via') + ' ' + esc(api.name) + '...</p>';
+            container.innerHTML = '<p style="color: var(--accent);">' + esc(dict['msg-fetching'] || 'Fetching data via') + ' ' + esc(api.name) + '...</p>';
             for (var qi = 0; qi < queries.length; qi++) {
                 var query = queries[qi];
                 if (queries.length > 1) await new Promise(function (r) { setTimeout(r, 300); });
@@ -398,7 +398,7 @@
             }
             var res;
             try { res = await odFetch(odVpWrap(target), opts); }
-            catch (e) { odVpStatus(dict['vp-cors'] || 'CORS/forbindelsesfejl – brug en egen CORS-proxy, der videresender Authorization-headeren.'); return null; }
+            catch (e) { odVpStatus(dict['vp-cors'] || 'CORS/connection error – use your own CORS proxy that forwards the Authorization header.'); return null; }
             if (!res.ok) {
                 pushApiError('visualping', res.status);
                 odVpStatus(String(dict['vp-http'] || 'Visualping HTTP {s}').replace('{s}', res.status));

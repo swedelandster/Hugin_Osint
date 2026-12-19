@@ -440,7 +440,7 @@
             else if (tool === "ti") { url = "https://security.microsoft.com/threatintelligence"; clipTool = "Defender TI"; }
             else if (tool === "deps") { url = "https://deps.dev/"; clipTool = "deps.dev"; }
             window.open(url, "_blank", "noopener");
-            if (clipTool) { try { navigator.clipboard.writeText(t); } catch (e2) {} if (window.odToast) odToast((dict["rep-copied"] || "Kopieret: {t}").replace("{t}", clipTool), "info"); }
+            if (clipTool) { try { navigator.clipboard.writeText(t); } catch (e2) {} if (window.odToast) odToast((dict["rep-copied"] || "Copied: {t}").replace("{t}", clipTool), "info"); }
             var btnKey = { vt: "rep-btn-vt", xf: "rep-btn-xf", sh: "rep-btn-sh", us: "rep-btn-us", ti: "rep-btn-ti", deps: "rep-btn-deps" }[tool] || tool;
             var label = dict[btnKey] || tool;
             if (typeof odCaseLog === "function") { try { odCaseLog(dict["rep-log"] || "Threat reputation", label + " → " + t, url); } catch (e3) {} }

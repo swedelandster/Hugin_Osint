@@ -50,11 +50,11 @@
                 '<div class="kpi-card"' + (col ? ' style="border-color:' + col + '66;background:' + col + '14;"' : '') + '><div class="kpi-value"' + (col ? ' style="color:' + col + ';"' : '') + '>' + esc(String(value)) + '</div><div class="kpi-label">' +
                 esc(label) + (sub ? '<div class="kpi-sub">' + esc(sub) + '</div>' : '') + '</div></div>';
             el.innerHTML =
-                card(dict['dash-kpi-runs'] || 'K\u00f8rsler', H.length, null, '#4ade80') +
+                card(dict['dash-kpi-runs'] || 'Runs', H.length, null, '#4ade80') +
                 card(dict['dash-kpi-total'] || 'Results in total', total, null, '#facc15') +
-                card(dict['dash-kpi-avg'] || 'Gennemsnit/k\u00f8rsel', avg, null, '#22d3ee') +
-                card(dict['dash-kpi-best'] || 'Bedste k\u00f8rsel', best, null, '#fb923c') +
-                card(dict['dash-kpi-latest'] || 'Seneste k\u00f8rsel', latest.count, dashTimeAgo(latest.ts), '#a78bfa');
+                card(dict['dash-kpi-avg'] || 'Average/run', avg, null, '#22d3ee') +
+                card(dict['dash-kpi-best'] || 'Best run', best, null, '#fb923c') +
+                card(dict['dash-kpi-latest'] || 'Latest run', latest.count, dashTimeAgo(latest.ts), '#a78bfa');
         }
 
         function copyDashSummary() {
@@ -137,7 +137,7 @@
                             '<span style="flex:1;height:10px;background:rgba(128,128,128,.18);border-radius:5px;overflow:hidden;"><span style="display:block;height:100%;width:' + pct + '%;background:' + col + ';"></span></span>' +
                             '<span style="width:80px;text-align:right;flex:none;color:var(--text-muted);">' + cats[c] + ' \u00b7 ' + pct + '%</span></div>';
                     }).join('')
-                    : '<p style="color:var(--text-muted);font-size:12.5px;">' + esc(dict['dash-await'] || 'Afventer s\u00f8gning...') + '</p>';
+                    : '<p style="color:var(--text-muted);font-size:12.5px;">' + esc(dict['dash-await'] || 'Awaiting search...') + '</p>';
             }
             if (dashEngineChartInstance) { dashEngineChartInstance.destroy(); dashEngineChartInstance = null; }
             const fb = document.getElementById('dash-engine-empty');
@@ -210,7 +210,7 @@
                 }
                 fallback.innerHTML = H.length
                     ? '<span style="font-size:34px;">' + latest.count + '</span><span>' + esc(latest.label) + '</span>'
-                    : '<span style="font-size:22px;">' + esc(dict['dash-await'] || 'Afventer s\u00f8gning...') + '</span>';
+                    : '<span style="font-size:22px;">' + esc(dict['dash-await'] || 'Awaiting search...') + '</span>';
                 return;
             }
 

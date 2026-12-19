@@ -7,8 +7,8 @@
                 '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">Value</th>'+
                 '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">UTC</th>'+
                 '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">Unix (s)</th>'+
-                '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">Lokal</th>'+
-                '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">Tillid</th></tr></thead><tbody>';
+                '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">Local</th>'+
+                '<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border,#334155)">Confidence</th></tr></thead><tbody>';
             rows.forEach(function(r){
                 var confColor=r.confidence>=85?'#4ade80':r.confidence>=70?'#facc15':'#fb7185';
                 h+='<tr>'+
@@ -29,7 +29,7 @@
             if(!v){ odTsDecStatus('Enter a timestamp, ID, URL or text.', true); odTsDecRender([]); return; }
             var rows=odTsDecCollect(v);
             odTsDecRender(rows);
-            odTsDecStatus(rows.length ? ('Fandt '+rows.length+' mulige tidsstempler.') : 'No clear timestamps found.', !rows.length);
+            odTsDecStatus(rows.length ? ('Found '+rows.length+' possible timestamps.') : 'No clear timestamps found.', !rows.length);
             try { if(typeof odCaseLog==='function' && rows.length) odCaseLog('Timestamp decoder', rows[0].type+': '+rows[0].iso, rows[0].value); } catch(e){}
         }
         function odTsDecNow(){
@@ -39,7 +39,7 @@
         }
         function odTsDecClear(){
             var inp=document.getElementById('od-tsdec-input'); if(inp) inp.value='';
-            OD_TSDEC_LAST=[]; odTsDecRender([]); odTsDecStatus('Ryddet.');
+            OD_TSDEC_LAST=[]; odTsDecRender([]); odTsDecStatus('Cleared.');
         }
         function odTsDecCopy(){
             if(!OD_TSDEC_LAST.length){ odTsDecStatus('Nothing to copy.', true); return; }
@@ -53,7 +53,7 @@
             var csv='type,value,utc,local,confidence,note\n'+OD_TSDEC_LAST.map(function(r){ return [r.type,r.value,r.iso,r.local,r.confidence+'%',r.note].map(esc).join(','); }).join('\n');
             var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
             var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='hugin-timestamps.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
-            odTsDecStatus('CSV eksporteret.');
+            odTsDecStatus('CSV exported.');
         }
 
         /* ===== v9.83: kopier resultat-felt ===== */

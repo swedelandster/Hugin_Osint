@@ -244,7 +244,7 @@
             }
 
             if (mode === 'canvas') {
-                try { await doCanvas(''); } catch (e) { odUpscaleStatus((dict['up-err'] || 'Opskalering fejlede.') + ' ' + esc(e && e.message ? e.message : String(e)), true); }
+                try { await doCanvas(''); } catch (e) { odUpscaleStatus((dict['up-err'] || 'Upscaling failed.') + ' ' + esc(e && e.message ? e.message : String(e)), true); }
                 return;
             }
 
@@ -262,17 +262,17 @@
                 }
                 var msg = (data && (data.error || data.message)) || ('HTTP ' + resp.status);
                 if (mode === 'ai') {
-                    odUpscaleStatus((dict['up-err'] || 'Opskalering fejlede.') + ' ' + msg, true);
+                    odUpscaleStatus((dict['up-err'] || 'Upscaling failed.') + ' ' + msg, true);
                     return;
                 }
                 await doCanvas((dict['up-ai-missing'] || 'Local AI upscaler unavailable – using canvas fallback.') + ' (' + msg + ')');
             } catch (e) {
                 if (mode === 'ai') {
-                    odUpscaleStatus((dict['up-err'] || 'Opskalering fejlede.') + ' ' + (e && e.message ? e.message : String(e)), true);
+                    odUpscaleStatus((dict['up-err'] || 'Upscaling failed.') + ' ' + (e && e.message ? e.message : String(e)), true);
                     return;
                 }
                 try { await doCanvas(dict['up-ai-missing'] || 'Local AI upscaler unavailable – using canvas fallback.'); }
-                catch (e2) { odUpscaleStatus((dict['up-err'] || 'Opskalering fejlede.') + ' ' + (e2 && e2.message ? e2.message : String(e2)), true); }
+                catch (e2) { odUpscaleStatus((dict['up-err'] || 'Upscaling failed.') + ' ' + (e2 && e2.message ? e2.message : String(e2)), true); }
             }
         }
         window.odUpscaleRun = odUpscaleRun;

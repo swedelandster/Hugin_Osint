@@ -1,14 +1,14 @@
         function odVpItems(data, action, dict) {
             var out = [];
             if (action === 'describe') {
-                out.push((dict['vp-user'] || 'Bruger') + ': ' + (data.emailAddress || data.userId || ''));
+                out.push((dict['vp-user'] || 'User') + ': ' + (data.emailAddress || data.userId || ''));
                 (data.workspaces || []).forEach(function (w) {
                     out.push((dict['vp-workspace'] || 'Workspace') + ': ' + (w.name || w.id || '') + ' (id ' + w.id + ')');
                 });
             } else if (action === 'list') {
                 var jobs = Array.isArray(data) ? data : (data.jobs || data.items || []);
                 jobs.forEach(function (j) {
-                    out.push((j.description || j.url || j.id || '') + ' | ' + (j.url || '') + ' | id ' + (j.id || '') + ' | ' + (j.active ? (dict['vp-active'] || 'aktiv') : (dict['vp-paused'] || 'pause')));
+                    out.push((j.description || j.url || j.id || '') + ' | ' + (j.url || '') + ' | id ' + (j.id || '') + ' | ' + (j.active ? (dict['vp-active'] || 'active') : (dict['vp-paused'] || 'pause')));
                 });
             } else if (action === 'history') {
                 var changes = (data.changes || []).concat(data.history || []);
@@ -36,10 +36,10 @@
                 target = OD_VP_JOB + '/v2/jobs?' + (wsQuery ? wsQuery + '&' : '') + 'pageSize=50' + (input ? '&fullTextSearchFilter=' + encodeURIComponent(input) : '');
             } else if (action === 'history') {
                 var id = (input.match(/\d+/) || [])[0];
-                if (!id) { odVpStatus(dict['vp-need-id'] || 'Angiv et job-ID (tal).'); return; }
+                if (!id) { odVpStatus(dict['vp-need-id'] || 'Enter a job ID (number).'); return; }
                 target = OD_VP_JOB + '/v2/jobs/' + encodeURIComponent(id) + (wsQuery ? '?' + wsQuery : '');
             } else if (action === 'create') {
-                if (!/^https?:\/\//i.test(input)) { odVpStatus(dict['vp-need-url'] || 'Angiv en gyldig http(s)-URL.'); return; }
+                if (!/^https?:\/\//i.test(input)) { odVpStatus(dict['vp-need-url'] || 'Enter a valid http(s) URL.'); return; }
                 body = { url: input, description: 'Hugin', active: true, interval: '1440', mode: 'ALL' };
                 var wsNum = parseInt(ws, 10);
                 if (!isNaN(wsNum)) body.workspaceId = wsNum;
@@ -131,7 +131,7 @@
             }
 
             container.style.display = 'block';
-            container.innerHTML = `<p style="color: var(--accent);">${esc(dict["msg-fetching"] || 'Henter data via')} ${esc(provider)}...</p>`;
+            container.innerHTML = `<p style="color: var(--accent);">${esc(dict["msg-fetching"] || 'Fetching data via')} ${esc(provider)}...</p>`;
 
             const queries = text.split('\n').map(q => q.trim()).filter(q => q.length > 0);
             odCaseLog('API', provider + ' × ' + queries.length, queries.slice(0, 3).join(' | '));
@@ -200,7 +200,7 @@
                         }
                     } else if (provider === 'shodan') {
                         const apiKey = document.getElementById('api-key-shodan').value.trim();
-                        if (!apiKey) { showApiNotice(dict["msg-no-shodan"] || "Mangler Shodan API-nøgle"); break; }
+                        if (!apiKey) { showApiNotice(dict["msg-no-shodan"] || 'Missing Shodan API key'); break; }
                         const res = await odFetch(wrapUrl(`https://api.shodan.io/shodan/host/search?key=${encodeURIComponent(apiKey)}&query=hostname:${encodeURIComponent(domain)}`));
                         if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: resultat OK -
                             const data = await res.json();
@@ -212,7 +212,7 @@
                         }
                     } else if (provider === 'censys') {
                         const apiKey = document.getElementById('api-key-censys').value.trim();
-                        if (!apiKey) { showApiNotice(dict["msg-no-censys"] || "Mangler Censys API-nøgle"); break; }
+                        if (!apiKey) { showApiNotice(dict["msg-no-censys"] || 'Missing Censys API key'); break; }
                         /* Censys Legacy Search (v2) blev nedlagt 30. sep. 2026 – brug Platform API: POST /v3/global/search/query med Bearer PAT */
                         const res = await odFetch(wrapUrl(`https://api.platform.censys.io/v3/global/search/query`), {
                             method: 'POST',
@@ -230,7 +230,7 @@
                         }
                     } else if (provider === 'securitytrails') {
                         const apiKey = document.getElementById('api-key-securitytrails').value.trim();
-                        if (!apiKey) { showApiNotice(dict["msg-no-sectrails"] || "Mangler SecurityTrails API-nøgle"); break; }
+                        if (!apiKey) { showApiNotice(dict["msg-no-sectrails"] || 'Missing SecurityTrails API key'); break; }
                         const res = await odFetch(wrapUrl(`https://api.securitytrails.com/v1/domain/${encodeURIComponent(domain)}/subdomains`), {
                             headers: { "APIKEY": apiKey }
                         });
@@ -245,7 +245,7 @@
                         }
                     } else if (provider === 'github') {
                         const apiKey = document.getElementById('api-key-github').value.trim();
-                        if (!apiKey) { showApiNotice(dict["msg-no-github"] || "GitHub Code Search kræver en Personal Access Token – utokeniserede kald afvises med HTTP 401."); break; }
+                        if (!apiKey) { showApiNotice(dict["msg-no-github"] || 'GitHub Code Search requires a Personal Access Token – unauthenticated calls are rejected with HTTP 401.'); break; }
                         const headers = apiKey ? { "Authorization": `token ${apiKey}`, "User-Agent": "Hugin-OSINT-Workbench" } : { "User-Agent": "Hugin-OSINT-Workbench" };
                         const res = await odFetch(wrapUrl(`https://api.github.com/search/code?q=${encodeURIComponent(domain)}`), { headers });
                         if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: resultat OK -
@@ -258,7 +258,7 @@
                         }
                     } else if (provider === 'virustotal') {
                         const apiKey = document.getElementById('api-key-virustotal').value.trim();
-                        if (!apiKey) { showApiNotice(dict["msg-no-vt"] || "Mangler VirusTotal API-nøgle"); break; }
+                        if (!apiKey) { showApiNotice(dict["msg-no-vt"] || 'Missing VirusTotal API key'); break; }
                         const res = await odFetch(wrapUrl(`https://www.virustotal.com/api/v3/domains/${encodeURIComponent(domain)}`), { headers: { "x-apikey": apiKey } });
                         if (!res.ok) { pushApiError(provider, res.status); continue; } { // res.ok: resultat OK -
                             const data = await res.json();
@@ -270,7 +270,7 @@
                     } else if (provider === 'googlecse') {
                         const gk = document.getElementById('api-key-googlecse').value.trim();
                         const gx = document.getElementById('api-key-googlecse-cx').value.trim();
-                        if (!gk || !gx) { showApiNotice(dict["msg-no-gcse"] || "Mangler Google API-nøgle eller CX-id"); break; }
+                        if (!gk || !gx) { showApiNotice(dict["msg-no-gcse"] || 'Missing Google API key or CX id'); break; }
                         const res = await odFetch(wrapUrl(`https://www.googleapis.com/customsearch/v1?key=${encodeURIComponent(gk)}&cx=${encodeURIComponent(gx)}&q=${encodeURIComponent(query)}`));
                         if (!res.ok) { pushApiError(provider, res.status); continue; } {
                             const data = await res.json();
@@ -280,7 +280,7 @@
                         }
                     } else if (provider === 'brave') {
                         const bk = document.getElementById('api-key-brave').value.trim();
-                        if (!bk) { showApiNotice(dict["msg-no-brave"] || "Mangler Brave Search API-nøgle"); break; }
+                        if (!bk) { showApiNotice(dict["msg-no-brave"] || 'Missing Brave Search API key'); break; }
                         const res = await odFetch(wrapUrl(`https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(query)}`), { headers: { "Accept": "application/json", "X-Subscription-Token": bk } });
                         if (!res.ok) { pushApiError(provider, res.status); continue; } {
                             const data = await res.json();
@@ -290,7 +290,7 @@
                         }
                     } else if (provider === 'tavily') {
                         const tk = document.getElementById('api-key-tavily').value.trim();
-                        if (!tk) { showApiNotice(dict["msg-no-tavily"] || "Mangler Tavily API-nøgle"); break; }
+                        if (!tk) { showApiNotice(dict["msg-no-tavily"] || 'Missing Tavily API key'); break; }
                         const res = await odFetch(wrapUrl('https://api.tavily.com/search'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk }, body: JSON.stringify({ query: query, max_results: 10, include_answer: true }) });
                         if (!res.ok) { pushApiError(provider, res.status); continue; } {
                             const data = await res.json();
@@ -301,7 +301,7 @@
                         }
                     } else if (provider === 'exa') {
                         const xk = document.getElementById('api-key-exa').value.trim();
-                        if (!xk) { showApiNotice(dict["msg-no-exa"] || "Mangler Exa API-nøgle"); break; }
+                        if (!xk) { showApiNotice(dict["msg-no-exa"] || 'Missing Exa API key'); break; }
                         const res = await odFetch(wrapUrl('https://api.exa.ai/search'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': xk }, body: JSON.stringify({ query: query, numResults: 10, contents: { text: { maxCharacters: 1200 } } }) });
                         if (!res.ok) { pushApiError(provider, res.status); continue; } {
                             const data = await res.json();
@@ -337,7 +337,7 @@
                         }
                     } else if (provider === 'hunter') {
                         const hk = document.getElementById('api-key-hunter').value.trim();
-                        if (!hk) { showApiNotice(dict["msg-no-hunter"] || "Mangler Hunter.io API-nøgle"); break; }
+                        if (!hk) { showApiNotice(dict["msg-no-hunter"] || 'Missing Hunter.io API key'); break; }
                         const res = await odFetch(wrapUrl(`https://api.hunter.io/v2/domain-search?domain=${encodeURIComponent(domain)}&api_key=${encodeURIComponent(hk)}`));
                         if (!res.ok) { pushApiError(provider, res.status); continue; } {
                             const data = await res.json();
@@ -349,7 +349,7 @@
                         }
                     } else if (provider === 'hibp') {
                         const hk = document.getElementById('api-key-hibp').value.trim();
-                        if (!hk) { showApiNotice(dict["msg-no-hibp"] || "Mangler Have I Been Pwned-nøgle"); break; }
+                        if (!hk) { showApiNotice(dict["msg-no-hibp"] || 'Missing Have I Been Pwned API key'); break; }
                         const res = await odFetch(wrapUrl(`https://haveibeenpwned.com/api/v3/breaches`), { headers: { "hibp-api-key": hk } });
                         if (!res.ok) { pushApiError(provider, res.status); continue; } {
                             const data = await res.json();

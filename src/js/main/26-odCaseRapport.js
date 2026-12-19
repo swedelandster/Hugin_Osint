@@ -2,10 +2,10 @@
             var c = odCaseFind(odLsGet('od-case-active'));
             if (!c) { if (typeof odToast === 'function') odToast(odCaseI18N('case-none', 'No setup selected – create or activate a setup above.'), 'warn'); return; }
             var L = [];
-            L.push('# Hugin-rapport: ' + (c.name || '-'));
+            L.push('# Hugin report: ' + (c.name || '-'));
             L.push('');
             L.push('- **' + odCaseI18N('case-target', 'Target') + ':** ' + (c.target || '-'));
-            L.push('- **Dato:** ' + new Date().toLocaleString());
+            L.push('- **Date:** ' + new Date().toLocaleString());
             L.push('');
             L.push('## ' + odCaseI18N('case-notes', 'Notes'));
             L.push(c.notes ? String(c.notes) : '-');
@@ -15,9 +15,9 @@
             if (!(c.log || []).length) L.push('- ' + odCaseI18N('case-log-empty', 'No events logged yet.'));
             var dl = document.createElement('a');
             dl.href = URL.createObjectURL(new Blob([L.join('\n')], { type: 'text/markdown' }));
-            dl.download = 'hugin-rapport-' + String(c.name || 'opsaetning').replace(/[^\wæøåÆØÅ-]+/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.md';
+            dl.download = 'hugin-report-' + String(c.name || 'setup').replace(/[^\wæøåÆØÅ-]+/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.md';
             document.body.appendChild(dl); dl.click(); dl.remove();
-            if (typeof odToast === 'function') odToast(odCaseI18N('case-report-done', 'Rapport downloadet (Markdown)'), 'ok');
+            if (typeof odToast === 'function') odToast(odCaseI18N('case-report-done', 'Report downloaded (Markdown)'), 'ok');
         }
         window.odCaseRapport = odCaseRapport;
         /* ===== v9.175: full backup & restore of ALL localStorage data ===== */
@@ -26,7 +26,7 @@
             try { for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); data[k] = localStorage.getItem(k); } } catch(e){}
             var dl = document.createElement('a');
             dl.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'hugin', ver: '9.175', ts: new Date().toISOString(), data: data }, null, 2)], { type: 'application/json' }));
-            dl.download = 'hugin-fuld-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+            dl.download = 'hugin-full-backup-' + new Date().toISOString().slice(0, 10) + '.json';
             document.body.appendChild(dl); dl.click(); dl.remove();
             if (typeof odToast === 'function') odToast(odUserDict('bak-full-ok') || 'Full backup downloaded (all data in one JSON file)', 'ok');
         }
@@ -371,6 +371,7 @@
 
         /* ===== CHANGELOG (v8.18) ===== */
         const OD_CHANGELOG = { "en": [
+    {"v":"9.708","date":"2026-12-19","t":"Filter and language polish: the per-tab filter is now hub-aware – it searches every sub-tab and member panel (e.g. Shodan, DMARC), automatically opens the matching hub, selects and highlights the matching sub-tab, and reports matching vs total tools without overwriting the remembered tab. Runtime JS output is now English-only across the app: timestamp decoder headers/rows/statuses, dashboard report Markdown/HTML, API missing-key messages, vault prompts, geo validation/CIDR/radius output, image-analysis labels, upscale errors, case self-test, tool statistics and in-app documentation shorthands; a new v9708 test covers the hub filter and generated outputs."},
     {"v":"9.707","date":"2026-12-19","t":"Hub cards and cleanup: crowded tabs now use fewer hub cards with accessible sub-tabs (arrow keys, Home/End, remembered last sub-tab) - Network 6 hubs, Images 4, Geo 3 plus the always-visible shared map, Tools 4, Identity 2, Cases 3, Graph 3, Dashboard 3 and Generator 2; the desktop browser bridge is now a Desktop bridge sub-tab in API & Proxy. Duplicate tools are merged without dropping capabilities: one RDAP/WHOIS tool plus DNS records, the Unix converter is folded into the OSINT Timestamp Decoder (new Unix (s) column), Visualping and Watchlist share one monitoring panel, GLEIF ownership sits inside LEI lookup with synced input, OCR archive search lives inside the Screenshot archive card, and the external domain-check list drops the duplicate ICANN WHOIS entry."},
     {"v":"9.706","date":"2026-12-19","t":"Menu reordered around the investigation workflow: Dork Generator, Geo Location, Network, Images, Identity, Graph, Cases, AI Agent, API & Proxy, My Pins, Quick Tools and Dashboard. Quick Tools and Dashboard sit at the end, and the Alt+1-12 shortcuts, tooltips and plugin targets follow the new order."},
     {"v":"9.705","date":"2026-12-19","t":"Usability batch: the dork explainer gains an Apply fixes button for linter warnings, the active scanner gets a Traceroute tab (helper /net_traceroute via traceroute/tracepath/tracert), the graph gains Undo/Redo, snapshots with diff and a creation-year filter, Cases adds a Kanban board and task calendar plus explicit case links with a reason, the AI agent gets a Plan first mode, and My Tab supports multiple named workspaces each with its own pinned modules and 1-3 column layout."},

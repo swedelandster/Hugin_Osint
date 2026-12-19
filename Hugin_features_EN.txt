@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.707)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.708)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -436,3 +436,11 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.707)
 - GLEIF dedup: the Ownership chain is an integrated subsection inside LEI / company lookup; typing a company name in the LEI field mirrors into the ownership input, and the ownership-to-graph button still works
 - Screenshot/OCR dedup: OCR and metadata search across the archive is an integrated subsection inside the Screenshot archive card (native TextDetector, cached OCR text, up to 25 images, metadata search)
 - Existing element ids, output fields, send-to-case buttons and window functions remain valid; tests include hub switching, ARIA/keyboard state, persistence and each merged tool
+
+38. Hub-Aware Filter and English Runtime Text (v9.708)
+- Hub-aware per-tab filter: the filter matches hub titles, all sub-tab labels and the full text of each member panel; e.g. typing Shodan shows the IP, ASN & routing hub on its IP Intelligence tab, and DMARC shows the Email & web posture hub
+- Automatic reveal: a matching hub opens, the first matching sub-tab is selected, every matching tab gets the od-filter-match highlight, and the counter shows matching tools out of the total tool cards (e.g. 1 of 22 tools for Network, 10 tools for Tools)
+- Saved-tab safety: filter previews call the hub selector with save=false so the remembered last sub-tab in localStorage is not overwritten; clearing the query restores all hubs and removes highlights
+- Timestamp decoder English output: table headers Local / Confidence, row types Unix seconds/microseconds/milliseconds/nanoseconds, Chrome/WebKit and Windows FILETIME notes, Snowflake, Date format, Parsed date, Found in text, Wayback URL, plus statuses Found N possible timestamps, No clear timestamps found, Cleared and CSV exported
+- English-only runtime messages across the JS: dashboard Markdown/HTML report headings and KPI labels, reset/import/export toasts, API missing-key and job-ID/URL messages, vault/key-file prompts, geo CIDR/distance/radius/compass output, ELA labels, upscaler errors, case self-test diagnostics, tool statistics labels and in-app documentation shorthands
+- Test coverage: tests/v9708.js checks the hub-aware filter (Shodan/DMARC, auto-open, tab selection, saved-tab preservation, no-match and clear states) and the generated English outputs of the timestamp decoder, geo validation and tool statistics

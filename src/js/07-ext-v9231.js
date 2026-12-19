@@ -57,7 +57,7 @@
   };
   window.huginSendToCase=function(text,url){
     text=String(text||'').trim();url=String(url||'').trim();
-    if(!text&&!url){toast(odCaseI18N('case-nothing','Intet at sende'),'warn');return}
+    if(!text&&!url){toast(odCaseI18N('case-nothing','Nothing to send'),'warn');return}
     try{
       var raw=safeParse(lsGet('hugin_case_management_v1'))||{version:1,cases:[]};
       var cases=raw.cases||[],L=getLink(),c=null;
@@ -76,7 +76,7 @@
     }catch(e){toast(odCaseI18N('ext-case-save-fail', 'Could not save to case'),'warn')}
   };
   window.huginSendToGraph=function(text){
-    text=String(text||'').trim();if(!text){toast(odCaseI18N('case-nothing','Intet at sende'),'warn');return}
+    text=String(text||'').trim();if(!text){toast(odCaseI18N('case-nothing','Nothing to send'),'warn');return}
     var type='other';
     if(/^\d{1,3}(?:\.\d{1,3}){3}$/.test(text))type='ip';
     else if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text))type='email';
@@ -223,7 +223,7 @@
       row.className = 'od-tool-out-actions';
       var send = mkBtn('od-case-send-btn', 'case-send', 'To case');
       var graph = mkBtn('od-case-graph-btn', 'case-graph', 'To graph');
-      var copy = mkBtn('od-case-copy-btn', 'trustCopy', 'Kopiér');
+      var copy = mkBtn('od-case-copy-btn', 'trustCopy', 'Copy');
       var csvBtn = mkBtn('od-case-csv-btn', 'exportCsv', 'CSV');
       var jsonBtn = mkBtn('od-case-json-btn', 'exportJson', 'JSON');
       var crossBtn = mkBtn('od-case-cross-btn', 'btn-crosscheck', 'Check in cases');
@@ -246,7 +246,7 @@
       dorkBtn.addEventListener('click', function () { sendToDork(pre.textContent || ''); });
       send.addEventListener('click', function () {
         var txt = String(pre.textContent || '').trim();
-        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
+        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Nothing to send'), 'warn'); return; }
         var first = txt.split('\n')[0].slice(0, 200);
         var ok = false;
         try { ok = window.huginCaseCapture ? window.huginCaseCapture(toolName(pre), first, txt.slice(0, 9000), '', true) : false; } catch (e) { ok = false; }
@@ -254,30 +254,30 @@
       });
       graph.addEventListener('click', function () {
         var txt = String(pre.textContent || '').trim();
-        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
+        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Nothing to send'), 'warn'); return; }
         var first = txt.split('\n').filter(function (l) { return l.trim(); })[0] || txt;
         try { if (window.huginSendToGraph) window.huginSendToGraph(first.trim()); } catch (e) {}
       });
       copy.addEventListener('click', function () {
         var txt = String(pre.textContent || '').trim();
-        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
+        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Nothing to send'), 'warn'); return; }
         copyText(txt).then(function (ok) {
           if (window.odToast) odToast(ok ? t('outCopied', 'Result copied') : t('ext-case-save-fail', 'Could not save to case'), ok ? 'success' : 'warn');
         });
       });
       csvBtn.addEventListener('click', function () {
         var txt = String(pre.textContent || '').trim();
-        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
+        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Nothing to send'), 'warn'); return; }
         var csv = 'line\n' + txt.split('\n').map(function (l) { return '"' + l.replace(/"/g, '""') + '"'; }).join('\n');
         var name = 'hugin-' + slug(toolName(pre)) + '-' + new Date().toISOString().slice(0, 10) + '.csv';
-        if (download(name, csv, 'text/csv;charset=utf-8')) { if (window.odToast) odToast(t('exportDone', 'Eksporteret') + ': ' + name, 'success'); }
+        if (download(name, csv, 'text/csv;charset=utf-8')) { if (window.odToast) odToast(t('exportDone', 'Exported') + ': ' + name, 'success'); }
       });
       jsonBtn.addEventListener('click', function () {
         var txt = String(pre.textContent || '').trim();
-        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Intet at sende'), 'warn'); return; }
+        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Nothing to send'), 'warn'); return; }
         var data = { tool: toolName(pre), exportedAt: new Date().toISOString(), text: txt };
         var name = 'hugin-' + slug(toolName(pre)) + '-' + new Date().toISOString().slice(0, 10) + '.json';
-        if (download(name, JSON.stringify(data, null, 2), 'application/json')) { if (window.odToast) odToast(t('exportDone', 'Eksporteret') + ': ' + name, 'success'); }
+        if (download(name, JSON.stringify(data, null, 2), 'application/json')) { if (window.odToast) odToast(t('exportDone', 'Exported') + ': ' + name, 'success'); }
       });
       row.appendChild(send); row.appendChild(graph); row.appendChild(geoBtn); row.appendChild(dorkBtn); row.appendChild(newCaseBtn); row.appendChild(copy); row.appendChild(csvBtn); row.appendChild(jsonBtn); row.appendChild(crossBtn);
       pre.parentNode.insertBefore(row, pre);
@@ -297,7 +297,7 @@
     document.querySelectorAll('.od-tool-out-actions').forEach(function (row) {
       var b = row.querySelector('.od-case-send-btn'); if (b) b.textContent = t('case-send', 'To case');
       b = row.querySelector('.od-case-graph-btn'); if (b) b.textContent = t('case-graph', 'To graph');
-      b = row.querySelector('.od-case-copy-btn'); if (b) b.textContent = t('trustCopy', 'Kopiér');
+      b = row.querySelector('.od-case-copy-btn'); if (b) b.textContent = t('trustCopy', 'Copy');
     });
   });
 })();

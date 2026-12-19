@@ -183,7 +183,7 @@
         /* ===== v9.215: EMAIL-SCAN (SpiderFoot-agtig) ===== */
         function odEmlDork(site, e){ return 'https://www.google.com/search?q=' + encodeURIComponent('site:' + site + ' "' + e + '"'); }
         var OD_EML_SITES = [
-            ['HIBP l\u00e6k-tjek',      function(e){ return 'https://haveibeenpwned.com/account/' + encodeURIComponent(e); }],
+            ['HIBP leak check',      function(e){ return 'https://haveibeenpwned.com/account/' + encodeURIComponent(e); }],
             ['Intelligence X',    function(e){ return 'https://intelx.io/?s=' + encodeURIComponent(e); }],
             ['DeHashed',          function(e){ return 'https://dehashed.com/search?query=' + encodeURIComponent(e); }],
             ['ThatsThem',         function(e){ return 'https://thatsthem.com/email/' + encodeURIComponent(e); }],

@@ -117,7 +117,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
 
     // version
     const ver = await page.evaluate(() => (document.querySelector('meta[name="version"]') || {}).content);
-    step('version 9.694+', ver === '9.694' || ver === '9.695' || ver === '9.696' || ver === '9.697' || ver === '9.698' || ver === '9.699' || ver === '9.700' || ver === '9.701' || ver === '9.702' || ver === '9.703' || ver === '9.704' || ver === '9.705' || ver === '9.706' || ver === '9.707', ver);
+    step('version 9.694+', ver === '9.694' || ver === '9.695' || ver === '9.696' || ver === '9.697' || ver === '9.698' || ver === '9.699' || ver === '9.700' || ver === '9.701' || ver === '9.702' || ver === '9.703' || ver === '9.704' || ver === '9.705' || ver === '9.706' || ver === '9.707' || ver === '9.708', ver);
   } catch (e) {
     step('exception', false, (e && e.stack) || String(e));
   }

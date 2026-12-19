@@ -317,7 +317,7 @@
       box.innerHTML=html.join('')||'';
     }
     if(applyBtn)applyBtn.disabled=!erIPLastResults.some(function(r){return r.geo||r.priv.priv});
-    if(window.odToast)odToast(odCaseI18N('er-ip-done', 'IP-analyse færdig (')+items.length+')','success');
+    if(window.odToast)odToast(odCaseI18N('er-ip-done', 'IP analysis complete (')+items.length+')','success');
   };
   window.huginERIPApplyNotes=function(){
     if(!erIPLastResults.length)return;
