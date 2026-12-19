@@ -168,12 +168,23 @@
     toast(t('case-dork-sent', 'Sent to Dork Generator'), 'success');
     return true;
   }
+  function sendToNewCase(txt) {
+    var v = firstIndicator(txt);
+    if (!v) { toast(t('case-nothing', 'Nothing to send'), 'warn'); return false; }
+    if (typeof window.huginCaseImportIndicators !== 'function') { toast('Case management unavailable', 'warn'); return false; }
+    try {
+      window.huginCaseImportIndicators([{ type: 'other', value: v, title: 'From tool output', summary: String(txt || '').slice(0, 500) }], { source: 'Send-to bus', tag: 'inbox', title: 'Tool inbox', caseSummary: 'Indicators sent from tool outputs.' });
+      toast('Sent to a new case', 'success');
+      return true;
+    } catch (e) { toast('Could not create case', 'warn'); return false; }
+  }
   window.odSendTo = function (target, value) {
     switch (String(target || '')) {
       case 'geo': return sendToGeo(value);
       case 'dork': return sendToDork(value);
       case 'case': return window.huginSendToCase(value) || true;
       case 'graph': return window.huginSendToGraph(value) || true;
+      case 'newcase': return sendToNewCase(value);
       default: return false;
     }
   };
@@ -225,6 +236,10 @@
       geoBtn.removeAttribute('data-case-title-key');
       geoBtn.title = 'Send the first indicator to the Geo tab';
       geoBtn.addEventListener('click', function () { sendToGeo(pre.textContent || ''); });
+      var newCaseBtn = mkBtn('od-case-newcase-btn', 'case-newcase', 'New case');
+      newCaseBtn.removeAttribute('data-case-title-key');
+      newCaseBtn.title = 'Send to a new case';
+      newCaseBtn.addEventListener('click', function () { sendToNewCase(pre.textContent || ''); });
       var dorkBtn = mkBtn('od-case-dork-btn', 'case-dork', 'To Dork');
       dorkBtn.removeAttribute('data-case-title-key');
       dorkBtn.title = 'Send the output to the Dork Generator';
@@ -264,7 +279,7 @@
         var name = 'hugin-' + slug(toolName(pre)) + '-' + new Date().toISOString().slice(0, 10) + '.json';
         if (download(name, JSON.stringify(data, null, 2), 'application/json')) { if (window.odToast) odToast(t('exportDone', 'Eksporteret') + ': ' + name, 'success'); }
       });
-      row.appendChild(send); row.appendChild(graph); row.appendChild(geoBtn); row.appendChild(dorkBtn); row.appendChild(copy); row.appendChild(csvBtn); row.appendChild(jsonBtn); row.appendChild(crossBtn);
+      row.appendChild(send); row.appendChild(graph); row.appendChild(geoBtn); row.appendChild(dorkBtn); row.appendChild(newCaseBtn); row.appendChild(copy); row.appendChild(csvBtn); row.appendChild(jsonBtn); row.appendChild(crossBtn);
       pre.parentNode.insertBefore(row, pre);
     });
   }

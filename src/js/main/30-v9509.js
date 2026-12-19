@@ -515,6 +515,29 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
       return '<div class="od-tl-item"><span class="od-tl-dot"></span><div class="od-tl-body"><div class="od-tl-time">' + esc(fmt(e.at)) + ' · ' + esc(e.type) + '</div><div class="od-tl-title">' + esc(e.title) + '</div>' + (e.detail ? '<div class="od-tl-detail">' + esc(e.detail) + '</div>' : '') + '</div></div>';
     }).join('') || '<div class="od-ge-empty">' + esc(t('noEvents')) + '</div>';
   }
+  /* v9.700: one timeline across all cases */
+  window.odTimelineAll = function () {
+    var box = document.getElementById('od-case-timeline'); if (!box) return;
+    var title = document.getElementById('od-ct-timeline-title'); if (title) title.textContent = 'All cases timeline';
+    var ev = [];
+    readCases().forEach(function (c) {
+      var pre = '[' + (c.title || c.id) + '] ';
+      function add(at, type, tt, detail) { var ts = Date.parse(at || ''); if (!isFinite(ts)) ts = Date.parse(c.updatedAt || '') || Date.now(); ev.push({ ts: ts, at: at, type: type, title: pre + (tt || ''), detail: detail || '' }); }
+      add(c.createdAt, 'created', c.title || 'created', '');
+      (c.findings || []).forEach(function (fd) { add(fd.createdAt, 'finding', fd.title || 'finding', [fd.value, fd.source].filter(Boolean).join(' · ')); });
+      (c.notes || []).forEach(function (n) { add(n.createdAt, 'note', 'note', n.text || ''); });
+      (c.links || []).forEach(function (l) { add(l.createdAt, 'link', l.title || 'link', l.url || ''); });
+      (c.custody || []).forEach(function (e) { add(e.at, 'custody', e.action || 'custody', e.actor || ''); });
+      (c.snapshots || []).forEach(function (sn) { add(sn.createdAt || sn.at, 'snapshot', 'snapshot', sn.id || ''); });
+      add(c.updatedAt, 'updated', 'updated', '');
+    });
+    ev.sort(function (a, b) { return a.ts - b.ts; });
+    var seen = {};
+    odTimelineEvents = ev.filter(function (e) { var k = e.ts + '|' + e.type + '|' + e.title + '|' + e.detail; if (seen[k]) return false; seen[k] = 1; return true; });
+    box.innerHTML = odTimelineEvents.map(function (e) {
+      return '<div class="od-tl-item"><span class="od-tl-dot"></span><div class="od-tl-body"><div class="od-tl-time">' + esc(fmt(e.at)) + ' · ' + esc(e.type) + '</div><div class="od-tl-title">' + esc(e.title) + '</div>' + (e.detail ? '<div class="od-tl-detail">' + esc(e.detail) + '</div>' : '') + '</div></div>';
+    }).join('') || '<div class="od-ge-empty">' + esc(t('noEvents')) + '</div>';
+  };
   function odIcStamp(ts) { var d = new Date(ts); return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z'); }
   window.odTimelineExport = function (kind) {
     if (!odTimelineEvents.length) { if (window.odToast) window.odToast(t('noEvents'), 'warn'); return; }

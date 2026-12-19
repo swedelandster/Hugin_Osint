@@ -12897,7 +12897,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  </div>
  <details class="card" id="od-case-timeline-card">
   <summary><span>⏱ <span id="od-ct-timeline-title">Tidslinje</span></span></summary>
-  <div class="od-ct-row"><button type="button" class="btn btn-secondary btn-sm" onclick="odTimelineExport('csv')">Export CSV</button><button type="button" class="btn btn-secondary btn-sm" onclick="odTimelineExport('ics')">Export ICS</button></div>
+  <div class="od-ct-row"><button type="button" class="btn btn-secondary btn-sm" onclick="odTimelineExport('csv')">Export CSV</button><button type="button" class="btn btn-secondary btn-sm" onclick="odTimelineExport('ics')">Export ICS</button><button type="button" class="btn btn-secondary btn-sm" onclick="odTimelineAll()">All cases</button></div>
   <div id="od-case-timeline" class="od-case-timeline"></div>
  </details>
  <details class="card" id="od-case-merge-card">
@@ -29248,6 +29248,29 @@ box.innerHTML = odTimelineEvents.map(function (e) {
 return '<div class="od-tl-item"><span class="od-tl-dot"></span><div class="od-tl-body"><div class="od-tl-time">' + esc(fmt(e.at)) + ' · ' + esc(e.type) + '</div><div class="od-tl-title">' + esc(e.title) + '</div>' + (e.detail ? '<div class="od-tl-detail">' + esc(e.detail) + '</div>' : '') + '</div></div>';
 }).join('') || '<div class="od-ge-empty">' + esc(t('noEvents')) + '</div>';
 }
+/* v9.700: one timeline across all cases */
+window.odTimelineAll = function () {
+var box = document.getElementById('od-case-timeline'); if (!box) return;
+var title = document.getElementById('od-ct-timeline-title'); if (title) title.textContent = 'All cases timeline';
+var ev = [];
+readCases().forEach(function (c) {
+var pre = '[' + (c.title || c.id) + '] ';
+function add(at, type, tt, detail) { var ts = Date.parse(at || ''); if (!isFinite(ts)) ts = Date.parse(c.updatedAt || '') || Date.now(); ev.push({ ts: ts, at: at, type: type, title: pre + (tt || ''), detail: detail || '' }); }
+add(c.createdAt, 'created', c.title || 'created', '');
+(c.findings || []).forEach(function (fd) { add(fd.createdAt, 'finding', fd.title || 'finding', [fd.value, fd.source].filter(Boolean).join(' · ')); });
+(c.notes || []).forEach(function (n) { add(n.createdAt, 'note', 'note', n.text || ''); });
+(c.links || []).forEach(function (l) { add(l.createdAt, 'link', l.title || 'link', l.url || ''); });
+(c.custody || []).forEach(function (e) { add(e.at, 'custody', e.action || 'custody', e.actor || ''); });
+(c.snapshots || []).forEach(function (sn) { add(sn.createdAt || sn.at, 'snapshot', 'snapshot', sn.id || ''); });
+add(c.updatedAt, 'updated', 'updated', '');
+});
+ev.sort(function (a, b) { return a.ts - b.ts; });
+var seen = {};
+odTimelineEvents = ev.filter(function (e) { var k = e.ts + '|' + e.type + '|' + e.title + '|' + e.detail; if (seen[k]) return false; seen[k] = 1; return true; });
+box.innerHTML = odTimelineEvents.map(function (e) {
+return '<div class="od-tl-item"><span class="od-tl-dot"></span><div class="od-tl-body"><div class="od-tl-time">' + esc(fmt(e.at)) + ' · ' + esc(e.type) + '</div><div class="od-tl-title">' + esc(e.title) + '</div>' + (e.detail ? '<div class="od-tl-detail">' + esc(e.detail) + '</div>' : '') + '</div></div>';
+}).join('') || '<div class="od-ge-empty">' + esc(t('noEvents')) + '</div>';
+};
 function odIcStamp(ts) { var d = new Date(ts); return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z'); }
 window.odTimelineExport = function (kind) {
 if (!odTimelineEvents.length) { if (window.odToast) window.odToast(t('noEvents'), 'warn'); return; }
@@ -42103,12 +42126,23 @@ switchTo('generator-tab');
 toast(t('case-dork-sent', 'Sent to Dork Generator'), 'success');
 return true;
 }
+function sendToNewCase(txt) {
+var v = firstIndicator(txt);
+if (!v) { toast(t('case-nothing', 'Nothing to send'), 'warn'); return false; }
+if (typeof window.huginCaseImportIndicators !== 'function') { toast('Case management unavailable', 'warn'); return false; }
+try {
+window.huginCaseImportIndicators([{ type: 'other', value: v, title: 'From tool output', summary: String(txt || '').slice(0, 500) }], { source: 'Send-to bus', tag: 'inbox', title: 'Tool inbox', caseSummary: 'Indicators sent from tool outputs.' });
+toast('Sent to a new case', 'success');
+return true;
+} catch (e) { toast('Could not create case', 'warn'); return false; }
+}
 window.odSendTo = function (target, value) {
 switch (String(target || '')) {
 case 'geo': return sendToGeo(value);
 case 'dork': return sendToDork(value);
 case 'case': return window.huginSendToCase(value) || true;
 case 'graph': return window.huginSendToGraph(value) || true;
+case 'newcase': return sendToNewCase(value);
 default: return false;
 }
 };
@@ -42160,6 +42194,10 @@ var geoBtn = mkBtn('od-case-geo-btn', 'case-geo', 'To Geo');
 geoBtn.removeAttribute('data-case-title-key');
 geoBtn.title = 'Send the first indicator to the Geo tab';
 geoBtn.addEventListener('click', function () { sendToGeo(pre.textContent || ''); });
+var newCaseBtn = mkBtn('od-case-newcase-btn', 'case-newcase', 'New case');
+newCaseBtn.removeAttribute('data-case-title-key');
+newCaseBtn.title = 'Send to a new case';
+newCaseBtn.addEventListener('click', function () { sendToNewCase(pre.textContent || ''); });
 var dorkBtn = mkBtn('od-case-dork-btn', 'case-dork', 'To Dork');
 dorkBtn.removeAttribute('data-case-title-key');
 dorkBtn.title = 'Send the output to the Dork Generator';
@@ -42199,7 +42237,7 @@ var data = { tool: toolName(pre), exportedAt: new Date().toISOString(), text: tx
 var name = 'hugin-' + slug(toolName(pre)) + '-' + new Date().toISOString().slice(0, 10) + '.json';
 if (download(name, JSON.stringify(data, null, 2), 'application/json')) { if (window.odToast) odToast(t('exportDone', 'Eksporteret') + ': ' + name, 'success'); }
 });
-row.appendChild(send); row.appendChild(graph); row.appendChild(geoBtn); row.appendChild(dorkBtn); row.appendChild(copy); row.appendChild(csvBtn); row.appendChild(jsonBtn); row.appendChild(crossBtn);
+row.appendChild(send); row.appendChild(graph); row.appendChild(geoBtn); row.appendChild(dorkBtn); row.appendChild(newCaseBtn); row.appendChild(copy); row.appendChild(csvBtn); row.appendChild(jsonBtn); row.appendChild(crossBtn);
 pre.parentNode.insertBefore(row, pre);
 });
 }
