@@ -8,3 +8,7 @@ Hugin_features_EN_v*.pdf
 desktop/dist/
 
 Hugin_presentation_video.txt
+
+# Local tool state and caches
+.commandcode/
+__pycache__/
