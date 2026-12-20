@@ -251,7 +251,7 @@
             try {
                 var base = (typeof odHoleheBase === 'function') ? odHoleheBase() : 'http://127.0.0.1:8666';
                 var url = base.replace(/\/+$/, '') + '/upscale?scale=' + encodeURIComponent(scale) + '&name=' + encodeURIComponent(file.name || 'image');
-                var resp = await fetch(url, { method: 'POST', mode: 'cors', cache: 'no-store', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file });
+                var resp = await odHelperFetch(url, { method: 'POST', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file });
                 var data = await resp.json().catch(function () { return null; });
                 if (resp.ok && data && data.ok && data.image) {
                     var meta = (data.output && data.output.width ? (data.output.width + '×' + data.output.height + ' · ') : '') + Math.round(((data.output && data.output.size) || 0) / 1024) + ' KB · ' + esc(data.backend || 'AI');

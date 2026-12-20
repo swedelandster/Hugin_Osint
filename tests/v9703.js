@@ -20,7 +20,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(String(e && e.message || e)));
   try {
-    await page.addInitScript((port) => { try { localStorage.setItem('hugin_bridge_url', 'http://127.0.0.1:' + port); } catch (e) {} }, info.port);
+    await page.addInitScript((port, token) => { try { localStorage.setItem('hugin_bridge_url', 'http://127.0.0.1:' + port); localStorage.setItem('hugin_bridge_token', token); } catch (e) {} }, info.port, info.token);
     await page.goto('file://' + FILE);
     await page.waitForTimeout(6500);
 
@@ -38,7 +38,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     await page.waitForTimeout(800);
     const saved = JSON.parse(fs.readFileSync(path.join(profile, 'allowlist.json'), 'utf8'));
     assert.deepStrictEqual(saved, ['example.com', 'test.org']);
-    const st = await (await fetch('http://127.0.0.1:' + info.port + '/status')).json();
+    const st = await (await fetch('http://127.0.0.1:' + info.port + '/status', { headers: { 'X-Hugin-Token': info.token } })).json();
     assert.deepStrictEqual(st.allowlist, ['example.com', 'test.org']);
     console.log('ok    browser bridge UI: status and allowlist editor');
 

@@ -147,7 +147,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       navigator.clipboard.writeText = (t) => { copied = t; return Promise.resolve(); };
       await window.odSrvCopyStart();
       const copyMsg = document.getElementById('od-srv-msg').textContent;
-      step('copy start command', copied === 'python3 hugin-holehe-server.py' && /Start command copied/.test(copyMsg), JSON.stringify({ copied, copyMsg }));
+      step('copy start command', /^python3 hugin-holehe-server\.py --token [0-9a-f]{32}$/.test(copied) && /Start command copied/.test(copyMsg), JSON.stringify({ copied, copyMsg }));
 
       // Download launchers.
       const downloads = [];

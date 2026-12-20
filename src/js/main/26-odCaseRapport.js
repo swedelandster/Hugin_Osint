@@ -38,8 +38,22 @@
                 try {
                     var j = JSON.parse(String(fr.result || ''));
                     if (!j || j.app !== 'hugin' || !j.data) throw new Error('bad');
-                    Object.keys(j.data).forEach(function(k){ try { localStorage.setItem(k, j.data[k]); } catch(eE){} });
+                    var restored = j.data, disabledCode = false;
+                    if (typeof restored.hugin_plugins_v1 === 'string') {
+                        try {
+                            var pl = JSON.parse(restored.hugin_plugins_v1);
+                            if (Array.isArray(pl)) {
+                                pl.forEach(function(p){ if (p && p.type === 'code') { if (p.enabled !== false) disabledCode = true; p.enabled = false; } });
+                                restored.hugin_plugins_v1 = JSON.stringify(pl);
+                            }
+                        } catch (ePl) {}
+                    }
+                    Object.keys(restored).forEach(function(k){
+                        if (k === 'hugin_helper_token' || k === 'hugin_bridge_token') return; /* keep this machine's local tokens */
+                        try { localStorage.setItem(k, restored[k]); } catch(eE){}
+                    });
                     if (typeof odToast === 'function') odToast(odUserDict('bak-restore-ok') || 'Everything is restored – the app reloads…', 'ok');
+                    if (disabledCode && typeof odToast === 'function') odToast('Executable plugin code snippets from the backup were disabled for safety.', 'warn');
                     setTimeout(function(){ location.reload(); }, 1400);
                 } catch(e){ if (typeof odToast === 'function') odToast(odUserDict('bak-restore-err') || 'Not a valid Hugin backup file', 'err'); }
                 try { inp.value = ''; } catch(eC){}

@@ -24,7 +24,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   const pageErrors = [];
   page.on('pageerror', (e) => pageErrors.push(String(e && e.message || e)));
   try {
-    await page.addInitScript((port) => { try { localStorage.setItem('hugin_bridge_url', 'http://127.0.0.1:' + port); } catch (e) {} }, info.port);
+    await page.addInitScript((port, token) => { try { localStorage.setItem('hugin_bridge_url', 'http://127.0.0.1:' + port); localStorage.setItem('hugin_bridge_token', token); } catch (e) {} }, info.port, info.token);
     await page.goto('file://' + FILE);
     await page.waitForTimeout(6500);
 

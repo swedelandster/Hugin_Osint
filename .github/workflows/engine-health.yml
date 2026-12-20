@@ -27,7 +27,7 @@ jobs:
       - name: Check presets
         if: always()
         run: node tools/check-presets.js --write-src --json preset-health.json
-      - name: Rebuild single-file app
+      - name: Rebuild app with fresh health data
         if: always()
         run: node build.js
       - name: Commit health reports

@@ -105,7 +105,8 @@
   }
 
   window.odSrvCopyStart = function () {
-    var cmd = 'python3 hugin-holehe-server.py';
+    var tok = (typeof window.odHelperToken === 'function') ? window.odHelperToken() : '';
+    var cmd = 'python3 hugin-holehe-server.py' + (tok ? ' --token ' + tok : '');
     return copyText(cmd).then(function () {
       setMsg('Start command copied: ' + cmd);
       toast('Start command copied', 'success');
@@ -116,11 +117,12 @@
   window.odSrvDownloadLauncher = function (kind) {
     var bat = String(kind || '').toLowerCase() === 'bat' || String(kind || '').toLowerCase() === 'cmd';
     var name = bat ? 'hugin-helper-start.bat' : 'hugin-helper-start.sh';
+    var tok = (typeof window.odHelperToken === 'function') ? window.odHelperToken() : '';
     var text;
     if (bat) {
-      text = '@echo off\r\nsetlocal\r\ncd /d "%~dp0"\r\nwhere py >nul 2>nul\r\nif %errorlevel%==0 (\r\n  py "%~dp0hugin-holehe-server.py" %*\r\n  goto :end\r\n)\r\nwhere python >nul 2>nul\r\nif %errorlevel%==0 (\r\n  python "%~dp0hugin-holehe-server.py" %*\r\n  goto :end\r\n)\r\necho Python 3 was not found. Install Python 3 and try again.\r\npause\r\n:end\r\nendlocal\r\n';
+      text = '@echo off\r\nsetlocal\r\ncd /d "%~dp0"\r\nif not defined HUGIN_TOKEN set "HUGIN_TOKEN=' + tok + '"\r\nwhere py >nul 2>nul\r\nif %errorlevel%==0 (\r\n  py "%~dp0hugin-holehe-server.py" %*\r\n  goto :end\r\n)\r\nwhere python >nul 2>nul\r\nif %errorlevel%==0 (\r\n  python "%~dp0hugin-holehe-server.py" %*\r\n  goto :end\r\n)\r\necho Python 3 was not found. Install Python 3 and try again.\r\npause\r\n:end\r\nendlocal\r\n';
     } else {
-      text = '#!/bin/sh\n# Starts the Hugin OSINT local helper server from the same folder.\n# Linux/macOS: chmod +x hugin-helper-start.sh && ./hugin-helper-start.sh\n# Options are passed through, for example: ./hugin-helper-start.sh --status\nDIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"\nif ! command -v python3 >/dev/null 2>&1; then\n  echo "python3 was not found. Install Python 3 and try again." >&2\n  exit 1\nfi\nexec python3 "$DIR/hugin-holehe-server.py" "$@"\n';
+      text = '#!/bin/sh\n# Starts the Hugin OSINT local helper server from the same folder.\n# Linux/macOS: chmod +x hugin-helper-start.sh && ./hugin-helper-start.sh\n# Options are passed through, for example: ./hugin-helper-start.sh --status\nDIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"\nif ! command -v python3 >/dev/null 2>&1; then\n  echo "python3 was not found. Install Python 3 and try again." >&2\n  exit 1\nfi\n: "${HUGIN_TOKEN:=' + tok + '}"\nexport HUGIN_TOKEN\nexec python3 "$DIR/hugin-holehe-server.py" "$@"\n';
     }
     try {
       var blob = new Blob([text], { type: 'text/plain' });

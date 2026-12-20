@@ -26,6 +26,9 @@ jobs:
         run: |
           mkdir -p _site
           cp Hugin.html _site/index.html
+          for f in Hugin.html sw.js manifest.webmanifest icon-192.png icon-512.png icon.svg; do
+            [ -f "$f" ] && cp "$f" _site/
+          done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

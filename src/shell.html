@@ -13,7 +13,7 @@
  <link rel="manifest" href="manifest.webmanifest">
  <link rel="apple-touch-icon" href="icon-192.png">
  <!--HUGIN-BUILD:0-->
- <!-- v9.722: all JS dependencies are inlined – the app loads without a CDN -->
+ <!-- v9.628: all JS dependencies are inlined – the app loads without a CDN -->
  <!-- Chart.js v4.6.2 – MIT – https://www.chartjs.org -->
  <!--HUGIN-BUILD:1-->
  <!-- Cytoscape.js v3.30.4 – MIT – https://js.cytoscape.org -->
@@ -2845,22 +2845,22 @@
  </div>
  <div id="od-srv-msg" class="small-muted" aria-live="polite" style="margin-top:6px;"></div>
  <div id="od-srv-tools" class="od-srv-caps" style="margin-top:10px;"></div>
- <p class="small-muted" style="margin-top:10px;">Manual start: <code>python3 hugin-holehe-server.py</code> (Linux/macOS: <code>chmod +x hugin-holehe-server.py &amp;&amp; ./hugin-holehe-server.py</code>, Windows: <code>py hugin-holehe-server.py</code>). The manager listens on 8666/8667; the script supports <code>--port</code>, <code>--control-port</code>, <code>--status</code>, <code>--version</code> and <code>--quiet</code> (plus <code>HUGIN_PORT</code>/<code>HUGIN_CTRL_PORT</code>).</p>
+ <p class="small-muted" style="margin-top:10px;">Manual start: <code>python3 hugin-holehe-server.py --token &lt;token&gt;</code> — use <strong>Copy start command</strong> above, which embeds your session token (Linux/macOS: <code>chmod +x hugin-holehe-server.py &amp;&amp; ./hugin-holehe-server.py</code>, Windows: <code>py hugin-holehe-server.py</code>). Every request must send the token as the <code>X-Hugin-Token</code> header; if <code>--token</code> is omitted the server generates and prints one. The manager listens on 8666/8667; the script supports <code>--port</code>, <code>--control-port</code>, <code>--status</code>, <code>--version</code>, <code>--token</code> and <code>--quiet</code> (plus <code>HUGIN_PORT</code>/<code>HUGIN_CTRL_PORT</code>/<code>HUGIN_TOKEN</code>).</p>
  <details class="od-plugin-help">
  <summary>Automation examples</summary>
- <pre># Start quietly with the default ports
-python3 hugin-holehe-server.py --quiet
+ <pre># Start quietly with the default ports (token from "Copy start command")
+python3 hugin-holehe-server.py --quiet --token &lt;token&gt;
 
 # JSON status (exit code 0 when the worker is up)
-python3 hugin-holehe-server.py --status
+python3 hugin-holehe-server.py --status --token &lt;token&gt;
 
 # Custom ports
-python3 hugin-holehe-server.py --port 8666 --control-port 8667
+python3 hugin-holehe-server.py --port 8666 --control-port 8667 --token &lt;token&gt;
 
 # Start, stop and inspect the worker through the control port
-curl http://127.0.0.1:8667/stop
-curl http://127.0.0.1:8667/start
-curl http://127.0.0.1:8667/status</pre>
+curl -H "X-Hugin-Token: &lt;token&gt;" http://127.0.0.1:8667/stop
+curl -H "X-Hugin-Token: &lt;token&gt;" http://127.0.0.1:8667/start
+curl -H "X-Hugin-Token: &lt;token&gt;" http://127.0.0.1:8667/status</pre>
  </details>
  <p class="small-muted" style="margin-top:8px;"><strong>Used by:</strong> email holehe scan, username maigret/sherlock, YouTube channel lookup, theHarvester domain scan, exiftool metadata, Wayback timeline, batch scan, AI upscaling and the Active network scanner (port scan, banner grab, FTP/SFTP).</p>
  </details>

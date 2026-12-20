@@ -943,7 +943,8 @@
     x.shotState = 'capturing'; saveWatches(a); renderWatch();
     try {
       var ctrl = new AbortController(), timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, 50000);
-      var r = await fetch(watchBridgeBase().replace(/\/+$/, '') + '/browse', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: x.url, screenshot: true, maxChars: 1000 }), signal: ctrl.signal });
+      var bHeaders = (typeof window.odBridgeHeaders === 'function') ? window.odBridgeHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' };
+      var r = await fetch(watchBridgeBase().replace(/\/+$/, '') + '/browse', { method: 'POST', headers: bHeaders, body: JSON.stringify({ url: x.url, screenshot: true, maxChars: 1000 }), signal: ctrl.signal });
       clearTimeout(timer);
       if (!r.ok) throw new Error('bridge HTTP ' + r.status);
       var d = await r.json();

@@ -405,15 +405,33 @@
                 if (typeof odSwitchTab === 'function') { try { odSwitchTab('generator-tab', document.querySelector('#tab-list li')); } catch (e) { } }
                 return readDork();
             }
+            function isPrivateUrl(u) {
+                try {
+                    var p = new URL(String(u));
+                    if (p.protocol !== 'http:' && p.protocol !== 'https:') return true;
+                    var h = p.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+                    if (!h) return true;
+                    if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal')) return true;
+                    if (/^127\./.test(h) || h === '0.0.0.0' || h === '::1' || h === '::') return true;
+                    if (/^10\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h)) return true;
+                    if (/^172\.(1[6-9]|2\d|3[01])\./.test(h)) return true;
+                    if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(h)) return true;
+                    if (/^f[cd][0-9a-f]{2}:/i.test(h) || /^fe[89ab][0-9a-f]:/i.test(h)) return true;
+                    return false;
+                } catch (e) { return true; }
+            }
             async function browserFetch(url, actions, maxChars, screenshot) {
                 if (!/^https?:\/\//i.test(String(url || ''))) throw new Error('invalid URL');
+                if (isPrivateUrl(url)) throw new Error('blocked private or local network URL');
                 var base = 'http://127.0.0.1:8668';
                 try { var ov = localStorage.getItem('hugin_browser_bridge_url'); if (ov) base = ov; } catch (e) {}
+                var headers = { 'Content-Type': 'application/json' };
+                try { var bt = (typeof window.odBridgeToken === 'function') ? window.odBridgeToken() : ''; if (bt) headers['X-Hugin-Token'] = bt; } catch (e) {}
                 var ctrl = new AbortController(), timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 45000);
                 var r;
                 try {
                     r = await fetch(base.replace(/\/+$/, '') + '/browse', {
-                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        method: 'POST', headers: headers,
                         body: JSON.stringify({ url: url, actions: Array.isArray(actions) ? actions : [], maxChars: Math.max(1000, Math.min(30000, Number(maxChars) || 12000)), screenshot: !!screenshot }),
                         signal: ctrl.signal
                     });
@@ -438,6 +456,7 @@
             }
             async function fetchPage(url, maxChars) {
                 if (!/^https?:\/\//i.test(String(url || ''))) throw new Error('invalid URL');
+                if (isPrivateUrl(url)) throw new Error('blocked private or local network URL');
                 var useP = !!(el('ai-proxy') && el('ai-proxy').checked);
                 var target = proxyURL(url, useP);
                 var ctrl = new AbortController(), moment = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, 20000);

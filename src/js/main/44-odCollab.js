@@ -72,6 +72,7 @@
     var s = String(v == null ? '' : v);
     return /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s) && s.length <= 60000 ? s : '';
   }
+  function safeAvatar(v) { return cleanAvatar(v); }
   function cleanMember(m) {
     if (!m || typeof m !== 'object' || !m.id || !m.name) return null;
     return {
@@ -341,8 +342,8 @@
       var targetLabel = cm.targetType === 'finding' ? ('Finding: ' + (cm.targetTitle || 'finding')) : 'Case';
       var time = '';
       try { time = new Date(cm.at).toLocaleString(); } catch (e) {}
-      var av = author.avatar
-        ? '<img class="od-collab-mini-avatar photo" src="' + esc(author.avatar) + '" alt="" />'
+      var av = safeAvatar(author.avatar)
+        ? '<img class="od-collab-mini-avatar photo" src="' + esc(safeAvatar(author.avatar)) + '" alt="" />'
         : '<span class="od-collab-mini-avatar" style="background:' + esc(author.color || COLORS[0]) + '">' + esc(String(author.name || '?').trim().slice(0, 2).toUpperCase()) + '</span>';
       var html = '<div class="od-collab-comment' + (mentionMe ? ' is-mention' : '') + '" data-comment-id="' + esc(cm.id) + '">';
       html += '<div class="od-collab-comment-head">' + av + '<strong>' + esc(author.name || cm.authorName || 'Member') + '</strong>' +
@@ -354,7 +355,9 @@
         html += '<div class="od-collab-comment-atts">';
         cm.attachments.forEach(function (a) {
           if (!a || !a.dataUrl) return;
-          html += '<a class="od-collab-att" href="' + esc(a.dataUrl) + '" download="' + esc(a.name || 'attachment') + '" target="_blank" rel="noopener">' + esc(a.name || 'attachment') + ' (' + esc(String(a.size || 0)) + ' B)</a>';
+          var du = String(a.dataUrl);
+          if (!/^data:/i.test(du)) return;
+          html += '<a class="od-collab-att" href="' + esc(du) + '" download="' + esc(a.name || 'attachment') + '" target="_blank" rel="noopener">' + esc(a.name || 'attachment') + ' (' + esc(String(a.size || 0)) + ' B)</a>';
         });
         html += '</div>';
       }
@@ -635,8 +638,8 @@
       var t = '';
       try { t = new Date(ev.at).toLocaleTimeString(); } catch (e) {}
       var mem = team.find(function (x) { return x.id === ev.memberId; });
-      var av = mem && mem.avatar
-        ? '<img class="od-collab-event-avatar" src="' + esc(mem.avatar) + '" alt="" />'
+      var av = mem && safeAvatar(mem.avatar)
+        ? '<img class="od-collab-event-avatar" src="' + esc(safeAvatar(mem.avatar)) + '" alt="" />'
         : '<span class="od-collab-event-avatar fallback" aria-hidden="true">' + esc(String(ev.name || '?').slice(0, 1).toUpperCase()) + '</span>';
       return '<div class="od-collab-event">' + av + '<span class="od-collab-event-time">' + esc(t) + '</span><b>' + esc(ev.name || 'system') + '</b> ' + esc(ev.text) + '</div>';
     }).join('');
@@ -703,8 +706,8 @@
         }
       }
       if (!meta.length) meta.push('Online');
-      var av = m.avatar
-        ? '<img class="od-collab-mini-avatar photo" src="' + esc(m.avatar) + '" alt="" />'
+      var av = safeAvatar(m.avatar)
+        ? '<img class="od-collab-mini-avatar photo" src="' + esc(safeAvatar(m.avatar)) + '" alt="" />'
         : '<span class="od-collab-mini-avatar" style="background:' + esc(m.color) + '">' + esc(String(m.name || '?').trim().slice(0, 2).toUpperCase()) + '</span>';
       rows.push('<div class="od-collab-presence-row" data-presence-member="' + esc(m.id) + '">' + av +
         '<div class="od-collab-presence-main"><strong>' + esc(m.name) + (me && m.id === me.id ? ' (you)' : '') + '</strong>' +
@@ -915,6 +918,17 @@
   function helperBaseUrl() {
     if (typeof window.odSrvGet === 'function') { try { return window.odSrvGet(); } catch (e) {} }
     return 'http://127.0.0.1:8666';
+  }
+  /* Only send the helper session token to the configured local helper origin. */
+  function collabHelperTokenFor(url) {
+    try {
+      var b = new URL(helperBaseUrl());
+      var u = new URL(String(url || ''), location.href);
+      if (u.host.toLowerCase() === b.host.toLowerCase()) {
+        return (typeof window.odHelperToken === 'function') ? window.odHelperToken() : '';
+      }
+    } catch (e) {}
+    return '';
   }
   function useLocalHelperWorkspace() {
     var ep = helperBaseUrl().replace(/\/+$/, '') + '/collab/workspace';
@@ -1296,6 +1310,8 @@
     var cfg = syncConfig();
     var headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
     if (cfg.key) headers['Authorization'] = 'Bearer ' + cfg.key;
+    var htok = collabHelperTokenFor(url);
+    if (htok) headers['X-Hugin-Token'] = htok;
     var own = presence[tabId] || { memberId: me.id, at: Date.now(), caseId: '', caseTitle: '', view: currentViewLabel(), editingCaseId: myEditing.until > Date.now() ? myEditing.caseId : '' };
     return fetch(url, { method: 'POST', headers: headers, body: JSON.stringify({ tab: tabId, entry: own }) }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j || !j.entries) return j;
@@ -1530,6 +1546,8 @@
     }
     var headers = { 'Accept': 'application/json' };
     if (cfg.key) headers['Authorization'] = 'Bearer ' + cfg.key;
+    var htok = collabHelperTokenFor(cfg.endpoint);
+    if (htok) headers['X-Hugin-Token'] = htok;
     if (!silent) setSyncStatus('Syncing with ' + cfg.endpoint + (cfg.passphrase ? ' (E2E encrypted)' : '') + ' …');
     try {
       var getRes = await fetch(cfg.endpoint, { method: 'GET', headers: headers, cache: 'no-store' });
@@ -1564,6 +1582,7 @@
       var body = cfg.passphrase ? await encryptPayloadJson(payload, cfg.passphrase) : payload;
       var ph = { 'Accept': 'application/json', 'Content-Type': 'application/json' };
       if (cfg.key) ph['Authorization'] = 'Bearer ' + cfg.key;
+      if (htok) ph['X-Hugin-Token'] = htok;
       var postRes = await fetch(cfg.endpoint, { method: 'POST', headers: ph, body: JSON.stringify(body) });
       if (!postRes.ok) {
         var errBody = null;

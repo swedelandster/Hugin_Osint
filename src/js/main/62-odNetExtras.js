@@ -22,7 +22,7 @@
     var base = helperBase(), qs = [];
     Object.keys(params || {}).forEach(function (k) { if (params[k] !== undefined && params[k] !== null && params[k] !== '') qs.push(encodeURIComponent(k) + '=' + encodeURIComponent(String(params[k]))); });
     var url = base + path + (qs.length ? '?' + qs.join('&') : '');
-    return fetch(url, { mode: 'cors', cache: 'no-store' }).catch(function () { throw new Error('Could not reach the local helper server at ' + base + '. Start hugin-holehe-server.py or check the server URL.'); }).then(function (res) {
+    return odHelperFetch(url).catch(function () { throw new Error('Could not reach the local helper server at ' + base + '. Start hugin-holehe-server.py or check the server URL.'); }).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (j) {
         if (!res.ok || !j || j.ok === false) throw new Error((j && j.error) || ('Helper server error (HTTP ' + res.status + ')'));
         return j;

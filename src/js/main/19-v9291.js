@@ -20,7 +20,7 @@
             OD_HH_LAST = null;
             OD_USER_LAST = null;
             if (s) s.textContent = socT('user-start').replace('{t}', tool);
-            fetch(u + '/user_scan?tool=' + encodeURIComponent(tool) + '&username=' + encodeURIComponent(user), { mode: 'cors', cache: 'no-store' })
+            odHelperFetch(u + '/user_scan?tool=' + encodeURIComponent(tool) + '&username=' + encodeURIComponent(user))
                 .then(function(r){ return r.json(); })
                 .then(function(j){
                     if (!j || !j.ok || !j.job) { if (s) s.textContent = socT('hh-err'); return; }
@@ -29,7 +29,7 @@
                     var tick = 0;
                     OD_USER_POLL = setInterval(function(){
                         tick++;
-                        fetch(u + '/job?id=' + encodeURIComponent(j.job) + '&t=' + tick, { mode: 'cors', cache: 'no-store' })
+                        odHelperFetch(u + '/job?id=' + encodeURIComponent(j.job) + '&t=' + tick)
                             .then(function(r){ return r.json(); })
                             .then(function(st){ odUserRender(tool, user, st); })
                             .catch(function(){ clearInterval(OD_USER_POLL); OD_USER_POLL = null;
@@ -89,7 +89,7 @@
             var out = document.getElementById('od-yt-out');
             if (s) s.textContent = socT('yt-wait');
             if (out) { out.style.display = 'none'; out.innerHTML = ''; }
-            fetch(odHoleheBase() + '/youtube?q=' + encodeURIComponent(q), { mode: 'cors', cache: 'no-store' })
+            odHelperFetch(odHoleheBase() + '/youtube?q=' + encodeURIComponent(q))
                 .then(function(r){ return r.json(); })
                 .then(function(j){
                     if (!j || !j.ok) { if (s) s.textContent = (j && j.error) ? j.error : socT('yt-err'); return; }
@@ -145,14 +145,14 @@
             OD_TH_LAST = null; OD_TH_ALL = false;
             if (s) s.textContent = socT('th-wait');
             if (out) { out.style.display = 'none'; out.innerHTML = ''; }
-            fetch(odHoleheBase() + '/domain_scan?domain=' + encodeURIComponent(d) + '&sources=' + encodeURIComponent(src), { mode: 'cors', cache: 'no-store' })
+            odHelperFetch(odHoleheBase() + '/domain_scan?domain=' + encodeURIComponent(d) + '&sources=' + encodeURIComponent(src))
                 .then(function(r){ return r.json(); })
                 .then(function(j){
                     if (!j || !j.ok || !j.job) { if (s) s.textContent = socT('th-err'); return; }
                     var tick = 0;
                     OD_TH_POLL = setInterval(function(){
                         tick++;
-                        fetch(odHoleheBase() + '/job?id=' + encodeURIComponent(j.job) + '&t=' + tick, { mode: 'cors', cache: 'no-store' })
+                        odHelperFetch(odHoleheBase() + '/job?id=' + encodeURIComponent(j.job) + '&t=' + tick)
                             .then(function(r){ return r.json(); })
                             .then(function(st){ odDomainRender(d, st); })
                             .catch(function(){ if (OD_TH_POLL) { clearInterval(OD_TH_POLL); OD_TH_POLL = null; } if (s) s.textContent = socT('th-err'); });
@@ -200,8 +200,8 @@
             var merged = { count: 0, file: '', size: 0, tags: [] }, done = 0, errors = [];
             files.forEach(function(f){
                 if (f.size > 50 * 1024 * 1024) { errors.push(f.name); done++; return; }
-                fetch(odHoleheBase() + '/exif?name=' + encodeURIComponent(f.name), {
-                    method: 'POST', body: f, headers: { 'Content-Type': 'application/octet-stream' }, mode: 'cors', cache: 'no-store'
+                odHelperFetch(odHoleheBase() + '/exif?name=' + encodeURIComponent(f.name), {
+                    method: 'POST', body: f, headers: { 'Content-Type': 'application/octet-stream' }
                 }).then(function(r){ return r.json(); }).then(function(j){
                     if (!j || !j.ok) { errors.push(f.name); return; }
                     merged.count += j.count || 0; merged.size += j.size || 0;
@@ -251,7 +251,7 @@
             var s = document.getElementById('od-wb-status'), out = document.getElementById('od-wb-out');
             if (s) s.textContent = socT('wb-wait');
             if (out) { out.style.display = 'none'; out.innerHTML = ''; }
-            fetch(odHoleheBase() + '/wayback?url=' + encodeURIComponent(u) + '&from=' + encodeURIComponent(f) + '&to=' + encodeURIComponent(t), { mode: 'cors', cache: 'no-store' })
+            odHelperFetch(odHoleheBase() + '/wayback?url=' + encodeURIComponent(u) + '&from=' + encodeURIComponent(f) + '&to=' + encodeURIComponent(t))
                 .then(function(r){ return r.json(); }).then(function(j){
                     if (!j || !j.ok) { if (s) s.textContent = (j && j.error) || socT('wb-err'); return; }
                     if (s) s.textContent = '';
@@ -266,7 +266,7 @@
             var seq = ++OD_WB_SEQ;
             var s = document.getElementById('od-wb-status');
             if (s) s.textContent = socT('wb-wait');
-            fetch(odHoleheBase() + '/wayback?url=' + encodeURIComponent(OD_WB_QUERY.u) + '&from=' + encodeURIComponent(y) + '&to=' + encodeURIComponent(y) + '&limit=500', { mode: 'cors', cache: 'no-store' })
+            odHelperFetch(odHoleheBase() + '/wayback?url=' + encodeURIComponent(OD_WB_QUERY.u) + '&from=' + encodeURIComponent(y) + '&to=' + encodeURIComponent(y) + '&limit=500')
                 .then(function(r){ return r.json(); })
                 .then(function(j){
                     if (seq !== OD_WB_SEQ) return;
@@ -417,13 +417,13 @@
                 if (s) s.textContent = socT('batch-progress').replace('{n}', i + 1).replace('{m}', vals.length).replace('{v}', v);
                 var row = { target: v, tool: mode, found: '', checked: '', state: '', detail: '' };
                 try {
-                    var j = await (await fetch(odBatchStartUrl(mode, v), { mode: 'cors', cache: 'no-store' })).json();
+                    var j = await (await odHelperFetch(odBatchStartUrl(mode, v))).json();
                     if (!j || !j.ok || !j.job) { row.state = socT('batch-fail'); row.detail = (j && j.error) || ''; }
                     else {
                         var st = null;
                         for (var tries = 0; tries < 400; tries++) {
                             await new Promise(function(r){ setTimeout(r, 1200); });
-                            st = await (await fetch(odHoleheBase() + '/job?id=' + encodeURIComponent(j.job) + '&t=' + tries, { mode: 'cors', cache: 'no-store' })).json();
+                            st = await (await odHelperFetch(odHoleheBase() + '/job?id=' + encodeURIComponent(j.job) + '&t=' + tries)).json();
                             if (st && st.done) break;
                         }
                         if (!st) { row.state = socT('batch-fail'); }

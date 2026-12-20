@@ -49,15 +49,8 @@
     return u;
   }
 
-  function scanFetch(path, params) {
-    var base = baseUrl();
-    var qs = [];
-    Object.keys(params || {}).forEach(function (k) {
-      if (params[k] === undefined || params[k] === null) return;
-      qs.push(encodeURIComponent(k) + '=' + encodeURIComponent(String(params[k])));
-    });
-    var url = base + path + (qs.length ? '?' + qs.join('&') : '');
-    return fetch(url, { mode: 'cors', cache: 'no-store' }).catch(function () {
+  function scanRequest(url, opts, base) {
+    return odHelperFetch(url, opts).catch(function () {
       throw new Error('Could not reach the local helper server at ' + base + '. Start hugin-holehe-server.py or check the server URL.');
     }).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (j) {
@@ -67,6 +60,29 @@
         return j;
       });
     });
+  }
+
+  function scanFetch(path, params) {
+    var base = baseUrl();
+    var qs = [];
+    Object.keys(params || {}).forEach(function (k) {
+      if (params[k] === undefined || params[k] === null) return;
+      qs.push(encodeURIComponent(k) + '=' + encodeURIComponent(String(params[k])));
+    });
+    var url = base + path + (qs.length ? '?' + qs.join('&') : '');
+    return scanRequest(url, {}, base);
+  }
+
+  /* Credentials travel in the JSON body, never in the query string. */
+  function scanPost(path, params, body) {
+    var base = baseUrl();
+    var qs = [];
+    Object.keys(params || {}).forEach(function (k) {
+      if (params[k] === undefined || params[k] === null) return;
+      qs.push(encodeURIComponent(k) + '=' + encodeURIComponent(String(params[k])));
+    });
+    var url = base + path + (qs.length ? '?' + qs.join('&') : '');
+    return scanRequest(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }, base);
   }
 
   function odScanPing() {
@@ -345,10 +361,10 @@
     }
     setText(sId, 'Connecting to ' + proto.toUpperCase() + ' ' + f.host + ':' + f.port + ' …');
     var btn = $('od-' + proto + '-list-btn'); if (btn) btn.disabled = true;
-    return scanFetch('/net_' + proto, {
-      host: f.host, port: f.port, user: f.user, pass: f.pass,
+    return scanPost('/net_' + proto, {
+      host: f.host, port: f.port,
       path: f.path || (proto === 'sftp' ? '.' : '/'), action: 'list', timeout: f.timeout
-    }).then(function (j) {
+    }, { user: f.user, pass: f.pass }).then(function (j) {
       var entries = Array.isArray(j.entries) ? j.entries : [];
       var pathInput = $('od-' + proto + '-path');
       if (pathInput && j.path) pathInput.value = j.path;
@@ -392,10 +408,10 @@
     var sId = 'od-' + proto + '-status';
     if (!f.host) { setText(sId, 'Enter a ' + proto.toUpperCase() + ' host.'); return; }
     setText(sId, 'Downloading ' + path + ' …');
-    return scanFetch('/net_' + proto, {
-      host: f.host, port: f.port, user: f.user, pass: f.pass,
+    return scanPost('/net_' + proto, {
+      host: f.host, port: f.port,
       path: path, action: 'get', timeout: f.timeout
-    }).then(function (j) {
+    }, { user: f.user, pass: f.pass }).then(function (j) {
       var raw = atob(j.data || '');
       var bytes = new Uint8Array(raw.length);
       for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);

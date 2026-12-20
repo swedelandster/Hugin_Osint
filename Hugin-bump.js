@@ -12,7 +12,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const [,, file, ver, ...texts] = process.argv;
-if (!file || !ver || !/^\d+\.\d+(?:\.\d+)?$/.test(ver)) { console.error('Usage: node Hugin-bump.js <file.html> <X.YYY[.Z]> <text> [en] [de] [es] [zh] [ru]'); process.exit(1); }
+if (!file || !ver || !/^\d+\.\d+$/.test(ver)) { console.error('Usage: node Hugin-bump.js <file.html> <X.YYY> <text> [en] [de] [es] [zh] [ru]'); process.exit(1); }
 let s = fs.readFileSync(file, 'utf8');
 const ALL_LANGS = ['en','de','es','zh','ru'];
 function detectLangs(str) {

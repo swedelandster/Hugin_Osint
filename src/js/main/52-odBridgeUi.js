@@ -3,6 +3,14 @@
   'use strict';
   var DEFAULT = 'http://127.0.0.1:8668';
   function base() { try { return localStorage.getItem('hugin_bridge_url') || DEFAULT; } catch (e) { return DEFAULT; } }
+  function authHeaders(extra) {
+    var h = Object.assign({}, extra || {});
+    try {
+      var t = (typeof window.odBridgeToken === 'function') ? window.odBridgeToken() : '';
+      if (t) h['X-Hugin-Token'] = t;
+    } catch (e) {}
+    return h;
+  }
   function $(id) { return document.getElementById(id); }
   function msg(t, k) { if (window.odToast) odToast(t, k || 'info'); }
   function setStatus(text, state) {
@@ -15,7 +23,7 @@
   window.odBridgeStatus = async function (manual) {
     var b = base();
     try {
-      var r = await withTimeout(fetch(b + '/status', { cache: 'no-store' }), 3500);
+      var r = await withTimeout(fetch(b + '/status', { cache: 'no-store', headers: authHeaders({ 'Accept': 'application/json' }) }), 3500);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       var d = await r.json();
       var list = (d.allowlist || []).join(', ');
@@ -34,7 +42,7 @@
     var input = $('od-bridge-allow');
     var list = String(input ? input.value : '').split(/[,\s]+/).map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
     try {
-      var r = await withTimeout(fetch(base() + '/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ allowlist: list }) }), 5000);
+      var r = await withTimeout(fetch(base() + '/config', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ allowlist: list }) }), 5000);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       var d = await r.json();
       if (input) input.value = (d.allowlist || []).join(', ');
@@ -45,7 +53,7 @@
   window.odBridgeOpenVisible = async function () {
     var url = String(($('od-bridge-url') || {}).value || '').trim();
     try {
-      var r = await withTimeout(fetch(base() + '/show', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(url ? { url: url } : {}) }), 40000);
+      var r = await withTimeout(fetch(base() + '/show', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(url ? { url: url } : {}) }), 40000);
       var d = await r.json();
       if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
       setStatus('Visible browser opened' + (d.url ? ': ' + d.url : ''), 'ok');

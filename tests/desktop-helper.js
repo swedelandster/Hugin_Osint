@@ -51,26 +51,26 @@ function freePort() {
       JSON.stringify(started));
     const scriptPath = path.join(tmp, 'hugin-holehe-server.py');
     check('helper script written to user-data folder', fs.existsSync(scriptPath) && fs.readFileSync(scriptPath, 'utf8') === src);
-    const status = await getJson('http://127.0.0.1:' + p1 + '/status', 1000);
+    const status = await getJson('http://127.0.0.1:' + p1 + '/status', 1000, helper.token);
     check('worker responds with v5.4 + capabilities', !!status && status.ok === true && status.version === '5.4' && status.active_scan === true,
       JSON.stringify(status).slice(0, 200));
-    const ctrl = await getJson('http://127.0.0.1:' + p2 + '/status', 1000);
+    const ctrl = await getJson('http://127.0.0.1:' + p2 + '/status', 1000, helper.token);
     check('control server reports worker running', !!ctrl && ctrl.ok === true && ctrl.worker === true);
 
     // A second wrapper instance reuses the running helper instead of starting another process.
-    const helper2 = new HelperServer({ htmlPath: FILE, userDataDir: tmp2, port: p1, controlPort: p2, python: py });
+    const helper2 = new HelperServer({ htmlPath: FILE, userDataDir: tmp2, port: p1, controlPort: p2, python: py, token: helper.token });
     const reused = await helper2.start();
     check('second instance detects existing helper', reused.ok === true && reused.external === true && !reused.started && !helper2.isStartedByUs(),
       JSON.stringify(reused).slice(0, 200));
     const stopOther = await helper2.stop();
     check('external helper is not stopped by second instance', stopOther.stopped === false);
-    const stillUp = await getJson('http://127.0.0.1:' + p1 + '/status', 800);
+    const stillUp = await getJson('http://127.0.0.1:' + p1 + '/status', 800, helper.token);
     check('external helper stays running', !!stillUp && stillUp.ok === true);
 
     const stop = await helper.stop();
     check('auto-stop ends helper', stop.ok === true && stop.stopped === true && !helper.isStartedByUs());
     await new Promise((r) => setTimeout(r, 350));
-    const after = await getJson('http://127.0.0.1:' + p1 + '/status', 600);
+    const after = await getJson('http://127.0.0.1:' + p1 + '/status', 600, helper.token);
     check('worker no longer answers after stop', after === null || after.ok !== true, JSON.stringify(after));
   } finally {
     if (helper.isStartedByUs()) { try { await helper.stop(); } catch (e) {} }

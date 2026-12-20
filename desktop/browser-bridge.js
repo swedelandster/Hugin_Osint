@@ -1,11 +1,19 @@
 /* Hugin desktop browser bridge – optional Playwright-backed browsing for the AI agent.
    Runs on 127.0.0.1 only and is started by the Electron wrapper. Requires playwright
-   (or playwright-core plus an installed Chromium) in the desktop package. */
+   (or playwright-core plus an installed Chromium) in the desktop package.
+
+   Security: every request must carry the per-launch session token in the
+   X-Hugin-Token header. CORS only allows file:// ("null") and localhost origins,
+   never "*". The allowlist is enforced on every explicit navigation target, and
+   private/loopback hosts require the allowlist to name them explicitly. */
 'use strict';
 const http = require('http');
 const os = require('os');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
+const net = require('net');
+const dns = require('dns');
 
 let chromium = null;
 try { chromium = require('playwright').chromium; } catch (e) { try { chromium = require('playwright-core').chromium; } catch (e2) { chromium = null; } }
@@ -13,11 +21,55 @@ try { chromium = require('playwright').chromium; } catch (e) { try { chromium = 
 const MAX_BODY = 1024 * 1024;
 const IDLE_MS = 5 * 60 * 1000;
 
+function safeEqual(a, b) {
+  const ab = Buffer.from(String(a == null ? '' : a), 'utf8');
+  const bb = Buffer.from(String(b == null ? '' : b), 'utf8');
+  if (!ab.length || ab.length !== bb.length) return false;
+  try { return crypto.timingSafeEqual(ab, bb); } catch (e) { return false; }
+}
+
+function isPrivateIp(ip) {
+  const kind = net.isIP(ip);
+  if (!kind) return false;
+  const low = String(ip).toLowerCase();
+  if (low === '::' || low === '::1') return true;
+  if (low.startsWith('::ffff:')) return isPrivateIp(low.slice(7));
+  if (kind === 4) {
+    const p = low.split('.').map((n) => Number(n));
+    if (p.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return false;
+    if (p[0] === 0 || p[0] === 10 || p[0] === 127) return true;
+    if (p[0] === 100 && p[1] >= 64 && p[1] <= 127) return true;
+    if (p[0] === 169 && p[1] === 254) return true;
+    if (p[0] === 172 && p[1] >= 16 && p[1] <= 31) return true;
+    if (p[0] === 192 && p[1] === 168) return true;
+    if (p[0] >= 224) return true;
+    return false;
+  }
+  if (kind === 6) {
+    if (low.startsWith('fc') || low.startsWith('fd') || low.startsWith('fe8') || low.startsWith('fe9') || low.startsWith('fea') || low.startsWith('feb')) return true;
+    return false;
+  }
+  return false;
+}
+
+async function hostIsPrivate(host) {
+  host = String(host || '').toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+  if (!host) return true;
+  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) return true;
+  if (net.isIP(host)) return isPrivateIp(host);
+  try {
+    const rows = await dns.promises.lookup(host, { all: true, verbatim: true });
+    if (!rows || !rows.length) return false;
+    return rows.some((r) => isPrivateIp(r.address));
+  } catch (e) { return false; }
+}
+
 class BrowserBridge {
   constructor(opts) {
     opts = opts || {};
     this.host = '127.0.0.1';
     this.port = Number(opts.port != null ? opts.port : (process.env.HUGIN_BROWSER_PORT || 8668));
+    this.token = opts.token || process.env.HUGIN_BROWSER_TOKEN || crypto.randomBytes(24).toString('hex');
     this.server = null;
     this.context = null;
     this.page = null;
@@ -33,11 +85,31 @@ class BrowserBridge {
     return this.allowlist.some((d) => host === d || host.endsWith('.' + d));
   }
 
+  originAllowed(origin) {
+    if (!origin) return true; /* local CLI tools without an Origin header */
+    const o = String(origin).trim().replace(/\/+$/, '');
+    if (o === 'null') return true; /* file:// renderer and sandboxed local pages */
+    return /^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/i.test(o);
+  }
+
+  async checkTarget(target) {
+    target = String(target || '');
+    if (!/^https?:\/\//i.test(target)) return { ok: false, status: 400, error: 'only http/https URLs are allowed' };
+    let host = '';
+    try { host = new URL(target).hostname.toLowerCase(); } catch (e) { return { ok: false, status: 400, error: 'invalid URL' }; }
+    if (this.allowlist.length) {
+      if (!this.allowed(host)) return { ok: false, status: 403, error: 'domain not allowed: ' + host };
+      return { ok: true, host: host };
+    }
+    if (await hostIsPrivate(host)) return { ok: false, status: 403, error: 'private or loopback host is blocked (add it to the allowlist to permit): ' + host };
+    return { ok: true, host: host };
+  }
+
   available() { return !!chromium; }
 
   async start() {
     if (!chromium) throw new Error('playwright is not installed');
-    if (this.server) return { port: this.port };
+    if (this.server) return { port: this.port, token: this.token };
     if (!this.allowlist.length) {
       try {
         const raw = process.env.HUGIN_BROWSER_ALLOW || fs.readFileSync(path.join(this.profileDir, 'allowlist.json'), 'utf8');
@@ -45,13 +117,16 @@ class BrowserBridge {
         if (Array.isArray(list)) this.allowlist = list.map((d) => String(d).trim().toLowerCase()).filter(Boolean);
       } catch (e) {}
     }
-    this.server = http.createServer((req, res) => { this.handle(req, res).catch((e) => this.send(res, (e && e.status) || 500, { ok: false, error: String(e && e.message || e) })); });
+    this.server = http.createServer((req, res) => {
+      res._huginOrigin = req.headers.origin || '';
+      this.handle(req, res).catch((e) => this.send(res, (e && e.status) || 500, { ok: false, error: String((e && e.message) || e) }));
+    });
     await new Promise((resolve, reject) => {
       this.server.once('error', reject);
       this.server.listen(this.port, this.host, resolve);
     });
     this.port = this.server.address().port;
-    return { port: this.port };
+    return { port: this.port, token: this.token };
   }
 
   async stop() {
@@ -89,19 +164,38 @@ class BrowserBridge {
 
   send(res, code, data) {
     const body = JSON.stringify(data);
-    res.writeHead(code, {
+    const headers = {
       'Content-Type': 'application/json; charset=utf-8',
       'Content-Length': Buffer.byteLength(body),
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
       'Cache-Control': 'no-store'
-    });
+    };
+    const origin = res._huginOrigin || '';
+    if (origin && this.originAllowed(origin)) {
+      headers['Access-Control-Allow-Origin'] = origin;
+      headers['Vary'] = 'Origin';
+    }
+    res.writeHead(code, headers);
     res.end(body);
   }
 
+  preflight(req, res) {
+    const origin = req.headers.origin || '';
+    if (!this.originAllowed(origin)) { res.writeHead(403, { 'Cache-Control': 'no-store' }); res.end(); return; }
+    const headers = {
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, X-Hugin-Token',
+      'Cache-Control': 'no-store'
+    };
+    if (origin) { headers['Access-Control-Allow-Origin'] = origin; headers['Vary'] = 'Origin'; }
+    res.writeHead(204, headers);
+    res.end();
+  }
+
   async handle(req, res) {
-    if (req.method === 'OPTIONS') return this.send(res, 204, {});
+    const origin = req.headers.origin || '';
+    if (req.method === 'OPTIONS') return this.preflight(req, res);
+    if (!this.originAllowed(origin)) return this.send(res, 403, { ok: false, error: 'origin not allowed' });
+    if (!safeEqual(req.headers['x-hugin-token'], this.token)) return this.send(res, 401, { ok: false, error: 'missing or invalid X-Hugin-Token' });
     const url = new URL(req.url, 'http://' + this.host);
     if (req.method === 'GET' && url.pathname === '/status') {
       return this.send(res, 200, { ok: true, bridge: 'hugin-browser', available: this.available(), browser: this.context ? 'running' : 'idle', headless: this.headless, port: this.port, profile: this.profileDir, allowlist: this.allowlist });
@@ -121,10 +215,8 @@ class BrowserBridge {
       try { payload = await this.readJson(req); } catch (e) { return this.send(res, e.status || 400, { ok: false, error: e.message }); }
       const target = payload.url ? String(payload.url) : '';
       if (target) {
-        if (!/^https?:\/\//i.test(target)) return this.send(res, 400, { ok: false, error: 'only http/https URLs are allowed' });
-        let host = '';
-        try { host = new URL(target).hostname; } catch (e) { return this.send(res, 400, { ok: false, error: 'invalid URL' }); }
-        if (!this.allowed(host)) return this.send(res, 403, { ok: false, error: 'domain not allowed: ' + host });
+        const chk = await this.checkTarget(target);
+        if (!chk.ok) return this.send(res, chk.status, { ok: false, error: chk.error });
       }
       try {
         if (this.context) await this.closeBrowser();
@@ -133,7 +225,7 @@ class BrowserBridge {
         if (target) await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 30000 });
         this.touch();
         return this.send(res, 200, { ok: true, url: page.url(), visible: true });
-      } catch (e) { await this.closeBrowser(); return this.send(res, 500, { ok: false, error: String(e && e.message || e) }); }
+      } catch (e) { await this.closeBrowser(); return this.send(res, 500, { ok: false, error: String((e && e.message) || e) }); }
     }
     if (req.method === 'POST' && url.pathname === '/browse') {
       let payload;
@@ -143,7 +235,7 @@ class BrowserBridge {
         return this.send(res, 200, out);
       } catch (e) {
         if (!(e && e.status === 403)) await this.closeBrowser();
-        return this.send(res, (e && e.status) || 500, { ok: false, error: String(e && e.message || e) });
+        return this.send(res, (e && e.status) || 500, { ok: false, error: String((e && e.message) || e) });
       }
     }
     return this.send(res, 404, { ok: false, error: 'not found' });
@@ -163,10 +255,8 @@ class BrowserBridge {
 
   async browse(payload) {
     const target = String(payload.url || '');
-    if (!/^https?:\/\//i.test(target)) throw new Error('only http/https URLs are allowed');
-    let host = '';
-    try { host = new URL(target).hostname; } catch (e) { throw new Error('invalid URL'); }
-    if (!this.allowed(host)) { const err = new Error('domain not allowed: ' + host); err.status = 403; throw err; }
+    const chk = await this.checkTarget(target);
+    if (!chk.ok) { const err = new Error(chk.error); err.status = chk.status; throw err; }
     const actions = Array.isArray(payload.actions) ? payload.actions.slice(0, 25) : [];
     const maxChars = Math.max(1000, Math.min(30000, Number(payload.maxChars) || 12000));
     const page = await this.ensurePage();
@@ -180,7 +270,11 @@ class BrowserBridge {
       else if (type === 'press' && a.key) await page.keyboard.press(String(a.key));
       else if (type === 'wait') await page.waitForTimeout(Math.max(0, Math.min(10000, Number(a.ms) || 500)));
       else if (type === 'waitFor' && a.selector) await page.waitForSelector(String(a.selector), { timeout: 15000 });
-      else if (type === 'goto' && /^https?:\/\//i.test(String(a.url || ''))) await page.goto(String(a.url), { waitUntil: 'domcontentloaded', timeout: 30000 });
+      else if (type === 'goto') {
+        const chk2 = await this.checkTarget(String(a.url || ''));
+        if (!chk2.ok) { const err = new Error(chk2.error); err.status = chk2.status; throw err; }
+        await page.goto(String(a.url), { waitUntil: 'domcontentloaded', timeout: 30000 });
+      }
     }
     await page.waitForTimeout(150);
     const title = await page.title();
@@ -204,5 +298,5 @@ module.exports = { BrowserBridge };
 /* Standalone: node browser-bridge.js */
 if (require.main === module) {
   const b = new BrowserBridge({ port: process.env.HUGIN_BROWSER_PORT || 8668 });
-  b.start().then((r) => console.log('Hugin browser bridge listening on 127.0.0.1:' + r.port)).catch((e) => { console.error('browser bridge:', e.message); process.exit(1); });
+  b.start().then((r) => console.log('Hugin browser bridge listening on 127.0.0.1:' + r.port + ' (X-Hugin-Token required)')).catch((e) => { console.error('browser bridge:', e.message); process.exit(1); });
 }

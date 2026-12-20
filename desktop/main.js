@@ -1,7 +1,8 @@
 /* Hugin OSINT desktop wrapper – Electron.
    Opens the bundled single-file app, supports .hugin backups and optional auto-update. */
 'use strict';
-const { app, BrowserWindow, Menu, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron');
+const { pathToFileURL } = require('url');
 const fs = require('fs');
 const path = require('path');
 const { HelperServer } = require('./helper-server');
@@ -13,7 +14,16 @@ let helper = null;
 let helperQuitHandled = false;
 let browserBridge = null;
 
+function updatedAppFile() {
+  try {
+    const p = path.join(app.getPath('userData'), 'Hugin.html');
+    return fs.existsSync(p) ? p : '';
+  } catch (e) { return ''; }
+}
+
 function appFile() {
+  const upd = updatedAppFile();
+  if (upd) return upd;
   const bundled = path.join(__dirname, 'Hugin.html');
   return fs.existsSync(bundled) ? bundled : path.join(__dirname, '..', 'Hugin.html');
 }
@@ -88,8 +98,10 @@ let updateBusy = false;
 async function applyUpdate(info) {
   if (updateBusy) return { ok: false, error: 'Update already in progress' };
   updateBusy = true;
+  let dest = '';
   try {
-    const dest = path.join(__dirname, 'Hugin.html');
+    /* Packaged builds run from a read-only asar, so updates live in userData. */
+    dest = app.isPackaged ? path.join(app.getPath('userData'), 'Hugin.html') : path.join(__dirname, 'Hugin.html');
     const text = await fetchText(info.url);
     if (!/<(!doctype html|html)/i.test(text.slice(0, 4096))) throw new Error('Downloaded file is not HTML');
     const m = text.match(/HUGIN_VERSION\s*=\s*['"]([\d.]+)['"]/);
@@ -99,7 +111,7 @@ async function applyUpdate(info) {
     fs.renameSync(tmp, dest);
     return { ok: true, version: info.latest };
   } catch (e) {
-    try { fs.unlinkSync(path.join(__dirname, 'Hugin.html.tmp')); } catch (err) {}
+    if (dest) { try { fs.unlinkSync(dest + '.tmp'); } catch (err) {} }
     return { ok: false, error: e.message };
   } finally { updateBusy = false; }
 }
@@ -126,7 +138,7 @@ async function promptForUpdate(manual) {
     dialog.showErrorBox('Hugin update failed', res.error);
     return;
   }
-  if (win) win.webContents.reload();
+  if (win) { if (app.isPackaged) win.loadFile(appFile()); else win.webContents.reload(); }
 }
 ipcMain.handle('hugin:check-updates', async () => {
   try {
@@ -140,9 +152,18 @@ ipcMain.handle('hugin:apply-update', async (event, latest) => {
     const info = await checkForUpdate();
     if (!info.available || (latest && info.latest !== String(latest).replace(/^v/, ''))) return { ok: false, error: 'No matching update available' };
     const res = await applyUpdate(info);
-    if (res.ok && win) win.webContents.reload();
+    if (res.ok && win) { if (app.isPackaged) win.loadFile(appFile()); else win.webContents.reload(); }
     return res;
   } catch (e) { return { ok: false, error: e.message }; }
+});
+
+/* Sandboxed preloads cannot always read process.argv; hand the per-launch
+   tokens over synchronously on request. */
+ipcMain.on('hugin:get-secrets', (event) => {
+  event.returnValue = {
+    helperToken: (helper && helper.token) || '',
+    bridgeToken: (browserBridge && browserBridge.token) || ''
+  };
 });
 
 async function startHelperServer() {
@@ -191,11 +212,34 @@ app.on('before-quit', (event) => {
 process.on('exit', () => { if (helper) { try { helper.killNow(); } catch (e) {} } });
 
 function createWindow() {
+  const helperToken = (helper && helper.token) || '';
+  const bridgeToken = (browserBridge && browserBridge.token) || '';
   win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 1024, minHeight: 700,
     backgroundColor: '#02070c',
     title: 'Hugin OSINT',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      additionalArguments: ['--hugin-helper-token=' + helperToken, '--hugin-bridge-token=' + bridgeToken]
+    }
+  });
+  const appFileUrl = pathToFileURL(appFile()).href;
+  win.webContents.on('will-navigate', (event, url) => {
+    const target = String(url || '');
+    if (target.split('#')[0] === appFileUrl) return;
+    event.preventDefault();
+    if (/^https?:\/\//i.test(target)) { try { shell.openExternal(target); } catch (e) {} }
+  });
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    const target = String(url || '');
+    if (/^https?:\/\//i.test(target)) { try { shell.openExternal(target); } catch (e) {} return { action: 'deny' }; }
+    if (!target || target === 'about:blank' || target.startsWith('blob:') || target.split('#')[0] === appFileUrl) {
+      return { action: 'allow', overrideBrowserWindowOptions: { webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } } };
+    }
+    return { action: 'deny' };
   });
   win.loadFile(appFile());
   win.webContents.on('did-finish-load', () => {

@@ -3,6 +3,7 @@
    user-data folder, starts it when Python 3 is available and stops it on quit. */
 'use strict';
 const fs = require('fs');
+const crypto = require('crypto');
 const path = require('path');
 const os = require('os');
 const http = require('http');
@@ -23,13 +24,14 @@ function extractServerVersion(source) {
   return m ? m[1] : '';
 }
 
-function getJson(url, timeout) {
+function getJson(url, timeout, token) {
   return new Promise((resolve) => {
     let lib;
     try { lib = String(url).startsWith('https:') ? https : http; } catch (e) { return resolve(null); }
     let req;
+    const headers = token ? { 'X-Hugin-Token': String(token) } : {};
     try {
-      req = lib.get(url, { timeout: timeout || 1000 }, (res) => {
+      req = lib.get(url, { timeout: timeout || 1000, headers: headers }, (res) => {
         let body = '';
         res.setEncoding('utf8');
         res.on('data', (c) => { if (body.length < 262144) body += c; });
@@ -78,6 +80,7 @@ class HelperServer {
     this.userDataDir = opts.userDataDir || path.join(os.tmpdir(), 'hugin-helper');
     this.port = validPort(opts.port) ? Number(opts.port) : 8666;
     this.controlPort = validPort(opts.controlPort) ? Number(opts.controlPort) : 8667;
+    this.token = opts.token || process.env.HUGIN_HELPER_TOKEN || crypto.randomBytes(24).toString('hex');
     this.enabled = opts.enabled !== false;
     this.python = opts.python && opts.python.cmd ? opts.python : null;
     this.log = typeof opts.log === 'function' ? opts.log : function () {};
@@ -105,11 +108,11 @@ class HelperServer {
     }
 
     /* Already running helper (another desktop window or manual start). */
-    let ctrl = await getJson('http://127.0.0.1:' + this.controlPort + '/status', 900);
+    let ctrl = await getJson('http://127.0.0.1:' + this.controlPort + '/status', 900, this.token);
     if (ctrl && ctrl.ok) {
       if (ctrl.worker === false) {
-        await getJson('http://127.0.0.1:' + this.controlPort + '/start', 2500);
-        ctrl = (await getJson('http://127.0.0.1:' + this.controlPort + '/status', 900)) || ctrl;
+        await getJson('http://127.0.0.1:' + this.controlPort + '/start', 2500, this.token);
+        ctrl = (await getJson('http://127.0.0.1:' + this.controlPort + '/status', 900, this.token)) || ctrl;
       }
       if (ctrl.worker !== false) {
         this.external = true;
@@ -120,7 +123,7 @@ class HelperServer {
         return this.lastResult;
       }
     }
-    const worker = await getJson('http://127.0.0.1:' + this.port + '/status', 900);
+    const worker = await getJson('http://127.0.0.1:' + this.port + '/status', 900, this.token);
     if (worker && worker.ok) {
       this.external = true;
       this.startedByUs = false;
@@ -148,7 +151,8 @@ class HelperServer {
     const args = (py.prefix || []).concat([
       this.scriptPath, '--quiet',
       '--port', String(this.port),
-      '--control-port', String(this.controlPort)
+      '--control-port', String(this.controlPort),
+      '--token', this.token
     ]);
     let child;
     try {
@@ -178,7 +182,7 @@ class HelperServer {
     const deadline = Date.now() + 5000;
     let status = null;
     while (Date.now() < deadline) {
-      status = await getJson('http://127.0.0.1:' + this.port + '/status', 500);
+      status = await getJson('http://127.0.0.1:' + this.port + '/status', 500, this.token);
       if (status && status.ok) break;
       if (spawnError) break;
       if (this.child !== child) break;
@@ -205,7 +209,7 @@ class HelperServer {
       this.external = false;
       return { ok: true, stopped: false };
     }
-    try { await getJson('http://127.0.0.1:' + this.controlPort + '/stop', 500); } catch (e) {}
+    try { await getJson('http://127.0.0.1:' + this.controlPort + '/stop', 500, this.token); } catch (e) {}
     try { child.kill(); } catch (e) {}
     if (child.exitCode === null) {
       await new Promise((resolve) => {
