@@ -614,15 +614,15 @@ function installMock() {
     const hv = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'hugin-version.json'), 'utf8'));
     const changelog = fs.readFileSync(path.join(__dirname, '..', 'src', 'js', 'main', '26-odCaseRapport.js'), 'utf8');
     const versionParts = {
-      meta: /<meta name="version" content="9\.716">/.test(html),
-      constV: /const HUGIN_VERSION = '9\.716'/.test(html),
-      embeddedVer: /"v":"9\.716"/.test(html),
-      shell: /content="9\.716"/.test(srcShell),
-      pkg: pkg.version === '9.716.0',
-      hv: hv.v === '9.716'
+      meta: /<meta name="version" content="9\.717">/.test(html),
+      constV: /const HUGIN_VERSION = '9\.717'/.test(html),
+      embeddedVer: /"v":"9\.717"/.test(html),
+      shell: /content="9\.717"/.test(srcShell),
+      pkg: pkg.version === '9.717.0',
+      hv: hv.v === '9.717'
     };
-    const changelogOk = /"v":"9\.716"/.test(changelog) && /Closed monitoring loop/.test(changelog) && /"v":"9\.715"/.test(changelog);
-    const txtOk = /Complete feature list \(v9\.716\)/.test(txt) && /46\. Closed Monitoring Loop, Case Inbox and Dossier Communications/.test(txt) && /45\. Action-First Dashboard and Case Communications/.test(txt) && /34\. Batch Enrichment of Graph Entities \(v9\.699\)/.test(txt) &&
+    const changelogOk = /"v":"9\.717"/.test(changelog) && /Dork recipes, batch preset matrix/.test(changelog) && /"v":"9\.716"/.test(changelog);
+    const txtOk = /Complete feature list \(v9\.717\)/.test(txt) && /47\. Dork Recipes, Batch Preset Matrix and Entity-Driven Dorks/.test(txt) && /46\. Closed Monitoring Loop, Case Inbox and Dossier Communications/.test(txt) && /34\. Batch Enrichment of Graph Entities \(v9\.699\)/.test(txt) &&
       /Batch enrich button/.test(txt) && /Shodan InternetDB/.test(txt) && /RDAP/.test(txt) && /GLEIF/.test(txt) && /Offline mode/.test(txt) && /light and dark/.test(txt) &&
       fs.existsSync(path.join(__dirname, '..', 'Hugin_features_EN.pdf')) && fs.statSync(path.join(__dirname, '..', 'Hugin_features_EN.pdf')).size > 100000;
     const readmeOk = /\(v9\.699\)/.test(readme) && /\*\*Batch enrich\*\*/.test(readme) && /Shodan InternetDB/.test(readme) && /GLEIF/.test(readme);

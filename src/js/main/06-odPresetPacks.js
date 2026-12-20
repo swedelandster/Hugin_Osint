@@ -115,8 +115,8 @@
         if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(odPresetPackUI,300);});
         else setTimeout(odPresetPackUI,300);
         function resetForm() {
-            document.querySelectorAll('#generator-tab input[type="text"], #generator-tab input[type="date"], #generator-tab textarea:not(#session-notes)').forEach(i => i.value = '');
-            document.querySelectorAll('#generator-tab select').forEach(s => s.selectedIndex = 0);
+            document.querySelectorAll('#generator-tab input[type="text"], #generator-tab input[type="date"], #generator-tab textarea:not(#session-notes)').forEach(i => { if (!(i.closest && i.closest('.od-rp'))) i.value = ''; });
+            document.querySelectorAll('#generator-tab select').forEach(s => { if (!(s.closest && s.closest('.od-rp'))) s.selectedIndex = 0; });
             const subChk = document.getElementById('dork-subdomains'); if (subChk) subChk.checked = false;
             ['od-gp-num','od-gp-safe','od-gp-sort'].forEach(function(id){ var c = document.getElementById(id); if (c) c.checked = false; });
             /* Also reset to single search and clear the batch field state */
