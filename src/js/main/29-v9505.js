@@ -549,6 +549,10 @@
                     }
                     case 'query_cases': return queryCases(a.query, a.limit);
                     case 'add_case_tag': return addCaseTag(a.tag);
+                    case 'watch_add': if (typeof window.odAgentWatchAdd !== 'function') throw new Error('watch API unavailable'); return window.odAgentWatchAdd(a);
+                    case 'run_recipe': if (typeof window.odAgentRunRecipe !== 'function') throw new Error('recipe API unavailable'); return window.odAgentRunRecipe(a);
+                    case 'search_inbox_evidence': if (typeof window.odAgentSearchInboxEvidence !== 'function') throw new Error('inbox/evidence search unavailable'); return window.odAgentSearchInboxEvidence(a);
+                    case 'get_case_timeline': if (typeof window.odAgentCaseTimeline !== 'function') throw new Error('case timeline unavailable'); return window.odAgentCaseTimeline(a);
                     case 'web_search': {
                         var query = String(a.query || '').trim();
                         if (!query) return { results: [], note: 'empty query' };
@@ -648,7 +652,11 @@
                 { type: 'function', function: { name: 'query_cases', description: 'Search local cases (titles, summaries, tags, findings, notes and links) for a question and return the best matching cases with matched snippets.', parameters: { type: 'object', properties: { query: { type: 'string' }, limit: { type: 'number' } }, required: ['query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'add_case_tag', description: 'Add a tag to the active case.', parameters: { type: 'object', properties: { tag: { type: 'string' } }, required: ['tag'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'web_search', description: 'Search the web via Brave/Tavily/Exa/Serper/You.com/Kagi APIs (only sources with an API key configured under API & Proxy are used) and return titles/snippets/URLs.', parameters: { type: 'object', properties: { query: { type: 'string' }, sources: { type: 'array', items: { type: 'string', enum: ['brave', 'tavily', 'exa', 'serper', 'youcom', 'kagi'] } } }, required: ['query'], additionalProperties: false } } },
-                { type: 'function', function: { name: 'global_search', description: 'Search stored cases, dork history and network history.', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'], additionalProperties: false } } }
+                { type: 'function', function: { name: 'global_search', description: 'Search stored cases, dork history and network history.', parameters: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'], additionalProperties: false } } },
+                { type: 'function', function: { name: 'watch_add', description: 'Add a query or URL to the Watchlist with optional interval in minutes, case capture, notification and webhook.', parameters: { type: 'object', properties: { query: { type: 'string' }, engine: { type: 'string' }, interval: { type: 'number' }, caseId: { type: 'string' }, notify: { type: 'boolean' }, webhook: { type: 'string' } }, required: ['query'], additionalProperties: false } } },
+                { type: 'function', function: { name: 'run_recipe', description: 'Run a saved dork recipe against one or more targets and return dorks and search URLs without opening them.', parameters: { type: 'object', properties: { recipe: { type: 'string' }, targets: { type: 'array', items: { type: 'string' } } }, required: ['recipe', 'targets'], additionalProperties: false } } },
+                { type: 'function', function: { name: 'search_inbox_evidence', description: 'Search local case comments, inbox messages, tasks and the evidence library.', parameters: { type: 'object', properties: { query: { type: 'string' }, limit: { type: 'number' } }, required: ['query'], additionalProperties: false } } },
+                { type: 'function', function: { name: 'get_case_timeline', description: 'Return a chronological timeline of a case (findings, reviews, notes, sources, comments, custody and evidence).', parameters: { type: 'object', properties: { caseId: { type: 'string' }, case: { type: 'string' } }, additionalProperties: false } } }
             ];
             var TX = { en: { retrying:'Retrying', maxTokens:'Max tokens', budget:'Token budget', budgetHit:'Token budget reached – stopping.', tokens:'tokens' } };
             function tx() { return TX[lang()] || TX.en; }
@@ -891,10 +899,9 @@
                 var limitMsg = '';
                 var autoAll = false;
                 var tr = t();
+                var agentPlan = (typeof window.odAgentProviderPlan === 'function') ? window.odAgentProviderPlan({ provider: p, base: base, model: model }) : null;
+                var usePlan = (agentPlan && agentPlan.length) ? agentPlan : null;
                 try {
-                    var key = await getKey(p);
-                    var _pd = PROVIDERS[p] || {};
-                    if (_pd.needsKey && !key) throw new Error(tr.noKey);
                     for (var step = 0; step < maxSteps; step++) {
                         status(tr.thinking + ' · ' + tr.step + ' ' + (step + 1) + '/' + maxSteps);
                         var live = null;
@@ -909,7 +916,25 @@
                             var bb = live.querySelector('.ai-bubble'); if (bb) bb.textContent = txt;
                             scroll();
                         }
-                        var msg = await callLLM(p, base, model, key, conversation, useProxy, { onText: onText, maxTokens: maxTokens });
+                        var msg = null, lastErr = null;
+                        var attempts = usePlan || [{ provider: p, base: base, model: model, keyId: '', needsKey: false, useEntered: true }];
+                        for (var ai = 0; ai < attempts.length; ai++) {
+                            var at = attempts[ai] || {}, ap = at.provider || p;
+                            var abase = at.localOnly ? 'http://127.0.0.1:11434/v1' : (at.useEntered ? base : (at.base || base));
+                            var amodel = at.useEntered ? model : (at.model || model);
+                            try {
+                                var akey = at.useEntered ? await getKey(p) : (at.keyId ? await getKey(ap) : '');
+                                var needKey = at.useEntered ? !!(PROVIDERS[p] || {}).needsKey : !!at.needsKey;
+                                if (needKey && !akey) throw new Error(tr.noKey);
+                                msg = await callLLM(ap, abase, amodel, akey, conversation, useProxy, { onText: onText, maxTokens: maxTokens });
+                                if (msg) { if (ai > 0) status('Fallback provider: ' + ap + ' (' + amodel + ')', 'warn'); break; }
+                            } catch (ePlan) {
+                                lastErr = ePlan;
+                                if (ai === attempts.length - 1) throw ePlan;
+                                status('Provider ' + ap + ' failed — trying fallback…', 'warn');
+                            }
+                        }
+                        if (!msg) throw lastErr || new Error('No provider response');
                         var up = usageParts(msg); tokensUsed += up.total; runIn += up.in; runOut += up.out; try { delete msg._usage; } catch (e) { }
                         if (msg.content) { if (live) { var lb = live.querySelector('.ai-bubble'); if (lb) lb.textContent = msg.content; live = null; } else addMsg('assistant', msg.content); }
                         else if (live) { if (live.parentNode) live.parentNode.removeChild(live); live = null; }

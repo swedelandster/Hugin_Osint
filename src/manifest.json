@@ -660,5 +660,104 @@
   "files": [
    "js/main/71-odAiReport.js"
   ]
+ },
+ {
+  "slot": 65,
+  "type": "style",
+  "open": "<style id=\"hugin-v9722-css\">",
+  "close": "</style>",
+  "files": [
+   "styles/26-od-v9722.css"
+  ]
+ },
+ {
+  "slot": 66,
+  "type": "script",
+  "open": "<script id=\"hugin-dork-extras2\">",
+  "close": "</script>",
+  "files": [
+   "js/main/72-odDorkExtras2.js"
+  ]
+ },
+ {
+  "slot": 67,
+  "type": "script",
+  "open": "<script id=\"hugin-geo-draw\">",
+  "close": "</script>",
+  "files": [
+   "js/main/73-odGeoDraw.js"
+  ]
+ },
+ {
+  "slot": 68,
+  "type": "script",
+  "open": "<script id=\"hugin-image-video\">",
+  "close": "</script>",
+  "files": [
+   "js/main/74-odImageVideo.js"
+  ]
+ },
+ {
+  "slot": 69,
+  "type": "script",
+  "open": "<script id=\"hugin-identity-extras\">",
+  "close": "</script>",
+  "files": [
+   "js/main/75-odIdentityExtras.js"
+  ]
+ },
+ {
+  "slot": 70,
+  "type": "script",
+  "open": "<script id=\"hugin-graph-map-timeline\">",
+  "close": "</script>",
+  "files": [
+   "js/main/76-odGraphMapTimeline.js"
+  ]
+ },
+ {
+  "slot": 71,
+  "type": "script",
+  "open": "<script id=\"hugin-case-extras\">",
+  "close": "</script>",
+  "files": [
+   "js/main/77-odCaseExtras.js"
+  ]
+ },
+ {
+  "slot": 72,
+  "type": "script",
+  "open": "<script id=\"hugin-ai-agent-extras\">",
+  "close": "</script>",
+  "files": [
+   "js/main/78-odAiAgentExtras.js"
+  ]
+ },
+ {
+  "slot": 73,
+  "type": "script",
+  "open": "<script id=\"hugin-api-ops\">",
+  "close": "</script>",
+  "files": [
+   "js/main/79-odApiOps.js"
+  ]
+ },
+ {
+  "slot": 74,
+  "type": "script",
+  "open": "<script id=\"hugin-quicktools-extra\">",
+  "close": "</script>",
+  "files": [
+   "js/main/80-odQuickTools.js"
+  ]
+ },
+ {
+  "slot": 75,
+  "type": "script",
+  "open": "<script id=\"hugin-dashboard-extras\">",
+  "close": "</script>",
+  "files": [
+   "js/main/81-odDashboardExtras.js"
+  ]
  }
 ]
