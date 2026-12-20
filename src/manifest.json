@@ -534,5 +534,23 @@
   "files": [
    "js/main/60-odDorkRecipes.js"
   ]
+ },
+ {
+  "slot": 51,
+  "type": "style",
+  "open": "<style id=\"hugin-banner-nodes-css\">",
+  "close": "</style>",
+  "files": [
+   "styles/23-od-banner-nodes.css"
+  ]
+ },
+ {
+  "slot": 52,
+  "type": "script",
+  "open": "<script id=\"hugin-banner-nodes\">",
+  "close": "</script>",
+  "files": [
+   "js/main/61-odBannerNodes.js"
+  ]
  }
 ]

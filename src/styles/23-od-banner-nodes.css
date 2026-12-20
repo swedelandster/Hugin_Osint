@@ -1,0 +1,21 @@
+/* v9.718: animated node field behind the SYS//ONLINE status banner */
+.cy-banner > .cy-nodes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+  opacity: .85;
+}
+main.workspace .cy-banner > .cy-tt {
+  position: relative;
+  z-index: 1;
+}
+body.light-theme .cy-banner > .cy-nodes {
+  opacity: .62;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cy-banner > .cy-nodes { display: none !important; }
+}

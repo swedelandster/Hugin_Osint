@@ -1,0 +1,164 @@
+/* v9.718: lightweight drifting node field behind every SYS//ONLINE banner (respects reduced motion). */
+(function () {
+  'use strict';
+  var states = [], rafId = 0, last = 0, motionOn = true, resizeBound = false;
+  function prefersReduce() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function parseColor(str) {
+    str = String(str || '').trim();
+    var m = str.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (m) {
+      var h = m[1].length === 3 ? m[1].replace(/(.)/g, '$1$1') : m[1];
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+    m = str.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
+    if (m) return [Math.round(+m[1]), Math.round(+m[2]), Math.round(+m[3])];
+    return null;
+  }
+  function accentOf(banner) {
+    try {
+      var cs = getComputedStyle(banner);
+      var c = parseColor((cs.getPropertyValue('--tab') || cs.getPropertyValue('--accent') || '').trim());
+      if (c) return c;
+      var dot = banner.querySelector('.cy-dot');
+      if (dot) { c = parseColor(getComputedStyle(dot).backgroundColor); if (c) return c; }
+      c = parseColor(cs.color); if (c) return c;
+    } catch (e) {}
+    return [34, 211, 238];
+  }
+  function makeNode(w, h, i, count) {
+    var x = ((i + 0.5) / count) * w + (Math.random() - 0.5) * (w / count) * 0.7;
+    var y = Math.random() * h;
+    var ang = Math.random() * Math.PI * 2;
+    var speed = 0.08 + Math.random() * 0.18;
+    return {
+      x: Math.max(4, Math.min(w - 4, x)), y: Math.max(4, Math.min(h - 4, y)),
+      vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+      r: 1 + Math.random() * 1.45, tw: Math.random() * Math.PI * 2
+    };
+  }
+  function resize(state) {
+    if (!state.banner || !state.banner.isConnected) return;
+    var r = state.banner.getBoundingClientRect();
+    var w = Math.round(r.width), h = Math.round(r.height);
+    if (!w || !h) { state.w = 0; state.h = 0; return; }
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (state.w === w && state.h === h && state.dpr === dpr && state.ctx) return;
+    state.w = w; state.h = h; state.dpr = dpr;
+    state.canvas.width = Math.max(1, Math.round(w * dpr));
+    state.canvas.height = Math.max(1, Math.round(h * dpr));
+    state.ctx = state.canvas.getContext('2d');
+    if (state.ctx) state.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var count = Math.max(8, Math.min(22, Math.round(w / 95)));
+    state.nodes = [];
+    for (var i = 0; i < count; i++) state.nodes.push(makeNode(w, h, i, count));
+    state.color = accentOf(state.banner);
+    state.lastColorAt = 0;
+  }
+  function draw(state, dt, now) {
+    if (!state.ctx || !state.w || !state.h) return;
+    var w = state.w, h = state.h, ctx = state.ctx, nodes = state.nodes;
+    if (!state.lastColorAt || now - state.lastColorAt > 1400) { state.color = accentOf(state.banner); state.lastColorAt = now; }
+    var col = state.color, step = Math.max(0.2, Math.min(2, (dt || 16.7) / 16.7));
+    ctx.clearRect(0, 0, w, h);
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      n.x += n.vx * step; n.y += n.vy * step; n.tw += 0.035 * step;
+      var m = 5;
+      if (n.x < m) { n.x = m; n.vx = Math.abs(n.vx); } else if (n.x > w - m) { n.x = w - m; n.vx = -Math.abs(n.vx); }
+      if (n.y < m) { n.y = m; n.vy = Math.abs(n.vy); } else if (n.y > h - m) { n.y = h - m; n.vy = -Math.abs(n.vy); }
+    }
+    var link = Math.min(124, Math.max(58, w * 0.105));
+    var rgb = col[0] + ',' + col[1] + ',' + col[2];
+    for (i = 0; i < nodes.length; i++) {
+      var a = nodes[i];
+      for (var j = i + 1; j < nodes.length; j++) {
+        var b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d < link) {
+          var alpha = (1 - d / link) * 0.22;
+          ctx.strokeStyle = 'rgba(' + rgb + ',' + alpha.toFixed(3) + ')';
+          ctx.lineWidth = 0.7;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+    for (i = 0; i < nodes.length; i++) {
+      var p = nodes[i];
+      var pulse = 0.24 + 0.14 * (0.5 + 0.5 * Math.sin(p.tw));
+      ctx.fillStyle = 'rgba(' + rgb + ',' + pulse.toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  function isVisible(state) {
+    if (!motionOn || document.hidden || !state.banner || !state.banner.isConnected || !state.canvas || state.canvas.hidden) return false;
+    if (state.banner.offsetParent === null) return false;
+    var r = state.banner.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < (window.innerHeight || 0) + 240;
+  }
+  function schedule() { if (!rafId && motionOn) rafId = requestAnimationFrame(tick); }
+  function tick(now) {
+    rafId = 0;
+    if (!motionOn) return;
+    if (!last) last = now;
+    var dt = Math.max(0, Math.min(64, now - last)); last = now;
+    var any = false;
+    for (var i = 0; i < states.length; i++) {
+      var st = states[i];
+      if (!isVisible(st)) continue;
+      var rw = Math.round(st.banner.getBoundingClientRect().width);
+      if (!st.w || rw !== st.w) resize(st);
+      if (st.ctx) { draw(st, dt, now); any = true; }
+    }
+    if (any) schedule();
+  }
+  function bindResize() {
+    if (resizeBound) return; resizeBound = true;
+    var tmr = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(tmr);
+      tmr = setTimeout(function () { states.forEach(function (st) { st.w = 0; st.h = 0; }); last = 0; schedule(); }, 140);
+    });
+  }
+  function removeCanvases() {
+    states.forEach(function (st) { try { if (st.canvas && st.canvas.parentNode) st.canvas.parentNode.removeChild(st.canvas); } catch (e) {} });
+    states = [];
+  }
+  function build() {
+    removeCanvases();
+    var banners = document.querySelectorAll('.cy-banner');
+    banners.forEach(function (b) {
+      var canvas = document.createElement('canvas');
+      canvas.className = 'cy-nodes'; canvas.setAttribute('aria-hidden', 'true'); canvas.width = 0; canvas.height = 0;
+      b.insertBefore(canvas, b.firstChild);
+      var st = { banner: b, canvas: canvas, ctx: null, w: 0, h: 0, dpr: 1, nodes: [], color: [34, 211, 238], lastColorAt: 0 };
+      states.push(st);
+    });
+    bindResize();
+    states.forEach(function (st) { if (isVisible(st)) resize(st); });
+    last = 0; schedule();
+  }
+  function applyMotion() {
+    var reduce = prefersReduce();
+    if (reduce) {
+      motionOn = false;
+      if (rafId) { try { cancelAnimationFrame(rafId); } catch (e) {} rafId = 0; }
+      removeCanvases();
+      return;
+    }
+    motionOn = true; build();
+  }
+  window.odBannerNodesState = function () {
+    return { motion: motionOn, total: states.length, visible: states.filter(isVisible).length, reduced: prefersReduce() };
+  };
+  function boot() {
+    applyMotion();
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var handler = function () { applyMotion(); };
+      if (mq.addEventListener) mq.addEventListener('change', handler); else if (mq.addListener) mq.addListener(handler);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { last = 0; states.forEach(function (st) { st.w = 0; st.h = 0; }); schedule(); }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

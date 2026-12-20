@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.717)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.718)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -517,3 +517,11 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.717)
 - Entity dorks: scan active case + graph, graph only, or all cases + graph; extract emails, domains (including URLs/links), IPv4, usernames, phones, companies/organisations, persons, crypto wallets, hashes and URLs from case text, findings and graph nodes with source labels; filter and select entities; editable per-type templates with {v} placeholder (save, reset type, reset all, reject templates without {v})
 - Entity dork actions: Generate dorks renders one per selected entity using its type template; Copy dorks and Open all work on the generated set; Save selected to case writes a Dork Generator finding and evidence-library item with the full dork set; Send selected to batch matrix fills matrix targets and switches to the matrix pane
 - Test coverage: tests/v9717.js covers recipe save/apply/favorite/filter/duplicate/edit/delete/export/import, matrix with two recipes and a built-in preset, open/copy/CSV/JSON exports, entity extraction from case and graph, editable templates, saving to case/evidence and sending to the matrix
+
+48. Animated SYS//ONLINE Banner (v9.718)
+- Every SYS//ONLINE status banner renders a lightweight animated node field behind the text: 8–22 slowly drifting nodes (scaled to banner width) with faint connecting lines and gentle pulsing in the tab accent colour
+- Canvas placement and layering: an aria-hidden canvas.cy-nodes is inserted as the first child of each .cy-banner, positioned absolutely with pointer-events none and z-index 0; the banner text block stays above it at z-index 1 so SYS//ONLINE, ONLINE state and uptime clock remain fully readable
+- Performance: one shared requestAnimationFrame loop draws only the currently visible banner (hidden tabs, offscreen banners and hidden documents are skipped); device pixel ratio is capped at 2 and canvas dimensions are refreshed on resize; hidden canvases start at 0x0
+- Themes and appearance: accent colour comes from the banner --tab/--accent custom property with fallbacks, so dark and light themes keep the correct accent; light theme reduces opacity slightly and the compact 38px banner height is unchanged
+- Reduced motion: prefers-reduced-motion removes all canvases and stops the loop; changing the preference at runtime enables or disables the animation immediately
+- Test coverage: tests/v9718.js covers static assets, 13 banners with decorative canvases before the text block, painted pixels, frame-to-frame movement, tab switching with exactly one visible banner animating, hidden banner canvases staying blank, reduced-motion removal, live preference changes and zero page errors
