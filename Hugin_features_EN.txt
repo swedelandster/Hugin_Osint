@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.715)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.716)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -498,3 +498,12 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.715)
 - Action queue buttons route directly to Collaboration comments, Watchlist, tasks, preset/source packs, Evidence library, Graph or the case workspace
 - Secondary layout: Global search stays visible at the top, History & comparison remains open, Tool usage (local) is renamed and collapsed by default, and Legacy personal setup is a collapsed one-tool hub; older KPI and chart functions keep working inside the collapsed hub
 - Test coverage: tests/v9715.js verifies dashboard order, metrics, action queue sorting and routing, case feed kinds, comments/@mentions/unread markers, feed filters, case opening and empty states; tests/v9693.js, tests/v9707.js and tests/v9709.js reflect the new dashboard order and collapsed hubs
+
+46. Closed Monitoring Loop, Case Inbox and Dossier Communications (v9.716)
+- Watchlist → case capture: choose a target case in Watchlist (No case capture by default); when a watched court or registry page changes, the app automatically saves a snapshot with previous/current hash, removed/added lines and current excerpt as Watchlist evidence (kind watch-change, SHA-256), creates a finding with hashes, diff counts and evidence link, and appends a watch.change entry to the case custody chain
+- Capture integrity: evidence SHA-256 verifies against its stored text, the watch row shows where it was captured, unchanged checks do not duplicate captures, and the new custody chain entry verifies with huginCustodyVerify
+- Follow case: the Case workspace header gains a Follow case / Following toggle stored locally in hugin_case_follows_v1 with followedAt and readThrough timestamps
+- Topbar Case inbox: bell-style inbox button before Collaboration shows an unread badge and opens a panel with three sections — Followed case updates (new/updated cases with read/unread state), My tasks (open tasks assigned to the active member, overdue first, with case, due date and status) and Comments & mentions (unread teammate comments and @mentions)
+- Read/unread state: each notification has Mark read or Mark all read; followed-update read-through timestamps and collaboration read state stay in sync, new updates after following trigger unread counts, and opened items route to the case, tasks card or Collaboration → Comments
+- Dossier communications: the Case Dossier gains a Case communications & updates table combining comments, mentions, authors, case/finding targets, comment text, attachment names and custody/update actions such as New case, Status change, Finding added and Watch change
+- Test coverage: tests/v9716.js covers watch capture evidence/finding/custody verification, unchanged checks, follow/unfollow, inbox sections and counts, mark read, mark all read, collaboration sync, task/case/comment routing and dossier communications; topbar tests v9584, v9622, v9683 and v9698 keep the new button compatible with button order, tooltips and responsive layouts

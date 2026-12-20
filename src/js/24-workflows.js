@@ -410,6 +410,18 @@
     var wrows=(Array.isArray(watch)?watch:[]).map(function(w){return '<li>'+esc(w.query||w.url||'')+' · '+esc(w.engine||'url')+' · '+esc(w.state||'')+'</li>';}).join('');
     var crows=(c.custody||[]).map(function(e){return '<tr><td>'+esc(String(e.seq||''))+'</td><td>'+esc((e.ts||'').slice(0,19))+'</td><td>'+esc(e.action||'')+'</td><td>'+esc(e.detail||'')+'</td><td class="mono">'+esc(e.hash||'')+'</td></tr>';}).join('');
     var srows=(c.snapshots||[]).map(function(sn){return '<tr><td>'+esc((sn.createdAt||'').slice(0,19))+'</td><td class="mono">'+esc(sn.sha256||'')+'</td><td>'+esc(String(sn.size||0))+'</td></tr>';}).join('');
+    var comm=[];
+    (c.comments||[]).forEach(function(cm){
+      if(!cm)return;var mentions=Array.isArray(cm.mentions)?cm.mentions:[];var atts=(cm.attachments||[]).map(function(a){return a&&a.name;}).filter(Boolean);
+      var when=cm.at||cm.updatedAt||'';var target=cm.targetType==='finding'?('Finding: '+(cm.targetTitle||'finding')):('Case: '+title);
+      comm.push({ts:Date.parse(when)||0,when:when,type:mentions.length?'Mention':'Comment',actor:cm.authorName||cm.authorId||'Member',target:target,detail:[String(cm.text||''),atts.length?'Attachments: '+atts.join(', '):''].filter(Boolean).join(' · ')});
+    });
+    (c.custody||[]).forEach(function(e){
+      if(!e)return;var a=String(e.action||'');var label=a==='case.create'||a==='case.create.auto'?'New case':a==='case.status'?'Status change':a==='case.priority'?'Priority change':a==='finding.add'||a==='finding.auto.add'?'Finding added':a==='finding.auto.update'?'Finding updated':a==='note.add'?'Note added':a==='link.add'?'Source added':a==='evidence.add'?'Evidence added':a==='snapshot'?'Snapshot saved':a==='watch.change'?'Watch change':'Updated case';
+      var when=e.ts||e.at||'';comm.push({ts:Date.parse(when)||0,when:when,type:label,actor:e.actor||c.owner||'',target:'Case',detail:[String(e.detail||''),a?'action: '+a:''].filter(Boolean).join(' · ')});
+    });
+    comm.sort(function(x,y){return y.ts-x.ts;});
+    var commrows=comm.map(function(x){return '<tr><td>'+esc(String(x.when||'').slice(0,19).replace('T',' '))+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.actor)+'</td><td>'+esc(x.target)+'</td><td>'+esc(x.detail)+'</td></tr>';}).join('');
     var meta=[c.status,c.priority,c.owner,(c.tags||[]).join(', ')].filter(Boolean).join(' · ');
     return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>'+esc(title)+' — Dossier</title><style>'+
       'body{font:12px/1.55 -apple-system,Segoe UI,sans-serif;color:#14203a;margin:28px}h1{font-size:21px;margin:0 0 4px}h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#0b5f78;margin:22px 0 6px;border-bottom:1px solid #c8d4e4;padding-bottom:4px}.meta{color:#4a5b73;font-size:11px}.mono{font-family:ui-monospace,Consolas,monospace;font-size:9.5px;word-break:break-all}.dim{color:#4a5b73}table{width:100%;border-collapse:collapse;font-size:10.5px}th,td{border:1px solid #d5dfec;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eef3f9;font-size:9.5px;text-transform:uppercase;letter-spacing:.05em}code{font-family:ui-monospace,Consolas,monospace;font-size:10.5px}ul{margin:4px 0 8px 18px;padding:0}.warn{background:#fff8e6;border:1px solid #e6c866;padding:8px 10px;font-size:10.5px;margin-top:14px}@media print{body{margin:12mm}h2{page-break-after:avoid}tr{page-break-inside:avoid}}'+
@@ -420,6 +432,7 @@
       '<h2>Notes ('+notes.length+')</h2>'+(nrows?'<ul>'+nrows+'</ul>':'<p class="dim">No notes.</p>')+
       '<h2>Links ('+links.length+')</h2>'+(lrows?'<ul>'+lrows+'</ul>':'<p class="dim">No links.</p>')+
       '<h2>Tasks ('+tasks.length+')</h2>'+(trows?'<table><tr><th>Task</th><th>Assignee</th><th>Due</th><th>Status</th></tr>'+trows+'</table>':'<p class="dim">No tasks.</p>')+
+      '<h2>Case communications &amp; updates ('+comm.length+')</h2>'+(commrows?'<table><tr><th>Time (UTC)</th><th>Type</th><th>Actor</th><th>Target</th><th>Detail</th></tr>'+commrows+'</table>':'<p class="dim">No comments, mentions or case updates yet.</p>')+
       '<h2>Evidence library ('+ev.length+')</h2>'+(erows?'<table><tr><th>Title</th><th>Tool</th><th>SHA-256</th><th>Captured</th></tr>'+erows+'</table>':'<p class="dim">No linked evidence.</p>')+
       '<h2>Playbooks ('+pbr.length+')</h2>'+(prows?'<table><tr><th>Playbook</th><th>Target</th><th>Done</th><th>Updated</th></tr>'+prows+'</table>':'<p class="dim">No playbooks linked.</p>')+
       '<h2>Related graph entities ('+gm.nodes.length+')</h2>'+(grows?'<table><tr><th>Entity</th><th>Type</th><th>Notes</th></tr>'+grows+'</table>':'<p class="dim">No graph entities referenced in the case text.</p>')+(eedges?'<ul>'+eedges+'</ul>':'')+

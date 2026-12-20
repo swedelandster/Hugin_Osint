@@ -1,0 +1,54 @@
+/* v9.716: topbar case inbox, follow button and panel */
+#od-inbox-btn{position:relative}
+.od-inbox-badge{position:absolute;top:2px;right:2px;min-width:15px;height:15px;line-height:15px;padding:0 4px;border-radius:999px;background:#f59e0b;color:#1c1917;font-size:9.5px;font-weight:800;text-align:center;pointer-events:none}
+.od-inbox-panel{position:fixed;top:62px;right:14px;z-index:2147482000;width:min(540px,calc(100vw - 20px));max-height:calc(100vh - 78px);display:flex;flex-direction:column;background:var(--bg-card,#10182b);color:var(--text,#eef2ff);border:1px solid var(--border,#334155);border-radius:12px;box-shadow:0 22px 60px rgba(0,0,0,.5);overflow:hidden}
+.od-inbox-panel[hidden]{display:none!important}
+.od-inbox-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--border);background:rgba(34,211,238,.06)}
+.od-inbox-kicker{margin:0 0 3px;font:700 9.5px var(--mono,ui-monospace,Consolas,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--accent,#22d3ee)}
+.od-inbox-head h3{margin:0 0 3px;font-size:15px;line-height:1.25}
+.od-inbox-sub{margin:0;font-size:11.5px;color:var(--text-muted);line-height:1.4}
+.od-inbox-head-actions{display:flex;gap:6px;flex-wrap:wrap}
+.od-inbox-body{overflow:auto;padding:4px 14px 12px}
+.od-inbox-sec{padding:10px 0 4px;border-bottom:1px dashed var(--border)}
+.od-inbox-sec:last-child{border-bottom:0}
+.od-inbox-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.od-inbox-sec-head h4{margin:0;font-size:12.5px;font-weight:700;color:var(--text)}
+.od-inbox-count{font-size:10px;font-weight:600;color:var(--text-muted);margin-left:4px}
+.od-inbox-sec-hint{font-size:10.5px;color:var(--text-muted)}
+.od-inbox-list{display:flex;flex-direction:column;gap:5px}
+.od-inbox-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--border);border-left:3px solid var(--border);border-radius:8px;background:rgba(127,127,127,.035)}
+.od-inbox-row.is-unread{background:rgba(34,211,238,.06);border-left-color:#22d3ee}
+.od-inbox-row.is-overdue{border-left-color:#f87171;background:rgba(248,113,113,.05)}
+.od-inbox-kind-mention{border-left-color:#f472b6}
+.od-inbox-badge-tag{flex:none;min-width:78px;text-align:center;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--border);border-radius:999px;padding:2px 6px;white-space:nowrap;color:var(--text-muted)}
+.od-inbox-tag-new{color:#34d399;border-color:rgba(52,211,153,.45)}
+.od-inbox-tag-updated{color:#fbbf24;border-color:rgba(251,191,36,.45)}
+.od-inbox-tag-mention{color:#f472b6;border-color:rgba(244,114,182,.5)}
+.od-inbox-tag-comment{color:#38bdf8;border-color:rgba(56,189,248,.45)}
+.od-inbox-tag-task{color:#a78bfa;border-color:rgba(167,139,250,.45)}
+.od-inbox-tag-overdue{color:#f87171;border-color:rgba(248,113,113,.5)}
+.od-inbox-main{flex:1;min-width:0}
+.od-inbox-title{font-size:12px;font-weight:650;line-height:1.35;color:var(--text);overflow-wrap:anywhere}
+.od-inbox-detail{margin-top:1px;font-size:11px;line-height:1.4;color:var(--text-muted);overflow-wrap:anywhere}
+.od-inbox-unread{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:999px;font-size:8.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:#22d3ee;color:#04121a;vertical-align:1px}
+.od-inbox-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.od-inbox-time{font:500 9.5px var(--mono,ui-monospace,Consolas,monospace);color:var(--text-muted);white-space:nowrap}
+.od-inbox-row-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.od-inbox-row-actions .btn{padding:3px 7px;font-size:10.5px}
+.od-inbox-empty{padding:7px 2px;font-size:11.5px;line-height:1.45;color:var(--text-muted)}
+body.light-theme .od-inbox-kicker{color:#0e7490}
+body.light-theme .od-inbox-panel{background:#fff;border-color:#cbd5e1}
+body.light-theme .od-inbox-row{background:#f8fafc;border-color:#dbe3ee}
+body.light-theme .od-inbox-row.is-unread{background:#ecfeff}
+body.light-theme .od-inbox-tag-new{color:#047857;border-color:#6ee7b7}
+body.light-theme .od-inbox-tag-updated{color:#b45309;border-color:#fcd34d}
+body.light-theme .od-inbox-tag-mention{color:#be185d;border-color:#f9a8d4}
+body.light-theme .od-inbox-tag-comment{color:#0369a1;border-color:#7dd3fc}
+body.light-theme .od-inbox-tag-task{color:#6d28d9;border-color:#c4b5fd}
+body.light-theme .od-inbox-tag-overdue{color:#b91c1c;border-color:#fca5a5}
+@media (max-width:600px){
+  .od-inbox-panel{top:56px;right:8px;width:calc(100vw - 16px);max-height:calc(100vh - 68px)}
+  .od-inbox-row{flex-wrap:wrap;align-items:flex-start}
+  .od-inbox-side{flex-direction:row;align-items:center;width:100%;justify-content:space-between;padding-left:2px}
+  .od-inbox-row-actions{justify-content:flex-start}
+}

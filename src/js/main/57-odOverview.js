@@ -102,7 +102,7 @@
         if (atts) d += ' · ' + atts + ' attachment' + (atts === 1 ? '' : 's');
         if (cm.targetType === 'finding') d += ' · Case: ' + ct;
         var unread = !!(me && cm.id && cm.authorId !== me.id && !(myReads && myReads[cm.id]));
-        push(mention ? 'mention' : 'comment', mention ? 'Mention' : 'Comment', cm.updatedAt || cm.at, author + ' on ' + target, d, cid, ct, { unread: unread, authorId: cm.authorId || '' });
+        push(mention ? 'mention' : 'comment', mention ? 'Mention' : 'Comment', cm.updatedAt || cm.at, author + ' on ' + target, d, cid, ct, { unread: unread, authorId: cm.authorId || '', commentId: cm.id || '' });
       });
       var upd = ts(c.updatedAt);
       if (upd && upd > latest + 2000) {

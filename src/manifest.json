@@ -489,5 +489,32 @@
   "files": [
    "js/main/57-odOverview.js"
   ]
+ },
+ {
+  "slot": 46,
+  "type": "script",
+  "open": "<script id=\"hugin-watch-capture\">",
+  "close": "</script>",
+  "files": [
+   "js/main/58-odWatchCapture.js"
+  ]
+ },
+ {
+  "slot": 47,
+  "type": "style",
+  "open": "<style id=\"hugin-inbox-css\">",
+  "close": "</style>",
+  "files": [
+   "styles/21-od-inbox.css"
+  ]
+ },
+ {
+  "slot": 48,
+  "type": "script",
+  "open": "<script id=\"hugin-case-inbox\">",
+  "close": "</script>",
+  "files": [
+   "js/main/59-odCaseInbox.js"
+  ]
  }
 ]
