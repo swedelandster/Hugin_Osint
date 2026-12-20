@@ -158,6 +158,7 @@
           banners.appendChild(b);
         });
       }
+      window._odScanLast = { kind: 'port', host: j.host || host, address: j.address || '', scanned: j.scanned != null ? j.scanned : null, elapsed: j.elapsed != null ? j.elapsed : null, timeout: j.timeout != null ? j.timeout : timeout, open: open, lines: lines.slice(), raw: j, at: new Date().toISOString() };
       setText('od-scan-ports-status', 'Scan complete: ' + open.length + ' open of ' + (j.scanned != null ? j.scanned : '?') + ' scanned port' + (Number(j.scanned) === 1 ? '' : 's') + '.');
       return j;
     }).catch(function (e) {
@@ -223,6 +224,7 @@
       lines.push('--- banner ---');
       lines.push(j.banner ? String(j.banner) : '(no banner received)');
       if (out) { out.textContent = lines.join('\n'); out.hidden = false; }
+      window._odScanLast = { kind: 'banner', host: j.host || host, port: j.port || port, address: j.address || '', service: j.service || SERVICES[port] || 'unknown', probe: j.probe || probe, bytes: j.bytes != null ? j.bytes : null, elapsed: j.elapsed != null ? j.elapsed : null, banner: j.banner || '', tls: j.tls || null, lines: lines.slice(), raw: j, at: new Date().toISOString() };
       setText('od-scan-banner-status', 'Banner grabbed from ' + host + ':' + port + '.');
       return j;
     }).catch(function (e) {

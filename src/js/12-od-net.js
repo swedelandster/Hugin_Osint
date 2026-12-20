@@ -577,6 +577,7 @@
         var hk2 = Object.keys(hist); if (hk2.length > 80) { hk2.sort(function (a, b) { return String(hist[a].ts) < String(hist[b].ts) ? -1 : 1; }); hk2.slice(0, hk2.length - 80).forEach(function (k) { delete hist[k]; }); }
         localStorage.setItem('hugin_rdap_hist_v1', JSON.stringify(hist));
       } catch (e2) { }
+      try { if (window.odNetDiffCaptureRdap) window.odNetDiffCaptureRdap(raw, d); } catch (e3) { }
       setOut('od-rdap-out', out.join('\n'));
     } catch (e) { setOut('od-rdap-out', errText(e)); }
   }

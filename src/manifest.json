@@ -606,5 +606,59 @@
   "files": [
    "js/main/66-odDorkExtras.js"
   ]
+ },
+ {
+  "slot": 59,
+  "type": "style",
+  "open": "<style id=\"hugin-v9721-css\">",
+  "close": "</style>",
+  "files": [
+   "styles/25-od-v9721.css"
+  ]
+ },
+ {
+  "slot": 60,
+  "type": "script",
+  "open": "<script id=\"hugin-geo-extras\">",
+  "close": "</script>",
+  "files": [
+   "js/main/67-odGeoExtras.js"
+  ]
+ },
+ {
+  "slot": 61,
+  "type": "script",
+  "open": "<script id=\"hugin-graph-extras\">",
+  "close": "</script>",
+  "files": [
+   "js/main/68-odGraphExtras.js"
+  ]
+ },
+ {
+  "slot": 62,
+  "type": "script",
+  "open": "<script id=\"hugin-identity-monitor\">",
+  "close": "</script>",
+  "files": [
+   "js/main/69-odIdentityMonitor.js"
+  ]
+ },
+ {
+  "slot": 63,
+  "type": "script",
+  "open": "<script id=\"hugin-netdiff-scan\">",
+  "close": "</script>",
+  "files": [
+   "js/main/70-odNetDiffScan.js"
+  ]
+ },
+ {
+  "slot": 64,
+  "type": "script",
+  "open": "<script id=\"hugin-ai-report\">",
+  "close": "</script>",
+  "files": [
+   "js/main/71-odAiReport.js"
+  ]
  }
 ]
