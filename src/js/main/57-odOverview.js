@@ -161,6 +161,9 @@
     var unlinkedEvidence = evidence.filter(function (x) { return !x || !x.caseId || !caseMap[x.caseId]; });
 
     var watches = arr(read(WK, []));
+    var rpkiMonitors = arr(read('hugin_rpki_watch_v1', []));
+    var rpkiChanged = rpkiMonitors.filter(function (m) { return m && m.state === 'changed'; });
+    var rpkiWarning = rpkiMonitors.filter(function (m) { return m && m.state === 'warning'; });
     var changedWatches = watches.filter(function (w) { return w && w.state === 'changed'; });
     var errorWatches = watches.filter(function (w) { return w && w.state === 'error'; });
     changedWatches.sort(function (a, b) { return (Number(b.lastChangedAt) || 0) - (Number(a.lastChangedAt) || 0); });
@@ -207,6 +210,7 @@
       sources: sources, srcOk: srcOk, srcErr: srcErr, srcUnv: srcUnv, deadPresets: deadPresets, totalPresets: totalPresets,
       runs: runs, completedRuns: completedRuns, activeRuns: activeRuns,
       nodes: nodes, edges: edges, orphanNodes: orphanNodes,
+      rpkiMonitors: rpkiMonitors, rpkiChanged: rpkiChanged, rpkiWarning: rpkiWarning,
       team: team, me: me, myReads: myReads, feed: feed.items, feedCounts: feed.counts, unreadComments: feed.unread
     };
   }
@@ -284,6 +288,16 @@
       add('low', su.length + ' custom source' + (su.length === 1 ? '' : 's') + ' not health-checked',
         su.slice(0, 3).map(function (s) { return cut(s.label, 42); }).join(' · ') + ' · run Check health in Custom source packs.',
         'Check sources', { card: 'od-presets-card' });
+    }
+    if (d.rpkiChanged && d.rpkiChanged.length) {
+      add('med', d.rpkiChanged.length + ' BGP/RPKI monitor' + (d.rpkiChanged.length === 1 ? '' : 's') + ' changed',
+        d.rpkiChanged.slice(0, 3).map(function (m) { return cut(m.resource, 32) + (m.invalidCount ? ' · ' + m.invalidCount + ' RPKI invalid' : ''); }).join(' · '),
+        'Open monitor', { card: 'od-rpki-card' });
+    }
+    if (d.rpkiWarning && d.rpkiWarning.length) {
+      add('med', d.rpkiWarning.length + ' monitored prefix' + (d.rpkiWarning.length === 1 ? ' / ASN' : 'es / ASNs') + ' not RPKI-valid',
+        d.rpkiWarning.slice(0, 3).map(function (m) { return cut(m.resource, 36); }).join(' · '),
+        'Open monitor', { card: 'od-rpki-card' });
     }
     if (d.deadPresets > 0) {
       add('low', d.deadPresets + ' built-in preset' + (d.deadPresets === 1 ? '' : 's') + ' marked dead',

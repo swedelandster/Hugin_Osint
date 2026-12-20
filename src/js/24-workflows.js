@@ -84,6 +84,30 @@
       {t:'CourtListener',engine:'courtlistener'}
     ]}
   };
+  var CPBK='hugin_custom_playbooks_v1';
+  function customPlaybooks(){
+    var d=readJson(CPBK,[]);
+    if(Array.isArray(d))return d;
+    return (d&&Array.isArray(d.playbooks))?d.playbooks:[];
+  }
+  function allPlaybooks(){
+    var all={};Object.keys(PB).forEach(function(k){all[k]=PB[k];});
+    customPlaybooks().forEach(function(cp,idx){
+      if(!cp||!cp.label)return;
+      var id=String(cp.id||('cp'+(idx+1))).replace(/[^a-zA-Z0-9_-]/g,'').slice(0,60)||('cp'+(idx+1));
+      var steps=(Array.isArray(cp.steps)?cp.steps:[]).map(function(st){
+        return {t:String((st&&(st.t||st.title))||'Step').slice(0,120),u:String((st&&(st.u||st.url))||'').slice(0,500),engine:String((st&&st.engine)||'').slice(0,40),dork:String((st&&st.dork)||'').slice(0,500),strip:!!(st&&st.strip)};
+      }).filter(function(st){return st.t||st.u||st.engine||st.dork;});
+      if(steps.length)all['custom_'+id]={label:String(cp.label).slice(0,80),steps:steps,custom:true};
+    });
+    return all;
+  }
+  window.huginPlaybookSyncTypes=function(){
+    var sel=$('od-pb-type');if(!sel)return;var cur=sel.value||'email',all=allPlaybooks(),html='';
+    Object.keys(all).forEach(function(k){html+='<option value="'+esc(k)+'">'+esc(all[k].label)+'</option>';});
+    sel.innerHTML=html;sel.value=all[cur]?cur:'email';
+    var cnt=$('od-pb-count');if(cnt)cnt.textContent=String(Object.keys(all).length);
+  };
   function stepQuery(step,target){var q=String(target||'');if(step.strip)q=q.replace(/^@/,'');return step.dork?step.dork.replace(/\{v\}/g,q):q;}
   function stepUrl(step,target){if(step.u)return step.u.replace(/\{v\}/g,enc(target));return engineUrl(step.engine||'google',stepQuery(step,target));}
   function readPb(){var d=readJson(PBK,{runs:[]});if(!Array.isArray(d.runs))d.runs=[];return d;}
@@ -95,14 +119,14 @@
     try{var o=$('dork-output');if(o&&o.hasAttribute('data-active')){var l=String(o.textContent||'').trim().split('\n')[0].replace(/^.*?:\s*/,'').slice(0,160);if(l)return l;}}catch(e){}
     return '';
   }
-  window.huginPlaybookTypes=function(){return Object.keys(PB);};
+  window.huginPlaybookTypes=function(){return Object.keys(allPlaybooks());};
   window.huginPlaybookRun=function(){
     var typeEl=$('od-pb-type'),targetEl=$('od-pb-target');
-    var type=typeEl?String(typeEl.value||'email'):'email';if(!PB[type])type='email';
+    var all=allPlaybooks();var type=typeEl?String(typeEl.value||'email'):'email';if(!all[type])type='email';
     var target=targetEl?String(targetEl.value||'').trim():'';
     if(!target){target=autoTarget();if(target&&targetEl)targetEl.value=target;}
     if(!target){toast('Enter a target first','warn');return null;}
-    var pb=PB[type],ts=now();
+    var pb=all[type],ts=now();
     var steps=pb.steps.map(function(s,i){return {i:i,title:s.t,engine:s.engine||'',url:stepUrl(s,target),done:false,doneAt:null};});
     var detail='Playbook: '+pb.label+'\nTarget: '+target+'\nSteps:\n'+steps.map(function(s,i){return (i+1)+'. '+s.title+' — '+s.url;}).join('\n');
     try{if(window.huginCaseCapture)window.huginCaseCapture('Playbook '+pb.label,target,detail,'',true);}catch(e){}
@@ -142,7 +166,7 @@
   };
   window.huginPlaybookRender=function(){
     var box=$('od-pb-run-box');if(!box)return;
-    var cnt=$('od-pb-count');if(cnt)cnt.textContent=String(Object.keys(PB).length);
+    var cnt=$('od-pb-count');if(cnt)cnt.textContent=String(Object.keys(allPlaybooks()).length);
     var run=currentPbRun();
     if(!run){box.innerHTML='<div class="od-pb-empty">Choose a target type, enter a target and run a playbook. Steps open in new tabs and completed steps are captured to the case automatically.</div>';return;}
     var done=run.steps.filter(function(s){return s.done;}).length,total=run.steps.length,pct=total?Math.round(done*100/total):0;
@@ -507,6 +531,7 @@
   }
   function init(){
     ensureWorkflowCards();
+    try{window.huginPlaybookSyncTypes();}catch(e){}
     var runBtn=$('od-pb-run');if(runBtn)runBtn.addEventListener('click',function(){window.huginPlaybookRun();});
     var target=$('od-pb-target');if(target)target.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();window.huginPlaybookRun();}});
     var runBox=$('od-pb-run-box');

@@ -552,5 +552,59 @@
   "files": [
    "js/main/61-odBannerNodes.js"
   ]
+ },
+ {
+  "slot": 53,
+  "type": "style",
+  "open": "<style id=\"hugin-v9720-css\">",
+  "close": "</style>",
+  "files": [
+   "styles/24-od-v9720.css"
+  ]
+ },
+ {
+  "slot": 54,
+  "type": "script",
+  "open": "<script id=\"hugin-net-extras\">",
+  "close": "</script>",
+  "files": [
+   "js/main/62-odNetExtras.js"
+  ]
+ },
+ {
+  "slot": 55,
+  "type": "script",
+  "open": "<script id=\"hugin-image-extras\">",
+  "close": "</script>",
+  "files": [
+   "js/main/63-odImageExtras.js"
+  ]
+ },
+ {
+  "slot": 56,
+  "type": "script",
+  "open": "<script id=\"hugin-custom-playbooks\">",
+  "close": "</script>",
+  "files": [
+   "js/main/64-odCustomPlaybooks.js"
+  ]
+ },
+ {
+  "slot": 57,
+  "type": "script",
+  "open": "<script id=\"hugin-local-rag\">",
+  "close": "</script>",
+  "files": [
+   "js/main/65-odLocalRag.js"
+  ]
+ },
+ {
+  "slot": 58,
+  "type": "script",
+  "open": "<script id=\"hugin-dork-extras\">",
+  "close": "</script>",
+  "files": [
+   "js/main/66-odDorkExtras.js"
+  ]
  }
 ]

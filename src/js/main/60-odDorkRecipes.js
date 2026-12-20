@@ -606,10 +606,12 @@
       var on = b.getAttribute('data-od-rp-tab') === name;
       b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    ['recipes', 'matrix', 'entities'].forEach(function (n) { var p = $('od-rp-' + n); if (p) p.hidden = n !== name; });
+    var panes = ['recipes', 'matrix', 'entities', 'parser'];
+    panes.forEach(function (n) { var p = $('od-rp-' + n); if (p) p.hidden = n !== name; });
     if (name === 'recipes') renderRecipes();
     else if (name === 'matrix') { renderMatrixColumns(); renderMatrixResults(); }
     else if (name === 'entities') { if (!entityScanDone) scanEntities(); else renderEntities(); }
+    else if (name === 'parser' && typeof window.odRenderDorkParser === 'function') window.odRenderDorkParser();
   }
   function syncTemplateEditor() {
     var sel = $('od-rp-ent-tpl-type'), ta = $('od-rp-ent-tpl-text'); if (!sel || !ta) return;

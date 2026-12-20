@@ -16,7 +16,8 @@
     ] },
     { id: 'od-hub-net-ip', tab: 'bc-net-tab', title: 'IP, ASN & routing', panels: [
       { card: 'od-ipintel-card', label: 'IP Intelligence' },
-      { card: 'od-asn-card', label: 'ASN & BGP routing' }
+      { card: 'od-asn-card', label: 'ASN & BGP routing' },
+      { card: 'od-rpki-card', label: 'BGP & RPKI monitor' }
     ] },
     { id: 'od-hub-net-posture', tab: 'bc-net-tab', title: 'Email & web posture', panels: [
       { card: 'od-posture-card', label: 'Email & domain posture' },
@@ -37,7 +38,8 @@
     { id: 'od-hub-net-active', tab: 'bc-net-tab', title: 'Analysis & active tools', panels: [
       { card: 'od-ioc-card', label: 'IOC Pivot' },
       { card: 'od-tsdec-card', label: 'Timestamp decoder' },
-      { card: 'od-activescan-card', label: 'Active network scanner' }
+      { card: 'od-activescan-card', label: 'Active network scanner' },
+      { card: 'od-tls-card', label: 'TLS inspector' }
     ] },
 
     /* Images: 16 -> 4 hubs (OCR archive search lives inside Screenshot archive) */
@@ -46,7 +48,8 @@
       { card: 'od-aicard', label: 'AI checklist' },
       { card: 'od-aiimg-card', label: 'C2PA / EXIF / AI' },
       { card: 'od-imghash-card', label: 'Image hashes' },
-      { card: 'od-steg-card', label: 'LSB steganography' }
+      { card: 'od-steg-card', label: 'LSB steganography' },
+      { card: 'od-imgcompare-card', label: 'Before / after compare' }
     ] },
     { id: 'od-hub-img-docs', tab: 'bc-img-tab', title: 'Documents & media', panels: [
       { card: 'od-pdfmeta-card', label: 'PDF metadata' },
@@ -58,7 +61,8 @@
       { card: 'od-upscale-card', label: 'Image upscaling' },
       { card: 'od-redact-card', label: 'Image redaction' },
       { card: 'od-ocr-card', label: 'OCR (single image)' },
-      { card: 'od-qr-card', label: 'QR & barcode' }
+      { card: 'od-qr-card', label: 'QR & barcode' },
+      { card: 'od-imggps-card', label: 'Batch EXIF GPS map' }
     ] },
     { id: 'od-hub-img-archive', tab: 'bc-img-tab', title: 'Screenshots & batch', panels: [
       { card: 'od-shot-card', label: 'Screenshot archive & OCR search' },
