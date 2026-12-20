@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.718)
+HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.719)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -525,3 +525,10 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.718)
 - Themes and appearance: accent colour comes from the banner --tab/--accent custom property with fallbacks, so dark and light themes keep the correct accent; light theme reduces opacity slightly and the compact 38px banner height is unchanged
 - Reduced motion: prefers-reduced-motion removes all canvases and stops the loop; changing the preference at runtime enables or disables the animation immediately
 - Test coverage: tests/v9718.js covers static assets, 13 banners with decorative canvases before the text block, painted pixels, frame-to-frame movement, tab switching with exactly one visible banner animating, hidden banner canvases staying blank, reduced-motion removal, live preference changes and zero page errors
+
+49. More Visible SYS//ONLINE Banner Nodes (v9.719)
+- Visibility boost: node density increased to 10–26 nodes (about one per 80px of banner width), node radius raised to 1.35–3.0px, drift speed increased, link distance extended to 72–150px and connecting lines made thicker and brighter
+- Glow and core strength: each node draws a soft halo circle before its core, core alpha is 0.42–0.64 and line alpha reaches 0.36, making the node field clearly visible behind SYS//ONLINE without hiding the text
+- Theme contrast: canvas opacity is 1 in dark theme and 0.92 in light theme; in light theme the accent colour is darkened toward a deep teal so nodes and lines stay readable on the light banner background
+- Reduced motion: unchanged – prefers-reduced-motion still removes all canvases and stops the shared loop, and light/dark toggling keeps the stronger field when animation is enabled
+- Test coverage: tests/v9719.js verifies at least 15 active nodes on a 1440px viewport, more than 1500 painted pixels, strong max/average alpha, 0.92 light opacity, 1.0 dark opacity, continued animation and clean theme round-trips

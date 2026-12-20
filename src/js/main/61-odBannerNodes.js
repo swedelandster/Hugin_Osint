@@ -18,10 +18,12 @@
     try {
       var cs = getComputedStyle(banner);
       var c = parseColor((cs.getPropertyValue('--tab') || cs.getPropertyValue('--accent') || '').trim());
-      if (c) return c;
-      var dot = banner.querySelector('.cy-dot');
-      if (dot) { c = parseColor(getComputedStyle(dot).backgroundColor); if (c) return c; }
-      c = parseColor(cs.color); if (c) return c;
+      if (!c) { var dot = banner.querySelector('.cy-dot'); if (dot) c = parseColor(getComputedStyle(dot).backgroundColor); }
+      if (!c) c = parseColor(cs.color);
+      if (c) {
+        if (document.body && document.body.classList.contains('light-theme')) c = [Math.round(c[0] * 0.58), Math.round(c[1] * 0.62), Math.round(c[2] * 0.66)];
+        return c;
+      }
     } catch (e) {}
     return [34, 211, 238];
   }
@@ -29,11 +31,11 @@
     var x = ((i + 0.5) / count) * w + (Math.random() - 0.5) * (w / count) * 0.7;
     var y = Math.random() * h;
     var ang = Math.random() * Math.PI * 2;
-    var speed = 0.08 + Math.random() * 0.18;
+    var speed = 0.12 + Math.random() * 0.26;
     return {
       x: Math.max(4, Math.min(w - 4, x)), y: Math.max(4, Math.min(h - 4, y)),
       vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
-      r: 1 + Math.random() * 1.45, tw: Math.random() * Math.PI * 2
+      r: 1.35 + Math.random() * 1.65, tw: Math.random() * Math.PI * 2
     };
   }
   function resize(state) {
@@ -48,7 +50,7 @@
     state.canvas.height = Math.max(1, Math.round(h * dpr));
     state.ctx = state.canvas.getContext('2d');
     if (state.ctx) state.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var count = Math.max(8, Math.min(22, Math.round(w / 95)));
+    var count = Math.max(10, Math.min(26, Math.round(w / 80)));
     state.nodes = [];
     for (var i = 0; i < count; i++) state.nodes.push(makeNode(w, h, i, count));
     state.color = accentOf(state.banner);
@@ -67,23 +69,27 @@
       if (n.x < m) { n.x = m; n.vx = Math.abs(n.vx); } else if (n.x > w - m) { n.x = w - m; n.vx = -Math.abs(n.vx); }
       if (n.y < m) { n.y = m; n.vy = Math.abs(n.vy); } else if (n.y > h - m) { n.y = h - m; n.vy = -Math.abs(n.vy); }
     }
-    var link = Math.min(124, Math.max(58, w * 0.105));
+    var link = Math.min(150, Math.max(72, w * 0.12));
     var rgb = col[0] + ',' + col[1] + ',' + col[2];
     for (i = 0; i < nodes.length; i++) {
       var a = nodes[i];
       for (var j = i + 1; j < nodes.length; j++) {
         var b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d = Math.sqrt(dx * dx + dy * dy);
         if (d < link) {
-          var alpha = (1 - d / link) * 0.22;
+          var alpha = (1 - d / link) * 0.36;
           ctx.strokeStyle = 'rgba(' + rgb + ',' + alpha.toFixed(3) + ')';
-          ctx.lineWidth = 0.7;
+          ctx.lineWidth = 0.95;
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
         }
       }
     }
     for (i = 0; i < nodes.length; i++) {
       var p = nodes[i];
-      var pulse = 0.24 + 0.14 * (0.5 + 0.5 * Math.sin(p.tw));
+      var wave = 0.5 + 0.5 * Math.sin(p.tw);
+      var halo = 0.07 + 0.07 * wave;
+      ctx.fillStyle = 'rgba(' + rgb + ',' + halo.toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.4, 0, Math.PI * 2); ctx.fill();
+      var pulse = 0.42 + 0.22 * wave;
       ctx.fillStyle = 'rgba(' + rgb + ',' + pulse.toFixed(3) + ')';
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
     }
@@ -147,7 +153,8 @@
     motionOn = true; build();
   }
   window.odBannerNodesState = function () {
-    return { motion: motionOn, total: states.length, visible: states.filter(isVisible).length, reduced: prefersReduce() };
+    var vis = states.filter(isVisible);
+    return { motion: motionOn, total: states.length, visible: vis.length, visibleNodes: vis.reduce(function (n, st) { return n + (st.nodes ? st.nodes.length : 0); }, 0), reduced: prefersReduce() };
   };
   function boot() {
     applyMotion();
