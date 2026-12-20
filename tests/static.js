@@ -126,6 +126,13 @@ function stripBlocks(html) {
   if (!ver || (title && title !== meta) || meta !== konst) fail('version mismatch: title=' + title + ' meta=' + meta + ' const=' + konst);
   else pass('version consistent (v' + ver + ')');
 
+  const rootPkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+  const desktopPkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'desktop', 'package.json'), 'utf8'));
+  const norm = (v) => String(v).replace(/^v/, '').replace(/(\.\d+)\.0+$/, '$1');
+  if (norm(rootPkg.version) !== ver || norm(desktopPkg.version) !== ver) {
+    fail('package version drift: root=' + rootPkg.version + ' desktop=' + desktopPkg.version + ' app=' + ver);
+  } else pass('package versions agree with app (root + desktop)');
+
   const clStart = app.indexOf('const OD_CHANGELOG = {');
   const clEnd = app.indexOf('\n};', clStart);
   if (clStart < 0 || clEnd < 0) return fail('changelog object not found');

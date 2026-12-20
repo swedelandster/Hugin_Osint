@@ -82,7 +82,7 @@ Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html`
 | `src/manifest.json` | slot order, original tags, file lists |
 | `src/styles/` | the CSS blocks, one file each |
 | `src/js/` | app modules (tips, case management, entity map, …) |
-| `src/js/main/` | the main app script split into 52 named parts |
+| `src/js/main/` | the main app script split into 84 named parts |
 | `src/vendor/` | Chart.js, Cytoscape, fcose + deps, embedded fonts |
 | `tools/extract.js` | lossless HTML → src extractor (`npm run sync`) |
 | `build.js` | src → HTML assembler (`npm run build`) |
@@ -90,7 +90,7 @@ Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html`
 ## Test
 
 ```bash
-npm install          # only needed for the browser tests
+npm install          # needed for byte-exact builds and browser tests
 npm test             # build check + static + e2e + data health + plugin API + full a11y audit + feature tests
 npm run test:static  # fast, no dependencies or browser
 ```
@@ -106,7 +106,8 @@ npm run test:static  # fast, no dependencies or browser
 ## Version bump
 
 ```bash
-node Hugin-bump.js Hugin.html 9.629 "English changelog entry ..."
+node Hugin-bump.js Hugin.html 9.723 "English changelog entry ..."
+# or: npm run bump -- 9.723 "English changelog entry ..."
 ```
 
 Updates `<title>`, `<meta name="version">` and `HUGIN_VERSION`, prepends a changelog entry for each language present in `OD_CHANGELOG` (English only today), and verifies JS syntax. Run `npm run sync` afterwards, or `node build.js --check` to confirm `src/` already matches.

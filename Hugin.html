@@ -22,7 +22,7 @@ rec('error', e && e.message ? e.message : 'Script error', e && e.filename, e && 
 }, true);
 window.addEventListener('unhandledrejection', function(e){ var r=e && e.reason; rec('promise', r && (r.stack||r.message) || r || 'Unhandled rejection','',0,0); });
 })();</script>
- <!-- v9.628: all JS dependencies are inlined – the app loads without a CDN -->
+ <!-- v9.722: all JS dependencies are inlined – the app loads without a CDN -->
  <!-- Chart.js v4.6.2 – MIT – https://www.chartjs.org -->
  <script type="text/plain" id="od-vendor-chart">/*!
  * Chart.js v4.6.2
