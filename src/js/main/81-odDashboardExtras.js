@@ -344,6 +344,11 @@
     };
     setTimeout(function () { placeDigest(); placeTicker(); }, 1500);
     setTimeout(function () { placeDigest(); placeTicker(); }, 3000);
+    /* the fold/widget layout may rebuild the card later - keep the ticker in the summary */
+    try {
+      var ovHost = $('dashboard-tab');
+      if (ovHost && typeof MutationObserver !== 'undefined') new MutationObserver(function () { placeDigest(); placeTicker(); }).observe(ovHost, { childList: true });
+    } catch (e) {}
     window.addEventListener('resize', function () { setTimeout(function () { placeDigest(); placeTicker(); tickerRender(); }, 400); });
     setInterval(function () { if (!document.hidden) monRender(); }, 60000);
     try { var today = dayIso(), h = history(); if (!h[today]) recordDigest(today); } catch (e) {}
