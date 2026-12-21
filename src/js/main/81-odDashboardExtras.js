@@ -5,6 +5,7 @@
   var WIDGETS = [
     { key: 'overview', id: 'od-ov-card', label: 'Investigation overview (action queue + metrics)' },
     { key: 'feed', id: 'od-cf-card', label: 'Case communications feed' },
+    { key: 'monitor', id: 'od-mon-card', label: 'Monitoring (watchlist, profiles, changes)' },
     { key: 'global', id: 'od-gs-card', label: 'Global search' },
     { key: 'stats', id: 'od-hub-dash-stats', label: 'Live results & statistics' },
     { key: 'history', id: 'od-hub-dash-history', label: 'Recent searches, top searches & activity' },
@@ -246,6 +247,33 @@
   window.odDashExportBuild = buildOverviewMarkdown;
   window.odDashState = function () { return { digest: window._odDigestLastRecorded || null, lastExport: window._odDashLastExport || null, lastPdf: window._odDashLastPdf || null, feedFilter: window._odFeedFilterLast || null }; };
 
+  /* ================= 5. Monitoring widget ================= */
+  function watches() { var a = read('od_watchlist_v1', []); return Array.isArray(a) ? a.filter(function (w) { return w && (w.query || w.url); }) : []; }
+  function monitoredProfiles() { var a = read('hugin_profile_watch_v1', []); return Array.isArray(a) ? a.filter(function (p) { return p && p.id && p.label; }) : []; }
+  function monRender() {
+    var box = $('od-mon-list'), sum = $('od-mon-summary');
+    if (!box) return;
+    var ws = watches(), ps = monitoredProfiles(), now = Date.now();
+    var changed = ws.filter(function (w) { return w.state === 'changed'; }).length;
+    var due = ws.filter(function (w) { return Number(w.nextAt || 0) <= now; }).length;
+    if (sum) sum.textContent = ws.length + ' watch(es) - ' + changed + ' changed - ' + due + ' due now - ' + ps.length + ' monitored profile(s)';
+    var rows = [];
+    ws.slice(0, 6).forEach(function (w) {
+      rows.push('<li><b>' + esc(w.query || w.url || '') + '</b> <span class="od-small-muted">' + esc(w.state || 'new') + (w.nextAt ? ' - next ' + esc(new Date(Number(w.nextAt)).toLocaleTimeString()) : '') + '</span></li>');
+    });
+    ps.slice(0, 6).forEach(function (p) {
+      var last = (p.snapshots && p.snapshots[0] && p.snapshots[0].at) || p.updatedAt || '';
+      rows.push('<li><b>' + esc(p.label || '') + '</b> <span class="od-small-muted">profile - ' + esc(p.state || 'new') + (last ? ' - ' + esc(String(last).slice(0, 16)) : '') + '</span></li>');
+    });
+    box.innerHTML = rows.length ? '<ul style="margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6;">' + rows.join('') + '</ul>' : '<p class="small-muted" style="margin:8px 0 0;">No watches or monitored profiles yet.</p>';
+  }
+  window.odMonRefresh = monRender;
+  window.odMonCheckAll = function () {
+    if (typeof window.odWatchCheckAll === 'function') { try { window.odWatchCheckAll(); } catch (e) {} }
+    setTimeout(monRender, 1500);
+    setTimeout(monRender, 4000);
+  };
+
   function wire() {
     var rec = $('od-digest-record'); if (rec) rec.addEventListener('click', function () { var s = recordDigest(); setStatus('od-digest-status', 'Recorded digest snapshot for ' + s.date + ': ' + s.verified + ' verified · ' + s.changedWatches + ' changed watches · ' + s.sourceFailures + ' source failures.'); });
     var ref = $('od-digest-refresh'); if (ref) ref.addEventListener('click', function () { renderDigest(); setStatus('od-digest-status', 'Digest refreshed from stored snapshots.'); });
@@ -263,7 +291,7 @@
     }
     var tab = $('dashboard-tab');
     if (tab && typeof MutationObserver !== 'undefined') { try { new MutationObserver(function () { if (tab.classList.contains('active')) { applyWidgetsSoon(); renderDigest(); } }).observe(tab, { attributes: true, attributeFilter: ['class'] }); } catch (e2) {} }
-    renderDigest(); renderWidgetControls(); applyWidgetsSoon(); renderSavedFilterSelect();
+    renderDigest(); renderWidgetControls(); applyWidgetsSoon(); renderSavedFilterSelect(); monRender();
     try { var today = dayIso(), h = history(); if (!h[today]) recordDigest(today); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();

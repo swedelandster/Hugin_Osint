@@ -2506,6 +2506,16 @@
    </div>
   </div>
  </details>
+ <div class="card" id="od-mon-card">
+ <h3>Monitoring</h3>
+ <p class="small-muted" style="margin:4px 0 0;">Watchlist entries, monitored profiles and recent changes at a glance.</p>
+ <div id="od-mon-summary" class="small-muted" style="margin-top:8px;">Not loaded</div>
+ <div id="od-mon-list"></div>
+ <div class="od-plugin-actions" style="margin-top:8px;">
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odMonRefresh()">Refresh</button>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odMonCheckAll()">Check due watches now</button>
+ </div>
+ </div>
  <div class="card card-accent-cyan" id="od-gs-card">
  <h3 data-key="gs-title">Global search</h3>
  <p style="font-size:12.5px;color:var(--text-muted);" data-key="gs-hint">Searches all setups, sessions, dork history and network history – click a result to open it.</p>
