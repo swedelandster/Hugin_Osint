@@ -271,6 +271,9 @@
     if (!tr) return;
     var html = tickerItems().map(function (x) { return '<span class="od-ov-ticker-' + x.tone + '">' + esc(x.t) + '</span>'; }).join('<span class="od-ov-ticker-sep" aria-hidden="true">&#8226;</span>');
     tr.innerHTML = html + '<span class="od-ov-ticker-sep" aria-hidden="true">&#8226;</span>' + html;
+    var fits = tr.parentNode && tr.scrollWidth <= tr.parentNode.clientWidth;
+    if (fits) { tr.innerHTML = html; tr.classList.add('od-ov-ticker-static'); }
+    else tr.classList.remove('od-ov-ticker-static');
   }
   function monRender() {
     var box = $('od-mon-list'), sum = $('od-mon-summary');
@@ -333,7 +336,7 @@
     };
     setTimeout(placeDigest, 1500);
     setTimeout(placeDigest, 3000);
-    window.addEventListener('resize', function () { setTimeout(placeDigest, 400); });
+    window.addEventListener('resize', function () { setTimeout(function () { placeDigest(); tickerRender(); }, 400); });
     setInterval(function () { if (!document.hidden) monRender(); }, 60000);
     try { var today = dayIso(), h = history(); if (!h[today]) recordDigest(today); } catch (e) {}
   }

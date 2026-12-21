@@ -283,7 +283,7 @@
             }
             function odFoldCard(card) {
                 if (card.tagName !== 'DIV' || !card.classList.contains('card')) return null;
-                if (card.id === 'od-user-card' || card.id === 'od-case-card') return null;
+                if (card.id === 'od-user-card' || card.id === 'od-case-card' || card.id === 'od-ov-card') return null;
                 if (card.closest('#case-tab, #er-map-tab')) return null; /* v9.209: the case panels are app UI, not collapsible info cards - huginCaseRender() overwrites #hc-workspace, and without this line the summary is deleted and the browser shows its built-in control ('Details' in Danish Chrome). v9.210: the ER tab's cards are likewise app UI - folding moved their h3 titles into a summary row, which shifted the titles relative to the card boxes */
                 /* v9.315: the Dork card is now itself a details.card - no div conversion */
                 var head = card.querySelector('h2, h3, summary, label[data-key]');

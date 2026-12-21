@@ -116,3 +116,4 @@ body.light-theme .od-ov-ticker-track .od-ov-ticker-ok{color:#15803d}
 .od-ov-titleline h3{margin:0}
 .od-ov-titleline .od-ov-ticker{flex:1 1 260px;max-width:560px;margin:6px auto}
 .od-ov-ticker-track{min-width:100%;justify-content:center}
+.od-ov-ticker-track.od-ov-ticker-static{animation:none}
