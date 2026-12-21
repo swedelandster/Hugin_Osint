@@ -35,7 +35,7 @@ HUGIN:OSINT - local-first OSINT workbench - Complete feature list (v9.722)
 - Six curated quick packs fill several dork fields at once (corporate, breach, media, supply, politics, patents)
 - Last-verified dates and dead-engine marks refreshed by CI
 
-4. AI Agent (15 tools)
+4. AI Agent (18 tools)
 - Providers: DeepSeek, OpenAI, Anthropic, OpenRouter, Groq, Ollama (local) and custom endpoints
 - Tools: build_dork, read_dork, engine_urls, open_engine, fetch_url, web_search, global_search,
   list_cases, create_case, add_finding, add_case_note, graph_add_node, graph_add_edge,

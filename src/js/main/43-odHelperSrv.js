@@ -55,6 +55,7 @@
         updatePills('Helper server: running v' + (j.version || '?'), true);
         setMsg('');
         autostartSync();
+        scriptSync(j);
       } else {
         if (st) st.textContent = 'Worker stopped · click Start Server (the manager is reachable on the control port).';
         if (dot) { dot.classList.remove('on'); dot.classList.add('off'); }
@@ -170,6 +171,56 @@
     });
   }
   window.odSrvAutostartSync = autostartSync;
+
+  /* ---------- server script version check and in-place update ---------- */
+  function scriptSha(text) {
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.resolve('');
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    }).catch(function () { return ''; });
+  }
+  function scriptSync(j) {
+    var info = $('od-srv-script'), btn = $('od-srv-script-update');
+    if (!info) return;
+    var src = (typeof window.odHelperScript === 'function') ? window.odHelperScript() : '';
+    var remote = (j && j.script_sha256) || '';
+    if (!src || !remote) { info.textContent = 'Server script: version unknown'; if (btn) btn.disabled = true; return; }
+    scriptSha(src).then(function (local) {
+      if (!local) { info.textContent = 'Server script: version unknown'; if (btn) btn.disabled = true; return; }
+      var same = local === remote;
+      info.textContent = same ? 'Server script: up to date (matches this app).' : 'Server script: outdated - the installed copy differs from this app.';
+      if (btn) btn.disabled = same;
+    });
+  }
+  window.odSrvScriptUpdate = function () {
+    var info = $('od-srv-script'), btn = $('od-srv-script-update');
+    var src = (typeof window.odHelperScript === 'function') ? window.odHelperScript() : '';
+    if (!src) return;
+    if (btn) btn.disabled = true;
+    if (info) info.textContent = 'Updating the server script...';
+    window.odHelperFetch(srvControlBase() + '/update', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source: src })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || j.ok === false) {
+        if (info) info.textContent = 'Update failed: ' + ((j && j.error) || 'unknown error');
+        if (btn) btn.disabled = false;
+        return;
+      }
+      if (info) info.textContent = 'Server script updated - restarting the helper server...';
+      return window.odHelperFetch(srvControlBase() + '/restart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
+      }).catch(function () { return null; }).then(function () {
+        setTimeout(function () { if (typeof window.odHolehePing === 'function') window.odHolehePing(); }, 2500);
+      });
+    }).catch(function () {
+      if (info) info.textContent = 'Update failed - is the helper server running?';
+      if (btn) btn.disabled = false;
+    });
+  };
   window.odSrvAutostartToggle = function (on) {
     var box = autostartBox();
     autostartMsg('Saving...');

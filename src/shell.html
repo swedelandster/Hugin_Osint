@@ -2844,6 +2844,12 @@
  <div class="form-group"><label for="od-srv-autostart">Autostart</label>
  <label style="display:flex;gap:8px;align-items:center;font-size:13px;"><input type="checkbox" id="od-srv-autostart" onchange="odSrvAutostartToggle(this.checked)" /> Start the helper server at login</label>
  <small class="small-muted" id="od-srv-autostart-msg">Writes ~/.config/autostart/hugin-helper.desktop. Needs a running helper server.</small></div>
+ <div class="form-group"><label>Server script</label>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+ <span id="od-srv-script" class="small-muted" style="flex:1;min-width:180px;">Server script: not checked</span>
+ <button type="button" id="od-srv-script-update" class="btn btn-secondary btn-sm" onclick="odSrvScriptUpdate()" disabled>Update server</button>
+ </div>
+ <small class="small-muted">Compares the running server script with the copy built into this app and replaces it in place (a .bak backup is kept). The helper server restarts automatically.</small></div>
  </div>
  <div class="od-plugin-actions">
  <button type="button" class="btn btn-success btn-sm od-srv-card-toggle" data-holehe-toggle onclick="odHoleheToggleServer()">▶ Start Server</button>

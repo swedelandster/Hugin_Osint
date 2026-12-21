@@ -477,10 +477,26 @@
                 var text = ((doc.body && (doc.body.innerText || doc.body.textContent)) || '').replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
                 return { url: url, title: title.trim(), description: desc.trim(), text: text.slice(0, max) + (text.length > max ? '…' : ''), chars: text.length };
             }
+            async function helperCall(path, params) {
+                var base = (typeof window.odSrvGet === 'function') ? window.odSrvGet() : 'http://127.0.0.1:8666';
+                var qs = Object.keys(params || {}).filter(function (k) { return params[k] !== undefined && params[k] !== null && params[k] !== ''; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(String(params[k])); }).join('&');
+                var url = String(base).replace(/\/+$/, '') + path + (qs ? '?' + qs : '');
+                if (typeof window.odHelperFetch !== 'function') throw new Error('helper server API unavailable');
+                var r;
+                try { r = await window.odHelperFetch(url); }
+                catch (e) { throw new Error('helper server unreachable - start it under API & Proxy (Local helper server)'); }
+                var j = null;
+                try { j = await r.json(); } catch (e) { throw new Error('helper server returned HTTP ' + r.status); }
+                if (!r.ok && !(j && j.ok)) throw new Error((j && j.error) || ('helper server HTTP ' + r.status));
+                return j;
+            }
             async function executeTool(name, a) {
                 a = a || {};
                 switch (name) {
                     case 'fetch_url': return await fetchPage(a.url, a.max_chars);
+                    case 'helper_tls': return await helperCall('/net_tls', { host: a.host, port: a.port });
+                    case 'helper_portscan': return await helperCall('/net_ports', { host: a.host, ports: a.ports, timeout: a.timeout });
+                    case 'helper_banner': return await helperCall('/net_banner', { host: a.host, port: a.port, probe: a.probe });
                     case 'browser_fetch': return await browserFetch(a.url, a.actions, a.max_chars, a.screenshot);
                     case 'build_dork': return buildDork(a);
                     case 'read_dork': return readDork();
@@ -667,6 +683,9 @@
                 { type: 'function', function: { name: 'engine_urls', description: 'Build engine search URLs for a query without opening them.', parameters: { type: 'object', properties: { query: { type: 'string' }, engines: { type: 'array', items: { type: 'string' } } }, required: ['query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'open_engine', description: 'Open an engine search in a new tab.', parameters: { type: 'object', properties: { engine: { type: 'string' }, query: { type: 'string' } }, required: ['engine', 'query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'fetch_url', description: 'Fetch a public web page and return its title, meta description and visible text (max 20k chars). CORS may require the CORS proxy option.', parameters: { type: 'object', properties: { url: { type: 'string' }, max_chars: { type: 'number' } }, required: ['url'], additionalProperties: false } } },
+                { type: 'function', function: { name: 'helper_tls', description: 'Inspect the TLS certificate of a host:port with the local helper server (subject, issuer, expiry, SANs, chain). Requires the helper server under API & Proxy.', parameters: { type: 'object', properties: { host: { type: 'string' }, port: { type: 'number' } }, required: ['host'], additionalProperties: false } } },
+                { type: 'function', function: { name: 'helper_portscan', description: 'TCP port scan of a host with the local helper server. Only scan hosts you are allowed to test. Requires the helper server.', parameters: { type: 'object', properties: { host: { type: 'string' }, ports: { type: 'string' }, timeout: { type: 'number' } }, required: ['host'], additionalProperties: false } } },
+                { type: 'function', function: { name: 'helper_banner', description: 'Grab a service banner from host:port with the local helper server (probe: auto, http, tls, ssh, ftp, smtp or raw). Requires the helper server.', parameters: { type: 'object', properties: { host: { type: 'string' }, port: { type: 'number' }, probe: { type: 'string', enum: ['auto', 'http', 'tls', 'ssh', 'ftp', 'smtp', 'raw'] } }, required: ['host', 'port'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'browser_fetch', description: 'Open a URL in a real browser via the Hugin desktop browser bridge and return the title and visible text. Optional actions: click/type/wait/waitFor/press/goto. Requires the Hugin desktop app.', parameters: { type: 'object', properties: { url: { type: 'string' }, actions: { type: 'array', items: { type: 'object' } }, max_chars: { type: 'number' }, screenshot: { type: 'boolean' } }, required: ['url'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'query_cases', description: 'Search local cases (titles, summaries, tags, findings, notes and links) for a question and return the best matching cases with matched snippets.', parameters: { type: 'object', properties: { query: { type: 'string' }, limit: { type: 'number' } }, required: ['query'], additionalProperties: false } } },
                 { type: 'function', function: { name: 'add_case_tag', description: 'Add a tag to the active case.', parameters: { type: 'object', properties: { tag: { type: 'string' } }, required: ['tag'], additionalProperties: false } } },
