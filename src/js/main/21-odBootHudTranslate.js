@@ -425,13 +425,13 @@
             if (!wrap || !txt) return;
             var ver = (typeof HUGIN_VERSION !== 'undefined') ? ('v' + HUGIN_VERSION) : '';
             if (odVerCls) {
-                /* v9.355: version and update time are shown for 10 sec. after the check, then "local-first OSINT workbench" */
+                /* v9.355: version and update time are shown for 10 sec. after the check, then "local-first investigation workbench" */
                 if (!odLogoTagline && !odLogoTagTimer) {
                     odLogoTagTimer = setTimeout(function () { odLogoTagline = true; odLogoVerRender(); }, 10000);
                 }
                 wrap.title = odVerMsg();
                 if (odLogoTagline) {
-                    txt.textContent = 'local-first OSINT workbench - Made in Denmark';
+                    txt.textContent = 'local-first investigation workbench - Made in Denmark';
                     wrap.className = 'od-logo-ver od-ver-' + odVerCls + ' od-ver-tag';
                 } else {
                     txt.textContent = ver + ' · ' + odVerMsg();

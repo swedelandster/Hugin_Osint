@@ -1,8 +1,8 @@
-# Hugin OSINT – local-first OSINT workbench
+# Hugin OSINT – local-first investigation workbench
 
 ![Hugin OSINT - raven, globe and network](docs/hugin-osint-wallpaper.jpg)
 
-local-first OSINT workbench in a single HTML file. `Hugin.html` runs offline in a browser: no CDN, all libraries and fonts inlined. The file is **built from `src/`** but stays fully portable — you can still copy just `Hugin.html` anywhere and open it.
+local-first investigation workbench in a single HTML file. `Hugin.html` runs offline in a browser: no CDN, all libraries and fonts inlined. The file is **built from `src/`** but stays fully portable — you can still copy just `Hugin.html` anywhere and open it.
 
 ## Features
 

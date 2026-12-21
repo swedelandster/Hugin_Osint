@@ -47,13 +47,13 @@ function bodyHtml(lines) {
 }
 
 const cover = `<section class="cover">
-  <div class="cover-kicker">HUGIN // local-first OSINT workbench</div>
+  <div class="cover-kicker">HUGIN // local-first investigation workbench</div>
   <div class="cover-logo">HUGIN:OSINT</div>
   <h1>Complete feature list v${docVer}</h1>
   <p class="cover-sub">All tabs, tools and features in Hugin OSINT</p>
   <div class="cover-meta">Version ${docVer} &nbsp;·&nbsp; ${new Date().toISOString().slice(0, 10)} &nbsp;·&nbsp; ${sections.length} sections</div>
   <div class="cover-line"></div>
-  <p class="cover-note">${'local-first OSINT workbench · single-file · offline core · 228 engines · 1360 presets / 47 categories · English · 15 AI tools'}</p>
+  <p class="cover-note">${'local-first investigation workbench · single-file · offline core · 228 engines · 1360 presets / 47 categories · English · 15 AI tools'}</p>
 </section>`;
 
 const toc = `<section class="toc"><h2>Contents</h2><ol start="0">${sections.map((s) => `<li><a href="#${s.id}">${esc(s.title.replace(/^\d+\.\s*/, ''))}</a></li>`).join('')}</ol></section>`;
