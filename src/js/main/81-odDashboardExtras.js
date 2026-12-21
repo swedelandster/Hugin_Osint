@@ -334,9 +334,17 @@
       if (!digest || !cf || !cf.parentNode) return;
       if (cf.nextElementSibling !== digest) cf.parentNode.insertBefore(digest, cf.nextElementSibling);
     };
-    setTimeout(placeDigest, 1500);
-    setTimeout(placeDigest, 3000);
-    window.addEventListener('resize', function () { setTimeout(function () { placeDigest(); tickerRender(); }, 400); });
+    /* keep the ticker on the heading line inside the collapsible summary */
+    var placeTicker = function () {
+      var sum = document.querySelector('#od-ov-card > summary');
+      var ticker = $('od-ov-ticker');
+      if (!sum || !ticker || ticker.parentNode === sum) return;
+      var h = sum.querySelector('h3');
+      if (h) h.insertAdjacentElement('afterend', ticker); else sum.appendChild(ticker);
+    };
+    setTimeout(function () { placeDigest(); placeTicker(); }, 1500);
+    setTimeout(function () { placeDigest(); placeTicker(); }, 3000);
+    window.addEventListener('resize', function () { setTimeout(function () { placeDigest(); placeTicker(); tickerRender(); }, 400); });
     setInterval(function () { if (!document.hidden) monRender(); }, 60000);
     try { var today = dayIso(), h = history(); if (!h[today]) recordDigest(today); } catch (e) {}
   }
