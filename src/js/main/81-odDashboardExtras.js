@@ -324,6 +324,15 @@
     var tab = $('dashboard-tab');
     if (tab && typeof MutationObserver !== 'undefined') { try { new MutationObserver(function () { if (tab.classList.contains('active')) { applyWidgetsSoon(); renderDigest(); } }).observe(tab, { attributes: true, attributeFilter: ['class'] }); } catch (e2) {} }
     renderDigest(); renderWidgetControls(); applyWidgetsSoon(); renderSavedFilterSelect(); monRender();
+    /* keep the weekly digest directly below the case updates card after the hub/masonry layout settles */
+    var placeDigest = function () {
+      var digest = $('od-digest-card'), cf = $('od-cf-card');
+      if (!digest || !cf || !cf.parentNode) return;
+      if (cf.nextElementSibling !== digest) cf.parentNode.insertBefore(digest, cf.nextElementSibling);
+    };
+    setTimeout(placeDigest, 1500);
+    setTimeout(placeDigest, 3000);
+    window.addEventListener('resize', function () { setTimeout(placeDigest, 400); });
     setInterval(function () { if (!document.hidden) monRender(); }, 60000);
     try { var today = dayIso(), h = history(); if (!h[today]) recordDigest(today); } catch (e) {}
   }
