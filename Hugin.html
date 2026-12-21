@@ -43666,10 +43666,20 @@ badge.className = 'od-sum-count od-hub-count';
 sum.appendChild(badge);
 hub._odHubCountEl = badge;
 }
-var label = n + (n === 1 ? ' tool' : ' tools') + (pc ? ' \u00b7 ' + pc + ' presets' : '');
-badge.textContent = label;
-badge.title = label;
-badge.setAttribute('aria-label', label);
+badge.textContent = String(n);
+badge.title = n + (n === 1 ? ' tool' : ' tools');
+badge.setAttribute('aria-label', badge.title);
+if (pc) {
+var sumEl = hub.querySelector(':scope > summary');
+var extra = sumEl ? sumEl.querySelector(':scope > .od-hub-subcount') : null;
+if (!extra && sumEl) {
+extra = document.createElement('span');
+extra.className = 'od-hub-subcount';
+extra.style.cssText = 'margin-left:8px;font-size:10.5px;font-weight:600;opacity:.7;';
+sumEl.appendChild(extra);
+}
+if (extra) { extra.textContent = '\u00b7 ' + pc + ' presets'; extra.title = pc + ' presets available in this section'; }
+}
 }
 function buildOne(spec) {
 var tab = document.getElementById(spec.tab); if (!tab) return true;

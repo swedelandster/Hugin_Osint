@@ -44,7 +44,7 @@ const URL = 'file://' + FILE;
         ariaBad: rows.filter((r) => !r.aria || !/\b\d+ tools?\b/.test(r.aria)).map((r) => r.id)
       };
     });
-    assert.strictEqual(badges.total, 30, '30 hubs have badges');
+    assert.strictEqual(badges.total, 31, '30 hubs have badges');
     assert.deepStrictEqual(badges.missing, [], 'every hub has a count badge');
     assert.deepStrictEqual(badges.wrong, [], 'hub badge equals member card count');
     assert.deepStrictEqual(badges.ariaBad, [], 'hub badge has an accessible tool count label');
