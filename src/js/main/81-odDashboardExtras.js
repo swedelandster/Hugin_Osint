@@ -301,6 +301,8 @@
       rows.push('<li><b>' + esc(p.label || '') + '</b> <span class="od-small-muted">profile - ' + esc(p.state || 'new') + (last ? ' - ' + esc(String(last).slice(0, 16)) : '') + '</span> <button type="button" class="btn btn-secondary btn-sm" onclick="odSwitchTab(\'tab-bc-id\')">Open</button></li>');
     });
     box.innerHTML = rows.length ? '<ul style="margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6;">' + rows.join('') + '</ul>' : '<p class="small-muted" style="margin:8px 0 0;">No watches or monitored profiles yet.</p>';
+    var actions = $('od-mon-actions');
+    if (actions) actions.style.display = (ws.length || ps.length || unread) ? '' : 'none';
     tickerRender();
   }
   window.odMonRefresh = monRender;
@@ -328,12 +330,6 @@
     var tab = $('dashboard-tab');
     if (tab && typeof MutationObserver !== 'undefined') { try { new MutationObserver(function () { if (tab.classList.contains('active')) { applyWidgetsSoon(); renderDigest(); } }).observe(tab, { attributes: true, attributeFilter: ['class'] }); } catch (e2) {} }
     renderDigest(); renderWidgetControls(); applyWidgetsSoon(); renderSavedFilterSelect(); monRender();
-    /* keep the weekly digest directly below the case updates card after the hub/masonry layout settles */
-    var placeDigest = function () {
-      var digest = $('od-digest-card'), cf = $('od-cf-card');
-      if (!digest || !cf || !cf.parentNode) return;
-      if (cf.nextElementSibling !== digest) cf.parentNode.insertBefore(digest, cf.nextElementSibling);
-    };
     /* keep the ticker on the heading line inside the collapsible summary */
     var placeTicker = function () {
       var sum = document.querySelector('#od-ov-card > summary');
@@ -342,14 +338,14 @@
       var h = sum.querySelector('h3');
       if (h) h.insertAdjacentElement('afterend', ticker); else sum.appendChild(ticker);
     };
-    setTimeout(function () { placeDigest(); placeTicker(); }, 1500);
-    setTimeout(function () { placeDigest(); placeTicker(); }, 3000);
+    setTimeout(placeTicker, 1500);
+    setTimeout(placeTicker, 3000);
     /* the fold/widget layout may rebuild the card later - keep the ticker in the summary */
     try {
       var ovHost = $('dashboard-tab');
-      if (ovHost && typeof MutationObserver !== 'undefined') new MutationObserver(function () { placeDigest(); placeTicker(); }).observe(ovHost, { childList: true });
+      if (ovHost && typeof MutationObserver !== 'undefined') new MutationObserver(placeTicker).observe(ovHost, { childList: true });
     } catch (e) {}
-    window.addEventListener('resize', function () { setTimeout(function () { placeDigest(); placeTicker(); tickerRender(); }, 400); });
+    window.addEventListener('resize', function () { setTimeout(function () { placeTicker(); tickerRender(); }, 400); });
     setInterval(function () { if (!document.hidden) monRender(); }, 60000);
     try { var today = dayIso(), h = history(); if (!h[today]) recordDigest(today); } catch (e) {}
   }

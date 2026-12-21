@@ -514,7 +514,7 @@
     var cf = $('od-cf-card');
     var gs = $('od-gs-card');
     var ref = banner;
-    [sw, ov, cf, gs].forEach(function (el) {
+    [sw, ov].forEach(function (el) {
       if (!el) return;
       if (ref && ref.parentNode === sec) sec.insertBefore(el, ref.nextSibling);
       else sec.insertBefore(el, sec.firstChild);
@@ -523,7 +523,7 @@
     ['od-hub-dash-stats', 'od-hub-dash-history', 'od-dash-tools'].forEach(function (id) {
       var hub = $(id);
       if (!hub) return;
-      hub.setAttribute('data-od-default-open', id === 'od-hub-dash-history' ? '1' : '0');
+      hub.setAttribute('data-od-default-open', '0');
       if (ref && ref.parentNode === sec) sec.insertBefore(hub, ref.nextSibling);
       else sec.insertBefore(hub, sec.firstChild);
       ref = hub;

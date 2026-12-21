@@ -2465,7 +2465,7 @@
 
  <!-- v9.715: action-first investigation overview -->
  <div class="card card-accent-cyan" id="od-ov-card">
- <div class="od-ov-head"><div><p class="od-ov-kicker">Investigation overview</p><div class="od-ov-titleline"><h3>What needs attention now</h3><div class="od-ov-ticker" id="od-ov-ticker" aria-live="polite"><div class="od-ov-ticker-track" id="od-ov-ticker-track"></div></div></div><p class="od-ov-sub" id="od-ov-sub">Action queue across cases, evidence, monitoring, sources, graph and playbooks — stored locally in this browser.</p></div><div class="od-ov-meta"><span>Local-only · nothing leaves this browser</span><button type="button" class="btn btn-secondary btn-sm" id="od-ov-refresh">Refresh</button></div></div>
+ <div class="od-ov-head"><div><div class="od-ov-titleline"><h3>What needs attention now</h3><div class="od-ov-ticker" id="od-ov-ticker" aria-live="polite"><div class="od-ov-ticker-track" id="od-ov-ticker-track"></div></div></div><p class="od-ov-sub" id="od-ov-sub">Action queue across cases, evidence, monitoring, sources, graph and playbooks — stored locally in this browser.</p></div><div class="od-ov-meta"><span>Local-only · nothing leaves this browser</span><button type="button" class="btn btn-secondary btn-sm" id="od-ov-refresh">Refresh</button></div></div>
  <div id="od-ov-actions" class="od-ov-actions" aria-live="polite"></div>
  <div id="od-ov-metrics" class="od-ov-metrics" aria-live="polite"></div>
  <div id="od-ov-monitor" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);">
@@ -2474,7 +2474,7 @@
  <span id="od-mon-summary" class="small-muted">Not loaded</span>
  </div>
  <div id="od-mon-list"></div>
- <div class="od-plugin-actions" style="margin-top:8px;">
+ <div class="od-plugin-actions" id="od-mon-actions" style="margin-top:8px;">
  <button type="button" class="btn btn-secondary btn-sm" onclick="odMonRefresh()">Refresh</button>
  <button type="button" class="btn btn-secondary btn-sm" onclick="odMonCheckAll()">Check due watches now</button>
  <button type="button" class="btn btn-secondary btn-sm" onclick="if (window.odCaseInboxOpen) odCaseInboxOpen()">Open case inbox</button>

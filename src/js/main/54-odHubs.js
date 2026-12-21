@@ -157,7 +157,13 @@
       { card: 'od-dash-engine-card', label: 'Search engine usage' },
       { card: 'od-dash-top-card', label: 'Top 5 searches' }
     ] },
-    { id: 'od-hub-dash-history', tab: 'dashboard-tab', title: 'History & comparison', openDefault: true, panels: [
+    { id: 'od-hub-dash-extra', tab: 'dashboard-tab', title: 'Extras: feed, digest, search & widgets', closed: true, panels: [
+      { card: 'od-cf-card', label: 'Case updates & comments' },
+      { card: 'od-digest-card', label: 'Weekly digest & export' },
+      { card: 'od-gs-card', label: 'Global search' },
+      { card: 'od-dash-widgets-card', label: 'Widgets & saved filters' }
+    ] },
+    { id: 'od-hub-dash-history', tab: 'dashboard-tab', title: 'History & comparison', closed: true, panels: [
       { card: 'od-dash-recent-card', label: 'Recent searches' },
       { card: 'od-dash-activity-card', label: 'Activity timeline' },
       { card: 'od-dash-import-card', label: 'Import & comparison' }

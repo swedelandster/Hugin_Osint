@@ -119,3 +119,8 @@ body.light-theme .od-ov-ticker-track .od-ov-ticker-ok{color:#15803d}
 .od-ov-ticker-track.od-ov-ticker-static{animation:none}
 #od-ov-card > summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #od-ov-card > summary .od-ov-ticker{flex:1 1 260px;min-width:180px;max-width:640px;margin:0 auto;height:26px}
+/* compact overview metrics: same info, less vertical noise */
+.od-ov-metrics{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:10px}
+.od-ov-metric{padding:6px 8px;border-radius:7px}
+.od-ov-metric-value{font-size:17px}
+.od-ov-metric-sub{font-size:9.5px}
