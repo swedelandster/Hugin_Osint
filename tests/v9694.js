@@ -117,7 +117,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
 
     // version
     const ver = await page.evaluate(() => (document.querySelector('meta[name="version"]') || {}).content);
-    step('version 9.694+', ver === '9.694' || ver === '9.695' || ver === '9.696' || ver === '9.697' || ver === '9.698' || ver === '9.699' || ver === '9.700' || ver === '9.701' || ver === '9.702' || ver === '9.703' || ver === '9.704' || ver === '9.705' || ver === '9.706' || ver === '9.707' || ver === '9.708' || ver === '9.709' || ver === '9.710' || ver === '9.711' || ver === '9.712' || ver === '9.713' || ver === '9.714' || ver === '9.715' || ver === '9.716' || ver === '9.717' || ver === '9.718' || ver === '9.719' || ver === '9.720' || ver === '9.721' || ver === '9.722', ver);
+    step('version 9.694+', parseFloat(ver) >= 9.694, ver);
   } catch (e) {
     step('exception', false, (e && e.stack) || String(e));
   }
@@ -125,7 +125,8 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
 
   const txt = fs.readFileSync(path.join(__dirname, '..', 'Hugin_features_EN.txt'), 'utf8');
   const html = fs.readFileSync(FILE, 'utf8');
-  step('changelog has 9.694+', /"v":"9\.694"/.test(html) || /"v":"9\.695"/.test(html) || /"v":"9\.696"/.test(html) || /"v":"9\.697"/.test(html) || /"v":"9\.698"/.test(html), '');
+  const clVer = ((html.match(/<meta name="version" content="([\d.]+)">/) || [])[1] || '');
+  step('changelog has recent entries', !!clVer && html.indexOf('"v":"' + clVer + '"') >= 0 && (html.match(/"v":"\d+\.\d+"/g) || []).length >= 3, '');
   step('features txt has 23. UI/UX Audit Follow-up', /23\. UI\/UX Audit Follow-up \(v9\.694\)/.test(txt), '');
 
   const failed = Object.entries(steps).filter(([, v]) => !v.ok);

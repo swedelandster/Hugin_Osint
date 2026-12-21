@@ -238,9 +238,14 @@
     if (!hub) return 0;
     return hub.querySelectorAll(':scope > .od-hub-panels > .od-hub-panel > .od-hub-slot > *').length;
   }
+  function presetLibraryCount() {
+    try { return document.querySelectorAll('#dork-preset-category option[value]:not([value=""])').length; } catch (e) { return 0; }
+  }
   function updateHubCount(hub) {
     if (!hub) return;
     var n = hubToolCount(hub);
+    /* the preset hub is the entry point to the whole preset library - show its real size, not just the card count */
+    var pc = hub.id === 'od-hub-gen-target' ? presetLibraryCount() : 0;
     var badge = hub._odHubCountEl || hub.querySelector(':scope > summary > .od-hub-count');
     if (!badge) {
       var sum = hub.querySelector(':scope > summary');
@@ -250,9 +255,10 @@
       sum.appendChild(badge);
       hub._odHubCountEl = badge;
     }
-    badge.textContent = String(n);
-    badge.title = n + (n === 1 ? ' tool' : ' tools');
-    badge.setAttribute('aria-label', n + (n === 1 ? ' tool' : ' tools'));
+    var label = n + (n === 1 ? ' tool' : ' tools') + (pc ? ' \u00b7 ' + pc + ' presets' : '');
+    badge.textContent = label;
+    badge.title = label;
+    badge.setAttribute('aria-label', label);
   }
 
   function buildOne(spec) {

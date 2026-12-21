@@ -215,7 +215,9 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   await browser.close();
 
   const txt = fs.readFileSync(path.join(__dirname, '..', 'Hugin_features_EN.txt'), 'utf8');
-  const changelogOk = /"v":"9\.693"/.test(fs.readFileSync(FILE, 'utf8')) || /"v":"9\.694"/.test(fs.readFileSync(FILE, 'utf8')) || /"v":"9\.695"/.test(fs.readFileSync(FILE, 'utf8'));
+  const clHtml = fs.readFileSync(FILE, 'utf8');
+  const clVer = ((clHtml.match(/<meta name="version" content="([\d.]+)">/) || [])[1] || '');
+  const changelogOk = !!clVer && clHtml.indexOf('"v":"' + clVer + '"') >= 0 && (clHtml.match(/"v":"\d+\.\d+"/g) || []).length >= 3;
   const pdfTxtOk = (txt.includes('(v9.693)') || txt.includes('(v9.694)') || txt.includes('(v9.695)') || txt.includes('(v9.696)')) && /22\. UI\/UX Optimizations/.test(txt);
   r.steps['release docs and changelog'] = { ok: changelogOk && pdfTxtOk, detail: JSON.stringify({ changelogOk, pdfTxtOk }) };
 

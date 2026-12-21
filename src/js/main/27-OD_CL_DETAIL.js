@@ -8,7 +8,7 @@
         function odRenderChangelog(){
             var sel = document.getElementById('languageSelect');
             var lang = (sel && OD_CHANGELOG[sel.value]) ? sel.value : 'en';
-            var list = OD_CHANGELOG[lang] || OD_CHANGELOG.en;
+            var list = (OD_CHANGELOG[lang] || OD_CHANGELOG.en || []).slice(0, 3);
             var dict = (sel && translations[sel.value]) || translations.en || {};
             var box = document.getElementById('od-changelog');
             if (!box) return;
