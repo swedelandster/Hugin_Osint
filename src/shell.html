@@ -2468,6 +2468,18 @@
  <div class="od-ov-head"><div><p class="od-ov-kicker">Investigation overview</p><h3>What needs attention now</h3><p class="od-ov-sub" id="od-ov-sub">Action queue across cases, evidence, monitoring, sources, graph and playbooks — stored locally in this browser.</p></div><div class="od-ov-meta"><span>Local-only · nothing leaves this browser</span><button type="button" class="btn btn-secondary btn-sm" id="od-ov-refresh">Refresh</button></div></div>
  <div id="od-ov-actions" class="od-ov-actions" aria-live="polite"></div>
  <div id="od-ov-metrics" class="od-ov-metrics" aria-live="polite"></div>
+ <div id="od-ov-monitor" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);">
+ <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;">
+ <strong style="font-size:13px;">Monitoring</strong>
+ <span id="od-mon-summary" class="small-muted">Not loaded</span>
+ </div>
+ <div id="od-mon-list"></div>
+ <div class="od-plugin-actions" style="margin-top:8px;">
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odMonRefresh()">Refresh</button>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odMonCheckAll()">Check due watches now</button>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="if (window.odCaseInboxOpen) odCaseInboxOpen()">Open case inbox</button>
+ </div>
+ </div>
  </div>
  <!-- v9.715: case communications feed -->
  <div class="card" id="od-cf-card">
@@ -2506,17 +2518,6 @@
    </div>
   </div>
  </details>
- <div class="card" id="od-mon-card">
- <h3>Monitoring</h3>
- <p class="small-muted" style="margin:4px 0 0;">Watchlist entries, monitored profiles and recent changes at a glance.</p>
- <div id="od-mon-summary" class="small-muted" style="margin-top:8px;">Not loaded</div>
- <div id="od-mon-list"></div>
- <div class="od-plugin-actions" style="margin-top:8px;">
- <button type="button" class="btn btn-secondary btn-sm" onclick="odMonRefresh()">Refresh</button>
- <button type="button" class="btn btn-secondary btn-sm" onclick="odMonCheckAll()">Check due watches now</button>
- <button type="button" class="btn btn-secondary btn-sm" onclick="if (window.odCaseInboxOpen) odCaseInboxOpen()">Open case inbox</button>
- </div>
- </div>
  <div class="card card-accent-cyan" id="od-gs-card">
  <h3 data-key="gs-title">Global search</h3>
  <p style="font-size:12.5px;color:var(--text-muted);" data-key="gs-hint">Searches all setups, sessions, dork history and network history – click a result to open it.</p>

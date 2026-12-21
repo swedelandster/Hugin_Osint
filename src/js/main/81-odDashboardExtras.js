@@ -5,7 +5,6 @@
   var WIDGETS = [
     { key: 'overview', id: 'od-ov-card', label: 'Investigation overview (action queue + metrics)' },
     { key: 'feed', id: 'od-cf-card', label: 'Case communications feed' },
-    { key: 'monitor', id: 'od-mon-card', label: 'Monitoring (watchlist, profiles, changes)' },
     { key: 'global', id: 'od-gs-card', label: 'Global search' },
     { key: 'stats', id: 'od-hub-dash-stats', label: 'Live results & statistics' },
     { key: 'history', id: 'od-hub-dash-history', label: 'Recent searches, top searches & activity' },
