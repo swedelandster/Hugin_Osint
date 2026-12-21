@@ -12,7 +12,10 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = [];
   page.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text().slice(0, 160)); });
+  page.on('console', (m) => {
+    /* network noise from the helper-server ping (not running in tests) is not an app error */
+    if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push('CONSOLE ' + m.text().slice(0, 160));
+  });
   const steps = {};
   const step = (k, ok, detail) => { steps[k] = { ok: !!ok, detail: detail == null ? '' : String(detail) }; };
 
