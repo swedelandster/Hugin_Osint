@@ -264,7 +264,7 @@
       if (!extra && sumEl) {
         extra = document.createElement('span');
         extra.className = 'od-hub-subcount';
-        extra.style.cssText = 'margin-left:8px;font-size:10.5px;font-weight:600;opacity:.7;';
+        extra.style.cssText = 'margin-left:8px;font-size:10.5px;font-weight:600;';
         sumEl.appendChild(extra);
       }
       if (extra) { extra.textContent = '\u00b7 ' + pc + ' presets'; extra.title = pc + ' presets available in this section'; }
