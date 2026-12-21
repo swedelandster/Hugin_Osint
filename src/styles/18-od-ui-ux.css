@@ -1988,3 +1988,6 @@ body.light-theme .od-eula-box{background:#fff;color:#0f172a;border-color:#cbd5e1
 body.light-theme .od-eula-body{background:#f8fafc;border-color:#dbe3ee}
 body.light-theme .od-eula-box h2,body.light-theme .od-eula-body strong{color:#0f172a}
 body.light-theme .od-eula-sub{color:#475569}
+
+/* a11y: Leaflet attribution links must be distinguishable without colour */
+.leaflet-control-attribution a{text-decoration:underline}
