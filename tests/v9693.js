@@ -121,15 +121,16 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       const toolsHub = document.getElementById('od-dash-tools');
       const gs = document.getElementById('od-gs-card');
       const setup = document.getElementById('od-case-card');
+      const extrasHub = document.getElementById('od-hub-dash-extra');
       const dashOk = !!switchD && switchD.classList.contains('od-dash-switch') && !!ov && ov.previousElementSibling === switchD &&
         !!ov.querySelector('#od-ov-actions') && !!ov.querySelector('#od-ov-metrics') && ov.textContent.trim().length > 0 &&
-        !!cf && cf.previousElementSibling === ov && cf.textContent.trim().length > 0 &&
+        !!cf && !!extrasHub && extrasHub.contains(cf) && cf.textContent.trim().length > 0 &&
         !!kpis && kpis.textContent.trim().length > 0 &&
         !!statsHub && statsHub.open === false && !!toolsHub && toolsHub.open === false &&
-        !!gs && !gs.closest('.od-hub') && !!setup && toolsHub.contains(setup);
+        !!gs && !!extrasHub && extrasHub.contains(gs) && !!setup && toolsHub.contains(setup);
       step('dashboard opens with action overview + case feed, tool usage and setup collapsed', dashOk,
         JSON.stringify({ switch: switchD && switchD.className, overview: !!ov, feed: !!cf, kpi: kpis ? kpis.textContent.trim().length : 0,
-          statsOpen: statsHub ? statsHub.open : null, toolsOpen: toolsHub ? toolsHub.open : null, gsTop: !!(gs && !gs.closest('.od-hub')) }));
+          statsOpen: statsHub ? statsHub.open : null, toolsOpen: toolsHub ? toolsHub.open : null, gsInExtrasHub: !!(gs && extrasHub && extrasHub.contains(gs)) }));
 
       /* 6. AI Agent welcome, prompt chips, real toggle switches. */
       tab('li[data-key="tab-ai"]');
@@ -204,7 +205,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
 
       /* 10. Version and changelog. */
       const ver = (document.querySelector('meta[name="version"]') || {}).content;
-      step('version 9.693+', ver === '9.693' || ver === '9.694' || ver === '9.695' || ver === '9.696' || ver === '9.697' || ver === '9.698' || ver === '9.699' || ver === '9.700' || ver === '9.701' || ver === '9.702' || ver === '9.703' || ver === '9.704' || ver === '9.705' || ver === '9.706' || ver === '9.707' || ver === '9.708' || ver === '9.709' || ver === '9.710' || ver === '9.711' || ver === '9.712' || ver === '9.713' || ver === '9.714' || ver === '9.715' || ver === '9.716' || ver === '9.717' || ver === '9.718' || ver === '9.719' || ver === '9.720' || ver === '9.721' || ver === '9.722', ver);
+      step('version 9.693+', parseFloat(ver) >= 9.693, ver);
     } catch (e) {
       step('exception', false, (e && e.stack) || e);
     }
