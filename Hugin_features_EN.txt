@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.723)
+HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.724)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:

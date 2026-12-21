@@ -614,15 +614,15 @@ function installMock() {
     const hv = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'hugin-version.json'), 'utf8'));
     const changelog = fs.readFileSync(path.join(__dirname, '..', 'src', 'js', 'main', '26-odCaseRapport.js'), 'utf8');
     const versionParts = {
-      meta: /<meta name="version" content="9\.722">/.test(html),
-      constV: /const HUGIN_VERSION = '9\.722'/.test(html),
-      embeddedVer: /"v":"9\.722"/.test(html),
-      shell: /content="9\.722"/.test(srcShell),
-      pkg: pkg.version === '9.722.0',
-      hv: hv.v === '9.722'
+      meta: /<meta name="version" content="9\.724">/.test(html),
+      constV: /const HUGIN_VERSION = '9\.724'/.test(html),
+      embeddedVer: /"v":"9\.724"/.test(html),
+      shell: /content="9\.724"/.test(srcShell),
+      pkg: pkg.version === '9.724.0',
+      hv: hv.v === '9.724'
     };
-    const changelogOk = /"v":"9\.722"/.test(changelog) && /Remaining OSINT review batch across Dork Generator/.test(changelog) && /"v":"9\.721"/.test(changelog);
-    const txtOk = /Complete feature list \(v9\.722\)/.test(txt) && /52\. Dork Variants\/Chips, Geo Draw\/Address Batch, Video OCR, Identity Extras, Graph Map\/Timeline, Case Extras, Agent Tools\/Modes, API Ops, Quick Tools and Dashboard Extras/.test(txt) && /51\. Geo Timeline, Graph Provenance, Profile Monitoring, RDAP\/DNS Diff and AI Report Drafts/.test(txt) && /50\. Dork Watch & Result Parser, TLS\/RPKI, Image Compare\/GPS, Custom Playbooks and Local RAG/.test(txt) && /49\. More Visible SYS\/\/ONLINE Banner Nodes/.test(txt) && /34\. Batch Enrichment of Graph Entities \(v9\.699\)/.test(txt) &&
+    const changelogOk = /"v":"9\.724"/.test(changelog) && /Remaining OSINT review batch across Dork Generator/.test(changelog) && /"v":"9\.721"/.test(changelog);
+    const txtOk = /Complete feature list \(v9\.724\)/.test(txt) && /52\. Dork Variants\/Chips, Geo Draw\/Address Batch, Video OCR, Identity Extras, Graph Map\/Timeline, Case Extras, Agent Tools\/Modes, API Ops, Quick Tools and Dashboard Extras/.test(txt) && /51\. Geo Timeline, Graph Provenance, Profile Monitoring, RDAP\/DNS Diff and AI Report Drafts/.test(txt) && /50\. Dork Watch & Result Parser, TLS\/RPKI, Image Compare\/GPS, Custom Playbooks and Local RAG/.test(txt) && /49\. More Visible SYS\/\/ONLINE Banner Nodes/.test(txt) && /34\. Batch Enrichment of Graph Entities \(v9\.699\)/.test(txt) &&
       /Batch enrich button/.test(txt) && /Shodan InternetDB/.test(txt) && /RDAP/.test(txt) && /GLEIF/.test(txt) && /Offline mode/.test(txt) && /light and dark/.test(txt) &&
       fs.existsSync(path.join(__dirname, '..', 'Hugin_features_EN.pdf')) && fs.statSync(path.join(__dirname, '..', 'Hugin_features_EN.pdf')).size > 100000;
     const readmeOk = /\(v9\.699\)/.test(readme) && /\*\*Batch enrich\*\*/.test(readme) && /Shodan InternetDB/.test(readme) && /GLEIF/.test(readme);
