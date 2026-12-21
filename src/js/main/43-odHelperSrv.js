@@ -54,6 +54,7 @@
         renderCaps(j);
         updatePills('Helper server: running v' + (j.version || '?'), true);
         setMsg('');
+        autostartSync();
       } else {
         if (st) st.textContent = 'Worker stopped · click Start Server (the manager is reachable on the control port).';
         if (dot) { dot.classList.remove('on'); dot.classList.add('off'); }
@@ -139,5 +140,54 @@
       setMsg('Launcher download failed: ' + ((e && e.message) || e));
       return '';
     }
+  };
+
+  /* ---------- autostart toggle (helper server writes ~/.config/autostart) ---------- */
+  function srvControlBase() {
+    var u = (typeof window.odSrvGet === 'function') ? String(window.odSrvGet() || '') : 'http://127.0.0.1:8666';
+    var m = u.match(/^(https?:\/\/[^\/:]+)(:\d+)?(\/.*)?$/i);
+    if (m) return m[1] + ':8667' + (m[3] || '');
+    return /:\d+$/.test(u) ? u.replace(/:\d+$/, ':8667') : u + ':8667';
+  }
+  function autostartBox() { return $('od-srv-autostart'); }
+  function autostartMsg(text) { var e = $('od-srv-autostart-msg'); if (e) e.textContent = text || ''; }
+  function autostartSync() {
+    var box = autostartBox();
+    if (!box || typeof window.odHelperFetch !== 'function') return;
+    window.odHelperFetch(srvControlBase() + '/autostart').then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || j.ok === false) {
+        box.checked = false;
+        box.disabled = true;
+        autostartMsg((j && j.error) || 'Autostart status unavailable - update the helper server.');
+        return;
+      }
+      box.checked = !!j.enabled;
+      box.disabled = false;
+      autostartMsg(j.enabled ? 'Enabled: starts at login (' + j.path + ').' : 'Disabled.');
+    }).catch(function () {
+      box.disabled = true;
+      autostartMsg('Start the helper server to manage autostart.');
+    });
+  }
+  window.odSrvAutostartSync = autostartSync;
+  window.odSrvAutostartToggle = function (on) {
+    var box = autostartBox();
+    autostartMsg('Saving...');
+    window.odHelperFetch(srvControlBase() + '/autostart', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled: !!on })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || j.ok === false) {
+        if (box) box.checked = !on;
+        autostartMsg((j && j.error) || 'Could not change autostart.');
+        return;
+      }
+      if (box) box.checked = !!j.enabled;
+      autostartMsg(j.message || (j.enabled ? 'Autostart enabled.' : 'Autostart disabled.'));
+    }).catch(function () {
+      if (box) box.checked = !on;
+      autostartMsg('Could not reach the helper server.');
+    });
   };
 })();

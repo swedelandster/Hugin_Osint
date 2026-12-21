@@ -2834,6 +2834,16 @@
  </div>
  <div class="od-plugin-form-grid" style="margin-top:10px;">
  <div class="form-group"><label for="od-srv-url">Helper server URL</label><input id="od-srv-url" type="text" value="http://127.0.0.1:8666" onchange="odSrvUrlChanged('od-srv-url')" /><small class="small-muted">Default: http://127.0.0.1:8666 (worker) and port 8667 (start/stop control). Shared with the email and active network scanner cards.</small></div>
+ <div class="form-group"><label for="od-srv-token">Session token</label>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+ <input id="od-srv-token" type="password" autocomplete="off" spellcheck="false" style="flex:1;min-width:180px;" onchange="odSrvTokenSave()" />
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odSrvTokenCopy()">Copy</button>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odSrvTokenNew()">Generate new</button>
+ </div>
+ <small class="small-muted">Sent as the X-Hugin-Token header on every helper-server request. The running server must use the same token - Copy start command includes it. Stored only in this browser profile.</small></div>
+ <div class="form-group"><label for="od-srv-autostart">Autostart</label>
+ <label style="display:flex;gap:8px;align-items:center;font-size:13px;"><input type="checkbox" id="od-srv-autostart" onchange="odSrvAutostartToggle(this.checked)" /> Start the helper server at login</label>
+ <small class="small-muted" id="od-srv-autostart-msg">Writes ~/.config/autostart/hugin-helper.desktop. Needs a running helper server.</small></div>
  </div>
  <div class="od-plugin-actions">
  <button type="button" class="btn btn-success btn-sm od-srv-card-toggle" data-holehe-toggle onclick="odHoleheToggleServer()">▶ Start Server</button>
