@@ -249,6 +249,28 @@
   /* ================= 5. Monitoring widget ================= */
   function watches() { var a = read('od_watchlist_v1', []); return Array.isArray(a) ? a.filter(function (w) { return w && (w.query || w.url); }) : []; }
   function monitoredProfiles() { var a = read('hugin_profile_watch_v1', []); return Array.isArray(a) ? a.filter(function (p) { return p && p.id && p.label; }) : []; }
+  function tickerItems() {
+    var ws = watches(), ps = monitoredProfiles(), now = Date.now(), out = [];
+    var changed = ws.filter(function (w) { return w.state === 'changed'; }).length;
+    var due = ws.filter(function (w) { return Number(w.nextAt || 0) <= now; }).length;
+    var pch = ps.filter(function (p) { return p.state === 'changed'; }).length;
+    var c = {};
+    try { var st = (typeof window.odCaseInboxState === 'function') ? window.odCaseInboxState() : null; c = (st && st.counts) || {}; } catch (e) {}
+    if (changed) out.push({ t: changed + ' watched page(s) changed', tone: 'bad' });
+    if (pch) out.push({ t: pch + ' monitored profile(s) changed', tone: 'bad' });
+    if (due) out.push({ t: due + ' watch(es) due for a check', tone: 'warn' });
+    if (c.comments) out.push({ t: c.comments + ' unread comment(s)', tone: 'info' });
+    if (c.updates) out.push({ t: c.updates + ' unread case update(s)', tone: 'info' });
+    if (c.tasks) out.push({ t: c.tasks + ' open task(s)', tone: 'warn' });
+    if (!out.length) out.push({ t: 'All clear - nothing needs attention', tone: 'ok' });
+    return out;
+  }
+  function tickerRender() {
+    var tr = $('od-ov-ticker-track');
+    if (!tr) return;
+    var html = tickerItems().map(function (x) { return '<span class="od-ov-ticker-' + x.tone + '">' + esc(x.t) + '</span>'; }).join('<span class="od-ov-ticker-sep" aria-hidden="true">&#8226;</span>');
+    tr.innerHTML = html + '<span class="od-ov-ticker-sep" aria-hidden="true">&#8226;</span>' + html;
+  }
   function monRender() {
     var box = $('od-mon-list'), sum = $('od-mon-summary');
     if (!box) return;
@@ -275,6 +297,7 @@
       rows.push('<li><b>' + esc(p.label || '') + '</b> <span class="od-small-muted">profile - ' + esc(p.state || 'new') + (last ? ' - ' + esc(String(last).slice(0, 16)) : '') + '</span> <button type="button" class="btn btn-secondary btn-sm" onclick="odSwitchTab(\'tab-bc-id\')">Open</button></li>');
     });
     box.innerHTML = rows.length ? '<ul style="margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6;">' + rows.join('') + '</ul>' : '<p class="small-muted" style="margin:8px 0 0;">No watches or monitored profiles yet.</p>';
+    tickerRender();
   }
   window.odMonRefresh = monRender;
   window.odMonCheckAll = function () {
@@ -301,6 +324,7 @@
     var tab = $('dashboard-tab');
     if (tab && typeof MutationObserver !== 'undefined') { try { new MutationObserver(function () { if (tab.classList.contains('active')) { applyWidgetsSoon(); renderDigest(); } }).observe(tab, { attributes: true, attributeFilter: ['class'] }); } catch (e2) {} }
     renderDigest(); renderWidgetControls(); applyWidgetsSoon(); renderSavedFilterSelect(); monRender();
+    setInterval(function () { if (!document.hidden) monRender(); }, 60000);
     try { var today = dayIso(), h = history(); if (!h[today]) recordDigest(today); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();

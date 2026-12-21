@@ -95,3 +95,20 @@ body.light-theme .od-cf-row.is-unread{background:#ecfeff}
   .od-cf-side{flex-direction:row;align-items:center;width:100%;justify-content:space-between;padding-left:102px}
 }
 body.light-theme .od-ov-kicker{color:#0e7490}
+
+/* attention ticker: continuous scroll of changes, warnings and alerts */
+.od-ov-ticker{position:relative;overflow:hidden;margin-top:10px;border:1px solid rgba(148,163,215,.22);border-radius:6px;background:rgba(148,163,215,.06);height:26px;display:flex;align-items:center}
+.od-ov-ticker-track{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;padding-left:10px;animation:od-ov-ticker 30s linear infinite;will-change:transform}
+.od-ov-ticker-track span{font-size:11.5px;color:var(--text-muted)}
+.od-ov-ticker-track .od-ov-ticker-sep{color:var(--accent);opacity:.7}
+.od-ov-ticker:hover .od-ov-ticker-track{animation-play-state:paused}
+@keyframes od-ov-ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){.od-ov-ticker-track{animation:none}}
+.od-ov-ticker-track .od-ov-ticker-bad{color:#f87171}
+.od-ov-ticker-track .od-ov-ticker-warn{color:#fbbf24}
+.od-ov-ticker-track .od-ov-ticker-info{color:#38bdf8}
+.od-ov-ticker-track .od-ov-ticker-ok{color:#4ade80}
+body.light-theme .od-ov-ticker-track .od-ov-ticker-bad{color:#b91c1c}
+body.light-theme .od-ov-ticker-track .od-ov-ticker-warn{color:#b45309}
+body.light-theme .od-ov-ticker-track .od-ov-ticker-info{color:#0369a1}
+body.light-theme .od-ov-ticker-track .od-ov-ticker-ok{color:#15803d}
