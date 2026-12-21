@@ -256,13 +256,14 @@
     var pch = ps.filter(function (p) { return p.state === 'changed'; }).length;
     var c = {};
     try { var st = (typeof window.odCaseInboxState === 'function') ? window.odCaseInboxState() : null; c = (st && st.counts) || {}; } catch (e) {}
+    var unreadC = Number(c.comments) || 0, unreadU = Number(c.updates) || 0, tasks = Number(c.tasks) || 0;
     if (changed) out.push({ t: changed + ' watched page(s) changed', tone: 'bad' });
     if (pch) out.push({ t: pch + ' monitored profile(s) changed', tone: 'bad' });
     if (due) out.push({ t: due + ' watch(es) due for a check', tone: 'warn' });
-    if (c.comments) out.push({ t: c.comments + ' unread comment(s)', tone: 'info' });
-    if (c.updates) out.push({ t: c.updates + ' unread case update(s)', tone: 'info' });
-    if (c.tasks) out.push({ t: c.tasks + ' open task(s)', tone: 'warn' });
-    if (!out.length) out.push({ t: 'All clear - nothing needs attention', tone: 'ok' });
+    if (unreadC) out.push({ t: unreadC + ' unread comment(s)', tone: 'info' });
+    if (unreadU) out.push({ t: unreadU + ' unread case update(s)', tone: 'info' });
+    if (tasks) out.push({ t: tasks + ' open task(s)', tone: 'warn' });
+    if (!(changed + pch + unreadC + unreadU)) out.unshift({ t: 'Up to date - no changes since last check', tone: 'ok' });
     return out;
   }
   function tickerRender() {
