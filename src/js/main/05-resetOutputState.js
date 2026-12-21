@@ -1771,6 +1771,15 @@
                 case 'off-us-namus': setPresetField('dork-site','namus.nij.ojp.gov'); break;
                 case 'off-intl-eu-wanted': setPresetField('dork-site','eumostwanted.eu'); break;
                 case 'off-uk-police-wanted': setPresetField('dork-site','police.uk'); break;
+                /* technical traces: cloud, CI/CD, MLOps and databases */
+                case 'cloud-pulumi': setPresetField('dork-intext','pulumiConfig'); break;
+                case 'ml-mlflow': setPresetField('dork-intitle','MLflow'); break;
+                case 'ml-ray': setPresetField('dork-intitle','Ray Dashboard'); break;
+                case 'db-clickhouse': setPresetField('dork-intitle','ClickHouse'); break;
+                case 'cicd-artifactory': setPresetField('dork-intitle','Artifactory'); break;
+                case 'cicd-woodpecker': setPresetField('dork-inurl','.woodpecker.yml'); break;
+                case 'cicd-gocd': setPresetField('dork-intitle','GoCD'); break;
+                case 'cicd-azuredevops': setPresetField('dork-inurl','azure-pipelines.yml'); break;
             }
             updateDork();
             odPresetMetaUpdate();

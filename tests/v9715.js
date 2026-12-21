@@ -267,7 +267,7 @@ assert.ok(html.indexOf('odOverviewRefresh') >= 0 && html.indexOf('odCaseFeedRefr
     /* ---------- dead presets refresh + button works ---------- */
     const presetAction = await page.evaluate(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      window.OD_PRESET_HEALTH.counts.dead = 2; window.OD_PRESET_HEALTH.counts.total = 1352;
+      window.OD_PRESET_HEALTH.counts.dead = 2; window.OD_PRESET_HEALTH.counts.total = 1360;
       document.getElementById('od-ov-refresh').click(); await wait(60);
       const acts = [...document.querySelectorAll('#od-ov-actions .od-ov-action')].map((a) => a.textContent);
       const sub = [...document.querySelectorAll('#od-ov-metrics .od-ov-metric')].find((c) => /Source health/.test(c.textContent)).textContent;

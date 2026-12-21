@@ -53,7 +53,7 @@ const cover = `<section class="cover">
   <p class="cover-sub">All tabs, tools and features in Hugin OSINT</p>
   <div class="cover-meta">Version ${docVer} &nbsp;·&nbsp; ${new Date().toISOString().slice(0, 10)} &nbsp;·&nbsp; ${sections.length} sections</div>
   <div class="cover-line"></div>
-  <p class="cover-note">${'local-first OSINT workbench · single-file · offline core · 228 engines · 1352 presets / 47 categories · English · 15 AI tools'}</p>
+  <p class="cover-note">${'local-first OSINT workbench · single-file · offline core · 228 engines · 1360 presets / 47 categories · English · 15 AI tools'}</p>
 </section>`;
 
 const toc = `<section class="toc"><h2>Contents</h2><ol start="0">${sections.map((s) => `<li><a href="#${s.id}">${esc(s.title.replace(/^\d+\.\s*/, ''))}</a></li>`).join('')}</ol></section>`;
