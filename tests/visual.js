@@ -40,6 +40,8 @@ const VIEWS = [
   catch (e) { console.log('visual test skipped (chromium unavailable)'); return; }
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC', reducedMotion: 'reduce' });
   const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC', reducedMotion: 'reduce', isMobile: true, hasTouch: true });
+  /* isolate from any local helper server: its presence changes the header Start/Stop button */
+  for (const c of [ctx, mobileCtx]) await c.route(/127\.0\.0\.1:(8666|8667)/, (r) => r.abort());
   await ctx.addInitScript(({ c, g }) => {
     try {
       localStorage.setItem('dork_engine_lang', 'en');
