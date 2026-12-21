@@ -47,7 +47,8 @@ assert.ok(/^Hugin_features_EN_v\*\.pdf$/m.test(gitignore), '.gitignore blocks fu
 
 /* 4. New release markers exist in the built app and docs. */
 assert.ok(html.indexOf('"id":"v9710"') >= 0, 'in-app documentation section v9710 present');
-assert.ok(html.indexOf('"v":"9.710"') >= 0 && html.indexOf('Final Danish cleanup and single latest PDF') >= 0, '9.710 changelog entry present');
+const clVer = ((html.match(/<meta name="version" content="([\d.]+)">/) || [])[1] || '');
+assert.ok(!!clVer && html.indexOf('"v":"' + clVer + '"') >= 0, 'changelog top entry matches the app version (older entries are capped)');
 const features = fs.readFileSync(path.join(ROOT, 'Hugin_features_EN.txt'), 'utf8');
 assert.ok(/Complete feature list \(v9\.\d+\)/.test(features) && /40\. Final Danish Cleanup and Single Latest PDF \(v9\.710\)/.test(features), 'feature list includes the v9.710 section');
 
