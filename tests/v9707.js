@@ -48,7 +48,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       return out;
     });
     assert.deepStrictEqual([hubs.net, hubs.img, hubs.geo, hubs.tools, hubs.id, hubs.cs, hubs.graph, hubs.dash, hubs.gen],
-      [6, 4, 3, 4, 2, 3, 3, 3, 2], 'hub counts per tab: ' + JSON.stringify(hubs));
+      [6, 4, 3, 4, 2, 3, 3, 4, 2], 'hub counts per tab: ' + JSON.stringify(hubs));
     assert.ok(hubs.mapOutside, 'shared geo map stays visible outside hubs');
     assert.strictEqual(hubs.api, 1, 'bridge card lives inside API tab card');
     assert.ok(hubs.allOk && hubs.bad.length === 0, 'hub ARIA wiring: ' + JSON.stringify(hubs.bad));
@@ -213,17 +213,17 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
         historyOpen: history.open, historyTabs: [...history.querySelectorAll('.od-hub-tab')].map((t) => t.textContent.trim()),
         toolsOpen: tools.open, toolsTabs: [...tools.querySelectorAll('.od-hub-tab')].map((t) => t.textContent.trim()),
         toolsContains: tools.contains(setup) && !tools.contains(gs),
-        gsTop: !gs.closest('.od-hub'), overviewTop: !!ov && !ov.closest('.od-hub'), feedTop: !!cf && !cf.closest('.od-hub'),
+        gsInHub: !!gs.closest('.od-hub'), overviewTop: !!ov && !ov.closest('.od-hub'), feedInHub: !!cf.closest('.od-hub'),
         kpisH: Math.round(document.getElementById('dash-kpis').getBoundingClientRect().height),
         children: [...document.getElementById('dashboard-tab').children].slice(0, 5).map((e) => e.id || e.className)
       };
     });
-    assert.strictEqual(dash.count, 3, 'three Dashboard hubs');
+    assert.strictEqual(dash.count, 4, 'four Dashboard hubs');
     assert.ok(dash.statsOpen === false && dash.statsTitle === 'Tool usage (local)', 'tool usage hub is closed and renamed: ' + JSON.stringify(dash));
-    assert.ok(dash.historyOpen === true && JSON.stringify(dash.historyTabs) === JSON.stringify(['Recent searches', 'Activity timeline', 'Import & comparison']), 'history hub is open with recent, activity and comparison');
+    assert.ok(dash.historyOpen === false && JSON.stringify(dash.historyTabs) === JSON.stringify(['Recent searches', 'Activity timeline', 'Import & comparison']), 'history hub is closed with recent, activity and comparison');
     assert.ok(dash.toolsOpen === false && dash.toolsContains && JSON.stringify(dash.toolsTabs) === JSON.stringify(['Legacy setup']), 'legacy setup is a closed one-tool hub');
-    assert.ok(dash.gsTop && dash.overviewTop && dash.feedTop && dash.kpisH > 10, 'overview, case feed and global search stay top-level; KPIs still render');
-    assert.deepStrictEqual(dash.children, ['cy-banner', 'od-dash-switch', 'od-ov-card', 'od-cf-card', 'od-gs-card'], 'dashboard top-level order');
+    assert.ok(dash.gsInHub && dash.overviewTop && dash.feedInHub && dash.kpisH > 10, 'overview stays top-level, feed and search live in the extras hub; KPIs still render');
+    assert.deepStrictEqual(dash.children, ['cy-banner', 'od-dash-switch', 'od-ov-card', 'od-hub-dash-stats', 'od-hub-dash-history'], 'dashboard top-level order');
 
     await page.evaluate(() => { document.querySelector('li[data-er-i18n="tab"]').click(); });
     await page.waitForTimeout(800);
