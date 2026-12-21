@@ -256,14 +256,24 @@
     var ws = watches(), ps = monitoredProfiles(), now = Date.now();
     var changed = ws.filter(function (w) { return w.state === 'changed'; }).length;
     var due = ws.filter(function (w) { return Number(w.nextAt || 0) <= now; }).length;
-    if (sum) sum.textContent = ws.length + ' watch(es) - ' + changed + ' changed - ' + due + ' due now - ' + ps.length + ' monitored profile(s)';
+    var unread = 0;
+    try {
+      var st = (typeof window.odCaseInboxState === 'function') ? window.odCaseInboxState() : null;
+      var c = (st && st.counts) || {};
+      unread = (Number(c.comments) || 0) + (Number(c.updates) || 0) + (Number(c.tasks) || 0);
+    } catch (e) {}
+    if (sum) sum.textContent = ws.length + ' watch(es) - ' + changed + ' changed - ' + due + ' due now - ' + ps.length + ' monitored profile(s) - ' + unread + ' unread alert(s)';
     var rows = [];
-    ws.slice(0, 6).forEach(function (w) {
-      rows.push('<li><b>' + esc(w.query || w.url || '') + '</b> <span class="od-small-muted">' + esc(w.state || 'new') + (w.nextAt ? ' - next ' + esc(new Date(Number(w.nextAt)).toLocaleTimeString()) : '') + '</span></li>');
+    ws.slice().sort(function (a, b) {
+      var ra = a.state === 'changed' ? 0 : (Number(a.nextAt || 0) <= now ? 1 : 2);
+      var rb = b.state === 'changed' ? 0 : (Number(b.nextAt || 0) <= now ? 1 : 2);
+      return ra - rb;
+    }).slice(0, 6).forEach(function (w) {
+      rows.push('<li><b>' + esc(w.query || w.url || '') + '</b> <span class="od-small-muted">' + esc(w.state || 'new') + (w.nextAt ? ' - next ' + esc(new Date(Number(w.nextAt)).toLocaleTimeString()) : '') + '</span> <button type="button" class="btn btn-secondary btn-sm" onclick="odSwitchTab(\'tab-gen\'); if (window.odWatchDorkOpen) odWatchDorkOpen();">Open</button></li>');
     });
     ps.slice(0, 6).forEach(function (p) {
       var last = (p.snapshots && p.snapshots[0] && p.snapshots[0].at) || p.updatedAt || '';
-      rows.push('<li><b>' + esc(p.label || '') + '</b> <span class="od-small-muted">profile - ' + esc(p.state || 'new') + (last ? ' - ' + esc(String(last).slice(0, 16)) : '') + '</span></li>');
+      rows.push('<li><b>' + esc(p.label || '') + '</b> <span class="od-small-muted">profile - ' + esc(p.state || 'new') + (last ? ' - ' + esc(String(last).slice(0, 16)) : '') + '</span> <button type="button" class="btn btn-secondary btn-sm" onclick="odSwitchTab(\'tab-bc-id\')">Open</button></li>');
     });
     box.innerHTML = rows.length ? '<ul style="margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6;">' + rows.join('') + '</ul>' : '<p class="small-muted" style="margin:8px 0 0;">No watches or monitored profiles yet.</p>';
   }
