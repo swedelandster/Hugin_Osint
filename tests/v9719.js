@@ -22,6 +22,7 @@ assert.ok(html.indexOf('cy-nodes') >= 0 && html.indexOf('prefers-reduced-motion'
     page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
     await page.goto('file://' + FILE);
     await page.waitForFunction(() => typeof window.odBannerNodesState === 'function', null, { timeout: 20000 });
+    await page.evaluate(() => { const li = document.querySelector('li[data-key="tab-gen"]'); if (li) li.click(); });
     await page.waitForTimeout(1500);
 
     const measure = () => page.evaluate(() => {
