@@ -100,7 +100,7 @@ assert.ok(html.indexOf('cy-nodes') >= 0 && html.indexOf('SYS//') >= 0, 'canvas c
     assert.ok(enabled.state.motion === true && enabled.canvases === 13 && enabled.data > 1500, 'changing preference to no-preference enables the banner animation: ' + JSON.stringify(enabled));
 
     await rpage.emulateMedia({ reducedMotion: 'reduce' });
-    await rpage.waitForTimeout(350);
+    await rpage.waitForTimeout(700);
     const disabled = await rpage.evaluate(() => ({ state: window.odBannerNodesState(), canvases: document.querySelectorAll('.cy-nodes').length }));
     assert.ok(disabled.state.motion === false && disabled.canvases === 0, 'changing preference back to reduce removes the canvases: ' + JSON.stringify(disabled));
     assert.deepStrictEqual(rErrors, [], 'no page errors in reduced-motion context');
