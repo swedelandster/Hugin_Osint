@@ -10,6 +10,8 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   const page = await browser.newPage({ viewport: { width: 1680, height: 1000 } });
   await page.goto('file://' + FILE);
   await page.waitForTimeout(6000);
+  await page.evaluate(() => { const li = document.querySelector('li[data-key="tab-gen"]'); if (li) li.click(); });
+  await page.waitForTimeout(400);
   const first = await page.evaluate(() => {
     const cards = [...document.querySelectorAll('#generator-tab details.card')].filter((c) => c.getBoundingClientRect().height > 0);
     return { count: cards.length, firstOpen: !!(cards[0] && cards[0].open) };
