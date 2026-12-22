@@ -10,6 +10,8 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   const page = await browser.newPage({ viewport: { width: 1680, height: 1000 } });
   await page.goto('file://' + FILE);
   await page.waitForTimeout(5500);
+  await page.evaluate(() => { const li = document.querySelector('li[data-key="tab-gen"]'); if (li) li.click(); });
+  await page.waitForTimeout(400);
   await page.evaluate(() => {
     const d = document.getElementById('dork-gen-card'); if (d) d.open = true;
     const pf = document.getElementById('od-preset-finder'); const card = pf && pf.closest('details'); if (card) card.open = true;
