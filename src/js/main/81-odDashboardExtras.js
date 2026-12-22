@@ -340,10 +340,30 @@
     };
     setTimeout(placeTicker, 1500);
     setTimeout(placeTicker, 3000);
+    /* friendly welcome line under the Overview/My Pins switch */
+    var welcomeLine = function () {
+      var sw = document.querySelector('#dashboard-tab .od-dash-switch') || $('od-dash-switch');
+      if (!sw || !sw.parentNode) return;
+      var d = $('od-welcome');
+      if (!d) {
+        d = document.createElement('div');
+        d.id = 'od-welcome';
+        d.className = 'od-welcome';
+        var h = new Date().getHours();
+        var greet = h < 12 ? 'Good morning' : (h < 18 ? 'Good afternoon' : 'Good evening');
+        var n = 0;
+        try { n = cases().length; } catch (e) {}
+        d.innerHTML = '<strong>' + greet + '</strong><span>' + (n === 1 ? '1 case' : n + ' cases') + ' in this workspace - everything stays in your browser.</span>';
+      }
+      if (sw.nextElementSibling !== d) sw.parentNode.insertBefore(d, sw.nextElementSibling);
+    };
+    setTimeout(welcomeLine, 1200);
+    setTimeout(welcomeLine, 2800);
+    setTimeout(welcomeLine, 4500);
     /* the fold/widget layout may rebuild the card later - keep the ticker in the summary */
     try {
       var ovHost = $('dashboard-tab');
-      if (ovHost && typeof MutationObserver !== 'undefined') new MutationObserver(placeTicker).observe(ovHost, { childList: true });
+      if (ovHost && typeof MutationObserver !== 'undefined') new MutationObserver(function () { placeTicker(); welcomeLine(); }).observe(ovHost, { childList: true });
     } catch (e) {}
     window.addEventListener('resize', function () { setTimeout(function () { placeTicker(); tickerRender(); }, 400); });
     setInterval(function () { if (!document.hidden) monRender(); }, 60000);

@@ -236,7 +236,7 @@
 
         /* ===== v9.86: keyboard shortcuts ===== */
         (function () {
-            var OD_TABS = ['generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab', 'dashboard-tab']; /* v9.350: dashboard after the connection graph */
+            var OD_TABS = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab']; /* dashboard first: it is the landing overview */
             try {
                 document.addEventListener('keydown', function (e) {
                     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {

@@ -627,9 +627,9 @@ facecheck: 'eng-facecheck', search4faces: 'eng-search4faces',
             /* v9.468: keyboard shortcuts are shown together with the tab description in the shared tooltip style */
             /* v9.611: keep in sync with OD_TABS in 02-odPalStopPulse.js */
             const TAB_SHORTCUTS = {
-                'tab-gen': 'Alt+1', 'tab-geo-tip': 'Alt+2', 'tab-bc-net': 'Alt+3', 'tab-bc-img': 'Alt+4',
-                'tab-bc-id': 'Alt+5', 'tab-er-map': 'Alt+6', 'tab-case': 'Alt+7', 'tab-ai': 'Alt+8',
-                'tab-api': 'Alt+9', 'tab-user': 'Alt+10', 'tab-tools': 'Alt+11', 'tab-dash': 'Alt+12'
+                'tab-dash': 'Alt+1', 'tab-gen': 'Alt+2', 'tab-geo-tip': 'Alt+3', 'tab-bc-net': 'Alt+4',
+                'tab-bc-img': 'Alt+5', 'tab-bc-id': 'Alt+6', 'tab-er-map': 'Alt+7', 'tab-case': 'Alt+8',
+                'tab-ai': 'Alt+9', 'tab-api': 'Alt+10', 'tab-user': 'Alt+11', 'tab-tools': 'Alt+12'
             };
 
             function applyTooltips(lang) {

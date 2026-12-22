@@ -1991,3 +1991,16 @@ body.light-theme .od-eula-sub{color:#475569}
 
 /* a11y: Leaflet attribution links must be distinguishable without colour */
 .leaflet-control-attribution a{text-decoration:underline}
+
+/* calm polish prototype: hierarchy and surfaces, no circus */
+.od-ov-titleline h3{font-size:18px;letter-spacing:-.01em}
+.od-ov-kicker{letter-spacing:.14em}
+.od-ov-sub{line-height:1.55}
+.card > summary, .card > summary h3, summary > h3{font-weight:700;letter-spacing:.01em}
+.card-accent-cyan{border-top:2px solid rgba(34,211,238,.45)}
+.card-accent-green{border-top:2px solid rgba(74,222,128,.45)}
+.card-accent-blue{border-top:2px solid rgba(56,189,248,.45)}
+.card-accent-purple{border-top:2px solid rgba(167,139,250,.5)}
+body.light-theme .card{background:linear-gradient(180deg,#fff,rgba(248,250,252,.85))}
+.od-welcome{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:10px 2px 12px;font-size:13px;color:var(--text-muted)}
+.od-welcome strong{font-size:16px;color:var(--text);letter-spacing:-.01em}

@@ -89,6 +89,7 @@
  <!-- v9.48: LOWER TAB ROW - full-width tabs -->
 
  <ul class="main-tabs" id="tab-list" role="tablist" aria-label="Hugin tabs">
+ <li onclick="odSwitchTab('dashboard-tab', this)" data-key="tab-dash" data-ui="adv"><span>Dashboard</span></li>
  <li class="active" onclick="odSwitchTab('generator-tab', this)" data-key="tab-gen" data-ui="basic"><span>Dork Generator</span></li>
  <li onclick="odSwitchTab('geo-tab', this); setTimeout(()=>window.gtRefreshMap&&gtRefreshMap(),150)" data-key="tab-geo" data-ui="adv"><span>Geo Location</span></li>
  <li onclick="odSwitchTab('bc-net-tab', this)" data-key="tab-bc-net" data-ui="adv"><span>Network</span></li>
@@ -100,7 +101,6 @@
  <li onclick="odSwitchTab('api-tab', this)" data-key="tab-api" data-ui="adv"><span>API &amp; Proxy</span></li>
  <li onclick="odSwitchTab('user-tab', this)" id="tab-user-li" data-ui="adv" aria-label="My Pins"><span class="od-tab-label">My Pins</span></li>
  <li onclick="odSwitchTab('tools-tab', this)" data-key="tab-tools" data-ui="adv"><span>Quick Tools</span></li>
- <li onclick="odSwitchTab('dashboard-tab', this)" data-key="tab-dash" data-ui="adv"><span>Dashboard</span></li>
 </ul>
 
  <!-- v9.628: Open/Close all button moved out of the tab row - floats on the tab row line, aligned below the About button -->
