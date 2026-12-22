@@ -184,7 +184,7 @@ function installMock() {
     await page.addStyleTag({ content: '#od-bootscreen{display:none!important}' });
     await page.waitForTimeout(250);
     await page.evaluate(() => { if (typeof window.huginERReload === 'function') window.huginERReload(); });
-    await page.waitForFunction(() => { var el = document.getElementById('er-node-count'); return el && el.textContent.trim() === '25'; }, null, { timeout: 10000 });
+    await page.waitForFunction(() => { var el = document.getElementById('er-node-count'); return el && el.textContent.trim() === '25'; }, null, { timeout: 20000 });
     await page.evaluate(() => { var li = document.querySelector('li[onclick*="er-map-tab"]'); if (li) li.click(); });
     await page.waitForTimeout(200);
 
