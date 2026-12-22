@@ -7,7 +7,7 @@ const ROOT = path.join(__dirname, '..');
 const FILE = path.join(ROOT, 'Hugin.html');
 const html = fs.readFileSync(FILE, 'utf8');
 
-assert.ok(/id="od-preset-count"[\s\S]{0,220}>1360</.test(html) && html.indexOf('Custom source packs') >= 0, 'custom source packs and 1377 presets in build');
+assert.ok(/id="od-preset-count"[\s\S]{0,220}>1377</.test(html) && html.indexOf('Custom source packs') >= 0, 'custom source packs and 1377 presets in build');
 assert.ok(html.indexOf('hugin-source-pack') >= 0 && html.indexOf('huginCaseDossier') >= 0 && html.indexOf('huginLocalSearch') >= 0, 'v9.714 helpers in build');
 assert.ok(html.indexOf('Person / public record') >= 0 && html.indexOf('Court / offender records') >= 0 && html.indexOf('Company &amp; ownership') >= 0, 'new playbook types in build');
 assert.ok(html.indexOf('od-watch-notify') >= 0 && html.indexOf('Changed since last') >= 0, 'URL monitoring controls in build');
@@ -134,8 +134,8 @@ assert.ok(html.indexOf('od-watch-notify') >= 0 && html.indexOf('Changed since la
       return out;
     });
     assert.strictEqual(packs.base.groups, 47, '47 preset categories before custom sources');
-    assert.strictEqual(packs.base.options, 1360, '1360 preset options before custom sources');
-    assert.ok(/47\s*\/\s*1360/.test(packs.base.badge.replace(/\s+/g, '')), 'badge shows 47/1360: ' + packs.base.badge);
+    assert.strictEqual(packs.base.options, 1377, '1377 preset options before custom sources');
+    assert.ok(/47\s*\/\s*1377/.test(packs.base.badge.replace(/\s+/g, '')), 'badge shows 47/1377: ' + packs.base.badge);
     assert.strictEqual(packs.base.offense, 72, 'court category has 72 presets');
     assert.ok(packs.newPresets, 'new registry/court presets exist');
     assert.strictEqual(packs.pacerSite, 'pacer.uscourts.gov', 'new PACER preset fills site field');
