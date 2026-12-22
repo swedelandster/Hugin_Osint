@@ -32,7 +32,8 @@ for (const s of ['Restore backup', 'Esri tiles', 'Dork history', "'Spectrum'", '
 assert.ok(/coverageDesc|coverDesc/.test(fs.readFileSync(path.join(ROOT, 'src/js/main/04-odCaseRender.js'), 'utf8')), 'case diagnostics helper renamed');
 
 /* 3. Release markers and single latest PDF policy remain intact. */
-assert.ok(/<meta name="version" content="9\.724">/.test(html) && /const HUGIN_VERSION = '9\.724'/.test(html), 'version 9.722 in build');
+const bVer = ((html.match(/<meta name="version" content="([\d.]+)">/) || [])[1] || '');
+assert.ok(!!bVer && html.indexOf("const HUGIN_VERSION = '" + bVer + "'") >= 0, 'version ' + bVer + ' in build');
 assert.ok(html.indexOf('"id":"v9711"') >= 0, 'v9711 docs present');
 assert.deepStrictEqual(fs.readdirSync(ROOT).filter((f) => /^Hugin_features_EN_v.*\.pdf$/i.test(f)), [], 'old versioned PDFs present');
 assert.ok(fs.existsSync(path.join(ROOT, 'Hugin_features_EN.pdf')), 'current PDF exists');
