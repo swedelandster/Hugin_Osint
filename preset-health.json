@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-21T11:31:08.955Z",
+  "checkedAt": "2026-12-22T19:42:29.464Z",
   "counts": {
-    "total": 1352,
+    "total": 1377,
     "dead": 0
   },
   "presets": [
@@ -582,6 +582,30 @@
       "state": "OK"
     },
     {
+      "value": "cicd-artifactory",
+      "engine": "Google",
+      "dork": "intitle:\"Artifactory\"",
+      "state": "OK"
+    },
+    {
+      "value": "cicd-woodpecker",
+      "engine": "Google",
+      "dork": "inurl:.woodpecker.yml",
+      "state": "OK"
+    },
+    {
+      "value": "cicd-gocd",
+      "engine": "Google",
+      "dork": "intitle:\"GoCD\"",
+      "state": "OK"
+    },
+    {
+      "value": "cicd-azuredevops",
+      "engine": "Google",
+      "dork": "inurl:azure-pipelines.yml",
+      "state": "OK"
+    },
+    {
       "value": "env",
       "engine": "PublicWWW",
       "dork": "filetype:env inurl:.env",
@@ -756,6 +780,24 @@
       "state": "OK"
     },
     {
+      "value": "cloud-pulumi",
+      "engine": "PublicWWW",
+      "dork": "intext:\"pulumiConfig\"",
+      "state": "OK"
+    },
+    {
+      "value": "ml-mlflow",
+      "engine": "PublicWWW",
+      "dork": "intitle:\"MLflow\"",
+      "state": "OK"
+    },
+    {
+      "value": "ml-ray",
+      "engine": "PublicWWW",
+      "dork": "intitle:\"Ray Dashboard\"",
+      "state": "OK"
+    },
+    {
       "value": "code-github-raw",
       "engine": "GitHub",
       "dork": "site:github.com intext:\"api_key\"",
@@ -825,6 +867,12 @@
       "value": "code-sourcehut",
       "engine": "GitHub",
       "dork": "site:git.sr.ht",
+      "state": "OK"
+    },
+    {
+      "value": "code-github-email",
+      "engine": "GitHub",
+      "dork": "site:github.com intext:\"\"author\"\" \"@\"",
       "state": "OK"
     },
     {
@@ -2217,6 +2265,12 @@
       "value": "db-wp-rest",
       "engine": "Google",
       "dork": "inurl:/wp-json/wp/v2/users",
+      "state": "OK"
+    },
+    {
+      "value": "db-clickhouse",
+      "engine": "Google",
+      "dork": "intitle:\"ClickHouse\"",
       "state": "OK"
     },
     {
@@ -6759,6 +6813,102 @@
       "value": "social-linkedin-posts",
       "engine": "X (Twitter)",
       "dork": "site:linkedin.com/posts",
+      "state": "OK"
+    },
+    {
+      "value": "soc-spotify",
+      "engine": "X (Twitter)",
+      "dork": "site:open.spotify.com",
+      "state": "OK"
+    },
+    {
+      "value": "soc-letterboxd",
+      "engine": "X (Twitter)",
+      "dork": "site:letterboxd.com",
+      "state": "OK"
+    },
+    {
+      "value": "soc-goodreads",
+      "engine": "X (Twitter)",
+      "dork": "site:goodreads.com",
+      "state": "OK"
+    },
+    {
+      "value": "soc-behance",
+      "engine": "X (Twitter)",
+      "dork": "site:behance.net",
+      "state": "OK"
+    },
+    {
+      "value": "soc-dribbble",
+      "engine": "X (Twitter)",
+      "dork": "site:dribbble.com",
+      "state": "OK"
+    },
+    {
+      "value": "soc-deviantart",
+      "engine": "X (Twitter)",
+      "dork": "site:deviantart.com",
+      "state": "OK"
+    },
+    {
+      "value": "soc-patreon",
+      "engine": "X (Twitter)",
+      "dork": "site:patreon.com",
+      "state": "OK"
+    },
+    {
+      "value": "soc-kofi",
+      "engine": "X (Twitter)",
+      "dork": "site:ko-fi.com",
+      "state": "OK"
+    },
+    {
+      "value": "soc-kaggle",
+      "engine": "X (Twitter)",
+      "dork": "site:kaggle.com",
+      "state": "OK"
+    },
+    {
+      "value": "soc-leetcode",
+      "engine": "X (Twitter)",
+      "dork": "site:leetcode.com",
+      "state": "OK"
+    },
+    {
+      "value": "soc-chess",
+      "engine": "X (Twitter)",
+      "dork": "site:chess.com",
+      "state": "OK"
+    },
+    {
+      "value": "soc-rumble",
+      "engine": "X (Twitter)",
+      "dork": "site:rumble.com",
+      "state": "OK"
+    },
+    {
+      "value": "soc-odysee",
+      "engine": "X (Twitter)",
+      "dork": "site:odysee.com",
+      "state": "OK"
+    },
+    {
+      "value": "soc-alltrails",
+      "engine": "X (Twitter)",
+      "dork": "site:alltrails.com",
+      "state": "OK"
+    },
+    {
+      "value": "soc-venmo",
+      "engine": "X (Twitter)",
+      "dork": "site:venmo.com",
+      "state": "OK"
+    },
+    {
+      "value": "soc-x-adv",
+      "engine": "X (Twitter)",
+      "dork": "site:x.com from: since: until: filter:links",
       "state": "OK"
     },
     {

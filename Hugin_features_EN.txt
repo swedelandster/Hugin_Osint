@@ -27,7 +27,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.72
 - Preset finder with search, risk and engine filters, favourites, recents
 - Preset packs: export/import JSON carrying risk/engine metadata
 - Custom source packs (v9.714): add registry or court sources with a name and https URL in the preset card, choose them under Custom sources (fills site:), check health through the API & Proxy CORS proxy, and export/import hugin-source-pack JSON carrying automatic health metadata
-- New registry and court presets (v9.714): PACER / US federal courts, ICE detainee locator, NamUs missing & unidentified persons, EU Most Wanted and UK police appeals bring the library to 1360 presets in 47 categories
+- New registry and court presets (v9.714): PACER / US federal courts, ICE detainee locator, NamUs missing & unidentified persons, EU Most Wanted and UK police appeals bring the library to 1377 presets in 47 categories
 - Serious coverage: whistleblower support, journalist safety and legal aid, verification and
   disinformation research, international fact-checking, sanctions and debarment lists,
   development-bank procurement, national corporate registers, parliaments, research indexes
@@ -467,11 +467,11 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.72
 - Verified with the full test suite, including the new tests/v9711.js regression check
 
 42. Court & Offender Records Presets (v9.712)
-- New 47th preset category 'Court & offender records' with 72 presets, bringing the library to 1360 presets in 47 categories
+- New 47th preset category 'Court & offender records' with 72 presets, bringing the library to 1377 presets in 47 categories
 - US sex offender registries: NSOPW national search, official state registries for all 50 states, District of Columbia and five territories, plus a separate Minnesota DOC predatory offender search
 - Court and public-safety dorks: CourtListener opinions, DOJ indictments, BOP federal prison inmates, convictions and sentencing, indictments and criminal complaints, plea agreements, FBI Wanted, US Marshals most wanted and INTERPOL Red Notices
 - Registry presets fill the site: field with the official domain for a Google dork; court dorks fill filetype, site, intext or keywords so you can add a name and search public judgments
-- English labels, reset handlers, health entries and tests/v9712.js cover every new preset; preset badge and docs show 47 categories / 1360 presets
+- English labels, reset handlers, health entries and tests/v9712.js cover every new preset; preset badge and docs show 47 categories / 1377 presets
 
 43. General EULA and First-Run Acceptance (v9.713)
 - First start shows a general English End User License Agreement overlay (role=dialog, aria-modal, scrollable body, focus on Accept) until the user accepts
@@ -480,7 +480,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.72
 - Automated browser tests bypass the gate via navigator.webdriver unless __OD_EULA_FORCE is set; tests/v9713.js exercises the gate, decline, accept, reload persistence and the About link
 
 44. Source Packs, Case Dossiers, Page Monitoring, Local Search and Playbooks (v9.714)
-- More registry and court sources: PACER / US federal courts, ICE detainee locator, NamUs missing & unidentified persons, EU Most Wanted and UK police appeals bring the library to 1360 presets in 47 categories
+- More registry and court sources: PACER / US federal courts, ICE detainee locator, NamUs missing & unidentified persons, EU Most Wanted and UK police appeals bring the library to 1377 presets in 47 categories
 - Custom source packs: add a registry or court source name plus an https URL in the preset card; it appears in the Custom sources optgroup (selecting it fills site:), can be health-checked through the API & Proxy CORS proxy, and exports/imports as hugin-source-pack JSON
 - Automatic health metadata: every custom source carries state (unverified / ok / error), checkedAt, lastOkAt, httpStatus, error and elapsedMs; exports include per-source health plus a generated summary (total, ok, error, unverified, state); imports normalize health metadata and default missing entries to unverified
 - Case dossier: the Dossier button in Case Management builds a print-ready HTML document (Print / Save PDF or Download HTML) combining findings with type, confidence, status, tags, source URLs and timestamps, notes with dates, source links, tasks, evidence library hashes, playbooks, related graph entities and edges, monitoring entries, chain of custody and snapshots
@@ -488,7 +488,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.72
 - Local case search: offline keyword search across cases, notes, findings, evidence text and hashes, graph entities, playbooks and watchlist entries; sentence-style questions ignore common stop words, results show type, title and snippet, and matching cases open with one click
 - Optional local Ollama: Ask local AI sends the question and only matching local snippets to Ollama at 127.0.0.1:11434 (or a configured localhost Ollama endpoint); remote AI configurations are never used for the local ask, and keyword search keeps working when Ollama is unavailable
 - New playbooks: Person / public record, Court / offender records and Company & ownership target types join Email, Domain, Username, IP and Organisation (8 types) with six steps each, including NSOPW, CourtListener, DOJ, FBI Wanted, GLEIF, OpenCorporates, OpenSanctions and SEC EDGAR
-- Test coverage: tests/v9714.js covers presets, source pack health import/export, dossier contents, URL monitoring diff/notification/webhook, local search, local-only Ollama requests and playbook types; tests/workflows.js expects 8 playbook types and tests/v9712.js covers 1360 presets
+- Test coverage: tests/v9714.js covers presets, source pack health import/export, dossier contents, URL monitoring diff/notification/webhook, local search, local-only Ollama requests and playbook types; tests/workflows.js expects 8 playbook types and tests/v9712.js covers 1377 presets
 
 45. Action-First Dashboard and Case Communications (v9.715)
 - Investigation overview card opens the Dashboard with a prioritized action queue: unread case comments and @mentions, overdue tasks, changed monitored pages, failed or unchecked custom sources, findings awaiting verification, stale open cases, playbooks in progress, cases with findings but no custody entry, unlinked evidence, isolated graph entities and dead presets

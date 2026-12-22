@@ -153,7 +153,7 @@ assert.ok(html.indexOf('od-watch-notify') >= 0 && html.indexOf('Changed since la
     assert.strictEqual(packs.emptyGroup, 1, 'one custom sources group');
     assert.strictEqual(packs.addedViaUi, 4, 'source added through UI');
     assert.deepStrictEqual({ total: packs.afterCheckAll.total, ok: packs.afterCheckAll.ok, error: packs.afterCheckAll.error, unverified: packs.afterCheckAll.unverified }, { total: 4, ok: 3, error: 1, unverified: 0 }, 'Check health updates all sources');
-    assert.strictEqual(packs.optionsAfter, 1364, 'custom source options count toward preset total');
+    assert.strictEqual(packs.optionsAfter, 1381, 'custom source options count toward preset total');
     assert.strictEqual(packs.groupsAfter, 48, 'custom sources group counts as a category');
     assert.ok(/Health check complete: 3 OK, 1 failed/.test(packs.statusText), 'health check status message: ' + packs.statusText);
     console.log('ok    v9714: registry presets + custom source pack import/export with health metadata');
