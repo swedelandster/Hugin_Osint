@@ -17,8 +17,9 @@
             var items = [], seen = {};
             function push(label, tab, el, toolId) {
                 label = (label || '').replace(/\s+/g, ' ').trim();
-                if (!label || seen[label + '\u00a7' + tab]) return;
-                seen[label + '\u00a7' + tab] = 1; items.push({ label: label, tab: tab, el: el, toolId: toolId || null });
+                var key = label + '\u00a7' + tab + '\u00a7' + (toolId || '');
+                if (!label || seen[key]) return;
+                seen[key] = 1; items.push({ label: label, tab: tab, el: el, toolId: toolId || null });
             }
             document.querySelectorAll('.main-tabs li').forEach(function (li) {
                 var lb = (li.innerText || '').replace(/\s+/g, ' ').trim();
@@ -63,8 +64,16 @@
                     });
                 });
             }
+            /* every card is reachable: hub members beyond the first card and standalone cards */
+            document.querySelectorAll('.tab-content .card[id]').forEach(function (card) {
+                if (items.some(function (it) { return it.toolId === card.id || (it.el && it.el.closest && it.el.closest('#' + card.id)); })) return;
+                var t = card.querySelector(':scope > h3, :scope > summary h3, h3, summary');
+                var lb = t ? String(t.textContent || '').replace(/\s+/g, ' ').trim() : '';
+                push((lb || card.id).slice(0, 80), odPalTabName(card.closest('.tab-content')), card, card.id);
+            });
             return items;
         }
+        window.odPalCollectAll = function () { return odPalCollect(''); };
         function odPalNorm(x) { /* v9.252: hyphens, slashes and the like equal spaces in search - 'hash generator' must hit 'Hash-generator' */
             return (x || '').toLowerCase().replace(/[^a-z0-9\u00e6\u00f8\u00e5\u00e0-\u024f\u03a0-\u04ff\u4e00-\u9fff]+/g, ' ').replace(/\s+/g, ' ').trim();
         }
