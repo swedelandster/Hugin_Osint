@@ -1,6 +1,6 @@
 {
   "name": "hugin-osint",
-  "version": "9.724.0",
+  "version": "9.725.0",
   "private": true,
   "description": "Hugin OSINT – local-first OSINT workbench (single-file offline OSINT app)",
   "scripts": {
