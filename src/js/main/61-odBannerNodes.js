@@ -1,7 +1,7 @@
 /* v9.718: lightweight drifting node field behind every SYS//ONLINE banner (respects reduced motion). */
 (function () {
   'use strict';
-  var states = [], rafId = 0, last = 0, motionOn = true, resizeBound = false;
+  var states = [], rafId = 0, last = 0, motionOn = true, resizeBound = false, pulseLevel = 0;
   function prefersReduce() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function parseColor(str) {
     str = String(str || '').trim();
@@ -31,11 +31,11 @@
     var x = ((i + 0.5) / count) * w + (Math.random() - 0.5) * (w / count) * 0.7;
     var y = Math.random() * h;
     var ang = Math.random() * Math.PI * 2;
-    var speed = 0.12 + Math.random() * 0.26;
+    var speed = 0.09 + Math.random() * 0.19;
     return {
       x: Math.max(4, Math.min(w - 4, x)), y: Math.max(4, Math.min(h - 4, y)),
       vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
-      r: 1.35 + Math.random() * 1.65, tw: Math.random() * Math.PI * 2
+      r: 1.1 + Math.random() * 1.4, tw: Math.random() * Math.PI * 2
     };
   }
   function resize(state) {
@@ -50,7 +50,7 @@
     state.canvas.height = Math.max(1, Math.round(h * dpr));
     state.ctx = state.canvas.getContext('2d');
     if (state.ctx) state.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var count = Math.max(10, Math.min(26, Math.round(w / 80)));
+    var count = Math.max(10, Math.min(22, Math.round(w / 95)));
     state.nodes = [];
     for (var i = 0; i < count; i++) state.nodes.push(makeNode(w, h, i, count));
     state.color = accentOf(state.banner);
@@ -61,6 +61,10 @@
     var w = state.w, h = state.h, ctx = state.ctx, nodes = state.nodes;
     if (!state.lastColorAt || now - state.lastColorAt > 1400) { state.color = accentOf(state.banner); state.lastColorAt = now; }
     var col = state.color, step = Math.max(0.2, Math.min(2, (dt || 16.7) / 16.7));
+    /* activity pulse: short, calm brightening when something happens in the app */
+    pulseLevel *= Math.pow(0.982, step);
+    if (pulseLevel < 0.01) pulseLevel = 0;
+    var boost = 1 + pulseLevel;
     ctx.clearRect(0, 0, w, h);
     for (var i = 0; i < nodes.length; i++) {
       var n = nodes[i];
@@ -76,9 +80,9 @@
       for (var j = i + 1; j < nodes.length; j++) {
         var b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d = Math.sqrt(dx * dx + dy * dy);
         if (d < link) {
-          var alpha = (1 - d / link) * 0.36;
+          var alpha = (1 - d / link) * 0.26 * boost;
           ctx.strokeStyle = 'rgba(' + rgb + ',' + alpha.toFixed(3) + ')';
-          ctx.lineWidth = 0.95;
+          ctx.lineWidth = 0.85;
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
         }
       }
@@ -86,10 +90,10 @@
     for (i = 0; i < nodes.length; i++) {
       var p = nodes[i];
       var wave = 0.5 + 0.5 * Math.sin(p.tw);
-      var halo = 0.07 + 0.07 * wave;
+      var halo = 0.06 + 0.06 * wave;
       ctx.fillStyle = 'rgba(' + rgb + ',' + halo.toFixed(3) + ')';
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.4, 0, Math.PI * 2); ctx.fill();
-      var pulse = 0.42 + 0.22 * wave;
+      var pulse = Math.min(1, (0.38 + 0.2 * wave) * boost);
       ctx.fillStyle = 'rgba(' + rgb + ',' + pulse.toFixed(3) + ')';
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
     }
@@ -152,12 +156,25 @@
     }
     motionOn = true; build();
   }
+  window.odBannerPulse = function (strength) {
+    pulseLevel = Math.min(1.2, pulseLevel + (Number(strength) || 0.5));
+    schedule();
+  };
   window.odBannerNodesState = function () {
     var vis = states.filter(isVisible);
     return { motion: motionOn, total: states.length, visible: vis.length, visibleNodes: vis.reduce(function (n, st) { return n + (st.nodes ? st.nodes.length : 0); }, 0), reduced: prefersReduce() };
   };
   function boot() {
     applyMotion();
+    /* quiet activity signal: a soft pulse whenever the app shows an event */
+    try {
+      if (typeof window.odToast === 'function' && !window.odToast.__odPulse) {
+        var origToast = window.odToast;
+        var wrappedToast = function () { try { window.odBannerPulse(0.35); } catch (e) {} return origToast.apply(this, arguments); };
+        wrappedToast.__odPulse = true;
+        window.odToast = wrappedToast;
+      }
+    } catch (e) {}
     if (window.matchMedia) {
       var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
       var handler = function () { applyMotion(); };

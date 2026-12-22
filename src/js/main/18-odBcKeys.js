@@ -488,6 +488,7 @@
             return odHelperFetch(c + '/status').then(function(r){ return r.json(); }).then(function(cj){
                 var workerOn = !!(cj && cj.worker);
                 odHoleheSetToggle(workerOn);
+                try { if (window.odBannerPulse) window.odBannerPulse(0.4); } catch(e) {}
                 if (!workerOn) {
                     if (s) s.textContent = socT('hh-stopped');
                     if (typeof window.odSrvRenderStatus === 'function') { try { window.odSrvRenderStatus(null, 'Worker is stopped. Click Start Server.'); } catch(e) {} }
