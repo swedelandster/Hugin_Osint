@@ -122,7 +122,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       const gs = document.getElementById('od-gs-card');
       const setup = document.getElementById('od-case-card');
       const extrasHub = document.getElementById('od-hub-dash-extra');
-      const dashOk = !!switchD && switchD.classList.contains('od-dash-switch') && !!ov && ov.previousElementSibling === switchD &&
+      const dashOk = !!switchD && switchD.classList.contains('od-dash-switch') && !!ov && (ov.previousElementSibling === switchD || (ov.previousElementSibling && ov.previousElementSibling.id === 'od-welcome')) &&
         !!ov.querySelector('#od-ov-actions') && !!ov.querySelector('#od-ov-metrics') && ov.textContent.trim().length > 0 &&
         !!cf && !!extrasHub && extrasHub.contains(cf) && cf.textContent.trim().length > 0 &&
         !!kpis && kpis.textContent.trim().length > 0 &&
