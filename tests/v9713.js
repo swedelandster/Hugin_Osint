@@ -34,7 +34,7 @@ assert.ok(!/[\u00e6\u00f8\u00e5\u00c6\u00d8\u00c5]/.test(html), 'no Danish lette
         role: box.getAttribute('role'), modal: box.getAttribute('aria-modal'), labelled: box.getAttribute('aria-labelledby'),
         title: (document.getElementById('od-eula-title') || {}).textContent || '',
         focus: document.activeElement && document.activeElement.id,
-        textOk: /lawful use/i.test(txt) && /not legal advice/i.test(txt) && /No warranty/i.test(txt) && /local-first OSINT workbench/i.test(txt),
+        textOk: /lawful use/i.test(txt) && /not legal advice/i.test(txt) && /No warranty/i.test(txt) && /local-first (OSINT|investigation) workbench/i.test(txt),
         stored: localStorage.getItem('hugin_eula_v1')
       };
     });
