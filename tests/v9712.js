@@ -13,8 +13,8 @@ const selEnd = html.indexOf('</select>', selStart);
 assert.ok(selStart >= 0 && selEnd > selStart, 'preset selector present');
 const sel = html.slice(selStart, selEnd);
 assert.strictEqual([...sel.matchAll(/<optgroup/g)].length, 47, '47 preset categories');
-assert.strictEqual([...sel.matchAll(/<option\s+value="([^"]+)"/g)].filter((m) => m[1]).length, 1360, '1360 presets');
-assert.ok(/id="od-preset-count"><span class="od-pc-cats">47<\/span><span class="od-pc-sep">\/<\/span><span class="od-pc-presets">1360<\/span>/.test(html), 'badge shows 47/1360');
+assert.strictEqual([...sel.matchAll(/<option\s+value="([^"]+)"/g)].filter((m) => m[1]).length, 1377, '1377 presets');
+assert.ok(/id="od-preset-count"><span class="od-pc-cats">47<\/span><span class="od-pc-sep">\/<\/span><span class="od-pc-presets">1377<\/span>/.test(html), 'badge shows 47/1377');
 
 const grpKeyAt = sel.indexOf('data-group-key="grp-offender"');
 assert.ok(grpKeyAt >= 0, 'grp-offender category present');
@@ -84,10 +84,10 @@ assert.ok(resetSrc.indexOf("setPresetField('dork-keywords','(convicted OR senten
       };
     });
     assert.strictEqual(r.groups, 47);
-    assert.strictEqual(r.options, 1360);
-    assert.strictEqual(r.badge, '47/1360');
+    assert.strictEqual(r.options, 1377);
+    assert.strictEqual(r.badge, '47/1377');
     assert.strictEqual(r.grpLabel, 'Court & Offender Records');
-    assert.strictEqual(r.healthTotal, 1360);
+    assert.strictEqual(r.healthTotal, 1377);
     assert.ok(r.ca.site === 'meganslaw.ca.gov' && /site:meganslaw\.ca\.gov/.test(r.ca.out), 'California registry fills site dork');
     assert.ok(r.nsopw.site === 'nsopw.gov' && /site:nsopw\.gov/.test(r.nsopw.out), 'NSOPW fills site dork');
     assert.ok(r.convictions.filetype === 'pdf' && /convicted OR sentenced/.test(r.convictions.keywords) && /filetype:pdf/.test(r.convictions.out), 'convictions preset builds dork');
