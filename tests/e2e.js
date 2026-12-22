@@ -586,7 +586,7 @@ const pass = (m) => console.log('ok    ' + m);
       });
       await page.waitForTimeout(300);
       await page.evaluate(() => {
-        document.querySelector('#om-open-btn').dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
+        document.querySelector('#od-pal-open-btn').dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
       });
       await page.waitForTimeout(700);
       tipState = await page.evaluate(() => {
