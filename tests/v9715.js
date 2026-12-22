@@ -175,13 +175,13 @@ assert.ok(html.indexOf('odOverviewRefresh') >= 0 && html.indexOf('odCaseFeedRefr
         kpisStillRendered: $('dash-kpis') ? $('dash-kpis').textContent.trim().length > 0 : false
       };
     });
-    assert.deepStrictEqual(initial.kids, ['cy-banner', 'od-dash-switch', 'od-ov-card', 'od-hub-dash-stats', 'od-hub-dash-history'], 'dashboard order: banner, switch, overview, then the hub column');
+    assert.deepStrictEqual(initial.kids, ['cy-banner', 'od-dash-switch', 'od-welcome', 'od-ov-card', 'od-hub-dash-extra'], 'dashboard order: banner, switch, welcome, overview, then the hubs');
     assert.strictEqual(initial.hubs.length, 4, 'four dashboard hubs remain');
-    assert.deepStrictEqual(initial.hubs.map((h) => h.id), ['od-hub-dash-stats', 'od-hub-dash-history', 'od-dash-tools', 'od-hub-dash-extra'], 'dashboard hub order');
-    assert.ok(initial.hubs[0].title === 'Tool usage (local)' && initial.hubs[0].open === false && initial.hubs[0].badge === '3', 'tool usage hub is closed and de-emphasized: ' + JSON.stringify(initial.hubs[0]));
-    assert.ok(initial.hubs[1].title === 'History & comparison' && initial.hubs[1].open === false, 'history/activity hub is folded secondary: ' + JSON.stringify(initial.hubs[1]));
-    assert.ok(initial.hubs[2].title === 'Legacy personal setup' && initial.hubs[2].open === false && initial.hubs[2].badge === '1', 'legacy setup hub is collapsed with one tool: ' + JSON.stringify(initial.hubs[2]));
-    assert.ok(initial.hubs[3].open === false && initial.hubs[3].badge === '4', 'extras hub is collapsed with four sections: ' + JSON.stringify(initial.hubs[3]))
+    assert.deepStrictEqual(initial.hubs.map((h) => h.id), ['od-hub-dash-extra', 'od-hub-dash-stats', 'od-hub-dash-history', 'od-dash-tools'], 'dashboard hub order');
+    assert.ok(initial.hubs[0].open === false && initial.hubs[0].badge === '4', 'extras hub is collapsed with four sections: ' + JSON.stringify(initial.hubs[0]));
+    assert.ok(initial.hubs[1].title === 'Tool usage (local)' && initial.hubs[1].open === false && initial.hubs[1].badge === '3', 'tool usage hub is closed and de-emphasized: ' + JSON.stringify(initial.hubs[1]));
+    assert.ok(initial.hubs[2].title === 'History & comparison' && initial.hubs[2].open === false, 'history/activity hub is folded secondary: ' + JSON.stringify(initial.hubs[2]));
+    assert.ok(initial.hubs[3].title === 'Legacy personal setup' && initial.hubs[3].open === false && initial.hubs[3].badge === '1', 'legacy setup hub is collapsed with one tool: ' + JSON.stringify(initial.hubs[3]));
     assert.ok(!initial.gsVisible && initial.setupHidden && initial.kpisStillRendered, 'global search lives in the closed extras hub, legacy setup hidden, old KPIs still render in closed hub: ' + JSON.stringify({ gs: initial.gsVisible, setup: initial.setupHidden, kpi: initial.kpisStillRendered }));
     assert.deepStrictEqual(initial.counts, {
       cases: 3, open: 2, closed: 1, stale: 1, unverified: 1, verified: 2, rejected: 1,

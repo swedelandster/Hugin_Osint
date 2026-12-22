@@ -223,7 +223,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     assert.ok(dash.historyOpen === false && JSON.stringify(dash.historyTabs) === JSON.stringify(['Recent searches', 'Activity timeline', 'Import & comparison']), 'history hub is closed with recent, activity and comparison');
     assert.ok(dash.toolsOpen === false && dash.toolsContains && JSON.stringify(dash.toolsTabs) === JSON.stringify(['Legacy setup']), 'legacy setup is a closed one-tool hub');
     assert.ok(dash.gsInHub && dash.overviewTop && dash.feedInHub && dash.kpisH > 10, 'overview stays top-level, feed and search live in the extras hub; KPIs still render');
-    assert.deepStrictEqual(dash.children, ['cy-banner', 'od-dash-switch', 'od-ov-card', 'od-hub-dash-stats', 'od-hub-dash-history'], 'dashboard top-level order');
+    assert.deepStrictEqual(dash.children, ['cy-banner', 'od-dash-switch', 'od-welcome', 'od-ov-card', 'od-hub-dash-extra'], 'dashboard top-level order');
 
     await page.evaluate(() => { document.querySelector('li[data-er-i18n="tab"]').click(); });
     await page.waitForTimeout(800);

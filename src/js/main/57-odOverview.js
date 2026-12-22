@@ -520,7 +520,7 @@
       else sec.insertBefore(el, sec.firstChild);
       ref = el;
     });
-    ['od-hub-dash-stats', 'od-hub-dash-history', 'od-dash-tools'].forEach(function (id) {
+    ['od-hub-dash-extra', 'od-hub-dash-stats', 'od-hub-dash-history', 'od-dash-tools'].forEach(function (id) {
       var hub = $(id);
       if (!hub) return;
       hub.setAttribute('data-od-default-open', '0');
