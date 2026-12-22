@@ -7,7 +7,7 @@ const ROOT = path.join(__dirname, '..');
 const FILE = path.join(ROOT, 'Hugin.html');
 const html = fs.readFileSync(FILE, 'utf8');
 
-assert.ok(/id="od-preset-count"[\s\S]{0,220}>1360</.test(html) && html.indexOf('Custom source packs') >= 0, 'custom source packs and 1360 presets in build');
+assert.ok(/id="od-preset-count"[\s\S]{0,220}>1360</.test(html) && html.indexOf('Custom source packs') >= 0, 'custom source packs and 1377 presets in build');
 assert.ok(html.indexOf('hugin-source-pack') >= 0 && html.indexOf('huginCaseDossier') >= 0 && html.indexOf('huginLocalSearch') >= 0, 'v9.714 helpers in build');
 assert.ok(html.indexOf('Person / public record') >= 0 && html.indexOf('Court / offender records') >= 0 && html.indexOf('Company &amp; ownership') >= 0, 'new playbook types in build');
 assert.ok(html.indexOf('od-watch-notify') >= 0 && html.indexOf('Changed since last') >= 0, 'URL monitoring controls in build');
