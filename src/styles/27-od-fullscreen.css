@@ -1,0 +1,207 @@
+/* v9.727: fullscreen workspace mode – Office-style title bar, ribbon tabs and
+   a slim status bar. Esc exits fullscreen. */
+
+/* ---------- toggle button icons ---------- */
+#od-fullscreen-btn .od-fs-ic-exit { display: none; }
+#od-fullscreen-btn.od-fs-on .od-fs-ic-enter { display: none; }
+#od-fullscreen-btn.od-fs-on .od-fs-ic-exit { display: inline-block; }
+#od-fullscreen-btn.od-fs-on {
+  background: rgba(var(--accent-rgb), .16) !important;
+  color: var(--accent) !important;
+}
+
+/* ribbon title only visible in fullscreen */
+.od-fs-title { display: none; }
+
+/* ---------- fullscreen shell ---------- */
+html.od-fullscreen,
+body.od-fullscreen {
+  overflow: hidden;
+}
+body.od-fullscreen {
+  height: 100vh;
+  overflow-y: auto;
+  padding-bottom: 26px;
+}
+
+body.od-fullscreen .topbar {
+  padding: 0 14px !important;
+  background: var(--bg-card) !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .28) !important;
+  border-bottom: 1px solid var(--border) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.od-fullscreen .topbar-brand {
+  height: 34px !important;
+  min-height: 34px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+}
+body.od-fullscreen .topbar-logo-slot,
+body.od-fullscreen .od-head-net-wrap,
+body.od-fullscreen .od-head-bottom-actions {
+  display: none !important;
+}
+body.od-fullscreen .od-fs-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.od-fullscreen .od-fs-brand {
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: var(--accent);
+}
+body.od-fullscreen .od-fs-sep { color: var(--text-muted); font-weight: 400; }
+body.od-fullscreen .od-fs-tab { color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+
+body.od-fullscreen .topbar-controls {
+  gap: 6px !important;
+  margin-left: auto;
+}
+body.od-fullscreen .topbar-controls > .transparent-control,
+body.od-fullscreen .topbar-controls > button {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 5px !important;
+  border-radius: 5px !important;
+}
+body.od-fullscreen .topbar-controls .od-ui-ic {
+  width: 17px;
+  height: 17px;
+}
+
+/* ribbon tabs */
+body.od-fullscreen .topbar .main-tabs {
+  height: 36px !important;
+  min-height: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-top: 1px solid rgba(120, 160, 220, .12) !important;
+  background: transparent !important;
+  justify-content: flex-start !important;
+}
+body.od-fullscreen .topbar .main-tabs li {
+  height: 36px !important;
+  padding: 0 15px !important;
+  font-size: 12.5px !important;
+  letter-spacing: .01em !important;
+  opacity: .82 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.od-fullscreen .topbar .main-tabs li:hover {
+  opacity: 1 !important;
+  background: rgba(var(--accent-rgb), .08) !important;
+}
+body.od-fullscreen .topbar .main-tabs li.active {
+  opacity: 1 !important;
+  background: rgba(var(--accent-rgb), .12) !important;
+  box-shadow: inset 0 -2px 0 var(--tab, var(--accent)) !important;
+}
+
+/* flatter, denser workspace */
+body.od-fullscreen .workspace {
+  max-width: none;
+  padding: 14px 18px 36px;
+}
+body.od-fullscreen .card {
+  border-radius: 8px;
+  box-shadow: none;
+}
+body.od-fullscreen .site-footer {
+  display: none !important;
+}
+
+/* slim status bar */
+.od-fs-statusbar {
+  display: none;
+}
+body.od-fullscreen .od-fs-statusbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 260;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 14px;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.od-fs-statusbar .od-fs-status-left {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: var(--text);
+}
+.od-fs-statusbar .od-fs-status-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.od-fs-statusbar kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: rgba(127, 127, 127, .14);
+  color: var(--text);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+.od-fs-statusbar .od-fs-status-sep { opacity: .5; }
+
+/* light theme */
+body.light-theme.od-fullscreen .topbar {
+  background: #ffffff !important;
+  border-bottom-color: rgba(15, 23, 42, .12) !important;
+}
+body.light-theme.od-fullscreen .od-fs-brand { color: #0e7490; }
+body.light-theme.od-fullscreen .od-fs-title,
+body.light-theme.od-fullscreen .od-fs-tab { color: #0f172a; }
+body.light-theme.od-fullscreen .topbar .main-tabs li { color: #334155 !important; }
+body.light-theme.od-fullscreen .topbar .main-tabs li.active {
+  color: #0f172a !important;
+  background: rgba(8, 145, 178, .08) !important;
+}
+body.light-theme.od-fullscreen .od-fs-statusbar {
+  background: #ffffff;
+  border-top-color: rgba(15, 23, 42, .12);
+  color: #475569;
+}
+body.light-theme.od-fullscreen .od-fs-statusbar .od-fs-status-left { color: #0f172a; }
+body.light-theme.od-fullscreen .od-fs-statusbar kbd {
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, .2);
+  background: #f1f5f9;
+}
+
+@media (max-width: 860px) {
+  body.od-fullscreen .workspace { padding: 10px 12px 34px; }
+  body.od-fullscreen .topbar .main-tabs li { padding: 0 11px !important; font-size: 11.5px !important; }
+  .od-fs-statusbar .od-fs-status-right .od-fs-status-sep,
+  .od-fs-statusbar .od-fs-status-right > span:last-child { display: none; }
+}

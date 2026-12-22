@@ -759,5 +759,23 @@
   "files": [
    "js/main/81-odDashboardExtras.js"
   ]
+ },
+ {
+  "slot": 76,
+  "type": "style",
+  "open": "<style id=\"hugin-fullscreen-css\">",
+  "close": "</style>",
+  "files": [
+   "styles/27-od-fullscreen.css"
+  ]
+ },
+ {
+  "slot": 77,
+  "type": "script",
+  "open": "<script id=\"hugin-fullscreen\">",
+  "close": "</script>",
+  "files": [
+   "js/main/82-odFullscreen.js"
+  ]
  }
 ]

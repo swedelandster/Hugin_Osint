@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.726)
+HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.727)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -585,3 +585,9 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.72
 - Saved feed filters: filter case feed rows by case text, analyst/author, type (new/updated/comments) and date range; save named views, load, delete, clear; count visible/total; reapplies when feed re-renders
 - Export overview: builds Markdown with metrics, action queue and weekly digest; Export Markdown downloads .md; Export PDF opens a print-ready window and calls print (graceful message when blocked)
 - Test coverage: tests/v9724.js (dork variants/chips, geo draw/address batch, video OCR/entities), tests/v9725.js (crypto/alias/person, graph map/timeline, case map/review/structured templates), tests/v9726.js (agent tools/mode, proxy pool/key tests/request log/backups, quick tools, dashboard digest/widgets/feed filters/overview export); visual baselines for generator, generator-mobile, geo, network, images, identity and api updated
+
+53. Fullscreen Workspace Mode (v9.727)
+- Fullscreen toggle button in the topbar and Ctrl+Shift+F shortcut enter an Office-style fullscreen workspace; the decorative header is replaced by a compact title bar with the active module, ribbon-style tabs and a slim bottom status bar with an Esc hint
+- Esc exits fullscreen (an open dialog closes first when visible); native Fullscreen API is used when available and a CSS fullscreen fallback activates when the browser or embedded view blocks it
+- Toggle button swaps icon and aria-label between Enter fullscreen (Ctrl+Shift+F) and Exit fullscreen (Esc), follows fullscreenchange events and keeps the title/status bar in sync when switching tabs
+- Test coverage: tests/v9727.js (fullscreen toggle/fallback, Esc exit, shortcut, title/status bar, docs and CSS)
