@@ -97,6 +97,7 @@ assert.ok(html.indexOf('cy-nodes') >= 0 && html.indexOf('SYS//') >= 0, 'canvas c
     assert.ok(/SYS\/\/\s*ONLINE/.test(reduced.kick.replace(/\s+/g, ' ').trim()), 'SYS//ONLINE text still present without animation');
 
     await rpage.emulateMedia({ reducedMotion: 'no-preference' });
+    await rpage.evaluate(() => { const li = document.querySelector('li[data-key="tab-gen"]'); if (li) li.click(); });
     await rpage.waitForTimeout(700);
     const enabled = await rpage.evaluate(() => ({ state: window.odBannerNodesState(), canvases: document.querySelectorAll('.cy-nodes').length, data: (() => { const c = document.querySelector('#generator-tab .cy-banner > canvas.cy-nodes'); return c ? c.toDataURL().length : 0; })() }));
     assert.ok(enabled.state.motion === true && enabled.canvases === 13 && enabled.data > 1500, 'changing preference to no-preference enables the banner animation: ' + JSON.stringify(enabled));

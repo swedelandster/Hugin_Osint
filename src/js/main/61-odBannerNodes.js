@@ -97,6 +97,7 @@
       ctx.fillStyle = 'rgba(' + rgb + ',' + pulse.toFixed(3) + ')';
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
     }
+    state.painted = true;
   }
   function isVisible(state) {
     if (!motionOn || document.hidden || !state.banner || !state.banner.isConnected || !state.canvas || state.canvas.hidden) return false;
@@ -113,16 +114,35 @@
     var any = false;
     for (var i = 0; i < states.length; i++) {
       var st = states[i];
-      if (!isVisible(st)) continue;
+      if (!isVisible(st)) {
+        /* clear stale pixels when a banner scrolls or tabs away */
+        if (st.ctx && st.painted) { try { st.ctx.clearRect(0, 0, st.w, st.h); } catch (e) {} st.painted = false; }
+        continue;
+      }
       var rw = Math.round(st.banner.getBoundingClientRect().width);
       if (!st.w || rw !== st.w) resize(st);
       if (st.ctx) { draw(st, dt, now); any = true; }
     }
     if (any) schedule();
   }
+  function clearHidden() {
+    states.forEach(function (st) {
+      if (!st.ctx || !st.canvas || (st.banner && st.banner.offsetParent !== null)) return;
+      try {
+        /* resetting the backing store fully releases the pixels; resize() rebuilds it when visible again */
+        st.canvas.width = 0;
+        st.canvas.height = 0;
+        st.ctx = null;
+        st.w = 0;
+        st.h = 0;
+        st.painted = false;
+      } catch (e) {}
+    });
+  }
   function bindResize() {
     if (resizeBound) return; resizeBound = true;
     var tmr = null;
+    document.addEventListener('click', function () { setTimeout(clearHidden, 150); }, true);
     window.addEventListener('resize', function () {
       clearTimeout(tmr);
       tmr = setTimeout(function () { states.forEach(function (st) { st.w = 0; st.h = 0; }); last = 0; schedule(); }, 140);
