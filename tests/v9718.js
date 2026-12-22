@@ -24,6 +24,8 @@ assert.ok(html.indexOf('cy-nodes') >= 0 && html.indexOf('SYS//') >= 0, 'canvas c
     page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
     await page.goto('file://' + FILE);
     await page.waitForFunction(() => typeof window.odBannerNodesState === 'function', null, { timeout: 20000 });
+    await page.evaluate(() => { const li = document.querySelector('li[data-key="tab-gen"]'); if (li) li.click(); });
+    await page.waitForTimeout(400);
     await page.waitForTimeout(1400);
 
     const initial = await page.evaluate(() => {
