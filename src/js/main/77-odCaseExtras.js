@@ -155,6 +155,28 @@
     toast('Finding assigned for review', 'success');
     return rv;
   }
+  function reviewRequest(findingId, by, caseIdArg) {
+    var c = targetCaseForReview(caseIdArg); if (!c) { setStatus('od-cr-status', 'No case found.', true); return null; }
+    var f = (c.findings || []).filter(function (x) { return x && x.id === findingId; })[0]; if (!f) { setStatus('od-cr-status', 'Finding not found.', true); return null; }
+    var at = nowIso(), rv = (f.review && typeof f.review === 'object') ? f.review : { history: [] };
+    rv.history = Array.isArray(rv.history) ? rv.history : [];
+    if (rv.requested) {
+      rv.requested = false; rv.requestedAt = '';
+      rv.history.push({ at: at, reviewer: String(by || ''), action: 'request-cancelled', status: String(f.status || 'unverified') });
+      f.review = rv; persistCaseUpdate(c); renderReview();
+      setStatus('od-cr-status', 'Review request cancelled for "' + (f.title || f.value || findingId) + '".');
+      return rv;
+    }
+    var who = String(by || rv.assignedTo || '').trim();
+    rv.requested = true; rv.requestedAt = at; rv.requestedBy = who || 'Anyone';
+    if (who) { rv.assignedTo = who; rv.reviewer = who; }
+    rv.history.push({ at: at, reviewer: rv.requestedBy, action: 'review-requested', status: String(f.status || 'unverified') });
+    f.review = rv;
+    persistCaseUpdate(c); renderReview();
+    setStatus('od-cr-status', 'Review requested for "' + (f.title || f.value || findingId) + '"' + (who ? ' - assigned to ' + who : '') + '. A reviewer can confirm or reject it below.');
+    toast('Review requested', 'success');
+    return rv;
+  }
   function reviewSave(findingId, status, reason, note, reviewer, caseIdArg) {
     var c = targetCaseForReview(caseIdArg); if (!c) { setStatus('od-cr-status', 'No case found.', true); return null; }
     var f = (c.findings || []).filter(function (x) { return x && x.id === findingId; })[0]; if (!f) { setStatus('od-cr-status', 'Finding not found.', true); return null; }
@@ -177,7 +199,7 @@
   }
   function reviewList() {
     var c = activeCase(); if (!c) return [];
-    return (Array.isArray(c.findings) ? c.findings : []).filter(Boolean).map(function (f) { var rv = f.review || {}; return { id: f.id, title: f.title || f.value || f.id, status: f.status || 'unverified', reviewer: rv.reviewer || rv.assignedTo || f.reviewedBy || '', assignedTo: rv.assignedTo || '', assignedAt: rv.assignedAt || '', reviewedAt: rv.reviewedAt || '', rejectionReason: rv.rejectionReason || '', history: Array.isArray(rv.history) ? rv.history.slice() : [] }; });
+    return (Array.isArray(c.findings) ? c.findings : []).filter(Boolean).map(function (f) { var rv = f.review || {}; return { id: f.id, title: f.title || f.value || f.id, status: f.status || 'unverified', requested: !!rv.requested, requestedAt: rv.requestedAt || '', requestedBy: rv.requestedBy || '', value: f.value || '', description: f.description || '', url: f.url || '', source: f.source || '', type: f.type || '', confidence: f.confidence || '', tags: Array.isArray(f.tags) ? f.tags.slice() : [], createdAt: f.createdAt || f.updatedAt || '', updatedAt: f.updatedAt || '', evidence: Array.isArray(f.evidence) ? f.evidence.slice() : [], reviewer: rv.reviewer || rv.assignedTo || f.reviewedBy || '', assignedTo: rv.assignedTo || '', assignedAt: rv.assignedAt || '', reviewedAt: rv.reviewedAt || '', rejectionReason: rv.rejectionReason || '', history: Array.isArray(rv.history) ? rv.history.slice() : [] }; });
   }
   function renderReview() {
     var box = $('od-cr-list'); if (!box) return;
@@ -188,9 +210,18 @@
     if (!rows.length) { box.innerHTML = '<div class="od-small-muted">No findings in "' + esc(caseTitle(c)) + '" yet. Add findings to assign and review them here.</div>'; return; }
     box.innerHTML = rows.map(function (r) {
       var hist = r.history.slice(-3).reverse().map(function (h) { return '<div class="od-cr-hist-row"><span>' + esc(fmt(h.at)) + '</span><b>' + esc(h.reviewer || '') + '</b> ' + esc(h.action === 'assigned' ? 'assigned for review' : ('reviewed ' + (h.from || '') + ' → ' + (h.to || h.status || ''))) + (h.rejectionReason ? ' · ' + esc(h.rejectionReason) : '') + (h.note ? ' · ' + esc(h.note) : '') + '</div>'; }).join('');
-      return '<div class="od-cr-item" data-cr-id="' + esc(r.id) + '"><div class="od-cr-head"><strong>' + esc(r.title) + '</strong><span class="od-cr-status od-cr-status-' + esc(r.status) + '">' + esc(r.status) + '</span>' + (r.reviewer ? '<small>Reviewer: ' + esc(r.reviewer) + '</small>' : '') + '</div>' +
+      return '<div class="od-cr-item" data-cr-id="' + esc(r.id) + '"><div class="od-cr-head"><strong>' + esc(r.title) + '</strong>' + (r.requested ? '<span class="od-cr-req">Review requested' + (r.requestedBy ? ' by ' + esc(r.requestedBy) : '') + '</span>' : '') + '<span class="od-cr-status od-cr-status-' + esc(r.status) + '">' + esc(r.status) + '</span>' + (r.reviewer ? '<small>Reviewer: ' + esc(r.reviewer) + '</small>' : '') + '</div>' +
+        '<div class="od-cr-data">' +
+          (r.value ? '<div><b>Value</b> <code>' + esc(r.value) + '</code></div>' : '') +
+          (r.description ? '<div><b>Description</b> ' + esc(r.description) + '</div>' : '') +
+          (r.url ? '<div><b>Source URL</b> <a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.url.slice(0, 90)) + '</a></div>' : '') +
+          '<div><b>Source</b> ' + esc(r.source || '-') + ' - <b>Type</b> ' + esc(r.type || '-') + ' - <b>Confidence</b> ' + esc(r.confidence || '-') + '</div>' +
+          (r.tags.length ? '<div><b>Tags</b> ' + r.tags.map(function (t) { return '<span class="od-cr-tag">' + esc(t) + '</span>'; }).join(' ') + '</div>' : '') +
+          '<div><b>Created</b> ' + esc(fmt(r.createdAt)) + (r.updatedAt ? ' - <b>Updated</b> ' + esc(fmt(r.updatedAt)) : '') + '</div>' +
+          (r.evidence.length ? '<div><b>Evidence</b> ' + r.evidence.map(function (e) { return '<code>' + esc(String(e.sha256 || e.id || '').slice(0, 16)) + '</code> ' + esc(e.title || e.kind || ''); }).join(' - ') + '</div>' : '') +
+        '</div>' +
         '<div class="od-cr-fields"><label>Status<select data-cr-field="status"><option value="unverified"' + (r.status === 'unverified' ? ' selected' : '') + '>Unverified</option><option value="verified"' + (r.status === 'verified' ? ' selected' : '') + '>Verified</option><option value="rejected"' + (r.status === 'rejected' ? ' selected' : '') + '>Rejected</option></select></label><label>Rejection reason<input type="text" data-cr-field="reason" placeholder="Required when rejecting" value="' + esc(r.rejectionReason) + '"/></label><label>Review note<input type="text" data-cr-field="note" placeholder="Optional reviewer note"/></label></div>' +
-        '<div class="od-cr-actions"><button type="button" class="btn btn-secondary btn-sm" data-cr-assign="' + esc(r.id) + '">Assign for review</button><button type="button" class="btn btn-primary btn-sm" data-cr-save="' + esc(r.id) + '">Save review</button></div>' +
+        '<div class="od-cr-actions"><button type="button" class="btn ' + (r.requested ? 'btn-success' : 'btn-secondary') + ' btn-sm" data-cr-request="' + esc(r.id) + '">' + (r.requested ? 'Cancel review' : 'To review') + '</button><button type="button" class="btn btn-secondary btn-sm" data-cr-assign="' + esc(r.id) + '">Assign for review</button><button type="button" class="btn btn-primary btn-sm" data-cr-save="' + esc(r.id) + '">Save review</button></div>' +
         (hist ? '<div class="od-cr-history"><b>Reviewer history (' + r.history.length + ')</b>' + hist + '</div>' : '') + '</div>';
     }).join('');
   }
@@ -287,6 +318,7 @@
       var b = ev.target && ev.target.closest ? ev.target.closest('button') : null; if (!b) return;
       var item = b.closest('[data-cr-id]'); if (!item) return; var id = item.getAttribute('data-cr-id');
       var rv = reviewerName();
+      if (b.hasAttribute('data-cr-request')) { reviewRequest(id, rv); return; }
       if (b.hasAttribute('data-cr-assign')) { reviewAssign(id, rv); return; }
       if (b.hasAttribute('data-cr-save')) {
         var st = (item.querySelector('[data-cr-field="status"]') || {}).value || 'unverified';

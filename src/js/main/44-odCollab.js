@@ -695,23 +695,29 @@
       seen[p.memberId] = true;
       var m = null;
       team.forEach(function (t) { if (t.id === p.memberId) m = t; });
-      var onCase = false;
+      var onCase = false, editing = false, caseTitle = '';
       Object.keys(presence).forEach(function (kk) {
         var q = presence[kk];
-        if (q && q.memberId === p.memberId && cid && String(q.editingCaseId || '') === cid) onCase = true;
+        if (!q || q.memberId !== p.memberId) return;
+        if (cid && String(q.editingCaseId || '') === cid) onCase = true;
+        if (!caseTitle && q.caseTitle) caseTitle = String(q.caseTitle);
+        if (q.editingCaseId) editing = true;
       });
       rows.push({
         name: (m && m.name) || p.name || 'Member',
         role: (m && m.role) || p.role || 'member',
         color: (m && m.color) || p.color || '#38bdf8',
         onCase: onCase,
-        viewing: String(p.caseTitle || '')
+        editing: editing,
+        caseTitle: caseTitle
       });
     });
     if (!rows.length) { box.innerHTML = ''; return; }
     box.innerHTML = '<span class="hc-online-lbl">Online now</span>' + rows.map(function (r) {
-      var tip = r.name + ' - ' + r.role + (r.onCase ? ' - on this case' : (r.viewing ? ' - viewing ' + r.viewing : ''));
-      return '<span class="hc-online-chip' + (r.onCase ? ' on-case' : '') + '" style="--c:' + esc(r.color) + '" title="' + esc(tip) + '">' + esc(r.name) + '</span>';
+      var where = r.caseTitle ? r.caseTitle : 'no case';
+      var tip = r.name + ' - ' + r.role + (r.editing ? ' - working on ' : ' - viewing ') + where;
+      return '<span class="hc-online-chip' + (r.onCase ? ' on-case' : '') + '" style="--c:' + esc(r.color) + '" title="' + esc(tip) + '">' + esc(r.name) +
+        ' <span class="hc-online-where">' + (r.editing ? '\u270e ' : '') + esc(where.slice(0, 28)) + (where.length > 28 ? '\u2026' : '') + '</span></span>';
     }).join('');
   }
   function renderPresenceList() {
