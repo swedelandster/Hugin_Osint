@@ -376,6 +376,10 @@
         }
         card.removeAttribute('data-od-hidden');
         slot.appendChild(card);
+        if (cards.length === 1 && card.tagName === 'DETAILS') {
+          var dupH = card.querySelector(':scope > summary h3');
+          if (dupH && dupH.textContent.trim().toLowerCase() === String(label).trim().toLowerCase()) card.classList.add('od-hub-dup');
+        }
         panel.appendChild(slot);
       });
       if (!cards.length && pd.placeholder) {

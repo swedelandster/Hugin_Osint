@@ -2004,3 +2004,21 @@ body.light-theme .od-eula-sub{color:#475569}
 body.light-theme .card{background:linear-gradient(180deg,#fff,rgba(248,250,252,.85))}
 .od-welcome{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:10px 2px 12px;font-size:13px;color:var(--text-muted)}
 .od-welcome strong{font-size:16px;color:var(--text);letter-spacing:-.01em}
+
+/* optional first-run tour */
+.od-tour-overlay{position:fixed;inset:0;z-index:2147483200;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,8,18,.62);backdrop-filter:blur(4px)}
+.od-tour-overlay.on{display:flex}
+.od-tour-box{width:min(520px,96vw);background:var(--card,#0d1628);color:var(--text,#e2e8f0);border:1px solid var(--border,#334155);border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.5);padding:20px 22px;font-size:13.5px;line-height:1.55}
+.od-tour-kicker{margin:0 0 4px;font:700 10px var(--mono,ui-monospace,Consolas,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--accent,#22d3ee)}
+.od-tour-box h2{margin:0 0 8px;font-size:19px}
+.od-tour-box p{margin:0 0 10px;color:var(--text-muted,#a5b4d4)}
+.od-tour-actions{display:flex;align-items:center;gap:8px;margin-top:6px}
+.od-tour-dots{flex:1;text-align:center;letter-spacing:4px;color:var(--accent,#22d3ee);font-size:10px}
+body.light-theme .od-tour-box{background:#fff;color:#0f172a;border-color:#cbd5e1}
+body.light-theme .od-tour-box p{color:#475569}
+.od-density-btn{background:rgba(148,163,215,.12);border:1px solid var(--border);color:var(--text-muted);border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer}
+.od-density-btn:hover{color:var(--text);border-color:var(--accent)}
+/* hub panel already names the section - hide the duplicated inner title */
+.od-hub-slot > details.card.od-hub-dup > summary h3{display:none}
+/* one accent for structure, colour reserved for status */
+.card-accent-green, .card-accent-blue, .card-accent-purple{border-top-color:rgba(34,211,238,.45)}

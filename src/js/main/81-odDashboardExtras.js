@@ -312,6 +312,62 @@
     setTimeout(monRender, 4000);
   };
 
+  /* ---------- optional first-run tour ---------- */
+  var TOUR_KEY = 'hugin_tour_v1';
+  var TOUR_STEPS = [
+    { h: 'Start on the Dashboard', p: 'The Dashboard opens with what needs attention now: changes, warnings and alerts. Every module is in the top menu - Dashboard is Alt+1 and the rest follow to the right.' },
+    { h: 'Work in cases', p: 'Create a case to collect findings, notes, evidence and snapshots with a verifiable custody chain. Reports and exports are built from the same case.' },
+    { h: 'Help is built in', p: 'The Documentation (book icon) covers every module, including the local helper server for port scans, TLS inspection and local tools. You can reopen this tour from the welcome line.' }
+  ];
+  function tourBox() { return $('od-tour'); }
+  function tourShow(step) {
+    var box = tourBox();
+    if (!box) return;
+    var idx = Math.max(0, Math.min(TOUR_STEPS.length - 1, step));
+    var st = TOUR_STEPS[idx], n = idx + 1;
+    box.setAttribute('data-step', String(n));
+    var k = box.querySelector('.od-tour-kicker'), h = box.querySelector('h2'), p = box.querySelector('.od-tour-body p'), dots = box.querySelector('.od-tour-dots'), next = box.querySelector('[data-tour-next]');
+    if (k) k.textContent = 'Step ' + n + ' of ' + TOUR_STEPS.length;
+    if (h) h.textContent = st.h;
+    if (p) p.textContent = st.p;
+    if (dots) dots.textContent = TOUR_STEPS.map(function (_, i) { return i === idx ? '\u25cf' : '\u25cb'; }).join(' ');
+    if (next) next.textContent = n === TOUR_STEPS.length ? 'Done' : 'Next';
+  }
+  function tourClose() {
+    try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
+    var box = tourBox();
+    if (box) box.classList.remove('on');
+  }
+  function tourOpen() {
+    var box = tourBox();
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'od-tour';
+      box.className = 'od-tour-overlay';
+      box.innerHTML = '<div class="od-tour-box" role="dialog" aria-modal="true" aria-labelledby="od-tour-title">' +
+        '<p class="od-tour-kicker"></p><h2 id="od-tour-title"></h2><div class="od-tour-body"><p></p></div>' +
+        '<div class="od-tour-actions"><button type="button" class="btn btn-secondary btn-sm" data-tour-skip>Skip</button><span class="od-tour-dots" aria-hidden="true"></span><button type="button" class="btn btn-primary btn-sm" data-tour-next>Next</button></div></div>';
+      document.body.appendChild(box);
+      box.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        if (t.closest('[data-tour-skip]')) { tourClose(); return; }
+        if (t.closest('[data-tour-next]')) {
+          var n = Number(box.getAttribute('data-step')) || 1;
+          if (n >= TOUR_STEPS.length) tourClose(); else tourShow(n);
+          return;
+        }
+        if (t === box) tourClose();
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && box.classList.contains('on')) tourClose();
+      });
+    }
+    tourShow(0);
+    box.classList.add('on');
+  }
+  window.odTourOpen = tourOpen;
+
   function wire() {
     var rec = $('od-digest-record'); if (rec) rec.addEventListener('click', function () { var s = recordDigest(); setStatus('od-digest-status', 'Recorded digest snapshot for ' + s.date + ': ' + s.verified + ' verified · ' + s.changedWatches + ' changed watches · ' + s.sourceFailures + ' source failures.'); });
     var ref = $('od-digest-refresh'); if (ref) ref.addEventListener('click', function () { renderDigest(); setStatus('od-digest-status', 'Digest refreshed from stored snapshots.'); });
@@ -353,7 +409,7 @@
         var greet = h < 12 ? 'Good morning' : (h < 18 ? 'Good afternoon' : 'Good evening');
         var n = 0;
         try { n = cases().length; } catch (e) {}
-        d.innerHTML = '<strong>' + greet + '</strong><span>' + (n === 1 ? '1 case' : n + ' cases') + ' in this workspace - everything stays in your browser.</span>';
+        d.innerHTML = '<strong>' + greet + '</strong><span>' + (n === 1 ? '1 case' : n + ' cases') + ' in this workspace - everything stays in your browser.</span><button type="button" class="od-link-btn" onclick="odTourOpen()">Take the tour</button>';
       }
       if (sw.nextElementSibling !== d) sw.parentNode.insertBefore(d, sw.nextElementSibling);
     };
