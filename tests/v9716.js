@@ -210,7 +210,7 @@ assert.ok(html.indexOf('od-watch-case') >= 0 && html.indexOf('Case inbox') >= 0,
     });
     assert.ok(inbox.open && inbox.expanded === 'true', 'inbox opens from topbar');
     assert.ok(/Following 1 case · 1 open task · 2 unread notifications/.test(inbox.sub), 'inbox subtitle summarizes followed cases, tasks and unread notifications: ' + inbox.sub);
-    assert.deepStrictEqual(inbox.secs.map((s) => s.head), ['Followed case updates 1 unread', 'My tasks 1 open', 'Comments & mentions 1 unread'], 'three inbox sections with counts');
+    assert.deepStrictEqual(inbox.secs.map((s) => s.head), ['Followed case updates 1 unread', 'My tasks 1 open', 'Comments & mentions 1 unread', 'Reviews requested 0 open'], 'three inbox sections with counts');
     assert.strictEqual(inbox.secs[0].hint, '1 followed');
     assert.strictEqual(inbox.secs[0].rows.length, 3, 'followed updates list includes the new-case baseline, one read update and one unread update');
     assert.ok(/is-unread/.test(inbox.secs[0].rows[0].cls) && /Unread/.test(inbox.secs[0].rows[0].title) && /Watch change: Watch Target Case/.test(inbox.secs[0].rows[0].title) && /Watchlist change: watch-capture\.example\/docket\/7/.test(inbox.secs[0].rows[0].detail), 'newest followed update is unread: ' + JSON.stringify(inbox.secs[0].rows[0]));
@@ -266,7 +266,7 @@ assert.ok(html.indexOf('od-watch-case') >= 0 && html.indexOf('Case inbox') >= 0,
     assert.deepStrictEqual(actions.afterOpenTask, { panelHidden: true, caseTab: true, active: 'case_watch', hub: true, panelVisible: true, cardOpen: true }, 'Open tasks closes inbox and opens the tasks card for the case: ' + JSON.stringify(actions.afterOpenTask));
     assert.deepStrictEqual(actions.beforeMarkAll, { badge: { hidden: false, text: '1' }, markDisabled: false, commentRows: 1 }, 'one unread mention remains before Mark all read');
     assert.deepStrictEqual({ panelOpen: actions.afterMarkAll.panelOpen, badge: actions.afterMarkAll.badge, markDisabled: actions.afterMarkAll.markDisabled }, { panelOpen: true, badge: { hidden: true, text: '' }, markDisabled: true }, 'Mark all read clears badge and disables itself');
-    assert.deepStrictEqual(actions.afterMarkAll.heads, ['Followed case updates 0 unread', 'My tasks 1 open', 'Comments & mentions 0 unread'], 'all unread counts clear after Mark all read');
+    assert.deepStrictEqual(actions.afterMarkAll.heads, ['Followed case updates 0 unread', 'My tasks 1 open', 'Comments & mentions 0 unread', 'Reviews requested 0 open'], 'all unread counts clear after Mark all read');
     assert.ok(actions.afterMarkAll.commentRows === 0 && actions.afterMarkAll.reads.u_owner && actions.afterMarkAll.reads.u_owner.cm_watch, 'Mark all read stores the comment read marker');
     assert.ok(actions.afterMarkAll.collabUnread === 0, 'collaboration unread comments sync to 0 after Mark all read: ' + actions.afterMarkAll.collabUnread);
     assert.deepStrictEqual(actions.afterClose, { hidden: true, expanded: 'false' }, 'Close button hides inbox');

@@ -215,6 +215,33 @@
     }).join('');
     return head + '<div class="od-inbox-list">' + rows + '</div></div>';
   }
+  function reviewRequests() {
+    var d = {};
+    try { d = getOverview() || {}; } catch (e) {}
+    var map = d.caseMap || {}, out = [];
+    Object.keys(map).forEach(function (id) {
+      var c = map[id] || {};
+      (Array.isArray(c.findings) ? c.findings : []).forEach(function (f) {
+        if (f && f.review && f.review.requested) out.push({ caseId: id, caseTitle: caseTitle(c), title: f.title || f.value || f.id, by: f.review.requestedBy || '', at: f.review.requestedAt || c.updatedAt || '' });
+      });
+    });
+    out.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+    return out;
+  }
+  window.odCaseInboxReviews = reviewRequests;
+  function sectionReviews() {
+    var list = reviewRequests();
+    var head = '<div class="od-inbox-sec"><div class="od-inbox-sec-head"><h4>Reviews requested <span class="od-inbox-count">' + list.length + ' open</span></h4><span class="od-inbox-sec-hint">Findings flagged with To review</span></div>';
+    if (!list.length) return head + '<div class="od-inbox-empty">No findings awaiting review.</div></div>';
+    var rows = list.slice(0, 20).map(function (x) {
+      var ts = Date.parse(x.at);
+      return '<div class="od-inbox-row od-inbox-kind-review">' +
+        '<span class="od-inbox-badge-tag od-inbox-tag-review">To review</span>' +
+        '<div class="od-inbox-main"><div class="od-inbox-title">' + esc(x.title) + '</div><div class="od-inbox-detail">' + esc(x.caseTitle) + (x.by ? ' - requested by ' + esc(x.by) : '') + '</div></div>' +
+        '<div class="od-inbox-side"><span class="od-inbox-time">' + esc(ts ? fmtUtc(ts) : String(x.at || '')) + '</span><div class="od-inbox-row-actions"><button type="button" class="btn btn-secondary btn-sm" data-od-inbox-act="open-case" data-od-inbox-case="' + esc(x.caseId) + '">Open case</button></div></div></div>';
+    }).join('');
+    return head + '<div class="od-inbox-list">' + rows + '</div></div>';
+  }
   function renderInbox(forceBody) {
     var st = collectInbox(); lastState = st; window._odInboxState = st;
     var badge = $('od-inbox-badge'), btn = $('od-inbox-btn');
@@ -227,7 +254,7 @@
     if (p.hidden && !forceBody) return st;
     var sub = $('od-inbox-sub');
     if (sub) sub.textContent = 'Following ' + st.counts.followed + ' case' + (st.counts.followed === 1 ? '' : 's') + ' · ' + st.counts.tasks + ' open task' + (st.counts.tasks === 1 ? '' : 's') + ' · ' + st.counts.unread + ' unread notification' + (st.counts.unread === 1 ? '' : 's');
-    var body = $('od-inbox-body'); if (body) body.innerHTML = sectionFollow(st) + sectionTasks(st) + sectionComments(st);
+    var body = $('od-inbox-body'); if (body) body.innerHTML = sectionFollow(st) + sectionTasks(st) + sectionComments(st) + sectionReviews();
     var mark = $('od-inbox-mark-all'); if (mark) mark.disabled = st.counts.unread === 0;
     return st;
   }

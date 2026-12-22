@@ -712,8 +712,21 @@
         caseTitle: caseTitle
       });
     });
+    var top = $('od-top-online');
+    if (top) {
+      top.innerHTML = rows.slice(0, 4).map(function (r) {
+        return '<i class="od-top-on-dot" style="--c:' + esc(r.color) + '" title="' + esc(r.name) + '"></i>';
+      }).join('') + (rows.length > 4 ? '<i class="od-top-on-dot more">+' + (rows.length - 4) + '</i>' : '');
+    }
+    var fh = $('hc-follow-host');
+    if (fh && cid && fh.getAttribute('data-for') !== cid && typeof window.odCaseFollowButtonHtml === 'function') {
+      fh.innerHTML = window.odCaseFollowButtonHtml(cid);
+      fh.setAttribute('data-for', cid);
+    }
     if (!rows.length) { box.innerHTML = ''; return; }
-    box.innerHTML = '<span class="hc-online-lbl">Online now</span>' + rows.map(function (r) {
+    var editors = rows.filter(function (r) { return r.editing && r.onCase; }).map(function (r) { return r.name; });
+    var lock = editors.length ? '<span class="hc-online-lock">\u270e ' + esc(editors.join(', ')) + (editors.length === 1 ? ' is editing this case' : ' are editing this case') + '</span>' : '';
+    box.innerHTML = '<span class="hc-online-lbl">Online now</span>' + lock + rows.map(function (r) {
       var where = r.caseTitle ? r.caseTitle : 'no case';
       var tip = r.name + ' - ' + r.role + (r.editing ? ' - working on ' : ' - viewing ') + where;
       return '<span class="hc-online-chip' + (r.onCase ? ' on-case' : '') + '" style="--c:' + esc(r.color) + '" title="' + esc(tip) + '">' + esc(r.name) +

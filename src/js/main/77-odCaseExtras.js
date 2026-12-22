@@ -227,6 +227,34 @@
   }
   function reviewerName() { return String((($('od-cr-reviewer') || {}).value) || '').trim(); }
 
+  function fillReviewerList() {
+    var dl = $('od-cr-reviewer-list');
+    if (!dl) return [];
+    var names = [];
+    try { names = (window.odCollabTeam ? window.odCollabTeam() : []).map(function (m) { return m && m.name; }).filter(Boolean); } catch (e) {}
+    dl.innerHTML = names.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
+    return names;
+  }
+  window.odCaseReviewFillList = fillReviewerList;
+
+  window.odCaseReviewExport = function () {
+    var c = activeCase(), rows = reviewList();
+    if (!c || !rows.length) { setStatus('od-cr-status', 'No findings to export in the active case.', true); return ''; }
+    var head = ['Finding ID', 'Title', 'Status', 'Review requested', 'Requested by', 'Requested at', 'Reviewer', 'Reviewed at', 'Rejection reason', 'Value', 'URL', 'Source', 'Confidence', 'Tags', 'Created'];
+    var q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    var csv = [head.map(q).join(',')].concat(rows.map(function (r) {
+      return [r.id, r.title, r.status, r.requested ? 'yes' : 'no', r.requestedBy, r.requestedAt, r.reviewer, r.reviewedAt, r.rejectionReason, r.value, r.url, r.source, r.confidence, r.tags.join(' '), r.createdAt].map(q).join(',');
+    })).join('\n');
+    try {
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = 'hugin-review-' + String(c.id || 'case') + '.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 800);
+      setStatus('od-cr-status', 'Exported ' + rows.length + ' finding(s) to CSV.');
+    } catch (e) { setStatus('od-cr-status', 'Export failed: ' + e.message, true); }
+    return csv;
+  };
+
   /* ================= 3. Structured case templates ================= */
   var STRUCT = {
     person: { label: 'Person', title: 'Person case', fields: [['fullName', 'Full name', 'text'], ['aliases', 'Aliases / name variants', 'text'], ['nationality', 'Nationality', 'text'], ['dob', 'Date of birth', 'text'], ['identifiers', 'Identifiers (passport, national ID, accounts)', 'textarea'], ['addresses', 'Addresses', 'textarea'], ['associates', 'Known associates', 'textarea'], ['notes', 'Scope and open questions', 'textarea']] },
@@ -333,7 +361,7 @@
     var cfNew = $('od-cf-new'); if (cfNew) cfNew.addEventListener('click', function () { newStructuredCase(); });
     var tab = $('case-tab');
     if (tab && typeof MutationObserver !== 'undefined') { try { new MutationObserver(function () { if (tab.classList.contains('active')) { refreshCaseMapSelect(); renderReview(); } }).observe(tab, { attributes: true, attributeFilter: ['class'] }); } catch (e) {} }
-    refreshCaseMapSelect(); renderReview(); renderCaseMap(); loadStructured('person');
+    fillReviewerList(); refreshCaseMapSelect(); renderReview(); renderCaseMap(); loadStructured('person');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();
