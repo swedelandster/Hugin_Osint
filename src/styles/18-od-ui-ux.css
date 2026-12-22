@@ -2022,3 +2022,12 @@ body.light-theme .od-tour-box p{color:#475569}
 .od-hub-slot > details.card.od-hub-dup > summary h3{display:none}
 /* one accent for structure, colour reserved for status */
 .card-accent-green, .card-accent-blue, .card-accent-purple{border-top-color:rgba(34,211,238,.45)}
+
+/* who is online, directly on the case workspace */
+.hc-online{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:11.5px;color:var(--text-muted)}
+.hc-online:empty{display:none}
+.hc-online-lbl{font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:10px;color:var(--text-muted)}
+.hc-online-chip{display:inline-flex;align-items:center;gap:5px;padding:1px 9px;border:1px solid var(--border);border-radius:999px;color:var(--text);cursor:default}
+.hc-online-chip::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c,#38bdf8);box-shadow:0 0 0 2px color-mix(in srgb, var(--c, #38bdf8) 25%, transparent)}
+.hc-online-chip.on-case{border-color:var(--c,#38bdf8);font-weight:600}
+body.light-theme .hc-online-chip{background:#fff}

@@ -679,6 +679,40 @@
     updateTopbar();
     renderPresenceList();
     renderCaseLock();
+    renderCaseOnline();
+  }
+  /* who is online right now - shown directly on the case workspace */
+  function renderCaseOnline() {
+    var box = $('hc-online');
+    if (!box) return;
+    var now = Date.now();
+    var c = activeCase();
+    var cid = c ? String(c.id || '') : '';
+    var seen = {}, rows = [];
+    Object.keys(presence).forEach(function (k) {
+      var p = presence[k];
+      if (!p || !p.memberId || seen[p.memberId] || now - Number(p.at || 0) >= 15000) return;
+      seen[p.memberId] = true;
+      var m = null;
+      team.forEach(function (t) { if (t.id === p.memberId) m = t; });
+      var onCase = false;
+      Object.keys(presence).forEach(function (kk) {
+        var q = presence[kk];
+        if (q && q.memberId === p.memberId && cid && String(q.editingCaseId || '') === cid) onCase = true;
+      });
+      rows.push({
+        name: (m && m.name) || p.name || 'Member',
+        role: (m && m.role) || p.role || 'member',
+        color: (m && m.color) || p.color || '#38bdf8',
+        onCase: onCase,
+        viewing: String(p.caseTitle || '')
+      });
+    });
+    if (!rows.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<span class="hc-online-lbl">Online now</span>' + rows.map(function (r) {
+      var tip = r.name + ' - ' + r.role + (r.onCase ? ' - on this case' : (r.viewing ? ' - viewing ' + r.viewing : ''));
+      return '<span class="hc-online-chip' + (r.onCase ? ' on-case' : '') + '" style="--c:' + esc(r.color) + '" title="' + esc(tip) + '">' + esc(r.name) + '</span>';
+    }).join('');
   }
   function renderPresenceList() {
     var box = $('od-collab-presence-list');
