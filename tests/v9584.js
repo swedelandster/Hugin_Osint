@@ -12,10 +12,10 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   await page.waitForTimeout(5500);
   const order = await page.evaluate(() => {
     const ids = [...document.querySelectorAll('.topbar-controls > *')].map((e) => e.id).filter(Boolean);
-    return { ids, lock: ids.indexOf('od-lock-btn'), search: ids.indexOf('od-pal-open-btn'), about: ids.indexOf('om-open-btn') };
+    return { ids, lock: ids.indexOf('od-lock-btn'), search: ids.indexOf('od-pal-open-btn'), aboutInFooter: !!document.querySelector('.site-footer #om-open-btn') };
   });
-  if (!(order.lock >= 0 && order.search === order.lock + 1 && order.about > order.search)) {
-    console.error('fail  search button is not between lock and about: ' + JSON.stringify(order)); process.exit(1);
+  if (!(order.lock >= 0 && order.search === order.lock + 1 && order.aboutInFooter)) {
+    console.error('fail  search button is not right after lock (About now lives in the footer): ' + JSON.stringify(order)); process.exit(1);
   }
   await page.locator('#od-pal-open-btn').click();
   await page.waitForTimeout(350);

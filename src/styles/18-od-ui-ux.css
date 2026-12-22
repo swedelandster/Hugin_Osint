@@ -864,18 +864,6 @@ main.workspace .btn.od-cta-primary:hover {
   }
 }
 
-/* Compact density setting keeps working with the v9.693 spacing */
-[data-density="compact"] main.workspace .card {
-  padding: 12px 14px !important;
-}
-[data-density="compact"] main.workspace details.card > summary {
-  padding-top: 5px;
-  padding-bottom: 5px;
-}
-[data-density="compact"] .od-tab-filter {
-  padding: 6px 8px;
-  margin-bottom: 8px;
-}
 
 /* ==================== v9.694: API subtabs + key UX + layout consistency ==================== */
 /* token layer (consolidation touchpoint) */
@@ -2016,8 +2004,6 @@ body.light-theme .card{background:linear-gradient(180deg,#fff,rgba(248,250,252,.
 .od-tour-dots{flex:1;text-align:center;letter-spacing:4px;color:var(--accent,#22d3ee);font-size:10px}
 body.light-theme .od-tour-box{background:#fff;color:#0f172a;border-color:#cbd5e1}
 body.light-theme .od-tour-box p{color:#475569}
-.od-density-btn{background:rgba(148,163,215,.12);border:1px solid var(--border);color:var(--text-muted);border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer}
-.od-density-btn:hover{color:var(--text);border-color:var(--accent)}
 /* hub panel already names the section - hide the duplicated inner title */
 .od-hub-slot > details.card.od-hub-dup > summary h3{display:none}
 /* one accent for structure, colour reserved for status */

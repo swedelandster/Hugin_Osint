@@ -40,7 +40,6 @@
                 if (el.getAttribute('onclick') === 'huginCaseDemoLoad()') { /* v9.698: demo case always reachable from palette */
                     push('Try a demo case', 'Cases', el); return;
                 }
-                if (el.id === 'od-density-btn') { push('Toggle compact density', 'Interface', el); return; }
                 var label = '';
                 if (el.querySelector && el.querySelector('.eng-type-badge')) { /* v9.243: the engine button's API/URL badge is decoration, not a label */
                     var cl = el.cloneNode(true); var bg = cl.querySelector('.eng-type-badge'); if (bg) bg.remove();
@@ -120,7 +119,6 @@
                 return;
             }
             if (it.el.id === 'om-open-btn') { try { it.el.click(); } catch (e) { } return; } /* v9.259: the About Hugin button opens the modal directly - no pulse */
-            if (it.el.id === 'od-density-btn') { try { odDensityToggle(); } catch (e) { } return; } /* v9.600: run the density toggle directly */
             if (it.el.getAttribute && it.el.getAttribute('onclick') === 'huginCaseDemoLoad()') { try { window.huginCaseDemoLoad(); } catch (e) { } return; } /* v9.698: load demo case directly */
             if (sec && sec.id === 'om-tab') { var omb = document.getElementById('om-open-btn'); if (omb) { try { omb.click(); } catch (e) { } } } /* v9.259: measure inside the About Hugin modal - open the modal first, otherwise the element is hidden */
             else if (sec && !sec.classList.contains('active')) { var li = odPalTabNavli(sec.id); if (li) li.click(); }
