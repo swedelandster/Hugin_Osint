@@ -878,7 +878,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
          if(x.state==='changed'&&x.caseId&&typeof window.huginWatchCaptureChange==='function'){try{var cap=await window.huginWatchCaptureChange(x,{prevHash:prevHash,hash:x.lastHash,prevContent:x.prevContent||'',currentContent:x.kind==='txt'?x.lastContent:'',kind:x.kind});if(cap&&cap.ok){x.capture={findingId:cap.findingId,evidenceId:cap.evidenceId,evidenceHash:cap.evidenceHash,hash:x.lastHash,at:new Date().toISOString(),caseId:x.caseId,caseTitle:cap.caseTitle};}}catch(e){}}
          if(x.state==='changed'&&x.webhook){try{fetch(x.webhook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({watch:x.id,query:x.query,url:urlFor(x.engine,x.query),previousHash:prevHash,currentHash:x.lastHash,state:x.state,at:new Date().toISOString()})}).catch(function(){});}catch(e){}}}
       catch(e){x.state='error';}
-      x.nextAt=Date.now()+(Number(x.interval)||0)*60000;save(a);render();try{if(window.odBannerPulse)window.odBannerPulse(0.5);}catch(e){}
+      x.nextAt=Date.now()+(Number(x.interval)||0)*60000;save(a);render();try{if(window.odBannerPulse)window.odBannerPulse(0.5);}catch(e){}if(x.state==='changed'){try{if(window.huginDesktop&&window.huginDesktop.notify)window.huginDesktop.notify('Watchlist change', String(x.query||x.url||'A watched page changed'));}catch(e){}}
     }
     var notifyEl=document.getElementById('od-watch-notify');
     if(notifyEl)notifyEl.addEventListener('change',function(){if(notifyEl.checked&&'Notification'in window&&Notification.permission==='default'&&Notification.requestPermission){try{Notification.requestPermission();}catch(e){}}});

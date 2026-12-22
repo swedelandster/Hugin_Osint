@@ -30565,7 +30565,7 @@ if(x.state==='changed'){x.lastChangedAt=Date.now();if(x.notify!==false&&'Notific
 if(x.state==='changed'&&x.caseId&&typeof window.huginWatchCaptureChange==='function'){try{var cap=await window.huginWatchCaptureChange(x,{prevHash:prevHash,hash:x.lastHash,prevContent:x.prevContent||'',currentContent:x.kind==='txt'?x.lastContent:'',kind:x.kind});if(cap&&cap.ok){x.capture={findingId:cap.findingId,evidenceId:cap.evidenceId,evidenceHash:cap.evidenceHash,hash:x.lastHash,at:new Date().toISOString(),caseId:x.caseId,caseTitle:cap.caseTitle};}}catch(e){}}
 if(x.state==='changed'&&x.webhook){try{fetch(x.webhook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({watch:x.id,query:x.query,url:urlFor(x.engine,x.query),previousHash:prevHash,currentHash:x.lastHash,state:x.state,at:new Date().toISOString()})}).catch(function(){});}catch(e){}}}
 catch(e){x.state='error';}
-x.nextAt=Date.now()+(Number(x.interval)||0)*60000;save(a);render();try{if(window.odBannerPulse)window.odBannerPulse(0.5);}catch(e){}
+x.nextAt=Date.now()+(Number(x.interval)||0)*60000;save(a);render();try{if(window.odBannerPulse)window.odBannerPulse(0.5);}catch(e){}if(x.state==='changed'){try{if(window.huginDesktop&&window.huginDesktop.notify)window.huginDesktop.notify('Watchlist change', String(x.query||x.url||'A watched page changed'));}catch(e){}}
 }
 var notifyEl=document.getElementById('od-watch-notify');
 if(notifyEl)notifyEl.addEventListener('change',function(){if(notifyEl.checked&&'Notification'in window&&Notification.permission==='default'&&Notification.requestPermission){try{Notification.requestPermission();}catch(e){}}});
@@ -58103,6 +58103,7 @@ f.review = rv;
 persistCaseUpdate(c); renderReview();
 setStatus('od-cr-status', 'Review requested for "' + (f.title || f.value || findingId) + '"' + (who ? ' - assigned to ' + who : '') + '. A reviewer can confirm or reject it below.');
 toast('Review requested', 'success');
+try { if (window.huginDesktop && window.huginDesktop.notify) window.huginDesktop.notify('Review requested', String(f.title || f.value || findingId)); } catch (e) {}
 return rv;
 }
 function reviewSave(findingId, status, reason, note, reviewer, caseIdArg) {
@@ -59415,6 +59416,11 @@ try { new MutationObserver(function () { if (currentFilter) feedFilterApply(curr
 var tab = $('dashboard-tab');
 if (tab && typeof MutationObserver !== 'undefined') { try { new MutationObserver(function () { if (tab.classList.contains('active')) { applyWidgetsSoon(); renderDigest(); } }).observe(tab, { attributes: true, attributeFilter: ['class'] }); } catch (e2) {} }
 renderDigest(); renderWidgetControls(); applyWidgetsSoon(); renderSavedFilterSelect(); monRender();
+try {
+if (window.huginDesktop && window.huginDesktop.onOpenTool) {
+window.huginDesktop.onOpenTool(function (id) { if (window.odOpenTool) window.odOpenTool(id, { focus: true }); });
+}
+} catch (e) {}
 /* keep the ticker on the heading line inside the collapsible summary */
 var placeTicker = function () {
 var sum = document.querySelector('#od-ov-card > summary');

@@ -175,6 +175,7 @@
     persistCaseUpdate(c); renderReview();
     setStatus('od-cr-status', 'Review requested for "' + (f.title || f.value || findingId) + '"' + (who ? ' - assigned to ' + who : '') + '. A reviewer can confirm or reject it below.');
     toast('Review requested', 'success');
+    try { if (window.huginDesktop && window.huginDesktop.notify) window.huginDesktop.notify('Review requested', String(f.title || f.value || findingId)); } catch (e) {}
     return rv;
   }
   function reviewSave(findingId, status, reason, note, reviewer, caseIdArg) {

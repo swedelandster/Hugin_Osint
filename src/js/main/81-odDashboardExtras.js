@@ -386,6 +386,11 @@
     var tab = $('dashboard-tab');
     if (tab && typeof MutationObserver !== 'undefined') { try { new MutationObserver(function () { if (tab.classList.contains('active')) { applyWidgetsSoon(); renderDigest(); } }).observe(tab, { attributes: true, attributeFilter: ['class'] }); } catch (e2) {} }
     renderDigest(); renderWidgetControls(); applyWidgetsSoon(); renderSavedFilterSelect(); monRender();
+    try {
+      if (window.huginDesktop && window.huginDesktop.onOpenTool) {
+        window.huginDesktop.onOpenTool(function (id) { if (window.odOpenTool) window.odOpenTool(id, { focus: true }); });
+      }
+    } catch (e) {}
     /* keep the ticker on the heading line inside the collapsible summary */
     var placeTicker = function () {
       var sum = document.querySelector('#od-ov-card > summary');

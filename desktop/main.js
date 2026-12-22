@@ -1,7 +1,7 @@
 /* Hugin OSINT desktop wrapper – Electron.
    Opens the bundled single-file app, supports .hugin backups and optional auto-update. */
 'use strict';
-const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, Menu, Tray, Notification, nativeImage, dialog, ipcMain, shell } = require('electron');
 const { pathToFileURL } = require('url');
 const fs = require('fs');
 const path = require('path');
@@ -13,6 +13,8 @@ let pendingBackup = null;
 let helper = null;
 let helperQuitHandled = false;
 let browserBridge = null;
+let tray = null;
+let pendingTool = '';
 
 function updatedAppFile() {
   try {
@@ -140,6 +142,15 @@ async function promptForUpdate(manual) {
   }
   if (win) { if (app.isPackaged) win.loadFile(appFile()); else win.webContents.reload(); }
 }
+ipcMain.handle('hugin:notify', (event, title, body) => {
+  try {
+    if (!Notification.isSupported()) return false;
+    const n = new Notification({ title: String(title || 'Hugin'), body: String(body || '') });
+    n.on('click', showWindow);
+    n.show();
+    return true;
+  } catch (e) { return false; }
+});
 ipcMain.handle('hugin:check-updates', async () => {
   try {
     const info = await checkForUpdate();
@@ -211,6 +222,60 @@ app.on('before-quit', (event) => {
 });
 process.on('exit', () => { if (helper) { try { helper.killNow(); } catch (e) {} } });
 
+function showWindow() {
+  if (!win) { createWindow(); return; }
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
+
+function trayImage() {
+  const candidates = [
+    path.join(__dirname, 'icon-192.png'), path.join(__dirname, '..', 'icon-192.png'),
+    path.join(__dirname, 'icon-512.png'), path.join(__dirname, '..', 'icon-512.png')
+  ];
+  for (const c of candidates) {
+    try { if (fs.existsSync(c)) return nativeImage.createFromPath(c).resize({ width: 22, height: 22 }); } catch (e) {}
+  }
+  return nativeImage.createEmpty();
+}
+
+function setupTray() {
+  if (tray) return;
+  try {
+    tray = new Tray(trayImage());
+    tray.setToolTip('Hugin OSINT');
+    tray.setContextMenu(Menu.buildFromTemplate([
+      { label: 'Open Hugin', click: showWindow },
+      { label: 'Restart helper server', click: async () => { try { if (helper) { await helper.stop(); await helper.start(); } } catch (e) {} } },
+      { type: 'separator' },
+      { label: 'Quit', click: () => app.quit() }
+    ]));
+    tray.on('click', showWindow);
+  } catch (e) { tray = null; }
+}
+
+function toolFromArgv(argv) {
+  const a = (argv || []).find((x) => typeof x === 'string' && /^hugin:\/\//i.test(x));
+  if (!a) return '';
+  const m = /[?&#]tool=([^&]+)/i.exec(a) || /^hugin:\/\/tool\/([^\/?#]+)/i.exec(a);
+  try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; }
+}
+
+function sendTool(id) {
+  if (!id) return;
+  if (!win) { pendingTool = id; return; }
+  showWindow();
+  try { win.webContents.send('hugin-open-tool', id); } catch (e) {}
+}
+
+function registerProtocol() {
+  try {
+    if (process.defaultApp && process.argv.length >= 2) app.setAsDefaultProtocolClient('hugin', process.execPath, [path.resolve(process.argv[1])]);
+    else app.setAsDefaultProtocolClient('hugin');
+  } catch (e) {}
+}
+
 function createWindow() {
   const helperToken = (helper && helper.token) || '';
   const bridgeToken = (browserBridge && browserBridge.token) || '';
@@ -244,6 +309,7 @@ function createWindow() {
   win.loadFile(appFile());
   win.webContents.on('did-finish-load', () => {
     if (pendingBackup) { win.webContents.send('hugin-open-backup', pendingBackup); pendingBackup = null; }
+    if (pendingTool) { try { win.webContents.send('hugin-open-tool', pendingTool); } catch (e) {} pendingTool = ''; }
     const f = fileFromArgv(process.argv);
     if (f) openBackupFile(f);
   });
@@ -254,6 +320,7 @@ function createWindow() {
         const files = dialog.showOpenDialogSync({ properties: ['openFile'], filters: [{ name: 'Hugin backup', extensions: ['hugin', 'json'] }] });
         if (files && files[0]) openBackupFile(files[0]);
       } },
+      { label: 'Start at login', type: 'checkbox', checked: (() => { try { return app.getLoginItemSettings().openAtLogin; } catch (e) { return false; } })(), click: (item) => { try { app.setLoginItemSettings({ openAtLogin: !!item.checked }); } catch (e) {} } },
       { type: 'separator' }, { role: 'quit' }
     ] },
     { label: 'View', submenu: [{ role: 'reload' }, { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'togglefullscreen' }] },
@@ -272,11 +339,15 @@ else {
   app.on('second-instance', (event, argv) => {
     if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
     const f = fileFromArgv(argv); if (f) openBackupFile(f);
+    const t = toolFromArgv(argv); if (t) sendTool(t);
   });
   app.whenReady().then(async () => {
     await startHelperServer();
     if (process.env.HUGIN_NO_BROWSER_BRIDGE !== '1') await startBrowserBridge();
+    pendingTool = toolFromArgv(process.argv) || pendingTool;
+    registerProtocol();
     createWindow();
+    setupTray();
     // Quiet update check a few seconds after boot; prompts only if newer exists.
     setTimeout(() => { promptForUpdate(false); }, 5000);
     // Auto-update of the desktop shell itself via electron-updater (GitHub releases).

@@ -30,6 +30,11 @@ contextBridge.exposeInMainWorld('huginDesktop', {
     if (typeof cb !== 'function') return;
     ipcRenderer.on('hugin-open-backup', (event, text) => { try { cb(text); } catch (e) { } });
   },
+  notify(title, body) { return ipcRenderer.invoke('hugin:notify', title, body); },
+  onOpenTool(cb) {
+    if (typeof cb !== 'function') return;
+    ipcRenderer.on('hugin-open-tool', (event, id) => { try { cb(String(id || '')); } catch (e) { } });
+  },
   checkForUpdates() { return ipcRenderer.invoke('hugin:check-updates'); },
   applyUpdate(latest) { return ipcRenderer.invoke('hugin:apply-update', latest); },
   onUpdateAvailable(cb) {
