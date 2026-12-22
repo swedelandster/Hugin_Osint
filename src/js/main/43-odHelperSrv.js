@@ -38,7 +38,34 @@
     });
   }
 
+  /* ---------- diagnostics summary ---------- */
+  var lastStatus = null, lastAuto = null;
+  function diagRender() {
+    var box = $('od-srv-diag');
+    if (!box) return;
+    var j = lastStatus || {}, rows = [];
+    var len = 0;
+    try { len = String((typeof window.odHelperToken === 'function') ? window.odHelperToken() : '').length; } catch (e) {}
+    var managed = false;
+    try { managed = !!(window.huginDesktop && window.huginDesktop.helperToken); } catch (e) {}
+    rows.push('Token: ' + (managed ? 'managed by the desktop app' : 'this browser profile') + ' (' + len + ' chars)');
+    if (j.ok) rows.push('Worker: http://127.0.0.1:' + (j.port || 8666) + ' - Control: http://127.0.0.1:' + (j.control || 8667) + ' - worker ' + (j.worker ? 'running' : 'stopped'));
+    if (j.script_path) rows.push('Server script: ' + j.script_path + ' (v' + (j.version || '?') + ')');
+    if (lastAuto) rows.push('Autostart: ' + (lastAuto.enabled ? 'enabled' : 'disabled') + ' - ' + (lastAuto.path || ''));
+    if (j.ok) {
+      var missing = [];
+      [['holehe', 'holehe'], ['maigret', 'maigret'], ['sherlock', 'sherlock'], ['theharvester', 'theHarvester'], ['exiftool', 'exiftool'], ['sftp', 'SFTP (paramiko)'], ['upscale', 'AI upscale']].forEach(function (x) {
+        if (j[x[0]] === false) missing.push(x[1]);
+      });
+      rows.push('Tools: ' + (missing.length ? 'missing ' + missing.join(', ') : 'all available'));
+    }
+    box.textContent = '';
+    rows.forEach(function (r) { var d = document.createElement('div'); d.textContent = r; box.appendChild(d); });
+  }
+  window.odSrvDiagRender = diagRender;
+
   window.odSrvRenderStatus = function (j, err) {
+    lastStatus = j || null;
     var st = $('od-srv-status');
     var dot = $('od-srv-dot');
     var tools = $('od-srv-tools');
@@ -76,6 +103,7 @@
       updatePills('Helper server: not running', false);
       if (err) setMsg(String(err));
     }
+    diagRender();
   };
 
   window.odSrvUrlChanged = function (id) {
@@ -165,6 +193,8 @@
       box.checked = !!j.enabled;
       box.disabled = false;
       autostartMsg(j.enabled ? 'Enabled: starts at login (' + j.path + ').' : 'Disabled.');
+      lastAuto = j;
+      diagRender();
     }).catch(function () {
       box.disabled = true;
       autostartMsg('Start the helper server to manage autostart.');
@@ -219,6 +249,17 @@
     }).catch(function () {
       if (info) info.textContent = 'Update failed - is the helper server running?';
       if (btn) btn.disabled = false;
+    });
+  };
+  window.odSrvRestart = function () {
+    setMsg('Restarting the helper server...');
+    return window.odHelperFetch(srvControlBase() + '/restart', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}'
+    }).catch(function () { return null; }).then(function () {
+      setMsg('Restart requested - the server comes back in a moment.');
+      setTimeout(function () { if (typeof window.odHolehePing === 'function') window.odHolehePing(); }, 2500);
     });
   };
   window.odSrvAutostartToggle = function (on) {

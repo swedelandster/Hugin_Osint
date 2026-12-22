@@ -2876,10 +2876,15 @@
  <button type="button" class="btn btn-secondary btn-sm" onclick="odHolehePing()">Check status</button>
  <button type="button" class="btn btn-secondary btn-sm" onclick="odHoleheGet()">Download helper server</button>
  <button type="button" class="btn btn-secondary btn-sm" onclick="odSrvCopyStart()">Copy start command</button>
+ <button type="button" class="btn btn-secondary btn-sm" onclick="odSrvRestart()">Restart helper</button>
  <button type="button" class="btn btn-secondary btn-sm" onclick="odSrvDownloadLauncher('sh')">Download .sh launcher</button>
  <button type="button" class="btn btn-secondary btn-sm" onclick="odSrvDownloadLauncher('bat')">Download .bat launcher</button>
  </div>
  <div id="od-srv-msg" class="small-muted" aria-live="polite" style="margin-top:6px;"></div>
+ <details class="od-plugin-help" style="margin-top:10px;">
+ <summary>Diagnostics</summary>
+ <div id="od-srv-diag" class="small-muted" style="margin-top:6px;line-height:1.65;">Run Check status to collect diagnostics.</div>
+ </details>
  <div id="od-srv-tools" class="od-srv-caps" style="margin-top:10px;"></div>
  <p class="small-muted" style="margin-top:10px;">Manual start: <code>python3 hugin-holehe-server.py --token &lt;token&gt;</code> — use <strong>Copy start command</strong> above, which embeds your session token (Linux/macOS: <code>chmod +x hugin-holehe-server.py &amp;&amp; ./hugin-holehe-server.py</code>, Windows: <code>py hugin-holehe-server.py</code>). Every request must send the token as the <code>X-Hugin-Token</code> header; if <code>--token</code> is omitted the server generates and prints one. The manager listens on 8666/8667; the script supports <code>--port</code>, <code>--control-port</code>, <code>--status</code>, <code>--version</code>, <code>--token</code> and <code>--quiet</code> (plus <code>HUGIN_PORT</code>/<code>HUGIN_CTRL_PORT</code>/<code>HUGIN_TOKEN</code>).</p>
  <details class="od-plugin-help">

@@ -325,7 +325,7 @@ cap and scheduled tasks keep it under control."
 On-screen text:
   Providers: DeepSeek, OpenAI, Anthropic, OpenRouter,
   Groq, Ollama, Custom
-  18 tools  -  approval  -  budget  -  tasks
+  21 tools  -  approval  -  budget  -  tasks
   web_search: Brave, Tavily, Exa, Serper, You.com, Kagi
 Visual:
 A chat prompt, a tool card appearing with Approve/Reject, the
