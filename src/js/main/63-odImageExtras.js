@@ -144,6 +144,39 @@
   }
   window.odImageCompare = compareRun;
   window.odImageCompareState = function () { return window._odImgCompareLast || null; };
+  function loadImageElement(src) {
+    return new Promise(function (res, rej) {
+      var img = new Image();
+      img.onload = function () { res(img); };
+      img.onerror = function () { rej(new Error('Could not decode image')); };
+      img.src = src;
+    });
+  }
+  async function imageHashes(src) {
+    var name = '', size = 0, type = '', hash = '', width = 0, height = 0, bmp = null, objUrl = '';
+    if (src && typeof src.arrayBuffer === 'function') {
+      var file = src;
+      if (typeof src.name !== 'string' || !src.name) { try { file = new File([src], 'image', { type: src.type || 'image/png' }); } catch (e) { file = src; } }
+      var im = await loadImageFile(file);
+      name = src.name || ''; size = src.size || 0; type = src.type || ''; hash = im.hash || ''; width = im.width; height = im.height; bmp = im.bmp;
+      if (im.url) { try { URL.revokeObjectURL(im.url); } catch (e) {} }
+    } else if (src && typeof src === 'string') {
+      objUrl = /^data:/i.test(src) ? '' : URL.createObjectURL(src);
+      try { bmp = await loadImageElement(objUrl || src); } finally { if (objUrl) { try { URL.revokeObjectURL(objUrl); } catch (e) {} } }
+      width = bmp.naturalWidth || bmp.width || 0; height = bmp.naturalHeight || bmp.height || 0;
+    } else if (src && (src.tagName === 'IMG' || src.tagName === 'CANVAS' || src.width || src.naturalWidth)) {
+      bmp = src; width = src.naturalWidth || src.width || 0; height = src.naturalHeight || src.height || 0;
+    } else {
+      throw new Error('Unsupported image source');
+    }
+    return { name: name, size: size, type: type, hash: hash, width: width, height: height, dHash: dHash(bmp), aHash: aHash(bmp) };
+  }
+  window.odImageHashes = imageHashes;
+  window.odImageSimilarity = function (a, b) {
+    if (!a || !b) return { dHashSim: 0, aHashSim: 0, score: 0 };
+    var ds = (64 - hammingHex(a.dHash, b.dHash)) / 64 * 100, as = (64 - hammingHex(a.aHash, b.aHash)) / 64 * 100;
+    return { dHashSim: ds, aHashSim: as, score: ds * 0.6 + as * 0.4 };
+  };
 
   /* ================= Batch image GPS / map ================= */
   var gpsMap = null, gpsLayers = [];

@@ -3,6 +3,7 @@
   'use strict';
   var CK = 'hugin_case_management_v1', LK = 'hugin_invest_link_v1';
   var caseMapInst = null, caseMapLayers = [], cmPoints = [], cmRelations = [], cmCaseId = '', cmCaseTitle = '';
+  var cmPlayTimer = null, cmPlayPlaying = false, cmPlayIdx = 0, cmPlayOrder = [], cmPlayLayers = [];
   function $(id) { return document.getElementById(id); }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function nowIso() { return new Date().toISOString(); }
@@ -41,11 +42,22 @@
     }
     return null;
   }
+  function findingTimeMs(f) {
+    if (!f) return 0;
+    var cands = [f.observedAt, f.occurredAt, f.at, f.date, f.timestamp, f.time, f.createdAt, f.addedAt, f.updatedAt];
+    for (var i = 0; i < cands.length; i++) {
+      var v = cands[i]; if (v == null || v === '') continue;
+      var n = typeof v === 'number' ? v : Date.parse(String(v));
+      if (isFinite(n) && n > 0) { if (typeof v === 'number' && v < 1e12) n = v * 1000; return n; }
+    }
+    return 0;
+  }
   function collectCaseMap(c) {
     var pts = [], byRef = {};
     (Array.isArray(c && c.findings) ? c.findings : []).forEach(function (f, i) {
       if (!f) return; var g = findingCoords(f); if (!g) return;
-      var p = { id: f.id || ('f' + i), index: i, title: String(f.title || f.value || ('Finding ' + (i + 1))).slice(0, 140), lat: g.lat, lon: g.lon, source: String(f.source || f.url || ''), confidence: String(f.confidence || ''), status: String(f.status || ''), value: String(f.value || '') };
+      var ts = findingTimeMs(f);
+      var p = { id: f.id || ('f' + i), index: i, title: String(f.title || f.value || ('Finding ' + (i + 1))).slice(0, 140), lat: g.lat, lon: g.lon, source: String(f.source || f.url || ''), confidence: String(f.confidence || ''), status: String(f.status || ''), value: String(f.value || ''), ts: ts, at: ts ? new Date(ts).toISOString() : '' };
       pts.push(p);
       [p.id, p.title, p.value].forEach(function (k) { if (k) byRef[k.toLowerCase()] = p; });
     });
@@ -90,6 +102,7 @@
     return caseMapInst;
   }
   async function showCaseMap(caseIdArg) {
+    resetPlaybackState(false);
     var list = cases();
     if (!list.length) { setStatus('od-cm-status', 'No cases yet. Create a case with geocoded findings first.', true); return { points: 0, relations: 0 }; }
     var sel = $('od-cm-case'), id = caseIdArg || (sel && sel.value) || activeId() || list[0].id;
@@ -112,7 +125,11 @@
     if (col.points.length && typeof map.fitBounds === 'function') { try { map.fitBounds(col.points.map(function (p) { return [p.lat, p.lon]; }), { padding: [26, 26], maxZoom: 14 }); } catch (e3) {} }
     var total = (Array.isArray(c.findings) ? c.findings : []).length;
     window._odCaseMapLast = { caseId: c.id, caseTitle: caseTitle(c), points: col.points, relations: col.relations, layers: caseMapLayers.length, scanned: total, at: nowIso() };
+    cmPlayOrder = computePlayOrder(col.points);
+    cmPlayIdx = 0;
     renderCaseMap();
+    renderCaseTimeline();
+    updatePlayButton();
     setStatus('od-cm-status', col.points.length ? ('Case map: ' + col.points.length + ' geocoded finding' + (col.points.length === 1 ? '' : 's') + ' and ' + col.relations.length + ' relation line' + (col.relations.length === 1 ? '' : 's') + ' from ' + caseTitle(c) + ' (' + total + ' findings scanned).') : ('No geocoded findings in ' + caseTitle(c) + ' (' + total + ' findings scanned). Add lat, lon coordinates to findings.'), !col.points.length);
     return window._odCaseMapLast;
   }
@@ -123,7 +140,138 @@
     box.innerHTML = (last.points.length ? '<div class="od-cm-list">' + last.points.map(function (p) { return '<div class="od-cm-row"><strong>' + esc(p.title) + '</strong><span>' + p.lat.toFixed(4) + ', ' + p.lon.toFixed(4) + '</span>' + (p.confidence ? '<small>' + esc(p.confidence) + '</small>' : '') + '</div>'; }).join('') + '</div>' : '') +
       (last.relations.length ? '<div class="od-cm-rels"><b>Relations on map (' + last.relations.length + ')</b>' + last.relations.map(function (r) { return '<div>' + esc(r.fromTitle) + ' —' + esc(r.label) + '→ ' + esc(r.toTitle) + '</div>'; }).join('') + '</div>' : '');
   }
-  function hideCaseMap() { clearCaseMapLayers(); setStatus('od-cm-status', 'Case map hidden.'); return true; }
+  function hideCaseMap() { resetPlaybackState(false); clearCaseMapLayers(); clearPlayLayers(); cmPlayIdx = 0; cmPlayPlaying = false; updatePlayButton(); renderCaseTimeline(); setStatus('od-cm-status', 'Case map hidden.'); return true; }
+
+  /* ================= 1b. Play case geo-timeline ================= */
+  function computePlayOrder(points) {
+    return (points || []).map(function (p, i) { return i; }).sort(function (a, b) {
+      var ta = points[a].ts || 0, tb = points[b].ts || 0;
+      if (ta && tb && ta !== tb) return ta - tb;
+      if (ta && !tb) return -1;
+      if (!ta && tb) return 1;
+      return a - b;
+    });
+  }
+  function playTimeLabel(p) {
+    if (!p || !p.at) return 'undated';
+    return String(p.at).replace('T', ' ').replace(/\.\d+Z?$/, '').replace(/Z$/, '');
+  }
+  function setPlayStatus(msg, bad) { var el = $('od-cm-play-status'); if (el) { el.textContent = String(msg || ''); el.style.color = bad ? '#f87171' : 'var(--text-muted)'; } }
+  function clearPlayLayers() {
+    cmPlayLayers.forEach(function (l) { try { if (l && typeof l.remove === 'function') l.remove(); else if (caseMapInst && caseMapInst.removeLayer) caseMapInst.removeLayer(l); } catch (e) {} });
+    cmPlayLayers = [];
+  }
+  function stopPlayTimer() { if (cmPlayTimer) { try { clearInterval(cmPlayTimer); } catch (e) {} cmPlayTimer = null; } }
+  function resetPlaybackState(clearLayers) {
+    stopPlayTimer(); cmPlayPlaying = false; cmPlayIdx = 0;
+    if (clearLayers) clearPlayLayers();
+  }
+  function updatePlayButton() {
+    var btn = $('od-cm-play'); if (btn) btn.textContent = cmPlayPlaying ? '⏸ Playing…' : '▶ Play case';
+  }
+  function renderCaseTimeline() {
+    var box = $('od-cm-timeline'); if (!box) return;
+    var last = window._odCaseMapLast;
+    if (!last || !cmPoints.length) { box.innerHTML = ''; return; }
+    if (!cmPlayOrder.length) cmPlayOrder = computePlayOrder(cmPoints);
+    var revealed = {};
+    cmPlayOrder.slice(0, cmPlayIdx).forEach(function (pi) { revealed[pi] = true; });
+    box.innerHTML = cmPlayOrder.map(function (pi, pos) {
+      var p = cmPoints[pi];
+      var active = pos === cmPlayIdx - 1;
+      return '<button type="button" class="od-cm-ev' + (active ? ' is-active' : '') + (pos < cmPlayIdx - 1 ? ' is-done' : '') + '" data-cm-ev="' + esc(String(pi)) + '" title="Jump to ' + esc(p.title) + '"><b>' + (pos + 1) + '</b><span>' + esc(p.title) + '</span><time>' + esc(p.at ? p.at.slice(0, 16).replace('T', ' ') : 'undated') + '</time></button>';
+    }).join('');
+  }
+  function drawPlayUpTo(count) {
+    clearPlayLayers();
+    var map = caseMapInst, LF = getLeaflet();
+    if (!map || !LF) return;
+    var showIdx = cmPlayOrder.slice(0, Math.max(0, Math.min(count, cmPlayOrder.length)));
+    var pts = showIdx.map(function (pi) { return cmPoints[pi]; });
+    if (pts.length >= 2 && typeof LF.polyline === 'function') {
+      try {
+        var line = LF.polyline(pts.map(function (p) { return [p.lat, p.lon]; }), { color: '#0891b2', weight: 3, opacity: 0.85 });
+        if (line && line.addTo) line.addTo(map); cmPlayLayers.push(line);
+      } catch (e) {}
+    }
+    if (typeof LF.circleMarker === 'function') {
+      pts.forEach(function (p) {
+        try {
+          var m = LF.circleMarker([p.lat, p.lon], { radius: 6, color: '#0e7490', fillColor: '#22d3ee', fillOpacity: 0.95, weight: 2 });
+          if (m && typeof m.bindPopup === 'function') m.bindPopup('<strong>' + esc(p.title) + '</strong><br>' + esc(playTimeLabel(p)) + '<br>' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5));
+          if (m && m.addTo) m.addTo(map); cmPlayLayers.push(m);
+        } catch (e2) {}
+      });
+    }
+  }
+  function showPlaybackStatus(prefix) {
+    if (!cmPlayOrder.length) { setPlayStatus('No geocoded findings to play.', true); return; }
+    var pi = cmPlayOrder[Math.max(0, Math.min(cmPlayIdx - 1, cmPlayOrder.length - 1))];
+    var p = cmPoints[pi];
+    var msg = (prefix || 'Playback') + ': ' + cmPlayIdx + '/' + cmPlayOrder.length + ' · ' + playTimeLabel(p) + ' · ' + p.title;
+    setPlayStatus(msg);
+  }
+  function playTick() {
+    if (cmPlayIdx >= cmPlayOrder.length) {
+      cmPlayPlaying = false; stopPlayTimer(); updatePlayButton();
+      if (cmPlayOrder.length) setPlayStatus('Playback complete: ' + cmPlayOrder.length + '/' + cmPlayOrder.length + ' events · ' + cmCaseTitle + '.');
+      return false;
+    }
+    cmPlayIdx++;
+    drawPlayUpTo(cmPlayIdx);
+    renderCaseTimeline();
+    showPlaybackStatus('Playing');
+    if (cmPlayIdx >= cmPlayOrder.length) {
+      cmPlayPlaying = false; stopPlayTimer(); updatePlayButton();
+      if (cmPlayOrder.length) setPlayStatus('Playback complete: ' + cmPlayOrder.length + '/' + cmPlayOrder.length + ' events · ' + cmCaseTitle + '.');
+      return false;
+    }
+    return true;
+  }
+  async function playCase() {
+    if (!cmPoints.length || !window._odCaseMapLast) {
+      var res = await showCaseMap();
+      if (!cmPlayOrder.length) { setPlayStatus('No geocoded findings to play.', true); return false; }
+    }
+    stopPlayTimer();
+    if (cmPlayIdx >= cmPlayOrder.length) { cmPlayIdx = 0; drawPlayUpTo(0); renderCaseTimeline(); }
+    var speed = Number(($('od-cm-speed') || {}).value) || 1;
+    if (!(speed > 0)) speed = 1;
+    cmPlayPlaying = true; updatePlayButton();
+    playTick();
+    if (cmPlayPlaying) {
+      var delay = Math.max(120, Math.round(900 / speed));
+      cmPlayTimer = setInterval(function () { if (!cmPlayPlaying) { stopPlayTimer(); return; } playTick(); }, delay);
+    }
+    return true;
+  }
+  function pauseCase() {
+    stopPlayTimer(); cmPlayPlaying = false; updatePlayButton();
+    if (cmPlayOrder.length) { setPlayStatus('Paused at ' + cmPlayIdx + '/' + cmPlayOrder.length + ' · ' + playTimeLabel(cmPoints[cmPlayOrder[Math.max(0, cmPlayIdx - 1)]])); }
+    return true;
+  }
+  function stepCase() {
+    stopPlayTimer(); cmPlayPlaying = false; updatePlayButton();
+    if (!cmPlayOrder.length) { setPlayStatus('No geocoded findings to play.', true); return false; }
+    if (cmPlayIdx >= cmPlayOrder.length) { cmPlayIdx = 0; drawPlayUpTo(0); renderCaseTimeline(); }
+    playTick();
+    return true;
+  }
+  function resetCasePlayback() {
+    stopPlayTimer(); cmPlayPlaying = false; cmPlayIdx = 0; clearPlayLayers(); updatePlayButton(); renderCaseTimeline();
+    setPlayStatus(cmPlayOrder.length ? ('Playback reset · ' + cmPlayOrder.length + ' event' + (cmPlayOrder.length === 1 ? '' : 's') + ' ready.') : 'No geocoded findings to play.');
+    return true;
+  }
+  function jumpCaseEvent(pi) {
+    var pos = cmPlayOrder.indexOf(Number(pi)); if (pos < 0) return false;
+    stopPlayTimer(); cmPlayPlaying = false; updatePlayButton();
+    cmPlayIdx = pos + 1; drawPlayUpTo(cmPlayIdx); renderCaseTimeline(); showPlaybackStatus('Playback');
+    return true;
+  }
+  function playState() {
+    var cur = cmPlayIdx > 0 ? cmPoints[cmPlayOrder[Math.max(0, Math.min(cmPlayIdx - 1, cmPlayOrder.length - 1))]] : null;
+    return { playing: cmPlayPlaying, index: cmPlayIdx, total: cmPlayOrder.length, speed: Number(($('od-cm-speed') || {}).value) || 1, caseId: cmCaseId, caseTitle: cmCaseTitle, current: cur ? { title: cur.title, at: cur.at, lat: cur.lat, lon: cur.lon } : null, order: cmPlayOrder.map(function (pi) { return { title: cmPoints[pi].title, at: cmPoints[pi].at, lat: cmPoints[pi].lat, lon: cmPoints[pi].lon, ts: cmPoints[pi].ts }; }) };
+  }
   function caseMapGeoJSON() {
     var features = cmPoints.map(function (p) { return { type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { title: p.title, confidence: p.confidence, status: p.status, source: p.source, caseId: cmCaseId, caseTitle: cmCaseTitle } }; });
     cmRelations.forEach(function (r) { features.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[r.a.lon, r.a.lat], [r.b.lon, r.b.lat]] }, properties: { from: r.from, to: r.to, label: r.label, caseId: cmCaseId } }); });
@@ -328,6 +476,11 @@
   window.odCaseMapExport = exportCaseMap;
   window.odCaseMapGeoJSON = caseMapGeoJSON;
   window.odCaseMapState = function () { return window._odCaseMapLast || null; };
+  window.odCaseMapPlay = playCase;
+  window.odCaseMapPause = pauseCase;
+  window.odCaseMapStep = stepCase;
+  window.odCaseMapReset = resetCasePlayback;
+  window.odCaseMapPlayState = playState;
   window.odCaseReviewList = reviewList;
   window.odCaseReviewAssign = reviewAssign;
   window.odCaseReviewSave = reviewSave;
@@ -342,6 +495,12 @@
     var cmHide = $('od-cm-hide'); if (cmHide) cmHide.addEventListener('click', hideCaseMap);
     var cmExp = $('od-cm-export'); if (cmExp) cmExp.addEventListener('click', exportCaseMap);
     var cmSel = $('od-cm-case'); if (cmSel) cmSel.addEventListener('change', function () { showCaseMap(cmSel.value); });
+    var cmPlay = $('od-cm-play'); if (cmPlay) cmPlay.addEventListener('click', function () { playCase(); });
+    var cmPause = $('od-cm-pause'); if (cmPause) cmPause.addEventListener('click', pauseCase);
+    var cmStep = $('od-cm-step'); if (cmStep) cmStep.addEventListener('click', stepCase);
+    var cmReset = $('od-cm-reset'); if (cmReset) cmReset.addEventListener('click', resetCasePlayback);
+    var cmSpeed = $('od-cm-speed'); if (cmSpeed) cmSpeed.addEventListener('change', function () { if (cmPlayPlaying) { stopPlayTimer(); var sp = Number(cmSpeed.value) || 1; cmPlayTimer = setInterval(function () { if (!cmPlayPlaying) { stopPlayTimer(); return; } playTick(); }, Math.max(120, Math.round(900 / sp))); } });
+    var cmTl = $('od-cm-timeline'); if (cmTl) cmTl.addEventListener('click', function (ev) { var b = ev.target && ev.target.closest ? ev.target.closest('[data-cm-ev]') : null; if (b) jumpCaseEvent(b.getAttribute('data-cm-ev')); });
     var cmCard = $('od-case-map-card'); if (cmCard) cmCard.addEventListener('toggle', function () { if (cmCard.open) refreshCaseMapSelect(); });
     var crList = $('od-cr-list'); if (crList) crList.addEventListener('click', function (ev) {
       var b = ev.target && ev.target.closest ? ev.target.closest('button') : null; if (!b) return;

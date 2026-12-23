@@ -157,5 +157,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
   window.addEventListener('load', function () { build(); loadAll().then(render); });
   window.odShotAdd = addBlob;
+  window.odShotList = function () { return loadAll().then(function () { return shots.slice(); }); };
+  window.odShotRefresh = function () { return loadAll().then(function () { render(); return shots.slice(); }); };
   window.odShotSearch = function (q) { shotQuery = String(q == null ? '' : q); var inp = document.getElementById('od-shot-search'); if (inp) inp.value = shotQuery; render(); return shots.filter(function (s) { return !shotQuery.trim() || hay(s).indexOf(shotQuery.trim().toLowerCase()) >= 0; }).length; };
 })();

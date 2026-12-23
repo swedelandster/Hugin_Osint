@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.727)
+HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.728)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -591,3 +591,31 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.72
 - Esc exits fullscreen (an open dialog closes first when visible); native Fullscreen API is used when available and a CSS fullscreen fallback activates when the browser or embedded view blocks it
 - Toggle button swaps icon and aria-label between Enter fullscreen (Ctrl+Shift+F) and Exit fullscreen (Esc), follows fullscreenchange events and keeps the title/status bar in sync when switching tabs
 - Test coverage: tests/v9727.js (fullscreen toggle/fallback, Esc exit, shortcut, title/status bar, docs and CSS)
+
+
+54. Entity 360 – Local Trace Aggregation (v9.728)
+- Dashboard card accepts an email, domain, IPv4 address or username (with auto-detection or an explicit type) and aggregates every matching local trace: cases, findings, notes, links, comments, tasks, custody entries, structured fields, evidence library items, graph nodes and edges, watchlist entries, the saved snapshot, dork history, network history, RDAP history and the local request log
+- Results show count tiles per source, related-case buttons, a chronological timeline sorted oldest to newest (undated last) with source labels and links, and a status line with total matches and source count
+- Export JSON, CSV or Markdown, copy the Markdown summary, save the result to the active case as a finding and evidence-library item, or open any related case directly from the timeline
+
+55. RSS/Atom and Sitemap Monitoring (v9.728)
+- Watchlist accepts direct RSS, Atom, sitemap and sitemap-index URLs; XML feeds are detected automatically on check and parsed into feed kind, title and entries (id, title, link, updated, summary)
+- Each check compares entry keys against the previous check; new entries are counted, listed in the diff view (New feed/sitemap entries) and shown as a feed badge on the watch row; the first check establishes the baseline without capture
+- When a case is selected on the watch, a changed feed captures a finding, SHA-256 evidence snapshot and watch.change custody entry tagged watchlist, change and feed, with the new entries written into the evidence text; plain text and image watches keep their existing behaviour
+
+56. Reverse Image Search and Local Similar Images (v9.728)
+- Image analysis adds one-click reverse image search buttons for Google Lens, Yandex, TinEye and Bing using the current image URL (or the provider home page when no URL is set)
+- Similar images card compares a local query image against screenshot-archive blobs and embedded case/evidence images using local dHash/aHash perceptual hashes and SHA-256; results are ranked by combined similarity with exact-match detection, thumbnails, per-hash scores, source labels and case links
+- Nothing is uploaded for the local comparison; the query image preview, dHash/aHash values and SHA-256 are shown in the card
+
+57. Web Archive – WARC/MHTML with Signed Manifest (v9.728)
+- Capture a page URL (direct or through the configured CORS proxy) as WARC 1.0 and/or MHTML; WARC output includes warcinfo and response records with HTTP headers, block/payload digests and target URI, and MHTML output embeds the HTML as base64 multipart/related
+- A SHA-256 manifest records URL, title, fetch time, status, content type, headers, page size/hash and each archive file name, format, size and SHA-256; the manifest payload is signed with ECDSA P-256/SHA-256 using the local evidence signing key or the vault signing key when enabled and unlocked
+- Download .warc, .mhtml and .manifest.json, verify a saved manifest for signature, payload hash and file digests (tampering is reported as invalid), browse recent archive history, and save the archive to a case as a finding, evidence item and archive.capture custody entry
+
+58. Play Case Geo-Timeline (v9.728)
+- The Case map card adds Play case, Pause, Step and Reset controls with a playback speed selector (0.5x/1x/2x/4x) and a clickable timeline of geocoded findings ordered chronologically (undated last)
+- Playback reveals markers one by one on the map and draws a growing route polyline between revealed points, with popups containing the finding title, timestamp and coordinates; the status line shows progress, timestamp, position and finding title, and clicking a timeline chip jumps to that event
+- Playback uses its own layers and timers so it does not disturb the static case map markers, relations, GeoJSON export or hide/clear behaviour
+
+- Test coverage: tests/v9728.js covers Entity 360 aggregation/export/save, RSS/Atom/sitemap parsing and feed capture, reverse-image buttons and local similar-image ranking, WARC/MHTML building plus manifest verification/tamper detection/save-to-case, and Play case geo-timeline playback

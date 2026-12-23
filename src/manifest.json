@@ -777,5 +777,41 @@
   "files": [
    "js/main/82-odFullscreen.js"
   ]
+ },
+ {
+  "slot": 78,
+  "type": "style",
+  "open": "<style id=\"hugin-next728-css\">",
+  "close": "</style>",
+  "files": [
+   "styles/28-od-next728.css"
+  ]
+ },
+ {
+  "slot": 79,
+  "type": "script",
+  "open": "<script id=\"hugin-entity360\">",
+  "close": "</script>",
+  "files": [
+   "js/main/83-odEntity360.js"
+  ]
+ },
+ {
+  "slot": 80,
+  "type": "script",
+  "open": "<script id=\"hugin-image-similar\">",
+  "close": "</script>",
+  "files": [
+   "js/main/84-odImageSimilar.js"
+  ]
+ },
+ {
+  "slot": 81,
+  "type": "script",
+  "open": "<script id=\"hugin-webarchive\">",
+  "close": "</script>",
+  "files": [
+   "js/main/85-odWebArchive.js"
+  ]
  }
 ]

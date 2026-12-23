@@ -52,8 +52,13 @@
     var prev = String(meta.prevContent != null ? meta.prevContent : (watch.prevContent || ''));
     var cur = String(meta.currentContent != null ? meta.currentContent : (watch.lastContent || ''));
     var isImg = meta.kind === 'img' || watch.kind === 'img';
+    var isFeed = !isImg && (meta.kind === 'feed' || watch.kind === 'feed');
+    var feedMeta = meta.feed || {};
+    var feedEntries = Array.isArray(feedMeta.entries) ? feedMeta.entries : (Array.isArray(watch.newEntries) ? watch.newEntries : []);
+    var feedKind = String(feedMeta.kind || watch.feedKind || 'feed');
+    var feedTitle = String(feedMeta.title || watch.feedTitle || '');
     var url = watchUrl(watch);
-    var diff = isImg ? { added: [], removed: [], addCount: 0, delCount: 0 } : diffSummary(prev, cur);
+    var diff = isImg || isFeed ? { added: isFeed ? feedEntries.map(function (e) { return String((e && (e.title || e.link || e.id)) || '') + (e && e.link ? ' — ' + e.link : ''); }) : [], removed: [], addCount: isFeed ? feedEntries.length : 0, delCount: 0 } : diffSummary(prev, cur);
     var titleBase = String(watch.query || watch.url || 'Watched page').replace(/^https?:\/\//i, '').slice(0, 100);
     var lines = [];
     lines.push('Watchlist change detected');
@@ -66,6 +71,18 @@
     if (isImg) {
       lines.push('Kind: image');
       lines.push('The monitored image content changed. A thumbnail is kept in the Watchlist entry; the new content hash is recorded above.');
+    } else if (isFeed) {
+      lines.push('Kind: feed (' + feedKind + ')');
+      if (feedTitle) lines.push('Feed: ' + feedTitle);
+      lines.push('New entries: ' + feedEntries.length);
+      feedEntries.slice(0, 60).forEach(function (e) {
+        lines.push('- ' + String((e && (e.title || e.id || '(untitled)')) || '(untitled)').slice(0, 300));
+        if (e && e.link) lines.push('  ' + String(e.link).slice(0, 500));
+        if (e && e.updated) lines.push('  Updated: ' + String(e.updated).slice(0, 120));
+        if (e && e.summary) lines.push('  ' + String(e.summary).slice(0, 500));
+      });
+      lines.push(''); lines.push('Current excerpt:');
+      lines.push(feedEntries.slice(0, 20).map(function (e) { return (e && (e.title || e.link || e.id)) || ''; }).join('\n').slice(0, 1800));
     } else {
       lines.push('Kind: text');
       lines.push('Changed lines: +' + diff.addCount + ' / -' + diff.delCount);
@@ -86,7 +103,7 @@
     if (typeof window.huginEvidenceSave === 'function') {
       evidence = await window.huginEvidenceSave({
         title: ('Watch change: ' + titleBase).slice(0, 180), tool: 'Watchlist', engine: 'Watchlist', url: url,
-        text: text, kind: 'watch-change', tags: ['watchlist', 'change'], caseId: caseId, capturedAt: now
+        text: text, kind: 'watch-change', tags: isFeed ? ['watchlist', 'change', 'feed'] : ['watchlist', 'change'], caseId: caseId, capturedAt: now
       });
     }
     var evHash = (evidence && evidence.sha256) ? evidence.sha256 : await sha256Hex(text);
@@ -95,11 +112,11 @@
       id: findingId,
       title: ('Watchlist change: ' + titleBase).slice(0, 180),
       description: 'Detected ' + now + '. Previous hash: ' + String(meta.prevHash || '') + ' → current hash: ' + String(meta.hash || '') +
-        '. Changed lines: +' + diff.addCount + ' / -' + diff.delCount + '. Snapshot excerpt stored as evidence ' + evHash.slice(0, 12) + '…',
+        (isFeed ? '. New entries: ' + feedEntries.length : '') + '. Changed lines: +' + diff.addCount + ' / -' + diff.delCount + '. Snapshot excerpt stored as evidence ' + evHash.slice(0, 12) + '…',
       value: String(watch.query || watch.url || '').slice(0, 300),
       url: /^https?:\/\//i.test(url) ? url : '',
       source: 'Watchlist monitoring', type: 'document', confidence: 'medium', status: 'unverified',
-      tags: ['watchlist', 'change'], createdAt: now, updatedAt: now,
+      tags: isFeed ? ['watchlist', 'change', 'feed'] : ['watchlist', 'change'], createdAt: now, updatedAt: now,
       evidence: [{ id: evidence ? evidence.id : ('ev_' + Date.now().toString(36)), kind: 'text', title: 'Watchlist change snapshot', sha256: evHash, size: text.length, capturedAt: now }]
     };
     c.findings = Array.isArray(c.findings) ? c.findings : [];
