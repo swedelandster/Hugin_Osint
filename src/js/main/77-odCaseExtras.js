@@ -338,6 +338,7 @@
     var rv = (f.review && typeof f.review === 'object') ? f.review : { history: [] };
     rv.history = Array.isArray(rv.history) ? rv.history : [];
     rv.reviewer = rvName; rv.status = st; rv.rejectionReason = st === 'rejected' ? reason : ''; rv.note = note; rv.reviewedAt = at;
+    rv.requested = false; rv.requestedAt = '';
     rv.history.push({ at: at, reviewer: rvName, action: 'reviewed', from: from, to: st, status: st, rejectionReason: st === 'rejected' ? reason : '', note: note });
     f.review = rv; f.status = st; f.reviewedBy = rvName; f.reviewedAt = at;
     if (st === 'rejected') { f.rejectionReason = reason; } else { delete f.rejectionReason; }

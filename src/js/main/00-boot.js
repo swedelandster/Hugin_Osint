@@ -65,6 +65,34 @@ try { localStorage.setItem('dork_engine_lang', 'en'); localStorage.setItem('dork
             }, 3400);
         }
         window.odToast = odToast;
+        /* v9.729: reusable inline busy state for async actions (disabled button + Working… + aria-busy). */
+        function odBusy(btn, on, label) {
+            if (!btn || !btn.setAttribute) return null;
+            if (on) {
+                if (!btn._odBusyOn) {
+                    btn._odBusyOn = true;
+                    btn._odBusyHtml = btn.innerHTML;
+                    btn._odBusyDisabled = !!btn.disabled;
+                    btn.textContent = label || 'Working…';
+                    btn.disabled = true;
+                    btn.setAttribute('aria-busy', 'true');
+                    btn.classList.add('od-busy');
+                }
+            } else if (btn._odBusyOn) {
+                btn._odBusyOn = false;
+                if (btn._odBusyHtml != null) btn.innerHTML = btn._odBusyHtml;
+                btn.disabled = !!btn._odBusyDisabled;
+                btn.removeAttribute('aria-busy');
+                btn.classList.remove('od-busy');
+                delete btn._odBusyHtml;
+                delete btn._odBusyDisabled;
+            } else {
+                btn.removeAttribute('aria-busy');
+                btn.classList.remove('od-busy');
+            }
+            return btn;
+        }
+        window.odBusy = odBusy;
         function odDict() {
             var l = document.getElementById('languageSelect');
             return translations[(l && l.value) || 'en'] || translations.en || {};

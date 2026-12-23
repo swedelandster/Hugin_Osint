@@ -60,3 +60,17 @@
   .od-e360-ev { grid-template-columns:1fr; gap:3px; }
   .od-e360-form label, .od-wa-form label { width:100%; }
 }
+
+/* v9.729: UX batch – inline busy, active preset filter chips, case review badge. */
+.od-pf-active[hidden] { display:none; }
+.od-pf-active { margin-top:8px; padding-top:8px; border-top:1px dashed var(--border); }
+.od-pf-active-chip { border-color:rgba(var(--accent-rgb),.55); }
+.od-pf-active-clear { margin-left:auto; border-color:rgba(248,113,113,.5); color:#f87171; }
+.od-pf-active-clear:hover { border-color:#f87171; color:#f87171; background:rgba(248,113,113,.12); }
+.od-busy { cursor:progress; opacity:.82; }
+.od-busy::after { content:''; display:inline-block; width:9px; height:9px; margin-left:6px; border:1.5px solid currentColor; border-right-color:transparent; border-radius:50%; vertical-align:-1px; animation:odBusySpin .7s linear infinite; }
+@keyframes odBusySpin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .od-busy::after { animation:none; } }
+.hc-review-badge { display:inline-block; margin-top:4px; margin-right:4px; font-size:10px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; color:#a855f7; border:1px solid rgba(168,85,247,.45); background:rgba(168,85,247,.1); border-radius:999px; padding:1px 7px; }
+body.light-theme .hc-review-badge { color:#6b21a8; border-color:rgba(107,33,168,.45); background:rgba(168,85,247,.1); }
+body.light-theme .od-pf-active-clear { color:#b91c1c; border-color:rgba(185,28,28,.45); }

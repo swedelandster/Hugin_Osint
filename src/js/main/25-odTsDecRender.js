@@ -687,7 +687,7 @@
 "ai-batch-heading":" Batch analysis of multiple images",
 "ai-batch-desc":"Select several images at once – each file runs locally through the metadata check, quick-ELA and pHash, and the result is collected in a table. Nothing is uploaded.",
 "up-heading":" Image upscaling (local AI / canvas fallback)",
-"up-desc":"Enlarges images locally. Tries local AI upscaling via the Hugin server first; if unavailable, it falls back to simple canvas upscaling in the browser. Nothing is sent to external services.",
+"up-desc":"Enlarges images locally. Tries local AI upscaling via the helper server first; if unavailable, it falls back to simple canvas upscaling in the browser. Nothing is sent to external services.",
 "up-2x":"2×",
 "up-4x":"4×",
 "up-auto":"Auto (AI → fallback)",

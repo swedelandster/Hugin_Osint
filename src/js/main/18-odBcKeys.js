@@ -449,7 +449,14 @@
         function odHoleheSetBusy(busy, key){
             document.querySelectorAll('[data-holehe-toggle]').forEach(function(b){
                 b.classList.toggle('od-srv-busy', !!busy);
-                if (busy && key) b.textContent = socT(key);
+                if (busy) {
+                    b.setAttribute('aria-busy', 'true');
+                    b.disabled = true;
+                    if (key) b.textContent = socT(key);
+                } else {
+                    b.removeAttribute('aria-busy');
+                    b.disabled = false;
+                }
             });
         }
         function odHoleheSetTip(key){
@@ -475,6 +482,8 @@
                 b.classList.toggle('od-srv-on', OD_HH_WORKER_ON);
                 b.classList.toggle('od-srv-off', !OD_HH_WORKER_ON);
                 b.classList.remove('od-srv-busy');
+                b.removeAttribute('aria-busy');
+                b.disabled = false;
             });
         }
         function odHolehePing(){

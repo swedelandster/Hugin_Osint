@@ -1,4 +1,4 @@
-/* v9.692: in-app Documentation tab includes the Collaboration & local helper
+/* v9.692: in-app Documentation tab includes the Collaboration & helper server
    section, and Hugin_features_EN.pdf is an English PDF for the current version. */
 'use strict';
 const path = require('path');
@@ -33,7 +33,7 @@ const PDF = path.join(__dirname, '..', 'Hugin_features_EN.pdf');
       const headings = [...panel.querySelectorAll('.od-doc-card h4')].map((h) => h.textContent.trim());
       const required = ['Field-level case merge & conflicts', 'Per-case version history', 'E2E encrypted workspace sync',
         'Remote presence & editing lock', 'Comments, @mentions & unread badge', 'Tasks & My tasks',
-        'Offline dirty queue & sync indicators', 'Local helper server v5.4', 'Reports, member actions, Leave & Transfer'];
+        'Offline dirty queue & sync indicators', 'Helper server v5.4', 'Reports, member actions, Leave & Transfer'];
       const missing = required.filter((x) => headings.indexOf(x) < 0);
       const searchInput = document.getElementById('od-doc-search');
       searchInput.value = 'offline dirty queue';
@@ -43,14 +43,14 @@ const PDF = path.join(__dirname, '..', 'Hugin_features_EN.pdf');
       const searchOk = /Offline dirty queue/.test(filtered) && !/E2E encrypted workspace sync/.test(filtered);
       searchInput.value = ''; searchInput.dispatchEvent(new Event('input', { bubbles: true }));
       await sleep(80);
-      const docOk = !!navBtn && /Collaboration & local helper/.test(navBtn.textContent) &&
-        /Collaboration & local helper/.test(overviewText) &&
+      const docOk = !!navBtn && /Collaboration & helper server/.test(navBtn.textContent) &&
+        /Collaboration & helper server/.test(overviewText) &&
         headings.length >= 15 && missing.length === 0 &&
         /\/collab\/workspace/.test(panelText) && /\/collab\/presence/.test(panelText) &&
         /Keep mine/.test(panelText) && /Merge values/.test(panelText) &&
         /AES-GCM/.test(panelText) && /Transfer ownership/.test(panelText) &&
         searchOk;
-      step('in-app Documentation Collaboration & local helper section', docOk,
+      step('in-app Documentation Collaboration & helper server section', docOk,
         JSON.stringify({ navFound: !!navBtn, headings: headings.length, missing, searchOk, ex: panelText.slice(0, 180) }));
     } catch (e) {
       step('exception', false, (e && e.stack) || e);
@@ -67,16 +67,16 @@ const PDF = path.join(__dirname, '..', 'Hugin_features_EN.pdf');
   const pdfOk = pdfSize > 60000 && (
     !pdfText ? true :
     (pdfText.includes('v' + exeVer) && /Complete feature list v/.test(pdfText) &&
-     /21\. Collaboration/.test(pdfText) && /Local Helper Server/.test(pdfText) &&
+     /21\. Collaboration/.test(pdfText) && /Helper Server & Automation/.test(pdfText) &&
      /\/collab\/workspace/.test(pdfText) && /Transfer ownership/.test(pdfText))
   );
   r.steps['Hugin_features_EN.pdf regenerated for current version'] = { ok: pdfOk, detail: JSON.stringify({ size: pdfSize, version: exeVer, hasText: !!pdfText }) };
-  const expected = ['in-app Documentation Collaboration & local helper section', 'Hugin_features_EN.pdf regenerated for current version'];
+  const expected = ['in-app Documentation Collaboration & helper server section', 'Hugin_features_EN.pdf regenerated for current version'];
   const failed = Object.entries(r.steps).filter(([, v]) => !v.ok);
   const missing = expected.filter((k) => !r.steps[k]);
   if (failed.length || missing.length || pageErrors.length) {
     console.error('fail  documentation: ' + JSON.stringify({ failed, missing, pageErrors: pageErrors.slice(0, 3) }, null, 1));
     process.exit(1);
   }
-  console.log('ok    documentation: in-app Collaboration & local helper section + regenerated English feature PDF');
+  console.log('ok    documentation: in-app Collaboration & helper server section + regenerated English feature PDF');
 })().catch((e) => { console.error(e); process.exit(1); });

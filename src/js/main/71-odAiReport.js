@@ -211,7 +211,7 @@
   }
 
   async function draftReport() {
-    var btn = $('od-rep-draft'); if (btn) btn.disabled = true;
+    var btn = $('od-rep-draft'); if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, true, 'Drafting…'); else btn.disabled = true; }
     try {
       refreshCaseSelect();
       var sel = $('od-rep-case'), caseId = sel ? sel.value : '';
@@ -231,7 +231,7 @@
       var msg = 'Draft ready · ' + data.citations.length + ' source' + (data.citations.length === 1 ? '' : 's') + ' cited · ' + (data.summaryEngine === 'ollama' ? 'executive summary written by local Ollama (' + data.summaryModel + ')' : 'deterministic local summary (local Ollama unavailable' + (data.ollamaError ? ': ' + cut(data.ollamaError, 80) : '') + ')') + '.';
       setStatus(msg);
       return data;
-    } finally { if (btn) btn.disabled = false; }
+    } finally { if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, false); else btn.disabled = false; } }
   }
 
   function openCitation(n, kindHint) {

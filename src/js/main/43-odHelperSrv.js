@@ -1,4 +1,4 @@
-/* ===== v9.682: local helper server status, automation helpers and clear dependency UX ===== */
+/* ===== v9.682: helper server status, automation helpers and clear dependency UX ===== */
 (function () {
   'use strict';
   function $(id) { return document.getElementById(id); }
@@ -24,8 +24,8 @@
     box.appendChild(cap('exiftool', !!j.exiftool, 'ready', 'not installed'));
     box.appendChild(cap('YouTube lookup', j.youtube !== false, 'ready', 'unavailable'));
     box.appendChild(cap('AI upscale', !!j.upscale, 'ready', 'not installed'));
-    box.appendChild(cap('port scan + banners', !!j.active_scan, 'ready', 'older server – download v5.4'));
-    box.appendChild(cap('collab workspace + presence', !!j.collab, 'ready', 'older server – download v5.4'));
+    box.appendChild(cap('port scan + banners', !!j.active_scan, 'ready', 'older helper server – download v5.4'));
+    box.appendChild(cap('collab workspace + presence', !!j.collab, 'ready', 'older helper server – download v5.4'));
     box.appendChild(cap('FTP client', !!j.ftp, 'ready', 'unavailable'));
     box.appendChild(cap('SFTP client', !!j.sftp, 'ready', 'pip install paramiko'));
   }
@@ -50,7 +50,7 @@
     try { managed = !!(window.huginDesktop && window.huginDesktop.helperToken); } catch (e) {}
     rows.push('Token: ' + (managed ? 'managed by the desktop app' : 'this browser profile') + ' (' + len + ' chars)');
     if (j.ok) rows.push('Worker: http://127.0.0.1:' + (j.port || 8666) + ' - Control: http://127.0.0.1:' + (j.control || 8667) + ' - worker ' + (j.worker ? 'running' : 'stopped'));
-    if (j.script_path) rows.push('Server script: ' + j.script_path + ' (v' + (j.version || '?') + ')');
+    if (j.script_path) rows.push('Helper server script: ' + j.script_path + ' (v' + (j.version || '?') + ')');
     if (lastAuto) rows.push('Autostart: ' + (lastAuto.enabled ? 'enabled' : 'disabled') + ' - ' + (lastAuto.path || ''));
     if (j.ok) {
       var missing = [];
@@ -74,8 +74,8 @@
     if (ok) {
       if (running) {
         if (st) st.textContent = 'Running · v' + (j.version || '?') +
-          (j.active_scan ? ' · active scan ready' : ' · older server – download v5.4 for active scanning') +
-          (j.collab ? ' · collaboration ready' : ' · older server – download v5.4 for collaboration') +
+          (j.active_scan ? ' · active scan ready' : ' · older helper server – download v5.4 for active scanning') +
+          (j.collab ? ' · collaboration ready' : ' · older helper server – download v5.4 for collaboration') +
           (j.sftp ? ' · SFTP available' : ' · SFTP unavailable (pip install paramiko)');
         if (dot) { dot.classList.add('on'); dot.classList.remove('off'); }
         renderCaps(j);
@@ -152,7 +152,7 @@
     if (bat) {
       text = '@echo off\r\nsetlocal\r\ncd /d "%~dp0"\r\nif not defined HUGIN_TOKEN set "HUGIN_TOKEN=' + tok + '"\r\nwhere py >nul 2>nul\r\nif %errorlevel%==0 (\r\n  py "%~dp0hugin-holehe-server.py" %*\r\n  goto :end\r\n)\r\nwhere python >nul 2>nul\r\nif %errorlevel%==0 (\r\n  python "%~dp0hugin-holehe-server.py" %*\r\n  goto :end\r\n)\r\necho Python 3 was not found. Install Python 3 and try again.\r\npause\r\n:end\r\nendlocal\r\n';
     } else {
-      text = '#!/bin/sh\n# Starts the Hugin OSINT local helper server from the same folder.\n# Linux/macOS: chmod +x hugin-helper-start.sh && ./hugin-helper-start.sh\n# Options are passed through, for example: ./hugin-helper-start.sh --status\nDIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"\nif ! command -v python3 >/dev/null 2>&1; then\n  echo "python3 was not found. Install Python 3 and try again." >&2\n  exit 1\nfi\n: "${HUGIN_TOKEN:=' + tok + '}"\nexport HUGIN_TOKEN\nexec python3 "$DIR/hugin-holehe-server.py" "$@"\n';
+      text = '#!/bin/sh\n# Starts the Hugin OSINT helper server from the same folder.\n# Linux/macOS: chmod +x hugin-helper-start.sh && ./hugin-helper-start.sh\n# Options are passed through, for example: ./hugin-helper-start.sh --status\nDIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"\nif ! command -v python3 >/dev/null 2>&1; then\n  echo "python3 was not found. Install Python 3 and try again." >&2\n  exit 1\nfi\n: "${HUGIN_TOKEN:=' + tok + '}"\nexport HUGIN_TOKEN\nexec python3 "$DIR/hugin-holehe-server.py" "$@"\n';
     }
     try {
       var blob = new Blob([text], { type: 'text/plain' });
@@ -214,11 +214,11 @@
     if (!info) return;
     var src = (typeof window.odHelperScript === 'function') ? window.odHelperScript() : '';
     var remote = (j && j.script_sha256) || '';
-    if (!src || !remote) { info.textContent = 'Server script: version unknown'; if (btn) btn.disabled = true; return; }
+    if (!src || !remote) { info.textContent = 'Helper server script: version unknown'; if (btn) btn.disabled = true; return; }
     scriptSha(src).then(function (local) {
-      if (!local) { info.textContent = 'Server script: version unknown'; if (btn) btn.disabled = true; return; }
+      if (!local) { info.textContent = 'Helper server script: version unknown'; if (btn) btn.disabled = true; return; }
       var same = local === remote;
-      info.textContent = same ? 'Server script: up to date (matches this app).' : 'Server script: outdated - the installed copy differs from this app.';
+      info.textContent = same ? 'Helper server script: up to date (matches this app).' : 'Helper server script: outdated - the installed copy differs from this app.';
       if (btn) btn.disabled = same;
     });
   }
@@ -227,7 +227,7 @@
     var src = (typeof window.odHelperScript === 'function') ? window.odHelperScript() : '';
     if (!src) return;
     if (btn) btn.disabled = true;
-    if (info) info.textContent = 'Updating the server script...';
+    if (info) info.textContent = 'Updating the helper server script...';
     window.odHelperFetch(srvControlBase() + '/update', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -238,7 +238,7 @@
         if (btn) btn.disabled = false;
         return;
       }
-      if (info) info.textContent = 'Server script updated - restarting the helper server...';
+      if (info) info.textContent = 'Helper server script updated - restarting the helper server...';
       return window.odHelperFetch(srvControlBase() + '/restart', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -258,7 +258,7 @@
       headers: { 'Content-Type': 'application/json' },
       body: '{}'
     }).catch(function () { return null; }).then(function () {
-      setMsg('Restart requested - the server comes back in a moment.');
+      setMsg('Restart requested - the helper server comes back in a moment.');
       setTimeout(function () { if (typeof window.odHolehePing === 'function') window.odHolehePing(); }, 2500);
     });
   };

@@ -69,7 +69,7 @@
     var count = Number((($('od-vidocr-count') || {}).value) || opts.count || 8);
     var btn = $('od-vidocr-run');
     if (!file && !opts.frames) { setStatus('od-vidocr-status', 'Choose a video file first.', true); return null; }
-    if (btn) btn.disabled = true;
+    if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, true, 'Extracting…'); else btn.disabled = true; }
     setStatus('od-vidocr-status', 'Extracting ' + Math.max(6, Math.min(12, count)) + ' frames' + (file ? ' from ' + file.name : '') + ' and running OCR…');
     try {
       var rawFrames;
@@ -85,7 +85,7 @@
       return analyzed;
     } catch (e) {
       setStatus('od-vidocr-status', 'Video OCR failed: ' + String((e && e.message) || e), true); return null;
-    } finally { if (btn) btn.disabled = false; }
+    } finally { if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, false); else btn.disabled = false; } }
   }
   function renderVideoOcr() {
     var box = $('od-vidocr-out'); if (!box) return;

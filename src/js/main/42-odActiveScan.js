@@ -1,4 +1,4 @@
-/* ===== v9.681: active network scanning UI (ports, banners, FTP/SFTP via local helper) ===== */
+/* ===== v9.681: active network scanning UI (ports, banners, FTP/SFTP via helper server) ===== */
 (function () {
   'use strict';
   var PRESETS = {
@@ -51,7 +51,7 @@
 
   function scanRequest(url, opts, base) {
     return odHelperFetch(url, opts).catch(function () {
-      throw new Error('Could not reach the local helper server at ' + base + '. Start hugin-holehe-server.py or check the server URL.');
+      throw new Error('Could not reach the helper server at ' + base + '. Start hugin-holehe-server.py or check the server URL.');
     }).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (j) {
         if (!res.ok || !j || j.ok === false) {
@@ -146,7 +146,7 @@
     var timeout = clampNum(rawVal('od-scan-timeout'), 0.8, 0.1, 5);
     setText('od-scan-ports-status', 'Scanning ' + host + ' …');
     if (banners) banners.innerHTML = '';
-    var btn = $('od-scan-ports-btn'); if (btn) btn.disabled = true;
+    var btn = $('od-scan-ports-btn'); if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, true, 'Scanning…'); else btn.disabled = true; }
     return scanFetch('/net_ports', { host: host, ports: ports, timeout: timeout }).then(function (j) {
       var open = Array.isArray(j.open) ? j.open.map(Number).filter(function (n) { return !isNaN(n); }) : [];
       var lines = [];
@@ -181,7 +181,7 @@
       setText('od-scan-ports-status', 'Error: ' + ((e && e.message) || e));
       if (pre) { pre.hidden = true; pre.textContent = ''; }
     }).finally(function () {
-      if (btn) btn.disabled = false;
+      if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, false); else btn.disabled = false; }
     });
   }
 
@@ -193,7 +193,7 @@
     if (!host) { setText('od-trace-status', 'Enter a target host or IP address.'); var hi = $('od-trace-host'); if (hi) hi.focus(); return; }
     setText('od-trace-status', 'Tracing route to ' + host + ' …');
     if (out) { out.hidden = false; out.textContent = 'Tracing route to ' + host + ' …'; }
-    var btn = $('od-trace-btn'); if (btn) btn.disabled = true;
+    var btn = $('od-trace-btn'); if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, true, 'Tracing…'); else btn.disabled = true; }
     return scanFetch('/net_traceroute', { host: host, max_hops: Math.round(hops), timeout: timeout }).then(function (j) {
       var lines = Array.isArray(j.lines) && j.lines.length ? j.lines : ['(no output)'];
       if (out) { out.textContent = lines.join('\n'); out.hidden = false; }
@@ -203,7 +203,7 @@
       var msg = 'Error: ' + ((e && e.message) || e);
       setText('od-trace-status', msg);
       if (out) { out.hidden = false; out.textContent = msg; }
-    }).finally(function () { if (btn) btn.disabled = false; });
+    }).finally(function () { if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, false); else btn.disabled = false; } });
   }
   window.odScanTraceroute = odScanTraceroute;
 
@@ -226,7 +226,7 @@
     }
     setText('od-scan-banner-status', 'Connecting to ' + host + ':' + port + ' …');
     if (out) { out.hidden = false; out.textContent = 'Connecting to ' + host + ':' + port + ' …'; }
-    var btn = $('od-banner-btn'); if (btn) btn.disabled = true;
+    var btn = $('od-banner-btn'); if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, true, 'Grabbing…'); else btn.disabled = true; }
     return scanFetch('/net_banner', { host: host, port: port, probe: probe, timeout: timeout }).then(function (j) {
       var lines = [];
       lines.push('Host: ' + (j.host || host) + ' · port: ' + (j.port || port) + (j.address ? ' (' + j.address + ')' : ''));
@@ -248,7 +248,7 @@
       setText('od-scan-banner-status', msg);
       if (out) { out.hidden = false; out.textContent = msg; }
     }).finally(function () {
-      if (btn) btn.disabled = false;
+      if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, false); else btn.disabled = false; }
     });
   }
 
@@ -360,7 +360,7 @@
       return;
     }
     setText(sId, 'Connecting to ' + proto.toUpperCase() + ' ' + f.host + ':' + f.port + ' …');
-    var btn = $('od-' + proto + '-list-btn'); if (btn) btn.disabled = true;
+    var btn = $('od-' + proto + '-list-btn'); if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, true, 'Connecting…'); else btn.disabled = true; }
     return scanPost('/net_' + proto, {
       host: f.host, port: f.port,
       path: f.path || (proto === 'sftp' ? '.' : '/'), action: 'list', timeout: f.timeout
@@ -375,7 +375,7 @@
       setText(sId, 'Error: ' + ((e && e.message) || e));
       if (out) { out.hidden = true; out.innerHTML = ''; }
     }).finally(function () {
-      if (btn) btn.disabled = false;
+      if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, false); else btn.disabled = false; }
     });
   }
 

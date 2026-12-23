@@ -317,7 +317,7 @@
   var TOUR_STEPS = [
     { h: 'Start on the Dashboard', p: 'The Dashboard opens with what needs attention now: changes, warnings and alerts. Every module is in the top menu - Dashboard is Alt+1 and the rest follow to the right.' },
     { h: 'Work in cases', p: 'Create a case to collect findings, notes, evidence and snapshots with a verifiable custody chain. Reports and exports are built from the same case.' },
-    { h: 'Help is built in', p: 'The Documentation (book icon) covers every module, including the local helper server for port scans, TLS inspection and local tools. You can reopen this tour from the welcome line.' }
+    { h: 'Help is built in', p: 'The Documentation (book icon) covers every module, including the helper server for port scans, TLS inspection and local tools. You can reopen this tour from the welcome line.' }
   ];
   function tourBox() { return $('od-tour'); }
   function tourShow(step) {

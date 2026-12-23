@@ -1,4 +1,4 @@
-/* v9.720: TLS certificate inspector (local helper) + BGP/RPKI monitor (RIPEstat). */
+/* v9.720: TLS certificate inspector (helper server) + BGP/RPKI monitor (RIPEstat). */
 (function () {
   'use strict';
   var TLSK = 'hugin_tls_history_v1', RPKIK = 'hugin_rpki_watch_v1';
@@ -22,7 +22,7 @@
     var base = helperBase(), qs = [];
     Object.keys(params || {}).forEach(function (k) { if (params[k] !== undefined && params[k] !== null && params[k] !== '') qs.push(encodeURIComponent(k) + '=' + encodeURIComponent(String(params[k]))); });
     var url = base + path + (qs.length ? '?' + qs.join('&') : '');
-    return odHelperFetch(url).catch(function () { throw new Error('Could not reach the local helper server at ' + base + '. Start hugin-holehe-server.py or check the server URL.'); }).then(function (res) {
+    return odHelperFetch(url).catch(function () { throw new Error('Could not reach the helper server at ' + base + '. Start hugin-holehe-server.py or check the server URL.'); }).then(function (res) {
       return res.json().catch(function () { return null; }).then(function (j) {
         if (!res.ok || !j || j.ok === false) throw new Error((j && j.error) || ('Helper server error (HTTP ' + res.status + ')'));
         return j;
@@ -99,8 +99,8 @@
     var port = Number(portIn ? portIn.value : 443);
     if (!host) { status('od-tls-status', 'Enter a host first (e.g. example.com).', true); if (hostIn) hostIn.focus(); return null; }
     if (!Number.isInteger(port) || port < 1 || port > 65535) { status('od-tls-status', 'Enter a valid port (1–65535).', true); if (portIn) portIn.focus(); return null; }
-    status('od-tls-status', 'Connecting to ' + host + ':' + port + ' via local helper…');
-    if (btn) btn.disabled = true;
+    status('od-tls-status', 'Connecting to ' + host + ':' + port + ' via helper server…');
+    if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, true, 'Inspecting…'); else btn.disabled = true; }
     try {
       var j = await helperFetch('/net_tls', { host: host, port: port, timeout: 8 });
       var cert = j.cert || {}, ci = j.cipher || {};
@@ -124,7 +124,7 @@
       status('od-tls-status', 'Error: ' + err, true);
       renderTls(null, null, err);
       return null;
-    } finally { if (btn) btn.disabled = false; }
+    } finally { if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, false); else btn.disabled = false; } }
   }
   window.odTlsInspect = tlsRun;
   window.odTlsHistory = tlsHistAll;

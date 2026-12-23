@@ -69,7 +69,7 @@
     box.innerHTML = list.map(function (cp) {
       return '<div class="od-cpb-item" data-cpb-item="' + esc(cp.id) + '"><div class="od-cpb-item-head"><strong>' + esc(cp.label) + '</strong><span class="od-cpb-pill">' + cp.steps.length + ' step' + (cp.steps.length === 1 ? '' : 's') + '</span></div>' +
         '<div class="od-cpb-item-steps">' + cp.steps.map(function (s, i) { return (i + 1) + '. ' + esc(s.t || '(untitled)'); }).join(' · ') + '</div>' +
-        '<div class="od-cpb-item-actions"><button type="button" class="btn btn-primary btn-sm" data-cpb-act="select" data-cpb-id="' + esc(cp.id) + '">Select</button>' +
+        '<div class="od-cpb-item-actions"><button type="button" class="btn btn-secondary btn-sm" data-cpb-act="select" data-cpb-id="' + esc(cp.id) + '">Select</button>' +
         '<button type="button" class="btn btn-secondary btn-sm" data-cpb-act="edit" data-cpb-id="' + esc(cp.id) + '">Edit</button>' +
         '<button type="button" class="btn btn-secondary btn-sm" data-cpb-act="del" data-cpb-id="' + esc(cp.id) + '">Delete</button></div></div>';
     }).join('');
@@ -155,7 +155,7 @@
     det.innerHTML = '<summary>Custom playbooks <span id="od-cpb-count" class="od-cpb-count">0</span></summary>' +
       '<div class="od-cpb-body"><div class="od-cpb-form"><label class="od-cpb-name" for="od-cpb-name">Playbook name<input id="od-cpb-name" type="text" placeholder="e.g. Domain due diligence" autocomplete="off"/></label>' +
       '<div id="od-cpb-steps" class="od-cpb-steps"></div>' +
-      '<div class="od-cpb-form-actions"><button type="button" class="btn btn-secondary btn-sm" id="od-cpb-addstep">Add step</button><button type="button" class="btn btn-primary btn-sm" id="od-cpb-save">Save playbook</button><button type="button" class="btn btn-secondary btn-sm" id="od-cpb-cancel" hidden>Cancel edit</button>' +
+      '<div class="od-cpb-form-actions"><button type="button" class="btn btn-secondary btn-sm" id="od-cpb-addstep">Add step</button><button type="button" class="btn btn-secondary btn-sm" id="od-cpb-save">Save playbook</button><button type="button" class="btn btn-secondary btn-sm" id="od-cpb-cancel" hidden>Cancel edit</button>' +
       '<button type="button" class="btn btn-secondary btn-sm" id="od-cpb-export">Export JSON</button><button type="button" class="btn btn-secondary btn-sm" id="od-cpb-import-btn">Import JSON</button><input type="file" id="od-cpb-file" accept=".json,application/json" hidden/></div>' +
       '<p id="od-cpb-status" class="od-small-status" role="status">Custom steps support clickable URLs with {v}, or search-engine + dork fields where {v} is replaced by the target.</p></div>' +
       '<div id="od-cpb-list" class="od-cpb-list" aria-live="polite"></div></div>';

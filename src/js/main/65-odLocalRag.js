@@ -84,7 +84,7 @@
     var docs = collectDocs();
     if (!docs.length) { setStatus('od-rag-index-status', 'No cases, findings, notes or evidence to index yet.', true); return null; }
     setStatus('od-rag-index-status', 'Building local index for ' + docs.length + ' documents using ' + model + ' at ' + base + '…');
-    if (btn) btn.disabled = true;
+    if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, true, 'Building…'); else btn.disabled = true; }
     try {
       var vecs = await embedTexts(docs.map(function (d) { return d.title + '\n' + d.text; }), model, base);
       var mode = vecs && vecs.length === docs.length ? 'embeddings' : 'lexical';
@@ -102,7 +102,7 @@
       return { docCount: docs.length, mode: idx.mode, model: model, stats: indexStats(idx) };
     } catch (e) {
       setStatus('od-rag-index-status', 'Index build failed: ' + String((e && e.message) || e), true); return null;
-    } finally { if (btn) btn.disabled = false; }
+    } finally { if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, false); else btn.disabled = false; } }
   };
   window.odRagLoadIndex = function () { var idx = read(RAGK, null); if (idx && Array.isArray(idx.docs) && idx.docs.length) { window._odRagIndex = idx; updateIndexStatus(idx); return idx; } return null; };
   function retrieve(idx, question, qVec) {
@@ -139,7 +139,7 @@
     if (!q) { setStatus('od-rag-status', 'Enter a question first.', true); return null; }
     var idx = window._odRagIndex || window.odRagLoadIndex();
     if (!idx || !idx.docs || !idx.docs.length) { setStatus('od-rag-status', 'Build the local index first.', true); return null; }
-    var btn = $('od-rag-ask'); if (btn) btn.disabled = true;
+    var btn = $('od-rag-ask'); if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, true, 'Asking…'); else btn.disabled = true; }
     setStatus('od-rag-status', 'Retrieving local excerpts…');
     try {
       var base = localConfig().base, model = idx.model || modelFromUI();
@@ -179,7 +179,7 @@
       return window._odRagLast;
     } catch (e) {
       setStatus('od-rag-status', 'RAG query failed: ' + String((e && e.message) || e), true); return null;
-    } finally { if (btn) btn.disabled = false; }
+    } finally { if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, false); else btn.disabled = false; } }
   };
   window.odRagState = function () { return { index: window._odRagIndex || read(RAGK, null), last: window._odRagLast || null }; };
   function openDoc(doc) {

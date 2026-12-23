@@ -132,7 +132,7 @@
     }
     if (!file) { setStatus('Choose a query image first.', true); return null; }
     if (typeof window.odImageHashes !== 'function') { setStatus('Image hashing module is not ready.', true); return null; }
-    setStatus('Comparing query image locally…'); if (btn) btn.disabled = true;
+    setStatus('Comparing query image locally…'); if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, true, 'Comparing…'); else btn.disabled = true; }
     var previewUrl = '';
     try {
       previewUrl = URL.createObjectURL(file);
@@ -175,7 +175,7 @@
       setStatus('Could not compare image: ' + String((e && e.message) || e), true);
       return null;
     } finally {
-      if (btn) btn.disabled = false;
+      if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, false); else btn.disabled = false; }
     }
   }
   function openCase(caseId) {

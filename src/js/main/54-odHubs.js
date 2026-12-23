@@ -102,7 +102,7 @@
     { id: 'od-hub-tools-intel', tab: 'tools-tab', group: 'intel', target: 'od-tools-hubs', title: 'OSINT lookups & helper', panels: [
       { card: 'od-deeposint-card', label: 'Deep OSINT Lab' },
       { card: 'od-tools-card', label: 'Local OSINT tools' },
-      { card: 'od-helpersrv-card', label: 'Local helper server' }
+      { card: 'od-helpersrv-card', label: 'Helper server' }
     ] },
     { id: 'od-hub-tools-plugins', tab: 'tools-tab', group: 'plugins', target: 'od-tools-hubs', title: 'Plugins & custom data', panels: [
       { card: 'od-plugins-card', label: 'Plugins & custom engines' },

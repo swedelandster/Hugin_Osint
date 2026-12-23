@@ -972,7 +972,7 @@
     if (typeof window.odSrvGet === 'function') { try { return window.odSrvGet(); } catch (e) {} }
     return 'http://127.0.0.1:8666';
   }
-  /* Only send the helper session token to the configured local helper origin. */
+  /* Only send the helper session token to the configured helper server origin. */
   function collabHelperTokenFor(url) {
     try {
       var b = new URL(helperBaseUrl());
@@ -989,8 +989,8 @@
     cfg.endpoint = ep; cfg.key = '';
     saveSync(cfg);
     setupAutoSync();
-    logEvent('connected to local helper workspace', me);
-    setSyncStatus('Using local helper workspace: ' + ep);
+    logEvent('connected to helper server workspace', me);
+    setSyncStatus('Using helper server workspace: ' + ep);
     renderPanel();
     return ep;
   }
@@ -1856,11 +1856,11 @@
       '<div id="od-collab-sync-status" class="small-muted" role="status" aria-live="polite" style="margin-top:6px;"></div>' +
       '<div id="od-collab-sync-detail" class="small-muted" style="margin-top:4px;"></div></div>' +
       '<div class="od-collab-section"><h4>Invite &amp; join workspace</h4>' +
-      '<p class="small-muted" style="margin:0 0 8px;">Create a join link/code containing the endpoint and optional API key (the passphrase is never included). Paste a link or code here and click Join from invite, or connect the built-in local helper workspace.</p>' +
+      '<p class="small-muted" style="margin:0 0 8px;">Create a join link/code containing the endpoint and optional API key (the passphrase is never included). Paste a link or code here and click Join from invite, or connect the built-in helper server workspace.</p>' +
       '<textarea id="od-collab-invite-text" rows="2" placeholder="Invite link or code"></textarea>' +
       '<div class="od-plugin-actions"><button type="button" id="od-collab-invite-create" class="btn btn-success btn-sm">Generate invite link</button>' +
       '<button type="button" id="od-collab-invite-join" class="btn btn-success btn-sm">Join from invite</button>' +
-      '<button type="button" id="od-collab-use-helper" class="btn btn-secondary btn-sm">Use local helper workspace</button></div>' +
+      '<button type="button" id="od-collab-use-helper" class="btn btn-secondary btn-sm">Use helper server workspace</button></div>' +
       '<div id="od-collab-invite-status" class="small-muted" role="status" aria-live="polite" style="margin-top:6px;"></div></div>' +
       '<div id="od-collab-conflicts-wrap" class="od-collab-conflicts-wrap" hidden><h5>Merge conflicts</h5><p class="small-muted" style="margin:0 0 6px;">Both sides changed the same case field. Choose which value to keep or merge both.</p><div id="od-collab-conflicts" class="od-collab-conflicts"></div></div>' +
       '<div class="od-collab-section"><h4>Activity</h4><div class="od-plugin-actions" style="margin-top:0;margin-bottom:6px;"><select id="od-collab-activity-filter" class="od-collab-role-select" aria-label="Filter activity"><option value="">All activity</option></select><button type="button" id="od-collab-activity-export" class="btn btn-secondary btn-sm">Export activity CSV</button><button type="button" id="od-collab-activity-export-json" class="btn btn-secondary btn-sm">Export activity JSON</button></div><div id="od-collab-activity" class="od-collab-activity"></div></div></div>' +
@@ -1933,7 +1933,7 @@
     });
     $('od-collab-use-helper').addEventListener('click', function () {
       var ep = useLocalHelperWorkspace();
-      var st = $('od-collab-invite-status'); if (st) st.textContent = 'Connected to local helper workspace: ' + ep;
+      var st = $('od-collab-invite-status'); if (st) st.textContent = 'Connected to helper server workspace: ' + ep;
     });
     $('od-collab-activity-filter').addEventListener('change', function () { activityFilter = String(this.value || ''); renderActivity(); });
     $('od-collab-activity-export').addEventListener('click', exportActivity);

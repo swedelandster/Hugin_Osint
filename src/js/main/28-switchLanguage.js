@@ -211,7 +211,7 @@ const UPD_I18N = { en: {
             var PF_REC = 'hugin_preset_recent_v1';
             var PF_MAX = 200;
             var shown = [], picked = [];
-            var PF_I18N = { en: { search: 'Search presets…', risk: 'Risk', engine: 'Engine', low: 'Low', medium: 'Medium', high: 'High', fav: 'Favorites only', recent: 'Recently used', empty: 'No presets match.', hint: 'Search above or pick from the category list below.', favOne: 'Add to favorites', unfav: 'Remove from favorites', tags: 'Filter by type' } };
+            var PF_I18N = { en: { search: 'Search presets…', risk: 'Risk', engine: 'Engine', low: 'Low', medium: 'Medium', high: 'High', fav: 'Favorites only', recent: 'Recently used', empty: 'No presets match.', hint: 'Search above or pick from the category list below.', favOne: 'Add to favorites', unfav: 'Remove from favorites', tags: 'Filter by type', activeFilters: 'Active filters', clearFilters: 'Clear all', removeFilter: 'Remove filter', searchLabel: 'Search', newOnly: 'Recently added' } };
             /* v9.595: coarse type tags derived from each preset's category */
             var PF_TAG_GROUPS = { court: ['grp-legal'], satellite: ['grp-infra', 'grp-geo'], leak: ['grp-whistle', 'grp-dark', 'grp-secrets'], social: ['grp-social', 'grp-chat'], research: ['grp-academic', 'grp-edu'], archive: ['grp-archives'], company: ['grp-legal', 'grp-finance'], vulnerability: ['grp-vuln', 'grp-recon'], transport: ['grp-transport', 'grp-plate'], health: ['grp-health'] };
             var PF_TAG_LABELS = { court: 'Courts', satellite: 'Satellite & maps', leak: 'Leaks', social: 'Social', research: 'Research', archive: 'Archives', company: 'Companies', vulnerability: 'Vulnerabilities', transport: 'Transport', health: 'Health' };
@@ -303,10 +303,38 @@ const UPD_I18N = { en: {
                       '<button type="button" class="btn btn-sm btn-danger od-pf-clear-recent" data-pf-clear-recents="1">Delete Recently Used</button>'
                     : '';
             }
+            function renderActiveFilters(q, risk, engine, favOnly, newOnly, tagKeys) {
+                var box = el('od-pf-active'); if (!box) return;
+                var chips = [];
+                if (q) chips.push({ key: 'q', label: T().searchLabel + ': ' + q });
+                if (risk) chips.push({ key: 'risk', label: T().risk + ': ' + (T()[risk] || risk) });
+                if (engine) chips.push({ key: 'engine', label: T().engine + ': ' + engine });
+                tagKeys.forEach(function (k) { chips.push({ key: 'tag:' + k, label: (T().tags || 'Tag') + ': ' + (PF_TAG_LABELS[k] || k) }); });
+                if (favOnly) chips.push({ key: 'fav', label: T().fav });
+                if (newOnly) chips.push({ key: 'new', label: T().newOnly });
+                if (!chips.length) { box.hidden = true; box.innerHTML = ''; return; }
+                box.hidden = false;
+                var html = '<span class="od-pf-chip-lbl">' + esc(T().activeFilters) + '</span>';
+                chips.forEach(function (c) {
+                    html += '<button type="button" class="od-pf-chip od-pf-active-chip" data-pf-remove="' + esc(c.key) + '" title="' + esc(T().removeFilter) + '" aria-label="' + esc(T().removeFilter + ': ' + c.label) + '">' + esc(c.label) + ' ×</button>';
+                });
+                html += '<button type="button" class="od-pf-chip od-pf-active-clear" data-pf-clear-filters="1">' + esc(T().clearFilters) + '</button>';
+                box.innerHTML = html;
+            }
+            function clearFilters() {
+                var s = el('od-pf-search'); if (s) s.value = '';
+                var r = el('od-pf-risk'); if (r) r.value = '';
+                var en = el('od-pf-engine'); if (en) en.value = '';
+                var fb = el('od-pf-fav'); if (fb) { fb.setAttribute('aria-pressed', 'false'); fb.classList.remove('on'); }
+                var nb = el('od-pf-new'); if (nb) { nb.setAttribute('aria-pressed', 'false'); nb.classList.remove('on'); }
+                pfTags = {}; renderTags(); render();
+                if (typeof window.odPresetResetStateSync === 'function') window.odPresetResetStateSync();
+            }
             function render() {
                 var box = el('od-pf-results'), empty = el('od-pf-empty');
                 if (!box) return;
-                var q = (el('od-pf-search').value || '').trim().toLowerCase();
+                var qRaw = (el('od-pf-search').value || '').trim();
+                var q = qRaw.toLowerCase();
                 var risk = el('od-pf-risk').value || '';
                 var engine = el('od-pf-engine').value || '';
                 var favOnly = el('od-pf-fav').getAttribute('aria-pressed') === 'true';
@@ -315,6 +343,7 @@ const UPD_I18N = { en: {
                 var fav = arr(PF_FAV), favSet = {};
                 fav.forEach(function (v) { favSet[v] = 1; });
                 var tagKeys = Object.keys(pfTags).filter(function (k) { return pfTags[k]; });
+                renderActiveFilters(qRaw, risk, engine, favOnly, newOnly, tagKeys);
                 var list = all().filter(function (it) {
                     if (risk && it.risk !== risk) return false;
                     if (engine && it.engine !== engine) return false;
@@ -442,6 +471,22 @@ const UPD_I18N = { en: {
                 el('od-pf-results').addEventListener('click', onClick);
                 el('od-pf-recent').addEventListener('click', onClick);
                 el('od-pf-picked').addEventListener('click', onClick);
+                var active = el('od-pf-active');
+                if (active) active.addEventListener('click', function (e) {
+                    var b = e.target && e.target.closest ? e.target.closest('[data-pf-remove],[data-pf-clear-filters]') : null;
+                    if (!b) return;
+                    e.preventDefault();
+                    if (b.hasAttribute('data-pf-clear-filters')) { clearFilters(); return; }
+                    var key = b.getAttribute('data-pf-remove') || '';
+                    if (key === 'q') { var s = el('od-pf-search'); if (s) s.value = ''; }
+                    else if (key === 'risk') { var r = el('od-pf-risk'); if (r) r.value = ''; }
+                    else if (key === 'engine') { var en = el('od-pf-engine'); if (en) en.value = ''; }
+                    else if (key === 'fav') { var fb = el('od-pf-fav'); if (fb) { fb.setAttribute('aria-pressed', 'false'); fb.classList.remove('on'); } }
+                    else if (key === 'new') { var nb = el('od-pf-new'); if (nb) { nb.setAttribute('aria-pressed', 'false'); nb.classList.remove('on'); } }
+                    else if (key.indexOf('tag:') === 0) { delete pfTags[key.slice(4)]; renderTags(); }
+                    render();
+                    if (typeof window.odPresetResetStateSync === 'function') window.odPresetResetStateSync();
+                });
                 var sel = el('dork-preset-category');
                 if (sel) sel.addEventListener('change', function () { if (sel.value) { remember(sel.value); renderRecents(); } if(typeof window.odPresetResetStateSync==='function') window.odPresetResetStateSync(); });
                 window.odPresetFinderRender = function () { syncLabels(); renderRiskOptions(); renderEngineOptions(); renderTags(); renderRecents(); renderPicked(); render(); };

@@ -182,7 +182,7 @@
     var inp = $('od-geoaddr-input'), btn = $('od-geoaddr-run');
     var lines = String(inp ? inp.value : '').split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
     if (!lines.length) { setStatus('od-geoaddr-status', 'Enter one address or coordinate pair per line first.', true); return null; }
-    if (btn) btn.disabled = true;
+    if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, true, 'Geocoding…'); else btn.disabled = true; }
     setStatus('od-geoaddr-status', 'Geocoding ' + lines.length + ' line' + (lines.length === 1 ? '' : 's') + ' via OpenStreetMap Nominatim…');
     try {
       var map = await ensureMap(), LF = getLeaflet();
@@ -211,7 +211,7 @@
       renderAddressResults();
       setStatus('od-geoaddr-status', 'Geocoded ' + okRows.length + ' of ' + results.length + ' line' + (results.length === 1 ? '' : 's') + ' · plotted ' + okRows.length + ' marker' + (okRows.length === 1 ? '' : 's') + ' on the shared map.');
       return window._odGeoAddrLast;
-    } finally { if (btn) btn.disabled = false; }
+    } finally { if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, false); else btn.disabled = false; } }
   }
   function renderAddressResults() {
     var box = $('od-geoaddr-out'); if (!box) return;

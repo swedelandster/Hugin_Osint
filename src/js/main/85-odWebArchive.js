@@ -129,7 +129,7 @@
     var httpHead = hdrLines.join('\r\n') + '\r\n\r\n';
     var block = httpHead + body;
     var blockDigest = 'sha256:' + toB64(await sha256Bytes(block));
-    var ver = (typeof window.HUGIN_VERSION === 'string' && window.HUGIN_VERSION) ? window.HUGIN_VERSION : '9.728';
+    var ver = (typeof window.HUGIN_VERSION === 'string' && window.HUGIN_VERSION) ? window.HUGIN_VERSION : '9.729';
     var actor = ''; try { actor = String(localStorage.getItem('hugin_actor_v1') || '').trim(); } catch (e) {}
     var warcinfoBody = 'software: Hugin OSINT ' + ver + '\r\nformat: WARC File Format 1.0\r\n' + (actor ? 'operator: ' + cleanHeader(actor) + '\r\n' : '');
     var recInfo = ['WARC/1.0', 'WARC-Type: warcinfo', 'WARC-Date: ' + warcDate(fetchedAt), 'WARC-Record-ID: <urn:uuid:' + uuid() + '>', 'Content-Type: application/warc-fields', 'Content-Length: ' + utf8Len(warcinfoBody), '', warcinfoBody].join('\r\n') + '\r\n\r\n';
@@ -172,7 +172,7 @@
     var wantWarc = opts.warc !== false;
     var wantMhtml = opts.mhtml !== false;
     if (!wantWarc && !wantMhtml) { setStatus('od-wa-status', 'Select at least one archive format (WARC or MHTML).', true); return null; }
-    var btn = $('od-wa-capture'); if (btn) btn.disabled = true;
+    var btn = $('od-wa-capture'); if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, true, 'Archiving…'); else btn.disabled = true; }
     setStatus('od-wa-status', 'Fetching page through ' + (proxyUrlFor('https://example.com') !== 'https://example.com' ? 'CORS proxy' : 'direct connection') + '…');
     try {
       var cap = await fetchPage(rawUrl);
@@ -195,7 +195,7 @@
       }
       var payload = {
         type: 'hugin-web-archive-manifest', version: 1, app: 'Hugin OSINT',
-        appVersion: (typeof window.HUGIN_VERSION === 'string' && window.HUGIN_VERSION) ? window.HUGIN_VERSION : '9.728',
+        appVersion: (typeof window.HUGIN_VERSION === 'string' && window.HUGIN_VERSION) ? window.HUGIN_VERSION : '9.729',
         createdAt: nowIso(), url: cap.url, finalUrl: cap.finalUrl || cap.url, title: title, fetchedAt: fetchedAt,
         status: cap.status, contentType: cap.contentType, headers: cap.headers || {},
         byteCount: bodyBytes, sha256: bodySha, files: files
@@ -219,7 +219,7 @@
     } catch (e) {
       setStatus('od-wa-status', 'Archive failed: ' + String((e && e.message) || e), true);
       return null;
-    } finally { if (btn) btn.disabled = false; }
+    } finally { if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, false); else btn.disabled = false; } }
   }
   function captureFromUI() {
     var url = (($('od-wa-url') || {}).value || '').trim();
