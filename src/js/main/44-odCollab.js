@@ -2614,7 +2614,7 @@
       if (me) setTimeout(function () { schedulePresenceAnnounce(); }, 60);
     });
     announcePresence();
-    setInterval(function () { announcePresence(); }, 4500);
+    setInterval(function () { if (!document.hidden) announcePresence(); }, 4500);
     setupAutoSync();
     window.addEventListener('online', function () {
       var cfg = syncConfig();
@@ -2625,6 +2625,7 @@
       if (syncConfig().endpoint) { setSyncStatus('Offline – changes are queued and will retry when online.'); updateSyncIndicators(); }
     });
     retryTimer = setInterval(function () {
+      if (document.hidden) return;
       var cfg = syncConfig();
       if (!cfg.endpoint || !pendingSyncCount()) return;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;

@@ -2842,6 +2842,7 @@
   }
 
   function tickClock() {
+    if (document.hidden) return;
     if (clockEl) {
       var d = new Date();
       var time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -4220,6 +4221,7 @@
     });
     tickClock();
     setInterval(tickClock, 1000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) tickClock(); });
   }
 
   function open() {

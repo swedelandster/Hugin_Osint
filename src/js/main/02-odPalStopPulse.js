@@ -27,13 +27,16 @@
                 push(lb, 'Tab', li);
             });
             document.querySelectorAll('[onclick], button[type=submit], #od-user-clear, #od-user-preset-save, #od-user-preset-del, details > summary, .card > h3').forEach(function (el) {
-                if (el.closest('#od-palette') || el.closest('#od-triage') || el.closest('.main-tabs') || el.disabled) return;
+                if (el.closest('#od-palette') || el.closest('#od-triage') || el.closest('#od-shortcuts-modal') || el.closest('#od-om-modal') || el.closest('.main-tabs') || el.disabled) return;
                 if (el.getAttribute('aria-hidden') === 'true' || el.closest('[aria-hidden="true"]')) return; /* v9.244: hide decoration/banners */
                 if (el.id === 'od-hist-btn') { /* v9.244: the button dynamically shows the selected history item (dates+search engines) - use a fixed, translated label */
                     push(odCaseI18N('opt-hist-default', 'Previously generated dorks...'), odPalTabName(el.closest('.tab-content')), el); return;
                 }
                 if (el.id === 'om-open-btn') { /* v9.259: the button shows only an emoji - give it a meaningful, translated label in the palette */
                     push(odCaseI18N('om-pal-doc', 'About Hugin – Documentation'), odCaseI18N('om-pal-name', 'About Hugin'), el); return;
+                }
+                if (el.id === 'od-shortcuts-btn') {
+                    push('Keyboard shortcuts', 'Global', el); return;
                 }
                 if (el.id === 'od-memo-btn') { /* v9.323: icon button with a meaningful, translated palette name */
                     push(odCaseI18N('memo-pal', 'Checklist / notes'), odCaseI18N('om-pal-name', 'About Hugin'), el); return;

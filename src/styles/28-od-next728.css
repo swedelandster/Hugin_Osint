@@ -74,3 +74,36 @@
 .hc-review-badge { display:inline-block; margin-top:4px; margin-right:4px; font-size:10px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; color:#a855f7; border:1px solid rgba(168,85,247,.45); background:rgba(168,85,247,.1); border-radius:999px; padding:1px 7px; }
 body.light-theme .hc-review-badge { color:#6b21a8; border-color:rgba(107,33,168,.45); background:rgba(168,85,247,.1); }
 body.light-theme .od-pf-active-clear { color:#b91c1c; border-color:rgba(185,28,28,.45); }
+
+/* v9.730: keyboard shortcut overview, case autosave status, watchlist pause/quiet hours. */
+.od-sc-modal { position:fixed; inset:0; z-index:3200; display:flex; align-items:center; justify-content:center; padding:24px 14px; background:rgba(2,6,23,.72); overflow:auto; }
+.od-sc-modal[hidden] { display:none; }
+.od-sc-inner { width:100%; max-width:760px; background:var(--card,#0d122a); color:var(--text); border:1px solid var(--border); border-radius:14px; padding:18px 20px 16px; box-shadow:0 20px 60px rgba(0,0,0,.45); outline:none; }
+.od-sc-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.od-sc-kicker { font:600 10px/1.2 ui-monospace,Consolas,monospace; letter-spacing:.16em; color:var(--accent); }
+.od-sc-head h2 { margin:4px 0 0; font-size:20px; }
+.od-sc-close { appearance:none; cursor:pointer; border:1px solid var(--border); border-radius:8px; background:transparent; color:var(--text-muted); font-size:18px; line-height:1; padding:4px 9px; }
+.od-sc-close:hover { color:var(--text); border-color:rgba(var(--accent-rgb),.55); }
+.od-sc-close:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.od-sc-groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:12px 22px; }
+.od-sc-group h3 { margin:0 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:.07em; color:var(--text-muted); }
+.od-sc-list { list-style:none; margin:0; padding:0; }
+.od-sc-list li { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:5px 0; border-bottom:1px dashed var(--border); font-size:12.5px; }
+.od-sc-list li:last-child { border-bottom:0; }
+.od-sc-list kbd { flex:0 0 auto; font:600 11px/1.3 ui-monospace,Consolas,monospace; padding:2px 6px; border:1px solid var(--border); border-bottom-width:2px; border-radius:5px; background:rgba(127,127,127,.08); color:var(--text); white-space:nowrap; }
+.od-sc-foot { margin:12px 0 0; padding-top:10px; border-top:1px solid var(--border); font-size:11.5px; color:var(--text-muted); }
+.hc-save-status { align-self:center; font-size:11px; color:var(--text-muted); white-space:nowrap; margin-left:4px; }
+.hc-save-status.is-error { color:#f87171; }
+body.light-theme .hc-save-status.is-error { color:#b91c1c; }
+.od-watch-quiet { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin:8px 0; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:rgba(127,127,127,.04); font-size:12px; }
+.od-watch-quiet label { display:inline-flex; align-items:center; gap:5px; }
+.od-watch-quiet input[type="time"] { background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:3px 6px; font-size:12px; }
+.od-watch-quiet-status { font-size:11.5px; color:var(--text-muted); }
+.od-watch-quiet-status.is-quiet { color:#d97706; font-weight:600; }
+.od-watch-paused { display:inline-block; margin-left:6px; padding:0 6px; border-radius:999px; background:rgba(245,158,11,.16); color:#b45309; font-size:10px; font-weight:700; }
+body.light-theme .od-watch-paused { color:#92400e; }
+.od-watch-item [data-watch-pause][aria-pressed="true"] { border-color:rgba(245,158,11,.65); color:#d97706; }
+.hc-import-status { display:block; margin-top:6px; font-size:11.5px; color:var(--text-muted); }
+.hc-import-status.is-error { color:#f87171; }
+body.light-theme .hc-import-status.is-error { color:#b91c1c; }
+.od-watch-quiet-note { flex-basis:100%; font-size:11px; color:var(--text-muted); }

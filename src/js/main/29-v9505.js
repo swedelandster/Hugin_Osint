@@ -1190,7 +1190,7 @@
                     else if (act === 'toggle') { t.enabled = !t.enabled; if (t.enabled) t.nextAt = Date.now() + t.every * 60000; tasksSave(); renderTasks(); }
                     else if (act === 'del') { agentTasks = agentTasks.filter(function (x) { return x.id !== id; }); tasksSave(); renderTasks(); }
                 });
-                setInterval(checkTasks, 30000);
+                setInterval(function () { if (!document.hidden) checkTasks(); }, 30000);
                 setTimeout(checkTasks, 8000);
                 var inp = el('ai-input');
                 if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } });

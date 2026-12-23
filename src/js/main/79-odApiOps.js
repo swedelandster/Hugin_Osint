@@ -332,7 +332,7 @@
     var bkn = $('od-bks-now'); if (bkn) bkn.addEventListener('click', function () { runBackup().catch(function (e) { setStatus('od-bks-status', 'Backup failed: ' + String((e && e.message) || e), true); }); });
     var bkc = $('od-bks-check'); if (bkc) bkc.addEventListener('click', function () { schedulerCheck(); });
     injectKeyTestButtons(); installFetchLog(); renderPool(); renderLog(); renderSched();
-    try { setInterval(function () { try { var s = backupDue(); if (s.due && schedCfg().enabled) schedulerCheck(); } catch (e) {} }, 60000); } catch (e) {}
+    try { setInterval(function () { if (document.hidden) return; try { var s = backupDue(); if (s.due && schedCfg().enabled) schedulerCheck(); } catch (e) {} }, 60000); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();

@@ -3986,7 +3986,7 @@ api.onCleanup(fn) · api.toast(msg) · api.log(...)</pre>
  </div>
  <div class="hc-layout">
  <aside class="hc-list-panel card">
- <div class="hc-list-head"><h3 data-hc-i18n="listTitle">Investigations</h3><button class="btn btn-success btn-sm" type="button" onclick="huginCaseNew()" data-hc-i18n="btnNew">＋ New case</button><button class="btn btn-secondary btn-sm" type="button" id="hc-undo" onclick="huginCaseUndo()" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button class="btn btn-secondary btn-sm" type="button" id="hc-redo" onclick="huginCaseRedo()" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button></div>
+ <div class="hc-list-head"><h3 data-hc-i18n="listTitle">Investigations</h3><button class="btn btn-success btn-sm" type="button" onclick="huginCaseNew()" data-hc-i18n="btnNew">＋ New case</button><button class="btn btn-secondary btn-sm" type="button" id="hc-undo" onclick="huginCaseUndo()" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button class="btn btn-secondary btn-sm" type="button" id="hc-redo" onclick="huginCaseRedo()" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button><span id="hc-save-status" class="hc-save-status" role="status" aria-live="polite">Autosave on</span></div>
  <div class="hc-list-filters"><select id="hc-tpl-sel" class="hc-mini-sel" aria-label="New case from template" onchange="huginCaseTemplateNew(this)"><option value="">New from template…</option><option value="blank">Blank</option><option value="investigation">Investigation</option><option value="breach">Data breach</option><option value="due">Due diligence</option><option value="person">Person of interest</option></select><select id="hc-tag-filter" class="hc-mini-sel" aria-label="Filter by tag" onchange="huginCaseTagFilter(this.value)"><option value="">All tags</option></select></div>
  <input id="hc-search" type="search" placeholder="Search cases…" data-hc-i18n-placeholder="searchPh" oninput="huginCaseRender()">
  <div class="hc-list-filters" style="margin-top:6px;">
@@ -4690,6 +4690,7 @@ example.com"></textarea>
  <button type="button" class="footer-nav-btn" onclick="odOpenServerGuide()"> <span data-key="doc-guide">Server setup</span></button>
  <button type="button" class="footer-nav-btn" onclick="openAboutModal()">ℹ <span data-key="footer-om">Documentation</span> <span id="od-foot-ver"></span></button>
  <button type="button" id="om-open-btn" class="footer-nav-btn" onclick="openAboutModal()" aria-label="About Hugin">ℹ <span>About</span></button>
+ <button type="button" id="od-shortcuts-btn" class="footer-nav-btn" onclick="odShortcutsOpen()" aria-label="Keyboard shortcuts">⌨ <span>Keyboard shortcuts</span></button>
  </nav>
  </div>
  </footer>
@@ -4830,6 +4831,53 @@ example.com"></textarea>
 </div>
 
 <button type="button" id="od-demo-palette" onclick="huginCaseDemoLoad()" hidden>Try a demo case</button>
+
+<div id="od-shortcuts-modal" class="od-sc-modal" hidden onclick="if(event.target===this)odShortcutsClose()">
+ <div class="od-sc-inner" role="dialog" aria-modal="true" aria-labelledby="od-shortcuts-title" tabindex="-1">
+  <div class="od-sc-head">
+   <div><div class="od-sc-kicker">HUGIN // KEYBOARD</div><h2 id="od-shortcuts-title">Keyboard shortcuts</h2></div>
+   <button type="button" id="od-shortcuts-close" class="od-sc-close" onclick="odShortcutsClose()" aria-label="Close keyboard shortcuts">&times;</button>
+  </div>
+  <div class="od-sc-groups">
+   <section class="od-sc-group" aria-labelledby="od-sc-general-title">
+    <h3 id="od-sc-general-title">Workspace</h3>
+    <ul class="od-sc-list">
+     <li><span>Open command palette</span><kbd>Ctrl/Cmd+K</kbd></li>
+     <li><span>Focus search field</span><kbd>/</kbd></li>
+     <li><span>Copy generated dork</span><kbd>Ctrl/Cmd+Enter</kbd></li>
+     <li><span>Switch tab (first nine)</span><kbd>Alt+1 … Alt+9</kbd></li>
+     <li><span>Open Paste &amp; Triage</span><kbd>Ctrl+Shift+V</kbd></li>
+     <li><span>Open notepad</span><kbd>Ctrl+Alt+N</kbd></li>
+     <li><span>Toggle fullscreen</span><kbd>Ctrl+Shift+F</kbd></li>
+     <li><span>Close dialog or exit fullscreen</span><kbd>Esc</kbd></li>
+     <li><span>Show this overview</span><kbd>?</kbd></li>
+    </ul>
+   </section>
+   <section class="od-sc-group" aria-labelledby="od-sc-case-title">
+    <h3 id="od-sc-case-title">Case management</h3>
+    <ul class="od-sc-list">
+     <li><span>Undo case change (outside text fields)</span><kbd>Ctrl/Cmd+Z</kbd></li>
+     <li><span>Redo case change (outside text fields)</span><kbd>Ctrl/Cmd+Shift+Z</kbd></li>
+    </ul>
+   </section>
+   <section class="od-sc-group" aria-labelledby="od-sc-desk-title">
+    <h3 id="od-sc-desk-title">Desktop mode</h3>
+    <ul class="od-sc-list">
+     <li><span>Show desktop</span><kbd>Meta+D</kbd></li>
+     <li><span>Minimize all windows</span><kbd>Meta+M</kbd></li>
+     <li><span>Lock desktop</span><kbd>Meta+L</kbd></li>
+     <li><span>Switch windows</span><kbd>Alt+` / Meta+Tab</kbd></li>
+     <li><span>Open Start menu</span><kbd>Meta (tap) / Ctrl+Esc</kbd></li>
+     <li><span>Close window or desktop</span><kbd>Alt+F4</kbd></li>
+     <li><span>Window system menu</span><kbd>Alt+Space</kbd></li>
+     <li><span>Snap or minimize active window</span><kbd>Meta+Arrows</kbd></li>
+     <li><span>Switch virtual desktop</span><kbd>Ctrl+Alt+Left/Right</kbd></li>
+    </ul>
+   </section>
+  </div>
+  <p class="od-sc-foot">Text fields keep their own editing shortcuts. Case undo and redo only apply outside inputs, textareas and selects.</p>
+ </div>
+</div>
 
 <div id="od-palette" hidden><div class="od-palette-box" role="dialog" aria-modal="true" aria-label="Command palette"><input id="od-palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="od-palette-list" aria-autocomplete="list" aria-label="Search functions" autocomplete="off" spellcheck="false"><ul id="od-palette-list" role="listbox" aria-label="Functions" tabindex="0"></ul><div class="od-palette-foot" id="od-palette-hint"></div></div></div>
 

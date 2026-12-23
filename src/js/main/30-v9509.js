@@ -107,7 +107,7 @@ window.OD_ENGINE_HEALTH = {};
     var c = els('od-live-count'); if (c) c.textContent = total;
     var body = els('od-live-body'); if (body) body.querySelectorAll('.od-live-btn').forEach(function (b) { b.classList.toggle('on', !!state[b.getAttribute('data-layer')]); });
   }
-  function schedule() { if (timer) { clearInterval(timer); timer = null; } if (refreshMin > 0) timer = setInterval(function () { if (els('od-live-card') && els('od-live-card').open) loadAll(); }, refreshMin * 60000); }
+  function schedule() { if (timer) { clearInterval(timer); timer = null; } if (refreshMin > 0) timer = setInterval(function () { if (!document.hidden && els('od-live-card') && els('od-live-card').open) loadAll(); }, refreshMin * 60000); }
   function proxyBase() { var e = els('api-proxy-url'); return (e && e.value || '').trim(); }
   function maybeProxy(url) { if (!useProxy) return url; var p = proxyBase(); return p ? p + encodeURIComponent(url) : url; }
   function bindZoom() {
@@ -807,12 +807,35 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
 (function () {
   'use strict';
   var KEY='od_watchlist_v1';
-   var T={ en:{title:'Watchlist',query:'Dork / search or https:// URL (page, RSS, Atom, sitemap)',engine:'Engine',interval:'Interval',add:'Add',manual:'Manual',min15:'15 min',h1:'1 hour',h24:'24 hours',check:'Check now',del:'Delete',none:'No watches yet.',first:'First check',same:'No change',changed:'Changed since last',error:'Error',running:'Checking…',diff:'View diff',diffTitle:'Content diff',noDiff:'No stored content to compare yet.',imgChanged:'Image changed',feedNew:'New feed/sitemap entries',hint:'Checks a direct URL or a dork search through the CORS proxy in API & Proxy. Pasted RSS, Atom and sitemap XML URLs are detected automatically: new entries are listed in the diff and captured to the selected case as findings and evidence. Page changes are compared by hash; View diff shows what changed. Runs only while the app is open. Choose a case to automatically capture changes as evidence, a finding and a custody entry.'} };
+  var SETTINGS_KEY='od_watchlist_settings_v1';
+   var T={ en:{title:'Watchlist',query:'Dork / search or https:// URL (page, RSS, Atom, sitemap)',engine:'Engine',interval:'Interval',add:'Add',manual:'Manual',min15:'15 min',h1:'1 hour',h24:'24 hours',check:'Check now',del:'Delete',pause:'Pause',resume:'Resume',paused:'Paused',quiet:'Quiet hours',quietFrom:'From',quietTo:'To',quietOff:'Quiet hours off',quietOn:'Quiet hours on',quietNow:'Quiet hours active now',quietNote:'During quiet hours browser and desktop notifications are muted; checks, captures and webhooks still run.',none:'No watches yet.',first:'First check',same:'No change',changed:'Changed since last',error:'Error',running:'Checking…',diff:'View diff',diffTitle:'Content diff',noDiff:'No stored content to compare yet.',imgChanged:'Image changed',feedNew:'New feed/sitemap entries',hint:'Checks a direct URL or a dork search through the CORS proxy in API & Proxy. Pasted RSS, Atom and sitemap XML URLs are detected automatically: new entries are listed in the diff and captured to the selected case as findings and evidence. Page changes are compared by hash; View diff shows what changed. Runs only while the app is open. Choose a case to automatically capture changes as evidence, a finding and a custody entry.'} };
   function lang(){try{var s=localStorage.getItem('dork_engine_lang');if(s&&T[s])return s;}catch(e){}var e=document.getElementById('languageSelect');return (e&&T[e.value])?e.value:'en';}
   function t(k){var d=T[lang()]||T.en;return d[k]==null?(T.en[k]||k):d[k];}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
   function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e){}}
+  function loadSettings(){
+    var s={quietEnabled:false,quietStart:'22:00',quietEnd:'07:00'};
+    try{var raw=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null');if(raw&&typeof raw==='object'){
+      s.quietEnabled=!!raw.quietEnabled;
+      if(/^\d{2}:\d{2}$/.test(String(raw.quietStart||'')))s.quietStart=String(raw.quietStart);
+      if(/^\d{2}:\d{2}$/.test(String(raw.quietEnd||'')))s.quietEnd=String(raw.quietEnd);
+    }}catch(e){}
+    return s;
+  }
+  function saveSettings(s){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({quietEnabled:!!s.quietEnabled,quietStart:s.quietStart||'22:00',quietEnd:s.quietEnd||'07:00'}));}catch(e){}}
+  function minutesOf(v){var m=/^(\d{1,2}):(\d{2})$/.exec(String(v||'').trim());if(!m)return -1;var h=Number(m[1]),mi=Number(m[2]);if(h<0||h>23||mi<0||mi>59)return -1;return h*60+mi;}
+  function isQuiet(now){
+    var s=loadSettings();if(!s.quietEnabled)return false;
+    var curMin;
+    if(typeof now==='number'){var d=new Date(now);curMin=d.getHours()*60+d.getMinutes();}
+    else if(now instanceof Date){curMin=now.getHours()*60+now.getMinutes();}
+    else{var d2=new Date();curMin=d2.getHours()*60+d2.getMinutes();}
+    var a=minutesOf(s.quietStart),b=minutesOf(s.quietEnd);
+    if(a<0||b<0||a===b)return false;
+    return a<b?(curMin>=a&&curMin<b):(curMin>=a||curMin<b);
+  }
+  window.odWatchIsQuiet=function(now){return isQuiet(now);};
   function proxy(url){try{var p=(document.getElementById('api-proxy-url')||{}).value||'';return p?p+encodeURIComponent(url):url;}catch(e){return url;}}
   function urlFor(engine,q){var raw=String(q||'').trim();if(/^https?:\/\//i.test(raw))return raw;try{if(typeof buildEngineUrl==='function'){var u=buildEngineUrl(engine,q);if(u)return u;}}catch(e){}return 'https://www.google.com/search?q='+encodeURIComponent(q);}
    async function hash(txt){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return Array.from(new Uint8Array(b)).slice(0,8).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}catch(e){var h=0;for(var i=0;i<txt.length;i++)h=(h*31+txt.charCodeAt(i))|0;return String(h);}}
@@ -878,7 +901,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
     if(document.getElementById('od-watch-card'))return;
     var sec=document.getElementById('bc-net-tab');if(!sec)return;
     var d=document.createElement('details');d.className='card';d.id='od-watch-card';
-    d.innerHTML='<summary><span>'+esc(t('title'))+'</span></summary><div class="od-watch-body"><div class="od-watch-form"><input id="od-watch-query" aria-label="Watch query" placeholder="'+esc(t('query'))+'"/><select id="od-watch-engine" aria-label="Watch search engine"><option value="google">Google</option><option value="bing">Bing</option><option value="duckduckgo">DuckDuckGo</option></select><select id="od-watch-interval" aria-label="Watch interval"><option value="0">'+esc(t('manual'))+'</option><option value="15">'+esc(t('min15'))+'</option><option value="60" selected>'+esc(t('h1'))+'</option><option value="1440">'+esc(t('h24'))+'</option></select><select id="od-watch-case" aria-label="Capture changes to case"><option value="">No case capture</option></select><label class="od-watch-opt"><input type="checkbox" id="od-watch-notify" checked/> Notify</label><input id="od-watch-webhook" type="url" aria-label="Optional webhook URL" placeholder="Optional webhook URL (POST on change)"/><button type="button" class="btn btn-primary btn-sm" id="od-watch-add">'+esc(t('add'))+'</button></div><div id="od-watch-list" class="od-watch-list"></div><p class="od-watch-hint">'+esc(t('hint'))+'</p></div>';
+    d.innerHTML='<summary><span>'+esc(t('title'))+'</span></summary><div class="od-watch-body"><div class="od-watch-form"><input id="od-watch-query" aria-label="Watch query" placeholder="'+esc(t('query'))+'"/><select id="od-watch-engine" aria-label="Watch search engine"><option value="google">Google</option><option value="bing">Bing</option><option value="duckduckgo">DuckDuckGo</option></select><select id="od-watch-interval" aria-label="Watch interval"><option value="0">'+esc(t('manual'))+'</option><option value="15">'+esc(t('min15'))+'</option><option value="60" selected>'+esc(t('h1'))+'</option><option value="1440">'+esc(t('h24'))+'</option></select><select id="od-watch-case" aria-label="Capture changes to case"><option value="">No case capture</option></select><label class="od-watch-opt"><input type="checkbox" id="od-watch-notify" checked/> Notify</label><input id="od-watch-webhook" type="url" aria-label="Optional webhook URL" placeholder="Optional webhook URL (POST on change)"/><button type="button" class="btn btn-primary btn-sm" id="od-watch-add">'+esc(t('add'))+'</button></div><div class="od-watch-quiet"><label class="od-watch-opt"><input type="checkbox" id="od-watch-quiet-on"/> '+esc(t('quiet'))+'</label><label>'+esc(t('quietFrom'))+' <input type="time" id="od-watch-quiet-start" value="22:00" aria-label="Quiet hours start"/></label><label>'+esc(t('quietTo'))+' <input type="time" id="od-watch-quiet-end" value="07:00" aria-label="Quiet hours end"/></label><span id="od-watch-quiet-status" class="od-watch-quiet-status" role="status" aria-live="polite"></span><span class="od-watch-quiet-note">'+esc(t('quietNote'))+'</span></div><div id="od-watch-list" class="od-watch-list"></div><p class="od-watch-hint">'+esc(t('hint'))+'</p></div>';
      var vp=document.getElementById('od-vp-card');
      if(vp&&vp.parentElement)vp.parentElement.insertBefore(d,vp.nextSibling);
      else{var grid=sec.querySelector('.grid-2')||sec;grid.appendChild(d);}
@@ -888,13 +911,34 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
       sel.innerHTML='<option value="">No case capture</option>'+cases.filter(function(c){return c&&c.id;}).map(function(c){return '<option value="'+esc(c.id)+'">'+esc(String(c.title||c.titleKey||c.id).slice(0,80))+'</option>';}).join('');
       if(cur&&Array.prototype.some.call(sel.options,function(o){return o.value===cur;}))sel.value=cur;
     }
+    function updateQuietState(){
+      var s=loadSettings();
+      var on=document.getElementById('od-watch-quiet-on');if(on)on.checked=!!s.quietEnabled;
+      var st=document.getElementById('od-watch-quiet-start');if(st&&st.value!==s.quietStart)st.value=s.quietStart;
+      var en=document.getElementById('od-watch-quiet-end');if(en&&en.value!==s.quietEnd)en.value=s.quietEnd;
+      var el=document.getElementById('od-watch-quiet-status');
+      if(el){var q=!!s.quietEnabled&&isQuiet();el.textContent=s.quietEnabled?(q?t('quietNow'):t('quietOn')):t('quietOff');el.classList.toggle('is-quiet',q);}
+    }
+    function wireQuiet(){
+      var on=document.getElementById('od-watch-quiet-on');
+      var st=document.getElementById('od-watch-quiet-start');
+      var en=document.getElementById('od-watch-quiet-end');
+      function apply(){var s=loadSettings();if(on)s.quietEnabled=!!on.checked;if(st&&st.value)s.quietStart=st.value;if(en&&en.value)s.quietEnd=en.value;saveSettings(s);updateQuietState();}
+      if(on)on.addEventListener('change',apply);
+      if(st)st.addEventListener('change',apply);
+      if(en)en.addEventListener('change',apply);
+      updateQuietState();
+    }
+    window.odWatchSettings=function(){return loadSettings();};
+    window.odWatchSettingsSave=function(s){var cur=loadSettings();if(s&&typeof s==='object'){if('quietEnabled'in s)cur.quietEnabled=!!s.quietEnabled;if(typeof s.quietStart==='string')cur.quietStart=s.quietStart;if(typeof s.quietEnd==='string')cur.quietEnd=s.quietEnd;}saveSettings(cur);updateQuietState();return cur;};
     function render(){
       fillWatchCases();
       var box=document.getElementById('od-watch-list');var a=load();
       if(!a.length){box.innerHTML='<div class="od-ge-empty">'+esc(t('none'))+'</div>';return;}
-      box.innerHTML=a.map(function(x){var st=x.state||'';var canDiff=(st==='changed'&&(x.lastContent||x.lastImg||(Array.isArray(x.newEntries)&&x.newEntries.length)));return '<div class="od-watch-item"><div><b>'+esc(x.query)+'</b>'+(x.kind==='feed'?'<span class="od-watch-feed">'+esc(String(x.feedKind||'feed').toUpperCase())+(Array.isArray(x.newEntries)?' +'+x.newEntries.length:'')+'</span>':'')+'<small>'+esc(x.engine)+' · '+(x.interval?x.interval+' min':t('manual'))+' · '+esc(x.lastRun?new Date(x.lastRun).toLocaleString():t('first'))+(x.lastChangedAt?' · changed '+esc(new Date(x.lastChangedAt).toLocaleString()):'')+(x.capture&&x.capture.caseTitle?' · captured → '+esc(x.capture.caseTitle):'')+'</small></div><span class="od-watch-state '+st+'">'+esc(st==='changed'?t('changed'):st==='same'?t('same'):st==='error'?t('error'):t('first'))+'</span>'+(canDiff?'<button type="button" class="od-watch-diff-btn" data-watch-diff="'+esc(x.id)+'">'+esc(t('diff'))+'</button>':'')+'<button type="button" data-watch-check="'+esc(x.id)+'">'+esc(t('check'))+'</button><button type="button" data-watch-del="'+esc(x.id)+'">✕</button></div>';}).join('');
+      box.innerHTML=a.map(function(x){var st=x.state||'';var canDiff=(st==='changed'&&(x.lastContent||x.lastImg||(Array.isArray(x.newEntries)&&x.newEntries.length)));return '<div class="od-watch-item'+(x.paused?' is-paused':'')+'"><div><b>'+esc(x.query)+'</b>'+(x.kind==='feed'?'<span class="od-watch-feed">'+esc(String(x.feedKind||'feed').toUpperCase())+(Array.isArray(x.newEntries)?' +'+x.newEntries.length:'')+'</span>':'')+(x.paused?'<span class="od-watch-paused">'+esc(t('paused'))+'</span>':'')+'<small>'+esc(x.engine)+' · '+(x.interval?x.interval+' min':t('manual'))+' · '+esc(x.lastRun?new Date(x.lastRun).toLocaleString():t('first'))+(x.lastChangedAt?' · changed '+esc(new Date(x.lastChangedAt).toLocaleString()):'')+(x.capture&&x.capture.caseTitle?' · captured → '+esc(x.capture.caseTitle):'')+'</small></div><span class="od-watch-state '+st+'">'+esc(st==='changed'?t('changed'):st==='same'?t('same'):st==='error'?t('error'):t('first'))+'</span>'+(canDiff?'<button type="button" class="od-watch-diff-btn" data-watch-diff="'+esc(x.id)+'">'+esc(t('diff'))+'</button>':'')+'<button type="button" data-watch-check="'+esc(x.id)+'">'+esc(t('check'))+'</button><button type="button" data-watch-pause="'+esc(x.id)+'" aria-pressed="'+(x.paused?'true':'false')+'" title="'+esc(x.paused?t('resume'):t('pause'))+'">'+esc(x.paused?t('resume'):t('pause'))+'</button><button type="button" data-watch-del="'+esc(x.id)+'">✕</button></div>';}).join('');
       box.querySelectorAll('[data-watch-check]').forEach(function(b){b.addEventListener('click',function(){check(b.getAttribute('data-watch-check'));});});
       box.querySelectorAll('[data-watch-diff]').forEach(function(b){b.addEventListener('click',function(){var x=load().find(function(y){return y.id===b.getAttribute('data-watch-diff');});if(x)showDiff(x);});});
+      box.querySelectorAll('[data-watch-pause]').forEach(function(b){b.addEventListener('click',function(){var id=b.getAttribute('data-watch-pause'),a=load();var w=a.find(function(y){return y.id===id;});if(!w)return;w.paused=!w.paused;save(a);render();});});
       box.querySelectorAll('[data-watch-del]').forEach(function(b){b.addEventListener('click',function(){save(load().filter(function(x){return x.id!==b.getAttribute('data-watch-del');}));render();});});
     }
     async function check(id){
@@ -926,9 +970,10 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
             if(!prevHash)x.state='first';else x.state=(x.lastHash!==prevHash)?'changed':'same';
           }
         }
+        var quietNow=(x.state==='changed')?isQuiet():false;
         if(x.state==='changed'){
           x.lastChangedAt=Date.now();
-          if(x.notify!==false&&'Notification'in window&&Notification.permission==='granted'){try{new Notification('Hugin watch',{body:x.query});}catch(e){}}
+          if(!quietNow&&x.notify!==false&&'Notification'in window&&Notification.permission==='granted'){try{new Notification('Hugin watch',{body:x.query});}catch(e){}}
           if(x.caseId&&typeof window.huginWatchCaptureChange==='function'){
             try{
               var meta={prevHash:prevHash,hash:x.lastHash,prevContent:x.prevContent||'',currentContent:x.kind==='txt'?x.lastContent:'',kind:x.kind};
@@ -942,16 +987,17 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
       }catch(e){x.state='error';}
       x.nextAt=Date.now()+(Number(x.interval)||0)*60000;save(a);render();
       try{if(window.odBannerPulse)window.odBannerPulse(0.5);}catch(e){}
-      if(x.state==='changed'){try{if(window.huginDesktop&&window.huginDesktop.notify)window.huginDesktop.notify('Watchlist change',String(x.query||'A watched page changed'));}catch(e){}}
+      if(x.state==='changed'&&!isQuiet()){try{if(window.huginDesktop&&window.huginDesktop.notify)window.huginDesktop.notify('Watchlist change',String(x.query||'A watched page changed'));}catch(e){}}
     }
     var notifyEl=document.getElementById('od-watch-notify');
     if(notifyEl)notifyEl.addEventListener('change',function(){if(notifyEl.checked&&'Notification'in window&&Notification.permission==='default'&&Notification.requestPermission){try{Notification.requestPermission();}catch(e){}}});
     document.getElementById('od-watch-add').addEventListener('click',function(){var q=document.getElementById('od-watch-query').value.trim();if(!q)return;var isUrl=/^https?:\/\//i.test(q),a=load(),wh=(document.getElementById('od-watch-webhook')||{}).value||'';var notify=notifyEl?!!notifyEl.checked:true;var caseSel=document.getElementById('od-watch-case'),caseId=String(caseSel?caseSel.value:'').trim();if(notify&&'Notification'in window&&Notification.permission==='default'&&Notification.requestPermission){try{Notification.requestPermission();}catch(e){}}a.unshift({id:'w'+Date.now().toString(36),query:q,engine:isUrl?'url':document.getElementById('od-watch-engine').value,interval:Number(document.getElementById('od-watch-interval').value)||0,notify:notify,webhook:String(wh||'').trim(),caseId:caseId,nextAt:Date.now(),lastHash:'',state:'',lastRun:0});save(a);document.getElementById('od-watch-query').value='';var wEl=document.getElementById('od-watch-webhook');if(wEl)wEl.value='';if(caseSel)caseSel.value='';render();});
+    wireQuiet();
     render();
     window.odWatchRender=render;
     window.odWatchCheck=check;
     window.odWatchApplyLang=function(){var el=document.getElementById('od-watch-card');if(el){el.remove();card();var n=document.getElementById('od-watch-card');var sl=document.querySelector('[data-od-hub-slot="od-watch-card"]');if(n&&sl&&n.parentElement!==sl)sl.appendChild(n);if(n)n.open=true;}};
-    window.odWatchCheckAll=async function(){var a=load();for(var i=0;i<a.length;i++)if(a[i].nextAt<=Date.now())await check(a[i].id);};
+    window.odWatchCheckAll=async function(){var a=load();for(var i=0;i<a.length;i++){if(a[i].paused)continue;if(a[i].nextAt<=Date.now())await check(a[i].id);}};
     setInterval(function(){if(!document.hidden&&typeof window.odWatchCheckAll==='function')window.odWatchCheckAll();},60000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',card);else card();
