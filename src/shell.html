@@ -2906,7 +2906,7 @@
  <div class="form-group"><label>Helper server script</label>
  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
  <span id="od-srv-script" class="small-muted" style="flex:1;min-width:180px;">Helper server script: not checked</span>
- <button type="button" id="od-srv-script-update" class="btn btn-secondary btn-sm" onclick="odSrvScriptUpdate()" disabled>Update script</button>
+ <button type="button" id="od-srv-script-update" class="btn btn-secondary btn-sm" onclick="odSrvScriptUpdate(this)" disabled>Update script</button>
  </div>
  <small class="small-muted">Compares the running helper server script with the copy built into this app and replaces it in place (a .bak backup is kept). The helper server restarts automatically.</small></div>
  </div>
@@ -2915,7 +2915,7 @@
  <button type="button" class="btn btn-secondary btn-sm" onclick="odHolehePing()">Check status</button>
  <button type="button" class="btn btn-secondary btn-sm" onclick="odHoleheGet()">Download helper server</button>
  <button type="button" class="btn btn-secondary btn-sm" onclick="odSrvCopyStart()">Copy start command</button>
- <button type="button" class="btn btn-secondary btn-sm" onclick="odSrvRestart()">Restart helper server</button>
+ <button type="button" id="od-srv-restart" class="btn btn-secondary btn-sm" onclick="odSrvRestart(this)">Restart helper server</button>
  <button type="button" class="btn btn-secondary btn-sm" onclick="odSrvDownloadLauncher('sh')">Download .sh launcher</button>
  <button type="button" class="btn btn-secondary btn-sm" onclick="odSrvDownloadLauncher('bat')">Download .bat launcher</button>
  </div>
@@ -4486,7 +4486,7 @@ example.com"></textarea>
  <div class="card">
  <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;" data-key="upd-hint">Automatically checks whether libraries, map tiles, geolocation services and API endpoints are up and up to date. The check runs automatically at every app startup; press Run check now for a manual check.</p>
  <div class="btn-group">
- <button type="button" class="btn btn-primary btn-sm" onclick="runUpdateCheck(true)" data-key="upd-run">Run check now</button>
+ <button type="button" id="od-upd-run" class="btn btn-primary btn-sm" onclick="runUpdateCheck(true, this)" data-key="upd-run">Run check now</button>
  <button type="button" class="btn btn-secondary btn-sm" onclick="exportSetup()" data-key="upd-cfg-export">Export setup</button>
  <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('od-cfg-import').click()" data-key="upd-cfg-import">Import setup</button>
  <input type="file" id="od-cfg-import" accept=".json,application/json" style="display:none" onchange="importSetup(this)">
@@ -4495,10 +4495,10 @@ example.com"></textarea>
  <!-- v9.628 + v9.628: version registry via GitHub - check + direct download -->
  <div style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
  <input type="url" id="od-ver-reg-url" data-placeholder-key="ver-reg-ph" placeholder="https://raw.githubusercontent.com/swedelandster/Hugin_Osint/main/hugin-version.json" data-od-default-url="https://raw.githubusercontent.com/swedelandster/Hugin_Osint/main/hugin-version.json" style="flex:1 1 320px;min-width:220px;margin:4px 0;">
- <button type="button" class="btn btn-secondary btn-sm" onclick="verRegFetch()" title="GitHub">
+ <button type="button" id="od-ver-check" class="btn btn-secondary btn-sm" onclick="verRegFetch(this)" title="GitHub">
  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px;margin-right:6px;"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span data-key="ver-reg-btn"> Check for new Hugin</span>
  </button>
- <button type="button" id="od-ver-download" class="btn btn-secondary btn-sm" style="display:none;" onclick="verRegDownload()">
+ <button type="button" id="od-ver-download" class="btn btn-secondary btn-sm" style="display:none;" onclick="verRegDownload(this)">
  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:-2px;margin-right:6px;"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg><span data-key="ver-dl-btn">Get latest Hugin</span>
  </button>
  <a id="od-ver-get" class="btn btn-secondary btn-sm" style="display:none;" target="_blank" rel="noopener"><span data-key="ver-open-btn">📂 Open file</span></a>

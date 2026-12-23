@@ -20,6 +20,10 @@ assert.ok(txt.indexOf('Helper Server & Automation') >= 0 && txt.indexOf('Collabo
 assert.ok(txt.indexOf('59. UX Batch') >= 0 && /\(v9\.729\)/.test(txt), 'feature list documents v9.729');
 assert.ok(html.indexOf('id="od-pf-active"') >= 0 && html.indexOf('.od-pf-active[hidden]') >= 0 && html.indexOf('.hc-review-badge') >= 0 && html.indexOf('.od-busy') >= 0, 'v9.729 markup and styles in build');
 assert.ok(html.indexOf('window.odBusy = odBusy') >= 0 && html.indexOf('window.huginCasePendingReviewCount=pendingReviewCount') >= 0, 'busy and pending-review helpers in build');
+assert.ok(html.indexOf('id="od-ver-check"') >= 0 && html.indexOf('onclick="verRegFetch(this)"') >= 0 &&
+  html.indexOf('id="od-upd-run"') >= 0 && html.indexOf('onclick="runUpdateCheck(true, this)"') >= 0 &&
+  html.indexOf('id="od-srv-restart"') >= 0 && html.indexOf('onclick="odSrvRestart(this)"') >= 0 &&
+  html.indexOf('onclick="odSrvScriptUpdate(this)"') >= 0 && html.indexOf('onclick="verRegDownload(this)"') >= 0, 'busy wiring markup present');
 
 (async () => {
   let chromium;
@@ -204,8 +208,93 @@ assert.ok(html.indexOf('window.odBusy = odBusy') >= 0 && html.indexOf('window.hu
     assert.strictEqual(badge.row.requested, false, 'review.save clears requested flag');
     assert.strictEqual(badge.row.status, 'verified', 'review save stores verdict');
 
+    /* 6. Busy states for helper server actions and version registry/update check. */
+    const extraBusy = await page.evaluate(async () => {
+      const $ = (id) => document.getElementById(id), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const deferred = () => { let resolve, reject; const promise = new Promise((res, rej) => { resolve = res; reject = rej; }); return { promise, resolve, reject }; };
+      const state = (b) => ({ text: b.textContent.replace(/\s+/g, ' ').trim(), disabled: b.disabled, aria: b.getAttribute('aria-busy'), busy: b.classList.contains('od-busy') });
+      const polls = [];
+      const oldFetch = window.fetch, oldHelper = window.odHelperFetch, oldPing = window.odHolehePing;
+      window.odHolehePing = function () {};
+      window.odHelperFetch = function (url) { const d = deferred(); polls.push({ url: String(url), d }); return d.promise; };
+      const sbtn = $('od-srv-script-update');
+      sbtn.disabled = false;
+      const pUpd = window.odSrvScriptUpdate();
+      const updDuring = state(sbtn);
+      polls[0].d.resolve({ json: async () => ({ ok: true }) });
+      await wait(25);
+      const updAfterOk = state(sbtn);
+      const updCalls = polls.map((p) => p.url.replace(/^https?:\/\/[^/]+/, ''));
+      polls[1].d.resolve({ json: async () => ({ ok: true }) });
+      await pUpd;
+      const updSettled = state(sbtn);
+      sbtn.disabled = false;
+      const pFail = window.odSrvScriptUpdate();
+      polls[2].d.resolve({ json: async () => ({ ok: false, error: 'simulated' }) });
+      await pFail;
+      const updAfterFail = state(sbtn);
+      sbtn.disabled = false;
+      const rbtn = $('od-srv-restart');
+      const pRestart = window.odSrvRestart();
+      const restartDuring = state(rbtn);
+      polls[3].d.resolve({ json: async () => ({ ok: true }) });
+      await pRestart;
+      const restartAfter = state(rbtn);
+      const box = $('od-srv-autostart');
+      box.disabled = false; box.checked = false;
+      const pAuto = window.odSrvAutostartToggle(true);
+      const autoDuring = { disabled: box.disabled, aria: box.getAttribute('aria-busy'), msg: ($('od-srv-autostart-msg') || {}).textContent };
+      polls[4].d.resolve({ json: async () => ({ ok: true, enabled: true, message: 'Autostart enabled.' }) });
+      await pAuto;
+      const autoAfter = { disabled: box.disabled, aria: box.getAttribute('aria-busy'), checked: box.checked, msg: ($('od-srv-autostart-msg') || {}).textContent };
+      window.odHelperFetch = oldHelper; window.odHolehePing = oldPing;
+
+      const vbtn = $('od-ver-check');
+      const urlEl = $('od-ver-reg-url');
+      const oldUrl = urlEl.value;
+      const fetchDef = deferred();
+      window.fetch = function () { return fetchDef.promise; };
+      urlEl.value = 'https://example.test/hugin-version.json';
+      const pv = window.verRegFetch(vbtn);
+      const checkDuring = state(vbtn);
+      fetchDef.resolve({ ok: true, json: async () => ({ v: '9.999', url: 'https://example.test/Hugin.html', note: '' }) });
+      await pv;
+      const checkAfter = state(vbtn);
+
+      localStorage.setItem('od-ver-reg-cache', JSON.stringify({ v: '9.999', url: 'https://example.test/Hugin.html', note: '' }));
+      const dlBtn = $('od-ver-download'); dlBtn.style.display = 'inline-flex'; dlBtn.disabled = false;
+      const pick = deferred();
+      const oldPicker = window.showSaveFilePicker;
+      window.showSaveFilePicker = function () { return pick.promise; };
+      window.fetch = async function () { return { ok: true, blob: async () => ({ size: 20000, slice: () => ({ text: async () => '<!DOCTYPE html><html><body>new</body></html>' }) }) }; };
+      const pd = window.verRegDownload(dlBtn);
+      await wait(20);
+      const dlDuring = state(dlBtn);
+      pick.resolve({ name: 'Hugin.html', createWritable: async () => ({ write: async () => {}, close: async () => {} }) });
+      await pd;
+      const dlAfter = state(dlBtn);
+      window.showSaveFilePicker = oldPicker;
+      window.fetch = oldFetch;
+      urlEl.value = oldUrl;
+      localStorage.removeItem('od-ver-reg-cache'); localStorage.removeItem('od-ver-reg-checked-at');
+      return { updDuring, updAfterOk, updCalls, updSettled, updAfterFail, restartDuring, restartAfter, autoDuring, autoAfter, checkDuring, checkAfter, dlDuring, dlAfter };
+    });
+    assert.ok(extraBusy.updDuring.text === 'Updating…' && extraBusy.updDuring.disabled && extraBusy.updDuring.aria === 'true' && extraBusy.updDuring.busy, 'helper script update shows busy state: ' + JSON.stringify(extraBusy.updDuring));
+    assert.ok(extraBusy.updAfterOk.text === 'Update script' && extraBusy.updAfterOk.disabled && extraBusy.updAfterOk.aria === null && !extraBusy.updAfterOk.busy, 'helper script update restores label and stays disabled after success: ' + JSON.stringify(extraBusy.updAfterOk));
+    assert.ok(extraBusy.updCalls.includes('/update') && extraBusy.updCalls.includes('/restart'), 'helper script update calls update and restart: ' + JSON.stringify(extraBusy.updCalls));
+    assert.ok(extraBusy.updSettled.disabled && extraBusy.updSettled.text === 'Update script', 'helper script update remains disabled when settled');
+    assert.ok(extraBusy.updAfterFail.text === 'Update script' && extraBusy.updAfterFail.disabled === false && extraBusy.updAfterFail.aria === null && !extraBusy.updAfterFail.busy, 'helper script update restores enabled state on failure: ' + JSON.stringify(extraBusy.updAfterFail));
+    assert.ok(extraBusy.restartDuring.text === 'Restarting…' && extraBusy.restartDuring.disabled && extraBusy.restartDuring.aria === 'true' && extraBusy.restartDuring.busy, 'helper restart shows busy state: ' + JSON.stringify(extraBusy.restartDuring));
+    assert.ok(extraBusy.restartAfter.text === 'Restart helper server' && !extraBusy.restartAfter.disabled && extraBusy.restartAfter.aria === null && !extraBusy.restartAfter.busy, 'helper restart restores button: ' + JSON.stringify(extraBusy.restartAfter));
+    assert.ok(extraBusy.autoDuring.disabled && extraBusy.autoDuring.aria === 'true' && /Saving/.test(extraBusy.autoDuring.msg), 'helper autostart toggle shows busy state: ' + JSON.stringify(extraBusy.autoDuring));
+    assert.ok(!extraBusy.autoAfter.disabled && extraBusy.autoAfter.aria === null && extraBusy.autoAfter.checked && /Autostart enabled/.test(extraBusy.autoAfter.msg), 'helper autostart toggle settles and enables: ' + JSON.stringify(extraBusy.autoAfter));
+    assert.ok(extraBusy.checkDuring.text === 'Checking…' && extraBusy.checkDuring.disabled && extraBusy.checkDuring.aria === 'true' && extraBusy.checkDuring.busy, 'version check shows busy state: ' + JSON.stringify(extraBusy.checkDuring));
+    assert.ok(extraBusy.checkAfter.text === 'Check for new Hugin' && !extraBusy.checkAfter.disabled && extraBusy.checkAfter.aria === null && !extraBusy.checkAfter.busy, 'version check restores button: ' + JSON.stringify(extraBusy.checkAfter));
+    assert.ok(extraBusy.dlDuring.text === 'Downloading…' && extraBusy.dlDuring.disabled && extraBusy.dlDuring.aria === 'true' && extraBusy.dlDuring.busy, 'version download shows busy state: ' + JSON.stringify(extraBusy.dlDuring));
+    assert.ok(extraBusy.dlAfter.text === 'Get latest Hugin' && !extraBusy.dlAfter.disabled && extraBusy.dlAfter.aria === null && !extraBusy.dlAfter.busy, 'version download restores button: ' + JSON.stringify(extraBusy.dlAfter));
+
     assert.deepStrictEqual(errors, [], 'page errors: ' + errors.slice(0, 3).join(' | '));
-    console.log('ok    v9729: helper terminology, one primary per leaf card, inline busy, preset filter chips and review badge');
+    console.log('ok    v9729: helper terminology, one primary per leaf card, inline busy (incl. helper server and version checks), preset filter chips and review badge');
   } finally {
     await browser.close();
   }

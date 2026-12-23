@@ -1,6 +1,6 @@
         window.odLogoVerRender = odLogoVerRender;
 
-        async function runUpdateCheck(fromButton) {
+        async function runUpdateCheck(fromButton, btn) {
             const box = document.getElementById('upd-results');
             const verEl = document.getElementById('upd-version');
             if (verEl) verEl.textContent = 'Hugin v' + HUGIN_VERSION + (typeof HUGIN_OS_VERSION !== 'undefined' ? ' / OS ' + HUGIN_OS_VERSION : '');
@@ -15,29 +15,34 @@
                 return;
             }
             updIsRunning = true;
-            odBootOverlayOn = !fromButton; window.odBootOverlayOn = odBootOverlayOn;
-            try { if (window.odRingLock) window.odRingLock(false); } catch (e) {}
-            if (typeof updBadgeSet === 'function') updBadgeSet('run');
-            const currentLang = document.getElementById('languageSelect').value;
-            const dict = translations[currentLang] || translations['en'];
-            const startMsg = (dict['upd-checking'] || 'Checking…') + ' ' + odClock();
-            box.innerHTML = '<p style="color:var(--text-muted);">' + esc(startMsg) + '</p>';
-            updProgress(0);
+            const busyBtn = btn || (fromButton ? document.getElementById('od-upd-run') : null);
+            if (busyBtn && typeof window.odBusy === 'function') window.odBusy(busyBtn, true, 'Checking…');
             try {
-                updSummary = '';
-                updBad = false;
-                const rows = await runAllChecks(!fromButton); /* v9.79: boot = shorter timeout in the API phase */
-                box.innerHTML = updVerdictHtml() + rows.join('');
-                if (typeof updBadgeSet === 'function') updBadgeSet(!updSummary && !updBad ? 'ok' : (updSummary ? 'warn' : 'bad'));
-            } catch (e) {
-                box.innerHTML = '<p style="color:#ef4444;">' + esc(updT('err-check') + e.message + updT('retry')) + '</p>';
-                if (typeof updBadgeSet === 'function') updBadgeSet('bad');
+                odBootOverlayOn = !fromButton; window.odBootOverlayOn = odBootOverlayOn;
+                try { if (window.odRingLock) window.odRingLock(false); } catch (e) {}
+                if (typeof updBadgeSet === 'function') updBadgeSet('run');
+                const currentLang = document.getElementById('languageSelect').value;
+                const dict = translations[currentLang] || translations['en'];
+                const startMsg = (dict['upd-checking'] || 'Checking…') + ' ' + odClock();
+                box.innerHTML = '<p style="color:var(--text-muted);">' + esc(startMsg) + '</p>';
+                updProgress(0);
+                try {
+                    updSummary = '';
+                    updBad = false;
+                    const rows = await runAllChecks(!fromButton); /* v9.79: boot = shorter timeout in the API phase */
+                    box.innerHTML = updVerdictHtml() + rows.join('');
+                    if (typeof updBadgeSet === 'function') updBadgeSet(!updSummary && !updBad ? 'ok' : (updSummary ? 'warn' : 'bad'));
+                } catch (e) {
+                    box.innerHTML = '<p style="color:#ef4444;">' + esc(updT('err-check') + e.message + updT('retry')) + '</p>';
+                    if (typeof updBadgeSet === 'function') updBadgeSet('bad');
+                }
+                updProgress(100);
+                odBootFinish(!updSummary && !updBad);
+            } finally {
+                updIsRunning = false;
+                if (busyBtn && typeof window.odBusy === 'function') window.odBusy(busyBtn, false);
             }
-            updProgress(100);
-            odBootFinish(!updSummary && !updBad);
-            updIsRunning = false;
         }
-
         /* Cache of the latest check results so a language switch can re-render without new calls */
         let updLast = null;
 

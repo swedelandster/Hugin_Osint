@@ -222,23 +222,29 @@
       if (btn) btn.disabled = same;
     });
   }
-  window.odSrvScriptUpdate = function () {
-    var info = $('od-srv-script'), btn = $('od-srv-script-update');
+  window.odSrvScriptUpdate = function (btnArg) {
+    var info = $('od-srv-script'), btn = btnArg || $('od-srv-script-update');
     var src = (typeof window.odHelperScript === 'function') ? window.odHelperScript() : '';
     if (!src) return;
-    if (btn) btn.disabled = true;
+    var busyOff = function (keepDisabled) {
+      if (!btn) return;
+      if (typeof window.odBusy === 'function') window.odBusy(btn, false);
+      if (keepDisabled) btn.disabled = true;
+    };
+    if (btn) { if (typeof window.odBusy === 'function') window.odBusy(btn, true, 'Updating…'); else btn.disabled = true; }
     if (info) info.textContent = 'Updating the helper server script...';
-    window.odHelperFetch(srvControlBase() + '/update', {
+    return window.odHelperFetch(srvControlBase() + '/update', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ source: src })
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || j.ok === false) {
         if (info) info.textContent = 'Update failed: ' + ((j && j.error) || 'unknown error');
-        if (btn) btn.disabled = false;
+        busyOff(false);
         return;
       }
       if (info) info.textContent = 'Helper server script updated - restarting the helper server...';
+      busyOff(true);
       return window.odHelperFetch(srvControlBase() + '/restart', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -248,24 +254,33 @@
       });
     }).catch(function () {
       if (info) info.textContent = 'Update failed - is the helper server running?';
-      if (btn) btn.disabled = false;
+      busyOff(false);
     });
   };
-  window.odSrvRestart = function () {
+  window.odSrvRestart = function (btn) {
+    var b = btn || $('od-srv-restart');
     setMsg('Restarting the helper server...');
+    if (b && typeof window.odBusy === 'function') window.odBusy(b, true, 'Restarting…');
     return window.odHelperFetch(srvControlBase() + '/restart', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: '{}'
-    }).catch(function () { return null; }).then(function () {
-      setMsg('Restart requested - the helper server comes back in a moment.');
-      setTimeout(function () { if (typeof window.odHolehePing === 'function') window.odHolehePing(); }, 2500);
+    }).catch(function () { return null; }).then(function (r) {
+      try {
+        setMsg('Restart requested - the helper server comes back in a moment.');
+        setTimeout(function () { if (typeof window.odHolehePing === 'function') window.odHolehePing(); }, 2500);
+      } finally {
+        if (b && typeof window.odBusy === 'function') window.odBusy(b, false);
+      }
+      return r;
     });
   };
   window.odSrvAutostartToggle = function (on) {
     var box = autostartBox();
+    if (box) { box.disabled = true; box.setAttribute('aria-busy', 'true'); }
     autostartMsg('Saving...');
-    window.odHelperFetch(srvControlBase() + '/autostart', {
+    var done = function () { if (box) { box.disabled = false; box.removeAttribute('aria-busy'); } };
+    return window.odHelperFetch(srvControlBase() + '/autostart', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ enabled: !!on })
@@ -273,13 +288,16 @@
       if (!j || j.ok === false) {
         if (box) box.checked = !on;
         autostartMsg((j && j.error) || 'Could not change autostart.');
+        done();
         return;
       }
       if (box) box.checked = !!j.enabled;
       autostartMsg(j.message || (j.enabled ? 'Autostart enabled.' : 'Autostart disabled.'));
+      done();
     }).catch(function () {
       if (box) box.checked = !on;
       autostartMsg('Could not reach the helper server.');
+      done();
     });
   };
 })();
