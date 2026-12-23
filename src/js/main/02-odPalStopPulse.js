@@ -224,7 +224,6 @@
             btn.classList.add('has-tip');
             btn.removeAttribute('title');
         }
-        function odFoldAllTip() { odFoldAllSync(); }
         window.odFoldAllToggle = odFoldAllToggle;
         window.odFoldAllSync = odFoldAllSync;
         (function () {

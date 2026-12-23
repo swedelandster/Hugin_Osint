@@ -104,11 +104,6 @@
           var label = socT('bc-opt-' + k);
           odCaseLog('Bellingcat', label + (q ? ': ' + q : ''), q);
         }
-        function odSocWrap(url){
-            var p = document.getElementById('api-proxy-url');
-            var pu = (p && p.value) ? p.value.trim() : '';
-            return pu ? pu + encodeURIComponent(url) : url;
-        }
         /* ===== v9.171: built-in proxy fallback (Reddit/Mastodon) ===== */
         /* Order: own CORS proxy (API & Proxy tab) -> direct -> free public proxies. */
         var OD_SOC_PROXIES = [

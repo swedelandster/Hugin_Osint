@@ -165,9 +165,6 @@
             if (wait > 0) await new Promise(function(r){ setTimeout(r, wait); });
             geoLastFetchAt = Date.now();
         }
-        function geoLocString(d) {
-            return [d && d.city, d && d.region, d && d.country].filter(Boolean).join(', ');
-        }
         function geoCompare(a, b) {
             if (!a || !b) return { country: false, city: false, summary: 'Missing data' };
             var ctry = !!(a.country || b.country) && String(a.country || '').toLowerCase() === String(b.country || '').toLowerCase();
@@ -290,7 +287,6 @@ function odMD5(str) {
         var OD_TSDEC_LAST = [];
         function odTsDecEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
         function odTsDecStatus(msg, err){ var el=document.getElementById('od-tsdec-status'); if(!el) return; el.style.color=err?'#f87171':'var(--text-muted)'; el.textContent=msg||''; }
-        function odTsDecPad(n,w){ return String(n).padStart(w||2,'0'); }
         function odTsDecIso(d){ if(!(d instanceof Date)||isNaN(d)) return ''; return d.toISOString().replace('T',' ').replace(/\.\d+Z$/,' UTC'); }
         function odTsDecLocal(d){ if(!(d instanceof Date)||isNaN(d)) return ''; try { return d.toLocaleString(undefined,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'}); } catch(e){ return d.toLocaleString(); } }
         function odTsDecValid(d){ return d instanceof Date && !isNaN(d.getTime()) && d.getUTCFullYear()>=1970 && d.getUTCFullYear()<=2100; }

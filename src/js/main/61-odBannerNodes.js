@@ -27,14 +27,29 @@
     } catch (e) {}
     return [34, 211, 238];
   }
+  /* v9.730: one colour per engine category, mirroring the --cat accents in the skin CSS
+     (gen, cyber, code, osint, dns, reg, img, tor, social, plugins). */
+  var CAT_HEX = ['#22d3ee', '#a78bfa', '#4ade80', '#f87171', '#fbbf24', '#94a3b8', '#fb7185', '#d946ef', '#2dd4bf', '#f472b6'];
+  var catCache = null;
+  function catColors() {
+    if (!catCache) catCache = CAT_HEX.map(function (h) { return parseColor(h); });
+    return catCache;
+  }
+  function dotRgb(c) {
+    if (document.body && document.body.classList.contains('light-theme'))
+      return Math.round(c[0] * 0.58) + ',' + Math.round(c[1] * 0.62) + ',' + Math.round(c[2] * 0.66);
+    return c[0] + ',' + c[1] + ',' + c[2];
+  }
   function makeNode(w, h, i, count) {
     var x = ((i + 0.5) / count) * w + (Math.random() - 0.5) * (w / count) * 0.7;
     var y = Math.random() * h;
     var ang = Math.random() * Math.PI * 2;
     var speed = 0.09 + Math.random() * 0.19;
+    var cols = catColors();
     return {
       x: Math.max(4, Math.min(w - 4, x)), y: Math.max(4, Math.min(h - 4, y)),
       vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+      col: cols[i % cols.length],
       r: 1.1 + Math.random() * 1.4, tw: Math.random() * Math.PI * 2
     };
   }
@@ -91,10 +106,12 @@
       var p = nodes[i];
       var wave = 0.5 + 0.5 * Math.sin(p.tw);
       var halo = 0.06 + 0.06 * wave;
-      ctx.fillStyle = 'rgba(' + rgb + ',' + halo.toFixed(3) + ')';
+      /* each dot keeps its category colour; links stay on the tab accent */
+      var prgb = dotRgb(p.col);
+      ctx.fillStyle = 'rgba(' + prgb + ',' + halo.toFixed(3) + ')';
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.4, 0, Math.PI * 2); ctx.fill();
       var pulse = Math.min(1, (0.38 + 0.2 * wave) * boost);
-      ctx.fillStyle = 'rgba(' + rgb + ',' + pulse.toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(' + prgb + ',' + pulse.toFixed(3) + ')';
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
     }
     state.painted = true;
@@ -182,7 +199,7 @@
   };
   window.odBannerNodesState = function () {
     var vis = states.filter(isVisible);
-    return { motion: motionOn, total: states.length, visible: vis.length, visibleNodes: vis.reduce(function (n, st) { return n + (st.nodes ? st.nodes.length : 0); }, 0), reduced: prefersReduce() };
+    return { motion: motionOn, total: states.length, visible: vis.length, visibleNodes: vis.reduce(function (n, st) { return n + (st.nodes ? st.nodes.length : 0); }, 0), categories: CAT_HEX.length, reduced: prefersReduce() };
   };
   function boot() {
     applyMotion();

@@ -11,6 +11,8 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errs = [];
+  /* imported plugin code asks for an explicit trust confirmation */
+  page.on('dialog', (d) => d.accept());
   page.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
   page.on('console', (m) => {
     /* network noise from the helper-server ping (not running in tests) is not an app error */

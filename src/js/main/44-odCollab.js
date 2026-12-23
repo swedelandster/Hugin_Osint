@@ -21,6 +21,7 @@
   var me = null;
   var events = [];
   var overlay = null;
+  var collabLastFocus = null;
   var channel = null;
   var tabId = 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
   var presence = {};
@@ -1969,7 +1970,18 @@
       e.target.value = '';
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && overlay && !overlay.hidden) closePanel();
+      if (!overlay || overlay.hidden) return;
+      if (e.key === 'Escape') { closePanel(); return; }
+      if (e.key !== 'Tab') return;
+      var panel = document.getElementById('od-collab-panel');
+      if (!panel) return;
+      var f = Array.prototype.slice.call(panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(function (el) {
+        return !el.disabled && !el.hidden && el.tabIndex !== -1 && (el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+      });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
     return overlay;
   }
@@ -2369,6 +2381,7 @@
   function openPanel() {
     if (!initDone) initCollab();
     buildOverlay();
+    collabLastFocus = document.activeElement;
     overlay.hidden = false;
     var btn = $('od-collab-btn');
     if (btn) btn.setAttribute('aria-expanded', 'true');
@@ -2383,7 +2396,10 @@
     if (!overlay) return;
     overlay.hidden = true;
     var btn = $('od-collab-btn');
-    if (btn) { btn.setAttribute('aria-expanded', 'false'); try { btn.focus(); } catch (e) {} }
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    var f = collabLastFocus; collabLastFocus = null;
+    if (!f || !f.focus) f = btn;
+    if (f) { try { f.focus(); } catch (e) {} }
   }
 
   function setActive(id) {

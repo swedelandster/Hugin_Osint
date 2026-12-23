@@ -76,6 +76,8 @@
   function accept() {
     saveAcceptance();
     close();
+    /* v9.730: replay the boot preloader as the visible hand-off into the app. */
+    try { if (typeof window.odBootReplay === 'function') window.odBootReplay(); } catch (e) {}
   }
   window.odEulaOpen = open;
   window.odEulaAccepted = accepted;

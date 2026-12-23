@@ -89,7 +89,7 @@ Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html`
 | `src/manifest.json` | slot order, original tags, file lists |
 | `src/styles/` | the CSS blocks, one file each |
 | `src/js/` | app modules (tips, case management, entity map, …) |
-| `src/js/main/` | the main app script split into 52 named parts |
+| `src/js/main/` | the main app script split into 88 named parts |
 | `src/vendor/` | Chart.js, Cytoscape, fcose + deps, embedded fonts |
 | `tools/extract.js` | lossless HTML → src extractor (`npm run sync`) |
 | `build.js` | src → HTML assembler (`npm run build`) |
@@ -97,23 +97,26 @@ Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html`
 ## Test
 
 ```bash
-npm install          # only needed for the browser tests
-npm test             # build check + static + e2e + data health + plugin API + full a11y audit + feature tests
+npm install          # needed for byte-exact builds and browser tests
+npm test             # browser preflight + build check + static + e2e + data health + plugin API + full a11y audit + encryption/lock + feature tests
 npm run test:static  # fast, no dependencies or browser
 ```
 
+`npm test` now fails fast when Playwright, a supported Node version or Chromium is missing instead of silently skipping the browser suites. Set `HUGIN_SKIP_BROWSER_TESTS=1` to opt out explicitly.
+
 `tests/static.js` needs only Node: CSS that leaked into markup, brace balance, JS syntax, preset option/handler parity, badge counts, preset i18n keys, version/changelog agreement, offline assets, diagnostics placement, loader colour contract, standard import/export surface.
 
-`tests/e2e.js` starts its own server and drives Chromium: boot without runtime errors, no CSS rendered as text, loader colour ramp (red → amber → green), diagnostics result, evidence hashing + custody chain + snapshots, STIX/MISP/GraphML/CSV round-trip, PDF report, and the mobile loader fitting the viewport. It skips (exit 0) when Playwright or Chromium is missing.
+`tests/e2e.js` starts its own server and drives Chromium: boot without runtime errors, no CSS rendered as text, loader colour ramp (red → amber → green), diagnostics result, evidence hashing + custody chain + snapshots, STIX/MISP/GraphML/CSV round-trip, PDF report, and the mobile loader fitting the viewport. The shared preflight guarantees Chromium is available before any browser suite runs.
 
 `tests/datahealth.js` resolves every preset host through DNS-over-HTTPS (NXDOMAIN fails) and checks all inline SVG path data in a browser. `tests/plugins.js` covers the snippet library, per-plugin storage, events, timers and cleanup. `tests/a11y-audit.js` runs axe WCAG 2.0/2.1/2.2 A/AA on all 12 tabs in light, dark and mobile mode plus the About modal and command palette, including focus-trap and focus-return checks.
 
-`tests/agent.js` covers tool approval + the Anthropic adapter. `tests/v9510.js` covers SSE streaming, chat persistence, token budget, 429 retry, lock defaults and engine-health badges. `tests/liveosint.js` covers the Geo live layers and the OSIRIS launcher (providers stubbed).
+`tests/agent.js` covers tool approval + the Anthropic adapter. `tests/v9510.js` covers SSE streaming, chat persistence, token budget, 429 retry, lock defaults and engine-health badges. `tests/encryption-lock.js` covers a real encrypt → decrypt round-trip, encrypted file import, and the app-lock idle and hidden-tab triggers. `tests/liveosint.js` covers the Geo live layers and the OSIRIS launcher (providers stubbed).
 
 ## Version bump
 
 ```bash
-node Hugin-bump.js Hugin.html 9.629 "English changelog entry ..."
+node Hugin-bump.js Hugin.html 9.730 "English changelog entry ..."
+# same thing via npm: npm run bump -- 9.730 "English changelog entry ..."
 ```
 
 Updates `<title>`, `<meta name="version">` and `HUGIN_VERSION`, prepends a changelog entry for each language present in `OD_CHANGELOG` (English only today), and verifies JS syntax. Run `npm run sync` afterwards, or `node build.js --check` to confirm `src/` already matches.

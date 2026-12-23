@@ -267,6 +267,23 @@
             }, 520);
         }
         window.odBootForceClose = odBootForceClose;
+        /* v9.730: replay the real preloader after the EULA is accepted, without reloading the app. */
+        window.odBootReplay = function () {
+            try {
+                const screen = document.getElementById('od-bootscreen');
+                if (!screen) return;
+                odBootOverlayOn = true; window.odBootOverlayOn = true;
+                odBootShownAt = Date.now(); window.odBootShownAt = odBootShownAt;
+                odBootClosePending = false; window.odBootClosePending = false;
+                odBcPhaseKey = null;
+                screen.classList.remove('obc-fade', 'od-ok', 'od-warn', 'od-bad');
+                const box = screen.querySelector('.od-bs-box');
+                if (box) { box.onclick = null; box.style.cursor = ''; }
+                if (window.odRingLock) window.odRingLock(false);
+                odBootCardUpdate(0);
+                setTimeout(function () { try { odBootCardUpdate(100); odBootForceClose(); } catch (e) {} }, 1600);
+            } catch (e) {}
+        };
         /* v9.486: show the preloader immediately at startup so the circle and About button are actually seen */
         (function(){
             function showBoot(){

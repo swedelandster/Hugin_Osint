@@ -149,24 +149,6 @@
             const lang = el ? el.value : 'en';
             return (typeof translations !== 'undefined' && (translations[lang] || translations.en)) || {};
         }
-        function odToggleAnon() {
-            const panel = document.getElementById('anon-panel');
-            if (panel && panel.tagName === 'DETAILS') {
-                panel.open = !panel.open;
-                return;
-            }
-            const body = document.getElementById('anon-body');
-            const btn = document.getElementById('anon-toggle-btn');
-            const caret = document.getElementById('anon-caret');
-            if (!body) return;
-            const open = body.hasAttribute('hidden');
-            if (open) { body.removeAttribute('hidden'); if (caret) caret.classList.add('open'); }
-            else { body.setAttribute('hidden', ''); if (caret) caret.classList.remove('open'); }
-            if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            const miniBtn = document.querySelector('#anon-mini [aria-controls="anon-body"]');
-            if (miniBtn) miniBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            if (open) { odAnonTrackRender(); if (!odAnonLast) odAnonCheck(); }
-        }
         document.addEventListener('DOMContentLoaded', function(){
             var ap = document.getElementById('anon-panel');
             if (ap && ap.tagName === 'DETAILS') {

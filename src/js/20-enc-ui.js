@@ -1,8 +1,8 @@
 
 /* v9.471: optional encryption on export + decryption on import */
-var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be saved as-is or encrypted with a password (AES-256).', decTitle:'Decrypt file', decSub:'This file is encrypted. Enter the password to open it.', no:'No, save as-is', yes:'Yes, encrypt', go:'Encrypt and save', decGo:'Decrypt', cancel:'Cancel', pass:'Password', pass2:'Repeat password', mismatch:'Passwords do not match.', short:'Password must be at least 4 characters.', wrong:'Wrong password – try again.', fail:'Encryption failed', file:'File' } };
+var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be saved as-is or encrypted with a password (AES-256).', decTitle:'Decrypt file', decSub:'This file is encrypted. Enter the password to open it.', no:'No, save as-is', yes:'Yes, encrypt', go:'Encrypt and save', decGo:'Decrypt', cancel:'Cancel', pass:'Password', pass2:'Repeat password', mismatch:'Passwords do not match.', short:'Password must be at least 8 characters.', wrong:'Wrong password – try again.', fail:'Encryption failed', file:'File' } };
 (function () {
-  var modal = null, resolveFn = null, mode = 'export', stage = 'ask';
+  var modal = null, resolveFn = null, mode = 'export', stage = 'ask', lastFocus = null;
   function encText() { var l = (document.getElementById('languageSelect') || {}).value || 'en'; return OD_ENC_T[l] || OD_ENC_T.en; }
   function build() {
     if (modal) return;
@@ -24,6 +24,16 @@ var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be 
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (mode === 'decrypt') submitDec(); else submitPass(); } });
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal && modal.classList.contains('on')) close(null); });
+    modal.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var f = Array.prototype.slice.call(modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(function (el) {
+        return !el.disabled && !el.hidden && el.tabIndex !== -1 && (el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+      });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
   }
   function render() {
     var t = encText();
@@ -45,14 +55,18 @@ var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be 
     document.querySelector('[data-enc="go"]').hidden = isDec || stage !== 'pass';
     document.querySelector('[data-enc="decgo"]').hidden = !isDec;
     document.getElementById('od-enc-err').textContent = '';
-    if (showPass) setTimeout(function () { pass.value = ''; if (!isDec) pass2.value = ''; try { pass.focus(); } catch (e) {} }, 0);
+    setTimeout(function () {
+      if (showPass) { pass.value = ''; if (!isDec) pass2.value = ''; try { pass.focus(); } catch (e) {} return; }
+      var b = document.querySelector('[data-enc="yes"]:not([hidden])') || document.querySelector('[data-enc="decgo"]:not([hidden])') || document.querySelector('[data-enc="cancel"]');
+      if (b) try { b.focus(); } catch (e) {}
+    }, 0);
   }
   function submitPass() {
     var t = encText();
     var p = document.getElementById('od-enc-pass').value || '';
     var p2 = document.getElementById('od-enc-pass2').value || '';
     var err = document.getElementById('od-enc-err');
-    if (p.length < 4) { err.textContent = t.short; return; }
+    if (p.length < 8) { err.textContent = t.short; return; }
     if (p !== p2) { err.textContent = t.mismatch; return; }
     close({ encrypt: true, password: p });
   }
@@ -69,9 +83,12 @@ var OD_ENC_T = { en: { expTitle:'Encrypt this export?', expSub:'The file can be 
     document.getElementById('od-enc-pass2').value = '';
     document.getElementById('od-enc-err').textContent = '';
     if (r) r(v);
+    var f = lastFocus; lastFocus = null;
+    if (f && f.focus) { try { f.focus(); } catch (e) {} }
   }
   window.odEncAsk = function (m, dname) {
     build();
+    lastFocus = document.activeElement;
     mode = (m === 'decrypt') ? 'decrypt' : 'export';
     stage = 'ask';
     var t = encText();

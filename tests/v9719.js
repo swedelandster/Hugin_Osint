@@ -30,12 +30,26 @@ assert.ok(html.indexOf('cy-nodes') >= 0 && html.indexOf('prefers-reduced-motion'
       if (!c || !c.width || !c.height) return { state: window.odBannerNodesState(), pixels: 0, avgAlpha: 0, maxAlpha: 0, opacity: 0, light: document.body.classList.contains('light-theme'), data: '' };
       const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
       let n = 0, sum = 0, max = 0;
-      for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 0) { n++; sum += d[i + 3]; if (d[i + 3] > max) max = d[i + 3]; } }
-      return { state: window.odBannerNodesState(), pixels: n, avgAlpha: n ? Math.round(sum / n) : 0, maxAlpha: max, opacity: Number(getComputedStyle(c).opacity), light: document.body.classList.contains('light-theme'), data: c.toDataURL() };
+      const hues = new Set();
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] > 0) {
+          n++; sum += d[i + 3]; if (d[i + 3] > max) max = d[i + 3];
+          const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          if (mx - mn > 25) {
+            let hue;
+            if (mx === r) hue = ((g - b) / (mx - mn)) % 6;
+            else if (mx === g) hue = (b - r) / (mx - mn) + 2;
+            else hue = (r - g) / (mx - mn) + 4;
+            hues.add(Math.round((((hue * 60) + 360) % 360) / 45));
+          }
+        }
+      }
+      return { state: window.odBannerNodesState(), pixels: n, avgAlpha: n ? Math.round(sum / n) : 0, maxAlpha: max, hues: hues.size, opacity: Number(getComputedStyle(c).opacity), light: document.body.classList.contains('light-theme'), data: c.toDataURL() };
     });
 
     const light = await measure();
     assert.ok(light.state.motion === true && light.state.visible === 1 && light.state.visibleNodes >= 15, 'more nodes are active on the visible banner: ' + JSON.stringify(light.state));
+    assert.ok(light.state.categories === 10 && light.hues >= 4, 'nodes carry distinct category colours: ' + JSON.stringify({ categories: light.state.categories, hues: light.hues }));
     assert.ok(light.pixels > 1500 && light.maxAlpha > 120 && light.avgAlpha > 15, 'node field is clearly painted in the default light theme: ' + JSON.stringify({ pixels: light.pixels, maxAlpha: light.maxAlpha, avgAlpha: light.avgAlpha }));
     assert.ok(light.light === true && Math.abs(light.opacity - 0.92) < 0.01, 'light theme canvas opacity is raised to .92: ' + light.opacity);
 

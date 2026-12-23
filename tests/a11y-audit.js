@@ -28,6 +28,11 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
     return p.evaluate(async ({ sel, tags }) => {
       const target = sel ? document.querySelector(sel) : document;
       if (!target) return [{ id: 'missing-target', nodes: 1, targets: [sel] }];
+      /* nested-interactive stays disabled on purpose: the collapsible module cards
+         (01-odUserPresetRender.js) render the .od-pin-btn pin button inside their
+         <summary>, so axe flags every pinnable card even though keyboard order is
+         usable (summary toggles, then the pin button). Restructuring the card header
+         is a separate UI change; re-enable this rule once it is done. */
       const r = await axe.run(target, { runOnly: { type: 'tag', values: tags }, rules: { 'nested-interactive': { enabled: false } } });
       return r.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, targets: v.nodes.map((n) => n.target).slice(0, 4) }));
     }, { sel, tags: TAGS });

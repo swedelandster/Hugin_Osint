@@ -123,16 +123,6 @@
             return JSON.parse(new TextDecoder().decode(pt));
         }
 
-        function loadPersistedHistory() {
-            try {
-                const saved = JSON.parse(odLsGet('dork_engine_history') || '[]');
-                if (Array.isArray(saved)) {
-                    historyList = saved.filter(s => typeof s === 'string' && s.length > 0).slice(0, 15);
-                    renderHistory();
-                }
-            } catch (e) { }
-        }
-
         function clearHistory() {
             historyList = [];
             try { odLsDel('dork_engine_history'); } catch (e) { }
@@ -192,7 +182,8 @@
             a.href = url;
             a.download = `dorks.${type}`;
             a.click();
-            URL.revokeObjectURL(url);
+            /* revoking synchronously right after click can cancel the download */
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
         }
 
         /* ===== v8.13: fetch with 20 sec. timeout ===== */

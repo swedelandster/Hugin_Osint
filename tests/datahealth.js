@@ -72,6 +72,11 @@ async function domainCheck() {
     else if (r.state === 'skip') skipped++;
   });
   if (failed) return 1;
+  /* a silent skip used to hide a broken DNS path: too many skips is a failure, not a pass */
+  if (skipped > 5 || skipped > names.length * 0.1) {
+    console.error('FAIL  DNS unreliable: ' + skipped + '/' + names.length + ' preset hosts skipped (max 5 or 10%)');
+    return 1;
+  }
   console.log('ok    preset domains (' + names.length + ' hosts' +
     (skipped ? ', ' + skipped + ' skipped (no DNS access)' : '') +
     (warned ? ', ' + warned + ' without an apex address' : '') + ')');

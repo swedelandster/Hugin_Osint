@@ -58,6 +58,11 @@ assert.ok(!/[\u00e6\u00f8\u00e5\u00c6\u00d8\u00c5]/.test(html), 'no Danish lette
       return { shown: document.getElementById('od-eula-overlay').classList.contains('on'), rec };
     });
     assert.ok(!accepted.shown && accepted.rec && accepted.rec.version === '1.0' && !!accepted.rec.acceptedAt, 'Accept stores local acceptance: ' + JSON.stringify(accepted));
+    const replayed = await page.evaluate(() => {
+      const s = document.getElementById('od-bootscreen');
+      return !!(s && s.classList.contains('obc-on'));
+    });
+    assert.ok(replayed, 'accepting the EULA replays the boot preloader');
 
     await page.reload();
     await page.waitForFunction(() => typeof window.huginEREnrichOpen === 'function' && typeof window.odThemeApply === 'function', null, { timeout: 20000 });

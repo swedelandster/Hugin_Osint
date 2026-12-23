@@ -76,7 +76,6 @@
     drawShape();
     return state.shape;
   }
-  function shapeCentroid(pts) { var s = pts.reduce(function (a, p) { return { lat: a.lat + p.lat, lon: a.lon + p.lon }; }, { lat: 0, lon: 0 }); return { lat: s.lat / pts.length, lon: s.lon / pts.length }; }
   function drawShape() {
     removeLayers(state.shapeLayers);
     var map = getMap(), LF = getLeaflet(), sh = state.shape;

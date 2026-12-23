@@ -7,7 +7,13 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-let CleanCSS = null; try { CleanCSS = require('clean-css'); } catch (e) { }
+let CleanCSS;
+try { CleanCSS = require('clean-css'); }
+catch (e) {
+  /* a silent fallback made --check report false drift; require it explicitly instead */
+  console.error('build: missing dependency "clean-css" - run "npm install" first');
+  process.exit(1);
+}
 
 const ROOT = __dirname;
 const SRC = path.join(ROOT, 'src');
@@ -21,15 +27,8 @@ function build() {
   for (const entry of manifest) {
     const token = '<!--HUGIN-BUILD:' + entry.slot + '-->';
     if (html.indexOf(token) < 0) throw new Error('missing slot ' + entry.slot + ' in shell.html');
-    const readEntry = (f) => {
-      let txt = fs.readFileSync(path.join(SRC, f), 'utf8');
-      /* Safe build-time trimming: files without template literals or
-         backslash line-continuations can lose leading/trailing indentation. */
-      if (f.endsWith('.js') && txt.indexOf('`') === -1 && !/\\\r?\n/.test(txt)) {
-        txt = txt.split(/\r?\n/).map((l) => l.trim()).filter((l) => l).join('\n');
-      }
-      return txt;
-    };
+    /* Lossless: keep the source bytes so build -> sync round-trips do not rewrite formatting. */
+    const readEntry = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
     const body = entry.files.map((f) => (entry.files.length > 1 ? '/*!HUGIN-FILE:' + f + '*/' : '') + readEntry(f)).join('');
     const replacement = entry.open + body + entry.close;
     html = html.replace(token, () => replacement);

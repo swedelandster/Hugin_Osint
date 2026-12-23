@@ -738,6 +738,13 @@
       }
       var newCount = plugins.filter(function (p) { return !pending[p.id]; }).length + order.length;
       if (newCount > MAX_PLUGINS) return { ok: false, error: 'Too many plugins (max ' + MAX_PLUGINS + ')' };
+      /* Imported code/CSS runs with page privileges, so require an explicit trust decision by name. */
+      var risky = order.map(function (id) { return pending[id]; }).filter(function (p) { return (p.code && String(p.code).trim()) || (p.css && String(p.css).trim()); });
+      if (risky.length) {
+        var names = risky.map(function (p) { return '"' + p.name + '"'; }).join(', ');
+        var trust = window.confirm('Import ' + risky.length + ' plugin' + (risky.length === 1 ? '' : 's') + ' with code or CSS: ' + names + '\n\nImported plugin code runs with the same privileges as this page. Only continue if you trust the source.');
+        if (!trust) return { ok: false, error: 'Import cancelled: plugin code was not confirmed' };
+      }
       var added = 0, updated = 0;
       order.forEach(function (id) {
         var idx = -1;

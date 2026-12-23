@@ -301,7 +301,6 @@
   function render(chips){
     const box = document.getElementById('dork-tips'); if (!box) return;
     box.innerHTML = '';
-    box.children = [];
     if (off || !chips.length){ box.style.display = 'none'; return; }
     const L = curLang();
     const lab = document.createElement('span'); lab.className = 'tips-label';

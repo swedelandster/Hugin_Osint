@@ -842,6 +842,20 @@
       badge.title = changed + ' changed page(s)';
     }
     if (!box) return;
+    /* delegated once: watch ids and the watched URL travel via data-* instead of inline JS strings */
+    if (!box.__odWatchDelegated) {
+      box.__odWatchDelegated = true;
+      box.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-watch-action]') : null;
+        if (!btn) return;
+        var act = btn.getAttribute('data-watch-action'), id = btn.getAttribute('data-watch-id');
+        if (act === 'check') odDeepWatchCheck(id);
+        else if (act === 'shot') odDeepWatchShot(id);
+        else if (act === 'diff') odDeepWatchShotDiff(id);
+        else if (act === 'snap') odDeepSnapView(btn.getAttribute('data-watch-url'));
+        else if (act === 'del') odDeepWatchDel(id);
+      });
+    }
     if (!a.length) { box.innerHTML = '<div class="od-deep-empty">No page watches yet. Add a URL above to start monitoring changes.</div>'; return; }
     box.innerHTML = a.map(function (x) {
       var st = x.state || '';
@@ -850,11 +864,11 @@
         '<small>' + (x.interval ? x.interval + ' min' : 'manual') + ' · ' + esc(x.lastRun ? new Date(x.lastRun).toLocaleString() : 'not checked yet') + (x.autoArchive ? ' · auto-archive' : '') + (x.shotState ? ' · screenshot: ' + esc(x.shotState) : '') + '</small></div>' +
         '<span class="od-deep-state ' + esc(st) + '">' + esc(watchStateLabel(st)) + '</span>' +
         '<div class="od-deep-watch-actions">' +
-        '<button type="button" class="btn btn-secondary btn-sm" onclick="odDeepWatchCheck(\'' + esc(x.id) + '\')">Check now</button>' +
-        '<button type="button" class="btn btn-secondary btn-sm" onclick="odDeepWatchShot(\'' + esc(x.id) + '\')">Browser shot</button>' +
-        (x.prevShotId && x.lastShotId ? '<button type="button" class="btn btn-secondary btn-sm" onclick="odDeepWatchShotDiff(\'' + esc(x.id) + '\')">Diff</button>' : '') +
-        '<button type="button" class="btn btn-secondary btn-sm" onclick="odDeepSnapView(decodeURIComponent(\'' + encodeURIComponent(x.url) + '\'))">Snapshots</button>' +
-        '<button type="button" class="btn btn-secondary btn-sm" onclick="odDeepWatchDel(\'' + esc(x.id) + '\')">✕</button>' +
+        '<button type="button" class="btn btn-secondary btn-sm" data-watch-action="check" data-watch-id="' + esc(x.id) + '">Check now</button>' +
+        '<button type="button" class="btn btn-secondary btn-sm" data-watch-action="shot" data-watch-id="' + esc(x.id) + '">Browser shot</button>' +
+        (x.prevShotId && x.lastShotId ? '<button type="button" class="btn btn-secondary btn-sm" data-watch-action="diff" data-watch-id="' + esc(x.id) + '">Diff</button>' : '') +
+        '<button type="button" class="btn btn-secondary btn-sm" data-watch-action="snap" data-watch-url="' + esc(x.url) + '">Snapshots</button>' +
+        '<button type="button" class="btn btn-secondary btn-sm" data-watch-action="del" data-watch-id="' + esc(x.id) + '">✕</button>' +
         '</div></div>';
     }).join('');
   }

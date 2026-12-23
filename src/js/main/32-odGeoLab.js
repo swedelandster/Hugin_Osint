@@ -170,10 +170,6 @@
     out.querySelectorAll('[data-lab-copy]').forEach(function (b) { b.addEventListener('click', function () { try { navigator.clipboard.writeText(b.getAttribute('data-lab-copy')); toast(T.copied); } catch (e) { } }); });
     if (window.gtAddMarker) try { gtAddMarker({ latitude: p.lat, longitude: p.lon }, 'Coordinate lab'); } catch (e) { }
   }
-  function parsePoint(text) {
-    var p = parseCoords(text);
-    return p && isFinite(p.lat) && isFinite(p.lon) ? p : null;
-  }
   function bearingTo(a, brg, b, brg2) {
     // great-circle intersection of two initial bearings
     var toRad = Math.PI / 180, toDeg = 180 / Math.PI;
