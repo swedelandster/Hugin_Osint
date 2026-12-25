@@ -27,19 +27,33 @@
     var n = Date.parse(String(v));
     return isFinite(n) ? n : 0;
   }
+  function digitsOnly(v){ return String(v==null?'':v).replace(/[^0-9]/g,''); }
+  function validIbanFormat(v){
+    var s=String(v||'').replace(/[\s-]/g,'').toUpperCase();
+    return /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s);
+  }
+  function validWallet(v){
+    var s=String(v||'').trim();
+    return /^0x[a-fA-F0-9]{40}$/.test(s) || /^(?:bc1[a-zA-HJ-NP-Z0-9]{11,71}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/.test(s);
+  }
   function classify(input, forcedType) {
     var raw = String(input == null ? '' : input).trim();
-    if (!raw) return { error: 'Enter an email, domain, IP address or username.' };
+    if (!raw) return { error: 'Enter a selector value (email, domain, IP, username, phone, wallet, IBAN, passport, address, vehicle, device, agency or travel).' };
     raw = raw.replace(/^mailto:/i, '').trim();
     var type = String(forcedType || 'auto').toLowerCase();
     if (type === 'auto') {
+      var compact = raw.replace(/[\s-]/g, '');
       if (/^https?:\/\//i.test(raw)) {
         try { raw = new URL(raw).hostname; type = 'domain'; } catch (e) { return { error: 'Could not parse the URL hostname.' }; }
       } else if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw)) type = 'email';
       else if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(raw)) type = 'ip';
+      else if (validWallet(raw)) type = 'wallet';
+      else if (validIbanFormat(raw)) type = 'iban';
+      else if (/^\+?[\d\s().-]{7,22}$/.test(raw) && digitsOnly(raw).length >= 7 && digitsOnly(raw).length <= 15) type = 'phone';
+      else if (/^[A-Z]{1,2}\d{6,9}$/i.test(raw) || (/^[A-Z0-9<]{7,20}$/.test(raw) && /[A-Z]/.test(raw) && /\d/.test(raw) && raw === raw.toUpperCase())) type = 'passport';
       else if (/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(raw)) type = 'domain';
       else if (/^@?[a-z0-9][a-z0-9._-]{1,64}$/i.test(raw)) type = 'username';
-      else return { error: 'Could not detect a selector type. Choose a type or enter an email, domain, IP address or username.' };
+      else return { error: 'Could not auto-detect a selector type. Choose a type or enter an email, domain, IP, username, phone, wallet, IBAN, passport, address, vehicle, device, agency or travel.' };
     }
     var norm = raw;
     if (type === 'email') {
@@ -55,6 +69,22 @@
     } else if (type === 'username') {
       norm = raw.toLowerCase().replace(/^@+/, '');
       if (!/^[a-z0-9][a-z0-9._-]{1,64}$/i.test(norm)) return { error: 'Enter a username (2-65 characters: letters, numbers, dot, underscore or hyphen).' };
+    } else if (type === 'phone') {
+      var dg = digitsOnly(raw);
+      if (dg.length < 7 || dg.length > 15) return { error: 'Enter a phone number with 7-15 digits (international prefix optional).' };
+      norm = (/^\s*\+/.test(raw) ? '+' : '') + dg;
+    } else if (type === 'wallet') {
+      norm = raw.trim();
+      if (!validWallet(norm)) return { error: 'Enter a valid Bitcoin (bc1… / 1… / 3…) or Ethereum (0x + 40 hex) wallet address.' };
+    } else if (type === 'iban') {
+      norm = raw.replace(/[\s-]/g, '').toUpperCase();
+      if (!validIbanFormat(norm)) return { error: 'Enter a valid IBAN (2-letter country code + 2 check digits + 11-30 alphanumerics).' };
+    } else if (type === 'passport') {
+      norm = raw.replace(/\s+/g, '').toUpperCase();
+      if (!/^[A-Z0-9<]{5,24}$/.test(norm)) return { error: 'Enter a passport / document number or MRZ fragment (5-24 letters, digits or <).' };
+    } else if (type === 'address' || type === 'vehicle' || type === 'device' || type === 'agency' || type === 'travel') {
+      norm = raw.replace(/\s+/g, ' ').trim();
+      if (norm.length < 2) return { error: 'Enter at least 2 characters for ' + type + '.' };
     } else return { error: 'Unknown selector type.' };
     return { query: norm, type: type, raw: raw };
   }
@@ -64,7 +94,18 @@
       if (type === 'email') return new RegExp('(^|[^a-z0-9._%+\\-])' + e + '(?![a-z0-9\\-])', 'i');
       if (type === 'ip') return new RegExp('(^|[^0-9.])' + e + '(?![0-9.])', 'i');
       if (type === 'domain') return new RegExp('(^|[^a-z0-9\\-])' + e + '(?![a-z0-9\\-])', 'i');
-      return new RegExp('(^|[^a-z0-9._\\-])@?' + e + '(?![a-z0-9._\\-])', 'i');
+      if (type === 'phone') {
+        var dg = digitsOnly(q);
+        var p = dg.split('').join('[^0-9]{0,4}');
+        return new RegExp('(^|[^0-9])' + p + '(?![0-9])', 'i');
+      }
+      if (type === 'iban') {
+        var p2 = String(q).split('').join('[\\s-]{0,2}');
+        return new RegExp('(^|[^A-Z0-9])' + p2 + '(?![A-Z0-9])', 'i');
+      }
+      if (type === 'wallet') return new RegExp('(^|[^a-zA-Z0-9])' + e + '(?![a-zA-Z0-9])', /^0x/i.test(q) ? 'i' : '');
+      if (type === 'passport') return new RegExp('(^|[^A-Z0-9<])' + e + '(?![A-Z0-9<])', 'i');
+      return new RegExp(e, 'i');
     } catch (err) { return new RegExp(e, 'i'); }
   }
   function hit(str, m) { return !!str && m.test(String(str)); }

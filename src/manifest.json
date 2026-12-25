@@ -813,5 +813,23 @@
   "files": [
    "js/main/85-odWebArchive.js"
   ]
+ },
+ {
+  "slot": 82,
+  "type": "script",
+  "open": "<script id=\"hugin-knots\">",
+  "close": "</script>",
+  "files": [
+   "js/main/86-odKnots.js"
+  ]
+ },
+ {
+  "slot": 83,
+  "type": "style",
+  "open": "<style id=\"hugin-knots-css\">",
+  "close": "</style>",
+  "files": [
+   "styles/29-od-knots.css"
+  ]
  }
 ]

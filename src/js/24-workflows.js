@@ -264,7 +264,7 @@
     other:['google','shodan','crtsh','github']
   };
   var ENGINE_LABELS={google:'Google',github:'GitHub',githubuser:'GitHub',crtsh:'crt.sh',shodan:'Shodan',securitytrails:'SecurityTrails',urlscan:'URLScan',virustotal:'VirusTotal',wayback:'Wayback',hibp:'HIBP',emailrep:'EmailRep',gravatar:'Gravatar',abuseipdb:'AbuseIPDB',ipinfo:'IPinfo',otx:'OTX',greynoise:'GreyNoise',idcrawl:'IDCrawl',whatsmyname:'WhatsMyName',reddit:'Reddit',opencorporates:'OpenCorporates',opensanctions:'OpenSanctions',gleif:'GLEIF',courtlistener:'CourtListener',edgar:'EDGAR',aleph:'Aleph'};
-  function typeName(t){return ({person:'Person',domain:'Domain',ip:'IP address',email:'Email',org:'Organisation',other:'Other'})[t]||'Other';}
+  function typeName(t){return ({person:'Person',domain:'Domain',ip:'IP address',email:'Email',org:'Organisation',phone:'Phone',wallet:'Wallet',iban:'IBAN / bank account',passport:'Passport / ID',address:'Address',vehicle:'Vehicle',device:'Device',agency:'Agency / front company',travel:'Travel leg',other:'Other'})[t]||'Other';}
   function engineLabel(e){return ENGINE_LABELS[e]||e;}
   function pivotEngines(t){return PIVOT[t]||PIVOT.other;}
   function pivotDorks(node){

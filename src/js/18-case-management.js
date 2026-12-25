@@ -1282,8 +1282,8 @@ window.huginCustodyVerifyUI=async function(){
     }
     state.selected=c.id;syncActive(c.id);
     c.findings=Array.isArray(c.findings)?c.findings:[];
-    var mapType=function(t){return t==='domain'||t==='url'?'domain':t==='ip'?'ip':t==='email'?'email':t==='hash'?'hash':(t==='btc'||t==='eth')?'crypto':'other';};
-    var labels={url:'URL',domain:'Domain',ip:'IP address',email:'Email',hash:'Hash',cve:'CVE',btc:'Bitcoin address',eth:'Ethereum address'};
+    var mapType=function(t){t=String(t||'').toLowerCase();if(t==='url')return'domain';if(t==='btc'||t==='eth')return'crypto';if(['domain','ip','email','hash','cve','person','org','phone','wallet','iban','passport','address','vehicle','device','agency','travel','crypto','other'].indexOf(t)>=0)return t;return'other';};
+    var labels={url:'URL',domain:'Domain',ip:'IP address',email:'Email',hash:'Hash',cve:'CVE',btc:'Bitcoin address',eth:'Ethereum address',person:'Person',org:'Organisation',phone:'Phone',wallet:'Wallet',iban:'IBAN',passport:'Passport / ID',address:'Address',vehicle:'Vehicle',device:'Device',agency:'Agency',travel:'Travel leg',crypto:'Crypto'};
     var have={};c.findings.forEach(function(f){var v=String(f.value||'').trim().toLowerCase();if(v)have[v]=1;});
     var added=0,skipped=0,now=stamp();
     for(var i=0;i<list.length;i++){

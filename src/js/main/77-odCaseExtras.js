@@ -78,6 +78,24 @@
         rels.push({ from: a.id, to: b.id, fromTitle: a.title, toTitle: b.title, label: label, a: a, b: b });
       });
     });
+    // v9.730: case route legs (document parser / corridor builder) are plotted and played with the case map
+    (Array.isArray(c && c.route) ? c.route : []).forEach(function (leg, li) {
+      if (!leg) return;
+      var ts = leg.at ? Date.parse(String(leg.at)) : 0; if (!isFinite(ts)) ts = 0;
+      var at = ts ? new Date(ts).toISOString() : '';
+      var mode = String(leg.mode || 'route');
+      var ref = String(leg.ref || '');
+      function mk(side, name, lat, lon) {
+        if (lat == null || lon == null || lat === '' || lon === '') return null;
+        var la = Number(lat), lo = Number(lon);
+        if (!isFinite(la) || !isFinite(lo) || la < -90 || la > 90 || lo < -180 || lo > 180) return null;
+        return { id: 'route_' + (leg.id || li) + '_' + side, index: pts.length, title: String(name || (side === 'a' ? 'Route start' : 'Route end')).slice(0, 140), lat: la, lon: lo, source: 'Case route · ' + mode + (ref ? ' · ' + ref : ''), confidence: '', status: '', value: String(leg.from || '') + ' → ' + String(leg.to || ''), ts: ts, at: at, route: true };
+      }
+      var a = mk('a', leg.from, leg.fromLat, leg.fromLon), b = mk('b', leg.to, leg.toLat, leg.toLon);
+      if (a) { pts.push(a); byRef[a.id.toLowerCase()] = a; }
+      if (b) { pts.push(b); byRef[b.id.toLowerCase()] = b; }
+      if (a && b) rels.push({ from: a.id, to: b.id, fromTitle: a.title, toTitle: b.title, label: mode, a: a, b: b });
+    });
     return { points: pts, relations: rels };
   }
   function refreshCaseMapSelect() {

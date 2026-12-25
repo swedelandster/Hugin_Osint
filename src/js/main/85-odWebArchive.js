@@ -129,7 +129,7 @@
     var httpHead = hdrLines.join('\r\n') + '\r\n\r\n';
     var block = httpHead + body;
     var blockDigest = 'sha256:' + toB64(await sha256Bytes(block));
-    var ver = (typeof window.HUGIN_VERSION === 'string' && window.HUGIN_VERSION) ? window.HUGIN_VERSION : '9.729';
+    var ver = (typeof window.HUGIN_VERSION === 'string' && window.HUGIN_VERSION) ? window.HUGIN_VERSION : '9.730';
     var actor = ''; try { actor = String(localStorage.getItem('hugin_actor_v1') || '').trim(); } catch (e) {}
     var warcinfoBody = 'software: Hugin OSINT ' + ver + '\r\nformat: WARC File Format 1.0\r\n' + (actor ? 'operator: ' + cleanHeader(actor) + '\r\n' : '');
     var recInfo = ['WARC/1.0', 'WARC-Type: warcinfo', 'WARC-Date: ' + warcDate(fetchedAt), 'WARC-Record-ID: <urn:uuid:' + uuid() + '>', 'Content-Type: application/warc-fields', 'Content-Length: ' + utf8Len(warcinfoBody), '', warcinfoBody].join('\r\n') + '\r\n\r\n';
@@ -195,7 +195,7 @@
       }
       var payload = {
         type: 'hugin-web-archive-manifest', version: 1, app: 'Hugin OSINT',
-        appVersion: (typeof window.HUGIN_VERSION === 'string' && window.HUGIN_VERSION) ? window.HUGIN_VERSION : '9.729',
+        appVersion: (typeof window.HUGIN_VERSION === 'string' && window.HUGIN_VERSION) ? window.HUGIN_VERSION : '9.730',
         createdAt: nowIso(), url: cap.url, finalUrl: cap.finalUrl || cap.url, title: title, fetchedAt: fetchedAt,
         status: cap.status, contentType: cap.contentType, headers: cap.headers || {},
         byteCount: bodyBytes, sha256: bodySha, files: files

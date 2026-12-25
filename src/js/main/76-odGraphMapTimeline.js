@@ -70,7 +70,7 @@
     pts.forEach(function (p) {
       try {
         if (typeof LF.circleMarker === 'function') {
-          var colors = { person: '#a78bfa', domain: '#22d3ee', ip: '#4ade80', email: '#fbbf24', org: '#f472b6', other: '#94a3b8' };
+          var colors = { person: '#a78bfa', domain: '#22d3ee', ip: '#4ade80', email: '#fbbf24', org: '#f472b6', phone: '#fb7185', wallet: '#f59e0b', iban: '#2dd4bf', passport: '#c084fc', address: '#a3e635', vehicle: '#38bdf8', device: '#e879f9', agency: '#f97316', travel: '#34d399', other: '#94a3b8' };
           var m = LF.circleMarker([p.lat, p.lon], { radius: 7, color: colors[p.type] || '#94a3b8', fillColor: colors[p.type] || '#94a3b8', fillOpacity: 0.85, weight: 2 });
           if (m && typeof m.bindPopup === 'function') m.bindPopup('<strong>' + esc(p.name) + '</strong><br>' + esc(p.type) + ' · ' + esc(String((edges.filter(function (e) { return e.from === p.id || e.to === p.id; })[0] || {}).label || '')) + '<br>' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5));
           if (m && m.addTo) m.addTo(map); mapLayers.push(m);
