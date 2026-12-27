@@ -74,15 +74,18 @@ assert.ok(html.indexOf('od-watch-case') >= 0 && html.indexOf('Case inbox') >= 0,
 
     /* ---------- topbar button order + initial unread mention badge ---------- */
     const top = await page.evaluate(() => {
-      const b = document.getElementById('od-inbox-btn'), collab = document.getElementById('od-collab-btn'), badge = document.getElementById('od-inbox-badge');
+      const b = document.getElementById('od-inbox-btn'), collab = document.getElementById('od-collab-btn'), team = document.getElementById('od-teamauth-btn'), badge = document.getElementById('od-inbox-badge');
+      const pos = (el) => { if (!b || !el) return -1; return (b.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) ? 1 : -1; };
       return {
         has: !!b && !b.hasAttribute('title') && b.getAttribute('aria-label').indexOf('Case inbox') >= 0 && b.classList.contains('has-tip') && !!b.getAttribute('data-tip'),
-        nextIsCollab: b && b.nextElementSibling === collab,
+        nextIsTeamOrCollab: b && (b.nextElementSibling === collab || b.nextElementSibling === team),
+        inboxBeforeCollab: pos(collab) === 1,
+        teamBeforeCollab: !team || (pos(team) === 1 && ((team.compareDocumentPosition(collab) & Node.DOCUMENT_POSITION_FOLLOWING) === Node.DOCUMENT_POSITION_FOLLOWING)),
         collabNext: collab && collab.nextElementSibling ? collab.nextElementSibling.id : '',
         badge: badge ? { hidden: badge.hidden, text: badge.textContent } : null
       };
     });
-    assert.ok(top.has && top.nextIsCollab && (top.collabNext === 'od-theme-toggle' || top.collabNext === 'od-desktop-toggle'), 'inbox button sits before collaboration and keeps its tooltip: ' + JSON.stringify(top));
+    assert.ok(top.has && top.nextIsTeamOrCollab && top.inboxBeforeCollab && top.teamBeforeCollab && (top.collabNext === 'od-theme-toggle' || top.collabNext === 'od-desktop-toggle'), 'inbox button sits before collaboration and keeps its tooltip: ' + JSON.stringify(top));
     assert.deepStrictEqual(top.badge, { hidden: false, text: '1' }, 'unread comment appears on inbox badge before any follow');
     console.log('ok    v9716: topbar case inbox button, tooltip and initial unread badge');
 
