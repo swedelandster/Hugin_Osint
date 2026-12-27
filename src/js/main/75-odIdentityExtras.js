@@ -287,16 +287,20 @@
     var h = String(handle || '').trim().replace(/^@/, '');
     var enc = encodeURIComponent(h);
     return [
-      { name: 'X (Twitter)', url: 'https://x.com/' + enc },
-      { name: 'Instagram', url: 'https://www.instagram.com/' + enc + '/' },
-      { name: 'Facebook', url: 'https://www.facebook.com/' + enc },
-      { name: 'LinkedIn', url: 'https://www.linkedin.com/search/results/all/?keywords=' + enc },
-      { name: 'TikTok', url: 'https://www.tiktok.com/@' + enc },
-      { name: 'YouTube', url: 'https://www.youtube.com/@' + enc },
-      { name: 'Reddit', url: 'https://www.reddit.com/user/' + enc + '/' },
-      { name: 'GitHub', url: 'https://github.com/' + enc },
-      { name: 'Telegram', url: 'https://t.me/' + enc },
-      { name: 'Mastodon (search)', url: 'https://mastodon.social/search?q=' + enc }
+      { name: 'X (Twitter)', url: 'https://x.com/' + enc, kind: 'profile' },
+      { name: 'Instagram', url: 'https://www.instagram.com/' + enc + '/', kind: 'profile' },
+      { name: 'Facebook', url: 'https://www.facebook.com/' + enc, kind: 'profile' },
+      { name: 'LinkedIn', url: 'https://www.linkedin.com/search/results/all/?keywords=' + enc, kind: 'profile' },
+      { name: 'TikTok', url: 'https://www.tiktok.com/@' + enc, kind: 'profile' },
+      { name: 'YouTube channel', url: 'https://www.youtube.com/@' + enc, kind: 'profile' },
+      { name: 'YouTube channel feed (public)', url: 'https://www.youtube.com/feeds/videos.xml?user=' + enc, kind: 'feed' },
+      { name: 'Reddit profile', url: 'https://www.reddit.com/user/' + enc + '/', kind: 'profile' },
+      { name: 'Reddit user RSS (public)', url: 'https://www.reddit.com/user/' + enc + '/.rss', kind: 'feed' },
+      { name: 'GitHub profile', url: 'https://github.com/' + enc, kind: 'profile' },
+      { name: 'GitHub activity Atom (public)', url: 'https://github.com/' + enc + '.atom', kind: 'feed' },
+      { name: 'Telegram public channel', url: 'https://t.me/s/' + enc, kind: 'profile' },
+      { name: 'Mastodon profile (mastodon.social)', url: 'https://mastodon.social/@' + enc, kind: 'profile' },
+      { name: 'Mastodon RSS (mastodon.social)', url: 'https://mastodon.social/@' + enc + '.rss', kind: 'feed' }
     ];
   }
   function renderSocial() {
@@ -304,11 +308,17 @@
     var h = String((($('od-social-handle') || {}).value || '')).trim();
     var rows = socialPlatforms(h);
     if (!h) { box.innerHTML = '<div class="od-small-muted">Enter a public handle or name to generate profile links.</div>'; return; }
-    box.innerHTML = '<div class="od-mega-note"><b>' + rows.length + '</b> public profile links for <b>' + esc(h) + '</b>. Open links manually, add to Watchlist for public-page change checks, or save to case. No login bypass/scraping.</div>' +
+    box.innerHTML = '<div class="od-mega-note"><b>' + rows.length + '</b> public links/feeds for <b>' + esc(h) + '</b>. Add to Watchlist to monitor public changes (feed/page diff). When a case is active, watch changes can be captured as evidence automatically by Watchlist checks. No login bypass/scraping.</div>' +
+      '<div class="od-mega-btns" style="margin:6px 0"><button type="button" class="od-mega-btn" id="od-social-sel-all">Select all</button><button type="button" class="od-mega-btn" id="od-social-sel-feeds">Select feeds only</button><button type="button" class="od-mega-btn" id="od-social-sel-none">Select none</button></div>' +
       '<div class="od-mega-list">' + rows.map(function (r, i) {
-        return '<label class="od-mega-row" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" class="od-social-pick" data-i="'+i+'" checked style="margin-top:4px" />' +
-          '<div><strong>' + esc(r.name) + '</strong><div class="meta"><a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.url) + '</a></div></div></label>';
+        var isFeed = r.kind === 'feed';
+        return '<label class="od-mega-row" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" class="od-social-pick" data-i="'+i+'" data-kind="'+esc(r.kind||'profile')+'" '+(isFeed?'checked':'')+' style="margin-top:4px" />' +
+          '<div><strong>' + esc(r.name) + '</strong> <span class="od-mega-chip '+(isFeed?'ok':'kw')+'">' + esc(isFeed?'feed':'profile') + '</span><div class="meta"><a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.url) + '</a></div></div></label>';
       }).join('') + '</div>';
+    var setSel = function (fn) { Array.prototype.forEach.call(box.querySelectorAll('.od-social-pick'), function (cb) { cb.checked = !!fn(cb); }); };
+    var ba = $('od-social-sel-all'); if (ba) ba.onclick = function () { setSel(function () { return true; }); };
+    var bf = $('od-social-sel-feeds'); if (bf) bf.onclick = function () { setSel(function (cb) { return cb.getAttribute('data-kind') === 'feed'; }); };
+    var bn = $('od-social-sel-none'); if (bn) bn.onclick = function () { setSel(function () { return false; }); };
   }
   function selectedSocial() {
     var h = String((($('od-social-handle') || {}).value || '')).trim();
@@ -356,10 +366,10 @@
     if (!document.getElementById('od-social-card') && window.odMega && typeof window.odMega.addCard === 'function') {
       window.odMega.addCard('identity-tab', {
         id: 'od-social-card', title: 'Public social profile tracker', badge: 'PUBLIC ONLY',
-        sub: 'Generate public profile links for a handle, add them to Watchlist for change checks, or save the matrix to case/evidence. No login bypass or private scraping.',
+        sub: 'Generate public profile/feed links for a handle, add them to Watchlist for change checks, and capture changes as case evidence. Public sources only; no login bypass or private scraping.',
         html: '<div class="od-mega-grid"><div class="od-mega-field"><label for="od-social-handle">Handle / username / name</label><input id="od-social-handle" type="text" placeholder="example_handle" /></div></div>' +
           '<div class="od-mega-btns"><button type="button" class="od-mega-btn primary" id="od-social-run">Generate links</button><button type="button" class="od-mega-btn" id="od-social-watch">Add selected to Watchlist</button><button type="button" class="od-mega-btn" id="od-social-case">Save to case</button></div>' +
-          '<div class="od-mega-status" id="od-social-status" role="status" aria-live="polite">Public links only. Checks use your normal watchlist flow.</div><div id="od-social-out" class="od-mega-list"><div class="od-small-muted">Enter a handle to generate public profile links.</div></div>'
+          '<div class="od-mega-status" id="od-social-status" role="status" aria-live="polite">Public links/feeds only. Watchlist checks run while the app is open and can capture changes to the active case.</div><div id="od-social-out" class="od-mega-list"><div class="od-small-muted">Enter a handle to generate public profile links.</div></div>'
       });
     }
     var sr = $('od-social-run'); if (sr) sr.addEventListener('click', renderSocial);
