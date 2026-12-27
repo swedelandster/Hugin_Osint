@@ -820,7 +820,8 @@
   "open": "<script id=\"hugin-knots\">",
   "close": "</script>",
   "files": [
-   "js/main/86-odKnots.js"
+   "js/main/86-odKnots.js",
+   "js/main/87-odTeamAuth.js"
   ]
  },
  {
@@ -829,7 +830,8 @@
   "open": "<style id=\"hugin-knots-css\">",
   "close": "</style>",
   "files": [
-   "styles/29-od-knots.css"
+   "styles/29-od-knots.css",
+   "styles/30-od-team-auth.css"
   ]
  }
 ]

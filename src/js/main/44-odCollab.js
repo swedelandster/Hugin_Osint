@@ -102,13 +102,14 @@
     }
     if (!raw.some(function (m) { return m.role === 'owner'; })) raw[0].role = 'owner';
     team = raw;
-    var want = activeId || ssGet(ACTIVE_SKEY) || '';
+    var forced = (typeof window.odTeamAuthCollabMemberId === 'function') ? window.odTeamAuthCollabMemberId() : '';
+    var want = forced || activeId || ssGet(ACTIVE_SKEY) || '';
     me = team.find(function (m) { return m.id === want; }) || team.find(function (m) { return m.role === 'owner'; }) || team[0];
     ssSet(ACTIVE_SKEY, me.id);
     saveTeam();
   }
   function reloadTeamKeepActive() {
-    var keep = me ? me.id : '';
+    var keep = (typeof window.odTeamAuthCollabMemberId === 'function' && window.odTeamAuthCollabMemberId()) || (me ? me.id : '');
     var raw = cleanTeam(parse(lsGet(TEAM_KEY), []));
     if (!raw.length) { ensureTeam(keep); return; }
     if (!raw.some(function (m) { return m.role === 'owner'; })) raw[0].role = 'owner';
@@ -614,6 +615,7 @@
       channelPost({ type: 'event', event: ev });
     }
     renderActivity();
+    try { if (typeof window.odTeamAuthOnEvent === 'function') window.odTeamAuthOnEvent(ev); } catch (e) {}
   }
   function renderActivity() {
     var box = $('od-collab-activity');
@@ -2280,6 +2282,9 @@
     }
     var nm = $('od-collab-name'); if (nm) nm.value = me.name;
     var col = $('od-collab-color'); if (col) col.value = me.color;
+    var authLocked = !!(window.odTeamAuthIsLocked && window.odTeamAuthIsLocked());
+    if (sel) { sel.disabled = authLocked; if (authLocked) sel.setAttribute('title', 'Secure team login active — use Team Access to manage identities'); }
+    if (nm) nm.disabled = authLocked;
     var av = $('od-collab-avatar');
     if (av) {
       av.innerHTML = '';
@@ -2403,6 +2408,10 @@
   }
 
   function setActive(id) {
+    if (typeof window.odTeamAuthIsLocked === 'function' && window.odTeamAuthIsLocked()) {
+      var authId = (typeof window.odTeamAuthCollabMemberId === 'function') ? window.odTeamAuthCollabMemberId() : '';
+      if (!me || id !== me.id || (authId && me.id !== authId)) { toast('Secure team login is active — sign out before switching user.', 'warn'); renderPanel(); return false; }
+    }
     var m = team.find(function (x) { return x.id === id; });
     if (!m) { renderPanel(); return false; }
     me = m;
@@ -2438,6 +2447,7 @@
     return true;
   }
   function addMember(name, r) {
+    if (typeof window.odTeamAuthIsLocked === 'function' && window.odTeamAuthIsLocked()) { toast('Secure team login active — manage accounts in Team Access.', 'warn'); return null; }
     if (role() !== 'owner') { toast('Only an owner can add team members.', 'warn'); return null; }
     name = String(name || '').trim().slice(0, 60);
     if (!name) { toast('Enter a member name.', 'warn'); return null; }
@@ -2454,6 +2464,7 @@
     return m;
   }
   function removeMember(id) {
+    if (typeof window.odTeamAuthIsLocked === 'function' && window.odTeamAuthIsLocked()) { toast('Secure team login active — manage accounts in Team Access.', 'warn'); return false; }
     if (role() !== 'owner') { toast('Only an owner can remove team members.', 'warn'); return false; }
     var idx = -1;
     for (var i = 0; i < team.length; i++) if (team[i].id === id) { idx = i; break; }
@@ -2471,6 +2482,7 @@
     return true;
   }
   async function leaveTeam() {
+    if (typeof window.odTeamAuthIsLocked === 'function' && window.odTeamAuthIsLocked()) { toast('Secure team login active — sign out from Team Access.', 'warn'); return false; }
     if (!me) return false;
     if (role() === 'owner' && ownerCount() <= 1) { toast('Transfer ownership or delete the team before leaving.', 'warn'); return false; }
     var ok = await askConfirm('Leave the team workspace? You will lose access until invited again.', { danger: true, title: 'Leave team', okLabel: 'Leave team', cancelLabel: 'Cancel' });
@@ -2492,6 +2504,7 @@
     return true;
   }
   async function transferOwnership(memberId) {
+    if (typeof window.odTeamAuthIsLocked === 'function' && window.odTeamAuthIsLocked()) { toast('Secure team login active — manage roles in Team Access.', 'warn'); return false; }
     if (role() !== 'owner') { toast('Only a workspace owner can transfer ownership.', 'warn'); return false; }
     var target = memberById(memberId);
     if (!target || target.id === me.id) { toast('Choose another team member.', 'warn'); return false; }
@@ -2508,6 +2521,7 @@
     return true;
   }
   async function deleteTeam() {
+    if (typeof window.odTeamAuthIsLocked === 'function' && window.odTeamAuthIsLocked()) { toast('Secure team login active — the team is managed in Team Access.', 'warn'); return false; }
     if (role() !== 'owner') { toast('Only a workspace owner can delete the team.', 'warn'); return false; }
     var msg = 'Delete the whole team workspace? This removes all other members, workspace roles, case access settings, presence, activity and workspace sync settings. Cases and their comments stay in Case Management.';
     var ok = window.odAsk
@@ -2561,6 +2575,7 @@
     return true;
   }
   function setRole(id, r) {
+    if (typeof window.odTeamAuthIsLocked === 'function' && window.odTeamAuthIsLocked()) { toast('Secure team login active — manage roles in Team Access.', 'warn'); return false; }
     if (role() !== 'owner') { toast('Only an owner can change team roles.', 'warn'); renderPanel(); return false; }
     if (ROLES.indexOf(r) < 0) { renderPanel(); return false; }
     var m = team.find(function (x) { return x.id === id; });
