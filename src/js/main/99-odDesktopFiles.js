@@ -179,13 +179,13 @@
       id: 'od-lf-card', title: 'Local files: folder watch, mail/DB inspect & bulk OCR', badge: 'DESKTOP HELPER',
       sub: 'Hash a whole folder and diff against the last snapshot, inspect SQLite / PST / MBOX / EML and binary files with indicator extraction, and run bulk native OCR. Everything stays local.',
       html: '<div class="od-mega-lbl">Folder hashing & watch diff</div>' +
-        '<div class="od-mega-btns"><label class="od-mega-btn" for="od-lf-folder">Choose folder…</label><input id="od-lf-folder" type="file" webkitdirectory multiple style="max-width:220px" /><button type="button" class="od-mega-btn" id="od-lf-diff-case">Add new/changed to case</button></div>' +
+        '<div class="od-mega-btns"><label class="od-mega-btn" for="od-lf-folder">Choose folder…</label><input id="od-lf-folder" type="file" class="od-file-native" webkitdirectory multiple style="max-width:220px" /><button type="button" class="od-mega-btn" id="od-lf-diff-case">Add new/changed to case</button></div>' +
         '<div id="od-lf-hash-out" class="od-mega-list"></div>' +
         '<div class="od-mega-lbl">Mail / database / binary inspection</div>' +
-        '<div class="od-mega-btns"><label class="od-mega-btn" for="od-lf-files">Choose files…</label><input id="od-lf-files" type="file" multiple accept=".eml,.mbox,.pst,.sqlite,.db,.sqlite3,.txt,.json,.log,.bin,.dat" style="max-width:220px" /><button type="button" class="od-mega-btn" id="od-lf-inspect">Inspect files</button><button type="button" class="od-mega-btn" id="od-lf-inspect-case">Add extracts to case</button><button type="button" class="od-mega-btn" id="od-lf-inspect-export">Export JSON</button></div>' +
+        '<div class="od-mega-btns"><label class="od-mega-btn" for="od-lf-files">Choose files…</label><input id="od-lf-files" type="file" class="od-file-native" multiple accept=".eml,.mbox,.pst,.sqlite,.db,.sqlite3,.txt,.json,.log,.bin,.dat" style="max-width:220px" /><button type="button" class="od-mega-btn" id="od-lf-inspect">Inspect files</button><button type="button" class="od-mega-btn" id="od-lf-inspect-case">Add extracts to case</button><button type="button" class="od-mega-btn" id="od-lf-inspect-export">Export JSON</button></div>' +
         '<div id="od-lf-inspect-out" class="od-mega-list"></div>' +
         '<div class="od-mega-lbl">Bulk OCR</div>' +
-        '<div class="od-mega-btns"><label class="od-mega-btn" for="od-lf-images">Choose images…</label><input id="od-lf-images" type="file" multiple accept="image/*" style="max-width:220px" /><button type="button" class="od-mega-btn" id="od-lf-ocr-btn">Run bulk OCR</button><button type="button" class="od-mega-btn" id="od-lf-ocr-case">Save OCR text to case</button></div>' +
+        '<div class="od-mega-btns"><label class="od-mega-btn" for="od-lf-images">Choose images…</label><input id="od-lf-images" type="file" class="od-file-native" multiple accept="image/*" style="max-width:220px" /><button type="button" class="od-mega-btn" id="od-lf-ocr-btn">Run bulk OCR</button><button type="button" class="od-mega-btn" id="od-lf-ocr-case">Save OCR text to case</button></div>' +
         '<div id="od-lf-ocr-out" class="od-mega-list"></div>' +
         '<div class="od-mega-status" id="od-lf-status" role="status" aria-live="polite">Ready. Files are read locally in the browser and never uploaded.</div>'
     });

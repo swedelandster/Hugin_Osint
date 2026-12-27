@@ -225,7 +225,7 @@
         '<div class="od-mega-status" id="od-ga-status" role="status" aria-live="polite">Ready.</div>' +
         '<div id="od-ga-out" class="od-mega-list"></div><div id="od-ga-watch-out"></div>' +
         '<div class="od-mega-field"><label for="od-ga-layer-input">Map layer file (GPX, KML or GeoJSON) or paste coordinates</label><textarea id="od-ga-layer-input" rows="3" placeholder="&lt;gpx&gt;… or GeoJSON FeatureCollection or lat,lon lines"></textarea></div>' +
-        '<div class="od-mega-btns"><label class="od-mega-btn" for="od-ga-layer-file">Open layer file…</label><input id="od-ga-layer-file" type="file" accept=".gpx,.kml,.geojson,.json,.txt" style="max-width:210px" /><button type="button" class="od-mega-btn" id="od-ga-layer-import">Import layer</button><button type="button" class="od-mega-btn" id="od-ga-layers-clear">Clear layers</button></div>' +
+        '<div class="od-mega-btns"><label class="od-mega-btn" for="od-ga-layer-file">Open layer file…</label><input id="od-ga-layer-file" type="file" class="od-file-native" accept=".gpx,.kml,.geojson,.json,.txt" style="max-width:210px" /><button type="button" class="od-mega-btn" id="od-ga-layer-import">Import layer</button><button type="button" class="od-mega-btn" id="od-ga-layers-clear">Clear layers</button></div>' +
         '<div id="od-ga-layers" class="od-mega-list"></div>'
     });
     if (!card) return;

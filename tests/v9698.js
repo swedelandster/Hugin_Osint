@@ -146,7 +146,7 @@ const EXPECTED = 14;
         verify
       };
     });
-    step('Add selected to Case auto-creates triage case with findings + evidence + custody', case1.added === 15 && case1.created === true && case1.skipped === 0 && case1.caseTitle === 'Triage inbox' && caseState.count === 1 && caseState.title === 'Triage inbox' && caseState.findings === 15 && caseState.types.domain === 4 && caseState.types.ip === 3 && caseState.types.email === 2 && caseState.types.hash === 3 && caseState.types.crypto === 2 && caseState.types.other === 1 && caseState.tagsOk && caseState.evidenceOk && caseState.custody >= 2 && caseState.custodyAt && caseState.verify && caseState.verify.ok === true, JSON.stringify({ case1, caseState }));
+    step('Add selected to Case auto-creates triage case with findings + evidence + custody', case1.added === 15 && case1.created === true && case1.skipped === 0 && case1.caseTitle === 'Triage inbox' && caseState.count === 1 && caseState.title === 'Triage inbox' && caseState.findings === 15 && caseState.types.domain === 4 && caseState.types.ip === 3 && caseState.types.email === 2 && caseState.types.hash === 3 && caseState.types.crypto === 2 && caseState.types.cve === 1 && caseState.tagsOk && caseState.evidenceOk && caseState.custody >= 2 && caseState.custodyAt && caseState.verify && caseState.verify.ok === true, JSON.stringify({ case1, caseState }));
 
     const case2 = await page.evaluate(() => window.odTriageAddToCase());
     await page.waitForTimeout(150);
