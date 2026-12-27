@@ -59815,6 +59815,69 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-22T19:42:55.332Z","counts":{"tot
   window.odPersonProfileBuild = buildPersonProfile;
   window.odPersonProfileState = function () { return window._odPersonLast || null; };
 
+  /* v9.734: Public social profile tracker (safe/public only) */
+  function socialPlatforms(handle) {
+    var h = String(handle || '').trim().replace(/^@/, '');
+    var enc = encodeURIComponent(h);
+    return [
+      { name: 'X (Twitter)', url: 'https://x.com/' + enc },
+      { name: 'Instagram', url: 'https://www.instagram.com/' + enc + '/' },
+      { name: 'Facebook', url: 'https://www.facebook.com/' + enc },
+      { name: 'LinkedIn', url: 'https://www.linkedin.com/search/results/all/?keywords=' + enc },
+      { name: 'TikTok', url: 'https://www.tiktok.com/@' + enc },
+      { name: 'YouTube', url: 'https://www.youtube.com/@' + enc },
+      { name: 'Reddit', url: 'https://www.reddit.com/user/' + enc + '/' },
+      { name: 'GitHub', url: 'https://github.com/' + enc },
+      { name: 'Telegram', url: 'https://t.me/' + enc },
+      { name: 'Mastodon (search)', url: 'https://mastodon.social/search?q=' + enc }
+    ];
+  }
+  function renderSocial() {
+    var box = $('od-social-out'); if (!box) return;
+    var h = String((($('od-social-handle') || {}).value || '')).trim();
+    var rows = socialPlatforms(h);
+    if (!h) { box.innerHTML = '<div class="od-small-muted">Enter a public handle or name to generate profile links.</div>'; return; }
+    box.innerHTML = '<div class="od-mega-note"><b>' + rows.length + '</b> public profile links for <b>' + esc(h) + '</b>. Open links manually, add to Watchlist for public-page change checks, or save to case. No login bypass/scraping.</div>' +
+      '<div class="od-mega-list">' + rows.map(function (r, i) {
+        return '<label class="od-mega-row" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" class="od-social-pick" data-i="'+i+'" checked style="margin-top:4px" />' +
+          '<div><strong>' + esc(r.name) + '</strong><div class="meta"><a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.url) + '</a></div></div></label>';
+      }).join('') + '</div>';
+  }
+  function selectedSocial() {
+    var h = String((($('od-social-handle') || {}).value || '')).trim();
+    var rows = socialPlatforms(h); var out = [];
+    Array.prototype.forEach.call(document.querySelectorAll('.od-social-pick'), function (cb) { if (cb.checked) { var i = +cb.getAttribute('data-i'); if (rows[i]) out.push(rows[i]); } });
+    return { handle: h, rows: out };
+  }
+  function addSocialToWatchlist() {
+    var sel = selectedSocial();
+    if (!sel.handle) { setStatus('od-social-status', 'Enter a handle first.', true); return; }
+    if (!sel.rows.length) { setStatus('od-social-status', 'Select at least one platform.', true); return; }
+    var list = []; try { list = JSON.parse(localStorage.getItem('od_watchlist_v1') || '[]'); if (!Array.isArray(list)) list = []; } catch (e) { list = []; }
+    var added = 0;
+    sel.rows.forEach(function (r) {
+      if (list.some(function (w) { return String(w.query || w.url || '').trim() === r.url; })) return;
+      list.unshift({ id: 'wl_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7), query: r.url, engine: 'google', interval: 86400000, enabled: true, paused: false, kind: 'url', state: 'new', createdAt: new Date().toISOString(), lastCheckedAt: null, lastHash: null, prevHash: null, caseId: (function(){ try { var l=JSON.parse(localStorage.getItem('hugin_invest_link_v1')||'{}'); return l&&l.caseId||''; } catch(e){ return ''; } })(), label: sel.handle + ' · ' + r.name });
+      added++;
+    });
+    try { localStorage.setItem('od_watchlist_v1', JSON.stringify(list.slice(0, 200))); } catch (e) {}
+    try { if (typeof window.odWatchRender === 'function') window.odWatchRender(); } catch (e) {}
+    setStatus('od-social-status', 'Added ' + added + ' public URL watch(es) for "' + sel.handle + '". Open Watchlist to run checks.');
+  }
+  async function saveSocialToCase() {
+    var sel = selectedSocial();
+    if (!sel.handle || !sel.rows.length) { setStatus('od-social-status', 'Enter a handle and select at least one platform.', true); return; }
+    var text = 'Public social profile matrix: ' + sel.handle + '\n' + sel.rows.map(function (r) { return '- ' + r.name + ': ' + r.url; }).join('\n');
+    try {
+      if (typeof window.huginCaseNoteAdd === 'function') window.huginCaseNoteAdd(text);
+      if (typeof window.huginEvidenceSave === 'function') await window.huginEvidenceSave({ title: 'Social profile matrix: ' + sel.handle, tool: 'Social profile tracker', text: text, kind: 'social-profile-matrix', tags: ['social','profile',sel.handle] });
+    } catch (e) {}
+    setStatus('od-social-status', 'Saved social profile matrix to case/evidence.');
+  }
+  window.odSocialRender = renderSocial;
+  window.odSocialToWatchlist = addSocialToWatchlist;
+  window.odSocialToCase = saveSocialToCase;
+
   function wire() {
     var cr = $('od-crypto-run'); if (cr) cr.addEventListener('click', function () { runCrypto(); });
     var ar = $('od-alias-run'); if (ar) ar.addEventListener('click', function () { aliasGenerate(); });
@@ -59823,7 +59886,20 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-22T19:42:55.332Z","counts":{"tot
       var b = ev.target && ev.target.closest ? ev.target.closest('[data-alias-copy]') : null; if (!b) return; copyAlias(b.getAttribute('data-alias-copy'));
     });
     var pr = $('od-person-run'); if (pr) pr.addEventListener('click', function () { buildPersonProfile(); });
-    renderCrypto(); renderAlias(); renderPerson();
+    if (!document.getElementById('od-social-card') && window.odMega && typeof window.odMega.addCard === 'function') {
+      window.odMega.addCard('identity-tab', {
+        id: 'od-social-card', title: 'Public social profile tracker', badge: 'PUBLIC ONLY',
+        sub: 'Generate public profile links for a handle, add them to Watchlist for change checks, or save the matrix to case/evidence. No login bypass or private scraping.',
+        html: '<div class="od-mega-grid"><div class="od-mega-field"><label for="od-social-handle">Handle / username / name</label><input id="od-social-handle" type="text" placeholder="example_handle" /></div></div>' +
+          '<div class="od-mega-btns"><button type="button" class="od-mega-btn primary" id="od-social-run">Generate links</button><button type="button" class="od-mega-btn" id="od-social-watch">Add selected to Watchlist</button><button type="button" class="od-mega-btn" id="od-social-case">Save to case</button></div>' +
+          '<div class="od-mega-status" id="od-social-status" role="status" aria-live="polite">Public links only. Checks use your normal watchlist flow.</div><div id="od-social-out" class="od-mega-list"><div class="od-small-muted">Enter a handle to generate public profile links.</div></div>'
+      });
+    }
+    var sr = $('od-social-run'); if (sr) sr.addEventListener('click', renderSocial);
+    var sh = $('od-social-handle'); if (sh) sh.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); renderSocial(); } });
+    var sw = $('od-social-watch'); if (sw) sw.addEventListener('click', addSocialToWatchlist);
+    var sc = $('od-social-case'); if (sc) sc.addEventListener('click', function () { saveSocialToCase(); });
+    renderCrypto(); renderAlias(); renderPerson(); renderSocial();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();
