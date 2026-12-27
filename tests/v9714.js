@@ -7,7 +7,7 @@ const ROOT = path.join(__dirname, '..');
 const FILE = path.join(ROOT, 'Hugin.html');
 const html = fs.readFileSync(FILE, 'utf8');
 
-assert.ok(/id="od-preset-count"[\s\S]{0,220}>1377</.test(html) && html.indexOf('Custom source packs') >= 0, 'custom source packs and 1377 presets in build');
+assert.ok(/id="od-preset-count"[\s\S]{0,220}>1424</.test(html) && html.indexOf('Custom source packs') >= 0, 'custom source packs and 1424 presets in build');
 assert.ok(html.indexOf('hugin-source-pack') >= 0 && html.indexOf('huginCaseDossier') >= 0 && html.indexOf('huginLocalSearch') >= 0, 'v9.714 helpers in build');
 assert.ok(html.indexOf('Person / public record') >= 0 && html.indexOf('Court / offender records') >= 0 && html.indexOf('Company &amp; ownership') >= 0, 'new playbook types in build');
 assert.ok(html.indexOf('od-watch-notify') >= 0 && html.indexOf('Changed since last') >= 0, 'URL monitoring controls in build');
@@ -134,9 +134,9 @@ assert.ok(html.indexOf('od-watch-notify') >= 0 && html.indexOf('Changed since la
       return out;
     });
     assert.strictEqual(packs.base.groups, 47, '47 preset categories before custom sources');
-    assert.strictEqual(packs.base.options, 1377, '1377 preset options before custom sources');
-    assert.ok(/47\s*\/\s*1377/.test(packs.base.badge.replace(/\s+/g, '')), 'badge shows 47/1377: ' + packs.base.badge);
-    assert.strictEqual(packs.base.offense, 72, 'court category has 72 presets');
+    assert.strictEqual(packs.base.options, 1424, '1424 preset options before custom sources');
+    assert.ok(/47\s*\/\s*1424/.test(packs.base.badge.replace(/\s+/g, '')), 'badge shows 47/1424: ' + packs.base.badge);
+    assert.strictEqual(packs.base.offense, 73, 'court category has 73 presets');
     assert.ok(packs.newPresets, 'new registry/court presets exist');
     assert.strictEqual(packs.pacerSite, 'pacer.uscourts.gov', 'new PACER preset fills site field');
     assert.ok(packs.added && packs.added.url === 'https://registry.example/search' && packs.added.host === 'registry.example', 'custom source added');
@@ -153,7 +153,7 @@ assert.ok(html.indexOf('od-watch-notify') >= 0 && html.indexOf('Changed since la
     assert.strictEqual(packs.emptyGroup, 1, 'one custom sources group');
     assert.strictEqual(packs.addedViaUi, 4, 'source added through UI');
     assert.deepStrictEqual({ total: packs.afterCheckAll.total, ok: packs.afterCheckAll.ok, error: packs.afterCheckAll.error, unverified: packs.afterCheckAll.unverified }, { total: 4, ok: 3, error: 1, unverified: 0 }, 'Check health updates all sources');
-    assert.strictEqual(packs.optionsAfter, 1381, 'custom source options count toward preset total');
+    assert.strictEqual(packs.optionsAfter, 1428, 'custom source options count toward preset total');
     assert.strictEqual(packs.groupsAfter, 48, 'custom sources group counts as a category');
     assert.ok(/Health check complete: 3 OK, 1 failed/.test(packs.statusText), 'health check status message: ' + packs.statusText);
     console.log('ok    v9714: registry presets + custom source pack import/export with health metadata');

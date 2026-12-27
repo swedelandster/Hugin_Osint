@@ -523,7 +523,7 @@
  </details>
 
  <details class="card" id="od-presets-card">
- <summary><span data-key="presets-cat">Category Presets</span><span class="od-pc-ticker" id="od-pc-ticker" aria-hidden="true"><span class="od-pc-ticker-track" id="od-pc-ticker-track"></span></span><span class="od-sum-count od-pc-split" id="od-preset-count"><span class="od-pc-cats">47</span><span class="od-pc-sep">/</span><span class="od-pc-presets">1377</span></span></summary>
+ <summary><span data-key="presets-cat">Category Presets</span><span class="od-pc-ticker" id="od-pc-ticker" aria-hidden="true"><span class="od-pc-ticker-track" id="od-pc-ticker-track"></span></span><span class="od-sum-count od-pc-split" id="od-preset-count"><span class="od-pc-cats">47</span><span class="od-pc-sep">/</span><span class="od-pc-presets">1424</span></span></summary>
  <div class="form-group" style="margin-top: 15px;">
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
  <label class="radio-inline-group" style="margin:0; cursor: pointer;">
@@ -584,6 +584,7 @@
  <option value="cloud-pulumi" data-key="opt-cloud-pulumi">Pulumi state / configs</option>
  <option value="ml-mlflow" data-key="opt-ml-mlflow">MLflow tracking servers</option>
  <option value="ml-ray" data-key="opt-ml-ray">Ray dashboards</option>
+ <option value="cloud-npmrc" data-key="opt-cloud-npmrc">NPM .npmrc auth tokens</option>
 </optgroup>
 
  <optgroup label="API &amp; Endpoints" data-group-key="grp-api">
@@ -605,7 +606,8 @@
  <option value="api-openapi-ui" data-key="opt-api-openapi-ui">OpenAPI / ReDoc UI</option>
 
  <option value="web-open-redirect" data-key="opt-web-open-redirect">Open redirect parameters</option>
- <option value="api-endpoints-pattern" data-key="opt-api-endpoints-pattern">API endpoint patterns (v1/v2/rest)</option></optgroup>
+ <option value="api-endpoints-pattern" data-key="opt-api-endpoints-pattern">API endpoint patterns (v1/v2/rest)</option> <option value="api-openapi-security" data-key="opt-api-openapi-security">OpenAPI security schemes exposed</option>
+</optgroup>
 
  <optgroup label="Secrets &amp; Credentials" data-group-key="grp-secrets">
  <option value="rsa" data-key="opt-rsa">Private keys: RSA (.pem / .key)</option>
@@ -660,7 +662,8 @@
  <option value="sec-ed25519" data-key="opt-sec-ed25519">SSH keys: id_ed25519</option>
 
  <option value="breach-hashesorg" data-key="opt-breach-hashesorg">Hashes.com</option>
- <option value="breach-crackstation" data-key="opt-breach-crackstation">CrackStation</option></optgroup>
+ <option value="breach-crackstation" data-key="opt-breach-crackstation">CrackStation</option> <option value="sec-password-config" data-key="opt-sec-password-config">Hardcoded passwords in config files</option>
+</optgroup>
 
  <optgroup label="Database &amp; CMS" data-group-key="grp-db">
  <option value="phpmyadmin" data-key="opt-phpmyadmin">phpMyAdmin</option>
@@ -688,6 +691,7 @@
  <option value="db-oracle-listener" data-key="opt-db-oracle-listener">Oracle Listener</option>
  <option value="db-wp-rest" data-key="opt-db-wp-rest">WordPress REST user list</option>
  <option value="db-clickhouse" data-key="opt-db-clickhouse">ClickHouse HTTP interface</option>
+ <option value="db-mongo-export" data-key="opt-db-mongo-export">MongoDB exported JSON dumps</option>
 </optgroup>
  <optgroup label="E-commerce & customers" data-group-key="grp-ecom">
  <option value="ecom-cust" data-key="opt-ecom-cust">Customer lists (CSV)</option>
@@ -704,6 +708,7 @@
  <option value="ecom-woocommerce-json" data-key="opt-ecom-woocommerce-json">WooCommerce orders (API)</option>
  <option value="ecom-prestashop-orders" data-key="opt-ecom-prestashop-orders">PrestaShop orders</option>
  <option value="ecom-bigcommerce" data-key="opt-ecom-bigcommerce">BigCommerce stores</option>
+ <option value="ecom-magento-admin" data-key="opt-ecom-magento-admin">Magento admin login panels</option>
 </optgroup>
 
  <optgroup label="CI/CD &amp; Source Control" data-group-key="grp-cicd">
@@ -724,6 +729,7 @@
  <option value="cicd-woodpecker" data-key="opt-cicd-woodpecker">Woodpecker CI</option>
  <option value="cicd-gocd" data-key="opt-cicd-gocd">GoCD dashboards</option>
  <option value="cicd-azuredevops" data-key="opt-cicd-azuredevops">Azure DevOps pipelines</option>
+ <option value="cicd-circleci" data-key="opt-cicd-circleci">CircleCI config secrets</option>
 </optgroup>
 
  <optgroup label="Login &amp; Administration" data-group-key="grp-login">
@@ -779,6 +785,7 @@
  <option value="login-kafka-ui" data-key="opt-login-kafka-ui">Kafka UI</option>
  <option value="login-pgadmin" data-key="opt-login-pgadmin">pgAdmin</option>
  <option value="login-mongo-express" data-key="opt-login-mongo-express">Mongo Express</option>
+ <option value="login-vpn-portal" data-key="opt-login-vpn-portal">VPN web login portals</option>
 </optgroup>
 
  <optgroup label="Exposed Files &amp; Backups" data-group-key="grp-files">
@@ -816,7 +823,8 @@
  <option value="files-gitconfig-export" data-key="opt-files-gitconfig-export">.git/config (remote)</option>
 
  <option value="file-log-files" data-key="opt-file-log-files">Log files (ext:log)</option>
- <option value="file-backdoors" data-key="opt-file-backdoors">Backdoor &amp; shell indicators</option></optgroup>
+ <option value="file-backdoors" data-key="opt-file-backdoors">Backdoor &amp; shell indicators</option> <option value="bak-sql-gz" data-key="opt-bak-sql-gz">Compressed SQL backup dumps</option>
+</optgroup>
 
  <optgroup label="Office &amp; Documents" data-group-key="grp-office">
  <option value="confidential" data-key="opt-confidential">Confidential PDF Documents</option>
@@ -834,7 +842,8 @@
  <option value="office-presentations" data-key="opt-office-presentations">Presentations (PPTX)</option>
  <option value="office-spreadsheets" data-key="opt-office-spreadsheets">Spreadsheets (XLSX)</option>
  
- <option value="office-text-files" data-key="opt-office-text-files">Plain text files (ext:txt)</option></optgroup>
+ <option value="office-text-files" data-key="opt-office-text-files">Plain text files (ext:txt)</option> <option value="doc-xlsx-budget" data-key="opt-doc-xlsx-budget">Confidential budget spreadsheets</option>
+</optgroup>
 
  <optgroup label="Recon &amp; Threat Intelligence" data-group-key="grp-recon">
  <option value="crtsh" data-key="opt-crtsh">CRT.sh SSL Transparency (Free)</option>
@@ -887,7 +896,8 @@
  <option value="web-struts" data-key="opt-web-struts">Apache Struts files</option>
  <option value="recon-subdomains-pattern" data-key="opt-recon-subdomains-pattern">Subdomains (site:*.domain)</option>
  <option value="recon-subsubdomains-pattern" data-key="opt-recon-subsubdomains-pattern">Sub-subdomains (site:*.*.domain)</option>
- <option value="recon-serper" data-key="opt-recon-serper">Serper (Google SERP)</option></optgroup>
+ <option value="recon-serper" data-key="opt-recon-serper">Serper (Google SERP)</option> <option value="recon-censys-host" data-key="opt-recon-censys-host">Censys host pages</option>
+</optgroup>
 
  <optgroup label="IoT &amp; Cameras / Devices" data-group-key="grp-iot">
  <option value="webcam" data-key="opt-webcam">Open Webcams / Live Streams</option>
@@ -928,6 +938,7 @@
  <option value="iot-blueiris" data-key="opt-iot-blueiris">Blue Iris surveillance</option>
  <option value="iot-chromecast" data-key="opt-iot-chromecast">Chromecast devices</option>
  <option value="iot-tesla" data-key="opt-iot-tesla">Tesla vehicles</option>
+ <option value="iot-rtsp" data-key="opt-iot-rtsp">Exposed RTSP camera endpoints</option>
 </optgroup>
  <optgroup label="Social media &amp; profiles" data-group-key="grp-social">
  <option value="soc-li" data-key="opt-soc-li">LinkedIn profiles</option>
@@ -981,7 +992,8 @@
  <option value="soc-alltrails" data-key="opt-soc-alltrails">AllTrails</option>
  <option value="soc-venmo" data-key="opt-soc-venmo">Venmo</option>
  <option value="soc-x-adv" data-key="opt-soc-x-adv">X advanced search</option>
- <option value="social-instagram-tags" data-key="opt-social-instagram-tags">Instagram tags</option></optgroup>
+ <option value="social-instagram-tags" data-key="opt-social-instagram-tags">Instagram tags</option> <option value="soc-mastodon-profile" data-key="opt-soc-mastodon-profile">Mastodon profile pages</option>
+</optgroup>
  <optgroup label="E-mail &amp; identities" data-group-key="grp-mail">
  <option value="mail-csv" data-key="opt-mail-csv">E-mail lists in CSV files (@gmail)</option>
  <option value="mail-vcf" data-key="opt-mail-vcf">vCard contacts (.vcf)</option>
@@ -996,6 +1008,7 @@
  <option value="mail-holehe" data-key="opt-mail-holehe">Holehe (email accounts)</option>
  <option value="mail-proton" data-key="opt-mail-proton">Proton addresses</option>
  <option value="mail-disposable" data-key="opt-mail-disposable">Disposable mail services</option>
+ <option value="email-pgp-keyserver" data-key="opt-email-pgp-keyserver">OpenPGP keyserver profiles</option>
 </optgroup>
  <optgroup label="Geodata &amp; maps" data-group-key="grp-geo">
  <option value="geo-kml" data-key="opt-geo-kml">Google Earth files (KML)</option>
@@ -1018,7 +1031,8 @@
  <option value="old-maps-online" data-key="opt-old-maps-online">Old Maps Online</option>
  <option value="david-rumsey" data-key="opt-david-rumsey">David Rumsey Map Collection</option>
  <option value="openaerialmap" data-key="opt-openaerialmap">OpenAerialMap</option>
- <option value="what3words" data-key="opt-what3words">What3Words</option></optgroup>
+ <option value="what3words" data-key="opt-what3words">What3Words</option> <option value="geo-osm-user" data-key="opt-geo-osm-user">OpenStreetMap user pages</option>
+</optgroup>
  <optgroup label="Finance &amp; documents" data-group-key="grp-finance">
  <option value="fin-invoice" data-key="opt-fin-invoice">Invoices (PDF)</option>
  <option value="fin-salary" data-key="opt-fin-salary">Payroll and budget sheets</option>
@@ -1034,6 +1048,7 @@
  <option value="fin-audit-reports" data-key="opt-fin-audit-reports">Audit reports</option>
  <option value="fin-loan" data-key="opt-fin-loan">Loan agreements</option>
  <option value="fin-insurance" data-key="opt-fin-insurance">Insurance policies</option>
+ <option value="fin-sec-10k" data-key="opt-fin-sec-10k">SEC 10-K filing pages</option>
 </optgroup>
  <optgroup label="Education &amp; academic" data-group-key="grp-edu">
  <option value="edu-site" data-key="opt-edu-site">University documents (.edu)</option>
@@ -1051,6 +1066,7 @@
  <option value="edu-course-materials" data-key="opt-edu-course-materials">Course materials</option>
  <option value="edu-lecture-notes" data-key="opt-edu-lecture-notes">Lecture notes</option>
  <option value="edu-thesis-index" data-key="opt-edu-thesis-index">Dissertations</option>
+ <option value="edu-thesis-pdf" data-key="opt-edu-thesis-pdf">University thesis PDFs</option>
 </optgroup>
  <optgroup label="Media, music &amp; video" data-group-key="grp-media">
  <option value="med-music" data-key="opt-med-music">Freely available music (MP3)</option>
@@ -1116,7 +1132,8 @@
  <option value="med-podcasts" data-key="opt-med-podcasts">Podcasts (MP3)</option>
 
  <option value="saucenao" data-key="opt-saucenao">SauceNAO</option>
- <option value="lenso" data-key="opt-lenso">Lenso.ai</option></optgroup>
+ <option value="lenso" data-key="opt-lenso">Lenso.ai</option> <option value="media-srt-subtitles" data-key="opt-media-srt-subtitles">Public subtitle SRT files</option>
+</optgroup>
  <optgroup label="Military &amp; Geopolitics" data-group-key="grp-mil">
  <option value="mil-doc" data-key="opt-mil-doc">Military .mil documents</option>
  <option value="mil-kml" data-key="opt-mil-kml">Bases in KML/KMZ layers</option>
@@ -1133,6 +1150,7 @@
  <option value="mil-nato-standard" data-key="opt-mil-nato-standard">NATO STANAG documents</option>
  <option value="mil-satellite-imagery" data-key="opt-mil-satellite-imagery">Satellite imagery analysis</option>
  <option value="mil-logistics" data-key="opt-mil-logistics">Military logistics</option>
+ <option value="mil-defense-contract" data-key="opt-mil-defense-contract">Defense contract PDFs</option>
 </optgroup>
  <optgroup label="Transport &amp; Ships/Aviation" data-group-key="grp-transport">
  <option value="ais" data-key="opt-ais">AIS vessel data</option>
@@ -1167,7 +1185,8 @@
  <option value="trans-iata" data-key="opt-trans-iata">IATA publications</option>
  <option value="trans-gisis" data-key="opt-trans-gisis">IMO GISIS registry</option>
  <option value="trans-mpa" data-key="opt-trans-mpa">Singapore MPA notices</option>
- <option value="trans-uscg" data-key="opt-trans-uscg">USCG PSIX vessels</option></optgroup>
+ <option value="trans-uscg" data-key="opt-trans-uscg">USCG PSIX vessels</option> <option value="trans-ais-vessel" data-key="opt-trans-ais-vessel">AIS vessel tracking pages</option>
+</optgroup>
  <optgroup label="License plates &amp; vehicles" data-group-key="grp-plate">
  <option value="plate-format" data-key="opt-plate-format">International plate formats</option>
  <option value="plate-codes" data-key="opt-plate-codes">Country codes on plates</option>
@@ -1185,7 +1204,8 @@
  <option value="plate-ru" data-key="opt-plate-ru" data-sub="plate-country">Russian ГИБДД / Госуслуги lookup</option>
  <option value="plate-se" data-key="opt-plate-se">Sweden (Transport Agency)</option>
  <option value="plate-nl" data-key="opt-plate-nl">Netherlands (RDW)</option>
- </optgroup>
+  <option value="veh-vin-decoder" data-key="opt-veh-vin-decoder">VIN decoder result pages</option>
+</optgroup>
  <optgroup label="Crypto &amp; Blockchain" data-group-key="grp-crypto">
  <option value="seedphrase" data-key="opt-seedphrase">Seed phrases in plaintext</option>
  <option value="walletdat" data-key="opt-walletdat">wallet.dat files</option>
@@ -1205,7 +1225,8 @@
  <option value="crypto-tron" data-key="opt-crypto-tron">Tron blockchain</option>
 
  <option value="walletexplorer" data-key="opt-walletexplorer">WalletExplorer</option>
- <option value="arkham" data-key="opt-arkham">Arkham Intelligence</option></optgroup>
+ <option value="arkham" data-key="opt-arkham">Arkham Intelligence</option> <option value="crypto-btc-explorer" data-key="opt-crypto-btc-explorer">Bitcoin address explorer pages</option>
+</optgroup>
  <optgroup label="Darknet &amp; Leak Forums" data-group-key="grp-dark">
  <option value="dbdump" data-key="opt-dbdump">Leaked database dumps</option>
  <option value="combolist" data-key="opt-combolist">Combo lists</option>
@@ -1225,6 +1246,7 @@
  <option value="dark-torch" data-key="opt-dark-torch">Torch onion search</option>
  <option value="dark-dread" data-key="opt-dark-dread">Dread forums (onion)</option>
  <option value="dark-hud" data-key="opt-dark-hud">Onion mirrors (dark.fail)</option>
+ <option value="dark-onion-directory" data-key="opt-dark-onion-directory">Onion service directory pages</option>
 </optgroup>
  <optgroup label="Whistleblowing & journalism" data-group-key="grp-whistle">
  <option value="wb-securedrop" data-key="opt-wb-securedrop">SecureDrop instances</option>
@@ -1337,7 +1359,8 @@
  <option value="media-altnews" data-key="opt-media-altnews">Alt News</option>
  <option value="media-thewire" data-key="opt-media-thewire">The Wire (India)</option>
  <option value="media-bianet" data-key="opt-media-bianet">Bianet (Turkey)</option>
- <option value="ngo-stockholm-cf" data-key="opt-ngo-stockholm-cf">Stockholm Center for Freedom</option></optgroup>
+ <option value="ngo-stockholm-cf" data-key="opt-ngo-stockholm-cf">Stockholm Center for Freedom</option> <option value="whistle-securedrop" data-key="opt-whistle-securedrop">SecureDrop instance pages</option>
+</optgroup>
  <optgroup label="Webcams &amp; surveillance" data-group-key="grp-webcams">
  <option value="wc-index" data-key="opt-wc-index">Open webcam directories</option>
  <option value="wc-live" data-key="opt-wc-live">Live view panels</option>
@@ -1353,6 +1376,7 @@
  <option value="wc-beach" data-key="opt-wc-beach">Beach webcams</option>
  <option value="wc-mountain" data-key="opt-wc-mountain">Mountain webcams</option>
  <option value="wc-street" data-key="opt-wc-street">Street webcams</option>
+ <option value="cam-traffic-feed" data-key="opt-cam-traffic-feed">Public traffic camera pages</option>
 </optgroup>
  <optgroup label="People &amp; background" data-group-key="grp-persons">
  <option value="per-cv" data-key="opt-per-cv">CVs (PDF)</option>
@@ -1374,6 +1398,7 @@
  <option value="per-fastpeoplesearch" data-key="opt-per-fastpeoplesearch">FastPeopleSearch</option>
  <option value="per-radaris" data-key="opt-per-radaris">Radaris</option>
  <option value="per-professional-license" data-key="opt-per-professional-license">Professional license lookup</option>
+ <option value="people-obituary-records" data-key="opt-people-obituary-records">Public obituary records</option>
 </optgroup>
  <optgroup label="Phone &amp; numbers" data-group-key="grp-phone">
  <option value="ph-xlsx" data-key="opt-ph-xlsx">Phone lists (Excel)</option>
@@ -1391,7 +1416,8 @@
  <option value="ph-callername" data-key="opt-ph-callername">CallerName lookup</option>
  <option value="ph-lookout" data-key="opt-ph-lookout">Phone lists (PDF)</option>
 
- <option value="phone-fraudrecord" data-key="opt-phone-fraudrecord">Fraud Record (phone scams)</option></optgroup>
+ <option value="phone-fraudrecord" data-key="opt-phone-fraudrecord">Fraud Record (phone scams)</option> <option value="phone-paste-mentions" data-key="opt-phone-paste-mentions">Phone numbers in public paste files</option>
+</optgroup>
  <optgroup label="Property &amp; deeds" data-group-key="grp-property">
  <option value="prop-assess" data-key="opt-prop-assess">Property assessments</option>
  <option value="prop-deed" data-key="opt-prop-deed">Property deeds (PDF)</option>
@@ -1410,7 +1436,8 @@
  <option value="prop-trulia" data-key="opt-prop-trulia">Trulia</option>
 
  <option value="hm-land-registry" data-key="opt-hm-land-registry">HM Land Registry</option>
- <option value="tinglysning" data-key="opt-tinglysning">Danish Land Registry</option></optgroup>
+ <option value="tinglysning" data-key="opt-tinglysning">Danish Land Registry</option> <option value="prop-tax-records" data-key="opt-prop-tax-records">Public property tax records</option>
+</optgroup>
  <optgroup label="Public datasets" data-group-key="grp-datasets">
  <option value="ds-census" data-key="opt-ds-census">Census data (CSV)</option>
  <option value="ds-budget" data-key="opt-ds-budget">Public budgets</option>
@@ -1434,6 +1461,7 @@
  <option value="ds-dbpedia" data-key="opt-ds-dbpedia">DBpedia</option>
  <option value="ds-eurostat" data-key="opt-ds-eurostat">Eurostat</option>
  <option value="ds-un-comtrade" data-key="opt-ds-un-comtrade">UN Comtrade</option>
+ <option value="data-gov-portals" data-key="opt-data-gov-portals">Government open data portals</option>
 </optgroup>
  <optgroup label="Environment &amp; infrastructure" data-group-key="grp-infra">
  <option value="inf-eia" data-key="opt-inf-eia">Environmental impact assessments</option>
@@ -1477,7 +1505,8 @@
  <option value="env-unep" data-key="opt-env-unep">UN Environment Programme</option>
  <option value="env-wri" data-key="opt-env-wri">World Resources Institute</option>
  <option value="env-ipcc" data-key="opt-env-ipcc">IPCC reports</option>
- <option value="env-ramsar" data-key="opt-env-ramsar">Ramsar wetlands</option></optgroup>
+ <option value="env-ramsar" data-key="opt-env-ramsar">Ramsar wetlands</option> <option value="infra-scada-status" data-key="opt-infra-scada-status">Public infrastructure status pages</option>
+</optgroup>
  <optgroup label="Research &amp; science" data-group-key="grp-academic">
  <option value="ac-paper" data-key="opt-ac-paper">Research articles</option>
  <option value="ac-preprint" data-key="opt-ac-preprint">Preprints</option>
@@ -1513,7 +1542,8 @@
  <option value="ac-software-heritage" data-key="opt-ac-software-heritage">Software Heritage archive</option>
  <option value="ac-retraction-watch" data-key="opt-ac-retraction-watch">Retraction Watch</option>
  <option value="ac-base" data-key="opt-ac-base">BASE (Bielefeld)</option>
- <option value="ac-scilit" data-key="opt-ac-scilit">Scilit</option></optgroup>
+ <option value="ac-scilit" data-key="opt-ac-scilit">Scilit</option> <option value="sci-dataset-doi" data-key="opt-sci-dataset-doi">Research dataset DOI pages</option>
+</optgroup>
  <optgroup label="Religion &amp; organisations" data-group-key="grp-religion">
  <option value="rl-member" data-key="opt-rl-member">Membership lists (Excel)</option>
  <option value="rl-news" data-key="opt-rl-news">Parish newsletters</option>
@@ -1527,6 +1557,7 @@
  <option value="rl-mosque" data-key="opt-rl-mosque">Mosque/center directories</option>
  <option value="rl-temple-roster" data-key="opt-rl-temple-roster">Temple/sangha rosters</option>
  <option value="rl-worship-songs" data-key="opt-rl-worship-songs">Worship song collections</option>
+ <option value="org-charity-filings" data-key="opt-org-charity-filings">Charity registry filing pages</option>
 </optgroup>
  <optgroup label="Health data" data-group-key="grp-health">
  <option value="he-trial" data-key="opt-he-trial">Clinical trials</option>
@@ -1561,6 +1592,7 @@
  <option value="he-tga" data-key="opt-he-tga">TGA (Australia)</option>
  <option value="he-open-payments" data-key="opt-he-open-payments">CMS Open Payments</option>
  <option value="he-fda-warning-letters" data-key="opt-he-fda-warning-letters">FDA warning letters</option>
+ <option value="health-clinical-trial" data-key="opt-health-clinical-trial">Clinical trial registry records</option>
 </optgroup>
  <optgroup label="Archives &amp; Usenet" data-group-key="grp-archives">
  <option value="ar-listserv" data-key="opt-ar-listserv">LISTSERV archives</option>
@@ -1604,6 +1636,7 @@
  <option value="ar-scholar" data-key="opt-ar-scholar">Internet Archive Scholar</option>
  <option value="ar-cia-readingroom" data-key="opt-ar-cia-readingroom">CIA FOIA reading room</option>
  <option value="ar-fbi-vault" data-key="opt-ar-fbi-vault">FBI Vault</option>
+ <option value="arch-warc-index" data-key="opt-arch-warc-index">WARC archive index files</option>
 </optgroup>
                             
  <optgroup label="Vulnerabilities &amp; CVE/PoC" data-group-key="grp-vuln">
@@ -1636,6 +1669,7 @@
  <option value="vuln-node-exporter" data-key="opt-vuln-node-exporter">Node exporter metrics</option>
  <option value="vuln-grafana-snapshot" data-key="opt-vuln-grafana-snapshot">Grafana snapshots</option>
  <option value="vuln-aws-metadata" data-key="opt-vuln-aws-metadata">AWS metadata endpoint</option>
+ <option value="vuln-nvd-cve-detail" data-key="opt-vuln-nvd-cve-detail">NVD CVE detail pages</option>
 </optgroup>
  <optgroup label="Code hosting & Gists" data-group-key="grp-code">
  <option value="code-github-raw" data-key="opt-code-github-raw">Raw GitHub files with secrets</option>
@@ -1651,6 +1685,7 @@
  <option value="code-gitlab-raw" data-key="opt-code-gitlab-raw">GitLab raw files</option>
  <option value="code-sourcehut" data-key="opt-code-sourcehut">SourceHut code</option>
  <option value="code-github-email" data-key="opt-code-github-email">GitHub author emails</option>
+ <option value="code-github-secrets" data-key="opt-code-github-secrets">GitHub code search for exposed keys</option>
 </optgroup>
  <optgroup label="Paste & temporary text" data-group-key="grp-paste">
  <option value="paste-pastebin" data-key="opt-paste-pastebin">Pastebin with passwords</option>
@@ -1665,6 +1700,7 @@
  <option value="paste-termbin" data-key="opt-paste-termbin">Termbin</option>
  <option value="paste-ideone" data-key="opt-paste-ideone">Ideone pastes</option>
  <option value="paste-tryitonline" data-key="opt-paste-tryitonline">Try It Online pastes</option>
+ <option value="paste-rentry-public" data-key="opt-paste-rentry-public">Rentry public paste pages</option>
 </optgroup>
  <optgroup label="Domains, DNS &amp; certificates" data-group-key="grp-dns">
  <option value="dns-crtsh-subs" data-key="opt-dns-crtsh-subs">Certificate transparency (subdomains)</option>
@@ -1682,6 +1718,7 @@
  <option value="dns-bgp-he" data-key="opt-dns-bgp-he">BGP.he.net</option>
  <option value="dns-bgp-tools" data-key="opt-dns-bgp-tools">BGP.tools</option>
  <option value="dns-whois-rdap" data-key="opt-dns-whois-rdap">WHOIS / RDAP lookups</option>
+ <option value="dns-ct-lookup" data-key="opt-dns-ct-lookup">Certificate transparency lookup pages</option>
 </optgroup>
  <optgroup label="Company registers & law" data-group-key="grp-legal">
  <option value="legal-cvr" data-key="opt-legal-cvr">CVR / company register</option>
@@ -1785,6 +1822,7 @@
  <option value="legal-icc-cpi" data-key="opt-legal-icc-cpi">ICC proceedings</option>
  <option value="legal-un-docs" data-key="opt-legal-un-docs">UN documents</option>
  <option value="legal-fcpa" data-key="opt-legal-fcpa">FCPA enforcement</option>
+ <option value="corp-opencorporates-officer" data-key="opt-corp-opencorporates-officer">OpenCorporates officer pages</option>
 </optgroup>
  <optgroup label="Messaging platforms" data-group-key="grp-chat">
  <option value="chat-telegram" data-key="opt-chat-telegram">Telegram (t.me)</option>
@@ -1801,6 +1839,7 @@
  <option value="chat-mumble" data-key="opt-chat-mumble">Mumble servers</option>
  <option value="chat-zulip" data-key="opt-chat-zulip">Zulip</option>
  <option value="chat-guilded" data-key="opt-chat-guilded">Guilded</option>
+ <option value="msg-telegram-channel" data-key="opt-msg-telegram-channel">Public Telegram channel pages</option>
 </optgroup>
  
  <optgroup label="Chronolocation &amp; verification" data-group-key="grp-chrono">
@@ -1829,7 +1868,8 @@
  <option value="oryx" data-key="opt-oryx">Oryx</option>
  <option value="warspotting" data-key="opt-warspotting">Warspotting</option>
  <option value="gtd" data-key="opt-gtd">Global Terrorism Database</option>
- <option value="deepstate" data-key="opt-deepstate">DeepState Map (Ukraine)</option></optgroup>
+ <option value="deepstate" data-key="opt-deepstate">DeepState Map (Ukraine)</option> <option value="chrono-weather-report" data-key="opt-chrono-weather-report">Historic weather report pages</option>
+</optgroup>
 
  <optgroup label="Sanctions &amp; financial crime" data-group-key="grp-sanc">
  <option value="sanc-ofac" data-key="opt-sanc-ofac">OFAC SDN lists</option>
@@ -1860,6 +1900,7 @@
  <option value="sanc-pandora-papers" data-key="opt-sanc-pandora-papers">Pandora Papers</option>
  <option value="sanc-us-entity-list" data-key="opt-sanc-us-entity-list">US Entity List (BIS)</option>
  <option value="sanc-fatf-typologies" data-key="opt-sanc-fatf-typologies">FATF typologies</option>
+ <option value="sanctions-eu-list" data-key="opt-sanctions-eu-list">EU sanctions list files</option>
 </optgroup>
 
  <optgroup label="Court &amp; offender records" data-group-key="grp-offender">
@@ -1935,6 +1976,7 @@
  <option value="off-us-namus" data-key="opt-off-us-namus">NamUs missing &amp; unidentified persons</option>
  <option value="off-intl-eu-wanted" data-key="opt-off-intl-eu-wanted">EU Most Wanted</option>
  <option value="off-uk-police-wanted" data-key="opt-off-uk-police-wanted">UK police appeals</option>
+ <option value="court-docket-pdf" data-key="opt-court-docket-pdf">Court docket PDF files</option>
 </optgroup>
 
  <optgroup label="Tenders &amp; public procurement" data-group-key="grp-tender">
@@ -1963,6 +2005,7 @@
  <option value="tender-uk-find" data-key="opt-tender-uk-find">UK Find a Tender</option>
  <option value="tender-ted-awards" data-key="opt-tender-ted-awards">TED contract awards</option>
  <option value="tender-nato" data-key="opt-tender-nato">NATO procurement</option>
+ <option value="tender-gov-notice" data-key="opt-tender-gov-notice">Government tender notice pages</option>
 </optgroup>
 
  <optgroup label="Document metadata &amp; image traces" data-group-key="grp-meta">
@@ -1983,7 +2026,8 @@
 
  <option value="weverify" data-key="opt-weverify">WeVerify</option>
  <option value="forensically" data-key="opt-forensically">Forensically</option>
- <option value="metadata2go" data-key="opt-metadata2go">Metadata2Go</option></optgroup>
+ <option value="metadata2go" data-key="opt-metadata2go">Metadata2Go</option> <option value="meta-pdf-author" data-key="opt-meta-pdf-author">PDFs with author metadata exposed</option>
+</optgroup>
 
  <optgroup label="Patents &amp; IP" data-group-key="grp-patents">
  <option value="patent-google" data-key="opt-patent-google">Google Patents</option>
@@ -2000,7 +2044,8 @@
  <option value="patent-copyright" data-key="opt-patent-copyright">US Copyright Office</option>
  <option value="patent-dmca" data-key="opt-patent-dmca">Lumen DMCA notices</option>
  <option value="patent-infringement" data-key="opt-patent-infringement">Patent infringement filings</option>
- </optgroup>
+  <option value="ip-patent-pdf" data-key="opt-ip-patent-pdf">Patent PDF filing pages</option>
+</optgroup>
 
  <optgroup label="Parliaments &amp; politics" data-group-key="grp-parliament">
  <option value="pol-hansard" data-key="opt-pol-hansard">UK Hansard</option>
@@ -2024,7 +2069,8 @@
  <option value="pol-votesmart" data-key="opt-pol-votesmart">Vote Smart (US)</option>
  <option value="pol-openstates" data-key="opt-pol-openstates">OpenStates (US)</option>
  <option value="pol-ipu-parline" data-key="opt-pol-ipu-parline">IPU Parline</option>
- </optgroup>
+  <option value="pol-lobby-register" data-key="opt-pol-lobby-register">Lobby register documents</option>
+</optgroup>
 
  <optgroup label="Supply chain &amp; packages" data-group-key="grp-supply">
  <option value="supply-npm" data-key="opt-supply-npm">npm packages</option>
@@ -2043,7 +2089,8 @@
  <option value="supply-dependabot" data-key="opt-supply-dependabot">Dependabot configs</option>
  <option value="supply-ghsa" data-key="opt-supply-ghsa">GitHub advisories</option>
  <option value="supply-slsa" data-key="opt-supply-slsa">SLSA provenance</option>
- </optgroup>
+  <option value="supply-lockfile-registry" data-key="opt-supply-lockfile-registry">Package lockfiles with registry URLs</option>
+</optgroup>
  </select>
  <div class="form-group" style="margin-top:12px;">
  <label for="od-curated-pack">Quick packs</label>
