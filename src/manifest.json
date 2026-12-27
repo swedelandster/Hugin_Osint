@@ -822,7 +822,18 @@
   "files": [
    "js/main/86-odKnots.js",
    "js/main/87-odTeamAuth.js",
-   "js/main/88-odCvesPw.js"
+   "js/main/88-odCvesPw.js",
+   "js/main/89-odMegaCore.js",
+   "js/main/90-odTrace.js",
+   "js/main/91-odFinance.js",
+   "js/main/92-odBinder.js",
+   "js/main/93-odComms.js",
+   "js/main/94-odGeoArea.js",
+   "js/main/95-odCapture.js",
+   "js/main/96-odAutomation.js",
+   "js/main/97-odSemantic.js",
+   "js/main/98-odTeamLevel2.js",
+   "js/main/99-odDesktopFiles.js"
   ]
  },
  {
@@ -833,7 +844,8 @@
   "files": [
    "styles/29-od-knots.css",
    "styles/30-od-team-auth.css",
-   "styles/31-od-cvespw.css"
+   "styles/31-od-cvespw.css",
+   "styles/32-od-megabatch.css"
   ]
  }
 ]

@@ -1,4 +1,4 @@
-HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.732)
+HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.733)
 
 1. Dork Generator
 - Operators: site:, -site:, inurl:, -inurl:, intitle:, -intitle:, intext:, -intext:, filetype:, -filetype:, inanchor:, allintitle:, allinurl:, allintext:, numrange:, after:, before:, imgsize:, license:
@@ -658,3 +658,16 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - To case sends the CVE to the active case via huginCaseCapture with SHA-256 evidence and custody entry; To graph adds a CVE node to the Entity Graph.
 - Light-theme styling matches the rest of the app; rate-limit and network errors surface as inline status messages.
 - Test coverage: tests/v9733.js checks card presence, mocked cves.pw lookup/feed, TLDR rendering, To case finding and graph bridge.
+
+
+63. Mega OSINT batch – Trace, finance, binder, comms, geo, capture, automation, semantic, governance and local files (v9.733)
+- Trace engine (Cases): one-click trace for wallet/domain/IP/email/phone/IBAN/name. Classifies the artifact, computes SHA-256 fingerprint, finds local case/graph/evidence matches, suggests pivots, adds to case with evidence/custody, adds graph nodes/edges and can show a geocoded point on the case map.
+- Financial tracing (Cases): import bank/crypto CSV/TSV/JSON transactions, compute volume/counterparty stats, flag peel chains, fan-in/fan-out, pass-through and watchlist matches, save findings/evidence to case and export fund-flow nodes/edges to graph.
+- Evidence binder (Cases): build numbered exhibits from active-case findings, notes and custody; maintain a redaction log; compute Merkle root; sign manifest with local ECDSA P-256 key; verify Merkle/signature; export signed JSON and printable HTML binder; optional approval gate before save/export/print.
+- Communications import (Cases): parse WhatsApp/Telegram/Signal/Discord/email exports, extract emails/phones/wallets/IBANs/domains/URLs, highlight keyword hits, save transcript evidence + findings to case and create graph person/entity links.
+- Geo area search & watch (Geo): radius or polygon search across case findings/routes, graph nodes and imported layers; import GPX/KML/GeoJSON; export GeoJSON; save/check watch area and add new hits to case.
+- Quick capture & PWA share target (Tools): bookmarklet and PWA share-target inbox capture URL/title/text to active case with SHA-256 evidence and custody.
+- Local automation rules (AI): condition+action rules (type/keyword) with manual run and log; actions include trace, graph, case and note.
+- Semantic local search/ask (AI): hashed local vector index over cases/findings/custody/evidence/comms/finance/traces/binder/graph with cited snippets; optional local Ollama answer (127.0.0.1:11434) with local fallback.
+- Team Access level 2 (Cases): case compartments (need-to-know), approval queue/policy for sensitive exports, WebAuthn passkey registration/verification hooks, signed handover bundle export/verify/import with audit-chain verification and case Merkle root.
+- Local files & desktop helper (Tools): folder hash snapshot and diff vs previous snapshot, mail/DB/PST/SQLite/binary string inspection with indicator extraction, bulk OCR via browser TextDetector when available; all local and case-exportable.
