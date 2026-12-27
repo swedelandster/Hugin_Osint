@@ -651,3 +651,10 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.72
 - Auto-lock: configurable idle timeout (default 10 minutes); after signing out or auto-lock the lock screen requires both team password and user password again. Page reload clears key material from memory and returns to the lock screen.
 - Local-first: no cloud and no telemetry; accounts, team records and the audit chain live in browser storage. Other devices join with team code, team name, team password and a new local account; existing workspace E2E passphrase in Collaboration → Sync & log remains available for encrypted workspace sync.
 - Test coverage: manual Playwright flow covers create team, add teammate, role sync, signed audit verification, tamper detection, lock/sign-out, wrong-password rejection, reload lock and viewer-role join on a fresh context.
+
+62. CVE Firehose via cves.pw (v9.732)
+- New Network → Vulnerabilities card "CVE Firehose · cves.pw" using the key-free public REST API (https://cves.pw/api) with open CORS: Latest critical (days, min CVSS, limit), keyword/exact CVE search, single CVE lookup with plain-language TL;DR and Community nominees.
+- Results render as CVE cards with ID, CVSS badge, publish date, AI TL;DR, detail, nomination count/note and NVD link; requests only run on button press, no background telemetry.
+- To case sends the CVE to the active case via huginCaseCapture with SHA-256 evidence and custody entry; To graph adds a CVE node to the Entity Graph.
+- Light-theme styling matches the rest of the app; rate-limit and network errors surface as inline status messages.
+- Test coverage: tests/v9733.js checks card presence, mocked cves.pw lookup/feed, TLDR rendering, To case finding and graph bridge.

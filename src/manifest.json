@@ -821,7 +821,8 @@
   "close": "</script>",
   "files": [
    "js/main/86-odKnots.js",
-   "js/main/87-odTeamAuth.js"
+   "js/main/87-odTeamAuth.js",
+   "js/main/88-odCvesPw.js"
   ]
  },
  {
@@ -831,7 +832,8 @@
   "close": "</style>",
   "files": [
    "styles/29-od-knots.css",
-   "styles/30-od-team-auth.css"
+   "styles/30-od-team-auth.css",
+   "styles/31-od-cvespw.css"
   ]
  }
 ]

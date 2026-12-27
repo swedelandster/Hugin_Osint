@@ -1,0 +1,18 @@
+/* v9.732: cves.pw CVE Firehose card */
+#od-cvespw-card .od-cvespw-opts{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+#od-cvespw-card .od-cvespw-opts .form-group{flex:1;min-width:110px;margin:0}
+#od-cvespw-card .od-cvespw-btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.od-cvespw-status{font-size:12px;margin-top:8px;color:var(--text-muted);min-height:16px}
+.od-cvespw-status.ok{color:#0c7a46}.od-cvespw-status.warn{color:#8a5a00}.od-cvespw-status.err{color:#b3261e}
+.od-cvespw-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.od-cvespw-item{border:1px solid rgba(100,130,150,.28);border-radius:9px;padding:9px 10px;background:rgba(120,160,180,.06)}
+.od-cvespw-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text-muted)}
+.od-cvespw-top strong{font-size:13px;color:var(--text,#0b2431);font-family:var(--mono,monospace)}
+.od-cvespw-score{padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;background:rgba(120,140,155,.16);color:var(--text,#0b2431)}
+.od-cvespw-score.high{background:#fdf1dc;color:#8a5a00;border:1px solid #ecd08a}
+.od-cvespw-score.crit{background:#fde6e4;color:#a32626;border:1px solid #e3b1b1}
+.od-cvespw-tldr{font-size:13px;font-weight:600;line-height:1.4;margin:5px 0 3px;color:var(--text,#0b2431)}
+.od-cvespw-detail{font-size:12px;line-height:1.45;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.od-cvespw-note{font-size:12px;font-style:italic;color:var(--text-muted);margin:2px 0}
+.od-cvespw-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:7px}
+.od-cvespw-link{font-size:12px;font-weight:600;text-decoration:none;margin-right:auto}
