@@ -68,7 +68,10 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       try { odSwitchTab('case-tab'); } catch (e) {}
     });
     await page.waitForTimeout(800);
-    const cases = await page.evaluate(() => {
+    const iso = (d) => d.toISOString().slice(0, 10);
+    const now = Date.now();
+    const dates = { soon: iso(new Date(now + 86400000)), later: iso(new Date(now + 30 * 86400000)), old: '2020-01-01' };
+    const cases = await page.evaluate((due) => {
       const raw = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{"cases":[]}');
       const a = raw.cases.filter((c) => c.title === 'Alpha Case')[0], b = raw.cases.filter((c) => c.title === 'Beta Case')[0];
       if (!a || !b) return { err: 'cases missing' };
@@ -79,9 +82,9 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
         if (!t || !d) return;
         t.value = title; d.value = due; document.getElementById('od-task-add').click();
       }
-      addTask(a.id, 'Follow up', '2026-12-25');
-      addTask(a.id, 'Later task', '2027-01-15');
-      addTask(b.id, 'Old item', '2020-01-01');
+      addTask(a.id, 'Follow up', due.soon);
+      addTask(a.id, 'Later task', due.later);
+      addTask(b.id, 'Old item', due.old);
       window.huginCaseSetActive(a.id);
       const kanban = window.huginCaseKanban().map((c) => c.cases.length);
       const cal = window.huginCaseCalendar();
@@ -101,11 +104,11 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       window.huginCaseLinksOpen();
       const linkRows = document.querySelectorAll('#hc-links-overlay [data-link-open]').length;
       const lo = document.getElementById('hc-links-overlay'); if (lo) lo.remove();
-      return { kanban, months: cal.map((g) => g.month), calItems: cal.reduce((n, g) => n + g.items.length, 0), kbCols, kbCards, calItemsDom: calItems, overdue, kanban2, link: !!link && link.reason, listLen: list.length, linkRows, linkBtn: !!document.querySelector('button[onclick="huginCaseLinksOpen()"]'), boardBtn: !!document.querySelector('button[onclick="huginCaseViewsOpen()"]') };
-    });
+      return { kanban, months: cal.map((g) => g.month), expectedMonths: [due.soon.slice(0, 7), due.old.slice(0, 7)], calItems: cal.reduce((n, g) => n + g.items.length, 0), kbCols, kbCards, calItemsDom: calItems, overdue, kanban2, link: !!link && link.reason, listLen: list.length, linkRows, linkBtn: !!document.querySelector('button[onclick="huginCaseLinksOpen()"]'), boardBtn: !!document.querySelector('button[onclick="huginCaseViewsOpen()"]') };
+    }, dates);
     assert.deepStrictEqual(cases.kanban, [2, 0, 0]);
     assert.strictEqual(cases.calItems, 3);
-    assert.ok(cases.months.indexOf('2026-12') >= 0 && cases.months.indexOf('2020-01') >= 0);
+    assert.ok(cases.months.indexOf(cases.expectedMonths[0]) >= 0 && cases.months.indexOf(cases.expectedMonths[1]) >= 0);
     assert.strictEqual(cases.kbCols, 3);
     assert.strictEqual(cases.kbCards, 2);
     assert.strictEqual(cases.calItemsDom, 3);
