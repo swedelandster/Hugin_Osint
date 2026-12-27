@@ -64839,6 +64839,48 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-22T19:42:55.332Z","counts":{"tot
     host.appendChild(d);
     return d;
   }
+  function normalizeIndicator(type, value) {
+    var t = String(type || '').toLowerCase().trim();
+    var v = String(value == null ? '' : value).trim();
+    if (!v) return { type: t || 'other', value: '' };
+    if (t === 'email') v = v.toLowerCase();
+    else if (t === 'domain') v = v.toLowerCase().replace(/^https?:\/\//,'').replace(/\/$/,'').replace(/^www\./,'');
+    else if (t === 'url') { try { var u = new URL(v); u.hostname = u.hostname.toLowerCase(); v = u.toString(); } catch (e) { v = v.trim(); } }
+    else if (t === 'ip') v = v.trim();
+    else if (t === 'hash') v = v.toLowerCase().replace(/\s+/g,'');
+    else if (t === 'cve') v = v.toUpperCase().replace(/\s+/g,'');
+    else if (t === 'btc' || t === 'wallet' || t === 'eth' || t === 'crypto') { if (/^0x/i.test(v)) v = '0x' + v.slice(2).toLowerCase(); else v = v.trim(); }
+    else if (t === 'iban') v = v.replace(/\s+/g,'').toUpperCase();
+    else if (t === 'phone') { var d = v.replace(/[^\d+]/g,''); v = d || v; }
+    else if (t === 'username') v = v.replace(/^@/,'').trim().toLowerCase();
+    else v = v.trim();
+    return { type: t || detectType(v), value: v };
+  }
+  function indicatorKey(type, value) {
+    var n = normalizeIndicator(type, value);
+    return n.type + '|' + n.value.toLowerCase();
+  }
+  function correlateCases(opts) {
+    opts = opts || {};
+    var minCases = Math.max(2, +(opts.minCases || 2));
+    var map = {};
+    readCases().forEach(function (c) {
+      (Array.isArray(c.findings) ? c.findings : []).forEach(function (f) {
+        var val = String(f.value || f.ioc || f.title || '').trim();
+        if (!val) return;
+        var type = String(f.type || detectType(val) || 'other').toLowerCase();
+        var norm = normalizeIndicator(type, val);
+        if (!norm.value) return;
+        var k = norm.type + '|' + norm.value.toLowerCase();
+        if (!map[k]) map[k] = { type: norm.type, value: norm.value, cases: {}, count: 0 };
+        if (!map[k].cases[c.id]) { map[k].cases[c.id] = { id: c.id, title: caseTitle(c) }; map[k].count++; }
+      });
+    });
+    return Object.keys(map).map(function (k) { var m = map[k]; return { type: m.type, value: m.value, count: m.count, cases: Object.keys(m.cases).map(function (id) { return m.cases[id]; }) }; })
+      .filter(function (x) { return x.count >= minCases; })
+      .sort(function (a, b) { return b.count - a.count || a.type.localeCompare(b.type) || a.value.localeCompare(b.value); });
+  }
+
   function setActiveCasePanel() { return activeCase(); }
 
   window.odMega = {
@@ -64848,7 +64890,8 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-22T19:42:55.332Z","counts":{"tot
     readCases: readCases, saveCases: saveCases, activeCaseId: activeCaseId, activeCase: activeCase, caseTitle: caseTitle,
     caseMapPoints: caseMapPoints, graphState: graphState, evidenceList: evidenceList,
     addIndicators: addIndicators, addGraph: addGraph, parseCoords: parseCoords, haversineKm: haversineKm,
-    detectType: detectType, validIban: validIban, addCard: addCard, setActiveCasePanel: setActiveCasePanel
+    detectType: detectType, validIban: validIban, addCard: addCard, setActiveCasePanel: setActiveCasePanel,
+    normalizeIndicator: normalizeIndicator, indicatorKey: indicatorKey, correlateCases: correlateCases
   };
 })();
 /*!HUGIN-FILE:js/main/90-odTrace.js*//* v9.733: Trace engine - one artifact becomes a causal chain across validation, local corpus, pivots, case, graph and custody. */
@@ -64919,6 +64962,9 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-22T19:42:55.332Z","counts":{"tot
     if (seed.length > 300) seed = seed.slice(0, 300);
     var el = $('od-trace-seed'); if (el && !opts.silent) el.value = seed;
     var info = M.detectType(seed);
+    var norm = M.normalizeIndicator(info.type, seed);
+    if (norm.value) seed = norm.value;
+    if (el && !opts.silent) el.value = seed;
     if (info.type === 'iban') { info.valid = M.validIban(seed); if (!info.valid) info.label = 'IBAN (checksum failed)'; }
     var fp = await M.sha256Hex(seed);
     var matches = localMatches(seed);
@@ -65018,7 +65064,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-22T19:42:55.332Z","counts":{"tot
       id: 'od-trace-card', title: 'Trace engine', badge: 'TRACE THIS',
       sub: 'Turn one artifact into a causal chain: validate, fingerprint, pivot, link to case and graph, and preserve custody.',
       html: '<div class="od-mega-grid"><div class="od-mega-field"><label for="od-trace-seed">Artifact: wallet, domain, IP, email, phone, IBAN or name</label><input id="od-trace-seed" type="text" placeholder="0x7b2e… or portal-mekong.example or 198.51.100.77" /></div></div>' +
-        '<div class="od-mega-btns"><button type="button" class="od-mega-btn primary" id="od-trace-run">Trace this</button><button type="button" class="od-mega-btn" id="od-trace-example">Load example</button><button type="button" class="od-mega-btn" id="od-trace-case">Send trace to case</button><button type="button" class="od-mega-btn" id="od-trace-graph">Add to graph</button><button type="button" class="od-mega-btn" id="od-trace-map">Show on map</button><button type="button" class="od-mega-btn" id="od-trace-copy">Copy trace</button></div>' +
+        '<div class="od-mega-btns"><button type="button" class="od-mega-btn primary" id="od-trace-run">Trace this</button><button type="button" class="od-mega-btn" id="od-trace-example">Load example</button><button type="button" class="od-mega-btn" id="od-trace-case">Send trace to case</button><button type="button" class="od-mega-btn" id="od-trace-graph">Add to graph</button><button type="button" class="od-mega-btn" id="od-trace-map">Show on map</button><button type="button" class="od-mega-btn" id="od-trace-copy">Copy trace</button><button type="button" class="od-mega-btn" id="od-trace-overlap">Find case overlaps</button></div>' +
         '<div class="od-mega-status" id="od-trace-status" role="status" aria-live="polite">Ready.</div><div id="od-trace-out" class="od-mega-list"><div class="od-mega-note">No trace yet. Enter an artifact and press Trace this.</div></div>'
     });
     if (!card) return;
@@ -65029,6 +65075,15 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-22T19:42:55.332Z","counts":{"tot
     $('od-trace-graph').addEventListener('click', function () { sendGraph(); });
     $('od-trace-map').addEventListener('click', function () { showMap(); });
     $('od-trace-copy').addEventListener('click', function () { var t = lastTrace || M.read(LAST_KEY, null); if (t) M.copy(traceText(t), 'Trace copied'); });
+    $('od-trace-overlap').addEventListener('click', function () {
+      var out = $('od-trace-overlap-out'); if (!out) return;
+      var rows = M.correlateCases({ minCases: 2 });
+      if (!rows.length) { out.innerHTML = '<div class="od-mega-note">No shared indicators found across cases yet.</div>'; M.status('od-trace-status', 'No cross-case overlaps found.'); return; }
+      out.innerHTML = '<div class="od-mega-note"><b>' + rows.length + '</b> shared indicator(s) across cases:</div>' + rows.slice(0, 30).map(function (r) {
+        return '<div class="od-mega-row"><strong>' + esc(r.value) + '</strong> <span class="od-mega-chip kw">' + esc(r.type) + '</span> <span class="meta">in ' + r.count + ' cases: ' + esc(r.cases.map(function (c) { return c.title; }).join(', ')) + '</span></div>';
+      }).join('');
+      M.status('od-trace-status', rows.length + ' shared indicator(s) found across cases.');
+    });
     var old = M.read(LAST_KEY, null); if (old) { lastTrace = old; render(old); }
   }
   window.odTraceRun = run;
@@ -66565,6 +66620,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-22T19:42:55.332Z","counts":{"tot
         '<div id="od-gov-approvals" class="od-mega-list"></div>' +
         '<div class="od-mega-lbl">Passkeys (WebAuthn)</div><div class="od-mega-btns"><button type="button" class="od-mega-btn" id="od-gov-pk-reg">Register passkey</button><button type="button" class="od-mega-btn" id="od-gov-pk-signin">Verify with passkey</button></div><div id="od-gov-passkeys" class="od-mega-list"></div>' +
         '<div class="od-mega-lbl">Signed team handover</div><div class="od-mega-btns"><button type="button" class="od-mega-btn primary" id="od-gov-ho-active">Export active case handover</button><button type="button" class="od-mega-btn" id="od-gov-ho-all">Export all cases handover</button><button type="button" class="od-mega-btn" id="od-gov-ho-verify">Verify pasted bundle</button></div>' +
+        '<div class="od-mega-lbl" style="margin-top:8px">Audit chain</div><div class="od-mega-btns"><button type="button" class="od-mega-btn" id="od-gov-audit-view">View audit log</button><button type="button" class="od-mega-btn" id="od-gov-audit-verify">Verify audit chain</button></div><div id="od-gov-audit-out" class="od-mega-list" style="margin-top:6px"></div>' +
         '<div class="od-mega-field"><label for="od-gov-handover-text">Paste handover JSON to verify/import</label><textarea id="od-gov-handover-text" rows="2" placeholder="Paste a Hugin handover bundle JSON…"></textarea></div><div class="od-mega-btns"><label class="od-mega-btn" for="od-gov-handover-file">Open handover file…</label><input id="od-gov-handover-file" type="file" class="od-file-native" accept=".json,application/json" style="max-width:200px" /><button type="button" class="od-mega-btn" id="od-gov-ho-import">Verify &amp; import handover</button></div>' +
         '<div class="od-mega-status" id="od-gov-status" role="status" aria-live="polite">Ready. Guarded switching and imports use the active team account.</div>'
     });
@@ -66579,6 +66635,21 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-22T19:42:55.332Z","counts":{"tot
     $('od-gov-pk-signin').addEventListener('click', doSignInPasskey);
     $('od-gov-ho-active').addEventListener('click', function () { var id = M.activeCaseId(); exportHandover(id ? [id] : []); });
     $('od-gov-ho-all').addEventListener('click', function () { exportHandover(null, 'All cases handover'); });
+    $('od-gov-audit-view').addEventListener('click', function () {
+      var out = $('od-gov-audit-out'); if (!out) return;
+      var bundle = (typeof window.odTeamAuthAuditBundle === 'function') ? window.odTeamAuthAuditBundle() : null;
+      var chain = bundle && Array.isArray(bundle.chain) ? bundle.chain : (bundle && bundle.audit && Array.isArray(bundle.audit.chain) ? bundle.audit.chain : []);
+      if (!chain.length) { out.innerHTML = '<div class="od-mega-note">No audit entries yet.</div>'; return; }
+      out.innerHTML = '<div class="od-mega-note"><b>' + chain.length + '</b> audit entr' + (chain.length===1?'y':'ies') + ' (newest last shown first):</div>' + chain.slice().reverse().slice(0,40).map(function (e) {
+        return '<div class="od-mega-row"><strong>' + M.esc(e.type || e.action || 'event') + '</strong> <span class="meta">' + M.esc(e.at || e.ts || '') + (e.actor ? ' · ' + M.esc(e.actor) : '') + (e.hash ? ' · hash ' + M.esc(String(e.hash).slice(0,12)) + '…' : '') + '</span></div>';
+      }).join('');
+    });
+    $('od-gov-audit-verify').addEventListener('click', async function () {
+      var out = $('od-gov-audit-out'); if (!out) return;
+      var bundle = (typeof window.odTeamAuthAuditBundle === 'function') ? window.odTeamAuthAuditBundle() : null;
+      var res = await verifyAuditBundle(bundle);
+      out.innerHTML = '<div class="od-mega-row"><span class="od-mega-chip ' + (res.ok?'ok':'flag') + '">' + (res.ok?'Verified':'Problem') + '</span> <span class="meta">' + M.esc(res.error || ('Audit chain verified (' + (res.count||0) + ' entries).')) + '</span></div>';
+    });
     $('od-gov-ho-verify').addEventListener('click', async function () { var r = await verifyHandover(($('od-gov-handover-text') || {}).value || ''); M.status('od-gov-status', r.ok ? 'Bundle verified · ' + r.cases + ' case(s) · audit ' + r.audit.count + ' entries.' : 'Bundle rejected: ' + r.error, !r.ok); });
     $('od-gov-ho-import').addEventListener('click', async function () { await importHandover(); });
     var hf = $('od-gov-handover-file'); if (hf) hf.addEventListener('change', function () { var f = hf.files && hf.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { var ta = $('od-gov-handover-text'); if (ta) ta.value = String(rd.result || ''); importHandover(rd.result); }; rd.readAsText(f); });

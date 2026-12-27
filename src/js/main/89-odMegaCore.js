@@ -193,6 +193,48 @@
     host.appendChild(d);
     return d;
   }
+  function normalizeIndicator(type, value) {
+    var t = String(type || '').toLowerCase().trim();
+    var v = String(value == null ? '' : value).trim();
+    if (!v) return { type: t || 'other', value: '' };
+    if (t === 'email') v = v.toLowerCase();
+    else if (t === 'domain') v = v.toLowerCase().replace(/^https?:\/\//,'').replace(/\/$/,'').replace(/^www\./,'');
+    else if (t === 'url') { try { var u = new URL(v); u.hostname = u.hostname.toLowerCase(); v = u.toString(); } catch (e) { v = v.trim(); } }
+    else if (t === 'ip') v = v.trim();
+    else if (t === 'hash') v = v.toLowerCase().replace(/\s+/g,'');
+    else if (t === 'cve') v = v.toUpperCase().replace(/\s+/g,'');
+    else if (t === 'btc' || t === 'wallet' || t === 'eth' || t === 'crypto') { if (/^0x/i.test(v)) v = '0x' + v.slice(2).toLowerCase(); else v = v.trim(); }
+    else if (t === 'iban') v = v.replace(/\s+/g,'').toUpperCase();
+    else if (t === 'phone') { var d = v.replace(/[^\d+]/g,''); v = d || v; }
+    else if (t === 'username') v = v.replace(/^@/,'').trim().toLowerCase();
+    else v = v.trim();
+    return { type: t || detectType(v), value: v };
+  }
+  function indicatorKey(type, value) {
+    var n = normalizeIndicator(type, value);
+    return n.type + '|' + n.value.toLowerCase();
+  }
+  function correlateCases(opts) {
+    opts = opts || {};
+    var minCases = Math.max(2, +(opts.minCases || 2));
+    var map = {};
+    readCases().forEach(function (c) {
+      (Array.isArray(c.findings) ? c.findings : []).forEach(function (f) {
+        var val = String(f.value || f.ioc || f.title || '').trim();
+        if (!val) return;
+        var type = String(f.type || detectType(val) || 'other').toLowerCase();
+        var norm = normalizeIndicator(type, val);
+        if (!norm.value) return;
+        var k = norm.type + '|' + norm.value.toLowerCase();
+        if (!map[k]) map[k] = { type: norm.type, value: norm.value, cases: {}, count: 0 };
+        if (!map[k].cases[c.id]) { map[k].cases[c.id] = { id: c.id, title: caseTitle(c) }; map[k].count++; }
+      });
+    });
+    return Object.keys(map).map(function (k) { var m = map[k]; return { type: m.type, value: m.value, count: m.count, cases: Object.keys(m.cases).map(function (id) { return m.cases[id]; }) }; })
+      .filter(function (x) { return x.count >= minCases; })
+      .sort(function (a, b) { return b.count - a.count || a.type.localeCompare(b.type) || a.value.localeCompare(b.value); });
+  }
+
   function setActiveCasePanel() { return activeCase(); }
 
   window.odMega = {
@@ -202,6 +244,7 @@
     readCases: readCases, saveCases: saveCases, activeCaseId: activeCaseId, activeCase: activeCase, caseTitle: caseTitle,
     caseMapPoints: caseMapPoints, graphState: graphState, evidenceList: evidenceList,
     addIndicators: addIndicators, addGraph: addGraph, parseCoords: parseCoords, haversineKm: haversineKm,
-    detectType: detectType, validIban: validIban, addCard: addCard, setActiveCasePanel: setActiveCasePanel
+    detectType: detectType, validIban: validIban, addCard: addCard, setActiveCasePanel: setActiveCasePanel,
+    normalizeIndicator: normalizeIndicator, indicatorKey: indicatorKey, correlateCases: correlateCases
   };
 })();

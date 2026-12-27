@@ -23,11 +23,11 @@ CARDS.forEach(([id, label]) => {
   assert.ok(html.indexOf(id) >= 0, id + ' in build');
   assert.ok(html.indexOf(label) >= 0, label + ' present in build');
 });
-assert.ok(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').indexOf('hugin-v9.733') >= 0, 'service worker cache v9.733');
+assert.ok(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').indexOf('hugin-v9.734') >= 0, 'service worker cache v9.734');
 assert.ok(html.indexOf('share_target') >= 0 || fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8').indexOf('share_target') >= 0, 'PWA share target');
 assert.ok(html.indexOf('"id":"v9733"') >= 0, 'v9.733 in-app documentation entry');
-assert.ok(fs.readFileSync(path.join(ROOT, 'Hugin_features_EN.txt'), 'utf8').indexOf('Complete feature list (v9.733)') >= 0, 'feature list v9.733');
-assert.ok(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8').indexOf('"version": "9.733.0"') >= 0, 'package version 9.733.0');
+assert.ok(fs.readFileSync(path.join(ROOT, 'Hugin_features_EN.txt'), 'utf8').indexOf('Complete feature list (v9.734)') >= 0, 'feature list v9.734');
+assert.ok(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8').indexOf('"version": "9.734.0"') >= 0, 'package version 9.734.0');
 
 (async () => {
   let chromium;

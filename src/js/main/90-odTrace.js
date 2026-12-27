@@ -66,6 +66,9 @@
     if (seed.length > 300) seed = seed.slice(0, 300);
     var el = $('od-trace-seed'); if (el && !opts.silent) el.value = seed;
     var info = M.detectType(seed);
+    var norm = M.normalizeIndicator(info.type, seed);
+    if (norm.value) seed = norm.value;
+    if (el && !opts.silent) el.value = seed;
     if (info.type === 'iban') { info.valid = M.validIban(seed); if (!info.valid) info.label = 'IBAN (checksum failed)'; }
     var fp = await M.sha256Hex(seed);
     var matches = localMatches(seed);
@@ -165,7 +168,7 @@
       id: 'od-trace-card', title: 'Trace engine', badge: 'TRACE THIS',
       sub: 'Turn one artifact into a causal chain: validate, fingerprint, pivot, link to case and graph, and preserve custody.',
       html: '<div class="od-mega-grid"><div class="od-mega-field"><label for="od-trace-seed">Artifact: wallet, domain, IP, email, phone, IBAN or name</label><input id="od-trace-seed" type="text" placeholder="0x7b2e… or portal-mekong.example or 198.51.100.77" /></div></div>' +
-        '<div class="od-mega-btns"><button type="button" class="od-mega-btn primary" id="od-trace-run">Trace this</button><button type="button" class="od-mega-btn" id="od-trace-example">Load example</button><button type="button" class="od-mega-btn" id="od-trace-case">Send trace to case</button><button type="button" class="od-mega-btn" id="od-trace-graph">Add to graph</button><button type="button" class="od-mega-btn" id="od-trace-map">Show on map</button><button type="button" class="od-mega-btn" id="od-trace-copy">Copy trace</button></div>' +
+        '<div class="od-mega-btns"><button type="button" class="od-mega-btn primary" id="od-trace-run">Trace this</button><button type="button" class="od-mega-btn" id="od-trace-example">Load example</button><button type="button" class="od-mega-btn" id="od-trace-case">Send trace to case</button><button type="button" class="od-mega-btn" id="od-trace-graph">Add to graph</button><button type="button" class="od-mega-btn" id="od-trace-map">Show on map</button><button type="button" class="od-mega-btn" id="od-trace-copy">Copy trace</button><button type="button" class="od-mega-btn" id="od-trace-overlap">Find case overlaps</button></div>' +
         '<div class="od-mega-status" id="od-trace-status" role="status" aria-live="polite">Ready.</div><div id="od-trace-out" class="od-mega-list"><div class="od-mega-note">No trace yet. Enter an artifact and press Trace this.</div></div>'
     });
     if (!card) return;
@@ -176,6 +179,15 @@
     $('od-trace-graph').addEventListener('click', function () { sendGraph(); });
     $('od-trace-map').addEventListener('click', function () { showMap(); });
     $('od-trace-copy').addEventListener('click', function () { var t = lastTrace || M.read(LAST_KEY, null); if (t) M.copy(traceText(t), 'Trace copied'); });
+    $('od-trace-overlap').addEventListener('click', function () {
+      var out = $('od-trace-overlap-out'); if (!out) return;
+      var rows = M.correlateCases({ minCases: 2 });
+      if (!rows.length) { out.innerHTML = '<div class="od-mega-note">No shared indicators found across cases yet.</div>'; M.status('od-trace-status', 'No cross-case overlaps found.'); return; }
+      out.innerHTML = '<div class="od-mega-note"><b>' + rows.length + '</b> shared indicator(s) across cases:</div>' + rows.slice(0, 30).map(function (r) {
+        return '<div class="od-mega-row"><strong>' + esc(r.value) + '</strong> <span class="od-mega-chip kw">' + esc(r.type) + '</span> <span class="meta">in ' + r.count + ' cases: ' + esc(r.cases.map(function (c) { return c.title; }).join(', ')) + '</span></div>';
+      }).join('');
+      M.status('od-trace-status', rows.length + ' shared indicator(s) found across cases.');
+    });
     var old = M.read(LAST_KEY, null); if (old) { lastTrace = old; render(old); }
   }
   window.odTraceRun = run;

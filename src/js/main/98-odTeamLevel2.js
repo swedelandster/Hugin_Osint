@@ -264,6 +264,7 @@
         '<div id="od-gov-approvals" class="od-mega-list"></div>' +
         '<div class="od-mega-lbl">Passkeys (WebAuthn)</div><div class="od-mega-btns"><button type="button" class="od-mega-btn" id="od-gov-pk-reg">Register passkey</button><button type="button" class="od-mega-btn" id="od-gov-pk-signin">Verify with passkey</button></div><div id="od-gov-passkeys" class="od-mega-list"></div>' +
         '<div class="od-mega-lbl">Signed team handover</div><div class="od-mega-btns"><button type="button" class="od-mega-btn primary" id="od-gov-ho-active">Export active case handover</button><button type="button" class="od-mega-btn" id="od-gov-ho-all">Export all cases handover</button><button type="button" class="od-mega-btn" id="od-gov-ho-verify">Verify pasted bundle</button></div>' +
+        '<div class="od-mega-lbl" style="margin-top:8px">Audit chain</div><div class="od-mega-btns"><button type="button" class="od-mega-btn" id="od-gov-audit-view">View audit log</button><button type="button" class="od-mega-btn" id="od-gov-audit-verify">Verify audit chain</button></div><div id="od-gov-audit-out" class="od-mega-list" style="margin-top:6px"></div>' +
         '<div class="od-mega-field"><label for="od-gov-handover-text">Paste handover JSON to verify/import</label><textarea id="od-gov-handover-text" rows="2" placeholder="Paste a Hugin handover bundle JSON…"></textarea></div><div class="od-mega-btns"><label class="od-mega-btn" for="od-gov-handover-file">Open handover file…</label><input id="od-gov-handover-file" type="file" class="od-file-native" accept=".json,application/json" style="max-width:200px" /><button type="button" class="od-mega-btn" id="od-gov-ho-import">Verify &amp; import handover</button></div>' +
         '<div class="od-mega-status" id="od-gov-status" role="status" aria-live="polite">Ready. Guarded switching and imports use the active team account.</div>'
     });
@@ -278,6 +279,21 @@
     $('od-gov-pk-signin').addEventListener('click', doSignInPasskey);
     $('od-gov-ho-active').addEventListener('click', function () { var id = M.activeCaseId(); exportHandover(id ? [id] : []); });
     $('od-gov-ho-all').addEventListener('click', function () { exportHandover(null, 'All cases handover'); });
+    $('od-gov-audit-view').addEventListener('click', function () {
+      var out = $('od-gov-audit-out'); if (!out) return;
+      var bundle = (typeof window.odTeamAuthAuditBundle === 'function') ? window.odTeamAuthAuditBundle() : null;
+      var chain = bundle && Array.isArray(bundle.chain) ? bundle.chain : (bundle && bundle.audit && Array.isArray(bundle.audit.chain) ? bundle.audit.chain : []);
+      if (!chain.length) { out.innerHTML = '<div class="od-mega-note">No audit entries yet.</div>'; return; }
+      out.innerHTML = '<div class="od-mega-note"><b>' + chain.length + '</b> audit entr' + (chain.length===1?'y':'ies') + ' (newest last shown first):</div>' + chain.slice().reverse().slice(0,40).map(function (e) {
+        return '<div class="od-mega-row"><strong>' + M.esc(e.type || e.action || 'event') + '</strong> <span class="meta">' + M.esc(e.at || e.ts || '') + (e.actor ? ' · ' + M.esc(e.actor) : '') + (e.hash ? ' · hash ' + M.esc(String(e.hash).slice(0,12)) + '…' : '') + '</span></div>';
+      }).join('');
+    });
+    $('od-gov-audit-verify').addEventListener('click', async function () {
+      var out = $('od-gov-audit-out'); if (!out) return;
+      var bundle = (typeof window.odTeamAuthAuditBundle === 'function') ? window.odTeamAuthAuditBundle() : null;
+      var res = await verifyAuditBundle(bundle);
+      out.innerHTML = '<div class="od-mega-row"><span class="od-mega-chip ' + (res.ok?'ok':'flag') + '">' + (res.ok?'Verified':'Problem') + '</span> <span class="meta">' + M.esc(res.error || ('Audit chain verified (' + (res.count||0) + ' entries).')) + '</span></div>';
+    });
     $('od-gov-ho-verify').addEventListener('click', async function () { var r = await verifyHandover(($('od-gov-handover-text') || {}).value || ''); M.status('od-gov-status', r.ok ? 'Bundle verified · ' + r.cases + ' case(s) · audit ' + r.audit.count + ' entries.' : 'Bundle rejected: ' + r.error, !r.ok); });
     $('od-gov-ho-import').addEventListener('click', async function () { await importHandover(); });
     var hf = $('od-gov-handover-file'); if (hf) hf.addEventListener('change', function () { var f = hf.files && hf.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { var ta = $('od-gov-handover-text'); if (ta) ta.value = String(rd.result || ''); importHandover(rd.result); }; rd.readAsText(f); });
