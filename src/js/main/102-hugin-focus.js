@@ -1,7 +1,8 @@
-/* Hugin Focus: top-ribbon + contextual outline split-pane shell.
-   Only loaded by the Hugin_Focus.html build. It rearranges the existing
-   topbar/tabs/workspace nodes without touching legacy ids, onclick handlers,
-   build slots or data contracts. */
+/* Hugin Focus: modern workspace shell with a grouped module sidebar,
+   a compact command bar, the investigation canvas and a right-hand page
+   inspector. Only loaded by the Hugin_Focus.html build. It rearranges the
+   existing topbar/tabs/workspace nodes without touching legacy ids, onclick
+   handlers, build slots or data contracts. */
 (function () {
   'use strict';
 
@@ -111,8 +112,32 @@
   var workspace = document.querySelector('main.workspace');
   if (!header || !brandRow || !tabList || !workspace) return;
 
-  /* ---------- Top app bar ---------- */
+  /* ---------- App shell: module rail + main column ---------- */
   header.classList.add('fx-topbar');
+
+  var app = document.createElement('div');
+  app.id = 'fx-app';
+  app.className = 'fx-app';
+  document.body.insertBefore(app, document.body.firstChild);
+
+  var mainCol = document.createElement('div');
+  mainCol.id = 'fx-main';
+  mainCol.className = 'fx-main';
+
+  var sidebar = document.createElement('aside');
+  sidebar.id = 'fx-sidebar';
+  sidebar.className = 'fx-sidebar';
+  sidebar.setAttribute('aria-label', 'Modules');
+  var sidebarPanel = document.createElement('div');
+  sidebarPanel.className = 'fx-sidebar-panel';
+  sidebar.appendChild(sidebarPanel);
+  app.appendChild(sidebar);
+  app.appendChild(mainCol);
+  mainCol.appendChild(header);
+
+  var sideBrand = document.createElement('div');
+  sideBrand.className = 'fx-side-brand';
+  sidebarPanel.appendChild(sideBrand);
 
   var brand = document.createElement('div');
   brand.className = 'fx-brand';
@@ -129,12 +154,22 @@
       '<span class="fx-brand-name">Hugin <span class="fx-brand-badge">Focus</span></span>' +
       '<span class="fx-brand-tag">Fieldwork workspace</span>' +
     '</span>';
-  brandRow.insertBefore(brand, brandRow.firstChild);
+  sideBrand.appendChild(brand);
+
+  var menuBtn = document.createElement('button');
+  menuBtn.type = 'button';
+  menuBtn.id = 'fx-menu-btn';
+  menuBtn.className = 'fx-menu-btn';
+  menuBtn.setAttribute('aria-label', 'Open module navigation');
+  menuBtn.setAttribute('aria-controls', 'fx-sidebar');
+  menuBtn.setAttribute('aria-expanded', 'false');
+  menuBtn.innerHTML = '<span></span><span></span><span></span>';
+  brandRow.insertBefore(menuBtn, brandRow.firstChild);
 
   var crumb = document.createElement('div');
   crumb.className = 'fx-crumb';
   crumb.innerHTML = '<span class="fx-crumb-root">Workspace</span><span class="fx-crumb-sep" aria-hidden="true">/</span><span class="fx-crumb-current" id="fx-crumb-current">Dashboard</span>';
-  brandRow.insertBefore(crumb, brand.nextSibling);
+  brandRow.insertBefore(crumb, menuBtn.nextSibling);
 
   var controls = brandRow.querySelector('.topbar-controls');
   var headActions = header.querySelector('.od-head-bottom-actions');
@@ -172,7 +207,33 @@
     controls.appendChild(foldBtn);
   }
 
-  /* ---------- Module ribbon ---------- */
+  /* ---------- Left module rail ---------- */
+  tabList.classList.add('fx-module-nav');
+  tabList.setAttribute('aria-orientation', 'vertical');
+  var sideLabel = document.createElement('div');
+  sideLabel.className = 'fx-side-label';
+  sideLabel.innerHTML = '<span>Modules</span><span class="fx-side-label-hint">Hover to switch</span>';
+  sidebarPanel.appendChild(sideLabel);
+  sidebarPanel.appendChild(tabList);
+
+  var scrim = document.createElement('div');
+  scrim.id = 'fx-scrim';
+  scrim.className = 'fx-scrim';
+  app.appendChild(scrim);
+  function setNavOpen(open) {
+    document.body.classList.toggle('fx-nav-open', !!open);
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  menuBtn.addEventListener('click', function () { setNavOpen(!document.body.classList.contains('fx-nav-open')); });
+  scrim.addEventListener('click', function () { setNavOpen(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.body.classList.contains('fx-nav-open')) setNavOpen(false);
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 1024 && document.body.classList.contains('fx-nav-open')) setNavOpen(false);
+  });
+
+  /* ---------- Module rail items ---------- */
   Array.prototype.forEach.call(tabList.children, function (li) {
     if (!li || li.tagName !== 'LI') return;
     var oc = li.getAttribute('onclick') || '';
@@ -196,14 +257,17 @@
     }
   });
 
-  /* Keep the legacy 100 ms hover-to-switch on the ribbon; the shared tab
+  /* Keep the legacy 100 ms hover-to-switch on the rail; the shared tab
      handler (03-odSnapT.js) fires the synthetic click and we just re-sync
      the Focus chrome afterwards. */
   tabList.addEventListener('click', function () {
     setTimeout(function () { syncFocus(); }, 0);
+    if (window.matchMedia && window.matchMedia('(max-width: 1024px)').matches) {
+      setTimeout(function () { setNavOpen(false); }, 80);
+    }
   }, true);
 
-  /* ---------- Split-pane shell: outline + main canvas ---------- */
+  /* ---------- Canvas + right-hand page inspector ---------- */
   var shell = document.createElement('div');
   shell.id = 'fx-shell';
   shell.className = 'fx-shell';
@@ -215,20 +279,16 @@
   outline.innerHTML =
     '<div class="fx-outline-panel">' +
       '<div class="fx-outline-head">' +
-        '<span class="fx-outline-kicker">Section index</span>' +
+        '<span class="fx-outline-kicker">On this page</span>' +
         '<h2 class="fx-outline-title" id="fx-outline-title">Dashboard</h2>' +
         '<p class="fx-outline-sub" id="fx-outline-sub">Jump to a section in this workspace</p>' +
       '</div>' +
       '<nav class="fx-outline-nav" id="fx-outline-nav" aria-label="Sections in this workspace"></nav>' +
-      '<div class="fx-outline-foot">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-2.9 8.4-7 10-4.1-1.6-7-5.5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>' +
-        '<div><strong>Local-first</strong><span>Data stays in this browser</span></div>' +
-      '</div>' +
     '</div>';
 
-  workspace.parentNode.insertBefore(shell, workspace);
-  shell.appendChild(outline);
+  mainCol.appendChild(shell);
   shell.appendChild(workspace);
+  shell.appendChild(outline);
 
   var masthead = document.createElement('header');
   masthead.id = 'fx-masthead';
@@ -244,7 +304,7 @@
     '<p class="fx-masthead-sub" id="fx-masthead-sub">Overview of cases, findings and monitoring</p>';
   workspace.insertBefore(masthead, workspace.firstChild);
 
-  /* ---------- Status bar ---------- */
+  /* ---------- Sidebar footer: local-first card + status ---------- */
   var statusbar = document.createElement('div');
   statusbar.id = 'fx-statusbar';
   statusbar.className = 'fx-statusbar';
@@ -254,9 +314,18 @@
     '<span class="fx-status-sep" aria-hidden="true">/</span>' +
     '<span id="fx-status-group">Overview</span>' +
     '<span class="fx-status-spacer"></span>' +
-    '<span class="fx-status-hint"><kbd>Ctrl</kbd> <kbd>K</kbd> Command palette</span>' +
-    '<span class="fx-status-local">Local-first</span>';
-  document.body.appendChild(statusbar);
+    '<span class="fx-status-hint"><kbd>Ctrl</kbd> <kbd>K</kbd></span>';
+  var sideFoot = document.createElement('div');
+  sideFoot.className = 'fx-side-foot';
+  sideFoot.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-2.9 8.4-7 10-4.1-1.6-7-5.5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>' +
+    '<div><strong>Local-first</strong><span>Data stays in this browser</span></div>';
+  sidebarPanel.appendChild(sideFoot);
+  sidebarPanel.appendChild(statusbar);
+
+  /* Footer lives under the main column, not as a sibling of the app shell. */
+  var siteFooter = document.querySelector('.site-footer');
+  if (siteFooter) mainCol.appendChild(siteFooter);
 
   /* Keep the sticky outline offset and scroll-spy line in sync with the real
      topbar height (the ribbon wraps on narrow viewports). */
@@ -517,14 +586,14 @@
     }
     if (document.body.getAttribute('data-fx-tab') !== info.key) document.body.setAttribute('data-fx-tab', info.key);
 
-    /* Keep the active ribbon item in view when the ribbon scrolls horizontally. */
+    /* Keep the active module in view when the rail scrolls vertically. */
     try {
       var activeLi = tabList.querySelector(':scope > li.active');
-      if (activeLi && tabList.scrollWidth > tabList.clientWidth + 2) {
-        var liLeft = activeLi.offsetLeft;
-        var liRight = liLeft + activeLi.offsetWidth;
-        if (liLeft < tabList.scrollLeft + 8) tabList.scrollLeft = Math.max(0, liLeft - 16);
-        else if (liRight > tabList.scrollLeft + tabList.clientWidth - 8) tabList.scrollLeft = liRight - tabList.clientWidth + 16;
+      if (activeLi && tabList.scrollHeight > tabList.clientHeight + 2) {
+        var liRect = activeLi.getBoundingClientRect();
+        var listRect = tabList.getBoundingClientRect();
+        if (liRect.top < listRect.top + 8) tabList.scrollTop += liRect.top - listRect.top - 16;
+        else if (liRect.bottom > listRect.bottom - 8) tabList.scrollTop += liRect.bottom - listRect.bottom + 16;
       }
     } catch (e) { }
 

@@ -56,12 +56,15 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const rect = (s) => { const e = q(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; };
     return {
       focusClasses: document.documentElement.classList.contains('hugin-focus') && document.body.classList.contains('hugin-focus'),
-      ribbonInTopbar: !!q('.topbar #tab-list > li'),
+      sidebar: rect('#fx-sidebar'),
+      sidebarBrand: !!q('#fx-sidebar .fx-side-brand .fx-brand-name'),
+      sidebarTabs: !!q('#fx-sidebar #tab-list > li'),
       ribbonTabs: document.querySelectorAll('#tab-list > li').length,
-      ribbonRows: new Set([...document.querySelectorAll('#tab-list > li')].map((li) => Math.round(li.getBoundingClientRect().y))).size,
+      sidebarRows: new Set([...document.querySelectorAll('#tab-list > li')].map((li) => Math.round(li.getBoundingClientRect().y))).size,
       brand: q('.fx-brand-name')?.textContent.replace(/\s+/g, ' ').trim(),
       brandMark: !!q('.fx-brand-mark svg'),
       crumb: q('#fx-crumb-current')?.textContent,
+      topbar: rect('.topbar'),
       outline: rect('#fx-outline'),
       workspace: rect('main.workspace'),
       outlineItems: document.querySelectorAll('#fx-outline-nav .fx-outline-item').length,
@@ -72,7 +75,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       headActions: !!q('.topbar-brand .od-head-bottom-actions #od-ui-mode'),
       serverBtn: !!q('.topbar-brand .od-head-bottom-actions #od-srv-nav-toggle'),
       foldBtn: !!q('.topbar-controls #od-foldall-btn'),
-      localCard: !!q('#fx-outline .fx-outline-foot'),
+      localCard: !!q('#fx-sidebar .fx-side-foot'),
+      menuBtn: !!q('.topbar #fx-menu-btn'),
       docTitle: document.title,
       topbarH: Math.round(q('.topbar').getBoundingClientRect().height),
       fxTopH: parseInt(getComputedStyle(document.documentElement).getPropertyValue('--fx-top-h'), 10),
@@ -82,27 +86,28 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     };
   });
   check(shell.focusClasses, 'Focus scope classes are applied to html/body');
-  check(shell.ribbonInTopbar && shell.ribbonTabs === 12, 'All 12 legacy tabs live in the top ribbon inside the header');
-  check(shell.ribbonRows === 1, 'Ribbon fits a single row at 1440px');
+  check(shell.sidebar && shell.sidebar.x === 0 && shell.sidebar.w >= 220 && shell.sidebarBrand && shell.sidebarTabs && shell.ribbonTabs === 12, 'All 12 legacy modules live in the left sidebar navigation');
+  check(shell.sidebarRows === 12, 'Sidebar modules are stacked vertically in one column');
   check(shell.brand === 'Hugin Focus' && shell.brandMark, 'Brand mark and Hugin Focus name are present');
-  check(shell.crumb === 'Dashboard' && shell.mastheadTitle === 'Dashboard' && /Overview of cases/.test(shell.mastheadSub || ''), 'Breadcrumb, masthead and outline show the active module');
-  check(shell.outline && shell.outline.x === 0 && shell.outline.w >= 220 && shell.workspace.x >= shell.outline.w - 1, 'Split-pane places the outline left of the workspace canvas');
+  check(shell.crumb === 'Dashboard' && shell.mastheadTitle === 'Dashboard' && /Overview of cases/.test(shell.mastheadSub || ''), 'Breadcrumb, masthead and inspector show the active module');
+  check(shell.outline && shell.outline.x > shell.workspace.x && shell.workspace.x >= shell.sidebar.w - 1 && shell.topbar.x >= shell.sidebar.w - 1, 'App shell places sidebar left, canvas center and page inspector right');
   const modern = await page.evaluate(() => {
     const panel = document.querySelector('#fx-outline .fx-outline-panel');
-    const tray = document.querySelector('#tab-list');
     const title = document.querySelector('#fx-masthead-title');
+    const groupStart = document.querySelector('#tab-list > li.fx-group-start');
     const pcs = panel ? getComputedStyle(panel) : null;
-    const tcs = tray ? getComputedStyle(tray) : null;
+    const gcs = groupStart ? getComputedStyle(groupStart, '::before') : null;
     return {
       panel: !!panel && parseFloat(pcs.borderRadius) >= 16 && pcs.boxShadow !== 'none',
-      tray: !!tray && parseFloat(tcs.borderRadius) >= 10 && parseFloat(tcs.width) < 1440,
-      sans: !!title && !/Iowan|Palatino|Georgia|Times/i.test(getComputedStyle(title).fontFamily)
+      groups: !!groupStart && gcs.display !== 'none' && /["']/.test(gcs.content),
+      sans: !!title && !/Iowan|Palatino|Georgia|Times/i.test(getComputedStyle(title).fontFamily),
+      sidebarNav: getComputedStyle(document.querySelector('#tab-list')).flexDirection === 'column'
     };
   });
-  check(modern.panel && modern.tray && modern.sans, 'Modern UI refresh is applied (glass outline panel, pill ribbon tray, sans display type)');
-  check(shell.outlineItems >= 3, 'Contextual outline is populated from dashboard cards');
-  check(shell.statusbar && shell.statusbar.y + shell.statusbar.h <= 900, 'Focus status bar sits at the bottom of the viewport');
-  check(shell.palette && shell.headActions && shell.serverBtn && shell.foldBtn && shell.localCard, 'Command palette, Basic/Advanced, helper server, fold-all and local-first card are wired');
+  check(modern.panel && modern.groups && modern.sans && modern.sidebarNav, 'Modern logical layout is applied (grouped sidebar rail, glass page inspector, sans display type)');
+  check(shell.outlineItems >= 3, 'Page inspector is populated from dashboard cards');
+  check(shell.statusbar && shell.statusbar.y + shell.statusbar.h <= 900 && shell.statusbar.x < shell.sidebar.w, 'Focus status bar sits at the bottom of the sidebar');
+  check(shell.palette && shell.headActions && shell.serverBtn && shell.foldBtn && shell.localCard && shell.menuBtn, 'Command palette, Basic/Advanced, helper server, fold-all, local-first card and menu button are wired');
   const teamTip = await page.evaluate(() => {
     const btn = document.getElementById('od-teamauth-btn');
     return btn ? {
@@ -113,8 +118,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   });
   check(teamTip && teamTip.hasTip && teamTip.tip.length > 0 && teamTip.isLast, 'Team access icon is the last topbar control and has a tooltip');
   check(shell.docTitle.includes('Hugin Focus'), 'Document title is branded Hugin Focus');
-  check(shell.overflow <= 0 && shell.bodyPadLeft === '0px', 'Desktop layout has no horizontal overflow and no sidebar offset');
-  check(Math.abs(shell.topbarH - shell.fxTopH) <= 1, 'Sticky outline offset tracks the measured topbar height');
+  check(shell.overflow <= 0 && shell.bodyPadLeft === '0px', 'Desktop layout has no horizontal overflow and no legacy body sidebar offset');
+  check(Math.abs(shell.topbarH - shell.fxTopH) <= 1, 'Sticky inspector offset tracks the measured command-bar height');
   check(shell.legacyGridHidden, 'Legacy cyber grid pseudo-element is hidden');
 
   /* Every legacy tab switches, updates Focus chrome and stays overflow-free */
@@ -163,10 +168,10 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     }
     if (!state.docTitle.includes('Hugin Focus')) { fail('tab ' + t.label + ' lost branded document title'); tabsOk = false; }
     if (state.overflow > 0) { fail('tab ' + t.label + ' causes horizontal overflow (' + state.overflow + 'px)'); tabsOk = false; }
-    if (Math.abs(state.topbarH - state.fxTopH) > 1) { fail('tab ' + t.label + ' left the outline offset stale'); tabsOk = false; }
-    if (sid !== 'user-tab' && state.outlineEmpty) { fail('tab ' + t.label + ' has an empty outline'); tabsOk = false; }
+    if (Math.abs(state.topbarH - state.fxTopH) > 1) { fail('tab ' + t.label + ' left the inspector offset stale'); tabsOk = false; }
+    if (sid !== 'user-tab' && state.outlineEmpty) { fail('tab ' + t.label + ' has an empty inspector'); tabsOk = false; }
   }
-  if (tabsOk) ok('All 12 tabs switch, update ribbon/crumb/masthead/outline and avoid overflow');
+  if (tabsOk) ok('All 12 tabs switch, update sidebar/command bar/masthead/inspector and avoid overflow');
 
   /* My Pins routes through Dashboard and updates the chrome */
   await page.evaluate(() => {
@@ -195,7 +200,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     title: document.getElementById('fx-masthead-title')?.textContent,
     crumb: document.getElementById('fx-crumb-current')?.textContent
   }));
-  check(hover.active === 'generator-tab' && hover.title === 'Dork Generator' && hover.crumb === 'Dork Generator', 'Hovering a ribbon tab switches to it and syncs the Focus chrome');
+  check(hover.active === 'generator-tab' && hover.title === 'Dork Generator' && hover.crumb === 'Dork Generator', 'Hovering a sidebar module switches to it and syncs the Focus chrome');
 
   /* Outline jumps to a card, opens it and syncs the active outline item */
   await page.evaluate(() => {
@@ -229,7 +234,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(outlineAfter.open && outlineAfter.scrollY > 0 && outlineAfter.top >= outlineAfter.topbarBottom - 2, 'Outline click opens the card and scrolls it below the sticky header');
   check(outlineAfter.active === 'od-dork-extras2-card', 'Outline scroll-spy marks the jumped section active');
 
-  /* Long outlines scroll inside the pane instead of sliding under the local-first card */
+  /* Long inspector lists scroll inside their panel; the sidebar footer stays docked */
   await page.evaluate(() => {
     const li = [...document.querySelectorAll('#tab-list > li')].find((x) => (x.getAttribute('onclick') || '').includes('case-tab'));
     if (li) li.click();
@@ -237,17 +242,21 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.waitForTimeout(400);
   const outlineFit = await page.evaluate(() => {
     const nav = document.getElementById('fx-outline-nav');
-    const foot = document.querySelector('#fx-outline .fx-outline-foot');
-    if (!nav || !foot) return { ok: false };
-    const n = nav.getBoundingClientRect();
-    const f = foot.getBoundingClientRect();
+    const panel = document.querySelector('#fx-outline .fx-outline-panel');
+    const sideNav = document.getElementById('tab-list');
+    const sideFoot = document.querySelector('#fx-sidebar .fx-side-foot');
+    if (!nav || !panel || !sideNav || !sideFoot) return { ok: false };
+    const n = nav.getBoundingClientRect(), p = panel.getBoundingClientRect();
+    const sn = sideNav.getBoundingClientRect(), sf = sideFoot.getBoundingClientRect();
     return {
-      ok: getComputedStyle(nav).overflowY === 'auto' && nav.scrollHeight > nav.clientHeight && n.bottom <= f.top + 1,
+      ok: getComputedStyle(nav).overflowY === 'auto' && nav.scrollHeight > nav.clientHeight && n.bottom <= p.bottom + 1 && sn.bottom <= sf.top + 1,
       navBottom: Math.round(n.bottom),
-      footTop: Math.round(f.top)
+      panelBottom: Math.round(p.bottom),
+      sideNavBottom: Math.round(sn.bottom),
+      footTop: Math.round(sf.top)
     };
   });
-  check(outlineFit.ok, 'Long outline scrolls above the local-first card without overlap');
+  check(outlineFit.ok, 'Long inspector list scrolls inside its panel and the sidebar footer stays docked');
 
   /* All modules share the warm Focus surfaces -- no legacy white/blue panels */
   const whiteSurfaces = [];
@@ -277,7 +286,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     });
     if (bad.length) whiteSurfaces.push(t.label + ': ' + bad.slice(0, 2).join(', '));
   }
-  check(whiteSurfaces.length === 0, 'All modules use the Focus warm surfaces (no legacy white/blue panels)' + (whiteSurfaces.length ? ' [' + whiteSurfaces.slice(0, 2).join('; ') + ']' : ''));
+  check(whiteSurfaces.length === 0, 'All modules use the Focus cool surfaces (no legacy white/blue panels)' + (whiteSurfaces.length ? ' [' + whiteSurfaces.slice(0, 2).join('; ') + ']' : ''));
   await page.evaluate(() => {
     const li = [...document.querySelectorAll('#tab-list > li')].find((x) => (x.getAttribute('onclick') || '').includes('dashboard-tab'));
     if (li) li.click();
@@ -325,8 +334,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const advCount = await page.evaluate(() => [...document.querySelectorAll('#tab-list > li')].filter((li) => getComputedStyle(li).display !== 'none').length);
   check(advCount >= 11, 'Advanced mode restores the remaining ribbon tabs');
 
-  /* Mobile: outline collapses, ribbon scrolls horizontally and brings the active tab into view */
-  const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'UTC' });
+  /* Mobile: inspector hides, sidebar becomes a drawer and scrolls the active module into view */
+  const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 640 }, isMobile: true, hasTouch: true, timezoneId: 'UTC' });
   const mobile = await mobileCtx.newPage();
   mobile.on('pageerror', (e) => errors.push(e.message));
   await mobile.goto('file://' + FOCUS);
@@ -336,26 +345,44 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
   });
   await mobile.waitForTimeout(300);
-  await mobile.evaluate(() => {
-    const li = [...document.querySelectorAll('#tab-list > li')].find((x) => (x.getAttribute('onclick') || '').includes('tools-tab'));
-    if (li) li.click();
-  });
+  const mobileShell = await mobile.evaluate(() => ({
+    menuDisplay: getComputedStyle(document.getElementById('fx-menu-btn')).display,
+    sidebarVis: getComputedStyle(document.getElementById('fx-sidebar')).visibility,
+    outline: getComputedStyle(document.getElementById('fx-outline')).display,
+    workspace: !!document.querySelector('#fx-shell main.workspace')
+  }));
+  check(mobileShell.menuDisplay !== 'none' && mobileShell.sidebarVis === 'hidden' && mobileShell.outline === 'none' && mobileShell.workspace, 'Mobile hides the inspector and keeps the module drawer closed inside the workspace shell');
+  await mobile.locator('#fx-menu-btn').click();
+  await mobile.waitForTimeout(350);
+  const drawer = await mobile.evaluate(() => ({
+    open: document.body.classList.contains('fx-nav-open'),
+    vis: getComputedStyle(document.getElementById('fx-sidebar')).visibility,
+    x: Math.round(document.getElementById('fx-sidebar').getBoundingClientRect().x)
+  }));
+  check(drawer.open && drawer.vis === 'visible' && drawer.x === 0, 'Mobile menu button opens the sidebar module drawer');
+  await mobile.locator('#tab-list > li').last().click();
   await mobile.waitForTimeout(500);
   const mob = await mobile.evaluate(() => {
     const tabList = document.getElementById('tab-list');
-    const r = document.querySelector('#tab-list > li.active').getBoundingClientRect();
+    const active = document.querySelector('#tab-list > li.active');
+    const lr = tabList.getBoundingClientRect();
+    const ar = active ? active.getBoundingClientRect() : null;
+    const activeInView = !!ar && ar.top >= lr.top - 1 && ar.bottom <= lr.bottom + 1;
     return {
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       outline: getComputedStyle(document.getElementById('fx-outline')).display,
-      scrollLeft: tabList.scrollLeft,
-      activeVisible: r.left >= 0 && r.right <= window.innerWidth,
+      navOpen: document.body.classList.contains('fx-nav-open'),
+      sidebarVis: getComputedStyle(document.getElementById('fx-sidebar')).visibility,
+      scrollTop: tabList.scrollTop,
+      activeInView,
       title: document.getElementById('fx-masthead-title')?.textContent,
       workspace: !!document.querySelector('#fx-shell main.workspace')
     };
   });
-  check(mob.outline === 'none' && mob.workspace, 'Mobile collapses the outline and keeps the workspace in the shell');
+  check(mob.outline === 'none' && mob.workspace, 'Mobile keeps the workspace in the shell without the page inspector');
   check(mob.overflow <= 0, 'Mobile layout has no horizontal overflow');
-  check(mob.title === 'Quick Tools' && mob.scrollLeft > 0 && mob.activeVisible, 'Mobile ribbon scrolls the active tab into view');
+  check(mob.title === 'Quick Tools' && !mob.navOpen && mob.sidebarVis === 'hidden', 'Selecting a module on mobile closes the drawer and updates the chrome');
+  check(mob.scrollTop > 0 && mob.activeInView, 'Mobile sidebar scrolls the active module into view');
   await mobileCtx.close();
 
   check(errors.length === 0, 'No uncaught page errors (' + errors.slice(0, 2).join(' | ') + ')');
