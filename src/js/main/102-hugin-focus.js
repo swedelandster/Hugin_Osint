@@ -579,6 +579,27 @@
     }
   });
 
+  /* Team access button is injected after boot; give it the same topbar tooltip
+     treatment as its neighbours (collaboration, inbox, lock, etc.). */
+  function ensureTeamAuthTooltip() {
+    var btn = document.getElementById('od-teamauth-btn');
+    if (!btn) return;
+    btn.classList.add('has-tip');
+    if (!btn.getAttribute('data-tip')) {
+      btn.setAttribute('data-tip', 'Team access and audit \u2013 compartments, approvals, passkeys and signed handover.');
+    }
+  }
+  ensureTeamAuthTooltip();
+  setTimeout(ensureTeamAuthTooltip, 0);
+  setTimeout(ensureTeamAuthTooltip, 120);
+  setTimeout(ensureTeamAuthTooltip, 700);
+  var controlsEl = document.getElementById('topbar-controls') || (document.querySelector('.topbar-controls') || document.querySelector('.topbar'));
+  if (controlsEl && window.MutationObserver) {
+    try {
+      new MutationObserver(ensureTeamAuthTooltip).observe(controlsEl, { childList: true, subtree: true });
+    } catch (e) { }
+  }
+
   syncFocus(true);
   setTimeout(function () { syncFocus(); }, 120);
   setTimeout(function () { syncFocus(true); }, 700);

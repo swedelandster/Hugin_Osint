@@ -90,6 +90,11 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(shell.outlineItems >= 3, 'Contextual outline is populated from dashboard cards');
   check(shell.statusbar && shell.statusbar.y + shell.statusbar.h <= 900, 'Focus status bar sits at the bottom of the viewport');
   check(shell.palette && shell.headActions && shell.serverBtn && shell.foldBtn && shell.localCard, 'Command palette, Basic/Advanced, helper server, fold-all and local-first card are wired');
+  const teamTip = await page.evaluate(() => {
+    const btn = document.getElementById('od-teamauth-btn');
+    return btn ? { hasTip: btn.classList.contains('has-tip'), tip: btn.getAttribute('data-tip') || '' } : null;
+  });
+  check(teamTip && teamTip.hasTip && teamTip.tip.length > 0, 'Team access icon left of Collaboration has a tooltip');
   check(shell.docTitle.includes('Hugin Focus'), 'Document title is branded Hugin Focus');
   check(shell.overflow <= 0 && shell.bodyPadLeft === '0px', 'Desktop layout has no horizontal overflow and no sidebar offset');
   check(Math.abs(shell.topbarH - shell.fxTopH) <= 1, 'Sticky outline offset tracks the measured topbar height');
