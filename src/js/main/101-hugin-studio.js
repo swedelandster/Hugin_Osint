@@ -310,8 +310,91 @@
       lastTitle = info.title;
       document.title = info.title + ' \u00b7 Hugin Studio';
     }
+    if (document.body.getAttribute('data-st-tab') !== info.key) {
+      document.body.setAttribute('data-st-tab', info.key);
+    }
+    refreshHubNav();
   }
   window.odStudioSyncHeader = syncHeader;
+
+  /* ---------- Per-tab section navigator (hub jump bar) ---------- */
+  function hubTitle(hub) {
+    var summary = hub && hub.querySelector(':scope > summary');
+    if (!summary) return '';
+    var h = summary.querySelector('h3');
+    if (h && h.textContent.trim()) return h.textContent.trim();
+    var spans = summary.querySelectorAll(':scope > span:not([class])');
+    if (spans.length && spans[0].textContent.trim()) return spans[0].textContent.trim();
+    return summary.textContent.trim().replace(/\d+$/, '').trim();
+  }
+
+  function refreshHubNav() {
+    var active = document.querySelector('main.workspace > .tab-content.active');
+    if (!active) return;
+    if (!active.querySelector('.od-tab-filter')) return;
+    var hubs = Array.prototype.slice.call(active.querySelectorAll('details.od-hub'));
+    if (hubs.length < 2) return;
+    var existing = active.querySelector('.st-hub-nav');
+    var host = active.querySelector('.od-masonry, .od-grid-single, .grid-2');
+    if (!host) return;
+    if (!existing) {
+      existing = document.createElement('div');
+      existing.className = 'st-hub-nav';
+      existing.setAttribute('role', 'navigation');
+      existing.setAttribute('aria-label', 'Sections in this workspace');
+      var lbl = document.createElement('span');
+      lbl.className = 'st-hub-nav-lbl';
+      lbl.textContent = 'Sections';
+      existing.appendChild(lbl);
+      host.parentNode.insertBefore(existing, host);
+      active.classList.add('st-has-hubnav');
+    }
+    var chips = existing.querySelectorAll('.st-hub-chip');
+    var same = chips.length === hubs.length;
+    if (same) {
+      for (var i = 0; i < hubs.length; i++) {
+        if (chips[i].getAttribute('data-st-hub') !== (hubs[i].id || '')) { same = false; break; }
+      }
+    }
+    if (!same) {
+      Array.prototype.slice.call(existing.querySelectorAll('.st-hub-chip')).forEach(function (c) { c.remove(); });
+      hubs.forEach(function (hub, idx) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'st-hub-chip';
+        btn.setAttribute('data-st-hub', hub.id || '');
+        var dot = document.createElement('span');
+        dot.className = 'st-hub-chip-dot';
+        btn.appendChild(dot);
+        btn.appendChild(document.createTextNode(hubTitle(hub) || ('Section ' + (idx + 1))));
+        btn.addEventListener('click', function () {
+          hub.open = true;
+          hub.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          syncHubChips(existing, hubs);
+        });
+        existing.appendChild(btn);
+      });
+      hubs.forEach(function (hub) {
+        if (!hub.__stHubBound) {
+          hub.__stHubBound = true;
+          hub.addEventListener('toggle', function () { syncHubChips(existing, hubs); });
+        }
+      });
+      active.__stHubNavBound = true;
+    }
+    syncHubChips(existing, hubs);
+  }
+
+  function syncHubChips(nav, hubs) {
+    var chips = nav.querySelectorAll('.st-hub-chip');
+    for (var i = 0; i < chips.length && i < hubs.length; i++) {
+      var hub = hubs[i];
+      var active = hub.open && !hub.hidden && getComputedStyle(hub).display !== 'none';
+      chips[i].classList.toggle('od-active', !!active);
+      chips[i].setAttribute('aria-current', active ? 'true' : 'false');
+      chips[i].hidden = hub.hidden || getComputedStyle(hub).display === 'none';
+    }
+  }
 
   var origSwitch = window.odSwitchTab;
   if (typeof origSwitch === 'function' && !origSwitch.__stStudio) {
@@ -343,8 +426,15 @@
   document.addEventListener('click', function (e) {
     if (e.target && e.target.closest && e.target.closest('#tab-list, .od-dash-switch')) setTimeout(syncHeader, 0);
   });
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.classList && e.target.classList.contains('od-tab-filter-input')) {
+      setTimeout(refreshHubNav, 80);
+    }
+  });
 
   syncHeader();
   setTimeout(syncHeader, 120);
   setTimeout(syncHeader, 700);
+  setTimeout(refreshHubNav, 1800);
+  setTimeout(refreshHubNav, 2800);
 })();

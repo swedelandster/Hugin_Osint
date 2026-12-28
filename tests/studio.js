@@ -146,6 +146,93 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const hoverActive = await page.evaluate(() => document.querySelector('main.workspace > .tab-content.active')?.id);
   check(hoverActive === 'dashboard-tab', 'Hovering sidebar items does not switch tabs');
 
+  /* Full content workspace redesign checks */
+  await page.evaluate(() => {
+    const li = [...document.querySelectorAll('#tab-list > li')].find((x) => (x.getAttribute('onclick') || '').includes('geo-tab'));
+    if (li) li.click();
+  });
+  await page.waitForTimeout(450);
+  const geo = await page.evaluate(() => {
+    const tab = document.getElementById('geo-tab');
+    const mason = tab.querySelector('.od-masonry');
+    const nav = tab.querySelector('.st-hub-nav');
+    const hubs = [...tab.querySelectorAll('details.od-hub')];
+    const openHub = tab.querySelector('details.od-hub[open]');
+    const summary = openHub ? openHub.querySelector(':scope > summary') : null;
+    const ic = summary ? summary.querySelector('.od-blk-ic') : null;
+    const title = summary ? summary.querySelector('span:not([class]), h3') : null;
+    const ir = ic ? ic.getBoundingClientRect() : null;
+    const tr = title ? title.getBoundingClientRect() : null;
+    const nested = tab.querySelector('.od-hub-panel > .od-hub-slot > details.card');
+    return {
+      singleCol: mason ? getComputedStyle(mason).gridTemplateColumns.split(' ').filter(Boolean).length === 1 : false,
+      navChips: nav ? nav.querySelectorAll('.st-hub-chip').length : 0,
+      hubCount: hubs.length,
+      icon: ir ? [ir.width, ir.height] : [0, 0],
+      gap: ir && tr ? tr.left - ir.right : 0,
+      flatNested: nested ? getComputedStyle(nested).borderTopWidth === '0px' : false
+    };
+  });
+  check(geo.singleCol && geo.hubCount >= 3, 'Tool workspaces use a full-width single-column hub layout');
+  check(geo.navChips === geo.hubCount, 'Section jump navigator is generated for tool workspaces');
+  check(geo.icon[0] >= 30 && geo.icon[1] >= 30 && geo.gap >= 4, 'Hub headers render size-stable icon tiles without overlapping titles');
+  check(geo.flatNested, 'Nested tool cards are flattened inside hub panels');
+
+  const navTabs = await page.evaluate(() => ['geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'tools-tab'].map((id) => {
+    const t = document.getElementById(id);
+    return !!(t && t.querySelector('.st-hub-nav .st-hub-chip'));
+  }));
+  check(navTabs.every(Boolean), 'All tool tabs expose a section jump navigator');
+
+  const chipOpened = await page.evaluate(async () => {
+    const tab = document.getElementById('geo-tab');
+    const chips = tab.querySelectorAll('.st-hub-chip');
+    const hubs = [...tab.querySelectorAll('details.od-hub')];
+    const target = hubs[1];
+    if (!target || !chips[1]) return false;
+    target.open = false;
+    chips[1].click();
+    await new Promise((r) => setTimeout(r, 180));
+    return target.open;
+  });
+  check(chipOpened, 'Section chips open the matching hub section');
+
+  await page.evaluate(() => {
+    const li = [...document.querySelectorAll('#tab-list > li')].find((x) => (x.getAttribute('onclick') || '').includes('dashboard-tab'));
+    if (li) li.click();
+    window.scrollTo(0, 0);
+  });
+  await page.waitForTimeout(300);
+  const dash = await page.evaluate(() => {
+    const m = document.querySelector('#dashboard-tab .od-ov-metrics');
+    const meta = document.querySelector('#dashboard-tab .od-ov-meta');
+    const hero = document.getElementById('od-welcome');
+    return {
+      metrics: m ? getComputedStyle(m).gridTemplateColumns.split(' ').filter(Boolean).length : 0,
+      metaRow: meta ? getComputedStyle(meta).flexDirection === 'row' : false,
+      heroBg: hero ? getComputedStyle(hero).backgroundImage.includes('gradient') : false
+    };
+  });
+  check(dash.heroBg && dash.metrics === 7, 'Dashboard renders a hero banner and KPI bento grid');
+  check(dash.metaRow, 'Dashboard overview metadata stays in a single row');
+
+  await page.evaluate(() => {
+    const li = [...document.querySelectorAll('#tab-list > li')].find((x) => (x.getAttribute('onclick') || '').includes('api-tab'));
+    if (li) li.click();
+  });
+  await page.waitForTimeout(350);
+  const api = await page.evaluate(() => {
+    const tab = document.getElementById('api-tab');
+    const row = tab.querySelector('.od-check-row');
+    const ic = tab.querySelector('details.card > summary .od-blk-ic');
+    const ir = ic ? ic.getBoundingClientRect() : null;
+    return {
+      rowRadius: row ? getComputedStyle(row).borderRadius : '',
+      icon: ir ? [ir.width, ir.height] : [0, 0]
+    };
+  });
+  check(api.rowRadius === '12px' && api.icon[0] >= 31 && api.icon[0] <= 33 && api.icon[1] >= 31 && api.icon[1] <= 33, 'API settings workspace uses unified controls and card headers');
+
   /* Command palette overlay + Escape */
   await page.locator('#od-pal-open-btn').click();
   await page.waitForTimeout(300);
