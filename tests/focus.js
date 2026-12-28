@@ -73,6 +73,9 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       outline: rect('#fx-outline'),
       workspace: rect('main.workspace'),
       outlineItems: document.querySelectorAll('#fx-outline-nav .fx-outline-item').length,
+      outlineSub: q('#fx-outline-sub')?.textContent,
+      moduleCount: q('#fx-module-count')?.textContent,
+      activeAria: q('#tab-list > li.active')?.getAttribute('aria-current'),
       mastheadTitle: q('#fx-masthead-title')?.textContent,
       mastheadSub: q('#fx-masthead-sub')?.textContent,
       statusbar: rect('#fx-statusbar'),
@@ -110,7 +113,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     };
   });
   check(modern.panel && modern.groups && modern.sans && modern.sidebarNav, 'Modern logical layout is applied (grouped sidebar rail, glass page inspector, sans display type)');
-  check(shell.outlineItems >= 3, 'Page inspector is populated from dashboard cards');
+  check(shell.outlineItems >= 3 && /sections in this workspace/i.test(shell.outlineSub || ''), 'Page inspector is populated from dashboard cards with a live section count');
+  check(shell.moduleCount === '12 modules' && shell.activeAria === 'page', 'Sidebar shows the active module count and marks the current module for assistive tech');
   check(shell.statusbar && shell.statusbar.y + shell.statusbar.h <= 900 && shell.statusbar.x < shell.sidebar.w, 'Focus status bar sits at the bottom of the sidebar');
   check(shell.palette && shell.headActions && shell.serverBtn && shell.foldBtn && shell.localCard && shell.menuBtn, 'Command palette, Basic/Advanced, helper server, fold-all, local-first card and menu button are wired');
   const desktopRuntime = await page.evaluate(() => {
@@ -347,10 +351,12 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.waitForTimeout(300);
   const basic = await page.evaluate(() => [...document.querySelectorAll('#tab-list > li')].filter((li) => getComputedStyle(li).display !== 'none').map((li) => li.textContent.trim()));
   check(basic.length === 3 && basic.some((t) => /Dashboard/i.test(t)) && basic.some((t) => /Dork/i.test(t)) && basic.some((t) => /Cases/i.test(t)), 'Basic mode shows Dashboard, Dork Generator and Cases');
+  check(await page.evaluate(() => document.getElementById('fx-module-count')?.textContent) === '3 modules', 'Sidebar module count follows Basic mode visibility');
   await page.evaluate(() => { try { odUiModeToggle(); } catch (e) {} });
   await page.waitForTimeout(300);
   const advCount = await page.evaluate(() => [...document.querySelectorAll('#tab-list > li')].filter((li) => getComputedStyle(li).display !== 'none').length);
   check(advCount >= 11, 'Advanced mode restores the remaining ribbon tabs');
+  check(await page.evaluate(() => document.getElementById('fx-module-count')?.textContent) === '12 modules', 'Sidebar module count is restored in Advanced mode');
 
   /* Mobile: inspector hides, sidebar becomes a drawer and scrolls the active module into view */
   const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 640 }, isMobile: true, hasTouch: true, timezoneId: 'UTC' });
@@ -364,12 +370,14 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   });
   await mobile.waitForTimeout(300);
   const mobileShell = await mobile.evaluate(() => ({
+    moduleCount: document.getElementById('fx-module-count')?.textContent,
     menuDisplay: getComputedStyle(document.getElementById('fx-menu-btn')).display,
     sidebarVis: getComputedStyle(document.getElementById('fx-sidebar')).visibility,
     outline: getComputedStyle(document.getElementById('fx-outline')).display,
     workspace: !!document.querySelector('#fx-shell main.workspace')
   }));
   check(mobileShell.menuDisplay !== 'none' && mobileShell.sidebarVis === 'hidden' && mobileShell.outline === 'none' && mobileShell.workspace, 'Mobile hides the inspector and keeps the module drawer closed inside the workspace shell');
+  check(mobileShell.moduleCount === '12 modules', 'Mobile drawer keeps the module count visible while closed');
   await mobile.locator('#fx-menu-btn').click();
   await mobile.waitForTimeout(350);
   const drawer = await mobile.evaluate(() => ({

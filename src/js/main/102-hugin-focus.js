@@ -105,6 +105,7 @@
   }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function cleanText(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+  var isMacPlatform = /Mac|iPhone|iPad|iPod/i.test((navigator.platform || navigator.userAgent || ''));
 
   var header = document.querySelector('header.topbar');
   var brandRow = header && header.querySelector('.topbar-brand');
@@ -191,7 +192,7 @@
       var cmdKbd = document.createElement('kbd');
       cmdKbd.className = 'fx-cmd-kbd';
       cmdKbd.id = 'fx-cmd-kbd';
-      cmdKbd.textContent = 'Ctrl K';
+      cmdKbd.textContent = isMacPlatform ? '\u2318 K' : 'Ctrl K';
       palBtn.appendChild(cmdLabel);
       palBtn.appendChild(document.createTextNode(' '));
       palBtn.appendChild(cmdKbd);
@@ -212,7 +213,7 @@
   tabList.setAttribute('aria-orientation', 'vertical');
   var sideLabel = document.createElement('div');
   sideLabel.className = 'fx-side-label';
-  sideLabel.innerHTML = '<span>Modules</span><span class="fx-side-label-hint">Hover to switch</span>';
+  sideLabel.innerHTML = '<span>Modules</span><span class="fx-side-label-hint" id="fx-module-count">12 modules</span>';
   sidebarPanel.appendChild(sideLabel);
   sidebarPanel.appendChild(tabList);
 
@@ -314,7 +315,7 @@
     '<span class="fx-status-sep" aria-hidden="true">/</span>' +
     '<span id="fx-status-group">Overview</span>' +
     '<span class="fx-status-spacer"></span>' +
-    '<span class="fx-status-hint"><kbd>Ctrl</kbd> <kbd>K</kbd></span>';
+    '<span class="fx-status-hint">' + (isMacPlatform ? '<kbd>\u2318</kbd> <kbd>K</kbd>' : '<kbd>Ctrl</kbd> <kbd>K</kbd>') + '</span>';
   var sideFoot = document.createElement('div');
   sideFoot.className = 'fx-side-foot';
   sideFoot.innerHTML =
@@ -439,9 +440,11 @@
   function buildOutline(sec, info) {
     if (!outlineNav) return;
     var items = collectOutline(sec);
+    var outlineSub = document.getElementById('fx-outline-sub');
     outlineGroups = [];
     outlineNav.innerHTML = '';
     if (!items.length) {
+      if (outlineSub) outlineSub.textContent = 'No sections found in this workspace';
       var empty = document.createElement('p');
       empty.className = 'fx-outline-empty';
       empty.textContent = 'No sections found in this workspace.';
@@ -449,6 +452,7 @@
       lastOutlineSig = (sec ? sec.id : '') + '|empty';
       return;
     }
+    if (outlineSub) outlineSub.textContent = items.length + (items.length === 1 ? ' section' : ' sections') + ' in this workspace';
     items.forEach(function (item, idx) {
       var group = document.createElement('div');
       group.className = 'fx-outline-group';
@@ -543,7 +547,12 @@
   }
 
   var outlineRaf = null;
+  function syncTopbarScroll() {
+    header.classList.toggle('fx-scrolled', (window.scrollY || 0) > 8);
+  }
+  syncTopbarScroll();
   window.addEventListener('scroll', function () {
+    syncTopbarScroll();
     if (Date.now() < ignoreScrollUntil) return;
     if (outlineRaf) return;
     outlineRaf = requestAnimationFrame(function () {
@@ -556,6 +565,20 @@
   /* ---------- Header / masthead sync ---------- */
   var lastTitle = '';
   var lastOutlineCheck = 0;
+
+  function updateModuleCount() {
+    var el = document.getElementById('fx-module-count');
+    if (!el) return;
+    var visible = 0;
+    Array.prototype.forEach.call(tabList.children, function (li) {
+      if (!li || li.tagName !== 'LI') return;
+      try {
+        if (getComputedStyle(li).display !== 'none' && !li.hidden) visible++;
+      } catch (e) { visible++; }
+    });
+    var label = visible + (visible === 1 ? ' module' : ' modules');
+    if (el.textContent !== label) el.textContent = label;
+  }
 
   function syncFocus(forceOutline) {
     var info = activeTabInfo();
@@ -579,6 +602,15 @@
     if (sModule && sModule.textContent !== info.title) sModule.textContent = info.title;
     var sGroup = document.getElementById('fx-status-group');
     if (sGroup && sGroup.textContent !== info.group) sGroup.textContent = info.group;
+    updateModuleCount();
+
+    try {
+      Array.prototype.forEach.call(tabList.children, function (li) {
+        if (!li || li.tagName !== 'LI') return;
+        if (li.classList.contains('active')) li.setAttribute('aria-current', 'page');
+        else li.removeAttribute('aria-current');
+      });
+    } catch (e) { }
 
     if (info.title !== lastTitle) {
       lastTitle = info.title;
@@ -632,7 +664,7 @@
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
-    if (t.closest('#tab-list, .od-dash-switch, .od-hub-tab, .fx-outline')) {
+    if (t.closest('#tab-list, .od-dash-switch, .od-hub-tab, .fx-outline, .od-ui-mode-opt')) {
       setTimeout(function () { syncFocus(); }, 20);
       setTimeout(updateOutlineState, 180);
     }
@@ -641,6 +673,15 @@
       setTimeout(function () { syncFocus(); }, 80);
     }
   }, true);
+
+  ['data-ui-mode'].forEach(function (attr) {
+    [document.documentElement, document.body].forEach(function (node) {
+      if (!node || !window.MutationObserver) return;
+      try {
+        new MutationObserver(function () { syncFocus(); }).observe(node, { attributes: true, attributeFilter: [attr] });
+      } catch (e) { }
+    });
+  });
 
   var filterTimer = null;
   document.addEventListener('input', function (e) {
