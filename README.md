@@ -8,6 +8,10 @@ local-first investigation workbench in a single HTML file. `Hugin.html` runs off
 
 `Hugin_Studio.html` is a complete UI/UX overhaul of the same local-first app, built from the same `src/` sources alongside the classic `Hugin.html` (which stays byte-identical). It replaces the top tab strip with a grouped deep-slate sidebar, a sticky command bar with page titles and a search-command trigger, a new brand mark, redesigned cards, forms, tables, dialogs, command palette, dashboards, light/dark themes and a mobile navigation drawer. Every legacy tab, id, handler, data format and SHA-256 custody flow is preserved — only the shell and visual system differ. Open `Hugin_Studio.html` directly in a browser; run `npm run test:studio` for the Studio parity smoke test.
 
+## Hugin Focus
+
+`Hugin_Focus.html` is a third standalone app version built beside `Hugin.html` (classic) and `Hugin_Studio.html` (Studio), from the same `src/` sources. It keeps the same modules and replaces the Studio sidebar shell with a different spatial structure: a horizontal top ribbon for all 12 modules, a sticky contextual outline pane on the left (split-pane) that lists and scroll-spies the cards in the active module, a masthead and status bar, and a warm paper/ink identity with serif display headings and a teal accent. Every legacy tab, id, handler, data format and SHA-256 custody flow is preserved, the theme toggle and mobile layouts work, and the classic and Studio artifacts remain byte-identical. Open `Hugin_Focus.html` directly in a browser; run `npm run test:focus` for the Focus parity smoke test.
+
 ## Features
 
 - **Mega OSINT batch (v9.733)** — ten connected local-first tools built on shared WebCrypto SHA-256 + ECDSA P-256 signing: **Trace engine** (one artifact to validated fingerprint, local case/graph/map matches, pivots and custody), **Financial tracing** (CSV/TSV/JSON bank & crypto imports, peel/fan/pass-through heuristics, watchlist flags, case + graph export), **Evidence binder** (numbered exhibits, redaction log, Merkle root, signed manifest, verification and printable HTML/JSON export with optional approval gate), **Communications import** (WhatsApp/Telegram/Signal/Discord/email parsing, entity and keyword extraction, case + graph), **Geo area search & watch** (radius/polygon search across cases, routes, graph and imported GPX/KML/GeoJSON layers, watch areas, GeoJSON export), **Quick capture & PWA share target** (bookmarklet and share sheet into a capture inbox and SHA-256 case evidence), **Local automation rules** (manual condition/action runs with local log), **Semantic local search & ask** (hashed vector index with cited snippets and optional local Ollama on 127.0.0.1:11434), **Team Access level 2** (need-to-know compartments, approval queue/policy, WebAuthn passkey hooks, signed handover bundles with audit/Merkle/tamper verification) and **Local files & desktop helper** (folder hashing with snapshot diff, SQLite/PST/MBOX/EML/binary indicator extraction, bulk OCR via browser TextDetector). All external requests are button-triggered; UI text stays English.
@@ -76,24 +80,24 @@ The interface (v9.699) uses a compact top bar with a single-row tab strip, the B
 
 ## Run
 
-Open `Hugin.html` (classic) or `Hugin_Studio.html` (Studio UI) directly, or serve the folder:
+Open `Hugin.html` (classic), `Hugin_Studio.html` (Studio UI) or `Hugin_Focus.html` (Focus UI) directly, or serve the folder:
 
 ```bash
 python3 -m http.server 8765
-# http://127.0.0.1:8765/Hugin.html  or  /Hugin_Studio.html
+# http://127.0.0.1:8765/Hugin.html  or  /Hugin_Studio.html  or  /Hugin_Focus.html
 ```
 
 ## Develop
 
-The source of truth is `src/`; `Hugin.html` and `Hugin_Studio.html` are both build outputs. The Studio layer lives in `src/styles/33-hugin-studio.css` and `src/js/main/101-hugin-studio.js` and is injected only into `Hugin_Studio.html`.
+The source of truth is `src/`; `Hugin.html`, `Hugin_Studio.html` and `Hugin_Focus.html` are all build outputs. The Studio layer lives in `src/styles/33-hugin-studio.css` and `src/js/main/101-hugin-studio.js` and is injected only into `Hugin_Studio.html`. The Focus layer lives in `src/styles/34-hugin-focus.css` and `src/js/main/102-hugin-focus.js` and is injected only into `Hugin_Focus.html` (reusing the Studio content stylesheet as its base layer).
 
 ```bash
-npm run build        # reassemble src/ -> Hugin.html + Hugin_Studio.html (classic stays byte-exact)
+npm run build        # reassemble src/ -> Hugin.html + Hugin_Studio.html + Hugin_Focus.html (classic and Studio stay byte-exact)
 npm run sync         # re-extract Hugin.html -> src/ (after editing the HTML directly)
-node build.js --check  # verify both HTML builds match src/ byte-for-byte
+node build.js --check  # verify all three HTML builds match src/ byte-for-byte
 ```
 
-Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html` directly (or run `Hugin-bump.js`), run `npm run sync` afterwards so `src/` stays in step. `npm test` fails if the two drift apart.
+Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html` directly (or run `Hugin-bump.js`), run `npm run sync` afterwards so `src/` stays in step. `npm test` fails if the builds drift apart.
 
 | Path | Contents |
 |---|---|
@@ -113,6 +117,7 @@ npm install          # needed for byte-exact builds and browser tests
 npm test             # browser preflight + build check + static + e2e + data health + plugin API + full a11y audit + encryption/lock + feature tests
 npm run test:static  # fast, no dependencies or browser
 npm run test:studio  # Studio shell parity smoke test (Playwright)
+npm run test:focus   # Focus shell, outline and mobile parity smoke test (Playwright)
 ```
 
 `npm test` now fails fast when Playwright, a supported Node version or Chromium is missing instead of silently skipping the browser suites. Set `HUGIN_SKIP_BROWSER_TESTS=1` to opt out explicitly.
@@ -139,7 +144,8 @@ Updates `<title>`, `<meta name="version">` and `HUGIN_VERSION`, prepends a chang
 | Path | Purpose |
 |---|---|
 | `Hugin.html` | the classic app (UI, i18n, libs, fonts) — build output, still portable on its own |
-| `Hugin_Studio.html` | the Hugin Studio UI overhaul — same app and data contract, new shell, still portable on its own |
+| `Hugin_Studio.html` | the Hugin Studio UI overhaul — same app and data contract, sidebar shell, still portable on its own |
+| `Hugin_Focus.html` | the Hugin Focus UI — same app and data contract, top ribbon + contextual outline split-pane, still portable on its own |
 | `src/` | editable source: shell, styles, js modules, vendor libs |
 | `build.js` / `tools/extract.js` | assemble / extract between `src/` and `Hugin.html` |
 | `tests/` | static + browser regression tests |

@@ -1,0 +1,289 @@
+#!/usr/bin/env node
+/* Hugin Focus smoke + parity test: the third standalone build adds a new
+   spatial structure (top ribbon + contextual outline split-pane) while keeping
+   every legacy tab, handler, data contract and the classic/Studio artifacts
+   intact. */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.join(__dirname, '..');
+const FOCUS = path.join(ROOT, 'Hugin_Focus.html');
+const STUDIO = path.join(ROOT, 'Hugin_Studio.html');
+const CLASSIC = path.join(ROOT, 'Hugin.html');
+
+let failures = 0;
+const ok = (m) => console.log('ok    ' + m);
+const fail = (m) => { failures++; console.error('FAIL  ' + m); };
+const check = (cond, m) => { if (cond) ok(m); else fail(m); };
+
+(async () => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); }
+  catch (e) { console.log('ok    focus test: skipped (playwright not installed)'); return; }
+
+  check(fs.existsSync(FOCUS), 'Hugin_Focus.html exists');
+  const focusHtml = fs.readFileSync(FOCUS, 'utf8');
+  const studioHtml = fs.readFileSync(STUDIO, 'utf8');
+  const classicHtml = fs.readFileSync(CLASSIC, 'utf8');
+  check(focusHtml.includes('id="hugin-focus-style"') && focusHtml.includes('id="hugin-focus-script"') && focusHtml.includes('id="hugin-focus-base"'), 'Focus layer is injected into Hugin_Focus.html');
+  check(focusHtml.includes('<title>Hugin Focus</title>') && focusHtml.includes('class="hugin-studio hugin-focus"'), 'Focus artifact is branded and scoped');
+  const noFocusLayer = (html) => !html.includes('id="hugin-focus-style"') && !html.includes('id="hugin-focus-script"') && !html.includes('class="hugin-studio hugin-focus"');
+  check(noFocusLayer(classicHtml) && noFocusLayer(studioHtml), 'Classic and Studio artifacts do not load the Focus layer');
+
+  /* Every legacy tab section + inline handler is present in the Focus artifact */
+  const sectionIds = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
+  const sectionsOk = sectionIds.every((id) => focusHtml.includes('id="' + id + '"'));
+  const handlersOk = ['odSwitchTab', 'odPalOpen', 'odUiModeToggle', 'odThemeToggle', 'odFullscreenToggle']
+    .every((fn) => focusHtml.includes(fn));
+  check(sectionsOk && handlersOk, 'All 12 tab sections and core handlers are preserved in Focus');
+
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+  const errors = [];
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+
+  await page.goto('file://' + FOCUS);
+  await page.waitForTimeout(2800);
+  await page.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await page.waitForTimeout(400);
+
+  const shell = await page.evaluate(() => {
+    const q = (s) => document.querySelector(s);
+    const rect = (s) => { const e = q(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; };
+    return {
+      focusClasses: document.documentElement.classList.contains('hugin-focus') && document.body.classList.contains('hugin-focus'),
+      ribbonInTopbar: !!q('.topbar #tab-list > li'),
+      ribbonTabs: document.querySelectorAll('#tab-list > li').length,
+      ribbonRows: new Set([...document.querySelectorAll('#tab-list > li')].map((li) => Math.round(li.getBoundingClientRect().y))).size,
+      brand: q('.fx-brand-name')?.textContent.replace(/\s+/g, ' ').trim(),
+      brandMark: !!q('.fx-brand-mark svg'),
+      crumb: q('#fx-crumb-current')?.textContent,
+      outline: rect('#fx-outline'),
+      workspace: rect('main.workspace'),
+      outlineItems: document.querySelectorAll('#fx-outline-nav .fx-outline-item').length,
+      mastheadTitle: q('#fx-masthead-title')?.textContent,
+      mastheadSub: q('#fx-masthead-sub')?.textContent,
+      statusbar: rect('#fx-statusbar'),
+      palette: !!q('.topbar-controls #od-pal-open-btn.fx-cmd'),
+      headActions: !!q('.topbar-brand .od-head-bottom-actions #od-ui-mode'),
+      serverBtn: !!q('.topbar-brand .od-head-bottom-actions #od-srv-nav-toggle'),
+      foldBtn: !!q('.topbar-controls #od-foldall-btn'),
+      localCard: !!q('#fx-outline .fx-outline-foot'),
+      docTitle: document.title,
+      topbarH: Math.round(q('.topbar').getBoundingClientRect().height),
+      fxTopH: parseInt(getComputedStyle(document.documentElement).getPropertyValue('--fx-top-h'), 10),
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      legacyGridHidden: getComputedStyle(document.body, '::before').content === 'none' || getComputedStyle(document.body, '::before').display === 'none',
+      bodyPadLeft: getComputedStyle(document.body).paddingLeft
+    };
+  });
+  check(shell.focusClasses, 'Focus scope classes are applied to html/body');
+  check(shell.ribbonInTopbar && shell.ribbonTabs === 12, 'All 12 legacy tabs live in the top ribbon inside the header');
+  check(shell.ribbonRows === 1, 'Ribbon fits a single row at 1440px');
+  check(shell.brand === 'Hugin Focus' && shell.brandMark, 'Brand mark and Hugin Focus name are present');
+  check(shell.crumb === 'Dashboard' && shell.mastheadTitle === 'Dashboard' && /Overview of cases/.test(shell.mastheadSub || ''), 'Breadcrumb, masthead and outline show the active module');
+  check(shell.outline && shell.outline.x === 0 && shell.outline.w >= 220 && shell.workspace.x >= shell.outline.w - 1, 'Split-pane places the outline left of the workspace canvas');
+  check(shell.outlineItems >= 3, 'Contextual outline is populated from dashboard cards');
+  check(shell.statusbar && shell.statusbar.y + shell.statusbar.h <= 900, 'Focus status bar sits at the bottom of the viewport');
+  check(shell.palette && shell.headActions && shell.serverBtn && shell.foldBtn && shell.localCard, 'Command palette, Basic/Advanced, helper server, fold-all and local-first card are wired');
+  check(shell.docTitle.includes('Hugin Focus'), 'Document title is branded Hugin Focus');
+  check(shell.overflow <= 0 && shell.bodyPadLeft === '0px', 'Desktop layout has no horizontal overflow and no sidebar offset');
+  check(Math.abs(shell.topbarH - shell.fxTopH) <= 1, 'Sticky outline offset tracks the measured topbar height');
+  check(shell.legacyGridHidden, 'Legacy cyber grid pseudo-element is hidden');
+
+  /* Every legacy tab switches, updates Focus chrome and stays overflow-free */
+  const tabs = await page.evaluate(() => [...document.querySelectorAll('#tab-list > li')].map((li) => ({
+    label: li.textContent.trim(),
+    oc: li.getAttribute('onclick') || ''
+  })));
+  const expected = {
+    'generator-tab': 'Dork Generator', 'geo-tab': 'Geo Location', 'bc-net-tab': 'Network',
+    'bc-img-tab': 'Images', 'bc-id-tab': 'Identity', 'er-map-tab': 'Graph', 'case-tab': 'Cases',
+    'ai-tab': 'AI Agent', 'api-tab': 'API & Proxy', 'user-tab': 'My Pins', 'tools-tab': 'Quick Tools',
+    'dashboard-tab': 'Dashboard'
+  };
+  let tabsOk = true;
+  for (const t of tabs) {
+    await page.evaluate((oc) => {
+      const li = [...document.querySelectorAll('#tab-list > li')].find((x) => (x.getAttribute('onclick') || '') === oc);
+      if (li) li.click();
+    }, t.oc);
+    await page.waitForTimeout(260);
+    const state = await page.evaluate(() => {
+      const active = document.querySelector('main.workspace > .tab-content.active');
+      const dash = document.getElementById('dashboard-tab');
+      return {
+        activeId: active ? active.id : '',
+        pins: !!(dash && dash.classList.contains('od-show-pins')),
+        title: document.getElementById('fx-masthead-title')?.textContent || '',
+        crumb: document.getElementById('fx-crumb-current')?.textContent || '',
+        docTitle: document.title,
+        outlineTitle: document.getElementById('fx-outline-title')?.textContent || '',
+        outlineEmpty: !!document.querySelector('#fx-outline-nav .fx-outline-empty'),
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        topbarH: Math.round(document.querySelector('.topbar').getBoundingClientRect().height),
+        fxTopH: parseInt(getComputedStyle(document.documentElement).getPropertyValue('--fx-top-h'), 10)
+      };
+    });
+    const sid = (t.oc.match(/odSwitchTab\('([^']+)'/) || [])[1] || '';
+    const expectedActive = sid === 'user-tab' ? 'dashboard-tab' : sid;
+    if (!state.activeId || state.activeId !== expectedActive || (sid === 'user-tab' && !state.pins)) {
+      fail('tab ' + t.label + ' did not activate ' + sid + ' (got ' + state.activeId + ')');
+      tabsOk = false;
+    }
+    if (expected[sid] && (state.title !== expected[sid] || state.crumb !== expected[sid] || state.outlineTitle !== expected[sid])) {
+      fail('tab ' + t.label + ' chrome is out of sync (title "' + state.title + '", crumb "' + state.crumb + '")');
+      tabsOk = false;
+    }
+    if (!state.docTitle.includes('Hugin Focus')) { fail('tab ' + t.label + ' lost branded document title'); tabsOk = false; }
+    if (state.overflow > 0) { fail('tab ' + t.label + ' causes horizontal overflow (' + state.overflow + 'px)'); tabsOk = false; }
+    if (Math.abs(state.topbarH - state.fxTopH) > 1) { fail('tab ' + t.label + ' left the outline offset stale'); tabsOk = false; }
+    if (sid !== 'user-tab' && state.outlineEmpty) { fail('tab ' + t.label + ' has an empty outline'); tabsOk = false; }
+  }
+  if (tabsOk) ok('All 12 tabs switch, update ribbon/crumb/masthead/outline and avoid overflow');
+
+  /* My Pins routes through Dashboard and updates the chrome */
+  await page.evaluate(() => {
+    const li = [...document.querySelectorAll('#tab-list > li')].find((x) => (x.getAttribute('onclick') || '').includes('user-tab'));
+    if (li) li.click();
+  });
+  await page.waitForTimeout(300);
+  const pins = await page.evaluate(() => ({
+    title: document.getElementById('fx-masthead-title')?.textContent,
+    group: document.getElementById('fx-masthead-group')?.textContent,
+    dashPins: document.getElementById('dashboard-tab')?.classList.contains('od-show-pins')
+  }));
+  check(pins.title === 'My Pins' && pins.group === 'System' && pins.dashPins, 'My Pins still routes through Dashboard with Focus metadata');
+
+  /* Hover must not switch tabs on the ribbon */
+  await page.evaluate(() => {
+    const li = [...document.querySelectorAll('#tab-list > li')].find((x) => (x.getAttribute('onclick') || '').includes('dashboard-tab'));
+    if (li) li.click();
+    window.scrollTo(0, 0);
+  });
+  await page.waitForTimeout(300);
+  await page.locator('#tab-list > li').nth(1).hover();
+  await page.waitForTimeout(420);
+  const hoverActive = await page.evaluate(() => document.querySelector('main.workspace > .tab-content.active')?.id);
+  check(hoverActive === 'dashboard-tab', 'Hovering ribbon items does not switch tabs');
+
+  /* Outline jumps to a card, opens it and syncs the active outline item */
+  await page.evaluate(() => {
+    const li = [...document.querySelectorAll('#tab-list > li')].find((x) => (x.getAttribute('onclick') || '').includes('generator-tab'));
+    if (li) li.click();
+  });
+  await page.waitForTimeout(550);
+  const outlineBefore = await page.evaluate(() => ({
+    title: document.getElementById('fx-outline-title')?.textContent,
+    items: [...document.querySelectorAll('#fx-outline-nav .fx-outline-item')].map((b) => b.textContent.replace(/^\d+/, '').trim()),
+    targetOpen: document.getElementById('od-dork-extras2-card')?.open
+  }));
+  check(outlineBefore.title === 'Dork Generator' && outlineBefore.items.length >= 2 && outlineBefore.items[0].includes('Dork Field'), 'Outline lists the active tab sections');
+  await page.evaluate(() => {
+    const items = [...document.querySelectorAll('#fx-outline-nav .fx-outline-item')];
+    const idx = items.findIndex((b) => (b.getAttribute('data-fx-outline') || '') === 'od-dork-extras2-card');
+    (items[idx] || items[1]).click();
+  });
+  await page.waitForTimeout(1000);
+  const outlineAfter = await page.evaluate(() => {
+    const card = document.getElementById('od-dork-extras2-card');
+    const topbar = document.querySelector('.topbar').getBoundingClientRect();
+    return {
+      open: card.open,
+      top: Math.round(card.getBoundingClientRect().top),
+      topbarBottom: Math.round(topbar.bottom),
+      scrollY: Math.round(window.scrollY),
+      active: document.querySelector('#fx-outline-nav .fx-outline-item.is-active')?.getAttribute('data-fx-outline') || ''
+    };
+  });
+  check(outlineAfter.open && outlineAfter.scrollY > 0 && outlineAfter.top >= outlineAfter.topbarBottom - 2, 'Outline click opens the card and scrolls it below the sticky header');
+  check(outlineAfter.active === 'od-dork-extras2-card', 'Outline scroll-spy marks the jumped section active');
+
+  /* Command palette overlay + Escape */
+  await page.locator('#od-pal-open-btn').click();
+  await page.waitForTimeout(300);
+  const pal = await page.evaluate(() => {
+    const p = document.getElementById('od-palette');
+    return { hidden: p.hidden, pos: getComputedStyle(p).position };
+  });
+  check(!pal.hidden && pal.pos === 'fixed', 'Command palette still opens as a fixed overlay');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
+  check(await page.evaluate(() => document.getElementById('od-palette').hidden), 'Escape closes the command palette');
+
+  /* Dark mode uses the Focus ink/teal tokens */
+  await page.locator('#od-theme-toggle').click();
+  await page.waitForTimeout(300);
+  const dark = await page.evaluate(() => ({
+    bodyLight: document.body.classList.contains('light-theme'),
+    htmlLight: document.documentElement.classList.contains('light-theme'),
+    bg: getComputedStyle(document.body).backgroundColor,
+    accent: getComputedStyle(document.body).getPropertyValue('--st-accent').trim(),
+    onAccent: getComputedStyle(document.body).getPropertyValue('--fx-on-accent').trim(),
+    token: getComputedStyle(document.body).getPropertyValue('--st-bg').trim(),
+    ribbonActiveColor: getComputedStyle(document.querySelector('#tab-list > li.active')).color
+  }));
+  check(!dark.bodyLight && !dark.htmlLight, 'Theme toggle switches Focus to dark mode');
+  check(dark.bg === 'rgb(16, 22, 21)' && dark.token === '#101615' && dark.accent === '#4fd1c5' && dark.onAccent === '#05211e', 'Dark mode uses the Focus warm-ink and teal tokens');
+  await page.locator('#od-theme-toggle').click();
+  await page.waitForTimeout(220);
+  check(await page.evaluate(() => document.body.classList.contains('light-theme')), 'Theme toggle returns to light mode');
+
+  /* Basic / Advanced mode still filters ribbon items */
+  await page.evaluate(() => { try { odUiModeToggle(); } catch (e) {} });
+  await page.waitForTimeout(300);
+  const basic = await page.evaluate(() => [...document.querySelectorAll('#tab-list > li')].filter((li) => getComputedStyle(li).display !== 'none').map((li) => li.textContent.trim()));
+  check(basic.length === 3 && basic.some((t) => /Dashboard/i.test(t)) && basic.some((t) => /Dork/i.test(t)) && basic.some((t) => /Cases/i.test(t)), 'Basic mode shows Dashboard, Dork Generator and Cases');
+  await page.evaluate(() => { try { odUiModeToggle(); } catch (e) {} });
+  await page.waitForTimeout(300);
+  const advCount = await page.evaluate(() => [...document.querySelectorAll('#tab-list > li')].filter((li) => getComputedStyle(li).display !== 'none').length);
+  check(advCount >= 11, 'Advanced mode restores the remaining ribbon tabs');
+
+  /* Mobile: outline collapses, ribbon scrolls horizontally and brings the active tab into view */
+  const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'UTC' });
+  const mobile = await mobileCtx.newPage();
+  mobile.on('pageerror', (e) => errors.push(e.message));
+  await mobile.goto('file://' + FOCUS);
+  await mobile.waitForTimeout(2800);
+  await mobile.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await mobile.waitForTimeout(300);
+  await mobile.evaluate(() => {
+    const li = [...document.querySelectorAll('#tab-list > li')].find((x) => (x.getAttribute('onclick') || '').includes('tools-tab'));
+    if (li) li.click();
+  });
+  await mobile.waitForTimeout(500);
+  const mob = await mobile.evaluate(() => {
+    const tabList = document.getElementById('tab-list');
+    const r = document.querySelector('#tab-list > li.active').getBoundingClientRect();
+    return {
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      outline: getComputedStyle(document.getElementById('fx-outline')).display,
+      scrollLeft: tabList.scrollLeft,
+      activeVisible: r.left >= 0 && r.right <= window.innerWidth,
+      title: document.getElementById('fx-masthead-title')?.textContent,
+      workspace: !!document.querySelector('#fx-shell main.workspace')
+    };
+  });
+  check(mob.outline === 'none' && mob.workspace, 'Mobile collapses the outline and keeps the workspace in the shell');
+  check(mob.overflow <= 0, 'Mobile layout has no horizontal overflow');
+  check(mob.title === 'Quick Tools' && mob.scrollLeft > 0 && mob.activeVisible, 'Mobile ribbon scrolls the active tab into view');
+  await mobileCtx.close();
+
+  check(errors.length === 0, 'No uncaught page errors (' + errors.slice(0, 2).join(' | ') + ')');
+
+  await context.close();
+  await browser.close();
+
+  if (failures) {
+    console.error('\nfocus test: ' + failures + ' failure(s)');
+    process.exit(1);
+  }
+  console.log('\nfocus test: all checks passed');
+})().catch((e) => { console.error('FAIL  focus test crashed: ' + (e && e.stack || e)); process.exit(1); });

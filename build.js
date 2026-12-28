@@ -19,12 +19,17 @@ const ROOT = __dirname;
 const SRC = path.join(ROOT, 'src');
 const OUT = path.join(ROOT, 'Hugin.html');
 const OUT_STUDIO = path.join(ROOT, 'Hugin_Studio.html');
+const OUT_FOCUS = path.join(ROOT, 'Hugin_Focus.html');
 const STUDIO_CSS = path.join(SRC, 'styles', '33-hugin-studio.css');
 const STUDIO_JS = path.join(SRC, 'js', 'main', '101-hugin-studio.js');
+const FOCUS_CSS = path.join(SRC, 'styles', '34-hugin-focus.css');
+const FOCUS_JS = path.join(SRC, 'js', 'main', '102-hugin-focus.js');
 const VERSION_FILE = path.join(ROOT, 'hugin-version.json');
 const VERSION_URL = 'https://raw.githubusercontent.com/swedelandster/Hugin_Osint/main/Hugin.html';
 
-function build(studio) {
+function build(mode) {
+  const studio = mode === true || mode === 'studio';
+  const focus = mode === 'focus';
   const manifest = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8'));
   let html = fs.readFileSync(path.join(SRC, 'shell.html'), 'utf8');
   for (const entry of manifest) {
@@ -60,15 +65,35 @@ function build(studio) {
     if (at < 0) throw new Error('missing </body> in shell.html');
     html = html.slice(0, at) + inject + html.slice(at);
   }
+  if (focus) {
+    /* Focus build: a separate app version with a new layout architecture
+       (top ribbon + contextual outline split-pane). It reuses the Studio
+       content styling as a base layer but ships its own shell script and
+       stylesheet, and never loads the Studio sidebar script. */
+    const minifyCss = (text) => CleanCSS ? new CleanCSS({ level: 1 }).minify(text).styles : text;
+    const baseCss = minifyCss(fs.readFileSync(STUDIO_CSS, 'utf8'));
+    const focusCss = minifyCss(fs.readFileSync(FOCUS_CSS, 'utf8'));
+    const focusJs = fs.readFileSync(FOCUS_JS, 'utf8');
+    html = html.replace('<html lang="en">', '<html lang="en" class="hugin-studio hugin-focus">');
+    html = html.replace('<body>', '<body class="hugin-studio hugin-focus">');
+    html = html.replace('<title>Hugin</title>', '<title>Hugin Focus</title>');
+    html = html.replace('<meta name="description" content="Hugin OSINT –', '<meta name="description" content="Hugin Focus –');
+    const inject = '<style id="hugin-focus-base">' + baseCss + '\n </style>\n<style id="hugin-focus-style">' + focusCss + '\n </style>\n<script id="hugin-focus-script">' + focusJs + '</script>\n';
+    const at = html.lastIndexOf('</body>');
+    if (at < 0) throw new Error('missing </body> in shell.html');
+    html = html.slice(0, at) + inject + html.slice(at);
+  }
   return html;
 }
 
 const sha = (t) => crypto.createHash('sha256').update(t).digest('hex');
 const html = build(false);
-const studioHtml = build(true);
+const studioHtml = build('studio');
+const focusHtml = build('focus');
 const check = process.argv.includes('--check');
 const current = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : null;
 const currentStudio = fs.existsSync(OUT_STUDIO) ? fs.readFileSync(OUT_STUDIO, 'utf8') : null;
+const currentFocus = fs.existsSync(OUT_FOCUS) ? fs.readFileSync(OUT_FOCUS, 'utf8') : null;
 const versionMatch = html.match(/const HUGIN_VERSION = '([\d.]+)';/);
 if (!versionMatch) throw new Error('HUGIN_VERSION not found in built HTML');
 const versionJson = JSON.stringify({ v: versionMatch[1], url: VERSION_URL, note: 'Hugin OSINT' }, null, 2) + '\n';
@@ -85,12 +110,18 @@ if (check) {
     console.error('build check: Hugin_Studio.html differs from src/ — run "npm run build"');
     process.exit(1);
   }
+  if (currentFocus === null) { console.error('build check: Hugin_Focus.html missing'); process.exit(1); }
+  if (sha(currentFocus) !== sha(focusHtml)) {
+    console.error('build check: Hugin_Focus.html differs from src/ — run "npm run build"');
+    process.exit(1);
+  }
   if (currentVersionJson !== versionJson) {
     console.error('build check: hugin-version.json is stale — run "npm run build"');
     process.exit(1);
   }
   console.log('build check: Hugin.html matches src/ (' + sha(html).slice(0, 16) + '…)');
   console.log('build check: Hugin_Studio.html matches src/ (' + sha(studioHtml).slice(0, 16) + '…)');
+  console.log('build check: Hugin_Focus.html matches src/ (' + sha(focusHtml).slice(0, 16) + '…)');
 } else {
   let wroteHtml = false;
   if (current !== html) {
@@ -102,16 +133,22 @@ if (check) {
     fs.writeFileSync(OUT_STUDIO, studioHtml);
     wroteStudio = true;
   }
+  let wroteFocus = false;
+  if (currentFocus !== focusHtml) {
+    fs.writeFileSync(OUT_FOCUS, focusHtml);
+    wroteFocus = true;
+  }
   let wroteVersion = false;
   if (currentVersionJson !== versionJson) {
     fs.writeFileSync(VERSION_FILE, versionJson);
     wroteVersion = true;
   }
-  if (!wroteHtml && !wroteStudio && !wroteVersion) {
-    console.log('build: Hugin.html, Hugin_Studio.html and hugin-version.json already up to date');
+  if (!wroteHtml && !wroteStudio && !wroteFocus && !wroteVersion) {
+    console.log('build: Hugin.html, Hugin_Studio.html, Hugin_Focus.html and hugin-version.json already up to date');
   } else {
     if (wroteHtml) console.log('build: wrote Hugin.html (' + Math.round(Buffer.byteLength(html) / 1024) + ' KB, ' + sha(html).slice(0, 16) + '…)');
     if (wroteStudio) console.log('build: wrote Hugin_Studio.html (' + Math.round(Buffer.byteLength(studioHtml) / 1024) + ' KB, ' + sha(studioHtml).slice(0, 16) + '…)');
+    if (wroteFocus) console.log('build: wrote Hugin_Focus.html (' + Math.round(Buffer.byteLength(focusHtml) / 1024) + ' KB, ' + sha(focusHtml).slice(0, 16) + '…)');
     if (wroteVersion) console.log('build: wrote hugin-version.json (v' + versionMatch[1] + ')');
   }
 }
