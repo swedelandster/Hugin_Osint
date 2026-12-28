@@ -261,7 +261,11 @@
   /* Keep the legacy 100 ms hover-to-switch on the rail; the shared tab
      handler (03-odSnapT.js) fires the synthetic click and we just re-sync
      the Focus chrome afterwards. */
-  tabList.addEventListener('click', function () {
+  var lastTabClickAt = 0;
+  var lastTabClickTrusted = false;
+  tabList.addEventListener('click', function (e) {
+    lastTabClickAt = Date.now();
+    lastTabClickTrusted = !!(e && e.isTrusted);
     setTimeout(function () { syncFocus(); }, 0);
     if (window.matchMedia && window.matchMedia('(max-width: 1024px)').matches) {
       setTimeout(function () { setNavOpen(false); }, 80);
@@ -645,7 +649,18 @@
   var origSwitch = window.odSwitchTab;
   if (typeof origSwitch === 'function' && !origSwitch.__fxFocus) {
     var wrappedSwitch = function () {
+      var prev = activeSection();
       var r = origSwitch.apply(this, arguments);
+      var next = activeSection();
+      /* Reset scroll when switching to a different module, except for untrusted
+         hover-switch clicks from the sidebar (which would make hover feel jumpy). */
+      if (prev !== next) {
+        var fromTabList = (Date.now() - lastTabClickAt) < 700;
+        var hoverSwitch = fromTabList && !lastTabClickTrusted;
+        if (!hoverSwitch) {
+          try { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); }
+        }
+      }
       setTimeout(function () { syncFocus(true); }, 0);
       setTimeout(function () { syncFocus(); }, 120);
       return r;
