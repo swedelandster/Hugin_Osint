@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-22T19:42:29.464Z",
+  "checkedAt": "2026-12-28T12:48:25.869Z",
   "counts": {
-    "total": 1377,
+    "total": 1424,
     "dead": 0
   },
   "presets": [
@@ -111,6 +111,12 @@
       "value": "api-endpoints-pattern",
       "engine": "Google",
       "dork": "inurl:api",
+      "state": "OK"
+    },
+    {
+      "value": "api-openapi-security",
+      "engine": "Google",
+      "dork": "inurl:openapi.json intext:\"securitySchemes\"",
       "state": "OK"
     },
     {
@@ -354,6 +360,12 @@
       "state": "OK"
     },
     {
+      "value": "arch-warc-index",
+      "engine": "Google",
+      "dork": "intitle:\"index of\"",
+      "state": "OK"
+    },
+    {
       "value": "chrono-sun",
       "engine": "Google",
       "dork": "filetype:pdf intitle:\"sun position\"",
@@ -504,6 +516,12 @@
       "state": "OK"
     },
     {
+      "value": "chrono-weather-report",
+      "engine": "Google",
+      "dork": "intitle:\"historical weather report\" intext:\"weather observations\"",
+      "state": "OK"
+    },
+    {
       "value": "jenkinslogs",
       "engine": "Google",
       "dork": "inurl:/job/ intitle:\"Dashboard [Jenkins]\"",
@@ -603,6 +621,12 @@
       "value": "cicd-azuredevops",
       "engine": "Google",
       "dork": "inurl:azure-pipelines.yml",
+      "state": "OK"
+    },
+    {
+      "value": "cicd-circleci",
+      "engine": "Google",
+      "dork": "filetype:yml inurl:.circleci/config.yml",
       "state": "OK"
     },
     {
@@ -798,6 +822,12 @@
       "state": "OK"
     },
     {
+      "value": "cloud-npmrc",
+      "engine": "PublicWWW",
+      "dork": "inurl:.npmrc intext:\"_authToken\"",
+      "state": "OK"
+    },
+    {
       "value": "code-github-raw",
       "engine": "GitHub",
       "dork": "site:github.com intext:\"api_key\"",
@@ -873,6 +903,12 @@
       "value": "code-github-email",
       "engine": "GitHub",
       "dork": "site:github.com intext:\"\"author\"\" \"@\"",
+      "state": "OK"
+    },
+    {
+      "value": "code-github-secrets",
+      "engine": "GitHub",
+      "dork": "site:github.com inurl:blob intext:\"AKIA\"",
       "state": "OK"
     },
     {
@@ -1476,6 +1512,12 @@
       "state": "OK"
     },
     {
+      "value": "corp-opencorporates-officer",
+      "engine": "OpenCorporates",
+      "dork": "site:opencorporates.com inurl:/officers/",
+      "state": "OK"
+    },
+    {
       "value": "off-court-opinions",
       "engine": "Google",
       "dork": "site:courtlistener.com",
@@ -1908,6 +1950,12 @@
       "state": "OK"
     },
     {
+      "value": "court-docket-pdf",
+      "engine": "Google",
+      "dork": "filetype:pdf intext:\"court docket case number\"",
+      "state": "OK"
+    },
+    {
       "value": "seedphrase",
       "engine": "Google",
       "dork": "filetype:txt intext:\"seed phrase\"",
@@ -2016,6 +2064,12 @@
       "state": "OK"
     },
     {
+      "value": "crypto-btc-explorer",
+      "engine": "Google",
+      "dork": "site:www.blockchain.com inurl:/explorer/addresses/btc/",
+      "state": "OK"
+    },
+    {
       "value": "dbdump",
       "engine": "Ahmia",
       "dork": "intitle:\"Index of\" dump.sql",
@@ -2121,6 +2175,12 @@
       "value": "dark-hud",
       "engine": "Ahmia",
       "dork": "site:dark.fail onion",
+      "state": "OK"
+    },
+    {
+      "value": "dark-onion-directory",
+      "engine": "Ahmia",
+      "dork": "inurl:onion intext:\"onion service directory\"",
       "state": "OK"
     },
     {
@@ -2274,6 +2334,12 @@
       "state": "OK"
     },
     {
+      "value": "db-mongo-export",
+      "engine": "Google",
+      "dork": "filetype:json intext:\"$oid\"",
+      "state": "OK"
+    },
+    {
       "value": "meta-pdf",
       "engine": "Google",
       "dork": "filetype:pdf intext:\"CreationDate\"",
@@ -2376,6 +2442,12 @@
       "state": "OK"
     },
     {
+      "value": "meta-pdf-author",
+      "engine": "Google",
+      "dork": "filetype:pdf intext:\"/Author\"",
+      "state": "OK"
+    },
+    {
       "value": "dns-crtsh-subs",
       "engine": "CRT.sh",
       "dork": "site:crt.sh certificate transparency subdomains",
@@ -2466,6 +2538,12 @@
       "state": "OK"
     },
     {
+      "value": "dns-ct-lookup",
+      "engine": "CRT.sh",
+      "dork": "site:crt.sh inurl:/?q=",
+      "state": "OK"
+    },
+    {
       "value": "ecom-cust",
       "engine": "Google",
       "dork": "filetype:csv intext:\"customer\" @",
@@ -2550,6 +2628,12 @@
       "state": "OK"
     },
     {
+      "value": "ecom-magento-admin",
+      "engine": "Google",
+      "dork": "inurl:/admin intext:\"Magento\"",
+      "state": "OK"
+    },
+    {
       "value": "mail-csv",
       "engine": "Hunter.io",
       "dork": "filetype:csv intext:\"@gmail.com\"",
@@ -2625,6 +2709,12 @@
       "value": "mail-disposable",
       "engine": "Hunter.io",
       "dork": "intext:\"temp mail\" disposable email",
+      "state": "OK"
+    },
+    {
+      "value": "email-pgp-keyserver",
+      "engine": "Hunter.io",
+      "dork": "site:keys.openpgp.org inurl:/search?q=",
       "state": "OK"
     },
     {
@@ -2715,6 +2805,12 @@
       "value": "edu-thesis-index",
       "engine": "Google",
       "dork": "filetype:pdf intext:\"dissertation\"",
+      "state": "OK"
+    },
+    {
+      "value": "edu-thesis-pdf",
+      "engine": "Google",
+      "dork": "filetype:pdf inurl:.edu intitle:\"thesis\"",
       "state": "OK"
     },
     {
@@ -2964,6 +3060,12 @@
       "state": "OK"
     },
     {
+      "value": "infra-scada-status",
+      "engine": "Google",
+      "dork": "intitle:\"SCADA system status\" intext:\"operational status\"",
+      "state": "OK"
+    },
+    {
       "value": "dir",
       "engine": "PublicWWW",
       "dork": "intitle:\"Index of /\"",
@@ -3168,6 +3270,12 @@
       "state": "OK"
     },
     {
+      "value": "bak-sql-gz",
+      "engine": "PublicWWW",
+      "dork": "inurl:.sql.gz",
+      "state": "OK"
+    },
+    {
       "value": "fin-invoice",
       "engine": "Google",
       "dork": "filetype:pdf intext:\"invoice\"",
@@ -3249,6 +3357,12 @@
       "value": "fin-insurance",
       "engine": "Google",
       "dork": "filetype:pdf intext:\"insurance policy\"",
+      "state": "OK"
+    },
+    {
+      "value": "fin-sec-10k",
+      "engine": "Google",
+      "dork": "site:www.sec.gov intext:\"10-K Annual Report\"",
       "state": "OK"
     },
     {
@@ -3369,6 +3483,12 @@
       "value": "what3words",
       "engine": "Google",
       "dork": "site:what3words.com",
+      "state": "OK"
+    },
+    {
+      "value": "geo-osm-user",
+      "engine": "Google",
+      "dork": "site:www.openstreetmap.org inurl:/user/",
       "state": "OK"
     },
     {
@@ -3555,6 +3675,12 @@
       "value": "he-fda-warning-letters",
       "engine": "Google",
       "dork": "site:fda.gov intext:\"warning letter\"",
+      "state": "OK"
+    },
+    {
+      "value": "health-clinical-trial",
+      "engine": "Google",
+      "dork": "site:clinicaltrials.gov inurl:/study/",
       "state": "OK"
     },
     {
@@ -3786,6 +3912,12 @@
       "state": "OK"
     },
     {
+      "value": "iot-rtsp",
+      "engine": "Shodan",
+      "dork": "inurl:view.shtml intext:\"rtsp://\"",
+      "state": "OK"
+    },
+    {
       "value": "plate-format",
       "engine": "Google",
       "dork": "intext:\"license plate format\" site:europlates.eu OR site:worldlicenseplates.com OR site:globallicenseplates.com",
@@ -3879,6 +4011,12 @@
       "value": "plate-nl",
       "engine": "Google",
       "dork": "intext:\"kenteken\" site:rdw.nl \"kenteken\" OR \"voertuiggegevens\"",
+      "state": "OK"
+    },
+    {
+      "value": "veh-vin-decoder",
+      "engine": "Google",
+      "dork": "intitle:\"VIN decoder\" intext:\"vehicle identification number\"",
       "state": "OK"
     },
     {
@@ -4191,6 +4329,12 @@
       "value": "login-mongo-express",
       "engine": "Shodan",
       "dork": "intitle:\"Mongo Express\"",
+      "state": "OK"
+    },
+    {
+      "value": "login-vpn-portal",
+      "engine": "Shodan",
+      "dork": "inurl:vpn intitle:\"VPN Login\"",
       "state": "OK"
     },
     {
@@ -4572,6 +4716,12 @@
       "state": "OK"
     },
     {
+      "value": "media-srt-subtitles",
+      "engine": "Google Lens",
+      "dork": "filetype:srt intext:\"00:00:01,000\"",
+      "state": "OK"
+    },
+    {
       "value": "chat-telegram",
       "engine": "Google",
       "dork": "site:t.me inurl:/s/",
@@ -4653,6 +4803,12 @@
       "value": "chat-guilded",
       "engine": "Google",
       "dork": "site:guilded.gg",
+      "state": "OK"
+    },
+    {
+      "value": "msg-telegram-channel",
+      "engine": "Google",
+      "dork": "site:t.me inurl:s/",
       "state": "OK"
     },
     {
@@ -4746,6 +4902,12 @@
       "state": "OK"
     },
     {
+      "value": "mil-defense-contract",
+      "engine": "Google",
+      "dork": "filetype:pdf intext:\"defense contract award\"",
+      "state": "OK"
+    },
+    {
       "value": "confidential",
       "engine": "Google",
       "dork": "filetype:pdf intext:\"confidential\"",
@@ -4833,6 +4995,12 @@
       "value": "office-text-files",
       "engine": "Google",
       "dork": "filetype:txt",
+      "state": "OK"
+    },
+    {
+      "value": "doc-xlsx-budget",
+      "engine": "Google",
+      "dork": "filetype:xlsx intitle:\"budget confidential\"",
       "state": "OK"
     },
     {
@@ -4962,6 +5130,12 @@
       "state": "OK"
     },
     {
+      "value": "pol-lobby-register",
+      "engine": "Google",
+      "dork": "filetype:pdf intitle:\"lobby register\"",
+      "state": "OK"
+    },
+    {
       "value": "paste-pastebin",
       "engine": "Google",
       "dork": "site:pastebin.com intext:\"password\"",
@@ -5031,6 +5205,12 @@
       "value": "paste-tryitonline",
       "engine": "Google",
       "dork": "site:tryitonline.com",
+      "state": "OK"
+    },
+    {
+      "value": "paste-rentry-public",
+      "engine": "Google",
+      "dork": "site:rentry.co intext:\"public paste\"",
       "state": "OK"
     },
     {
@@ -5115,6 +5295,12 @@
       "value": "patent-infringement",
       "engine": "Google",
       "dork": "filetype:pdf \"patent infringement\"",
+      "state": "OK"
+    },
+    {
+      "value": "ip-patent-pdf",
+      "engine": "Google",
+      "dork": "site:patents.google.com inurl:/patent/",
       "state": "OK"
     },
     {
@@ -5232,6 +5418,12 @@
       "state": "OK"
     },
     {
+      "value": "people-obituary-records",
+      "engine": "Google",
+      "dork": "intitle:\"obituary\" intext:\"survived by\"",
+      "state": "OK"
+    },
+    {
       "value": "ph-xlsx",
       "engine": "Truecaller",
       "dork": "filetype:xlsx intext:\"phone number\"",
@@ -5319,6 +5511,12 @@
       "value": "phone-fraudrecord",
       "engine": "Truecaller",
       "dork": "site:fraudrecord.com",
+      "state": "OK"
+    },
+    {
+      "value": "phone-paste-mentions",
+      "engine": "Truecaller",
+      "dork": "site:pastebin.com intext:\"+1\"",
       "state": "OK"
     },
     {
@@ -5421,6 +5619,12 @@
       "value": "tinglysning",
       "engine": "Google",
       "dork": "site:tinglysning.dk",
+      "state": "OK"
+    },
+    {
+      "value": "prop-tax-records",
+      "engine": "Google",
+      "dork": "filetype:pdf intitle:\"property tax record\"",
       "state": "OK"
     },
     {
@@ -5553,6 +5757,12 @@
       "value": "ds-un-comtrade",
       "engine": "Google",
       "dork": "site:comtrade.un.org",
+      "state": "OK"
+    },
+    {
+      "value": "data-gov-portals",
+      "engine": "Google",
+      "dork": "inurl:dataset intext:\"open data portal\"",
       "state": "OK"
     },
     {
@@ -5856,6 +6066,12 @@
       "state": "OK"
     },
     {
+      "value": "recon-censys-host",
+      "engine": "Shodan",
+      "dork": "site:search.censys.io inurl:/hosts/",
+      "state": "OK"
+    },
+    {
       "value": "rl-member",
       "engine": "Google",
       "dork": "filetype:xlsx intext:\"membership list\"",
@@ -5925,6 +6141,12 @@
       "value": "rl-worship-songs",
       "engine": "Google",
       "dork": "filetype:pdf intext:\"worship songs OR hymn\"",
+      "state": "OK"
+    },
+    {
+      "value": "org-charity-filings",
+      "engine": "Google",
+      "dork": "intitle:\"charity registration\" intext:\"annual filing\"",
       "state": "OK"
     },
     {
@@ -6132,6 +6354,12 @@
       "state": "OK"
     },
     {
+      "value": "sci-dataset-doi",
+      "engine": "Google Scholar",
+      "dork": "site:doi.org intext:\"dataset\"",
+      "state": "OK"
+    },
+    {
       "value": "sanc-ofac",
       "engine": "OpenSanctions",
       "dork": "intext:\"Specially Designated Nationals\"",
@@ -6297,6 +6525,12 @@
       "value": "sanc-fatf-typologies",
       "engine": "OpenSanctions",
       "dork": "site:fatf-gafi.org intext:\"typologies\"",
+      "state": "OK"
+    },
+    {
+      "value": "sanctions-eu-list",
+      "engine": "OpenSanctions",
+      "dork": "site:data.europa.eu intext:\"sanctions list\"",
       "state": "OK"
     },
     {
@@ -6612,6 +6846,12 @@
       "state": "OK"
     },
     {
+      "value": "sec-password-config",
+      "engine": "GitHub",
+      "dork": "intext:\"password =\"",
+      "state": "OK"
+    },
+    {
       "value": "soc-li",
       "engine": "X (Twitter)",
       "dork": "site:linkedin.com inurl:/in/",
@@ -6918,6 +7158,12 @@
       "state": "OK"
     },
     {
+      "value": "soc-mastodon-profile",
+      "engine": "X (Twitter)",
+      "dork": "inurl:/@ intext:\"Mastodon\"",
+      "state": "OK"
+    },
+    {
       "value": "supply-npm",
       "engine": "Google",
       "dork": "site:npmjs.com",
@@ -7011,6 +7257,12 @@
       "value": "supply-slsa",
       "engine": "Google",
       "dork": "\"SLSA provenance\"",
+      "state": "OK"
+    },
+    {
+      "value": "supply-lockfile-registry",
+      "engine": "Google",
+      "dork": "inurl:package-lock.json intext:\"registry.npmjs.org\"",
       "state": "OK"
     },
     {
@@ -7155,6 +7407,12 @@
       "value": "tender-nato",
       "engine": "Google",
       "dork": "site:nato.int intext:\"Invitation for International Bidding\"",
+      "state": "OK"
+    },
+    {
+      "value": "tender-gov-notice",
+      "engine": "Google",
+      "dork": "intitle:\"tender notice\" intext:\"submission deadline\"",
       "state": "OK"
     },
     {
@@ -7350,6 +7608,12 @@
       "state": "OK"
     },
     {
+      "value": "trans-ais-vessel",
+      "engine": "Google",
+      "dork": "inurl:vessel intext:\"AIS vessel position\"",
+      "state": "OK"
+    },
+    {
       "value": "vuln-sqli",
       "engine": "Exploit-DB",
       "dork": "inurl:id= intext:\"SQL syntax\"",
@@ -7524,6 +7788,12 @@
       "state": "OK"
     },
     {
+      "value": "vuln-nvd-cve-detail",
+      "engine": "Exploit-DB",
+      "dork": "site:nvd.nist.gov inurl:/vuln/detail/CVE-",
+      "state": "OK"
+    },
+    {
       "value": "wc-index",
       "engine": "Google",
       "dork": "intitle:\"Index of\" webcam",
@@ -7605,6 +7875,12 @@
       "value": "wc-street",
       "engine": "Google",
       "dork": "intext:\"street webcam\"",
+      "state": "OK"
+    },
+    {
+      "value": "cam-traffic-feed",
+      "engine": "Google",
+      "dork": "inurl:traffic intitle:\"traffic camera live\"",
       "state": "OK"
     },
     {
@@ -8265,6 +8541,12 @@
       "value": "ngo-stockholm-cf",
       "engine": "Google",
       "dork": "site:stockholmcf.org",
+      "state": "OK"
+    },
+    {
+      "value": "whistle-securedrop",
+      "engine": "Google",
+      "dork": "intitle:\"SecureDrop\" intext:\"SecureDrop\"",
       "state": "OK"
     }
   ]
