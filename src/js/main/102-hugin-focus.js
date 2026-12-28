@@ -289,6 +289,9 @@
         '<p class="fx-outline-sub" id="fx-outline-sub">Jump to a section in this workspace</p>' +
       '</div>' +
       '<nav class="fx-outline-nav" id="fx-outline-nav" aria-label="Sections in this workspace"></nav>' +
+      '<div class="fx-outline-foot">' +
+        '<button type="button" class="fx-outline-top" id="fx-outline-top">Back to top</button>' +
+      '</div>' +
     '</div>';
 
   mainCol.appendChild(shell);
@@ -374,6 +377,13 @@
   var lastOutlineSig = '';
   var lastSection = null;
   var ignoreScrollUntil = 0;
+  var outlineTopBtn = document.getElementById('fx-outline-top');
+  if (outlineTopBtn) {
+    outlineTopBtn.addEventListener('click', function () {
+      try { window.scrollTo({ top: 0, left: 0, behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' }); }
+      catch (e) { window.scrollTo(0, 0); }
+    });
+  }
 
   function isHiddenEl(el) {
     try {
