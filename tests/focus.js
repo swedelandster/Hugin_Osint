@@ -159,7 +159,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   }));
   check(pins.title === 'My Pins' && pins.group === 'System' && pins.dashPins, 'My Pins still routes through Dashboard with Focus metadata');
 
-  /* Hover must not switch tabs on the ribbon */
+  /* Legacy hover-to-switch is preserved on the ribbon */
   await page.evaluate(() => {
     const li = [...document.querySelectorAll('#tab-list > li')].find((x) => (x.getAttribute('onclick') || '').includes('dashboard-tab'));
     if (li) li.click();
@@ -168,8 +168,12 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.waitForTimeout(300);
   await page.locator('#tab-list > li').nth(1).hover();
   await page.waitForTimeout(420);
-  const hoverActive = await page.evaluate(() => document.querySelector('main.workspace > .tab-content.active')?.id);
-  check(hoverActive === 'dashboard-tab', 'Hovering ribbon items does not switch tabs');
+  const hover = await page.evaluate(() => ({
+    active: document.querySelector('main.workspace > .tab-content.active')?.id,
+    title: document.getElementById('fx-masthead-title')?.textContent,
+    crumb: document.getElementById('fx-crumb-current')?.textContent
+  }));
+  check(hover.active === 'generator-tab' && hover.title === 'Dork Generator' && hover.crumb === 'Dork Generator', 'Hovering a ribbon tab switches to it and syncs the Focus chrome');
 
   /* Outline jumps to a card, opens it and syncs the active outline item */
   await page.evaluate(() => {

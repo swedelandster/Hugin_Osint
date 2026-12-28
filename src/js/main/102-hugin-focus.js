@@ -196,21 +196,10 @@
     }
   });
 
-  /* Neutralize the legacy 100 ms hover-to-switch on the ribbon. */
-  Array.prototype.forEach.call(tabList.children, function (li) {
-    if (!li || li.tagName !== 'LI') return;
-    li.addEventListener('mouseenter', function () { li.__fxHoverArmed = Date.now() + 240; });
-    li.addEventListener('mouseleave', function () { li.__fxHoverArmed = 0; });
-  });
-  tabList.addEventListener('click', function (e) {
-    var li = e.target && e.target.closest ? e.target.closest('li') : null;
-    if (!li || !tabList.contains(li)) return;
-    if (!e.isTrusted && li.__fxHoverArmed && Date.now() < li.__fxHoverArmed) {
-      li.__fxHoverArmed = 0;
-      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-      if (e.preventDefault) e.preventDefault();
-      return;
-    }
+  /* Keep the legacy 100 ms hover-to-switch on the ribbon; the shared tab
+     handler (03-odSnapT.js) fires the synthetic click and we just re-sync
+     the Focus chrome afterwards. */
+  tabList.addEventListener('click', function () {
     setTimeout(function () { syncFocus(); }, 0);
   }, true);
 
