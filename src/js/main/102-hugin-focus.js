@@ -580,7 +580,7 @@
   });
 
   /* Team access button is injected after boot; give it the same topbar tooltip
-     treatment as its neighbours (collaboration, inbox, lock, etc.). */
+     treatment as its neighbours and keep it as the last topbar control. */
   function ensureTeamAuthTooltip() {
     var btn = document.getElementById('od-teamauth-btn');
     if (!btn) return;
@@ -588,12 +588,14 @@
     if (!btn.getAttribute('data-tip')) {
       btn.setAttribute('data-tip', 'Team access and audit \u2013 compartments, approvals, passkeys and signed handover.');
     }
+    var ctrl = btn.parentNode;
+    if (ctrl && ctrl.lastElementChild !== btn) ctrl.appendChild(btn);
   }
   ensureTeamAuthTooltip();
   setTimeout(ensureTeamAuthTooltip, 0);
   setTimeout(ensureTeamAuthTooltip, 120);
   setTimeout(ensureTeamAuthTooltip, 700);
-  var controlsEl = document.getElementById('topbar-controls') || (document.querySelector('.topbar-controls') || document.querySelector('.topbar'));
+  var controlsEl = document.querySelector('.topbar-controls') || document.getElementById('topbar-controls');
   if (controlsEl && window.MutationObserver) {
     try {
       new MutationObserver(ensureTeamAuthTooltip).observe(controlsEl, { childList: true, subtree: true });

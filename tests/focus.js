@@ -92,9 +92,13 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(shell.palette && shell.headActions && shell.serverBtn && shell.foldBtn && shell.localCard, 'Command palette, Basic/Advanced, helper server, fold-all and local-first card are wired');
   const teamTip = await page.evaluate(() => {
     const btn = document.getElementById('od-teamauth-btn');
-    return btn ? { hasTip: btn.classList.contains('has-tip'), tip: btn.getAttribute('data-tip') || '' } : null;
+    return btn ? {
+      hasTip: btn.classList.contains('has-tip'),
+      tip: btn.getAttribute('data-tip') || '',
+      isLast: btn.parentNode && btn.parentNode.lastElementChild === btn
+    } : null;
   });
-  check(teamTip && teamTip.hasTip && teamTip.tip.length > 0, 'Team access icon left of Collaboration has a tooltip');
+  check(teamTip && teamTip.hasTip && teamTip.tip.length > 0 && teamTip.isLast, 'Team access icon is the last topbar control and has a tooltip');
   check(shell.docTitle.includes('Hugin Focus'), 'Document title is branded Hugin Focus');
   check(shell.overflow <= 0 && shell.bodyPadLeft === '0px', 'Desktop layout has no horizontal overflow and no sidebar offset');
   check(Math.abs(shell.topbarH - shell.fxTopH) <= 1, 'Sticky outline offset tracks the measured topbar height');
