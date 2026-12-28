@@ -4,6 +4,10 @@
 
 local-first investigation workbench in a single HTML file. `Hugin.html` runs offline in a browser: no CDN, all libraries and fonts inlined. The file is **built from `src/`** but stays fully portable — you can still copy just `Hugin.html` anywhere and open it.
 
+## Hugin Studio
+
+`Hugin_Studio.html` is a complete UI/UX overhaul of the same local-first app, built from the same `src/` sources alongside the classic `Hugin.html` (which stays byte-identical). It replaces the top tab strip with a grouped deep-slate sidebar, a sticky command bar with page titles and a search-command trigger, a new brand mark, redesigned cards, forms, tables, dialogs, command palette, dashboards, light/dark themes and a mobile navigation drawer. Every legacy tab, id, handler, data format and SHA-256 custody flow is preserved — only the shell and visual system differ. Open `Hugin_Studio.html` directly in a browser; run `npm run test:studio` for the Studio parity smoke test.
+
 ## Features
 
 - **Mega OSINT batch (v9.733)** — ten connected local-first tools built on shared WebCrypto SHA-256 + ECDSA P-256 signing: **Trace engine** (one artifact to validated fingerprint, local case/graph/map matches, pivots and custody), **Financial tracing** (CSV/TSV/JSON bank & crypto imports, peel/fan/pass-through heuristics, watchlist flags, case + graph export), **Evidence binder** (numbered exhibits, redaction log, Merkle root, signed manifest, verification and printable HTML/JSON export with optional approval gate), **Communications import** (WhatsApp/Telegram/Signal/Discord/email parsing, entity and keyword extraction, case + graph), **Geo area search & watch** (radius/polygon search across cases, routes, graph and imported GPX/KML/GeoJSON layers, watch areas, GeoJSON export), **Quick capture & PWA share target** (bookmarklet and share sheet into a capture inbox and SHA-256 case evidence), **Local automation rules** (manual condition/action runs with local log), **Semantic local search & ask** (hashed vector index with cited snippets and optional local Ollama on 127.0.0.1:11434), **Team Access level 2** (need-to-know compartments, approval queue/policy, WebAuthn passkey hooks, signed handover bundles with audit/Merkle/tamper verification) and **Local files & desktop helper** (folder hashing with snapshot diff, SQLite/PST/MBOX/EML/binary indicator extraction, bulk OCR via browser TextDetector). All external requests are button-triggered; UI text stays English.
@@ -72,21 +76,21 @@ The interface (v9.699) uses a compact top bar with a single-row tab strip, the B
 
 ## Run
 
-Open `Hugin.html` directly, or serve the folder:
+Open `Hugin.html` (classic) or `Hugin_Studio.html` (Studio UI) directly, or serve the folder:
 
 ```bash
 python3 -m http.server 8765
-# http://127.0.0.1:8765/Hugin.html
+# http://127.0.0.1:8765/Hugin.html  or  /Hugin_Studio.html
 ```
 
 ## Develop
 
-The source of truth is `src/`; `Hugin.html` is the build output.
+The source of truth is `src/`; `Hugin.html` and `Hugin_Studio.html` are both build outputs. The Studio layer lives in `src/styles/33-hugin-studio.css` and `src/js/main/101-hugin-studio.js` and is injected only into `Hugin_Studio.html`.
 
 ```bash
-npm run build        # reassemble src/ -> Hugin.html (byte-exact)
+npm run build        # reassemble src/ -> Hugin.html + Hugin_Studio.html (classic stays byte-exact)
 npm run sync         # re-extract Hugin.html -> src/ (after editing the HTML directly)
-node build.js --check  # verify Hugin.html matches src/ byte-for-byte
+node build.js --check  # verify both HTML builds match src/ byte-for-byte
 ```
 
 Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html` directly (or run `Hugin-bump.js`), run `npm run sync` afterwards so `src/` stays in step. `npm test` fails if the two drift apart.
@@ -108,6 +112,7 @@ Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html`
 npm install          # needed for byte-exact builds and browser tests
 npm test             # browser preflight + build check + static + e2e + data health + plugin API + full a11y audit + encryption/lock + feature tests
 npm run test:static  # fast, no dependencies or browser
+npm run test:studio  # Studio shell parity smoke test (Playwright)
 ```
 
 `npm test` now fails fast when Playwright, a supported Node version or Chromium is missing instead of silently skipping the browser suites. Set `HUGIN_SKIP_BROWSER_TESTS=1` to opt out explicitly.
@@ -133,7 +138,8 @@ Updates `<title>`, `<meta name="version">` and `HUGIN_VERSION`, prepends a chang
 
 | Path | Purpose |
 |---|---|
-| `Hugin.html` | the whole app (UI, i18n, libs, fonts) — build output, still portable on its own |
+| `Hugin.html` | the classic app (UI, i18n, libs, fonts) — build output, still portable on its own |
+| `Hugin_Studio.html` | the Hugin Studio UI overhaul — same app and data contract, new shell, still portable on its own |
 | `src/` | editable source: shell, styles, js modules, vendor libs |
 | `build.js` / `tools/extract.js` | assemble / extract between `src/` and `Hugin.html` |
 | `tests/` | static + browser regression tests |

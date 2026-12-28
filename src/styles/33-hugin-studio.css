@@ -1,0 +1,2547 @@
+/* Hugin Studio – modern workspace theme.
+   Loaded only by the Hugin_Studio.html build, after every legacy stylesheet.
+   The layer keeps every existing component working while replacing the shell,
+   typography, spacing, surfaces, controls, dialogs and navigation. */
+
+/* ============================================================
+   1. Design tokens
+   ============================================================ */
+html.hugin-studio {
+  --st-font: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --st-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --st-side: 264px;
+  --st-bg: #f4f6fb;
+  --st-surface: #ffffff;
+  --st-surface-2: #f8f9fd;
+  --st-surface-translucent: rgba(255, 255, 255, .86);
+  --st-subtle: #f2f4f9;
+  --st-hover: #eef1f8;
+  --st-border: #e3e7f0;
+  --st-border-strong: #d3d9e6;
+  --st-text: #111827;
+  --st-muted: #667085;
+  --st-faint: #98a2b3;
+  --st-accent: #4f46e5;
+  --st-accent-hover: #4338ca;
+  --st-accent-soft: rgba(79, 70, 229, .10);
+  --st-accent-ring: rgba(79, 70, 229, .20);
+  --st-success: #15803d;
+  --st-warning: #b45309;
+  --st-danger: #b91c1c;
+  --st-input-bg: #ffffff;
+  --st-shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
+  --st-shadow-md: 0 1px 2px rgba(15, 23, 42, .04), 0 14px 34px -24px rgba(15, 23, 42, .25);
+  --st-shadow-lg: 0 24px 64px -18px rgba(15, 23, 42, .35);
+  --st-side-bg: #101728;
+  --st-side-bg-2: #0c1220;
+  --st-side-border: rgba(255, 255, 255, .07);
+  --st-side-text: #cbd5e1;
+  --st-side-muted: #7f8ea8;
+  --st-side-hover: rgba(255, 255, 255, .055);
+  color-scheme: light;
+}
+
+html.hugin-studio:not(.light-theme),
+html.hugin-studio:not(.light-theme) body.hugin-studio,
+html.hugin-studio body.hugin-studio:not(.light-theme) {
+  --st-bg: #090e19;
+  --st-surface: #111827;
+  --st-surface-2: #0f1626;
+  --st-surface-translucent: rgba(13, 19, 33, .86);
+  --st-subtle: #172036;
+  --st-hover: #1c2740;
+  --st-border: #223049;
+  --st-border-strong: #30405e;
+  --st-text: #e8ecf6;
+  --st-muted: #94a3b8;
+  --st-faint: #6b7a94;
+  --st-accent: #818cf8;
+  --st-accent-hover: #a5b4fc;
+  --st-accent-soft: rgba(129, 140, 248, .14);
+  --st-accent-ring: rgba(129, 140, 248, .24);
+  --st-success: #4ade80;
+  --st-warning: #fbbf24;
+  --st-danger: #f87171;
+  --st-input-bg: #0d1524;
+  --st-shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
+  --st-shadow-md: 0 1px 2px rgba(0, 0, 0, .28), 0 18px 40px -24px rgba(0, 0, 0, .7);
+  --st-shadow-lg: 0 28px 70px -18px rgba(0, 0, 0, .75);
+  --st-side-bg: #080d17;
+  --st-side-bg-2: #060a12;
+  --st-side-border: rgba(255, 255, 255, .06);
+  --st-side-text: #cbd5e1;
+  --st-side-muted: #7c8aa3;
+  --st-side-hover: rgba(255, 255, 255, .05);
+  color-scheme: dark;
+}
+
+/* Legacy variable aliases so unmodified widgets inherit the Studio palette */
+html.hugin-studio body.hugin-studio {
+  --bg: var(--st-bg);
+  --card: var(--st-surface);
+  --bg-card: var(--st-surface);
+  --accent: var(--st-accent);
+  --accent-rgb: 79, 70, 229;
+  --accent-btn: var(--st-accent);
+  --accent-btn-hover: var(--st-accent-hover);
+  --text: var(--st-text);
+  --text-muted: var(--st-muted);
+  --border: var(--st-border);
+  --panel-bg: var(--st-surface);
+  --panel-line: var(--st-border);
+  --panel-line-strong: var(--st-accent);
+  --panel-shadow: var(--st-shadow-md);
+  --surface-solid: var(--st-surface);
+  --surface-overlay: var(--st-surface-2);
+  --chip-bg: var(--st-subtle);
+  --input-bg: var(--st-input-bg);
+  --input-text: var(--st-text);
+  --od-line: var(--st-border);
+  --od-line-strong: var(--st-border-strong);
+  --od-muted: var(--st-muted);
+  --od-surface: var(--st-surface);
+  --od-surface-2: var(--st-subtle);
+  --od-focus: var(--st-accent-ring);
+  --tab: var(--st-accent);
+  --sk-bg: var(--st-bg);
+  --sk-panel: var(--st-surface);
+  --sk-panel2: var(--st-surface-2);
+  --sk-line: var(--st-border);
+  --sk-line2: var(--st-border-strong);
+  --sk-text: var(--st-text);
+  --sk-muted: var(--st-muted);
+  --wf-accent: var(--st-accent);
+}
+
+/* ============================================================
+   2. Base typography + page frame
+   ============================================================ */
+html.hugin-studio body.hugin-studio {
+  padding-left: var(--st-side) !important;
+  margin: 0 !important;
+  min-height: 100vh;
+  background: radial-gradient(900px 460px at 88% -12%, rgba(99, 102, 241, .09), transparent 62%), var(--st-bg) !important;
+  color: var(--st-text) !important;
+  font-family: var(--st-font) !important;
+  font-size: 14px !important;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html.hugin-studio body.hugin-studio::before,
+html.hugin-studio body.hugin-studio::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Legacy decorative background layers (globe/grid/brackets) */
+html.hugin-studio #od-bg-globe,
+html.hugin-studio .od-bg-globe,
+html.hugin-studio .cy-banner {
+  display: none !important;
+}
+
+html.hugin-studio body.hugin-studio :is(button, input, select, textarea, summary, label, table, th, td, p, span, li, a, div, h1, h2, h3, h4, h5, h6, strong, small, em, b, legend, fieldset, dt, dd, figcaption, option) {
+  font-family: var(--st-font) !important;
+}
+
+html.hugin-studio body.hugin-studio :is(pre, code, kbd, samp, .od-terminal, .result-box, .od-plugin-code-preview, .od-ev-text, .od-deep-diff, .od-bs-panel, .od-gps-ok) {
+  font-family: var(--st-mono) !important;
+}
+
+html.hugin-studio body.hugin-studio ::selection {
+  background: rgba(99, 102, 241, .24);
+}
+
+html.hugin-studio body.hugin-studio :focus-visible {
+  outline: 2px solid var(--st-accent) !important;
+  outline-offset: 2px !important;
+}
+
+html.hugin-studio body.hugin-studio ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html.hugin-studio body.hugin-studio ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html.hugin-studio body.hugin-studio ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--st-text) 18%, transparent);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+
+html.hugin-studio body.hugin-studio ::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--st-text) 30%, transparent);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+html.hugin-studio .skip-link {
+  position: fixed !important;
+  top: 10px;
+  left: calc(var(--st-side) + 12px);
+  z-index: 4000;
+  transform: translateY(-200%);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--st-accent);
+  color: #fff !important;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+html.hugin-studio .skip-link:focus {
+  transform: translateY(0);
+}
+
+/* ============================================================
+   3. Sidebar navigation
+   ============================================================ */
+html.hugin-studio .st-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 900;
+  width: var(--st-side);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: linear-gradient(180deg, var(--st-side-bg) 0%, var(--st-side-bg-2) 100%);
+  color: var(--st-side-text);
+  border-right: 1px solid var(--st-side-border);
+  box-shadow: 12px 0 40px -30px rgba(2, 6, 23, .55);
+  transition: transform .24s cubic-bezier(.2, .8, .2, 1);
+}
+
+html.hugin-studio .st-sidebar::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 180px;
+  pointer-events: none;
+  background: radial-gradient(240px 150px at 20% 0, rgba(99, 102, 241, .22), transparent 70%);
+}
+
+html.hugin-studio .st-brand {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 20px 18px 16px;
+  flex: 0 0 auto;
+  min-height: 76px;
+}
+
+html.hugin-studio .st-brand-mark {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: inline-flex;
+  filter: drop-shadow(0 8px 16px rgba(79, 70, 229, .35));
+}
+
+html.hugin-studio .st-brand-mark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+html.hugin-studio .st-brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+html.hugin-studio .st-brand-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+html.hugin-studio .st-brand-badge {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(129, 140, 248, .2);
+  border: 1px solid rgba(165, 180, 252, .28);
+  color: #c7d2fe;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+html.hugin-studio .st-brand-tag {
+  color: var(--st-side-muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+
+html.hugin-studio .st-brand .topbar-logo-slot {
+  order: 2;
+  margin-left: auto;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: auto !important;
+  gap: 0 !important;
+  position: static !important;
+}
+
+html.hugin-studio .st-brand .od-logo-wrap {
+  display: block !important;
+  position: static !important;
+}
+
+html.hugin-studio .st-brand #od-logo-img,
+html.hugin-studio .st-brand .topbar-logo {
+  display: none !important;
+}
+
+html.hugin-studio .st-brand .od-ver-logo-badge {
+  position: static !important;
+  display: none;
+  max-width: 120px !important;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+  background: rgba(251, 191, 36, .16) !important;
+  border: 1px solid rgba(251, 191, 36, .38) !important;
+  color: #fcd34d !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.hugin-studio .st-side-close {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid var(--st-side-border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .04);
+  color: var(--st-side-text);
+  cursor: pointer;
+}
+
+html.hugin-studio .st-side-close svg {
+  width: 17px;
+  height: 17px;
+}
+
+html.hugin-studio .st-nav-wrap {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 12px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .14) transparent;
+}
+
+html.hugin-studio .st-nav-wrap::-webkit-scrollbar {
+  width: 6px;
+}
+
+html.hugin-studio .st-nav-wrap::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .14);
+  border: 0;
+}
+
+/* The existing <ul id="tab-list" class="main-tabs"> element becomes the sidebar nav */
+html.hugin-studio #tab-list,
+html.hugin-studio #tab-list.main-tabs {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 2px !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  flex-wrap: nowrap !important;
+  list-style: none !important;
+  position: relative !important;
+}
+
+html.hugin-studio #tab-list > li,
+html.hugin-studio #tab-list.main-tabs > li {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 40px !important;
+  padding: 9px 11px !important;
+  margin: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--st-side-text) !important;
+  font-size: 13px !important;
+  font-weight: 550 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -.005em !important;
+  text-align: left !important;
+  white-space: normal !important;
+  cursor: pointer;
+  opacity: 1 !important;
+  flex: 0 0 auto !important;
+  transition: background .15s ease, color .15s ease, border-color .15s ease, transform .15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Basic / Advanced mode must keep hiding advanced tabs inside the sidebar */
+html.hugin-studio[data-ui-mode="basic"] body #tab-list > li[data-ui="adv"],
+html.hugin-studio body[data-ui-mode="basic"] #tab-list > li[data-ui="adv"],
+html.hugin-studio #tab-list > li.od-merged-hidden {
+  display: none !important;
+}
+
+html.hugin-studio #tab-list > li > span,
+html.hugin-studio #tab-list > li > .od-tab-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  letter-spacing: inherit !important;
+}
+
+html.hugin-studio #tab-list > li:hover {
+  background: var(--st-side-hover) !important;
+  color: #f8fafc !important;
+  border-color: rgba(255, 255, 255, .05) !important;
+  box-shadow: none !important;
+}
+
+html.hugin-studio #tab-list > li.active,
+html.hugin-studio #tab-list > li.active:hover {
+  background: linear-gradient(90deg, rgba(99, 102, 241, .34) 0%, rgba(99, 102, 241, .14) 100%) !important;
+  color: #ffffff !important;
+  border-color: rgba(129, 140, 248, .30) !important;
+  box-shadow: inset 3px 0 0 #a5b4fc, 0 8px 20px -14px rgba(79, 70, 229, .65) !important;
+}
+
+html.hugin-studio #tab-list > li .st-nav-ic,
+html.hugin-studio #tab-list > li svg {
+  width: 17px !important;
+  height: 17px !important;
+  min-width: 17px !important;
+  flex: 0 0 17px !important;
+  color: #8fa0bd !important;
+  stroke-width: 1.8;
+  transition: color .15s ease;
+}
+
+html.hugin-studio #tab-list > li:hover .st-nav-ic,
+html.hugin-studio #tab-list > li:hover svg {
+  color: #e2e8f0 !important;
+}
+
+html.hugin-studio #tab-list > li.active .st-nav-ic,
+html.hugin-studio #tab-list > li.active svg {
+  color: #c7d2fe !important;
+}
+
+html.hugin-studio #tab-list > li.st-group-start {
+  margin-top: 29px !important;
+}
+
+html.hugin-studio #tab-list > li.st-group-start:first-child {
+  margin-top: 24px !important;
+}
+
+/* The legacy skin draws tab icons through li::before masks. Studio injects
+   real SVG icons, so hide those pseudo icons and use ::before only for the
+   group labels. */
+html.hugin-studio #tab-list > li::after {
+  content: none !important;
+  display: none !important;
+}
+
+html.hugin-studio #tab-list > li:not(.st-group-start)::before {
+  content: none !important;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  background: none !important;
+}
+
+html.hugin-studio #tab-list > li.st-group-start::before {
+  content: attr(data-st-group) !important;
+  position: absolute !important;
+  left: 11px !important;
+  top: -19px !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  font-family: var(--st-font) !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: .13em !important;
+  text-transform: uppercase !important;
+  color: #60708c !important;
+  pointer-events: none !important;
+  white-space: nowrap !important;
+  line-height: 1.2 !important;
+  z-index: 1;
+}
+
+html.hugin-studio .st-side-foot {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 16px;
+  border-top: 1px solid var(--st-side-border);
+  background: rgba(0, 0, 0, .12);
+}
+
+html.hugin-studio .st-local-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .035);
+}
+
+html.hugin-studio .st-local-card > svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: #6ee7b7;
+}
+
+html.hugin-studio .st-local-card strong {
+  display: block;
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+html.hugin-studio .st-local-card span {
+  display: block;
+  color: var(--st-side-muted);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+/* Basic/Advanced + local helper server live in the sidebar footer */
+html.hugin-studio .od-head-bottom-actions {
+  position: static !important;
+  inset: auto !important;
+  z-index: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.hugin-studio .od-head-bottom-actions .od-ui-mode {
+  display: flex !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 3px !important;
+  border: 1px solid rgba(255, 255, 255, .07) !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, .055) !important;
+  box-shadow: none !important;
+}
+
+html.hugin-studio .od-ui-mode-opt {
+  flex: 1 1 0 !important;
+  min-height: 28px !important;
+  padding: 5px 8px !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: #94a3b8 !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.2 !important;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+html.hugin-studio .od-ui-mode-opt:hover {
+  color: #e2e8f0 !important;
+}
+
+html.hugin-studio .od-ui-mode-opt.active,
+html.hugin-studio .od-ui-mode-opt[aria-pressed="true"] {
+  background: linear-gradient(180deg, #6366f1, #4f46e5) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 14px -8px rgba(79, 70, 229, .9) !important;
+}
+
+html.hugin-studio .od-head-bottom-actions .od-srv-toggle.od-srv-head {
+  width: 100% !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 10px !important;
+  border: 1px solid rgba(129, 140, 248, .30) !important;
+  border-radius: 10px !important;
+  background: rgba(99, 102, 241, .16) !important;
+  color: #e0e7ff !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+html.hugin-studio .od-head-bottom-actions .od-srv-toggle.od-srv-head:hover {
+  background: rgba(99, 102, 241, .26) !important;
+}
+
+html.hugin-studio .od-head-bottom-actions .od-srv-toggle.od-srv-head.od-srv-on {
+  background: rgba(220, 38, 38, .20) !important;
+  border-color: rgba(248, 113, 113, .35) !important;
+  color: #fecaca !important;
+}
+
+html.hugin-studio .od-head-bottom-actions .od-srv-toggle.od-srv-head.od-srv-busy {
+  background: rgba(245, 158, 11, .20) !important;
+  border-color: rgba(251, 191, 36, .4) !important;
+  color: #fde68a !important;
+}
+
+/* ============================================================
+   4. Topbar / command bar
+   ============================================================ */
+html.hugin-studio body.hugin-studio .topbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 800 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: var(--st-surface-translucent) !important;
+  color: var(--st-text) !important;
+  border-bottom: 1px solid var(--st-border) !important;
+  box-shadow: none !important;
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+}
+
+html.hugin-studio body.hugin-studio .topbar-brand {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  grid-template-columns: none !important;
+  gap: 14px !important;
+  min-height: 68px !important;
+  height: auto !important;
+  padding: 9px 28px !important;
+  width: 100% !important;
+}
+
+html.hugin-studio body.hugin-studio .od-head-net-wrap,
+html.hugin-studio body.hugin-studio #od-head-net-wrap,
+html.hugin-studio body.hugin-studio .od-fs-title {
+  display: none !important;
+}
+
+html.hugin-studio .st-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  padding: 0;
+  border: 1px solid var(--st-border);
+  border-radius: 11px;
+  background: var(--st-surface);
+  color: var(--st-text);
+  cursor: pointer;
+  box-shadow: var(--st-shadow-sm);
+}
+
+html.hugin-studio .st-menu-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+html.hugin-studio .st-page-head {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+html.hugin-studio .st-page-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--st-text) !important;
+  font-size: 18px !important;
+  font-weight: 650 !important;
+  letter-spacing: -.025em !important;
+  line-height: 1.2 !important;
+}
+
+html.hugin-studio .st-page-sub {
+  margin: 0 !important;
+  color: var(--st-muted) !important;
+  font-size: 12px !important;
+  font-weight: 450 !important;
+  line-height: 1.35 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 56ch;
+}
+
+html.hugin-studio body.hugin-studio .topbar-controls {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-wrap: nowrap !important;
+  gap: 3px !important;
+  margin-left: auto !important;
+  min-width: 0;
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  flex: 0 0 auto;
+}
+
+html.hugin-studio body.hugin-studio .topbar-controls > .transparent-control,
+html.hugin-studio body.hugin-studio .topbar-controls > button {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--st-muted) !important;
+  font-size: 15px !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+
+html.hugin-studio body.hugin-studio .topbar-controls > .transparent-control:hover,
+html.hugin-studio body.hugin-studio .topbar-controls > button:hover {
+  background: var(--st-hover) !important;
+  color: var(--st-text) !important;
+  border-color: var(--st-border) !important;
+}
+
+html.hugin-studio body.hugin-studio .topbar-controls .od-ui-ic {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+html.hugin-studio body.hugin-studio .topbar-controls #od-pal-open-btn.st-cmd {
+  width: auto !important;
+  min-width: 212px !important;
+  max-width: 260px;
+  height: 38px !important;
+  padding: 0 9px 0 11px !important;
+  margin-right: 8px !important;
+  gap: 8px !important;
+  justify-content: flex-start !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 11px !important;
+  background: var(--st-surface) !important;
+  color: var(--st-muted) !important;
+  box-shadow: var(--st-shadow-sm) !important;
+  font-size: 12.5px !important;
+}
+
+html.hugin-studio body.hugin-studio .topbar-controls #od-pal-open-btn.st-cmd:hover {
+  border-color: var(--st-border-strong) !important;
+  color: var(--st-text) !important;
+  background: var(--st-surface) !important;
+}
+
+html.hugin-studio .st-cmd svg {
+  width: 16px !important;
+  height: 16px !important;
+  flex: 0 0 16px;
+  opacity: .8;
+}
+
+html.hugin-studio .st-cmd-label {
+  flex: 1 1 auto;
+  text-align: left;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: -.005em;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.hugin-studio .st-cmd-kbd {
+  flex: 0 0 auto;
+  padding: 2px 6px !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 6px !important;
+  background: var(--st-subtle) !important;
+  color: var(--st-muted) !important;
+  font-family: var(--st-font) !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: .02em;
+  line-height: 1.4 !important;
+  white-space: nowrap;
+}
+
+html.hugin-studio #od-foldall-btn.od-foldall-float,
+html.hugin-studio .topbar-controls #od-foldall-btn {
+  position: static !important;
+  right: auto !important;
+  bottom: auto !important;
+  animation: none !important;
+  color: var(--st-muted) !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+}
+
+html.hugin-studio #od-top-online {
+  width: 7px !important;
+  height: 7px !important;
+  min-width: 7px !important;
+  min-height: 7px !important;
+  margin: 0 3px 0 1px !important;
+  border-radius: 50% !important;
+  background: #22c55e !important;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, .14) !important;
+  flex: 0 0 7px;
+}
+
+html.hugin-studio #od-inbox-btn,
+html.hugin-studio #od-collab-btn {
+  position: relative;
+}
+
+html.hugin-studio .od-inbox-badge,
+html.hugin-studio .od-collab-badge {
+  top: 1px !important;
+  right: 1px !important;
+  border-radius: 999px !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  line-height: 15px !important;
+}
+
+/* fullscreen keeps the Studio chrome instead of the legacy ribbon */
+html.hugin-studio body.od-fullscreen {
+  padding-left: var(--st-side) !important;
+  padding-bottom: 0 !important;
+}
+
+html.hugin-studio .od-fs-statusbar {
+  display: none !important;
+}
+
+html.hugin-studio body.od-fullscreen .topbar {
+  padding: 0 !important;
+  background: var(--st-surface-translucent) !important;
+}
+
+html.hugin-studio body.od-fullscreen .topbar-brand {
+  height: auto !important;
+  min-height: 68px !important;
+  padding: 9px 28px !important;
+}
+
+html.hugin-studio body.od-fullscreen .st-side-foot .od-head-bottom-actions {
+  display: flex !important;
+}
+
+/* ============================================================
+   5. Workspace canvas
+   ============================================================ */
+html.hugin-studio body.hugin-studio main.workspace {
+  flex: 1 0 auto;
+  padding: 28px 32px 56px !important;
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 0;
+}
+
+html.hugin-studio main.workspace > .tab-content {
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+html.hugin-studio main.workspace > .tab-content.active {
+  animation: stContentIn .18s ease;
+}
+
+@keyframes stContentIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.hugin-studio main.workspace > .tab-content.active { animation: none !important; }
+}
+
+/* Legacy decorative system banners are replaced by the Studio page header */
+html.hugin-studio .cy-banner,
+html.hugin-studio main.workspace .cy-banner {
+  display: none !important;
+}
+
+/* Cards */
+html.hugin-studio main.workspace .card,
+html.hugin-studio main.workspace details.card,
+html.hugin-studio main.workspace div.card {
+  --st-card-pad: 22px;
+  position: relative;
+  background: var(--st-surface) !important;
+  color: var(--st-text) !important;
+  border: 1px solid var(--st-border) !important;
+  border-top: 1px solid var(--st-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--st-shadow-md) !important;
+  padding: var(--st-card-pad) !important;
+  margin-bottom: 18px !important;
+}
+
+html.hugin-studio main.workspace .card::before,
+html.hugin-studio main.workspace .card::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Member cards inside hub cards stay flush */
+html.hugin-studio body .od-hub-panel > .od-hub-slot > .card,
+html.hugin-studio body .od-hub-panel > .od-hub-slot > details.card,
+html.hugin-studio body .od-hub-panel .od-hub-slot > .card {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  --st-card-pad: 0px;
+}
+
+html.hugin-studio body .od-hub-panel > .od-hub-slot > details.card > summary {
+  display: none !important;
+}
+
+html.hugin-studio body .od-subcard {
+  border: 0 !important;
+  border-top: 1px solid var(--st-border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+html.hugin-studio body .od-api-panel > #od-bridge-card {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Card headings and collapsible headers */
+html.hugin-studio main.workspace .card h3,
+html.hugin-studio body.light-theme main.workspace .card h3 {
+  margin: 0 0 14px !important;
+  color: var(--st-text) !important;
+  font-size: 15.5px !important;
+  font-weight: 650 !important;
+  letter-spacing: -.015em !important;
+  line-height: 1.35 !important;
+}
+
+html.hugin-studio main.workspace details.card > summary {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  min-height: 0 !important;
+  margin: calc(var(--st-card-pad) * -1) calc(var(--st-card-pad) * -1) var(--st-card-pad) !important;
+  padding: 15px var(--st-card-pad) !important;
+  border-bottom: 1px solid var(--st-border) !important;
+  border-radius: 16px 16px 0 0 !important;
+  background: transparent !important;
+  color: var(--st-text) !important;
+  font-size: 14.5px !important;
+  font-weight: 650 !important;
+  letter-spacing: -.012em !important;
+  line-height: 1.35 !important;
+  cursor: pointer;
+  user-select: none;
+}
+
+html.hugin-studio body.light-theme main.workspace details.card > summary {
+  color: var(--st-text) !important;
+  border-bottom-color: var(--st-border) !important;
+}
+
+html.hugin-studio main.workspace details.card:not([open]) > summary {
+  margin-bottom: 0 !important;
+  border-bottom-color: transparent !important;
+  border-radius: 16px !important;
+}
+
+html.hugin-studio main.workspace details.card > summary:hover {
+  background: color-mix(in srgb, var(--st-accent) 4%, transparent) !important;
+}
+
+html.hugin-studio main.workspace details.card > summary::after {
+  content: '' !important;
+  display: inline-block !important;
+  flex: 0 0 auto !important;
+  width: 7px !important;
+  height: 7px !important;
+  margin-left: auto !important;
+  border-right: 1.8px solid var(--st-muted) !important;
+  border-bottom: 1.8px solid var(--st-muted) !important;
+  background: none !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  transform: rotate(45deg) !important;
+  transform-origin: center !important;
+  transition: transform .18s ease !important;
+  opacity: .75;
+}
+
+html.hugin-studio main.workspace details.card[open] > summary::after {
+  transform: rotate(-135deg) !important;
+}
+
+html.hugin-studio main.workspace details.card > summary h3,
+html.hugin-studio main.workspace details.card > summary > span:first-child {
+  margin: 0 !important;
+  color: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  letter-spacing: inherit !important;
+  line-height: inherit !important;
+}
+
+html.hugin-studio .od-sum-count,
+html.hugin-studio .od-hub-count {
+  flex: 0 0 auto;
+  min-width: 22px;
+  padding: 2px 7px !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 999px !important;
+  background: var(--st-subtle) !important;
+  color: var(--st-muted) !important;
+  font-size: 10.5px !important;
+  font-weight: 650 !important;
+  line-height: 1.4 !important;
+  text-align: center;
+}
+
+html.hugin-studio main.workspace .od-pin-btn {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  border-radius: 9px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--st-muted) !important;
+}
+
+html.hugin-studio main.workspace .od-pin-btn:hover {
+  background: var(--st-hover) !important;
+  border-color: var(--st-border) !important;
+  color: var(--st-text) !important;
+}
+
+/* ============================================================
+   6. Buttons, forms, tables
+   ============================================================ */
+html.hugin-studio body main.workspace .btn,
+html.hugin-studio body main.workspace .dash-btn,
+html.hugin-studio body main.workspace .dash-type-btn,
+html.hugin-studio body .btn,
+html.hugin-studio body .dash-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 13px !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 10px !important;
+  background: var(--st-surface) !important;
+  color: var(--st-text) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -.005em !important;
+  text-transform: none !important;
+  box-shadow: var(--st-shadow-sm) !important;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, transform .12s ease;
+}
+
+html.hugin-studio body .btn:hover,
+html.hugin-studio body .dash-btn:hover {
+  background: var(--st-hover) !important;
+  border-color: var(--st-border-strong) !important;
+  color: var(--st-text) !important;
+}
+
+html.hugin-studio body .btn:active,
+html.hugin-studio body .dash-btn:active {
+  transform: translateY(1px);
+}
+
+html.hugin-studio body main.workspace .btn-sm,
+html.hugin-studio body .btn-sm {
+  min-height: 30px !important;
+  padding: 5px 10px !important;
+  border-radius: 9px !important;
+  font-size: 11.5px !important;
+}
+
+html.hugin-studio body .btn-primary,
+html.hugin-studio body .btn-success,
+html.hugin-studio body .btn.od-cta-primary,
+html.hugin-studio body main.workspace .btn-primary,
+html.hugin-studio body main.workspace .btn.od-cta-primary,
+html.hugin-studio body.light-theme main.workspace .btn.od-cta-primary,
+html.hugin-studio body.light-theme .btn-primary {
+  background: linear-gradient(180deg, #5b5bd6 0%, #4f46e5 100%) !important;
+  border-color: #4338ca !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(30, 27, 75, .28), 0 8px 18px -8px rgba(79, 70, 229, .7) !important;
+  font-weight: 650 !important;
+}
+
+html.hugin-studio body .btn-primary:hover,
+html.hugin-studio body .btn-success:hover,
+html.hugin-studio body .btn.od-cta-primary:hover,
+html.hugin-studio body.light-theme main.workspace .btn.od-cta-primary:hover {
+  background: linear-gradient(180deg, #6366f1 0%, #4338ca 100%) !important;
+  border-color: #3730a3 !important;
+  color: #ffffff !important;
+}
+
+html.hugin-studio body .btn-secondary,
+html.hugin-studio body main.workspace .btn-secondary {
+  background: var(--st-surface) !important;
+  border: 1px solid var(--st-border-strong) !important;
+  color: var(--st-text) !important;
+  box-shadow: var(--st-shadow-sm) !important;
+  font-weight: 550 !important;
+}
+
+html.hugin-studio body .btn-secondary:hover,
+html.hugin-studio body main.workspace .btn-secondary:hover {
+  background: var(--st-hover) !important;
+  border-color: var(--st-border-strong) !important;
+  color: var(--st-text) !important;
+}
+
+html.hugin-studio body .btn-danger,
+html.hugin-studio body .btn.danger,
+html.hugin-studio body .dash-btn.danger,
+html.hugin-studio body main.workspace .btn-danger {
+  background: color-mix(in srgb, var(--st-danger) 9%, var(--st-surface)) !important;
+  border: 1px solid color-mix(in srgb, var(--st-danger) 36%, var(--st-border)) !important;
+  color: var(--st-danger) !important;
+  box-shadow: none !important;
+}
+
+html.hugin-studio body .btn-danger:hover,
+html.hugin-studio body .btn.danger:hover,
+html.hugin-studio body .dash-btn.danger:hover {
+  background: color-mix(in srgb, var(--st-danger) 16%, var(--st-surface)) !important;
+}
+
+html.hugin-studio body button:disabled,
+html.hugin-studio body .btn:disabled {
+  opacity: .5 !important;
+  cursor: not-allowed !important;
+}
+
+/* Inputs, selects, textareas */
+html.hugin-studio body main.workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html.hugin-studio body main.workspace select,
+html.hugin-studio body main.workspace textarea,
+html.hugin-studio body .od-eula-box input:not([type="checkbox"]):not([type="radio"]),
+html.hugin-studio body .od-sc-inner input,
+html.hugin-studio body .od-inbox-panel input,
+html.hugin-studio body .od-inbox-panel select,
+html.hugin-studio body .od-collab-panel input,
+html.hugin-studio body .od-collab-panel select,
+html.hugin-studio body #od-memo-panel input,
+html.hugin-studio body #od-memo-panel select {
+  min-height: 36px;
+  padding: 7px 11px !important;
+  border: 1px solid var(--st-border-strong) !important;
+  border-radius: 10px !important;
+  background: var(--st-input-bg) !important;
+  color: var(--st-text) !important;
+  font-family: var(--st-font) !important;
+  font-size: 12.5px !important;
+  line-height: 1.4 !important;
+  box-shadow: var(--st-shadow-sm);
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  color-scheme: light;
+}
+
+html.hugin-studio body:not(.light-theme) main.workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html.hugin-studio body:not(.light-theme) main.workspace select,
+html.hugin-studio body:not(.light-theme) main.workspace textarea,
+html.hugin-studio body:not(.light-theme) .od-eula-box input:not([type="checkbox"]):not([type="radio"]),
+html.hugin-studio body:not(.light-theme) .od-sc-inner input,
+html.hugin-studio body:not(.light-theme) .od-inbox-panel input,
+html.hugin-studio body:not(.light-theme) .od-inbox-panel select,
+html.hugin-studio body:not(.light-theme) .od-collab-panel input,
+html.hugin-studio body:not(.light-theme) #od-memo-panel input {
+  color-scheme: dark;
+}
+
+html.hugin-studio body main.workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):focus,
+html.hugin-studio body main.workspace select:focus,
+html.hugin-studio body main.workspace textarea:focus {
+  outline: none !important;
+  border-color: var(--st-accent) !important;
+  box-shadow: 0 0 0 3px var(--st-accent-ring) !important;
+}
+
+html.hugin-studio body main.workspace input::placeholder,
+html.hugin-studio body main.workspace textarea::placeholder {
+  color: var(--st-faint) !important;
+  opacity: 1;
+}
+
+html.hugin-studio body main.workspace input[type="checkbox"],
+html.hugin-studio body main.workspace input[type="radio"] {
+  width: 16px !important;
+  height: 16px !important;
+  accent-color: var(--st-accent) !important;
+}
+
+html.hugin-studio body select option,
+html.hugin-studio body optgroup {
+  background: var(--st-surface) !important;
+  color: var(--st-text) !important;
+}
+
+html.hugin-studio body main.workspace textarea {
+  min-height: 96px;
+  line-height: 1.5 !important;
+  resize: vertical;
+}
+
+html.hugin-studio body main.workspace label,
+html.hugin-studio body .od-eula-box label {
+  color: var(--st-text) !important;
+  font-size: 12.5px !important;
+  font-weight: 550 !important;
+  letter-spacing: 0 !important;
+}
+
+html.hugin-studio body main.workspace label small,
+html.hugin-studio body main.workspace small,
+html.hugin-studio body main.workspace .small-muted,
+html.hugin-studio body main.workspace .od-hint,
+html.hugin-studio body main.workspace .od-small-muted {
+  color: var(--st-muted) !important;
+  font-size: 11.5px !important;
+  line-height: 1.45 !important;
+}
+
+html.hugin-studio body main.workspace .form-group {
+  margin-bottom: 16px !important;
+}
+
+/* Tables */
+html.hugin-studio body main.workspace table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12.5px;
+  overflow: hidden;
+  border: 1px solid var(--st-border);
+  border-radius: 12px;
+}
+
+html.hugin-studio body main.workspace table th {
+  padding: 9px 12px !important;
+  background: var(--st-subtle) !important;
+  color: var(--st-muted) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--st-border) !important;
+  font-size: 10.5px !important;
+  font-weight: 650 !important;
+  letter-spacing: .05em !important;
+  text-transform: uppercase !important;
+  text-align: left;
+}
+
+html.hugin-studio body main.workspace table td {
+  padding: 9px 12px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--st-border) !important;
+  color: var(--st-text) !important;
+  vertical-align: top;
+}
+
+html.hugin-studio body main.workspace table tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+/* ============================================================
+   7. Dashboard / overview
+   ============================================================ */
+html.hugin-studio .od-dash-switch {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  padding: 4px !important;
+  margin: 0 0 16px !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 12px !important;
+  background: var(--st-subtle) !important;
+  box-shadow: none !important;
+}
+
+html.hugin-studio .od-dash-switch-btn {
+  padding: 7px 14px !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  color: var(--st-muted) !important;
+  font-family: var(--st-font) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  cursor: pointer;
+}
+
+html.hugin-studio .od-dash-switch-btn:hover {
+  color: var(--st-text) !important;
+}
+
+html.hugin-studio .od-dash-switch-btn.od-active,
+html.hugin-studio body.light-theme .od-dash-switch-btn.od-active {
+  background: var(--st-surface) !important;
+  color: var(--st-accent) !important;
+  box-shadow: var(--st-shadow-sm) !important;
+}
+
+html.hugin-studio .od-welcome {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex-wrap: wrap;
+  padding: 13px 16px !important;
+  margin: 0 0 16px !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 14px !important;
+  background: var(--st-surface) !important;
+  color: var(--st-muted) !important;
+  box-shadow: var(--st-shadow-sm) !important;
+  font-size: 12.5px !important;
+}
+
+html.hugin-studio .od-welcome strong {
+  color: var(--st-text) !important;
+  font-size: 13.5px !important;
+  font-weight: 650 !important;
+}
+
+html.hugin-studio .od-welcome span {
+  color: var(--st-muted) !important;
+  font-size: 12.5px !important;
+}
+
+html.hugin-studio .od-welcome .od-link-btn {
+  margin-left: auto !important;
+  padding: 4px 8px !important;
+  border-radius: 8px;
+  color: var(--st-accent) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+}
+
+html.hugin-studio .od-welcome .od-link-btn:hover {
+  background: var(--st-accent-soft) !important;
+}
+
+html.hugin-studio #od-ov-card {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--st-accent) 4%, var(--st-surface)) 0%, var(--st-surface) 46%) !important;
+  padding: 24px 26px !important;
+  --st-card-pad: 24px;
+}
+
+html.hugin-studio #od-ov-card .od-ov-head {
+  margin-bottom: 14px !important;
+}
+
+html.hugin-studio .od-ov-kicker {
+  margin: 0 0 5px !important;
+  color: var(--st-accent) !important;
+  font-family: var(--st-font) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: .1em !important;
+  text-transform: uppercase !important;
+}
+
+html.hugin-studio .od-ov-head h3 {
+  margin: 0 0 5px !important;
+  color: var(--st-text) !important;
+  font-size: 19px !important;
+  font-weight: 650 !important;
+  letter-spacing: -.025em !important;
+  line-height: 1.25 !important;
+}
+
+html.hugin-studio .od-ov-sub {
+  color: var(--st-muted) !important;
+  font-size: 12.5px !important;
+  line-height: 1.5 !important;
+}
+
+html.hugin-studio .od-ov-meta {
+  color: var(--st-muted) !important;
+  font-size: 11px !important;
+}
+
+html.hugin-studio .od-ov-ticker {
+  border: 1px solid var(--st-border) !important;
+  border-radius: 999px !important;
+  background: var(--st-subtle) !important;
+  box-shadow: none !important;
+}
+
+html.hugin-studio .od-ov-actions {
+  gap: 8px !important;
+  margin: 14px 0 !important;
+}
+
+html.hugin-studio .od-ov-action {
+  padding: 11px 13px !important;
+  border: 1px solid var(--st-border) !important;
+  border-left: 3px solid var(--st-accent) !important;
+  border-radius: 12px !important;
+  background: var(--st-surface) !important;
+  box-shadow: var(--st-shadow-sm);
+}
+
+html.hugin-studio .od-ov-action-title {
+  color: var(--st-text) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
+
+html.hugin-studio .od-ov-action-detail {
+  color: var(--st-muted) !important;
+  font-size: 11.5px !important;
+}
+
+html.hugin-studio .od-ov-empty,
+html.hugin-studio .od-ov-clear {
+  padding: 16px 18px !important;
+  border: 1px dashed var(--st-border-strong) !important;
+  border-radius: 14px !important;
+  background: var(--st-subtle) !important;
+}
+
+html.hugin-studio body.light-theme .od-ov-empty,
+html.hugin-studio body.light-theme .od-ov-clear {
+  background: var(--st-subtle) !important;
+  border-color: var(--st-border-strong) !important;
+}
+
+html.hugin-studio .od-ov-empty strong,
+html.hugin-studio .od-ov-clear strong {
+  color: var(--st-text) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+html.hugin-studio .od-ov-empty p,
+html.hugin-studio .od-ov-clear p {
+  color: var(--st-muted) !important;
+  font-size: 12px !important;
+}
+
+html.hugin-studio .od-ov-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)) !important;
+  gap: 10px !important;
+  margin-top: 14px !important;
+}
+
+html.hugin-studio .od-ov-metric,
+html.hugin-studio body.light-theme .od-ov-metric {
+  position: relative;
+  padding: 14px 14px 13px !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 14px !important;
+  background: var(--st-subtle) !important;
+  overflow: hidden;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+html.hugin-studio .od-ov-metric:hover {
+  border-color: var(--st-border-strong) !important;
+  background: var(--st-surface) !important;
+}
+
+html.hugin-studio .od-ov-metric-label {
+  margin-bottom: 6px !important;
+  color: var(--st-muted) !important;
+  font-size: 10px !important;
+  font-weight: 650 !important;
+  letter-spacing: .07em !important;
+  text-transform: uppercase !important;
+}
+
+html.hugin-studio .od-ov-metric-value,
+html.hugin-studio body.light-theme .od-ov-metric-value {
+  color: var(--st-text) !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  letter-spacing: -.035em !important;
+  line-height: 1.05 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html.hugin-studio .od-ov-metric-sub {
+  margin-top: 6px !important;
+  color: var(--st-muted) !important;
+  font-size: 10.5px !important;
+  line-height: 1.4 !important;
+}
+
+html.hugin-studio .od-ov-metric.is-warn {
+  border-color: color-mix(in srgb, var(--st-warning) 35%, var(--st-border)) !important;
+  background: color-mix(in srgb, var(--st-warning) 7%, var(--st-surface)) !important;
+}
+
+html.hugin-studio .od-ov-metric.is-bad {
+  border-color: color-mix(in srgb, var(--st-danger) 35%, var(--st-border)) !important;
+  background: color-mix(in srgb, var(--st-danger) 7%, var(--st-surface)) !important;
+}
+
+html.hugin-studio .od-ov-metric.is-ok {
+  border-color: color-mix(in srgb, var(--st-success) 32%, var(--st-border)) !important;
+}
+
+html.hugin-studio body.light-theme .od-ov-metric.is-warn .od-ov-metric-value { color: var(--st-warning) !important; }
+html.hugin-studio body.light-theme .od-ov-metric.is-bad .od-ov-metric-value { color: var(--st-danger) !important; }
+html.hugin-studio body.light-theme .od-ov-metric.is-ok .od-ov-metric-value { color: var(--st-success) !important; }
+html.hugin-studio body:not(.light-theme) .od-ov-metric.is-ok .od-ov-metric-value { color: var(--st-success) !important; }
+
+html.hugin-studio .od-cf-card,
+html.hugin-studio #od-cf-card {
+  margin-bottom: 18px !important;
+}
+
+html.hugin-studio .od-cf-head h3 {
+  color: var(--st-text) !important;
+  font-size: 16px !important;
+}
+
+html.hugin-studio .od-cf-sub {
+  color: var(--st-muted) !important;
+  font-size: 12px !important;
+}
+
+html.hugin-studio .od-cf-filter {
+  padding: 5px 11px !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 999px !important;
+  background: var(--st-surface) !important;
+  color: var(--st-muted) !important;
+  font-family: var(--st-font) !important;
+  font-size: 11.5px !important;
+  font-weight: 550 !important;
+  cursor: pointer;
+}
+
+html.hugin-studio .od-cf-filter:hover {
+  border-color: var(--st-border-strong) !important;
+  color: var(--st-text) !important;
+}
+
+html.hugin-studio .od-cf-filter.is-active {
+  background: var(--st-accent-soft) !important;
+  border-color: color-mix(in srgb, var(--st-accent) 40%, var(--st-border)) !important;
+  color: var(--st-accent) !important;
+}
+
+html.hugin-studio .od-cf-list {
+  border-top: 1px solid var(--st-border) !important;
+}
+
+html.hugin-studio .od-cf-row {
+  padding: 11px 6px !important;
+  border-bottom: 1px solid var(--st-border) !important;
+}
+
+html.hugin-studio .od-cf-title {
+  color: var(--st-text) !important;
+  font-size: 12.5px !important;
+}
+
+html.hugin-studio .od-cf-detail {
+  color: var(--st-muted) !important;
+  font-size: 11.5px !important;
+}
+
+/* ============================================================
+   8. Hubs, sub-tabs, menus, badges
+   ============================================================ */
+html.hugin-studio .od-subtabs,
+html.hugin-studio .od-hub-tabs {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 3px !important;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px !important;
+  margin: 2px 0 16px !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 12px !important;
+  background: var(--st-subtle) !important;
+}
+
+html.hugin-studio .od-subtab,
+html.hugin-studio body.light-theme .od-subtab {
+  padding: 7px 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--st-muted) !important;
+  font-family: var(--st-font) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+html.hugin-studio .od-subtab:hover,
+html.hugin-studio body.light-theme .od-subtab:hover {
+  color: var(--st-text) !important;
+  background: color-mix(in srgb, var(--st-text) 5%, transparent) !important;
+}
+
+html.hugin-studio .od-subtab[aria-selected="true"],
+html.hugin-studio body.light-theme .od-subtab[aria-selected="true"] {
+  background: var(--st-surface) !important;
+  border-color: var(--st-border) !important;
+  color: var(--st-text) !important;
+  box-shadow: var(--st-shadow-sm) !important;
+}
+
+html.hugin-studio .od-hub-panel > .od-hub-slot + .od-hub-slot {
+  margin-top: 16px !important;
+  padding-top: 16px !important;
+  border-top: 1px solid var(--st-border) !important;
+}
+
+html.hugin-studio .od-subcard > summary {
+  color: var(--st-muted) !important;
+  font-size: 12px !important;
+}
+
+html.hugin-studio .od-menu > summary {
+  gap: 6px !important;
+}
+
+html.hugin-studio .od-menu > summary::after {
+  content: '' !important;
+  width: 5px;
+  height: 5px;
+  margin-left: 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-1px);
+  font-size: 0 !important;
+  opacity: .7;
+}
+
+html.hugin-studio .od-menu-panel {
+  padding: 6px !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 12px !important;
+  background: var(--st-surface) !important;
+  color: var(--st-text) !important;
+  box-shadow: var(--st-shadow-lg) !important;
+}
+
+html.hugin-studio .od-menu-panel .btn {
+  justify-content: flex-start !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--st-text) !important;
+  min-height: 34px !important;
+}
+
+html.hugin-studio .od-menu-panel .btn:hover {
+  background: var(--st-hover) !important;
+}
+
+html.hugin-studio .od-basic-banner {
+  border: 1px solid color-mix(in srgb, var(--st-accent) 25%, var(--st-border)) !important;
+  border-radius: 12px !important;
+  background: var(--st-accent-soft) !important;
+  padding: 12px 14px !important;
+}
+
+html.hugin-studio .od-basic-banner-t {
+  color: var(--st-accent) !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+}
+
+html.hugin-studio .od-basic-banner-b {
+  color: var(--st-muted) !important;
+  font-size: 12px !important;
+}
+
+/* ============================================================
+   9. Dialogs, palette, panels, toasts
+   ============================================================ */
+html.hugin-studio .od-palette,
+html.hugin-studio #od-palette {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483000 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  padding: 11vh 16px 24px !important;
+  background: rgba(15, 23, 42, .34) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+html.hugin-studio #od-palette[hidden],
+html.hugin-studio .od-palette[hidden] {
+  display: none !important;
+}
+
+html.hugin-studio body:not(.light-theme) .od-palette {
+  background: rgba(2, 6, 23, .62) !important;
+}
+
+html.hugin-studio .od-palette-box {
+  width: min(660px, 92vw) !important;
+  max-height: 72vh !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 16px !important;
+  background: var(--st-surface) !important;
+  color: var(--st-text) !important;
+  box-shadow: var(--st-shadow-lg) !important;
+  overflow: hidden;
+}
+
+html.hugin-studio #od-palette-input,
+html.hugin-studio body.light-theme #od-palette-input {
+  padding: 16px 18px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--st-border) !important;
+  background: transparent !important;
+  color: var(--st-text) !important;
+  font-family: var(--st-font) !important;
+  font-size: 14.5px !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+html.hugin-studio #od-palette-list {
+  padding: 6px 8px !important;
+}
+
+html.hugin-studio #od-palette-list li {
+  padding: 9px 11px !important;
+  margin: 1px 0;
+  border-radius: 9px !important;
+  color: var(--st-text) !important;
+  font-size: 12.5px !important;
+  line-height: 1.35;
+}
+
+html.hugin-studio #od-palette-list li.od-palette-sel {
+  background: var(--st-accent-soft) !important;
+  box-shadow: inset 3px 0 0 var(--st-accent) !important;
+  color: var(--st-text) !important;
+}
+
+html.hugin-studio .od-palette-tab {
+  padding: 2px 7px !important;
+  border: 1px solid var(--st-border);
+  border-radius: 999px;
+  background: var(--st-subtle);
+  color: var(--st-muted) !important;
+  font-size: 10px !important;
+  opacity: 1 !important;
+}
+
+html.hugin-studio .od-palette-foot {
+  padding: 9px 16px !important;
+  border-top: 1px solid var(--st-border) !important;
+  background: var(--st-subtle);
+  color: var(--st-muted) !important;
+  font-size: 11px !important;
+  opacity: 1 !important;
+}
+
+html.hugin-studio .od-om-modal {
+  background: rgba(15, 23, 42, .55) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+
+html.hugin-studio .od-om-modal-inner,
+html.hugin-studio body.light-theme .od-om-modal-inner {
+  border: 1px solid var(--st-border) !important;
+  border-radius: 18px !important;
+  background: var(--st-surface) !important;
+  color: var(--st-text) !important;
+  box-shadow: var(--st-shadow-lg) !important;
+}
+
+html.hugin-studio .om-hero,
+html.hugin-studio body.light-theme .om-hero {
+  border: 1px solid var(--st-border) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--st-accent) 16%, var(--st-surface)), var(--st-surface) 70%) !important;
+}
+
+html.hugin-studio .om-hero h1,
+html.hugin-studio body.light-theme .om-hero h1 {
+  color: var(--st-text) !important;
+  letter-spacing: -.03em !important;
+}
+
+html.hugin-studio .om-hero p,
+html.hugin-studio body.light-theme .om-hero p {
+  color: var(--st-muted) !important;
+}
+
+html.hugin-studio .od-sc-modal,
+html.hugin-studio .od-eula-overlay,
+html.hugin-studio #od-om-modal {
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+
+html.hugin-studio .od-eula-overlay {
+  background: rgba(15, 23, 42, .58) !important;
+}
+
+html.hugin-studio .od-eula-box {
+  border: 1px solid var(--st-border) !important;
+  border-radius: 18px !important;
+  background: var(--st-surface) !important;
+  color: var(--st-text) !important;
+  box-shadow: var(--st-shadow-lg) !important;
+}
+
+html.hugin-studio .od-eula-box h2 {
+  color: var(--st-text) !important;
+  font-size: 19px !important;
+  font-weight: 650 !important;
+  letter-spacing: -.02em;
+}
+
+html.hugin-studio .od-eula-sub {
+  color: var(--st-muted) !important;
+  font-size: 12px !important;
+}
+
+html.hugin-studio .od-eula-body {
+  border: 1px solid var(--st-border) !important;
+  border-radius: 12px !important;
+  background: var(--st-subtle) !important;
+  color: var(--st-text) !important;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+html.hugin-studio .od-sc-inner {
+  border: 1px solid var(--st-border) !important;
+  border-radius: 18px !important;
+  background: var(--st-surface) !important;
+  color: var(--st-text) !important;
+  box-shadow: var(--st-shadow-lg) !important;
+}
+
+html.hugin-studio .od-sc-kicker {
+  color: var(--st-accent) !important;
+  font-family: var(--st-font) !important;
+  letter-spacing: .1em !important;
+}
+
+html.hugin-studio .od-sc-inner kbd {
+  border: 1px solid var(--st-border) !important;
+  border-radius: 6px !important;
+  background: var(--st-subtle) !important;
+  color: var(--st-text) !important;
+  font-size: 11px !important;
+}
+
+html.hugin-studio #od-memo-panel,
+html.hugin-studio body.light-theme #od-memo-panel,
+html.hugin-studio .od-memo-panel {
+  border: 1px solid var(--st-border) !important;
+  border-radius: 16px !important;
+  background: var(--st-surface) !important;
+  color: var(--st-text) !important;
+  box-shadow: var(--st-shadow-lg) !important;
+}
+
+html.hugin-studio .od-inbox-panel,
+html.hugin-studio .od-collab-panel,
+html.hugin-studio .od-snap-pop,
+html.hugin-studio .od-triage-box {
+  border: 1px solid var(--st-border) !important;
+  border-radius: 16px !important;
+  background: var(--st-surface) !important;
+  color: var(--st-text) !important;
+  box-shadow: var(--st-shadow-lg) !important;
+}
+
+html.hugin-studio .od-inbox-head,
+html.hugin-studio .od-collab-head {
+  border-bottom: 1px solid var(--st-border) !important;
+  background: var(--st-subtle) !important;
+}
+
+html.hugin-studio .od-inbox-kicker,
+html.hugin-studio .od-collab-kicker {
+  color: var(--st-accent) !important;
+  font-family: var(--st-font) !important;
+  letter-spacing: .1em !important;
+}
+
+html.hugin-studio .od-toast {
+  border: 1px solid var(--st-border) !important;
+  border-radius: 12px !important;
+  background: var(--st-surface) !important;
+  color: var(--st-text) !important;
+  box-shadow: var(--st-shadow-lg) !important;
+  font-family: var(--st-font) !important;
+  font-size: 12.5px !important;
+}
+
+html.hugin-studio .od-snap-pop button {
+  border-radius: 8px !important;
+  color: var(--st-text) !important;
+  font-family: var(--st-font) !important;
+}
+
+/* ============================================================
+   10. Footer
+   ============================================================ */
+html.hugin-studio body.hugin-studio .site-footer {
+  margin-top: auto !important;
+  padding: 16px 32px !important;
+  border-top: 1px solid var(--st-border) !important;
+  background: transparent !important;
+  color: var(--st-muted) !important;
+  box-shadow: none !important;
+}
+
+html.hugin-studio body.hugin-studio .footer-nav {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px !important;
+}
+
+html.hugin-studio body.hugin-studio .footer-nav-btn {
+  min-height: 30px !important;
+  padding: 5px 10px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--st-muted) !important;
+  font-family: var(--st-font) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+}
+
+html.hugin-studio body.hugin-studio .footer-nav-btn:hover {
+  background: var(--st-hover) !important;
+  color: var(--st-text) !important;
+  border-color: var(--st-border) !important;
+}
+
+/* ============================================================
+   11. Mobile drawer + responsive layout
+   ============================================================ */
+html.hugin-studio .st-scrim {
+  display: none;
+}
+
+@media (max-width: 1240px) {
+  html.hugin-studio {
+    --st-side: 248px;
+  }
+  html.hugin-studio body.hugin-studio .topbar-controls #od-pal-open-btn.st-cmd {
+    min-width: 172px !important;
+  }
+  html.hugin-studio .st-page-sub {
+    max-width: 42ch;
+  }
+  html.hugin-studio body.hugin-studio main.workspace {
+    padding: 24px 24px 48px !important;
+  }
+  html.hugin-studio body.hugin-studio .topbar-brand {
+    padding: 9px 24px !important;
+  }
+}
+
+@media (max-width: 1200px) and (min-width: 1025px) {
+  html.hugin-studio body.hugin-studio .topbar-controls #od-pal-open-btn.st-cmd {
+    width: 44px !important;
+    min-width: 44px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+  html.hugin-studio .st-cmd-label,
+  html.hugin-studio .st-cmd-kbd {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1024px) {
+  html.hugin-studio body.hugin-studio {
+    padding-left: 0 !important;
+  }
+  html.hugin-studio .st-sidebar {
+    width: min(290px, 86vw);
+    transform: translateX(-105%);
+    box-shadow: 24px 0 60px -24px rgba(2, 6, 23, .7);
+    z-index: 950;
+  }
+  html.hugin-studio body.st-nav-open .st-sidebar {
+    transform: translateX(0);
+  }
+  html.hugin-studio .st-side-close,
+  html.hugin-studio .st-menu-btn {
+    display: inline-flex;
+  }
+  html.hugin-studio .st-brand .topbar-logo-slot {
+    margin-left: auto;
+  }
+  html.hugin-studio .st-side-close {
+    margin-left: auto;
+  }
+  html.hugin-studio .st-brand .topbar-logo-slot:not(:empty) {
+    display: flex !important;
+  }
+  html.hugin-studio .st-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: rgba(2, 6, 23, .58);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .2s ease, visibility .2s ease;
+  }
+  html.hugin-studio body.st-nav-open .st-scrim {
+    opacity: 1;
+    visibility: visible;
+  }
+  html.hugin-studio body.hugin-studio .topbar-brand {
+    flex-wrap: wrap !important;
+    row-gap: 8px !important;
+    padding: 10px 16px !important;
+    min-height: 0 !important;
+    gap: 4px 10px !important;
+  }
+  html.hugin-studio .st-page-head {
+    flex: 1 1 0;
+  }
+  html.hugin-studio body.hugin-studio .topbar-controls {
+    order: 5;
+    width: 100%;
+    margin-left: 0 !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 0 3px !important;
+    gap: 2px !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  html.hugin-studio body.hugin-studio .topbar-controls::-webkit-scrollbar {
+    display: none;
+  }
+  html.hugin-studio body.hugin-studio .topbar-controls > .transparent-control,
+  html.hugin-studio body.hugin-studio .topbar-controls > button {
+    flex: 0 0 36px;
+  }
+  html.hugin-studio body.hugin-studio .topbar-controls #od-pal-open-btn.st-cmd {
+    flex: 0 0 auto;
+    min-width: 44px !important;
+    width: 44px !important;
+    margin-right: 4px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+  html.hugin-studio .st-cmd-label,
+  html.hugin-studio .st-cmd-kbd {
+    display: none !important;
+  }
+  html.hugin-studio body.hugin-studio main.workspace {
+    padding: 20px 16px 44px !important;
+  }
+  html.hugin-studio body.hugin-studio .site-footer {
+    padding: 14px 16px !important;
+  }
+  html.hugin-studio body.od-fullscreen .topbar-brand {
+    padding: 10px 16px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  html.hugin-studio .st-page-title {
+    font-size: 16px !important;
+  }
+  html.hugin-studio .st-page-sub {
+    display: none;
+  }
+  html.hugin-studio main.workspace .card,
+  html.hugin-studio main.workspace details.card,
+  html.hugin-studio main.workspace div.card {
+    --st-card-pad: 16px;
+    border-radius: 14px !important;
+  }
+  html.hugin-studio main.workspace details.card > summary {
+    border-radius: 14px 14px 0 0 !important;
+    font-size: 13.5px !important;
+  }
+  html.hugin-studio main.workspace details.card:not([open]) > summary {
+    border-radius: 14px !important;
+  }
+  html.hugin-studio #od-ov-card {
+    padding: 18px 16px !important;
+    --st-card-pad: 16px;
+  }
+  html.hugin-studio .od-ov-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  html.hugin-studio .od-ov-metric-value {
+    font-size: 22px !important;
+  }
+  html.hugin-studio .od-ov-head h3 {
+    font-size: 17px !important;
+  }
+  html.hugin-studio .od-welcome .od-link-btn {
+    margin-left: 0 !important;
+  }
+  html.hugin-studio .od-subtabs,
+  html.hugin-studio .od-hub-tabs {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap !important;
+  }
+  html.hugin-studio .od-subtab {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 480px) {
+  html.hugin-studio body.hugin-studio .topbar-brand {
+    padding: 9px 12px !important;
+  }
+  html.hugin-studio body.hugin-studio main.workspace {
+    padding: 16px 12px 36px !important;
+  }
+  html.hugin-studio .od-ov-metrics {
+    gap: 8px !important;
+  }
+}
+
+/* ============================================================
+   12. Dark theme fine-tuning for legacy widgets
+   ============================================================ */
+html.hugin-studio body:not(.light-theme) main.workspace .card h3,
+html.hugin-studio body:not(.light-theme) main.workspace details.card > summary {
+  color: var(--st-text) !important;
+}
+
+html.hugin-studio body:not(.light-theme) main.workspace .btn-secondary {
+  background: var(--st-surface-2) !important;
+  border-color: var(--st-border-strong) !important;
+  color: var(--st-text) !important;
+}
+
+html.hugin-studio body:not(.light-theme) .od-toast {
+  background: var(--st-surface) !important;
+  color: var(--st-text) !important;
+  border-color: var(--st-border) !important;
+}
+
+html.hugin-studio body:not(.light-theme) .od-inbox-panel,
+html.hugin-studio body:not(.light-theme) .od-collab-panel,
+html.hugin-studio body:not(.light-theme) #od-memo-panel {
+  background: var(--st-surface) !important;
+  color: var(--st-text) !important;
+  border-color: var(--st-border) !important;
+}
+
+html.hugin-studio body:not(.light-theme) .result-box,
+html.hugin-studio body:not(.light-theme) pre,
+html.hugin-studio body:not(.light-theme) .od-terminal {
+  background: var(--st-subtle) !important;
+  border-color: var(--st-border) !important;
+}
+
+/* ============================================================
+   13. High-specificity normalization for legacy module skins
+   (Many legacy tab rules are scoped with a tab id and win over the
+   generic layer above; anchor them to #main-workspace instead.)
+   ============================================================ */
+html.hugin-studio body #main-workspace .card h3,
+html.hugin-studio body #main-workspace .card h4,
+html.hugin-studio body #main-workspace details.card > summary h3,
+html.hugin-studio body #main-workspace details.card > summary > span:not([class]) {
+  color: var(--st-text) !important;
+  font-family: var(--st-font) !important;
+  font-size: 15px !important;
+  font-weight: 650 !important;
+  letter-spacing: -.015em !important;
+  text-transform: none !important;
+}
+
+html.hugin-studio body #main-workspace details.card > summary h3 {
+  font-size: 14.5px !important;
+}
+
+html.hugin-studio .od-mega-badge,
+html.hugin-studio body.light-theme .od-mega-badge {
+  border: 1px solid #c7d2fe !important;
+  border-radius: 999px !important;
+  background: #eef2ff !important;
+  color: #3730a3 !important;
+  font-family: var(--st-font) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: .02em !important;
+}
+
+html.hugin-studio body:not(.light-theme) .od-mega-badge {
+  border-color: #3b4680 !important;
+  background: #1e2450 !important;
+  color: #c7d2fe !important;
+}
+
+html.hugin-studio body #main-workspace .card .od-blk-ic,
+html.hugin-studio body #main-workspace details.card > summary .od-blk-ic {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+  color: var(--st-accent) !important;
+  opacity: .85;
+}
+
+html.hugin-studio body #main-workspace details.card > summary .od-pin-btn {
+  margin-right: -2px;
+  color: var(--st-faint) !important;
+}
+
+/* Generator quick-search field and engine picker */
+html.hugin-studio body #main-workspace #dork-quick,
+html.hugin-studio body.light-theme #main-workspace #dork-quick,
+html.hugin-studio body #main-workspace #dork-quick:hover,
+html.hugin-studio body #main-workspace #dork-quick:focus {
+  min-height: 46px !important;
+  padding: 11px 14px !important;
+  border: 1px solid var(--st-border-strong) !important;
+  border-radius: 12px !important;
+  background: var(--st-input-bg) !important;
+  color: var(--st-text) !important;
+  box-shadow: var(--st-shadow-sm) !important;
+  font-family: var(--st-font) !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  outline: none !important;
+}
+
+html.hugin-studio body #main-workspace #dork-quick:focus {
+  border-color: var(--st-accent) !important;
+  box-shadow: 0 0 0 3px var(--st-accent-ring) !important;
+}
+
+html.hugin-studio body #main-workspace #dork-quick::placeholder {
+  color: var(--st-faint) !important;
+  font-weight: 450 !important;
+}
+
+html.hugin-studio body #main-workspace #eng-collapse-btn,
+html.hugin-studio body #main-workspace .eng-collapse-head {
+  padding: 12px 14px !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 12px !important;
+  background: var(--st-subtle) !important;
+  color: var(--st-text) !important;
+  box-shadow: none !important;
+  font-family: var(--st-font) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  animation: none !important;
+}
+
+html.hugin-studio body #main-workspace #eng-collapse-btn:hover,
+html.hugin-studio body #main-workspace .eng-collapse-head:hover {
+  border-color: var(--st-border-strong) !important;
+  background: var(--st-hover) !important;
+}
+
+html.hugin-studio body #main-workspace #eng-collapse-btn .eng-collapse-toggle,
+html.hugin-studio body #main-workspace .eng-collapse-head .eng-collapse-toggle,
+html.hugin-studio body #main-workspace #eng-collapse-btn .eng-count,
+html.hugin-studio body #main-workspace #eng-collapse-btn .eng-caret {
+  color: var(--st-text) !important;
+}
+
+html.hugin-studio body #main-workspace #eng-collapse-btn .eng-count {
+  border: 1px solid var(--st-border) !important;
+  border-radius: 999px !important;
+  background: var(--st-surface) !important;
+  color: var(--st-muted) !important;
+  font-size: 11px !important;
+}
+
+/* Quick dork status + chips */
+html.hugin-studio body #main-workspace .od-quick-status {
+  color: var(--st-muted) !important;
+  font-size: 12px !important;
+}
+
+html.hugin-studio body #main-workspace .quick-chip,
+html.hugin-studio body #main-workspace .dork-chip {
+  border: 1px solid var(--st-border) !important;
+  border-radius: 999px !important;
+  background: var(--st-surface) !important;
+  color: var(--st-text) !important;
+  font-family: var(--st-font) !important;
+  font-size: 11.5px !important;
+}
+
+/* AI welcome panel and other tinted legacy helper panels */
+html.hugin-studio body #main-workspace .ai-welcome,
+html.hugin-studio body.light-theme #main-workspace .ai-welcome {
+  border: 1px solid color-mix(in srgb, var(--st-accent) 26%, var(--st-border)) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--st-accent) 9%, var(--st-surface)) 0%, var(--st-surface) 80%) !important;
+  box-shadow: none !important;
+}
+
+html.hugin-studio body #main-workspace .ai-welcome h3,
+html.hugin-studio body #main-workspace .ai-welcome h4 {
+  color: var(--st-text) !important;
+}
+
+html.hugin-studio body #main-workspace .ai-welcome p {
+  color: var(--st-muted) !important;
+}
+
+html.hugin-studio body #main-workspace .od-tech-panel,
+html.hugin-studio body #main-workspace .od-ai-card,
+html.hugin-studio body #main-workspace .od-callout {
+  border-color: var(--st-border) !important;
+  border-radius: 12px !important;
+  background: var(--st-subtle) !important;
+  color: var(--st-text) !important;
+}
+
+/* Section-level colored headings / legends collapse into one Studio accent */
+html.hugin-studio body #main-workspace .card legend,
+html.hugin-studio body #main-workspace .card summary > span:not([class]),
+html.hugin-studio body #main-workspace .search-engines-title,
+html.hugin-studio body #main-workspace .engine-legend {
+  color: var(--st-muted) !important;
+}
+
+html.hugin-studio body #main-workspace .card a:not(.btn) {
+  color: var(--st-accent) !important;
+}
+
+/* Cases: empty-state and small stat tiles */
+html.hugin-studio body #main-workspace .hc-empty,
+html.hugin-studio body #main-workspace .od-cases-empty {
+  border-color: var(--st-border) !important;
+  border-radius: 14px !important;
+  background: transparent !important;
+}
+
+html.hugin-studio body #main-workspace .od-case-count-tile,
+html.hugin-studio body #main-workspace .hc-stat {
+  border: 1px solid var(--st-border) !important;
+  border-radius: 12px !important;
+  background: var(--st-subtle) !important;
+}
+
+/* Focus / selection surfaces */
+html.hugin-studio body #main-workspace .result-box,
+html.hugin-studio body #main-workspace pre {
+  border: 1px solid var(--st-border) !important;
+  border-radius: 12px !important;
+  background: var(--st-subtle) !important;
+  color: var(--st-text) !important;
+}
+
+html.hugin-studio body #main-workspace code {
+  color: var(--st-text) !important;
+  background: var(--st-subtle);
+  border-radius: 5px;
+}
+
+
+/* High-specificity controls normalization (beats legacy id-scoped rules) */
+html.hugin-studio body #main-workspace main.workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html.hugin-studio body #main-workspace main.workspace select,
+html.hugin-studio body #main-workspace main.workspace textarea {
+  border: 1px solid var(--st-border-strong) !important;
+  border-radius: 10px !important;
+  background: var(--st-input-bg) !important;
+  color: var(--st-text) !important;
+  font-family: var(--st-font) !important;
+}
+
+html.hugin-studio body #main-workspace main.workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):focus,
+html.hugin-studio body #main-workspace main.workspace select:focus,
+html.hugin-studio body #main-workspace main.workspace textarea:focus {
+  outline: none !important;
+  border-color: var(--st-accent) !important;
+  box-shadow: 0 0 0 3px var(--st-accent-ring) !important;
+}
+
+html.hugin-studio body #main-workspace main.workspace button.btn:not(.btn-primary):not(.btn-success):not(.btn-danger):not(.od-cta-primary),
+html.hugin-studio body #main-workspace main.workspace .btn-secondary,
+html.hugin-studio body #main-workspace main.workspace .dash-btn:not(.primary):not(.danger) {
+  border: 1px solid var(--st-border-strong) !important;
+  border-radius: 10px !important;
+  background: var(--st-surface) !important;
+  color: var(--st-text) !important;
+  box-shadow: var(--st-shadow-sm) !important;
+}
+
+html.hugin-studio body #main-workspace main.workspace button.btn:not(.btn-primary):not(.btn-success):not(.btn-danger):not(.od-cta-primary):hover,
+html.hugin-studio body #main-workspace main.workspace .btn-secondary:hover,
+html.hugin-studio body #main-workspace main.workspace .dash-btn:not(.primary):not(.danger):hover {
+  border-color: var(--st-border-strong) !important;
+  background: var(--st-hover) !important;
+  color: var(--st-text) !important;
+}
+
+html.hugin-studio body #main-workspace main.workspace .btn-primary,
+html.hugin-studio body #main-workspace main.workspace .btn-success,
+html.hugin-studio body #main-workspace main.workspace .btn.od-cta-primary {
+  border: 1px solid #4338ca !important;
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, #5b5bd6 0%, #4f46e5 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(30, 27, 75, .28), 0 8px 18px -8px rgba(79, 70, 229, .7) !important;
+}
+
+html.hugin-studio body #main-workspace main.workspace .btn-primary:hover,
+html.hugin-studio body #main-workspace main.workspace .btn-success:hover,
+html.hugin-studio body #main-workspace main.workspace .btn.od-cta-primary:hover {
+  background: linear-gradient(180deg, #6366f1 0%, #4338ca 100%) !important;
+  color: #ffffff !important;
+}
+
+html.hugin-studio body #main-workspace main.workspace table {
+  border: 1px solid var(--st-border) !important;
+  border-radius: 12px !important;
+}
+
+html.hugin-studio body #main-workspace main.workspace table th {
+  background: var(--st-subtle) !important;
+  color: var(--st-muted) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--st-border) !important;
+}
+
+html.hugin-studio body #main-workspace main.workspace table td {
+  color: var(--st-text) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--st-border) !important;
+}
