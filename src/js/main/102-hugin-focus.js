@@ -244,6 +244,10 @@
     li.setAttribute('data-fx-tab', (info && info.key) || sid || 'tab');
     if (GROUP_START[sid]) li.classList.add('fx-group-start');
     if (info) li.setAttribute('data-fx-group', info.group);
+    /* Sidebar already shows the label; legacy hover tooltips read as ghost text in Focus. */
+    li.removeAttribute('data-tip');
+    li.removeAttribute('title');
+    li.classList.remove('has-tip');
     var svg = li.querySelector('svg');
     if (!svg && info) {
       var holder = document.createElement('span');
@@ -596,6 +600,11 @@
 
   function syncFocus(forceOutline) {
     var info = activeTabInfo();
+    /* Defensive: language/tip refreshes can re-add legacy tooltips to nav items. */
+    for (var i = 0; i < tabList.children.length; i++) {
+      var li = tabList.children[i];
+      if (li && (li.getAttribute('data-tip') || li.classList.contains('has-tip'))) { li.removeAttribute('data-tip'); li.removeAttribute('title'); li.classList.remove('has-tip'); }
+    }
     var idx = TAB_ORDER.indexOf(info.sid);
     if (idx < 0) idx = TAB_ORDER.map(function (s) { return TABS[s] && TABS[s].key; }).indexOf(info.key);
     var orderNum = pad2((idx < 0 ? 0 : idx) + 1);
