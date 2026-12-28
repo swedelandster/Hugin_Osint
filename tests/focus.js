@@ -203,6 +203,62 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(outlineAfter.open && outlineAfter.scrollY > 0 && outlineAfter.top >= outlineAfter.topbarBottom - 2, 'Outline click opens the card and scrolls it below the sticky header');
   check(outlineAfter.active === 'od-dork-extras2-card', 'Outline scroll-spy marks the jumped section active');
 
+  /* Long outlines scroll inside the pane instead of sliding under the local-first card */
+  await page.evaluate(() => {
+    const li = [...document.querySelectorAll('#tab-list > li')].find((x) => (x.getAttribute('onclick') || '').includes('case-tab'));
+    if (li) li.click();
+  });
+  await page.waitForTimeout(400);
+  const outlineFit = await page.evaluate(() => {
+    const nav = document.getElementById('fx-outline-nav');
+    const foot = document.querySelector('#fx-outline .fx-outline-foot');
+    if (!nav || !foot) return { ok: false };
+    const n = nav.getBoundingClientRect();
+    const f = foot.getBoundingClientRect();
+    return {
+      ok: getComputedStyle(nav).overflowY === 'auto' && nav.scrollHeight > nav.clientHeight && n.bottom <= f.top + 1,
+      navBottom: Math.round(n.bottom),
+      footTop: Math.round(f.top)
+    };
+  });
+  check(outlineFit.ok, 'Long outline scrolls above the local-first card without overlap');
+
+  /* All modules share the warm Focus surfaces -- no legacy white/blue panels */
+  const whiteSurfaces = [];
+  for (const t of tabs) {
+    await page.evaluate((oc) => {
+      const li = [...document.querySelectorAll('#tab-list > li')].find((x) => (x.getAttribute('onclick') || '') === oc);
+      if (li) li.click();
+      window.scrollTo(0, 0);
+    }, t.oc);
+    await page.waitForTimeout(280);
+    const bad = await page.evaluate(() => {
+      const sec = document.querySelector('main.workspace > .tab-content.active');
+      if (!sec) return ['no-active-section'];
+      sec.querySelectorAll('details').forEach((d) => { d.open = true; });
+      const hits = [];
+      const selector = '.card, .od-live-block, .od-shot-drop, .od-mega-row, .od-mega-list, .od-mega-field, .od-subcard, .od-tab-filter, .od-case-steps li, .od-sandbox-btn, .eng-cat-all, .hc-online-chip, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea';
+      sec.querySelectorAll(selector).forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) return;
+        const cs = getComputedStyle(el);
+        const bg = cs.backgroundColor + ' ' + cs.backgroundImage;
+        if (/rgba?\(255, 255, 255|rgba?\(252, 252, 255|rgb\(245, 249, 253\)|rgb\(246, 250, 255\)|rgb\(230, 244, 250\)|rgb\(251, 253, 254\)/.test(bg)) {
+          hits.push((el.id || el.className || el.tagName) + ' ' + cs.backgroundColor);
+        }
+      });
+      return hits;
+    });
+    if (bad.length) whiteSurfaces.push(t.label + ': ' + bad.slice(0, 2).join(', '));
+  }
+  check(whiteSurfaces.length === 0, 'All modules use the Focus warm surfaces (no legacy white/blue panels)' + (whiteSurfaces.length ? ' [' + whiteSurfaces.slice(0, 2).join('; ') + ']' : ''));
+  await page.evaluate(() => {
+    const li = [...document.querySelectorAll('#tab-list > li')].find((x) => (x.getAttribute('onclick') || '').includes('dashboard-tab'));
+    if (li) li.click();
+    window.scrollTo(0, 0);
+  });
+  await page.waitForTimeout(300);
+
   /* Command palette overlay + Escape */
   await page.locator('#od-pal-open-btn').click();
   await page.waitForTimeout(300);
