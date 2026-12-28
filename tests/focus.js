@@ -87,6 +87,19 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(shell.brand === 'Hugin Focus' && shell.brandMark, 'Brand mark and Hugin Focus name are present');
   check(shell.crumb === 'Dashboard' && shell.mastheadTitle === 'Dashboard' && /Overview of cases/.test(shell.mastheadSub || ''), 'Breadcrumb, masthead and outline show the active module');
   check(shell.outline && shell.outline.x === 0 && shell.outline.w >= 220 && shell.workspace.x >= shell.outline.w - 1, 'Split-pane places the outline left of the workspace canvas');
+  const modern = await page.evaluate(() => {
+    const panel = document.querySelector('#fx-outline .fx-outline-panel');
+    const tray = document.querySelector('#tab-list');
+    const title = document.querySelector('#fx-masthead-title');
+    const pcs = panel ? getComputedStyle(panel) : null;
+    const tcs = tray ? getComputedStyle(tray) : null;
+    return {
+      panel: !!panel && parseFloat(pcs.borderRadius) >= 16 && pcs.boxShadow !== 'none',
+      tray: !!tray && parseFloat(tcs.borderRadius) >= 10 && parseFloat(tcs.width) < 1440,
+      sans: !!title && !/Iowan|Palatino|Georgia|Times/i.test(getComputedStyle(title).fontFamily)
+    };
+  });
+  check(modern.panel && modern.tray && modern.sans, 'Modern UI refresh is applied (glass outline panel, pill ribbon tray, sans display type)');
   check(shell.outlineItems >= 3, 'Contextual outline is populated from dashboard cards');
   check(shell.statusbar && shell.statusbar.y + shell.statusbar.h <= 900, 'Focus status bar sits at the bottom of the viewport');
   check(shell.palette && shell.headActions && shell.serverBtn && shell.foldBtn && shell.localCard, 'Command palette, Basic/Advanced, helper server, fold-all and local-first card are wired');
@@ -297,7 +310,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     ribbonActiveColor: getComputedStyle(document.querySelector('#tab-list > li.active')).color
   }));
   check(!dark.bodyLight && !dark.htmlLight, 'Theme toggle switches Focus to dark mode');
-  check(dark.bg === 'rgb(16, 22, 21)' && dark.token === '#101615' && dark.accent === '#4fd1c5' && dark.onAccent === '#05211e', 'Dark mode uses the Focus warm-ink and teal tokens');
+  check(dark.bg === 'rgb(11, 15, 23)' && dark.token === '#0b0f17' && dark.accent === '#2dd4bf' && dark.onAccent === '#04201c', 'Dark mode uses the modern slate and teal tokens');
   await page.locator('#od-theme-toggle').click();
   await page.waitForTimeout(220);
   check(await page.evaluate(() => document.body.classList.contains('light-theme')), 'Theme toggle returns to light mode');

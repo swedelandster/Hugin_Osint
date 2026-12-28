@@ -119,8 +119,8 @@
   brand.innerHTML =
     '<span class="fx-brand-mark" aria-hidden="true">' +
       '<svg viewBox="0 0 40 40">' +
-        '<defs><linearGradient id="fx-brand-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14968a"/><stop offset="1" stop-color="#0b5750"/></linearGradient></defs>' +
-        '<rect x="1" y="1" width="38" height="38" rx="10" fill="url(#fx-brand-grad)"/>' +
+        '<defs><linearGradient id="fx-brand-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="0.55" stop-color="#0d9488"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>' +
+        '<rect x="1" y="1" width="38" height="38" rx="11" fill="url(#fx-brand-grad)"/>' +
         '<path d="M20 7l3.4 8.6L32 19l-8.6 3.4L20 31l-3.4-8.6L8 19l8.6-3.4z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>' +
         '<circle cx="20" cy="19" r="2.6" fill="#fff"/>' +
       '</svg>' +
@@ -213,15 +213,17 @@
   outline.className = 'fx-outline';
   outline.setAttribute('aria-label', 'Workspace outline');
   outline.innerHTML =
-    '<div class="fx-outline-head">' +
-      '<span class="fx-outline-kicker">Section index</span>' +
-      '<h2 class="fx-outline-title" id="fx-outline-title">Dashboard</h2>' +
-      '<p class="fx-outline-sub" id="fx-outline-sub">Jump to a section in this workspace</p>' +
-    '</div>' +
-    '<nav class="fx-outline-nav" id="fx-outline-nav" aria-label="Sections in this workspace"></nav>' +
-    '<div class="fx-outline-foot">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-2.9 8.4-7 10-4.1-1.6-7-5.5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>' +
-      '<div><strong>Local-first</strong><span>Data stays in this browser</span></div>' +
+    '<div class="fx-outline-panel">' +
+      '<div class="fx-outline-head">' +
+        '<span class="fx-outline-kicker">Section index</span>' +
+        '<h2 class="fx-outline-title" id="fx-outline-title">Dashboard</h2>' +
+        '<p class="fx-outline-sub" id="fx-outline-sub">Jump to a section in this workspace</p>' +
+      '</div>' +
+      '<nav class="fx-outline-nav" id="fx-outline-nav" aria-label="Sections in this workspace"></nav>' +
+      '<div class="fx-outline-foot">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-2.9 8.4-7 10-4.1-1.6-7-5.5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>' +
+        '<div><strong>Local-first</strong><span>Data stays in this browser</span></div>' +
+      '</div>' +
     '</div>';
 
   workspace.parentNode.insertBefore(shell, workspace);
