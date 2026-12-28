@@ -24,6 +24,12 @@ const STUDIO_CSS = path.join(SRC, 'styles', '33-hugin-studio.css');
 const STUDIO_JS = path.join(SRC, 'js', 'main', '101-hugin-studio.js');
 const FOCUS_CSS = path.join(SRC, 'styles', '34-hugin-focus.css');
 const FOCUS_JS = path.join(SRC, 'js', 'main', '102-hugin-focus.js');
+/* Focus ships without the optional Hugin OS desktop shell, its icons and its shortcuts. */
+const FOCUS_OMIT_FILES = new Set([
+  'js/main/40-odDesktop.js',
+  'styles/13-od-desktop.css',
+  'styles/14-od-wallpaper.css'
+]);
 const VERSION_FILE = path.join(ROOT, 'hugin-version.json');
 const VERSION_URL = 'https://raw.githubusercontent.com/swedelandster/Hugin_Osint/main/Hugin.html';
 
@@ -37,7 +43,8 @@ function build(mode) {
     if (html.indexOf(token) < 0) throw new Error('missing slot ' + entry.slot + ' in shell.html');
     /* Lossless: keep the source bytes so build -> sync round-trips do not rewrite formatting. */
     const readEntry = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
-    const body = entry.files.map((f) => (entry.files.length > 1 ? '/*!HUGIN-FILE:' + f + '*/' : '') + readEntry(f)).join('');
+    const entryFiles = focus ? entry.files.filter((f) => !FOCUS_OMIT_FILES.has(f)) : entry.files;
+    const body = entryFiles.map((f) => (entryFiles.length > 1 ? '/*!HUGIN-FILE:' + f + '*/' : '') + readEntry(f)).join('');
     const replacement = entry.open + body + entry.close;
     html = html.replace(token, () => replacement);
   }
@@ -78,6 +85,10 @@ function build(mode) {
     html = html.replace('<body>', '<body class="hugin-studio hugin-focus">');
     html = html.replace('<title>Hugin</title>', '<title>Hugin Focus</title>');
     html = html.replace('<meta name="description" content="Hugin OSINT –', '<meta name="description" content="Hugin Focus –');
+    /* The Focus app has no OS desktop mode: drop its toggle button and its
+       keyboard-shortcut overview group from the shared shell markup. */
+    html = html.replace(/\s*<button type="button" id="od-desktop-toggle"[\s\S]*?<\/button>/, '');
+    html = html.replace(/\s*<section class="od-sc-group" aria-labelledby="od-sc-desk-title">[\s\S]*?<\/section>/, '');
     const inject = '<style id="hugin-focus-base">' + baseCss + '\n </style>\n<style id="hugin-focus-style">' + focusCss + '\n </style>\n<script id="hugin-focus-script">' + focusJs + '</script>\n';
     const at = html.lastIndexOf('</body>');
     if (at < 0) throw new Error('missing </body> in shell.html');

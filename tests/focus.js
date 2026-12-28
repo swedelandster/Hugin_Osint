@@ -36,6 +36,11 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const handlersOk = ['odSwitchTab', 'odPalOpen', 'odUiModeToggle', 'odThemeToggle', 'odFullscreenToggle']
     .every((fn) => focusHtml.includes(fn));
   check(sectionsOk && handlersOk, 'All 12 tab sections and core handlers are preserved in Focus');
+  const desktopGone = !focusHtml.includes('id="od-desktop-toggle"') &&
+    !focusHtml.includes('window.odDesktopToggle') &&
+    !focusHtml.includes('od-desk-wall') &&
+    !focusHtml.includes('od-sc-desk-title');
+  check(desktopGone, 'Focus omits the entire OS desktop shell (toggle, icons, shortcuts and desktop styles)');
 
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const errors = [];
@@ -108,6 +113,19 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(shell.outlineItems >= 3, 'Page inspector is populated from dashboard cards');
   check(shell.statusbar && shell.statusbar.y + shell.statusbar.h <= 900 && shell.statusbar.x < shell.sidebar.w, 'Focus status bar sits at the bottom of the sidebar');
   check(shell.palette && shell.headActions && shell.serverBtn && shell.foldBtn && shell.localCard && shell.menuBtn, 'Command palette, Basic/Advanced, helper server, fold-all, local-first card and menu button are wired');
+  const desktopRuntime = await page.evaluate(() => {
+    const modal = document.getElementById('od-shortcuts-modal');
+    return {
+      toggle: !!document.getElementById('od-desktop-toggle'),
+      desktop: !!document.getElementById('od-desktop'),
+      fn: typeof window.odDesktopToggle,
+      dockIcons: document.querySelectorAll('.od-desk-dock, .od-desk-icon, .od-desk-shortcut, .od-desk-folder').length,
+      shortcutGroup: !!(modal && modal.querySelector('#od-sc-desk-title')),
+      shortcutsBtn: !!document.getElementById('od-shortcuts-btn')
+    };
+  });
+  check(!desktopRuntime.toggle && !desktopRuntime.desktop && desktopRuntime.fn === 'undefined' && desktopRuntime.dockIcons === 0 && !desktopRuntime.shortcutGroup, 'Focus has no OS desktop, desktop icons, desktop shortcuts or OS shortcut section at runtime');
+  check(desktopRuntime.shortcutsBtn, 'General keyboard shortcut overview remains available');
   const teamTip = await page.evaluate(() => {
     const btn = document.getElementById('od-teamauth-btn');
     return btn ? {
