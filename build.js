@@ -104,11 +104,9 @@ function build(mode) {
     html = html.slice(0, at) + inject + html.slice(at);
   }
   if (nodes) {
-    /* Nodes build: a node-graph canvas workspace. Each legacy module becomes
-       a draggable node on an infinite canvas. Connections between nodes show
-       data flow. It reuses the Studio content styling as a base layer but
-       ships its own shell script and stylesheet, and never loads the Studio
-       sidebar script or the Focus ribbon. */
+    /* Nodes build: standalone canvas app.
+       Replaces <main>...</main> with nx-app shell.
+       Preserves shell.html head/body inline scripts (HUGIN_VERSION etc.). */
     const minifyCss = (text) => CleanCSS ? new CleanCSS({ level: 1 }).minify(text).styles : text;
     const baseCss = minifyCss(fs.readFileSync(STUDIO_CSS, 'utf8'));
     const nodesCss = minifyCss(fs.readFileSync(NODES_CSS, 'utf8'));
@@ -117,12 +115,8 @@ function build(mode) {
     html = html.replace('<body>', '<body class="hugin-studio hugin-nodes">');
     html = html.replace('<title>Hugin</title>', '<title>Hugin Nodes</title>');
     html = html.replace('<meta name="description" content="Hugin OSINT –', '<meta name="description" content="Hugin Nodes –');
-    /* The Nodes app has no OS desktop mode: drop its toggle button and its
-       keyboard-shortcut overview group from the shared shell markup. */
     html = html.replace(/\s*<button type="button" id="od-desktop-toggle"[\s\S]*?<\/button>/, '');
     html = html.replace(/\s*<section class="od-sc-group" aria-labelledby="od-sc-desk-title">[\s\S]*?<\/section>/, '');
-    /* Replace EVERYTHING between <body> and </body> with just nx-app structure
-       + inject. No shared JS slots are loaded. */
     const nxAppHtml = '<div class="nx-app">\n  <div class="nx-canvas-wrap">\n    <div class="nx-canvas grid">\n      <svg class="nx-connections" width="100%" height="100%" style="position:absolute;inset:0;"></svg>\n    </div>\n  </div>\n  <aside class="nx-inspector hidden">\n    <div class="nx-inspector-header">\n      <span class="nx-inspector-title">Node</span>\n      <button type="button" class="nx-inspector-close" aria-label="Close inspector">×</button>\n    </div>\n    <div class="nx-inspector-content"></div>\n    <div class="nx-inspector-empty">\n      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">\n        <circle cx="12" cy="12" r="10"/\>\n        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/\>\n      </svg>\n      <div>Right-click to add node</div>\n    </div>\n  </aside>\n  <button type="button" class="nx-add-btn" aria-label="Add node" title="Add node">+</button>\n</div>';
     const inject = '<style id="hugin-nodes-base">' + baseCss + '\n </style>\n<style id="hugin-nodes-style">' + nodesCss + '\n </style>\n<script id="hugin-nodes-script">' + nodesJs + '</script>\n';
     html = html.replace(/<body[\s\S]*<\/body>/, '<body class="hugin-studio hugin-nodes">' + nxAppHtml + inject + '</body>');
