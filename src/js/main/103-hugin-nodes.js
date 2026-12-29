@@ -42,7 +42,7 @@
   /* ---------- DOM refs ---------- */
   var canvasWrap, canvas, connectionsSvg, paletteList, inspector, inspectorContent, inspectorEmpty;
   var viewportControls, zoomValue;
-  var paletteOpenBtn;
+  var paletteOpenBtn, paletteCollapseBtn, paletteSearch;
   var dragStart = { x: 0, y: 0, canvasX: 0, canvasY: 0 };
   var zoom = 1;
   var panX = 0;
@@ -52,6 +52,7 @@
   var dragNodeId = null;
   var dragOffset = { x: 0, y: 0 };
   var paletteOpen = false;
+  var paletteCollapsed = false;
 
   function init() {
     canvasWrap = document.querySelector('.nx-canvas-wrap');
@@ -64,6 +65,8 @@
     viewportControls = document.querySelector('.nx-viewport-controls');
     zoomValue = document.querySelector('.nx-zoom-value');
     paletteOpenBtn = document.querySelector('.nx-palette-toggle');
+    paletteCollapseBtn = document.querySelector('.nx-palette-toggle-collapse');
+    paletteSearch = document.querySelector('.nx-palette-search input');
 
     if (!canvasWrap || !canvas || !connectionsSvg || !paletteList) return;
 
@@ -72,7 +75,35 @@
     setupCanvasEvents();
     setupViewportEvents();
     setupInspectorEvents();
+    setupPaletteEvents();
     render();
+  }
+
+  /* ---------- Palette events ---------- */
+  function setupPaletteEvents() {
+    if (paletteCollapseBtn) {
+      paletteCollapseBtn.addEventListener('click', function () {
+        paletteCollapsed = !paletteCollapsed;
+        paletteList.classList.toggle('collapsed', paletteCollapsed);
+        paletteCollapseBtn.textContent = paletteCollapsed ? '▶' : '◀';
+        paletteCollapseBtn.setAttribute('title', paletteCollapsed ? 'Expand palette' : 'Collapse palette');
+      });
+    }
+    if (paletteSearch) {
+      paletteSearch.addEventListener('input', function () {
+        var term = paletteSearch.value.toLowerCase();
+        var items = paletteList.querySelectorAll('.nx-palette-item');
+        items.forEach(function (item) {
+          var text = (item.textContent || '').toLowerCase();
+          item.style.display = text.indexOf(term) >= 0 ? 'flex' : 'none';
+        });
+        var groups = paletteList.querySelectorAll('.nx-palette-group');
+        groups.forEach(function (g) {
+          var visibleItems = g.querySelectorAll('.nx-palette-item[style*="display: flex"], .nx-palette-item:not([style*="display: none"])');
+          g.style.display = visibleItems.length > 0 ? 'block' : 'none';
+        });
+      });
+    }
   }
 
   /* ---------- Palette ---------- */
@@ -82,6 +113,7 @@
     GROUP_ORDER.forEach(function (group) {
       var groupEl = document.createElement('div');
       groupEl.className = 'nx-palette-group';
+      groupEl.setAttribute('data-group', group);
       var title = document.createElement('div');
       title.className = 'nx-palette-group-title';
       title.textContent = group;
@@ -100,7 +132,8 @@
           '<div class="nx-palette-item-info">' +
             '<div class="nx-palette-item-label">' + info.title + '</div>' +
             '<div class="nx-palette-item-sub">' + info.sub + '</div>' +
-          '</div>';
+          '</div>' +
+          '<div class="nx-palette-item-tooltip">' + info.title + '</div>';
         item.addEventListener('mousedown', function (e) {
           if (e.button !== 0) return;
           var startX = e.clientX, startY = e.clientY;
