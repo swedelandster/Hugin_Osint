@@ -520,6 +520,30 @@ html.hugin-nodes .nx-node-header {
   cursor: grab;
 }
 
+html.hugin-nodes .nx-node-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  padding: 0;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-surface);
+  color: var(--nx-muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+
+html.hugin-nodes .nx-node-delete:hover {
+  background: var(--st-danger, #b91c1c);
+  border-color: var(--st-danger, #b91c1c);
+  color: #fff;
+}
+
 html.hugin-nodes .nx-node-header:active {
   cursor: grabbing;
 }

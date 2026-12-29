@@ -121,15 +121,15 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   });
   check(inspectorResult.visible && inspectorResult.contentDisplay !== 'none' && inspectorResult.hasContent, 'Inspector opens for selected node with content');
 
-  /* Delete node */
+  /* Delete node via X button */
   await page.waitForTimeout(300);
   const deleteResult = await page.evaluate(() => {
-    const btn = document.querySelector('button[id^="nx-btn-delete-"]');
+    const btn = document.querySelector('.nx-node-delete');
     if (!btn) return { ok: false, reason: 'no delete button' };
     btn.click();
     return { ok: true, nodeCount: document.querySelectorAll('.nx-node').length };
   });
-  check(deleteResult.ok && deleteResult.nodeCount === 0, 'Deleting a node removes it from canvas');
+  check(deleteResult.ok && deleteResult.nodeCount === 0, 'Deleting a node via X button removes it from canvas');
 
   /* No uncaught page errors */
   check(errors.length === 0, 'No uncaught page errors (' + errors.slice(0, 2).join(' | ') + ')');

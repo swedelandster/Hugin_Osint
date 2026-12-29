@@ -200,6 +200,7 @@
     el.setAttribute('data-tab', node.tab);
     el.innerHTML =
       '<div class="nx-node-header">' +
+        '<button type="button" class="nx-node-delete" aria-label="Delete node" title="Delete node">×</button>' +
         '<div class="nx-node-icon">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + info.icon + '</svg>' +
         '</div>' +
@@ -233,6 +234,7 @@
     if (!node) return;
 
     var header = el.querySelector('.nx-node-header');
+    var deleteBtn = el.querySelector('.nx-node-delete');
     var portIn = el.querySelector('.nx-port.input');
     var portOut = el.querySelector('.nx-port.output');
 
@@ -240,14 +242,22 @@
     el.addEventListener('mousedown', function (e) {
       if (e.button !== 0) return;
       if (e.target.closest('.nx-port')) return;
+      if (e.target.closest('.nx-node-delete')) return;
       selectNode(nodeId);
       startNodeDrag(el, nodeId, e.clientX, e.clientY);
     });
 
     el.addEventListener('click', function (e) {
       if (e.target.closest('.nx-port')) return;
+      if (e.target.closest('.nx-node-delete')) return;
       e.stopPropagation();
       executeNode(nodeId);
+    });
+
+    deleteBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      e.preventDefault();
+      deleteNode(nodeId);
     });
 
     /* Port events */
