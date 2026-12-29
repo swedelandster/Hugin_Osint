@@ -599,6 +599,15 @@
 
   function syncFocus(forceOutline) {
     var info = activeTabInfo();
+    /* Defensive: shared code can re-add legacy tooltips to nav items (ghost text on hover). */
+    for (var i = 0; i < tabList.children.length; i++) {
+      var li = tabList.children[i];
+      if (li && (li.getAttribute('data-tip') || li.classList.contains('has-tip'))) {
+        li.removeAttribute('data-tip');
+        li.removeAttribute('title');
+        li.classList.remove('has-tip');
+      }
+    }
     var idx = TAB_ORDER.indexOf(info.sid);
     if (idx < 0) idx = TAB_ORDER.map(function (s) { return TABS[s] && TABS[s].key; }).indexOf(info.key);
     var orderNum = pad2((idx < 0 ? 0 : idx) + 1);
