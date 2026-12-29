@@ -1272,8 +1272,9 @@ html.hugin-focus .fx-brand-name {
 html.hugin-focus #fx-masthead-sub {
   margin: 0 !important;
   max-width: 72ch;
-  color: var(--st-muted) !important;
-  font-size: 13px !important;
+  color: var(--st-text) !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
   line-height: 1.55 !important;
 }
 
