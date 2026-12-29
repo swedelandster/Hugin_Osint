@@ -1,8 +1,10 @@
-/* Hugin Focus: modern workspace shell with a grouped module sidebar,
-   a compact command bar, the investigation canvas and a right-hand page
-   inspector. Only loaded by the Hugin_Focus.html build. It rearranges the
-   existing topbar/tabs/workspace nodes without touching legacy ids, onclick
-   handlers, build slots or data contracts. */
+/* Hugin Focus: clean, logical workspace shell.
+   - Left module navigation rail (collapsible drawer on mobile)
+   - Top command bar with branding, search and system controls
+   - Main workspace with masthead + investigation cards
+   - Right-hand "On this page" inspector (sticky, collapses on narrow screens)
+   Only loaded by Hugin_Focus.html. Rearranges existing DOM nodes without
+   touching legacy ids, onclick handlers, build slots or data contracts. */
 (function () {
   'use strict';
 
@@ -12,117 +14,40 @@
   document.body.classList.add('hugin-focus');
 
   var TABS = {
-    'dashboard-tab': {
-      key: 'dashboard',
-      group: 'Overview',
-      title: 'Dashboard',
-      sub: 'Overview of cases, findings and monitoring',
-      icon: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'
-    },
-    'generator-tab': {
-      key: 'generator',
-      group: 'Discover',
-      title: 'Dork Generator',
-      sub: 'Build precise search queries across engines and presets',
-      icon: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>'
-    },
-    'geo-tab': {
-      key: 'geo',
-      group: 'Analysis',
-      title: 'Geo Location',
-      sub: 'Geocode, map and analyze places and routes',
-      icon: '<path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'
-    },
-    'bc-net-tab': {
-      key: 'network',
-      group: 'Analysis',
-      title: 'Network',
-      sub: 'DNS, IP, domains and infrastructure lookups',
-      icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>'
-    },
-    'bc-img-tab': {
-      key: 'images',
-      group: 'Analysis',
-      title: 'Images',
-      sub: 'Verify images, metadata and reverse image search',
-      icon: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l5-4 3.5 3 3-2.5L20 17"/>'
-    },
-    'bc-id-tab': {
-      key: 'identity',
-      group: 'Analysis',
-      title: 'Identity',
-      sub: 'Usernames, emails and public profile discovery',
-      icon: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.4-3.7 4.5-5.5 8-5.5s6.6 1.8 8 5.5"/>'
-    },
-    'er-map-tab': {
-      key: 'graph',
-      group: 'Analysis',
-      title: 'Graph',
-      sub: 'Map entities and relationships across the investigation',
-      icon: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="11" cy="18" r="2.5"/><path d="M8.2 6.3l7.3 1.3M7.2 8.2l2.8 7.6M16.6 10.1l-4.2 6"/>'
-    },
-    'case-tab': {
-      key: 'cases',
-      group: 'Workflow',
-      title: 'Cases',
-      sub: 'Manage investigations, evidence and collaboration',
-      icon: '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12h18"/>'
-    },
-    'ai-tab': {
-      key: 'ai',
-      group: 'Workflow',
-      title: 'AI Agent',
-      sub: 'Plan and run tool-assisted analysis on your terms',
-      icon: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9L18 15z"/>'
-    },
-    'api-tab': {
-      key: 'api',
-      group: 'System',
-      title: 'API & Proxy',
-      sub: 'Configure providers, keys and local helper services',
-      icon: '<path d="M20 5l-5 5M14 4l6 6M4 20l6-6M9 11l-4 1.5L3.5 11 7 7.5 5.5 5.5 7 4l1.5 1.5L10 4l6 6-6 6-3.5-3.5"/>'
-    },
-    'user-tab': {
-      key: 'pins',
-      group: 'System',
-      title: 'My Pins',
-      sub: 'Pinned modules and saved workspace layouts',
-      icon: '<path d="M12 17v5M6 3h12l-1.5 5 2.5 4H5l2.5-4L6 3z"/>'
-    },
-    'tools-tab': {
-      key: 'tools',
-      group: 'System',
-      title: 'Quick Tools',
-      sub: 'Local utilities for encoding, hashing and transforms',
-      icon: '<path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7z"/><path d="M6 6l3 3M4 9l3-3"/>'
-    }
+    'dashboard-tab': { key: 'dashboard', group: 'Overview', title: 'Dashboard', sub: 'Overview of cases, findings and monitoring', icon: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>' },
+    'generator-tab': { key: 'generator', group: 'Discover', title: 'Dork Generator', sub: 'Build precise search queries across engines and presets', icon: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>' },
+    'geo-tab': { key: 'geo', group: 'Analysis', title: 'Geo Location', sub: 'Geocode, map and analyze places and routes', icon: '<path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>' },
+    'bc-net-tab': { key: 'network', group: 'Analysis', title: 'Network', sub: 'DNS, IP, domains and infrastructure lookups', icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>' },
+    'bc-img-tab': { key: 'images', group: 'Analysis', title: 'Images', sub: 'Verify images, metadata and reverse image search', icon: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l5-4 3.5 3 3-2.5L20 17"/>' },
+    'bc-id-tab': { key: 'identity', group: 'Analysis', title: 'Identity', sub: 'Usernames, emails and public profile discovery', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.4-3.7 4.5-5.5 8-5.5s6.6 1.8 8 5.5"/>' },
+    'er-map-tab': { key: 'graph', group: 'Analysis', title: 'Graph', sub: 'Map entities and relationships across the investigation', icon: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="11" cy="18" r="2.5"/><path d="M8.2 6.3l7.3 1.3M7.2 8.2l2.8 7.6M16.6 10.1l-4.2 6"/>' },
+    'case-tab': { key: 'cases', group: 'Workflow', title: 'Cases', sub: 'Manage investigations, evidence and collaboration', icon: '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12h18"/>' },
+    'ai-tab': { key: 'ai', group: 'Workflow', title: 'AI Agent', sub: 'Plan and run tool-assisted analysis on your terms', icon: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9L18 15z"/>' },
+    'api-tab': { key: 'api', group: 'System', title: 'API & Proxy', sub: 'Configure providers, keys and local helper services', icon: '<path d="M20 5l-5 5M14 4l6 6M4 20l6-6M9 11l-4 1.5L3.5 11 7 7.5 5.5 5.5 7 4l1.5 1.5L10 4l6 6-6 6-3.5-3.5"/>' },
+    'user-tab': { key: 'pins', group: 'System', title: 'My Pins', sub: 'Pinned modules and saved workspace layouts', icon: '<path d="M12 17v5M6 3h12l-1.5 5 2.5 4H5l2.5-4L6 3z"/>' },
+    'tools-tab': { key: 'tools', group: 'System', title: 'Quick Tools', sub: 'Local utilities for encoding, hashing and transforms', icon: '<path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7z"/><path d="M6 6l3 3M4 9l3-3"/>' }
   };
   var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
   var GROUP_START = { 'dashboard-tab': true, 'generator-tab': true, 'geo-tab': true, 'case-tab': true, 'api-tab': true };
 
-  function iconSvg(paths) {
-    return '<svg class="fx-nav-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
-  }
+  function iconSvg(paths) { return '<svg class="fx-nav-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>'; }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function cleanText(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
   var isMacPlatform = /Mac|iPhone|iPad|iPod/i.test((navigator.platform || navigator.userAgent || ''));
+
   var header = document.querySelector('header.topbar');
   var brandRow = header && header.querySelector('.topbar-brand');
   var tabList = document.getElementById('tab-list');
   var workspace = document.querySelector('main.workspace');
   if (!header || !brandRow || !tabList || !workspace) return;
 
-  /* ---------- App shell: module rail + main column ---------- */
+  /* ---------- App shell ---------- */
   header.classList.add('fx-topbar');
 
   var app = document.createElement('div');
   app.id = 'fx-app';
   app.className = 'fx-app';
   document.body.insertBefore(app, document.body.firstChild);
-
-  var mainCol = document.createElement('div');
-  mainCol.id = 'fx-main';
-  mainCol.className = 'fx-main';
 
   var sidebar = document.createElement('aside');
   sidebar.id = 'fx-sidebar';
@@ -132,39 +57,104 @@
   sidebarPanel.className = 'fx-sidebar-panel';
   sidebar.appendChild(sidebarPanel);
   app.appendChild(sidebar);
+
+  var mainCol = document.createElement('div');
+  mainCol.id = 'fx-main';
+  mainCol.className = 'fx-main';
   app.appendChild(mainCol);
   mainCol.appendChild(header);
 
+  /* ---------- Sidebar brand ---------- */
   var sideBrand = document.createElement('div');
   sideBrand.className = 'fx-side-brand';
   sidebarPanel.appendChild(sideBrand);
+  sideBrand.innerHTML =
+    '<div class="fx-brand">' +
+      '<span class="fx-brand-mark" aria-hidden="true">' +
+        '<svg viewBox="0 0 40 40">' +
+          '<defs><linearGradient id="fx-brand-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="0.55" stop-color="#0d9488"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>' +
+          '<rect x="1" y="1" width="38" height="38" rx="11" fill="url(#fx-brand-grad)"/>' +
+          '<path d="M20 7l3.4 8.6L32 19l-8.6 3.4L20 31l-3.4-8.6L8 19l8.6-3.4z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>' +
+          '<circle cx="20" cy="19" r="2.6" fill="#fff"/>' +
+        '</svg>' +
+      '</span>' +
+      '<span class="fx-brand-copy">' +
+        '<span class="fx-brand-name">Hugin <span class="fx-brand-badge">Focus</span></span>' +
+      '</span>' +
+    '</div>';
 
-  var brand = document.createElement('div');
-  brand.className = 'fx-brand';
-  brand.innerHTML =
-    '<span class="fx-brand-mark" aria-hidden="true">' +
-      '<svg viewBox="0 0 40 40">' +
-        '<defs><linearGradient id="fx-brand-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="0.55" stop-color="#0d9488"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>' +
-        '<rect x="1" y="1" width="38" height="38" rx="11" fill="url(#fx-brand-grad)"/>' +
-        '<path d="M20 7l3.4 8.6L32 19l-8.6 3.4L20 31l-3.4-8.6L8 19l8.6-3.4z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>' +
-        '<circle cx="20" cy="19" r="2.6" fill="#fff"/>' +
-      '</svg>' +
-    '</span>' +
-    '<span class="fx-brand-copy">' +
-      '<span class="fx-brand-name">Hugin <span class="fx-brand-badge">Focus</span></span>' +
-    '</span>';
-  sideBrand.appendChild(brand);
+  /* ---------- Module navigation rail ---------- */
+  tabList.classList.add('fx-module-nav');
+  tabList.setAttribute('aria-orientation', 'vertical');
+  sidebarPanel.appendChild(tabList);
 
+  var scrim = document.createElement('div');
+  scrim.id = 'fx-scrim';
+  scrim.className = 'fx-scrim';
+  app.appendChild(scrim);
+
+  function setNavOpen(open) {
+    document.body.classList.toggle('fx-nav-open', !!open);
+  }
   var menuBtn = document.createElement('button');
   menuBtn.type = 'button';
   menuBtn.id = 'fx-menu-btn';
   menuBtn.className = 'fx-menu-btn';
   menuBtn.setAttribute('aria-label', 'Open module navigation');
-  menuBtn.setAttribute('aria-controls', 'fx-sidebar');
   menuBtn.setAttribute('aria-expanded', 'false');
   menuBtn.innerHTML = '<span></span><span></span><span></span>';
   brandRow.insertBefore(menuBtn, brandRow.firstChild);
 
+  menuBtn.addEventListener('click', function () { setNavOpen(!document.body.classList.contains('fx-nav-open')); });
+  scrim.addEventListener('click', function () { setNavOpen(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.body.classList.contains('fx-nav-open')) setNavOpen(false);
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 1024 && document.body.classList.contains('fx-nav-open')) setNavOpen(false);
+  });
+
+  /* ---------- Module rail items ---------- */
+  Array.prototype.forEach.call(tabList.children, function (li) {
+    if (!li || li.tagName !== 'LI') return;
+    var oc = li.getAttribute('onclick') || '';
+    var m = oc.match(/odSwitchTab\('([^']+)'/);
+    var sid = m ? m[1] : '';
+    var info = TABS[sid] || null;
+    li.setAttribute('data-fx-tab', (info && info.key) || sid || 'tab');
+    if (GROUP_START[sid]) li.classList.add('fx-group-start');
+    if (info) li.setAttribute('data-fx-group', info.group);
+    /* Strip legacy hover tooltips (ghost text in Focus). */
+    li.removeAttribute('data-tip');
+    li.removeAttribute('title');
+    li.classList.remove('has-tip');
+    var svg = li.querySelector('svg');
+    if (!svg && info) {
+      var holder = document.createElement('span');
+      holder.innerHTML = iconSvg(info.icon);
+      svg = holder.firstChild;
+      li.insertBefore(svg, li.firstChild);
+    }
+    if (svg) {
+      svg.classList.add('fx-nav-ic');
+      svg.setAttribute('aria-hidden', 'true');
+      if (!svg.getAttribute('fill')) svg.setAttribute('fill', 'none');
+    }
+  });
+
+  /* Keep legacy 100 ms hover-to-switch on the rail. */
+  var lastTabClickAt = 0;
+  var lastTabClickTrusted = false;
+  tabList.addEventListener('click', function (e) {
+    lastTabClickAt = Date.now();
+    lastTabClickTrusted = !!(e && e.isTrusted);
+    setTimeout(function () { syncFocus(); }, 0);
+    if (window.matchMedia && window.matchMedia('(max-width: 1024px)').matches) {
+      setTimeout(function () { setNavOpen(false); }, 80);
+    }
+  }, true);
+
+  /* ---------- Top command bar ---------- */
   var crumb = document.createElement('div');
   crumb.className = 'fx-crumb';
   crumb.innerHTML = '<span class="fx-crumb-current" id="fx-crumb-current">Dashboard</span>';
@@ -200,74 +190,12 @@
     controls.appendChild(foldBtn);
   }
 
-  /* ---------- Left module rail ---------- */
-  tabList.classList.add('fx-module-nav');
-  tabList.setAttribute('aria-orientation', 'vertical');
-  sidebarPanel.appendChild(tabList);
-
-  var scrim = document.createElement('div');
-  scrim.id = 'fx-scrim';
-  scrim.className = 'fx-scrim';
-  app.appendChild(scrim);
-  function setNavOpen(open) {
-    document.body.classList.toggle('fx-nav-open', !!open);
-    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  }
-  menuBtn.addEventListener('click', function () { setNavOpen(!document.body.classList.contains('fx-nav-open')); });
-  scrim.addEventListener('click', function () { setNavOpen(false); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && document.body.classList.contains('fx-nav-open')) setNavOpen(false);
-  });
-  window.addEventListener('resize', function () {
-    if (window.innerWidth > 1024 && document.body.classList.contains('fx-nav-open')) setNavOpen(false);
-  });
-
-  /* ---------- Module rail items ---------- */
-  Array.prototype.forEach.call(tabList.children, function (li) {
-    if (!li || li.tagName !== 'LI') return;
-    var oc = li.getAttribute('onclick') || '';
-    var m = oc.match(/odSwitchTab\('([^']+)'/);
-    var sid = m ? m[1] : '';
-    var info = TABS[sid] || null;
-    li.setAttribute('data-fx-tab', (info && info.key) || sid || 'tab');
-    if (GROUP_START[sid]) li.classList.add('fx-group-start');
-    if (info) li.setAttribute('data-fx-group', info.group);
-    /* Sidebar already shows the label; legacy hover tooltips read as ghost text in Focus. */
-    li.removeAttribute('data-tip');
-    li.removeAttribute('title');
-    li.classList.remove('has-tip');
-    var svg = li.querySelector('svg');
-    if (!svg && info) {
-      var holder = document.createElement('span');
-      holder.innerHTML = iconSvg(info.icon);
-      svg = holder.firstChild;
-      li.insertBefore(svg, li.firstChild);
-    }
-    if (svg) {
-      svg.classList.add('fx-nav-ic');
-      svg.setAttribute('aria-hidden', 'true');
-      if (!svg.getAttribute('fill')) svg.setAttribute('fill', 'none');
-    }
-  });
-
-  /* Keep the legacy 100 ms hover-to-switch on the rail; the shared tab
-     handler (03-odSnapT.js) fires the synthetic click and we just re-sync
-     the Focus chrome afterwards. */
-  var lastTabClickAt = 0;
-  var lastTabClickTrusted = false;
-  tabList.addEventListener('click', function (e) {
-    lastTabClickAt = Date.now();
-    lastTabClickTrusted = !!(e && e.isTrusted);
-    setTimeout(function () { syncFocus(); }, 0);
-    if (window.matchMedia && window.matchMedia('(max-width: 1024px)').matches) {
-      setTimeout(function () { setNavOpen(false); }, 80);
-    }
-  }, true);
-
-  /* ---------- Canvas + right-hand page inspector ---------- */
+  /* ---------- Canvas + right inspector ---------- */
   var shell = document.createElement('div');
   shell.id = 'fx-shell';
   shell.className = 'fx-shell';
+  mainCol.appendChild(shell);
+  shell.appendChild(workspace);
 
   var outline = document.createElement('aside');
   outline.id = 'fx-outline';
@@ -278,11 +206,9 @@
       '<h2 class="fx-outline-title" id="fx-outline-title">Dashboard</h2>' +
       '<nav class="fx-outline-nav" id="fx-outline-nav" aria-label="Sections in this workspace"></nav>' +
     '</div>';
-
-  mainCol.appendChild(shell);
-  shell.appendChild(workspace);
   shell.appendChild(outline);
 
+  /* ---------- Masthead ---------- */
   var masthead = document.createElement('header');
   masthead.id = 'fx-masthead';
   masthead.className = 'fx-masthead';
@@ -296,7 +222,7 @@
     '<p class="fx-masthead-sub" id="fx-masthead-sub">Overview of cases, findings and monitoring</p>';
   workspace.insertBefore(masthead, workspace.firstChild);
 
-  /* ---------- Sidebar footer: local-first card + status ---------- */
+  /* ---------- Sidebar status bar ---------- */
   var statusbar = document.createElement('div');
   statusbar.id = 'fx-statusbar';
   statusbar.className = 'fx-statusbar';
@@ -307,12 +233,11 @@
     '<span id="fx-status-group">Overview</span>';
   sidebarPanel.appendChild(statusbar);
 
-  /* Footer lives under the main column, not as a sibling of the app shell. */
+  /* Footer lives under main column. */
   var siteFooter = document.querySelector('.site-footer');
   if (siteFooter) mainCol.appendChild(siteFooter);
 
-  /* Keep the sticky outline offset and scroll-spy line in sync with the real
-     topbar height (the ribbon wraps on narrow viewports). */
+  /* ---------- Sticky outline offset ---------- */
   function measureTopbar() {
     var h = Math.round(header.getBoundingClientRect().height || 0);
     if (h > 0) document.documentElement.style.setProperty('--fx-top-h', h + 'px');
@@ -353,7 +278,6 @@
   var lastOutlineSig = '';
   var lastSection = null;
   var ignoreScrollUntil = 0;
-
 
   function isHiddenEl(el) {
     try {
@@ -424,11 +348,9 @@
   function buildOutline(sec, info) {
     if (!outlineNav) return;
     var items = collectOutline(sec);
-    var outlineSub = document.getElementById('fx-outline-sub');
     outlineGroups = [];
     outlineNav.innerHTML = '';
     if (!items.length) {
-      if (outlineSub) outlineSub.textContent = 'No sections found in this workspace';
       var empty = document.createElement('p');
       empty.className = 'fx-outline-empty';
       empty.textContent = 'No sections found in this workspace.';
@@ -436,7 +358,6 @@
       lastOutlineSig = (sec ? sec.id : '') + '|empty';
       return;
     }
-    if (outlineSub) outlineSub.textContent = items.length + (items.length === 1 ? ' section' : ' sections') + ' in this workspace';
     items.forEach(function (item, idx) {
       var group = document.createElement('div');
       group.className = 'fx-outline-group';
@@ -551,7 +472,7 @@
 
   function syncFocus(forceOutline) {
     var info = activeTabInfo();
-    /* Defensive: shared code can re-add legacy tooltips to nav items (ghost text on hover). */
+    /* Defensive: shared code can re-add legacy tooltips to nav items (ghost text). */
     for (var i = 0; i < tabList.children.length; i++) {
       var li = tabList.children[i];
       if (li && (li.getAttribute('data-tip') || li.classList.contains('has-tip'))) {
@@ -595,7 +516,7 @@
     }
     if (document.body.getAttribute('data-fx-tab') !== info.key) document.body.setAttribute('data-fx-tab', info.key);
 
-    /* Keep the active module in view when the rail scrolls vertically. */
+    /* Keep active module in view when rail scrolls. */
     try {
       var activeLi = tabList.querySelector(':scope > li.active');
       if (activeLi && tabList.scrollHeight > tabList.clientHeight + 2) {
@@ -625,8 +546,6 @@
       var prev = activeSection();
       var r = origSwitch.apply(this, arguments);
       var next = activeSection();
-      /* Reset scroll when switching to a different module, except for untrusted
-         hover-switch clicks from the sidebar (which would make hover feel jumpy). */
       if (prev !== next) {
         var fromTabList = (Date.now() - lastTabClickAt) < 700;
         var hoverSwitch = fromTabList && !lastTabClickTrusted;
@@ -671,9 +590,7 @@
     });
   });
 
-  /* Continuous guard: shared code (odApplyTooltips, language switch, preset render)
-     can re-add legacy data-tip tooltips to sidebar nav items, which shows as ghost
-     text on hover in Focus. Strip them the moment they reappear. */
+  /* Continuous guard against ghost tooltips. */
   if (window.MutationObserver) {
     try {
       new MutationObserver(function (mutations) {
@@ -711,8 +628,7 @@
     }
   });
 
-  /* Team access button is injected after boot; give it the same topbar tooltip
-     treatment as its neighbours and keep it as the last topbar control. */
+  /* Team access button: keep as last topbar control with tooltip. */
   function ensureTeamAuthTooltip() {
     var btn = document.getElementById('od-teamauth-btn');
     if (!btn) return;

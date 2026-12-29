@@ -1,126 +1,101 @@
-/* Hugin Focus - modern workspace shell.
-   Loaded only by the Hugin_Focus.html build, after the Studio content layer.
-   Focus reuses the Studio content system for every module but replaces the
-   spatial structure with a new logical model:
-     - a persistent left module sidebar with grouped navigation, local-first
-       card and live status
-     - a single-row command bar (breadcrumb + mode switch + tools)
-     - the investigation canvas with a page masthead
-     - a right-hand "On this page" inspector
-   The visual identity stays cool porcelain/slate with a teal accent. */
+/* Hugin Focus - clean, logical workspace shell.
+   Left module rail + top command bar + main canvas + right inspector.
+   Visual identity: cool porcelain/slate, teal accent #0a6b60, generous
+   whitespace, rounded surfaces, glassmorphism, sans typography. */
 
 /* ============================================================
    1. Design tokens
    ============================================================ */
 html.hugin-focus {
-  --fx-serif: Inter, 'SF Pro Display', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --fx-side-w: 248px;
-  --fx-outline-w: 272px;
-  --fx-top-h: 58px;
+  --fx-side-w: 252px;
+  --fx-outline-w: 280px;
+  --fx-top-h: 64px;
+  --fx-accent: #0a6b60;
+  --fx-accent-hover: #07554c;
+  --fx-accent-soft: rgba(10, 107, 96, .10);
+  --fx-accent-ring: rgba(10, 107, 96, .22);
   --fx-on-accent: #ffffff;
-  --fx-grain: rgba(255, 255, 255, .35);
-  --fx-nav-active-bg: linear-gradient(135deg, #172033 0%, #0f172a 58%, #0b3a36 140%);
-  --fx-nav-active-fg: #f8fafc;
+  --fx-border: #dde4ef;
+  --fx-border-strong: #c7d2e3;
+  --fx-text: #121826;
+  --fx-muted: #5c6679;
+  --fx-faint: #8a94a8;
+  --fx-surface: #fafbfd;
+  --fx-surface-2: #f2f4f9;
+  --fx-subtle: #e9edf5;
+  --fx-hover: #e2e8f3;
+  --fx-bg: #eef1f6;
+  --fx-shadow-sm: 0 1px 2px rgba(15, 23, 42, .06);
+  --fx-shadow-md: 0 1px 2px rgba(15, 23, 42, .04), 0 18px 40px -30px rgba(15, 23, 42, .35);
+  --fx-radius: 16px;
+  --fx-radius-sm: 10px;
+  --fx-transition: .18s ease;
 
   --st-font: Inter, 'SF Pro Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --st-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
-  --st-side: 0px;
-  --st-bg: #eef1f6;
-  --st-surface: #fafbfd;
-  --st-surface-2: #f2f4f9;
-  --st-surface-translucent: rgba(250, 251, 253, .82);
-  --st-subtle: #e9edf5;
-  --st-hover: #e2e8f3;
-  --st-border: #dde4ef;
-  --st-border-strong: #c7d2e3;
-  --st-text: #121826;
-  --st-muted: #5c6679;
-  --st-faint: #8a94a8;
-  --st-accent: #0a6b60;
-  --st-accent-hover: #07554c;
-  --st-accent-soft: rgba(10, 107, 96, .10);
-  --st-accent-ring: rgba(10, 107, 96, .22);
-  --st-success: #116b3a;
-  --st-warning: #9a4407;
-  --st-danger: #b91c1c;
-  --st-input-bg: #f7f9fc;
-  --st-shadow-sm: 0 1px 2px rgba(15, 23, 42, .06);
-  --st-shadow-md: 0 1px 2px rgba(15, 23, 42, .04), 0 18px 40px -30px rgba(15, 23, 42, .35);
-  --st-shadow-lg: 0 28px 70px -22px rgba(15, 23, 42, .4);
-  --st-card-gradient: linear-gradient(180deg, #fafbfd 0%, #f5f7fb 100%);
   color-scheme: light;
   scroll-padding-top: calc(var(--fx-top-h) + 18px) !important;
 }
 
 html.hugin-focus:not(.light-theme),
 html.hugin-focus:not(.light-theme) body.hugin-focus {
-  --fx-on-accent: #04201c;
-  --fx-grain: rgba(255, 255, 255, .025);
-  --fx-nav-active-bg: linear-gradient(135deg, #5eead4 0%, #2dd4bf 46%, #14b8a6 100%);
-  --fx-nav-active-fg: #04201c;
-
-  --st-bg: #0b0f17;
-  --st-surface: #121926;
-  --st-surface-2: #0e1520;
-  --st-surface-translucent: rgba(14, 21, 32, .82);
-  --st-subtle: #182233;
-  --st-hover: #1e2c42;
-  --st-border: #25344c;
-  --st-border-strong: #354a6a;
-  --st-text: #eef2f9;
-  --st-muted: #98a6bc;
-  --st-faint: #6b7a92;
-  --st-accent: #2dd4bf;
-  --st-accent-hover: #5eead4;
-  --st-accent-soft: rgba(45, 212, 191, .13);
-  --st-accent-ring: rgba(45, 212, 191, .26);
-  --st-success: #4ade80;
-  --st-warning: #fbbf24;
-  --st-danger: #fb7185;
-  --st-input-bg: #0c131f;
-  --st-shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
-  --st-shadow-md: 0 1px 2px rgba(0, 0, 0, .3), 0 18px 44px -26px rgba(0, 0, 0, .75);
-  --st-shadow-lg: 0 30px 80px -20px rgba(0, 0, 0, .8);
-  --st-card-gradient: linear-gradient(180deg, #121926 0%, #0f1622 100%);
-  color-scheme: dark;
+  --fx-accent: #2dd4bf !important;
+  --fx-accent-hover: #5eead4 !important;
+  --fx-accent-soft: rgba(45, 212, 191, .13) !important;
+  --fx-accent-ring: rgba(45, 212, 191, .26) !important;
+  --fx-on-accent: #04201c !important;
+  --st-accent: #2dd4bf !important;
+  --st-bg: #0b0f17 !important;
+  --fx-border: #25344c !important;
+  --fx-border-strong: #354a6a !important;
+  --fx-text: #eef2f9 !important;
+  --fx-muted: #98a6bc !important;
+  --fx-faint: #6b7a92 !important;
+  --fx-surface: #121926 !important;
+  --fx-surface-2: #0e1520 !important;
+  --fx-subtle: #182233 !important;
+  --fx-hover: #1e2c42 !important;
+  --fx-bg: #0b0f17 !important;
+  --fx-shadow-sm: 0 1px 2px rgba(0, 0, 0, .35) !important;
+  --fx-shadow-md: 0 1px 2px rgba(0, 0, 0, .3), 0 18px 44px -26px rgba(0, 0, 0, .75) !important;
+  color-scheme: dark !important;
 }
 
 /* Legacy variable aliases follow the Focus palette */
 html.hugin-focus body.hugin-focus {
-  --bg: var(--st-bg);
-  --card: var(--st-surface);
-  --bg-card: var(--st-surface);
-  --accent: var(--st-accent);
-  --accent-rgb: 10, 107, 96;
-  --accent-btn: var(--st-accent);
-  --accent-btn-hover: var(--st-accent-hover);
-  --text: var(--st-text);
-  --text-muted: var(--st-muted);
-  --border: var(--st-border);
-  --panel-bg: var(--st-surface);
-  --panel-line: var(--st-border);
-  --panel-line-strong: var(--st-accent);
-  --panel-shadow: var(--st-shadow-md);
-  --surface-solid: var(--st-surface);
-  --surface-overlay: var(--st-surface-2);
-  --chip-bg: var(--st-subtle);
-  --input-bg: var(--st-input-bg);
-  --input-text: var(--st-text);
-  --od-line: var(--st-border);
-  --od-line-strong: var(--st-border-strong);
-  --od-muted: var(--st-muted);
-  --od-surface: var(--st-surface);
-  --od-surface-2: var(--st-subtle);
-  --od-focus: var(--st-accent-ring);
-  --tab: var(--st-accent);
-  --sk-bg: var(--st-bg);
-  --sk-panel: var(--st-surface);
-  --sk-panel2: var(--st-surface-2);
-  --sk-line: var(--st-border);
-  --sk-line2: var(--st-border-strong);
-  --sk-text: var(--st-text);
-  --sk-muted: var(--st-muted);
-  --wf-accent: var(--st-accent);
+  --bg: var(--fx-bg);
+  --card: var(--fx-surface);
+  --bg-card: var(--fx-surface);
+  --accent: var(--fx-accent);
+  --accent-btn: var(--fx-accent);
+  --accent-btn-hover: var(--fx-accent-hover);
+  --text: var(--fx-text);
+  --text-muted: var(--fx-muted);
+  --border: var(--fx-border);
+  --panel-bg: var(--fx-surface);
+  --panel-line: var(--fx-border);
+  --panel-line-strong: var(--fx-accent);
+  --panel-shadow: var(--fx-shadow-md);
+  --surface-solid: var(--fx-surface);
+  --surface-overlay: var(--fx-surface-2);
+  --chip-bg: var(--fx-subtle);
+  --input-bg: #f7f9fc;
+  --input-text: var(--fx-text);
+  --od-line: var(--fx-border);
+  --od-line-strong: var(--fx-border-strong);
+  --od-muted: var(--fx-muted);
+  --od-surface: var(--fx-surface);
+  --od-surface-2: var(--fx-subtle);
+  --od-focus: var(--fx-accent-ring);
+  --tab: var(--fx-accent);
+  --sk-bg: var(--fx-bg);
+  --sk-panel: var(--fx-surface);
+  --sk-panel2: var(--fx-surface-2);
+  --sk-line: var(--fx-border);
+  --sk-line2: var(--fx-border-strong);
+  --sk-text: var(--fx-text);
+  --sk-muted: var(--fx-muted);
+  --wf-accent: var(--fx-accent);
 }
 
 html.hugin-focus:not(.light-theme) body.hugin-focus {
@@ -131,79 +106,15 @@ html.hugin-focus:not(.light-theme) body.hugin-focus {
    2. Page frame + app shell
    ============================================================ */
 html.hugin-focus body.hugin-focus {
-  padding-left: 0 !important;
-  padding-bottom: 0 !important;
+  padding: 0 !important;
   margin: 0 !important;
   min-height: 100vh;
-  background:
-    radial-gradient(900px 420px at 100% -10%, color-mix(in srgb, var(--st-accent) 12%, transparent), transparent 62%),
-    radial-gradient(700px 420px at 0% 18%, rgba(99, 102, 241, .08), transparent 64%),
-    linear-gradient(180deg, color-mix(in srgb, var(--st-surface) 35%, var(--st-bg)) 0%, var(--st-bg) 220px) !important;
-  background-color: var(--st-bg) !important;
-  color: var(--st-text) !important;
+  background-color: var(--fx-bg) !important;
+  color: var(--fx-text) !important;
   font-family: var(--st-font) !important;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-x: hidden !important;
-}
-
-html.hugin-focus:not(.light-theme) body.hugin-focus {
-  background:
-    radial-gradient(900px 420px at 100% -10%, color-mix(in srgb, var(--st-accent) 10%, transparent), transparent 62%),
-    radial-gradient(700px 420px at 0% 18%, rgba(99, 102, 241, .14), transparent 64%),
-    linear-gradient(180deg, #0d1320 0%, var(--st-bg) 220px) !important;
-  background-color: var(--st-bg) !important;
-}
-
-/* Subtle animated ambient glow behind the page */
-html.hugin-focus body.hugin-focus::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(600px 300px at 20% 30%, color-mix(in srgb, var(--st-accent) 8%, transparent), transparent 55%),
-    radial-gradient(500px 250px at 80% 70%, color-mix(in srgb, rgba(99, 102, 241, .45), transparent), transparent 55%);
-  animation: fxAmbient 14s ease-in-out infinite alternate;
-}
-
-@keyframes fxAmbient {
-  0% { transform: scale(1) translate(0, 0); opacity: .6; }
-  100% { transform: scale(1.06) translate(16px, -12px); opacity: .85; }
-}
-
-/* Subtle animated ambient glow behind the page */
-html.hugin-focus body.hugin-focus::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(600px 300px at 20% 30%, color-mix(in srgb, var(--st-accent) 8%, transparent), transparent 55%),
-    radial-gradient(500px 250px at 80% 70%, color-mix(in srgb, rgba(99, 102, 241, .45), transparent), transparent 55%);
-  animation: fxAmbient 14s ease-in-out infinite alternate;
-}
-
-@keyframes fxAmbient {
-  0% { transform: scale(1) translate(0, 0); opacity: .6; }
-  100% { transform: scale(1.06) translate(16px, -12px); opacity: .85; }
-}
-
-html.hugin-focus .skip-link {
-  left: 12px !important;
-  padding: 10px 16px !important;
-  border-radius: 999px !important;
-  background: var(--st-accent) !important;
-  color: var(--fx-on-accent) !important;
-  box-shadow: var(--st-shadow-md);
-  z-index: 1000;
-}
-
-html.hugin-focus body.hugin-focus ::selection {
-  background: var(--st-accent-ring);
 }
 
 html.hugin-focus .fx-app {
@@ -221,8 +132,23 @@ html.hugin-focus .fx-main {
   min-height: 100vh;
 }
 
+/* Skip link */
+html.hugin-focus .skip-link {
+  left: 12px !important;
+  padding: 10px 16px !important;
+  border-radius: var(--fx-radius-sm) !important;
+  background: var(--fx-accent) !important;
+  color: var(--fx-on-accent) !important;
+  box-shadow: var(--fx-shadow-md);
+  z-index: 1000;
+}
+
+html.hugin-focus body.hugin-focus ::selection {
+  background: var(--fx-accent-ring);
+}
+
 /* ============================================================
-   3. Left module sidebar
+   3. Left module navigation rail
    ============================================================ */
 html.hugin-focus #fx-sidebar {
   position: sticky;
@@ -237,84 +163,79 @@ html.hugin-focus #fx-sidebar {
 html.hugin-focus .fx-sidebar-panel {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0;
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: 16px 12px 12px;
+  padding: 0;
   overflow: hidden;
-  border-right: 1px solid color-mix(in srgb, var(--st-border) 86%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--fx-border) 70%, transparent);
   background:
-    radial-gradient(240px 180px at 0% 0%, color-mix(in srgb, var(--st-accent) 8%, transparent), transparent 72%),
-    linear-gradient(180deg, color-mix(in srgb, var(--st-surface) 95%, transparent), color-mix(in srgb, var(--st-surface-2) 88%, transparent));
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, .24);
-  backdrop-filter: saturate(140%) blur(14px);
-  -webkit-backdrop-filter: saturate(140%) blur(14px);
+    linear-gradient(180deg, color-mix(in srgb, var(--fx-surface) 96%, transparent), color-mix(in srgb, var(--fx-surface-2) 90%, transparent));
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, .2);
 }
 
 html.hugin-focus:not(.light-theme) .fx-sidebar-panel {
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, .03);
 }
 
+/* Brand */
 html.hugin-focus .fx-side-brand {
   flex: 0 0 auto;
-  padding: 2px 6px 15px;
-  border-bottom: 1px solid var(--st-border);
+  padding: 18px 18px 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--fx-border) 60%, transparent);
 }
 
 html.hugin-focus .fx-brand {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   min-width: 0;
 }
 
 html.hugin-focus .fx-brand-mark {
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
   display: inline-flex;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #14b8a6, #4f46e5);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--fx-accent) 35%, transparent);
 }
 
 html.hugin-focus .fx-brand-mark svg {
   display: block;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 8px 16px rgba(13, 148, 136, .28));
-  animation: fxBrandFloat 6s ease-in-out infinite;
-}
-
-@keyframes fxBrandFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+  filter: drop-shadow(0 6px 12px rgba(13, 148, 136, .35));
 }
 
 html.hugin-focus .fx-brand-copy {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
 }
 
 html.hugin-focus .fx-brand-name {
   display: flex;
   align-items: center;
-  gap: 7px;
-  color: var(--st-text);
+  gap: 6px;
+  color: var(--fx-text);
   font-family: var(--st-font);
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 780;
-  letter-spacing: -.045em;
+  letter-spacing: -.04em;
   line-height: 1.15;
   white-space: nowrap;
 }
 
 html.hugin-focus .fx-brand-badge {
-  padding: 2px 7px;
+  padding: 1px 7px;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--st-accent) 18%, transparent), rgba(79, 70, 229, .14));
-  color: var(--st-accent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--fx-accent) 18%, transparent), rgba(79, 70, 229, .14));
+  color: var(--fx-accent);
   font-family: var(--st-font);
   font-size: 8.5px;
   font-weight: 760;
@@ -323,21 +244,7 @@ html.hugin-focus .fx-brand-badge {
   text-transform: uppercase;
 }
 
-html.hugin-focus .fx-side-label {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 8px 0;
-  color: var(--st-muted);
-  font-size: 9.5px;
-  font-weight: 750;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-
-/* Vertical, grouped module navigation ------------------------ */
+/* Module navigation list */
 html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav {
   display: flex !important;
   flex: 1 1 auto;
@@ -345,13 +252,13 @@ html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav {
   flex-wrap: nowrap !important;
   align-items: stretch !important;
   justify-content: flex-start !important;
-  gap: 2px !important;
+  gap: 1px !important;
   width: 100% !important;
   max-width: none !important;
   height: auto !important;
   min-height: 0 !important;
   margin: 0 !important;
-  padding: 22px 4px 14px 0 !important;
+  padding: 16px 4px 16px 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
@@ -359,7 +266,7 @@ html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav {
   overflow-x: hidden !important;
   overflow-y: auto !important;
   scrollbar-width: thin;
-  scrollbar-color: var(--st-border-strong) transparent;
+  scrollbar-color: var(--fx-border-strong) transparent;
 }
 
 html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li {
@@ -367,47 +274,27 @@ html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li {
   display: flex !important;
   flex: 0 0 auto !important;
   align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 9px !important;
+  gap: 12px !important;
   width: 100% !important;
   height: auto !important;
-  min-height: 40px !important;
-  margin: 0 !important;
-  padding: 6px 9px !important;
-  border: 1px solid transparent !important;
-  border-radius: 12px !important;
+  min-height: 48px !important;
+  margin: 0 1px !important;
+  padding: 10px 14px !important;
+  border: 0 !important;
+  border-radius: var(--fx-radius-sm) !important;
   background: transparent !important;
-  color: var(--st-muted) !important;
-  font-size: 12px !important;
+  color: var(--fx-muted) !important;
+  font-size: 13.5px !important;
   font-weight: 600 !important;
   letter-spacing: -.005em !important;
-  line-height: 1.25 !important;
+  line-height: 1.3 !important;
   text-align: left !important;
   white-space: nowrap !important;
   cursor: pointer;
   opacity: 1 !important;
   box-shadow: none !important;
-  transition: background .15s ease, color .15s ease, box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+  transition: background .18s ease, color .18s ease, transform .15s ease, box-shadow .15s ease;
   -webkit-tap-highlight-color: transparent;
-  animation: fxItemIn .45s ease-out both;
-}
-
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(1) { animation-delay: .05s; }
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(2) { animation-delay: .1s; }
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(3) { animation-delay: .15s; }
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(4) { animation-delay: .2s; }
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(5) { animation-delay: .25s; }
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(6) { animation-delay: .3s; }
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(7) { animation-delay: .35s; }
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(8) { animation-delay: .4s; }
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(9) { animation-delay: .45s; }
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(10) { animation-delay: .5s; }
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(11) { animation-delay: .55s; }
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(12) { animation-delay: .6s; }
-
-@keyframes fxItemIn {
-  0% { opacity: 0; transform: translateX(-6px); }
-  100% { opacity: 1; transform: translateX(0); }
 }
 
 html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li > span,
@@ -422,106 +309,55 @@ html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li > .od-t
 }
 
 html.hugin-focus #tab-list.main-tabs > li .fx-nav-ic {
-  width: 28px !important;
-  height: 28px !important;
-  min-width: 28px !important;
-  max-width: 28px !important;
-  min-height: 28px !important;
-  max-height: 28px !important;
-  flex: 0 0 28px !important;
+  width: 20px !important;
+  height: 20px !important;
+  flex: 0 0 20px;
   box-sizing: border-box;
-  padding: 6px !important;
+  padding: 0 !important;
   border-radius: 8px;
   background: transparent;
-  opacity: .74;
+  opacity: .8;
   transition: background .15s ease, color .15s ease, opacity .15s ease;
 }
 
 html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:hover {
-  background: color-mix(in srgb, var(--st-hover) 82%, transparent) !important;
-  color: var(--st-text) !important;
+  background: var(--fx-subtle) !important;
+  color: var(--fx-text) !important;
   border-color: transparent !important;
   transform: translateX(3px);
 }
 
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.active {
-  box-shadow: 0 10px 24px -18px rgba(15, 23, 42, .72), inset 0 1px 0 rgba(255, 255, 255, .14), inset 3px 0 0 #2dd4bf !important;
-  position: relative;
-}
-
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.active::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, var(--st-accent), #4f46e5);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: destination-out;
-  mask-composite: exclude;
-  pointer-events: none;
-  opacity: .55;
-}
-
 html.hugin-focus #tab-list.main-tabs > li:hover .fx-nav-ic {
-  background: var(--st-subtle);
+  background: var(--fx-surface-2);
   opacity: 1;
 }
 
 html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.active,
 html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.active:hover {
-  background: var(--fx-nav-active-bg) !important;
-  color: var(--fx-nav-active-fg) !important;
+  background: var(--fx-accent-soft) !important;
+  color: var(--fx-accent) !important;
   border-color: transparent !important;
-  box-shadow: 0 10px 24px -18px rgba(15, 23, 42, .72), inset 0 1px 0 rgba(255, 255, 255, .14), inset 3px 0 0 #2dd4bf !important;
+  box-shadow: inset 3px 0 0 var(--fx-accent) !important;
 }
 
 html.hugin-focus #tab-list.main-tabs > li.active .fx-nav-ic {
-  background: rgba(45, 212, 191, .22);
-  color: #5eead4;
+  background: var(--fx-accent);
+  color: #fff;
   opacity: 1;
-  box-shadow: 0 0 16px color-mix(in srgb, var(--st-accent) 45%, transparent);
-}
-
-html.hugin-focus #tab-list.main-tabs > li:hover .fx-nav-ic {
-  box-shadow: 0 0 12px color-mix(in srgb, var(--st-accent) 25%, transparent);
-}
-
-/* Active nav item subtle outer ring */
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.active {
-  position: relative;
-}
-
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.active::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: 14px;
-  padding: 2px;
-  background: linear-gradient(135deg, var(--st-accent), #4f46e5);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: destination-out;
-  mask-composite: exclude;
-  opacity: .45;
-  pointer-events: none;
 }
 
 html.hugin-focus:not(.light-theme) #tab-list.main-tabs > li.active .fx-nav-ic {
-  background: rgba(4, 32, 28, .12);
-  color: inherit;
+  background: var(--fx-accent);
+  color: var(--fx-on-accent);
 }
 
 html.hugin-focus #tab-list.main-tabs > li.active:hover .fx-nav-ic {
-  background: rgba(45, 212, 191, .18);
+  background: var(--fx-accent);
 }
 
-html.hugin-focus:not(.light-theme) #tab-list.main-tabs > li.active:hover .fx-nav-ic {
-  background: rgba(4, 32, 28, .12);
-}
-
-/* Logical group headings above the first module of each group */
+/* Group headings */
 html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.fx-group-start:not(:first-child) {
-  margin-top: 30px !important;
+  margin-top: 34px !important;
 }
 
 html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.fx-group-start::before {
@@ -532,13 +368,13 @@ html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.fx-grou
   width: auto !important;
   height: auto !important;
   position: absolute !important;
-  top: -24px !important;
-  left: 10px !important;
+  top: -26px !important;
+  left: 14px !important;
   padding: 4px 10px !important;
   border-radius: 999px !important;
-  background: color-mix(in srgb, var(--st-accent) 12%, var(--st-surface)) !important;
-  border: 1px solid color-mix(in srgb, var(--st-accent) 20%, var(--st-border)) !important;
-  color: var(--st-accent) !important;
+  background: color-mix(in srgb, var(--fx-accent) 12%, var(--fx-surface)) !important;
+  border: 1px solid color-mix(in srgb, var(--fx-accent) 20%, var(--fx-border)) !important;
+  color: var(--fx-accent) !important;
   font-size: 10px !important;
   font-weight: 800 !important;
   letter-spacing: .14em !important;
@@ -552,19 +388,17 @@ html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.fx-grou
 html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.fx-group-start::after {
   content: "" !important;
   position: absolute !important;
-  top: -30px !important;
-  left: 10px !important;
+  top: -32px !important;
+  left: 14px !important;
   width: 4px !important;
   height: 4px !important;
   border-radius: 50% !important;
-  background: var(--st-accent) !important;
-  box-shadow: 0 0 10px color-mix(in srgb, var(--st-accent) 50%, transparent) !important;
+  background: var(--fx-accent) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--fx-accent) 50%, transparent) !important;
   pointer-events: none !important;
 }
 
-
-
-/* Basic / Advanced mode hides advanced modules in the sidebar */
+/* Basic / Advanced mode hides advanced modules */
 html.hugin-focus[data-ui-mode="basic"] body.hugin-focus #tab-list.main-tabs > li[data-ui="adv"],
 html.hugin-focus body.hugin-focus[data-ui-mode="basic"] #tab-list.main-tabs > li[data-ui="adv"],
 html.hugin-focus[data-ui-mode="basic"] body #tab-list > li[data-ui="adv"],
@@ -573,6 +407,7 @@ html.hugin-focus #tab-list > li.od-merged-hidden {
   display: none !important;
 }
 
+/* Sidebar status bar */
 html.hugin-focus #fx-statusbar {
   position: static !important;
   display: flex;
@@ -581,13 +416,13 @@ html.hugin-focus #fx-statusbar {
   gap: 7px;
   width: 100%;
   height: auto;
-  min-height: 24px;
+  min-height: 28px;
   margin: 0;
-  padding: 8px 4px 0;
+  padding: 12px 16px;
   border: 0;
-  background: transparent;
+  background: transparent !important;
   box-shadow: none;
-  color: var(--st-muted);
+  color: var(--fx-muted);
   font-family: var(--st-font);
   font-size: 10px;
   font-weight: 500;
@@ -598,18 +433,18 @@ html.hugin-focus .fx-status-dot {
   height: 7px;
   flex: 0 0 7px;
   border-radius: 50%;
-  background: var(--st-accent);
-  box-shadow: 0 0 0 4px var(--st-accent-soft);
+  background: var(--fx-accent);
+  box-shadow: 0 0 0 4px var(--fx-accent-soft);
   animation: fxStatusPulse 2.6s ease-in-out infinite;
 }
 
 @keyframes fxStatusPulse {
-  0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 4px var(--st-accent-soft); }
-  50% { opacity: .75; transform: scale(1.15); box-shadow: 0 0 0 6px color-mix(in srgb, var(--st-accent-soft) 55%, transparent); }
+  0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 4px var(--fx-accent-soft); }
+  50% { opacity: .75; transform: scale(1.15); box-shadow: 0 0 0 6px color-mix(in srgb, var(--fx-accent-soft) 55%, transparent); }
 }
 
 html.hugin-focus #fx-status-module {
-  color: var(--st-text);
+  color: var(--fx-text);
   font-weight: 650;
   white-space: nowrap;
   overflow: hidden;
@@ -618,7 +453,7 @@ html.hugin-focus #fx-status-module {
 
 html.hugin-focus #fx-status-group,
 html.hugin-focus .fx-status-sep {
-  color: var(--st-muted);
+  color: var(--fx-muted);
   white-space: nowrap;
 }
 
@@ -633,41 +468,40 @@ html.hugin-focus body.hugin-focus .topbar.fx-topbar {
   flex-direction: column !important;
   padding: 0 !important;
   margin: 0 !important;
-  background: var(--st-surface-translucent) !important;
-  color: var(--st-text) !important;
-  border-bottom: 1px solid color-mix(in srgb, var(--st-border) 72%, transparent) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 18px 44px -34px rgba(15, 23, 42, .5) !important;
-  backdrop-filter: saturate(180%) blur(22px);
-  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  background: color-mix(in srgb, var(--fx-surface) 70%, transparent) !important;
+  color: var(--fx-text) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--fx-border) 70%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 10px 24px -18px rgba(15, 23, 42, .3) !important;
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
   transition: border-color .18s ease, box-shadow .18s ease;
 }
 
 html.hugin-focus body.hugin-focus .topbar.fx-topbar.fx-scrolled {
-  border-bottom-color: var(--st-border) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 20px 46px -30px rgba(15, 23, 42, .46) !important;
+  border-bottom-color: var(--fx-border) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 14px 28px -20px rgba(15, 23, 42, .38) !important;
 }
 
 html.hugin-focus:not(.light-theme) body.hugin-focus .topbar.fx-topbar {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 18px 44px -28px rgba(0, 0, 0, .75) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 10px 24px -18px rgba(0, 0, 0, .75) !important;
 }
 
 html.hugin-focus:not(.light-theme) body.hugin-focus .topbar.fx-topbar.fx-scrolled {
-  border-bottom-color: var(--st-border) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 22px 50px -26px rgba(0, 0, 0, .82) !important;
+  border-bottom-color: var(--fx-border) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 14px 28px -20px rgba(0, 0, 0, .85) !important;
 }
 
 html.hugin-focus body.hugin-focus .topbar-brand {
   display: flex !important;
   align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 14px !important;
+  justify-content: space-between !important;
   width: 100% !important;
-  min-height: 56px !important;
+  min-height: 64px !important;
   height: auto !important;
-  padding: 8px 22px !important;
+  padding: 10px 22px !important;
 }
 
-/* Legacy logo slot + decorative canvases live in the sidebar brand now */
+/* Hide legacy logo slots */
 html.hugin-focus body.hugin-focus .topbar-brand > .topbar-logo-slot,
 html.hugin-focus body.hugin-focus .topbar-brand > .od-fs-title,
 html.hugin-focus body.hugin-focus .topbar-brand > .od-head-net-wrap {
@@ -680,22 +514,22 @@ html.hugin-focus .fx-menu-btn {
   justify-content: center;
   flex-direction: column;
   gap: 4px;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
   padding: 0;
-  border: 1px solid var(--st-border);
-  border-radius: 10px;
-  background: var(--st-surface);
-  color: var(--st-text);
+  border: 1px solid var(--fx-border);
+  border-radius: var(--fx-radius-sm);
+  background: var(--fx-surface);
+  color: var(--fx-text);
   cursor: pointer;
-  box-shadow: var(--st-shadow-sm);
+  box-shadow: var(--fx-shadow-sm);
 }
 
 html.hugin-focus .fx-menu-btn span {
   display: block;
-  width: 16px;
-  height: 1.8px;
+  width: 18px;
+  height: 2px;
   border-radius: 999px;
   background: currentColor;
 }
@@ -705,11 +539,11 @@ html.hugin-focus .fx-crumb {
   align-items: center;
   gap: 6px;
   min-width: 0;
-  padding: 4px 2px;
+  padding: 4px 0;
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--st-muted);
+  color: var(--fx-muted);
   font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
@@ -717,23 +551,14 @@ html.hugin-focus .fx-crumb {
   box-shadow: none;
 }
 
-html.hugin-focus .fx-crumb-root {
-  color: var(--st-muted);
-  font-weight: 500;
-}
-
-html.hugin-focus .fx-crumb-sep {
-  color: var(--st-faint);
-}
-
 html.hugin-focus .fx-crumb-current {
-  color: var(--st-text);
+  color: var(--fx-text);
   font-weight: 650;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Basic/Advanced + helper server live inline in the command bar */
+/* Basic/Advanced + helper server */
 html.hugin-focus .od-head-bottom-actions {
   display: inline-flex !important;
   flex: 0 0 auto;
@@ -750,9 +575,9 @@ html.hugin-focus .od-head-bottom-actions .od-ui-mode {
   width: auto !important;
   margin: 0 !important;
   padding: 3px !important;
-  border: 1px solid var(--st-border) !important;
+  border: 1px solid var(--fx-border) !important;
   border-radius: 999px !important;
-  background: var(--st-subtle) !important;
+  background: var(--fx-subtle) !important;
   box-shadow: none !important;
 }
 
@@ -763,7 +588,7 @@ html.hugin-focus .od-ui-mode-opt {
   border: 0 !important;
   border-radius: 999px !important;
   background: transparent !important;
-  color: var(--st-muted) !important;
+  color: var(--fx-muted) !important;
   font-size: 11px !important;
   font-weight: 650 !important;
   line-height: 1.2 !important;
@@ -773,20 +598,20 @@ html.hugin-focus .od-ui-mode-opt {
 }
 
 html.hugin-focus .od-ui-mode-opt:hover {
-  color: var(--st-text) !important;
+  color: var(--fx-text) !important;
 }
 
 html.hugin-focus .od-ui-mode-opt.active,
 html.hugin-focus .od-ui-mode-opt[aria-pressed="true"] {
-  background: var(--st-surface) !important;
-  color: var(--st-text) !important;
+  background: var(--fx-surface) !important;
+  color: var(--fx-text) !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, .1), 0 4px 10px -6px rgba(15, 23, 42, .25) !important;
 }
 
 html.hugin-focus:not(.light-theme) .od-ui-mode-opt.active,
 html.hugin-focus:not(.light-theme) .od-ui-mode-opt[aria-pressed="true"] {
-  background: var(--st-hover) !important;
-  color: var(--st-text) !important;
+  background: var(--fx-hover) !important;
+  color: var(--fx-text) !important;
 }
 
 html.hugin-focus .od-head-bottom-actions .od-srv-toggle.od-srv-head {
@@ -794,10 +619,10 @@ html.hugin-focus .od-head-bottom-actions .od-srv-toggle.od-srv-head {
   height: 32px !important;
   min-height: 32px !important;
   padding: 0 12px !important;
-  border: 1px solid var(--st-accent-ring) !important;
+  border: 1px solid var(--fx-accent-ring) !important;
   border-radius: 999px !important;
-  background: var(--st-accent-soft) !important;
-  color: var(--st-accent) !important;
+  background: var(--fx-accent-soft) !important;
+  color: var(--fx-accent) !important;
   font-size: 11.5px !important;
   font-weight: 650 !important;
   line-height: 1.2 !important;
@@ -807,19 +632,19 @@ html.hugin-focus .od-head-bottom-actions .od-srv-toggle.od-srv-head {
 }
 
 html.hugin-focus .od-head-bottom-actions .od-srv-toggle.od-srv-head:hover {
-  background: var(--st-accent-ring) !important;
+  background: var(--fx-accent-ring) !important;
 }
 
 html.hugin-focus .od-head-bottom-actions .od-srv-toggle.od-srv-head.od-srv-on {
   background: rgba(220, 38, 38, .14) !important;
   border-color: rgba(220, 38, 38, .34) !important;
-  color: var(--st-danger) !important;
+  color: var(--fx-danger, #b91c1c) !important;
 }
 
 html.hugin-focus .od-head-bottom-actions .od-srv-toggle.od-srv-head.od-srv-busy {
   background: rgba(245, 158, 11, .16) !important;
   border-color: rgba(245, 158, 11, .38) !important;
-  color: var(--st-warning) !important;
+  color: var(--fx-warning, #9a4407) !important;
 }
 
 html.hugin-focus body.hugin-focus .topbar-controls {
@@ -830,9 +655,9 @@ html.hugin-focus body.hugin-focus .topbar-controls {
   gap: 2px !important;
   margin-left: 8px !important;
   padding: 3px !important;
-  border: 1px solid color-mix(in srgb, var(--st-border) 72%, transparent) !important;
-  border-radius: 14px !important;
-  background: color-mix(in srgb, var(--st-surface) 56%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--fx-border) 70%, transparent) !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--fx-surface) 56%, transparent) !important;
   box-shadow: none !important;
   min-width: 0;
   flex: 0 0 auto;
@@ -840,26 +665,28 @@ html.hugin-focus body.hugin-focus .topbar-controls {
 
 html.hugin-focus body.hugin-focus .topbar-controls > .transparent-control,
 html.hugin-focus body.hugin-focus .topbar-controls > button {
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
-  min-height: 32px !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
   padding: 0 !important;
   border: 1px solid transparent !important;
   border-radius: 999px !important;
   background: transparent !important;
-  color: var(--st-muted) !important;
+  color: var(--fx-muted) !important;
   font-size: 15px !important;
   line-height: 1 !important;
   cursor: pointer;
   box-shadow: none !important;
-  transition: background .15s ease, color .15s ease, border-color .15s ease;
+  transition: background .15s ease, color .15s ease, transform .15s ease, box-shadow .15s ease;
 }
 
 html.hugin-focus body.hugin-focus .topbar-controls > .transparent-control:hover,
 html.hugin-focus body.hugin-focus .topbar-controls > button:hover {
-  background: var(--st-hover) !important;
-  color: var(--st-text) !important;
+  background: var(--fx-hover) !important;
+  color: var(--fx-text) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -6px rgba(15, 23, 42, .15) !important;
   border-color: transparent !important;
 }
 
@@ -875,40 +702,42 @@ html.hugin-focus body.hugin-focus .topbar-controls #od-pal-open-btn.fx-cmd {
   gap: 8px !important;
   width: auto !important;
   min-width: 188px !important;
-  max-width: 260px;
-  height: 32px !important;
-  min-height: 32px !important;
+  max-width: 270px;
+  height: 40px !important;
+  min-height: 40px !important;
   margin: 0 4px 0 0 !important;
-  padding: 0 8px 0 11px !important;
-  border: 1px solid var(--st-border) !important;
+  padding: 0 8px 0 12px !important;
+  border: 1px solid var(--fx-border) !important;
   border-radius: 999px !important;
-  background: var(--st-surface) !important;
-  color: var(--st-muted) !important;
+  background: var(--fx-surface) !important;
+  color: var(--fx-muted) !important;
   box-shadow: none !important;
   font-size: 12px !important;
-  transition: border-color .15s ease, color .15s ease;
+  transition: border-color .15s ease, color .15s ease, box-shadow .2s ease, transform .15s ease;
 }
 
 html.hugin-focus body.hugin-focus .topbar-controls #od-pal-open-btn.fx-cmd:hover {
-  border-color: var(--st-border-strong) !important;
-  color: var(--st-text) !important;
+  border-color: var(--fx-border-strong) !important;
+  color: var(--fx-text) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .08), 0 10px 24px -14px color-mix(in srgb, var(--fx-accent) 25%, transparent) !important;
 }
 
 html.hugin-focus .fx-cmd svg {
   width: 15px !important;
   height: 15px !important;
   flex: 0 0 15px;
-  color: var(--st-muted);
+  color: var(--fx-muted);
   opacity: .85;
 }
 
 html.hugin-focus .fx-cmd-kbd {
   flex: 0 0 auto;
   padding: 1px 6px !important;
-  border: 1px solid var(--st-border) !important;
+  border: 1px solid var(--fx-border) !important;
   border-radius: 999px !important;
-  background: var(--st-subtle) !important;
-  color: var(--st-muted) !important;
+  background: var(--fx-subtle) !important;
+  color: var(--fx-muted) !important;
   font-family: var(--st-font) !important;
   font-size: 9px !important;
   font-weight: 600 !important;
@@ -963,16 +792,16 @@ html.hugin-focus .fx-outline-panel {
   max-height: calc(100vh - var(--fx-top-h) - 44px);
   min-height: 0;
   padding: 18px 12px 14px 15px;
-  border: 1px solid color-mix(in srgb, var(--st-border) 88%, transparent);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--st-surface) 88%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 1px 2px rgba(15,23,42,.04), 0 18px 40px -30px rgba(15,23,42,.28);
+  border: 1px solid color-mix(in srgb, var(--fx-border) 88%, transparent);
+  border-radius: var(--fx-radius);
+  background: color-mix(in srgb, var(--fx-surface) 88%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 1px 2px rgba(15, 23, 42, .04), 0 18px 40px -30px rgba(15, 23, 42, .28);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
 
 html.hugin-focus:not(.light-theme) .fx-outline-panel {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), var(--st-shadow-md);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), var(--fx-shadow-md);
 }
 
 html.hugin-focus .fx-outline-head {
@@ -984,12 +813,12 @@ html.hugin-focus .fx-outline-head {
 
 html.hugin-focus .fx-outline-title {
   margin: 0 !important;
-  color: var(--st-text) !important;
+  color: var(--fx-text) !important;
   font-family: var(--st-font) !important;
-  font-size: 17px !important;
-  font-weight: 760 !important;
-  letter-spacing: -.035em !important;
-  line-height: 1.2 !important;
+  font-size: 19px !important;
+  font-weight: 780 !important;
+  letter-spacing: -.04em !important;
+  line-height: 1.15 !important;
 }
 
 html.hugin-focus .fx-outline-nav {
@@ -1002,7 +831,7 @@ html.hugin-focus .fx-outline-nav {
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--st-border-strong) transparent;
+  scrollbar-color: var(--fx-border-strong) transparent;
 }
 
 html.hugin-focus .fx-outline-group {
@@ -1016,54 +845,44 @@ html.hugin-focus .fx-outline-item {
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 36px;
-  padding: 7px 9px !important;
+  min-height: 38px;
+  padding: 8px 10px !important;
   border: 0 !important;
-  border-radius: 11px !important;
+  border-radius: var(--fx-radius-sm) !important;
   background: transparent !important;
-  color: var(--st-muted) !important;
+  color: var(--fx-muted) !important;
   font-family: var(--st-font) !important;
-  font-size: 12px !important;
+  font-size: 12.5px !important;
   font-weight: 600 !important;
-  line-height: 1.3 !important;
+  line-height: 1.35 !important;
   text-align: left !important;
   cursor: pointer;
   box-shadow: none !important;
-  transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease;
 }
 
 html.hugin-focus .fx-outline-item:hover {
-  background: var(--st-subtle) !important;
-  color: var(--st-text) !important;
+  background: var(--fx-subtle) !important;
+  color: var(--fx-text) !important;
+  transform: translateX(4px);
+  box-shadow: inset 3px 0 0 var(--fx-accent) !important;
 }
 
 html.hugin-focus .fx-outline-item.is-active {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--st-accent) 15%, var(--st-surface)), color-mix(in srgb, var(--st-accent) 6%, var(--st-surface))) !important;
-  color: var(--st-text) !important;
-  box-shadow: inset 0 0 0 1px var(--st-accent-ring), inset 3px 0 0 var(--st-accent), 0 0 14px color-mix(in srgb, var(--st-accent) 22%, transparent) !important;
-}
-
-html.hugin-focus .fx-outline-item:hover {
-  background: var(--st-subtle) !important;
-  color: var(--st-text) !important;
-  transform: translateX(2px);
-}
-
-html.hugin-focus .fx-outline-sub:hover {
-  background: var(--st-hover) !important;
-  color: var(--st-text) !important;
-  transform: translateX(2px);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--fx-accent) 15%, var(--fx-surface)), color-mix(in srgb, var(--fx-accent) 6%, var(--fx-surface))) !important;
+  color: var(--fx-text) !important;
+  box-shadow: inset 0 0 0 1px var(--fx-accent-ring), inset 3px 0 0 var(--fx-accent), 0 0 16px color-mix(in srgb, var(--fx-accent) 25%, transparent) !important;
 }
 
 html.hugin-focus .fx-outline-idx {
   display: inline-flex;
-  flex: 0 0 20px;
+  flex: 0 0 22px;
   align-items: center;
   justify-content: center;
-  height: 20px;
+  height: 22px;
   border-radius: 6px;
-  background: var(--st-subtle);
-  color: var(--st-muted);
+  background: var(--fx-subtle);
+  color: var(--fx-muted);
   font-family: var(--st-mono) !important;
   font-size: 9px !important;
   font-weight: 500;
@@ -1072,7 +891,7 @@ html.hugin-focus .fx-outline-idx {
 
 html.hugin-focus .fx-outline-item.is-active .fx-outline-idx,
 html.hugin-focus:not(.light-theme) .fx-outline-item.is-active .fx-outline-idx {
-  background: var(--st-accent);
+  background: var(--fx-accent);
   color: var(--fx-on-accent);
 }
 
@@ -1086,7 +905,7 @@ html.hugin-focus .fx-outline-label {
 
 html.hugin-focus .fx-outline-caret {
   flex: 0 0 auto;
-  color: var(--st-muted);
+  color: var(--fx-muted);
   font-size: 10px;
   transition: transform .15s ease;
 }
@@ -1101,7 +920,7 @@ html.hugin-focus .fx-outline-subs {
   gap: 2px;
   margin: 3px 0 7px 24px;
   padding-left: 10px;
-  border-left: 1px solid var(--st-border);
+  border-left: 1px solid var(--fx-border);
 }
 
 html.hugin-focus .fx-outline-group.is-open .fx-outline-subs {
@@ -1117,7 +936,7 @@ html.hugin-focus .fx-outline-sub {
   border: 0 !important;
   border-radius: 8px !important;
   background: transparent !important;
-  color: var(--st-muted) !important;
+  color: var(--fx-muted) !important;
   font-family: var(--st-font) !important;
   font-size: 11px !important;
   font-weight: 500 !important;
@@ -1128,19 +947,20 @@ html.hugin-focus .fx-outline-sub {
 }
 
 html.hugin-focus .fx-outline-sub:hover {
-  background: var(--st-hover) !important;
-  color: var(--st-text) !important;
+  background: var(--fx-hover) !important;
+  color: var(--fx-text) !important;
+  transform: translateX(2px);
 }
 
 html.hugin-focus .fx-outline-sub.is-active {
-  color: var(--st-accent) !important;
+  color: var(--fx-accent) !important;
   font-weight: 650 !important;
-  background: var(--st-accent-soft) !important;
+  background: var(--fx-accent-soft) !important;
 }
 
 html.hugin-focus .fx-outline-empty {
   margin: 4px 0 !important;
-  color: var(--st-muted) !important;
+  color: var(--fx-muted) !important;
   font-size: 11.5px !important;
 }
 
@@ -1170,16 +990,28 @@ html.hugin-focus #fx-masthead {
   flex-direction: column;
   gap: 5px;
   max-width: 1180px;
-  margin: 0 0 18px;
+  margin: 0 0 22px;
   padding: 0 0 2px;
   border-bottom: 0;
+  position: relative;
+}
+
+html.hugin-focus #fx-masthead::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--fx-accent) 20%, transparent), transparent);
+  pointer-events: none;
 }
 
 html.hugin-focus .fx-masthead-eyebrow {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--st-muted);
+  color: var(--fx-muted);
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: .12em;
@@ -1189,8 +1021,8 @@ html.hugin-focus .fx-masthead-eyebrow {
 html.hugin-focus #fx-masthead-index {
   padding: 2px 7px;
   border-radius: 6px;
-  background: var(--st-accent-soft);
-  color: var(--st-accent);
+  background: var(--fx-accent-soft);
+  color: var(--fx-accent);
   font-family: var(--st-mono) !important;
   font-size: 9.5px;
   font-weight: 700;
@@ -1198,61 +1030,19 @@ html.hugin-focus #fx-masthead-index {
 }
 
 html.hugin-focus .fx-eyebrow-sep {
-  color: var(--st-faint);
-}
-
-html.hugin-focus .fx-masthead-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  padding: 4px 10px;
-  border: 1px solid var(--st-border);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--st-surface) 78%, transparent);
-  color: var(--st-muted);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  box-shadow: var(--st-shadow-sm);
-}
-
-html.hugin-focus .fx-masthead-tag::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--st-success);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-success) 16%, transparent);
+  color: var(--fx-faint);
 }
 
 html.hugin-focus #fx-masthead-title {
   margin: 0 !important;
-  color: var(--st-text) !important;
+  color: var(--fx-text) !important;
   font-family: var(--st-font) !important;
   font-size: clamp(28px, 3vw, 34px) !important;
   font-weight: 780 !important;
   letter-spacing: -.045em !important;
   line-height: 1.06 !important;
   text-wrap: balance;
-  background: linear-gradient(135deg, var(--st-text) 0%, var(--st-accent) 45%, #4f46e5 100%) !important;
-  -webkit-background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-  background-clip: text !important;
-}
-
-html.hugin-focus .fx-brand-name {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--st-text);
-  font-family: var(--st-font);
-  font-size: 18px;
-  font-weight: 780;
-  letter-spacing: -.045em;
-  line-height: 1.15;
-  white-space: nowrap;
-  background: linear-gradient(135deg, var(--st-text) 0%, var(--st-accent) 50%, #4f46e5 100%) !important;
+  background: linear-gradient(135deg, var(--fx-text) 0%, var(--fx-accent) 45%, #4f46e5 100%) !important;
   -webkit-background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
   background-clip: text !important;
@@ -1261,7 +1051,7 @@ html.hugin-focus .fx-brand-name {
 html.hugin-focus #fx-masthead-sub {
   margin: 0 !important;
   max-width: 72ch;
-  color: var(--st-accent) !important;
+  color: var(--fx-accent) !important;
   font-size: 13.5px !important;
   font-weight: 700 !important;
   line-height: 1.55 !important;
@@ -1273,7 +1063,7 @@ html.hugin-focus body.hugin-focus .site-footer {
   width: 100%;
   margin: 0;
   padding: 18px 30px !important;
-  border-top: 1px solid var(--st-border) !important;
+  border-top: 1px solid var(--fx-border) !important;
   background: transparent !important;
 }
 
@@ -1283,9 +1073,9 @@ html.hugin-focus body.hugin-focus .site-footer {
 html.hugin-focus body.hugin-focus #main-workspace .card,
 html.hugin-focus body.hugin-focus #main-workspace details.card,
 html.hugin-focus body.hugin-focus #main-workspace div.card {
-  border-radius: 16px !important;
-  border-color: color-mix(in srgb, var(--st-border) 82%, transparent) !important;
-  background: var(--st-card-gradient) !important;
+  border-radius: var(--fx-radius) !important;
+  border-color: color-mix(in srgb, var(--fx-border) 82%, transparent) !important;
+  background: linear-gradient(180deg, #fafbfd 0%, #f5f7fb 100%) !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, .03), 0 14px 34px -28px rgba(15, 23, 42, .32) !important;
   transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
   animation: fxCardIn .45s ease-out both;
@@ -1296,7 +1086,6 @@ html.hugin-focus body.hugin-focus #main-workspace div.card {
   100% { opacity: 1; transform: translateY(0); }
 }
 
-/* Stagger card entrances slightly for a polished feel */
 html.hugin-focus body.hugin-focus #main-workspace .card:nth-child(2),
 html.hugin-focus body.hugin-focus #main-workspace details.card:nth-child(2),
 html.hugin-focus body.hugin-focus #main-workspace div.card:nth-child(2) { animation-delay: .06s; }
@@ -1312,9 +1101,10 @@ html.hugin-focus body.hugin-focus #main-workspace div.card:nth-child(5) { animat
 
 html.hugin-focus body.hugin-focus #main-workspace .card:hover,
 html.hugin-focus body.hugin-focus #main-workspace details.card:hover {
-  border-color: color-mix(in srgb, var(--st-border-strong) 72%, transparent) !important;
+  border-color: color-mix(in srgb, var(--fx-border-strong) 72%, transparent) !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 20px 44px -32px rgba(15, 23, 42, .38) !important;
-  transform: translateY(-2px);
+  transform: translateY(-4px);
+  z-index: 1;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .card::before,
@@ -1324,7 +1114,7 @@ html.hugin-focus body.hugin-focus #main-workspace details.card::before {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, var(--st-accent), #4f46e5);
+  background: linear-gradient(135deg, var(--fx-accent), #4f46e5);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: destination-out;
   mask-composite: exclude;
@@ -1355,27 +1145,26 @@ html.hugin-focus body.hugin-focus #main-workspace details.card > summary > span:
 }
 
 html.hugin-focus body.hugin-focus #main-workspace details.card > summary {
-  border-radius: 16px 16px 0 0 !important;
-  background: color-mix(in srgb, var(--st-surface) 92%, var(--st-surface-2)) !important;
-  border-bottom: 1px solid var(--st-border) !important;
+  border-radius: var(--fx-radius) var(--fx-radius) 0 0 !important;
+  background: color-mix(in srgb, var(--fx-surface) 92%, var(--fx-surface-2)) !important;
+  border-bottom: 1px solid var(--fx-border) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace details.card[open] > summary {
-  border-bottom-color: var(--st-border) !important;
+  border-bottom-color: var(--fx-border) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace details.card > summary:hover {
-  background: var(--st-surface-2) !important;
+  background: var(--fx-surface-2) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace details.card:not([open]) > summary {
-  border-radius: 16px !important;
+  border-radius: var(--fx-radius) !important;
   border-bottom-color: transparent !important;
-  background: color-mix(in srgb, var(--st-surface) 92%, var(--st-surface-2)) !important;
+  background: color-mix(in srgb, var(--fx-surface) 92%, var(--fx-surface-2)) !important;
 }
 
-/* Every module shares the same cool porcelain surfaces for inner blocks,
-   inputs, filters, rows and output panes (no leftover legacy white/blue). */
+/* Shared cool surfaces */
 html.hugin-focus body.hugin-focus #main-workspace .od-live-block,
 html.hugin-focus body.hugin-focus #main-workspace .od-shot-drop,
 html.hugin-focus body.hugin-focus #main-workspace .od-mega-row,
@@ -1388,21 +1177,21 @@ html.hugin-focus body.hugin-focus #main-workspace .od-rl-list,
 html.hugin-focus body.hugin-focus #main-workspace .od-gra2-panel,
 html.hugin-focus body.hugin-focus #main-workspace .od-ga-layer-row,
 html.hugin-focus body.hugin-focus #main-workspace .od-base-row {
-  background: var(--st-surface-2) !important;
-  border-color: var(--st-border) !important;
-  color: var(--st-text) !important;
+  background: var(--fx-surface-2) !important;
+  border-color: var(--fx-border) !important;
+  color: var(--fx-text) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-live-block,
 html.hugin-focus body.hugin-focus #main-workspace .od-shot-drop {
-  border: 1px dashed var(--st-border-strong) !important;
+  border: 1px dashed var(--fx-border-strong) !important;
   border-radius: 14px !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-mega-row,
 html.hugin-focus body.hugin-focus #main-workspace .od-ga-layer-row,
 html.hugin-focus body.hugin-focus #main-workspace .od-base-row {
-  border: 1px solid var(--st-border) !important;
+  border: 1px solid var(--fx-border) !important;
   border-radius: 10px !important;
 }
 
@@ -1418,60 +1207,69 @@ html.hugin-focus body.hugin-focus #main-workspace .od-mega-chip,
 html.hugin-focus body.hugin-focus #main-workspace .od-sum-count,
 html.hugin-focus body.hugin-focus #main-workspace .od-hub-count,
 html.hugin-focus body.hugin-focus #main-workspace .od-tab-filter-count {
-  background: var(--st-subtle) !important;
-  border-color: var(--st-border) !important;
-  color: var(--st-muted) !important;
+  background: var(--fx-subtle) !important;
+  border-color: var(--fx-border) !important;
+  color: var(--fx-muted) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-tab-filter {
   border-radius: 14px !important;
-  background: var(--st-surface-2) !important;
-  border: 1px solid var(--st-border) !important;
-  box-shadow: var(--st-shadow-sm) !important;
+  background: var(--fx-surface-2) !important;
+  border: 1px solid var(--fx-border) !important;
+  box-shadow: var(--fx-shadow-sm) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-tab-filter .od-tab-filter-input {
-  background: var(--st-input-bg) !important;
-  border-color: var(--st-border) !important;
-  color: var(--st-text) !important;
+  background: #f7f9fc !important;
+  border-color: var(--fx-border) !important;
+  color: var(--fx-text) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-hub-tabs,
 html.hugin-focus body.hugin-focus #main-workspace .od-subtabs {
   padding: 3px !important;
-  background: var(--st-surface-2) !important;
-  border: 1px solid var(--st-border) !important;
+  background: var(--fx-surface-2) !important;
+  border: 1px solid var(--fx-border) !important;
   border-radius: 999px !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-hub-tab,
 html.hugin-focus body.hugin-focus #main-workspace .od-subtab {
   border-radius: 999px !important;
-  color: var(--st-muted) !important;
+  color: var(--fx-muted) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-hub-tab[aria-selected="true"],
 html.hugin-focus body.hugin-focus #main-workspace .od-subtab.active,
 html.hugin-focus body.hugin-focus #main-workspace .od-subtab[aria-selected="true"] {
-  background: var(--st-surface) !important;
-  color: var(--st-text) !important;
+  background: var(--fx-surface) !important;
+  color: var(--fx-text) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
 html.hugin-focus body.hugin-focus #main-workspace select,
 html.hugin-focus body.hugin-focus #main-workspace textarea {
   border-radius: 12px !important;
-  background: var(--st-input-bg) !important;
-  border-color: var(--st-border) !important;
-  color: var(--st-text) !important;
+  background: #f7f9fc !important;
+  border-color: var(--fx-border) !important;
+  color: var(--fx-text) !important;
   transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+html.hugin-focus body.hugin-focus #main-workspace #dork-quick,
+html.hugin-focus body.hugin-focus #main-workspace #ai-input,
+html.hugin-focus body.hugin-focus #main-workspace input#dork-quick,
+html.hugin-focus body.hugin-focus #main-workspace input#ai-input {
+  background: #f7f9fc !important;
+  border-color: var(--fx-border) !important;
+  color: var(--fx-text) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):focus,
 html.hugin-focus body.hugin-focus #main-workspace select:focus,
 html.hugin-focus body.hugin-focus #main-workspace textarea:focus {
-  border-color: var(--st-accent) !important;
-  box-shadow: 0 0 0 4px var(--st-accent-ring) !important;
+  border-color: var(--fx-accent) !important;
+  box-shadow: 0 0 0 4px var(--fx-accent-ring) !important;
   outline: none !important;
 }
 
@@ -1480,99 +1278,104 @@ html.hugin-focus body.hugin-focus #main-workspace pre,
 html.hugin-focus body.hugin-focus #main-workspace .od-terminal,
 html.hugin-focus body.hugin-focus #main-workspace .od-code-output,
 html.hugin-focus body.hugin-focus #main-workspace .od-output-box {
-  background: var(--st-surface-2) !important;
-  border-color: var(--st-border) !important;
-  color: var(--st-text) !important;
+  background: var(--fx-surface-2) !important;
+  border-color: var(--fx-border) !important;
+  color: var(--fx-text) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .hc-hero.card,
 html.hugin-focus body.hugin-focus #main-workspace .er-intro.card {
   border-radius: 20px !important;
-  background: linear-gradient(135deg, var(--st-accent-soft) 0%, var(--st-surface) 62%) !important;
-  border-color: var(--st-border) !important;
+  background: linear-gradient(135deg, var(--fx-accent-soft) 0%, var(--fx-surface) 62%) !important;
+  border-color: var(--fx-border) !important;
+}
+
+html.hugin-focus body.hugin-focus #main-workspace #dork-gen-card {
+  background: linear-gradient(135deg, var(--fx-accent-soft) 0%, var(--fx-surface) 62%) !important;
+  border-color: var(--fx-border) !important;
 }
 
 html.hugin-focus body.hugin-focus:not(.light-theme) #main-workspace .hc-hero.card,
 html.hugin-focus body.hugin-focus:not(.light-theme) #main-workspace .er-intro.card {
   background:
-    radial-gradient(460px 220px at 100% 0%, var(--st-accent-soft), transparent 70%),
-    linear-gradient(135deg, var(--st-accent-soft) 0%, var(--st-surface) 58%) !important;
+    radial-gradient(460px 220px at 100% 0%, var(--fx-accent-soft), transparent 70%),
+    linear-gradient(135deg, var(--fx-accent-soft) 0%, var(--fx-surface) 58%) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-case-steps li {
-  background: var(--st-surface-2) !important;
-  border-color: var(--st-border) !important;
-  color: var(--st-muted) !important;
+  background: var(--fx-surface-2) !important;
+  border-color: var(--fx-border) !important;
+  color: var(--fx-muted) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-case-steps li b {
-  background: var(--st-accent-soft) !important;
-  color: var(--st-accent) !important;
+  background: var(--fx-accent-soft) !important;
+  color: var(--fx-accent) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .eng-cat-all {
-  background: var(--st-surface) !important;
-  border-color: var(--st-border-strong) !important;
-  color: var(--st-text) !important;
+  background: var(--fx-surface) !important;
+  border-color: var(--fx-border-strong) !important;
+  color: var(--fx-text) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .eng-cat-all:hover,
 html.hugin-focus body.hugin-focus #main-workspace .eng-cat-all.all {
-  background: var(--st-accent-soft) !important;
-  border-color: var(--st-accent) !important;
-  color: var(--st-accent) !important;
+  background: var(--fx-accent-soft) !important;
+  border-color: var(--fx-accent) !important;
+  color: var(--fx-accent) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace input[type="file"] {
-  background: var(--st-input-bg) !important;
-  border-color: var(--st-border) !important;
-  color: var(--st-text) !important;
+  background: #f7f9fc !important;
+  border-color: var(--fx-border) !important;
+  color: var(--fx-text) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .hc-online-chip {
-  background: var(--st-surface) !important;
-  border-color: var(--st-border) !important;
+  background: var(--fx-surface) !important;
+  border-color: var(--fx-border) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-sandbox-btn {
-  border-color: color-mix(in srgb, var(--st-warning) 30%, var(--st-border)) !important;
-  background: color-mix(in srgb, var(--st-warning) 7%, var(--st-surface)) !important;
-  color: var(--st-warning) !important;
+  border-color: color-mix(in srgb, var(--fx-warning, #9a4407) 30%, var(--fx-border)) !important;
+  background: color-mix(in srgb, var(--fx-warning, #9a4407) 7%, var(--fx-surface)) !important;
+  color: var(--fx-warning, #9a4407) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-sandbox-btn.on {
-  border-color: color-mix(in srgb, var(--st-success) 34%, var(--st-border)) !important;
-  background: color-mix(in srgb, var(--st-success) 8%, var(--st-surface)) !important;
-  color: var(--st-success) !important;
+  border-color: color-mix(in srgb, var(--fx-success, #116b3a) 34%, var(--fx-border)) !important;
+  background: color-mix(in srgb, var(--fx-success, #116b3a) 8%, var(--fx-surface)) !important;
+  color: var(--fx-success, #116b3a) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace table {
-  background: var(--st-surface) !important;
-  border-color: var(--st-border) !important;
+  background: var(--fx-surface) !important;
+  border-color: var(--fx-border) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace th {
-  background: var(--st-surface-2) !important;
-  color: var(--st-text) !important;
-  border-color: var(--st-border) !important;
+  background: var(--fx-surface-2) !important;
+  color: var(--fx-text) !important;
+  border-color: var(--fx-border) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace td {
-  border-color: var(--st-border) !important;
-  color: var(--st-text) !important;
+  border-color: var(--fx-border) !important;
+  color: var(--fx-text) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace tr:nth-child(even) td {
-  background: color-mix(in srgb, var(--st-surface-2) 55%, transparent) !important;
+  background: color-mix(in srgb, var(--fx-surface-2) 55%, transparent) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace a:not(.btn):not(.dash-btn) {
-  color: var(--st-accent);
+  color: var(--fx-accent);
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .btn,
 html.hugin-focus body.hugin-focus #main-workspace .dash-btn {
-  border-radius: 12px !important;
+  border-radius: var(--fx-radius-sm) !important;
   font-weight: 650 !important;
 }
 
@@ -1584,11 +1387,11 @@ html.hugin-focus body.hugin-focus #main-workspace .hc-toolbar .hc-actions .btn-s
 html.hugin-focus body.hugin-focus #main-workspace #api-tab .od-api-live-grid .btn-success,
 html.hugin-focus body.hugin-focus #main-workspace .hc-list-panel .btn-success,
 html.hugin-focus body.light-theme main.workspace .btn.od-cta-primary {
-  border-radius: 12px !important;
-  border-color: var(--st-accent-hover) !important;
-  background: linear-gradient(135deg, var(--st-accent) 0%, var(--st-accent-hover) 100%) !important;
+  border-radius: var(--fx-radius-sm) !important;
+  border-color: var(--fx-accent-hover) !important;
+  background: linear-gradient(135deg, var(--fx-accent) 0%, var(--fx-accent-hover) 100%) !important;
   color: var(--fx-on-accent) !important;
-  box-shadow: 0 1px 2px rgba(5, 40, 36, .2), 0 10px 22px -12px var(--st-accent) !important;
+  box-shadow: 0 1px 2px rgba(5, 40, 36, .2), 0 10px 22px -12px var(--fx-accent) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .btn-primary:hover,
@@ -1599,10 +1402,32 @@ html.hugin-focus body.hugin-focus #main-workspace .hc-toolbar .hc-actions .btn-s
 html.hugin-focus body.hugin-focus #main-workspace #api-tab .od-api-live-grid .btn-success:hover,
 html.hugin-focus body.hugin-focus #main-workspace .hc-list-panel .btn-success:hover,
 html.hugin-focus body.light-theme main.workspace .btn.od-cta-primary:hover {
-  background: linear-gradient(180deg, var(--st-accent-hover) 0%, var(--st-accent-hover) 100%) !important;
+  border-radius: var(--fx-radius-sm) !important;
+  border-color: var(--fx-accent-hover) !important;
+  background: linear-gradient(180deg, var(--fx-accent-hover) 0%, var(--fx-accent-hover) 100%) !important;
   color: var(--fx-on-accent) !important;
   transform: translateY(-1px);
-  box-shadow: 0 1px 2px rgba(5, 40, 36, .2), 0 14px 28px -14px var(--st-accent) !important;
+  box-shadow: 0 1px 2px rgba(5, 40, 36, .2), 0 14px 28px -14px var(--fx-accent) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+html.hugin-focus body.hugin-focus #main-workspace .btn-primary:hover::after,
+html.hugin-focus body.hugin-focus #main-workspace .btn-success:hover::after,
+html.hugin-focus body.hugin-focus #main-workspace .btn.od-cta-primary:hover::after,
+html.hugin-focus body.hugin-focus #main-workspace .hc-toolbar .hc-actions .btn-primary:hover::after,
+html.hugin-focus body.hugin-focus #main-workspace .hc-toolbar .hc-actions .btn-success:hover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, #fff 25%, transparent), transparent);
+  transform: translateX(-100%);
+  animation: fxBtnShimmer 2s infinite;
+}
+
+@keyframes fxBtnShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .btn-primary:active,
@@ -1619,16 +1444,16 @@ html.hugin-studio.hugin-focus body.hugin-focus.light-theme #main-workspace .od-o
 html.hugin-focus .od-mega-badge,
 html.hugin-focus body.light-theme .od-mega-badge,
 html.hugin-focus body:not(.light-theme) .od-mega-badge {
-  border-color: var(--st-accent-ring) !important;
-  background: var(--st-accent-soft) !important;
-  color: var(--st-accent) !important;
+  border-color: var(--fx-accent-ring) !important;
+  background: var(--fx-accent-soft) !important;
+  color: var(--fx-accent) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-dash-switch {
   padding: 3px !important;
-  border: 1px solid var(--st-border) !important;
+  border: 1px solid var(--fx-border) !important;
   border-radius: 999px !important;
-  background: var(--st-subtle) !important;
+  background: var(--fx-subtle) !important;
   box-shadow: none !important;
 }
 
@@ -1639,14 +1464,14 @@ html.hugin-focus body.hugin-focus #main-workspace .od-dash-switch-btn {
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-dash-switch-btn.od-active {
-  background: var(--st-surface) !important;
-  color: var(--st-text) !important;
+  background: var(--fx-surface) !important;
+  color: var(--fx-text) !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, .1), 0 4px 10px -6px rgba(15, 23, 42, .22) !important;
 }
 
 html.hugin-focus:not(.light-theme) body.hugin-focus #main-workspace .od-dash-switch-btn.od-active {
-  background: var(--st-hover) !important;
-  color: var(--st-text) !important;
+  background: var(--fx-hover) !important;
+  color: var(--fx-text) !important;
 }
 
 /* Dashboard hero, ticker and metric tiles */
@@ -1683,7 +1508,7 @@ html.hugin-focus body.hugin-focus #main-workspace .od-welcome strong {
 
 html.hugin-focus body.hugin-focus #main-workspace .od-welcome .od-link-btn {
   padding: 9px 16px !important;
-  border-radius: 12px !important;
+  border-radius: var(--fx-radius-sm) !important;
   font-weight: 650 !important;
 }
 
@@ -1694,17 +1519,21 @@ html.hugin-focus body.hugin-focus #main-workspace .od-ov-metrics {
 html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric {
   min-height: 108px;
   padding: 16px 15px 14px !important;
-  border: 1px solid color-mix(in srgb, var(--st-border) 88%, transparent) !important;
-  border-radius: 16px !important;
-  background: linear-gradient(180deg, var(--st-surface) 0%, var(--st-surface-2) 100%) !important;
+  border: 1px solid color-mix(in srgb, var(--fx-border) 88%, transparent) !important;
+  border-radius: var(--fx-radius-sm) !important;
+  background: linear-gradient(180deg, var(--fx-surface) 0%, var(--fx-surface-2) 100%) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45) !important;
   transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric:hover {
-  border-color: var(--st-accent) !important;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 20px 44px -32px rgba(15, 23, 42, .38) !important;
+  border-color: var(--fx-accent) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 24px 48px -36px color-mix(in srgb, var(--fx-accent) 20%, transparent) !important;
   transform: translateY(-4px);
+}
+
+html.hugin-focus:not(.light-theme) body.hugin-focus #main-workspace .od-ov-metric {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric::before {
@@ -1717,7 +1546,7 @@ html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric::after {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, var(--st-accent), #4f46e5);
+  background: linear-gradient(135deg, var(--fx-accent), #4f46e5);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: destination-out;
   mask-composite: exclude;
@@ -1728,14 +1557,6 @@ html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric::after {
 
 html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric:hover::after {
   opacity: .4;
-}
-
-html.hugin-focus:not(.light-theme) body.hugin-focus #main-workspace .od-ov-metric {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04) !important;
-}
-
-html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric::before {
-  display: none !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric-label {
@@ -1756,8 +1577,8 @@ html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric-sub {
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-ov-empty {
-  border-radius: 16px !important;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--st-accent) 5%, var(--st-surface-2)), var(--st-surface-2)) !important;
+  border-radius: var(--fx-radius-sm) !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--fx-accent) 5%, var(--fx-surface-2)), var(--fx-surface-2)) !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-ov-ticker {
@@ -1766,15 +1587,15 @@ html.hugin-focus body.hugin-focus #main-workspace .od-ov-ticker {
 
 html.hugin-focus body.hugin-focus:not(.light-theme) #main-workspace #dork-gen-card {
   background:
-    radial-gradient(560px 240px at 92% 0%, var(--st-accent-soft), transparent 70%),
-    var(--st-surface) !important;
+    radial-gradient(560px 240px at 92% 0%, var(--fx-accent-soft), transparent 70%),
+    var(--fx-surface) !important;
 }
 
 /* Flash feedback when jumping from the page inspector */
 @keyframes fxTargetFlash {
-  0% { box-shadow: 0 0 0 0 var(--st-accent-ring), var(--st-shadow-md); }
-  45% { box-shadow: 0 0 0 4px var(--st-accent-ring), var(--st-shadow-md); }
-  100% { box-shadow: 0 0 0 0 transparent, var(--st-shadow-md); }
+  0% { box-shadow: 0 0 0 0 var(--fx-accent-ring), var(--fx-shadow-md); }
+  45% { box-shadow: 0 0 0 4px var(--fx-accent-ring), var(--fx-shadow-md); }
+  100% { box-shadow: 0 0 0 0 transparent, var(--fx-shadow-md); }
 }
 
 html.hugin-focus .fx-target-flash {
@@ -1790,7 +1611,7 @@ html.hugin-focus body.hugin-focus .topbar-controls > .transparent-control:focus-
 html.hugin-focus body.hugin-focus .topbar-controls > button:focus-visible,
 html.hugin-focus .fx-outline-item:focus-visible,
 html.hugin-focus .fx-outline-sub:focus-visible {
-  outline: 2px solid var(--st-accent) !important;
+  outline: 2px solid var(--fx-accent) !important;
   outline-offset: 2px !important;
 }
 
@@ -1807,6 +1628,12 @@ html.hugin-focus .fx-scrim {
   html.hugin-focus .fx-outline-item,
   html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric { transition: none !important; }
   html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric:hover { transform: none !important; }
+  html.hugin-focus body.hugin-focus #main-workspace .card,
+  html.hugin-focus body.hugin-focus #main-workspace details.card,
+  html.hugin-focus body.hugin-focus #main-workspace div.card { animation: none !important; }
+  html.hugin-focus body.hugin-focus #tab-list.main-tabs > li { animation: none !important; }
+  html.hugin-focus .fx-brand-mark svg { animation: none !important; }
+  html.hugin-focus body.hugin-focus { animation: none !important; }
 }
 
 /* ============================================================
@@ -1821,10 +1648,6 @@ html.hugin-focus .fx-scrim {
   }
   html.hugin-focus body.hugin-focus main.workspace {
     padding: 24px 24px 48px !important;
-  }
-  html.hugin-focus .fx-side-label {
-    padding-left: 6px;
-    padding-right: 6px;
   }
 }
 
@@ -1842,13 +1665,12 @@ html.hugin-focus .fx-scrim {
 
 @media (max-width: 1080px) {
   html.hugin-focus body.hugin-focus .topbar-controls #od-pal-open-btn.fx-cmd {
-    width: 32px !important;
-    min-width: 32px !important;
+    width: 40px !important;
+    min-width: 40px !important;
     padding: 0 !important;
     justify-content: center !important;
     margin-right: 0 !important;
   }
-  html.hugin-focus .fx-cmd-label,
   html.hugin-focus .fx-cmd-kbd {
     display: none !important;
   }
@@ -1881,8 +1703,8 @@ html.hugin-focus .fx-scrim {
     inset: 0;
     z-index: 880;
     background: rgba(8, 12, 20, .5);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(6px) saturate(110%);
+    -webkit-backdrop-filter: blur(6px) saturate(110%);
   }
   html.hugin-focus body.fx-nav-open .fx-scrim {
     display: block;
@@ -1918,12 +1740,12 @@ html.hugin-focus .fx-scrim {
   }
   html.hugin-focus body.hugin-focus .topbar-controls > .transparent-control,
   html.hugin-focus body.hugin-focus .topbar-controls > button {
-    flex: 0 0 32px;
+    flex: 0 0 40px;
   }
   html.hugin-focus body.hugin-focus .topbar-controls #od-pal-open-btn.fx-cmd {
-    flex: 0 0 32px;
-    width: 32px !important;
-    min-width: 32px !important;
+    flex: 0 0 40px;
+    width: 40px !important;
+    min-width: 40px !important;
     margin-right: 2px !important;
   }
   html.hugin-focus body.hugin-focus main.workspace {
@@ -1975,239 +1797,3 @@ html.hugin-focus .fx-scrim {
     padding: 12px !important;
   }
 }
-
-/* ============================================================
-   9. Subtle graphical polish
-   ============================================================ */
-
-/* Gentle page entrance */
-html.hugin-focus body.hugin-focus {
-  animation: fxPageIn .55s ease-out both;
-}
-
-@keyframes fxPageIn {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
-}
-
-/* Refined topbar glass on scroll */
-html.hugin-focus body.hugin-focus .topbar.fx-topbar.fx-scrolled {
-  backdrop-filter: saturate(200%) blur(26px);
-  -webkit-backdrop-filter: saturate(200%) blur(26px);
-}
-
-/* Button press feedback */
-html.hugin-focus body.hugin-focus .topbar-controls > .transparent-control:active,
-html.hugin-focus body.hugin-focus .topbar-controls > button:active {
-  transform: scale(.94);
-}
-
-/* Palette button subtle inner glow on hover */
-html.hugin-focus body.hugin-focus .topbar-controls #od-pal-open-btn.fx-cmd:hover::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--st-accent) 30%, transparent), transparent 60%);
-  opacity: 0;
-  transition: opacity .2s ease;
-  pointer-events: none;
-}
-html.hugin-focus body.hugin-focus .topbar-controls #od-pal-open-btn.fx-cmd:hover {
-  position: relative;
-}
-html.hugin-focus body.hugin-focus .topbar-controls #od-pal-open-btn.fx-cmd:hover::before {
-  opacity: .45;
-}
-
-/* Module rail scrim subtle backdrop on mobile open */
-html.hugin-focus body.fx-nav-open .fx-scrim {
-  backdrop-filter: blur(6px) saturate(110%);
-  -webkit-backdrop-filter: blur(6px) saturate(110%);
-}
-
-/* Reduced motion: disable ambient and entrance animation */
-@media (prefers-reduced-motion: reduce) {
-  html.hugin-focus body.hugin-focus { animation: none; }
-  html.hugin-focus .fx-status-dot { animation: none; }
-  html.hugin-focus body.hugin-focus #main-workspace .card,
-  html.hugin-focus body.hugin-focus #main-workspace details.card,
-  html.hugin-focus body.hugin-focus #main-workspace div.card { animation: none; }
-  html.hugin-focus body.hugin-focus #tab-list.main-tabs > li { animation: none; }
-  html.hugin-focus .fx-brand-mark svg { animation: none; }
-}
-
-/* ============================================================
-   10. Extra visual finesses
-   ============================================================ */
-
-/* Enhanced sidebar glass */
-html.hugin-focus .fx-sidebar-panel {
-  border-right: 1px solid color-mix(in srgb, var(--st-border) 70%, transparent) !important;
-}
-
-
-/* Active nav item stronger glow */
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.active {
-  box-shadow: 0 10px 24px -18px rgba(15, 23, 42, .72), inset 0 1px 0 rgba(255, 255, 255, .18), inset 3px 0 0 #2dd4bf !important;
-}
-
-/* Hover lift on nav items */
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:hover {
-  transform: translateX(4px);
-}
-
-/* Nav icon subtle pulse on active */
-html.hugin-focus #tab-list.main-tabs > li.active .fx-nav-ic {
-  animation: fxIconGlow 3s ease-in-out infinite;
-}
-
-@keyframes fxIconGlow {
-  0%, 100% { box-shadow: 0 0 16px color-mix(in srgb, var(--st-accent) 45%, transparent); }
-  50% { box-shadow: 0 0 24px color-mix(in srgb, var(--st-accent) 65%, transparent); }
-}
-
-/* Sidebar footer card glass + subtle border */
-html.hugin-focus .fx-side-foot {
-  border: 1px solid color-mix(in srgb, var(--st-accent) 22%, var(--st-border));
-  background: linear-gradient(135deg, color-mix(in srgb, var(--st-accent) 8%, var(--st-surface)), color-mix(in srgb, var(--st-surface) 94%, transparent));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-/* Status dot stronger pulse */
-html.hugin-focus .fx-status-dot {
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--st-accent-soft) 60%, transparent);
-}
-
-/* Masthead subtle bottom glow */
-html.hugin-focus #fx-masthead {
-  position: relative;
-}
-
-html.hugin-focus #fx-masthead::after {
-  content: "";
-  position: absolute;
-  bottom: -8px;
-  left: 0;
-  right: 0;
-  height: 16px;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--st-accent) 20%, transparent), transparent);
-  pointer-events: none;
-}
-
-/* Command palette button enhanced hover */
-html.hugin-focus body.hugin-focus .topbar-controls #od-pal-open-btn.fx-cmd {
-  transition: box-shadow .2s ease, border-color .2s ease, transform .15s ease;
-}
-
-html.hugin-focus body.hugin-focus .topbar-controls #od-pal-open-btn.fx-cmd:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, .08), 0 10px 24px -14px color-mix(in srgb, var(--st-accent) 25%, transparent) !important;
-}
-
-/* Topbar controls button enhanced states */
-html.hugin-focus body.hugin-focus .topbar-controls > .transparent-control,
-html.hugin-focus body.hugin-focus .topbar-controls > button {
-  transition: background .15s ease, color .15s ease, transform .15s ease, box-shadow .15s ease;
-}
-
-html.hugin-focus body.hugin-focus .topbar-controls > .transparent-control:hover,
-html.hugin-focus body.hugin-focus .topbar-controls > button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 10px -6px rgba(15, 23, 42, .15) !important;
-}
-
-/* Outline item enhanced hover */
-html.hugin-focus .fx-outline-item:hover {
-  transform: translateX(4px);
-  box-shadow: inset 3px 0 0 var(--st-accent) !important;
-}
-
-/* Outline active item subtle outer glow */
-html.hugin-focus .fx-outline-item.is-active {
-  box-shadow: inset 0 0 0 1px var(--st-accent-ring), inset 3px 0 0 var(--st-accent), 0 0 16px color-mix(in srgb, var(--st-accent) 25%, transparent) !important;
-}
-
-/* Card enhanced hover lift */
-html.hugin-focus body.hugin-focus #main-workspace .card:hover,
-html.hugin-focus body.hugin-focus #main-workspace details.card:hover {
-  transform: translateY(-4px);
-  z-index: 1;
-}
-
-/* Primary button subtle shimmer on hover */
-html.hugin-focus body.hugin-focus #main-workspace .btn-primary:hover,
-html.hugin-focus body.hugin-focus #main-workspace .btn-success:hover,
-html.hugin-focus body.hugin-focus #main-workspace .btn.od-cta-primary:hover,
-html.hugin-focus body.hugin-focus #main-workspace .hc-toolbar .hc-actions .btn-primary:hover,
-html.hugin-focus body.hugin-focus #main-workspace .hc-toolbar .hc-actions .btn-success:hover {
-  position: relative;
-  overflow: hidden;
-}
-
-html.hugin-focus body.hugin-focus #main-workspace .btn-primary:hover::after,
-html.hugin-focus body.hugin-focus #main-workspace .btn-success:hover::after,
-html.hugin-focus body.hugin-focus #main-workspace .btn.od-cta-primary:hover::after,
-html.hugin-focus body.hugin-focus #main-workspace .hc-toolbar .hc-actions .btn-primary:hover::after,
-html.hugin-focus body.hugin-focus #main-workspace .hc-toolbar .hc-actions .btn-success:hover::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, white 25%, transparent), transparent);
-  transform: translateX(-100%);
-  animation: fxBtnShimmer 2s infinite;
-}
-
-@keyframes fxBtnShimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
-/* Metric card enhanced glow */
-html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric:hover {
-  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 24px 48px -36px color-mix(in srgb, var(--st-accent) 20%, transparent) !important;
-}
-
-/* Scrollbar subtle styling */
-html.hugin-focus #tab-list.main-tabs.fx-module-nav::-webkit-scrollbar,
-html.hugin-focus .fx-outline-nav::-webkit-scrollbar {
-  width: 6px;
-}
-
-html.hugin-focus #tab-list.main-tabs.fx-module-nav::-webkit-scrollbar-thumb,
-html.hugin-focus .fx-outline-nav::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--st-border-strong) 40%, transparent);
-  border-radius: 3px;
-}
-
-html.hugin-focus #tab-list.main-tabs.fx-module-nav::-webkit-scrollbar-thumb:hover,
-html.hugin-focus .fx-outline-nav::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--st-border-strong) 60%, transparent);
-}
-
-/* Subtle ring around inspector panel */
-html.hugin-focus .fx-outline-panel {
-  position: relative;
-}
-
-html.hugin-focus .fx-outline-panel::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, var(--st-accent), #4f46e5);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: destination-out;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity .2s ease;
-  pointer-events: none;
-}
-
-html.hugin-focus .fx-outline-panel:hover::before {
-  opacity: .25;
-}
-
-
