@@ -106,7 +106,6 @@
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function cleanText(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
   var isMacPlatform = /Mac|iPhone|iPad|iPod/i.test((navigator.platform || navigator.userAgent || ''));
-
   var header = document.querySelector('header.topbar');
   var brandRow = header && header.querySelector('.topbar-brand');
   var tabList = document.getElementById('tab-list');
@@ -153,7 +152,6 @@
     '</span>' +
     '<span class="fx-brand-copy">' +
       '<span class="fx-brand-name">Hugin <span class="fx-brand-badge">Focus</span></span>' +
-      '<span class="fx-brand-tag">Fieldwork workspace</span>' +
     '</span>';
   sideBrand.appendChild(brand);
 
@@ -169,7 +167,7 @@
 
   var crumb = document.createElement('div');
   crumb.className = 'fx-crumb';
-  crumb.innerHTML = '<span class="fx-crumb-root">Workspace</span><span class="fx-crumb-sep" aria-hidden="true">/</span><span class="fx-crumb-current" id="fx-crumb-current">Dashboard</span>';
+  crumb.innerHTML = '<span class="fx-crumb-current" id="fx-crumb-current">Dashboard</span>';
   brandRow.insertBefore(crumb, menuBtn.nextSibling);
 
   var controls = brandRow.querySelector('.topbar-controls');
@@ -185,19 +183,13 @@
     palBtn.removeAttribute('aria-label');
     palBtn.setAttribute('title', 'Search all functions (Ctrl+K)');
     if (!palBtn.querySelector('.fx-cmd-label')) {
-      var cmdLabel = document.createElement('span');
-      cmdLabel.className = 'fx-cmd-label';
-      cmdLabel.id = 'fx-cmd-label';
-      cmdLabel.textContent = 'Jump to\u2026';
       var cmdKbd = document.createElement('kbd');
       cmdKbd.className = 'fx-cmd-kbd';
       cmdKbd.id = 'fx-cmd-kbd';
       cmdKbd.textContent = isMacPlatform ? '\u2318 K' : 'Ctrl K';
-      palBtn.appendChild(cmdLabel);
-      palBtn.appendChild(document.createTextNode(' '));
       palBtn.appendChild(cmdKbd);
     }
-    palBtn.setAttribute('aria-labelledby', 'fx-cmd-label fx-cmd-kbd');
+    palBtn.setAttribute('aria-labelledby', 'fx-cmd-kbd');
   }
 
   var foldBtn = document.getElementById('od-foldall-btn');
@@ -211,10 +203,6 @@
   /* ---------- Left module rail ---------- */
   tabList.classList.add('fx-module-nav');
   tabList.setAttribute('aria-orientation', 'vertical');
-  var sideLabel = document.createElement('div');
-  sideLabel.className = 'fx-side-label';
-  sideLabel.innerHTML = '<span>Modules</span><span class="fx-side-label-hint" id="fx-module-count">12 modules</span>';
-  sidebarPanel.appendChild(sideLabel);
   sidebarPanel.appendChild(tabList);
 
   var scrim = document.createElement('div');
@@ -287,15 +275,8 @@
   outline.setAttribute('aria-label', 'Workspace outline');
   outline.innerHTML =
     '<div class="fx-outline-panel">' +
-      '<div class="fx-outline-head">' +
-        '<span class="fx-outline-kicker">On this page</span>' +
-        '<h2 class="fx-outline-title" id="fx-outline-title">Dashboard</h2>' +
-        '<p class="fx-outline-sub" id="fx-outline-sub">Jump to a section in this workspace</p>' +
-      '</div>' +
+      '<h2 class="fx-outline-title" id="fx-outline-title">Dashboard</h2>' +
       '<nav class="fx-outline-nav" id="fx-outline-nav" aria-label="Sections in this workspace"></nav>' +
-      '<div class="fx-outline-foot">' +
-        '<button type="button" class="fx-outline-top" id="fx-outline-top">Back to top</button>' +
-      '</div>' +
     '</div>';
 
   mainCol.appendChild(shell);
@@ -310,7 +291,6 @@
       '<span id="fx-masthead-index">01</span>' +
       '<span class="fx-eyebrow-sep" aria-hidden="true">/</span>' +
       '<span id="fx-masthead-group">Overview</span>' +
-      '<span class="fx-masthead-tag">Local-first</span>' +
     '</div>' +
     '<h1 class="fx-masthead-title" id="fx-masthead-title">Dashboard</h1>' +
     '<p class="fx-masthead-sub" id="fx-masthead-sub">Overview of cases, findings and monitoring</p>';
@@ -324,15 +304,7 @@
     '<span class="fx-status-dot" aria-hidden="true"></span>' +
     '<span id="fx-status-module">Dashboard</span>' +
     '<span class="fx-status-sep" aria-hidden="true">/</span>' +
-    '<span id="fx-status-group">Overview</span>' +
-    '<span class="fx-status-spacer"></span>' +
-    '<span class="fx-status-hint">' + (isMacPlatform ? '<kbd>\u2318</kbd> <kbd>K</kbd>' : '<kbd>Ctrl</kbd> <kbd>K</kbd>') + '</span>';
-  var sideFoot = document.createElement('div');
-  sideFoot.className = 'fx-side-foot';
-  sideFoot.innerHTML =
-    '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-2.9 8.4-7 10-4.1-1.6-7-5.5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>' +
-    '<div><strong>Local-first</strong><span>Data stays in this browser</span></div>';
-  sidebarPanel.appendChild(sideFoot);
+    '<span id="fx-status-group">Overview</span>';
   sidebarPanel.appendChild(statusbar);
 
   /* Footer lives under the main column, not as a sibling of the app shell. */
@@ -381,13 +353,7 @@
   var lastOutlineSig = '';
   var lastSection = null;
   var ignoreScrollUntil = 0;
-  var outlineTopBtn = document.getElementById('fx-outline-top');
-  if (outlineTopBtn) {
-    outlineTopBtn.addEventListener('click', function () {
-      try { window.scrollTo({ top: 0, left: 0, behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' }); }
-      catch (e) { window.scrollTo(0, 0); }
-    });
-  }
+
 
   function isHiddenEl(el) {
     try {
@@ -583,20 +549,6 @@
   /* ---------- Header / masthead sync ---------- */
   var lastTitle = '';
 
-  function updateModuleCount() {
-    var el = document.getElementById('fx-module-count');
-    if (!el) return;
-    var visible = 0;
-    Array.prototype.forEach.call(tabList.children, function (li) {
-      if (!li || li.tagName !== 'LI') return;
-      try {
-        if (getComputedStyle(li).display !== 'none' && !li.hidden) visible++;
-      } catch (e) { visible++; }
-    });
-    var label = visible + (visible === 1 ? ' module' : ' modules');
-    if (el.textContent !== label) el.textContent = label;
-  }
-
   function syncFocus(forceOutline) {
     var info = activeTabInfo();
     /* Defensive: shared code can re-add legacy tooltips to nav items (ghost text on hover). */
@@ -628,7 +580,6 @@
     if (sModule && sModule.textContent !== info.title) sModule.textContent = info.title;
     var sGroup = document.getElementById('fx-status-group');
     if (sGroup && sGroup.textContent !== info.group) sGroup.textContent = info.group;
-    updateModuleCount();
 
     try {
       Array.prototype.forEach.call(tabList.children, function (li) {
