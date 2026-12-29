@@ -20,12 +20,20 @@ const SRC = path.join(ROOT, 'src');
 const OUT = path.join(ROOT, 'Hugin.html');
 const OUT_STUDIO = path.join(ROOT, 'Hugin_Studio.html');
 const OUT_FOCUS = path.join(ROOT, 'Hugin_Focus.html');
+const OUT_NODES = path.join(ROOT, 'Hugin_Nodes.html');
 const STUDIO_CSS = path.join(SRC, 'styles', '33-hugin-studio.css');
 const STUDIO_JS = path.join(SRC, 'js', 'main', '101-hugin-studio.js');
 const FOCUS_CSS = path.join(SRC, 'styles', '34-hugin-focus.css');
 const FOCUS_JS = path.join(SRC, 'js', 'main', '102-hugin-focus.js');
-/* Focus ships without the optional Hugin OS desktop shell, its icons and its shortcuts. */
+const NODES_CSS = path.join(SRC, 'styles', '35-hugin-nodes.css');
+const NODES_JS = path.join(SRC, 'js', 'main', '103-hugin-nodes.js');
+/* Focus and Nodes ship without the optional Hugin OS desktop shell, its icons and its shortcuts. */
 const FOCUS_OMIT_FILES = new Set([
+  'js/main/40-odDesktop.js',
+  'styles/13-od-desktop.css',
+  'styles/14-od-wallpaper.css'
+]);
+const NODES_OMIT_FILES = new Set([
   'js/main/40-odDesktop.js',
   'styles/13-od-desktop.css',
   'styles/14-od-wallpaper.css'
@@ -36,6 +44,7 @@ const VERSION_URL = 'https://raw.githubusercontent.com/swedelandster/Hugin_Osint
 function build(mode) {
   const studio = mode === true || mode === 'studio';
   const focus = mode === 'focus';
+  const nodes = mode === 'nodes';
   const manifest = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8'));
   let html = fs.readFileSync(path.join(SRC, 'shell.html'), 'utf8');
   for (const entry of manifest) {
@@ -43,7 +52,7 @@ function build(mode) {
     if (html.indexOf(token) < 0) throw new Error('missing slot ' + entry.slot + ' in shell.html');
     /* Lossless: keep the source bytes so build -> sync round-trips do not rewrite formatting. */
     const readEntry = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
-    const entryFiles = focus ? entry.files.filter((f) => !FOCUS_OMIT_FILES.has(f)) : entry.files;
+    const entryFiles = (focus || nodes) ? entry.files.filter((f) => !NODES_OMIT_FILES.has(f)) : entry.files;
     const body = entryFiles.map((f) => (entryFiles.length > 1 ? '/*!HUGIN-FILE:' + f + '*/' : '') + readEntry(f)).join('');
     const replacement = entry.open + body + entry.close;
     html = html.replace(token, () => replacement);
@@ -94,6 +103,29 @@ function build(mode) {
     if (at < 0) throw new Error('missing </body> in shell.html');
     html = html.slice(0, at) + inject + html.slice(at);
   }
+  if (nodes) {
+    /* Nodes build: a node-graph canvas workspace. Each legacy module becomes
+       a draggable node on an infinite canvas. Connections between nodes show
+       data flow. It reuses the Studio content styling as a base layer but
+       ships its own shell script and stylesheet, and never loads the Studio
+       sidebar script or the Focus ribbon. */
+    const minifyCss = (text) => CleanCSS ? new CleanCSS({ level: 1 }).minify(text).styles : text;
+    const baseCss = minifyCss(fs.readFileSync(STUDIO_CSS, 'utf8'));
+    const nodesCss = minifyCss(fs.readFileSync(NODES_CSS, 'utf8'));
+    const nodesJs = fs.readFileSync(NODES_JS, 'utf8');
+    html = html.replace('<html lang="en">', '<html lang="en" class="hugin-studio hugin-nodes">');
+    html = html.replace('<body>', '<body class="hugin-studio hugin-nodes">');
+    html = html.replace('<title>Hugin</title>', '<title>Hugin Nodes</title>');
+    html = html.replace('<meta name="description" content="Hugin OSINT –', '<meta name="description" content="Hugin Nodes –');
+    /* The Nodes app has no OS desktop mode: drop its toggle button and its
+       keyboard-shortcut overview group from the shared shell markup. */
+    html = html.replace(/\s*<button type="button" id="od-desktop-toggle"[\s\S]*?<\/button>/, '');
+    html = html.replace(/\s*<section class="od-sc-group" aria-labelledby="od-sc-desk-title">[\s\S]*?<\/section>/, '');
+    const inject = '<style id="hugin-nodes-base">' + baseCss + '\n </style>\n<style id="hugin-nodes-style">' + nodesCss + '\n </style>\n<script id="hugin-nodes-script">' + nodesJs + '</script>\n';
+    const at = html.lastIndexOf('</body>');
+    if (at < 0) throw new Error('missing </body> in shell.html');
+    html = html.slice(0, at) + inject + html.slice(at);
+  }
   return html;
 }
 
@@ -101,10 +133,12 @@ const sha = (t) => crypto.createHash('sha256').update(t).digest('hex');
 const html = build(false);
 const studioHtml = build('studio');
 const focusHtml = build('focus');
+const nodesHtml = build('nodes');
 const check = process.argv.includes('--check');
 const current = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : null;
 const currentStudio = fs.existsSync(OUT_STUDIO) ? fs.readFileSync(OUT_STUDIO, 'utf8') : null;
 const currentFocus = fs.existsSync(OUT_FOCUS) ? fs.readFileSync(OUT_FOCUS, 'utf8') : null;
+const currentNodes = fs.existsSync(OUT_NODES) ? fs.readFileSync(OUT_NODES, 'utf8') : null;
 const versionMatch = html.match(/const HUGIN_VERSION = '([\d.]+)';/);
 if (!versionMatch) throw new Error('HUGIN_VERSION not found in built HTML');
 const versionJson = JSON.stringify({ v: versionMatch[1], url: VERSION_URL, note: 'Hugin OSINT' }, null, 2) + '\n';
@@ -126,6 +160,11 @@ if (check) {
     console.error('build check: Hugin_Focus.html differs from src/ — run "npm run build"');
     process.exit(1);
   }
+  if (currentNodes === null) { console.error('build check: Hugin_Nodes.html missing'); process.exit(1); }
+  if (sha(currentNodes) !== sha(nodesHtml)) {
+    console.error('build check: Hugin_Nodes.html differs from src/ — run "npm run build"');
+    process.exit(1);
+  }
   if (currentVersionJson !== versionJson) {
     console.error('build check: hugin-version.json is stale — run "npm run build"');
     process.exit(1);
@@ -133,6 +172,7 @@ if (check) {
   console.log('build check: Hugin.html matches src/ (' + sha(html).slice(0, 16) + '…)');
   console.log('build check: Hugin_Studio.html matches src/ (' + sha(studioHtml).slice(0, 16) + '…)');
   console.log('build check: Hugin_Focus.html matches src/ (' + sha(focusHtml).slice(0, 16) + '…)');
+  console.log('build check: Hugin_Nodes.html matches src/ (' + sha(nodesHtml).slice(0, 16) + '…)');
 } else {
   let wroteHtml = false;
   if (current !== html) {
@@ -149,17 +189,23 @@ if (check) {
     fs.writeFileSync(OUT_FOCUS, focusHtml);
     wroteFocus = true;
   }
+  let wroteNodes = false;
+  if (currentNodes !== nodesHtml) {
+    fs.writeFileSync(OUT_NODES, nodesHtml);
+    wroteNodes = true;
+  }
   let wroteVersion = false;
   if (currentVersionJson !== versionJson) {
     fs.writeFileSync(VERSION_FILE, versionJson);
     wroteVersion = true;
   }
-  if (!wroteHtml && !wroteStudio && !wroteFocus && !wroteVersion) {
-    console.log('build: Hugin.html, Hugin_Studio.html, Hugin_Focus.html and hugin-version.json already up to date');
+  if (!wroteHtml && !wroteStudio && !wroteFocus && !wroteNodes && !wroteVersion) {
+    console.log('build: Hugin.html, Hugin_Studio.html, Hugin_Focus.html, Hugin_Nodes.html and hugin-version.json already up to date');
   } else {
     if (wroteHtml) console.log('build: wrote Hugin.html (' + Math.round(Buffer.byteLength(html) / 1024) + ' KB, ' + sha(html).slice(0, 16) + '…)');
     if (wroteStudio) console.log('build: wrote Hugin_Studio.html (' + Math.round(Buffer.byteLength(studioHtml) / 1024) + ' KB, ' + sha(studioHtml).slice(0, 16) + '…)');
     if (wroteFocus) console.log('build: wrote Hugin_Focus.html (' + Math.round(Buffer.byteLength(focusHtml) / 1024) + ' KB, ' + sha(focusHtml).slice(0, 16) + '…)');
+    if (wroteNodes) console.log('build: wrote Hugin_Nodes.html (' + Math.round(Buffer.byteLength(nodesHtml) / 1024) + ' KB, ' + sha(nodesHtml).slice(0, 16) + '…)');
     if (wroteVersion) console.log('build: wrote hugin-version.json (v' + versionMatch[1] + ')');
   }
 }

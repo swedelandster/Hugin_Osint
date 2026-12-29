@@ -4779,6 +4779,67 @@ example.com"></textarea>
  </section>
 </main>
 
+<!-- NODES CANVAS STRUCTURE (only shown for Hugin_Nodes.html build) -->
+<div class="nx-app">
+  <header class="nx-topbar">
+    <div class="nx-topbar-left">
+      <div class="nx-brand">
+        <div class="nx-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40">
+            <defs><linearGradient id="nx-brand-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="0.55" stop-color="#0d9488"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
+            <rect x="1" y="1" width="38" height="38" rx="11" fill="url(#nx-brand-grad)"/>
+            <path d="M20 7l3.4 8.6L32 19l-8.6 3.4L20 31l-3.4-8.6L8 19l8.6-3.4z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="20" cy="19" r="2.6" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="nx-brand-copy">
+          <div class="nx-brand-name">Hugin <span class="nx-brand-badge">Nodes</span></div>
+        </div>
+      </div>
+      <button type="button" class="nx-palette-toggle" aria-label="Open node palette" data-tip="Node palette">☰</button>
+    </div>
+    <div class="nx-topbar-center">
+      <div class="nx-viewport-controls">
+        <button type="button" class="nx-zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" class="nx-zoom-out" aria-label="Zoom out">−</button>
+        <span class="nx-zoom-value">100%</span>
+        <button type="button" class="nx-reset" aria-label="Reset view">↺</button>
+      </div>
+    </div>
+    <div class="nx-topbar-actions">
+      <!-- Existing topbar controls are moved here by the Nodes shell script -->
+    </div>
+  </header>
+  <div class="nx-palette">
+    <div class="nx-palette-header">
+      <span class="nx-palette-title">Nodes</span>
+      <div class="nx-palette-search">
+        <input type="text" placeholder="Search nodes…" aria-label="Search nodes"/>
+      </div>
+    </div>
+    <div class="nx-palette-list"></div>
+  </div>
+  <div class="nx-canvas-wrap">
+    <div class="nx-canvas grid">
+      <svg class="nx-connections" width="100%" height="100%" style="position:absolute;inset:0;"></svg>
+    </div>
+  </div>
+  <aside class="nx-inspector hidden">
+    <div class="nx-inspector-header">
+      <span class="nx-inspector-title">Node properties</span>
+      <button type="button" class="nx-inspector-close" aria-label="Close inspector">×</button>
+    </div>
+    <div class="nx-inspector-content"></div>
+    <div class="nx-inspector-empty">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+      </svg>
+      <div>Select a node to configure</div>
+    </div>
+  </aside>
+</div>
+
  <!-- FOOTER -->
  <footer class="site-footer">
  <div class="footer-content">
