@@ -554,27 +554,48 @@ html.hugin-focus:not(.light-theme) #tab-list.main-tabs > li.active:hover .fx-nav
 
 /* Logical group headings above the first module of each group */
 html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.fx-group-start:not(:first-child) {
-  margin-top: 24px !important;
+  margin-top: 30px !important;
 }
 
 html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.fx-group-start::before {
   content: attr(data-fx-group) !important;
-  display: block !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
   width: auto !important;
   height: auto !important;
-  position: absolute;
-  top: -19px;
-  left: 10px;
-  background: none !important;
-  color: var(--st-muted);
-  font-size: 9px;
-  font-weight: 750;
-  letter-spacing: .11em;
-  line-height: 1.2;
-  text-transform: uppercase;
-  white-space: nowrap;
-  pointer-events: none;
+  position: absolute !important;
+  top: -24px !important;
+  left: 10px !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--st-accent) 12%, var(--st-surface)) !important;
+  border: 1px solid color-mix(in srgb, var(--st-accent) 20%, var(--st-border)) !important;
+  color: var(--st-accent) !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: .14em !important;
+  line-height: 1 !important;
+  text-transform: uppercase !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06) !important;
 }
+
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.fx-group-start::after {
+  content: "" !important;
+  position: absolute !important;
+  top: -30px !important;
+  left: 10px !important;
+  width: 4px !important;
+  height: 4px !important;
+  border-radius: 50% !important;
+  background: var(--st-accent) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--st-accent) 50%, transparent) !important;
+  pointer-events: none !important;
+}
+
+
 
 /* Basic / Advanced mode hides advanced modules in the sidebar */
 html.hugin-focus[data-ui-mode="basic"] body.hugin-focus #tab-list.main-tabs > li[data-ui="adv"],
@@ -2190,17 +2211,6 @@ html.hugin-focus .fx-sidebar-panel {
   border-right: 1px solid color-mix(in srgb, var(--st-border) 70%, transparent) !important;
 }
 
-/* Subtle divider between sidebar groups */
-html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.fx-group-start:not(:first-child)::before {
-  content: "";
-  position: absolute;
-  top: -26px;
-  left: 10px;
-  right: 10px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--st-border) 50%, transparent), transparent);
-  pointer-events: none;
-}
 
 /* Active nav item stronger glow */
 html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.active {
