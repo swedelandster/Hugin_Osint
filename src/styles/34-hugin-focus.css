@@ -156,17 +156,6 @@ html.hugin-focus:not(.light-theme) body.hugin-focus {
   background-color: var(--st-bg) !important;
 }
 
-/* Subtle animated grain texture for depth */
-html.hugin-focus body.hugin-focus::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: .25;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
-}
-
 /* Subtle animated ambient glow behind the page */
 html.hugin-focus body.hugin-focus::before {
   content: "";
@@ -1272,10 +1261,11 @@ html.hugin-focus .fx-brand-name {
 html.hugin-focus #fx-masthead-sub {
   margin: 0 !important;
   max-width: 72ch;
-  color: var(--st-text) !important;
+  color: var(--st-accent) !important;
   font-size: 13.5px !important;
-  font-weight: 600 !important;
+  font-weight: 700 !important;
   line-height: 1.55 !important;
+  transition: none !important;
 }
 
 /* Footer under the main column */
@@ -2038,7 +2028,6 @@ html.hugin-focus body.fx-nav-open .fx-scrim {
 
 /* Reduced motion: disable ambient and entrance animation */
 @media (prefers-reduced-motion: reduce) {
-  html.hugin-focus body.hugin-focus::before { animation: none; }
   html.hugin-focus body.hugin-focus { animation: none; }
   html.hugin-focus .fx-status-dot { animation: none; }
   html.hugin-focus body.hugin-focus #main-workspace .card,
