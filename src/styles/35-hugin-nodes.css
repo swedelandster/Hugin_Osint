@@ -638,6 +638,24 @@ html.hugin-nodes .nx-node-body {
   min-height: 80px;
 }
 
+html.hugin-nodes .nx-node-input {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-bg);
+  color: var(--nx-text);
+  font-size: 12px;
+  font-family: var(--st-font);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+html.hugin-nodes .nx-node-input:focus {
+  border-color: var(--nx-accent);
+  box-shadow: 0 0 0 4px var(--nx-accent-ring);
+  outline: none;
+}
+
 html.hugin-nodes .nx-node-empty {
   color: var(--nx-muted);
   font-size: 12px;

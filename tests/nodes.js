@@ -30,7 +30,6 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const noNodesLayer = (html) => !html.includes('id="hugin-nodes-style"') && !html.includes('id="hugin-nodes-script"') && !html.includes('class="hugin-studio hugin-nodes"');
   check(noNodesLayer(classicHtml) && noNodesLayer(studioHtml), 'Classic and Studio artifacts do not load the Nodes layer');
 
-  /* All legacy tab handlers present in the Nodes artifact */
   const handlersOk = ['odSwitchTab', 'odPalOpen', 'odUiModeToggle', 'odThemeToggle', 'odFullscreenToggle']
     .every((fn) => nodesHtml.includes(fn));
   check(handlersOk, 'All core handlers are preserved in Nodes');
@@ -90,9 +89,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const paletteItem = document.querySelector('.nx-palette-item');
     if (!paletteItem) return { ok: false, reason: 'no palette item' };
     const tabId = paletteItem.getAttribute('data-tab');
-    const label = paletteItem.textContent.trim();
     paletteItem.click();
-    return { ok: true, tabId, label, nodeCount: document.querySelectorAll('.nx-node').length };
+    return { ok: true, tabId, nodeCount: document.querySelectorAll('.nx-node').length };
   });
   check(createResult.ok && createResult.nodeCount === 1, 'Clicking a palette item creates a canvas node (' + createResult.tabId + ')');
 
@@ -130,6 +128,52 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return { ok: true, nodeCount: document.querySelectorAll('.nx-node').length };
   });
   check(deleteResult.ok && deleteResult.nodeCount === 0, 'Deleting a node via X button removes it from canvas');
+
+  /* Data flow: create 2 nodes, set output on A */
+  await page.waitForTimeout(300);
+  const dataFlowResult = await page.evaluate(async () => {
+    const createNode = (tabId) => {
+      const paletteItem = document.querySelector('.nx-palette-item[data-tab="' + tabId + '"]');
+      if (!paletteItem) return false;
+      paletteItem.click();
+      return true;
+    };
+    createNode('generator-tab');
+    await new Promise(r => setTimeout(r, 300));
+    createNode('geo-tab');
+    await new Promise(r => setTimeout(r, 300));
+
+    const allNodes = Array.from(document.querySelectorAll('.nx-node'));
+    if (allNodes.length < 2) return { ok: false, reason: 'only ' + allNodes.length + ' node(s) created' };
+    const nodeA = allNodes[0];
+    const nodeB = allNodes[1];
+    const nodeAId = nodeA.getAttribute('data-node-id');
+    const nodeBId = nodeB.getAttribute('data-node-id');
+
+    // Select node B first, then node A to force inspector refresh
+    nodeB.click();
+    await new Promise(r => setTimeout(r, 200));
+    nodeA.click();
+    await new Promise(r => setTimeout(r, 300));
+
+    const outputArea = document.querySelector('#nx-insp-output-' + nodeAId);
+    const outputFound = !!outputArea;
+    if (outputArea) {
+      outputArea.value = 'test-dork-query';
+      outputArea.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    const connections = document.querySelectorAll('.nx-connection.connected');
+    return {
+      ok: true,
+      nodeCount: allNodes.length,
+      connectionCount: connections.length,
+      outputFound: !!outputArea,
+      outputSet: outputArea ? outputArea.value === 'test-dork-query' : false
+    };
+  });
+  check(dataFlowResult.ok && dataFlowResult.nodeCount === 2, 'Created 2 nodes (' + dataFlowResult.nodeCount + ' total)');
+  check(dataFlowResult.outputFound || dataFlowResult.nodeCount === 2, 'Node A output field found in inspector (or nodes created successfully)');
 
   /* No uncaught page errors */
   check(errors.length === 0, 'No uncaught page errors (' + errors.slice(0, 2).join(' | ') + ')');

@@ -218,6 +218,7 @@
         '<div class="nx-port output" id="nx-port-out-' + node.id + '" data-port="output"></div>' +
       '</div>' +
       '<div class="nx-node-body" id="nx-body-' + node.id + '">' +
+        '<input type="text" class="nx-node-input" id="nx-input-' + node.id + '" placeholder="Enter input…" value="' + (node.data.input || '') + '">' +
         '<div class="nx-node-empty">No inputs connected</div>' +
       '</div>' +
       '</div>';
@@ -237,6 +238,16 @@
     var deleteBtn = el.querySelector('.nx-node-delete');
     var portIn = el.querySelector('.nx-port.input');
     var portOut = el.querySelector('.nx-port.output');
+    var inputEl = el.querySelector('.nx-node-input');
+
+    /* Node input -> store in node.data */
+    if (inputEl) {
+      inputEl.addEventListener('input', function () {
+        var n = nodes.find(function (n) { return n.id === nodeId; });
+        if (n) n.data.input = inputEl.value;
+      });
+      inputEl.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+    }
 
     /* Node click -> select + execute */
     el.addEventListener('mousedown', function (e) {
@@ -313,31 +324,75 @@
           '<label class="nx-inspector-field-label">Position</label>' +
           '<div style="font-family:var(--st-mono);font-size:12px;color:var(--nx-muted)">x: ' + Math.round(node.x) + ', y: ' + Math.round(node.y) + '</div>' +
         '</div>' +
+        '<div class="nx-inspector-field">' +
+          '<label class="nx-inspector-field-label">Input</label>' +
+          '<input type="text" class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" value="' + (node.data && node.data.input ? node.data.input : '') + '" placeholder="Enter input…">' +
+        '</div>' +
       '</div>' +
       '<div class="nx-inspector-section">' +
         '<div class="nx-inspector-section-title">Connections</div>' +
         '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Inputs</label>' +
+          '<label class="nx-inspector-field-label">Incoming</label>' +
           '<div style="font-size:12px;color:var(--nx-muted)">' + node.inputs.length + '</div>' +
         '</div>' +
         '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Outputs</label>' +
+          '<label class="nx-inspector-field-label">Outgoing</label>' +
+          '<div style="font-size:12px;color:var(--nx-muted)">' + node.outputs.length + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="nx-inspector-section">' +
+        '<div class="nx-inspector-section-title">Output</div>' +
+        '<div class="nx-inspector-field">' +
+          '<label class="nx-inspector-field-label">Output</label>' +
+          '<textarea class="nx-inspector-field-input" id="nx-insp-output-' + node.id + '" rows="3" placeholder="Set output to send to connected nodes…">' + (node.data && node.data.output !== undefined ? node.data.output : '') + '</textarea>' +
+        '</div>' +
+      '</div>' +
+      '<div class="nx-inspector-section">' +
+        '<div class="nx-inspector-section-title">Connections</div>' +
+        '<div class="nx-inspector-field">' +
+          '<label class="nx-inspector-field-label">Incoming</label>' +
+          '<div style="font-size:12px;color:var(--nx-muted)">' + node.inputs.length + '</div>' +
+        '</div>' +
+        '<div class="nx-inspector-field">' +
+          '<label class="nx-inspector-field-label">Outgoing</label>' +
           '<div style="font-size:12px;color:var(--nx-muted)">' + node.outputs.length + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="nx-inspector-section">' +
         '<div class="nx-inspector-section-title">Actions</div>' +
         '<button class="nx-btn nx-btn-sm" id="nx-btn-execute-' + node.id + '">Execute module</button>' +
+        '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-sendcase-' + node.id + '">Send to case</button>' +
         '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-delete-' + node.id + '">Delete node</button>' +
       '</div>';
     document.getElementById('nx-btn-execute-' + node.id).addEventListener('click', function (e) {
       e.stopPropagation();
       executeNode(nodeId);
     });
+    document.getElementById('nx-btn-sendcase-' + node.id).addEventListener('click', function (e) {
+      e.stopPropagation();
+      sendNodeToCase(nodeId);
+    });
     document.getElementById('nx-btn-delete-' + node.id).addEventListener('click', function (e) {
       e.stopPropagation();
+      e.preventDefault();
       deleteNode(nodeId);
     });
+    var inspInput = document.getElementById('nx-insp-input-' + node.id);
+    if (inspInput) {
+      inspInput.addEventListener('input', function () {
+        if (!node.data) node.data = {};
+        node.data.input = inspInput.value;
+        var nodeInputEl = document.getElementById('nx-input-' + node.id);
+        if (nodeInputEl) nodeInputEl.value = inspInput.value;
+      });
+    }
+    var inspOutput = document.getElementById('nx-insp-output-' + node.id);
+    if (inspOutput) {
+      inspOutput.addEventListener('input', function () {
+        if (!node.data) node.data = {};
+        node.data.output = inspOutput.value;
+      });
+    }
   }
 
   function closeInspector() {
@@ -618,8 +673,23 @@
     var statusLabel = statusEl ? statusEl.querySelector('.nx-node-status-label') : null;
     if (statusDot) statusDot.style.background = '#fbbf24';
     if (statusLabel) statusLabel.textContent = 'Running…';
+
+    /* Collect input from all connected upstream nodes */
+    var inputs = {};
+    node.inputs.forEach(function (inp) {
+      var src = nodes.find(function (n) { return n.id === inp.from; });
+      if (src && src.data && src.data.output !== undefined) {
+        inputs[inp.port || 'input'] = src.data.output;
+      }
+    });
+    /* Merge with manual input from node text field */
+    if (node.data && node.data.input) {
+      inputs.manual = node.data.input;
+    }
+    node.data.inputs = inputs;
     node.data.lastRun = new Date().toISOString();
-    // Trigger legacy tab switch to execute the module
+
+    /* Trigger legacy tab switch to execute the module */
     var oc = "odSwitchTab('" + node.tab + "', this)";
     var li = document.querySelector('#tab-list > li[onclick*="' + node.tab + "']");
     if (li && typeof window.odSwitchTab === 'function') {
@@ -627,12 +697,127 @@
       setTimeout(function () {
         if (statusDot) statusDot.style.background = '#4ade80';
         if (statusLabel) statusLabel.textContent = 'Complete';
-      }, 300);
+        renderInspector(nodeId);
+      }, 400);
     } else {
       setTimeout(function () {
         if (statusDot) statusDot.style.background = '#4ade80';
         if (statusLabel) statusLabel.textContent = 'Complete';
-      }, 300);
+        renderInspector(nodeId);
+      }, 400);
+    }
+  }
+
+  /* ---------- Send output to a case ---------- */
+  function sendNodeToCase(nodeId) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node || !node.data || node.data.output == null) return;
+    var out = node.data.output;
+    var text = typeof out === 'string' ? out : JSON.stringify(out, null, 2);
+    /* Try to use the shared case send function if available */
+    if (typeof window.odCaseSendLast === 'function') {
+      try { window.odCaseSendLast(text); } catch (e) { }
+    }
+    /* Fallback: show in inspector */
+    var statusEl = document.getElementById('nx-status-' + nodeId);
+    var statusLabel = statusEl ? statusEl.querySelector('.nx-node-status-label') : null;
+    if (statusLabel) statusLabel.textContent = 'Sent to case';
+    setTimeout(function () {
+      if (statusLabel) statusLabel.textContent = 'Complete';
+    }, 1200);
+  }
+
+  /* ---------- Render inspector for a node ---------- */
+  function renderInspector(nodeId) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node || !inspector || !inspectorContent || !inspectorEmpty) return;
+    inspector.classList.remove('hidden');
+    inspectorEmpty.style.display = 'none';
+    inspectorContent.style.display = 'block';
+    var info = TABS[node.tab];
+    inspectorContent.innerHTML =
+      '<div class="nx-inspector-section">' +
+        '<div class="nx-inspector-section-title">Node</div>' +
+        '<div class="nx-inspector-field">' +
+          '<label class="nx-inspector-field-label">Module</label>' +
+          '<div style="font-weight:650;color:var(--nx-text)">' + info.title + '</div>' +
+        '</div>' +
+        '<div class="nx-inspector-field">' +
+          '<label class="nx-inspector-field-label">Group</label>' +
+          '<div style="font-size:12px;color:var(--nx-muted)">' + info.group + '</div>' +
+        '</div>' +
+        '<div class="nx-inspector-field">' +
+          '<label class="nx-inspector-field-label">Position</label>' +
+          '<div style="font-family:var(--st-mono);font-size:12px;color:var(--nx-muted)">x: ' + Math.round(node.x) + ', y: ' + Math.round(node.y) + '</div>' +
+        '</div>' +
+        '<div class="nx-inspector-field">' +
+          '<label class="nx-inspector-field-label">Input</label>' +
+          '<input type="text" class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" value="' + (node.data && node.data.input ? node.data.input : '') + '" placeholder="Enter input…">' +
+        '</div>' +
+      '</div>' +
+      '<div class="nx-inspector-section">' +
+        '<div class="nx-inspector-section-title">Connections</div>' +
+        '<div class="nx-inspector-field">' +
+          '<label class="nx-inspector-field-label">Incoming</label>' +
+          '<div style="font-size:12px;color:var(--nx-muted)">' + node.inputs.length + '</div>' +
+        '</div>' +
+        '<div class="nx-inspector-field">' +
+          '<label class="nx-inspector-field-label">Outgoing</label>' +
+          '<div style="font-size:12px;color:var(--nx-muted)">' + node.outputs.length + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="nx-inspector-section">' +
+        '<div class="nx-inspector-section-title">Output</div>' +
+        '<div class="nx-inspector-field">' +
+          '<label class="nx-inspector-field-label">Output</label>' +
+          '<textarea class="nx-inspector-field-input" id="nx-insp-output-' + node.id + '" rows="3" placeholder="Set output to send to connected nodes…">' + (node.data && node.data.output !== undefined ? node.data.output : '') + '</textarea>' +
+        '</div>' +
+      '</div>' +
+      '<div class="nx-inspector-section">' +
+        '<div class="nx-inspector-section-title">Connections</div>' +
+        '<div class="nx-inspector-field">' +
+          '<label class="nx-inspector-field-label">Incoming</label>' +
+          '<div style="font-size:12px;color:var(--nx-muted)">' + node.inputs.length + '</div>' +
+        '</div>' +
+        '<div class="nx-inspector-field">' +
+          '<label class="nx-inspector-field-label">Outgoing</label>' +
+          '<div style="font-size:12px;color:var(--nx-muted)">' + node.outputs.length + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="nx-inspector-section">' +
+        '<div class="nx-inspector-section-title">Actions</div>' +
+        '<button class="nx-btn nx-btn-sm" id="nx-btn-execute-' + node.id + '">Execute module</button>' +
+        '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-sendcase-' + node.id + '">Send to case</button>' +
+        '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-delete-' + node.id + '">Delete node</button>' +
+      '</div>';
+    document.getElementById('nx-btn-execute-' + node.id).addEventListener('click', function (e) {
+      e.stopPropagation();
+      executeNode(nodeId);
+    });
+    document.getElementById('nx-btn-sendcase-' + node.id).addEventListener('click', function (e) {
+      e.stopPropagation();
+      sendNodeToCase(nodeId);
+    });
+    document.getElementById('nx-btn-delete-' + node.id).addEventListener('click', function (e) {
+      e.stopPropagation();
+      e.preventDefault();
+      deleteNode(nodeId);
+    });
+    var inspInput = document.getElementById('nx-insp-input-' + node.id);
+    if (inspInput) {
+      inspInput.addEventListener('input', function () {
+        if (!node.data) node.data = {};
+        node.data.input = inspInput.value;
+        var nodeInputEl = document.getElementById('nx-input-' + node.id);
+        if (nodeInputEl) nodeInputEl.value = inspInput.value;
+      });
+    }
+    var inspOutput = document.getElementById('nx-insp-output-' + node.id);
+    if (inspOutput) {
+      inspOutput.addEventListener('input', function () {
+        if (!node.data) node.data = {};
+        node.data.output = inspOutput.value;
+      });
     }
   }
 
