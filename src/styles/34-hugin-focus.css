@@ -2177,6 +2177,192 @@ html.hugin-focus body.fx-nav-open .fx-scrim {
   html.hugin-focus body.hugin-focus #main-workspace .card,
   html.hugin-focus body.hugin-focus #main-workspace details.card,
   html.hugin-focus body.hugin-focus #main-workspace div.card { animation: none; }
+  html.hugin-focus body.hugin-focus #tab-list.main-tabs > li { animation: none; }
+  html.hugin-focus .fx-brand-mark svg { animation: none; }
+}
+
+/* ============================================================
+   10. Extra visual finesses
+   ============================================================ */
+
+/* Enhanced sidebar glass */
+html.hugin-focus .fx-sidebar-panel {
+  border-right: 1px solid color-mix(in srgb, var(--st-border) 70%, transparent) !important;
+}
+
+/* Subtle divider between sidebar groups */
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.fx-group-start:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: -26px;
+  left: 10px;
+  right: 10px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--st-border) 50%, transparent), transparent);
+  pointer-events: none;
+}
+
+/* Active nav item stronger glow */
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.active {
+  box-shadow: 0 10px 24px -18px rgba(15, 23, 42, .72), inset 0 1px 0 rgba(255, 255, 255, .18), inset 3px 0 0 #2dd4bf !important;
+}
+
+/* Hover lift on nav items */
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:hover {
+  transform: translateX(4px);
+}
+
+/* Nav icon subtle pulse on active */
+html.hugin-focus #tab-list.main-tabs > li.active .fx-nav-ic {
+  animation: fxIconGlow 3s ease-in-out infinite;
+}
+
+@keyframes fxIconGlow {
+  0%, 100% { box-shadow: 0 0 16px color-mix(in srgb, var(--st-accent) 45%, transparent); }
+  50% { box-shadow: 0 0 24px color-mix(in srgb, var(--st-accent) 65%, transparent); }
+}
+
+/* Sidebar footer card glass + subtle border */
+html.hugin-focus .fx-side-foot {
+  border: 1px solid color-mix(in srgb, var(--st-accent) 22%, var(--st-border));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--st-accent) 8%, var(--st-surface)), color-mix(in srgb, var(--st-surface) 94%, transparent));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Status dot stronger pulse */
+html.hugin-focus .fx-status-dot {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--st-accent-soft) 60%, transparent);
+}
+
+/* Masthead subtle bottom glow */
+html.hugin-focus #fx-masthead {
+  position: relative;
+}
+
+html.hugin-focus #fx-masthead::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--st-accent) 20%, transparent), transparent);
+  pointer-events: none;
+}
+
+/* Command palette button enhanced hover */
+html.hugin-focus body.hugin-focus .topbar-controls #od-pal-open-btn.fx-cmd {
+  transition: box-shadow .2s ease, border-color .2s ease, transform .15s ease;
+}
+
+html.hugin-focus body.hugin-focus .topbar-controls #od-pal-open-btn.fx-cmd:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .08), 0 10px 24px -14px color-mix(in srgb, var(--st-accent) 25%, transparent) !important;
+}
+
+/* Topbar controls button enhanced states */
+html.hugin-focus body.hugin-focus .topbar-controls > .transparent-control,
+html.hugin-focus body.hugin-focus .topbar-controls > button {
+  transition: background .15s ease, color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+
+html.hugin-focus body.hugin-focus .topbar-controls > .transparent-control:hover,
+html.hugin-focus body.hugin-focus .topbar-controls > button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -6px rgba(15, 23, 42, .15) !important;
+}
+
+/* Outline item enhanced hover */
+html.hugin-focus .fx-outline-item:hover {
+  transform: translateX(4px);
+  box-shadow: inset 3px 0 0 var(--st-accent) !important;
+}
+
+/* Outline active item subtle outer glow */
+html.hugin-focus .fx-outline-item.is-active {
+  box-shadow: inset 0 0 0 1px var(--st-accent-ring), inset 3px 0 0 var(--st-accent), 0 0 16px color-mix(in srgb, var(--st-accent) 25%, transparent) !important;
+}
+
+/* Card enhanced hover lift */
+html.hugin-focus body.hugin-focus #main-workspace .card:hover,
+html.hugin-focus body.hugin-focus #main-workspace details.card:hover {
+  transform: translateY(-4px);
+  z-index: 1;
+}
+
+/* Primary button subtle shimmer on hover */
+html.hugin-focus body.hugin-focus #main-workspace .btn-primary:hover,
+html.hugin-focus body.hugin-focus #main-workspace .btn-success:hover,
+html.hugin-focus body.hugin-focus #main-workspace .btn.od-cta-primary:hover,
+html.hugin-focus body.hugin-focus #main-workspace .hc-toolbar .hc-actions .btn-primary:hover,
+html.hugin-focus body.hugin-focus #main-workspace .hc-toolbar .hc-actions .btn-success:hover {
+  position: relative;
+  overflow: hidden;
+}
+
+html.hugin-focus body.hugin-focus #main-workspace .btn-primary:hover::after,
+html.hugin-focus body.hugin-focus #main-workspace .btn-success:hover::after,
+html.hugin-focus body.hugin-focus #main-workspace .btn.od-cta-primary:hover::after,
+html.hugin-focus body.hugin-focus #main-workspace .hc-toolbar .hc-actions .btn-primary:hover::after,
+html.hugin-focus body.hugin-focus #main-workspace .hc-toolbar .hc-actions .btn-success:hover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, white 25%, transparent), transparent);
+  transform: translateX(-100%);
+  animation: fxBtnShimmer 2s infinite;
+}
+
+@keyframes fxBtnShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Metric card enhanced glow */
+html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric:hover {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 24px 48px -36px color-mix(in srgb, var(--st-accent) 20%, transparent) !important;
+}
+
+/* Scrollbar subtle styling */
+html.hugin-focus #tab-list.main-tabs.fx-module-nav::-webkit-scrollbar,
+html.hugin-focus .fx-outline-nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+html.hugin-focus #tab-list.main-tabs.fx-module-nav::-webkit-scrollbar-thumb,
+html.hugin-focus .fx-outline-nav::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--st-border-strong) 40%, transparent);
+  border-radius: 3px;
+}
+
+html.hugin-focus #tab-list.main-tabs.fx-module-nav::-webkit-scrollbar-thumb:hover,
+html.hugin-focus .fx-outline-nav::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--st-border-strong) 60%, transparent);
+}
+
+/* Subtle ring around inspector panel */
+html.hugin-focus .fx-outline-panel {
+  position: relative;
+}
+
+html.hugin-focus .fx-outline-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--st-accent), #4f46e5);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity .2s ease;
+  pointer-events: none;
+}
+
+html.hugin-focus .fx-outline-panel:hover::before {
+  opacity: .25;
 }
 
 
