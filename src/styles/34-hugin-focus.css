@@ -835,11 +835,11 @@ html.hugin-focus body.hugin-focus .topbar-controls #od-pal-open-btn.fx-cmd {
   color: var(--st-muted) !important;
   box-shadow: none !important;
   font-size: 12px !important;
+  transition: border-color .15s ease, color .15s ease;
 }
 
 html.hugin-focus body.hugin-focus .topbar-controls #od-pal-open-btn.fx-cmd:hover {
   border-color: var(--st-border-strong) !important;
-  background: var(--st-surface) !important;
   color: var(--st-text) !important;
 }
 
@@ -1732,6 +1732,18 @@ html.hugin-focus .fx-scrim {
   }
 }
 
+@media (max-width: 1380px) {
+  html.hugin-focus body.hugin-focus .topbar-controls #od-pal-open-btn.fx-cmd {
+    min-width: 148px !important;
+    max-width: 188px;
+  }
+  html.hugin-focus body.hugin-focus .topbar-brand {
+    gap: 10px !important;
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+  }
+}
+
 @media (max-width: 1080px) {
   html.hugin-focus body.hugin-focus .topbar-controls #od-pal-open-btn.fx-cmd {
     width: 32px !important;
@@ -1868,14 +1880,4 @@ html.hugin-focus .fx-scrim {
   }
 }
 
-@media (max-width: 1380px) and (min-width: 1081px) {
-  html.hugin-focus body.hugin-focus .topbar-controls #od-pal-open-btn.fx-cmd {
-    min-width: 148px !important;
-    max-width: 188px;
-  }
-  html.hugin-focus body.hugin-focus .topbar-brand {
-    gap: 10px !important;
-    padding-left: 18px !important;
-    padding-right: 18px !important;
-  }
-}
+

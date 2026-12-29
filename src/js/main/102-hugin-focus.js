@@ -363,9 +363,9 @@
       var sec = document.querySelector('main.workspace > .tab-content.active');
       if (sec) sid = sec.id;
     }
-    if (sid === 'dashboard-tab' || sid === 'user-tab') {
+    if ((sid === 'dashboard-tab' || sid === 'user-tab')) {
       var dashEl = document.getElementById('dashboard-tab');
-      if (dashEl && dashEl.classList.contains('od-show-pins')) return { sid: 'user-tab', key: 'pins', group: TABS['user-tab'].group, title: 'My Pins', sub: TABS['user-tab'].sub };
+      if (dashEl && dashEl.classList.contains('od-show-pins')) sid = 'user-tab';
     }
     var info = TABS[sid] || { key: sid, group: 'Workspace', title: 'Workspace', sub: 'Local-first investigation workbench' };
     return { sid: sid, key: info.key, group: info.group, title: info.title, sub: info.sub };
@@ -582,7 +582,6 @@
 
   /* ---------- Header / masthead sync ---------- */
   var lastTitle = '';
-  var lastOutlineCheck = 0;
 
   function updateModuleCount() {
     var el = document.getElementById('fx-module-count');
@@ -600,11 +599,6 @@
 
   function syncFocus(forceOutline) {
     var info = activeTabInfo();
-    /* Defensive: language/tip refreshes can re-add legacy tooltips to nav items. */
-    for (var i = 0; i < tabList.children.length; i++) {
-      var li = tabList.children[i];
-      if (li && (li.getAttribute('data-tip') || li.classList.contains('has-tip'))) { li.removeAttribute('data-tip'); li.removeAttribute('title'); li.classList.remove('has-tip'); }
-    }
     var idx = TAB_ORDER.indexOf(info.sid);
     if (idx < 0) idx = TAB_ORDER.map(function (s) { return TABS[s] && TABS[s].key; }).indexOf(info.key);
     var orderNum = pad2((idx < 0 ? 0 : idx) + 1);
@@ -738,9 +732,6 @@
     if (ctrl && ctrl.lastElementChild !== btn) ctrl.appendChild(btn);
   }
   ensureTeamAuthTooltip();
-  setTimeout(ensureTeamAuthTooltip, 0);
-  setTimeout(ensureTeamAuthTooltip, 120);
-  setTimeout(ensureTeamAuthTooltip, 700);
   var controlsEl = document.querySelector('.topbar-controls') || document.getElementById('topbar-controls');
   if (controlsEl && window.MutationObserver) {
     try {
@@ -751,6 +742,5 @@
   syncFocus(true);
   setTimeout(function () { syncFocus(); }, 120);
   setTimeout(function () { syncFocus(true); }, 700);
-  setTimeout(function () { syncFocus(); }, 1800);
-  setTimeout(function () { syncFocus(true); }, 2800);
+  setTimeout(function () { syncFocus(true); }, 2000);
 })();
