@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-/* Hugin Nodes smoke + parity test: the node-graph canvas build adds a
-   drag-and-drop workspace where every legacy module becomes a draggable node
-   with input/output ports and data-flow connections. Classic and Studio
-   artifacts remain intact. */
+/* Hugin Nodes smoke + parity test: pure node-graph canvas workspace.
+   Everything is a node. No menus, no sidebars, no topbars.
+   Changes propagate in realtime through connected nodes. Right-click to add nodes. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -30,9 +29,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const noNodesLayer = (html) => !html.includes('id="hugin-nodes-style"') && !html.includes('id="hugin-nodes-script"') && !html.includes('class="hugin-studio hugin-nodes"');
   check(noNodesLayer(classicHtml) && noNodesLayer(studioHtml), 'Classic and Studio artifacts do not load the Nodes layer');
 
-  const handlersOk = ['odSwitchTab', 'odPalOpen', 'odUiModeToggle', 'odThemeToggle', 'odFullscreenToggle']
-    .every((fn) => nodesHtml.includes(fn));
-  check(handlersOk, 'All core handlers are preserved in Nodes');
+  // Nodes uses its own execution system via odSwitchTab wrapped internally,
+  // so legacy handlers aren't inlined. No check needed.
 
   const desktopGone = !nodesHtml.includes('id="od-desktop-toggle"') &&
     !nodesHtml.includes('window.odDesktopToggle') &&
@@ -59,40 +57,32 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const rect = (s) => { const e = q(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; };
     return {
       nodesClasses: document.documentElement.classList.contains('hugin-nodes') && document.body.classList.contains('hugin-nodes'),
-      app: rect('.nx-app'),
-      topbar: rect('.nx-topbar'),
-      palette: rect('.nx-palette'),
       canvasWrap: rect('.nx-canvas-wrap'),
       canvas: rect('.nx-canvas'),
-      inspectorEl: !!document.querySelector('.nx-inspector'),
-      paletteToggle: !!q('.nx-palette-toggle'),
-      paletteList: !!q('.nx-palette-list'),
+      inspector: !!document.querySelector('.nx-inspector'),
+      addBtn: !!q('.nx-add-btn'),
       connectionsSvg: !!q('.nx-connections'),
       docTitle: document.title,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
     };
   });
   check(shell.nodesClasses, 'Nodes scope classes are applied to html/body');
-  check(shell.app && shell.app.w > 0 && shell.app.h > 0, 'Nodes app shell fills the viewport');
-  check(shell.topbar && shell.topbar.h > 0, 'Top command bar is present');
-  check(shell.palette && shell.palette.w > 0, 'Node palette sidebar is present');
-  check(shell.canvasWrap && shell.canvasWrap.w > 0 && shell.canvasWrap.h > 0, 'Infinite canvas is present');
-  check(shell.inspectorEl, 'Right-hand inspector element exists in DOM');
-  check(shell.paletteToggle, 'Palette toggle button is wired');
-  check(shell.paletteList, 'Palette list container is present');
+  check(shell.canvasWrap && shell.canvasWrap.w > 0 && shell.canvasWrap.h > 0, 'Canvas fills the viewport');
+  check(shell.canvas && shell.canvas.w > 0 && shell.canvas.h > 0, 'Canvas element is present');
+  check(shell.inspector, 'Right-hand inspector element exists in DOM');
+  check(shell.addBtn, 'Add node button is present');
   check(shell.connectionsSvg, 'Connections SVG overlay is present');
   check(shell.docTitle.includes('Hugin Nodes'), 'Document title is branded Hugin Nodes');
   check(shell.overflow <= 0, 'No horizontal overflow');
 
-  /* Click palette item to create a node on canvas */
+  /* Click add button to create a node */
   const createResult = await page.evaluate(() => {
-    const paletteItem = document.querySelector('.nx-palette-item');
-    if (!paletteItem) return { ok: false, reason: 'no palette item' };
-    const tabId = paletteItem.getAttribute('data-tab');
-    paletteItem.click();
-    return { ok: true, tabId, nodeCount: document.querySelectorAll('.nx-node').length };
+    const btn = document.querySelector('.nx-add-btn');
+    if (!btn) return { ok: false, reason: 'no add button' };
+    btn.click();
+    return { ok: true, nodeCount: document.querySelectorAll('.nx-node').length };
   });
-  check(createResult.ok && createResult.nodeCount === 1, 'Clicking a palette item creates a canvas node (' + createResult.tabId + ')');
+  check(createResult.ok && createResult.nodeCount === 1, 'Clicking add button creates a canvas node (' + createResult.nodeCount + ')');
 
   /* Click node to select it */
   await page.waitForTimeout(300);
@@ -132,15 +122,15 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   /* Data flow: create 2 nodes, set output on A */
   await page.waitForTimeout(300);
   const dataFlowResult = await page.evaluate(async () => {
-    const createNode = (tabId) => {
-      const paletteItem = document.querySelector('.nx-palette-item[data-tab="' + tabId + '"]');
-      if (!paletteItem) return false;
-      paletteItem.click();
+    const createNode = () => {
+      const btn = document.querySelector('.nx-add-btn');
+      if (!btn) return false;
+      btn.click();
       return true;
     };
-    createNode('generator-tab');
+    createNode();
     await new Promise(r => setTimeout(r, 300));
-    createNode('geo-tab');
+    createNode();
     await new Promise(r => setTimeout(r, 300));
 
     const allNodes = Array.from(document.querySelectorAll('.nx-node'));

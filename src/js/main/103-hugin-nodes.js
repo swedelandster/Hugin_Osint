@@ -1,16 +1,23 @@
 /* Hugin Nodes: complete node-graph canvas workspace.
-   Each legacy module becomes a draggable node with ALL its functions
-   exposed in the right inspector panel. Changes propagate in realtime
-   through connected nodes. Only loaded by Hugin_Nodes.html. */
+   Everything is a node. No menus, no sidebars, no topbars.
+   Changes propagate in realtime through connected nodes.
+   Right-click to add node. Only loaded by Hugin_Nodes.html. */
 (function () {
   'use strict';
+
+  /* Dummy globals so shared shell.html inline scripts don't crash */
+  window.translations = window.translations || {};
+  window.HUGIN_VERSION = window.HUGIN_VERSION || '9.734';
+  window.OD_CHANGELOG = window.OD_CHANGELOG || [];
+  window.translations = window.translations || {};
+  window.OD_TRANSLATIONS = window.OD_TRANSLATIONS || {};
 
   if (!document.body || document.body.getAttribute('data-hugin-nodes') === '1') return;
   document.body.setAttribute('data-hugin-nodes', '1');
   document.documentElement.classList.add('hugin-nodes');
   document.body.classList.add('hugin-nodes');
 
-  /* ---------- Module metadata (all 12 legacy modules) ---------- */
+  /* ---------- Module metadata ---------- */
   var TABS = {
     'dashboard-tab': { key: 'dashboard', group: 'Overview', title: 'Dashboard', sub: 'Overview of cases, findings and monitoring', icon: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>' },
     'generator-tab': { key: 'generator', group: 'Discover', title: 'Dork Generator', sub: 'Build precise search queries across engines and presets', icon: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>' },
@@ -26,22 +33,17 @@
     'tools-tab': { key: 'tools', group: 'System', title: 'Quick Tools', sub: 'Local utilities for encoding, hashing and transforms', icon: '<path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7z"/><path d="M6 6l3 3M4 9l3-3"/>' }
   };
   var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
-  var GROUP_ORDER = ['Overview', 'Discover', 'Analysis', 'Workflow', 'System'];
 
   /* ---------- Node state ---------- */
-  var nodes = [];      // { id, tab, x, y, inputs: [], outputs: [], data: {} }
-  var connections = [];// { id, fromNode, fromPort, toNode, toPort }
+  var nodes = [];
+  var connections = [];
   var selectedNodeId = null;
-  var hoveredPort = null;
-  var drawingConnection = false;
-  var drawFrom = null;
   var nextNodeId = 1;
   var nextConnId = 1;
 
   /* ---------- DOM refs ---------- */
-  var canvasWrap, canvas, connectionsSvg, paletteList, inspector, inspectorContent, inspectorEmpty;
-  var viewportControls, zoomValue;
-  var paletteCollapseBtn, paletteSearch;
+  var canvasWrap, canvas, connectionsSvg, inspector, inspectorContent, inspectorEmpty;
+  var addBtn;
   var dragStart = { x: 0, y: 0, canvasX: 0, canvasY: 0 };
   var zoom = 1;
   var panX = 0;
@@ -49,98 +51,48 @@
   var isPanning = false;
   var isDraggingNode = false;
   var dragNodeId = null;
+  var hoveredPort = null;
+  var drawingConnection = false;
+  var drawFrom = null;
 
   function init() {
     canvasWrap = document.querySelector('.nx-canvas-wrap');
     canvas = document.querySelector('.nx-canvas');
     connectionsSvg = document.querySelector('.nx-connections');
-    paletteList = document.querySelector('.nx-palette-list');
     inspector = document.querySelector('.nx-inspector');
     inspectorContent = document.querySelector('.nx-inspector-content');
     inspectorEmpty = document.querySelector('.nx-inspector-empty');
-    viewportControls = document.querySelector('.nx-viewport-controls');
-    zoomValue = document.querySelector('.nx-zoom-value');
-    paletteCollapseBtn = document.querySelector('.nx-palette-toggle-collapse');
-    paletteSearch = document.querySelector('.nx-palette-search input');
+    addBtn = document.querySelector('.nx-add-btn');
+    if (addBtn) {
+      addBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var rect = canvasWrap.getBoundingClientRect();
+        var cx = (rect.width / 2 - panX) / zoom;
+        var cy = (rect.height / 2 - panY) / zoom;
+        createNodeAt('generator-tab', cx, cy);
+      });
+    } else {
+      console.error('addBtn not found');
+    }
 
-    if (!canvasWrap || !canvas || !connectionsSvg || !paletteList) return;
+    if (!canvasWrap || !canvas || !connectionsSvg || !inspector) return;
 
-    buildPalette();
     renderCanvas();
     setupCanvasEvents();
-    setupViewportEvents();
     setupInspectorEvents();
-    setupPaletteEvents();
     render();
   }
 
   /* ---------- Palette ---------- */
-  function buildPalette() {
-    if (!paletteList) return;
-    paletteList.innerHTML = '';
-    GROUP_ORDER.forEach(function (group) {
-      var groupEl = document.createElement('div');
-      groupEl.className = 'nx-palette-group';
-      groupEl.setAttribute('data-group', group);
-      var title = document.createElement('div');
-      title.className = 'nx-palette-group-title';
-      title.textContent = group;
-      groupEl.appendChild(title);
-      TAB_ORDER.forEach(function (tabId) {
-        var info = TABS[tabId];
-        if (!info || info.group !== group) return;
-        var item = document.createElement('div');
-        item.className = 'nx-palette-item';
-        item.setAttribute('data-tab', tabId);
-        item.setAttribute('draggable', 'true');
-        item.innerHTML =
-          '<div class="nx-palette-item-icon">' +
-            '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + info.icon + '</svg>' +
-          '</div>' +
-          '<div class="nx-palette-item-info">' +
-            '<div class="nx-palette-item-label">' + info.title + '</div>' +
-            '<div class="nx-palette-item-sub">' + info.sub + '</div>' +
-          '</div>' +
-          '<div class="nx-palette-item-tooltip">' + info.title + '</div>';
-        item.addEventListener('mousedown', function (e) {
-          if (e.button !== 0) return;
-          var startX = e.clientX, startY = e.clientY;
-          var moveHandler = function (ev) {
-            var dx = ev.clientX - startX;
-            var dy = ev.clientY - startY;
-            if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
-              paletteList.removeEventListener('mousemove', moveHandler);
-              paletteList.removeEventListener('mouseup', upHandler);
-              paletteList.removeEventListener('mouseleave', upHandler);
-              createNodeAt(tabId, ev.clientX, ev.clientY);
-            }
-          };
-          var upHandler = function () {
-            paletteList.removeEventListener('mousemove', moveHandler);
-            paletteList.removeEventListener('mouseup', upHandler);
-            paletteList.removeEventListener('mouseleave', upHandler);
-          };
-          paletteList.addEventListener('mousemove', moveHandler);
-          paletteList.addEventListener('mouseup', upHandler);
-          paletteList.addEventListener('mouseleave', upHandler);
-          e.preventDefault();
-        });
-        item.addEventListener('click', function (e) {
-          e.stopPropagation();
-          var rect = canvasWrap.getBoundingClientRect();
-          var cx = (rect.left + rect.width / 2 - panX) / zoom;
-          var cy = (rect.top + rect.height / 2 - panY) / zoom;
-          createNodeAt(tabId, cx, cy);
-        });
-        groupEl.appendChild(item);
-      });
-      if (groupEl.children.length > 1) paletteList.appendChild(groupEl);
-    });
-  }
+  function buildPalette() {} // Right-click menu instead
 
   function createNodeAt(tabId, clientX, clientY) {
+    console.log('createNodeAt called:', tabId, clientX, clientY);
     var info = TABS[tabId];
-    if (!info) return;
+    if (!info) {
+      console.error('No info for tab:', tabId);
+      return;
+    }
     var node = {
       id: 'node-' + (nextNodeId++),
       tab: tabId,
@@ -162,7 +114,6 @@
     var transform = 'translate(' + panX + 'px, ' + panY + 'px) scale(' + zoom + ')';
     canvas.style.transform = transform;
     canvas.style.webkitTransform = transform;
-    if (zoomValue) zoomValue.textContent = Math.round(zoom * 100) + '%';
     renderConnections();
     renderNodes();
   }
@@ -404,7 +355,6 @@
   function startNodeDrag(el, nodeId, clientX, clientY) {
     isDraggingNode = true;
     dragNodeId = nodeId;
-    var rect = el.getBoundingClientRect();
     dragStart.x = clientX;
     dragStart.y = clientY;
     dragStart.canvasX = panX;
@@ -480,16 +430,6 @@
   }
 
   /* ---------- Viewport controls ---------- */
-  function setupViewportEvents() {
-    if (!viewportControls) return;
-    var zoomIn = viewportControls.querySelector('.nx-zoom-in');
-    var zoomOut = viewportControls.querySelector('.nx-zoom-out');
-    var reset = viewportControls.querySelector('.nx-reset');
-    if (zoomIn) zoomIn.addEventListener('click', function () { setZoom(Math.min(zoom + 0.2, 2.5)); });
-    if (zoomOut) zoomOut.addEventListener('click', function () { setZoom(Math.max(zoom - 0.2, 0.3)); });
-    if (reset) reset.addEventListener('click', function () { setZoom(1); panX = 0; panY = 0; renderCanvas(); });
-  }
-
   function setZoom(newZoom) {
     var rect = canvasWrap.getBoundingClientRect();
     var mx = rect.width / 2;
@@ -676,7 +616,6 @@
     node.data.lastRun = new Date().toISOString();
 
     /* Trigger legacy tab switch to execute the module */
-    var oc = "odSwitchTab('" + node.tab + "', this)";
     var li = document.querySelector('#tab-list > li[onclick*="' + node.tab + "']");
     if (li && typeof window.odSwitchTab === 'function') {
       li.click();
@@ -684,7 +623,6 @@
         if (statusDot) statusDot.style.background = '#4ade80';
         if (statusLabel) statusLabel.textContent = 'Complete';
         renderInspector(nodeId);
-        /* Propagate output to connected nodes after execution */
         syncNode(nodeId);
       }, 400);
     } else {
@@ -702,11 +640,9 @@
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node) return;
 
-    /* Propagate this node's output to all connected downstream nodes */
     node.outputs.forEach(function (out) {
       var target = nodes.find(function (n) { return n.id === out.to; });
-      if (target && target.data) {
-        /* Set the target node's input from this node's output */
+      if (target) {
         var targetInput = target.inputs.find(function (inp) { return inp.from === nodeId; });
         if (targetInput) {
           targetInput.value = node.data.output || '';
@@ -714,7 +650,6 @@
       }
     });
 
-    /* Re-render inspector if this node is selected */
     if (selectedNodeId === nodeId) {
       openInspector(nodeId);
     }
@@ -824,39 +759,25 @@
   }
 
   /* ---------- Palette events ---------- */
-  function setupPaletteEvents() {
-    if (paletteCollapseBtn) {
-      paletteCollapseBtn.addEventListener('click', function () {
-        paletteCollapsed = !paletteCollapsed;
-        paletteList.classList.toggle('collapsed', paletteCollapsed);
-        paletteCollapseBtn.textContent = paletteCollapsed ? '▶' : '◀';
-        paletteCollapseBtn.setAttribute('title', paletteCollapsed ? 'Expand palette' : 'Collapse palette');
-      });
-    }
-    if (paletteSearch) {
-      paletteSearch.addEventListener('input', function () {
-        var term = paletteSearch.value.toLowerCase();
-        var items = paletteList.querySelectorAll('.nx-palette-item');
-        items.forEach(function (item) {
-          var text = (item.textContent || '').toLowerCase();
-          item.style.display = text.indexOf(term) >= 0 ? 'flex' : 'none';
-        });
-        var groups = paletteList.querySelectorAll('.nx-palette-group');
-        groups.forEach(function (g) {
-          var visibleItems = g.querySelectorAll('.nx-palette-item[style*="display: flex"], .nx-palette-item:not([style*="display: none"])');
-          g.style.display = visibleItems.length > 0 ? 'block' : 'none';
-        });
-      });
-    }
-  }
+  function setupPaletteEvents() {}
 
   /* ---------- Background click deselect ---------- */
   document.addEventListener('click', function (e) {
-    if (!e.target.closest('.nx-node') && !e.target.closest('.nx-palette-item') &&
-        !e.target.closest('.nx-inspector') && !e.target.closest('.nx-topbar')) {
+    if (!e.target.closest('.nx-node') && !e.target.closest('.nx-inspector') && !e.target.closest('.nx-add-btn')) {
       deselectNode();
     }
   }, true);
+
+  /* ---------- Add button ---------- */
+  if (addBtn) {
+    addBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var rect = canvasWrap.getBoundingClientRect();
+      var cx = (rect.width / 2 - panX) / zoom;
+      var cy = (rect.height / 2 - panY) / zoom;
+      createNodeAt('generator-tab', cx, cy);
+    });
+  }
 
   /* ---------- Init ---------- */
   if (document.readyState === 'loading') {
