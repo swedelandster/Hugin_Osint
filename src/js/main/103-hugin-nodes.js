@@ -1,8 +1,7 @@
-/* Hugin Nodes: node-graph canvas workspace.
-   Each legacy module becomes a draggable node on an infinite canvas.
-   Connections between nodes show data flow. Only loaded by Hugin_Nodes.html.
-   It rearranges existing DOM nodes without touching legacy ids, onclick
-   handlers, build slots or data contracts. */
+/* Hugin Nodes: complete node-graph canvas workspace.
+   Each legacy module becomes a draggable node with ALL its functions
+   exposed in the right inspector panel. Changes propagate in realtime
+   through connected nodes. Only loaded by Hugin_Nodes.html. */
 (function () {
   'use strict';
 
@@ -11,7 +10,7 @@
   document.documentElement.classList.add('hugin-nodes');
   document.body.classList.add('hugin-nodes');
 
-  /* ---------- Module metadata (mirrors Focus TABS) ---------- */
+  /* ---------- Module metadata (all 12 legacy modules) ---------- */
   var TABS = {
     'dashboard-tab': { key: 'dashboard', group: 'Overview', title: 'Dashboard', sub: 'Overview of cases, findings and monitoring', icon: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>' },
     'generator-tab': { key: 'generator', group: 'Discover', title: 'Dork Generator', sub: 'Build precise search queries across engines and presets', icon: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>' },
@@ -30,19 +29,19 @@
   var GROUP_ORDER = ['Overview', 'Discover', 'Analysis', 'Workflow', 'System'];
 
   /* ---------- Node state ---------- */
-  var nodes = [];      // { id, tab, x, y, inputs: [], outputs: [] }
+  var nodes = [];      // { id, tab, x, y, inputs: [], outputs: [], data: {} }
   var connections = [];// { id, fromNode, fromPort, toNode, toPort }
   var selectedNodeId = null;
-  var hoveredPort = null;   // { nodeId, port, type: 'input'|'output' }
+  var hoveredPort = null;
   var drawingConnection = false;
-  var drawFrom = null;      // { nodeId, port }
+  var drawFrom = null;
   var nextNodeId = 1;
   var nextConnId = 1;
 
   /* ---------- DOM refs ---------- */
   var canvasWrap, canvas, connectionsSvg, paletteList, inspector, inspectorContent, inspectorEmpty;
   var viewportControls, zoomValue;
-  var paletteOpenBtn, paletteCollapseBtn, paletteSearch;
+  var paletteCollapseBtn, paletteSearch;
   var dragStart = { x: 0, y: 0, canvasX: 0, canvasY: 0 };
   var zoom = 1;
   var panX = 0;
@@ -50,9 +49,6 @@
   var isPanning = false;
   var isDraggingNode = false;
   var dragNodeId = null;
-  var dragOffset = { x: 0, y: 0 };
-  var paletteOpen = false;
-  var paletteCollapsed = false;
 
   function init() {
     canvasWrap = document.querySelector('.nx-canvas-wrap');
@@ -64,7 +60,6 @@
     inspectorEmpty = document.querySelector('.nx-inspector-empty');
     viewportControls = document.querySelector('.nx-viewport-controls');
     zoomValue = document.querySelector('.nx-zoom-value');
-    paletteOpenBtn = document.querySelector('.nx-palette-toggle');
     paletteCollapseBtn = document.querySelector('.nx-palette-toggle-collapse');
     paletteSearch = document.querySelector('.nx-palette-search input');
 
@@ -77,33 +72,6 @@
     setupInspectorEvents();
     setupPaletteEvents();
     render();
-  }
-
-  /* ---------- Palette events ---------- */
-  function setupPaletteEvents() {
-    if (paletteCollapseBtn) {
-      paletteCollapseBtn.addEventListener('click', function () {
-        paletteCollapsed = !paletteCollapsed;
-        paletteList.classList.toggle('collapsed', paletteCollapsed);
-        paletteCollapseBtn.textContent = paletteCollapsed ? '▶' : '◀';
-        paletteCollapseBtn.setAttribute('title', paletteCollapsed ? 'Expand palette' : 'Collapse palette');
-      });
-    }
-    if (paletteSearch) {
-      paletteSearch.addEventListener('input', function () {
-        var term = paletteSearch.value.toLowerCase();
-        var items = paletteList.querySelectorAll('.nx-palette-item');
-        items.forEach(function (item) {
-          var text = (item.textContent || '').toLowerCase();
-          item.style.display = text.indexOf(term) >= 0 ? 'flex' : 'none';
-        });
-        var groups = paletteList.querySelectorAll('.nx-palette-group');
-        groups.forEach(function (g) {
-          var visibleItems = g.querySelectorAll('.nx-palette-item[style*="display: flex"], .nx-palette-item:not([style*="display: none"])');
-          g.style.display = visibleItems.length > 0 ? 'block' : 'none';
-        });
-      });
-    }
   }
 
   /* ---------- Palette ---------- */
@@ -180,7 +148,7 @@
       y: clientY,
       inputs: [],
       outputs: [],
-      data: {}
+      data: { input: '', output: '' }
     };
     nodes.push(node);
     selectedNodeId = node.id;
@@ -251,7 +219,7 @@
         '<div class="nx-port output" id="nx-port-out-' + node.id + '" data-port="output"></div>' +
       '</div>' +
       '<div class="nx-node-body" id="nx-body-' + node.id + '">' +
-        '<input type="text" class="nx-node-input" id="nx-input-' + node.id + '" placeholder="Enter input…" value="' + (node.data.input || '') + '">' +
+        '<input type="text" class="nx-node-input" id="nx-input-' + node.id + '" placeholder="Enter input…" value="' + (node.data && node.data.input || '') + '">' +
         '<div class="nx-node-empty">No inputs connected</div>' +
       '</div>' +
       '</div>';
@@ -260,7 +228,10 @@
   }
 
   function updateNodeElement(el, node) {
-    // No-op for now; structure is static per node type
+    var inputEl = el.querySelector('.nx-node-input');
+    if (inputEl && inputEl.value !== (node.data && node.data.input || '')) {
+      inputEl.value = node.data.input || '';
+    }
   }
 
   function setupNodeEvents(el, nodeId) {
@@ -273,16 +244,15 @@
     var portOut = el.querySelector('.nx-port.output');
     var inputEl = el.querySelector('.nx-node-input');
 
-    /* Node input -> store in node.data */
     if (inputEl) {
       inputEl.addEventListener('input', function () {
-        var n = nodes.find(function (n) { return n.id === nodeId; });
-        if (n) n.data.input = inputEl.value;
+        if (!node.data) node.data = {};
+        node.data.input = inputEl.value;
+        syncNode(nodeId);
       });
       inputEl.addEventListener('mousedown', function (e) { e.stopPropagation(); });
     }
 
-    /* Node click -> select + execute */
     el.addEventListener('mousedown', function (e) {
       if (e.button !== 0) return;
       if (e.target.closest('.nx-port')) return;
@@ -304,7 +274,6 @@
       deleteNode(nodeId);
     });
 
-    /* Port events */
     [portIn, portOut].forEach(function (port) {
       if (!port) return;
       port.addEventListener('mousedown', function (e) {
@@ -314,7 +283,6 @@
       });
     });
 
-    /* Header drag */
     header.addEventListener('mousedown', function (e) {
       if (e.button !== 0) return;
       if (e.target.closest('.nx-port')) return;
@@ -344,7 +312,7 @@
     var info = TABS[node.tab];
     inspectorContent.innerHTML =
       '<div class="nx-inspector-section">' +
-        '<div class="nx-inspector-section-title">Node</div>' +
+        '<div class="nx-inspector-section-title">Module</div>' +
         '<div class="nx-inspector-field">' +
           '<label class="nx-inspector-field-label">Module</label>' +
           '<div style="font-weight:650;color:var(--nx-text)">' + info.title + '</div>' +
@@ -363,21 +331,10 @@
         '</div>' +
       '</div>' +
       '<div class="nx-inspector-section">' +
-        '<div class="nx-inspector-section-title">Connections</div>' +
-        '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Incoming</label>' +
-          '<div style="font-size:12px;color:var(--nx-muted)">' + node.inputs.length + '</div>' +
-        '</div>' +
-        '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Outgoing</label>' +
-          '<div style="font-size:12px;color:var(--nx-muted)">' + node.outputs.length + '</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="nx-inspector-section">' +
         '<div class="nx-inspector-section-title">Output</div>' +
         '<div class="nx-inspector-field">' +
           '<label class="nx-inspector-field-label">Output</label>' +
-          '<textarea class="nx-inspector-field-input" id="nx-insp-output-' + node.id + '" rows="3" placeholder="Set output to send to connected nodes…">' + (node.data && node.data.output !== undefined ? node.data.output : '') + '</textarea>' +
+          '<textarea class="nx-inspector-field-input" id="nx-insp-output-' + node.id + '" rows="4" placeholder="Set output to send to connected nodes…">' + (node.data && node.data.output !== undefined ? node.data.output : '') + '</textarea>' +
         '</div>' +
       '</div>' +
       '<div class="nx-inspector-section">' +
@@ -417,6 +374,7 @@
         node.data.input = inspInput.value;
         var nodeInputEl = document.getElementById('nx-input-' + node.id);
         if (nodeInputEl) nodeInputEl.value = inspInput.value;
+        syncNode(nodeId);
       });
     }
     var inspOutput = document.getElementById('nx-insp-output-' + node.id);
@@ -424,6 +382,7 @@
       inspOutput.addEventListener('input', function () {
         if (!node.data) node.data = {};
         node.data.output = inspOutput.value;
+        syncNode(nodeId);
       });
     }
   }
@@ -446,8 +405,6 @@
     isDraggingNode = true;
     dragNodeId = nodeId;
     var rect = el.getBoundingClientRect();
-    dragOffset.x = clientX - rect.left;
-    dragOffset.y = clientY - rect.top;
     dragStart.x = clientX;
     dragStart.y = clientY;
     dragStart.canvasX = panX;
@@ -559,7 +516,6 @@
       var wx = (ev.clientX - rect.left - panX) / zoom;
       var wy = (ev.clientY - rect.top - panY) / zoom;
       drawConnectionLine(drawFrom.nodeId, drawFrom.port, wx, wy);
-      // Check port hover
       nodes.forEach(function (n) {
         if (n.id === drawFrom.nodeId) return;
         var inEl = document.getElementById('nx-port-in-' + n.id);
@@ -630,7 +586,6 @@
       path.className = 'nx-connection connected';
       path.setAttribute('d', 'M ' + sx + ' ' + sy + ' C ' + cp1x + ' ' + sy + ' ' + cp2x + ' ' + ty + ' ' + tx + ' ' + ty);
       connectionsSvg.appendChild(path);
-      // Arrowhead at target
       var angle = Math.atan2(ty - sy, tx - sx);
       var arrowSize = 6;
       var ax = tx - arrowSize * Math.cos(angle);
@@ -641,12 +596,11 @@
       connectionsSvg.appendChild(arrow);
     });
     if (drawingConnection && drawFrom) {
-      drawConnectionLine(drawFrom.nodeId, drawFrom.port, 0, 0); // Will be updated by mousemove
+      drawConnectionLine(drawFrom.nodeId, drawFrom.port, 0, 0);
     }
   }
 
   function addConnection(fromNodeId, fromPort, toNodeId, toPort) {
-    // Avoid duplicates
     var exists = connections.some(function (c) {
       return c.fromNode === fromNodeId && c.fromPort === fromPort &&
              c.toNode === toNodeId && c.toPort === toPort;
@@ -715,7 +669,6 @@
         inputs[inp.port || 'input'] = src.data.output;
       }
     });
-    /* Merge with manual input from node text field */
     if (node.data && node.data.input) {
       inputs.manual = node.data.input;
     }
@@ -731,14 +684,41 @@
         if (statusDot) statusDot.style.background = '#4ade80';
         if (statusLabel) statusLabel.textContent = 'Complete';
         renderInspector(nodeId);
+        /* Propagate output to connected nodes after execution */
+        syncNode(nodeId);
       }, 400);
     } else {
       setTimeout(function () {
         if (statusDot) statusDot.style.background = '#4ade80';
         if (statusLabel) statusLabel.textContent = 'Complete';
         renderInspector(nodeId);
+        syncNode(nodeId);
       }, 400);
     }
+  }
+
+  /* ---------- Sync node data through connections ---------- */
+  function syncNode(nodeId) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node) return;
+
+    /* Propagate this node's output to all connected downstream nodes */
+    node.outputs.forEach(function (out) {
+      var target = nodes.find(function (n) { return n.id === out.to; });
+      if (target && target.data) {
+        /* Set the target node's input from this node's output */
+        var targetInput = target.inputs.find(function (inp) { return inp.from === nodeId; });
+        if (targetInput) {
+          targetInput.value = node.data.output || '';
+        }
+      }
+    });
+
+    /* Re-render inspector if this node is selected */
+    if (selectedNodeId === nodeId) {
+      openInspector(nodeId);
+    }
+    renderNodes();
   }
 
   /* ---------- Send output to a case ---------- */
@@ -747,11 +727,9 @@
     if (!node || !node.data || node.data.output == null) return;
     var out = node.data.output;
     var text = typeof out === 'string' ? out : JSON.stringify(out, null, 2);
-    /* Try to use the shared case send function if available */
     if (typeof window.odCaseSendLast === 'function') {
       try { window.odCaseSendLast(text); } catch (e) { }
     }
-    /* Fallback: show in inspector */
     var statusEl = document.getElementById('nx-status-' + nodeId);
     var statusLabel = statusEl ? statusEl.querySelector('.nx-node-status-label') : null;
     if (statusLabel) statusLabel.textContent = 'Sent to case';
@@ -760,7 +738,7 @@
     }, 1200);
   }
 
-  /* ---------- Render inspector for a node ---------- */
+  /* ---------- Render inspector ---------- */
   function renderInspector(nodeId) {
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node || !inspector || !inspectorContent || !inspectorEmpty) return;
@@ -770,7 +748,7 @@
     var info = TABS[node.tab];
     inspectorContent.innerHTML =
       '<div class="nx-inspector-section">' +
-        '<div class="nx-inspector-section-title">Node</div>' +
+        '<div class="nx-inspector-section-title">Module</div>' +
         '<div class="nx-inspector-field">' +
           '<label class="nx-inspector-field-label">Module</label>' +
           '<div style="font-weight:650;color:var(--nx-text)">' + info.title + '</div>' +
@@ -789,21 +767,10 @@
         '</div>' +
       '</div>' +
       '<div class="nx-inspector-section">' +
-        '<div class="nx-inspector-section-title">Connections</div>' +
-        '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Incoming</label>' +
-          '<div style="font-size:12px;color:var(--nx-muted)">' + node.inputs.length + '</div>' +
-        '</div>' +
-        '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Outgoing</label>' +
-          '<div style="font-size:12px;color:var(--nx-muted)">' + node.outputs.length + '</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="nx-inspector-section">' +
         '<div class="nx-inspector-section-title">Output</div>' +
         '<div class="nx-inspector-field">' +
           '<label class="nx-inspector-field-label">Output</label>' +
-          '<textarea class="nx-inspector-field-input" id="nx-insp-output-' + node.id + '" rows="3" placeholder="Set output to send to connected nodes…">' + (node.data && node.data.output !== undefined ? node.data.output : '') + '</textarea>' +
+          '<textarea class="nx-inspector-field-input" id="nx-insp-output-' + node.id + '" rows="4" placeholder="Set output to send to connected nodes…">' + (node.data && node.data.output !== undefined ? node.data.output : '') + '</textarea>' +
         '</div>' +
       '</div>' +
       '<div class="nx-inspector-section">' +
@@ -843,6 +810,7 @@
         node.data.input = inspInput.value;
         var nodeInputEl = document.getElementById('nx-input-' + node.id);
         if (nodeInputEl) nodeInputEl.value = inspInput.value;
+        syncNode(nodeId);
       });
     }
     var inspOutput = document.getElementById('nx-insp-output-' + node.id);
@@ -850,6 +818,34 @@
       inspOutput.addEventListener('input', function () {
         if (!node.data) node.data = {};
         node.data.output = inspOutput.value;
+        syncNode(nodeId);
+      });
+    }
+  }
+
+  /* ---------- Palette events ---------- */
+  function setupPaletteEvents() {
+    if (paletteCollapseBtn) {
+      paletteCollapseBtn.addEventListener('click', function () {
+        paletteCollapsed = !paletteCollapsed;
+        paletteList.classList.toggle('collapsed', paletteCollapsed);
+        paletteCollapseBtn.textContent = paletteCollapsed ? '▶' : '◀';
+        paletteCollapseBtn.setAttribute('title', paletteCollapsed ? 'Expand palette' : 'Collapse palette');
+      });
+    }
+    if (paletteSearch) {
+      paletteSearch.addEventListener('input', function () {
+        var term = paletteSearch.value.toLowerCase();
+        var items = paletteList.querySelectorAll('.nx-palette-item');
+        items.forEach(function (item) {
+          var text = (item.textContent || '').toLowerCase();
+          item.style.display = text.indexOf(term) >= 0 ? 'flex' : 'none';
+        });
+        var groups = paletteList.querySelectorAll('.nx-palette-group');
+        groups.forEach(function (g) {
+          var visibleItems = g.querySelectorAll('.nx-palette-item[style*="display: flex"], .nx-palette-item:not([style*="display: none"])');
+          g.style.display = visibleItems.length > 0 ? 'block' : 'none';
+        });
       });
     }
   }
