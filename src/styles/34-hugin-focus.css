@@ -156,6 +156,35 @@ html.hugin-focus:not(.light-theme) body.hugin-focus {
   background-color: var(--st-bg) !important;
 }
 
+/* Subtle animated grain texture for depth */
+html.hugin-focus body.hugin-focus::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .35;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* Subtle animated ambient glow behind the page */
+html.hugin-focus body.hugin-focus::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(600px 300px at 20% 30%, color-mix(in srgb, var(--st-accent) 8%, transparent), transparent 55%),
+    radial-gradient(500px 250px at 80% 70%, color-mix(in srgb, rgba(99, 102, 241, .45), transparent), transparent 55%);
+  animation: fxAmbient 14s ease-in-out infinite alternate;
+}
+
+@keyframes fxAmbient {
+  0% { transform: scale(1) translate(0, 0); opacity: .6; }
+  100% { transform: scale(1.06) translate(16px, -12px); opacity: .85; }
+}
+
 /* Subtle animated ambient glow behind the page */
 html.hugin-focus body.hugin-focus::before {
   content: "";
@@ -263,6 +292,12 @@ html.hugin-focus .fx-brand-mark svg {
   width: 100%;
   height: 100%;
   filter: drop-shadow(0 8px 16px rgba(13, 148, 136, .28));
+  animation: fxBrandFloat 6s ease-in-out infinite;
+}
+
+@keyframes fxBrandFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
 }
 
 html.hugin-focus .fx-brand-copy {
@@ -385,8 +420,27 @@ html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li {
   cursor: pointer;
   opacity: 1 !important;
   box-shadow: none !important;
-  transition: background .15s ease, color .15s ease, box-shadow .15s ease, border-color .15s ease;
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease, border-color .15s ease, transform .15s ease;
   -webkit-tap-highlight-color: transparent;
+  animation: fxItemIn .45s ease-out both;
+}
+
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(1) { animation-delay: .05s; }
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(2) { animation-delay: .1s; }
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(3) { animation-delay: .15s; }
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(4) { animation-delay: .2s; }
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(5) { animation-delay: .25s; }
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(6) { animation-delay: .3s; }
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(7) { animation-delay: .35s; }
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(8) { animation-delay: .4s; }
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(9) { animation-delay: .45s; }
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(10) { animation-delay: .5s; }
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(11) { animation-delay: .55s; }
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li:nth-child(12) { animation-delay: .6s; }
+
+@keyframes fxItemIn {
+  0% { opacity: 0; transform: translateX(-6px); }
+  100% { opacity: 1; transform: translateX(0); }
 }
 
 html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li > span,
@@ -456,14 +510,33 @@ html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.active:
 }
 
 html.hugin-focus #tab-list.main-tabs > li.active .fx-nav-ic {
-  background: rgba(45, 212, 191, .18);
+  background: rgba(45, 212, 191, .22);
   color: #5eead4;
   opacity: 1;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--st-accent) 35%, transparent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--st-accent) 45%, transparent);
 }
 
 html.hugin-focus #tab-list.main-tabs > li:hover .fx-nav-ic {
-  box-shadow: 0 0 10px color-mix(in srgb, var(--st-accent) 20%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--st-accent) 25%, transparent);
+}
+
+/* Active nav item subtle outer ring */
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.active {
+  position: relative;
+}
+
+html.hugin-focus body.hugin-focus #tab-list.main-tabs.fx-module-nav > li.active::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 14px;
+  padding: 2px;
+  background: linear-gradient(135deg, var(--st-accent), #4f46e5);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  opacity: .45;
+  pointer-events: none;
 }
 
 html.hugin-focus:not(.light-theme) #tab-list.main-tabs > li.active .fx-nav-ic {
@@ -1064,7 +1137,19 @@ html.hugin-focus .fx-outline-item:hover {
 html.hugin-focus .fx-outline-item.is-active {
   background: linear-gradient(135deg, color-mix(in srgb, var(--st-accent) 15%, var(--st-surface)), color-mix(in srgb, var(--st-accent) 6%, var(--st-surface))) !important;
   color: var(--st-text) !important;
-  box-shadow: inset 0 0 0 1px var(--st-accent-ring), inset 3px 0 0 var(--st-accent), 0 0 12px color-mix(in srgb, var(--st-accent) 18%, transparent) !important;
+  box-shadow: inset 0 0 0 1px var(--st-accent-ring), inset 3px 0 0 var(--st-accent), 0 0 14px color-mix(in srgb, var(--st-accent) 22%, transparent) !important;
+}
+
+html.hugin-focus .fx-outline-item:hover {
+  background: var(--st-subtle) !important;
+  color: var(--st-text) !important;
+  transform: translateX(2px);
+}
+
+html.hugin-focus .fx-outline-sub:hover {
+  background: var(--st-hover) !important;
+  color: var(--st-text) !important;
+  transform: translateX(2px);
 }
 
 html.hugin-focus .fx-outline-idx {
@@ -1295,6 +1380,27 @@ html.hugin-focus #fx-masthead-title {
   letter-spacing: -.045em !important;
   line-height: 1.06 !important;
   text-wrap: balance;
+  background: linear-gradient(135deg, var(--st-text) 0%, var(--st-accent) 45%, #4f46e5 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+}
+
+html.hugin-focus .fx-brand-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--st-text);
+  font-family: var(--st-font);
+  font-size: 18px;
+  font-weight: 780;
+  letter-spacing: -.045em;
+  line-height: 1.15;
+  white-space: nowrap;
+  background: linear-gradient(135deg, var(--st-text) 0%, var(--st-accent) 50%, #4f46e5 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
 }
 
 html.hugin-focus #fx-masthead-sub {
@@ -1350,7 +1456,29 @@ html.hugin-focus body.hugin-focus #main-workspace div.card:nth-child(5) { animat
 html.hugin-focus body.hugin-focus #main-workspace .card:hover,
 html.hugin-focus body.hugin-focus #main-workspace details.card:hover {
   border-color: color-mix(in srgb, var(--st-border-strong) 72%, transparent) !important;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 18px 40px -30px rgba(15, 23, 42, .34) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 20px 44px -32px rgba(15, 23, 42, .38) !important;
+  transform: translateY(-2px);
+}
+
+html.hugin-focus body.hugin-focus #main-workspace .card::before,
+html.hugin-focus body.hugin-focus #main-workspace details.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--st-accent), #4f46e5);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity .16s ease;
+  pointer-events: none;
+}
+
+html.hugin-focus body.hugin-focus #main-workspace .card:hover::before,
+html.hugin-focus body.hugin-focus #main-workspace details.card:hover::before {
+  opacity: .35;
 }
 
 html.hugin-focus:not(.light-theme) body.hugin-focus #main-workspace .card,
@@ -1479,6 +1607,15 @@ html.hugin-focus body.hugin-focus #main-workspace textarea {
   background: var(--st-input-bg) !important;
   border-color: var(--st-border) !important;
   color: var(--st-text) !important;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+html.hugin-focus body.hugin-focus #main-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):focus,
+html.hugin-focus body.hugin-focus #main-workspace select:focus,
+html.hugin-focus body.hugin-focus #main-workspace textarea:focus {
+  border-color: var(--st-accent) !important;
+  box-shadow: 0 0 0 4px var(--st-accent-ring) !important;
+  outline: none !important;
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .result-box,
@@ -1607,6 +1744,15 @@ html.hugin-focus body.hugin-focus #main-workspace .hc-list-panel .btn-success:ho
 html.hugin-focus body.light-theme main.workspace .btn.od-cta-primary:hover {
   background: linear-gradient(180deg, var(--st-accent-hover) 0%, var(--st-accent-hover) 100%) !important;
   color: var(--fx-on-accent) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 1px 2px rgba(5, 40, 36, .2), 0 14px 28px -14px var(--st-accent) !important;
+}
+
+html.hugin-focus body.hugin-focus #main-workspace .btn-primary:active,
+html.hugin-focus body.hugin-focus #main-workspace .btn-success:active,
+html.hugin-focus body.hugin-focus #main-workspace .btn.od-cta-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(5, 40, 36, .2) !important;
 }
 
 html.hugin-studio.hugin-focus body.hugin-focus.light-theme #main-workspace .od-ov-ticker * {
@@ -1699,9 +1845,32 @@ html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric {
 }
 
 html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric:hover {
-  border-color: var(--st-border-strong) !important;
-  box-shadow: 0 16px 30px -24px rgba(15, 23, 42, .5) !important;
-  transform: translateY(-2px);
+  border-color: var(--st-accent) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 20px 44px -32px rgba(15, 23, 42, .38) !important;
+  transform: translateY(-4px);
+}
+
+html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric::before {
+  display: none !important;
+}
+
+html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--st-accent), #4f46e5);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity .16s ease;
+  pointer-events: none;
+}
+
+html.hugin-focus body.hugin-focus #main-workspace .od-ov-metric:hover::after {
+  opacity: .4;
 }
 
 html.hugin-focus:not(.light-theme) body.hugin-focus #main-workspace .od-ov-metric {
