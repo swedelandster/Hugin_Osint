@@ -720,6 +720,38 @@
     });
   });
 
+  /* Continuous guard: shared code (odApplyTooltips, language switch, preset render)
+     can re-add legacy data-tip tooltips to sidebar nav items, which shows as ghost
+     text on hover in Focus. Strip them the moment they reappear. */
+  if (window.MutationObserver) {
+    try {
+      new MutationObserver(function (mutations) {
+        var changed = false;
+        mutations.forEach(function (m) {
+          if (m.type === 'attributes' && (m.attributeName === 'data-tip' || m.attributeName === 'class' || m.attributeName === 'title')) {
+            var el = m.target;
+            if (el.tagName === 'LI' && (el.getAttribute('data-tip') || el.classList.contains('has-tip') || el.getAttribute('title'))) {
+              el.removeAttribute('data-tip');
+              el.removeAttribute('title');
+              el.classList.remove('has-tip');
+              changed = true;
+            }
+          } else if (m.type === 'childList') {
+            m.addedNodes.forEach(function (n) {
+              if (n.tagName === 'LI') {
+                n.removeAttribute('data-tip');
+                n.removeAttribute('title');
+                n.classList.remove('has-tip');
+                changed = true;
+              }
+            });
+          }
+        });
+        if (changed) syncFocus();
+      }).observe(tabList, { attributes: true, attributeFilter: ['data-tip', 'class', 'title'], childList: true, subtree: true });
+    } catch (e) { }
+  }
+
   var filterTimer = null;
   document.addEventListener('input', function (e) {
     if (e.target && e.target.classList && e.target.classList.contains('od-tab-filter-input')) {
