@@ -2195,3 +2195,14 @@ html.hugin-nodes .nx-guide-h {
   height: 1px;
   background: repeating-linear-gradient(to right, var(--nx-accent) 0 6px, transparent 6px 12px);
 }
+
+/* Multi-select marquee */
+html.hugin-nodes .nx-marquee {
+  position: absolute;
+  border: 1px solid var(--nx-accent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), 0 0 20px -8px var(--nx-accent);
+  pointer-events: none;
+  z-index: 210;
+}
