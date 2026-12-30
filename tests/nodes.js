@@ -50,6 +50,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function monitorNodeSignal') && nodesSrc.includes('function peripheryPatterns') && nodesSrc.includes('function sendPeripheryToCase'), 'Nodes includes corner facts card, pattern monitoring and case handoff helpers');
   check(nodesSrc.includes("id=\"nx-btn-interest-") && nodesSrc.includes('function markNodeInteresting'), 'Inspector exposes Mark interesting for selected node values');
   check(nodesSrc.includes('function buildWorkspacePayload') && nodesSrc.includes('function openToolInNode') && nodesSrc.includes("'global-tab'"), 'Nodes exposes every tool and global feature as nodes and exports the full workspace');
+  check(nodesSrc.includes('function pinNodeToBar') && nodesSrc.includes('function openProfileMenu') && nodesSrc.includes('function createProfileFromCurrent'), 'Nodes includes drag-to-pin favorites and workspace profiles');
 
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const errors = [];
@@ -156,6 +157,9 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   });
   check(startNodes.count === 2 && startNodes.tabs.join(',') === 'case-tab,generator-tab', 'Default start nodes exist for Dorks and Cases');
   check(startNodes.badges === 2 && /nxStartBlink/.test(startNodes.anim), 'Start nodes blink visibly by default');
+
+  const defaultFavs = await page.evaluate(() => Array.from(document.querySelectorAll('.nx-fav-btn')).map((b) => b.getAttribute('aria-label') || ''));
+  check(defaultFavs.length === 2 && defaultFavs.some((x) => /Dork Generator/.test(x)) && defaultFavs.some((x) => /Cases/.test(x)), 'Default profile pins Dork Generator and Cases as bar icons');
 
   /* Corner facts card: always present, periphery facts, interesting people and patterns */
   const factsBase = await page.evaluate(() => {
@@ -554,6 +558,58 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return { count: (d.cases || []).length, title: c ? c.title : '', notes: c && c.notes ? c.notes.map((n) => n.text).join(' ') : '', tags: c ? c.tags || [] : [] };
   });
   check(sharedCase.count === 3 && /Shared denominators/i.test(sharedCase.title || '') && /shared\.example\.com/.test(sharedCase.notes) && sharedCase.tags.indexOf('shared') >= 0, 'Common Ground can create a shared case from the common denominators');
+
+  /* Drag-to-pin favorite icons and workspace profiles */
+  await page.locator('.nx-reset-graph').click();
+  await page.waitForTimeout(250);
+  await page.locator('.nx-add-btn').click();
+  await page.waitForTimeout(80);
+  await page.locator('.nx-context-menu-item[data-tab-id="geo-tab"]').click();
+  await page.waitForTimeout(250);
+  const geoHeader = page.locator('.nx-node').last().locator('.nx-node-header');
+  const geoBox = await geoHeader.boundingBox();
+  const bottomBox = await page.locator('.nx-bottom-bar').boundingBox();
+  const favBeforeDrag = await page.locator('.nx-favorites[data-bar="bottom"] .nx-fav-btn').count();
+  await page.mouse.move(geoBox.x + geoBox.width / 2, geoBox.y + geoBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bottomBox.x + bottomBox.width / 2, bottomBox.y + bottomBox.height / 2, { steps: 16 });
+  await page.waitForTimeout(120);
+  const dropHighlighted = await page.locator('.nx-bottom-bar').evaluate((el) => el.classList.contains('nx-drop-target'));
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  const favResult = await page.evaluate(() => {
+    const stored = JSON.parse(localStorage.getItem('hugin_nodes_favorites_v1') || '[]');
+    return {
+      bottomIcons: document.querySelectorAll('.nx-favorites[data-bar="bottom"] .nx-fav-btn').length,
+      stored: stored.map((f) => ({ title: f.title, bar: f.bar }))
+    };
+  });
+  check(dropHighlighted && favResult.bottomIcons === favBeforeDrag + 1 && favResult.stored.some((f) => f.title === 'Geo Location' && f.bar === 'bottom'), 'Dragging a node onto the bottom bar pins it as an icon there');
+
+  await page.locator('.nx-profile-btn').click();
+  await page.waitForTimeout(150);
+  const profileMenuShown = await page.locator('.nx-profile-menu').count();
+  await page.locator('#nx-profile-name-input').fill('Dork');
+  await page.locator('[data-profile-save]').click();
+  await page.waitForTimeout(200);
+  const profileResult = await page.evaluate(() => {
+    const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
+    return { active: pd.active, profiles: (pd.profiles || []).map((p) => ({ id: p.id, name: p.name, count: (p.favorites || []).length })) };
+  });
+  check(profileMenuShown === 1 && profileResult.profiles.some((p) => p.name === 'Dork') && profileResult.profiles.some((p) => p.id === profileResult.active && p.name === 'Dork'), 'Workspace profiles save the current bar icons as a named profile');
+
+  await page.locator('.nx-favorites[data-bar="bottom"] .nx-fav-btn').first().click({ button: 'right' });
+  await page.waitForTimeout(150);
+  await page.locator('.nx-profile-btn').click();
+  await page.waitForTimeout(100);
+  await page.locator('.nx-profile-item[data-profile-id="default"]').click();
+  await page.waitForTimeout(200);
+  const switchedProfile = await page.evaluate(() => {
+    const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
+    const dork = (pd.profiles || []).find((p) => p.name === 'Dork');
+    return { active: pd.active, icons: document.querySelectorAll('.nx-fav-btn').length, dorkCount: dork ? dork.favorites.length : -1 };
+  });
+  check(switchedProfile.active === 'default' && switchedProfile.icons === 3 && switchedProfile.dorkCount === 2, 'Switching profiles restores that profile to the bar');
 
   /* Automatic category monitoring catches the same transfer in three node outputs */
   const monitoredLine = 'Thomas Jensen transferred 5000 USD to IBAN DE89 3704 0044 0532 0130 00';

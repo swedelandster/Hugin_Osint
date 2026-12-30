@@ -137,6 +137,14 @@
   var toolIndexCache = null;
   var commonSelected = null;
   var COMMON_KEY = 'hugin_nodes_common_v1';
+  var favorites = [];
+  var FAVORITES_KEY = 'hugin_nodes_favorites_v1';
+  var profiles = [{ id: 'default', name: 'Default', favorites: [] }];
+  var activeProfileId = 'default';
+  var PROFILES_KEY = 'hugin_nodes_profiles_v1';
+  var profileMenuEl = null;
+  var lastFocusBeforeProfile = null;
+  var dragOriginalPositions = {};
   var touchDrag = null;
   var touchPan = null;
   var touchPinch = null;
@@ -629,6 +637,7 @@
     setupDesktopBar();
     setupKeyboard();
     initPeripheryCard();
+    initFavorites();
     render();
     recordHistory();
     if (periphery.monitorEnabled) setTimeout(scanAllNodeOutputs, 250);
@@ -1198,6 +1207,12 @@
     var sendBtn = document.getElementById('nx-btn-sendcase-' + node.id);
     if (copyBtn) { copyBtn.disabled = !hasOutput; copyBtn.title = hasOutput ? 'Copy this node output' : 'Run the node to create output first'; }
     if (sendBtn) { sendBtn.disabled = !hasOutput; sendBtn.title = hasOutput ? 'Send this node output to the active case' : 'Run the node to create output first'; }
+    var pinBtn = document.getElementById('nx-btn-pin-' + node.id);
+    if (pinBtn) {
+      var pinned = isNodePinned(node);
+      pinBtn.textContent = pinned ? '★ Unpin from bar' : '☆ Pin to bar';
+      pinBtn.title = pinned ? 'Remove this favorite icon from the bar' : 'Pin this node as an icon on the bar';
+    }
     renderInspectorConnections(node);
   }
 
@@ -1292,6 +1307,7 @@
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-runfrom-' + node.id + '">Run from here</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-suggest-' + node.id + '">Add suggested: ' + (TABS[getSuggestedTab(node)] ? TABS[getSuggestedTab(node)].title : 'Node') + '</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-interest-' + node.id + '" title="Label the person or value in this node as interesting">★ Mark interesting</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-pin-' + node.id + '" title="Pin this node as an icon on the bar">☆ Pin to bar</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-duplicate-' + node.id + '">Duplicate node</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-sendcase-' + node.id + '" disabled title="Run the node to create output first">Send to case</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-delete-' + node.id + '">Delete node</button>' +
@@ -1335,6 +1351,10 @@
     document.getElementById('nx-btn-interest-' + node.id).addEventListener('click', function (e) {
       e.stopPropagation();
       markNodeInteresting(nodeId);
+    });
+    document.getElementById('nx-btn-pin-' + node.id).addEventListener('click', function (e) {
+      e.stopPropagation();
+      togglePinnedNode(nodeId);
     });
     document.getElementById('nx-btn-duplicate-' + node.id).addEventListener('click', function (e) {
       e.stopPropagation();
@@ -1557,12 +1577,19 @@
     var ids = selectedIds();
     if (ids.indexOf(nodeId) < 0) ids = [nodeId];
     dragGroup = ids;
+    dragOriginalPositions = {};
+    dragGroup.forEach(function (id) {
+      var n = nodes.find(function (item) { return item.id === id; });
+      if (n) dragOriginalPositions[id] = { x: n.x, y: n.y };
+    });
+    clearBarDropHighlight();
     window.addEventListener('mousemove', onNodeDragMove);
     window.addEventListener('mouseup', onNodeDragEnd);
   }
 
   function onNodeDragMove(e) {
     if (!isDraggingNode || dragNodeId === null) return;
+    updateBarDropHighlight(e.clientX, e.clientY, dragMoved || Math.abs(e.clientX - dragStart.x) > 5 || Math.abs(e.clientY - dragStart.y) > 5);
     var dx = e.clientX - dragStart.x;
     var dy = e.clientY - dragStart.y;
     if (Math.abs(dx) > 1 || Math.abs(dy) > 1) dragMoved = true;
@@ -1597,6 +1624,32 @@
     isDraggingNode = false;
     window.removeEventListener('mousemove', onNodeDragMove);
     window.removeEventListener('mouseup', onNodeDragEnd);
+    clearBarDropHighlight();
+    var droppedBar = dragMoved && dragNodeId ? barUnderPointer(e.clientX, e.clientY) : '';
+    if (droppedBar) {
+      var pinnedNodeId = dragNodeId;
+      Object.keys(dragOriginalPositions).forEach(function (id) {
+        var n = nodes.find(function (item) { return item.id === id; });
+        if (n && dragOriginalPositions[id]) { n.x = dragOriginalPositions[id].x; n.y = dragOriginalPositions[id].y; }
+      });
+      dragOriginalPositions = {};
+      clearAlignmentGuides();
+      render();
+      var pinned = pinNodeToBar(pinnedNodeId, droppedBar);
+      if (pinned) {
+        showToast('Pinned to ' + droppedBar + ' bar', 'success');
+        announce('Node pinned as favorite icon on the ' + droppedBar + ' bar');
+      } else {
+        showToast('Already pinned to ' + droppedBar + ' bar', 'info');
+      }
+      suppressClick = true;
+      setTimeout(function () { suppressClick = false; }, 0);
+      dragNodeId = null;
+      dragGroup = [];
+      dragMoved = false;
+      return;
+    }
+    dragOriginalPositions = {};
     var guideX = dragGuideX, guideY = dragGuideY;
     clearAlignmentGuides();
     if (dragMoved && dragNodeId) {
@@ -2075,6 +2128,7 @@
       var tag = t && t.tagName ? t.tagName.toLowerCase() : '';
       var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable);
       if (e.key === 'Escape') {
+        if (profileMenuEl) { hideProfileMenu(); return; }
         if (globalMenuEl) { hideGlobalMenu(); return; }
         if (helpOverlayEl) { hideHelp(); return; }
         if (commandPaletteEl) { hideCommandPalette(); return; }
@@ -3007,7 +3061,10 @@
         signals: periphery.signals,
         monitorEnabled: periphery.monitorEnabled,
         factCategory: periphery.factCategory || 'General'
-      }
+      },
+      favorites: favorites,
+      profiles: profiles,
+      activeProfileId: activeProfileId
     };
   }
 
@@ -3050,6 +3107,22 @@
       savePeriphery();
       renderPeripheryCard();
       updatePeripheryCaseChip();
+    }
+    if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length) {
+      profiles = parsed.profiles.filter(function (p) { return p && p.id; }).slice(0, 24).map(function (p) {
+        return { id: String(p.id), name: String(p.name || 'Profile').slice(0, 60), favorites: sanitizeFavorites(p.favorites) };
+      });
+      activeProfileId = (parsed.activeProfileId && profiles.some(function (p) { return p.id === parsed.activeProfileId; })) ? String(parsed.activeProfileId) : profiles[0].id;
+      var activeProf = profiles.filter(function (p) { return p.id === activeProfileId; })[0];
+      favorites = activeProf ? activeProf.favorites.map(function (f) { return Object.assign({}, f); }) : [];
+      saveFavorites();
+      renderFavorites();
+    } else if (parsed && Array.isArray(parsed.favorites)) {
+      favorites = sanitizeFavorites(parsed.favorites);
+      if (!profiles.length) profiles = [{ id: 'default', name: 'Default', favorites: [] }];
+      activeProfileId = profiles[0].id;
+      saveFavorites();
+      renderFavorites();
     }
     history = [];
     historyIndex = -1;
@@ -3642,6 +3715,7 @@
         cmds.push({ label: 'Add suggested: ' + TABS[suggestedTab].title, sub: 'Smart · auto-connect from selected node', icon: '✦', run: function () { addSuggestedNode(selectedNodeId); } });
       }
       cmds.push({ label: 'Run from selected node', sub: 'Workflow · run downstream nodes in order', icon: '▶', run: function () { runWorkflow(selectedNodeId); } });
+      cmds.push({ label: isNodePinned(selectedNode) ? 'Unpin selected node from bar' : 'Pin selected node to bar', sub: 'Favorite · bar icon', icon: '☆', run: function () { togglePinnedNode(selectedNodeId); } });
     }
     if (pipelineRunning) {
       cmds.push({ label: 'Stop running workflow', sub: 'Workflow · cancel current run', icon: '■', run: cancelWorkflow });
@@ -3667,6 +3741,11 @@
       if (d.id === activeDesktopId) return;
       cmds.push({ label: 'Switch to ' + (d.name || ('Desktop ' + (i + 1))), sub: 'Desktop · Alt+' + (i + 1), icon: '▣', run: function () { switchDesktop(d.id); } });
     });
+    if (favorites.length) cmds.push({ label: 'Clear favorite bar icons', sub: 'Favorite · remove all pinned icons', icon: '☆', run: function () { favorites = []; saveFavorites(); renderFavorites(); showToast('Favorite icons cleared', 'info'); } });
+    profiles.forEach(function (p) {
+      cmds.push({ label: 'Profile: ' + p.name, sub: 'Workspace profile · ' + p.favorites.length + ' pinned icon' + (p.favorites.length === 1 ? '' : 's'), icon: p.id === activeProfileId ? '◉' : '○', run: function () { switchProfile(p.id); } });
+    });
+    cmds.push({ label: 'Manage workspace profiles', sub: 'Workspace profile · save the bar as a profile', icon: '▤', run: openProfileMenu });
     cmds.push({ label: 'Auto arrange nodes', sub: 'Action · tidy graph layout', icon: '▦', run: autoLayout });
     cmds.push({ label: 'Fit view', sub: 'Action', icon: '⛶', run: fitView });
     cmds.push({ label: 'Reset view', sub: 'Action', icon: '↺', run: resetView });
@@ -3732,6 +3811,7 @@
   }
 
   function openGlobalMenu() {
+    hideProfileMenu();
     hideContextMenu();
     hideCommandPalette();
     hideHelp();
@@ -3813,6 +3893,7 @@
   }
 
   function openHelp() {
+    hideProfileMenu();
     hideContextMenu();
     hideCommandPalette();
     hideHelp();
@@ -3823,6 +3904,8 @@
       ['Double-click node / ▶ / Ctrl+Enter', 'Run the selected module'],
       ['Pipeline input', 'Type in a node card or open Pipeline input & output in the inspector'],
       ['Shift+click / Shift+drag', 'Select multiple nodes or draw a selection box'],
+      ['Drag node to top/bottom bar', 'Pin it as a favorite icon on that bar · right-click the icon to remove'],
+      ['Profile button / Profiles', 'Save the current bar icons as a named profile (e.g. Dork) and switch between profiles'],
       ['Drag ports', 'Connect output to input; click a connection to disconnect'],
       ['Enter on a focused port', 'Start or finish a keyboard connection'],
       ['Arrow keys', 'Move selected nodes 10 px (Shift = 1 px)'],
@@ -3881,6 +3964,7 @@
   }
 
   function openCommandPalette() {
+    hideProfileMenu();
     hideContextMenu();
     hideCommandPalette();
     lastFocusBeforePalette = document.activeElement;
@@ -3976,6 +4060,7 @@
   }
 
   function showContextMenu(clientX, clientY, opts) {
+    hideProfileMenu();
     hideContextMenu();
     opts = opts || {};
     lastFocusBeforeMenu = opts.anchorEl || document.activeElement;
@@ -4150,6 +4235,7 @@
     document.addEventListener('mousedown', function (e) {
       if (contextMenuEl && !contextMenuEl.contains(e.target)) hideContextMenu();
       if (globalMenuEl && !globalMenuEl.contains(e.target) && !e.target.closest('.nx-global-btn')) hideGlobalMenu();
+      if (profileMenuEl && !profileMenuEl.contains(e.target) && !e.target.closest('.nx-profile-btn')) hideProfileMenu();
     });
   }
 
@@ -4157,11 +4243,397 @@
   document.addEventListener('click', function (e) {
     if (ignoreNextClick) { ignoreNextClick = false; return; }
     if (!e.target.closest('.nx-node') && !e.target.closest('.nx-inspector') && !e.target.closest('.nx-add-btn') &&
-        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-top-bar') && !e.target.closest('.nx-bottom-bar') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') && !e.target.closest('.nx-facts-card') &&
+        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-profile-menu') && !e.target.closest('.nx-top-bar') && !e.target.closest('.nx-bottom-bar') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') && !e.target.closest('.nx-facts-card') &&
         !e.target.closest('.nx-connections')) {
       deselectNode();
     }
   }, true);
+
+  /* ---------- Favorite nodes on the bar ---------- */
+  function sanitizeFavorites(arr) {
+    return Array.isArray(arr) ? arr.filter(function (f) { return f && f.tab && TABS[f.tab]; }).slice(0, 16).map(function (f) {
+      return {
+        key: String(f.key || (f.tab + '|' + (f.tool || '') + '|' + (f.action || '') + '|' + (f.label || '') + '|' + (f.title || ''))),
+        tab: f.tab,
+        tool: f.tool || '',
+        toolTitle: f.toolTitle || '',
+        action: f.action || '',
+        label: f.label || '',
+        title: f.title || TABS[f.tab].title,
+        bar: f.bar === 'bottom' ? 'bottom' : 'top'
+      };
+    }) : [];
+  }
+
+  function loadFavorites() {
+    profiles = [];
+    activeProfileId = 'default';
+    try {
+      var rawProfiles = localStorage.getItem(PROFILES_KEY);
+      if (rawProfiles) {
+        var pd = JSON.parse(rawProfiles);
+        if (pd && Array.isArray(pd.profiles)) {
+          profiles = pd.profiles.filter(function (p) { return p && p.id; }).slice(0, 24).map(function (p) {
+            return { id: String(p.id), name: String(p.name || 'Profile').slice(0, 60), favorites: sanitizeFavorites(p.favorites) };
+          });
+          activeProfileId = (pd.active && profiles.some(function (p) { return p.id === pd.active; })) ? String(pd.active) : (profiles[0] ? profiles[0].id : 'default');
+        }
+      }
+    } catch (e) {}
+    if (!profiles.length) {
+      var legacy = [];
+      try {
+        var raw = localStorage.getItem(FAVORITES_KEY);
+        if (raw) legacy = sanitizeFavorites(JSON.parse(raw));
+      } catch (e2) {}
+      if (!legacy.length) {
+        legacy = sanitizeFavorites([
+          { tab: 'generator-tab', title: TABS['generator-tab'].title, bar: 'top' },
+          { tab: 'case-tab', title: TABS['case-tab'].title, bar: 'top' }
+        ]);
+      }
+      profiles = [{ id: 'default', name: 'Default', favorites: legacy }];
+      activeProfileId = 'default';
+    }
+    var active = profiles.filter(function (p) { return p.id === activeProfileId; })[0] || profiles[0];
+    activeProfileId = active.id;
+    favorites = active.favorites.map(function (f) { return Object.assign({}, f); });
+    saveFavorites();
+  }
+
+  function saveProfiles() {
+    try { localStorage.setItem(PROFILES_KEY, JSON.stringify({ active: activeProfileId, profiles: profiles })); } catch (e) {}
+  }
+
+  function saveFavorites() {
+    try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites)); } catch (e) {}
+    var active = profiles.filter(function (p) { return p.id === activeProfileId; })[0];
+    if (active) active.favorites = favorites.map(function (f) { return Object.assign({}, f); });
+    saveProfiles();
+  }
+
+  function renderProfileButton() {
+    var btn = document.querySelector('.nx-profile-btn');
+    if (!btn) return;
+    var active = profiles.filter(function (p) { return p.id === activeProfileId; })[0];
+    var name = active ? active.name : 'Default';
+    btn.setAttribute('title', 'Workspace profiles · ' + name);
+    btn.setAttribute('aria-label', 'Workspace profiles: ' + name);
+  }
+
+  function favoriteKeyForNode(node) {
+    if (!node) return '';
+    var d = node.data || {};
+    return [node.tab, d.tool || '', d.action || '', d.label || '', nodeDisplayTitle(node)].join('|');
+  }
+
+  function isNodePinned(node) {
+    if (!node) return false;
+    var key = favoriteKeyForNode(node);
+    return favorites.some(function (f) { return f.key === key; });
+  }
+
+  function renderFavorites() {
+    var hosts = document.querySelectorAll('.nx-favorites');
+    Array.prototype.forEach.call(hosts, function (host) {
+      var bar = host.getAttribute('data-bar') === 'bottom' ? 'bottom' : 'top';
+      host.innerHTML = favorites.map(function (f, i) {
+        return { f: f, i: i };
+      }).filter(function (x) {
+        return (x.f.bar === 'bottom' ? 'bottom' : 'top') === bar;
+      }).map(function (x) {
+        var f = x.f;
+        var info = TABS[f.tab] || { icon: '', color: 'var(--nx-accent)' };
+        return '<button type="button" class="nx-fav-btn" data-fav-index="' + x.i + '" style="--fav-color:' + (info.color || 'var(--nx-accent)') + '" title="Open ' + escHtml(f.title) + ' · right-click to remove" aria-label="Open ' + escHtml(f.title) + '">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + info.icon + '</svg>' +
+        '</button>';
+      }).join('');
+    });
+    renderProfileButton();
+  }
+
+  function pinNodeToBar(nodeId, bar) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node) return false;
+    var targetBar = bar === 'bottom' ? 'bottom' : 'top';
+    var key = favoriteKeyForNode(node);
+    var existing = favorites.filter(function (f) { return f.key === key; })[0];
+    if (existing) {
+      if ((existing.bar || 'top') === targetBar) return false;
+      existing.bar = targetBar;
+      saveFavorites();
+      renderFavorites();
+      return true;
+    }
+    var d = node.data || {};
+    favorites.push({
+      key: key,
+      tab: node.tab,
+      tool: d.tool || '',
+      toolTitle: d.toolTitle || '',
+      action: d.action || '',
+      label: d.label || '',
+      title: nodeDisplayTitle(node),
+      bar: targetBar
+    });
+    if (favorites.length > 16) favorites.shift();
+    saveFavorites();
+    renderFavorites();
+    if (typeof refreshInspectorValues === 'function') {
+      var n = nodes.find(function (item) { return item.id === selectedNodeId; });
+      if (n) refreshInspectorValues(n);
+    }
+    return true;
+  }
+
+  function removeFavorite(index) {
+    if (index < 0 || index >= favorites.length) return;
+    favorites.splice(index, 1);
+    saveFavorites();
+    renderFavorites();
+    var n = nodes.find(function (item) { return item.id === selectedNodeId; });
+    if (n) refreshInspectorValues(n);
+  }
+
+  function togglePinnedNode(nodeId) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node) return;
+    var key = favoriteKeyForNode(node);
+    var idx = -1;
+    favorites.forEach(function (f, i) { if (f.key === key) idx = i; });
+    if (idx >= 0) {
+      removeFavorite(idx);
+      showToast('Removed from bar', 'info');
+      announce('Favorite removed from bar');
+    } else {
+      pinNodeToBar(nodeId);
+      showToast('Pinned to bar', 'success');
+      announce('Node pinned as favorite icon on the bar');
+    }
+  }
+
+  function openFavorite(fav) {
+    if (!fav || !TABS[fav.tab]) return;
+    var existing = nodes.filter(function (n) {
+      if (n.tab !== fav.tab) return false;
+      var d = n.data || {};
+      if (fav.tool && d.tool !== fav.tool) return false;
+      if (fav.action && d.action !== fav.action) return false;
+      if (!fav.tool && !fav.action && d.tool) return false;
+      if (fav.label && String(d.label || '') !== fav.label) return false;
+      return true;
+    })[0];
+    if (existing) {
+      centerNode(existing.id);
+      announce('Focused favorite ' + fav.title);
+      return;
+    }
+    var rect = canvasWrap.getBoundingClientRect();
+    var visW = visibleCanvasWidth(true);
+    var baseX = (visW / 2 - panX) / zoom - 132;
+    var baseY = (rect.height / 2 - panY) / zoom - 100;
+    var spot = findFreeSpot(baseX, baseY);
+    var node = addNode(fav.tab, spot.x, spot.y, { tool: fav.tool, toolTitle: fav.toolTitle, action: fav.action });
+    if (!node) return;
+    if (!node.data) node.data = {};
+    if (fav.label) node.data.label = fav.label;
+    setSingleSelection(node.id);
+    render();
+    openInspector(node.id);
+    scheduleSave();
+    showToast('Added ' + nodeDisplayTitle(node) + ' node', 'success');
+    announce('Added favorite ' + nodeDisplayTitle(node) + ' node');
+  }
+
+  function hideProfileMenu() {
+    if (profileMenuEl && profileMenuEl.parentNode) profileMenuEl.parentNode.removeChild(profileMenuEl);
+    profileMenuEl = null;
+    var rf = lastFocusBeforeProfile;
+    lastFocusBeforeProfile = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function switchProfile(profileId) {
+    var target = profiles.filter(function (p) { return p.id === profileId; })[0];
+    if (!target) return;
+    activeProfileId = target.id;
+    favorites = target.favorites.map(function (f) { return Object.assign({}, f); });
+    saveFavorites();
+    renderFavorites();
+    var n = nodes.find(function (item) { return item.id === selectedNodeId; });
+    if (n) refreshInspectorValues(n);
+    showToast('Profile: ' + target.name, 'info');
+    announce('Switched to profile ' + target.name);
+  }
+
+  function createProfileFromCurrent(name) {
+    var label = String(name || '').trim();
+    if (!label) { showToast('Type a profile name first', 'warn'); return; }
+    if (label.length > 60) label = label.slice(0, 60);
+    var existing = profiles.filter(function (p) { return p.name.toLowerCase() === label.toLowerCase(); })[0];
+    if (existing) {
+      existing.favorites = favorites.map(function (f) { return Object.assign({}, f); });
+      activeProfileId = existing.id;
+      saveFavorites();
+      renderFavorites();
+      showToast('Updated profile: ' + existing.name, 'success');
+      announce('Updated profile ' + existing.name);
+      return;
+    }
+    var id = 'prof_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+    profiles.push({ id: id, name: label, favorites: favorites.map(function (f) { return Object.assign({}, f); }) });
+    activeProfileId = id;
+    saveFavorites();
+    renderFavorites();
+    showToast('Profile saved: ' + label, 'success');
+    announce('Created profile ' + label);
+  }
+
+  function renderProfileMenu() {
+    if (!profileMenuEl) return;
+    profileMenuEl.innerHTML = '<div class="nx-profile-title">Workspace profiles</div>' +
+      '<div class="nx-profile-list">' +
+        profiles.map(function (p) {
+          return '<div class="nx-profile-row' + (p.id === activeProfileId ? ' active' : '') + '">' +
+            '<button type="button" class="nx-profile-item" data-profile-id="' + escHtml(p.id) + '">' +
+              '<span class="nx-profile-check" aria-hidden="true">' + (p.id === activeProfileId ? '✓' : '') + '</span>' +
+              '<span class="nx-profile-name">' + escHtml(p.name) + '</span>' +
+              '<span class="nx-profile-count">' + p.favorites.length + '</span>' +
+            '</button>' +
+            (profiles.length > 1 ? '<button type="button" class="nx-profile-del" data-profile-del="' + escHtml(p.id) + '" aria-label="Delete profile ' + escHtml(p.name) + '" title="Delete profile">×</button>' : '') +
+          '</div>';
+        }).join('') +
+      '</div>' +
+      '<div class="nx-profile-form">' +
+        '<input type="text" class="nx-profile-input" id="nx-profile-name-input" placeholder="New profile name, e.g. Dork…" maxlength="60" autocomplete="off" aria-label="New profile name">' +
+        '<button type="button" class="nx-profile-save" data-profile-save>Save bar</button>' +
+      '</div>' +
+      '<div class="nx-profile-hint">Drag nodes onto the top or bottom bar to pin icons, then save the bar as a profile.</div>';
+  }
+
+  function openProfileMenu() {
+    hideProfileMenu();
+    hideGlobalMenu();
+    hideContextMenu();
+    hideCommandPalette();
+    var btn = document.querySelector('.nx-profile-btn');
+    if (!btn) return;
+    lastFocusBeforeProfile = document.activeElement;
+    profileMenuEl = document.createElement('div');
+    profileMenuEl.className = 'nx-profile-menu';
+    profileMenuEl.setAttribute('role', 'dialog');
+    profileMenuEl.setAttribute('aria-label', 'Workspace profiles');
+    document.body.appendChild(profileMenuEl);
+    renderProfileMenu();
+    var rect = btn.getBoundingClientRect();
+    var mrect = profileMenuEl.getBoundingClientRect();
+    var left = Math.min(Math.max(8, rect.right - mrect.width), window.innerWidth - mrect.width - 8);
+    var top = rect.bottom + 8;
+    if (top + mrect.height > window.innerHeight - 8) top = Math.max(8, rect.top - mrect.height - 8);
+    profileMenuEl.style.left = left + 'px';
+    profileMenuEl.style.top = Math.max(8, top) + 'px';
+    var input = profileMenuEl.querySelector('#nx-profile-name-input');
+    profileMenuEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var del = e.target.closest('[data-profile-del]');
+      if (del) {
+        var did = del.getAttribute('data-profile-del');
+        if (profiles.length <= 1) return;
+        profiles = profiles.filter(function (p) { return p.id !== did; });
+        if (activeProfileId === did) {
+          activeProfileId = profiles[0].id;
+          favorites = profiles[0].favorites.map(function (f) { return Object.assign({}, f); });
+          saveFavorites();
+          renderFavorites();
+        } else saveProfiles();
+        renderProfileMenu();
+        showToast('Profile deleted', 'info');
+        return;
+      }
+      var item = e.target.closest('[data-profile-id]');
+      if (item) {
+        switchProfile(item.getAttribute('data-profile-id'));
+        hideProfileMenu();
+        return;
+      }
+      if (e.target.closest('[data-profile-save]')) {
+        var inp = profileMenuEl ? profileMenuEl.querySelector('#nx-profile-name-input') : null;
+        createProfileFromCurrent(inp ? inp.value : '');
+        hideProfileMenu();
+      }
+    });
+    profileMenuEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hideProfileMenu(); return; }
+      if (e.key === 'Enter' && e.target && e.target.id === 'nx-profile-name-input') {
+        e.preventDefault();
+        createProfileFromCurrent(e.target.value);
+        hideProfileMenu();
+        return;
+      }
+      trapFocusIn(profileMenuEl, e);
+    });
+    setTimeout(function () { if (input) input.focus(); }, 0);
+  }
+
+  function initFavorites() {
+    loadFavorites();
+    renderFavorites();
+    var hosts = document.querySelectorAll('.nx-favorites');
+    Array.prototype.forEach.call(hosts, function (host) {
+      host.addEventListener('click', function (e) {
+        var btn = e.target.closest('.nx-fav-btn');
+        if (!btn) return;
+        e.stopPropagation();
+        var idx = parseInt(btn.getAttribute('data-fav-index'), 10);
+        if (favorites[idx]) openFavorite(favorites[idx]);
+      });
+      host.addEventListener('contextmenu', function (e) {
+        var btn = e.target.closest('.nx-fav-btn');
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        var idx = parseInt(btn.getAttribute('data-fav-index'), 10);
+        removeFavorite(idx);
+        showToast('Favorite removed from bar', 'info');
+        announce('Favorite removed from bar');
+      });
+    });
+    var profBtn = document.querySelector('.nx-profile-btn');
+    if (profBtn) profBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (profileMenuEl) hideProfileMenu(); else openProfileMenu();
+    });
+  }
+
+  function barUnderPointer(x, y) {
+    var top = document.querySelector('.nx-top-bar');
+    var bottom = document.querySelector('.nx-bottom-bar');
+    var tr = top ? top.getBoundingClientRect() : null;
+    if (tr && x >= tr.left && x <= tr.right && y >= tr.top && y <= tr.bottom) return 'top';
+    var br = bottom ? bottom.getBoundingClientRect() : null;
+    if (br && x >= br.left && x <= br.right && y >= br.top && y <= br.bottom) return 'bottom';
+    return '';
+  }
+
+  function isPointerOverBars(x, y) {
+    return !!barUnderPointer(x, y);
+  }
+
+  function updateBarDropHighlight(x, y, active) {
+    var bars = document.querySelectorAll('.nx-top-bar, .nx-bottom-bar');
+    var over = active && isPointerOverBars(x, y);
+    for (var i = 0; i < bars.length; i++) {
+      var r = bars[i].getBoundingClientRect();
+      var hit = over && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      bars[i].classList.toggle('nx-drop-target', !!hit);
+    }
+  }
+
+  function clearBarDropHighlight() {
+    document.querySelectorAll('.nx-top-bar.nx-drop-target, .nx-bottom-bar.nx-drop-target').forEach(function (el) {
+      el.classList.remove('nx-drop-target');
+    });
+  }
 
   /* ---------- Facts & interesting people (case periphery) ---------- */
   function loadPeriphery() {
