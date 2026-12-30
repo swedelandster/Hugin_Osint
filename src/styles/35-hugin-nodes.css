@@ -1418,3 +1418,266 @@ html.hugin-nodes body.nx-inspector-collapsed .nx-inspector-handle {
 html.hugin-nodes body.nx-inspector-collapsed .nx-inspector::after {
   color: color-mix(in srgb, var(--nx-text) 55%, transparent);
 }
+
+/* ===== Aero glass theme for Hugin Nodes ===== */
+html.hugin-nodes {
+  --nx-glass-bg:
+    linear-gradient(145deg, rgba(255, 255, 255, .74) 0%, rgba(255, 255, 255, .26) 33%, rgba(255, 255, 255, .04) 35%, rgba(246, 250, 255, .62) 100%),
+    radial-gradient(120% 100% at 50% -25%, rgba(255, 255, 255, .62), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--nx-surface) 78%, transparent), color-mix(in srgb, var(--nx-surface-2) 66%, transparent));
+  --nx-glass-panel-bg:
+    linear-gradient(140deg, rgba(255, 255, 255, .48) 0%, rgba(255, 255, 255, .10) 31%, rgba(255, 255, 255, .02) 34%, rgba(247, 250, 255, .28) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--nx-surface) 80%, transparent), color-mix(in srgb, var(--nx-surface-2) 70%, transparent));
+  --nx-glass-border: rgba(255, 255, 255, .74);
+  --nx-glass-border-outer: color-mix(in srgb, var(--nx-accent) 17%, rgba(148, 163, 184, .26));
+  --nx-glass-highlight: rgba(255, 255, 255, .86);
+  --nx-glass-inset-dark: rgba(15, 23, 42, .06);
+  --nx-glass-shadow: 0 18px 44px -24px rgba(15, 23, 42, .36), 0 3px 10px -6px rgba(15, 23, 42, .16);
+  --nx-glass-control-bg: rgba(255, 255, 255, .56);
+}
+
+html.hugin-nodes:not(.light-theme),
+html.hugin-nodes:not(.light-theme) body.hugin-nodes {
+  --nx-glass-bg:
+    linear-gradient(145deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .04) 33%, rgba(255, 255, 255, .01) 35%, rgba(13, 20, 34, .56) 100%),
+    radial-gradient(120% 100% at 50% -25%, rgba(45, 212, 191, .13), transparent 62%),
+    linear-gradient(180deg, rgba(18, 26, 41, .74), rgba(9, 15, 27, .66));
+  --nx-glass-panel-bg:
+    linear-gradient(140deg, rgba(255, 255, 255, .09) 0%, rgba(255, 255, 255, .02) 31%, transparent 34%, rgba(9, 15, 27, .26) 100%),
+    linear-gradient(180deg, rgba(18, 26, 41, .84), rgba(10, 16, 28, .78));
+  --nx-glass-border: rgba(190, 228, 255, .18);
+  --nx-glass-border-outer: color-mix(in srgb, var(--nx-accent) 26%, rgba(120, 160, 220, .22));
+  --nx-glass-highlight: rgba(255, 255, 255, .20);
+  --nx-glass-inset-dark: rgba(0, 0, 0, .32);
+  --nx-glass-shadow: 0 20px 48px -22px rgba(0, 0, 0, .72), 0 2px 10px -4px rgba(0, 0, 0, .5);
+  --nx-glass-control-bg: rgba(255, 255, 255, .06);
+}
+
+html.hugin-nodes .nx-app::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(720px 440px at 12% 8%, rgba(56, 189, 248, .14), transparent 68%),
+    radial-gradient(680px 420px at 88% 92%, rgba(45, 212, 191, .12), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, .28), transparent 46%);
+  z-index: 0;
+}
+
+html.hugin-nodes:not(.light-theme) .nx-app::before {
+  background:
+    radial-gradient(720px 440px at 12% 8%, rgba(56, 189, 248, .16), transparent 68%),
+    radial-gradient(680px 420px at 88% 92%, rgba(45, 212, 191, .12), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, .04), transparent 46%);
+}
+
+html.hugin-nodes .nx-canvas-wrap,
+html.hugin-nodes .nx-canvas {
+  z-index: 1;
+}
+
+html.hugin-nodes .nx-node {
+  background: var(--nx-glass-bg);
+  border-color: var(--nx-glass-border-outer);
+  box-shadow:
+    inset 0 1px 0 var(--nx-glass-highlight),
+    inset 0 -12px 22px var(--nx-glass-inset-dark),
+    var(--nx-glass-shadow);
+  backdrop-filter: blur(16px) saturate(1.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+}
+
+html.hugin-nodes .nx-node:hover {
+  border-color: color-mix(in srgb, var(--nx-accent) 36%, var(--nx-glass-border-outer));
+  box-shadow:
+    inset 0 1px 0 var(--nx-glass-highlight),
+    inset 0 -12px 22px var(--nx-glass-inset-dark),
+    0 22px 48px -24px color-mix(in srgb, var(--nx-accent) 32%, rgba(15, 23, 42, .45));
+}
+
+html.hugin-nodes .nx-node.selected {
+  border-color: var(--nx-accent);
+  box-shadow:
+    inset 0 1px 0 var(--nx-glass-highlight),
+    inset 0 -12px 22px var(--nx-glass-inset-dark),
+    0 0 0 3px var(--nx-accent-ring),
+    0 22px 48px -24px color-mix(in srgb, var(--nx-accent) 45%, rgba(15, 23, 42, .45));
+}
+
+html.hugin-nodes .nx-node-header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .14));
+  border-bottom-color: var(--nx-glass-border);
+}
+
+html.hugin-nodes:not(.light-theme) .nx-node-header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .02));
+}
+
+html.hugin-nodes .nx-node-icon {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .72), color-mix(in srgb, var(--nx-accent) 16%, transparent));
+  border: 1px solid var(--nx-glass-border);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes:not(.light-theme) .nx-node-icon {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .14), color-mix(in srgb, var(--nx-accent) 20%, transparent));
+}
+
+html.hugin-nodes .nx-node-status {
+  background: var(--nx-glass-control-bg);
+  border: 1px solid var(--nx-glass-border);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes .nx-node-input {
+  background: var(--nx-glass-control-bg);
+  border-color: var(--nx-glass-border);
+  box-shadow: inset 0 1px 2px var(--nx-glass-inset-dark), 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes .nx-node-input:focus {
+  border-color: var(--nx-accent);
+  box-shadow: 0 0 0 4px var(--nx-accent-ring), inset 0 1px 2px var(--nx-glass-inset-dark);
+}
+
+html.hugin-nodes .nx-node-output-preview {
+  background: color-mix(in srgb, var(--nx-surface-2) 55%, transparent);
+  border-color: var(--nx-glass-border);
+  box-shadow: inset 0 1px 2px var(--nx-glass-inset-dark);
+}
+
+html.hugin-nodes .nx-port {
+  background: var(--nx-surface);
+  border-color: var(--nx-glass-border-outer);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nx-surface) 70%, transparent), inset 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes .nx-port.connected {
+  background: var(--nx-accent);
+  border-color: var(--nx-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nx-surface) 68%, transparent), 0 0 12px -2px var(--nx-accent);
+}
+
+html.hugin-nodes .nx-connection {
+  stroke-width: 2.4;
+  opacity: .86;
+  filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--nx-accent) 35%, transparent));
+}
+
+html.hugin-nodes .nx-node.nx-node-start {
+  animation: nxStartBlinkGlass 1.5s ease-in-out infinite;
+}
+
+@keyframes nxStartBlinkGlass {
+  0%, 100% {
+    border-color: var(--nx-accent);
+    box-shadow:
+      inset 0 1px 0 var(--nx-glass-highlight),
+      inset 0 -12px 22px var(--nx-glass-inset-dark),
+      0 0 0 0 var(--nx-accent-ring),
+      var(--nx-glass-shadow);
+  }
+  50% {
+    border-color: color-mix(in srgb, var(--nx-accent) 30%, var(--nx-glass-border-outer));
+    box-shadow:
+      inset 0 1px 0 var(--nx-glass-highlight),
+      inset 0 -12px 22px var(--nx-glass-inset-dark),
+      0 0 0 9px transparent,
+      var(--nx-glass-shadow);
+  }
+}
+
+html.hugin-nodes .nx-inspector {
+  background: var(--nx-glass-panel-bg);
+  border-left-color: var(--nx-glass-border);
+  box-shadow:
+    inset 1px 0 0 var(--nx-glass-highlight),
+    -24px 0 54px -34px rgba(15, 23, 42, .42);
+  backdrop-filter: blur(22px) saturate(1.35);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+}
+
+html.hugin-nodes .nx-inspector-header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .10));
+  border-bottom-color: var(--nx-glass-border);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes:not(.light-theme) .nx-inspector-header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .01));
+}
+
+html.hugin-nodes .nx-inspector-field-input {
+  background: var(--nx-glass-control-bg);
+  border-color: var(--nx-glass-border);
+  box-shadow: inset 0 1px 2px var(--nx-glass-inset-dark), 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes .nx-module-host {
+  background: color-mix(in srgb, var(--nx-surface-2) 55%, transparent);
+  border-color: var(--nx-glass-border);
+  box-shadow: inset 0 1px 2px var(--nx-glass-inset-dark), 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes .nx-conn-item {
+  background: var(--nx-glass-control-bg);
+  border-color: var(--nx-glass-border);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes .nx-context-menu {
+  background: var(--nx-glass-panel-bg);
+  border-color: var(--nx-glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--nx-glass-highlight),
+    0 26px 64px -26px rgba(15, 23, 42, .5);
+  backdrop-filter: blur(22px) saturate(1.35);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+}
+
+html.hugin-nodes .nx-context-menu-search {
+  background: var(--nx-glass-control-bg);
+  border-color: var(--nx-glass-border);
+  box-shadow: inset 0 1px 2px var(--nx-glass-inset-dark);
+}
+
+html.hugin-nodes .nx-hint,
+html.hugin-nodes .nx-view-controls,
+html.hugin-nodes .nx-add-btn,
+html.hugin-nodes .nx-inspector-handle {
+  background: var(--nx-glass-panel-bg);
+  border-color: var(--nx-glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--nx-glass-highlight),
+    var(--nx-glass-shadow);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+}
+
+html.hugin-nodes .nx-view-btn {
+  color: var(--nx-text);
+}
+
+html.hugin-nodes .nx-view-btn:hover {
+  color: var(--nx-accent);
+  background: color-mix(in srgb, var(--nx-accent) 14%, transparent);
+}
+
+html.hugin-nodes .nx-inspector-handle {
+  border-right: 0;
+}
+
+html.hugin-nodes body.nx-inspector-collapsed .nx-inspector {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .1) 34%, rgba(255, 255, 255, .02) 36%, rgba(246, 250, 255, .16) 100%),
+    color-mix(in srgb, var(--nx-surface) 52%, transparent);
+  backdrop-filter: blur(20px) saturate(1.45);
+  -webkit-backdrop-filter: blur(20px) saturate(1.45);
+}
+
+html.hugin-nodes:not(.light-theme) body.nx-inspector-collapsed .nx-inspector {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .02) 34%, transparent 36%, rgba(9, 15, 27, .14) 100%),
+    color-mix(in srgb, var(--nx-surface) 58%, transparent);
+}
