@@ -1983,3 +1983,146 @@ html.hugin-nodes .nx-cmd-foot b {
     display: none;
   }
 }
+
+/* ===== Per-module node colours ===== */
+html.hugin-nodes .nx-node {
+  --nx-node-accent: var(--nx-accent);
+  border-color: color-mix(in srgb, var(--nx-node-accent) 30%, var(--nx-glass-border-outer));
+}
+
+html.hugin-nodes .nx-node:hover {
+  border-color: color-mix(in srgb, var(--nx-node-accent) 52%, var(--nx-glass-border-outer));
+  box-shadow:
+    inset 0 1px 0 var(--nx-glass-highlight),
+    inset 0 -12px 22px var(--nx-glass-inset-dark),
+    0 22px 48px -24px color-mix(in srgb, var(--nx-node-accent) 36%, rgba(15, 23, 42, .45));
+}
+
+html.hugin-nodes .nx-node.selected {
+  border-color: var(--nx-node-accent);
+  box-shadow:
+    inset 0 1px 0 var(--nx-glass-highlight),
+    inset 0 -12px 22px var(--nx-glass-inset-dark),
+    0 0 0 3px color-mix(in srgb, var(--nx-node-accent) 24%, transparent),
+    0 22px 48px -24px color-mix(in srgb, var(--nx-node-accent) 48%, rgba(15, 23, 42, .45));
+}
+
+html.hugin-nodes .nx-node-header {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .46), rgba(255, 255, 255, .12)),
+    linear-gradient(90deg, color-mix(in srgb, var(--nx-node-accent) 13%, transparent), transparent 72%);
+}
+
+html.hugin-nodes:not(.light-theme) .nx-node-header {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .015)),
+    linear-gradient(90deg, color-mix(in srgb, var(--nx-node-accent) 17%, transparent), transparent 72%);
+}
+
+html.hugin-nodes .nx-node-icon {
+  color: var(--nx-node-accent);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .74), color-mix(in srgb, var(--nx-node-accent) 18%, transparent));
+  border-color: color-mix(in srgb, var(--nx-node-accent) 28%, var(--nx-glass-border));
+}
+
+html.hugin-nodes:not(.light-theme) .nx-node-icon {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .14), color-mix(in srgb, var(--nx-node-accent) 22%, transparent));
+}
+
+html.hugin-nodes .nx-node-start-badge {
+  background: var(--nx-node-accent);
+  color: #fff;
+  box-shadow: 0 2px 10px -3px color-mix(in srgb, var(--nx-node-accent) 65%, transparent);
+}
+
+html.hugin-nodes:not(.light-theme) .nx-node-start-badge {
+  color: #06121a;
+}
+
+html.hugin-nodes .nx-node-status-dot {
+  background: color-mix(in srgb, var(--nx-node-accent) 65%, var(--nx-faint));
+}
+
+html.hugin-nodes .nx-node-status.running .nx-node-status-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, .18);
+}
+
+html.hugin-nodes .nx-node-status.complete .nx-node-status-dot {
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, .16);
+}
+
+html.hugin-nodes .nx-node-input:focus {
+  border-color: var(--nx-node-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--nx-node-accent) 22%, transparent), inset 0 1px 2px var(--nx-glass-inset-dark);
+}
+
+html.hugin-nodes .nx-node-output-preview {
+  border-left: 2px solid color-mix(in srgb, var(--nx-node-accent) 55%, transparent);
+}
+
+html.hugin-nodes .nx-port:hover {
+  border-color: var(--nx-node-accent);
+  background: color-mix(in srgb, var(--nx-node-accent) 14%, transparent);
+}
+
+html.hugin-nodes .nx-port.connected {
+  background: var(--nx-node-accent);
+  border-color: var(--nx-node-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nx-surface) 68%, transparent), 0 0 12px -2px var(--nx-node-accent);
+}
+
+@keyframes nxStartBlinkColor {
+  0%, 100% {
+    border-color: var(--nx-node-accent);
+    box-shadow:
+      inset 0 1px 0 var(--nx-glass-highlight),
+      inset 0 -12px 22px var(--nx-glass-inset-dark),
+      0 0 0 0 color-mix(in srgb, var(--nx-node-accent) 28%, transparent),
+      var(--nx-glass-shadow);
+  }
+  50% {
+    border-color: color-mix(in srgb, var(--nx-node-accent) 30%, var(--nx-glass-border-outer));
+    box-shadow:
+      inset 0 1px 0 var(--nx-glass-highlight),
+      inset 0 -12px 22px var(--nx-glass-inset-dark),
+      0 0 0 9px transparent,
+      var(--nx-glass-shadow);
+  }
+}
+
+html.hugin-nodes .nx-node.nx-node-start {
+  animation: nxStartBlinkColor 1.5s ease-in-out infinite;
+}
+
+html.hugin-nodes .nx-connection {
+  stroke: var(--nx-conn-color, var(--nx-accent));
+  filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--nx-conn-color, var(--nx-accent)) 38%, transparent));
+}
+
+html.hugin-nodes .nx-connection-arrow {
+  fill: var(--nx-conn-color, var(--nx-accent));
+}
+
+html.hugin-nodes .nx-mini-node {
+  fill: color-mix(in srgb, var(--node-color, var(--nx-surface)) 24%, var(--nx-surface));
+  stroke: color-mix(in srgb, var(--node-color, var(--nx-border-strong)) 62%, var(--nx-border-strong));
+}
+
+html.hugin-nodes .nx-mini-node.selected {
+  fill: color-mix(in srgb, var(--node-color, var(--nx-accent)) 62%, var(--nx-surface));
+  stroke: var(--node-color, var(--nx-accent));
+}
+
+html.hugin-nodes .nx-inspector-title::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--nx-insp-active, var(--nx-accent));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nx-insp-active, var(--nx-accent)) 18%, transparent);
+  vertical-align: 1px;
+}

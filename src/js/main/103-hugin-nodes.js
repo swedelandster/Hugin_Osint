@@ -19,18 +19,18 @@
 
   /* ---------- Module metadata ---------- */
   var TABS = {
-    'dashboard-tab': { key: 'dashboard', group: 'Overview', title: 'Dashboard', sub: 'Overview of cases, findings and monitoring', icon: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>' },
-    'generator-tab': { key: 'generator', group: 'Discover', title: 'Dork Generator', sub: 'Build precise search queries across engines and presets', icon: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>' },
-    'geo-tab': { key: 'geo', group: 'Analysis', title: 'Geo Location', sub: 'Geocode, map and analyze places and routes', icon: '<path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>' },
-    'bc-net-tab': { key: 'network', group: 'Analysis', title: 'Network', sub: 'DNS, IP, domains and infrastructure lookups', icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>' },
-    'bc-img-tab': { key: 'images', group: 'Analysis', title: 'Images', sub: 'Verify images, metadata and reverse image search', icon: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l5-4 3.5 3 3-2.5L20 17"/>' },
-    'bc-id-tab': { key: 'identity', group: 'Analysis', title: 'Identity', sub: 'Usernames, emails and public profile discovery', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.4-3.7 4.5-5.5 8-5.5s6.6 1.8 8 5.5"/>' },
-    'er-map-tab': { key: 'graph', group: 'Analysis', title: 'Graph', sub: 'Map entities and relationships across the investigation', icon: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="11" cy="18" r="2.5"/><path d="M8.2 6.3l7.3 1.3M7.2 8.2l2.8 7.6M16.6 10.1l-4.2 6"/>' },
-    'case-tab': { key: 'cases', group: 'Workflow', title: 'Cases', sub: 'Manage investigations, evidence and collaboration', icon: '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12h18"/>' },
-    'ai-tab': { key: 'ai', group: 'Workflow', title: 'AI Agent', sub: 'Plan and run tool-assisted analysis on your terms', icon: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9L18 15z"/>' },
-    'api-tab': { key: 'api', group: 'System', title: 'API & Proxy', sub: 'Configure providers, keys and local helper services', icon: '<path d="M20 5l-5 5M14 4l6 6M4 20l6-6M9 11l-4 1.5L3.5 11 7 7.5 5.5 5.5 7 4l1.5 1.5L10 4l6 6-6 6-3.5-3.5"/>' },
-    'user-tab': { key: 'pins', group: 'System', title: 'My Pins', sub: 'Pinned modules and saved workspace layouts', icon: '<path d="M12 17v5M6 3h12l-1.5 5 2.5 4H5l2.5-4L6 3z"/>' },
-    'tools-tab': { key: 'tools', group: 'System', title: 'Quick Tools', sub: 'Local utilities for encoding, hashing and transforms', icon: '<path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7z"/><path d="M6 6l3 3M4 9l3-3"/>' }
+    'dashboard-tab': { key: 'dashboard', color: '#0ea5e9', group: 'Overview', title: 'Dashboard', sub: 'Overview of cases, findings and monitoring', icon: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>' },
+    'generator-tab': { key: 'generator', color: '#0d9488', group: 'Discover', title: 'Dork Generator', sub: 'Build precise search queries across engines and presets', icon: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>' },
+    'geo-tab': { key: 'geo', color: '#22c55e', group: 'Analysis', title: 'Geo Location', sub: 'Geocode, map and analyze places and routes', icon: '<path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>' },
+    'bc-net-tab': { key: 'network', color: '#2563eb', group: 'Analysis', title: 'Network', sub: 'DNS, IP, domains and infrastructure lookups', icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>' },
+    'bc-img-tab': { key: 'images', color: '#f97316', group: 'Analysis', title: 'Images', sub: 'Verify images, metadata and reverse image search', icon: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l5-4 3.5 3 3-2.5L20 17"/>' },
+    'bc-id-tab': { key: 'identity', color: '#ec4899', group: 'Analysis', title: 'Identity', sub: 'Usernames, emails and public profile discovery', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.4-3.7 4.5-5.5 8-5.5s6.6 1.8 8 5.5"/>' },
+    'er-map-tab': { key: 'graph', color: '#8b5cf6', group: 'Analysis', title: 'Graph', sub: 'Map entities and relationships across the investigation', icon: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="11" cy="18" r="2.5"/><path d="M8.2 6.3l7.3 1.3M7.2 8.2l2.8 7.6M16.6 10.1l-4.2 6"/>' },
+    'case-tab': { key: 'cases', color: '#eab308', group: 'Workflow', title: 'Cases', sub: 'Manage investigations, evidence and collaboration', icon: '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12h18"/>' },
+    'ai-tab': { key: 'ai', color: '#6366f1', group: 'Workflow', title: 'AI Agent', sub: 'Plan and run tool-assisted analysis on your terms', icon: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9L18 15z"/>' },
+    'api-tab': { key: 'api', color: '#64748b', group: 'System', title: 'API & Proxy', sub: 'Configure providers, keys and local helper services', icon: '<path d="M20 5l-5 5M14 4l6 6M4 20l6-6M9 11l-4 1.5L3.5 11 7 7.5 5.5 5.5 7 4l1.5 1.5L10 4l6 6-6 6-3.5-3.5"/>' },
+    'user-tab': { key: 'pins', color: '#ef4444', group: 'System', title: 'My Pins', sub: 'Pinned modules and saved workspace layouts', icon: '<path d="M12 17v5M6 3h12l-1.5 5 2.5 4H5l2.5-4L6 3z"/>' },
+    'tools-tab': { key: 'tools', color: '#65a30d', group: 'System', title: 'Quick Tools', sub: 'Local utilities for encoding, hashing and transforms', icon: '<path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7z"/><path d="M6 6l3 3M4 9l3-3"/>' }
   };
   var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
 
@@ -369,7 +369,8 @@
       var el = canvas ? canvas.querySelector('.nx-node[data-node-id="' + n.id + '"]') : null;
       var nw = el ? el.offsetWidth : 264;
       var nh = el ? el.offsetHeight : 230;
-      parts += '<rect class="nx-mini-node' + (n.id === selectedNodeId ? ' selected' : '') + '" x="' + (n.x * scale + offX).toFixed(1) + '" y="' + (n.y * scale + offY).toFixed(1) + '" width="' + (nw * scale).toFixed(1) + '" height="' + (nh * scale).toFixed(1) + '" rx="5"/>';
+      var nColor = (TABS[n.tab] && TABS[n.tab].color) || '';
+      parts += '<rect class="nx-mini-node' + (n.id === selectedNodeId ? ' selected' : '') + '" style="--node-color:' + nColor + '" x="' + (n.x * scale + offX).toFixed(1) + '" y="' + (n.y * scale + offY).toFixed(1) + '" width="' + (nw * scale).toFixed(1) + '" height="' + (nh * scale).toFixed(1) + '" rx="5"/>';
     });
     parts += '<rect class="nx-mini-viewport" x="' + (wx0 * scale + offX).toFixed(1) + '" y="' + (wy0 * scale + offY).toFixed(1) + '" width="' + ((wx1 - wx0) * scale).toFixed(1) + '" height="' + ((wy1 - wy0) * scale).toFixed(1) + '" rx="4"/>';
     svg.innerHTML = parts;
@@ -438,6 +439,7 @@
     el.className = 'nx-node' + (node.isStart ? ' nx-node-start' : '');
     el.setAttribute('data-node-id', node.id);
     el.setAttribute('data-tab', node.tab);
+    el.style.setProperty('--nx-node-accent', info.color || 'var(--nx-accent)');
     el.innerHTML =
       '<div class="nx-node-header">' +
         '<button type="button" class="nx-node-delete" aria-label="Delete node" title="Delete node">×</button>' +
@@ -673,6 +675,7 @@
     inspectorNodeId = nodeId;
     unmountModuleTab();
     var info = TABS[node.tab];
+    if (inspector && info.color) inspector.style.setProperty('--nx-insp-active', info.color);
     var inputVal = escHtml(node.data && node.data.input != null ? node.data.input : '');
     var outputVal = escHtml(node.data && node.data.output != null ? node.data.output : '');
     inspectorContent.innerHTML =
@@ -1200,6 +1203,8 @@
       connectionsSvg.appendChild(line);
     }
     line.setAttribute('d', 'M ' + sx + ' ' + sy + ' Q ' + (sx + 80) + ' ' + sy + ' ' + toX + ' ' + toY);
+    var lineColor = TABS[fromNode.tab] && TABS[fromNode.tab].color;
+    if (lineColor) line.style.stroke = lineColor;
   }
 
   function renderConnections() {
@@ -1221,9 +1226,12 @@
       var cp1x = sx + cpOff, cp1y = sy;
       var cp2x = tx - cpOff, cp2y = ty;
       var d = 'M ' + sx + ' ' + sy + ' C ' + cp1x + ' ' + sy + ' ' + cp2x + ' ' + ty + ' ' + tx + ' ' + ty;
+      var srcNode = conn.fromPort === 'output' ? fromNode : toNode;
+      var connColor = (TABS[srcNode.tab] && TABS[srcNode.tab].color) || '';
       var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('class', 'nx-connection connected');
       path.setAttribute('d', d);
+      if (connColor) path.style.setProperty('--nx-conn-color', connColor);
       connectionsSvg.appendChild(path);
       var angle = Math.atan2(ty - sy, tx - sx);
       var arrowLen = 8;
@@ -1233,6 +1241,7 @@
       var arrow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       arrow.setAttribute('class', 'nx-connection-arrow');
       arrow.setAttribute('d', 'M ' + (ax - arrowLen * Math.cos(angle) + arrowLen/2 * Math.sin(angle)) + ' ' + (ay - arrowLen * Math.sin(angle) - arrowLen/2 * Math.cos(angle)) + ' L ' + ax + ' ' + ay + ' L ' + (ax - arrowLen * Math.cos(angle) - arrowLen/2 * Math.sin(angle)) + ' ' + (ay - arrowLen * Math.sin(angle) + arrowLen/2 * Math.cos(angle)) + ' Z');
+      if (connColor) arrow.style.setProperty('--nx-conn-color', connColor);
       connectionsSvg.appendChild(arrow);
       var hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       hit.setAttribute('class', 'nx-connection-hit');
