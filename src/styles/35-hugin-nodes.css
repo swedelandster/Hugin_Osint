@@ -3842,3 +3842,302 @@ html.hugin-nodes .nx-node-feature .nx-node-title {
     flex-wrap: wrap;
   }
 }
+
+/* ===== Common Ground: compare cases across virtual desktops ===== */
+html.hugin-nodes .nx-common-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px;
+  font-size: 12px;
+}
+
+html.hugin-nodes .nx-common-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 14px;
+  background: var(--nx-glass-control-bg);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes .nx-common-head > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 220px;
+  flex: 1 1 280px;
+}
+
+html.hugin-nodes .nx-common-head strong {
+  font-size: 14px;
+  font-weight: 750;
+}
+
+html.hugin-nodes .nx-common-head span {
+  color: var(--nx-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+html.hugin-nodes .nx-common-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html.hugin-nodes .nx-common-stats span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--nx-border);
+  border-radius: 999px;
+  background: var(--nx-glass-control-bg);
+  color: var(--nx-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+html.hugin-nodes .nx-common-stats b {
+  color: var(--nx-text);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+html.hugin-nodes .nx-common-empty {
+  padding: 14px 12px;
+  border: 1px dashed var(--nx-border-strong);
+  border-radius: 12px;
+  color: var(--nx-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+html.hugin-nodes .nx-common-cases {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 7px;
+}
+
+html.hugin-nodes .nx-common-case {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  margin: 0;
+  border: 1px solid var(--nx-border);
+  border-radius: 12px;
+  background: var(--nx-glass-control-bg);
+  color: var(--nx-text);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-common-case.checked {
+  border-color: color-mix(in srgb, var(--nx-accent) 45%, var(--nx-border));
+  background: color-mix(in srgb, var(--nx-accent) 8%, var(--nx-glass-control-bg));
+}
+
+html.hugin-nodes .nx-common-case input {
+  width: auto !important;
+  margin: 2px 0 0;
+  accent-color: var(--nx-accent);
+  flex: 0 0 auto;
+}
+
+html.hugin-nodes .nx-common-case-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+html.hugin-nodes .nx-common-case-copy strong {
+  font-size: 11.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.hugin-nodes .nx-common-case-copy span {
+  color: var(--nx-muted);
+  font-size: 10px;
+  text-transform: capitalize;
+}
+
+html.hugin-nodes .nx-common-desks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 3px;
+  max-width: 105px;
+}
+
+html.hugin-nodes .nx-common-desks span {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nx-accent) 13%, transparent);
+  color: var(--nx-accent);
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+html.hugin-nodes .nx-common-desks span.none {
+  background: transparent;
+  color: var(--nx-faint);
+  font-weight: 500;
+}
+
+html.hugin-nodes .nx-common-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html.hugin-nodes .nx-common-list-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nx-muted);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+html.hugin-nodes .nx-common-list-title span {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nx-accent) 14%, transparent);
+  color: var(--nx-accent);
+  font-size: 9px;
+  letter-spacing: 0;
+}
+
+html.hugin-nodes .nx-common-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+}
+
+html.hugin-nodes .nx-common-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--nx-border);
+  border-radius: 10px;
+  background: var(--nx-glass-control-bg);
+}
+
+html.hugin-nodes .nx-common-item.all {
+  border-color: color-mix(in srgb, var(--nx-accent) 40%, var(--nx-border));
+  background: color-mix(in srgb, var(--nx-accent) 7%, var(--nx-glass-control-bg));
+}
+
+html.hugin-nodes .nx-common-kind {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+  color: var(--nx-accent);
+  font-size: 9px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+html.hugin-nodes .nx-common-value {
+  min-width: 0;
+  color: var(--nx-text);
+  font-family: var(--st-mono);
+  font-size: 11px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+html.hugin-nodes .nx-common-coverage {
+  color: var(--nx-text);
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+html.hugin-nodes .nx-common-in {
+  grid-column: 2 / -1;
+  color: var(--nx-muted);
+  font-size: 9.5px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.hugin-nodes .nx-common-percase {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+}
+
+html.hugin-nodes .nx-common-percase-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--nx-border);
+  border-radius: 10px;
+  background: var(--nx-glass-control-bg);
+  font-size: 10.5px;
+}
+
+html.hugin-nodes .nx-common-percase-item span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 650;
+}
+
+html.hugin-nodes .nx-common-percase-item span:last-child {
+  color: var(--nx-muted);
+  font-size: 9.5px;
+}
+
+html.hugin-nodes .nx-common-percase-item i {
+  grid-column: 1 / -1;
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--nx-subtle);
+  overflow: hidden;
+}
+
+html.hugin-nodes .nx-common-percase-item i b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--nx-accent);
+}
+
+html.hugin-nodes .nx-common-panel input[type="checkbox"] {
+  width: auto;
+}
+
+@media (max-width: 720px) {
+  html.hugin-nodes .nx-common-cases,
+  html.hugin-nodes .nx-common-percase {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

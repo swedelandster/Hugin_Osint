@@ -495,6 +495,44 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(paletteAll > 50 && paletteMatches.some((t) => /Global: Snapshot/i.test(t)), 'Tools button opens a command palette covering the whole app');
   check(globalNode.count === beforeGlobal + 1 && globalNode.tab === 'global-tab' && /Snapshot/i.test(globalNode.title || '') && globalNode.panel && /Open feature/.test(globalNode.openLabel || ''), 'Global app features can also be added as nodes');
 
+  /* Common Ground node compares cases and builds shared denominators */
+  await page.evaluate(() => {
+    const now = new Date().toISOString();
+    const mk = (id, title) => ({ id, title, status: 'open', priority: 'normal', summary: 'Shared domain shared.example.com', owner: '', folder: '', tags: ['fraud'], createdAt: now, updatedAt: now, notes: [{ id: 'n' + id, text: 'met @sharedhandle and shared.example.com', createdAt: now }], findings: [{ id: 'f' + id, title: 'Indicator', value: 'shared.example.com', description: 'shared', type: 'domain', source: 'test', tags: ['fraud'], createdAt: now }], links: [], custody: [], snapshots: [], tasks: [] });
+    localStorage.setItem('hugin_case_management_v1', JSON.stringify({ version: 2, cases: [mk('case_alpha', 'Alpha case'), mk('case_beta', 'Beta case')] }));
+    localStorage.removeItem('hugin_nodes_common_v1');
+    if (typeof window.huginCaseReload === 'function') window.huginCaseReload();
+  });
+  const beforeCommon = await page.locator('.nx-node').count();
+  await page.locator('.nx-tools-btn').click();
+  await page.waitForTimeout(120);
+  await page.locator('.nx-cmd-input').fill('common denominators');
+  await page.waitForTimeout(120);
+  await page.locator('.nx-cmd-input').press('Enter');
+  await page.waitForTimeout(350);
+  const commonResult = await page.evaluate(() => {
+    const list = Array.from(document.querySelectorAll('.nx-node'));
+    const n = list[list.length - 1];
+    return {
+      count: list.length,
+      tab: n ? n.getAttribute('data-tab') : '',
+      panel: !!document.querySelector('.nx-common-panel'),
+      cases: document.querySelectorAll('.nx-common-case').length,
+      shared: Array.from(document.querySelectorAll('.nx-common-value')).map((e) => e.textContent),
+      stats: (document.querySelector('.nx-common-stats') || {}).innerText || ''
+    };
+  });
+  check(commonResult.count === beforeCommon + 1 && commonResult.tab === 'common-tab' && commonResult.panel, 'Common Ground node opens the case comparison panel');
+  check(commonResult.cases === 2 && commonResult.shared.some((v) => v === 'shared.example.com') && commonResult.shared.some((v) => v === '#fraud') && /2\s*selected/.test(commonResult.stats), 'Common Ground compares cases and surfaces shared denominators');
+  await page.locator('[data-common-case-create]').click();
+  await page.waitForTimeout(350);
+  const sharedCase = await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const c = (d.cases || [])[0];
+    return { count: (d.cases || []).length, title: c ? c.title : '', notes: c && c.notes ? c.notes.map((n) => n.text).join(' ') : '', tags: c ? c.tags || [] : [] };
+  });
+  check(sharedCase.count === 3 && /Shared denominators/i.test(sharedCase.title || '') && /shared\.example\.com/.test(sharedCase.notes) && sharedCase.tags.indexOf('shared') >= 0, 'Common Ground can create a shared case from the common denominators');
+
   /* Automatic category monitoring catches the same transfer in three node outputs */
   const monitoredLine = 'Thomas Jensen transferred 5000 USD to IBAN DE89 3704 0044 0532 0130 00';
   const monitorCount = await page.locator('.nx-node').count();

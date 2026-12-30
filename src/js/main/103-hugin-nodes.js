@@ -31,6 +31,7 @@
     'api-tab': { key: 'api', color: '#64748b', group: 'System', title: 'API & Proxy', sub: 'Configure providers, keys and local helper services', icon: '<path d="M20 5l-5 5M14 4l6 6M4 20l6-6M9 11l-4 1.5L3.5 11 7 7.5 5.5 5.5 7 4l1.5 1.5L10 4l6 6-6 6-3.5-3.5"/>' },
     'user-tab': { key: 'pins', color: '#ef4444', group: 'System', title: 'My Pins', sub: 'Pinned modules and saved workspace layouts', icon: '<path d="M12 17v5M6 3h12l-1.5 5 2.5 4H5l2.5-4L6 3z"/>' },
     'tools-tab': { key: 'tools', color: '#65a30d', group: 'System', title: 'Quick Tools', sub: 'Local utilities for encoding, hashing and transforms', icon: '<path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7z"/><path d="M6 6l3 3M4 9l3-3"/>' },
+    'common-tab': { key: 'common', color: '#d97706', group: 'Workflow', title: 'Common Ground', sub: 'Compare cases and surface shared denominators across desktops', icon: '<circle cx="8" cy="12" r="4"/><circle cx="16" cy="12" r="4"/><path d="M12 4v16M4 12h16"/>' },
     'global-tab': { key: 'global', color: '#0284c7', group: 'Global', title: 'Global tool', sub: 'Run a global Hugin feature as a node', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>' }
   };
   var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
@@ -134,6 +135,8 @@
   var periphery = { facts: [], people: [], signals: {}, tab: 'facts', collapsed: null, monitorEnabled: true, factCategory: 'General' };
   var peripheryCaseTimer = null;
   var toolIndexCache = null;
+  var commonSelected = null;
+  var COMMON_KEY = 'hugin_nodes_common_v1';
   var touchDrag = null;
   var touchPan = null;
   var touchPinch = null;
@@ -1260,8 +1263,8 @@
     if (inspector && info.color) inspector.style.setProperty('--nx-insp-active', info.color);
     var inputVal = escHtml(node.data && node.data.input != null ? node.data.input : '');
     var outputVal = escHtml(node.data && node.data.output != null ? node.data.output : '');
-    var functionsTitle = node.tab === 'global-tab' ? 'Global feature' : (node.data && node.data.tool ? 'Tool controls' : 'Module functions');
-    var executeLabel = node.tab === 'global-tab' ? 'Open feature' : 'Execute module';
+    var functionsTitle = node.tab === 'global-tab' ? 'Global feature' : (node.tab === 'common-tab' ? 'Common denominators' : (node.data && node.data.tool ? 'Tool controls' : 'Module functions'));
+    var executeLabel = node.tab === 'global-tab' ? 'Open feature' : (node.tab === 'common-tab' ? 'Refresh comparison' : 'Execute module');
     inspectorContent.innerHTML =
       '<details class="nx-inspector-section nx-inspector-collapsible" data-section="functions"' + sectionOpenAttr('functions') + '>' +
         '<summary class="nx-inspector-section-title">' + functionsTitle + '</summary>' +
@@ -1395,6 +1398,9 @@
           e.stopPropagation();
           executeNode(node.id);
         });
+        refreshInspectorValues(node);
+      } else if (node.tab === 'common-tab') {
+        renderCommonGroundPanel(node, host);
         refreshInspectorValues(node);
       } else {
         mountModuleTab(node.tab, host);
@@ -2628,6 +2634,13 @@
   }
 
   function triggerModuleAction(node) {
+    if (node.tab === 'common-tab') {
+      var cg = computeCommonGround();
+      node.data.output = cg.summaryText;
+      renderCommonGroundPanel(node, document.getElementById('nx-module-host'));
+      refreshInspectorValues(node);
+      return { acted: true, sync: true, maxWait: 500, fallback: false };
+    }
     if (node.tab === 'global-tab') {
       var gAction = node.data && node.data.action ? String(node.data.action) : '';
       if (gAction && typeof window[gAction] === 'function') {
@@ -3205,6 +3218,316 @@
     } catch (e) {}
   }
 
+  function loadCommonSelection() {
+    if (commonSelected) return commonSelected;
+    try {
+      var raw = localStorage.getItem(COMMON_KEY);
+      commonSelected = raw ? (JSON.parse(raw) || {}) : {};
+    } catch (e) { commonSelected = {}; }
+    if (!commonSelected || typeof commonSelected !== 'object') commonSelected = {};
+    return commonSelected;
+  }
+
+  function saveCommonSelection() {
+    try { localStorage.setItem(COMMON_KEY, JSON.stringify(commonSelected || {})); } catch (e) {}
+  }
+
+  function getCaseListForCommon() {
+    var out = [];
+    try {
+      var doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+      if (doc && Array.isArray(doc.cases)) {
+        out = doc.cases.filter(function (c) { return c && c.id; }).map(function (c) {
+          return {
+            id: String(c.id),
+            title: String(c.title || c.titleKey || 'Untitled case'),
+            summary: String(c.summary || ''),
+            tags: Array.isArray(c.tags) ? c.tags : [],
+            findings: Array.isArray(c.findings) ? c.findings : [],
+            notes: Array.isArray(c.notes) ? c.notes : [],
+            links: Array.isArray(c.links) ? c.links : [],
+            tasks: Array.isArray(c.tasks) ? c.tasks : [],
+            status: String(c.status || 'open'),
+            createdAt: c.createdAt || '',
+            updatedAt: c.updatedAt || ''
+          };
+        });
+        return out;
+      }
+    } catch (e) {}
+    try {
+      var legacy = JSON.parse(localStorage.getItem('od-cases') || '[]') || [];
+      out = legacy.filter(function (c) { return c && c.id; }).map(function (c) {
+        return { id: String(c.id), title: String(c.name || c.title || 'Untitled case'), summary: String(c.target || c.summary || ''), tags: [], findings: [], notes: [], links: [], tasks: [], status: 'open', createdAt: '', updatedAt: '' };
+      });
+    } catch (e2) {}
+    return out;
+  }
+
+  function detectCaseDesktops(cases) {
+    var map = {};
+    cases.forEach(function (c) { map[c.id] = []; });
+    try {
+      var graphs = desktops.map(function (d) {
+        return { name: d.name || 'Desktop', graph: d.id === activeDesktopId ? buildGraphData() : d.graph };
+      });
+      graphs.forEach(function (g) {
+        if (!g.graph || !Array.isArray(g.graph.nodes)) return;
+        g.graph.nodes.forEach(function (n) {
+          if (!n || !n.data) return;
+          var hay = [n.data.label, n.data.input, n.data.output, n.data.toolTitle].filter(Boolean).join(' ').toLowerCase();
+          cases.forEach(function (c) {
+            if (n.data.caseId === c.id || (n.tab === 'case-tab' && c.title && c.title.length > 2 && hay.indexOf(c.title.toLowerCase()) >= 0)) {
+              if (map[c.id].indexOf(g.name) < 0) map[c.id].push(g.name);
+            }
+          });
+        });
+      });
+    } catch (e) {}
+    return map;
+  }
+
+  function caseCorpus(c) {
+    var parts = [c.title, c.summary];
+    (c.notes || []).forEach(function (n) { if (n && typeof n === 'object') parts.push(n.text || ''); else if (n) parts.push(String(n)); });
+    (c.findings || []).forEach(function (f) {
+      if (!f) return;
+      parts.push(f.title || '', f.value || '', f.description || '', f.summary || '', f.source || '');
+      (f.tags || []).forEach(function (t) { parts.push(t); });
+    });
+    (c.links || []).forEach(function (l) { if (l) parts.push(l.title || '', l.url || ''); });
+    (c.tasks || []).forEach(function (t) { if (t) parts.push(t.title || t.text || ''); });
+    (c.tags || []).forEach(function (t) { parts.push('#' + t); });
+    return parts.filter(Boolean).join('\n');
+  }
+
+  function extractCaseIndicators(c) {
+    var map = {};
+    function add(kind, value) {
+      var v = String(value || '').trim().replace(/[.,;:)\]]+$/g, '').toLowerCase();
+      if (!v || v.length < 3 || v.length > 140) return;
+      if (kind !== 'Tag' && kind !== 'Indicator' && v.length < 4) return;
+      var key = kind.toLowerCase() + ':' + v;
+      map[key] = { kind: kind, value: v };
+    }
+    (c.tags || []).forEach(function (t) { add('Tag', '#' + String(t).replace(/^#/, '')); });
+    (c.findings || []).forEach(function (f) {
+      if (!f) return;
+      if (f.value) add('Indicator', f.value);
+      (f.tags || []).forEach(function (t) { add('Tag', '#' + String(t).replace(/^#/, '')); });
+    });
+    var text = caseCorpus(c);
+    (text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || []).forEach(function (v) { add('Email', v); });
+    (text.match(/\b0x[a-fA-F0-9]{8,}\b/g) || []).forEach(function (v) { add('Wallet', v); });
+    (text.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g) || []).forEach(function (v) { add('IP', v); });
+    (text.match(/\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}\b/gi) || []).forEach(function (v) { add('Domain', v); });
+    (text.match(/(^|\s)@[A-Za-z0-9_]{3,32}\b/g) || []).forEach(function (v) { add('Handle', v.trim()); });
+    (text.match(/\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/g) || []).forEach(function (v) { add('IBAN', v); });
+    var genericByValue = {};
+    Object.keys(map).forEach(function (k) {
+      var item = map[k];
+      if (item.kind !== 'Indicator') return;
+      var vk = item.value.toLowerCase();
+      (genericByValue[vk] = genericByValue[vk] || []).push(k);
+    });
+    Object.keys(map).forEach(function (k) {
+      var item = map[k];
+      if (item.kind === 'Indicator') return;
+      var lows = genericByValue[item.value.toLowerCase()];
+      if (lows) lows.forEach(function (ik) { delete map[ik]; });
+    });
+    return Object.keys(map).map(function (k) { return map[k]; });
+  }
+
+  function computeCommonGround() {
+    var cases = getCaseListForCommon();
+    var selMap = loadCommonSelection();
+    var selected = cases.filter(function (c) { return selMap[c.id] !== false; });
+    var desktopMap = detectCaseDesktops(cases);
+    var allMap = {};
+    var perCase = [];
+    selected.forEach(function (c) {
+      var list = extractCaseIndicators(c);
+      perCase.push({ id: c.id, title: c.title, total: list.length });
+      list.forEach(function (ind) {
+        var key = ind.kind.toLowerCase() + ':' + ind.value;
+        if (!allMap[key]) allMap[key] = { kind: ind.kind, value: ind.value, caseCount: 0, cases: [] };
+        if (allMap[key].cases.indexOf(c.id) < 0) {
+          allMap[key].cases.push(c.id);
+          allMap[key].caseCount++;
+        }
+      });
+    });
+    var shared = Object.keys(allMap).map(function (k) { return allMap[k]; }).filter(function (x) { return x.caseCount >= 2; });
+    shared.sort(function (a, b) { return b.caseCount - a.caseCount || a.kind.localeCompare(b.kind) || a.value.localeCompare(b.value); });
+    var sharedAll = shared.filter(function (x) { return x.caseCount === selected.length; });
+    var lines = [];
+    lines.push('Common Ground comparison');
+    lines.push('Cases compared: ' + selected.length + ' — ' + selected.map(function (c) { return c.title; }).join(' + '));
+    lines.push('Shared denominators: ' + shared.length + ' (in all ' + selected.length + ' cases: ' + sharedAll.length + ')');
+    shared.slice(0, 25).forEach(function (d) { lines.push('- [' + d.kind + '] ' + d.value + ' (' + d.caseCount + '/' + selected.length + ' cases)'); });
+    return {
+      cases: cases,
+      selected: selected,
+      desktopMap: desktopMap,
+      sharedAll: sharedAll,
+      shared: shared,
+      perCase: perCase,
+      summaryText: lines.join('\n')
+    };
+  }
+
+  function commonSelectionChanged() {
+    saveCommonSelection();
+    var node = nodes.find(function (n) { return n.id === selectedNodeId; });
+    if (node && node.tab === 'common-tab') {
+      var host = document.getElementById('nx-module-host');
+      if (host) renderCommonGroundPanel(node, host);
+      var cg = computeCommonGround();
+      node.data.output = cg.summaryText;
+      syncNode(node.id);
+      refreshInspectorValues(node);
+      scheduleSave();
+    }
+  }
+
+  function commonGroundNote(cg) {
+    return 'Shared denominators across ' + cg.selected.length + ' cases (' + cg.selected.map(function (c) { return c.title; }).join(' + ') + '):\n' +
+      cg.shared.slice(0, 60).map(function (d) { return '- [' + d.kind + '] ' + d.value + ' (' + d.caseCount + '/' + cg.selected.length + ' cases)'; }).join('\n');
+  }
+
+  function renderCommonGroundPanel(node, host) {
+    if (!host) return;
+    var cg = computeCommonGround();
+    var selMap = loadCommonSelection();
+    var desktopCount = 0;
+    var seenDesk = {};
+    cg.cases.forEach(function (c) { (cg.desktopMap[c.id] || []).forEach(function (d) { if (!seenDesk[d]) { seenDesk[d] = true; desktopCount++; } }); });
+    var html = '<div class="nx-common-panel">' +
+      '<div class="nx-common-head"><div><strong>Compare cases</strong><span>Select cases from any desktop — shared indicators become common denominators.</span></div>' +
+        '<div class="nx-common-stats"><span><b>' + cg.selected.length + '</b> selected</span><span><b>' + cg.sharedAll.length + '</b> in all</span><span><b>' + cg.shared.length + '</b> shared 2+</span>' + (desktopCount ? '<span><b>' + desktopCount + '</b> desktop' + (desktopCount === 1 ? '' : 's') + '</span>' : '') + '</div></div>';
+    if (!cg.cases.length) {
+      html += '<div class="nx-common-empty">No cases yet. Create cases in the Cases module, then return here to compare them across virtual desktops.</div>';
+    } else {
+      html += '<div class="nx-common-cases">';
+      cg.cases.forEach(function (c) {
+        var checked = selMap[c.id] !== false;
+        var desks = cg.desktopMap[c.id] || [];
+        html += '<label class="nx-common-case' + (checked ? ' checked' : '') + '">' +
+          '<input type="checkbox" data-common-case="' + escHtml(c.id) + '"' + (checked ? ' checked' : '') + '>' +
+          '<span class="nx-common-case-copy"><strong>' + escHtml(c.title) + '</strong>' +
+          '<span>' + escHtml(c.status) + (c.tags && c.tags.length ? ' · ' + c.tags.slice(0, 4).map(function (t) { return '#' + escHtml(t); }).join(' ') : '') + '</span></span>' +
+          '<span class="nx-common-desks">' + (desks.length ? desks.map(function (d) { return '<span>' + escHtml(d) + '</span>'; }).join('') : '<span class="none">No desktop link</span>') + '</span>' +
+        '</label>';
+      });
+      html += '</div>';
+      if (cg.selected.length < 2) {
+        html += '<div class="nx-common-empty">Select at least two cases to find common denominators.</div>';
+      } else {
+        html += '<div class="nx-common-actions"><button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-common-refresh>Refresh</button>' +
+          '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-common-facts>Add shared to Facts</button>' +
+          '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-common-active>Send to active case</button>' +
+          '<button type="button" class="nx-btn nx-btn-sm" data-common-case-create>Create shared case</button></div>';
+        if (!cg.shared.length) {
+          html += '<div class="nx-common-empty">No shared denominators found between the selected cases yet.</div>';
+        } else {
+          html += '<div class="nx-common-list-title">Common denominators <span>' + cg.shared.length + '</span></div><div class="nx-common-list">';
+          cg.shared.slice(0, 80).forEach(function (d) {
+            var titles = d.cases.map(function (id) { var c = cg.selected.filter(function (x) { return x.id === id; })[0]; return c ? c.title : id; }).slice(0, 4).join(', ');
+            html += '<div class="nx-common-item' + (d.caseCount === cg.selected.length ? ' all' : '') + '">' +
+              '<span class="nx-common-kind">' + escHtml(d.kind) + '</span>' +
+              '<span class="nx-common-value">' + escHtml(d.value) + '</span>' +
+              '<span class="nx-common-coverage">' + d.caseCount + '/' + cg.selected.length + '</span>' +
+              '<span class="nx-common-in">' + escHtml(titles) + (d.cases.length > 4 ? ' +' + (d.cases.length - 4) : '') + '</span>' +
+            '</div>';
+          });
+          html += '</div>';
+        }
+        if (cg.perCase.length) {
+          html += '<div class="nx-common-percase">' + cg.perCase.map(function (p) {
+            var sharedCount = cg.shared.filter(function (d) { return d.cases.indexOf(p.id) >= 0; }).length;
+            var pct = p.total ? Math.round(sharedCount / p.total * 100) : 0;
+            return '<div class="nx-common-percase-item"><span>' + escHtml(p.title) + '</span><span>' + sharedCount + '/' + p.total + ' shared</span><i><b style="width:' + pct + '%"></b></i></div>';
+          }).join('') + '</div>';
+        }
+      }
+    }
+    html += '</div>';
+    host.innerHTML = html;
+    var caseBoxes = host.querySelectorAll('[data-common-case]');
+    Array.prototype.forEach.call(caseBoxes, function (cb) {
+      cb.addEventListener('change', function () {
+        var map = loadCommonSelection();
+        map[cb.getAttribute('data-common-case')] = cb.checked;
+        commonSelectionChanged();
+      });
+    });
+    var refreshBtn = host.querySelector('[data-common-refresh]');
+    if (refreshBtn) refreshBtn.addEventListener('click', function () {
+      var fresh = computeCommonGround();
+      node.data.output = fresh.summaryText;
+      renderCommonGroundPanel(node, host);
+      syncNode(node.id);
+      refreshInspectorValues(node);
+      scheduleSave();
+      showToast('Comparison refreshed', 'info');
+    });
+    var factsBtn = host.querySelector('[data-common-facts]');
+    if (factsBtn) factsBtn.addEventListener('click', function () {
+      var fresh = computeCommonGround();
+      var count = 0;
+      fresh.shared.slice(0, 20).forEach(function (d) {
+        var text = 'Shared denominator: ' + d.value + ' — ' + d.caseCount + '/' + fresh.selected.length + ' cases';
+        var norm = text.toLowerCase().replace(/\s+/g, ' ');
+        if (periphery.facts.some(function (f) { return String(f.text || '').trim().toLowerCase().replace(/\s+/g, ' ') === norm; })) return;
+        var cat = /email|domain|ip|handle|wallet|iban/i.test(d.kind) ? 'Identity' : (inferCategory(d.value + ' ' + d.kind) || 'Other');
+        periphery.facts.unshift({ id: 'fact_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6), text: text, category: cat, count: Math.min(3, d.caseCount), auto: true, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), caseId: '' });
+        count++;
+      });
+      if (!count) { showToast('No new shared denominators to add', 'info'); return; }
+      if (periphery.facts.length > 80) periphery.facts.length = 80;
+      savePeriphery();
+      renderPeripheryCard();
+      updatePeripheryCaseChip();
+      showToast('Added ' + count + ' shared denominator' + (count === 1 ? '' : 's') + ' to Facts', 'success');
+      announce('Added shared denominators to Facts');
+    });
+    var activeBtn = host.querySelector('[data-common-active]');
+    if (activeBtn) activeBtn.addEventListener('click', function () {
+      var fresh = computeCommonGround();
+      var c = activeCaseInfo();
+      if (!c) { showToast('Open or create a case first', 'warn'); return; }
+      if (!fresh.shared.length) { showToast('No shared denominators to send', 'info'); return; }
+      if (typeof window.huginCaseNoteAdd !== 'function') { showToast('Case module is not ready', 'error'); return; }
+      var ok = false;
+      try { ok = window.huginCaseNoteAdd(commonGroundNote(fresh)); } catch (e) {}
+      if (!ok) { showToast('Could not add to active case', 'error'); return; }
+      showToast('Shared denominators sent to ' + c.title, 'success');
+      announce('Shared denominators sent to ' + c.title);
+    });
+    var createBtn = host.querySelector('[data-common-case-create]');
+    if (createBtn) createBtn.addEventListener('click', function () {
+      var fresh = computeCommonGround();
+      if (!fresh.shared.length) { showToast('No shared denominators to create a case from', 'info'); return; }
+      if (typeof window.huginCaseNew !== 'function') { showToast('Case module is not ready', 'error'); return; }
+      var title = 'Shared denominators · ' + fresh.selected.map(function (c) { return c.title; }).join(' + ');
+      if (title.length > 110) title = title.slice(0, 110);
+      try {
+        window.huginCaseNew();
+        var newId = '';
+        try { newId = window.huginCaseActiveId ? window.huginCaseActiveId() : ''; } catch (e0) {}
+        if (newId && typeof window.huginCaseField === 'function') window.huginCaseField('title', title);
+        if (newId && typeof window.huginCaseField === 'function') window.huginCaseField('summary', 'Shared denominators across ' + fresh.selected.length + ' cases: ' + fresh.selected.map(function (c) { return c.title; }).join(' + '));
+        if (newId && typeof window.huginCaseTagsSave === 'function') window.huginCaseTagsSave(newId, 'shared,common-denominator');
+        if (typeof window.huginCaseNoteAdd === 'function') window.huginCaseNoteAdd(commonGroundNote(fresh));
+        showToast('Shared case created: ' + title, 'success');
+        announce('Shared case created from common denominators');
+      } catch (e) {
+        showToast('Could not create shared case', 'error');
+      }
+    });
+  }
+
   function toolTitleOf(card) {
     if (!card) return 'Tool';
     var el = card.querySelector('summary h3, summary > span:first-child, summary, h3, h4, .od-hub-title, strong');
@@ -3231,6 +3554,7 @@
         out.push({ tab: tabId, card: id, title: title, group: TABS[tabId].title });
       });
     });
+    out.push({ tab: 'common-tab', card: 'common:compare', title: 'Compare cases & common denominators', group: 'Workflow' });
     globalToolItems().forEach(function (item) {
       out.push({ tab: 'global-tab', card: 'global:' + item.name, title: 'Global: ' + item.label, group: 'Global tools', action: item.name, icon: item.icon });
     });
@@ -3286,7 +3610,7 @@
     scheduleSave();
     showToast('Added ' + nodeDisplayTitle(node) + ' node', 'success');
     announce('Added ' + nodeDisplayTitle(node) + ' node');
-    if (tool && tool.tab !== 'global-tab') {
+    if (tool && tool.tab !== 'global-tab' && tool.tab !== 'common-tab') {
       setTimeout(function () { revealToolCardInHost(cardId, document.getElementById('nx-module-host'), true); }, 90);
     }
   }
