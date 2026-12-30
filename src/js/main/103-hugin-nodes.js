@@ -126,6 +126,9 @@
   var lastFocusBeforeMenu = null;
   var lastFocusBeforeHelp = null;
   var liveRegionEl = null;
+  var touchDrag = null;
+  var touchPan = null;
+  var touchPinch = null;
 
   function selectedIds() {
     return Object.keys(multiSelected).filter(function (id) {
@@ -188,6 +191,30 @@
     if (!liveRegionEl) return;
     liveRegionEl.textContent = '';
     setTimeout(function () { liveRegionEl.textContent = message; }, 20);
+  }
+
+  function trapFocusIn(container, e) {
+    if (e.key !== 'Tab') return false;
+    var items = Array.prototype.slice.call(container.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')).filter(function (el) {
+      return el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+    });
+    if (!items.length) return false;
+    var first = items[0], last = items[items.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first || !container.contains(document.activeElement)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+    return true;
+  }
+
+  function focusCanvas() {
+    if (!canvasWrap) return;
+    try { canvasWrap.focus({ preventScroll: true }); } catch (e) {}
   }
 
   function buildDefaultGraph() {
@@ -355,6 +382,8 @@
     saveGraph();
     renderDesktopBar();
     updateHistoryButtons();
+    var newTab = document.querySelector('.nx-desktop-tab.active');
+    if (newTab) { try { newTab.focus({ preventScroll: true }); } catch (e) {} }
     announce('Added virtual desktop ' + num);
   }
 
@@ -377,6 +406,8 @@
     saveGraph();
     renderDesktopBar();
     updateHistoryButtons();
+    var activeTab = document.querySelector('.nx-desktop-tab.active');
+    if (activeTab) { try { activeTab.focus({ preventScroll: true }); } catch (e) {} }
     announce('Removed desktop. Now on ' + (next.name || 'Desktop'));
   }
 
@@ -762,8 +793,8 @@
         '</div>' +
       '</div>' +
       '<div class="nx-node-ports">' +
-        '<button type="button" class="nx-port input" id="nx-port-in-' + node.id + '" data-port="input" title="Input — drop a connection here" aria-label="Input port"></button>' +
-        '<button type="button" class="nx-port output" id="nx-port-out-' + node.id + '" data-port="output" title="Output — drag to another node" aria-label="Output port"></button>' +
+        '<button type="button" class="nx-port input" id="nx-port-in-' + node.id + '" data-port="input" title="Input — drop a connection here" aria-label="Input port for ' + escHtml(info.title) + '"></button>' +
+        '<button type="button" class="nx-port output" id="nx-port-out-' + node.id + '" data-port="output" title="Output — drag to another node" aria-label="Output port for ' + escHtml(info.title) + '"></button>' +
       '</div>' +
       '<div class="nx-node-body" id="nx-body-' + node.id + '">' +
         '<input type="text" class="nx-node-input" id="nx-input-' + node.id + '" placeholder="Pipeline input…" title="Pipeline input — also fills the module main field" value="' + escHtml((node.data && node.data.input) || '') + '">' +
@@ -783,8 +814,14 @@
     }
     var portIn = el.querySelector('.nx-port.input');
     var portOut = el.querySelector('.nx-port.output');
-    if (portIn) portIn.classList.toggle('connected', node.inputs.length > 0);
-    if (portOut) portOut.classList.toggle('connected', node.outputs.length > 0);
+    if (portIn) {
+      portIn.classList.toggle('connected', node.inputs.length > 0);
+      portIn.setAttribute('aria-label', 'Input port for ' + labelText);
+    }
+    if (portOut) {
+      portOut.classList.toggle('connected', node.outputs.length > 0);
+      portOut.setAttribute('aria-label', 'Output port for ' + labelText);
+    }
     var emptyEl = el.querySelector('.nx-node-empty');
     if (emptyEl) emptyEl.style.display = node.inputs.length > 0 ? 'none' : '';
     var preview = el.querySelector('.nx-node-output-preview');
@@ -1518,6 +1555,126 @@
     window.addEventListener('mouseup', up);
   }
 
+  /* ---------- Touch: drag nodes, pan and pinch-zoom ---------- */
+  function touchDistance(a, b) {
+    var dx = a.clientX - b.clientX, dy = a.clientY - b.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function onTouchStart(e) {
+    if (e.touches.length === 2) {
+      touchDrag = null;
+      touchPan = null;
+      var t1 = e.touches[0], t2 = e.touches[1];
+      var rect = canvasWrap.getBoundingClientRect();
+      var midX = (t1.clientX + t2.clientX) / 2 - rect.left;
+      var midY = (t1.clientY + t2.clientY) / 2 - rect.top;
+      touchPinch = {
+        dist: Math.max(1, touchDistance(t1, t2)),
+        zoom: zoom,
+        worldX: (midX - panX) / zoom,
+        worldY: (midY - panY) / zoom
+      };
+      e.preventDefault();
+      return;
+    }
+    if (e.touches.length !== 1) return;
+    var t = e.touches[0];
+    var target = e.target;
+    if (target.closest('.nx-inspector, .nx-bottom-left, .nx-desktop-bar, .nx-minimap, .nx-add-btn, .nx-context-menu, .nx-cmd-overlay, .nx-help-overlay')) return;
+    if (target.closest('input, textarea, select, button:not(.nx-port), .nx-node-delete')) return;
+    if (target.closest('.nx-port')) return;
+    var nodeEl = target.closest('.nx-node');
+    if (nodeEl) {
+      var nodeId = nodeEl.getAttribute('data-node-id');
+      var ids = selectedIds();
+      if (ids.indexOf(nodeId) < 0) {
+        selectNode(nodeId);
+        ids = [nodeId];
+      }
+      touchDrag = { nodeId: nodeId, group: ids.slice(), lastX: t.clientX, lastY: t.clientY, moved: false };
+      e.preventDefault();
+    } else {
+      touchPan = { lastX: t.clientX, lastY: t.clientY };
+      canvasWrap.classList.add('nx-panning');
+      e.preventDefault();
+    }
+  }
+
+  function onTouchMove(e) {
+    if (touchPinch && e.touches.length === 2) {
+      var t1 = e.touches[0], t2 = e.touches[1];
+      var rect = canvasWrap.getBoundingClientRect();
+      var midX = (t1.clientX + t2.clientX) / 2 - rect.left;
+      var midY = (t1.clientY + t2.clientY) / 2 - rect.top;
+      var dist = Math.max(1, touchDistance(t1, t2));
+      zoom = Math.min(2.5, Math.max(0.3, touchPinch.zoom * (dist / touchPinch.dist)));
+      panX = midX - touchPinch.worldX * zoom;
+      panY = midY - touchPinch.worldY * zoom;
+      renderCanvas();
+      e.preventDefault();
+      return;
+    }
+    if (touchDrag && e.touches.length === 1) {
+      var t = e.touches[0];
+      var dx = t.clientX - touchDrag.lastX;
+      var dy = t.clientY - touchDrag.lastY;
+      if (Math.abs(dx) > 0 || Math.abs(dy) > 0) touchDrag.moved = true;
+      touchDrag.group.forEach(function (id) {
+        var n = nodes.find(function (item) { return item.id === id; });
+        if (n) { n.x += dx / zoom; n.y += dy / zoom; }
+      });
+      touchDrag.lastX = t.clientX;
+      touchDrag.lastY = t.clientY;
+      render();
+      e.preventDefault();
+      return;
+    }
+    if (touchPan && e.touches.length === 1) {
+      var tp = e.touches[0];
+      panX += tp.clientX - touchPan.lastX;
+      panY += tp.clientY - touchPan.lastY;
+      touchPan.lastX = tp.clientX;
+      touchPan.lastY = tp.clientY;
+      renderCanvas();
+      e.preventDefault();
+    }
+  }
+
+  function onTouchEnd(e) {
+    if (touchPinch) {
+      if (e.touches.length < 2) {
+        touchPinch = null;
+        scheduleSave();
+      }
+      return;
+    }
+    if (touchDrag) {
+      if (touchDrag.moved) {
+        var primary = nodes.find(function (n) { return n.id === touchDrag.nodeId; });
+        if (primary) {
+          var snapDx = Math.round(primary.x / 20) * 20 - primary.x;
+          var snapDy = Math.round(primary.y / 20) * 20 - primary.y;
+          touchDrag.group.forEach(function (id) {
+            var n = nodes.find(function (item) { return item.id === id; });
+            if (n) { n.x += snapDx; n.y += snapDy; }
+          });
+          render();
+        }
+        suppressClick = true;
+        setTimeout(function () { suppressClick = false; }, 0);
+        scheduleSave();
+      }
+      touchDrag = null;
+      return;
+    }
+    if (touchPan) {
+      touchPan = null;
+      canvasWrap.classList.remove('nx-panning');
+      scheduleSave();
+    }
+  }
+
   /* ---------- Canvas pan ---------- */
   function setupCanvasEvents() {
     connectionsSvg.addEventListener('click', function (e) {
@@ -1543,6 +1700,10 @@
       window.addEventListener('mousemove', onCanvasPanMove);
       window.addEventListener('mouseup', onCanvasPanEnd);
     });
+    canvasWrap.addEventListener('touchstart', onTouchStart, { passive: false });
+    canvasWrap.addEventListener('touchmove', onTouchMove, { passive: false });
+    canvasWrap.addEventListener('touchend', onTouchEnd, { passive: false });
+    canvasWrap.addEventListener('touchcancel', onTouchEnd, { passive: false });
     canvasWrap.addEventListener('wheel', function (e) {
       e.preventDefault();
       var zoomSpeed = 0.001;
@@ -2048,6 +2209,7 @@
   }
 
   function deleteNode(nodeId) {
+    var hadFocus = canvasWrap && canvasWrap.contains(document.activeElement);
     nodes = nodes.filter(function (n) { return n.id !== nodeId; });
     connections = connections.filter(function (c) { return c.fromNode !== nodeId && c.toNode !== nodeId; });
     delete multiSelected[nodeId];
@@ -2065,11 +2227,13 @@
     }
     render();
     scheduleSave();
+    if (hadFocus) focusCanvas();
   }
 
   function deleteSelectedNodes() {
     var ids = selectedIds();
     if (!ids.length) return;
+    var hadFocus = canvasWrap && canvasWrap.contains(document.activeElement);
     var idSet = {};
     ids.forEach(function (id) { idSet[id] = true; });
     nodes = nodes.filter(function (n) { return !idSet[n.id]; });
@@ -2081,6 +2245,7 @@
     closeInspector();
     render();
     scheduleSave();
+    if (hadFocus) focusCanvas();
   }
 
   function buildClipData(ids) {
@@ -2232,7 +2397,9 @@
       if (!node) { resolve(false); return; }
       node._runToken = (node._runToken || 0) + 1;
       var token = node._runToken;
+      var runLabel = node.data && node.data.label && String(node.data.label).trim() ? String(node.data.label).trim() : TABS[node.tab].title;
       setNodeStatus(nodeId, 'running', 'Running…');
+      if (!pipelineRunning) announce('Running ' + runLabel);
 
       /* Push the node's pipeline input into the module's primary field */
       applyNodeInputToModule(node);
@@ -2263,6 +2430,7 @@
         var captured = captureModuleOutput(node);
         if (captured) node.data.output = captured;
         setNodeStatus(nodeId, 'complete', 'Complete');
+        if (!pipelineRunning) announce(runLabel + ' complete');
         if (inspectorNodeId === nodeId) refreshInspectorValues(node);
         syncNode(nodeId);
         scheduleSave();
@@ -2710,7 +2878,9 @@
         e.preventDefault();
         e.stopPropagation();
         hideHelp();
+        return;
       }
+      trapFocusIn(helpOverlayEl, e);
     });
     var closeBtn = helpOverlayEl.querySelector('.nx-help-close');
     if (closeBtn) closeBtn.addEventListener('click', hideHelp);
@@ -2803,7 +2973,9 @@
         e.preventDefault();
         e.stopPropagation();
         hideCommandPalette();
+        return;
       }
+      trapFocusIn(commandPaletteEl, e);
     });
     renderList();
     setTimeout(function () { input.focus(); }, 0);
@@ -2911,7 +3083,9 @@
         e.preventDefault();
         e.stopPropagation();
         hideContextMenu();
+        return;
       }
+      trapFocusIn(contextMenuEl, e);
     });
     contextMenuEl.addEventListener('click', function (e) {
       var btn = e.target.closest('.nx-context-menu-item');

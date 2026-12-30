@@ -2760,3 +2760,47 @@ html.hugin-nodes .nx-bottom-left .nx-view-controls {
   row-gap: 4px;
   justify-content: flex-start;
 }
+
+/* Touch and high-contrast support */
+html.hugin-nodes .nx-canvas-wrap {
+  touch-action: none;
+  outline: none;
+}
+
+@media (prefers-contrast: more) {
+  html.hugin-nodes .nx-node,
+  html.hugin-nodes .nx-inspector,
+  html.hugin-nodes .nx-desktop-bar,
+  html.hugin-nodes .nx-view-controls,
+  html.hugin-nodes .nx-hint,
+  html.hugin-nodes .nx-minimap,
+  html.hugin-nodes .nx-context-menu,
+  html.hugin-nodes .nx-help-box,
+  html.hugin-nodes .nx-cmd-box {
+    border-color: var(--nx-text) !important;
+  }
+  html.hugin-nodes .nx-node-sub,
+  html.hugin-nodes .nx-inspector-hero-sub,
+  html.hugin-nodes .nx-hint,
+  html.hugin-nodes .nx-help-desc,
+  html.hugin-nodes .nx-context-menu-group {
+    color: var(--nx-text) !important;
+  }
+}
+
+@media (forced-colors: active) {
+  html.hugin-nodes .nx-node,
+  html.hugin-nodes .nx-inspector,
+  html.hugin-nodes .nx-desktop-bar,
+  html.hugin-nodes .nx-view-controls,
+  html.hugin-nodes .nx-minimap,
+  html.hugin-nodes .nx-context-menu,
+  html.hugin-nodes .nx-help-box,
+  html.hugin-nodes .nx-cmd-box {
+    border: 1px solid CanvasText !important;
+  }
+  html.hugin-nodes .nx-node.selected,
+  html.hugin-nodes .nx-desktop-tab.active {
+    outline: 3px solid Highlight !important;
+  }
+}
