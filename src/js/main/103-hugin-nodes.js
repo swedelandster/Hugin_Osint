@@ -68,11 +68,12 @@
   };
 
   var WORKFLOWS = [
-    { name: 'Domain recon', tabs: ['bc-net-tab', 'geo-tab', 'er-map-tab', 'case-tab'] },
-    { name: 'Identity investigation', tabs: ['bc-id-tab', 'er-map-tab', 'case-tab'] },
-    { name: 'Image verification', tabs: ['bc-img-tab', 'er-map-tab', 'case-tab'] },
-    { name: 'Dork to case', tabs: ['generator-tab', 'case-tab'] },
-    { name: 'Quick tools to case', tabs: ['tools-tab', 'case-tab'] }
+    { name: 'Domain recon flow', tabs: ['bc-net-tab', 'geo-tab', 'er-map-tab', 'case-tab'] },
+    { name: 'Find a person flow', tabs: ['generator-tab', 'bc-id-tab', 'bc-img-tab', 'geo-tab', 'case-tab'] },
+    { name: 'Verify an image flow', tabs: ['bc-img-tab', 'er-map-tab', 'case-tab'] },
+    { name: 'Dork to case flow', tabs: ['generator-tab', 'case-tab'] },
+    { name: 'Quick tools to case flow', tabs: ['tools-tab', 'case-tab'] },
+    { name: 'Build a court-ready case flow', tabs: ['case-tab', 'er-map-tab', 'common-tab'] }
   ];
   var pipelineRunning = false;
 
@@ -839,6 +840,42 @@
     updateHistoryButtons();
   }
 
+  function applyMode(mode, announceChange) {
+    var simple = mode !== 'advanced';
+    document.body.classList.toggle('nx-simple-mode', simple);
+    document.body.classList.toggle('nx-advanced-mode', !simple);
+    try { localStorage.setItem('hugin_nodes_mode_v1', simple ? 'simple' : 'advanced'); } catch (e) {}
+    var btn = document.querySelector('.nx-mode-btn');
+    if (btn) {
+      btn.textContent = simple ? 'Advanced' : 'Simple';
+      var label = simple ? 'Switch to Advanced mode' : 'Switch to Simple mode';
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('aria-pressed', String(!simple));
+    }
+    if (simple && inspector) {
+      inspector.classList.remove('nx-inspector-advanced');
+      var ab = inspector.querySelector('.nx-btn-advanced');
+      if (ab) ab.textContent = 'Show advanced controls';
+    }
+    if (announceChange) {
+      showToast(simple ? 'Simple mode' : 'Advanced mode', 'info');
+      announce(simple ? 'Simple mode: fewer controls shown' : 'Advanced mode: all controls shown');
+    }
+  }
+
+  function initMode() {
+    var saved = 'simple';
+    try { var raw = localStorage.getItem('hugin_nodes_mode_v1'); if (raw === 'advanced') saved = 'advanced'; } catch (e) {}
+    applyMode(saved, false);
+    var btn = document.querySelector('.nx-mode-btn');
+    if (btn) btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isSimple = document.body.classList.contains('nx-simple-mode');
+      applyMode(isSimple ? 'advanced' : 'simple', true);
+    });
+  }
+
   function init() {
     canvasWrap = document.querySelector('.nx-canvas-wrap');
     canvas = document.querySelector('.nx-canvas');
@@ -882,6 +919,7 @@
     setupViewControls();
     setupMinimap();
     setupDesktopBar();
+    initMode();
     setupKeyboard();
     initPeripheryCard();
     initFavorites();
@@ -1555,6 +1593,7 @@
         '<summary class="nx-inspector-section-title">Actions</summary>' +
         '<div class="nx-inspector-section-body">' +
           '<button class="nx-btn nx-btn-sm" id="nx-btn-execute-' + node.id + '">' + executeLabel + '</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline nx-btn-advanced" id="nx-btn-advanced-' + node.id + '" title="Reveal the full legacy module controls">Show advanced controls</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-copy-' + node.id + '" disabled title="Run the node to create output first">Copy output</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-runfrom-' + node.id + '">Run from here</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-suggest-' + node.id + '">Add suggested: ' + (TABS[getSuggestedTab(node)] ? TABS[getSuggestedTab(node)].title : 'Node') + '</button>' +
@@ -1587,6 +1626,13 @@
     document.getElementById('nx-btn-execute-' + node.id).addEventListener('click', function (e) {
       e.stopPropagation();
       executeNode(nodeId);
+    });
+    var advBtn = document.getElementById('nx-btn-advanced-' + node.id);
+    if (advBtn) advBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var advanced = inspector.classList.toggle('nx-inspector-advanced');
+      advBtn.textContent = advanced ? 'Hide advanced controls' : 'Show advanced controls';
+      announce(advanced ? 'Advanced controls shown' : 'Advanced controls hidden');
     });
     document.getElementById('nx-btn-copy-' + node.id).addEventListener('click', function (e) {
       e.stopPropagation();
@@ -4452,15 +4498,22 @@
     contextMenuEl = document.createElement('div');
     contextMenuEl.className = 'nx-context-menu';
     contextMenuEl.setAttribute('role', 'menu');
-    contextMenuEl.setAttribute('aria-label', 'Add module');
-    var html = '<div class="nx-context-menu-title">Add module</div>' +
-      '<input type="text" class="nx-context-menu-search" placeholder="Search modules, tools or templates…" aria-label="Search modules, tools and templates">';
-    var groupOrder = ['Overview', 'Discover', 'Analysis', 'Workflow', 'System'];
-    groupOrder.forEach(function (group) {
+    contextMenuEl.setAttribute('aria-label', 'Add anything');
+    var html = '<div class="nx-context-menu-title">Add anything</div>' +
+      '<input type="text" class="nx-context-menu-search" placeholder="Search modules, tools, actions, templates…" aria-label="Search modules, tools, actions and templates">';
+    var groupOrder = [
+      { key: 'Overview', label: 'Start' },
+      { key: 'Discover', label: 'Find' },
+      { key: 'Analysis', label: 'Find & verify' },
+      { key: 'Workflow', label: 'Connect & document' },
+      { key: 'System', label: 'System' }
+    ];
+    groupOrder.forEach(function (g) {
+      var group = g.key;
       var tabs = TAB_ORDER.filter(function (tabId) { return TABS[tabId].group === group; });
       if (!tabs.length) return;
       html += '<div class="nx-context-menu-group-block" data-group="' + escHtml(group) + '">' +
-        '<div class="nx-context-menu-group-title">' + escHtml(group) + '</div>';
+        '<div class="nx-context-menu-group-title">' + escHtml(g.label) + '</div>';
       tabs.forEach(function (tabId) {
         var info = TABS[tabId];
         html += '<button type="button" class="nx-context-menu-item" role="menuitem" data-tab-id="' + tabId + '" style="--node-color:' + (info.color || 'var(--nx-accent)') + '" data-search="' + escHtml((info.title + ' ' + info.group + ' ' + info.sub).toLowerCase()) + '">' +
@@ -4483,7 +4536,7 @@
       html += '</div>';
     }
     html += '<div class="nx-context-menu-group-block" data-group="Templates">' +
-      '<div class="nx-context-menu-group-title">Workflow templates</div>';
+      '<div class="nx-context-menu-group-title">Guided flows &amp; templates</div>';
     WORKFLOWS.forEach(function (wf, i) {
       var names = wf.tabs.map(function (tabId) { return TABS[tabId] ? TABS[tabId].title : tabId; }).join(' → ');
       html += '<button type="button" class="nx-context-menu-template" role="menuitem" data-template-index="' + i + '" data-search="' + escHtml((wf.name + ' template workflow ' + names).toLowerCase()) + '" title="' + escHtml(names) + '">' +
@@ -4893,10 +4946,20 @@
           { tab: 'ai-tab', title: TABS['ai-tab'].title, bar: 'top' },
           { tab: 'tools-tab', title: TABS['tools-tab'].title, bar: 'top' }
         ];
+        var simpleDefs = [
+          { tab: 'generator-tab', title: TABS['generator-tab'].title, bar: 'top' },
+          { tab: 'case-tab', title: TABS['case-tab'].title, bar: 'top' },
+          { tab: 'bc-id-tab', title: TABS['bc-id-tab'].title, bar: 'top' },
+          { tab: 'bc-img-tab', title: TABS['bc-img-tab'].title, bar: 'top' },
+          { tab: 'geo-tab', title: TABS['geo-tab'].title, bar: 'top' },
+          { tab: 'bc-net-tab', title: TABS['bc-net-tab'].title, bar: 'top' },
+          { tab: 'common-tab', tool: 'common:compare', toolTitle: 'Compare cases & common denominators', title: 'Compare cases & common denominators', bar: 'top' }
+        ];
         profiles = [
-          { id: 'default', name: 'Complete', color: PROFILE_COLORS[0], favorites: sanitizeFavorites(completeDefs), graph: null },
+          { id: 'default', name: 'Simple', color: PROFILE_COLORS[0], favorites: sanitizeFavorites(simpleDefs), graph: null },
           { id: 'personal', name: 'Personal search', color: PROFILE_COLORS[1], favorites: sanitizeFavorites(personalDefs), graph: buildProfileGraph(['generator-tab', 'bc-id-tab', 'bc-img-tab', 'geo-tab']) },
-          { id: 'casework', name: 'Journalist workflow', color: PROFILE_COLORS[2], favorites: sanitizeFavorites(caseworkDefs), graph: buildProfileGraph(['dashboard-tab', 'generator-tab', 'bc-net-tab', 'er-map-tab', 'case-tab', { tab: 'common-tab', tool: 'common:compare', toolTitle: 'Compare cases & common denominators' }]) }
+          { id: 'casework', name: 'Journalist workflow', color: PROFILE_COLORS[2], favorites: sanitizeFavorites(caseworkDefs), graph: buildProfileGraph(['dashboard-tab', 'generator-tab', 'bc-net-tab', 'er-map-tab', 'case-tab', { tab: 'common-tab', tool: 'common:compare', toolTitle: 'Compare cases & common denominators' }]) },
+          { id: 'complete', name: 'Complete', color: PROFILE_COLORS[3], favorites: sanitizeFavorites(completeDefs), graph: null }
         ];
       }
       activeProfileId = 'default';
@@ -5625,7 +5688,7 @@
         }
       }
     } catch (e) {}
-    if (periphery.collapsed == null) periphery.collapsed = window.innerWidth <= 720;
+    if (periphery.collapsed == null) periphery.collapsed = window.innerWidth <= 720 || document.body.classList.contains('nx-simple-mode');
   }
 
   function savePeriphery() {

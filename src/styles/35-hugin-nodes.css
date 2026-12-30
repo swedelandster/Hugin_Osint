@@ -5524,3 +5524,52 @@ html.hugin-nodes .nx-profile-new-btn:focus-visible {
     flex-basis: 26px;
   }
 }
+
+/* ===== Simple / Advanced mode ===== */
+html.hugin-nodes .nx-advanced-mode .nx-btn-advanced {
+  display: none !important;
+}
+
+html.hugin-nodes .nx-simple-mode .nx-mode-btn {
+  color: var(--nx-accent);
+  font-weight: 750;
+  border-color: color-mix(in srgb, var(--nx-accent) 32%, transparent);
+  background: color-mix(in srgb, var(--nx-accent) 10%, transparent);
+}
+
+html.hugin-nodes .nx-simple-mode .nx-minimap {
+  display: none !important;
+}
+
+html.hugin-nodes .nx-simple-mode .nx-top-bar .nx-tools-btn,
+html.hugin-nodes .nx-simple-mode .nx-top-bar .nx-global-btn {
+  display: none !important;
+}
+
+html.hugin-nodes .nx-simple-mode .nx-bottom-bar .nx-hint,
+html.hugin-nodes .nx-simple-mode .nx-bottom-bar .nx-zoom-out,
+html.hugin-nodes .nx-simple-mode .nx-bottom-bar .nx-zoom-in,
+html.hugin-nodes .nx-simple-mode .nx-bottom-bar .nx-zoom-label,
+html.hugin-nodes .nx-simple-mode .nx-bottom-bar .nx-arrange,
+html.hugin-nodes .nx-simple-mode .nx-bottom-bar .nx-reset-graph,
+html.hugin-nodes .nx-simple-mode .nx-bottom-bar .nx-view-sep {
+  display: none !important;
+}
+
+/* Progressive disclosure: one primary tool card at a time in Simple mode */
+html.hugin-nodes .nx-simple-mode .nx-inspector:not(.nx-inspector-advanced) .nx-module-host details.card:not(:first-of-type),
+html.hugin-nodes .nx-simple-mode .nx-inspector:not(.nx-inspector-advanced) .nx-module-host .card:not(:first-of-type) {
+  display: none !important;
+}
+
+/* Technical helper-server maintenance is revealed under advanced controls */
+html.hugin-nodes .nx-simple-mode .nx-inspector:not(.nx-inspector-advanced) .nx-server-field,
+html.hugin-nodes .nx-simple-mode .nx-inspector:not(.nx-inspector-advanced) .nx-server-caps,
+html.hugin-nodes .nx-simple-mode .nx-inspector:not(.nx-inspector-advanced) .nx-server-note,
+html.hugin-nodes .nx-simple-mode .nx-inspector:not(.nx-inspector-advanced) .nx-server-actions [data-srv-copy],
+html.hugin-nodes .nx-simple-mode .nx-inspector:not(.nx-inspector-advanced) .nx-server-actions [data-srv-download],
+html.hugin-nodes .nx-simple-mode .nx-inspector:not(.nx-inspector-advanced) .nx-server-actions [data-srv-sh],
+html.hugin-nodes .nx-simple-mode .nx-inspector:not(.nx-inspector-advanced) .nx-server-actions [data-srv-bat],
+html.hugin-nodes .nx-simple-mode .nx-inspector:not(.nx-inspector-advanced) .nx-server-actions [data-srv-full] {
+  display: none !important;
+}

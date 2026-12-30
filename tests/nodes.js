@@ -50,6 +50,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function monitorNodeSignal') && nodesSrc.includes('function peripheryPatterns') && nodesSrc.includes('function sendPeripheryToCase'), 'Nodes includes corner facts card, pattern monitoring and case handoff helpers');
   check(nodesSrc.includes("id=\"nx-btn-interest-") && nodesSrc.includes('function markNodeInteresting'), 'Inspector exposes Mark interesting for selected node values');
   check(nodesSrc.includes('function buildWorkspacePayload') && nodesSrc.includes('function openToolInNode') && nodesSrc.includes("'global-tab'"), 'Nodes exposes every tool and global feature as nodes and exports the full workspace');
+  check(nodesSrc.includes('function applyMode') && nodesSrc.includes('nx-btn-advanced') && nodesSrc.includes('Guided flows'), 'Nodes includes Simple/Advanced modes, progressive disclosure and guided flows');
   check(nodesSrc.includes("'server-tab'") && nodesSrc.includes('function renderServerPanel') && nodesSrc.includes('nx-srv-toggle'), 'Local helper server start/stop controls are exposed as a node panel');
   check(nodesSrc.includes('function pinNodeToBar') && nodesSrc.includes('function openProfileMenu') && nodesSrc.includes('function createProfileFromCurrent'), 'Nodes includes drag-to-pin favorites and workspace profiles');
 
@@ -111,6 +112,29 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const topOk = shell.topBar && shell.topBar.tag === 'HEADER' && shell.topBar.rect && shell.topBar.rect.y >= 0 && shell.topBar.rect.h > 30 && /blur/.test(shell.topBar.blur || '') && shell.topBar.transform === 'none' && shell.topBar.hasDesktop && shell.topBar.hasAdd && shell.topBar.hasTools && shell.topBar.hasGlobal && shell.topBar.hasHelp;
   const bottomOk = shell.bottomBar && shell.bottomBar.tag === 'FOOTER' && shell.bottomBar.rect && shell.bottomBar.rect.y + shell.bottomBar.rect.h <= 900 && /blur/.test(shell.bottomBar.blur || '') && shell.bottomBar.transform === 'none' && shell.bottomBar.hasControls;
   check(topOk && bottomOk && !shell.barsInsideCanvas, 'Semi-transparent header and footer bars stay fixed above canvas zoom and desktops');
+
+  /* Simple mode is default; Advanced reveals full controls */
+  const simpleMode = await page.evaluate(() => ({
+    simple: document.body.classList.contains('nx-simple-mode'),
+    advanced: document.body.classList.contains('nx-advanced-mode'),
+    modeLabel: (document.querySelector('.nx-mode-btn') || {}).textContent || '',
+    toolsHidden: getComputedStyle(document.querySelector('.nx-tools-btn')).display === 'none',
+    minimapHidden: getComputedStyle(document.querySelector('.nx-minimap')).display === 'none',
+    factsCollapsed: document.querySelector('.nx-facts-card').classList.contains('collapsed')
+  }));
+  check(simpleMode.simple && !simpleMode.advanced && simpleMode.modeLabel === 'Advanced' && simpleMode.toolsHidden && simpleMode.minimapHidden && simpleMode.factsCollapsed, 'Simple mode is default with reduced chrome');
+  await page.locator('.nx-mode-btn').click();
+  await page.waitForTimeout(180);
+  const advancedMode = await page.evaluate(() => ({
+    simple: document.body.classList.contains('nx-simple-mode'),
+    advanced: document.body.classList.contains('nx-advanced-mode'),
+    modeLabel: (document.querySelector('.nx-mode-btn') || {}).textContent || '',
+    toolsVisible: getComputedStyle(document.querySelector('.nx-tools-btn')).display !== 'none',
+    minimapVisible: getComputedStyle(document.querySelector('.nx-minimap')).display !== 'none'
+  }));
+  check(!advancedMode.simple && advancedMode.advanced && advancedMode.modeLabel === 'Simple' && advancedMode.toolsVisible && advancedMode.minimapVisible, 'Advanced mode restores every tool and control');
+  await page.locator('.nx-facts-toggle').click();
+  await page.waitForTimeout(120);
 
   /* Theme toggle switches between light and dark and saves the choice */
   const themeResult = await page.evaluate(async () => {
@@ -190,7 +214,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
 
   const defaultFavs = await page.evaluate(() => Array.from(document.querySelectorAll('.nx-fav-btn')).map((b) => b.getAttribute('aria-label') || ''));
   const defaultFavCount = defaultFavs.length;
-  check(defaultFavs.length >= 10 && defaultFavs.some((x) => /Dork Generator/.test(x)) && defaultFavs.some((x) => /Cases/.test(x)) && defaultFavs.some((x) => /common denominators/i.test(x)), 'Complete profile pins the core modules and Common Ground as bar icons');
+  check(defaultFavs.length >= 7 && defaultFavs.some((x) => /Dork Generator/.test(x)) && defaultFavs.some((x) => /Cases/.test(x)) && defaultFavs.some((x) => /common denominators/i.test(x)), 'Simple profile pins core search modules and Common Ground as bar icons');
 
   /* Corner facts card: always present, periphery facts, interesting people and patterns */
   const factsBase = await page.evaluate(() => {
@@ -860,7 +884,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
     return { active: pd.active, startNodes: document.querySelectorAll('.nx-node-start').length, icons: document.querySelectorAll('.nx-fav-btn').length };
   });
-  check(completeProfile.active === 'default' && completeProfile.startNodes === 2 && completeProfile.icons === defaultFavCount, 'Clicking the Complete profile restores its full dock and node network');
+  check(completeProfile.active === 'default' && completeProfile.startNodes === 2 && completeProfile.icons === defaultFavCount, 'Clicking the Simple profile restores its dock and node network');
 
   /* Profiles and cases stay separate across profile operations */
   const casesStillSeparate = await page.evaluate(() => {
