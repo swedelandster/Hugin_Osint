@@ -1055,9 +1055,20 @@
       if (zoomLabel.textContent !== pct) zoomLabel.textContent = pct;
       zoomLabel.setAttribute('aria-label', 'Zoom level ' + pct);
     }
-    renderConnections();
     renderNodes();
+    renderConnections();
     renderMinimap();
+    scheduleConnectionRedraw();
+  }
+
+  var connRedrawRaf = 0;
+  function scheduleConnectionRedraw() {
+    if (typeof requestAnimationFrame !== 'function') { renderConnections(); return; }
+    if (connRedrawRaf) cancelAnimationFrame(connRedrawRaf);
+    connRedrawRaf = requestAnimationFrame(function () {
+      connRedrawRaf = 0;
+      renderConnections();
+    });
   }
 
   function renderMinimap() {
@@ -1594,6 +1605,7 @@
   function setInspectorCollapsed(collapsed) {
     document.body.classList.add('nx-inspector-open');
     document.body.classList.toggle('nx-inspector-collapsed', collapsed);
+    if (typeof scheduleConnectionRedraw === 'function') scheduleConnectionRedraw();
     if (inspector) {
       inspector.removeAttribute('aria-hidden');
       inspector.querySelectorAll(':scope > :not(.nx-inspector-handle)').forEach(function (el) {
@@ -1637,6 +1649,7 @@
   function openInspector(nodeId) {
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node || !inspector || !inspectorContent || !inspectorEmpty) return;
+    if (typeof scheduleConnectionRedraw === 'function') scheduleConnectionRedraw();
     inspector.classList.remove('hidden');
     setInspectorCollapsed(false);
     inspectorEmpty.style.display = 'none';
@@ -2244,6 +2257,7 @@
 
   /* ---------- Canvas pan ---------- */
   function setupCanvasEvents() {
+    window.addEventListener('resize', function () { if (typeof scheduleConnectionRedraw === 'function') scheduleConnectionRedraw(); });
     connectionsSvg.addEventListener('click', function (e) {
       var hit = e.target.closest('.nx-connection-hit');
       if (!hit) return;
@@ -2730,10 +2744,12 @@
       var toPortEl = document.getElementById(portElId(conn.toPort, toNode.id));
       if (!fromPortEl || !toPortEl) return;
       var cr = canvasWrap.getBoundingClientRect();
-      var sx = (fromPortEl.getBoundingClientRect().left + fromPortEl.offsetWidth / 2 - cr.left - panX) / zoom;
-      var sy = (fromPortEl.getBoundingClientRect().top + fromPortEl.offsetHeight / 2 - cr.top - panY) / zoom;
-      var tx = (toPortEl.getBoundingClientRect().left + toPortEl.offsetWidth / 2 - cr.left - panX) / zoom;
-      var ty = (toPortEl.getBoundingClientRect().top + toPortEl.offsetHeight / 2 - cr.top - panY) / zoom;
+      var fromRect = fromPortEl.getBoundingClientRect();
+      var toRect = toPortEl.getBoundingClientRect();
+      var sx = (fromRect.left + fromRect.width / 2 - cr.left - panX) / zoom;
+      var sy = (fromRect.top + fromRect.height / 2 - cr.top - panY) / zoom;
+      var tx = (toRect.left + toRect.width / 2 - cr.left - panX) / zoom;
+      var ty = (toRect.top + toRect.height / 2 - cr.top - panY) / zoom;
       var cpOff = Math.max(55, Math.min(180, Math.abs(tx - sx) * 0.5));
       var cp1x = sx + cpOff, cp1y = sy;
       var cp2x = tx - cpOff, cp2y = ty;

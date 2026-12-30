@@ -118,6 +118,9 @@ html.hugin-nodes:not(.light-theme) .nx-canvas.grid::before {
 html.hugin-nodes .nx-connections {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
   z-index: 100;
 }

@@ -916,6 +916,47 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   });
   check(casesStillSeparate.cases >= 3 && casesStillSeparate.caseworkName === 'Journalist workflow' && !casesStillSeparate.profiles.some((n) => /Casework/i.test(n)), 'Profiles and cases are separate concepts and profile operations do not touch case data');
 
+  /* Connections survive reload and are drawn immediately on update */
+  const reloadContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const reloadPage = await reloadContext.newPage();
+  const reloadErrors = [];
+  reloadPage.on('pageerror', (e) => reloadErrors.push(e.message));
+  await reloadPage.goto('file://' + NODES);
+  await reloadPage.waitForTimeout(2400);
+  await reloadPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  const reloadOut = await reloadPage.locator('.nx-node').nth(0).locator('.nx-port.output').boundingBox();
+  const reloadIn = await reloadPage.locator('.nx-node').nth(1).locator('.nx-port.input').boundingBox();
+  await reloadPage.mouse.move(reloadOut.x + reloadOut.width / 2, reloadOut.y + reloadOut.height / 2);
+  await reloadPage.mouse.down();
+  await reloadPage.mouse.move(reloadIn.x + reloadIn.width / 2, reloadIn.y + reloadIn.height / 2, { steps: 10 });
+  await reloadPage.mouse.up();
+  await reloadPage.waitForTimeout(450);
+  const beforeReloadConn = await reloadPage.locator('.nx-connection.connected').count();
+  await reloadPage.reload();
+  await reloadPage.waitForTimeout(2500);
+  await reloadPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await reloadPage.waitForTimeout(250);
+  const reloadedConn = await reloadPage.evaluate(() => {
+    const svg = document.querySelector('.nx-connections');
+    const conn = svg ? svg.querySelector('.nx-connection.connected') : null;
+    return {
+      count: svg ? svg.querySelectorAll('.nx-connection.connected').length : 0,
+      overflow: svg ? getComputedStyle(svg).overflow : '',
+      gradient: conn ? /url\(/.test(conn.style.stroke || '') : false,
+      defs: svg ? svg.querySelectorAll('linearGradient').length : 0
+    };
+  });
+  check(beforeReloadConn === 1 && reloadedConn.count === 1 && reloadedConn.gradient && reloadedConn.defs >= 1, 'Connections are redrawn immediately after reload/update');
+  check(reloadedConn.overflow === 'visible', 'Connection SVG keeps wires drawn outside the viewport box');
+  check(reloadErrors.length === 0, 'No uncaught reload page errors (' + reloadErrors.slice(0, 2).join(' | ') + ')');
+  await reloadContext.close();
+
   /* Mobile layout: controls stay inside the viewport and start nodes are visible */
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC' });
   const mobilePage = await mobileContext.newPage();
