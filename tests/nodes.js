@@ -59,6 +59,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('SEARCH_SYNONYMS') && nodesSrc.includes('function loadRecentCommands') && nodesSrc.includes('nx-cmd-section') && nodesSrc.includes('nx-help-search'), 'Nodes includes synonym search, recent commands, palette sections and searchable help');
   check(nodesSrc.includes('function openNodesSnapPop') && nodesSrc.includes('nx-snap-pop'), 'Nodes replaces the large legacy snapshot popup with a compact field');
   check(nodesSrc.includes('function initNodesTooltips') && nodesSrc.includes("id = 'nx-tip'"), 'Nodes renders tooltips in a floating bubble so bars do not clip them');
+  check(nodesSrc.includes('function showConnectionMenu') && nodesSrc.includes('function reverseConnection') && nodesSrc.includes('function recordNodeRun') && nodesSrc.includes('function openNodeFinder'), 'Nodes includes connection actions, run history and Ctrl+F node finder');
 
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const errors = [];
@@ -548,6 +549,17 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.waitForTimeout(900);
   const runLabel = await page.locator('.nx-node').nth(0).locator('.nx-node-status-label').textContent();
   check(/Complete/.test(runLabel || ''), 'Double-clicking a node runs its module');
+  const runHistoryInfo = await page.evaluate(async () => {
+    const det = document.querySelector('details[data-section="runs"]');
+    if (det && !det.open) {
+      const sum = det.querySelector('summary');
+      if (sum) sum.click();
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const items = Array.from(document.querySelectorAll('.nx-run-history .nx-run-item'));
+    return { found: !!det, count: items.length, text: items[0] ? items[0].textContent : '' };
+  });
+  check(runHistoryInfo.found && runHistoryInfo.count >= 1 && /Complete/i.test(runHistoryInfo.text), 'Node inspector keeps a run history for executed nodes');
 
   /* Right-click canvas opens the module picker with all 12 modules */
   const ctxResult = await page.evaluate(async () => {
@@ -660,6 +672,30 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     minimap: document.querySelectorAll('.nx-minimap .nx-mini-node').length
   }));
   check(arranged.count === afterDuplicate && arranged.minimap === arranged.count, 'Auto arrange tidies the graph and updates the minimap');
+
+  /* Ctrl+F quick node finder */
+  await page.keyboard.press('Control+f');
+  await page.waitForTimeout(160);
+  const finderInfo = await page.evaluate(() => ({
+    open: !!document.querySelector('.nx-find-overlay'),
+    items: document.querySelectorAll('.nx-find-item').length,
+    count: (document.querySelector('#nx-find-count') || {}).textContent || ''
+  }));
+  check(finderInfo.open && finderInfo.items >= 2 && /\d+ \/ \d+/.test(finderInfo.count), 'Ctrl+F opens the in-canvas node finder');
+  await page.locator('.nx-find-input').fill('generator');
+  await page.waitForTimeout(100);
+  await page.locator('.nx-find-input').press('Enter');
+  await page.waitForTimeout(300);
+  const finderChosen = await page.evaluate(() => ({
+    openCount: document.querySelectorAll('.nx-find-overlay').length,
+    selectedTab: (document.querySelector('.nx-node.selected') || {}).getAttribute ? document.querySelector('.nx-node.selected').getAttribute('data-tab') : ''
+  }));
+  check(finderChosen.openCount === 0 && finderChosen.selectedTab === 'generator-tab', 'Node finder centers and selects the matching node');
+  await page.keyboard.press('Control+f');
+  await page.waitForTimeout(120);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(120);
+  check((await page.locator('.nx-find-overlay').count()) === 0, 'Ctrl+F node finder closes with Escape');
 
   /* Accessibility: help dialog, live region, keyboard focusable nodes/ports */
   const a11yBase = await page.evaluate(() => ({
@@ -1156,7 +1192,39 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   });
   const portBox = async (nodeIdx, key) => reloadPage.locator('.nx-node').nth(nodeIdx).locator('.nx-port[data-port="' + key + '"]').boundingBox();
   await dragConn(await portBox(0, 'output'), await portBox(1, 'input'));
-  await reloadPage.waitForTimeout(250);
+  await reloadPage.waitForTimeout(350);
+
+  /* Right-clicking a connection offers reverse and disconnect */
+  async function openConnMenu() {
+    await reloadPage.evaluate(() => {
+      const hit = document.querySelector('.nx-connection-hit');
+      if (hit) hit.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 300, clientY: 450 }));
+    });
+    await reloadPage.waitForTimeout(160);
+  }
+  await openConnMenu();
+  const connMenuInfo = await reloadPage.evaluate(() => {
+    const menu = document.querySelector('.nx-conn-menu');
+    return { shown: !!menu, labels: menu ? Array.from(menu.querySelectorAll('.nx-conn-menu-label')).map((e) => e.textContent) : [] };
+  });
+  check(connMenuInfo.shown && connMenuInfo.labels.indexOf('Reverse direction') >= 0 && connMenuInfo.labels.indexOf('Disconnect') >= 0, 'Right-clicking a connection opens its action menu');
+  await reloadPage.locator('[data-conn-menu-action="reverse"]').click();
+  await reloadPage.waitForTimeout(350);
+  const reversedConn = await reloadPage.evaluate(() => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const c = (g.connections || [])[0];
+    return c ? { fromNode: c.fromNode, fromPort: c.fromPort, toNode: c.toNode, toPort: c.toPort } : null;
+  });
+  check(reversedConn && reversedConn.fromNode === 'node-2' && reversedConn.fromPort === 'output' && reversedConn.toNode === 'node-1' && reversedConn.toPort === 'input', 'Connection action menu can reverse a connection direction');
+  await openConnMenu();
+  await reloadPage.locator('[data-conn-menu-action="reverse"]').click();
+  await reloadPage.waitForTimeout(350);
+  const restoredConn = await reloadPage.evaluate(() => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const c = (g.connections || [])[0];
+    return c ? { fromNode: c.fromNode, fromPort: c.fromPort, toNode: c.toNode, toPort: c.toPort } : null;
+  });
+  check(restoredConn && restoredConn.fromNode === 'node-1' && restoredConn.fromPort === 'output' && restoredConn.toNode === 'node-2' && restoredConn.toPort === 'input', 'Reversing a connection twice restores its original direction');
 
   /* Invalid or duplicate connections show red warnings instead of silently doing nothing */
   await clearToasts();
