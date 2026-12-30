@@ -2306,3 +2306,147 @@ html.hugin-nodes .nx-desktop-remove:disabled {
   opacity: .35;
   cursor: default;
 }
+
+/* Aero glass module header block in the inspector */
+html.hugin-nodes .nx-inspector-header {
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .04));
+  border-bottom-color: var(--nx-glass-border);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes:not(.light-theme) .nx-inspector-header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .01));
+}
+
+html.hugin-nodes .nx-inspector-hero {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--nx-insp-active, var(--nx-accent)) 36%, var(--nx-glass-border));
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, .58) 0%, rgba(255, 255, 255, .12) 32%, rgba(255, 255, 255, .02) 34%, rgba(245, 250, 255, .22) 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--nx-insp-active, var(--nx-accent)) 22%, transparent), transparent 72%),
+    var(--nx-glass-control-bg);
+  box-shadow:
+    inset 0 1px 0 var(--nx-glass-highlight),
+    inset 0 -12px 22px var(--nx-glass-inset-dark),
+    0 14px 30px -22px rgba(15, 23, 42, .45);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  overflow: hidden;
+}
+
+html.hugin-nodes:not(.light-theme) .nx-inspector-hero {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, .13) 0%, rgba(255, 255, 255, .03) 32%, transparent 34%, rgba(8, 14, 26, .35) 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--nx-insp-active, var(--nx-accent)) 20%, transparent), transparent 72%),
+    rgba(12, 19, 32, .55);
+}
+
+html.hugin-nodes .nx-inspector-hero::after {
+  content: "";
+  position: absolute;
+  inset: 1px 1px 48% 1px;
+  border-radius: 17px 17px 8px 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .32), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+html.hugin-nodes .nx-inspector-hero-icon {
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--nx-insp-active, var(--nx-accent));
+  background: linear-gradient(160deg, rgba(255, 255, 255, .78), color-mix(in srgb, var(--nx-insp-active, var(--nx-accent)) 20%, transparent));
+  border: 1px solid color-mix(in srgb, var(--nx-insp-active, var(--nx-accent)) 32%, var(--nx-glass-border));
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight), 0 8px 16px -12px color-mix(in srgb, var(--nx-insp-active, var(--nx-accent)) 55%, transparent);
+}
+
+html.hugin-nodes:not(.light-theme) .nx-inspector-hero-icon {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .14), color-mix(in srgb, var(--nx-insp-active, var(--nx-accent)) 22%, transparent));
+}
+
+html.hugin-nodes .nx-inspector-hero-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+html.hugin-nodes .nx-inspector-hero-copy {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html.hugin-nodes .nx-inspector-eyebrow {
+  color: color-mix(in srgb, var(--nx-insp-active, var(--nx-accent)) 68%, var(--nx-muted));
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+html.hugin-nodes .nx-inspector-title {
+  margin: 0;
+  color: var(--nx-text);
+  font-size: 19px;
+  font-weight: 760;
+  letter-spacing: -.02em;
+  line-height: 1.18;
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.hugin-nodes .nx-inspector-title::before {
+  content: none !important;
+  display: none !important;
+}
+
+html.hugin-nodes .nx-inspector-hero-sub {
+  color: var(--nx-muted);
+  font-size: 11.5px;
+  font-weight: 450;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+html.hugin-nodes .nx-inspector-header .nx-inspector-close {
+  align-self: flex-start;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  margin-top: 2px;
+  border-radius: 12px;
+  border-color: var(--nx-glass-border);
+  background: var(--nx-glass-control-bg);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
+}

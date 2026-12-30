@@ -145,9 +145,34 @@
   function updateInspectorTitle() {
     if (!inspector) return;
     var title = inspector.querySelector('.nx-inspector-title');
+    var eyebrow = inspector.querySelector('.nx-inspector-eyebrow');
+    var sub = inspector.querySelector('.nx-inspector-hero-sub');
+    var icon = inspector.querySelector('.nx-inspector-hero-icon');
     if (!title) return;
-    var count = selectedIds().length;
-    title.textContent = count > 1 ? count + ' nodes' : 'Node';
+    var ids = selectedIds();
+    var node = selectedNodeId ? nodes.find(function (n) { return n.id === selectedNodeId; }) : null;
+    if (!node && ids.length) node = nodes.find(function (n) { return n.id === ids[0]; });
+    if (ids.length === 1 && node) {
+      var info = TABS[node.tab];
+      var label = node.data && node.data.label && String(node.data.label).trim() ? String(node.data.label).trim() : info.title;
+      title.textContent = label;
+      if (eyebrow) eyebrow.textContent = 'Node · ' + info.group;
+      if (sub) sub.textContent = (label !== info.title ? info.title + ' · ' : '') + info.sub;
+      if (icon) icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + info.icon + '</svg>';
+      inspector.style.setProperty('--nx-insp-active', info.color || 'var(--nx-accent)');
+    } else if (ids.length > 1) {
+      title.textContent = ids.length + ' nodes selected';
+      if (eyebrow) eyebrow.textContent = 'Selection';
+      if (sub) sub.textContent = 'Group drag · Ctrl+C / Ctrl+D · Delete';
+      if (icon) icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>';
+      inspector.style.setProperty('--nx-insp-active', 'var(--nx-accent)');
+    } else {
+      title.textContent = 'No node selected';
+      if (eyebrow) eyebrow.textContent = 'Node';
+      if (sub) sub.textContent = 'Select a node to configure its module';
+      if (icon) icon.innerHTML = '';
+      inspector.style.removeProperty('--nx-insp-active');
+    }
   }
 
   function buildDefaultGraph() {
@@ -997,10 +1022,7 @@
     var outputVal = escHtml(node.data && node.data.output != null ? node.data.output : '');
     inspectorContent.innerHTML =
       '<div class="nx-inspector-section">' +
-        '<div class="nx-inspector-section-title">Module</div>' +
-        '<div class="nx-inspector-field">' +
-          '<div style="font-weight:650;color:var(--nx-text)">' + info.title + '</div>' +
-        '</div>' +
+        '<div class="nx-inspector-section-title">Configuration</div>' +
         '<div class="nx-inspector-field">' +
           '<label class="nx-inspector-field-label">Label</label>' +
           '<input type="text" class="nx-inspector-field-input" id="nx-insp-label-' + node.id + '" value="' + escHtml(node.data && node.data.label ? node.data.label : '') + '" placeholder="' + escHtml(info.title) + '">' +
@@ -1072,6 +1094,7 @@
         if (!node.data) node.data = {};
         node.data.label = inspLabel.value;
         renderNodes();
+        updateInspectorTitle();
         scheduleSave();
       });
     }
