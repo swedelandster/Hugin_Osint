@@ -1681,3 +1681,77 @@ html.hugin-nodes:not(.light-theme) body.nx-inspector-collapsed .nx-inspector {
     linear-gradient(145deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .02) 34%, transparent 36%, rgba(9, 15, 27, .14) 100%),
     color-mix(in srgb, var(--nx-surface) 58%, transparent);
 }
+
+/* Slightly rounder Aero glass corners */
+html.hugin-nodes {
+  --nx-radius: 16px;
+  --nx-radius-sm: 12px;
+}
+
+html.hugin-nodes .nx-node {
+  border-radius: 20px;
+}
+
+html.hugin-nodes .nx-node-header {
+  border-radius: 20px 20px 0 0;
+}
+
+html.hugin-nodes .nx-node-icon {
+  border-radius: 11px;
+}
+
+html.hugin-nodes .nx-node-input,
+html.hugin-nodes .nx-node-output-preview {
+  border-radius: 12px;
+}
+
+html.hugin-nodes .nx-inspector-close,
+html.hugin-nodes .nx-inspector-collapse {
+  border-radius: 11px;
+}
+
+html.hugin-nodes .nx-inspector-field-input {
+  border-radius: 12px;
+}
+
+html.hugin-nodes .nx-module-host {
+  border-radius: 16px;
+}
+
+html.hugin-nodes .nx-module-host .card,
+html.hugin-nodes .nx-module-host details.card {
+  border-radius: 14px !important;
+}
+
+html.hugin-nodes .nx-conn-item {
+  border-radius: 12px;
+}
+
+html.hugin-nodes .nx-context-menu {
+  border-radius: 18px;
+}
+
+html.hugin-nodes .nx-context-menu-search {
+  border-radius: 12px;
+}
+
+html.hugin-nodes .nx-context-menu-item {
+  border-radius: 11px;
+}
+
+html.hugin-nodes .nx-hint,
+html.hugin-nodes .nx-view-controls {
+  border-radius: 16px;
+}
+
+html.hugin-nodes .nx-view-btn {
+  border-radius: 11px;
+}
+
+html.hugin-nodes .nx-btn {
+  border-radius: 12px;
+}
+
+html.hugin-nodes .nx-inspector-handle {
+  border-radius: 15px 0 0 15px;
+}
