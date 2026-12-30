@@ -182,6 +182,34 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(dataFlowResult.ok && dataFlowResult.nodeCount === 4, 'Created 2 nodes (' + dataFlowResult.nodeCount + ' total)');
   check(dataFlowResult.outputFound, 'Node A output field found in inspector');
 
+  /* Connect start nodes, verify realtime flow and disconnect from inspector */
+  const outPort = await page.locator('.nx-node').nth(0).locator('.nx-port.output').boundingBox();
+  const inPort = await page.locator('.nx-node').nth(1).locator('.nx-port.input').boundingBox();
+  await page.mouse.move(outPort.x + outPort.width / 2, outPort.y + outPort.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(inPort.x + inPort.width / 2, inPort.y + inPort.height / 2, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  const connMade = await page.locator('.nx-connection.connected').count();
+  await page.locator('.nx-node').nth(0).locator('.nx-node-header').click();
+  await page.waitForTimeout(250);
+  const nodeAId2 = await page.locator('.nx-node').nth(0).getAttribute('data-node-id');
+  await page.locator('#nx-insp-output-' + nodeAId2).fill('realtime-check');
+  await page.waitForTimeout(350);
+  const downstreamValue = await page.locator('.nx-node').nth(1).locator('.nx-node-input').inputValue();
+  check(connMade === 1, 'Dragging between ports creates a visible connection');
+  check(downstreamValue === 'realtime-check', 'Output changes propagate to connected nodes in realtime');
+  const outConnRemove = page.locator('.nx-conn-list .nx-conn-remove').first();
+  const removeVisible = await outConnRemove.count();
+  if (removeVisible) await outConnRemove.click();
+  await page.waitForTimeout(250);
+  const connAfterRemove = await page.locator('.nx-connection.connected').count();
+  check(removeVisible > 0 && connAfterRemove === 0, 'Connections can be disconnected from the inspector');
+  await page.locator('.nx-node').nth(0).locator('.nx-node-header').dblclick();
+  await page.waitForTimeout(900);
+  const runLabel = await page.locator('.nx-node').nth(0).locator('.nx-node-status-label').textContent();
+  check(/Complete/.test(runLabel || ''), 'Double-clicking a node runs its module');
+
   /* Right-click canvas opens the module picker with all 12 modules */
   const ctxResult = await page.evaluate(async () => {
     const wrap = document.querySelector('.nx-canvas-wrap');
