@@ -5469,3 +5469,58 @@ html.hugin-nodes .nx-server-note {
 html.hugin-nodes .nx-server-note strong {
   color: var(--nx-text);
 }
+
+/* New node network and save-network profile controls */
+html.hugin-nodes .nx-profile-dock-new {
+  width: 28px;
+  height: 34px;
+  flex: 0 0 28px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--nx-accent) 42%, var(--nx-glass-border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--nx-accent) 14%, transparent);
+  color: var(--nx-accent);
+  font-family: var(--st-font);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-profile-dock-new:hover,
+html.hugin-nodes .nx-profile-dock-new:focus-visible {
+  background: var(--nx-accent);
+  color: var(--nx-on-accent);
+  outline: none;
+}
+
+html.hugin-nodes .nx-profile-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+html.hugin-nodes .nx-profile-new-btn {
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--nx-accent) 38%, transparent);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--nx-accent);
+  font-family: var(--st-font);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-profile-new-btn:hover,
+html.hugin-nodes .nx-profile-new-btn:focus-visible {
+  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+  outline: none;
+}
+
+@media (max-width: 720px) {
+  html.hugin-nodes .nx-profile-dock-new {
+    width: 26px;
+    height: 30px;
+    flex-basis: 26px;
+  }
+}

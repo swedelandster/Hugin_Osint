@@ -750,33 +750,55 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   });
   check(favMoveHighlight && favMoved.top === favTopBefore - 1 && favMoved.bottomBars >= 1, 'Favorite icons can be dragged between the top and bottom bars');
 
-  /* Virtual desktops keep independent dock profiles/setups */
-  await page.locator('.nx-desktop-add').click();
-  await page.waitForTimeout(250);
-  await page.locator('.nx-profile-btn').click();
-  await page.waitForTimeout(120);
-  await page.locator('.nx-profile-item[data-profile-id="' + dorkId + '"]').click();
-  await page.waitForTimeout(200);
-  const desktopProfileState = await page.evaluate((id) => {
+  /* Saved node networks as profiles + opening a new network */
+  const beforeNetwork = await page.evaluate(() => {
     const ds = JSON.parse(localStorage.getItem('hugin_nodes_desktops_v1') || '{}');
     const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
-    return { desktops: (ds.desktops || []).map((d) => d.profileId), activeDesk: ds.active, activeProfile: pd.active, icons: document.querySelectorAll('.nx-fav-btn').length };
-  }, dorkId);
-  check(desktopProfileState.desktops.length === 2 && desktopProfileState.activeProfile === dorkId && desktopProfileState.desktops.filter((x) => x === dorkId).length === 1 && desktopProfileState.icons === defaultFavCount - 1, 'Each virtual desktop can use its own dock profile and setup');
-
-  await page.locator('.nx-desktop-tab').first().click();
-  await page.waitForTimeout(250);
-  const backToFirstDesk = await page.evaluate(() => {
-    const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
-    return { activeProfile: pd.active, icons: document.querySelectorAll('.nx-fav-btn').length };
+    return { desktops: (ds.desktops || []).length, profiles: (pd.profiles || []).length };
   });
-  check(backToFirstDesk.activeProfile === 'default' && backToFirstDesk.icons === defaultFavCount, 'Switching virtual desktop restores that desktop dock profile');
-  await page.locator('.nx-desktop-tab').nth(1).click();
-  await page.waitForTimeout(200);
+  await page.locator('.nx-profile-dock-new').click();
+  await page.waitForTimeout(300);
+  const newNetwork = await page.evaluate(() => {
+    const ds = JSON.parse(localStorage.getItem('hugin_nodes_desktops_v1') || '{}');
+    const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
+    const activeProf = (pd.profiles || []).find((p) => p.id === pd.active);
+    const activeDesk = (ds.desktops || []).find((d) => d.id === ds.active);
+    return {
+      desktops: (ds.desktops || []).length,
+      profiles: (pd.profiles || []).length,
+      activeName: activeProf ? activeProf.name : '',
+      deskName: activeDesk ? activeDesk.name : '',
+      profileId: activeDesk ? activeDesk.profileId : '',
+      activeProfile: pd.active,
+      startNodes: document.querySelectorAll('.nx-node-start').length,
+      icons: document.querySelectorAll('.nx-fav-btn').length
+    };
+  });
+  check(newNetwork.desktops === beforeNetwork.desktops + 1 && newNetwork.profiles === beforeNetwork.profiles + 1 && /^Network \d+/.test(newNetwork.activeName || '') && newNetwork.deskName === newNetwork.activeName && newNetwork.profileId === newNetwork.activeProfile && newNetwork.startNodes === 2 && newNetwork.icons === defaultFavCount, 'New node network creates its own profile, desktop, colour, dock and start graph');
+  const newNetworkId = newNetwork.activeProfile;
+  await page.locator('.nx-profile-dock-btn[data-profile-dock-id="default"]').click();
+  await page.waitForTimeout(350);
+  const defaultNetwork = await page.evaluate(() => ({
+    activeProfile: JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}').active,
+    icons: document.querySelectorAll('.nx-fav-btn').length
+  }));
+  check(defaultNetwork.activeProfile === 'default' && defaultNetwork.icons === defaultFavCount, 'Clicking a colored profile opens its saved node network and dock');
+  await page.locator('.nx-profile-dock-btn[data-profile-dock-id="' + newNetworkId + '"]').click();
+  await page.waitForTimeout(350);
+  const reopenedNetwork = await page.evaluate(() => ({
+    activeProfile: JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}').active,
+    nodes: document.querySelectorAll('.nx-node').length
+  }));
+  check(reopenedNetwork.activeProfile === newNetworkId && reopenedNetwork.nodes === 2, 'A saved node network profile can be reopened from its coloured dock button');
   await page.locator('.nx-desktop-remove').click();
-  await page.waitForTimeout(250);
-  const cleanDesktop = await page.evaluate(() => ({ count: document.querySelectorAll('.nx-desktop-tab').length, activeProfile: JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}').active }));
-  check(cleanDesktop.count === 1 && cleanDesktop.activeProfile === 'default', 'Desktop cleanup restores the remaining profile setup');
+  await page.waitForTimeout(300);
+  const closedNetwork = await page.evaluate(() => {
+    const ds = JSON.parse(localStorage.getItem('hugin_nodes_desktops_v1') || '{}');
+    const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
+    const activeDesk = (ds.desktops || []).find((d) => d.id === ds.active);
+    return { count: (ds.desktops || []).length, activeProfile: pd.active, profileId: activeDesk ? activeDesk.profileId : '' };
+  });
+  check(closedNetwork.count === beforeNetwork.desktops && closedNetwork.activeProfile === closedNetwork.profileId, 'Closing a node network desktop returns to another saved profile/network');
 
   /* Automatic category monitoring catches the same transfer in three node outputs */
   const monitoredLine = 'Thomas Jensen transferred 5000 USD to IBAN DE89 3704 0044 0532 0130 00';

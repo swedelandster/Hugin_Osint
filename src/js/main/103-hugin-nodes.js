@@ -440,10 +440,16 @@
     var d = desktops.filter(function (x) { return x.id === id; })[0];
     var name = String(value || '').trim().slice(0, 40);
     renamingDesktopId = null;
-    if (d && name) d.name = name;
+    if (d && name) {
+      d.name = name;
+      var p = profiles.filter(function (x) { return x.id === d.profileId; })[0];
+      if (p) p.name = name;
+      saveProfiles();
+    }
     saveDesktopsStore();
     renderDesktopBar();
-    if (name) { showToast('Desktop renamed: ' + name, 'success'); announce('Desktop renamed to ' + name); }
+    renderFavorites();
+    if (name) { showToast('Desktop / profile renamed: ' + name, 'success'); announce('Desktop renamed to ' + name); }
   }
 
   function cancelDesktopRename() {
@@ -509,8 +515,25 @@
     var source = desktops[idx];
     var graph = source.id === activeDesktopId ? buildGraphPayload() : source.graph;
     var copyGraph = graph ? JSON.parse(JSON.stringify(graph)) : buildGraphPayload();
+    var srcProfile = profiles.filter(function (p) { return p.id === (source.profileId || activeProfileId); })[0];
+    var newProfileId = 'prof_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+    var copyName = ((source.name || 'Desktop') + ' copy').slice(0, 40);
+    if (profiles.length < 24 && srcProfile) {
+      profiles.push({
+        id: newProfileId,
+        name: copyName,
+        color: nextProfileColor(),
+        favorites: (srcProfile.favorites || favorites).map(function (f) { return Object.assign({}, f); }),
+        graph: JSON.parse(JSON.stringify(copyGraph))
+      });
+      activeProfileId = newProfileId;
+      favorites = profiles[profiles.length - 1].favorites.map(function (f) { return Object.assign({}, f); });
+      saveFavorites();
+    } else {
+      newProfileId = source.profileId || activeProfileId;
+    }
     var newId = 'desk-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1000);
-    var copy = { id: newId, name: ((source.name || 'Desktop') + ' copy').slice(0, 40), graph: copyGraph, profileId: source.profileId || activeProfileId };
+    var copy = { id: newId, name: copyName, graph: copyGraph, profileId: newProfileId };
     desktops.splice(idx + 1, 0, copy);
     hideContextMenu();
     hideCommandPalette();
@@ -524,6 +547,7 @@
     render();
     recordHistory();
     saveGraph();
+    renderFavorites();
     renderDesktopBar();
     updateHistoryButtons();
     showToast('Duplicated desktop: ' + copy.name, 'success');
@@ -548,6 +572,7 @@
     if (desktops.length <= 1) return;
     var idx = desktops.findIndex(function (d) { return d.id === id; });
     if (idx < 0) return;
+    saveGraph();
     if (id !== activeDesktopId) {
       desktops.splice(idx, 1);
       saveDesktopsStore();
@@ -601,32 +626,51 @@
   }
 
   function addDesktop() {
-    if (desktops.length >= 12) return;
+    createNewNetwork();
+  }
+
+  function createNewNetwork() {
     saveGraph();
-    var maxNum = 0;
-    desktops.forEach(function (d) {
-      var m = String(d.name || '').match(/(\d+)$/);
-      if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
-    });
-    var num = maxNum + 1;
-    var id = 'desk-' + Date.now().toString(36) + '-' + num;
-    desktops.push({ id: id, name: 'Desktop ' + num, graph: null, profileId: activeProfileId });
-    activeDesktopId = id;
+    var prev = profiles.filter(function (p) { return p.id === activeProfileId; })[0];
+    if (prev) {
+      prev.favorites = favorites.map(function (f) { return Object.assign({}, f); });
+      prev.graph = JSON.parse(JSON.stringify(buildGraphPayload()));
+      saveProfiles();
+    }
+    if (profiles.length >= 24 || desktops.length >= 12) { showToast('Workspace limit reached', 'warn'); return; }
+    var maxN = 0;
+    profiles.forEach(function (p) { var m = String(p.name || '').match(/^Network (\d+)/i); if (m) maxN = Math.max(maxN, parseInt(m[1], 10)); });
+    var num = maxN + 1;
+    var name = 'Network ' + num;
+    var id = 'prof_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+    var nf = favorites.map(function (f) { return Object.assign({}, f); });
+    profiles.push({ id: id, name: name, color: nextProfileColor(), favorites: nf, graph: null });
+    activeProfileId = id;
+    favorites = nf;
+    saveFavorites();
+    var deskId = 'desk-' + Date.now().toString(36) + '-' + num;
+    desktops.push({ id: deskId, name: name, graph: null, profileId: id });
+    activeDesktopId = deskId;
     hideContextMenu();
     hideCommandPalette();
+    hideProfileMenu();
+    hideDesktopMenu();
     setSingleSelection(null);
     closeInspector();
     history = [];
     historyIndex = -1;
     buildDefaultGraph();
+    zoom = 1; panX = 0; panY = 0;
     render();
     recordHistory();
     saveGraph();
+    renderFavorites();
     renderDesktopBar();
     updateHistoryButtons();
-    var newTab = document.querySelector('.nx-desktop-tab.active');
-    if (newTab) { try { newTab.focus({ preventScroll: true }); } catch (e) {} }
-    announce('Added virtual desktop ' + num);
+    var activeTab = document.querySelector('.nx-desktop-tab.active');
+    if (activeTab) { try { activeTab.focus({ preventScroll: true }); } catch (e) {} }
+    showToast('New node network created: ' + name, 'success');
+    announce('New node network ' + name + ' created with a blank start graph');
   }
 
   function removeCurrentDesktop() {
@@ -4070,7 +4114,8 @@
     WORKFLOWS.forEach(function (wf) {
       cmds.push({ label: 'Add template: ' + wf.name, sub: 'Workflow template · ' + wf.tabs.length + ' connected nodes', icon: '❖', run: function () { addWorkflowTemplate(wf); } });
     });
-    cmds.push({ label: 'New virtual desktop', sub: 'Desktop · add workspace', icon: '⊞', run: addDesktop });
+    cmds.push({ label: 'New node network', sub: 'Profile + virtual desktop · blank start graph', icon: '＋', run: createNewNetwork });
+    cmds.push({ label: 'Save current network as profile', sub: 'Profile · stores graph, dock icons and colour', icon: '▤', run: openProfileMenu });
     cmds.push({ label: 'Rename current desktop', sub: 'Desktop · double-click a tab or use this', icon: '✎', run: function () { beginDesktopRename(activeDesktopId); } });
     cmds.push({ label: 'Duplicate current desktop', sub: 'Desktop · copy graph to a new desktop', icon: '⧉', run: function () { duplicateDesktop(activeDesktopId); } });
     if (desktops.length > 1) {
@@ -4086,7 +4131,7 @@
     profiles.forEach(function (p) {
       cmds.push({ label: 'Profile: ' + p.name, sub: 'Workspace profile · ' + p.favorites.length + ' pinned icon' + (p.favorites.length === 1 ? '' : 's'), icon: p.id === activeProfileId ? '◉' : '○', run: function () { switchProfile(p.id); } });
     });
-    cmds.push({ label: 'Manage workspace profiles', sub: 'Workspace profile · save the bar as a profile', icon: '▤', run: openProfileMenu });
+    cmds.push({ label: 'Manage node network profiles', sub: 'Profiles · save/rename/open saved networks', icon: '▤', run: openProfileMenu });
     cmds.push({ label: 'Auto arrange nodes', sub: 'Action · tidy graph layout', icon: '▦', run: autoLayout });
     cmds.push({ label: 'Fit view', sub: 'Action', icon: '⛶', run: fitView });
     cmds.push({ label: 'Reset view', sub: 'Action', icon: '↺', run: resetView });
@@ -4739,6 +4784,12 @@
   }
 
   /* ---------- Favorite nodes on the bar ---------- */
+  function nextProfileColor() {
+    var used = profiles.map(function (p) { return p.color; }).filter(Boolean);
+    for (var i = 0; i < PROFILE_COLORS.length; i++) if (used.indexOf(PROFILE_COLORS[i]) < 0) return PROFILE_COLORS[i];
+    return PROFILE_COLORS[profiles.length % PROFILE_COLORS.length];
+  }
+
   function buildProfileGraph(defs) {
     var nodesOut = [], conns = [];
     (defs || []).forEach(function (def, i) {
@@ -4858,7 +4909,11 @@
     activeProfileId = active.id;
     favorites = active.favorites.map(function (f) { return Object.assign({}, f); });
     saveFavorites();
-    if (activeDesk) { activeDesk.profileId = activeProfileId; saveDesktopsStore(); }
+    if (activeDesk) {
+      activeDesk.profileId = activeProfileId;
+      if (/^Desktop \d+$/.test(String(activeDesk.name || ''))) activeDesk.name = active.name;
+      saveDesktopsStore();
+    }
   }
 
   function saveProfiles() {
@@ -4924,6 +4979,8 @@
     app.appendChild(profileDockEl);
     profileDockEl.addEventListener('click', function (e) {
       e.stopPropagation();
+      var newNet = e.target.closest('[data-new-network]');
+      if (newNet) { e.stopPropagation(); createNewNetwork(); return; }
       var manage = e.target.closest('[data-profile-manage]');
       if (manage) { e.stopPropagation(); openProfileMenu(manage); return; }
       var btn = e.target.closest('[data-profile-dock-id]');
@@ -4939,8 +4996,8 @@
     dock.innerHTML = profiles.map(function (p, i) {
       var color = p.color || PROFILE_COLORS[i % PROFILE_COLORS.length];
       var initial = String(p.name || 'P').trim().slice(0, 1).toUpperCase() || 'P';
-      return '<button type="button" class="nx-profile-dock-btn' + (p.id === activeProfileId ? ' active' : '') + '" data-profile-dock-id="' + escHtml(p.id) + '" style="--profile-color:' + escHtml(color) + '" title="' + escHtml(p.name) + ' · load dock + node network" aria-label="Open profile ' + escHtml(p.name) + '" aria-pressed="' + (p.id === activeProfileId ? 'true' : 'false') + '"><span>' + escHtml(initial) + '</span></button>';
-    }).join('') + '<button type="button" class="nx-profile-dock-manage" data-profile-manage title="Manage profiles" aria-label="Manage profiles">＋</button>';
+      return '<button type="button" class="nx-profile-dock-btn' + (p.id === activeProfileId ? ' active' : '') + '" data-profile-dock-id="' + escHtml(p.id) + '" style="--profile-color:' + escHtml(color) + '" title="' + escHtml(p.name) + ' · saved node network profile" aria-label="Open profile ' + escHtml(p.name) + '" aria-pressed="' + (p.id === activeProfileId ? 'true' : 'false') + '"><span>' + escHtml(initial) + '</span></button>';
+    }).join('') + '<button type="button" class="nx-profile-dock-new" data-new-network title="New node network" aria-label="New node network">＋</button><button type="button" class="nx-profile-dock-manage" data-profile-manage title="Manage profiles" aria-label="Manage profiles">▤</button>';
   }
 
   function pinNodeToBar(nodeId, bar) {
@@ -5045,34 +5102,79 @@
     if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
   }
 
+  function saveCurrentProfileState() {
+    var cur = profiles.filter(function (p) { return p.id === activeProfileId; })[0];
+    if (cur) {
+      cur.favorites = favorites.map(function (f) { return Object.assign({}, f); });
+      cur.graph = JSON.parse(JSON.stringify(buildGraphPayload()));
+      saveProfiles();
+    }
+    var desk = desktops.filter(function (d) { return d.id === activeDesktopId; })[0];
+    if (desk) { desk.profileId = activeProfileId; saveDesktopsStore(); }
+  }
+
   function switchProfile(profileId) {
     var target = profiles.filter(function (p) { return p.id === profileId; })[0];
     if (!target) return;
-    if (target.id === activeProfileId) return;
-    var previous = profiles.filter(function (p) { return p.id === activeProfileId; })[0];
-    if (previous) {
-      previous.favorites = favorites.map(function (f) { return Object.assign({}, f); });
-      previous.graph = JSON.parse(JSON.stringify(buildGraphPayload()));
+    var existingDesk = desktops.filter(function (d) { return (d.profileId || '') === target.id; })[0];
+    if (existingDesk) {
+      if (existingDesk.id === activeDesktopId) {
+        activeProfileId = target.id;
+        favorites = target.favorites.map(function (f) { return Object.assign({}, f); });
+        saveFavorites();
+        renderFavorites();
+        renderProfileButton();
+        return;
+      }
+      var previous = profiles.filter(function (p) { return p.id === activeProfileId; })[0];
+      if (previous) {
+        previous.favorites = favorites.map(function (f) { return Object.assign({}, f); });
+        previous.graph = JSON.parse(JSON.stringify(buildGraphPayload()));
+        saveProfiles();
+      }
+      saveGraph();
+      activeDesktopId = existingDesk.id;
+      activeProfileId = target.id;
+      favorites = target.favorites.map(function (f) { return Object.assign({}, f); });
+      setSingleSelection(null);
+      closeInspector();
+      history = [];
+      historyIndex = -1;
+      if (!existingDesk.graph || !applyGraphPayload(existingDesk.graph, true)) {
+        if (target.graph && Array.isArray(target.graph.nodes) && target.graph.nodes.length) applyGraphPayload(JSON.parse(JSON.stringify(target.graph)), true);
+        else buildDefaultGraph();
+      }
+      saveFavorites();
+      render();
+      recordHistory();
+      saveGraph();
+      renderFavorites();
+      renderDesktopBar();
+      updateHistoryButtons();
+      showToast('Opened profile: ' + target.name, 'success');
+      announce('Opened node network profile ' + target.name);
+      return;
     }
+    saveCurrentProfileState();
+    if (desktops.length >= 12) { showToast('Desktop limit reached (12)', 'warn'); return; }
+    var graphAvailable = target.graph && Array.isArray(target.graph.nodes) && target.graph.nodes.length;
+    var graphCopy = graphAvailable ? JSON.parse(JSON.stringify(target.graph)) : null;
+    var deskId = 'desk-' + Date.now().toString(36) + '-' + Math.round(Math.random() * 1000);
+    desktops.push({ id: deskId, name: target.name, graph: graphCopy, profileId: target.id });
+    activeDesktopId = deskId;
     activeProfileId = target.id;
     favorites = target.favorites.map(function (f) { return Object.assign({}, f); });
-    var desk = desktops.filter(function (d) { return d.id === activeDesktopId; })[0];
     setSingleSelection(null);
     closeInspector();
     history = [];
     historyIndex = -1;
-    if (target.graph && Array.isArray(target.graph.nodes) && target.graph.nodes.length) {
-      var graphCopy = JSON.parse(JSON.stringify(target.graph));
+    if (graphCopy) {
       if (!applyGraphPayload(graphCopy, true)) buildDefaultGraph();
-      if (desk) desk.graph = JSON.parse(JSON.stringify(graphCopy));
-    } else if (target.id === 'default') {
+    } else {
       buildDefaultGraph();
       zoom = 1; panX = 0; panY = 0;
     }
-    if (!target.graph || !Array.isArray(target.graph.nodes) || !target.graph.nodes.length) {
-      target.graph = JSON.parse(JSON.stringify(buildGraphPayload()));
-    }
-    if (desk) { desk.profileId = activeProfileId; saveDesktopsStore(); }
+    target.graph = JSON.parse(JSON.stringify(buildGraphPayload()));
     saveFavorites();
     render();
     recordHistory();
@@ -5080,40 +5182,43 @@
     renderFavorites();
     renderDesktopBar();
     updateHistoryButtons();
-    var n = nodes.find(function (item) { return item.id === selectedNodeId; });
-    if (n) refreshInspectorValues(n);
-    showToast('Profile: ' + target.name + (desk ? ' on ' + (desk.name || 'Desktop') : ''), 'success');
-    announce('Switched to profile ' + target.name + ' with its dock and node network');
+    var activeTab = document.querySelector('.nx-desktop-tab.active');
+    if (activeTab) { try { activeTab.focus({ preventScroll: true }); } catch (e) {} }
+    showToast('Opened profile: ' + target.name, 'success');
+    announce('Opened node network profile ' + target.name);
   }
 
   function createProfileFromCurrent(name) {
     var label = String(name || '').trim();
     if (!label) { showToast('Type a profile name first', 'warn'); return; }
     if (label.length > 60) label = label.slice(0, 60);
+    saveGraph();
+    var graphSnap = JSON.parse(JSON.stringify(buildGraphPayload()));
     var existing = profiles.filter(function (p) { return p.name.toLowerCase() === label.toLowerCase(); })[0];
     if (existing) {
       existing.favorites = favorites.map(function (f) { return Object.assign({}, f); });
-      existing.graph = JSON.parse(JSON.stringify(buildGraphPayload()));
+      existing.graph = graphSnap;
+      existing.name = label;
       activeProfileId = existing.id;
       var ed = desktops.filter(function (d) { return d.id === activeDesktopId; })[0];
-      if (ed) { ed.profileId = activeProfileId; saveDesktopsStore(); }
+      if (ed) { ed.profileId = activeProfileId; ed.name = label; saveDesktopsStore(); }
       saveFavorites();
       renderFavorites();
       renderDesktopBar();
-      showToast('Updated profile: ' + existing.name, 'success');
-      announce('Updated profile ' + existing.name);
+      showToast('Node network updated as profile: ' + existing.name, 'success');
+      announce('Updated network profile ' + existing.name);
       return;
     }
-    var id = 'prof_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
-    profiles.push({ id: id, name: label, color: PROFILE_COLORS[profiles.length % PROFILE_COLORS.length], favorites: favorites.map(function (f) { return Object.assign({}, f); }), graph: JSON.parse(JSON.stringify(buildGraphPayload())) });
+    var id = 'prof_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    profiles.push({ id: id, name: label, color: nextProfileColor(), favorites: favorites.map(function (f) { return Object.assign({}, f); }), graph: graphSnap });
     activeProfileId = id;
     var nd = desktops.filter(function (d) { return d.id === activeDesktopId; })[0];
-    if (nd) { nd.profileId = activeProfileId; saveDesktopsStore(); }
+    if (nd) { nd.profileId = activeProfileId; nd.name = label; saveDesktopsStore(); }
     saveFavorites();
     renderFavorites();
     renderDesktopBar();
-    showToast('Profile saved: ' + label, 'success');
-    announce('Created profile ' + label);
+    showToast('Saved node network as profile: ' + label, 'success');
+    announce('Saved node network as profile ' + label);
   }
 
   function commitProfileRename(profileId) {
@@ -5127,10 +5232,13 @@
     }
     profile.name = name;
     renamingProfileId = null;
+    desktops.forEach(function (d) { if (d.profileId === profileId) d.name = name; });
     saveProfiles();
+    saveDesktopsStore();
     renderProfileButton();
     renderFavorites();
     renderProfileMenu();
+    renderDesktopBar();
     showToast('Dock renamed: ' + name, 'success');
     announce('Dock renamed to ' + name);
   }
@@ -5138,7 +5246,7 @@
   function renderProfileMenu() {
     if (!profileMenuEl) return;
     var activeDesk = desktops.filter(function (d) { return d.id === activeDesktopId; })[0];
-    profileMenuEl.innerHTML = '<div class="nx-profile-title">Dock profile · ' + escHtml(activeDesk ? (activeDesk.name || 'Desktop') : 'Desktop') + '</div>' +
+    profileMenuEl.innerHTML = '<div class="nx-profile-title">Node network profiles · ' + escHtml(activeDesk ? (activeDesk.name || 'Desktop') : 'Desktop') + '</div>' +
       '<div class="nx-profile-list">' +
         profiles.map(function (p) {
           var renaming = renamingProfileId === p.id;
@@ -5163,10 +5271,11 @@
         }).join('') +
       '</div>' +
       '<div class="nx-profile-form">' +
-        '<input type="text" class="nx-profile-input" id="nx-profile-name-input" placeholder="New dock name, e.g. Dork…" maxlength="60" autocomplete="off" aria-label="New dock name">' +
-        '<button type="button" class="nx-profile-save" data-profile-save>Save dock</button>' +
+        '<input type="text" class="nx-profile-input" id="nx-profile-name-input" placeholder="Save network as profile, e.g. Dork…" maxlength="60" autocomplete="off" aria-label="Profile name">' +
+        '<button type="button" class="nx-profile-save" data-profile-save>Save network</button>' +
       '</div>' +
-      '<div class="nx-profile-hint">Each virtual desktop keeps its own dock profile and setup. Drag nodes to the bars, save a named dock, and switch desktops to use different chains/profiles. Use ✎ to rename.</div>';
+      '<div class="nx-profile-actions"><button type="button" class="nx-profile-new-btn" data-profile-new-network>＋ New node network</button></div>' +
+      '<div class="nx-profile-hint">A profile saves the whole node network, dock icons and colour. Click a coloured profile or open a new node network; virtual desktop tabs are the open networks.</div>';
   }
 
   function openProfileMenu(anchorEl) {
@@ -5215,16 +5324,48 @@
       if (del) {
         var did = del.getAttribute('data-profile-del');
         if (profiles.length <= 1) return;
+        var wasActiveProfile = activeProfileId === did;
+        var removedActiveDesk = desktops.some(function (d) { return d.id === activeDesktopId && d.profileId === did; });
+        desktops = desktops.filter(function (d) { return d.profileId !== did; });
         profiles = profiles.filter(function (p) { return p.id !== did; });
-        var fallbackId = profiles[0].id;
-        desktops.forEach(function (d) { if (d.profileId === did) d.profileId = fallbackId; });
-        saveDesktopsStore();
-        if (activeProfileId === did) {
-          activeProfileId = fallbackId;
-          favorites = profiles[0].favorites.map(function (f) { return Object.assign({}, f); });
+        if (!desktops.length) {
+          var fd = profiles[0];
+          var deskId = 'desk-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1000);
+          desktops.push({ id: deskId, name: fd.name, graph: fd.graph ? JSON.parse(JSON.stringify(fd.graph)) : null, profileId: fd.id });
+          activeDesktopId = deskId;
+          activeProfileId = fd.id;
+          favorites = fd.favorites.map(function (f) { return Object.assign({}, f); });
+          setSingleSelection(null);
+          closeInspector();
+          history = [];
+          historyIndex = -1;
+          if (!applyGraphPayload(desktops[0].graph, true)) buildDefaultGraph();
+          saveDesktopsStore();
           saveFavorites();
-          renderFavorites();
-        } else saveProfiles();
+          render();
+          recordHistory();
+          saveGraph();
+          updateHistoryButtons();
+        } else if (removedActiveDesk || wasActiveProfile) {
+          activeDesktopId = desktops[0].id;
+          var np = profiles.filter(function (p) { return p.id === desktops[0].profileId; })[0] || profiles[0];
+          activeProfileId = np.id;
+          favorites = np.favorites.map(function (f) { return Object.assign({}, f); });
+          setSingleSelection(null);
+          closeInspector();
+          history = [];
+          historyIndex = -1;
+          if (!applyGraphPayload(desktops[0].graph, true)) buildDefaultGraph();
+          saveDesktopsStore();
+          saveFavorites();
+          render();
+          recordHistory();
+          saveGraph();
+          updateHistoryButtons();
+        } else {
+          saveProfiles();
+          saveDesktopsStore();
+        }
         renderProfileMenu();
         renderFavorites();
         renderDesktopBar();
@@ -5241,6 +5382,9 @@
         var inp = profileMenuEl ? profileMenuEl.querySelector('#nx-profile-name-input') : null;
         createProfileFromCurrent(inp ? inp.value : '');
         hideProfileMenu();
+      } else if (e.target.closest('[data-profile-new-network]')) {
+        hideProfileMenu();
+        createNewNetwork();
       }
     });
     profileMenuEl.addEventListener('keydown', function (e) {
