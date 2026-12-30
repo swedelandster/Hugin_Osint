@@ -5605,3 +5605,41 @@ html.hugin-nodes .nx-recent-ic {
   background: color-mix(in srgb, var(--nx-accent) 13%, transparent);
   font-size: 12px;
 }
+
+/* ===== Top-professional polish: session status, empty inspector, true progressive disclosure ===== */
+html.hugin-nodes .nx-session-chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0 4px;
+  color: var(--nx-muted);
+  font-family: var(--st-font);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.hugin-nodes .nx-advanced-mode .nx-session-chip {
+  display: none;
+}
+
+html.hugin-nodes .nx-simple-mode .nx-inspector:not(.nx-inspector-advanced) .nx-module-host .nx-simple-hidden {
+  display: none !important;
+}
+
+html.hugin-nodes .nx-inspector-empty-sub {
+  max-width: 280px;
+  margin: 6px 16px 0;
+  color: var(--nx-faint);
+  font-size: 10.5px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  html.hugin-nodes .nx-session-chip {
+    display: none;
+  }
+}
