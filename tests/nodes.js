@@ -148,14 +148,14 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const width = Math.round(insp.getBoundingClientRect().width);
     const handleSide = handle ? Math.round(handle.getBoundingClientRect().left + handle.getBoundingClientRect().width / 2) : 0;
     handle.click();
-    await new Promise((r) => setTimeout(r, 350));
+    await new Promise((r) => setTimeout(r, 650));
     const rectCollapsed = insp.getBoundingClientRect();
     const collapsed = document.body.classList.contains('nx-inspector-collapsed');
     const edgeVisible = Math.round(window.innerWidth - rectCollapsed.left);
     const handleVisible = handle.getBoundingClientRect().right > window.innerWidth - 80 && getComputedStyle(handle).visibility !== 'hidden';
     const movedAway = rectCollapsed.left >= window.innerWidth - 60;
     handle.click();
-    await new Promise((r) => setTimeout(r, 350));
+    await new Promise((r) => setTimeout(r, 650));
     const reopened = !document.body.classList.contains('nx-inspector-collapsed') && document.querySelector('.nx-inspector').getBoundingClientRect().width > 700;
     const handleReturned = Math.round(handle.getBoundingClientRect().left) < Math.round(insp.getBoundingClientRect().left) + 40;
     return { width, handleSide, collapsed, edgeVisible, handleVisible, movedAway, reopened, handleReturned };
@@ -268,6 +268,46 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   });
   check(ctxResult.menuShown && ctxResult.itemCount === 12, 'Right-click menu lists all 12 modules');
   check(ctxResult.after === ctxResult.before + 1, 'Picking a module from the right-click menu creates its node');
+
+  /* Minimap, command palette, undo/redo, duplicate and auto arrange */
+  const minimapInfo = await page.evaluate(() => ({
+    exists: !!document.querySelector('.nx-minimap'),
+    rects: document.querySelectorAll('.nx-minimap .nx-mini-node').length
+  }));
+  check(minimapInfo.exists && minimapInfo.rects > 0, 'Interactive minimap renders the graph');
+
+  const beforePalette = await page.locator('.nx-node').count();
+  await page.keyboard.press('Control+k');
+  await page.waitForTimeout(200);
+  const paletteItems = await page.locator('.nx-cmd-item').count();
+  await page.locator('.nx-cmd-input').fill('geo');
+  await page.locator('.nx-cmd-input').press('Enter');
+  await page.waitForTimeout(350);
+  const afterPalette = await page.locator('.nx-node').count();
+  check(paletteItems > 12 && afterPalette === beforePalette + 1, 'Command palette searches and adds a module');
+
+  await page.keyboard.press('Control+z');
+  await page.waitForTimeout(350);
+  const afterUndo = await page.locator('.nx-node').count();
+  await page.keyboard.press('Control+y');
+  await page.waitForTimeout(350);
+  const afterRedo = await page.locator('.nx-node').count();
+  check(afterUndo === beforePalette && afterRedo === afterPalette, 'Undo and redo restore graph changes');
+
+  await page.locator('.nx-node').nth(0).locator('.nx-node-header').click();
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Control+d');
+  await page.waitForTimeout(350);
+  const afterDuplicate = await page.locator('.nx-node').count();
+  check(afterDuplicate === afterRedo + 1, 'Ctrl+D duplicates the selected node');
+
+  await page.locator('.nx-arrange').click();
+  await page.waitForTimeout(450);
+  const arranged = await page.evaluate(() => ({
+    count: document.querySelectorAll('.nx-node').length,
+    minimap: document.querySelectorAll('.nx-minimap .nx-mini-node').length
+  }));
+  check(arranged.count === afterDuplicate && arranged.minimap === arranged.count, 'Auto arrange tidies the graph and updates the minimap');
 
   /* No uncaught page errors */
   check(errors.length === 0, 'No uncaught page errors (' + errors.slice(0, 2).join(' | ') + ')');
