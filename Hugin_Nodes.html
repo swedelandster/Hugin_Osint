@@ -28689,6 +28689,59 @@ function odMD5(str) {
         Object.keys(OD_PRESET_I18N2).forEach(function(k){
           if (translations.en && typeof OD_PRESET_I18N2[k] === 'string') translations.en[k] = OD_PRESET_I18N2[k];
         });
+        /* English labels for newer preset options */
+        var OD_PRESET_I18N3 = {
+            "opt-api-openapi-security": "OpenAPI security schemes exposed",
+            "opt-arch-warc-index": "WARC archive index files",
+            "opt-chrono-weather-report": "Historic weather report pages",
+            "opt-cicd-circleci": "CircleCI config secrets",
+            "opt-cloud-npmrc": "NPM .npmrc auth tokens",
+            "opt-code-github-secrets": "GitHub code search for exposed keys",
+            "opt-corp-opencorporates-officer": "OpenCorporates officer pages",
+            "opt-court-docket-pdf": "Court docket PDF files",
+            "opt-crypto-btc-explorer": "Bitcoin address explorer pages",
+            "opt-dark-onion-directory": "Onion service directory pages",
+            "opt-db-mongo-export": "MongoDB exported JSON dumps",
+            "opt-meta-pdf-author": "PDFs with author metadata exposed",
+            "opt-dns-ct-lookup": "Certificate transparency lookup pages",
+            "opt-ecom-magento-admin": "Magento admin login panels",
+            "opt-email-pgp-keyserver": "OpenPGP keyserver profiles",
+            "opt-edu-thesis-pdf": "University thesis PDFs",
+            "opt-infra-scada-status": "Public infrastructure status pages",
+            "opt-bak-sql-gz": "Compressed SQL backup dumps",
+            "opt-fin-sec-10k": "SEC 10-K filing pages",
+            "opt-geo-osm-user": "OpenStreetMap user pages",
+            "opt-health-clinical-trial": "Clinical trial registry records",
+            "opt-iot-rtsp": "Exposed RTSP camera endpoints",
+            "opt-veh-vin-decoder": "VIN decoder result pages",
+            "opt-login-vpn-portal": "VPN web login portals",
+            "opt-media-srt-subtitles": "Public subtitle SRT files",
+            "opt-msg-telegram-channel": "Public Telegram channel pages",
+            "opt-mil-defense-contract": "Defense contract PDFs",
+            "opt-doc-xlsx-budget": "Confidential budget spreadsheets",
+            "opt-pol-lobby-register": "Lobby register documents",
+            "opt-paste-rentry-public": "Rentry public paste pages",
+            "opt-ip-patent-pdf": "Patent PDF filing pages",
+            "opt-people-obituary-records": "Public obituary records",
+            "opt-phone-paste-mentions": "Phone numbers in public paste files",
+            "opt-prop-tax-records": "Public property tax records",
+            "opt-data-gov-portals": "Government open data portals",
+            "opt-recon-censys-host": "Censys host pages",
+            "opt-org-charity-filings": "Charity registry filing pages",
+            "opt-sci-dataset-doi": "Research dataset DOI pages",
+            "opt-sanctions-eu-list": "EU sanctions list files",
+            "opt-sec-password-config": "Hardcoded passwords in config files",
+            "opt-soc-mastodon-profile": "Mastodon profile pages",
+            "opt-supply-lockfile-registry": "Package lockfiles with registry URLs",
+            "opt-tender-gov-notice": "Government tender notice pages",
+            "opt-trans-ais-vessel": "AIS vessel tracking pages",
+            "opt-vuln-nvd-cve-detail": "NVD CVE detail pages",
+            "opt-cam-traffic-feed": "Public traffic camera pages",
+            "opt-whistle-securedrop": "SecureDrop instance pages"
+};
+        Object.keys(OD_PRESET_I18N3).forEach(function(k){
+          if (translations.en && !Object.prototype.hasOwnProperty.call(translations.en,k) && typeof OD_PRESET_I18N3[k] === 'string') translations.en[k] = OD_PRESET_I18N3[k];
+        });
         /* v9.477: Diagnostics translations */
         var OD_DIAG_I18N = {"tab-diag":"Diagnostics","diag-title":"System diagnostics","diag-sub":"Runs automatic checks of presets, translations, counters, dependencies, tooltips and runtime errors. Everything runs locally.","diag-run":"Run diagnostics","diag-copy":"Copy report","diag-copied":"Report copied","diag-empty":"No report yet – run the diagnostics.","diag-report":"HUGIN DIAGNOSTICS","diag-time":"Run","diag-status-ok":"OK","diag-status-warn":"WARNING","diag-status-fail":"FAIL","diag-sec-presets":"Presets","diag-sec-i18n":"Translations","diag-sec-dom":"Counters & DOM","diag-sec-deps":"Dependencies & offline","diag-sec-runtime":"Runtime errors","diag-sec-tooltip":"Tooltip contrast","diag-check-handlers":"Preset options ↔ switch handlers","diag-check-dupes":"Duplicate presets","diag-check-i18n-presets":"Preset translations","diag-check-i18n-ui":"UI translations","diag-check-counts":"Badge and DOM counters","diag-check-ext":"No external load resources","diag-check-libs":"Inlined JS libraries","diag-check-fonts":"Inlined fonts","diag-check-errors":"JavaScript errors","diag-check-tooltip":"Top-bar tooltips","diag-check-core":"Core functions","diag-check-storage":"localStorage","diag-ok":"Everything looks good.","diag-missing":"Missing: ","diag-extra":"Handler without option: ","diag-dupes":"Duplicates: ","diag-partial":"Missing in some languages (falls back): ","diag-bad":"Mismatch: ","diag-too-many":"… and {n} more","diag-ext-bad":"External load resources: ","diag-libs-bad":"Missing: ","diag-tooltip-bad":"Old tooltip background found: ","diag-core-bad":"Missing: ","diag-errors-bad":"Recorded errors: ","diag-dict-fail":"Could not read the translations object.","diag-badge-split":"od-preset-count: split spans missing","diag-legacy-selftest":"Run setup self-test"};
         Object.keys(OD_DIAG_I18N).forEach(function(k){
