@@ -722,6 +722,34 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   });
   check(favMoveHighlight && favMoved.top === favTopBefore - 1 && favMoved.bottomBars >= 1, 'Favorite icons can be dragged between the top and bottom bars');
 
+  /* Virtual desktops keep independent dock profiles/setups */
+  await page.locator('.nx-desktop-add').click();
+  await page.waitForTimeout(250);
+  await page.locator('.nx-profile-btn').click();
+  await page.waitForTimeout(120);
+  await page.locator('.nx-profile-item[data-profile-id="' + dorkId + '"]').click();
+  await page.waitForTimeout(200);
+  const desktopProfileState = await page.evaluate((id) => {
+    const ds = JSON.parse(localStorage.getItem('hugin_nodes_desktops_v1') || '{}');
+    const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
+    return { desktops: (ds.desktops || []).map((d) => d.profileId), activeDesk: ds.active, activeProfile: pd.active, icons: document.querySelectorAll('.nx-fav-btn').length };
+  }, dorkId);
+  check(desktopProfileState.desktops.length === 2 && desktopProfileState.activeProfile === dorkId && desktopProfileState.desktops.filter((x) => x === dorkId).length === 1 && desktopProfileState.icons === defaultFavCount - 1, 'Each virtual desktop can use its own dock profile and setup');
+
+  await page.locator('.nx-desktop-tab').first().click();
+  await page.waitForTimeout(250);
+  const backToFirstDesk = await page.evaluate(() => {
+    const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
+    return { activeProfile: pd.active, icons: document.querySelectorAll('.nx-fav-btn').length };
+  });
+  check(backToFirstDesk.activeProfile === 'default' && backToFirstDesk.icons === defaultFavCount, 'Switching virtual desktop restores that desktop dock profile');
+  await page.locator('.nx-desktop-tab').nth(1).click();
+  await page.waitForTimeout(200);
+  await page.locator('.nx-desktop-remove').click();
+  await page.waitForTimeout(250);
+  const cleanDesktop = await page.evaluate(() => ({ count: document.querySelectorAll('.nx-desktop-tab').length, activeProfile: JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}').active }));
+  check(cleanDesktop.count === 1 && cleanDesktop.activeProfile === 'default', 'Desktop cleanup restores the remaining profile setup');
+
   /* Automatic category monitoring catches the same transfer in three node outputs */
   const monitoredLine = 'Thomas Jensen transferred 5000 USD to IBAN DE89 3704 0044 0532 0130 00';
   const monitorCount = await page.locator('.nx-node').count();
@@ -748,6 +776,41 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return hit ? { count: hit.count, category: hit.category } : null;
   }, monitoredLine);
   check(monitored && monitored.count >= 3 && monitored.category === 'Transfer', 'Category monitoring automatically flags a repeated transfer as a pattern');
+
+  /* Colored profile dock in the lower-left corner loads profile + node network */
+  const profileDock = await page.evaluate(() => {
+    const dock = document.querySelector('.nx-profile-dock');
+    if (!dock) return { ok: false };
+    const r = dock.getBoundingClientRect();
+    const btns = Array.from(dock.querySelectorAll('.nx-profile-dock-btn'));
+    return {
+      ok: true,
+      inCorner: r.left >= 0 && r.left < window.innerWidth / 2 && r.bottom > window.innerHeight / 2 && r.bottom <= window.innerHeight + 1,
+      count: btns.length,
+      colors: btns.map((b) => b.style.getPropertyValue('--profile-color')),
+      labels: btns.map((b) => b.getAttribute('aria-label') || '')
+    };
+  });
+  check(profileDock.ok && profileDock.inCorner && profileDock.count >= 4 && new Set(profileDock.colors).size >= 3, 'Profiles appear as colored dock buttons in the lower-left corner');
+  await page.locator('.nx-profile-dock-btn[data-profile-dock-id="personal"]').click();
+  await page.waitForTimeout(350);
+  const personalProfile = await page.evaluate(() => {
+    const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
+    return {
+      active: pd.active,
+      nodes: document.querySelectorAll('.nx-node').length,
+      tabs: Array.from(document.querySelectorAll('.nx-node')).map((n) => n.getAttribute('data-tab')),
+      icons: document.querySelectorAll('.nx-fav-btn').length
+    };
+  });
+  check(personalProfile.active === 'personal' && personalProfile.nodes >= 4 && personalProfile.tabs.indexOf('generator-tab') >= 0 && personalProfile.tabs.indexOf('bc-id-tab') >= 0 && personalProfile.icons === 6, 'Clicking the green profile loads its dock and its node network');
+  await page.locator('.nx-profile-dock-btn[data-profile-dock-id="default"]').click();
+  await page.waitForTimeout(350);
+  const completeProfile = await page.evaluate(() => {
+    const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
+    return { active: pd.active, startNodes: document.querySelectorAll('.nx-node-start').length, icons: document.querySelectorAll('.nx-fav-btn').length };
+  });
+  check(completeProfile.active === 'default' && completeProfile.startNodes === 2 && completeProfile.icons === defaultFavCount, 'Clicking the Complete profile restores its full dock and node network');
 
   /* Mobile layout: controls stay inside the viewport and start nodes are visible */
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC' });
