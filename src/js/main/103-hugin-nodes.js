@@ -513,16 +513,7 @@
       '<div class="nx-inspector-section">' +
         '<div class="nx-inspector-section-title">Module</div>' +
         '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Module</label>' +
           '<div style="font-weight:650;color:var(--nx-text)">' + info.title + '</div>' +
-        '</div>' +
-        '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Group</label>' +
-          '<div style="font-size:12px;color:var(--nx-muted)">' + info.group + '</div>' +
-        '</div>' +
-        '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Position</label>' +
-          '<div style="font-family:var(--st-mono);font-size:12px;color:var(--nx-muted)">x: ' + Math.round(node.x) + ', y: ' + Math.round(node.y) + '</div>' +
         '</div>' +
         '<div class="nx-inspector-field">' +
           '<label class="nx-inspector-field-label">Input</label>' +
