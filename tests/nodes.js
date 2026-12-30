@@ -296,7 +296,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return { ok: true, menuShown: !!menu, items, templates, filtered, nodeCount: document.querySelectorAll('.nx-node').length };
   });
   check(createResult.ok && createResult.menuShown && createResult.items === 12, 'Add button opens the searchable 12-module library');
-  check(createResult.templates >= 4 && createResult.filtered === 1, 'Module library includes workflow templates and filters as you type');
+  check(createResult.templates >= 6 && createResult.filtered === 1, 'Add anything includes guided flows/templates and filters as you type');
   check(createResult.nodeCount === 3, 'Picking a module from the library creates a canvas node (' + createResult.nodeCount + ' total)');
 
   /* Click node to select it */
@@ -450,6 +450,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const menu = document.querySelector('.nx-context-menu');
     const items = menu ? Array.from(menu.querySelectorAll('.nx-context-menu-item')) : [];
     const templates = menu ? menu.querySelectorAll('.nx-context-menu-template').length : 0;
+    const recents = menu ? menu.querySelectorAll('.nx-context-menu-recent').length : 0;
     const geo = items.find((b) => b.getAttribute('data-tab-id') === 'geo-tab');
     if (geo) geo.click();
     await new Promise(r => setTimeout(r, 200));
@@ -457,12 +458,14 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       menuShown: !!menu,
       itemCount: items.length,
       templates,
+      recents,
       after: document.querySelectorAll('.nx-node').length,
       before
     };
   });
   check(ctxResult.menuShown && ctxResult.itemCount === 12, 'Right-click menu lists all 12 modules');
-  check(ctxResult.templates >= 4, 'Right-click menu also lists workflow templates');
+  check(ctxResult.templates >= 6, 'Right-click menu also lists guided flows and templates');
+  check(ctxResult.recents >= 1, 'Add anything shows recently used modules/tools without extra chrome');
   check(ctxResult.after === ctxResult.before + 1, 'Picking a module from the right-click menu creates its node');
 
   /* Minimap, command palette, undo/redo, duplicate and auto arrange */

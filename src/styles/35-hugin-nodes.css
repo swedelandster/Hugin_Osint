@@ -5573,3 +5573,35 @@ html.hugin-nodes .nx-simple-mode .nx-inspector:not(.nx-inspector-advanced) .nx-s
 html.hugin-nodes .nx-simple-mode .nx-inspector:not(.nx-inspector-advanced) .nx-server-actions [data-srv-full] {
   display: none !important;
 }
+
+/* Recent row in Add anything */
+html.hugin-nodes .nx-context-menu-recent {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-context-menu-recent:hover,
+html.hugin-nodes .nx-context-menu-recent:focus-visible,
+html.hugin-nodes .nx-context-menu-recent.active {
+  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--nx-accent) 22%, transparent);
+  outline: none;
+}
+
+html.hugin-nodes .nx-recent-ic {
+  color: var(--nx-accent);
+  border-color: color-mix(in srgb, var(--nx-accent) 24%, transparent);
+  background: color-mix(in srgb, var(--nx-accent) 13%, transparent);
+  font-size: 12px;
+}
