@@ -193,6 +193,11 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     };
   });
   check(barIcons.count >= 10 && barIcons.allSvg && barIcons.allIconOnly && barIcons.allLabelled, 'Top and bottom menu bars are tightened to SVG icon-only buttons with accessible tooltips');
+  const brandInfo = await page.evaluate(() => ({
+    text: ((document.querySelector('.nx-top-brand') || {}).textContent || '').trim(),
+    dot: !!document.querySelector('.nx-top-brand-dot')
+  }));
+  check(brandInfo.text === '' && brandInfo.dot, 'Top-left brand uses only the dot mark without brand text');
 
   /* Virtual desktops can be added and removed with +/− */
   const desktopResult = await page.evaluate(async () => {
