@@ -283,6 +283,10 @@
   var nodeMenuNodeId = null;
   var nodesSnapEl = null;
   var lastFocusBeforeSnap = null;
+  var nxTipEl = null;
+  var nxTipTarget = null;
+  var nxTipShowTimer = null;
+  var nxTipHideTimer = null;
   var lastFocusBeforePalette = null;
   var lastFocusBeforeMenu = null;
   var lastFocusBeforeHelp = null;
@@ -1136,6 +1140,7 @@
     render();
     recordHistory();
     initNodesSnapPop();
+    initNodesTooltips();
     initPreload();
     if (periphery.monitorEnabled) setTimeout(scanAllNodeOutputs, 250);
   }
@@ -6991,6 +6996,120 @@
       if (!document.hidden) updatePeripheryCaseChip();
     }, 1200);
     window.addEventListener('storage', updatePeripheryCaseChip);
+  }
+
+  /* ---------- Nodes tooltip bubble (above clipped bars/menus) ---------- */
+  function ensureNodesTipEl() {
+    if (nxTipEl && nxTipEl.parentNode) return nxTipEl;
+    nxTipEl = document.createElement('div');
+    nxTipEl.id = 'nx-tip';
+    nxTipEl.className = 'nx-tip';
+    nxTipEl.setAttribute('role', 'tooltip');
+    nxTipEl.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(nxTipEl);
+    return nxTipEl;
+  }
+
+  function nodesTipTextFor(el) {
+    if (!el) return '';
+    var text = el.getAttribute('data-tip') || el.getAttribute('title') || '';
+    if (!text) {
+      var tag = el.tagName ? el.tagName.toLowerCase() : '';
+      var ownText = String(el.textContent || '').trim();
+      var aria = el.getAttribute('aria-label') || '';
+      if (aria && tag === 'button' && ownText.length <= 2) text = aria;
+    }
+    return String(text || '').trim();
+  }
+
+  function hideNodesTip() {
+    if (nxTipShowTimer) { clearTimeout(nxTipShowTimer); nxTipShowTimer = null; }
+    if (nxTipHideTimer) { clearTimeout(nxTipHideTimer); nxTipHideTimer = null; }
+    if (nxTipEl) {
+      nxTipEl.classList.remove('show');
+      nxTipEl.setAttribute('aria-hidden', 'true');
+    }
+    nxTipTarget = null;
+  }
+
+  function showNodesTip(el) {
+    var text = nodesTipTextFor(el);
+    if (!text) return;
+    if (el.hasAttribute('title')) {
+      el.setAttribute('data-tip', text);
+      el.classList.add('has-tip');
+      el.removeAttribute('title');
+    }
+    var tip = ensureNodesTipEl();
+    tip.textContent = text;
+    tip.classList.add('show');
+    tip.setAttribute('aria-hidden', 'false');
+    var r = el.getBoundingClientRect();
+    var tr = tip.getBoundingClientRect();
+    var left = r.left + r.width / 2 - tr.width / 2;
+    left = Math.max(8, Math.min(left, window.innerWidth - tr.width - 8));
+    var below = r.top < tr.height + 26;
+    var top = below ? r.bottom + 8 : r.top - tr.height - 8;
+    top = Math.max(8, Math.min(top, window.innerHeight - tr.height - 8));
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+    tip.classList.toggle('below', below);
+    nxTipTarget = el;
+  }
+
+  function scheduleNodesTip(el) {
+    if (nxTipHideTimer) { clearTimeout(nxTipHideTimer); nxTipHideTimer = null; }
+    if (nxTipTarget === el && nxTipEl && nxTipEl.classList.contains('show')) return;
+    if (nxTipShowTimer) clearTimeout(nxTipShowTimer);
+    nxTipShowTimer = setTimeout(function () {
+      nxTipShowTimer = null;
+      if (el && el.isConnected && document.contains(el)) showNodesTip(el);
+    }, 120);
+  }
+
+  function scheduleHideNodesTip() {
+    if (nxTipShowTimer) { clearTimeout(nxTipShowTimer); nxTipShowTimer = null; }
+    if (nxTipHideTimer) clearTimeout(nxTipHideTimer);
+    nxTipHideTimer = setTimeout(function () {
+      nxTipHideTimer = null;
+      hideNodesTip();
+    }, 60);
+  }
+
+  function nodesTipTargetFrom(node) {
+    if (!node || !node.closest) return null;
+    var app = node.closest('.nx-app');
+    if (!app) return null;
+    var el = node.closest('[data-tip], [title], button[aria-label], [role="button"][aria-label], [role="menuitem"][aria-label]');
+    if (!el || !app.contains(el)) return null;
+    return nodesTipTextFor(el) ? el : null;
+  }
+
+  function initNodesTooltips() {
+    ensureNodesTipEl();
+    document.addEventListener('mouseover', function (e) {
+      var el = nodesTipTargetFrom(e.target);
+      if (!el) return;
+      if (nxTipTarget && nxTipTarget !== el) hideNodesTip();
+      scheduleNodesTip(el);
+    });
+    document.addEventListener('mouseout', function (e) {
+      var el = nodesTipTargetFrom(e.target);
+      if (!el || !nxTipTarget || el !== nxTipTarget) return;
+      if (e.relatedTarget && el.contains(e.relatedTarget)) return;
+      scheduleHideNodesTip();
+    });
+    document.addEventListener('focusin', function (e) {
+      var el = nodesTipTargetFrom(e.target);
+      if (el) { if (nxTipTarget && nxTipTarget !== el) hideNodesTip(); scheduleNodesTip(el); }
+    });
+    document.addEventListener('focusout', function (e) {
+      var el = nodesTipTargetFrom(e.target);
+      if (el && el === nxTipTarget) scheduleHideNodesTip();
+    });
+    document.addEventListener('mousedown', hideNodesTip, true);
+    document.addEventListener('click', hideNodesTip, true);
+    window.addEventListener('resize', hideNodesTip);
   }
 
   /* ---------- Compact Nodes snapshot popover ---------- */

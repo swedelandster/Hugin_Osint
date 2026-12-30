@@ -58,6 +58,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function showNodeMenu') && nodesSrc.includes('data-menu-filter') && nodesSrc.includes('function duplicateProfile') && nodesSrc.includes('data-profile-color'), 'Nodes adds menu filters, node right-click actions and profile colour/duplicate controls');
   check(nodesSrc.includes('SEARCH_SYNONYMS') && nodesSrc.includes('function loadRecentCommands') && nodesSrc.includes('nx-cmd-section') && nodesSrc.includes('nx-help-search'), 'Nodes includes synonym search, recent commands, palette sections and searchable help');
   check(nodesSrc.includes('function openNodesSnapPop') && nodesSrc.includes('nx-snap-pop'), 'Nodes replaces the large legacy snapshot popup with a compact field');
+  check(nodesSrc.includes('function initNodesTooltips') && nodesSrc.includes("id = 'nx-tip'"), 'Nodes renders tooltips in a floating bubble so bars do not clip them');
 
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const errors = [];
@@ -242,6 +243,31 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const defaultFavs = await page.evaluate(() => Array.from(document.querySelectorAll('.nx-fav-btn')).map((b) => b.getAttribute('aria-label') || ''));
   const defaultFavCount = defaultFavs.length;
   check(defaultFavs.length >= 7 && defaultFavs.some((x) => /Dork Generator/.test(x)) && defaultFavs.some((x) => /Cases/.test(x)) && defaultFavs.some((x) => /common denominators/i.test(x)), 'Simple profile pins core search modules and Common Ground as bar icons');
+
+  /* Tooltips on every start icon (favorite bar + profile dock) */
+  const startIconTips = await page.evaluate(() => Array.from(document.querySelectorAll('.nx-fav-btn, .nx-profile-dock-btn')).map((b) => ({
+    label: b.getAttribute('aria-label') || '',
+    tip: b.getAttribute('data-tip') || b.getAttribute('title') || ''
+  })));
+  check(startIconTips.length >= 10 && startIconTips.every((x) => x.tip.length > 0), 'All start icons carry tooltip text');
+  const favHoverBox = await page.locator('.nx-fav-btn').first().boundingBox();
+  await page.mouse.move(favHoverBox.x + favHoverBox.width / 2, favHoverBox.y + favHoverBox.height / 2);
+  await page.waitForTimeout(260);
+  const favTip = await page.evaluate(() => {
+    const t = document.getElementById('nx-tip');
+    if (!t) return null;
+    const r = t.getBoundingClientRect();
+    return {
+      shown: t.classList.contains('show') && getComputedStyle(t).visibility === 'visible',
+      text: t.textContent || '',
+      within: r.left >= 0 && r.top >= 0 && r.right <= window.innerWidth + 1 && r.bottom <= window.innerHeight + 1
+    };
+  });
+  check(favTip && favTip.shown && /Dork Generator/.test(favTip.text) && favTip.within, 'Hovering a start icon shows a tooltip bubble above the clipped bar');
+  await page.mouse.move(700, 420);
+  await page.waitForTimeout(220);
+  const favTipHidden = await page.evaluate(() => !document.getElementById('nx-tip').classList.contains('show'));
+  check(favTipHidden, 'Start icon tooltip hides when the pointer leaves');
 
   /* Corner facts card: always present, periphery facts, interesting people and patterns */
   const factsBase = await page.evaluate(() => {

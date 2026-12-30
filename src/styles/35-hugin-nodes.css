@@ -6552,3 +6552,63 @@ html.hugin-nodes .nx-snap-pop-grid button:focus-visible {
     width: 184px;
   }
 }
+
+/* ===== Nodes tooltip bubble + suppress clipped shared pseudo tooltips ===== */
+html.hugin-nodes .nx-app .has-tip[data-tip]::before,
+html.hugin-nodes .nx-app .has-tip[data-tip]::after,
+html.hugin-nodes .nx-app [data-tip]::before,
+html.hugin-nodes .nx-app [data-tip]::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+}
+
+html.hugin-nodes #nx-tip {
+  position: fixed;
+  z-index: 4400;
+  max-width: min(320px, calc(100vw - 20px));
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 9px;
+  background: #141a24;
+  color: #f8fafc;
+  font-family: var(--st-font);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(2px);
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .12);
+  transition: opacity .12s ease, transform .12s ease, visibility .12s ease;
+}
+
+html.hugin-nodes #nx-tip.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+html.hugin-nodes #nx-tip.below {
+  transform: translateY(-2px);
+}
+
+html.hugin-nodes #nx-tip.below.show {
+  transform: translateY(0);
+}
+
+html.hugin-nodes:not(.light-theme) #nx-tip {
+  border-color: var(--nx-glass-border);
+  background: #0d1420;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.hugin-nodes #nx-tip {
+    transition: none;
+    transform: none;
+  }
+}
