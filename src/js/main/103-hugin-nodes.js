@@ -977,6 +977,7 @@
     initFloatingCollab();
     render();
     recordHistory();
+    initPreload();
     if (periphery.monitorEnabled) setTimeout(scanAllNodeOutputs, 250);
   }
 
@@ -6475,6 +6476,296 @@
       if (!document.hidden) updatePeripheryCaseChip();
     }, 1200);
     window.addEventListener('storage', updatePeripheryCaseChip);
+  }
+
+  /* ---------- Preload screen: team sign-in -> load profile ---------- */
+  var PRELOAD_MEMBER_KEY = 'hugin_nodes_member_profiles_v1';
+  var preloadEl = null;
+  var preloadStep = 'profile';
+  var preloadAuth = null;
+  var preloadSelectedProfile = '';
+  var preloadBusy = false;
+
+  function preloadTeamsInfo() {
+    var st = null;
+    try { if (typeof window.odTeamAuthState === 'function') st = window.odTeamAuthState(); } catch (e) {}
+    var teams = st && Array.isArray(st.teams) ? st.teams : [];
+    var required = false;
+    if (teams.length) {
+      try { required = typeof window.odTeamAuthIsLocked === 'function' ? !!window.odTeamAuthIsLocked() : true; } catch (e2) { required = true; }
+    }
+    return { teams: teams, required: required, signedIn: !!(st && st.signedIn) };
+  }
+
+  function loadMemberProfileMap() {
+    try {
+      var d = JSON.parse(localStorage.getItem(PRELOAD_MEMBER_KEY) || '{}');
+      return d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveMemberProfileFor(memberId, profileId) {
+    if (!memberId || !profileId) return;
+    var map = loadMemberProfileMap();
+    map[memberId] = profileId;
+    try { localStorage.setItem(PRELOAD_MEMBER_KEY, JSON.stringify(map)); } catch (e) {}
+  }
+
+  function ensurePreloadEl() {
+    if (preloadEl && preloadEl.parentNode) return preloadEl;
+    preloadEl = document.createElement('div');
+    preloadEl.id = 'nx-preload';
+    preloadEl.className = 'nx-preload';
+    preloadEl.setAttribute('role', 'dialog');
+    preloadEl.setAttribute('aria-modal', 'true');
+    preloadEl.setAttribute('aria-labelledby', 'nx-preload-title');
+    document.body.appendChild(preloadEl);
+    preloadEl.addEventListener('click', function (e) {
+      if (e.target.closest('[data-preload-login]')) { submitPreloadLogin(); return; }
+      if (e.target.closest('[data-preload-skip-login]')) { preloadStep = 'profile'; renderPreload(); return; }
+      if (e.target.closest('[data-preload-go-login]')) { preloadStep = 'login'; renderPreload(); return; }
+      var profBtn = e.target.closest('[data-preload-profile]');
+      if (profBtn) {
+        preloadSelectedProfile = profBtn.getAttribute('data-preload-profile') || '';
+        preloadEl.querySelectorAll('.nx-preload-profile').forEach(function (b) {
+          var on = b.getAttribute('data-preload-profile') === preloadSelectedProfile;
+          b.classList.toggle('selected', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        return;
+      }
+      if (e.target.closest('[data-preload-load]')) {
+        finishPreload(preloadSelectedProfile);
+        return;
+      }
+    });
+    preloadEl.addEventListener('keydown', function (e) {
+      e.stopPropagation();
+      if (e.key === 'Enter' && preloadStep === 'login' && e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) {
+        e.preventDefault();
+        submitPreloadLogin();
+        return;
+      }
+      if (e.key === 'Escape') { e.preventDefault(); return; }
+      if (typeof trapFocusIn === 'function') trapFocusIn(preloadEl, e);
+    });
+    return preloadEl;
+  }
+
+  function preloadStepsHtml(active) {
+    var labels = [['login', 'Team sign-in'], ['profile', 'Load profile'], ['workspace', 'Workspace']];
+    var order = ['login', 'profile', 'workspace'];
+    var idx = order.indexOf(active);
+    return '<div class="nx-preload-steps" aria-hidden="true">' +
+      labels.map(function (x, i) {
+        var cls = i < idx ? 'done' : (i === idx ? 'on' : '');
+        return '<span class="nx-preload-step ' + cls + '"><b>' + (i + 1) + '</b>' + x[1] + '</span>';
+      }).join('') +
+    '</div>';
+  }
+
+  function renderPreloadLogin(el) {
+    var info = preloadTeamsInfo();
+    var teams = info.teams;
+    var optional = !info.required;
+    var canBack = !!preloadAuth;
+    el.setAttribute('data-step', 'login');
+    if (!teams.length) {
+      el.innerHTML =
+        '<div class="nx-preload-card">' +
+          '<div class="nx-preload-brand"><span class="nx-preload-shield" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-2.9 7.7-7 9-4.1-1.3-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><div class="nx-preload-kicker">HUGIN // PRELOAD</div><h1 id="nx-preload-title">Team sign-in</h1><p class="nx-preload-sub">Local-first team access · signed audit chain</p></div></div>' +
+          preloadStepsHtml('login') +
+          '<div class="nx-preload-msg err" id="nx-preload-msg" role="status" aria-live="polite">No secure team exists on this device yet. Create one in Team Access, or continue with a local profile.</div>' +
+          '<div class="nx-preload-actions"><button type="button" class="nx-preload-link" data-preload-skip-login>Continue locally</button></div>' +
+        '</div>';
+      return;
+    }
+    var lastTeam = '';
+    try { lastTeam = localStorage.getItem('hugin_auth_last_team_v1') || ''; } catch (e) {}
+    var chosen = preloadEl.getAttribute('data-team') || lastTeam || (teams[0] && teams[0].id) || '';
+    if (teams.every(function (t) { return t.id !== chosen; })) chosen = teams[0].id;
+    el.setAttribute('data-team', chosen);
+    el.innerHTML =
+      '<div class="nx-preload-card">' +
+        '<div class="nx-preload-brand"><span class="nx-preload-shield" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-2.9 7.7-7 9-4.1-1.3-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><div class="nx-preload-kicker">HUGIN // PRELOAD</div><h1 id="nx-preload-title">Team sign-in</h1><p class="nx-preload-sub">Local-first access · signed audit chain</p></div></div>' +
+        preloadStepsHtml('login') +
+        '<div class="nx-preload-form">' +
+          '<div class="nx-preload-field"><label for="nx-preload-team">Team</label><select id="nx-preload-team" autocomplete="off">' +
+            teams.map(function (t) { return '<option value="' + escHtml(t.id) + '"' + (t.id === chosen ? ' selected' : '') + '>' + escHtml(t.name) + ' (' + escHtml(t.code) + ')</option>'; }).join('') +
+          '</select></div>' +
+          '<div class="nx-preload-field"><label for="nx-preload-teampw">Team password</label><input id="nx-preload-teampw" type="password" autocomplete="off" placeholder="Team password"></div>' +
+          '<div class="nx-preload-rule"><span>USER LOGIN</span></div>' +
+          '<div class="nx-preload-row2">' +
+            '<div class="nx-preload-field"><label for="nx-preload-user">Username</label><input id="nx-preload-user" type="text" autocomplete="username" placeholder="username"></div>' +
+            '<div class="nx-preload-field"><label for="nx-preload-pass">User password</label><input id="nx-preload-pass" type="password" autocomplete="current-password" placeholder="Password"></div>' +
+          '</div>' +
+          '<div class="nx-preload-actions">' +
+            '<button type="button" class="nx-preload-primary" data-preload-login>Sign in</button>' +
+            (canBack ? '<button type="button" class="nx-preload-link" data-preload-skip-login>Back to profile</button>' : (optional ? '<button type="button" class="nx-preload-link" data-preload-skip-login>Continue locally</button>' : '')) +
+          '</div>' +
+          '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
+        '</div>' +
+        '<p class="nx-preload-note">Local-first: no cloud account and no telemetry. Signing in unlocks the team role and uses the saved audit chain; your profile then loads the node network for this workspace.</p>' +
+      '</div>';
+    el.querySelector('#nx-preload-team').addEventListener('change', function (e) {
+      el.setAttribute('data-team', e.target.value || '');
+      try { localStorage.setItem('hugin_auth_last_team_v1', e.target.value || ''); } catch (err) {}
+    });
+  }
+
+  function renderPreloadProfile(el) {
+    el.setAttribute('data-step', 'profile');
+    var info = preloadTeamsInfo();
+    var memberMap = loadMemberProfileMap();
+    var lastId = preloadAuth && preloadAuth.memberId ? memberMap[preloadAuth.memberId] || '' : '';
+    if (!preloadSelectedProfile || !profiles.some(function (p) { return p.id === preloadSelectedProfile; })) {
+      if (lastId && profiles.some(function (p) { return p.id === lastId; })) preloadSelectedProfile = lastId;
+      else if (profiles.some(function (p) { return p.id === activeProfileId; })) preloadSelectedProfile = activeProfileId;
+      else if (profiles[0]) preloadSelectedProfile = profiles[0].id;
+    }
+    var authHtml = '';
+    if (preloadAuth) {
+      var initials = String(preloadAuth.accountName || '?').trim().slice(0, 2).toUpperCase();
+      authHtml = '<div class="nx-preload-user">' +
+        '<span class="nx-preload-user-av" style="--c:' + escHtml(preloadAuth.color || '#0d9488') + '">' + escHtml(initials) + '</span>' +
+        '<div class="nx-preload-user-copy"><strong>' + escHtml(preloadAuth.accountName) + ' <span class="nx-preload-role">' + escHtml(preloadAuth.role) + '</span></strong>' +
+        '<span>@' + escHtml(preloadAuth.username) + ' · ' + escHtml(preloadAuth.teamName) + '</span></div>' +
+      '</div>';
+    } else {
+      var optionalLogin = info.teams.length
+        ? '<button type="button" class="nx-preload-link" data-preload-go-login>Sign in with a secure team</button>'
+        : '<span class="nx-preload-local-tag">Local workspace · no secure team on this device</span>';
+      authHtml = '<div class="nx-preload-local">' + optionalLogin + '</div>';
+    }
+    var profileHtml = profiles.length ? profiles.map(function (p, i) {
+      var color = p.color || PROFILE_COLORS[i % PROFILE_COLORS.length];
+      var g = p.graph && Array.isArray(p.graph.nodes) ? p.graph.nodes : null;
+      var links = p.graph && Array.isArray(p.graph.connections) ? p.graph.connections.length : 0;
+      var meta = g
+        ? g.length + ' node' + (g.length === 1 ? '' : 's') + (links ? ' · ' + links + ' link' + (links === 1 ? '' : 's') : '')
+        : 'Start graph';
+      meta += ' · ' + p.favorites.length + ' dock icon' + (p.favorites.length === 1 ? '' : 's');
+      var on = p.id === preloadSelectedProfile;
+      return '<button type="button" class="nx-preload-profile' + (on ? ' selected' : '') + '" data-preload-profile="' + escHtml(p.id) + '" style="--profile-color:' + escHtml(color) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="Select profile ' + escHtml(p.name) + '">' +
+        '<span class="nx-preload-profile-dot" aria-hidden="true"></span>' +
+        '<span class="nx-preload-profile-copy"><strong>' + escHtml(p.name) + '</strong><span>' + escHtml(meta) + '</span></span>' +
+        '<span class="nx-preload-profile-check" aria-hidden="true">✓</span>' +
+      '</button>';
+    }).join('') : '<div class="nx-preload-empty">No saved profiles yet. Create a node network after entering the workspace.</div>';
+    el.innerHTML =
+      '<div class="nx-preload-card">' +
+        '<div class="nx-preload-brand"><span class="nx-preload-shield" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-2.9 7.7-7 9-4.1-1.3-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><div class="nx-preload-kicker">HUGIN // PRELOAD</div><h1 id="nx-preload-title">Load profile</h1><p class="nx-preload-sub">Choose the saved node network for this workspace</p></div></div>' +
+        preloadStepsHtml('profile') +
+        authHtml +
+        '<div class="nx-preload-profiles" role="group" aria-label="Saved node network profiles">' + profileHtml + '</div>' +
+        '<div class="nx-preload-actions">' +
+          '<button type="button" class="nx-preload-primary" data-preload-load' + (profiles.length ? '' : ' disabled') + '>Load profile</button>' +
+          (info.teams.length && preloadAuth ? '<button type="button" class="nx-preload-link" data-preload-go-login>Switch team</button>' : '') +
+        '</div>' +
+        '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
+        '<p class="nx-preload-note">Profiles store the node network, dock icons and colour only. Cases and case data stay separate and are never changed by loading a profile.</p>' +
+      '</div>';
+  }
+
+  function renderPreload() {
+    var el = ensurePreloadEl();
+    if (preloadStep === 'login') renderPreloadLogin(el);
+    else renderPreloadProfile(el);
+    el.hidden = false;
+    document.body.classList.add('nx-preload-open');
+    setTimeout(function () {
+      if (!preloadEl || preloadEl.hidden) return;
+      var target = preloadStep === 'login'
+        ? (preloadEl.querySelector('#nx-preload-team') || preloadEl.querySelector('.nx-preload-primary'))
+        : preloadEl.querySelector('.nx-preload-profile.selected') || preloadEl.querySelector('.nx-preload-primary');
+      if (target) { try { target.focus({ preventScroll: true }); } catch (e) {} }
+    }, 0);
+  }
+
+  function setPreloadMsg(text, kind) {
+    var msg = preloadEl ? preloadEl.querySelector('#nx-preload-msg') : null;
+    if (!msg) return;
+    msg.textContent = text || '';
+    msg.className = 'nx-preload-msg' + (kind ? ' ' + kind : '');
+  }
+
+  function submitPreloadLogin() {
+    if (preloadBusy || !preloadEl) return;
+    var teamSel = preloadEl.querySelector('#nx-preload-team');
+    var teamPwEl = preloadEl.querySelector('#nx-preload-teampw');
+    var userEl = preloadEl.querySelector('#nx-preload-user');
+    var passEl = preloadEl.querySelector('#nx-preload-pass');
+    var teamId = teamSel ? teamSel.value : '';
+    var teamPw = teamPwEl ? teamPwEl.value : '';
+    var user = userEl ? userEl.value : '';
+    var pass = passEl ? passEl.value : '';
+    if (!teamId || !teamPw || !user || !pass) {
+      setPreloadMsg('Enter team password, username and user password.', 'err');
+      return;
+    }
+    if (typeof window.odTeamAuthLogin !== 'function') {
+      setPreloadMsg('Team login is not available in this build.', 'err');
+      return;
+    }
+    preloadBusy = true;
+    var btn = preloadEl.querySelector('[data-preload-login]');
+    if (btn) { btn.disabled = true; btn.textContent = 'Signing in…'; }
+    setPreloadMsg('Checking team password and deriving signing key…', '');
+    Promise.resolve(window.odTeamAuthLogin(teamId, teamPw, user, pass)).then(function (res) {
+      preloadBusy = false;
+      var acc = res && res.account ? res.account : {};
+      var tm = res && res.team ? res.team : {};
+      preloadAuth = {
+        teamId: tm.id || teamId,
+        teamName: tm.name || '',
+        teamCode: tm.code || '',
+        accountName: acc.name || acc.username || 'Member',
+        username: acc.username || user,
+        role: acc.role || 'viewer',
+        memberId: acc.memberId || '',
+        color: acc.color || '#0d9488'
+      };
+      var taOverlay = document.getElementById('od-teamauth-overlay');
+      if (taOverlay) taOverlay.hidden = true;
+      document.body.classList.remove('od-ta-locked');
+      preloadSelectedProfile = '';
+      preloadStep = 'profile';
+      renderPreload();
+      announce('Signed in as ' + preloadAuth.accountName + ' · choose a profile to load');
+    }).catch(function (err) {
+      preloadBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = 'Sign in'; }
+      setPreloadMsg((err && err.message) || 'Sign-in failed.', 'err');
+    });
+  }
+
+  function hidePreload() {
+    if (preloadEl) preloadEl.hidden = true;
+    document.body.classList.remove('nx-preload-open');
+  }
+
+  function finishPreload(profileId) {
+    var target = profiles.filter(function (p) { return p.id === profileId; })[0];
+    if (!target) { setPreloadMsg('Choose a profile first.', 'err'); return; }
+    if (preloadAuth && preloadAuth.memberId) saveMemberProfileFor(preloadAuth.memberId, target.id);
+    hidePreload();
+    if (activeProfileId !== target.id) {
+      switchProfile(target.id);
+    } else {
+      render();
+      showToast('Loaded profile: ' + target.name, 'success');
+      announce('Loaded node network profile ' + target.name);
+    }
+    try { if (canvasWrap) setTimeout(function () { canvasWrap.focus({ preventScroll: true }); }, 30); } catch (e) {}
+  }
+
+  function initPreload() {
+    preloadAuth = null;
+    preloadSelectedProfile = '';
+    preloadBusy = false;
+    var info = preloadTeamsInfo();
+    preloadStep = info.required ? 'login' : 'profile';
+    renderPreload();
   }
 
   /* ---------- Init ---------- */

@@ -53,6 +53,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function applyMode') && nodesSrc.includes('nx-btn-advanced') && nodesSrc.includes('Guided flows'), 'Nodes includes Simple/Advanced modes, progressive disclosure and guided flows');
   check(nodesSrc.includes("'server-tab'") && nodesSrc.includes('function renderServerPanel') && nodesSrc.includes('nx-srv-toggle'), 'Local helper server start/stop controls are exposed as a node panel');
   check(nodesSrc.includes('function pinNodeToBar') && nodesSrc.includes('function openProfileMenu') && nodesSrc.includes('function createProfileFromCurrent'), 'Nodes includes drag-to-pin favorites and workspace profiles');
+  check(nodesSrc.includes('function initPreload') && nodesSrc.includes('nx-preload') && nodesSrc.includes('odTeamAuthLogin') && nodesSrc.includes('PRELOAD_MEMBER_KEY'), 'Nodes includes a separate preload screen for team sign-in and loading profiles');
 
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const errors = [];
@@ -67,6 +68,23 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
   });
   await page.waitForTimeout(400);
+  const preloadInfo = await page.evaluate(() => {
+    const el = document.getElementById('nx-preload');
+    if (!el) return null;
+    return {
+      visible: !el.hidden && getComputedStyle(el).display !== 'none',
+      step: el.getAttribute('data-step'),
+      title: (el.querySelector('#nx-preload-title') || {}).textContent || '',
+      profiles: el.querySelectorAll('.nx-preload-profile').length,
+      selected: el.querySelectorAll('.nx-preload-profile.selected').length,
+      loadDisabled: el.querySelector('[data-preload-load]') ? el.querySelector('[data-preload-load]').disabled : true
+    };
+  });
+  check(preloadInfo && preloadInfo.visible && preloadInfo.step === 'profile' && preloadInfo.title === 'Load profile' && preloadInfo.profiles >= 4 && preloadInfo.selected === 1 && !preloadInfo.loadDisabled, 'Preload screen shows saved node network profiles ready to load');
+  await page.locator('[data-preload-load]').click();
+  await page.waitForTimeout(350);
+  const preloadLoaded = await page.evaluate(() => ({ hidden: document.getElementById('nx-preload').hidden, nodes: document.querySelectorAll('.nx-node').length }));
+  check(preloadLoaded.hidden && preloadLoaded.nodes === 2, 'Loading a profile from the preload screen enters the node workspace');
 
   const shell = await page.evaluate(() => {
     const q = (s) => document.querySelector(s);
@@ -927,6 +945,11 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const b = document.getElementById('od-bootscreen'); if (b) b.remove();
     const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
   });
+  await reloadPage.waitForTimeout(200);
+  if (await reloadPage.locator('[data-preload-load]').count()) {
+    await reloadPage.locator('[data-preload-load]').click();
+    await reloadPage.waitForTimeout(300);
+  }
   const reloadOut = await reloadPage.locator('.nx-node').nth(0).locator('.nx-port.output').boundingBox();
   const reloadIn = await reloadPage.locator('.nx-node').nth(1).locator('.nx-port.input').boundingBox();
   await reloadPage.mouse.move(reloadOut.x + reloadOut.width / 2, reloadOut.y + reloadOut.height / 2);
@@ -942,6 +965,10 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
   });
   await reloadPage.waitForTimeout(250);
+  if (await reloadPage.locator('[data-preload-load]').count()) {
+    await reloadPage.locator('[data-preload-load]').click();
+    await reloadPage.waitForTimeout(300);
+  }
   const reloadedConn = await reloadPage.evaluate(() => {
     const svg = document.querySelector('.nx-connections');
     const conn = svg ? svg.querySelector('.nx-connection.connected') : null;
@@ -957,6 +984,73 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(reloadErrors.length === 0, 'No uncaught reload page errors (' + reloadErrors.slice(0, 2).join(' | ') + ')');
   await reloadContext.close();
 
+  /* Preload team sign-in flow loads the member's saved profile */
+  const loginContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const loginPage = await loginContext.newPage();
+  const loginErrors = [];
+  loginPage.on('pageerror', (e) => loginErrors.push(e.message));
+  await loginPage.goto('file://' + NODES);
+  await loginPage.waitForTimeout(2400);
+  await loginPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await loginPage.waitForTimeout(200);
+  await loginPage.locator('[data-preload-load]').click();
+  await loginPage.waitForTimeout(300);
+  const createdTeam = await loginPage.evaluate(async () => {
+    try {
+      const res = await window.odTeamAuthCreateTeam({ teamName: 'Preload Unit', teamPassword: 'team-pass-123', name: 'Ada', username: 'ada', password: 'user-pass-123', requireLogin: true });
+      return { ok: !!res && !!res.team, teamId: res && res.team ? res.team.id : '' };
+    } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
+  });
+  check(createdTeam.ok, 'Secure team can be created for preload login (' + (createdTeam.error || '') + ')');
+  await loginPage.reload();
+  await loginPage.waitForTimeout(2600);
+  await loginPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await loginPage.waitForTimeout(250);
+  const loginStep = await loginPage.evaluate(() => {
+    const el = document.getElementById('nx-preload');
+    return {
+      visible: !!el && !el.hidden && getComputedStyle(el).display !== 'none',
+      step: el ? el.getAttribute('data-step') : '',
+      teams: el ? el.querySelectorAll('#nx-preload-team option').length : 0,
+      hasLogin: !!(el && el.querySelector('[data-preload-login]'))
+    };
+  });
+  check(loginStep.visible && loginStep.step === 'login' && loginStep.teams >= 1 && loginStep.hasLogin, 'Preload screen requires team sign-in before loading a profile');
+  await loginPage.locator('#nx-preload-team').selectOption(createdTeam.teamId);
+  await loginPage.locator('#nx-preload-teampw').fill('team-pass-123');
+  await loginPage.locator('#nx-preload-user').fill('ada');
+  await loginPage.locator('#nx-preload-pass').fill('user-pass-123');
+  await loginPage.locator('[data-preload-login]').click();
+  await loginPage.waitForSelector('#nx-preload[data-step="profile"]', { timeout: 20000 });
+  const afterLogin = await loginPage.evaluate(() => {
+    const el = document.getElementById('nx-preload');
+    const ta = document.getElementById('od-teamauth-overlay');
+    return {
+      step: el ? el.getAttribute('data-step') : '',
+      user: el && el.querySelector('.nx-preload-user-copy strong') ? el.querySelector('.nx-preload-user-copy strong').textContent : '',
+      profiles: el ? el.querySelectorAll('.nx-preload-profile').length : 0,
+      taHidden: ta ? ta.hidden : true
+    };
+  });
+  check(afterLogin.step === 'profile' && /Ada/i.test(afterLogin.user) && afterLogin.profiles >= 4 && afterLogin.taHidden, 'Preload sign-in shows the signed-in member and saved profiles');
+  await loginPage.locator('.nx-preload-profile[data-preload-profile="personal"]').click();
+  await loginPage.locator('[data-preload-load]').click();
+  await loginPage.waitForTimeout(400);
+  const afterProfileLoad = await loginPage.evaluate(() => {
+    const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
+    const map = JSON.parse(localStorage.getItem('hugin_nodes_member_profiles_v1') || '{}');
+    return { hidden: document.getElementById('nx-preload').hidden, active: pd.active, nodes: document.querySelectorAll('.nx-node').length, mapped: Object.keys(map).length };
+  });
+  check(afterProfileLoad.hidden && afterProfileLoad.active === 'personal' && afterProfileLoad.nodes >= 4 && afterProfileLoad.mapped >= 1, 'After sign-in the chosen node network profile loads and is remembered for the member');
+  check(loginErrors.length === 0, 'No uncaught login page errors (' + loginErrors.slice(0, 2).join(' | ') + ')');
+  await loginContext.close();
+
   /* Mobile layout: controls stay inside the viewport and start nodes are visible */
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC' });
   const mobilePage = await mobileContext.newPage();
@@ -969,6 +1063,17 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
   });
   await mobilePage.waitForTimeout(250);
+  const mobilePreload = await mobilePage.evaluate(() => {
+    const el = document.getElementById('nx-preload');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const card = el.querySelector('.nx-preload-card');
+    const cr = card ? card.getBoundingClientRect() : null;
+    return { visible: !el.hidden, within: r.left >= 0 && r.top >= 0 && r.right <= window.innerWidth + 1 && r.bottom <= window.innerHeight + 1, cardWithin: !!cr && cr.left >= 0 && cr.right <= window.innerWidth + 1 };
+  });
+  check(mobilePreload && mobilePreload.visible && mobilePreload.within && mobilePreload.cardWithin, 'Preload screen fits the mobile viewport');
+  await mobilePage.locator('[data-preload-load]').click();
+  await mobilePage.waitForTimeout(300);
   const mobile = await mobilePage.evaluate(() => {
     const within = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= window.innerWidth + 1 && r.bottom <= window.innerHeight + 1; };
     const nodes = Array.from(document.querySelectorAll('.nx-node'));
