@@ -49,14 +49,6 @@
     'tools-tab': ['case-tab']
   };
 
-  var GROUP_COLORS = {
-    'Overview': '#0ea5e9',
-    'Discover': '#0d9488',
-    'Analysis': '#8b5cf6',
-    'Workflow': '#f59e0b',
-    'System': '#64748b'
-  };
-
   var WORKFLOWS = [
     { name: 'Domain recon', tabs: ['bc-net-tab', 'geo-tab', 'er-map-tab', 'case-tab'] },
     { name: 'Identity investigation', tabs: ['bc-id-tab', 'er-map-tab', 'case-tab'] },
@@ -1894,8 +1886,7 @@
       '<input type="text" class="nx-context-menu-search" placeholder="Search modules…" aria-label="Search modules">';
     TAB_ORDER.forEach(function (tabId) {
       var info = TABS[tabId];
-      var groupColor = GROUP_COLORS[info.group] || info.color || 'var(--nx-accent)';
-      html += '<button type="button" class="nx-context-menu-item" data-tab-id="' + tabId + '" style="--node-color:' + (info.color || 'var(--nx-accent)') + ';--group-color:' + groupColor + '" data-search="' + escHtml((info.title + ' ' + info.group + ' ' + info.sub).toLowerCase()) + '">' +
+      html += '<button type="button" class="nx-context-menu-item" data-tab-id="' + tabId + '" style="--node-color:' + (info.color || 'var(--nx-accent)') + '" data-search="' + escHtml((info.title + ' ' + info.group + ' ' + info.sub).toLowerCase()) + '">' +
         '<span class="nx-context-menu-name">' + info.title + '</span>' +
         '<span class="nx-context-menu-group">' + info.group + '</span></button>';
     });
