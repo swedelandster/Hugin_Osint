@@ -6947,3 +6947,135 @@ html.hugin-nodes .nx-global-menu-section {
 html.hugin-nodes .nx-global-menu-section:first-of-type {
   padding-top: 2px;
 }
+
+/* ===== Tight icon-only top/bottom menu bars (SVG + tooltips) ===== */
+html.hugin-nodes .nx-svg-ic {
+  width: 15px;
+  height: 15px;
+  display: block;
+  flex: 0 0 auto;
+}
+
+html.hugin-nodes .nx-menu-svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex: 0 0 auto;
+}
+
+html.hugin-nodes .nx-top-bar .nx-add-btn {
+  width: 34px;
+  min-width: 34px;
+  height: 32px;
+  padding: 0;
+  border-radius: 10px;
+}
+
+html.hugin-nodes .nx-top-bar .nx-add-btn .nx-svg-add {
+  width: 16px;
+  height: 16px;
+}
+
+html.hugin-nodes .nx-top-bar .nx-view-btn {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html.hugin-nodes .nx-bottom-bar .nx-view-btn {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html.hugin-nodes .nx-top-bar .nx-tools-btn::before,
+html.hugin-nodes .nx-top-bar .nx-tools-btn::after {
+  content: none !important;
+  display: none !important;
+}
+
+html.hugin-nodes .nx-theme-toggle .nx-ic-sun {
+  display: none;
+}
+
+html.hugin-nodes:not(.light-theme) .nx-theme-toggle .nx-ic-moon {
+  display: none;
+}
+
+html.hugin-nodes:not(.light-theme) .nx-theme-toggle .nx-ic-sun {
+  display: block;
+}
+
+html.hugin-nodes .nx-profile-rename .nx-menu-svg,
+html.hugin-nodes .nx-profile-del .nx-menu-svg {
+  width: 13px;
+  height: 13px;
+  margin: 0 auto;
+}
+
+html.hugin-nodes .nx-context-menu-ic .nx-menu-svg {
+  width: 14px;
+  height: 14px;
+}
+
+html.hugin-nodes .nx-node-menu-ic .nx-menu-svg,
+html.hugin-nodes .nx-conn-menu-ic .nx-menu-svg,
+html.hugin-nodes .nx-global-ic .nx-menu-svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Snap popover becomes pure SVG icon buttons + tooltips */
+html.hugin-nodes .nx-snap-pop {
+  width: 156px;
+}
+
+html.hugin-nodes .nx-snap-pop-grid button {
+  min-height: 32px;
+  padding: 4px 2px;
+}
+
+html.hugin-nodes .nx-snap-pop-grid button .nx-menu-svg {
+  width: 15px;
+  height: 15px;
+  color: var(--nx-accent);
+}
+
+@media (max-width: 720px) {
+  html.hugin-nodes .nx-top-bar .nx-add-btn {
+    width: 38px;
+    min-width: 38px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  html.hugin-nodes .nx-top-bar .nx-view-btn {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+  html.hugin-nodes .nx-snap-pop {
+    width: 150px;
+  }
+}
+
+html.hugin-nodes .nx-run-workflow .nx-ic-stop {
+  display: none;
+}
+
+html.hugin-nodes .nx-run-workflow.running .nx-ic-play {
+  display: none;
+}
+
+html.hugin-nodes .nx-run-workflow.running .nx-ic-stop {
+  display: block;
+}

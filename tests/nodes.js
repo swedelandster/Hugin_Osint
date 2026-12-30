@@ -142,22 +142,23 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const simpleMode = await page.evaluate(() => ({
     simple: document.body.classList.contains('nx-simple-mode'),
     advanced: document.body.classList.contains('nx-advanced-mode'),
-    modeLabel: (document.querySelector('.nx-mode-btn') || {}).textContent || '',
+    modeLabel: (document.querySelector('.nx-mode-btn') || {}).getAttribute ? document.querySelector('.nx-mode-btn').getAttribute('aria-label') : '',
     toolsHidden: getComputedStyle(document.querySelector('.nx-tools-btn')).display === 'none',
     minimapHidden: getComputedStyle(document.querySelector('.nx-minimap')).display === 'none',
-    factsCollapsed: document.querySelector('.nx-facts-card').classList.contains('collapsed')
+    factsCollapsed: document.querySelector('.nx-facts-card').classList.contains('collapsed'),
+    iconOnly: !!document.querySelector('.nx-mode-btn svg') && document.querySelector('.nx-mode-btn').textContent.trim() === ''
   }));
-  check(simpleMode.simple && !simpleMode.advanced && simpleMode.modeLabel === 'Advanced' && simpleMode.toolsHidden && simpleMode.minimapHidden && simpleMode.factsCollapsed, 'Simple mode is default with reduced chrome');
+  check(simpleMode.simple && !simpleMode.advanced && simpleMode.modeLabel === 'Switch to Advanced mode' && simpleMode.toolsHidden && simpleMode.minimapHidden && simpleMode.factsCollapsed, 'Simple mode is default with reduced chrome');
   await page.locator('.nx-mode-btn').click();
   await page.waitForTimeout(180);
   const advancedMode = await page.evaluate(() => ({
     simple: document.body.classList.contains('nx-simple-mode'),
     advanced: document.body.classList.contains('nx-advanced-mode'),
-    modeLabel: (document.querySelector('.nx-mode-btn') || {}).textContent || '',
+    modeLabel: (document.querySelector('.nx-mode-btn') || {}).getAttribute ? document.querySelector('.nx-mode-btn').getAttribute('aria-label') : '',
     toolsVisible: getComputedStyle(document.querySelector('.nx-tools-btn')).display !== 'none',
     minimapVisible: getComputedStyle(document.querySelector('.nx-minimap')).display !== 'none'
   }));
-  check(!advancedMode.simple && advancedMode.advanced && advancedMode.modeLabel === 'Simple' && advancedMode.toolsVisible && advancedMode.minimapVisible, 'Advanced mode restores every tool and control');
+  check(!advancedMode.simple && advancedMode.advanced && advancedMode.modeLabel === 'Switch to Simple mode' && advancedMode.toolsVisible && advancedMode.minimapVisible, 'Advanced mode restores every tool and control');
   await page.locator('.nx-facts-toggle').click();
   await page.waitForTimeout(120);
 
@@ -169,19 +170,29 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     btn.click();
     await new Promise((r) => setTimeout(r, 120));
     const dark = !document.body.classList.contains('light-theme') && !document.documentElement.classList.contains('light-theme');
-    const darkLabel = btn.textContent.trim();
+    const darkLabel = btn.getAttribute('data-theme-state') || '';
     const savedDark = localStorage.getItem('hugin_theme_v2') === 'dark';
     btn.click();
     await new Promise((r) => setTimeout(r, 120));
     const backLight = document.body.classList.contains('light-theme') && document.documentElement.classList.contains('light-theme');
     return { ok: true, wasLight, dark, darkLabel, savedDark, backLight };
   });
-  check(themeResult.ok && themeResult.wasLight && themeResult.dark && themeResult.darkLabel === 'Light' && themeResult.savedDark && themeResult.backLight, 'Theme toggle switches between light and dark mode');
+  check(themeResult.ok && themeResult.wasLight && themeResult.dark && themeResult.darkLabel === 'dark' && themeResult.savedDark && themeResult.backLight, 'Theme toggle switches between light and dark mode');
   const themeBarPlace = await page.evaluate(() => ({
     inTop: !!document.querySelector('.nx-top-bar .nx-theme-toggle'),
     inBottom: !!document.querySelector('.nx-bottom-bar .nx-theme-toggle')
   }));
   check(themeBarPlace.inTop && !themeBarPlace.inBottom, 'Theme toggle lives in the top bar and is removed from the bottom bar');
+  const barIcons = await page.evaluate(() => {
+    const btns = Array.from(document.querySelectorAll('.nx-top-actions button, .nx-view-controls button'));
+    return {
+      count: btns.length,
+      allSvg: btns.every((b) => !!b.querySelector('svg')),
+      allIconOnly: btns.every((b) => b.textContent.trim() === ''),
+      allLabelled: btns.every((b) => (b.getAttribute('aria-label') || '').length > 0)
+    };
+  });
+  check(barIcons.count >= 10 && barIcons.allSvg && barIcons.allIconOnly && barIcons.allLabelled, 'Top and bottom menu bars are tightened to SVG icon-only buttons with accessible tooltips');
 
   /* Virtual desktops can be added and removed with +/− */
   const desktopResult = await page.evaluate(async () => {

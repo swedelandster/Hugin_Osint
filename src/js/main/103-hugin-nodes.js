@@ -85,6 +85,57 @@
     'global-tab': ['Feature']
   };
 
+  var NODE_MENU_ICONS = {
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    moon: '<path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>',
+    dots: '<circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.1a2.5 2.5 0 1 1 4.3 1.9c-.9.7-1.9 1.2-1.9 2.4"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/>',
+    undo: '<path d="M9 7H4v5"/><path d="M4 12a8 8 0 1 1 2.4 5.7"/>',
+    redo: '<path d="M15 7h5v5"/><path d="M20 12a8 8 0 1 0-2.4 5.7"/>',
+    zoomout: '<path d="M5 12h14"/>',
+    zoomin: '<path d="M12 5v14M5 12h14"/>',
+    fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    arrange: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    play: '<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>',
+    reset: '<path d="M4 9V4h5"/><path d="M4 9a8 8 0 1 1 1.7 8.1"/>',
+    sliders: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+    run: '<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>',
+    runfrom: '<path d="M5 5l7 7-7 7zM13 5l6 7-6 7z" fill="currentColor" stroke="none"/>',
+    panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/>',
+    duplicate: '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+    copy: '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+    pin: '<path d="M12 17v5M6 3h12l-1.5 5 2.5 4H5l2.5-4L6 3z"/>',
+    star: '<path d="M12 3l2.7 5.7 6.3.9-4.6 4.5 1.1 6.2L12 17.5 6.5 20.3l1.1-6.2L3 9.6l6.3-.9z"/>',
+    case: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>',
+    send: '<path d="M4 12h15M13 6l6 6-6 6"/>',
+    delete: '<path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"/>',
+    reverse: '<path d="M7 7h11l-3.5-3.5M17 17H6l3.5 3.5"/>',
+    disconnect: '<path d="M6 6l12 12M18 6L6 18"/>',
+    snap: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    restore: '<path d="M4 9V4h5"/><path d="M4 9a8 8 0 1 1 1.7 8.1"/>',
+    export: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+    import: '<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>',
+    paste: '<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M9 4a3 3 0 0 1 6 0"/>',
+    memo: '<path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h4"/>',
+    lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    inbox: '<path d="M4 5h16v14H4zM4 12h5l2 3h2l2-3h5"/>',
+    fullscreen: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    about: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/>',
+    edit: '<path d="M4 20l4.5-1L19 8.5 15.5 5 5 15.5z"/>',
+    recent: '<path d="M4 9V4h5"/><path d="M4 9a8 8 0 1 1 1.7 8.1"/>',
+    tool: '<path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7z"/>',
+    flow: '<circle cx="5" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 12h5l3-5M12 12l3 5"/>'
+  };
+
+  function nxMenuIcon(key) {
+    var body = NODE_MENU_ICONS[key];
+    if (!body) return '';
+    return '<svg class="nx-menu-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
+  }
+
   function portKind(port) {
     var kind = String(port || '').split(':')[0];
     return kind === 'input' ? 'input' : 'output';
@@ -1089,11 +1140,12 @@
     try { localStorage.setItem('hugin_nodes_mode_v1', simple ? 'simple' : 'advanced'); } catch (e) {}
     var btn = document.querySelector('.nx-mode-btn');
     if (btn) {
-      btn.textContent = simple ? 'Advanced' : 'Simple';
       var label = simple ? 'Switch to Advanced mode' : 'Switch to Simple mode';
       btn.title = label;
+      btn.setAttribute('data-tip', label);
       btn.setAttribute('aria-label', label);
       btn.setAttribute('aria-pressed', String(!simple));
+      btn.setAttribute('data-mode', simple ? 'simple' : 'advanced');
     }
     if (simple && inspector) {
       inspector.classList.remove('nx-inspector-advanced');
@@ -2739,11 +2791,12 @@
     function updateThemeToggle() {
       if (!themeToggle) return;
       var isLight = document.body.classList.contains('light-theme') || document.documentElement.classList.contains('light-theme');
-      themeToggle.textContent = isLight ? 'Dark' : 'Light';
       var label = isLight ? 'Switch to dark theme' : 'Switch to light theme';
       themeToggle.setAttribute('aria-label', label);
       themeToggle.setAttribute('title', label);
+      themeToggle.setAttribute('data-tip', label);
       themeToggle.setAttribute('aria-pressed', String(!isLight));
+      themeToggle.setAttribute('data-theme-state', isLight ? 'light' : 'dark');
     }
     if (themeToggle) {
       themeToggle.addEventListener('click', function (e) {
@@ -3835,15 +3888,15 @@
     var btn = document.querySelector('.nx-app .nx-run-workflow');
     if (!btn) return;
     if (pipelineRunning) {
-      btn.textContent = '■ Stop';
       btn.classList.add('running');
       btn.setAttribute('aria-label', 'Stop running workflow');
       btn.title = 'Stop running workflow (Esc)';
+      btn.setAttribute('data-tip', 'Stop running workflow (Esc)');
     } else {
-      btn.textContent = '▶ Run';
       btn.classList.remove('running');
       btn.setAttribute('aria-label', 'Run whole workflow');
       btn.title = 'Run whole workflow (Ctrl+Shift+Enter from a node)';
+      btn.setAttribute('data-tip', 'Run whole workflow (Ctrl+Shift+Enter from a node)');
     }
   }
 
@@ -4773,14 +4826,14 @@
 
   function globalToolItems() {
     var defs = [
-      { label: 'Paste & triage', hint: 'Ctrl+Shift+V', icon: '⌘', name: 'odTriageOpen', group: 'Capture & notes' },
-      { label: 'Snapshot & restore', hint: 'Local backup', icon: '◉', name: 'odSnapToggle', group: 'Workspace' },
-      { label: 'Memo / checklist', hint: 'Ctrl+Alt+N', icon: '☑', name: 'odMemoToggle', group: 'Capture & notes' },
-      { label: 'Fullscreen', hint: 'Ctrl+Shift+F', icon: '⛶', name: 'odFullscreenToggle', group: 'Workspace' },
-      { label: 'Case inbox', hint: 'Updates & mentions', icon: '✉', name: 'odCaseInboxToggle', group: 'Investigation' },
-      { label: 'Send last result to active case', hint: 'Case handoff', icon: '⇢', name: 'huginCaseSendLast', group: 'Investigation' },
-      { label: 'App lock', hint: 'Lock local data', icon: '⛨', name: 'odAppLockRun', group: 'System & security' },
-      { label: 'About & documentation', hint: 'App info and terms', icon: 'ℹ', name: 'openAboutModal', group: 'System & security' }
+      { label: 'Paste & triage', hint: 'Ctrl+Shift+V', icon: '⌘', iconKey: 'paste', name: 'odTriageOpen', group: 'Capture & notes' },
+      { label: 'Snapshot & restore', hint: 'Local backup', icon: '◉', iconKey: 'snap', name: 'odSnapToggle', group: 'Workspace' },
+      { label: 'Memo / checklist', hint: 'Ctrl+Alt+N', icon: '☑', iconKey: 'memo', name: 'odMemoToggle', group: 'Capture & notes' },
+      { label: 'Fullscreen', hint: 'Ctrl+Shift+F', icon: '⛶', iconKey: 'fullscreen', name: 'odFullscreenToggle', group: 'Workspace' },
+      { label: 'Case inbox', hint: 'Updates & mentions', icon: '✉', iconKey: 'inbox', name: 'odCaseInboxToggle', group: 'Investigation' },
+      { label: 'Send last result to active case', hint: 'Case handoff', icon: '⇢', iconKey: 'send', name: 'huginCaseSendLast', group: 'Investigation' },
+      { label: 'App lock', hint: 'Lock local data', icon: '⛨', iconKey: 'lock', name: 'odAppLockRun', group: 'System & security' },
+      { label: 'About & documentation', hint: 'App info and terms', icon: 'ℹ', iconKey: 'about', name: 'openAboutModal', group: 'System & security' }
     ];
     return defs.filter(function (d) { return typeof window[d.name] === 'function'; });
   }
@@ -4824,7 +4877,7 @@
       groupItems.forEach(function (x) {
         var d = x.d;
         htmlGlobal += '<button type="button" class="nx-global-item" role="menuitem" data-global-index="' + x.i + '">' +
-          '<span class="nx-global-ic" aria-hidden="true">' + d.icon + '</span>' +
+          '<span class="nx-global-ic" aria-hidden="true">' + nxMenuIcon(d.iconKey) + '</span>' +
           '<span class="nx-global-copy"><span class="nx-global-label">' + escHtml(d.label) + '</span>' +
           '<span class="nx-global-hint">' + escHtml(d.hint) + '</span></span></button>';
       });
@@ -5245,14 +5298,14 @@
     var pinned = isNodePinned(node);
     var hasOutput = node.data && node.data.output != null && String(node.data.output).trim() !== '';
     var items = [
-      { action: 'run', label: 'Run module', sub: 'Execute this node', icon: '▶' },
-      { action: 'run-from', label: 'Run from here', sub: 'Run downstream chain', icon: '⇉' },
-      { action: 'open', label: 'Open controls', sub: 'Expand the inspector for this node', icon: '▤' },
-      { action: 'duplicate', label: 'Duplicate node', sub: 'Copy on the canvas · Ctrl+D', icon: '⧉' },
-      { action: 'copy', label: 'Copy node', sub: 'Copy to node clipboard · Ctrl+C', icon: '⧉' },
-      { action: pinned ? 'unpin' : 'pin', label: pinned ? 'Unpin from bar' : 'Pin to bar', sub: 'Favorite bar icon', icon: pinned ? '★' : '☆' },
-      { action: 'case', label: 'Send output to case', sub: hasOutput ? 'Handoff to active case' : 'Run the node first', icon: '→', disabled: !hasOutput },
-      { action: 'delete', label: 'Delete node', sub: 'Remove this node and its wires', icon: '×', danger: true }
+      { action: 'run', label: 'Run module', sub: 'Execute this node', icon: 'run' },
+      { action: 'run-from', label: 'Run from here', sub: 'Run downstream chain', icon: 'runfrom' },
+      { action: 'open', label: 'Open controls', sub: 'Expand the inspector for this node', icon: 'panel' },
+      { action: 'duplicate', label: 'Duplicate node', sub: 'Copy on the canvas · Ctrl+D', icon: 'duplicate' },
+      { action: 'copy', label: 'Copy node', sub: 'Copy to node clipboard · Ctrl+C', icon: 'copy' },
+      { action: pinned ? 'unpin' : 'pin', label: pinned ? 'Unpin from bar' : 'Pin to bar', sub: 'Favorite bar icon', icon: pinned ? 'star' : 'pin' },
+      { action: 'case', label: 'Send output to case', sub: hasOutput ? 'Handoff to active case' : 'Run the node first', icon: 'send', disabled: !hasOutput },
+      { action: 'delete', label: 'Delete node', sub: 'Remove this node and its wires', icon: 'delete', danger: true }
     ];
     nodeMenuEl = document.createElement('div');
     nodeMenuEl.className = 'nx-node-menu';
@@ -5261,7 +5314,7 @@
     nodeMenuEl.innerHTML = '<div class="nx-node-menu-title">' + escHtml(nodeDisplayTitle(node)) + '</div>' +
       items.map(function (it, i) {
         return '<button type="button" class="nx-node-menu-item' + (it.danger ? ' danger' : '') + '" role="menuitem" data-node-menu-action="' + it.action + '" data-node-menu-index="' + i + '"' + (it.disabled ? ' disabled' : '') + '>' +
-          '<span class="nx-node-menu-ic" aria-hidden="true">' + it.icon + '</span>' +
+          '<span class="nx-node-menu-ic" aria-hidden="true">' + nxMenuIcon(it.icon) + '</span>' +
           '<span class="nx-node-menu-copy"><span class="nx-node-menu-label">' + escHtml(it.label) + '</span>' +
           '<span class="nx-node-menu-sub">' + escHtml(it.sub) + '</span></span></button>';
       }).join('');
@@ -5371,8 +5424,8 @@
     var dstNode = nodes.find(function (n) { return n.id === ends.dst; });
     var title = (srcNode ? nodeDisplayTitle(srcNode) : 'Unknown') + ' → ' + (dstNode ? nodeDisplayTitle(dstNode) : 'Unknown');
     var items = [
-      { action: 'reverse', label: 'Reverse direction', sub: 'Swap source and target', icon: '⇄' },
-      { action: 'disconnect', label: 'Disconnect', sub: 'Remove this connection', icon: '×', danger: true }
+      { action: 'reverse', label: 'Reverse direction', sub: 'Swap source and target', icon: 'reverse' },
+      { action: 'disconnect', label: 'Disconnect', sub: 'Remove this connection', icon: 'disconnect', danger: true }
     ];
     connMenuEl = document.createElement('div');
     connMenuEl.className = 'nx-conn-menu';
@@ -5381,7 +5434,7 @@
     connMenuEl.innerHTML = '<div class="nx-conn-menu-title">' + escHtml(title) + '</div>' +
       items.map(function (it) {
         return '<button type="button" class="nx-conn-menu-item' + (it.danger ? ' danger' : '') + '" role="menuitem" data-conn-menu-action="' + it.action + '">' +
-          '<span class="nx-conn-menu-ic" aria-hidden="true">' + it.icon + '</span>' +
+          '<span class="nx-conn-menu-ic" aria-hidden="true">' + nxMenuIcon(it.icon) + '</span>' +
           '<span class="nx-conn-menu-copy"><span class="nx-conn-menu-label">' + escHtml(it.label) + '</span>' +
           '<span class="nx-conn-menu-sub">' + escHtml(it.sub) + '</span></span></button>';
       }).join('');
@@ -5464,7 +5517,7 @@
         '<div class="nx-context-menu-group-title">Recent</div>';
       recentSpecs.forEach(function (spec, idx) {
         html += '<button type="button" class="nx-context-menu-recent" role="menuitem" data-recent-index="' + idx + '" data-search="' + escHtml((spec.title + ' ' + spec.group + ' recent').toLowerCase()) + '" title="Open recently used ' + escHtml(spec.title) + '">' +
-          '<span class="nx-context-menu-ic nx-recent-ic" aria-hidden="true">↺</span>' +
+          '<span class="nx-context-menu-ic nx-recent-ic" aria-hidden="true">' + nxMenuIcon('recent') + '</span>' +
           '<span class="nx-context-menu-copy"><span class="nx-context-menu-name">' + escHtml(spec.title) + '</span>' +
           '<span class="nx-context-menu-group">' + escHtml(spec.group || 'Recent') + '</span></span></button>';
       });
@@ -5498,7 +5551,7 @@
         '<div class="nx-context-menu-group-title">Tools &amp; features</div>';
       tools.slice(0, 260).forEach(function (tool) {
         html += '<button type="button" class="nx-context-menu-tool" role="menuitem" data-tool-tab="' + tool.tab + '" data-tool-card="' + escHtml(tool.card) + '" data-search="' + escHtml((tool.title + ' ' + tool.group + ' ' + tool.card).toLowerCase()) + '" title="Open ' + escHtml(tool.title) + ' in a ' + escHtml(tool.group) + ' node">' +
-          '<span class="nx-context-menu-ic nx-tool-ic" aria-hidden="true">◆</span>' +
+          '<span class="nx-context-menu-ic nx-tool-ic" aria-hidden="true">' + nxMenuIcon('tool') + '</span>' +
           '<span class="nx-context-menu-copy"><span class="nx-context-menu-name">' + escHtml(tool.title) + '</span>' +
           '<span class="nx-context-menu-group">' + escHtml(tool.group) + '</span></span></button>';
       });
@@ -5509,7 +5562,7 @@
     WORKFLOWS.forEach(function (wf, i) {
       var names = wf.tabs.map(function (tabId) { return TABS[tabId] ? TABS[tabId].title : tabId; }).join(' → ');
       html += '<button type="button" class="nx-context-menu-template" role="menuitem" data-template-index="' + i + '" data-search="' + escHtml((wf.name + ' template workflow ' + names).toLowerCase()) + '" title="' + escHtml(names) + '">' +
-        '<span class="nx-context-menu-ic nx-template-ic" aria-hidden="true">❖</span>' +
+        '<span class="nx-context-menu-ic nx-template-ic" aria-hidden="true">' + nxMenuIcon('flow') + '</span>' +
         '<span class="nx-context-menu-copy"><span class="nx-context-menu-name">' + escHtml(wf.name) + '</span>' +
         '<span class="nx-context-menu-group">' + wf.tabs.length + ' connected nodes</span></span></button>';
     });
@@ -6381,7 +6434,7 @@
             return '<div class="nx-profile-row active nx-profile-row-renaming">' +
               '<input type="text" class="nx-profile-rename-input" data-profile-rename-input="' + escHtml(p.id) + '" value="' + escHtml(p.name) + '" maxlength="60" aria-label="Rename dock ' + escHtml(p.name) + '">' +
               '<button type="button" class="nx-profile-rename-save" data-profile-rename-save="' + escHtml(p.id) + '">Save</button>' +
-              '<button type="button" class="nx-profile-del" data-profile-rename-cancel aria-label="Cancel rename" title="Cancel">×</button>' +
+              '<button type="button" class="nx-profile-del" data-profile-rename-cancel aria-label="Cancel rename" title="Cancel">' + nxMenuIcon('delete') + '</button>' +
             '</div>';
           }
           var pColor = p.color || PROFILE_COLORS[profiles.indexOf(p) % PROFILE_COLORS.length];
@@ -6398,9 +6451,9 @@
               '<span class="nx-profile-name">' + escHtml(p.name) + '</span>' +
               '<span class="nx-profile-count" title="' + escHtml(pCountTitle) + '">' + pCount + '</span>' +
             '</button>' +
-            '<button type="button" class="nx-profile-rename" data-profile-rename="' + escHtml(p.id) + '" aria-label="Rename dock ' + escHtml(p.name) + '" title="Rename dock">✎</button>' +
-            '<button type="button" class="nx-profile-rename nx-profile-duplicate" data-profile-duplicate="' + escHtml(p.id) + '" aria-label="Duplicate profile ' + escHtml(p.name) + '" title="Duplicate profile">⧉</button>' +
-            (profiles.length > 1 ? '<button type="button" class="nx-profile-del" data-profile-del="' + escHtml(p.id) + '" aria-label="Delete dock ' + escHtml(p.name) + '" title="Delete dock">×</button>' : '') +
+            '<button type="button" class="nx-profile-rename" data-profile-rename="' + escHtml(p.id) + '" aria-label="Rename dock ' + escHtml(p.name) + '" title="Rename dock">' + nxMenuIcon('edit') + '</button>' +
+            '<button type="button" class="nx-profile-rename nx-profile-duplicate" data-profile-duplicate="' + escHtml(p.id) + '" aria-label="Duplicate profile ' + escHtml(p.name) + '" title="Duplicate profile">' + nxMenuIcon('duplicate') + '</button>' +
+            (profiles.length > 1 ? '<button type="button" class="nx-profile-del" data-profile-del="' + escHtml(p.id) + '" aria-label="Delete dock ' + escHtml(p.name) + '" title="Delete dock">' + nxMenuIcon('delete') + '</button>' : '') +
           '</div>';
         }).join('') +
       '</div>' +
@@ -7492,10 +7545,10 @@
     nodesSnapEl.innerHTML =
       '<div class="nx-snap-pop-head"><span class="nx-snap-pop-title">Snapshot</span><span class="nx-snap-pop-note" title="API keys and secrets are not included">No secrets</span></div>' +
       '<div class="nx-snap-pop-grid">' +
-        '<button type="button" data-nx-snap="save" role="menuitem" title="Save snapshot now" aria-label="Save snapshot now"><span aria-hidden="true">◉</span><em>Save</em></button>' +
-        '<button type="button" data-nx-snap="restore" role="menuitem" title="Restore latest snapshot" aria-label="Restore latest snapshot"><span aria-hidden="true">↺</span><em>Restore</em></button>' +
-        '<button type="button" data-nx-snap="export" role="menuitem" title="Export snapshot (JSON)" aria-label="Export snapshot (JSON)"><span aria-hidden="true">⇩</span><em>Export</em></button>' +
-        '<button type="button" data-nx-snap="import" role="menuitem" title="Import snapshot" aria-label="Import snapshot"><span aria-hidden="true">⇧</span><em>Import</em></button>' +
+        '<button type="button" data-nx-snap="save" role="menuitem" title="Save snapshot now" aria-label="Save snapshot now">' + nxMenuIcon('snap') + '</button>' +
+        '<button type="button" data-nx-snap="restore" role="menuitem" title="Restore latest snapshot" aria-label="Restore latest snapshot">' + nxMenuIcon('restore') + '</button>' +
+        '<button type="button" data-nx-snap="export" role="menuitem" title="Export snapshot (JSON)" aria-label="Export snapshot (JSON)">' + nxMenuIcon('export') + '</button>' +
+        '<button type="button" data-nx-snap="import" role="menuitem" title="Import snapshot" aria-label="Import snapshot">' + nxMenuIcon('import') + '</button>' +
       '</div>';
     document.body.appendChild(nodesSnapEl);
     nodesSnapEl.addEventListener('click', function (e) {
