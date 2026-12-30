@@ -72,8 +72,8 @@
     selectedNodeId = null;
     /* Default start nodes: Dork Generator and Cases, blinking so new users
        immediately see where an investigation starts. */
-    addNode('generator-tab', 110, 170, { isStart: true });
-    addNode('case-tab', 450, 170, { isStart: true });
+    addNode('generator-tab', 16, 120, { isStart: true });
+    addNode('case-tab', 292, 390, { isStart: true });
   }
 
   function saveGraph() {
@@ -498,6 +498,7 @@
     if (!node || !inspector || !inspectorContent || !inspectorEmpty) return;
     inspector.classList.remove('hidden');
     document.body.classList.add('nx-inspector-open');
+    document.body.classList.remove('nx-inspector-collapsed');
     inspectorEmpty.style.display = 'none';
     inspectorContent.style.display = 'block';
     if (inspectorNodeId === nodeId && inspectorContent.querySelector('#nx-module-host')) {
@@ -607,6 +608,7 @@
     unmountModuleTab();
     inspectorNodeId = null;
     document.body.classList.remove('nx-inspector-open');
+    document.body.classList.remove('nx-inspector-collapsed');
     inspector.classList.add('hidden');
     inspectorContent.style.display = 'none';
     inspectorEmpty.style.display = 'flex';
@@ -616,6 +618,17 @@
     if (!inspector) return;
     var closeBtn = inspector.querySelector('.nx-inspector-close');
     if (closeBtn) closeBtn.addEventListener('click', function () { deselectNode(); });
+    var collapseBtn = inspector.querySelector('.nx-inspector-collapse');
+    if (collapseBtn) collapseBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      document.body.classList.add('nx-inspector-collapsed');
+    });
+    var reopenBtn = document.querySelector('.nx-inspector-reopen');
+    if (reopenBtn) reopenBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      document.body.classList.remove('nx-inspector-collapsed');
+      if (selectedNodeId) openInspector(selectedNodeId);
+    });
     inspectorContent.addEventListener('click', function (e) {
       var btn = e.target.closest('.nx-conn-remove');
       if (!btn) return;
@@ -1211,7 +1224,7 @@
   /* ---------- Background click deselect ---------- */
   document.addEventListener('click', function (e) {
     if (!e.target.closest('.nx-node') && !e.target.closest('.nx-inspector') && !e.target.closest('.nx-add-btn') &&
-        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-hint') &&
+        !e.target.closest('.nx-inspector-reopen') && !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-hint') &&
         !e.target.closest('.nx-connections')) {
       deselectNode();
     }

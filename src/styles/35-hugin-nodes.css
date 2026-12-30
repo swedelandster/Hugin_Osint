@@ -1198,3 +1198,114 @@ html.hugin-nodes body.hugin-nodes .nx-module-host [class*="mason"] > * {
   break-inside: auto !important;
   margin-bottom: 12px;
 }
+
+/* Double-width, collapsible inspector */
+html.hugin-nodes {
+  --nx-inspector-w: 880px;
+}
+
+html.hugin-nodes .nx-inspector {
+  transition: transform .22s ease, opacity .18s ease, box-shadow .2s ease;
+}
+
+html.hugin-nodes body.nx-inspector-collapsed .nx-inspector {
+  transform: translateX(100%);
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+html.hugin-nodes .nx-inspector-header {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+html.hugin-nodes .nx-inspector-title {
+  margin-right: auto;
+}
+
+html.hugin-nodes .nx-inspector-collapse,
+html.hugin-nodes .nx-inspector-close {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  padding: 0;
+  border: 1px solid var(--nx-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nx-muted);
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+
+html.hugin-nodes .nx-inspector-collapse:hover,
+html.hugin-nodes .nx-inspector-close:hover {
+  background: var(--nx-hover);
+  color: var(--nx-text);
+  border-color: var(--nx-border-strong);
+}
+
+html.hugin-nodes .nx-inspector-reopen {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 9px;
+  border: 1px solid var(--nx-border);
+  border-radius: 999px;
+  background: var(--nx-surface);
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: var(--nx-shadow-md);
+  z-index: 860;
+  transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+html.hugin-nodes .nx-inspector-reopen > span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+html.hugin-nodes .nx-inspector-reopen:hover {
+  color: var(--nx-accent);
+  border-color: color-mix(in srgb, var(--nx-accent) 35%, var(--nx-border));
+  background: var(--nx-surface);
+}
+
+html.hugin-nodes body.nx-inspector-open.nx-inspector-collapsed .nx-inspector-reopen {
+  display: inline-flex;
+}
+
+html.hugin-nodes body.nx-inspector-collapsed .nx-add-btn {
+  right: 20px;
+}
+
+html.hugin-nodes body.nx-inspector-collapsed .nx-hint {
+  max-width: min(620px, calc(100% - 46px));
+}
+
+@media (max-width: 1100px) {
+  html.hugin-nodes {
+    --nx-inspector-w: min(880px, calc(100vw - 180px));
+  }
+}
+
+@media (max-width: 720px) {
+  html.hugin-nodes {
+    --nx-inspector-w: 100vw;
+  }
+}
