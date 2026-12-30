@@ -120,6 +120,11 @@
   var DESKTOPS_KEY = 'hugin_nodes_desktops_v1';
   var desktops = [];
   var activeDesktopId = null;
+  var renamingDesktopId = null;
+  var desktopMenuEl = null;
+  var lastFocusBeforeDesktopMenu = null;
+  var favDrag = null;
+  var suppressFavClick = false;
   var SECTION_STATE_KEY = 'hugin_nodes_inspector_sections_v1';
   var inspectorSectionState = null;
   var keyboardConnectFrom = null;
@@ -356,17 +361,51 @@
     if (!tabs) return;
     tabs.innerHTML = desktops.map(function (d, i) {
       var label = d.name || ('Desktop ' + (i + 1));
+      if (renamingDesktopId === d.id) {
+        return '<input type="text" class="nx-desktop-rename-input" data-desktop-rename-input="' + escHtml(d.id) + '" value="' + escHtml(label) + '" maxlength="40" aria-label="Rename desktop">';
+      }
       return '<button type="button" class="nx-desktop-tab' + (d.id === activeDesktopId ? ' active' : '') +
         '" role="tab" aria-selected="' + (d.id === activeDesktopId ? 'true' : 'false') +
         '" tabindex="' + (d.id === activeDesktopId ? '0' : '-1') +
-        '" data-desktop-id="' + escHtml(d.id) + '" title="' + escHtml(label) + '">' + escHtml(label) + '</button>';
+        '" data-desktop-id="' + escHtml(d.id) + '" title="' + escHtml(label) + ' · double-click to rename, right-click for more">' + escHtml(label) + '</button>';
     }).join('');
     tabs.querySelectorAll('[data-desktop-id]').forEach(function (btn) {
+      var did = btn.getAttribute('data-desktop-id');
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
-        switchDesktop(btn.getAttribute('data-desktop-id'));
+        if (renamingDesktopId) return;
+        switchDesktop(did);
+      });
+      btn.addEventListener('dblclick', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        beginDesktopRename(did);
+      });
+      btn.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        showDesktopMenu(did, e.clientX, e.clientY);
       });
     });
+    var renameInput = tabs.querySelector('[data-desktop-rename-input]');
+    if (renameInput) {
+      var done = false;
+      var finish = function (commit) {
+        if (done) return;
+        done = true;
+        var did = renameInput.getAttribute('data-desktop-rename-input');
+        if (commit) commitDesktopRename(did, renameInput.value); else cancelDesktopRename();
+      };
+      renameInput.addEventListener('keydown', function (e) {
+        e.stopPropagation();
+        if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+        else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+      });
+      renameInput.addEventListener('blur', function () { finish(true); });
+      renameInput.addEventListener('click', function (e) { e.stopPropagation(); });
+      renameInput.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+      setTimeout(function () { try { renameInput.focus(); renameInput.select(); } catch (e) {} }, 0);
+    }
     var removeBtn = document.querySelector('.nx-app .nx-desktop-remove');
     if (removeBtn) {
       removeBtn.disabled = desktops.length <= 1;
@@ -374,6 +413,153 @@
       removeBtn.title = title;
       removeBtn.setAttribute('aria-label', title);
     }
+  }
+
+  function beginDesktopRename(id) {
+    if (!desktops.some(function (d) { return d.id === id; })) return;
+    hideDesktopMenu();
+    renamingDesktopId = id;
+    renderDesktopBar();
+  }
+
+  function commitDesktopRename(id, value) {
+    var d = desktops.filter(function (x) { return x.id === id; })[0];
+    var name = String(value || '').trim().slice(0, 40);
+    renamingDesktopId = null;
+    if (d && name) d.name = name;
+    saveDesktopsStore();
+    renderDesktopBar();
+    if (name) { showToast('Desktop renamed: ' + name, 'success'); announce('Desktop renamed to ' + name); }
+  }
+
+  function cancelDesktopRename() {
+    renamingDesktopId = null;
+    renderDesktopBar();
+  }
+
+  function hideDesktopMenu() {
+    if (desktopMenuEl && desktopMenuEl.parentNode) desktopMenuEl.parentNode.removeChild(desktopMenuEl);
+    desktopMenuEl = null;
+    var rf = lastFocusBeforeDesktopMenu;
+    lastFocusBeforeDesktopMenu = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function showDesktopMenu(id, x, y) {
+    var d = desktops.filter(function (item) { return item.id === id; })[0];
+    if (!d) return;
+    hideDesktopMenu();
+    lastFocusBeforeDesktopMenu = document.activeElement;
+    desktopMenuEl = document.createElement('div');
+    desktopMenuEl.className = 'nx-desktop-menu';
+    desktopMenuEl.setAttribute('role', 'menu');
+    desktopMenuEl.setAttribute('aria-label', 'Desktop actions');
+    var label = d.name || 'Desktop';
+    desktopMenuEl.innerHTML = '<div class="nx-desktop-menu-title">' + escHtml(label) + '</div>' +
+      '<button type="button" class="nx-desktop-menu-item" role="menuitem" data-desktop-action="rename">Rename</button>' +
+      '<button type="button" class="nx-desktop-menu-item" role="menuitem" data-desktop-action="duplicate">Duplicate desktop</button>' +
+      '<button type="button" class="nx-desktop-menu-item" role="menuitem" data-desktop-action="left">Move left</button>' +
+      '<button type="button" class="nx-desktop-menu-item" role="menuitem" data-desktop-action="right">Move right</button>' +
+      (desktops.length > 1 ? '<button type="button" class="nx-desktop-menu-item danger" role="menuitem" data-desktop-action="remove">Remove desktop</button>' : '');
+    document.body.appendChild(desktopMenuEl);
+    var rect = desktopMenuEl.getBoundingClientRect();
+    desktopMenuEl.style.left = Math.max(8, Math.min(x, window.innerWidth - rect.width - 8)) + 'px';
+    desktopMenuEl.style.top = Math.max(8, Math.min(y, window.innerHeight - rect.height - 8)) + 'px';
+    desktopMenuEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var btn = e.target.closest('[data-desktop-action]');
+      if (!btn) return;
+      var action = btn.getAttribute('data-desktop-action');
+      hideDesktopMenu();
+      if (action === 'rename') beginDesktopRename(id);
+      else if (action === 'duplicate') duplicateDesktop(id);
+      else if (action === 'left') moveDesktop(id, -1);
+      else if (action === 'right') moveDesktop(id, 1);
+      else if (action === 'remove') removeDesktopById(id);
+    });
+    desktopMenuEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hideDesktopMenu(); return; }
+      trapFocusIn(desktopMenuEl, e);
+    });
+    setTimeout(function () {
+      var first = desktopMenuEl ? desktopMenuEl.querySelector('.nx-desktop-menu-item') : null;
+      if (first) first.focus();
+    }, 0);
+  }
+
+  function duplicateDesktop(id) {
+    if (desktops.length >= 12) return;
+    var idx = desktops.findIndex(function (d) { return d.id === id; });
+    if (idx < 0) return;
+    saveGraph();
+    var source = desktops[idx];
+    var graph = source.id === activeDesktopId ? buildGraphPayload() : source.graph;
+    var copyGraph = graph ? JSON.parse(JSON.stringify(graph)) : buildGraphPayload();
+    var newId = 'desk-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1000);
+    var copy = { id: newId, name: ((source.name || 'Desktop') + ' copy').slice(0, 40), graph: copyGraph };
+    desktops.splice(idx + 1, 0, copy);
+    hideContextMenu();
+    hideCommandPalette();
+    hideProfileMenu();
+    setSingleSelection(null);
+    closeInspector();
+    activeDesktopId = newId;
+    history = [];
+    historyIndex = -1;
+    if (!applyGraphPayload(copyGraph, true)) buildDefaultGraph();
+    render();
+    recordHistory();
+    saveGraph();
+    renderDesktopBar();
+    updateHistoryButtons();
+    showToast('Duplicated desktop: ' + copy.name, 'success');
+    announce('Duplicated desktop as ' + copy.name);
+  }
+
+  function moveDesktop(id, dir) {
+    var idx = desktops.findIndex(function (d) { return d.id === id; });
+    var nextIdx = idx + dir;
+    if (idx < 0 || nextIdx < 0 || nextIdx >= desktops.length) return;
+    saveGraph();
+    var item = desktops.splice(idx, 1)[0];
+    desktops.splice(nextIdx, 0, item);
+    saveDesktopsStore();
+    renderDesktopBar();
+    var activeTab = document.querySelector('.nx-desktop-tab.active');
+    if (activeTab) { try { activeTab.focus({ preventScroll: true }); } catch (e) {} }
+    announce('Moved desktop ' + (item.name || 'Desktop'));
+  }
+
+  function removeDesktopById(id) {
+    if (desktops.length <= 1) return;
+    var idx = desktops.findIndex(function (d) { return d.id === id; });
+    if (idx < 0) return;
+    if (id !== activeDesktopId) {
+      desktops.splice(idx, 1);
+      saveDesktopsStore();
+      renderDesktopBar();
+      showToast('Desktop removed', 'info');
+      return;
+    }
+    desktops.splice(idx, 1);
+    var next = desktops[Math.max(0, idx - 1)] || desktops[0];
+    activeDesktopId = next.id;
+    hideContextMenu();
+    hideCommandPalette();
+    hideProfileMenu();
+    setSingleSelection(null);
+    closeInspector();
+    history = [];
+    historyIndex = -1;
+    if (!next.graph || !applyGraphPayload(next.graph, true)) buildDefaultGraph();
+    render();
+    recordHistory();
+    saveGraph();
+    renderDesktopBar();
+    updateHistoryButtons();
+    var activeTab = document.querySelector('.nx-desktop-tab.active');
+    if (activeTab) { try { activeTab.focus({ preventScroll: true }); } catch (e) {} }
+    announce('Removed desktop. Now on ' + (next.name || 'Desktop'));
   }
 
   function setupDesktopBar() {
@@ -429,27 +615,7 @@
   }
 
   function removeCurrentDesktop() {
-    if (desktops.length <= 1) return;
-    var idx = desktops.findIndex(function (d) { return d.id === activeDesktopId; });
-    if (idx < 0) return;
-    desktops.splice(idx, 1);
-    var next = desktops[Math.max(0, idx - 1)] || desktops[0];
-    activeDesktopId = next.id;
-    hideContextMenu();
-    hideCommandPalette();
-    setSingleSelection(null);
-    closeInspector();
-    history = [];
-    historyIndex = -1;
-    if (!next.graph || !applyGraphPayload(next.graph, true)) buildDefaultGraph();
-    render();
-    recordHistory();
-    saveGraph();
-    renderDesktopBar();
-    updateHistoryButtons();
-    var activeTab = document.querySelector('.nx-desktop-tab.active');
-    if (activeTab) { try { activeTab.focus({ preventScroll: true }); } catch (e) {} }
-    announce('Removed desktop. Now on ' + (next.name || 'Desktop'));
+    removeDesktopById(activeDesktopId);
   }
 
   function switchDesktop(id) {
@@ -2130,6 +2296,7 @@
       var tag = t && t.tagName ? t.tagName.toLowerCase() : '';
       var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable);
       if (e.key === 'Escape') {
+        if (desktopMenuEl) { hideDesktopMenu(); return; }
         if (profileMenuEl) { hideProfileMenu(); return; }
         if (globalMenuEl) { hideGlobalMenu(); return; }
         if (helpOverlayEl) { hideHelp(); return; }
@@ -3736,7 +3903,11 @@
       cmds.push({ label: 'Add template: ' + wf.name, sub: 'Workflow template · ' + wf.tabs.length + ' connected nodes', icon: '❖', run: function () { addWorkflowTemplate(wf); } });
     });
     cmds.push({ label: 'New virtual desktop', sub: 'Desktop · add workspace', icon: '⊞', run: addDesktop });
+    cmds.push({ label: 'Rename current desktop', sub: 'Desktop · double-click a tab or use this', icon: '✎', run: function () { beginDesktopRename(activeDesktopId); } });
+    cmds.push({ label: 'Duplicate current desktop', sub: 'Desktop · copy graph to a new desktop', icon: '⧉', run: function () { duplicateDesktop(activeDesktopId); } });
     if (desktops.length > 1) {
+      cmds.push({ label: 'Move current desktop left', sub: 'Desktop · reorder tabs', icon: '←', run: function () { moveDesktop(activeDesktopId, -1); } });
+      cmds.push({ label: 'Move current desktop right', sub: 'Desktop · reorder tabs', icon: '→', run: function () { moveDesktop(activeDesktopId, 1); } });
       cmds.push({ label: 'Remove current desktop', sub: 'Desktop · delete workspace', icon: '⊟', run: removeCurrentDesktop });
     }
     desktops.forEach(function (d, i) {
@@ -4237,6 +4408,7 @@
       if (contextMenuEl && !contextMenuEl.contains(e.target)) hideContextMenu();
       if (globalMenuEl && !globalMenuEl.contains(e.target) && !e.target.closest('.nx-global-btn')) hideGlobalMenu();
       if (profileMenuEl && !profileMenuEl.contains(e.target) && !e.target.closest('.nx-profile-btn')) hideProfileMenu();
+      if (desktopMenuEl && !desktopMenuEl.contains(e.target)) hideDesktopMenu();
     });
   }
 
@@ -4244,7 +4416,7 @@
   document.addEventListener('click', function (e) {
     if (ignoreNextClick) { ignoreNextClick = false; return; }
     if (!e.target.closest('.nx-node') && !e.target.closest('.nx-inspector') && !e.target.closest('.nx-add-btn') &&
-        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-profile-menu') && !e.target.closest('.nx-collab-fab') && !e.target.closest('.nx-top-bar') && !e.target.closest('.nx-bottom-bar') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') && !e.target.closest('.nx-facts-card') &&
+        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-profile-menu') && !e.target.closest('.nx-desktop-menu') && !e.target.closest('.nx-desktop-rename-input') && !e.target.closest('.nx-collab-fab') && !e.target.closest('.nx-top-bar') && !e.target.closest('.nx-bottom-bar') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') && !e.target.closest('.nx-facts-card') &&
         !e.target.closest('.nx-connections')) {
       deselectNode();
     }
@@ -4258,11 +4430,11 @@
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'nx-collab-fab';
-    btn.setAttribute('aria-label', 'Collaboration');
-    btn.setAttribute('title', 'Collaboration · drag to move');
+    btn.setAttribute('aria-label', 'Teams & Collaboration');
+    btn.setAttribute('title', 'Teams & Collaboration · drag to move');
     btn.setAttribute('aria-haspopup', 'dialog');
     btn.setAttribute('aria-expanded', 'false');
-    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5A4.5 4.5 0 0 1 20.5 19"/></svg><span class="nx-collab-fab-label">Collab</span>';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5A4.5 4.5 0 0 1 20.5 19"/></svg><span class="nx-collab-fab-label">Teams</span>';
     app.appendChild(btn);
 
     function clampPos(x, y) {
@@ -4435,13 +4607,49 @@
         var raw = localStorage.getItem(FAVORITES_KEY);
         if (raw) legacy = sanitizeFavorites(JSON.parse(raw));
       } catch (e2) {}
-      if (!legacy.length) {
-        legacy = sanitizeFavorites([
+      if (legacy.length) {
+        profiles = [{ id: 'default', name: 'My dock', favorites: legacy }];
+      } else {
+        var completeDefs = [
+          { tab: 'dashboard-tab', title: TABS['dashboard-tab'].title, bar: 'top' },
           { tab: 'generator-tab', title: TABS['generator-tab'].title, bar: 'top' },
-          { tab: 'case-tab', title: TABS['case-tab'].title, bar: 'top' }
-        ]);
+          { tab: 'case-tab', title: TABS['case-tab'].title, bar: 'top' },
+          { tab: 'bc-net-tab', title: TABS['bc-net-tab'].title, bar: 'top' },
+          { tab: 'er-map-tab', title: TABS['er-map-tab'].title, bar: 'top' },
+          { tab: 'bc-id-tab', title: TABS['bc-id-tab'].title, bar: 'top' },
+          { tab: 'geo-tab', title: TABS['geo-tab'].title, bar: 'top' },
+          { tab: 'bc-img-tab', title: TABS['bc-img-tab'].title, bar: 'top' },
+          { tab: 'ai-tab', title: TABS['ai-tab'].title, bar: 'top' },
+          { tab: 'api-tab', title: TABS['api-tab'].title, bar: 'top' },
+          { tab: 'user-tab', title: TABS['user-tab'].title, bar: 'top' },
+          { tab: 'tools-tab', title: TABS['tools-tab'].title, bar: 'top' },
+          { tab: 'common-tab', tool: 'common:compare', toolTitle: 'Compare cases & common denominators', title: 'Compare cases & common denominators', bar: 'top' }
+        ];
+        var personalDefs = [
+          { tab: 'generator-tab', title: TABS['generator-tab'].title, bar: 'top' },
+          { tab: 'bc-id-tab', title: TABS['bc-id-tab'].title, bar: 'top' },
+          { tab: 'bc-img-tab', title: TABS['bc-img-tab'].title, bar: 'top' },
+          { tab: 'geo-tab', title: TABS['geo-tab'].title, bar: 'top' },
+          { tab: 'bc-net-tab', title: TABS['bc-net-tab'].title, bar: 'top' },
+          { tab: 'tools-tab', title: TABS['tools-tab'].title, bar: 'top' }
+        ];
+        var caseworkDefs = [
+          { tab: 'dashboard-tab', title: TABS['dashboard-tab'].title, bar: 'top' },
+          { tab: 'case-tab', title: TABS['case-tab'].title, bar: 'top' },
+          { tab: 'bc-net-tab', title: TABS['bc-net-tab'].title, bar: 'top' },
+          { tab: 'er-map-tab', title: TABS['er-map-tab'].title, bar: 'top' },
+          { tab: 'common-tab', tool: 'common:compare', toolTitle: 'Compare cases & common denominators', title: 'Compare cases & common denominators', bar: 'top' },
+          { tab: 'bc-img-tab', title: TABS['bc-img-tab'].title, bar: 'top' },
+          { tab: 'bc-id-tab', title: TABS['bc-id-tab'].title, bar: 'top' },
+          { tab: 'ai-tab', title: TABS['ai-tab'].title, bar: 'top' },
+          { tab: 'tools-tab', title: TABS['tools-tab'].title, bar: 'top' }
+        ];
+        profiles = [
+          { id: 'default', name: 'Complete', favorites: sanitizeFavorites(completeDefs) },
+          { id: 'personal', name: 'Personal search', favorites: sanitizeFavorites(personalDefs) },
+          { id: 'casework', name: 'Journalist & Casework', favorites: sanitizeFavorites(caseworkDefs) }
+        ];
       }
-      profiles = [{ id: 'default', name: 'Default', favorites: legacy }];
       activeProfileId = 'default';
     }
     var active = profiles.filter(function (p) { return p.id === activeProfileId; })[0] || profiles[0];
@@ -4787,6 +4995,95 @@
     }, 0);
   }
 
+  function clearFavDropHighlight() {
+    document.querySelectorAll('.nx-top-bar.nx-fav-drop-target, .nx-bottom-bar.nx-fav-drop-target').forEach(function (el) {
+      el.classList.remove('nx-fav-drop-target');
+    });
+  }
+
+  function updateFavDropHighlight(x, y) {
+    var target = barUnderPointer(x, y);
+    document.querySelectorAll('.nx-top-bar, .nx-bottom-bar').forEach(function (bar) {
+      var isTop = bar.classList.contains('nx-top-bar');
+      bar.classList.toggle('nx-fav-drop-target', !!target && ((target === 'top') === isTop));
+    });
+  }
+
+  function moveFavoriteToBar(index, targetBar, x) {
+    var item = favorites[index];
+    if (!item) return false;
+    var container = document.querySelector('.nx-favorites[data-bar="' + targetBar + '"]');
+    var beforeKey = null;
+    if (container) {
+      var buttons = Array.prototype.slice.call(container.querySelectorAll('.nx-fav-btn'));
+      for (var i = 0; i < buttons.length; i++) {
+        var idx = parseInt(buttons[i].getAttribute('data-fav-index'), 10);
+        if (idx === index || !favorites[idx]) continue;
+        var r = buttons[i].getBoundingClientRect();
+        if (x < r.left + r.width / 2) { beforeKey = favorites[idx].key; break; }
+      }
+    }
+    var sameBar = (item.bar === 'bottom' ? 'bottom' : 'top') === targetBar;
+    var oldPos = index;
+    favorites.splice(index, 1);
+    item.bar = targetBar;
+    var insertAt = favorites.length;
+    if (beforeKey) {
+      var bi = -1;
+      for (var j = 0; j < favorites.length; j++) if (favorites[j].key === beforeKey) { bi = j; break; }
+      if (bi >= 0) insertAt = bi;
+    } else {
+      var last = -1;
+      for (var k = 0; k < favorites.length; k++) if ((favorites[k].bar === 'bottom' ? 'bottom' : 'top') === targetBar) last = k;
+      insertAt = last + 1;
+    }
+    favorites.splice(insertAt, 0, item);
+    saveFavorites();
+    renderFavorites();
+    if (!sameBar) {
+      var n = nodes.find(function (x) { return x.id === selectedNodeId; });
+      if (n) refreshInspectorValues(n);
+    }
+    showToast('Favorite moved on ' + targetBar + ' bar', 'success');
+    announce('Favorite moved to ' + targetBar + ' bar');
+    return oldPos !== insertAt || !sameBar;
+  }
+
+  function startFavoriteDrag(index, x, y) {
+    var btn = document.querySelector('.nx-fav-btn[data-fav-index="' + index + '"]');
+    favDrag = { index: index, startX: x, startY: y, moved: false, el: btn };
+    function onMove(ev) {
+      if (!favDrag) return;
+      var dx = ev.clientX - favDrag.startX;
+      var dy = ev.clientY - favDrag.startY;
+      if (!favDrag.moved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
+        favDrag.moved = true;
+        if (favDrag.el) favDrag.el.classList.add('nx-fav-dragging');
+      }
+      if (favDrag.moved) updateFavDropHighlight(ev.clientX, ev.clientY);
+    }
+    function onUp(ev) {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      var drag = favDrag;
+      favDrag = null;
+      clearFavDropHighlight();
+      if (!drag) return;
+      if (drag.el) drag.el.classList.remove('nx-fav-dragging');
+      if (!drag.moved) return;
+      suppressFavClick = true;
+      setTimeout(function () { suppressFavClick = false; }, 90);
+      var targetBar = barUnderPointer(ev.clientX, ev.clientY);
+      if (targetBar) moveFavoriteToBar(drag.index, targetBar, ev.clientX);
+      else {
+        showToast('Drop a favorite on a bar to move it', 'warn');
+        announce('Favorite move cancelled');
+      }
+    }
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  }
+
   function initFavorites() {
     loadFavorites();
     renderFavorites();
@@ -4795,9 +5092,22 @@
       host.addEventListener('click', function (e) {
         var btn = e.target.closest('.nx-fav-btn');
         if (!btn) return;
+        if (suppressFavClick) { e.preventDefault(); e.stopPropagation(); return; }
         e.stopPropagation();
         var idx = parseInt(btn.getAttribute('data-fav-index'), 10);
         if (favorites[idx]) openFavorite(favorites[idx]);
+      });
+      host.addEventListener('mousedown', function (e) {
+        if (e.button !== 0) return;
+        var btn = e.target.closest('.nx-fav-btn');
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        hideContextMenu();
+        hideProfileMenu();
+        hideDesktopMenu();
+        var idx = parseInt(btn.getAttribute('data-fav-index'), 10);
+        if (isFinite(idx) && idx >= 0) startFavoriteDrag(idx, e.clientX, e.clientY);
       });
       host.addEventListener('contextmenu', function (e) {
         var btn = e.target.closest('.nx-fav-btn');

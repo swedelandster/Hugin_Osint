@@ -143,6 +143,35 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(desktopResult.before === 1 && desktopResult.added === 2 && desktopResult.removed === 1, 'Virtual desktops can be added and removed with + and −');
   check(desktopResult.newNodes === 2, 'A new virtual desktop starts with its own start nodes');
 
+  /* Desktop context menu: rename, duplicate and remove */
+  await page.locator('.nx-desktop-tab').first().click({ button: 'right' });
+  await page.waitForTimeout(100);
+  const desktopMenuShown = await page.locator('.nx-desktop-menu').count();
+  await page.locator('[data-desktop-action="rename"]').click();
+  await page.waitForTimeout(80);
+  await page.locator('.nx-desktop-rename-input').fill('Dork Desk');
+  await page.locator('.nx-desktop-rename-input').press('Enter');
+  await page.waitForTimeout(150);
+  const renamedDesktop = await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('hugin_nodes_desktops_v1') || '{}');
+    return { label: (document.querySelector('.nx-desktop-tab.active') || {}).textContent || '', name: d.desktops && d.desktops[0] ? d.desktops[0].name : '' };
+  });
+  check(desktopMenuShown === 1 && renamedDesktop.label === 'Dork Desk' && renamedDesktop.name === 'Dork Desk', 'Virtual desktops can be renamed from their context menu');
+  await page.locator('.nx-desktop-tab').first().click({ button: 'right' });
+  await page.waitForTimeout(80);
+  await page.locator('[data-desktop-action="duplicate"]').click();
+  await page.waitForTimeout(250);
+  const duplicatedDesktop = await page.evaluate(() => ({
+    count: document.querySelectorAll('.nx-desktop-tab').length,
+    active: (document.querySelector('.nx-desktop-tab.active') || {}).textContent || '',
+    nodes: document.querySelectorAll('.nx-node').length
+  }));
+  check(duplicatedDesktop.count === 2 && /copy/i.test(duplicatedDesktop.active) && duplicatedDesktop.nodes === 2, 'Virtual desktops can be duplicated with their graph');
+  await page.locator('.nx-desktop-remove').click();
+  await page.waitForTimeout(250);
+  const afterDupRemove = await page.evaluate(() => ({ count: document.querySelectorAll('.nx-desktop-tab').length, active: (document.querySelector('.nx-desktop-tab.active') || {}).textContent || '' }));
+  check(afterDupRemove.count === 1 && afterDupRemove.active === 'Dork Desk', 'Duplicated desktop can be removed again');
+
   /* Default start nodes for Dorks and Cases are present and blink */
   const startNodes = await page.evaluate(() => {
     const list = Array.from(document.querySelectorAll('.nx-node-start'));
@@ -159,7 +188,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(startNodes.badges === 2 && /nxStartBlink/.test(startNodes.anim), 'Start nodes blink visibly by default');
 
   const defaultFavs = await page.evaluate(() => Array.from(document.querySelectorAll('.nx-fav-btn')).map((b) => b.getAttribute('aria-label') || ''));
-  check(defaultFavs.length === 2 && defaultFavs.some((x) => /Dork Generator/.test(x)) && defaultFavs.some((x) => /Cases/.test(x)), 'Default profile pins Dork Generator and Cases as bar icons');
+  const defaultFavCount = defaultFavs.length;
+  check(defaultFavs.length >= 10 && defaultFavs.some((x) => /Dork Generator/.test(x)) && defaultFavs.some((x) => /Cases/.test(x)) && defaultFavs.some((x) => /common denominators/i.test(x)), 'Complete profile pins the core modules and Common Ground as bar icons');
 
   /* Corner facts card: always present, periphery facts, interesting people and patterns */
   const factsBase = await page.evaluate(() => {
@@ -499,7 +529,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     try { saved = JSON.parse(localStorage.getItem('hugin_nodes_collab_pos_v1') || 'null'); } catch (e) {}
     return { left: r ? Math.round(r.left) : 0, top: r ? Math.round(r.top) : 0, saved: saved };
   });
-  check(collabInit.ok && !collabInit.inBar && collabInit.label === 'Collaboration' && collabMoved.left !== collabInit.left && collabMoved.top !== collabInit.top && !!collabMoved.saved, 'Collaboration floats independently as a movable icon');
+  check(collabInit.ok && !collabInit.inBar && /Teams & Collaboration/.test(collabInit.label || '') && collabMoved.left !== collabInit.left && collabMoved.top !== collabInit.top && !!collabMoved.saved, 'Teams & Collaboration floats independently as a movable icon');
   await page.locator('.nx-collab-fab').click();
   await page.waitForTimeout(200);
   const collabOpen = await page.evaluate(() => {
@@ -674,7 +704,23 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const dork = (pd.profiles || []).find((p) => p.name === 'Dork Dock');
     return { active: pd.active, icons: document.querySelectorAll('.nx-fav-btn').length, dorkCount: dork ? dork.favorites.length : -1 };
   });
-  check(switchedProfile.active === 'default' && switchedProfile.icons === 3 && switchedProfile.dorkCount === 2, 'Switching profiles restores that profile to the bar');
+  check(switchedProfile.active === 'default' && switchedProfile.icons === defaultFavCount && switchedProfile.dorkCount === defaultFavCount - 1, 'Switching profiles restores that profile to the bar');
+
+  const favTopBefore = await page.locator('.nx-favorites[data-bar="top"] .nx-fav-btn').count();
+  const favBox = await page.locator('.nx-favorites[data-bar="top"] .nx-fav-btn').first().boundingBox();
+  const bottomBarBox = await page.locator('.nx-bottom-bar').boundingBox();
+  await page.mouse.move(favBox.x + favBox.width / 2, favBox.y + favBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bottomBarBox.x + bottomBarBox.width / 2, bottomBarBox.y + bottomBarBox.height / 2, { steps: 14 });
+  await page.waitForTimeout(100);
+  const favMoveHighlight = await page.locator('.nx-bottom-bar').evaluate((el) => el.classList.contains('nx-fav-drop-target'));
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+  const favMoved = await page.evaluate(() => {
+    const stored = JSON.parse(localStorage.getItem('hugin_nodes_favorites_v1') || '[]');
+    return { top: document.querySelectorAll('.nx-favorites[data-bar="top"] .nx-fav-btn').length, bottom: document.querySelectorAll('.nx-favorites[data-bar="bottom"] .nx-fav-btn').length, bottomBars: stored.filter((f) => (f.bar || 'top') === 'bottom').length };
+  });
+  check(favMoveHighlight && favMoved.top === favTopBefore - 1 && favMoved.bottomBars >= 1, 'Favorite icons can be dragged between the top and bottom bars');
 
   /* Automatic category monitoring catches the same transfer in three node outputs */
   const monitoredLine = 'Thomas Jensen transferred 5000 USD to IBAN DE89 3704 0044 0532 0130 00';
