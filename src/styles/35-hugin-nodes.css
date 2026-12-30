@@ -2167,3 +2167,31 @@ html.hugin-nodes .nx-context-menu-item:hover .nx-context-menu-group,
 html.hugin-nodes .nx-context-menu-item:focus-visible .nx-context-menu-group {
   color: var(--nx-text);
 }
+
+/* Smart alignment guides while dragging nodes */
+html.hugin-nodes .nx-guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+html.hugin-nodes .nx-guide {
+  position: absolute;
+  display: none;
+  opacity: .8;
+}
+
+html.hugin-nodes .nx-guide-v {
+  top: -4000px;
+  bottom: -4000px;
+  width: 1px;
+  background: repeating-linear-gradient(to bottom, var(--nx-accent) 0 6px, transparent 6px 12px);
+}
+
+html.hugin-nodes .nx-guide-h {
+  left: -4000px;
+  right: -4000px;
+  height: 1px;
+  background: repeating-linear-gradient(to right, var(--nx-accent) 0 6px, transparent 6px 12px);
+}

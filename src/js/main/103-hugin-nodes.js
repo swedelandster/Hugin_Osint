@@ -107,6 +107,9 @@
   var historyRestoring = false;
   var minimapState = null;
   var commandPaletteEl = null;
+  var dragGuideX = null;
+  var dragGuideY = null;
+  var pipelineToken = 0;
 
   function buildDefaultGraph() {
     nodes = [];
@@ -130,7 +133,11 @@
           x: n.x,
           y: n.y,
           isStart: !!n.isStart,
-          data: { input: (n.data && n.data.input) || '', output: (n.data && n.data.output) || '' }
+          data: {
+            input: (n.data && n.data.input) || '',
+            output: (n.data && n.data.output) || '',
+            label: (n.data && n.data.label) || ''
+          }
         };
       }),
       connections: connections.map(function (c) {
@@ -197,7 +204,8 @@
         outputs: [],
         data: {
           input: n.data && n.data.input != null ? n.data.input : '',
-          output: n.data && n.data.output != null ? n.data.output : ''
+          output: n.data && n.data.output != null ? n.data.output : '',
+          label: n.data && n.data.label != null ? n.data.label : ''
         }
       });
     });
@@ -272,6 +280,12 @@
     inspectorContent = document.querySelector('.nx-inspector-content');
     inspectorEmpty = document.querySelector('.nx-inspector-empty');
     addBtn = document.querySelector('.nx-add-btn');
+    if (canvas) {
+      var guides = document.createElement('div');
+      guides.className = 'nx-guides';
+      guides.innerHTML = '<div class="nx-guide nx-guide-v"></div><div class="nx-guide nx-guide-h"></div>';
+      canvas.appendChild(guides);
+    }
     if (inspector) {
       inspector.classList.remove('hidden');
       document.body.classList.add('nx-inspector-open');
@@ -321,7 +335,7 @@
       isStart: !!(opts && opts.isStart),
       inputs: [],
       outputs: [],
-      data: { input: '', output: '' }
+      data: { input: '', output: '', label: '' }
     };
     nodes.push(node);
     return node;
@@ -487,7 +501,7 @@
           '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + info.icon + '</svg>' +
         '</div>' +
         '<div class="nx-node-meta">' +
-          '<div class="nx-node-title">' + info.title + '</div>' +
+          '<div class="nx-node-title">' + escHtml((node.data && node.data.label && node.data.label.trim()) ? node.data.label : info.title) + '</div>' +
           '<div class="nx-node-sub">' + info.sub + '</div>' +
         '</div>' +
         '<div class="nx-node-status" id="nx-status-' + node.id + '">' +
@@ -531,6 +545,11 @@
         preview.style.display = 'none';
         preview.textContent = '';
       }
+    }
+    var titleEl = el.querySelector('.nx-node-title');
+    if (titleEl) {
+      var labelText = node.data && node.data.label && String(node.data.label).trim() ? String(node.data.label).trim() : TABS[node.tab].title;
+      if (titleEl.textContent !== labelText) titleEl.textContent = labelText;
     }
     var statusLabel = el.querySelector('.nx-node-status-label');
     if (statusLabel && !statusLabel.getAttribute('data-busy')) {
@@ -692,6 +711,9 @@
     if (!node || inspectorNodeId !== node.id) return;
     var vIn = node.data && node.data.input != null ? node.data.input : '';
     var vOut = node.data && node.data.output != null ? node.data.output : '';
+    var lbl = document.getElementById('nx-insp-label-' + node.id);
+    var vLabel = node.data && node.data.label != null ? String(node.data.label) : '';
+    if (lbl && document.activeElement !== lbl && lbl.value !== vLabel) lbl.value = vLabel;
     var inp = document.getElementById('nx-insp-input-' + node.id);
     if (inp && document.activeElement !== inp && inp.value !== vIn) inp.value = vIn;
     var out = document.getElementById('nx-insp-output-' + node.id);
@@ -736,6 +758,10 @@
         '<div class="nx-inspector-section-title">Module</div>' +
         '<div class="nx-inspector-field">' +
           '<div style="font-weight:650;color:var(--nx-text)">' + info.title + '</div>' +
+        '</div>' +
+        '<div class="nx-inspector-field">' +
+          '<label class="nx-inspector-field-label">Label</label>' +
+          '<input type="text" class="nx-inspector-field-input" id="nx-insp-label-' + node.id + '" value="' + escHtml(node.data && node.data.label ? node.data.label : '') + '" placeholder="' + escHtml(info.title) + '">' +
         '</div>' +
         '<div class="nx-inspector-field">' +
           '<label class="nx-inspector-field-label">Pipeline input</label>' +
@@ -798,6 +824,15 @@
       e.preventDefault();
       deleteNode(nodeId);
     });
+    var inspLabel = document.getElementById('nx-insp-label-' + node.id);
+    if (inspLabel) {
+      inspLabel.addEventListener('input', function () {
+        if (!node.data) node.data = {};
+        node.data.label = inspLabel.value;
+        renderNodes();
+        scheduleSave();
+      });
+    }
     var inspInput = document.getElementById('nx-insp-input-' + node.id);
     if (inspInput) {
       inspInput.addEventListener('input', function () {
@@ -869,7 +904,90 @@
     });
   }
 
-  /* ---------- Node drag ---------- */
+  /* ---------- Node drag + smart alignment guides ---------- */
+  function nodeSize(node) {
+    var el = canvas ? canvas.querySelector('.nx-node[data-node-id="' + node.id + '"]') : null;
+    return { w: el ? el.offsetWidth : 264, h: el ? el.offsetHeight : 230 };
+  }
+
+  function updateGuideElements() {
+    if (!canvas) return;
+    var guides = canvas.querySelector('.nx-guides');
+    if (!guides) return;
+    var v = guides.querySelector('.nx-guide-v');
+    var h = guides.querySelector('.nx-guide-h');
+    if (v) {
+      if (dragGuideX != null) {
+        v.style.display = 'block';
+        v.style.left = dragGuideX + 'px';
+      } else {
+        v.style.display = 'none';
+      }
+    }
+    if (h) {
+      if (dragGuideY != null) {
+        h.style.display = 'block';
+        h.style.top = dragGuideY + 'px';
+      } else {
+        h.style.display = 'none';
+      }
+    }
+  }
+
+  function clearAlignmentGuides() {
+    dragGuideX = null;
+    dragGuideY = null;
+    updateGuideElements();
+  }
+
+  function applyAlignmentGuides(node) {
+    var size = nodeSize(node);
+    var threshold = 7 / zoom;
+    var bestX = null, bestY = null;
+    var bestDistX = threshold, bestDistY = threshold;
+    nodes.forEach(function (other) {
+      if (other.id === node.id) return;
+      var os = nodeSize(other);
+      var xPairs = [
+        [node.x, other.x],
+        [node.x + size.w / 2, other.x + os.w / 2],
+        [node.x + size.w, other.x + os.w]
+      ];
+      xPairs.forEach(function (pair) {
+        var d = Math.abs(pair[0] - pair[1]);
+        if (d < bestDistX) {
+          bestDistX = d;
+          bestX = { delta: pair[1] - pair[0], line: pair[1] };
+        }
+      });
+      var yPairs = [
+        [node.y, other.y],
+        [node.y + size.h / 2, other.y + os.h / 2],
+        [node.y + size.h, other.y + os.h]
+      ];
+      yPairs.forEach(function (pair) {
+        var d = Math.abs(pair[0] - pair[1]);
+        if (d < bestDistY) {
+          bestDistY = d;
+          bestY = { delta: pair[1] - pair[0], line: pair[1] };
+        }
+      });
+    });
+    if (bestX) {
+      node.x += bestX.delta;
+      dragGuideX = bestX.line;
+    } else {
+      dragGuideX = null;
+    }
+    if (bestY) {
+      node.y += bestY.delta;
+      dragGuideY = bestY.line;
+    } else {
+      dragGuideY = null;
+    }
+    updateGuideElements();
+  }
+
   function startNodeDrag(el, nodeId, clientX, clientY) {
     isDraggingNode = true;
     dragNodeId = nodeId;
@@ -893,7 +1011,10 @@
       node.y += dy / zoom;
       dragStart.x = e.clientX;
       dragStart.y = e.clientY;
+      if (e.altKey) clearAlignmentGuides();
+      else applyAlignmentGuides(node);
       render();
+      updateGuideElements();
     }
   }
 
@@ -901,11 +1022,13 @@
     isDraggingNode = false;
     window.removeEventListener('mousemove', onNodeDragMove);
     window.removeEventListener('mouseup', onNodeDragEnd);
+    var guideX = dragGuideX, guideY = dragGuideY;
+    clearAlignmentGuides();
     if (dragMoved && dragNodeId) {
       var movedNode = nodes.find(function (n) { return n.id === dragNodeId; });
       if (movedNode && !(e && e.altKey)) {
-        movedNode.x = Math.round(movedNode.x / 20) * 20;
-        movedNode.y = Math.round(movedNode.y / 20) * 20;
+        if (guideX == null) movedNode.x = Math.round(movedNode.x / 20) * 20;
+        if (guideY == null) movedNode.y = Math.round(movedNode.y / 20) * 20;
         render();
       }
       suppressClick = true;
@@ -1075,7 +1198,8 @@
     if (!copy) return;
     copy.data = {
       input: source.data && source.data.input != null ? source.data.input : '',
-      output: source.data && source.data.output != null ? source.data.output : ''
+      output: source.data && source.data.output != null ? source.data.output : '',
+      label: source.data && source.data.label != null ? source.data.label : ''
     };
     selectedNodeId = copy.id;
     render();
@@ -1157,6 +1281,7 @@
       if (e.key === 'Escape') {
         if (commandPaletteEl) { hideCommandPalette(); return; }
         if (contextMenuEl) { hideContextMenu(); return; }
+        if (pipelineRunning) { cancelWorkflow(); return; }
         if (!typing && selectedNodeId) deselectNode();
         return;
       }
@@ -1325,7 +1450,8 @@
       hit.setAttribute('d', d);
       hit.setAttribute('data-conn-id', conn.id);
       var title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-      title.textContent = 'Click to disconnect';
+      var outText = srcNode.data && srcNode.data.output != null ? String(srcNode.data.output).trim() : '';
+      title.textContent = outText ? 'Value: ' + outText.slice(0, 160) + (outText.length > 160 ? '…' : '') + ' — click to disconnect' : 'Click to disconnect';
       hit.appendChild(title);
       connectionsSvg.appendChild(hit);
     });
@@ -1591,8 +1717,10 @@
     }
     if (!order.length) return;
     pipelineRunning = true;
+    var myToken = ++pipelineToken;
     var idx = 0;
     function step() {
+      if (myToken !== pipelineToken) return;
       if (idx >= order.length) {
         pipelineRunning = false;
         render();
@@ -1602,10 +1730,26 @@
       var nodeId = order[idx++];
       if (!nodes.some(function (n) { return n.id === nodeId; })) { step(); return; }
       runNode(nodeId).then(function () {
+        if (myToken !== pipelineToken) return;
         setTimeout(step, 50);
       });
     }
     step();
+  }
+
+  function cancelWorkflow() {
+    if (!pipelineRunning) return;
+    pipelineToken += 1;
+    pipelineRunning = false;
+    nodes.forEach(function (n) {
+      var statusEl = document.getElementById('nx-status-' + n.id);
+      if (statusEl && statusEl.classList.contains('running')) {
+        n._runToken = (n._runToken || 0) + 1;
+        setNodeStatus(n.id, 'idle', 'Idle');
+      }
+    });
+    render();
+    scheduleSave();
   }
 
   function addWorkflowTemplate(template) {
@@ -1798,7 +1942,11 @@
       }
       cmds.push({ label: 'Run from selected node', sub: 'Workflow · run downstream nodes in order', icon: '▶', run: function () { runWorkflow(selectedNodeId); } });
     }
-    cmds.push({ label: 'Run whole workflow', sub: 'Workflow · execute all nodes in dependency order', icon: '▶', run: function () { runWorkflow(null); } });
+    if (pipelineRunning) {
+      cmds.push({ label: 'Stop running workflow', sub: 'Workflow · cancel current run', icon: '■', run: cancelWorkflow });
+    } else {
+      cmds.push({ label: 'Run whole workflow', sub: 'Workflow · execute all nodes in dependency order', icon: '▶', run: function () { runWorkflow(null); } });
+    }
     WORKFLOWS.forEach(function (wf) {
       cmds.push({ label: 'Add template: ' + wf.name, sub: 'Workflow template · ' + wf.tabs.length + ' connected nodes', icon: '❖', run: function () { addWorkflowTemplate(wf); } });
     });
