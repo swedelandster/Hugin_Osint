@@ -2450,3 +2450,53 @@ html.hugin-nodes .nx-inspector-header .nx-inspector-close {
   background: var(--nx-glass-control-bg);
   box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
 }
+
+/* Collapsible inspector sections */
+html.hugin-nodes .nx-inspector-collapsible > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 9px;
+  border: 1px solid color-mix(in srgb, var(--nx-glass-border) 72%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--nx-surface) 32%, transparent);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
+  color: var(--nx-muted);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+
+html.hugin-nodes .nx-inspector-collapsible > summary::-webkit-details-marker {
+  display: none;
+}
+
+html.hugin-nodes .nx-inspector-collapsible > summary::after {
+  content: "▾";
+  font-size: 11px;
+  line-height: 1;
+  color: var(--nx-muted);
+  transition: transform .18s ease;
+}
+
+html.hugin-nodes .nx-inspector-collapsible[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+html.hugin-nodes .nx-inspector-collapsible > summary:hover {
+  color: var(--nx-text);
+  background: color-mix(in srgb, var(--nx-accent) 10%, transparent);
+  border-color: color-mix(in srgb, var(--nx-accent) 26%, var(--nx-glass-border));
+}
+
+html.hugin-nodes .nx-inspector-collapsible[open] > summary {
+  margin-bottom: 10px;
+  color: var(--nx-text);
+}
+
+html.hugin-nodes .nx-inspector-collapsible[open] > summary::after {
+  color: var(--nx-accent);
+}

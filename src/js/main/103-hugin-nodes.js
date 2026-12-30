@@ -118,6 +118,8 @@
   var DESKTOPS_KEY = 'hugin_nodes_desktops_v1';
   var desktops = [];
   var activeDesktopId = null;
+  var SECTION_STATE_KEY = 'hugin_nodes_inspector_sections_v1';
+  var inspectorSectionState = null;
 
   function selectedIds() {
     return Object.keys(multiSelected).filter(function (id) {
@@ -1001,6 +1003,30 @@
     }
   }
 
+  function loadInspectorSectionState() {
+    if (!inspectorSectionState) {
+      try { inspectorSectionState = JSON.parse(localStorage.getItem(SECTION_STATE_KEY) || '{}') || {}; }
+      catch (e) { inspectorSectionState = {}; }
+    }
+    return inspectorSectionState;
+  }
+
+  function sectionOpenAttr(key) {
+    var state = loadInspectorSectionState();
+    return state[key] === false ? '' : ' open';
+  }
+
+  function bindInspectorSections() {
+    if (!inspectorContent) return;
+    inspectorContent.querySelectorAll('details.nx-inspector-collapsible').forEach(function (det) {
+      det.addEventListener('toggle', function () {
+        var state = loadInspectorSectionState();
+        state[det.getAttribute('data-section')] = det.open;
+        try { localStorage.setItem(SECTION_STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      });
+    });
+  }
+
   function openInspector(nodeId) {
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node || !inspector || !inspectorContent || !inspectorEmpty) return;
@@ -1021,47 +1047,58 @@
     var inputVal = escHtml(node.data && node.data.input != null ? node.data.input : '');
     var outputVal = escHtml(node.data && node.data.output != null ? node.data.output : '');
     inspectorContent.innerHTML =
-      '<div class="nx-inspector-section">' +
-        '<div class="nx-inspector-section-title">Configuration</div>' +
-        '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Label</label>' +
-          '<input type="text" class="nx-inspector-field-input" id="nx-insp-label-' + node.id + '" value="' + escHtml(node.data && node.data.label ? node.data.label : '') + '" placeholder="' + escHtml(info.title) + '">' +
+      '<details class="nx-inspector-section nx-inspector-collapsible" data-section="config"' + sectionOpenAttr('config') + '>' +
+        '<summary class="nx-inspector-section-title">Input &amp; pipeline</summary>' +
+        '<div class="nx-inspector-section-body">' +
+          '<div class="nx-inspector-field">' +
+            '<label class="nx-inspector-field-label">Label</label>' +
+            '<input type="text" class="nx-inspector-field-input" id="nx-insp-label-' + node.id + '" value="' + escHtml(node.data && node.data.label ? node.data.label : '') + '" placeholder="' + escHtml(info.title) + '">' +
+          '</div>' +
+          '<div class="nx-inspector-field">' +
+            '<label class="nx-inspector-field-label">Pipeline input</label>' +
+            '<input type="text" class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" value="' + inputVal + '" placeholder="Pipeline input — also fills the module main field" title="Passed to the module and connected nodes">' +
+          '</div>' +
         '</div>' +
-        '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Pipeline input</label>' +
-          '<input type="text" class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" value="' + inputVal + '" placeholder="Pipeline input — also fills the module main field" title="Passed to the module and connected nodes">' +
+      '</details>' +
+      '<details class="nx-inspector-section nx-inspector-collapsible" data-section="output"' + sectionOpenAttr('output') + '>' +
+        '<summary class="nx-inspector-section-title">Output</summary>' +
+        '<div class="nx-inspector-section-body">' +
+          '<div class="nx-inspector-field">' +
+            '<label class="nx-inspector-field-label">Output</label>' +
+            '<textarea class="nx-inspector-field-input" id="nx-insp-output-' + node.id + '" rows="4" placeholder="Set output to send to connected nodes…">' + outputVal + '</textarea>' +
+          '</div>' +
         '</div>' +
-      '</div>' +
-      '<div class="nx-inspector-section">' +
-        '<div class="nx-inspector-section-title">Output</div>' +
-        '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Output</label>' +
-          '<textarea class="nx-inspector-field-input" id="nx-insp-output-' + node.id + '" rows="4" placeholder="Set output to send to connected nodes…">' + outputVal + '</textarea>' +
+      '</details>' +
+      '<details class="nx-inspector-section nx-inspector-collapsible" data-section="functions"' + sectionOpenAttr('functions') + '>' +
+        '<summary class="nx-inspector-section-title">Module functions</summary>' +
+        '<div class="nx-inspector-section-body">' +
+          '<div class="nx-module-host" id="nx-module-host"></div>' +
         '</div>' +
-      '</div>' +
-      '<div class="nx-inspector-section">' +
-        '<div class="nx-inspector-section-title">Module functions</div>' +
-        '<div class="nx-module-host" id="nx-module-host"></div>' +
-      '</div>' +
-      '<div class="nx-inspector-section">' +
-        '<div class="nx-inspector-section-title">Connections</div>' +
-        '<div class="nx-inspector-field" style="display:flex;gap:16px">' +
-          '<div><label class="nx-inspector-field-label">Incoming</label>' +
-          '<div id="nx-count-in-' + node.id + '" style="font-size:12px;color:var(--nx-muted)">' + node.inputs.length + '</div></div>' +
-          '<div><label class="nx-inspector-field-label">Outgoing</label>' +
-          '<div id="nx-count-out-' + node.id + '" style="font-size:12px;color:var(--nx-muted)">' + node.outputs.length + '</div></div>' +
+      '</details>' +
+      '<details class="nx-inspector-section nx-inspector-collapsible" data-section="connections"' + sectionOpenAttr('connections') + '>' +
+        '<summary class="nx-inspector-section-title">Connections</summary>' +
+        '<div class="nx-inspector-section-body">' +
+          '<div class="nx-inspector-field" style="display:flex;gap:16px">' +
+            '<div><label class="nx-inspector-field-label">Incoming</label>' +
+            '<div id="nx-count-in-' + node.id + '" style="font-size:12px;color:var(--nx-muted)">' + node.inputs.length + '</div></div>' +
+            '<div><label class="nx-inspector-field-label">Outgoing</label>' +
+            '<div id="nx-count-out-' + node.id + '" style="font-size:12px;color:var(--nx-muted)">' + node.outputs.length + '</div></div>' +
+          '</div>' +
+          '<div class="nx-conn-list" id="nx-conn-list-' + node.id + '"></div>' +
         '</div>' +
-        '<div class="nx-conn-list" id="nx-conn-list-' + node.id + '"></div>' +
-      '</div>' +
-      '<div class="nx-inspector-section">' +
-        '<div class="nx-inspector-section-title">Actions</div>' +
-        '<button class="nx-btn nx-btn-sm" id="nx-btn-execute-' + node.id + '">Execute module</button>' +
-        '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-runfrom-' + node.id + '">Run from here</button>' +
-        '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-suggest-' + node.id + '">Add suggested: ' + (TABS[getSuggestedTab(node)] ? TABS[getSuggestedTab(node)].title : 'Node') + '</button>' +
-        '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-duplicate-' + node.id + '">Duplicate node</button>' +
-        '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-sendcase-' + node.id + '">Send to case</button>' +
-        '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-delete-' + node.id + '">Delete node</button>' +
-      '</div>';
+      '</details>' +
+      '<details class="nx-inspector-section nx-inspector-collapsible" data-section="actions"' + sectionOpenAttr('actions') + '>' +
+        '<summary class="nx-inspector-section-title">Actions</summary>' +
+        '<div class="nx-inspector-section-body">' +
+          '<button class="nx-btn nx-btn-sm" id="nx-btn-execute-' + node.id + '">Execute module</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-runfrom-' + node.id + '">Run from here</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-suggest-' + node.id + '">Add suggested: ' + (TABS[getSuggestedTab(node)] ? TABS[getSuggestedTab(node)].title : 'Node') + '</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-duplicate-' + node.id + '">Duplicate node</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-sendcase-' + node.id + '">Send to case</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-delete-' + node.id + '">Delete node</button>' +
+        '</div>' +
+      '</details>';
+    bindInspectorSections();
     renderInspectorConnections(node);
     document.getElementById('nx-btn-execute-' + node.id).addEventListener('click', function (e) {
       e.stopPropagation();
