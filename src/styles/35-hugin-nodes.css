@@ -3691,3 +3691,154 @@ html.hugin-nodes .nx-facts-monitor-toggle:focus-visible {
     padding: 8px 9px;
   }
 }
+
+/* ===== Feature nodes, whole-app tool finder and periphery case actions ===== */
+html.hugin-nodes .nx-facts-casebar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 2px;
+  color: var(--nx-muted);
+  font-size: 9.5px;
+  line-height: 1.25;
+}
+
+html.hugin-nodes .nx-facts-casebar span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.hugin-nodes .nx-facts-casebar button {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, var(--nx-accent) 30%, var(--nx-glass-border));
+  border-radius: 7px;
+  background: transparent;
+  color: var(--nx-accent);
+  font-family: var(--st-font);
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-facts-casebar button:hover {
+  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+}
+
+html.hugin-nodes .nx-context-menu-tool {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-context-menu-tool:hover,
+html.hugin-nodes .nx-context-menu-tool:focus-visible,
+html.hugin-nodes .nx-context-menu-tool.active {
+  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--nx-accent) 22%, transparent);
+  outline: none;
+}
+
+html.hugin-nodes .nx-tool-ic {
+  color: var(--nx-accent);
+  border-color: color-mix(in srgb, var(--nx-accent) 24%, transparent);
+  background: color-mix(in srgb, var(--nx-accent) 13%, transparent);
+  font-size: 11px;
+}
+
+html.hugin-nodes .nx-context-menu-tool .nx-context-menu-name,
+html.hugin-nodes .nx-context-menu-template .nx-context-menu-name {
+  color: var(--nx-text);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+html.hugin-nodes .nx-context-menu-tool .nx-context-menu-group {
+  color: var(--nx-muted);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+html.hugin-nodes .nx-tool-highlight {
+  animation: nxToolHighlight 1.7s ease;
+  border-radius: 12px;
+}
+
+@keyframes nxToolHighlight {
+  0% {
+    box-shadow: 0 0 0 3px var(--nx-accent), 0 0 0 9px color-mix(in srgb, var(--nx-accent) 22%, transparent);
+    background-color: color-mix(in srgb, var(--nx-accent) 10%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+html.hugin-nodes .nx-global-node-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 14px;
+  background: var(--nx-glass-control-bg);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes .nx-global-node-icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: color-mix(in srgb, #0284c7 15%, transparent);
+  color: #0284c7;
+  font-size: 18px;
+  font-weight: 750;
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes .nx-global-node-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html.hugin-nodes .nx-global-node-copy strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+html.hugin-nodes .nx-global-node-copy span {
+  color: var(--nx-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+html.hugin-nodes .nx-node-feature .nx-node-title {
+  color: var(--nx-text);
+}
+
+@media (max-width: 720px) {
+  html.hugin-nodes .nx-global-node-panel {
+    flex-wrap: wrap;
+  }
+}

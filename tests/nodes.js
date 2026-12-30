@@ -49,6 +49,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function copyNodeOutput') && nodesSrc.includes('function showToast'), 'Nodes includes output copy and visual feedback helpers');
   check(nodesSrc.includes('function monitorNodeSignal') && nodesSrc.includes('function peripheryPatterns') && nodesSrc.includes('function sendPeripheryToCase'), 'Nodes includes corner facts card, pattern monitoring and case handoff helpers');
   check(nodesSrc.includes("id=\"nx-btn-interest-") && nodesSrc.includes('function markNodeInteresting'), 'Inspector exposes Mark interesting for selected node values');
+  check(nodesSrc.includes('function buildWorkspacePayload') && nodesSrc.includes('function openToolInNode') && nodesSrc.includes("'global-tab'"), 'Nodes exposes every tool and global feature as nodes and exports the full workspace');
 
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const errors = [];
@@ -444,6 +445,55 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.waitForTimeout(100);
   const globalClosed = await page.locator('.nx-global-menu').count();
   check(globalItems >= 5 && globalClosed === 0, 'Global Hugin tools menu exposes shell actions');
+
+  /* Whole-app tool finder: every legacy tool and global feature becomes a node */
+  await page.locator('.nx-add-btn').click();
+  await page.waitForTimeout(100);
+  await page.locator('.nx-context-menu-search').fill('rdap');
+  await page.waitForTimeout(100);
+  const toolMatches = await page.evaluate(() => Array.from(document.querySelectorAll('.nx-context-menu-tool')).filter((b) => b.style.display !== 'none').map((b) => ({ card: b.getAttribute('data-tool-card'), title: (b.querySelector('.nx-context-menu-name') || {}).textContent || '' })));
+  check(toolMatches.some((t) => t.card === 'od-rdap-card' && /RDAP/i.test(t.title)), 'Module library searches every tool card in the app');
+  const beforeFeature = await page.locator('.nx-node').count();
+  await page.locator('.nx-context-menu-tool[data-tool-card="od-rdap-card"]').first().click();
+  await page.waitForTimeout(350);
+  const featureNode = await page.evaluate(() => {
+    const list = Array.from(document.querySelectorAll('.nx-node'));
+    const n = list[list.length - 1];
+    return {
+      count: list.length,
+      tool: n ? n.getAttribute('data-tool') : '',
+      tab: n ? n.getAttribute('data-tab') : '',
+      title: n ? (n.querySelector('.nx-node-title') || {}).textContent : '',
+      inspector: (document.querySelector('.nx-inspector-title') || {}).textContent || '',
+      visible: !!document.querySelector('#nx-module-host #od-rdap-card'),
+      section: (document.querySelector('.nx-inspector-section-title') || {}).textContent || ''
+    };
+  });
+  check(featureNode.count === beforeFeature + 1 && featureNode.tool === 'od-rdap-card' && featureNode.tab === 'bc-net-tab' && /RDAP/i.test(featureNode.title || ''), 'Selecting a tool creates a feature node for that exact tool');
+  check(featureNode.visible && /RDAP/i.test(featureNode.inspector || '') && featureNode.section === 'Tool controls', 'Feature node opens and highlights its exact controls in the inspector');
+
+  await page.locator('.nx-tools-btn').click();
+  await page.waitForTimeout(150);
+  const paletteAll = await page.locator('.nx-cmd-item').count();
+  await page.locator('.nx-cmd-input').fill('global snapshot');
+  await page.waitForTimeout(150);
+  const paletteMatches = await page.locator('.nx-cmd-item').allTextContents();
+  const beforeGlobal = await page.locator('.nx-node').count();
+  await page.locator('.nx-cmd-input').press('Enter');
+  await page.waitForTimeout(250);
+  const globalNode = await page.evaluate(() => {
+    const list = Array.from(document.querySelectorAll('.nx-node'));
+    const n = list[list.length - 1];
+    return {
+      count: list.length,
+      tab: n ? n.getAttribute('data-tab') : '',
+      title: n ? (n.querySelector('.nx-node-title') || {}).textContent : '',
+      panel: !!document.querySelector('.nx-global-node-panel'),
+      openLabel: (document.querySelector('.nx-global-node-panel .nx-btn') || {}).textContent || ''
+    };
+  });
+  check(paletteAll > 50 && paletteMatches.some((t) => /Global: Snapshot/i.test(t)), 'Tools button opens a command palette covering the whole app');
+  check(globalNode.count === beforeGlobal + 1 && globalNode.tab === 'global-tab' && /Snapshot/i.test(globalNode.title || '') && globalNode.panel && /Open feature/.test(globalNode.openLabel || ''), 'Global app features can also be added as nodes');
 
   /* Automatic category monitoring catches the same transfer in three node outputs */
   const monitoredLine = 'Thomas Jensen transferred 5000 USD to IBAN DE89 3704 0044 0532 0130 00';

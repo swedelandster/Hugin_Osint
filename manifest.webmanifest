@@ -2,7 +2,7 @@
   "name": "Hugin OSINT",
   "short_name": "Hugin",
   "description": "local-first OSINT workbench: dorks, presets, AI agent, graph, cases and encryption.",
-  "start_url": "./Hugin.html",
+  "start_url": "./Hugin_Nodes.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#02070c",

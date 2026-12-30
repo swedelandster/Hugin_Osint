@@ -14,7 +14,7 @@ local-first investigation workbench in a single HTML file. `Hugin.html` runs off
 
 ## Hugin Nodes
 
-`Hugin_Nodes.html` is the node-graph workspace built on the same shared engine and all 12 legacy modules. Each module is a node on an infinite canvas with realtime pipeline connections, an inspector that exposes the module's full controls, virtual desktops, workflow templates, minimap, command palette, undo/redo, multi-select, touch support and keyboard accessibility. A persistent corner **Facts** card keeps quick observations and interesting people in the case periphery until a case is established, with one-click case handoff. Category monitoring watches node results and flags repeated items — for example the same transfer appearing three times — as patterns. Run `node tests/nodes.js` for the Nodes smoke test.
+`Hugin_Nodes.html` is the node-graph workspace built on the same shared engine and all 12 legacy modules. Each module is a node on an infinite canvas with realtime pipeline connections, an inspector that exposes the module's full controls, virtual desktops, workflow templates, minimap, command palette, undo/redo, multi-select, touch support and keyboard accessibility. Every tool card can be added as its own feature node that opens and highlights the exact tool controls, global Hugin features can be added as action nodes, and the **Tools** button / `Ctrl+K` searches the whole app. A persistent corner **Facts** card keeps quick observations and interesting people in the case periphery until a case is established, with one-click or bulk case handoff. Category monitoring watches node results and flags repeated items — for example the same transfer appearing three times — as patterns. Workspace export/import includes all virtual desktops, graphs and periphery data. Run `node tests/nodes.js` for the Nodes smoke test.
 
 ## Features
 
@@ -83,21 +83,21 @@ The interface (v9.699) uses a compact top bar with a single-row tab strip, the B
 
 ## Run
 
-Open `Hugin.html` (classic), `Hugin_Studio.html` (Studio UI) or `Hugin_Focus.html` (Focus UI) directly, or serve the folder:
+Open `Hugin_Nodes.html` (node workspace, default PWA start), `Hugin.html` (classic), `Hugin_Studio.html` (Studio UI) or `Hugin_Focus.html` (Focus UI) directly, or serve the folder:
 
 ```bash
 python3 -m http.server 8765
-# http://127.0.0.1:8765/Hugin.html  or  /Hugin_Studio.html  or  /Hugin_Focus.html
+# http://127.0.0.1:8765/Hugin_Nodes.html  or  /Hugin.html  or  /Hugin_Studio.html  or  /Hugin_Focus.html
 ```
 
 ## Develop
 
-The source of truth is `src/`; `Hugin.html`, `Hugin_Studio.html` and `Hugin_Focus.html` are all build outputs. The Studio layer lives in `src/styles/33-hugin-studio.css` and `src/js/main/101-hugin-studio.js` and is injected only into `Hugin_Studio.html`. The Focus layer lives in `src/styles/34-hugin-focus.css` and `src/js/main/102-hugin-focus.js` and is injected only into `Hugin_Focus.html` (reusing the Studio content stylesheet as its base layer).
+The source of truth is `src/`; `Hugin_Nodes.html`, `Hugin.html`, `Hugin_Studio.html` and `Hugin_Focus.html` are all build outputs. The Studio layer lives in `src/styles/33-hugin-studio.css` and `src/js/main/101-hugin-studio.js` and is injected only into `Hugin_Studio.html`. The Focus layer lives in `src/styles/34-hugin-focus.css` and `src/js/main/102-hugin-focus.js` and is injected only into `Hugin_Focus.html` (reusing the Studio content stylesheet as its base layer). The Nodes layer lives in `src/styles/35-hugin-nodes.css` and `src/js/main/103-hugin-nodes.js` and is injected only into `Hugin_Nodes.html`.
 
 ```bash
-npm run build        # reassemble src/ -> Hugin.html + Hugin_Studio.html + Hugin_Focus.html (classic and Studio stay byte-exact)
+npm run build        # reassemble src/ -> Hugin_Nodes.html + Hugin.html + Hugin_Studio.html + Hugin_Focus.html
 npm run sync         # re-extract Hugin.html -> src/ (after editing the HTML directly)
-node build.js --check  # verify all three HTML builds match src/ byte-for-byte
+node build.js --check  # verify all four HTML builds match src/ byte-for-byte
 ```
 
 Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html` directly (or run `Hugin-bump.js`), run `npm run sync` afterwards so `src/` stays in step. `npm test` fails if the builds drift apart.
