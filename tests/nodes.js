@@ -318,31 +318,43 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(createResult.templates >= 6 && createResult.filtered === 1, 'Add anything includes guided flows/templates and filters as you type');
   check(createResult.nodeCount === 3, 'Picking a module from the library creates a canvas node (' + createResult.nodeCount + ' total)');
 
-  /* Click node to select it */
+  /* Collapse inspector after the explicit Add action before touching a node */
   await page.waitForTimeout(300);
-  const selectResult = await page.evaluate(() => {
+  await page.evaluate(async () => {
+    const handle = document.querySelector('.nx-inspector-handle');
+    if (handle && !document.body.classList.contains('nx-inspector-collapsed')) {
+      handle.click();
+      await new Promise((r) => setTimeout(r, 650));
+    }
+  });
+
+  /* Click node to select it without sliding the inspector out */
+  const selectResult = await page.evaluate(async () => {
     const node = document.querySelector('.nx-node');
     if (!node) return { ok: false, reason: 'no node' };
     node.click();
-    return { ok: true, selected: node.classList.contains('selected') };
+    await new Promise((r) => setTimeout(r, 250));
+    return { ok: true, selected: node.classList.contains('selected'), collapsed: document.body.classList.contains('nx-inspector-collapsed') };
   });
-  check(selectResult.ok && selectResult.selected, 'Clicking a node selects it');
+  check(selectResult.ok && selectResult.selected && selectResult.collapsed, 'Clicking a node selects it without sliding the right inspector out');
 
-  /* Inspector opens for selected node */
-  await page.waitForTimeout(300);
+  /* Explicit handle expands the inspector for the selected node */
+  await page.locator('.nx-inspector-handle').click();
+  await page.waitForTimeout(650);
   const inspectorResult = await page.evaluate(() => {
     const inspector = document.querySelector('.nx-inspector');
     const empty = document.querySelector('.nx-inspector-empty');
     const content = document.querySelector('.nx-inspector-content');
     return {
       visible: !inspector.classList.contains('hidden'),
+      expanded: !document.body.classList.contains('nx-inspector-collapsed'),
       emptyDisplay: empty ? window.getComputedStyle(empty).display : 'none',
       contentDisplay: content ? window.getComputedStyle(content).display : 'none',
       hasContent: content ? content.textContent.length > 0 : false,
       moduleMounted: !!document.querySelector('#nx-module-host #generator-tab')
     };
   });
-  check(inspectorResult.visible && inspectorResult.contentDisplay !== 'none' && inspectorResult.hasContent, 'Inspector opens for selected node with content');
+  check(inspectorResult.visible && inspectorResult.expanded && inspectorResult.contentDisplay !== 'none' && inspectorResult.hasContent, 'Inspector handle expands the selected node with content');
   check(inspectorResult.moduleMounted, 'Selected module exposes its full legacy controls in the inspector');
   const inspectorLayout = await page.evaluate(async () => {
     const insp = document.querySelector('.nx-inspector');
@@ -445,6 +457,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const connMade = await page.locator('.nx-connection.connected').count();
   await page.locator('.nx-node').nth(0).locator('.nx-node-header').click();
   await page.waitForTimeout(250);
+  await page.locator('.nx-inspector-handle').click();
+  await page.waitForTimeout(650);
   const nodeAId2 = await page.locator('.nx-node').nth(0).getAttribute('data-node-id');
   await page.locator('details[data-section="pipeline"] > summary').click();
   await page.waitForTimeout(100);

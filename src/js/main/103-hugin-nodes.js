@@ -1126,7 +1126,7 @@
     rememberRecentSpec({ tab: tabId, title: TABS[tabId].title });
     setSingleSelection(node.id);
     render();
-    openInspector(node.id);
+    openInspector(node.id, true);
     scheduleSave();
   }
 
@@ -1754,12 +1754,14 @@
     });
   }
 
-  function openInspector(nodeId) {
+  function openInspector(nodeId, expand) {
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node || !inspector || !inspectorContent || !inspectorEmpty) return;
     if (typeof scheduleConnectionRedraw === 'function') scheduleConnectionRedraw();
     inspector.classList.remove('hidden');
-    setInspectorCollapsed(false);
+    /* Touching/selecting a node must not slide the right bar out if it is collapsed.
+       Only explicit open/create actions expand it; when already open it stays open. */
+    if (expand === true || !document.body.classList.contains('nx-inspector-collapsed')) setInspectorCollapsed(false);
     inspectorEmpty.style.display = 'none';
     inspectorContent.style.display = 'block';
     if (inspectorNodeId === nodeId && inspectorContent.querySelector('#nx-module-host')) {
@@ -1980,7 +1982,7 @@
       e.stopPropagation();
       var willCollapse = !document.body.classList.contains('nx-inspector-collapsed');
       setInspectorCollapsed(willCollapse);
-      if (!willCollapse && selectedNodeId) openInspector(selectedNodeId);
+      if (!willCollapse && selectedNodeId) openInspector(selectedNodeId, true);
     });
     inspectorContent.addEventListener('click', function (e) {
       var btn = e.target.closest('.nx-conn-remove');
@@ -2542,7 +2544,7 @@
     };
     setSingleSelection(copy.id);
     render();
-    openInspector(copy.id);
+    openInspector(copy.id, true);
     scheduleSave();
   }
 
@@ -3133,7 +3135,7 @@
     rebuildLinks();
     setMultiSelection(newIds, newIds[newIds.length - 1]);
     render();
-    openInspector(selectedNodeId);
+    openInspector(selectedNodeId, true);
     scheduleSave();
   }
 
@@ -3535,7 +3537,7 @@
     addConnection(source.id, 'output', created.id, 'input');
     setSingleSelection(created.id);
     render();
-    openInspector(created.id);
+    openInspector(created.id, true);
     scheduleSave();
   }
 
@@ -3672,7 +3674,7 @@
     rebuildLinks();
     setSingleSelection(first.id);
     render();
-    openInspector(first.id);
+    openInspector(first.id, true);
     autoLayout();
     scheduleSave();
     showToast('Added workflow: ' + template.name, 'success');
@@ -4444,7 +4446,7 @@
     if (!node) return;
     setSingleSelection(node.id);
     render();
-    openInspector(node.id);
+    openInspector(node.id, true);
     scheduleSave();
     showToast('Added ' + nodeDisplayTitle(node) + ' node', 'success');
     announce('Added ' + nodeDisplayTitle(node) + ' node');
@@ -4548,7 +4550,7 @@
       run: function () {
         var willCollapse = !document.body.classList.contains('nx-inspector-collapsed');
         setInspectorCollapsed(willCollapse);
-        if (!willCollapse && selectedNodeId) openInspector(selectedNodeId);
+        if (!willCollapse && selectedNodeId) openInspector(selectedNodeId, true);
       }
     });
     cmds.push({ label: 'Toggle dark mode', sub: 'Action · appearance', icon: '◐', run: toggleNodesTheme });
@@ -4678,7 +4680,7 @@
     lastFocusBeforeHelp = document.activeElement;
     var rows = [
       ['Click + or right-click canvas', 'Open the module library: add any of the 12 modules, a workflow template or search tools'],
-      ['Click a node', 'Select it and open its real module controls in the inspector'],
+      ['Click or drag a node', 'Select it without sliding out the right inspector; click the side handle (or add/open a node/feature) to expand its real module controls'],
       ['Double-click node / ▶ / Ctrl+Enter', 'Run the selected module'],
       ['Pipeline input', 'Type in a node card or open Pipeline input & output in the inspector'],
       ['Shift+click / Shift+drag', 'Select multiple nodes or draw a selection box'],
@@ -5521,7 +5523,7 @@
     if (fav.label) node.data.label = fav.label;
     setSingleSelection(node.id);
     render();
-    openInspector(node.id);
+    openInspector(node.id, true);
     scheduleSave();
     showToast('Added ' + nodeDisplayTitle(node) + ' node', 'success');
     announce('Added favorite ' + nodeDisplayTitle(node) + ' node');
