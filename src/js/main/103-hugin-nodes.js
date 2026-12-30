@@ -100,15 +100,29 @@
     return idx > 0 ? kind + ':' + idx : kind;
   }
 
+  function uniqueOptionLabels(list) {
+    var seen = {};
+    var out = [];
+    (list || []).forEach(function (label) {
+      var text = String(label == null ? '' : label).trim();
+      if (!text) return;
+      var key = text.toLowerCase().replace(/\s+/g, ' ');
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(text);
+    });
+    return out;
+  }
+
   function nodePortOptions(node) {
     if (!node) return ['Node'];
     if (node.data && node.data.tool) {
-      return [String(node.data.toolTitle || nodeDisplayTitle(node) || 'Tool')];
+      return uniqueOptionLabels([String(node.data.toolTitle || nodeDisplayTitle(node) || 'Tool')]);
     }
     var list = NODE_OPTIONS[node.tab];
-    if (list && list.length) return list.slice(0, 6);
+    if (list && list.length) return uniqueOptionLabels(list).slice(0, 6);
     var info = TABS[node.tab];
-    return [info ? info.title : 'Node'];
+    return uniqueOptionLabels([info ? info.title : 'Node']);
   }
 
   function nodePortLabel(node, kind, port) {
@@ -4359,6 +4373,7 @@
     if (toolIndexCache) return toolIndexCache;
     var out = [];
     var seen = {};
+    var seenCommand = {};
     TAB_ORDER.forEach(function (tabId) {
       var tabEl = document.getElementById(tabId);
       if (!tabEl) return;
@@ -4369,6 +4384,9 @@
         seen[id] = true;
         var title = toolTitleOf(el);
         if (!title || title.length < 2) return;
+        var cmdKey = tabId + '|' + title.trim().toLowerCase().replace(/\s+/g, ' ');
+        if (seenCommand[cmdKey]) return;
+        seenCommand[cmdKey] = true;
         out.push({ tab: tabId, card: id, title: title, group: TABS[tabId].title });
       });
     });

@@ -54,6 +54,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes("'server-tab'") && nodesSrc.includes('function renderServerPanel') && nodesSrc.includes('nx-srv-toggle'), 'Local helper server start/stop controls are exposed as a node panel');
   check(nodesSrc.includes('function pinNodeToBar') && nodesSrc.includes('function openProfileMenu') && nodesSrc.includes('function createProfileFromCurrent'), 'Nodes includes drag-to-pin favorites and workspace profiles');
   check(nodesSrc.includes('function initPreload') && nodesSrc.includes('nx-preload') && nodesSrc.includes('odTeamAuthLogin') && nodesSrc.includes('PRELOAD_MEMBER_KEY'), 'Nodes includes a separate preload screen for team sign-in and loading profiles');
+  check(nodesSrc.includes('function uniqueOptionLabels') && nodesSrc.includes('seenCommand'), 'Nodes deduplicates identical node options and identical tool commands');
 
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const errors = [];
@@ -963,15 +964,18 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const genOut = gen ? Array.from(gen.querySelectorAll('.nx-port-stack-out .nx-port')) : [];
     const genIn = gen ? Array.from(gen.querySelectorAll('.nx-port-stack-in .nx-port')) : [];
     const caseOut = cases ? Array.from(cases.querySelectorAll('.nx-port-stack-out .nx-port')) : [];
+    const labels = genOut.map((p) => p.getAttribute('aria-label') || '');
+    const normLabels = labels.map((l) => l.toLowerCase().replace(/^output port\s+|\s+for\s+.*$/g, ''));
     return {
       genOut: genOut.length,
       genIn: genIn.length,
       caseOut: caseOut.length,
-      labels: genOut.map((p) => p.getAttribute('aria-label') || ''),
+      labels,
+      uniqueLabels: new Set(normLabels).size === normLabels.length,
       keys: genOut.map((p) => p.getAttribute('data-port'))
     };
   });
-  check(multiPortInfo.genOut === 5 && multiPortInfo.genIn === 5 && multiPortInfo.caseOut === 4 && multiPortInfo.labels.some((l) => /Presets/.test(l)) && multiPortInfo.keys[1] === 'output:1', 'Nodes with multiple options expose one connection hole per option on both sides');
+  check(multiPortInfo.genOut === 5 && multiPortInfo.genIn === 5 && multiPortInfo.caseOut === 4 && multiPortInfo.labels.some((l) => /Presets/.test(l)) && multiPortInfo.keys[1] === 'output:1' && multiPortInfo.uniqueLabels, 'Nodes with multiple options expose one unique connection hole per option on both sides');
   const dragConn = async (fromBox, toBox) => {
     await reloadPage.mouse.move(fromBox.x + fromBox.width / 2, fromBox.y + fromBox.height / 2);
     await reloadPage.mouse.down();
