@@ -26,6 +26,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const classicHtml = fs.readFileSync(CLASSIC, 'utf8');
   check(nodesHtml.includes('id="hugin-nodes-style"') && nodesHtml.includes('id="hugin-nodes-script"') && nodesHtml.includes('id="hugin-nodes-base"'), 'Nodes layer is injected into Hugin_Nodes.html');
   check(nodesHtml.includes('<title>Hugin Nodes</title>') && nodesHtml.includes('class="hugin-studio hugin-nodes"'), 'Nodes artifact is branded and scoped');
+  const nodesHead = nodesHtml.slice(0, nodesHtml.indexOf('</head>'));
+  check(nodesHead.includes('id="hugin-nodes-style"') && nodesHead.includes('id="hugin-nodes-base"') && nodesHead.includes('id="hugin-nodes-critical"'), 'Nodes styles are in <head> so Hugin shell never flashes');
   const noNodesLayer = (html) => !html.includes('id="hugin-nodes-style"') && !html.includes('id="hugin-nodes-script"') && !html.includes('class="hugin-studio hugin-nodes"');
   check(noNodesLayer(classicHtml) && noNodesLayer(studioHtml), 'Classic and Studio artifacts do not load the Nodes layer');
 
