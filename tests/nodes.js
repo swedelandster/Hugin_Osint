@@ -92,6 +92,21 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   });
   check(themeResult.ok && themeResult.wasLight && themeResult.dark && themeResult.darkLabel === 'Light' && themeResult.savedDark && themeResult.backLight, 'Theme toggle switches between light and dark mode');
 
+  /* Virtual desktops can be added and removed with +/− */
+  const desktopResult = await page.evaluate(async () => {
+    const before = document.querySelectorAll('.nx-desktop-tab').length;
+    document.querySelector('.nx-desktop-add').click();
+    await new Promise((r) => setTimeout(r, 250));
+    const added = document.querySelectorAll('.nx-desktop-tab').length;
+    const newNodes = document.querySelectorAll('.nx-node').length;
+    document.querySelector('.nx-desktop-remove').click();
+    await new Promise((r) => setTimeout(r, 250));
+    const removed = document.querySelectorAll('.nx-desktop-tab').length;
+    return { before, added, newNodes, removed };
+  });
+  check(desktopResult.before === 1 && desktopResult.added === 2 && desktopResult.removed === 1, 'Virtual desktops can be added and removed with + and −');
+  check(desktopResult.newNodes === 2, 'A new virtual desktop starts with its own start nodes');
+
   /* Default start nodes for Dorks and Cases are present and blink */
   const startNodes = await page.evaluate(() => {
     const list = Array.from(document.querySelectorAll('.nx-node-start'));

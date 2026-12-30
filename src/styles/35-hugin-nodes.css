@@ -2206,3 +2206,103 @@ html.hugin-nodes .nx-marquee {
   pointer-events: none;
   z-index: 210;
 }
+
+/* Virtual desktops bar (top-left) */
+html.hugin-nodes .nx-desktop-bar {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  max-width: min(680px, calc(100% - var(--nx-inspector-w) - 32px));
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px 7px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 16px;
+  background: var(--nx-glass-panel-bg);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight), var(--nx-glass-shadow);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  z-index: 145;
+  font-family: var(--st-font);
+}
+
+html.hugin-nodes body.nx-inspector-collapsed .nx-desktop-bar {
+  max-width: min(680px, calc(100% - var(--nx-inspector-edge) - 32px));
+}
+
+html.hugin-nodes .nx-desktop-bar-label {
+  padding: 0 6px;
+  color: var(--nx-faint);
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+html.hugin-nodes .nx-desktop-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+html.hugin-nodes .nx-desktop-tab {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--nx-muted);
+  font-family: var(--st-font);
+  font-size: 11.5px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+
+html.hugin-nodes .nx-desktop-tab:hover {
+  color: var(--nx-accent);
+  background: color-mix(in srgb, var(--nx-accent) 10%, transparent);
+}
+
+html.hugin-nodes .nx-desktop-tab.active {
+  color: var(--nx-text);
+  background: color-mix(in srgb, var(--nx-accent) 16%, transparent);
+  border-color: color-mix(in srgb, var(--nx-accent) 34%, transparent);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes .nx-desktop-add,
+html.hugin-nodes .nx-desktop-remove {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 9px;
+  background: var(--nx-glass-control-bg);
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+
+html.hugin-nodes .nx-desktop-add:hover,
+html.hugin-nodes .nx-desktop-remove:hover:not(:disabled) {
+  color: var(--nx-accent);
+  border-color: color-mix(in srgb, var(--nx-accent) 35%, var(--nx-glass-border));
+  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+}
+
+html.hugin-nodes .nx-desktop-remove:disabled {
+  opacity: .35;
+  cursor: default;
+}

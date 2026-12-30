@@ -115,6 +115,9 @@
   var nodeClipboard = null;
   var ignoreNextClick = false;
   var marqueeEl = null;
+  var DESKTOPS_KEY = 'hugin_nodes_desktops_v1';
+  var desktops = [];
+  var activeDesktopId = null;
 
   function selectedIds() {
     return Object.keys(multiSelected).filter(function (id) {
@@ -188,10 +191,155 @@
     return payload;
   }
 
+  function saveDesktopsStore() {
+    try {
+      localStorage.setItem(DESKTOPS_KEY, JSON.stringify({ active: activeDesktopId, desktops: desktops }));
+    } catch (e) {}
+  }
+
   function saveGraph() {
     try {
-      localStorage.setItem(GRAPH_KEY, JSON.stringify(buildGraphPayload()));
+      var payload = buildGraphPayload();
+      localStorage.setItem(GRAPH_KEY, JSON.stringify(payload));
+      if (activeDesktopId) {
+        var active = desktops.find(function (d) { return d.id === activeDesktopId; });
+        if (active) active.graph = payload;
+      }
+      saveDesktopsStore();
     } catch (e) { /* storage may be unavailable in file contexts */ }
+  }
+
+  function initDesktops() {
+    var restored = false;
+    try {
+      var raw = localStorage.getItem(DESKTOPS_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.desktops)) {
+          var valid = parsed.desktops.filter(function (d) { return d && d.id; }).slice(0, 12).map(function (d) {
+            return { id: String(d.id), name: String(d.name || 'Desktop'), graph: d.graph || null };
+          });
+          if (valid.length) {
+            desktops = valid;
+            activeDesktopId = (parsed.active && valid.some(function (d) { return d.id === parsed.active; })) ? parsed.active : valid[0].id;
+            var active = valid.find(function (d) { return d.id === activeDesktopId; });
+            if (active && active.graph && applyGraphPayload(active.graph, true)) restored = true;
+          }
+        }
+      }
+    } catch (e) {}
+    if (!restored) {
+      var legacy = null;
+      try { legacy = JSON.parse(localStorage.getItem(GRAPH_KEY) || 'null'); } catch (e) {}
+      if (legacy && applyGraphPayload(legacy, true)) {
+        desktops = [{ id: 'desk-1', name: 'Desktop 1', graph: legacy }];
+        activeDesktopId = 'desk-1';
+      } else {
+        buildDefaultGraph();
+        desktops = [{ id: 'desk-1', name: 'Desktop 1', graph: buildGraphPayload() }];
+        activeDesktopId = 'desk-1';
+      }
+    }
+    saveDesktopsStore();
+  }
+
+  function renderDesktopBar() {
+    var tabs = document.querySelector('.nx-app .nx-desktop-tabs');
+    if (!tabs) return;
+    tabs.innerHTML = desktops.map(function (d, i) {
+      var label = d.name || ('Desktop ' + (i + 1));
+      return '<button type="button" class="nx-desktop-tab' + (d.id === activeDesktopId ? ' active' : '') +
+        '" role="tab" aria-selected="' + (d.id === activeDesktopId ? 'true' : 'false') +
+        '" data-desktop-id="' + escHtml(d.id) + '" title="' + escHtml(label) + '">' + escHtml(label) + '</button>';
+    }).join('');
+    tabs.querySelectorAll('[data-desktop-id]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        switchDesktop(btn.getAttribute('data-desktop-id'));
+      });
+    });
+    var removeBtn = document.querySelector('.nx-app .nx-desktop-remove');
+    if (removeBtn) {
+      removeBtn.disabled = desktops.length <= 1;
+      var title = desktops.length <= 1 ? 'At least one desktop is required' : 'Remove current desktop';
+      removeBtn.title = title;
+      removeBtn.setAttribute('aria-label', title);
+    }
+  }
+
+  function setupDesktopBar() {
+    var add = document.querySelector('.nx-app .nx-desktop-add');
+    var remove = document.querySelector('.nx-app .nx-desktop-remove');
+    if (add) add.addEventListener('click', function (e) { e.stopPropagation(); addDesktop(); });
+    if (remove) remove.addEventListener('click', function (e) { e.stopPropagation(); removeCurrentDesktop(); });
+    renderDesktopBar();
+  }
+
+  function addDesktop() {
+    if (desktops.length >= 12) return;
+    saveGraph();
+    var maxNum = 0;
+    desktops.forEach(function (d) {
+      var m = String(d.name || '').match(/(\d+)$/);
+      if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+    });
+    var num = maxNum + 1;
+    var id = 'desk-' + Date.now().toString(36) + '-' + num;
+    desktops.push({ id: id, name: 'Desktop ' + num, graph: null });
+    activeDesktopId = id;
+    hideContextMenu();
+    hideCommandPalette();
+    setSingleSelection(null);
+    closeInspector();
+    history = [];
+    historyIndex = -1;
+    buildDefaultGraph();
+    render();
+    recordHistory();
+    saveGraph();
+    renderDesktopBar();
+    updateHistoryButtons();
+  }
+
+  function removeCurrentDesktop() {
+    if (desktops.length <= 1) return;
+    var idx = desktops.findIndex(function (d) { return d.id === activeDesktopId; });
+    if (idx < 0) return;
+    desktops.splice(idx, 1);
+    var next = desktops[Math.max(0, idx - 1)] || desktops[0];
+    activeDesktopId = next.id;
+    hideContextMenu();
+    hideCommandPalette();
+    setSingleSelection(null);
+    closeInspector();
+    history = [];
+    historyIndex = -1;
+    if (!next.graph || !applyGraphPayload(next.graph, true)) buildDefaultGraph();
+    render();
+    recordHistory();
+    saveGraph();
+    renderDesktopBar();
+    updateHistoryButtons();
+  }
+
+  function switchDesktop(id) {
+    if (!id || id === activeDesktopId) return;
+    var target = desktops.find(function (d) { return d.id === id; });
+    if (!target) return;
+    saveGraph();
+    activeDesktopId = id;
+    hideContextMenu();
+    hideCommandPalette();
+    setSingleSelection(null);
+    closeInspector();
+    history = [];
+    historyIndex = -1;
+    if (!target.graph || !applyGraphPayload(target.graph, true)) buildDefaultGraph();
+    render();
+    recordHistory();
+    saveGraph();
+    renderDesktopBar();
+    updateHistoryButtons();
   }
 
   function scheduleSave() {
@@ -341,7 +489,7 @@
 
     if (!canvasWrap || !canvas || !connectionsSvg || !inspector) return;
 
-    if (!restoreGraph()) buildDefaultGraph();
+    initDesktops();
 
     renderCanvas();
     setupCanvasEvents();
@@ -349,6 +497,7 @@
     setupContextMenu();
     setupViewControls();
     setupMinimap();
+    setupDesktopBar();
     setupKeyboard();
     render();
     recordHistory();
@@ -1478,6 +1627,14 @@
         return;
       }
       if (typing) return;
+      if (e.altKey && !e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key)) {
+        var deskIdx = parseInt(e.key, 10) - 1;
+        if (desktops[deskIdx]) {
+          e.preventDefault();
+          switchDesktop(desktops[deskIdx].id);
+        }
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) {
         e.preventDefault();
         undoGraph();
@@ -2257,6 +2414,14 @@
     WORKFLOWS.forEach(function (wf) {
       cmds.push({ label: 'Add template: ' + wf.name, sub: 'Workflow template · ' + wf.tabs.length + ' connected nodes', icon: '❖', run: function () { addWorkflowTemplate(wf); } });
     });
+    cmds.push({ label: 'New virtual desktop', sub: 'Desktop · add workspace', icon: '⊞', run: addDesktop });
+    if (desktops.length > 1) {
+      cmds.push({ label: 'Remove current desktop', sub: 'Desktop · delete workspace', icon: '⊟', run: removeCurrentDesktop });
+    }
+    desktops.forEach(function (d, i) {
+      if (d.id === activeDesktopId) return;
+      cmds.push({ label: 'Switch to ' + (d.name || ('Desktop ' + (i + 1))), sub: 'Desktop · Alt+' + (i + 1), icon: '▣', run: function () { switchDesktop(d.id); } });
+    });
     cmds.push({ label: 'Auto arrange nodes', sub: 'Action · tidy graph layout', icon: '▦', run: autoLayout });
     cmds.push({ label: 'Fit view', sub: 'Action', icon: '⛶', run: fitView });
     cmds.push({ label: 'Reset view', sub: 'Action', icon: '↺', run: resetView });
@@ -2451,7 +2616,7 @@
   document.addEventListener('click', function (e) {
     if (ignoreNextClick) { ignoreNextClick = false; return; }
     if (!e.target.closest('.nx-node') && !e.target.closest('.nx-inspector') && !e.target.closest('.nx-add-btn') &&
-        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') &&
+        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') &&
         !e.target.closest('.nx-connections')) {
       deselectNode();
     }
