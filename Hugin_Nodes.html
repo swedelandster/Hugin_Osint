@@ -62906,6 +62906,21 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
   };
   var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
 
+  var PRIMARY_INPUTS = {
+    'dashboard-tab': 'od-case-target',
+    'generator-tab': 'dork-quick',
+    'geo-tab': 'gt-input',
+    'bc-net-tab': 'od-bc-q-net',
+    'bc-img-tab': 'ai-img-url',
+    'bc-id-tab': 'od-bc-q-id',
+    'er-map-tab': 'er-node-name',
+    'case-tab': 'od-ctx-target',
+    'ai-tab': 'ai-input',
+    'api-tab': 'api-proxy-url',
+    'user-tab': 'od-user-filter',
+    'tools-tab': 'tool-input'
+  };
+
   var SUGGESTIONS = {
     'dashboard-tab': ['generator-tab'],
     'generator-tab': ['case-tab'],
@@ -63357,7 +63372,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
         '<div class="nx-port output" id="nx-port-out-' + node.id + '" data-port="output" title="Output — drag to another node" aria-label="Output port"></div>' +
       '</div>' +
       '<div class="nx-node-body" id="nx-body-' + node.id + '">' +
-        '<input type="text" class="nx-node-input" id="nx-input-' + node.id + '" placeholder="Enter input…" value="' + escHtml((node.data && node.data.input) || '') + '">' +
+        '<input type="text" class="nx-node-input" id="nx-input-' + node.id + '" placeholder="Pipeline input…" title="Pipeline input — also fills the module main field" value="' + escHtml((node.data && node.data.input) || '') + '">' +
         '<div class="nx-node-output-preview" id="nx-output-preview-' + node.id + '"></div>' +
         '<div class="nx-node-empty">No incoming connection</div>' +
       '</div>' +
@@ -63411,6 +63426,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
       inputEl.addEventListener('input', function () {
         if (!node.data) node.data = {};
         node.data.input = inputEl.value;
+        applyNodeInputToModule(node);
         syncNode(nodeId);
         scheduleSave();
       });
@@ -63478,6 +63494,19 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
 
   function escHtml(v) {
     return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function applyNodeInputToModule(node) {
+    if (!node) return;
+    var fieldId = PRIMARY_INPUTS[node.tab];
+    if (!fieldId) return;
+    var field = document.getElementById(fieldId);
+    if (!field) return;
+    var value = node.data && node.data.input != null ? String(node.data.input) : '';
+    if (field.value === value) return;
+    field.value = value;
+    try { field.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+    try { field.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
   }
 
   function unmountModuleTab() {
@@ -63581,8 +63610,8 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
           '<div style="font-weight:650;color:var(--nx-text)">' + info.title + '</div>' +
         '</div>' +
         '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Input</label>' +
-          '<input type="text" class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" value="' + inputVal + '" placeholder="Enter input…">' +
+          '<label class="nx-inspector-field-label">Pipeline input</label>' +
+          '<input type="text" class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" value="' + inputVal + '" placeholder="Pipeline input — also fills the module main field" title="Passed to the module and connected nodes">' +
         '</div>' +
       '</div>' +
       '<div class="nx-inspector-section">' +
@@ -63648,6 +63677,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
         node.data.input = inspInput.value;
         var nodeInputEl = document.getElementById('nx-input-' + node.id);
         if (nodeInputEl) nodeInputEl.value = inspInput.value;
+        applyNodeInputToModule(node);
         syncNode(nodeId);
         scheduleSave();
       });
@@ -64313,6 +64343,9 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
       var token = node._runToken;
       setNodeStatus(nodeId, 'running', 'Running…');
 
+      /* Push the node's pipeline input into the module's primary field */
+      applyNodeInputToModule(node);
+
       /* Collect input from all connected upstream nodes */
       var inputs = {};
       node.inputs.forEach(function (inp) {
@@ -64519,6 +64552,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
       target.data.input = value;
       var nodeInputEl = document.getElementById('nx-input-' + target.id);
       if (nodeInputEl && nodeInputEl.value !== value) nodeInputEl.value = value;
+      applyNodeInputToModule(target);
       if (inspectorNodeId === target.id) refreshInspectorValues(target);
       syncNode(target.id, visited);
     });
