@@ -6464,3 +6464,91 @@ html.hugin-nodes .nx-help-empty {
   font-size: 12px;
   text-align: center;
 }
+
+/* ===== Compact Nodes snapshot field ===== */
+html.hugin-nodes .nx-snap-pop {
+  position: fixed;
+  z-index: 3950;
+  width: 196px;
+  padding: 8px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 14px;
+  background: var(--nx-glass-panel-bg);
+  color: var(--nx-text);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight), 0 18px 44px -24px rgba(15, 23, 42, .5);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  font-family: var(--st-font);
+}
+
+html.hugin-nodes .nx-snap-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 1px 2px 6px;
+}
+
+html.hugin-nodes .nx-snap-pop-title {
+  color: var(--nx-faint);
+  font-family: var(--st-mono);
+  font-size: 8.5px;
+  font-weight: 750;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+html.hugin-nodes .nx-snap-pop-note {
+  color: var(--nx-faint);
+  font-size: 8.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html.hugin-nodes .nx-snap-pop-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+html.hugin-nodes .nx-snap-pop-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 40px;
+  padding: 5px 2px;
+  border: 1px solid var(--nx-glass-border, var(--nx-border));
+  border-radius: 9px;
+  background: transparent;
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-snap-pop-grid button span {
+  color: var(--nx-accent);
+  font-size: 14px;
+  line-height: 1;
+}
+
+html.hugin-nodes .nx-snap-pop-grid button em {
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+html.hugin-nodes .nx-snap-pop-grid button:hover,
+html.hugin-nodes .nx-snap-pop-grid button:focus-visible {
+  border-color: color-mix(in srgb, var(--nx-accent) 45%, var(--nx-glass-border, var(--nx-border)));
+  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+  outline: none;
+}
+
+@media (max-width: 720px) {
+  html.hugin-nodes .nx-snap-pop {
+    width: 184px;
+  }
+}

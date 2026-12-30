@@ -57,6 +57,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function uniqueOptionLabels') && nodesSrc.includes('seenCommand'), 'Nodes deduplicates identical node options and identical tool commands');
   check(nodesSrc.includes('function showNodeMenu') && nodesSrc.includes('data-menu-filter') && nodesSrc.includes('function duplicateProfile') && nodesSrc.includes('data-profile-color'), 'Nodes adds menu filters, node right-click actions and profile colour/duplicate controls');
   check(nodesSrc.includes('SEARCH_SYNONYMS') && nodesSrc.includes('function loadRecentCommands') && nodesSrc.includes('nx-cmd-section') && nodesSrc.includes('nx-help-search'), 'Nodes includes synonym search, recent commands, palette sections and searchable help');
+  check(nodesSrc.includes('function openNodesSnapPop') && nodesSrc.includes('nx-snap-pop'), 'Nodes replaces the large legacy snapshot popup with a compact field');
 
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const errors = [];
@@ -663,6 +664,29 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const globalClosed = await page.locator('.nx-global-menu').count();
   const globalLabels = await page.locator('.nx-global-label').allTextContents();
   check(globalItems >= 5 && globalClosed === 0 && !globalLabels.some((x) => /Collaboration/i.test(x)), 'Global Hugin tools menu exposes shell actions without Collaboration');
+
+  /* Compact snapshot field */
+  await page.evaluate(() => window.odSnapToggle());
+  await page.waitForTimeout(150);
+  const snapPopInfo = await page.evaluate(() => {
+    const el = document.getElementById('nx-snap-pop');
+    const old = document.getElementById('od-snap-pop');
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return {
+      shown: getComputedStyle(el).display !== 'none',
+      width: Math.round(r.width),
+      height: Math.round(r.height),
+      buttons: el.querySelectorAll('[data-nx-snap]').length,
+      oldVisible: old ? getComputedStyle(old).display !== 'none' : false,
+      note: (el.querySelector('.nx-snap-pop-note') || {}).textContent || ''
+    };
+  });
+  check(snapPopInfo && snapPopInfo.shown && snapPopInfo.width <= 220 && snapPopInfo.height <= 120 && snapPopInfo.buttons === 4 && !snapPopInfo.oldVisible && /No secrets/i.test(snapPopInfo.note), 'Snapshot opens as a much smaller compact field');
+  await page.locator('[data-nx-snap="save"]').click();
+  await page.waitForTimeout(120);
+  const snapSaved = await page.evaluate(() => ({ stored: !!localStorage.getItem('od_snapshot_last'), closed: !document.getElementById('nx-snap-pop') }));
+  check(snapSaved.stored && snapSaved.closed, 'Compact snapshot field saves the snapshot and closes');
 
   /* Floating, draggable Collaboration icon (not in a bar or menu) */
   const collabInit = await page.evaluate(() => {

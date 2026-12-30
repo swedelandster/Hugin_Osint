@@ -281,6 +281,8 @@
   var nodeMenuEl = null;
   var lastFocusBeforeNodeMenu = null;
   var nodeMenuNodeId = null;
+  var nodesSnapEl = null;
+  var lastFocusBeforeSnap = null;
   var lastFocusBeforePalette = null;
   var lastFocusBeforeMenu = null;
   var lastFocusBeforeHelp = null;
@@ -1133,6 +1135,7 @@
     initFloatingCollab();
     render();
     recordHistory();
+    initNodesSnapPop();
     initPreload();
     if (periphery.monitorEnabled) setTimeout(scanAllNodeOutputs, 250);
   }
@@ -6988,6 +6991,115 @@
       if (!document.hidden) updatePeripheryCaseChip();
     }, 1200);
     window.addEventListener('storage', updatePeripheryCaseChip);
+  }
+
+  /* ---------- Compact Nodes snapshot popover ---------- */
+  function hideNodesSnapPop() {
+    if (nodesSnapEl && nodesSnapEl.parentNode) nodesSnapEl.parentNode.removeChild(nodesSnapEl);
+    nodesSnapEl = null;
+    var rf = lastFocusBeforeSnap;
+    lastFocusBeforeSnap = null;
+    if (rf && rf.focus && rf.isConnected) {
+      try { rf.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+
+  function openNodesSnapPop(anchorEl) {
+    hideNodesSnapPop();
+    lastFocusBeforeSnap = document.activeElement;
+    nodesSnapEl = document.createElement('div');
+    nodesSnapEl.id = 'nx-snap-pop';
+    nodesSnapEl.className = 'nx-snap-pop';
+    nodesSnapEl.setAttribute('role', 'menu');
+    nodesSnapEl.setAttribute('aria-label', 'Snapshot actions');
+    nodesSnapEl.innerHTML =
+      '<div class="nx-snap-pop-head"><span class="nx-snap-pop-title">Snapshot</span><span class="nx-snap-pop-note" title="API keys and secrets are not included">No secrets</span></div>' +
+      '<div class="nx-snap-pop-grid">' +
+        '<button type="button" data-nx-snap="save" role="menuitem" title="Save snapshot now" aria-label="Save snapshot now"><span aria-hidden="true">◉</span><em>Save</em></button>' +
+        '<button type="button" data-nx-snap="restore" role="menuitem" title="Restore latest snapshot" aria-label="Restore latest snapshot"><span aria-hidden="true">↺</span><em>Restore</em></button>' +
+        '<button type="button" data-nx-snap="export" role="menuitem" title="Export snapshot (JSON)" aria-label="Export snapshot (JSON)"><span aria-hidden="true">⇩</span><em>Export</em></button>' +
+        '<button type="button" data-nx-snap="import" role="menuitem" title="Import snapshot" aria-label="Import snapshot"><span aria-hidden="true">⇧</span><em>Import</em></button>' +
+      '</div>';
+    document.body.appendChild(nodesSnapEl);
+    nodesSnapEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var btn = e.target.closest('[data-nx-snap]');
+      if (!btn) return;
+      var action = btn.getAttribute('data-nx-snap');
+      hideNodesSnapPop();
+      if (action === 'save') {
+        if (typeof window.odSnapSave === 'function') window.odSnapSave();
+        else showToast('Snapshot save is unavailable', 'error');
+      } else if (action === 'restore') {
+        if (typeof window.odSnapRestore === 'function') window.odSnapRestore();
+        else showToast('Snapshot restore is unavailable', 'error');
+      } else if (action === 'export') {
+        if (typeof window.odSnapExport === 'function') window.odSnapExport();
+        else showToast('Snapshot export is unavailable', 'error');
+      } else if (action === 'import') {
+        var fileInput = document.getElementById('od-snap-file');
+        if (fileInput) fileInput.click();
+        else showToast('Snapshot import is unavailable', 'error');
+      }
+    });
+    nodesSnapEl.addEventListener('keydown', function (e) {
+      var list = Array.prototype.slice.call(nodesSnapEl.querySelectorAll('button'));
+      var idx = list.indexOf(document.activeElement);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        hideNodesSnapPop();
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (list.length) (list[(idx + 1 + list.length) % list.length] || list[0]).focus();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (list.length) (list[(idx - 1 + list.length) % list.length] || list[0]).focus();
+      } else if (e.key === 'Home' && list.length) {
+        e.preventDefault();
+        list[0].focus();
+      } else if (e.key === 'End' && list.length) {
+        e.preventDefault();
+        list[list.length - 1].focus();
+      } else {
+        trapFocusIn(nodesSnapEl, e);
+      }
+    });
+    var rect = nodesSnapEl.getBoundingClientRect();
+    var anchorRect = anchorEl && anchorEl.getBoundingClientRect ? anchorEl.getBoundingClientRect() : null;
+    if (!anchorRect || !anchorRect.width) {
+      var gbtn = document.querySelector('.nx-global-btn');
+      anchorRect = gbtn && gbtn.getBoundingClientRect ? gbtn.getBoundingClientRect() : null;
+    }
+    var left = Math.max(8, window.innerWidth - rect.width - 16);
+    var top = 64;
+    if (anchorRect && anchorRect.width) {
+      left = Math.min(Math.max(8, anchorRect.right - rect.width), window.innerWidth - rect.width - 8);
+      top = Math.max(8, Math.min(anchorRect.bottom + 8, window.innerHeight - rect.height - 8));
+    }
+    nodesSnapEl.style.left = left + 'px';
+    nodesSnapEl.style.top = top + 'px';
+    setTimeout(function () {
+      if (nodesSnapEl) {
+        var first = nodesSnapEl.querySelector('button');
+        if (first) { try { first.focus({ preventScroll: true }); } catch (e) {} }
+      }
+    }, 0);
+  }
+
+  function toggleNodesSnapPop(ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (nodesSnapEl) { hideNodesSnapPop(); return; }
+    openNodesSnapPop();
+  }
+
+  function initNodesSnapPop() {
+    if (window.__nxSnapPopWrapped) return;
+    window.__nxSnapPopWrapped = true;
+    window.odSnapToggle = function (ev) { toggleNodesSnapPop(ev); };
+    document.addEventListener('mousedown', function (e) {
+      if (nodesSnapEl && !nodesSnapEl.contains(e.target) && !e.target.closest('.nx-global-btn')) hideNodesSnapPop();
+    });
   }
 
   /* ---------- Preload screen: team sign-in -> load profile ---------- */
