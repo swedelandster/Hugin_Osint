@@ -907,6 +907,7 @@
       var ab = inspector.querySelector('.nx-btn-advanced');
       if (ab) ab.textContent = 'Show advanced controls';
     }
+    if (typeof updateSessionChip === 'function') { try { updateSessionChip(); } catch (e) {} }
     if (announceChange) {
       showToast(simple ? 'Simple mode' : 'Advanced mode', 'info');
       announce(simple ? 'Simple mode: fewer controls shown' : 'Advanced mode: all controls shown');
@@ -1502,6 +1503,39 @@
     host.appendChild(el);
   }
 
+  function applySimpleModuleView(host, node) {
+    if (!host) return;
+    var tab = host.querySelector('.tab-content');
+    if (!tab) return;
+    var kids = Array.prototype.slice.call(tab.children);
+    kids.forEach(function (c) { c.classList.remove('nx-simple-hidden'); });
+    if (!document.body.classList.contains('nx-simple-mode')) return;
+    var keep = null;
+    if (node && node.data && node.data.tool) {
+      var target = document.getElementById(node.data.tool);
+      if (target) {
+        var top = target;
+        while (top && top.parentElement && top.parentElement !== tab) top = top.parentElement;
+        if (top && top.parentElement === tab) keep = top;
+      }
+    }
+    if (!keep) {
+      kids.forEach(function (c) {
+        if (keep) return;
+        if (/(^|\s)card(\s|$)/.test(String(c.className || ''))) keep = c;
+      });
+    }
+    if (!keep) {
+      kids.forEach(function (c) {
+        if (keep) return;
+        if (c.className !== 'cy-banner' && c.id !== 'anon-search-note') keep = c;
+      });
+    }
+    kids.forEach(function (c) {
+      if (c !== keep) c.classList.add('nx-simple-hidden');
+    });
+  }
+
   function renderInspectorConnections(node) {
     if (!node) return;
     var host = document.getElementById('nx-conn-list-' + node.id);
@@ -1776,6 +1810,7 @@
         refreshInspectorValues(node);
       } else {
         mountModuleTab(node.tab, host);
+        applySimpleModuleView(host, node);
         var syncFromModule = function (e) {
           var t = e.target;
           if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
@@ -2650,13 +2685,43 @@
       connectionsSvg.appendChild(line);
     }
     line.setAttribute('d', 'M ' + sx + ' ' + sy + ' Q ' + (sx + 80) + ' ' + sy + ' ' + toX + ' ' + toY);
-    var lineColor = TABS[fromNode.tab] && TABS[fromNode.tab].color;
-    if (lineColor) line.style.stroke = lineColor;
+    var lineColor = (TABS[fromNode.tab] && TABS[fromNode.tab].color) || '#64748b';
+    var targetColor = lineColor;
+    if (hoveredPort && hoveredPort.nodeId) {
+      var targetNode = nodes.find(function (n) { return n.id === hoveredPort.nodeId; });
+      if (targetNode && TABS[targetNode.tab] && TABS[targetNode.tab].color) targetColor = TABS[targetNode.tab].color;
+    }
+    var drawGrad = connectionsSvg.querySelector('#nx-conn-draw-grad');
+    if (!drawGrad) {
+      var drawGradDefs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+      drawGrad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+      drawGrad.setAttribute('id', 'nx-conn-draw-grad');
+      drawGrad.setAttribute('gradientUnits', 'userSpaceOnUse');
+      var drawStopA = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+      drawStopA.setAttribute('offset', '0');
+      var drawStopB = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+      drawStopB.setAttribute('offset', '1');
+      drawGrad.appendChild(drawStopA);
+      drawGrad.appendChild(drawStopB);
+      drawGradDefs.appendChild(drawGrad);
+      connectionsSvg.appendChild(drawGradDefs);
+    }
+    drawGrad.setAttribute('x1', String(sx));
+    drawGrad.setAttribute('y1', String(sy));
+    drawGrad.setAttribute('x2', String(toX));
+    drawGrad.setAttribute('y2', String(toY));
+    var drawStops = drawGrad.querySelectorAll('stop');
+    if (drawStops[0]) drawStops[0].setAttribute('stop-color', lineColor);
+    if (drawStops[1]) drawStops[1].setAttribute('stop-color', targetColor);
+    line.style.stroke = 'url(#nx-conn-draw-grad)';
   }
 
   function renderConnections() {
     if (!connectionsSvg) return;
     connectionsSvg.innerHTML = '';
+    var gradDefs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+    connectionsSvg.appendChild(gradDefs);
+    var gradSeq = 0;
     connections.forEach(function (conn) {
       var fromNode = nodes.find(function (n) { return n.id === conn.fromNode; });
       var toNode = nodes.find(function (n) { return n.id === conn.toNode; });
@@ -2674,11 +2739,31 @@
       var cp2x = tx - cpOff, cp2y = ty;
       var d = 'M ' + sx + ' ' + sy + ' C ' + cp1x + ' ' + sy + ' ' + cp2x + ' ' + ty + ' ' + tx + ' ' + ty;
       var srcNode = conn.fromPort === 'output' ? fromNode : toNode;
-      var connColor = (TABS[srcNode.tab] && TABS[srcNode.tab].color) || '';
+      var fromColor = (TABS[fromNode.tab] && TABS[fromNode.tab].color) || '#64748b';
+      var toColor = (TABS[toNode.tab] && TABS[toNode.tab].color) || fromColor;
+      var gradId = 'nx-conn-grad-' + gradSeq;
+      gradSeq++;
+      var grad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+      grad.setAttribute('id', gradId);
+      grad.setAttribute('gradientUnits', 'userSpaceOnUse');
+      grad.setAttribute('x1', String(sx));
+      grad.setAttribute('y1', String(sy));
+      grad.setAttribute('x2', String(tx));
+      grad.setAttribute('y2', String(ty));
+      var stopFrom = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+      stopFrom.setAttribute('offset', '0');
+      stopFrom.setAttribute('stop-color', fromColor);
+      var stopTo = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+      stopTo.setAttribute('offset', '1');
+      stopTo.setAttribute('stop-color', toColor);
+      grad.appendChild(stopFrom);
+      grad.appendChild(stopTo);
+      gradDefs.appendChild(grad);
       var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('class', 'nx-connection connected');
       path.setAttribute('d', d);
-      if (connColor) path.style.setProperty('--nx-conn-color', connColor);
+      path.style.stroke = 'url(#' + gradId + ')';
+      path.style.setProperty('--nx-conn-color', fromColor);
       connectionsSvg.appendChild(path);
       var angle = Math.atan2(ty - sy, tx - sx);
       var arrowLen = 8;
@@ -2688,7 +2773,8 @@
       var arrow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       arrow.setAttribute('class', 'nx-connection-arrow');
       arrow.setAttribute('d', 'M ' + (ax - arrowLen * Math.cos(angle) + arrowLen/2 * Math.sin(angle)) + ' ' + (ay - arrowLen * Math.sin(angle) - arrowLen/2 * Math.cos(angle)) + ' L ' + ax + ' ' + ay + ' L ' + (ax - arrowLen * Math.cos(angle) - arrowLen/2 * Math.sin(angle)) + ' ' + (ay - arrowLen * Math.sin(angle) + arrowLen/2 * Math.cos(angle)) + ' Z');
-      if (connColor) arrow.style.setProperty('--nx-conn-color', connColor);
+      arrow.style.fill = toColor;
+      arrow.style.setProperty('--nx-conn-color', toColor);
       connectionsSvg.appendChild(arrow);
       var hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       hit.setAttribute('class', 'nx-connection-hit');
@@ -2905,7 +2991,22 @@
     announce('Connection removed');
   }
 
+  function updateSessionChip() {
+    var el = document.getElementById('nx-session-chip');
+    if (!el) return;
+    var p = profiles.filter(function (x) { return x.id === activeProfileId; })[0];
+    var count = nodes.length;
+    var sel = selectedIds().length;
+    var parts = [count + ' node' + (count === 1 ? '' : 's')];
+    if (sel) parts.push(sel + ' selected');
+    if (p) parts.push(p.name);
+    parts.push(document.body.classList.contains('nx-simple-mode') ? 'Simple' : 'Advanced');
+    var text = parts.join(' · ');
+    if (el.textContent !== text) el.textContent = text;
+  }
+
   function render() {
+    updateSessionChip();
     renderCanvas();
     if (selectedNodeId) {
       var node = nodes.find(function (n) { return n.id === selectedNodeId; });
