@@ -1668,7 +1668,7 @@
       '<input type="text" class="nx-context-menu-search" placeholder="Search modules…" aria-label="Search modules">';
     TAB_ORDER.forEach(function (tabId) {
       var info = TABS[tabId];
-      html += '<button type="button" class="nx-context-menu-item" data-tab-id="' + tabId + '" data-search="' + escHtml((info.title + ' ' + info.group + ' ' + info.sub).toLowerCase()) + '">' +
+      html += '<button type="button" class="nx-context-menu-item" data-tab-id="' + tabId + '" style="--node-color:' + (info.color || 'var(--nx-accent)') + '" data-search="' + escHtml((info.title + ' ' + info.group + ' ' + info.sub).toLowerCase()) + '">' +
         '<span class="nx-context-menu-name">' + info.title + '</span>' +
         '<span class="nx-context-menu-group">' + info.group + '</span></button>';
     });

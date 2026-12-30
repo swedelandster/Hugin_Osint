@@ -2126,3 +2126,18 @@ html.hugin-nodes .nx-inspector-title::before {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--nx-insp-active, var(--nx-accent)) 18%, transparent);
   vertical-align: 1px;
 }
+
+/* Right-click module picker uses each module's node colour */
+html.hugin-nodes .nx-context-menu-item .nx-context-menu-name {
+  color: color-mix(in srgb, var(--node-color, var(--nx-text)) 76%, var(--nx-text));
+  font-weight: 700;
+}
+
+html.hugin-nodes .nx-context-menu-item .nx-context-menu-group {
+  color: color-mix(in srgb, var(--node-color, var(--nx-muted)) 45%, var(--nx-muted));
+}
+
+html.hugin-nodes .nx-context-menu-item:hover .nx-context-menu-name,
+html.hugin-nodes .nx-context-menu-item:focus-visible .nx-context-menu-name {
+  color: color-mix(in srgb, var(--node-color, var(--nx-accent)) 86%, var(--nx-text));
+}
