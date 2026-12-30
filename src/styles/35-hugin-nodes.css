@@ -6932,3 +6932,18 @@ html.hugin-nodes .nx-find-foot {
 html.hugin-nodes .nx-find-foot b {
   color: var(--nx-text);
 }
+
+/* ===== Global tools menu sections ===== */
+html.hugin-nodes .nx-global-menu-section {
+  padding: 7px 9px 3px;
+  color: var(--nx-faint);
+  font-family: var(--st-mono);
+  font-size: 8.5px;
+  font-weight: 750;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+html.hugin-nodes .nx-global-menu-section:first-of-type {
+  padding-top: 2px;
+}

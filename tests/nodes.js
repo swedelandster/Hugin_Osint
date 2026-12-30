@@ -60,6 +60,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function openNodesSnapPop') && nodesSrc.includes('nx-snap-pop'), 'Nodes replaces the large legacy snapshot popup with a compact field');
   check(nodesSrc.includes('function initNodesTooltips') && nodesSrc.includes("id = 'nx-tip'"), 'Nodes renders tooltips in a floating bubble so bars do not clip them');
   check(nodesSrc.includes('function showConnectionMenu') && nodesSrc.includes('function reverseConnection') && nodesSrc.includes('function recordNodeRun') && nodesSrc.includes('function openNodeFinder'), 'Nodes includes connection actions, run history and Ctrl+F node finder');
+  check(nodesSrc.includes('function searchScore') && nodesSrc.includes("'Selected node'") && nodesSrc.includes('function globalSectionOrder'), 'Nodes includes ranked menu search, selected-node palette section and grouped global tools');
 
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const errors = [];
@@ -633,12 +634,13 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.waitForTimeout(200);
   const paletteItems = await page.locator('.nx-cmd-item').count();
   const paletteSections = await page.locator('.nx-cmd-section').count();
+  const paletteSectionLabels = await page.locator('.nx-cmd-section').allTextContents();
   await page.locator('.nx-cmd-input').fill('geo');
   await page.locator('.nx-cmd-input').press('Enter');
   await page.waitForTimeout(350);
   const afterPalette = await page.locator('.nx-node').count();
   check(paletteItems > 12 && afterPalette === beforePalette + 1, 'Command palette searches and adds a module');
-  check(paletteSections >= 4, 'Command palette groups commands into labelled sections');
+  check(paletteSections >= 4 && paletteSectionLabels.indexOf('Selected node') >= 0, 'Command palette groups commands into labelled sections and puts selected-node actions first');
   await page.keyboard.press('Control+k');
   await page.waitForTimeout(180);
   const recentPalette = await page.evaluate(() => {
@@ -730,7 +732,13 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.waitForTimeout(100);
   const globalClosed = await page.locator('.nx-global-menu').count();
   const globalLabels = await page.locator('.nx-global-label').allTextContents();
+  await page.locator('.nx-global-btn').click();
+  await page.waitForTimeout(140);
+  const globalSections = await page.evaluate(() => Array.from(document.querySelectorAll('.nx-global-menu-section')).map((e) => e.textContent));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(100);
   check(globalItems >= 5 && globalClosed === 0 && !globalLabels.some((x) => /Collaboration/i.test(x)), 'Global Hugin tools menu exposes shell actions without Collaboration');
+  check(globalSections.length >= 3 && globalSections.indexOf('Workspace') >= 0 && globalSections.indexOf('Investigation') >= 0 && globalSections.indexOf('System & security') >= 0, 'Global tools menu groups actions into logical sections');
 
   /* Compact snapshot field */
   await page.evaluate(() => window.odSnapToggle());

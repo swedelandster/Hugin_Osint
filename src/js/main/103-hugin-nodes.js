@@ -189,6 +189,29 @@
     });
   }
 
+  function searchScore(label, hay, tokens) {
+    if (!tokens || !tokens.length) return 0;
+    var labelText = String(label || '').toLowerCase();
+    var hayText = String(hay || '').toLowerCase();
+    var score = 0;
+    for (var i = 0; i < tokens.length; i++) {
+      var tok = tokens[i];
+      if (!tok) continue;
+      if (labelText === tok) score += 100;
+      else if (labelText.indexOf(tok) === 0) score += 55;
+      else if (labelText.indexOf(tok) > 0) score += 30;
+      else if (hayText.indexOf(tok) >= 0) score += 12;
+      else {
+        var syn = SEARCH_SYNONYMS[tok];
+        var synHit = syn && syn.split(/\s+/).some(function (w) { return labelText.indexOf(w) >= 0 || hayText.indexOf(w) >= 0; });
+        if (synHit) score += 7;
+        else return -1;
+      }
+    }
+    if (labelText.length <= 24) score += 2;
+    return score;
+  }
+
   function loadRecentCommands() {
     try {
       var raw = localStorage.getItem(RECENT_CMD_KEY);
@@ -208,7 +231,9 @@
 
   function paletteSectionFor(c) {
     var sub = String(c.sub || '');
+    var label = String(c.label || '');
     if (c.section) return c.section;
+    if (label.indexOf('Add suggested:') === 0 || label.indexOf('Run from selected node') === 0 || /^(Pin|Unpin) selected node/.test(label)) return 'Selected node';
     if (sub.indexOf('Module ·') === 0) return 'Add module';
     if (sub.indexOf('Node ·') === 0) return 'Nodes';
     if (sub.indexOf('Tool ·') === 0) return 'Tools';
@@ -4748,16 +4773,20 @@
 
   function globalToolItems() {
     var defs = [
-      { label: 'Paste & triage', hint: 'Ctrl+Shift+V', icon: '⌘', name: 'odTriageOpen' },
-      { label: 'Snapshot & restore', hint: 'Local backup', icon: '◉', name: 'odSnapToggle' },
-      { label: 'Memo / checklist', hint: 'Ctrl+Alt+N', icon: '☑', name: 'odMemoToggle' },
-      { label: 'App lock', hint: 'Lock local data', icon: '⛨', name: 'odAppLockRun' },
-      { label: 'Case inbox', hint: 'Updates & mentions', icon: '✉', name: 'odCaseInboxToggle' },
-      { label: 'Send last result to active case', hint: 'Case handoff', icon: '⇢', name: 'huginCaseSendLast' },
-      { label: 'Fullscreen', hint: 'Ctrl+Shift+F', icon: '⛶', name: 'odFullscreenToggle' },
-      { label: 'About & documentation', hint: 'App info and terms', icon: 'ℹ', name: 'openAboutModal' }
+      { label: 'Paste & triage', hint: 'Ctrl+Shift+V', icon: '⌘', name: 'odTriageOpen', group: 'Capture & notes' },
+      { label: 'Snapshot & restore', hint: 'Local backup', icon: '◉', name: 'odSnapToggle', group: 'Workspace' },
+      { label: 'Memo / checklist', hint: 'Ctrl+Alt+N', icon: '☑', name: 'odMemoToggle', group: 'Capture & notes' },
+      { label: 'Fullscreen', hint: 'Ctrl+Shift+F', icon: '⛶', name: 'odFullscreenToggle', group: 'Workspace' },
+      { label: 'Case inbox', hint: 'Updates & mentions', icon: '✉', name: 'odCaseInboxToggle', group: 'Investigation' },
+      { label: 'Send last result to active case', hint: 'Case handoff', icon: '⇢', name: 'huginCaseSendLast', group: 'Investigation' },
+      { label: 'App lock', hint: 'Lock local data', icon: '⛨', name: 'odAppLockRun', group: 'System & security' },
+      { label: 'About & documentation', hint: 'App info and terms', icon: 'ℹ', name: 'openAboutModal', group: 'System & security' }
     ];
     return defs.filter(function (d) { return typeof window[d.name] === 'function'; });
+  }
+
+  function globalSectionOrder() {
+    return ['Capture & notes', 'Workspace', 'Investigation', 'System & security'];
   }
 
   function hideGlobalMenu() {
@@ -4786,13 +4815,21 @@
     globalMenuEl.className = 'nx-global-menu';
     globalMenuEl.setAttribute('role', 'menu');
     globalMenuEl.setAttribute('aria-label', 'Global Hugin tools');
-    globalMenuEl.innerHTML = '<div class="nx-global-menu-title">Global Hugin tools</div>' +
-      items.map(function (d, i) {
-        return '<button type="button" class="nx-global-item" role="menuitem" data-global-index="' + i + '">' +
+    var groupOrderGlobal = globalSectionOrder();
+    var htmlGlobal = '<div class="nx-global-menu-title">Global Hugin tools</div>';
+    groupOrderGlobal.forEach(function (groupName) {
+      var groupItems = items.map(function (d, i) { return { d: d, i: i }; }).filter(function (x) { return (x.d.group || 'System & security') === groupName; });
+      if (!groupItems.length) return;
+      htmlGlobal += '<div class="nx-global-menu-section">' + escHtml(groupName) + '</div>';
+      groupItems.forEach(function (x) {
+        var d = x.d;
+        htmlGlobal += '<button type="button" class="nx-global-item" role="menuitem" data-global-index="' + x.i + '">' +
           '<span class="nx-global-ic" aria-hidden="true">' + d.icon + '</span>' +
           '<span class="nx-global-copy"><span class="nx-global-label">' + escHtml(d.label) + '</span>' +
           '<span class="nx-global-hint">' + escHtml(d.hint) + '</span></span></button>';
-      }).join('');
+      });
+    });
+    globalMenuEl.innerHTML = htmlGlobal;
     document.body.appendChild(globalMenuEl);
     var rect = btn.getBoundingClientRect();
     var menuRect = globalMenuEl.getBoundingClientRect();
@@ -4987,11 +5024,14 @@
       var tokens = (input.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
       shown = nodes.map(function (n, i) {
         var info = TABS[n.tab] || { title: 'Node', group: '', color: 'var(--nx-accent)' };
-        var hay = [nodeDisplayTitle(n), info.title, info.group, n.tab, n.id,
+        var label = nodeDisplayTitle(n);
+        var hay = [label, info.title, info.group, n.tab, n.id,
           (n.data && n.data.label) || '', (n.data && n.data.input) || '', (n.data && n.data.output) || '', (n.data && n.data.toolTitle) || ''].join(' ').toLowerCase();
-        var score = tokens.length ? (searchMatchesTokens(hay, tokens) ? 0 : -1) : 0;
+        var score = tokens.length ? searchScore(label, hay, tokens) : 0;
         return { node: n, index: i, info: info, score: score };
-      }).filter(function (x) { return x.score >= 0; });
+      }).filter(function (x) { return x.score >= 0; }).sort(function (a, b) {
+        return b.score - a.score || a.index - b.index;
+      });
       if (active >= shown.length) active = shown.length - 1;
       if (active < 0) active = 0;
       if (countEl) countEl.textContent = shown.length + ' / ' + nodes.length;
@@ -5077,13 +5117,16 @@
     var all = getPaletteCommands();
     var shown = [];
     var active = 0;
-    var sectionOrder = ['Recent', 'Add module', 'Guided flows', 'Tools', 'Nodes', 'Profiles', 'Desktops', 'Cases', 'Facts & people', 'Global tools', 'Appearance', 'Actions'];
+    var sectionOrder = ['Recent', 'Selected node', 'Add module', 'Guided flows', 'Tools', 'Nodes', 'Profiles', 'Desktops', 'Cases', 'Facts & people', 'Global tools', 'Appearance', 'Actions'];
     function renderList() {
       var tokens = (input.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
-      var matched = all.filter(function (c) {
+      var matched = all.map(function (c, idx) {
         var hay = (c.label + ' ' + c.sub).toLowerCase();
-        return searchMatchesTokens(hay, tokens);
-      });
+        if (!searchMatchesTokens(hay, tokens)) return null;
+        return { c: c, idx: idx, score: searchScore(c.label, hay, tokens) };
+      }).filter(Boolean).sort(function (a, b) {
+        return b.score - a.score || a.idx - b.idx;
+      }).map(function (x) { return x.c; });
       if (!tokens.length && recentCommandLabels.length) {
         var byLabel = {};
         all.forEach(function (c) { if (!byLabel[c.label]) byLabel[c.label] = c; });
@@ -5473,6 +5516,9 @@
     html += '</div>';
     html += '<div class="nx-context-menu-empty" hidden>No matches — try dork, domain, image, person or case</div>';
     contextMenuEl.innerHTML = html;
+    Array.prototype.forEach.call(contextMenuEl.querySelectorAll('.nx-context-menu-item, .nx-context-menu-template, .nx-context-menu-tool, .nx-context-menu-recent'), function (it, idx) {
+      it.setAttribute('data-order', String(idx));
+    });
     document.body.appendChild(contextMenuEl);
     var rect = contextMenuEl.getBoundingClientRect();
     var x, y;
@@ -5520,11 +5566,24 @@
         if (isModules && !allowModules) { block.style.display = 'none'; return; }
         if (isFlows && !allowFlows) { block.style.display = 'none'; return; }
         var any = false;
-        block.querySelectorAll('.nx-context-menu-item, .nx-context-menu-template, .nx-context-menu-tool, .nx-context-menu-recent').forEach(function (item) {
+        var items = Array.prototype.slice.call(block.querySelectorAll('.nx-context-menu-item, .nx-context-menu-template, .nx-context-menu-tool, .nx-context-menu-recent'));
+        var scored = items.map(function (item) {
           var hay = item.getAttribute('data-search') || '';
+          var nameEl = item.querySelector('.nx-context-menu-name');
+          var label = nameEl ? nameEl.textContent : item.textContent;
           var match = tokens.length ? searchMatchesTokens(hay, tokens) : true;
-          item.style.display = match ? '' : 'none';
-          if (match) { any = true; visible++; }
+          return {
+            item: item,
+            match: match,
+            score: tokens.length ? searchScore(label, hay, tokens) : 0,
+            order: parseInt(item.getAttribute('data-order') || '0', 10)
+          };
+        });
+        scored.sort(function (a, b) { return b.score - a.score || a.order - b.order; });
+        scored.forEach(function (x) {
+          x.item.style.display = x.match ? '' : 'none';
+          if (x.match) { any = true; visible++; }
+          block.appendChild(x.item);
         });
         block.style.display = any ? '' : 'none';
       });
