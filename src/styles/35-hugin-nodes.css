@@ -6116,3 +6116,85 @@ html.hugin-nodes .nx-preload-empty {
     max-height: 230px;
   }
 }
+
+/* Invalid connection feedback and red warnings */
+html.hugin-nodes .nx-port.invalid-target {
+  transform: scale(1.24);
+  border-color: #ef4444;
+  background: #ef4444;
+  box-shadow:
+    0 0 0 5px rgba(239, 68, 68, .24),
+    0 0 14px -2px rgba(239, 68, 68, .65);
+}
+
+html.hugin-nodes .nx-node.nx-conn-target {
+  border-color: var(--nx-node-accent, var(--nx-accent));
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--nx-node-accent, var(--nx-accent)) 22%, transparent),
+    0 0 18px -4px var(--nx-node-accent, var(--nx-accent));
+}
+
+html.hugin-nodes .nx-node.nx-invalid-target {
+  border-color: #ef4444;
+  box-shadow:
+    0 0 0 3px rgba(239, 68, 68, .18),
+    0 0 18px -4px rgba(239, 68, 68, .55);
+}
+
+html.hugin-nodes .nx-toast.error {
+  border: 1px solid rgba(239, 68, 68, .55);
+  border-left: 4px solid #ef4444;
+  background: color-mix(in srgb, #ef4444 12%, var(--nx-surface));
+  color: var(--nx-text);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .18),
+    0 8px 24px -12px rgba(239, 68, 68, .55);
+}
+
+/* Multi-option ports: one hole per node option, stacked on each side */
+html.hugin-nodes .nx-node {
+  z-index: 110;
+}
+
+html.hugin-nodes .nx-node-ports .nx-port-stack {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+html.hugin-nodes .nx-node-ports .nx-port-stack-in {
+  left: calc((var(--nx-port-d) / 2 + 1px) * -1);
+}
+
+html.hugin-nodes .nx-node-ports .nx-port-stack-out {
+  right: calc((var(--nx-port-d) / 2 + 1px) * -1);
+}
+
+html.hugin-nodes .nx-node-ports .nx-port-stack .nx-port {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  pointer-events: auto;
+}
+
+html.hugin-nodes .nx-node-ports .nx-port.nx-option-port {
+  border-color: color-mix(in srgb, var(--nx-node-accent, var(--nx-accent)) 48%, var(--nx-border-strong));
+}
+
+html.hugin-nodes .nx-node-ports .nx-port.nx-option-port.connected {
+  background: var(--nx-accent);
+  border-color: var(--nx-accent);
+}
+
+@media (max-width: 720px) {
+  html.hugin-nodes .nx-node-ports .nx-port-stack {
+    gap: 4px;
+  }
+}

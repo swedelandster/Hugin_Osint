@@ -67,6 +67,71 @@
     'tools-tab': ['case-tab']
   };
 
+  var NODE_OPTIONS = {
+    'dashboard-tab': ['Overview', 'Statistics', 'History', 'Search'],
+    'generator-tab': ['Query', 'Engines', 'Presets', 'Operators', 'Anonymity'],
+    'geo-tab': ['Lookup', 'Batch', 'Chrono', 'Map', 'Coords'],
+    'bc-net-tab': ['Domains & DNS', 'IP & ASN', 'Threat', 'Posture', 'Vulnerabilities'],
+    'bc-img-tab': ['Verify', 'Process', 'Documents', 'Archive'],
+    'bc-id-tab': ['People', 'Social', 'Company', 'Crypto'],
+    'er-map-tab': ['Graph', 'Extract', 'Pivot', 'Build'],
+    'case-tab': ['Evidence', 'Timeline', 'Tasks', 'Report'],
+    'ai-tab': ['Agent', 'RAG', 'Report', 'Rules'],
+    'api-tab': ['Proxy', 'Keys', 'Log', 'Backups'],
+    'user-tab': ['Pins'],
+    'tools-tab': ['Text', 'Hashes', 'OSINT', 'Plugins', 'Capture'],
+    'server-tab': ['Start/Stop', 'Status', 'URL', 'Launcher'],
+    'common-tab': ['Compare', 'Facts', 'Shared case'],
+    'global-tab': ['Feature']
+  };
+
+  function portKind(port) {
+    var kind = String(port || '').split(':')[0];
+    return kind === 'input' ? 'input' : 'output';
+  }
+
+  function portIndex(port) {
+    var parts = String(port || '').split(':');
+    var idx = parseInt(parts[1], 10);
+    return isFinite(idx) && idx > 0 ? idx : 0;
+  }
+
+  function portKeyFor(kind, idx) {
+    return idx > 0 ? kind + ':' + idx : kind;
+  }
+
+  function nodePortOptions(node) {
+    if (!node) return ['Node'];
+    if (node.data && node.data.tool) {
+      return [String(node.data.toolTitle || nodeDisplayTitle(node) || 'Tool')];
+    }
+    var list = NODE_OPTIONS[node.tab];
+    if (list && list.length) return list.slice(0, 6);
+    var info = TABS[node.tab];
+    return [info ? info.title : 'Node'];
+  }
+
+  function nodePortLabel(node, kind, port) {
+    var opts = nodePortOptions(node);
+    var idx = portIndex(port);
+    return opts[idx] || opts[0] || (kind === 'output' ? 'Output' : 'Input');
+  }
+
+  function nodeHasMultipleOptions(node) {
+    return nodePortOptions(node).length > 1;
+  }
+
+  function normalizeLoadedPort(port, fallbackKind, node) {
+    var raw = String(port || '');
+    var parts = raw.split(':');
+    var kind = parts[0] === 'input' ? 'input' : (parts[0] === 'output' ? 'output' : fallbackKind);
+    var idx = parseInt(parts[1], 10);
+    if (!isFinite(idx) || idx < 0) idx = 0;
+    var opts = nodePortOptions(node);
+    if (idx >= opts.length) idx = 0;
+    return portKeyFor(kind, idx);
+  }
+
   var WORKFLOWS = [
     { name: 'Domain recon flow', tabs: ['bc-net-tab', 'geo-tab', 'er-map-tab', 'case-tab'] },
     { name: 'Find a person flow', tabs: ['generator-tab', 'bc-id-tab', 'bc-img-tab', 'geo-tab', 'case-tab'] },
@@ -792,7 +857,14 @@
       var cid = String(c.id || 'conn-' + (maxConn + 1));
       var cm = cid.match(/(\d+)$/);
       if (cm) maxConn = Math.max(maxConn, parseInt(cm[1], 10));
-      loadedConns.push({ id: cid, fromNode: c.fromNode, fromPort: c.fromPort === 'input' ? 'input' : 'output', toNode: c.toNode, toPort: c.toPort === 'output' ? 'output' : 'input' });
+      var fromNodeRef = nodes.find(function (n) { return n.id === c.fromNode; });
+      var toNodeRef = nodes.find(function (n) { return n.id === c.toNode; });
+      loadedConns.push({
+        id: cid, fromNode: c.fromNode,
+        fromPort: normalizeLoadedPort(c.fromPort, 'output', fromNodeRef),
+        toNode: c.toNode,
+        toPort: normalizeLoadedPort(c.toPort, 'input', toNodeRef)
+      });
     });
     connections = loadedConns;
     nextNodeId = maxNode + 1;
@@ -1216,8 +1288,20 @@
         '</div>' +
       '</div>' +
       '<div class="nx-node-ports">' +
-        '<button type="button" class="nx-port input" id="nx-port-in-' + node.id + '" data-port="input" title="Input — drop a connection here" aria-label="Input port for ' + escHtml(displayTitle) + '"></button>' +
-        '<button type="button" class="nx-port output" id="nx-port-out-' + node.id + '" data-port="output" title="Output — drag to another node" aria-label="Output port for ' + escHtml(displayTitle) + '"></button>' +
+        '<div class="nx-port-stack nx-port-stack-in" role="group" aria-label="Input options">' +
+          nodePortOptions(node).map(function (opt, i) {
+            var key = portKeyFor('input', i);
+            var cls = 'nx-port' + (i === 0 ? ' input' : ' nx-option-port nx-option-in');
+            return '<button type="button" class="' + cls + '" id="' + portElId(key, node.id) + '" data-port="' + key + '" data-option-index="' + i + '" title="' + escHtml('Input · ' + opt + ' — drop a connection here') + '" aria-label="' + escHtml('Input port ' + opt + ' for ' + displayTitle) + '"></button>';
+          }).join('') +
+        '</div>' +
+        '<div class="nx-port-stack nx-port-stack-out" role="group" aria-label="Output options">' +
+          nodePortOptions(node).map(function (opt, i) {
+            var key = portKeyFor('output', i);
+            var cls = 'nx-port' + (i === 0 ? ' output' : ' nx-option-port nx-option-out');
+            return '<button type="button" class="' + cls + '" id="' + portElId(key, node.id) + '" data-port="' + key + '" data-option-index="' + i + '" title="' + escHtml('Output · ' + opt + ' — drag to another node') + '" aria-label="' + escHtml('Output port ' + opt + ' for ' + displayTitle) + '"></button>';
+          }).join('') +
+        '</div>' +
       '</div>' +
       '<div class="nx-node-body" id="nx-body-' + node.id + '">' +
         '<input type="text" class="nx-node-input" id="nx-input-' + node.id + '" placeholder="Pipeline input…" title="Pipeline input — also fills the module main field" value="' + escHtml((node.data && node.data.input) || '') + '">' +
@@ -1241,16 +1325,18 @@
       var displaySub = nodeDisplaySub(node);
       if (subEl.textContent !== displaySub) subEl.textContent = displaySub;
     }
-    var portIn = el.querySelector('.nx-port.input');
-    var portOut = el.querySelector('.nx-port.output');
-    if (portIn) {
-      portIn.classList.toggle('connected', node.inputs.length > 0);
-      portIn.setAttribute('aria-label', 'Input port for ' + labelText);
-    }
-    if (portOut) {
-      portOut.classList.toggle('connected', node.outputs.length > 0);
-      portOut.setAttribute('aria-label', 'Output port for ' + labelText);
-    }
+    el.querySelectorAll('.nx-port').forEach(function (portEl) {
+      var key = portEl.getAttribute('data-port') || 'output';
+      var kind = portKind(key);
+      var connected = kind === 'output'
+        ? node.outputs.some(function (o) { return o.port === key; })
+        : node.inputs.some(function (i) { return i.port === key; });
+      portEl.classList.toggle('connected', connected);
+      var optLabel = nodePortLabel(node, kind, key);
+      var labelTextPort = (kind === 'output' ? 'Output port ' : 'Input port ') + optLabel + ' for ' + labelText;
+      portEl.setAttribute('aria-label', labelTextPort);
+      portEl.setAttribute('title', (kind === 'output' ? 'Output · ' : 'Input · ') + optLabel + (kind === 'output' ? ' — drag to another node' : ' — drop a connection here'));
+    });
     var emptyEl = el.querySelector('.nx-node-empty');
     if (emptyEl) emptyEl.style.display = node.inputs.length > 0 ? 'none' : '';
     var preview = el.querySelector('.nx-node-output-preview');
@@ -1286,12 +1372,20 @@
   }
 
   function handlePortKeyboard(port, nodeId, type) {
-    if (keyboardConnectFrom && keyboardConnectFrom.nodeId !== nodeId &&
-        ((keyboardConnectFrom.port === 'output' && type === 'input') ||
-         (keyboardConnectFrom.port === 'input' && type === 'output'))) {
+    if (keyboardConnectFrom && keyboardConnectFrom.nodeId !== nodeId) {
+      var compatible = (portKind(keyboardConnectFrom.port) === 'output' && portKind(type) === 'input') ||
+        (portKind(keyboardConnectFrom.port) === 'input' && portKind(type) === 'output');
+      if (!compatible) {
+        showConnectionError('Connect an output port to an input port');
+        return;
+      }
       var from = keyboardConnectFrom;
       clearKeyboardConnect();
       addConnection(from.nodeId, from.port, nodeId, type);
+      return;
+    }
+    if (keyboardConnectFrom && keyboardConnectFrom.nodeId === nodeId && keyboardConnectFrom.port !== type) {
+      showConnectionError('A node cannot connect to itself');
       return;
     }
     if (keyboardConnectFrom && keyboardConnectFrom.nodeId === nodeId && keyboardConnectFrom.port === type) {
@@ -1302,7 +1396,7 @@
     clearKeyboardConnect();
     keyboardConnectFrom = { nodeId: nodeId, port: type };
     port.classList.add('keyboard-source');
-    announce((type === 'output' ? 'Output' : 'Input') + ' selected. Move to another node port and press Enter to connect, or Escape to cancel.');
+    announce((portKind(type) === 'output' ? 'Output' : 'Input') + ' selected. Move to another node port and press Enter to connect, or Escape to cancel.');
   }
 
   function setupNodeEvents(el, nodeId) {
@@ -1312,8 +1406,6 @@
     var header = el.querySelector('.nx-node-header');
     var deleteBtn = el.querySelector('.nx-node-delete');
     var runBtn = el.querySelector('.nx-node-run');
-    var portIn = el.querySelector('.nx-port.input');
-    var portOut = el.querySelector('.nx-port.output');
     var inputEl = el.querySelector('.nx-node-input');
 
     if (inputEl) {
@@ -1398,8 +1490,7 @@
       }
     });
 
-    [portIn, portOut].forEach(function (port) {
-      if (!port) return;
+    el.querySelectorAll('.nx-port').forEach(function (port) {
       port.addEventListener('mousedown', function (e) {
         e.stopPropagation();
         e.preventDefault();
@@ -1555,19 +1646,21 @@
     var rows = '';
     node.inputs.forEach(function (inp) {
       var src = nodes.find(function (n) { return n.id === inp.from; });
-      var conn = connections.find(function (c) { return c.toNode === node.id && c.fromNode === inp.from && c.toPort === 'input'; });
+      var conn = connections.find(function (c) { return c.toNode === node.id && c.fromNode === inp.from && c.toPort === inp.port; });
+      var optSuffix = nodeHasMultipleOptions(node) ? ' · ' + nodePortLabel(node, 'input', inp.port) : '';
       rows += '<div class="nx-conn-item">' +
         '<span class="nx-conn-arrow">←</span>' +
-        '<span class="nx-conn-name">' + (src ? TABS[src.tab].title : 'Unknown') + '</span>' +
+        '<span class="nx-conn-name">' + (src ? nodeDisplayTitle(src) : 'Unknown') + optSuffix + '</span>' +
         (conn ? '<button type="button" class="nx-conn-remove" data-conn-id="' + escHtml(conn.id) + '" title="Disconnect" aria-label="Disconnect">×</button>' : '') +
         '</div>';
     });
     node.outputs.forEach(function (out) {
       var dst = nodes.find(function (n) { return n.id === out.to; });
-      var conn = connections.find(function (c) { return c.fromNode === node.id && c.toNode === out.to && c.fromPort === 'output'; });
+      var conn = connections.find(function (c) { return c.fromNode === node.id && c.toNode === out.to && c.fromPort === out.port; });
+      var optSuffix = nodeHasMultipleOptions(node) ? ' · ' + nodePortLabel(node, 'output', out.port) : '';
       rows += '<div class="nx-conn-item">' +
         '<span class="nx-conn-arrow">→</span>' +
-        '<span class="nx-conn-name">' + (dst ? TABS[dst.tab].title : 'Unknown') + '</span>' +
+        '<span class="nx-conn-name">' + (dst ? nodeDisplayTitle(dst) : 'Unknown') + optSuffix + '</span>' +
         (conn ? '<button type="button" class="nx-conn-remove" data-conn-id="' + escHtml(conn.id) + '" title="Disconnect" aria-label="Disconnect">×</button>' : '') +
         '</div>';
     });
@@ -2374,8 +2467,8 @@
     var outgoing = {}, indeg = {}, layer = {}, processed = {};
     nodes.forEach(function (n) { outgoing[n.id] = []; indeg[n.id] = 0; layer[n.id] = 0; });
     connections.forEach(function (c) {
-      var src = c.fromPort === 'output' ? c.fromNode : c.toNode;
-      var dst = c.fromPort === 'output' ? c.toNode : c.fromNode;
+      var src = portKind(c.fromPort) === 'output' ? c.fromNode : c.toNode;
+      var dst = portKind(c.fromPort) === 'output' ? c.toNode : c.fromNode;
       if (!outgoing[src] || !outgoing[dst]) return;
       if (outgoing[src].indexOf(dst) < 0) {
         outgoing[src].push(dst);
@@ -2632,55 +2725,96 @@
     drawingConnection = true;
     drawFrom = { nodeId: nodeId, port: portType };
     hoveredPort = null;
+    var rawTarget = null;
     render();
     window.addEventListener('mousemove', onDrawMove);
     window.addEventListener('mouseup', onDrawEnd);
+    function clearConnectionTargets() {
+      document.querySelectorAll('.nx-port.drop-target, .nx-port.invalid-target').forEach(function (p) {
+        p.classList.remove('drop-target', 'invalid-target');
+      });
+      document.querySelectorAll('.nx-node.nx-conn-target, .nx-node.nx-invalid-target').forEach(function (n) {
+        n.classList.remove('nx-conn-target', 'nx-invalid-target');
+      });
+    }
     function onDrawMove(ev) {
       hoveredPort = null;
+      rawTarget = null;
       var rect = canvasWrap.getBoundingClientRect();
       var wx = (ev.clientX - rect.left - panX) / zoom;
       var wy = (ev.clientY - rect.top - panY) / zoom;
       drawConnectionLine(drawFrom.nodeId, drawFrom.port, wx, wy);
+      /* Exact port hit first — any port type is captured so invalid drops can warn. */
       nodes.forEach(function (n) {
-        if (n.id === drawFrom.nodeId) return;
-        var inEl = document.getElementById('nx-port-in-' + n.id);
-        var outEl = document.getElementById('nx-port-out-' + n.id);
-        [inEl, outEl].forEach(function (el) {
-          if (!el) return;
+        if (rawTarget) return;
+        var nodeElP = canvas ? canvas.querySelector('.nx-node[data-node-id="' + n.id + '"]') : null;
+        if (!nodeElP) return;
+        nodeElP.querySelectorAll('.nx-port').forEach(function (el) {
+          if (rawTarget) return;
           var br = el.getBoundingClientRect();
           if (ev.clientX >= br.left && ev.clientX <= br.right &&
               ev.clientY >= br.top && ev.clientY <= br.bottom) {
-            var targetPort = el.getAttribute('data-port');
-            var compatible = (drawFrom.port === 'output' && targetPort === 'input') || (drawFrom.port === 'input' && targetPort === 'output');
+            var targetPort = el.getAttribute('data-port') || 'input';
+            var same = n.id === drawFrom.nodeId;
+            var fromKind = portKind(drawFrom.port);
+            var toKind = portKind(targetPort);
+            var compatible = !same && ((fromKind === 'output' && toKind === 'input') || (fromKind === 'input' && toKind === 'output'));
+            rawTarget = { nodeId: n.id, port: targetPort, compatible: compatible, sameNode: same, viaNode: false };
             if (compatible) hoveredPort = { nodeId: n.id, port: targetPort, type: targetPort };
           }
         });
       });
-      document.querySelectorAll('.nx-port.drop-target').forEach(function (p) { p.classList.remove('drop-target'); });
-      if (hoveredPort) {
-        var targetEl = document.getElementById(portElId(hoveredPort.port, hoveredPort.nodeId));
-        if (targetEl) targetEl.classList.add('drop-target');
+      /* Dropping on a node card itself connects to its opposite port. */
+      if (!rawTarget) {
+        nodes.forEach(function (n) {
+          if (rawTarget) return;
+          var nodeEl = canvas ? canvas.querySelector('.nx-node[data-node-id="' + n.id + '"]') : null;
+          if (!nodeEl) return;
+          var nr = nodeEl.getBoundingClientRect();
+          if (ev.clientX >= nr.left && ev.clientX <= nr.right && ev.clientY >= nr.top && ev.clientY <= nr.bottom) {
+            var sameNode = n.id === drawFrom.nodeId;
+            var targetPort2 = portKind(drawFrom.port) === 'output' ? 'input' : 'output';
+            rawTarget = { nodeId: n.id, port: targetPort2, compatible: !sameNode, sameNode: sameNode, viaNode: true };
+            if (!sameNode) hoveredPort = { nodeId: n.id, port: targetPort2, type: targetPort2 };
+          }
+        });
+      }
+      clearConnectionTargets();
+      if (rawTarget) {
+        if (rawTarget.viaNode) {
+          var nodeEl2 = canvas ? canvas.querySelector('.nx-node[data-node-id="' + rawTarget.nodeId + '"]') : null;
+          if (nodeEl2) nodeEl2.classList.add(rawTarget.compatible ? 'nx-conn-target' : 'nx-invalid-target');
+        }
+        var targetEl = document.getElementById(portElId(rawTarget.port, rawTarget.nodeId));
+        if (targetEl) targetEl.classList.add(rawTarget.compatible ? 'drop-target' : 'invalid-target');
       }
       render();
     }
     function onDrawEnd(ev) {
       window.removeEventListener('mousemove', onDrawMove);
       window.removeEventListener('mouseup', onDrawEnd);
-      document.querySelectorAll('.nx-port.drop-target').forEach(function (p) { p.classList.remove('drop-target'); });
-      if (hoveredPort && hoveredPort.nodeId !== drawFrom.nodeId &&
-          ((drawFrom.port === 'output' && hoveredPort.port === 'input') ||
-           (drawFrom.port === 'input' && hoveredPort.port === 'output'))) {
-        addConnection(drawFrom.nodeId, drawFrom.port, hoveredPort.nodeId, hoveredPort.port);
+      clearConnectionTargets();
+      if (rawTarget) {
+        if (rawTarget.sameNode) {
+          showConnectionError('A node cannot connect to itself');
+        } else if (!rawTarget.compatible) {
+          showConnectionError('Connect an output port to an input port');
+        } else {
+          addConnection(drawFrom.nodeId, drawFrom.port, rawTarget.nodeId, rawTarget.port);
+        }
       }
       drawingConnection = false;
       drawFrom = null;
       hoveredPort = null;
+      rawTarget = null;
       render();
     }
   }
 
   function portElId(type, nodeId) {
-    return 'nx-port-' + (type === 'output' ? 'out' : 'in') + '-' + nodeId;
+    var kind = portKind(type);
+    var idx = portIndex(type);
+    return 'nx-port-' + (kind === 'output' ? 'out' : 'in') + '-' + nodeId + (idx > 0 ? '-' + idx : '');
   }
 
   function drawConnectionLine(fromNodeId, fromPort, toX, toY) {
@@ -2755,7 +2889,7 @@
       var cp1x = sx + cpOff, cp1y = sy;
       var cp2x = tx - cpOff, cp2y = ty;
       var d = 'M ' + sx + ' ' + sy + ' C ' + cp1x + ' ' + sy + ' ' + cp2x + ' ' + ty + ' ' + tx + ' ' + ty;
-      var srcNode = conn.fromPort === 'output' ? fromNode : toNode;
+      var srcNode = portKind(conn.fromPort) === 'output' ? fromNode : toNode;
       var fromColor = (TABS[fromNode.tab] && TABS[fromNode.tab].color) || '#64748b';
       var toColor = (TABS[toNode.tab] && TABS[toNode.tab].color) || fromColor;
       var gradId = 'nx-conn-grad-' + gradSeq;
@@ -2814,24 +2948,24 @@
       var fromNode = nodes.find(function (n) { return n.id === c.fromNode; });
       var toNode = nodes.find(function (n) { return n.id === c.toNode; });
       if (!fromNode || !toNode) return;
-      if (c.fromPort === 'output') {
-        fromNode.outputs.push({ port: c.fromPort, to: c.toNode });
-        toNode.inputs.push({ port: c.toPort, from: c.fromNode });
+      if (portKind(c.fromPort) === 'output') {
+        fromNode.outputs.push({ port: c.fromPort, to: c.toNode, toPort: c.toPort });
+        toNode.inputs.push({ port: c.toPort, from: c.fromNode, fromPort: c.fromPort });
       } else {
-        fromNode.inputs.push({ port: c.fromPort, to: c.toNode });
-        toNode.outputs.push({ port: c.toPort, from: c.fromNode });
+        fromNode.inputs.push({ port: c.fromPort, to: c.toNode, fromPort: c.toPort });
+        toNode.outputs.push({ port: c.toPort, from: c.fromNode, toPort: c.fromPort });
       }
     });
   }
 
   function wouldCreateCycle(fromNodeId, fromPort, toNodeId, toPort) {
-    var src = fromPort === 'output' ? fromNodeId : toNodeId;
-    var dst = fromPort === 'output' ? toNodeId : fromNodeId;
+    var src = portKind(fromPort) === 'output' ? fromNodeId : toNodeId;
+    var dst = portKind(fromPort) === 'output' ? toNodeId : fromNodeId;
     if (src === dst) return true;
     var adjacency = {};
     connections.forEach(function (c) {
-      var s = c.fromPort === 'output' ? c.fromNode : c.toNode;
-      var t = c.fromPort === 'output' ? c.toNode : c.fromNode;
+      var s = portKind(c.fromPort) === 'output' ? c.fromNode : c.toNode;
+      var t = portKind(c.fromPort) === 'output' ? c.toNode : c.fromNode;
       (adjacency[s] = adjacency[s] || []).push(t);
     });
     var stack = [dst];
@@ -2846,19 +2980,34 @@
     return false;
   }
 
+  function showConnectionError(message) {
+    announce(message);
+    showToast(message, 'error');
+  }
+
+  function logicalConnectionEnds(c) {
+    if (portKind(c.fromPort) === 'output') {
+      return { src: c.fromNode, srcPort: c.fromPort, dst: c.toNode, dstPort: c.toPort };
+    }
+    return { src: c.toNode, srcPort: c.toPort, dst: c.fromNode, dstPort: c.fromPort };
+  }
+
   function addConnection(fromNodeId, fromPort, toNodeId, toPort) {
+    var next = logicalConnectionEnds({ fromNode: fromNodeId, fromPort: fromPort, toNode: toNodeId, toPort: toPort });
+    if (next.src === next.dst) {
+      showConnectionError('A node cannot connect to itself');
+      return;
+    }
     var exists = connections.some(function (c) {
-      return c.fromNode === fromNodeId && c.fromPort === fromPort &&
-             c.toNode === toNodeId && c.toPort === toPort;
+      var ends = logicalConnectionEnds(c);
+      return ends.src === next.src && ends.srcPort === next.srcPort && ends.dst === next.dst && ends.dstPort === next.dstPort;
     });
     if (exists) {
-      announce('Nodes are already connected');
-      showToast('Nodes are already connected', 'warn');
+      showConnectionError('These nodes are already connected');
       return;
     }
     if (wouldCreateCycle(fromNodeId, fromPort, toNodeId, toPort)) {
-      announce('Connection would create a loop');
-      showToast('Connections cannot form a loop', 'warn');
+      showConnectionError('Connection would create a loop');
       return;
     }
     connections.push({ id: 'conn-' + (nextConnId++), fromNode: fromNodeId, fromPort: fromPort, toNode: toNodeId, toPort: toPort });
@@ -3380,8 +3529,8 @@
     var outgoing = {}, indeg = {};
     nodes.forEach(function (n) { outgoing[n.id] = []; indeg[n.id] = 0; });
     connections.forEach(function (c) {
-      var src = c.fromPort === 'output' ? c.fromNode : c.toNode;
-      var dst = c.fromPort === 'output' ? c.toNode : c.fromNode;
+      var src = portKind(c.fromPort) === 'output' ? c.fromNode : c.toNode;
+      var dst = portKind(c.fromPort) === 'output' ? c.toNode : c.fromNode;
       if (!outgoing[src] || !outgoing[dst]) return;
       if (outgoing[src].indexOf(dst) < 0) {
         outgoing[src].push(dst);
@@ -3411,8 +3560,8 @@
       var reachable = {};
       var adjacency = {};
       connections.forEach(function (c) {
-        var src = c.fromPort === 'output' ? c.fromNode : c.toNode;
-        var dst = c.fromPort === 'output' ? c.toNode : c.fromNode;
+        var src = portKind(c.fromPort) === 'output' ? c.fromNode : c.toNode;
+        var dst = portKind(c.fromPort) === 'output' ? c.toNode : c.fromNode;
         (adjacency[src] = adjacency[src] || []).push(dst);
       });
       var stack = [startNodeId];
@@ -4517,7 +4666,7 @@
       ['Shift+click / Shift+drag', 'Select multiple nodes or draw a selection box'],
       ['Drag node to top/bottom bar', 'Pin it as a favorite icon on that bar · right-click the icon to remove'],
       ['Profile button / Profiles', 'Save the current bar icons as a named profile (e.g. Dork) and switch between profiles'],
-      ['Drag ports', 'Connect output to input; click a connection to disconnect'],
+      ['Drag ports', 'Connect any option port to another port on any node; drop on a node card to connect to its opposite default port. Invalid, duplicate, self or loop connections show a red warning'],
       ['Enter on a focused port', 'Start or finish a keyboard connection'],
       ['Arrow keys', 'Move selected nodes 10 px (Shift = 1 px)'],
       ['Delete / Backspace', 'Delete selected nodes'],

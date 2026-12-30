@@ -427,6 +427,12 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(dataFlowResult.outputFound, 'Node A output field found in inspector');
   check(dataFlowResult.copyDisabled === false, 'Copy output action enables once a node has output');
 
+  /* Collapse inspector so ports near the panel edge stay clickable */
+  const inspectorOpenNow = await page.evaluate(() => !document.body.classList.contains('nx-inspector-collapsed'));
+  if (inspectorOpenNow) {
+    await page.locator('.nx-inspector-handle').click();
+    await page.waitForTimeout(650);
+  }
   /* Connect start nodes, verify realtime flow and disconnect from inspector */
   const outPort = await page.locator('.nx-node').nth(0).locator('.nx-port.output').boundingBox();
   const inPort = await page.locator('.nx-node').nth(1).locator('.nx-port.input').boundingBox();
@@ -950,13 +956,72 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     await reloadPage.locator('[data-preload-load]').click();
     await reloadPage.waitForTimeout(300);
   }
-  const reloadOut = await reloadPage.locator('.nx-node').nth(0).locator('.nx-port.output').boundingBox();
-  const reloadIn = await reloadPage.locator('.nx-node').nth(1).locator('.nx-port.input').boundingBox();
-  await reloadPage.mouse.move(reloadOut.x + reloadOut.width / 2, reloadOut.y + reloadOut.height / 2);
-  await reloadPage.mouse.down();
-  await reloadPage.mouse.move(reloadIn.x + reloadIn.width / 2, reloadIn.y + reloadIn.height / 2, { steps: 10 });
-  await reloadPage.mouse.up();
-  await reloadPage.waitForTimeout(450);
+  const multiPortInfo = await reloadPage.evaluate(() => {
+    const nodes = Array.from(document.querySelectorAll('.nx-node'));
+    const gen = nodes.find((n) => n.getAttribute('data-tab') === 'generator-tab');
+    const cases = nodes.find((n) => n.getAttribute('data-tab') === 'case-tab');
+    const genOut = gen ? Array.from(gen.querySelectorAll('.nx-port-stack-out .nx-port')) : [];
+    const genIn = gen ? Array.from(gen.querySelectorAll('.nx-port-stack-in .nx-port')) : [];
+    const caseOut = cases ? Array.from(cases.querySelectorAll('.nx-port-stack-out .nx-port')) : [];
+    return {
+      genOut: genOut.length,
+      genIn: genIn.length,
+      caseOut: caseOut.length,
+      labels: genOut.map((p) => p.getAttribute('aria-label') || ''),
+      keys: genOut.map((p) => p.getAttribute('data-port'))
+    };
+  });
+  check(multiPortInfo.genOut === 5 && multiPortInfo.genIn === 5 && multiPortInfo.caseOut === 4 && multiPortInfo.labels.some((l) => /Presets/.test(l)) && multiPortInfo.keys[1] === 'output:1', 'Nodes with multiple options expose one connection hole per option on both sides');
+  const dragConn = async (fromBox, toBox) => {
+    await reloadPage.mouse.move(fromBox.x + fromBox.width / 2, fromBox.y + fromBox.height / 2);
+    await reloadPage.mouse.down();
+    await reloadPage.mouse.move(toBox.x + toBox.width / 2, toBox.y + toBox.height / 2, { steps: 10 });
+    await reloadPage.mouse.up();
+    await reloadPage.waitForTimeout(200);
+  };
+  const clearToasts = async () => reloadPage.evaluate(() => document.querySelectorAll('.nx-toast').forEach((t) => t.remove()));
+  const lastToast = async () => reloadPage.evaluate(() => {
+    const all = Array.from(document.querySelectorAll('.nx-toast'));
+    const t = all[all.length - 1];
+    return t ? { text: t.textContent || '', error: t.classList.contains('error') } : null;
+  });
+  const portBox = async (nodeIdx, key) => reloadPage.locator('.nx-node').nth(nodeIdx).locator('.nx-port[data-port="' + key + '"]').boundingBox();
+  await dragConn(await portBox(0, 'output'), await portBox(1, 'input'));
+  await reloadPage.waitForTimeout(250);
+
+  /* Invalid or duplicate connections show red warnings instead of silently doing nothing */
+  await clearToasts();
+  await dragConn(await portBox(0, 'output'), await portBox(1, 'input'));
+  const dupToast = await lastToast();
+  const dupCount = await reloadPage.locator('.nx-connection.connected').count();
+  check(dupToast && dupToast.error && /already connected/i.test(dupToast.text) && dupCount === 1, 'Trying an existing connection shows a red warning');
+  await clearToasts();
+  await dragConn(await portBox(0, 'output'), await portBox(1, 'output'));
+  const incompatToast = await lastToast();
+  const incompatCount = await reloadPage.locator('.nx-connection.connected').count();
+  check(incompatToast && incompatToast.error && /output port to an input port/i.test(incompatToast.text) && incompatCount === 1, 'Connecting two output ports shows a red warning');
+  await clearToasts();
+  await dragConn(await portBox(0, 'output'), await portBox(0, 'input'));
+  const selfToast = await lastToast();
+  const selfCount = await reloadPage.locator('.nx-connection.connected').count();
+  check(selfToast && selfToast.error && /cannot connect to itself/i.test(selfToast.text) && selfCount === 1, 'Connecting a node to itself shows a red warning');
+
+  /* Dropping on a node card connects to its opposite port */
+  await reloadPage.evaluate(() => {
+    const hit = document.querySelector('.nx-connection-hit');
+    if (hit) hit.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  });
+  await reloadPage.waitForTimeout(250);
+  const disconnectedCount = await reloadPage.locator('.nx-connection.connected').count();
+  const targetNodeBox = await reloadPage.locator('.nx-node').nth(1).boundingBox();
+  await dragConn(await portBox(0, 'output'), targetNodeBox);
+  const bodyConnectCount = await reloadPage.locator('.nx-connection.connected').count();
+  check(disconnectedCount === 0 && bodyConnectCount === 1, 'Dropping a connection on another node card connects any node to any node');
+  /* A second, option-specific edge between the same nodes is allowed */
+  await dragConn(await portBox(0, 'output:1'), await portBox(1, 'input:1'));
+  const optionEdgeCount = await reloadPage.locator('.nx-connection.connected').count();
+  check(optionEdgeCount === 2, 'Separate option ports can carry separate edges between the same two nodes');
+  await reloadPage.waitForTimeout(350);
   const beforeReloadConn = await reloadPage.locator('.nx-connection.connected').count();
   await reloadPage.reload();
   await reloadPage.waitForTimeout(2500);
@@ -979,7 +1044,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       defs: svg ? svg.querySelectorAll('linearGradient').length : 0
     };
   });
-  check(beforeReloadConn === 1 && reloadedConn.count === 1 && reloadedConn.gradient && reloadedConn.defs >= 1, 'Connections are redrawn immediately after reload/update');
+  check(beforeReloadConn === 2 && reloadedConn.count === 2 && reloadedConn.gradient && reloadedConn.defs >= 2, 'Connections are redrawn immediately after reload/update');
   check(reloadedConn.overflow === 'visible', 'Connection SVG keeps wires drawn outside the viewport box');
   check(reloadErrors.length === 0, 'No uncaught reload page errors (' + reloadErrors.slice(0, 2).join(' | ') + ')');
   await reloadContext.close();
