@@ -75,6 +75,25 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       inspector: !!document.querySelector('.nx-inspector'),
       addBtn: !!q('.nx-add-btn'),
       connectionsSvg: !!q('.nx-connections'),
+      topBar: q('.nx-top-bar') ? {
+        tag: q('.nx-top-bar').tagName,
+        rect: rect('.nx-top-bar'),
+        blur: getComputedStyle(q('.nx-top-bar')).backdropFilter || getComputedStyle(q('.nx-top-bar')).webkitBackdropFilter,
+        transform: getComputedStyle(q('.nx-top-bar')).transform,
+        hasDesktop: !!q('.nx-top-bar .nx-desktop-bar'),
+        hasAdd: !!q('.nx-top-bar .nx-add-btn'),
+        hasTools: !!q('.nx-top-bar .nx-tools-btn'),
+        hasGlobal: !!q('.nx-top-bar .nx-global-btn'),
+        hasHelp: !!q('.nx-top-bar .nx-help')
+      } : null,
+      bottomBar: q('.nx-bottom-bar') ? {
+        tag: q('.nx-bottom-bar').tagName,
+        rect: rect('.nx-bottom-bar'),
+        blur: getComputedStyle(q('.nx-bottom-bar')).backdropFilter || getComputedStyle(q('.nx-bottom-bar')).webkitBackdropFilter,
+        transform: getComputedStyle(q('.nx-bottom-bar')).transform,
+        hasControls: !!q('.nx-bottom-bar .nx-view-controls')
+      } : null,
+      barsInsideCanvas: !!(q('.nx-canvas') && q('.nx-canvas').contains(q('.nx-top-bar'))),
       docTitle: document.title,
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
     };
@@ -87,6 +106,9 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(shell.connectionsSvg, 'Connections SVG overlay is present');
   check(shell.docTitle.includes('Hugin Nodes'), 'Document title is branded Hugin Nodes');
   check(shell.overflow <= 0, 'No horizontal overflow');
+  const topOk = shell.topBar && shell.topBar.tag === 'HEADER' && shell.topBar.rect && shell.topBar.rect.y >= 0 && shell.topBar.rect.h > 30 && /blur/.test(shell.topBar.blur || '') && shell.topBar.transform === 'none' && shell.topBar.hasDesktop && shell.topBar.hasAdd && shell.topBar.hasTools && shell.topBar.hasGlobal && shell.topBar.hasHelp;
+  const bottomOk = shell.bottomBar && shell.bottomBar.tag === 'FOOTER' && shell.bottomBar.rect && shell.bottomBar.rect.y + shell.bottomBar.rect.h <= 900 && /blur/.test(shell.bottomBar.blur || '') && shell.bottomBar.transform === 'none' && shell.bottomBar.hasControls;
+  check(topOk && bottomOk && !shell.barsInsideCanvas, 'Semi-transparent header and footer bars stay fixed above canvas zoom and desktops');
 
   /* Theme toggle switches between light and dark and saves the choice */
   const themeResult = await page.evaluate(async () => {
@@ -582,11 +604,13 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       hintHidden: getComputedStyle(document.querySelector('.nx-hint')).display === 'none',
       factsCollapsed: document.querySelector('.nx-facts-card') ? document.querySelector('.nx-facts-card').classList.contains('collapsed') : false,
       factsVisible: within(document.querySelector('.nx-facts-card')),
+      topBarVisible: within(document.querySelector('.nx-top-bar')),
+      bottomBarVisible: within(document.querySelector('.nx-bottom-bar')),
       startVisible: nodes.length === 2 && nodes.every((n) => { const r = n.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth + 1 && r.top >= 0 && r.bottom <= window.innerHeight + 1; })
     };
   });
   check(mobile.overflow <= 0 && mobile.addVisible && mobile.controlsVisible, 'Mobile Nodes layout keeps add and view controls inside the viewport');
-  check(mobile.hintHidden && mobile.startVisible && mobile.factsCollapsed && mobile.factsVisible, 'Mobile Nodes hides the long hint, collapses the facts card and shows both start nodes');
+  check(mobile.hintHidden && mobile.startVisible && mobile.factsCollapsed && mobile.factsVisible && mobile.topBarVisible && mobile.bottomBarVisible, 'Mobile Nodes hides the long hint, collapses the facts card, keeps both bars in view and shows both start nodes');
   await mobilePage.locator('.nx-add-btn').click();
   await mobilePage.waitForTimeout(120);
   const mobilePicker = await mobilePage.evaluate(() => {

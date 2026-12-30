@@ -1708,7 +1708,7 @@
     if (e.touches.length !== 1) return;
     var t = e.touches[0];
     var target = e.target;
-    if (target.closest('.nx-inspector, .nx-bottom-left, .nx-desktop-bar, .nx-minimap, .nx-add-btn, .nx-facts-card, .nx-context-menu, .nx-cmd-overlay, .nx-help-overlay')) return;
+    if (target.closest('.nx-inspector, .nx-top-bar, .nx-bottom-bar, .nx-bottom-left, .nx-desktop-bar, .nx-minimap, .nx-add-btn, .nx-facts-card, .nx-context-menu, .nx-cmd-overlay, .nx-help-overlay')) return;
     if (target.closest('input, textarea, select, button:not(.nx-port), .nx-node-delete')) return;
     if (target.closest('.nx-port')) return;
     var nodeEl = target.closest('.nx-node');
@@ -4157,7 +4157,7 @@
   document.addEventListener('click', function (e) {
     if (ignoreNextClick) { ignoreNextClick = false; return; }
     if (!e.target.closest('.nx-node') && !e.target.closest('.nx-inspector') && !e.target.closest('.nx-add-btn') &&
-        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') && !e.target.closest('.nx-facts-card') &&
+        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-top-bar') && !e.target.closest('.nx-bottom-bar') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') && !e.target.closest('.nx-facts-card') &&
         !e.target.closest('.nx-connections')) {
       deselectNode();
     }
