@@ -67808,9 +67808,11 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
         var pd = JSON.parse(rawProfiles);
         if (pd && Array.isArray(pd.profiles)) {
           profiles = pd.profiles.filter(function (p) { return p && p.id; }).slice(0, 24).map(function (p, idx) {
+            var pname = String(p.name || 'Profile').slice(0, 60);
+            if (p.id === 'casework' && pname === 'Journalist & Casework') pname = 'Journalist workflow';
             return {
               id: String(p.id),
-              name: String(p.name || 'Profile').slice(0, 60),
+              name: pname,
               color: String(p.color || PROFILE_COLORS[idx % PROFILE_COLORS.length]),
               favorites: sanitizeFavorites(p.favorites),
               graph: p.graph && Array.isArray(p.graph.nodes) && p.graph.nodes.length ? p.graph : null
@@ -67867,7 +67869,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
         profiles = [
           { id: 'default', name: 'Complete', color: PROFILE_COLORS[0], favorites: sanitizeFavorites(completeDefs), graph: null },
           { id: 'personal', name: 'Personal search', color: PROFILE_COLORS[1], favorites: sanitizeFavorites(personalDefs), graph: buildProfileGraph(['generator-tab', 'bc-id-tab', 'bc-img-tab', 'geo-tab']) },
-          { id: 'casework', name: 'Journalist & Casework', color: PROFILE_COLORS[2], favorites: sanitizeFavorites(caseworkDefs), graph: buildProfileGraph(['dashboard-tab', 'generator-tab', 'bc-net-tab', 'er-map-tab', 'case-tab', { tab: 'common-tab', tool: 'common:compare', toolTitle: 'Compare cases & common denominators' }]) }
+          { id: 'casework', name: 'Journalist workflow', color: PROFILE_COLORS[2], favorites: sanitizeFavorites(caseworkDefs), graph: buildProfileGraph(['dashboard-tab', 'generator-tab', 'bc-net-tab', 'er-map-tab', 'case-tab', { tab: 'common-tab', tool: 'common:compare', toolTitle: 'Compare cases & common denominators' }]) }
         ];
       }
       activeProfileId = 'default';
@@ -68248,7 +68250,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
         '<button type="button" class="nx-profile-save" data-profile-save>Save network</button>' +
       '</div>' +
       '<div class="nx-profile-actions"><button type="button" class="nx-profile-new-btn" data-profile-new-network>＋ New node network</button></div>' +
-      '<div class="nx-profile-hint">A profile saves the whole node network, dock icons and colour. Click a coloured profile or open a new node network; virtual desktop tabs are the open networks.</div>';
+      '<div class="nx-profile-hint">Profiles save node networks, dock icons and colours only — cases and case data are stored separately and are never changed by saving, opening or deleting a profile. Click a coloured profile or open a new node network.</div>';
   }
 
   function openProfileMenu(anchorEl) {

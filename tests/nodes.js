@@ -862,6 +862,14 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   });
   check(completeProfile.active === 'default' && completeProfile.startNodes === 2 && completeProfile.icons === defaultFavCount, 'Clicking the Complete profile restores its full dock and node network');
 
+  /* Profiles and cases stay separate across profile operations */
+  const casesStillSeparate = await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
+    return { cases: (d.cases || []).length, profiles: (pd.profiles || []).map((p) => p.name), caseworkName: (pd.profiles || []).filter((p) => p.id === 'casework').map((p) => p.name)[0] || '' };
+  });
+  check(casesStillSeparate.cases >= 3 && casesStillSeparate.caseworkName === 'Journalist workflow' && !casesStillSeparate.profiles.some((n) => /Casework/i.test(n)), 'Profiles and cases are separate concepts and profile operations do not touch case data');
+
   /* Mobile layout: controls stay inside the viewport and start nodes are visible */
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC' });
   const mobilePage = await mobileContext.newPage();
