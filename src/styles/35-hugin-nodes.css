@@ -2884,3 +2884,810 @@ html.hugin-nodes .nx-global-hint {
   color: var(--nx-muted);
   font-size: 10.5px;
 }
+
+/* ===== Usability pass: module library, node run button, toasts and mobile ===== */
+html.hugin-nodes .nx-add-btn {
+  width: auto;
+  min-width: 44px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: var(--st-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+html.hugin-nodes .nx-add-plus {
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1;
+  margin-top: -1px;
+}
+
+html.hugin-nodes .nx-add-label {
+  white-space: nowrap;
+}
+
+html.hugin-nodes .nx-node-run {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  padding: 0;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 9px;
+  background: var(--nx-glass-control-bg);
+  color: var(--nx-text);
+  font-size: 9px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
+  transition: background .15s ease, color .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+html.hugin-nodes .nx-node-run:hover {
+  color: var(--nx-node-accent, var(--nx-accent));
+  border-color: color-mix(in srgb, var(--nx-node-accent, var(--nx-accent)) 42%, var(--nx-glass-border));
+  background: color-mix(in srgb, var(--nx-node-accent, var(--nx-accent)) 14%, transparent);
+  transform: scale(1.06);
+}
+
+html.hugin-nodes .nx-node-run:focus-visible {
+  outline: 2px solid var(--nx-node-accent, var(--nx-accent));
+  outline-offset: 2px;
+}
+
+html.hugin-nodes .nx-node-status.needs-input .nx-node-status-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, .18);
+}
+
+html.hugin-nodes .nx-node-status.needs-input .nx-node-status-label {
+  color: #b45309;
+}
+
+html.hugin-nodes .nx-node-status.error .nx-node-status-dot {
+  background: var(--st-danger, #b91c1c);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-danger, #b91c1c) 18%, transparent);
+}
+
+html.hugin-nodes .nx-node-status.error .nx-node-status-label {
+  color: var(--st-danger, #b91c1c);
+}
+
+html.hugin-nodes .nx-btn:disabled {
+  opacity: .42;
+  cursor: default;
+  pointer-events: none;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Let the inspector content be the single scroll container */
+html.hugin-nodes .nx-module-host {
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+}
+
+/* Module library: richer picker rows and workflow templates */
+html.hugin-nodes .nx-context-menu {
+  width: 290px;
+}
+
+html.hugin-nodes .nx-context-menu-item,
+html.hugin-nodes .nx-context-menu-template {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-context-menu-item:hover,
+html.hugin-nodes .nx-context-menu-item:focus-visible,
+html.hugin-nodes .nx-context-menu-item.active,
+html.hugin-nodes .nx-context-menu-template:hover,
+html.hugin-nodes .nx-context-menu-template:focus-visible,
+html.hugin-nodes .nx-context-menu-template.active {
+  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--nx-accent) 22%, transparent);
+  outline: none;
+}
+
+html.hugin-nodes .nx-context-menu-ic {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--node-color, var(--nx-accent)) 24%, transparent);
+  background: color-mix(in srgb, var(--node-color, var(--nx-accent)) 13%, transparent);
+  color: var(--node-color, var(--nx-accent));
+  font-size: 13px;
+  font-weight: 700;
+}
+
+html.hugin-nodes .nx-context-menu-ic svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+html.hugin-nodes .nx-template-ic {
+  color: var(--nx-accent);
+  border-color: color-mix(in srgb, var(--nx-accent) 24%, transparent);
+  background: color-mix(in srgb, var(--nx-accent) 13%, transparent);
+}
+
+html.hugin-nodes .nx-context-menu-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+html.hugin-nodes .nx-context-menu-template .nx-context-menu-name {
+  color: var(--nx-text);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+html.hugin-nodes .nx-context-menu-template .nx-context-menu-group {
+  color: var(--nx-muted);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+/* Zoom percentage label */
+html.hugin-nodes .nx-zoom-label {
+  min-width: 36px;
+  padding: 0 2px;
+  text-align: center;
+  color: var(--nx-muted);
+  font-family: var(--st-mono);
+  font-size: 10px;
+  font-weight: 600;
+  user-select: none;
+}
+
+/* Node toasts */
+html.hugin-nodes .nx-toast-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 86px;
+  transform: translateX(-50%);
+  z-index: 5000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  width: min(420px, calc(100vw - 32px));
+}
+
+html.hugin-nodes .nx-toast {
+  max-width: 100%;
+  padding: 9px 14px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 12px;
+  background: var(--nx-glass-panel-bg);
+  color: var(--nx-text);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight), var(--nx-glass-shadow);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  font-family: var(--st-font);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+html.hugin-nodes .nx-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+html.hugin-nodes .nx-toast.success { border-left: 3px solid #22c55e; }
+html.hugin-nodes .nx-toast.warn { border-left: 3px solid #f59e0b; }
+html.hugin-nodes .nx-toast.error { border-left: 3px solid #ef4444; }
+html.hugin-nodes .nx-toast.info { border-left: 3px solid var(--nx-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  html.hugin-nodes .nx-toast {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Mobile: keep controls compact, readable and inside the viewport */
+@media (max-width: 720px) {
+  html.hugin-nodes .nx-desktop-bar {
+    top: 10px;
+    left: 10px;
+    max-width: calc(100% - 132px);
+    padding: 4px 5px;
+    border-radius: 14px;
+  }
+
+  html.hugin-nodes .nx-desktop-bar-label {
+    display: none;
+  }
+
+  html.hugin-nodes .nx-add-btn {
+    top: 10px;
+    right: calc(var(--nx-inspector-edge) + 10px);
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  html.hugin-nodes body.nx-inspector-collapsed .nx-add-btn {
+    right: calc(var(--nx-inspector-edge) + 10px);
+  }
+
+  html.hugin-nodes .nx-add-label {
+    display: none;
+  }
+
+  html.hugin-nodes .nx-add-plus {
+    font-size: 20px;
+  }
+
+  html.hugin-nodes .nx-bottom-left {
+    left: 10px;
+    bottom: 10px;
+    width: calc(100% - var(--nx-inspector-edge) - 20px);
+    max-width: calc(100% - var(--nx-inspector-edge) - 20px);
+    gap: 6px;
+  }
+
+  html.hugin-nodes .nx-hint {
+    display: none;
+  }
+
+  html.hugin-nodes .nx-view-controls {
+    width: 100%;
+    padding: 3px;
+    gap: 2px;
+    border-radius: 14px;
+  }
+
+  html.hugin-nodes .nx-view-btn {
+    min-width: 28px;
+    height: 30px;
+    padding: 0 6px;
+    font-size: 10.5px;
+  }
+
+  html.hugin-nodes .nx-zoom-label {
+    min-width: 30px;
+    font-size: 9.5px;
+  }
+
+  html.hugin-nodes .nx-context-menu {
+    width: min(320px, calc(100vw - 20px));
+    max-height: min(75vh, 560px);
+  }
+
+  html.hugin-nodes body:not(.nx-inspector-collapsed) .nx-inspector-handle {
+    display: none;
+  }
+
+  html.hugin-nodes .nx-inspector-header {
+    padding: 10px;
+  }
+
+  html.hugin-nodes .nx-inspector-hero {
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 16px;
+  }
+
+  html.hugin-nodes .nx-inspector-hero-icon {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+  }
+
+  html.hugin-nodes .nx-inspector-title {
+    font-size: 16px;
+  }
+
+  html.hugin-nodes .nx-inspector-content {
+    padding: 10px;
+  }
+
+  html.hugin-nodes .nx-module-host {
+    padding: 8px;
+  }
+
+  html.hugin-nodes .nx-toast-wrap {
+    bottom: 76px;
+  }
+}
+
+/* ===== Corner facts card: periphery notes, interesting people and patterns ===== */
+html.hugin-nodes .nx-facts-card {
+  position: absolute;
+  top: 76px;
+  right: calc(var(--nx-inspector-w) + 16px);
+  width: 264px;
+  max-height: min(34vh, 320px);
+  display: flex;
+  flex-direction: column;
+  z-index: 140;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 16px;
+  background: var(--nx-glass-panel-bg);
+  color: var(--nx-text);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight), var(--nx-glass-shadow);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  font-family: var(--st-font);
+  overflow: hidden;
+  transition: right .22s ease, width .18s ease, max-height .18s ease;
+}
+
+html.hugin-nodes body.nx-inspector-collapsed .nx-facts-card {
+  right: calc(var(--nx-inspector-edge) + 16px);
+}
+
+html.hugin-nodes .nx-facts-card.collapsed {
+  width: 206px;
+  max-height: 48px;
+}
+
+html.hugin-nodes .nx-facts-head {
+  flex: 0 0 auto;
+  display: flex;
+}
+
+html.hugin-nodes .nx-facts-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 11px;
+  border: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .10));
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+html.hugin-nodes:not(.light-theme) .nx-facts-toggle {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .01));
+}
+
+html.hugin-nodes .nx-facts-toggle:hover {
+  background: color-mix(in srgb, var(--nx-accent) 10%, transparent);
+}
+
+html.hugin-nodes .nx-facts-icon {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--nx-accent) 15%, transparent);
+  color: var(--nx-accent);
+  font-size: 12px;
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes .nx-facts-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+html.hugin-nodes .nx-facts-heading strong {
+  font-size: 12.5px;
+  font-weight: 760;
+  line-height: 1.15;
+}
+
+html.hugin-nodes .nx-facts-case {
+  max-width: 100%;
+  color: var(--nx-muted);
+  font-size: 9.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.hugin-nodes .nx-facts-case.has-case {
+  color: color-mix(in srgb, var(--nx-accent) 72%, var(--nx-text));
+  font-weight: 650;
+}
+
+html.hugin-nodes .nx-facts-chevron {
+  flex: 0 0 auto;
+  color: var(--nx-muted);
+  font-size: 11px;
+}
+
+html.hugin-nodes .nx-facts-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--nx-glass-border);
+}
+
+html.hugin-nodes .nx-facts-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 3px;
+  padding: 6px 6px 0;
+}
+
+html.hugin-nodes .nx-facts-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 3px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nx-muted);
+  font-family: var(--st-font);
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-facts-tab:hover {
+  color: var(--nx-text);
+  background: color-mix(in srgb, var(--nx-accent) 9%, transparent);
+}
+
+html.hugin-nodes .nx-facts-tab.active {
+  color: var(--nx-text);
+  background: color-mix(in srgb, var(--nx-accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--nx-accent) 28%, transparent);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes .nx-facts-count {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nx-accent) 16%, transparent);
+  color: var(--nx-accent);
+  font-size: 8.5px;
+  font-weight: 750;
+}
+
+html.hugin-nodes .nx-facts-form {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 8px 6px;
+}
+
+html.hugin-nodes .nx-facts-form-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+html.hugin-nodes .nx-facts-input,
+html.hugin-nodes .nx-facts-select {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 9px;
+  background: var(--nx-glass-control-bg);
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  font-size: 11px;
+  outline: none;
+  box-shadow: inset 0 1px 2px var(--nx-glass-inset-dark);
+}
+
+html.hugin-nodes .nx-facts-select {
+  flex: 1 1 auto;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-facts-input:focus,
+html.hugin-nodes .nx-facts-select:focus {
+  border-color: var(--nx-accent);
+  box-shadow: 0 0 0 3px var(--nx-accent-ring);
+}
+
+html.hugin-nodes .nx-facts-add {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border: 1px solid color-mix(in srgb, var(--nx-accent) 38%, transparent);
+  border-radius: 9px;
+  background: var(--nx-accent);
+  color: var(--nx-on-accent);
+  font-family: var(--st-font);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-facts-add:hover {
+  background: var(--nx-accent-hover);
+}
+
+html.hugin-nodes .nx-facts-form-person .nx-facts-add {
+  align-self: flex-start;
+}
+
+html.hugin-nodes .nx-facts-monitor-row {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 2px;
+  color: var(--nx-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+html.hugin-nodes .nx-facts-monitor-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--nx-faint);
+}
+
+html.hugin-nodes .nx-facts-monitor-dot.on {
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, .16);
+}
+
+html.hugin-nodes .nx-facts-monitor-toggle {
+  margin-left: auto;
+  padding: 2px 7px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 7px;
+  background: var(--nx-glass-control-bg);
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-facts-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 8px 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--nx-border-strong) transparent;
+}
+
+html.hugin-nodes .nx-facts-empty {
+  padding: 10px 4px 6px;
+  color: var(--nx-muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+html.hugin-nodes .nx-facts-item {
+  padding: 7px 8px;
+  border: 1px solid color-mix(in srgb, var(--nx-glass-border) 72%, transparent);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--nx-surface) 32%, transparent);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes .nx-facts-item.is-pattern {
+  border-color: color-mix(in srgb, #f59e0b 42%, var(--nx-glass-border));
+  background: color-mix(in srgb, #f59e0b 8%, transparent);
+}
+
+html.hugin-nodes .nx-facts-text {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--nx-text);
+  word-break: break-word;
+}
+
+html.hugin-nodes .nx-facts-person {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+html.hugin-nodes .nx-facts-star {
+  color: #f59e0b;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+html.hugin-nodes .nx-facts-note {
+  margin-top: 2px;
+  color: var(--nx-muted);
+  font-size: 10px;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+html.hugin-nodes .nx-facts-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 5px;
+  color: var(--nx-faint);
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+html.hugin-nodes .nx-facts-cat {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nx-accent) 10%, transparent);
+  color: var(--nx-muted);
+  font-weight: 650;
+}
+
+html.hugin-nodes .nx-facts-pattern {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #f59e0b 18%, transparent);
+  color: #b45309;
+  font-weight: 750;
+}
+
+html.hugin-nodes:not(.light-theme) .nx-facts-pattern { color: #fbbf24; }
+
+html.hugin-nodes .nx-facts-repeat {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+  color: var(--nx-accent);
+  font-weight: 700;
+}
+
+html.hugin-nodes .nx-facts-auto {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #22c55e 14%, transparent);
+  color: #15803d;
+  font-weight: 700;
+}
+
+html.hugin-nodes:not(.light-theme) .nx-facts-auto { color: #4ade80; }
+
+html.hugin-nodes .nx-facts-sent {
+  color: #15803d;
+  font-weight: 700;
+}
+
+html.hugin-nodes:not(.light-theme) .nx-facts-sent { color: #4ade80; }
+
+html.hugin-nodes .nx-facts-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+html.hugin-nodes .nx-facts-send {
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--nx-accent) 28%, var(--nx-glass-border));
+  border-radius: 7px;
+  background: transparent;
+  color: var(--nx-accent);
+  font-family: var(--st-font);
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-facts-send:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+}
+
+html.hugin-nodes .nx-facts-send:disabled {
+  opacity: .38;
+  cursor: default;
+  pointer-events: none;
+}
+
+html.hugin-nodes .nx-facts-del {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--nx-muted);
+  font-size: 11px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-facts-del:hover {
+  color: var(--st-danger, #b91c1c);
+  border-color: color-mix(in srgb, var(--st-danger, #b91c1c) 35%, var(--nx-glass-border));
+  background: color-mix(in srgb, var(--st-danger, #b91c1c) 8%, transparent);
+}
+
+html.hugin-nodes .nx-facts-toggle:focus-visible,
+html.hugin-nodes .nx-facts-tab:focus-visible,
+html.hugin-nodes .nx-facts-input:focus-visible,
+html.hugin-nodes .nx-facts-select:focus-visible,
+html.hugin-nodes .nx-facts-add:focus-visible,
+html.hugin-nodes .nx-facts-send:focus-visible,
+html.hugin-nodes .nx-facts-del:focus-visible,
+html.hugin-nodes .nx-facts-monitor-toggle:focus-visible {
+  outline: 2px solid var(--nx-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  html.hugin-nodes .nx-facts-card {
+    top: 62px;
+    right: calc(var(--nx-inspector-edge) + 10px);
+    width: min(264px, calc(100vw - var(--nx-inspector-edge) - 30px));
+    max-height: 42vh;
+  }
+
+  html.hugin-nodes body.nx-inspector-collapsed .nx-facts-card {
+    right: calc(var(--nx-inspector-edge) + 10px);
+  }
+
+  html.hugin-nodes .nx-facts-card.collapsed {
+    width: 176px;
+    max-height: 44px;
+  }
+
+  html.hugin-nodes .nx-facts-toggle {
+    padding: 8px 9px;
+  }
+}

@@ -40,6 +40,16 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     !nodesHtml.includes('od-sc-desk-title');
   check(desktopGone, 'Nodes omits the entire OS desktop shell (toggle, icons, shortcuts and desktop styles)');
 
+  const nodesSrc = fs.readFileSync(path.join(ROOT, 'src', 'js', 'main', '103-hugin-nodes.js'), 'utf8');
+  const tabIds = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
+  const runnerBlock = (nodesSrc.match(/var MODULE_RUNNERS = \{[\s\S]*?\n  \};/) || [''])[0];
+  const primaryBlock = (nodesSrc.match(/var PRIMARY_INPUTS = \{[\s\S]*?\n  \};/) || [''])[0];
+  check(tabIds.every((id) => runnerBlock.includes("'" + id + "'")), 'All 12 modules have a real execution runner');
+  check(tabIds.every((id) => primaryBlock.includes("'" + id + "'")), 'All 12 modules have a primary pipeline input mapping');
+  check(nodesSrc.includes('function copyNodeOutput') && nodesSrc.includes('function showToast'), 'Nodes includes output copy and visual feedback helpers');
+  check(nodesSrc.includes('function monitorNodeSignal') && nodesSrc.includes('function peripheryPatterns') && nodesSrc.includes('function sendPeripheryToCase'), 'Nodes includes corner facts card, pattern monitoring and case handoff helpers');
+  check(nodesSrc.includes("id=\"nx-btn-interest-") && nodesSrc.includes('function markNodeInteresting'), 'Inspector exposes Mark interesting for selected node values');
+
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const errors = [];
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
@@ -124,14 +134,88 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(startNodes.count === 2 && startNodes.tabs.join(',') === 'case-tab,generator-tab', 'Default start nodes exist for Dorks and Cases');
   check(startNodes.badges === 2 && /nxStartBlink/.test(startNodes.anim), 'Start nodes blink visibly by default');
 
-  /* Click add button to create a node */
-  const createResult = await page.evaluate(() => {
+  /* Corner facts card: always present, periphery facts, interesting people and patterns */
+  const factsBase = await page.evaluate(() => {
+    const card = document.querySelector('.nx-facts-card');
+    if (!card) return { ok: false };
+    const r = card.getBoundingClientRect();
+    return {
+      ok: true,
+      collapsed: card.classList.contains('collapsed'),
+      inCorner: r.right <= window.innerWidth + 1 && r.top >= 0 && r.left >= 0,
+      chip: card.querySelector('.nx-facts-case') ? card.querySelector('.nx-facts-case').textContent : '',
+      tabs: Array.from(card.querySelectorAll('.nx-facts-tab')).map((b) => b.textContent.trim())
+    };
+  });
+  check(factsBase.ok && !factsBase.collapsed && factsBase.inCorner, 'Facts card is always visible in the corner on desktop');
+  check(factsBase.chip === 'No case yet' && factsBase.tabs.length === 3, 'Facts card shows periphery status until a case is established');
+
+  for (let i = 0; i < 3; i++) {
+    await page.locator('#nx-fact-input').fill('Thomas Jensen transferred 5000 to account X');
+    await page.locator('#nx-fact-category').selectOption('Transfer');
+    await page.locator('[data-fact-add]').click();
+    await page.waitForTimeout(140);
+  }
+  await page.locator('[data-facts-tab="people"]').click();
+  await page.waitForTimeout(80);
+  for (let i = 0; i < 3; i++) {
+    await page.locator('#nx-person-name').fill('Thomas Jensen');
+    await page.locator('#nx-person-note').fill('seen in transfer search');
+    await page.locator('[data-person-add]').click();
+    await page.waitForTimeout(120);
+  }
+  const factsResult = await page.evaluate(() => {
+    const card = document.querySelector('.nx-facts-card');
+    const stored = JSON.parse(localStorage.getItem('hugin_nodes_periphery_v1') || '{}');
+    return {
+      facts: (stored.facts || []).length,
+      people: (stored.people || []).length,
+      factCount: stored.facts && stored.facts[0] ? stored.facts[0].count : 0,
+      personCount: stored.people && stored.people[0] ? stored.people[0].count : 0,
+      factCategory: stored.facts && stored.facts[0] ? stored.facts[0].category : '',
+      patternBadge: card.querySelector('.nx-facts-pattern') ? card.querySelector('.nx-facts-pattern').textContent : '',
+      sendDisabled: card.querySelector('.nx-facts-send') ? card.querySelector('.nx-facts-send').disabled : false
+    };
+  });
+  check(factsResult.facts === 1 && factsResult.factCount === 3 && factsResult.factCategory === 'Transfer', 'Facts card counts repeated facts per category');
+  check(factsResult.people === 1 && factsResult.personCount === 3, 'Interesting people are labeled without requiring a case');
+  check(/Pattern/.test(factsResult.patternBadge || '') && factsResult.sendDisabled, 'Repeated periphery entries become patterns and stay unsent until a case exists');
+  await page.locator('[data-facts-tab="patterns"]').click();
+  await page.waitForTimeout(100);
+  const patternsTab = await page.evaluate(() => ({
+    items: document.querySelectorAll('.nx-facts-card .nx-facts-item').length,
+    monitor: document.querySelector('.nx-facts-monitor-toggle') ? document.querySelector('.nx-facts-monitor-toggle').textContent : ''
+  }));
+  check(patternsTab.items === 2 && patternsTab.monitor === 'On', 'Patterns tab lists detected facts and people with category monitoring on');
+
+  /* Add button opens the module library; search and pick a module */
+  const createResult = await page.evaluate(async () => {
     const btn = document.querySelector('.nx-add-btn');
     if (!btn) return { ok: false, reason: 'no add button' };
     btn.click();
-    return { ok: true, nodeCount: document.querySelectorAll('.nx-node').length };
+    await new Promise((r) => setTimeout(r, 80));
+    const menu = document.querySelector('.nx-context-menu');
+    const search = menu && menu.querySelector('.nx-context-menu-search');
+    const items = menu ? menu.querySelectorAll('.nx-context-menu-item').length : 0;
+    const templates = menu ? menu.querySelectorAll('.nx-context-menu-template').length : 0;
+    let filtered = 0;
+    if (search) {
+      search.value = 'geo';
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 30));
+      filtered = Array.from(menu.querySelectorAll('.nx-context-menu-item')).filter((b) => b.style.display !== 'none').length;
+      search.value = 'generator';
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 30));
+    }
+    const pick = menu && menu.querySelector('.nx-context-menu-item[data-tab-id="generator-tab"]');
+    if (pick) pick.click();
+    await new Promise((r) => setTimeout(r, 150));
+    return { ok: true, menuShown: !!menu, items, templates, filtered, nodeCount: document.querySelectorAll('.nx-node').length };
   });
-  check(createResult.ok && createResult.nodeCount === 3, 'Clicking add button creates a canvas node (' + createResult.nodeCount + ' total)');
+  check(createResult.ok && createResult.menuShown && createResult.items === 12, 'Add button opens the searchable 12-module library');
+  check(createResult.templates >= 4 && createResult.filtered === 1, 'Module library includes workflow templates and filters as you type');
+  check(createResult.nodeCount === 3, 'Picking a module from the library creates a canvas node (' + createResult.nodeCount + ' total)');
 
   /* Click node to select it */
   await page.waitForTimeout(300);
@@ -198,6 +282,9 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       const btn = document.querySelector('.nx-add-btn');
       if (!btn) return false;
       btn.click();
+      const item = document.querySelector('.nx-context-menu .nx-context-menu-item[data-tab-id="generator-tab"]');
+      if (!item) return false;
+      item.click();
       return true;
     };
     createNode();
@@ -226,16 +313,19 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     }
 
     const connections = document.querySelectorAll('.nx-connection.connected');
+    const copyBtn = document.querySelector('#nx-btn-copy-' + nodeAId);
     return {
       ok: true,
       nodeCount: allNodes.length,
       connectionCount: connections.length,
       outputFound: !!outputArea,
-      outputSet: outputArea ? outputArea.value === 'test-dork-query' : false
+      outputSet: outputArea ? outputArea.value === 'test-dork-query' : false,
+      copyDisabled: copyBtn ? copyBtn.disabled : true
     };
   });
   check(dataFlowResult.ok && dataFlowResult.nodeCount === 4, 'Created 2 nodes (' + dataFlowResult.nodeCount + ' total)');
   check(dataFlowResult.outputFound, 'Node A output field found in inspector');
+  check(dataFlowResult.copyDisabled === false, 'Copy output action enables once a node has output');
 
   /* Connect start nodes, verify realtime flow and disconnect from inspector */
   const outPort = await page.locator('.nx-node').nth(0).locator('.nx-port.output').boundingBox();
@@ -262,6 +352,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.waitForTimeout(250);
   const connAfterRemove = await page.locator('.nx-connection.connected').count();
   check(removeVisible > 0 && connAfterRemove === 0, 'Connections can be disconnected from the inspector');
+  await page.locator('#nx-insp-input-' + nodeAId2).fill('example.com');
+  await page.waitForTimeout(150);
   await page.locator('.nx-node').nth(0).locator('.nx-node-header').dblclick();
   await page.waitForTimeout(900);
   const runLabel = await page.locator('.nx-node').nth(0).locator('.nx-node-status-label').textContent();
@@ -275,17 +367,20 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     await new Promise(r => setTimeout(r, 100));
     const menu = document.querySelector('.nx-context-menu');
     const items = menu ? Array.from(menu.querySelectorAll('.nx-context-menu-item')) : [];
+    const templates = menu ? menu.querySelectorAll('.nx-context-menu-template').length : 0;
     const geo = items.find((b) => b.getAttribute('data-tab-id') === 'geo-tab');
     if (geo) geo.click();
     await new Promise(r => setTimeout(r, 200));
     return {
       menuShown: !!menu,
       itemCount: items.length,
+      templates,
       after: document.querySelectorAll('.nx-node').length,
       before
     };
   });
   check(ctxResult.menuShown && ctxResult.itemCount === 12, 'Right-click menu lists all 12 modules');
+  check(ctxResult.templates >= 4, 'Right-click menu also lists workflow templates');
   check(ctxResult.after === ctxResult.before + 1, 'Picking a module from the right-click menu creates its node');
 
   /* Minimap, command palette, undo/redo, duplicate and auto arrange */
@@ -349,6 +444,72 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.waitForTimeout(100);
   const globalClosed = await page.locator('.nx-global-menu').count();
   check(globalItems >= 5 && globalClosed === 0, 'Global Hugin tools menu exposes shell actions');
+
+  /* Automatic category monitoring catches the same transfer in three node outputs */
+  const monitoredLine = 'Thomas Jensen transferred 5000 USD to IBAN DE89 3704 0044 0532 0130 00';
+  const monitorCount = await page.locator('.nx-node').count();
+  if (monitorCount >= 3) {
+    await page.evaluate(async (line) => {
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const list = Array.from(document.querySelectorAll('.nx-node')).slice(0, 3);
+      for (const node of list) {
+        const header = node.querySelector('.nx-node-header');
+        if (header) header.click();
+        await sleep(180);
+        const id = node.getAttribute('data-node-id');
+        const det = document.querySelector('details[data-section="pipeline"]');
+        if (det && !det.open) { const sum = det.querySelector('summary'); if (sum) sum.click(); await sleep(60); }
+        const ta = document.getElementById('nx-insp-output-' + id);
+        if (ta) { ta.value = line; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+        await sleep(850);
+      }
+    }, monitoredLine);
+  }
+  const monitored = await page.evaluate((line) => {
+    const stored = JSON.parse(localStorage.getItem('hugin_nodes_periphery_v1') || '{}');
+    const hit = (stored.facts || []).filter((f) => f.auto && f.text === line)[0];
+    return hit ? { count: hit.count, category: hit.category } : null;
+  }, monitoredLine);
+  check(monitored && monitored.count >= 3 && monitored.category === 'Transfer', 'Category monitoring automatically flags a repeated transfer as a pattern');
+
+  /* Mobile layout: controls stay inside the viewport and start nodes are visible */
+  const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC' });
+  const mobilePage = await mobileContext.newPage();
+  const mobileErrors = [];
+  mobilePage.on('pageerror', (e) => mobileErrors.push(e.message));
+  await mobilePage.goto('file://' + NODES);
+  await mobilePage.waitForTimeout(2400);
+  await mobilePage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await mobilePage.waitForTimeout(250);
+  const mobile = await mobilePage.evaluate(() => {
+    const within = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= window.innerWidth + 1 && r.bottom <= window.innerHeight + 1; };
+    const nodes = Array.from(document.querySelectorAll('.nx-node'));
+    return {
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      addVisible: within(document.querySelector('.nx-add-btn')),
+      controlsVisible: within(document.querySelector('.nx-view-controls')),
+      hintHidden: getComputedStyle(document.querySelector('.nx-hint')).display === 'none',
+      factsCollapsed: document.querySelector('.nx-facts-card') ? document.querySelector('.nx-facts-card').classList.contains('collapsed') : false,
+      factsVisible: within(document.querySelector('.nx-facts-card')),
+      startVisible: nodes.length === 2 && nodes.every((n) => { const r = n.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth + 1 && r.top >= 0 && r.bottom <= window.innerHeight + 1; })
+    };
+  });
+  check(mobile.overflow <= 0 && mobile.addVisible && mobile.controlsVisible, 'Mobile Nodes layout keeps add and view controls inside the viewport');
+  check(mobile.hintHidden && mobile.startVisible && mobile.factsCollapsed && mobile.factsVisible, 'Mobile Nodes hides the long hint, collapses the facts card and shows both start nodes');
+  await mobilePage.locator('.nx-add-btn').click();
+  await mobilePage.waitForTimeout(120);
+  const mobilePicker = await mobilePage.evaluate(() => {
+    const menu = document.querySelector('.nx-context-menu');
+    if (!menu) return { ok: false };
+    const r = menu.getBoundingClientRect();
+    return { ok: r.left >= 0 && r.right <= window.innerWidth + 1 && r.top >= 0 && r.bottom <= window.innerHeight + 1, count: menu.querySelectorAll('.nx-context-menu-item').length };
+  });
+  check(mobilePicker.ok && mobilePicker.count === 12, 'Mobile module library fits the screen with all 12 modules');
+  check(mobileErrors.length === 0, 'No uncaught mobile page errors (' + mobileErrors.slice(0, 2).join(' | ') + ')');
+  await mobileContext.close();
 
   /* No uncaught page errors */
   check(errors.length === 0, 'No uncaught page errors (' + errors.slice(0, 2).join(' | ') + ')');
