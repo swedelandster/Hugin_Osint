@@ -54,6 +54,11 @@
   var hoveredPort = null;
   var drawingConnection = false;
   var drawFrom = null;
+  var inspectorNodeId = null;
+  var mountedTabEl = null;
+  var mountedTabParent = null;
+  var mountedTabNext = null;
+  var contextMenuEl = null;
 
   function init() {
     canvasWrap = document.querySelector('.nx-canvas-wrap');
@@ -77,32 +82,44 @@
 
     if (!canvasWrap || !canvas || !connectionsSvg || !inspector) return;
 
+    /* Default start nodes: Dork Generator and Cases, blinking so new users
+       immediately see where an investigation starts. */
+    addNode('generator-tab', 110, 170, { isStart: true });
+    addNode('case-tab', 450, 170, { isStart: true });
+
     renderCanvas();
     setupCanvasEvents();
     setupInspectorEvents();
+    setupContextMenu();
     render();
   }
 
   /* ---------- Palette ---------- */
   function buildPalette() {} // Right-click menu instead
 
-  function createNodeAt(tabId, clientX, clientY) {
-    console.log('createNodeAt called:', tabId, clientX, clientY);
+  function addNode(tabId, x, y, opts) {
     var info = TABS[tabId];
     if (!info) {
       console.error('No info for tab:', tabId);
-      return;
+      return null;
     }
     var node = {
       id: 'node-' + (nextNodeId++),
       tab: tabId,
-      x: clientX,
-      y: clientY,
+      x: x,
+      y: y,
+      isStart: !!(opts && opts.isStart),
       inputs: [],
       outputs: [],
       data: { input: '', output: '' }
     };
     nodes.push(node);
+    return node;
+  }
+
+  function createNodeAt(tabId, clientX, clientY) {
+    var node = addNode(tabId, clientX, clientY);
+    if (!node) return;
     selectedNodeId = node.id;
     render();
     openInspector(node.id);
@@ -147,12 +164,13 @@
   function createNodeElement(node) {
     var info = TABS[node.tab];
     var el = document.createElement('div');
-    el.className = 'nx-node';
+    el.className = 'nx-node' + (node.isStart ? ' nx-node-start' : '');
     el.setAttribute('data-node-id', node.id);
     el.setAttribute('data-tab', node.tab);
     el.innerHTML =
       '<div class="nx-node-header">' +
         '<button type="button" class="nx-node-delete" aria-label="Delete node" title="Delete node">×</button>' +
+        '<div class="nx-node-start-badge">Start here</div>' +
         '<div class="nx-node-icon">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + info.icon + '</svg>' +
         '</div>' +
@@ -216,6 +234,7 @@
       if (e.target.closest('.nx-port')) return;
       if (e.target.closest('.nx-node-delete')) return;
       e.stopPropagation();
+      selectNode(nodeId);
       executeNode(nodeId);
     });
 
@@ -254,13 +273,64 @@
     closeInspector();
   }
 
+  function escHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function unmountModuleTab() {
+    if (!mountedTabEl) return;
+    if (mountedTabParent) {
+      if (mountedTabNext && mountedTabNext.parentNode === mountedTabParent) {
+        mountedTabParent.insertBefore(mountedTabEl, mountedTabNext);
+      } else {
+        mountedTabParent.appendChild(mountedTabEl);
+      }
+    }
+    mountedTabEl = null;
+    mountedTabParent = null;
+    mountedTabNext = null;
+  }
+
+  function mountModuleTab(tabId, host) {
+    unmountModuleTab();
+    if (!host) return;
+    var el = document.getElementById(tabId);
+    if (!el) return;
+    mountedTabEl = el;
+    mountedTabParent = el.parentNode;
+    mountedTabNext = el.nextSibling;
+    host.appendChild(el);
+  }
+
+  function refreshInspectorValues(node) {
+    if (!node || inspectorNodeId !== node.id) return;
+    var vIn = node.data && node.data.input != null ? node.data.input : '';
+    var vOut = node.data && node.data.output != null ? node.data.output : '';
+    var inp = document.getElementById('nx-insp-input-' + node.id);
+    if (inp && document.activeElement !== inp && inp.value !== vIn) inp.value = vIn;
+    var out = document.getElementById('nx-insp-output-' + node.id);
+    if (out && document.activeElement !== out && out.value !== vOut) out.value = vOut;
+    var ci = document.getElementById('nx-count-in-' + node.id);
+    if (ci) ci.textContent = String(node.inputs.length);
+    var co = document.getElementById('nx-count-out-' + node.id);
+    if (co) co.textContent = String(node.outputs.length);
+  }
+
   function openInspector(nodeId) {
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node || !inspector || !inspectorContent || !inspectorEmpty) return;
     inspector.classList.remove('hidden');
     inspectorEmpty.style.display = 'none';
     inspectorContent.style.display = 'block';
+    if (inspectorNodeId === nodeId && inspectorContent.querySelector('#nx-module-host')) {
+      refreshInspectorValues(node);
+      return;
+    }
+    inspectorNodeId = nodeId;
+    unmountModuleTab();
     var info = TABS[node.tab];
+    var inputVal = escHtml(node.data && node.data.input != null ? node.data.input : '');
+    var outputVal = escHtml(node.data && node.data.output != null ? node.data.output : '');
     inspectorContent.innerHTML =
       '<div class="nx-inspector-section">' +
         '<div class="nx-inspector-section-title">Module</div>' +
@@ -278,25 +348,29 @@
         '</div>' +
         '<div class="nx-inspector-field">' +
           '<label class="nx-inspector-field-label">Input</label>' +
-          '<input type="text" class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" value="' + (node.data && node.data.input ? node.data.input : '') + '" placeholder="Enter input…">' +
+          '<input type="text" class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" value="' + inputVal + '" placeholder="Enter input…">' +
         '</div>' +
       '</div>' +
       '<div class="nx-inspector-section">' +
         '<div class="nx-inspector-section-title">Output</div>' +
         '<div class="nx-inspector-field">' +
           '<label class="nx-inspector-field-label">Output</label>' +
-          '<textarea class="nx-inspector-field-input" id="nx-insp-output-' + node.id + '" rows="4" placeholder="Set output to send to connected nodes…">' + (node.data && node.data.output !== undefined ? node.data.output : '') + '</textarea>' +
+          '<textarea class="nx-inspector-field-input" id="nx-insp-output-' + node.id + '" rows="4" placeholder="Set output to send to connected nodes…">' + outputVal + '</textarea>' +
         '</div>' +
+      '</div>' +
+      '<div class="nx-inspector-section">' +
+        '<div class="nx-inspector-section-title">Module functions</div>' +
+        '<div class="nx-module-host" id="nx-module-host"></div>' +
       '</div>' +
       '<div class="nx-inspector-section">' +
         '<div class="nx-inspector-section-title">Connections</div>' +
         '<div class="nx-inspector-field">' +
           '<label class="nx-inspector-field-label">Incoming</label>' +
-          '<div style="font-size:12px;color:var(--nx-muted)">' + node.inputs.length + '</div>' +
+          '<div id="nx-count-in-' + node.id + '" style="font-size:12px;color:var(--nx-muted)">' + node.inputs.length + '</div>' +
         '</div>' +
         '<div class="nx-inspector-field">' +
           '<label class="nx-inspector-field-label">Outgoing</label>' +
-          '<div style="font-size:12px;color:var(--nx-muted)">' + node.outputs.length + '</div>' +
+          '<div id="nx-count-out-' + node.id + '" style="font-size:12px;color:var(--nx-muted)">' + node.outputs.length + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="nx-inspector-section">' +
@@ -336,10 +410,30 @@
         syncNode(nodeId);
       });
     }
+    var host = document.getElementById('nx-module-host');
+    if (host) {
+      mountModuleTab(node.tab, host);
+      var syncFromModule = function (e) {
+        var t = e.target;
+        if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+        if (t.type === 'checkbox' || t.type === 'radio' || t.type === 'file') return;
+        if (!node.data) node.data = {};
+        node.data.input = t.value;
+        var nInput = document.getElementById('nx-input-' + node.id);
+        if (nInput && nInput.value !== t.value) nInput.value = t.value;
+        var iInput = document.getElementById('nx-insp-input-' + node.id);
+        if (iInput && iInput.value !== t.value) iInput.value = t.value;
+        syncNode(node.id);
+      };
+      host.addEventListener('input', syncFromModule);
+      host.addEventListener('change', syncFromModule);
+    }
   }
 
   function closeInspector() {
     if (!inspector || !inspectorContent || !inspectorEmpty) return;
+    unmountModuleTab();
+    inspectorNodeId = null;
     inspector.classList.add('hidden');
     inspectorContent.style.display = 'none';
     inspectorEmpty.style.display = 'flex';
@@ -486,11 +580,15 @@
     }
   }
 
+  function portElId(type, nodeId) {
+    return 'nx-port-' + (type === 'output' ? 'out' : 'in') + '-' + nodeId;
+  }
+
   function drawConnectionLine(fromNodeId, fromPort, toX, toY) {
     if (!connectionsSvg) return;
     var fromNode = nodes.find(function (n) { return n.id === fromNodeId; });
     if (!fromNode) return;
-    var fromPortEl = document.getElementById('nx-port-' + fromPort + '-' + fromNodeId);
+    var fromPortEl = document.getElementById(portElId(fromPort, fromNodeId));
     if (!fromPortEl) return;
     var br = fromPortEl.getBoundingClientRect();
     var cr = canvasWrap.getBoundingClientRect();
@@ -499,7 +597,7 @@
     var line = connectionsSvg.querySelector('.nx-connection-drawing');
     if (!line) {
       line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      line.className = 'nx-connection-drawing';
+      line.setAttribute('class', 'nx-connection-drawing');
       connectionsSvg.appendChild(line);
     }
     line.setAttribute('d', 'M ' + sx + ' ' + sy + ' Q ' + (sx + 80) + ' ' + sy + ' ' + toX + ' ' + toY);
@@ -512,8 +610,8 @@
       var fromNode = nodes.find(function (n) { return n.id === conn.fromNode; });
       var toNode = nodes.find(function (n) { return n.id === conn.toNode; });
       if (!fromNode || !toNode) return;
-      var fromPortEl = document.getElementById('nx-port-' + conn.fromPort + '-' + fromNode.id);
-      var toPortEl = document.getElementById('nx-port-' + conn.toPort + '-' + toNode.id);
+      var fromPortEl = document.getElementById(portElId(conn.fromPort, fromNode.id));
+      var toPortEl = document.getElementById(portElId(conn.toPort, toNode.id));
       if (!fromPortEl || !toPortEl) return;
       var cr = canvasWrap.getBoundingClientRect();
       var sx = (fromPortEl.getBoundingClientRect().left + fromPortEl.offsetWidth / 2 - cr.left - panX) / zoom;
@@ -523,7 +621,7 @@
       var cp1x = sx + 120, cp1y = sy;
       var cp2x = tx - 120, cp2y = ty;
       var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.className = 'nx-connection connected';
+      path.setAttribute('class', 'nx-connection connected');
       path.setAttribute('d', 'M ' + sx + ' ' + sy + ' C ' + cp1x + ' ' + sy + ' ' + cp2x + ' ' + ty + ' ' + tx + ' ' + ty);
       connectionsSvg.appendChild(path);
       var angle = Math.atan2(ty - sy, tx - sx);
@@ -531,7 +629,7 @@
       var ax = tx - arrowSize * Math.cos(angle);
       var ay = ty - arrowSize * Math.sin(angle);
       var arrow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      arrow.className = 'nx-connection-arrow';
+      arrow.setAttribute('class', 'nx-connection-arrow');
       arrow.setAttribute('d', 'M ' + (ax - arrowSize/2) + ' ' + (ay - arrowSize/3) + ' L ' + ax + ' ' + ay + ' L ' + (ax - arrowSize/2) + ' ' + (ay + arrowSize/3) + ' Z');
       connectionsSvg.appendChild(arrow);
     });
@@ -587,7 +685,13 @@
     renderCanvas();
     if (selectedNodeId) {
       var node = nodes.find(function (n) { return n.id === selectedNodeId; });
-      if (node) openInspector(node.id);
+      if (node) {
+        if (!inspector || inspector.classList.contains('hidden') || inspectorNodeId !== node.id) {
+          openInspector(node.id);
+        } else {
+          refreshInspectorValues(node);
+        }
+      }
     }
   }
 
@@ -622,37 +726,42 @@
       setTimeout(function () {
         if (statusDot) statusDot.style.background = '#4ade80';
         if (statusLabel) statusLabel.textContent = 'Complete';
-        renderInspector(nodeId);
+        if (inspectorNodeId === nodeId) refreshInspectorValues(node);
         syncNode(nodeId);
       }, 400);
     } else {
       setTimeout(function () {
         if (statusDot) statusDot.style.background = '#4ade80';
         if (statusLabel) statusLabel.textContent = 'Complete';
-        renderInspector(nodeId);
+        if (inspectorNodeId === nodeId) refreshInspectorValues(node);
         syncNode(nodeId);
       }, 400);
     }
   }
 
-  /* ---------- Sync node data through connections ---------- */
-  function syncNode(nodeId) {
+  /* ---------- Sync node data through connections (realtime, recursive) ---------- */
+  function syncNode(nodeId, visited) {
+    visited = visited || {};
+    if (visited[nodeId]) return;
+    visited[nodeId] = true;
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node) return;
+    var value = node.data && node.data.output != null ? node.data.output : '';
 
     node.outputs.forEach(function (out) {
       var target = nodes.find(function (n) { return n.id === out.to; });
-      if (target) {
-        var targetInput = target.inputs.find(function (inp) { return inp.from === nodeId; });
-        if (targetInput) {
-          targetInput.value = node.data.output || '';
-        }
-      }
+      if (!target) return;
+      var targetInput = target.inputs.find(function (inp) { return inp.from === nodeId; });
+      if (targetInput) targetInput.value = value;
+      if (!target.data) target.data = {};
+      target.data.input = value;
+      var nodeInputEl = document.getElementById('nx-input-' + target.id);
+      if (nodeInputEl && nodeInputEl.value !== value) nodeInputEl.value = value;
+      if (inspectorNodeId === target.id) refreshInspectorValues(target);
+      syncNode(target.id, visited);
     });
 
-    if (selectedNodeId === nodeId) {
-      openInspector(nodeId);
-    }
+    if (inspectorNodeId === nodeId) refreshInspectorValues(node);
     renderNodes();
   }
 
@@ -674,92 +783,60 @@
   }
 
   /* ---------- Render inspector ---------- */
-  function renderInspector(nodeId) {
-    var node = nodes.find(function (n) { return n.id === nodeId; });
-    if (!node || !inspector || !inspectorContent || !inspectorEmpty) return;
-    inspector.classList.remove('hidden');
-    inspectorEmpty.style.display = 'none';
-    inspectorContent.style.display = 'block';
-    var info = TABS[node.tab];
-    inspectorContent.innerHTML =
-      '<div class="nx-inspector-section">' +
-        '<div class="nx-inspector-section-title">Module</div>' +
-        '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Module</label>' +
-          '<div style="font-weight:650;color:var(--nx-text)">' + info.title + '</div>' +
-        '</div>' +
-        '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Group</label>' +
-          '<div style="font-size:12px;color:var(--nx-muted)">' + info.group + '</div>' +
-        '</div>' +
-        '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Position</label>' +
-          '<div style="font-family:var(--st-mono);font-size:12px;color:var(--nx-muted)">x: ' + Math.round(node.x) + ', y: ' + Math.round(node.y) + '</div>' +
-        '</div>' +
-        '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Input</label>' +
-          '<input type="text" class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" value="' + (node.data && node.data.input ? node.data.input : '') + '" placeholder="Enter input…">' +
-        '</div>' +
-      '</div>' +
-      '<div class="nx-inspector-section">' +
-        '<div class="nx-inspector-section-title">Output</div>' +
-        '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Output</label>' +
-          '<textarea class="nx-inspector-field-input" id="nx-insp-output-' + node.id + '" rows="4" placeholder="Set output to send to connected nodes…">' + (node.data && node.data.output !== undefined ? node.data.output : '') + '</textarea>' +
-        '</div>' +
-      '</div>' +
-      '<div class="nx-inspector-section">' +
-        '<div class="nx-inspector-section-title">Connections</div>' +
-        '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Incoming</label>' +
-          '<div style="font-size:12px;color:var(--nx-muted)">' + node.inputs.length + '</div>' +
-        '</div>' +
-        '<div class="nx-inspector-field">' +
-          '<label class="nx-inspector-field-label">Outgoing</label>' +
-          '<div style="font-size:12px;color:var(--nx-muted)">' + node.outputs.length + '</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="nx-inspector-section">' +
-        '<div class="nx-inspector-section-title">Actions</div>' +
-        '<button class="nx-btn nx-btn-sm" id="nx-btn-execute-' + node.id + '">Execute module</button>' +
-        '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-sendcase-' + node.id + '">Send to case</button>' +
-        '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-delete-' + node.id + '">Delete node</button>' +
-      '</div>';
-    document.getElementById('nx-btn-execute-' + node.id).addEventListener('click', function (e) {
-      e.stopPropagation();
-      executeNode(nodeId);
-    });
-    document.getElementById('nx-btn-sendcase-' + node.id).addEventListener('click', function (e) {
-      e.stopPropagation();
-      sendNodeToCase(nodeId);
-    });
-    document.getElementById('nx-btn-delete-' + node.id).addEventListener('click', function (e) {
-      e.stopPropagation();
-      e.preventDefault();
-      deleteNode(nodeId);
-    });
-    var inspInput = document.getElementById('nx-insp-input-' + node.id);
-    if (inspInput) {
-      inspInput.addEventListener('input', function () {
-        if (!node.data) node.data = {};
-        node.data.input = inspInput.value;
-        var nodeInputEl = document.getElementById('nx-input-' + node.id);
-        if (nodeInputEl) nodeInputEl.value = inspInput.value;
-        syncNode(nodeId);
-      });
-    }
-    var inspOutput = document.getElementById('nx-insp-output-' + node.id);
-    if (inspOutput) {
-      inspOutput.addEventListener('input', function () {
-        if (!node.data) node.data = {};
-        node.data.output = inspOutput.value;
-        syncNode(nodeId);
-      });
-    }
-  }
+  function renderInspector(nodeId) { openInspector(nodeId); }
 
   /* ---------- Palette events ---------- */
   function setupPaletteEvents() {}
+
+  /* ---------- Context menu: add any of the 12 modules ---------- */
+  function hideContextMenu() {
+    if (contextMenuEl && contextMenuEl.parentNode) contextMenuEl.parentNode.removeChild(contextMenuEl);
+    contextMenuEl = null;
+  }
+
+  function showContextMenu(clientX, clientY) {
+    hideContextMenu();
+    contextMenuEl = document.createElement('div');
+    contextMenuEl.className = 'nx-context-menu';
+    var html = '<div class="nx-context-menu-title">Add module</div>';
+    TAB_ORDER.forEach(function (tabId) {
+      var info = TABS[tabId];
+      html += '<button type="button" class="nx-context-menu-item" data-tab-id="' + tabId + '">' +
+        '<span class="nx-context-menu-name">' + info.title + '</span>' +
+        '<span class="nx-context-menu-group">' + info.group + '</span></button>';
+    });
+    contextMenuEl.innerHTML = html;
+    document.body.appendChild(contextMenuEl);
+    var rect = contextMenuEl.getBoundingClientRect();
+    var x = Math.min(clientX, window.innerWidth - rect.width - 10);
+    var y = Math.min(clientY, window.innerHeight - rect.height - 10);
+    contextMenuEl.style.left = Math.max(10, x) + 'px';
+    contextMenuEl.style.top = Math.max(10, y) + 'px';
+    contextMenuEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('.nx-context-menu-item');
+      if (!btn) return;
+      var tabId = btn.getAttribute('data-tab-id');
+      var cr = canvasWrap.getBoundingClientRect();
+      var wx = (clientX - cr.left - panX) / zoom;
+      var wy = (clientY - cr.top - panY) / zoom;
+      hideContextMenu();
+      createNodeAt(tabId, wx, wy);
+    });
+  }
+
+  function setupContextMenu() {
+    canvasWrap.addEventListener('contextmenu', function (e) {
+      if (e.target.closest('.nx-node, .nx-inspector')) return;
+      e.preventDefault();
+      showContextMenu(e.clientX, e.clientY);
+    });
+    document.addEventListener('mousedown', function (e) {
+      if (contextMenuEl && !contextMenuEl.contains(e.target)) hideContextMenu();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') hideContextMenu();
+    });
+  }
 
   /* ---------- Background click deselect ---------- */
   document.addEventListener('click', function (e) {
@@ -767,17 +844,6 @@
       deselectNode();
     }
   }, true);
-
-  /* ---------- Add button ---------- */
-  if (addBtn) {
-    addBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var rect = canvasWrap.getBoundingClientRect();
-      var cx = (rect.width / 2 - panX) / zoom;
-      var cy = (rect.height / 2 - panY) / zoom;
-      createNodeAt('generator-tab', cx, cy);
-    });
-  }
 
   /* ---------- Init ---------- */
   if (document.readyState === 'loading') {

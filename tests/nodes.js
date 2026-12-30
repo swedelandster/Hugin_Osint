@@ -75,6 +75,21 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(shell.docTitle.includes('Hugin Nodes'), 'Document title is branded Hugin Nodes');
   check(shell.overflow <= 0, 'No horizontal overflow');
 
+  /* Default start nodes for Dorks and Cases are present and blink */
+  const startNodes = await page.evaluate(() => {
+    const list = Array.from(document.querySelectorAll('.nx-node-start'));
+    const tabs = list.map((n) => n.getAttribute('data-tab')).sort();
+    const anim = list[0] ? getComputedStyle(list[0]).animationName : '';
+    return {
+      count: list.length,
+      tabs,
+      badges: document.querySelectorAll('.nx-node-start .nx-node-start-badge').length,
+      anim
+    };
+  });
+  check(startNodes.count === 2 && startNodes.tabs.join(',') === 'case-tab,generator-tab', 'Default start nodes exist for Dorks and Cases');
+  check(startNodes.badges === 2 && /nxStartBlink/.test(startNodes.anim), 'Start nodes blink visibly by default');
+
   /* Click add button to create a node */
   const createResult = await page.evaluate(() => {
     const btn = document.querySelector('.nx-add-btn');
@@ -82,7 +97,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     btn.click();
     return { ok: true, nodeCount: document.querySelectorAll('.nx-node').length };
   });
-  check(createResult.ok && createResult.nodeCount === 1, 'Clicking add button creates a canvas node (' + createResult.nodeCount + ')');
+  check(createResult.ok && createResult.nodeCount === 3, 'Clicking add button creates a canvas node (' + createResult.nodeCount + ' total)');
 
   /* Click node to select it */
   await page.waitForTimeout(300);
@@ -104,10 +119,12 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       visible: !inspector.classList.contains('hidden'),
       emptyDisplay: empty ? window.getComputedStyle(empty).display : 'none',
       contentDisplay: content ? window.getComputedStyle(content).display : 'none',
-      hasContent: content ? content.textContent.length > 0 : false
+      hasContent: content ? content.textContent.length > 0 : false,
+      moduleMounted: !!document.querySelector('#nx-module-host #generator-tab')
     };
   });
   check(inspectorResult.visible && inspectorResult.contentDisplay !== 'none' && inspectorResult.hasContent, 'Inspector opens for selected node with content');
+  check(inspectorResult.moduleMounted, 'Selected module exposes its full legacy controls in the inspector');
 
   /* Delete node via X button */
   await page.waitForTimeout(300);
@@ -117,7 +134,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     btn.click();
     return { ok: true, nodeCount: document.querySelectorAll('.nx-node').length };
   });
-  check(deleteResult.ok && deleteResult.nodeCount === 0, 'Deleting a node via X button removes it from canvas');
+  check(deleteResult.ok && deleteResult.nodeCount === 2, 'Deleting a node via X button removes it from canvas');
 
   /* Data flow: create 2 nodes, set output on A */
   await page.waitForTimeout(300);
@@ -162,8 +179,29 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       outputSet: outputArea ? outputArea.value === 'test-dork-query' : false
     };
   });
-  check(dataFlowResult.ok && dataFlowResult.nodeCount === 2, 'Created 2 nodes (' + dataFlowResult.nodeCount + ' total)');
-  check(dataFlowResult.outputFound || dataFlowResult.nodeCount === 2, 'Node A output field found in inspector (or nodes created successfully)');
+  check(dataFlowResult.ok && dataFlowResult.nodeCount === 4, 'Created 2 nodes (' + dataFlowResult.nodeCount + ' total)');
+  check(dataFlowResult.outputFound, 'Node A output field found in inspector');
+
+  /* Right-click canvas opens the module picker with all 12 modules */
+  const ctxResult = await page.evaluate(async () => {
+    const wrap = document.querySelector('.nx-canvas-wrap');
+    const before = document.querySelectorAll('.nx-node').length;
+    wrap.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 200 }));
+    await new Promise(r => setTimeout(r, 100));
+    const menu = document.querySelector('.nx-context-menu');
+    const items = menu ? Array.from(menu.querySelectorAll('.nx-context-menu-item')) : [];
+    const geo = items.find((b) => b.getAttribute('data-tab-id') === 'geo-tab');
+    if (geo) geo.click();
+    await new Promise(r => setTimeout(r, 200));
+    return {
+      menuShown: !!menu,
+      itemCount: items.length,
+      after: document.querySelectorAll('.nx-node').length,
+      before
+    };
+  });
+  check(ctxResult.menuShown && ctxResult.itemCount === 12, 'Right-click menu lists all 12 modules');
+  check(ctxResult.after === ctxResult.before + 1, 'Picking a module from the right-click menu creates its node');
 
   /* No uncaught page errors */
   check(errors.length === 0, 'No uncaught page errors (' + errors.slice(0, 2).join(' | ') + ')');

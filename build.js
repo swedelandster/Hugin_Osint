@@ -10,7 +10,6 @@ const crypto = require('crypto');
 let CleanCSS;
 try { CleanCSS = require('clean-css'); }
 catch (e) {
-  /* a silent fallback made --check report false drift; require it explicitly instead */
   console.error('build: missing dependency "clean-css" - run "npm install" first');
   process.exit(1);
 }
@@ -27,7 +26,7 @@ const FOCUS_CSS = path.join(SRC, 'styles', '34-hugin-focus.css');
 const FOCUS_JS = path.join(SRC, 'js', 'main', '102-hugin-focus.js');
 const NODES_CSS = path.join(SRC, 'styles', '35-hugin-nodes.css');
 const NODES_JS = path.join(SRC, 'js', 'main', '103-hugin-nodes.js');
-/* Focus and Nodes ship without the optional Hugin OS desktop shell, its icons and its shortcuts. */
+/* Focus and Nodes ship without the optional Hugin OS desktop shell. */
 const FOCUS_OMIT_FILES = new Set([
   'js/main/40-odDesktop.js',
   'styles/13-od-desktop.css',
@@ -50,9 +49,8 @@ function build(mode) {
   for (const entry of manifest) {
     const token = '<!--HUGIN-BUILD:' + entry.slot + '-->';
     if (html.indexOf(token) < 0) throw new Error('missing slot ' + entry.slot + ' in shell.html');
-    /* Lossless: keep the source bytes so build -> sync round-trips do not rewrite formatting. */
     const readEntry = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
-    const entryFiles = (focus || nodes) ? entry.files.filter((f) => !NODES_OMIT_FILES.has(f)) : entry.files;
+    const entryFiles = (focus || nodes) ? entry.files.filter((f) => !((focus ? FOCUS_OMIT_FILES : NODES_OMIT_FILES).has(f))) : entry.files;
     const body = entryFiles.map((f) => (entryFiles.length > 1 ? '/*!HUGIN-FILE:' + f + '*/' : '') + readEntry(f)).join('');
     const replacement = entry.open + body + entry.close;
     html = html.replace(token, () => replacement);
@@ -68,8 +66,6 @@ function build(mode) {
     }).join('');
   }
   if (studio) {
-    /* Studio build: same app, same data + handlers, different shell layer.
-       Only the Studio artifact gets the extra stylesheet, script and branding. */
     const studioCss = CleanCSS ? new CleanCSS({ level: 1 }).minify(fs.readFileSync(STUDIO_CSS, 'utf8')).styles : fs.readFileSync(STUDIO_CSS, 'utf8');
     const studioJs = fs.readFileSync(STUDIO_JS, 'utf8');
     html = html.replace('<html lang="en">', '<html lang="en" class="hugin-studio">');
@@ -82,10 +78,6 @@ function build(mode) {
     html = html.slice(0, at) + inject + html.slice(at);
   }
   if (focus) {
-    /* Focus build: a separate app version with a new layout architecture
-       (top ribbon + contextual outline split-pane). It reuses the Studio
-       content styling as a base layer but ships its own shell script and
-       stylesheet, and never loads the Studio sidebar script. */
     const minifyCss = (text) => CleanCSS ? new CleanCSS({ level: 1 }).minify(text).styles : text;
     const baseCss = minifyCss(fs.readFileSync(STUDIO_CSS, 'utf8'));
     const focusCss = minifyCss(fs.readFileSync(FOCUS_CSS, 'utf8'));
@@ -94,8 +86,6 @@ function build(mode) {
     html = html.replace('<body>', '<body class="hugin-studio hugin-focus">');
     html = html.replace('<title>Hugin</title>', '<title>Hugin Focus</title>');
     html = html.replace('<meta name="description" content="Hugin OSINT –', '<meta name="description" content="Hugin Focus –');
-    /* The Focus app has no OS desktop mode: drop its toggle button and its
-       keyboard-shortcut overview group from the shared shell markup. */
     html = html.replace(/\s*<button type="button" id="od-desktop-toggle"[\s\S]*?<\/button>/, '');
     html = html.replace(/\s*<section class="od-sc-group" aria-labelledby="od-sc-desk-title">[\s\S]*?<\/section>/, '');
     const inject = '<style id="hugin-focus-base">' + baseCss + '\n </style>\n<style id="hugin-focus-style">' + focusCss + '\n </style>\n<script id="hugin-focus-script">' + focusJs + '</script>\n';
@@ -104,9 +94,11 @@ function build(mode) {
     html = html.slice(0, at) + inject + html.slice(at);
   }
   if (nodes) {
-    /* Nodes build: standalone canvas app.
-       Replaces <main>...</main> with nx-app shell.
-       Preserves shell.html head/body inline scripts (HUGIN_VERSION etc.). */
+    /* Nodes build: a node-graph canvas workspace. Each legacy module becomes
+       a draggable node on an infinite canvas. Connections between nodes show
+       data flow. It reuses the Studio content styling as a base layer but
+       ships its own shell script and stylesheet, and never loads the Studio
+       sidebar script or the Focus ribbon. */
     const minifyCss = (text) => CleanCSS ? new CleanCSS({ level: 1 }).minify(text).styles : text;
     const baseCss = minifyCss(fs.readFileSync(STUDIO_CSS, 'utf8'));
     const nodesCss = minifyCss(fs.readFileSync(NODES_CSS, 'utf8'));
@@ -117,9 +109,19 @@ function build(mode) {
     html = html.replace('<meta name="description" content="Hugin OSINT –', '<meta name="description" content="Hugin Nodes –');
     html = html.replace(/\s*<button type="button" id="od-desktop-toggle"[\s\S]*?<\/button>/, '');
     html = html.replace(/\s*<section class="od-sc-group" aria-labelledby="od-sc-desk-title">[\s\S]*?<\/section>/, '');
-    const nxAppHtml = '<div class="nx-app">\n  <div class="nx-canvas-wrap">\n    <div class="nx-canvas grid">\n      <svg class="nx-connections" width="100%" height="100%" style="position:absolute;inset:0;"></svg>\n    </div>\n  </div>\n  <aside class="nx-inspector hidden">\n    <div class="nx-inspector-header">\n      <span class="nx-inspector-title">Node</span>\n      <button type="button" class="nx-inspector-close" aria-label="Close inspector">×</button>\n    </div>\n    <div class="nx-inspector-content"></div>\n    <div class="nx-inspector-empty">\n      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">\n        <circle cx="12" cy="12" r="10"/\>\n        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/\>\n      </svg>\n      <div>Right-click to add node</div>\n    </div>\n  </aside>\n  <button type="button" class="nx-add-btn" aria-label="Add node" title="Add node">+</button>\n</div>';
-    const inject = '<style id="hugin-nodes-base">' + baseCss + '\n </style>\n<style id="hugin-nodes-style">' + nodesCss + '\n </style>\n<script id="hugin-nodes-script">' + nodesJs + '</script>\n';
-    html = html.replace(/<body[\s\S]*<\/body>/, '<body class="hugin-studio hugin-nodes">' + nxAppHtml + inject + '</body>');
+    const nxAppHtmlNodes = '<div class="nx-app">\n  <div class="nx-canvas-wrap">\n    <div class="nx-canvas grid">\n      <svg class="nx-connections" width="100%" height="100%" style="position:absolute;inset:0;"></svg>\n    </div>\n  </div>\n  <aside class="nx-inspector hidden">\n    <div class="nx-inspector-header">\n      <span class="nx-inspector-title">Node</span>\n      <button type="button" class="nx-inspector-close" aria-label="Close inspector">×</button>\n    </div>\n    <div class="nx-inspector-content"></div>\n    <div class="nx-inspector-empty">\n      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">\n        <circle cx="12" cy="12" r="10"/\>\n        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/\>\n      </svg>\n      <div>Right-click to add node</div>\n    </div>\n  </aside>\n  <button type="button" class="nx-add-btn" aria-label="Add node" title="Add node">+</button>\n</div>';
+    const injectNodes = '<style id="hugin-nodes-base">' + baseCss + '\n </style>\n<style id="hugin-nodes-style">' + nodesCss + '\n </style>\n<script id="hugin-nodes-script">' + nodesJs + '</script>\n';
+    /* Replace the shared shell's legacy Nodes placeholder with the current
+       standalone node-graph markup so only one .nx-app exists. */
+    if (!/<!-- NODES CANVAS STRUCTURE[\s\S]*?<div class="nx-app">/.test(html)) throw new Error('missing NODES CANVAS STRUCTURE block in shell.html');
+    html = html.replace(/<!-- NODES CANVAS STRUCTURE[\s\S]*?<div class="nx-app">[\s\S]*?<\/aside>\s*<\/div>/, nxAppHtmlNodes);
+    const nodesAt = html.lastIndexOf('</body>');
+    if (nodesAt < 0) throw new Error('missing </body> in shell.html');
+    html = html.slice(0, nodesAt) + injectNodes + html.slice(nodesAt);
+  }
+  if (!nodes) {
+    /* Classic, Studio and Focus never ship the Nodes canvas markup. */
+    html = html.replace(/<!-- NODES CANVAS STRUCTURE[\s\S]*?<\/aside>\s*<\/div>\n\n/, '');
   }
   return html;
 }
