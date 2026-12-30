@@ -181,7 +181,6 @@
                 "top-snap": "Snapshot – save, restore or export the entire working state as a file.",
                 "top-memo": "Open the notepad (Ctrl+Alt+N) – notes and checklist are saved locally.",
                 "top-about": "About Hugin – documentation, changelog and updates.",
-                "top-desk": "Hugin OS style",
                 "top-collab": "Collaboration – team roles, live sync and workspace sharing.",
                 "top-pal": "Search all functions (Ctrl+K) – jump to any tab, tool or command.",
                 "top-inbox": "Case inbox – followed case updates, my tasks, mentions and unread comments.",
@@ -415,7 +414,6 @@
                 ['#od-pal-open-btn', 'top-pal'],
                 ['#od-inbox-btn', 'top-inbox'],
                 ['#od-collab-btn', 'top-collab'],
-                ['#od-desktop-toggle', 'top-desk'],
                 ['#om-open-btn', 'top-about'],
                 /* #od-foldall-btn has its own open/close text and is controlled by odFoldAllSync() */
                 ['#lang-tip-wrap', 'lang'],

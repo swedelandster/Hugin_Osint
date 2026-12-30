@@ -129,26 +129,6 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
       for (let i = 0; i < 40; i++) { await sleep(50); if (!document.getElementById('ai-send').disabled) break; }
       step('AI approval buttons are green', aiOk, JSON.stringify({ buttons: approvalBtns.map((b) => [b.textContent, b.className]) }));
 
-      /* Desktop confirm dialog OK/primary is green (non-danger). */
-      const dToggle = document.getElementById('od-desktop-toggle');
-      if (dToggle) dToggle.click();
-      await sleep(500);
-      const askPromise = window.odAsk('Approve green dialog?', { title: 'Confirm approval' });
-      for (let i = 0; i < 40; i++) { await sleep(50); if (document.querySelector('#od-desk-dialog [data-dlg-ok]')) break; }
-      const okBtn = document.querySelector('#od-desk-dialog [data-dlg-ok]');
-      let dialogGreen = false, okStyle = '';
-      if (okBtn) {
-        const cs = getComputedStyle(okBtn);
-        okStyle = (cs.backgroundImage || '') + ' | ' + (cs.backgroundColor || '') + ' | ' + (cs.color || '');
-        dialogGreen = okBtn.classList.contains('primary') && !okBtn.classList.contains('danger') &&
-          /52,\s*211,\s*153|22,\s*163,\s*74|34,\s*211,\s*153|22,\s*163,\s*74|74,\s*222,\s*128|21,\s*128,\s*61/.test(okStyle);
-        okBtn.click();
-      }
-      let askResult = null;
-      try { askResult = await Promise.race([askPromise, sleep(500).then(() => 'timeout')]); } catch (e) { askResult = 'error'; }
-      const dialogHidden = !document.querySelector('#od-desk-dialog [data-dlg-ok]');
-      step('desktop confirm OK button is green', !!okBtn && dialogGreen && askResult === true && dialogHidden,
-        JSON.stringify({ hasBtn: !!okBtn, dialogGreen, okStyle, askResult, dialogHidden }));
     } catch (e) {
       step('exception', false, (e && e.stack) || e);
     }
@@ -156,7 +136,7 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
   });
 
   const expected = ['tabbed panel + overview stats', 'team tab + live count badges', 'case, comments and sync tabs isolate sections',
-    'tab keyboard navigation', 'remembered tab + unread opens Comments', 'AI approval buttons are green', 'desktop confirm OK button is green'];
+    'tab keyboard navigation', 'remembered tab + unread opens Comments', 'AI approval buttons are green'];
   const failed = Object.entries(r.steps).filter(([, v]) => !v.ok);
   const missing = expected.filter((k) => !r.steps[k]);
   await browser.close();
@@ -165,5 +145,5 @@ const FILE = path.join(__dirname, '..', 'Hugin.html');
     process.exit(1);
   }
   console.log('ok    collaboration panel: tabbed overview, remembered tabs, unread opens Comments');
-  console.log('ok    approval buttons: AI Approve + Approve all and desktop confirm OK are green');
+  console.log('ok    approval buttons: AI Approve + Approve all are green');
 })().catch((e) => { console.error(e); process.exit(1); });

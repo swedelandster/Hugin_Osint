@@ -85,7 +85,7 @@ assert.ok(html.indexOf('od-watch-case') >= 0 && html.indexOf('Case inbox') >= 0,
         badge: badge ? { hidden: badge.hidden, text: badge.textContent } : null
       };
     });
-    assert.ok(top.has && top.nextIsTeamOrCollab && top.inboxBeforeCollab && top.teamBeforeCollab && (top.collabNext === 'od-theme-toggle' || top.collabNext === 'od-desktop-toggle'), 'inbox button sits before collaboration and keeps its tooltip: ' + JSON.stringify(top));
+    assert.ok(top.has && top.nextIsTeamOrCollab && top.inboxBeforeCollab && top.teamBeforeCollab && top.collabNext === 'od-theme-toggle', 'inbox button sits before collaboration and keeps its tooltip: ' + JSON.stringify(top));
     assert.deepStrictEqual(top.badge, { hidden: false, text: '1' }, 'unread comment appears on inbox badge before any follow');
     console.log('ok    v9716: topbar case inbox button, tooltip and initial unread badge');
 

@@ -1838,8 +1838,7 @@ main.workspace #od-sync-send,
 .btn-primary,
 .btn-success,
 .btn.od-cta-primary,
-.od-enc-btn.primary,
-.od-desk-dialog-btn.primary {
+.od-enc-btn.primary {
   background: linear-gradient(180deg, #34d399, #0f9d6e) !important;
   border: 1px solid #34d399 !important;
   color: #021a12 !important;
@@ -1857,8 +1856,7 @@ main.workspace #od-sync-send:hover,
 .btn-primary:hover,
 .btn-success:hover,
 .btn.od-cta-primary:hover,
-.od-enc-btn.primary:hover,
-.od-desk-dialog-btn.primary:hover {
+.od-enc-btn.primary:hover {
   background: linear-gradient(180deg, #4ade80, #10b981) !important;
   border-color: #6ee7b7 !important;
   color: #021a12 !important;
@@ -1867,7 +1865,6 @@ body.light-theme .btn-primary,
 body.light-theme .btn-success,
 body.light-theme main.workspace .btn.od-cta-primary,
 body.light-theme .od-enc-btn.primary,
-body.light-theme .od-desk-dialog-btn.primary,
 body.light-theme main.workspace #od-rep-export,
 body.light-theme main.workspace #od-imp-run,
 body.light-theme main.workspace #od-sync-send {
@@ -1880,7 +1877,6 @@ body.light-theme .btn-primary:hover,
 body.light-theme .btn-success:hover,
 body.light-theme main.workspace .btn.od-cta-primary:hover,
 body.light-theme .od-enc-btn.primary:hover,
-body.light-theme .od-desk-dialog-btn.primary:hover,
 body.light-theme main.workspace #od-rep-export:hover,
 body.light-theme main.workspace #od-imp-run:hover,
 body.light-theme main.workspace #od-sync-send:hover {

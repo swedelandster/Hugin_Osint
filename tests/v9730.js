@@ -13,9 +13,8 @@ const readSrc = (p) => fs.readFileSync(path.join(ROOT, 'src', p), 'utf8');
 /* Static wiring checks. */
 assert.ok(shell.indexOf('id="od-shortcuts-btn"') >= 0 && shell.indexOf('id="od-shortcuts-modal"') >= 0, 'shortcut overview footer button and modal present');
 assert.ok(shell.indexOf('role="dialog" aria-modal="true" aria-labelledby="od-shortcuts-title"') >= 0, 'shortcut modal has dialog semantics');
-assert.ok(/id="od-shortcuts-btn"[\s\S]{0,120}/.test(shell) && shell.indexOf('Alt+` / Meta+Tab') >= 0 &&
-  shell.indexOf('Alt+Space') >= 0 && shell.indexOf('Meta+Arrows') >= 0 && shell.indexOf('Ctrl+Alt+Left/Right') >= 0,
-  'shortcut overview lists real desktop shortcuts');
+assert.ok(/id="od-shortcuts-btn"[\s\S]{0,120}/.test(shell) && shell.indexOf('Ctrl+Shift+F') >= 0,
+  'shortcut overview lists app shortcuts');
 assert.ok(html.indexOf('window.odShortcutsOpen = odShortcutsOpen') >= 0 && html.indexOf('window.odShortcutsClose = odShortcutsClose') >= 0, 'shortcut modal helpers in build');
 assert.ok(html.indexOf('role="status" aria-live="polite">Autosave on</span>') >= 0 || /id="hc-save-status"[^>]*role="status"[^>]*aria-live="polite"/.test(html), 'case autosave status is a live region');
 assert.ok(html.indexOf('window.odWatchIsQuiet') >= 0 && html.indexOf('window.odWatchSettingsSave') >= 0 && html.indexOf('data-watch-pause') >= 0, 'watchlist pause and quiet helpers in build');
@@ -23,14 +22,12 @@ assert.ok(html.indexOf('id="od-watch-quiet-on"') >= 0 && html.indexOf('id="od-wa
 
 /* Hidden-tab optimization guards in source and build. */
 const uiTick = readSrc('js/16-hugin-ui.js');
-const desktop = readSrc('js/main/40-odDesktop.js');
 const collab = readSrc('js/main/44-odCollab.js');
 const agent = readSrc('js/main/29-v9505.js');
 const apiop = readSrc('js/main/79-odApiOps.js');
 const liveWatch = readSrc('js/main/30-v9509.js');
 const output = readSrc('js/main/05-resetOutputState.js');
 assert.ok(uiTick.indexOf('function tick(){if(document.hidden)return;') >= 0, 'uptime tick skips hidden tab');
-assert.ok(/function tickClock\(\) \{\s*if \(document\.hidden\) return;/.test(desktop), 'desktop clock skips hidden tab');
 assert.ok(collab.indexOf('if (!document.hidden) announcePresence();') >= 0 && collab.indexOf('if (document.hidden) return;') >= 0, 'collaboration timers skip hidden tab');
 assert.ok(agent.indexOf("setInterval(function () { if (!document.hidden) checkTasks(); }, 30000)") >= 0, 'agent task interval skips hidden tab');
 assert.ok(apiop.indexOf('if (document.hidden) return;') >= 0 && apiop.indexOf('schedulerCheck()') >= 0, 'backup scheduler skips hidden tab');

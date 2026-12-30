@@ -129,132 +129,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Automatic helper server: on launch the wrapper extracts the embedded hugin-holehe-server.py (v5.4) from Hugin.html into its user-data folder, finds Python 3 (PATH/common macOS paths, Windows py -3, or HUGIN_PYTHON override), starts it with --quiet on 127.0.0.1:8666/8667 and stops it on quit; an already running helper (worker or control server) is reused without being stopped; HUGIN_NO_HELPER=1 disables it and HUGIN_DESKTOP_DEBUG=1 logs lifecycle messages
 - desktop/helper-server.js is packaged with the Electron app and covered by tests/desktop-helper.js
 
-18. Desktop Mode (optional, Windows 7 style)
-- Approval buttons in Win7-style confirm/OK dialogs are green; destructive danger dialogs keep their red button
-- Top-bar button opens a Win7-inspired desktop with a bottom dock holding every tab
-- Dock icons open Win7-style windows listing the tab's blocks as icons; each block
-  gets its own content-specific symbol (camera, fingerprint, flask, database, etc.)
-  and its own colour from a 16-colour palette, so sub-categories are visually distinct
-  and a block opens the real, fully working module inside its own window and is restored on close
-  (windows can be dragged, resized from every edge/corner, maximized, minimized and closed,
-  with Aero-style glass at 50% transparency - icon tiles, text and the Win7 module content stay opaque)
-- Internal navigation stays in the shell: any tab switch while the desktop is open
-  becomes a Win7 window; dock icons show a dot for running windows
-- The desktop-mode button in the top bar (left of About) shows the tooltip Hugin OS style
-- Individual function icons can be dragged out of a category window onto the
-  desktop and kept as shortcuts; they are stored locally, can be moved,
-  opened with a single click and removed with × or Delete
-- Right-click the desktop to create a category (folder); drag shortcuts or
-  function icons from a category window into its window to group them.
-  Categories are stored locally, can be renamed (right-click or F2), dragged
-  and sent to the Recycle Bin, which returns their shortcuts to the desktop.
-  Categories can be nested: drag one category onto another, navigate with the
-  breadcrumbs or the Back button, and a nested category returns to the desktop
-  when its parent is deleted
-- A permanent Recycle Bin sits on the desktop: drag a shortcut or a whole
-  window there to send the function back to its original place in the category.
-  The bin itself can be dragged anywhere on the desktop like the other icons and
-  remembers its position
-- Dock customisation: reorder icons by dragging, remove an app with the little x
-  that appears on hover (or right-click), and use + to add any hidden app back; the
-  order and the visible apps are stored locally
-- Dock appearance: right-click the dock and choose Dock appearance to set the icon
-  size (40-72 px) and turn the macOS-style hover magnification on or off; both are
-  stored with the dock settings
-- The dock itself can be dragged to any screen edge (bottom, top, left, right);
-  it snaps to the nearest edge, turns vertical on the sides and remembers its place
-- Native browser alert / confirm / prompt calls made by modules are replaced by
-  Win7-styled dialogs while the desktop is open (OK/Cancel, red danger variant,
-  password fields, Enter to accept, Esc to cancel); the grey browser boxes never appear
-- Full application skin: while the desktop is open, the content inside every window
-  is restyled as a native Windows 7 application - light Aero surfaces, Segoe UI,
-  glass-blue card headers, classic 3px buttons, white inputs with blue focus rings,
-  light tables, scrollbars and log panels - so no dark Hugin styling shows through
-- Taskbar: the dock is a Win7-style taskbar - one button per running window
-  (minimized windows, block windows and category windows; tab windows keep their
-  dock icon) and a Show desktop strip
-- Start menu: press Ctrl+Esc (or the Windows key) for a Start menu with Recent apps,
-  Apps, a search box that matches apps, every function inside them and OS commands
-  such as lock, cascade, tile, widgets or wallpaper (with highlighted matches), quick
-  actions for widgets, notifications, window switching, dock settings, reload and
-  Exit desktop; keyboard navigation with arrows and Enter, Esc closes
-- Aero Snap: drag a window to the left or right edge for a half-screen split, to
-  the top to maximize, and double-click the title bar to restore the previous size;
-  a translucent preview shows the target before you drop the window
-- Window switcher: press Alt+` to cycle through open windows with a live preview
-  grid; arrow keys move, Enter switches, Esc cancels, and minimized windows are
-  restored on selection
-- Notification centre: every toast raised by a module is kept in a panel (opened from
-  the Start menu) with timestamps and colour-coded type, plus Clear all
-- Minimal corner: the top-right corner of the desktop holds only the Exit desktop
-  button; the window switcher and notifications live on Alt+` and in the Start menu
-- Glass icons: every icon in the OS - dock, Start menu, taskbar, window titles, block
-  tiles, desktop shortcuts, categories, Recycle Bin and the window switcher - has a
-  glossy glass finish with layered highlights, depth shadows and a hover glow
-  (disabled motion under prefers-reduced-motion)
-- Desktop widgets: three glassy cards in the top-right corner for live time/date, the
-  number of stored cases with the active case name, and the count of open/minimized
-  windows - each with a colour-coded accent (cyan, amber, green), layered highlights
-  and a hover glow; right-click the desktop to show or hide them, or pick which cards
-  you want in Desktop widgets... (the choice is remembered). The cards are shortcuts:
-  Time opens the calendar, Cases opens Case management, and Windows opens the virtual
-  desktops overview (switch desktop, move a window or add a desktop)
-- Window layouts: Cascade windows or Tile windows from the desktop menu arranges
-  every open window in one click
-- Virtual desktops: the dock has a desktop pager (add up to six desktops); every
-  window belongs to a desktop, Ctrl+Alt+Left/Right switches, and right-clicking a
-  pager button moves the active window there or removes the desktop
-- Explorer: "Computer (Explorer)" in the Start search opens a window with the
-  desktop's categories, shortcuts and Recycle Bin, with live search, sorting and
-  a Recent apps row
-- Dock hover preview: hovering a dock icon shows a small Win7-style preview with the
-  app name and state (open/minimized), its open function windows and the app's blocks;
-  click an entry to jump straight to it
-- Hugin OS version: the shell has its own version number (v0.16), shown in the Start
-  menu, on the lock screen and in About Hugin OS, where the OS version and the app
-  version are listed separately (the update panel and the boot loader show them as e.g. 9.677 / OS 0.16)
-- Hugin OSINT wallpaper: the desktop background is the Hugin OSINT key art (raven,
-  globe, network and wordmark), embedded in the file so there are no external assets;
-  the artwork fits any screen (the whole image is visible by default)
-- Wallpaper settings: right-click the desktop and choose Personalize wallpaper to
-  choose your own image (any JPEG/PNG, scaled to 1600 px and stored locally) or keep
-  the Hugin artwork, pick how the background adapts - fit (default, the whole artwork
-  stays visible), fill (crop), stretch, center or tile - set its transparency (50% by
-  default) or hide it entirely; the choice applies live, is remembered locally and
-  always follows the window size
-- Accent colour & comfort: Personalize sets the shell accent colour (picker or six
-  swatches), high contrast and reduced motion; all of it is stored locally
-- Themes: Midnight, Aurora, Frost and Ember are built in, and the current look
-  (wallpaper, accent, comfort, dock size) can be saved as your own named theme,
-  applied with one click and deleted again
-- Window extras: the Alt+Space system menu can keep a window always on top or set its
-  opacity (100/80/60%)
-- Lock PIN: optionally protect the lock screen with a 4-8 digit PIN (SHA-256 hashed
-  and stored locally); without a PIN a click or Enter unlocks as before
-- Window management: Alt+F4 closes the active window, Alt+Space opens its system menu,
-  and Windows-key combos work where the browser allows them (Win opens Start, Win+D
-  shows the desktop, Win+M minimizes all, Win+arrows snap, maximize or minimize); the
-  taskbar app button minimizes a focused window; active and inactive windows have
-  distinct title bars; snapped windows hide their resize grips
-- Session restore: tab, function and category windows reopen with their position,
-  size, snapped state and minimized state after leaving and returning to the desktop,
-  and after a reload
-- Lock screen: the Start menu can lock the screen (large clock, click or press
-  Enter to unlock)
-- Clean dock: there is no Start orb, tray, Wi-Fi, speaker or clock/calendar on the
-  dock - the Start menu is opened with Ctrl+Esc or the Windows key, and dock buttons
-  never start a dock drag
-- Desktop organisation: rubber-band multi-select (Ctrl adds to the selection), Ctrl+A,
-  Delete for the whole selection, group dragging, keyboard navigation with the arrow
-  keys, and a desktop menu with auto arrange, align to grid, sort by name and refresh
-- Shortcut names: F2 renames a desktop shortcut (the original function name is kept
-  for lookup) and Properties shows its app, function, colour and position
-- App tooltips on every dock icon (description + Alt shortcut)
-- Floating translucent taskbar (iOS / GNOME style) with colour-coded symbols per tab,
-  active tab highlighted and the exit button top-right
-- Purely additive layer - the normal tab UI stays the default and is unchanged
-
-19. Plugins & Extensions
+18. Plugins & Extensions
 - Plugins tool group: add custom search engines and custom tools without editing Hugin.html
 - Custom tools support open (new tab) or fetch (show response) actions, GET/POST/PUT/PATCH/DELETE methods, URL templates ({input}, {input_raw}, {input_json}, {domain}), optional JSON request headers and body templates with placeholder substitution
 - Plugins are validated (http/https URLs, safe ids, header checks, max 50), stored locally under hugin_plugins_v1, and can be enabled/disabled, deleted, exported as hugin-plugins.json and imported from JSON text or file (single object, array or {plugins:[...]})
@@ -262,15 +137,15 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Code snippets get an extended API: per-plugin storage (get/set/remove/keys), an event bus (on/off/emit) with tab-change and dork-update events, auto-cleaned interval/timeout, addStyle, copy, download and onCleanup helpers
 - Snippet library with five one-click examples: sticky card headers, auto-focus, remembered dork keywords, tab-switch toast and compact result text
 
-20. Helper Server & Automation
+19. Helper Server & Automation
 - Helper server card in Tools (Local & advanced tools) shows live state, a capability matrix (holehe, maigret, sherlock, theHarvester, exiftool, YouTube lookup, AI upscale, port scan + banners, FTP, SFTP), and the shared helper URL used by the helper card, email section and active network scanner
 - Dependency pills on the local-OSINT tools, email holehe section, YouTube section and active network scanner show whether the helper is running; Start/Stop Server toggles appear in the Tools nav and dependent cards, plus Check status, Download helper server, Copy start command and downloadable hugin-helper-start.sh / .bat launchers
 - Helper server v5.4 CLI: --port, --control-port, --status (JSON status, exit 0 when worker is up), --version, --quiet and HUGIN_PORT / HUGIN_CTRL_PORT environment variables
 - Built-in collaboration endpoints (v5.4) on 127.0.0.1:8666: GET/POST /collab/workspace merges cases, team, tombstones, reports, plugins and resources (or stores an encrypted envelope) and GET/POST /collab/presence exchanges live presence/editing entries; /status reports collab: true
 - Control API on port 8667: /status, /start and /stop; manual /stop is respected by the watchdog (it does not auto-restart until /start) and /start brings the worker back
 
-21. Collaboration (multi-user, roles, live sync)
-- Top-bar team icon (directly before the Hugin OS / desktop-mode button, with the same standard tooltip style as the other top-bar buttons) opens the Collaboration panel (Esc or Close closes it; role state is stored on the button and shown in the panel)
+20. Collaboration (multi-user, roles, live sync)
+- Top-bar team icon (with the same standard tooltip style as the other top-bar buttons) opens the Collaboration panel (Esc or Close closes it; role state is stored on the button and shown in the panel)
 - Collaboration panel is organized in five tabs: Overview (workspace summary stats: team members, online now, active case, unread comments, sync state - plus identity, profile photo and live presence), Team (roster and add-member form), Case (active case, assignment, per-case access roles and case export), Comments (comment composer and mention/unread list) and Sync & log (workspace endpoint, export/import and activity). The tab bar is sticky, supports arrow-key navigation, remembers the last tab, and automatically opens Comments when unread comments are pending
 - Team roster stored locally (hugin_collab_team_v1) with Owner/Editor/Viewer roles, display names, colours and online indicators; active user per browser tab via sessionStorage so separate tabs can run as different users for live collaboration
 - Profile photos: the active user can upload a photo in the Collaboration panel (max 8 MB; cropped and resized locally to a 128x128 JPEG avatar under 60 KB) or remove it again; avatars are stored on the team member (team.avatar), shown in the identity card, team roster and activity log, and sync live across tabs, workspace endpoint sync and .hugin-collab.json export/import
@@ -280,7 +155,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Field-level case merge with a merge conflict list: when both sides changed the same case field (title, summary, status, priority, owner, folder) a conflict card shows Mine vs Remote with Keep mine, Keep remote and Merge values actions; per-case version history keeps snapshots of edits with Restore; case lists show a per-case Pending sync badge
 - E2E encrypted workspace sync: optional passphrase encrypts the whole workspace payload with WebCrypto AES-GCM + PBKDF2-SHA-256 before upload and decrypts it on pull (wrong passphrase fails cleanly); Generate invite link creates a join URL/code carrying the endpoint and optional API key (never the passphrase), Join from invite applies it and Use helper server workspace connects the built-in helper server
 - Remote presence & editing lock: when connected to the helper server / workspace endpoint, presence entries are exchanged through /collab/presence; other machines see online members, their tab/case/editing status and the soft Editing now warning
-- Collaboration notifications: mentions, member reports to owners and assigned tasks notify through odToast (also shown in the desktop notification centre) with an optional browser Notification toggle
+- Collaboration notifications: mentions, member reports to owners and assigned tasks notify through odToast with an optional browser Notification toggle
 - Task assignees: the case task form suggests team member names via a datalist; My tasks in the Overview tab lists every task assigned to the active member with case, status and due date
 - Reports are included in workspace sync, export and import with report tombstones for deletions; shared plugins (hugin_plugins_v1) and My Tab presets (hugin-usertab-presets-v1) sync/merge across the workspace
 - Comment attachments, edit and delete: attach up to 5 local files (max 512 KB each, stored as data URLs) to a comment, edit a comment's text (author, case owner or workspace owner) and delete comments with activity logging
@@ -295,7 +170,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Live presence & editing status: online members are listed with the tab and case they are viewing and whether they are editing; presence is shared over BroadcastChannel and hugin_collab_presence_v1 storage fallback; an edit marks the active member as editing the case for 7 seconds and other tabs show an "Editing now: <name>" soft-lock warning in the Active case section
 - Documentation: the in-app Documentation tab includes a dedicated Collaboration & helper server section covering every panel tab, role, merge conflict, version history, E2E sync, invite, presence, comment/attachment, notification, task, report, audit export, offline queue, leave/transfer/delete-team action and helper server v5.4 endpoint; Hugin_features_EN.txt and Hugin_features_EN.pdf are updated for v9.692
 
-22. UI/UX Optimizations (v9.693)
+21. UI/UX Optimizations (v9.693)
 - Compact top bar (~44 px logo row), single-row tab strip with concise labels and horizontal overflow scrolling, slim 38 px status banner and reduced workspace padding to free vertical space
 - Per-tab tool filter with live result count, Expand all / Collapse all / Clear controls, default-open primary tool per tab and remembered card state
 - Clearer button hierarchy: one primary CTA per card, ghost secondary actions, generator Copy and Export dropdown menus, destructive actions separated and styled red
@@ -303,7 +178,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Less repeated chrome: one heading per tab, hidden duplicate banner title and hero kicker, dashboard opens with KPI/statistics first and saved searches/personal setup collapsed below
 - Helpful empty states: My Pins tab label with guidance and next-step buttons, AI Agent welcome text with example prompt chips and real toggle switches, Connection Graph empty-state actions and Case Management empty-state hiding case-only context
 
-23. UI/UX Audit Follow-up (v9.694)
+22. UI/UX Audit Follow-up (v9.694)
 - API & Proxy Setup split into four sub-tabs (Proxy & live, Custom APIs, API keys, Backup & lock) to reduce the long setup wall and keep related controls together
 - API key search/filter with live match count and inline Saved/Set/Not set status per field; key grid spacing prevents label/category-tag overlap
 - Connection Graph uses a viewport-filling canvas as the main surface and adds a Hide/Show tools panel toggle so Add entity/Connect controls are collapsible
@@ -311,14 +186,14 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Consistent card layout rule: form-heavy tabs use a normalised two-column grid while masonry tool collections remain independent columns
 - Shared UI token layer and small inline-style cleanups in the final UI/UX stylesheet without changing existing IDs, handlers or data keys
 
-24. Light Theme, Header Server Control and Plugin Snippets (v9.695)
+23. Light Theme, Header Server Control and Plugin Snippets (v9.695)
 - Light theme is now the default for the whole app while an explicit dark choice is preserved; the preloader uses a white rounded card with teal accents instead of HUD corners and scan lines
 - Start/Stop Server button sits in the header just before the collapse arrow with slightly rounded corners, and the Basic/Advanced view toggle sits beside it; the top-left logo is hidden and workspace cards use 4px rounded corners
 - The helper server starts automatically on login or through the Hugin launcher; the server button shows a tooltip when the helper server cannot be reached or when the holehe command is missing
 - Plugins gains a Custom code / snippet type with a target module dropdown, JavaScript and CSS editors, trigger on module open/load/manual, Run now, cleanup on disable/delete and imported snippets starting disabled
 - The per-tab tool filter is limited to tool-catalogue tabs (Quick Tools, Network, Images, Identity, Geo) instead of every tab
 
-25. Playbooks, Evidence Library and Graph Pivot (v9.696)
+24. Playbooks, Evidence Library and Graph Pivot (v9.696)
 - Playbooks: built-in one-click investigation playlists for Email, Domain, Username, IP and Organisation targets, stored in hugin_playbooks_v1 with target, case link and timestamps
 - Checklist per run with Open step, per-step toggle, Reset, Open next step, progress bar and completion state; each completed step is captured to the active case and the evidence library automatically
 - Evidence library: captured tool outputs and playbook steps stored locally in hugin_evidence_library_v1 with title, tool, engine, URL, capturedAt, SHA-256, size, text, kind and tags
@@ -327,26 +202,26 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Graph pivot: side-panel Graph pivot card plus right-click context menu on graph nodes (SVG and Cytoscape) with type-aware external lookups, generated dorks, Copy, and Send to dork generator
 - Expand graph with related entities: derives structural relations (for example email domain) and extracts emails, domains, IPs, URLs and @handles from the selected node notes, links and related active-case findings, adds nodes and edges and records the expansion in the evidence library
 
-26. Light Theme Readability and About Modal (v9.696)
+25. Light Theme Readability and About Modal (v9.696)
 - The About modal is centered horizontally and vertically on the page; opening a section expands it downward without moving the modal, and when content is taller than the viewport it remains scrollable
 - System diagnostics stays collapsed by default in About; it opens only on click and then runs
 - Light-theme text on pastel colors is darkened for readable contrast, including category preset groups/counts, recent preset chips, ticker entries and status pills
 
-27. Smooth Preloader Progress (v9.696)
+26. Smooth Preloader Progress (v9.696)
 - The preloader ring, bar and percentage interpolate smoothly between real milestones instead of jumping (0 -> 40 -> 60 ...), and creep slowly while a check is waiting for an answer
 - The ring color follows the displayed percentage continuously: red at 0%, amber at 50% and green at 100%
 
-28. Preset Library Expansion (v9.696)
+27. Preset Library Expansion (v9.696)
 - 42 new serious presets in existing categories, bringing the library to 1280 presets in 46 categories
 - Investigation and open-source: SEC litigation releases, EU Transparency Register, US LDA lobbying disclosures, UK Charity Commission, ICC proceedings, UN documents, FCPA enforcement, FinCEN Files, Pandora Papers, BIS Entity List, FATF typologies, TED contract awards, NATO procurement, CIA FOIA reading room, FBI Vault, Eurostat, UN Comtrade, professional license lookup, CMS Open Payments and FDA warning letters
 - Security and exposure: Consul, Nomad, Metabase, Superset, Airflow, Jupyter, Open WebUI, Ollama, Gitea, Harbor, Jaeger, Kafka UI, pgAdmin and Mongo Express panels; Docker registry catalog, etcd key browser, Prometheus targets, Alertmanager, Kubelet pods, Node exporter metrics, Grafana snapshots and the AWS metadata endpoint
 
-29. Independent Card Columns (v9.696)
+28. Independent Card Columns (v9.696)
 - Card rows in the tabs are independent masonry columns: opening or closing one card never moves its neighbours
 - Geo Location, Images, Network and Identity each use one continuous two-column flow for the whole tab, so closed cards stack without gaps
 - The collection tabs, dashboard and tools rows follow the same policy; mobile keeps the normal stacked grid
 
-30. Accessibility & Data-Quality Pass (v9.696)
+29. Accessibility & Data-Quality Pass (v9.696)
 - Tab bar now exposes proper tab semantics: roving tabindex, arrow/Home/End keys, aria-controls and labelled tabpanels
 - All axe WCAG A/AA violations across the twelve top-menu tabs are resolved (accessible names for selects and inputs, light-theme contrast)
 - Preset curation: USAspending domain corrected, Dread lookup rebuilt, Hashes.com, Twilio Lookup and ACOS Alliance updated
@@ -356,11 +231,11 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Extended WCAG 2.2 axe pass across all twelve tabs, the About modal, the palette, dark theme and mobile viewport
 - Documentation subtitles translated to English (the app is English only)
 
-31. Animated Header Network (v9.696)
+30. Animated Header Network (v9.696)
 - A subtle canvas network (18 drifting nodes with distance-based edges) runs in the top bar's empty middle area; it is decorative (aria-hidden), pointer-events none and hidden below 900 px
 - Motion pauses when the page is hidden and becomes a single static frame under prefers-reduced-motion; the static layout is deterministic for visual regression tests
 
-32. Tab-by-Tab Extensions (v9.696)
+31. Tab-by-Tab Extensions (v9.696)
 - Dork Generator: live dork explainer that breaks the generated query into operators with plain-English explanations, including batch mode
 - Geo Location: Fit all markers and export the map as GeoJSON or KML
 - Network / Images / Identity: recently used tools per tab, remembered locally
@@ -373,7 +248,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - My Pins: filter field for pinned modules
 - Dashboard and My Pins share one top-level tab with an Overview / My Pins switch; the old My Pins entry remains reachable through its shortcut and the command palette
 
-33. Paste & Triage and Demo Case (v9.698)
+32. Paste & Triage and Demo Case (v9.698)
 - Paste & Triage inbox in the top bar (Ctrl+Shift+V outside text fields, or via the command palette) opens a local modal with a large paste box and live extraction of indicators
 - Detects and deduplicates domains, IPv4 and IPv6 addresses, email addresses, URLs, MD5/SHA-1/SHA-256 hashes, CVE IDs, and BTC/ETH addresses; domains inside URLs and emails are also listed
 - Every indicator has a checkbox and every group has a select-all checkbox with an indeterminate state; the summary shows total and selected counts
@@ -383,7 +258,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Cases empty state and command palette include Try a demo case, loading a fictional seeded investigation (case_demo_northwind) with notes, links, findings, SHA-256 text evidence, a verified custody chain, snapshot and timeline-visible entries
 - The demo case uses stable id case_demo_northwind: clicking again selects it instead of duplicating, and all existing user cases are preserved
 
-34. Batch Enrichment of Graph Entities (v9.699)
+33. Batch Enrichment of Graph Entities (v9.699)
 - Batch enrich button in the Graph tab toolbar opens a modal listing graph entities with type hints, a select-all/none/lookup-capable bar and an entity checklist
 - Runs key-free lookups with a concurrency limit of three, live progress bar and per-entity status rows (Working, Enriched, Partial, Local, No data, Failed)
 - IP addresses: public IPs query ipwho.is geolocation/ASN and Shodan InternetDB ports, hostnames, tags, CPEs and vulnerabilities; private, loopback, link-local, CGNAT, documentation, multicast and reserved ranges stay local
@@ -394,7 +269,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Write to notes replaces earlier [Enrichment lines, stores a dated summary and promotes detected IP/domain/email types; Save to case imports findings with SHA-256 evidence and custody chain into the active or new Enrichment inbox case (deduplicating values); Copy report copies a plain-text report
 - Works in light and dark themes and fits viewports from 320px to 1440px
 
-35. English-Only Sweep and Cross-App Tools (v9.700)
+34. English-Only Sweep and Cross-App Tools (v9.700)
 - Every translation dictionary, UI fallback and source comment is English; the remaining Danish identifiers and stored data fields were renamed to English (older saved cases and sessions are no longer readable)
 - Send-to bus: tool outputs can be sent to the Geo tab or the Dork Generator, and window.odSendTo(target, value) exposes case/graph/geo/dork actions to other modules
 - Global target context (odCtx): one target shared across modules, set from the Case tab
@@ -407,7 +282,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Send-to bus: a New case target (odSendTo('newcase', value)) imports an indicator into a new case
 - Browser bridge for the AI agent (desktop): an optional Playwright bridge on 127.0.0.1:8668 adds the browser_fetch tool with click/type/wait/press actions, a persistent browser profile (logins survive restarts), console and failed-request capture, screenshot capture saved to the screenshot archive, HUGIN_BROWSER_HEADFUL=1 for a visible browser and HUGIN_BROWSER_PROXY for a proxy, an optional domain allowlist (HUGIN_BROWSER_ALLOW or allowlist.json) and an http/https-only URL guard (HUGIN_NO_BROWSER_BRIDGE=1 disables it, HUGIN_BROWSER_PORT changes the port, HUGIN_BROWSER_PROFILE the profile folder)
 
-36. Graph, Case and Send-to Additions (v9.701)
+35. Graph, Case and Send-to Additions (v9.701)
 - Tab menu order (v9.706): Dork Generator, Geo Location, Network, Images, Identity, Graph, Cases, AI Agent, API & Proxy, My Pins, Quick Tools, Dashboard - Quick Tools and Dashboard last; Alt+1-12 and tooltips follow the order
 - Dork autofix (v9.705): Apply fixes in the explainer moves allin* first, removes duplicates/conflicts, fixes after/before order and closes quotes
 - Traceroute (v9.705): Active network scanner tab via helper /net_traceroute using traceroute/tracepath/tracert
@@ -426,7 +301,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Graph highlight and export (v9.703): shortest path and cluster selection highlight nodes and edges in SVG and Cytoscape, clusters are clickable, and the graph exports as PNG or SVG
 - Uniform green action buttons (v9.702): every confirmation and input-action button - primary, success, search CTA, encryption dialog confirm, desktop dialog OK and the task/report/import buttons - shares the same green style in light and dark theme
 
-37. Hub Cards and Duplicate Cleanup (v9.707)
+36. Hub Cards and Duplicate Cleanup (v9.707)
 - Hub cards: related cards share one hub card with a tablist of sub-tabs (role=tablist/tab/tabpanel, ArrowLeft/ArrowRight, Home and End, aria-selected, roving tabindex); the first sub-tab is visible by default and the last chosen sub-tab is remembered per hub in localStorage
 - Hub membership: Network 22 cards -> 6 hubs (Domains & DNS, IP ASN & routing, Email & web posture, Threat & monitoring, Vulnerabilities & packages, Analysis & active tools); Images 16 -> 4 (Verify image, Documents & media, Process & extract, Screenshots & batch); Geo 14 -> 3 hubs plus the always-visible Shared Map (Lookup & network, Coordinates & routes, Chronolocation & live layers); Tools 10 -> 4 (Text & encoding, Hashes & JSON, OSINT lookups & helper, Plugins & custom data); Identity 8 -> 2 (People email & social, Companies sanctions & crypto); Cases 6 auxiliary -> 3 (Playbooks & evidence, Timeline & merge, Tasks report & handover); Graph 7 -> 3 (Graph & extraction, Tools & pivot, Build graph); Dashboard 9 -> 3 (Statistics & top searches, History & comparison, Saved searches & personal setup); Generator 5 side cards -> 2 hubs beside the main dork field (Presets & target, Operators history & anonymity); API & Proxy 2 -> 1 card with the Desktop bridge as a fifth sub-tab
 - Tools group filter: Text & encoding, OSINT lookups and Plugins still filter the Tools hubs by data-od-tool-group; the old Quick Tools masonry columns are replaced by hub cards
@@ -439,7 +314,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Screenshot/OCR dedup: OCR and metadata search across the archive is an integrated subsection inside the Screenshot archive card (native TextDetector, cached OCR text, up to 25 images, metadata search)
 - Existing element ids, output fields, send-to-case buttons and window functions remain valid; tests include hub switching, ARIA/keyboard state, persistence and each merged tool
 
-38. Hub-Aware Filter and English Runtime Text (v9.708)
+37. Hub-Aware Filter and English Runtime Text (v9.708)
 - Hub-aware per-tab filter: the filter matches hub titles, all sub-tab labels and the full text of each member panel; e.g. typing Shodan shows the IP, ASN & routing hub on its IP Intelligence tab, and DMARC shows the Email & web posture hub
 - Automatic reveal: a matching hub opens, the first matching sub-tab is selected, every matching tab gets the od-filter-match highlight, and the counter shows matching tools out of the total tool cards (e.g. 1 of 22 tools for Network, 10 tools for Tools)
 - Saved-tab safety: filter previews call the hub selector with save=false so the remembered last sub-tab in localStorage is not overwritten; clearing the query restores all hubs and removes highlights
@@ -447,39 +322,39 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - English-only runtime messages across the JS: dashboard Markdown/HTML report headings and KPI labels, reset/import/export toasts, API missing-key and job-ID/URL messages, vault/key-file prompts, geo CIDR/distance/radius/compass output, ELA labels, upscaler errors, case self-test diagnostics, tool statistics labels and in-app documentation shorthands
 - Test coverage: tests/v9708.js checks the hub-aware filter (Shodan/DMARC, auto-open, tab selection, saved-tab preservation, no-match and clear states) and the generated English outputs of the timestamp decoder, geo validation and tool statistics
 
-39. Hub Badges, Tool Deep-Links and Cleanup (v9.709)
+38. Hub Badges, Tool Deep-Links and Cleanup (v9.709)
 - Hub tool-count badge: every hub summary carries an od-sum-count pill with the number of member tool cards (e.g. 6 in Domains & DNS, 2 in Presets & target) plus an accessible N tools label; the count updates when a dynamic member such as the Graph pivot appears
 - #tool=<card-id> deep-links: open Hugin.html#tool=od-dns-card to switch main tab, open the hub, select the matching sub-tab, scroll and flash the tool; supports hub cards, nested tools (od-ocrsearch-card), API sub-tabs (od-bridge-card) and ordinary cards, and handles later hashchange events
 - Command palette hub tools: typing in the command palette searches hub sub-tab labels and shows the tool with its hub name; Enter or click switches tab, opens the hub panel, selects/focuses the tab button and scrolls to it, while the empty palette list is unchanged
 - Dead code cleanup: removed lookupRDAP and its fallback, the retired timestamp converter functions (tsOut/tsNow/tsDecode/tsEncode), old Quick Tools masonry/reflow code (OD_TOOLS_CARDS, odToolsMasonry, odToolsReflow) and its column CSS, and simplified Deep OSINT card insertion into #od-tools-hubs
 - Chart resize regression test: seeded dashboard data verifies Chart.js gets 700x280 dimensions when the hidden Search engine usage hub panel opens, survives hide/show and tab round-trips
 
-40. Final Danish Cleanup and Single Latest PDF (v9.710)
+39. Final Danish Cleanup and Single Latest PDF (v9.710)
 - Removed the last Danish language traces from src/shell.html fallbacks, JS/CSS/HTML comments, dynamic runtime messages, embedded Python helper errors, guide comments, exported field names and function identifiers
 - Renamed the remaining Danish technical identifiers and data fields to English, including the language module, key/API fields, encryption envelope fields, history backup filename, case activation/self-test helpers and the About modal opener
 - Test guards in tests/static.js and tests/v9708.js keep their Danish word lists base64-encoded so no Danish words remain in test sources; tests/v9710.js checks the cleaned tree
 - Removed all older versioned PDF copies (Hugin_features_EN_v9.*.pdf) from git and kept only Hugin_features_EN.pdf; tools/features-pdf.js always writes the current PDF and .gitignore blocks future versioned copies
 
-41. Fallback and Label Bug Fixes (v9.711)
+40. Fallback and Label Bug Fixes (v9.711)
 - Fixed remaining Danish fallback labels: vault restore button (Restore backup), image frequency title (Spectrum), updater state list (Esri tiles), global search history (Dork history)
 - Translated remaining Danish preset labels for property listings, public tenders and parliament lookups to English while keeping their source URLs and option values intact
 - Renamed the case diagnostics helper and translated the last Danish comment in the language switcher module
 - Verified with the full test suite, including the new tests/v9711.js regression check
 
-42. Court & Offender Records Presets (v9.712)
+41. Court & Offender Records Presets (v9.712)
 - New 47th preset category 'Court & offender records' with 72 presets, bringing the library to 1424 presets in 47 categories
 - US sex offender registries: NSOPW national search, official state registries for all 50 states, District of Columbia and five territories, plus a separate Minnesota DOC predatory offender search
 - Court and public-safety dorks: CourtListener opinions, DOJ indictments, BOP federal prison inmates, convictions and sentencing, indictments and criminal complaints, plea agreements, FBI Wanted, US Marshals most wanted and INTERPOL Red Notices
 - Registry presets fill the site: field with the official domain for a Google dork; court dorks fill filetype, site, intext or keywords so you can add a name and search public judgments
 - English labels, reset handlers, health entries and tests/v9712.js cover every new preset; preset badge and docs show 47 categories / 1424 presets
 
-43. General EULA and First-Run Acceptance (v9.713)
+42. General EULA and First-Run Acceptance (v9.713)
 - First start shows a general English End User License Agreement overlay (role=dialog, aria-modal, scrollable body, focus on Accept) until the user accepts
 - Terms cover lawful use, responsibility for local laws, no legal advice, verifying results, third-party services, local-only data, no warranty, limitation of liability and a reminder that mandatory local rights still apply
 - Accept stores hugin_eula_v1 with version and timestamp in localStorage; Decline keeps the gate closed with a clear message; Terms & EULA in About reopens the notice
 - Automated browser tests bypass the gate via navigator.webdriver unless __OD_EULA_FORCE is set; tests/v9713.js exercises the gate, decline, accept, reload persistence and the About link
 
-44. Source Packs, Case Dossiers, Page Monitoring, Local Search and Playbooks (v9.714)
+43. Source Packs, Case Dossiers, Page Monitoring, Local Search and Playbooks (v9.714)
 - More registry and court sources: PACER / US federal courts, ICE detainee locator, NamUs missing & unidentified persons, EU Most Wanted and UK police appeals bring the library to 1424 presets in 47 categories
 - Custom source packs: add a registry or court source name plus an https URL in the preset card; it appears in the Custom sources optgroup (selecting it fills site:), can be health-checked through the API & Proxy CORS proxy, and exports/imports as hugin-source-pack JSON
 - Automatic health metadata: every custom source carries state (unverified / ok / error), checkedAt, lastOkAt, httpStatus, error and elapsedMs; exports include per-source health plus a generated summary (total, ok, error, unverified, state); imports normalize health metadata and default missing entries to unverified
@@ -490,7 +365,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - New playbooks: Person / public record, Court / offender records and Company & ownership target types join Email, Domain, Username, IP and Organisation (8 types) with six steps each, including NSOPW, CourtListener, DOJ, FBI Wanted, GLEIF, OpenCorporates, OpenSanctions and SEC EDGAR
 - Test coverage: tests/v9714.js covers presets, source pack health import/export, dossier contents, URL monitoring diff/notification/webhook, local search, local-only Ollama requests and playbook types; tests/workflows.js expects 8 playbook types and tests/v9712.js covers 1424 presets
 
-45. Action-First Dashboard and Case Communications (v9.715)
+44. Action-First Dashboard and Case Communications (v9.715)
 - Investigation overview card opens the Dashboard with a prioritized action queue: unread case comments and @mentions, overdue tasks, changed monitored pages, failed or unchecked custom sources, findings awaiting verification, stale open cases, playbooks in progress, cases with findings but no custody entry, unlinked evidence, isolated graph entities and dead presets
 - Seven OSINT metrics replace vanity counts at the top: Active cases (stale, overdue tasks, unread), Findings to verify (verified/rejected), Evidence items (unlinked/custody/snapshots), Changed pages (watched/errors), Source health (OK/error/unverified/dead presets), Playbooks done and Graph entities (relations/isolated)
 - Case updates & comments feed: newest-first entries for New case, Updated case (custody actions such as note added, source added, evidence added, finding added, status or priority changed, snapshot, import/export), Comments and @mentions with author, target case or finding, snippet, attachment count and Unread marker
@@ -499,7 +374,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Secondary layout: Global search stays visible at the top, History & comparison remains open, Tool usage (local) is renamed and collapsed by default, and Legacy personal setup is a collapsed one-tool hub; older KPI and chart functions keep working inside the collapsed hub
 - Test coverage: tests/v9715.js verifies dashboard order, metrics, action queue sorting and routing, case feed kinds, comments/@mentions/unread markers, feed filters, case opening and empty states; tests/v9693.js, tests/v9707.js and tests/v9709.js reflect the new dashboard order and collapsed hubs
 
-46. Closed Monitoring Loop, Case Inbox and Dossier Communications (v9.716)
+45. Closed Monitoring Loop, Case Inbox and Dossier Communications (v9.716)
 - Watchlist → case capture: choose a target case in Watchlist (No case capture by default); when a watched court or registry page changes, the app automatically saves a snapshot with previous/current hash, removed/added lines and current excerpt as Watchlist evidence (kind watch-change, SHA-256), creates a finding with hashes, diff counts and evidence link, and appends a watch.change entry to the case custody chain
 - Capture integrity: evidence SHA-256 verifies against its stored text, the watch row shows where it was captured, unchanged checks do not duplicate captures, and the new custody chain entry verifies with huginCustodyVerify
 - Follow case: the Case workspace header gains a Follow case / Following toggle stored locally in hugin_case_follows_v1 with followedAt and readThrough timestamps
@@ -508,7 +383,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Dossier communications: the Case Dossier gains a Case communications & updates table combining comments, mentions, authors, case/finding targets, comment text, attachment names and custody/update actions such as New case, Status change, Finding added and Watch change
 - Test coverage: tests/v9716.js covers watch capture evidence/finding/custody verification, unchanged checks, follow/unfollow, inbox sections and counts, mark read, mark all read, collaboration sync, task/case/comment routing and dossier communications; topbar tests v9584, v9622, v9683 and v9698 keep the new button compatible with button order, tooltips and responsive layouts
 
-47. Dork Recipes, Batch Preset Matrix and Entity-Driven Dorks (v9.717)
+46. Dork Recipes, Batch Preset Matrix and Entity-Driven Dorks (v9.717)
 - Recipes panel: inside Session history (also opened by the Recipes & matrix toolbar button), save the current operator fields as a named recipe with tags, risk, recommended engine and note; recipes store all operator/exclusion fields and leave target fields (site / batch list) untouched
 - Recipe actions: Apply recipe clears operator fields and restores the saved ones without changing the current target; Favorite sorts favorites first and supports a favorites-only filter; search filters by name, tags, note and preview; Duplicate creates a uniquely named copy; Edit loads metadata and operator fields then Update recipe saves changes while keeping favorite/usage; Delete confirms first; usage counter and last-used time are stored
 - Recipe interchange: export recipes as hugin-dork-recipes JSON and import validated recipes; imports normalize fields/tags/risk/engine, drop unknown keys, reset favorite/usage and skip duplicate names or invalid rows
@@ -518,7 +393,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Entity dork actions: Generate dorks renders one per selected entity using its type template; Copy dorks and Open all work on the generated set; Save selected to case writes a Dork Generator finding and evidence-library item with the full dork set; Send selected to batch matrix fills matrix targets and switches to the matrix pane
 - Test coverage: tests/v9717.js covers recipe save/apply/favorite/filter/duplicate/edit/delete/export/import, matrix with two recipes and a built-in preset, open/copy/CSV/JSON exports, entity extraction from case and graph, editable templates, saving to case/evidence and sending to the matrix
 
-48. Animated SYS//ONLINE Banner (v9.718)
+47. Animated SYS//ONLINE Banner (v9.718)
 - Every SYS//ONLINE status banner renders a lightweight animated node field behind the text: 8–22 slowly drifting nodes (scaled to banner width) with faint connecting lines and gentle pulsing in the tab accent colour
 - Canvas placement and layering: an aria-hidden canvas.cy-nodes is inserted as the first child of each .cy-banner, positioned absolutely with pointer-events none and z-index 0; the banner text block stays above it at z-index 1 so SYS//ONLINE, ONLINE state and uptime clock remain fully readable
 - Performance: one shared requestAnimationFrame loop draws only the currently visible banner (hidden tabs, offscreen banners and hidden documents are skipped); device pixel ratio is capped at 2 and canvas dimensions are refreshed on resize; hidden canvases start at 0x0
@@ -526,14 +401,14 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Reduced motion: prefers-reduced-motion removes all canvases and stops the loop; changing the preference at runtime enables or disables the animation immediately
 - Test coverage: tests/v9718.js covers static assets, 13 banners with decorative canvases before the text block, painted pixels, frame-to-frame movement, tab switching with exactly one visible banner animating, hidden banner canvases staying blank, reduced-motion removal, live preference changes and zero page errors
 
-49. More Visible SYS//ONLINE Banner Nodes (v9.719)
+48. More Visible SYS//ONLINE Banner Nodes (v9.719)
 - Visibility boost: node density increased to 10–26 nodes (about one per 80px of banner width), node radius raised to 1.35–3.0px, drift speed increased, link distance extended to 72–150px and connecting lines made thicker and brighter
 - Glow and core strength: each node draws a soft halo circle before its core, core alpha is 0.42–0.64 and line alpha reaches 0.36, making the node field clearly visible behind SYS//ONLINE without hiding the text
 - Theme contrast: canvas opacity is 1 in dark theme and 0.92 in light theme; in light theme the accent colour is darkened toward a deep teal so nodes and lines stay readable on the light banner background
 - Reduced motion: unchanged – prefers-reduced-motion still removes all canvases and stops the shared loop, and light/dark toggling keeps the stronger field when animation is enabled
 - Test coverage: tests/v9719.js verifies at least 15 active nodes on a 1440px viewport, more than 1500 painted pixels, strong max/average alpha, 0.92 light opacity, 1.0 dark opacity, continued animation and clean theme round-trips
 
-50. Dork Watch & Result Parser, TLS/RPKI, Image Compare/GPS, Custom Playbooks and Local RAG (v9.720)
+49. Dork Watch & Result Parser, TLS/RPKI, Image Compare/GPS, Custom Playbooks and Local RAG (v9.720)
 - Watch this dork: the Dork Generator button opens a panel with interval (manual / 15 min / 1 h / 24 h), optional case capture, notify and webhook; adding stores the current dork in od_watchlist_v1 so Watchlist checks it and auto-captures changes to the chosen case; duplicate dorks are rejected
 - Result parser: paste search result URLs or text and extract unique URLs, domains, paths, query parameters and emails; follow-up dorks are suggested per path (site:domain inurl:path) and query parameter (site:domain inurl:param=); Use applies a suggestion to the generator fields, Copy copies one or all suggestions, Add domains to graph adds typed domain nodes without duplicates, Save to case writes a Dork Result Parser finding + evidence-library summary, and Send domains to batch matrix fills matrix targets and switches to the matrix pane
 - TLS certificate inspector: calls the helper server /net_tls endpoint (new inspect_tls in the embedded helper) and shows TLS version, cipher/protocol/bits, ALPN, verification result, subject, issuer, validity with days left, serial, SHA-256 fingerprint, SAN chips, certificate chain entries and PEM; takes a verified connection first and falls back to an unverified handshake for inspection; history is stored per host (last 10) and each run lists changes since the previous inspection (fingerprint, issuer, subject, expiry, SANs added/removed, chain length, cipher and verification)
@@ -544,7 +419,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Local RAG (AI Agent): builds a local index of case summaries, notes, findings and evidence; uses localhost Ollama /api/embed batch embeddings (falling back to /api/embeddings then a lexical index) and /api/chat for answers; every answer shows clickable [n] citation buttons and a Sources list that opens the matching case or evidence card; when chat or embeddings are unavailable, a lexical retriever and extractive answer still cite matching local excerpts; all requests are restricted to 127.0.0.1/localhost even if the main AI Agent is configured for a remote provider
 - Test coverage: tests/v9720.js covers dork watch + parser, TLS inspector history/diffs, BGP/RPKI monitor baseline/changes/webhooks/notifications/prefix checks, image comparison and batch GPS route to case; tests/v9721.js covers custom playbook builder/run/edit/export/import/delete and local RAG embeddings + citations + offline lexical/extractive fallback; tests/v9708.js now expects 24 Network tools
 
-51. Geo Timeline, Graph Provenance, Profile Monitoring, RDAP/DNS Diff and AI Report Drafts (v9.721)
+50. Geo Timeline, Graph Provenance, Profile Monitoring, RDAP/DNS Diff and AI Report Drafts (v9.721)
 - Geo timeline playback: every point plotted on the shared map (single/batch lookup, own IP, overpass, coordinate lab, etc.) is recorded automatically in hugin_geo_timeline_v1 with lat/lon, label, timestamp and source; the Timeline playback & case layer card filters by From/To date range, lists points, and provides Play/Pause, Step, Reset, a slider and Slow/Normal/Fast speed; playback draws markers in chronological order with a growing dashed route polyline, highlights the current point, shows timestamp/label/coords in popups and fits bounds to the range; Clear map resets the stored timeline
 - Geo case layer: choose a case and Show case layer to draw its geocoded findings as separate pink markers with title, coords, confidence, source and case popups; coordinates come from finding lat/latitude + lon/lng/longitude fields, coords/latlon/latlng/gps/location objects or "lat,lon" / "lat:.. lon:.." text in description/value/title/source; Hide layer removes them; Export GeoJSON saves a FeatureCollection with title, source, confidence, status, caseId and caseTitle
 - Graph edge provenance: each relation stores provenance (source, evidence hash/reference, confidence high/medium/low, observedAt, updatedAt); the Edge provenance & graph analytics card lists relations with provenance badges, lets you select a relation, edit and save provenance, shows a provenance list with missing-provenance hints, and new relations created in the graph form default to source "Manual entry", medium confidence and current observed time
@@ -555,7 +430,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - AI report draft with citations: builds from a selected case a numbered source list (findings first, then notes, links and evidence-library items for that case), an executive summary, a chronological timeline (findings, relations, notes, links, evidence and custody events) and red flags (unverified medium/high-confidence findings, rejected findings, findings without source/evidence, findings without value/description, high-confidence findings not verified, missing external sources/evidence, at least half of findings unverified); requests a concise executive summary from localhost Ollama /api/chat using only the numbered sources and falls back to the deterministic local summary when Ollama is unavailable; never sends case data to a remote provider; renders clickable [n] citation buttons and Open buttons that activate the case and switch to the Case tab (opening the evidence card for evidence citations); Copy Markdown, Download .md and Save as case note
 - Test coverage: tests/v9722.js covers geo timeline recording/range/step/play/reset, case layer markers/popups/GeoJSON, graph provenance edit + analytics centrality/betweenness/communities and profile monitor snapshots/alerts/webhook/error recovery; tests/v9723.js covers RDAP/DNS baselines/diffs/partial failures/capture hook, scanner-to-case for port scan and banner with chain verification, and AI report draft Ollama/local fallback/citations/navigation/Markdown/note; tests/v9708.js now expects 25 Network tools; visual baselines for graph, network and identity updated
 
-52. Dork Variants/Chips, Geo Draw/Address Batch, Video OCR, Identity Extras, Graph Map/Timeline, Case Extras, Agent Tools/Modes, API Ops, Quick Tools and Dashboard Extras (v9.722)
+51. Dork Variants/Chips, Geo Draw/Address Batch, Video OCR, Identity Extras, Graph Map/Timeline, Case Extras, Agent Tools/Modes, API Ops, Quick Tools and Dashboard Extras (v9.722)
 - Dork engine variants: translates the current dork live to Bing, DuckDuckGo, Yandex and Baidu; Yandex maps filetype->mime, intitle->title and inurl->url; unsupported operators are omitted per engine with explicit warnings (Bing: inanchor, allin*, numrange, after, before, license, imgsize; DuckDuckGo additionally inurl/intext; Yandex additionally intext; Baidu same as Bing); copy button per variant
 - Dork quick chips: Last 7/30/365 days chips set the after date; noise chips toggle -site: exclusions for Pinterest, Facebook, LinkedIn, YouTube and Amazon; Clear exclusions resets them; active chips are highlighted
 - Geo draw & measure: Polygon, Radius circle and Distance modes collect points by clicking the shared map or using the Add point coordinate field; Finish draws with Leaflet (polygon, circle, polyline/markers), computes polygon area/perimeter, radius area, haversine distance; Clear removes; Export GeoJSON produces Polygon/LineString/Point features with properties
@@ -586,53 +461,53 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Export overview: builds Markdown with metrics, action queue and weekly digest; Export Markdown downloads .md; Export PDF opens a print-ready window and calls print (graceful message when blocked)
 - Test coverage: tests/v9724.js (dork variants/chips, geo draw/address batch, video OCR/entities), tests/v9725.js (crypto/alias/person, graph map/timeline, case map/review/structured templates), tests/v9726.js (agent tools/mode, proxy pool/key tests/request log/backups, quick tools, dashboard digest/widgets/feed filters/overview export); visual baselines for generator, generator-mobile, geo, network, images, identity and api updated
 
-53. Fullscreen Workspace Mode (v9.727)
+52. Fullscreen Workspace Mode (v9.727)
 - Fullscreen toggle button in the topbar and Ctrl+Shift+F shortcut enter an Office-style fullscreen workspace; the decorative header is replaced by a compact title bar with the active module, ribbon-style tabs and a slim bottom status bar with an Esc hint
 - Esc exits fullscreen (an open dialog closes first when visible); native Fullscreen API is used when available and a CSS fullscreen fallback activates when the browser or embedded view blocks it
 - Toggle button swaps icon and aria-label between Enter fullscreen (Ctrl+Shift+F) and Exit fullscreen (Esc), follows fullscreenchange events and keeps the title/status bar in sync when switching tabs
 - Test coverage: tests/v9727.js (fullscreen toggle/fallback, Esc exit, shortcut, title/status bar, docs and CSS)
 
 
-54. Entity 360 – Local Trace Aggregation (v9.728)
+53. Entity 360 – Local Trace Aggregation (v9.728)
 - Dashboard card accepts an email, domain, IPv4 address or username (with auto-detection or an explicit type) and aggregates every matching local trace: cases, findings, notes, links, comments, tasks, custody entries, structured fields, evidence library items, graph nodes and edges, watchlist entries, the saved snapshot, dork history, network history, RDAP history and the local request log
 - Results show count tiles per source, related-case buttons, a chronological timeline sorted oldest to newest (undated last) with source labels and links, and a status line with total matches and source count
 - Export JSON, CSV or Markdown, copy the Markdown summary, save the result to the active case as a finding and evidence-library item, or open any related case directly from the timeline
 
-55. RSS/Atom and Sitemap Monitoring (v9.728)
+54. RSS/Atom and Sitemap Monitoring (v9.728)
 - Watchlist accepts direct RSS, Atom, sitemap and sitemap-index URLs; XML feeds are detected automatically on check and parsed into feed kind, title and entries (id, title, link, updated, summary)
 - Each check compares entry keys against the previous check; new entries are counted, listed in the diff view (New feed/sitemap entries) and shown as a feed badge on the watch row; the first check establishes the baseline without capture
 - When a case is selected on the watch, a changed feed captures a finding, SHA-256 evidence snapshot and watch.change custody entry tagged watchlist, change and feed, with the new entries written into the evidence text; plain text and image watches keep their existing behaviour
 
-56. Reverse Image Search and Local Similar Images (v9.728)
+55. Reverse Image Search and Local Similar Images (v9.728)
 - Image analysis adds one-click reverse image search buttons for Google Lens, Yandex, TinEye and Bing using the current image URL (or the provider home page when no URL is set)
 - Similar images card compares a local query image against screenshot-archive blobs and embedded case/evidence images using local dHash/aHash perceptual hashes and SHA-256; results are ranked by combined similarity with exact-match detection, thumbnails, per-hash scores, source labels and case links
 - Nothing is uploaded for the local comparison; the query image preview, dHash/aHash values and SHA-256 are shown in the card
 
-57. Web Archive – WARC/MHTML with Signed Manifest (v9.728)
+56. Web Archive – WARC/MHTML with Signed Manifest (v9.728)
 - Capture a page URL (direct or through the configured CORS proxy) as WARC 1.0 and/or MHTML; WARC output includes warcinfo and response records with HTTP headers, block/payload digests and target URI, and MHTML output embeds the HTML as base64 multipart/related
 - A SHA-256 manifest records URL, title, fetch time, status, content type, headers, page size/hash and each archive file name, format, size and SHA-256; the manifest payload is signed with ECDSA P-256/SHA-256 using the local evidence signing key or the vault signing key when enabled and unlocked
 - Download .warc, .mhtml and .manifest.json, verify a saved manifest for signature, payload hash and file digests (tampering is reported as invalid), browse recent archive history, and save the archive to a case as a finding, evidence item and archive.capture custody entry
 
-58. Play Case Geo-Timeline (v9.728)
+57. Play Case Geo-Timeline (v9.728)
 - The Case map card adds Play case, Pause, Step and Reset controls with a playback speed selector (0.5x/1x/2x/4x) and a clickable timeline of geocoded findings ordered chronologically (undated last)
 - Playback reveals markers one by one on the map and draws a growing route polyline between revealed points, with popups containing the finding title, timestamp and coordinates; the status line shows progress, timestamp, position and finding title, and clicking a timeline chip jumps to that event
 - Playback uses its own layers and timers so it does not disturb the static case map markers, relations, GeoJSON export or hide/clear behaviour
 
 - Test coverage: tests/v9728.js covers Entity 360 aggregation/export/save, RSS/Atom/sitemap parsing and feed capture, reverse-image buttons and local similar-image ranking, WARC/MHTML building plus manifest verification/tamper detection/save-to-case, and Play case geo-timeline playback
 
-59. UX Batch – Terminology, Primary Actions, Inline Busy, Preset Filter Chips and Review Badge (v9.729)
+58. UX Batch – Terminology, Primary Actions, Inline Busy, Preset Filter Chips and Review Badge (v9.729)
 - Helper-server terminology is consistent across the interface, in-app Documentation and feature list: the Tools card is titled Helper server with helper server status, token, URL, autostart and script copy; the collaboration documentation section is Collaboration & helper server with Helper server v5.4; the active scanner, TLS inspector, scaling descriptions and tool buttons use helper server wording
 - One primary action per tool card: secondary primary-styled buttons are demoted to secondary while keeping their IDs, handlers and labels, so each card has one clear main action (Dork Generator Check, Recipe Save, Video OCR Run, Playbook Run, Case map Show, Graph analytics/map, Geo address batch, Version check, AI send, RAG build)
 - Inline Working… busy state: async buttons switch to a spinner, disabled state and aria-busy while running and restore their label and state on completion (AI agent send, Local RAG build/ask, active scan port/traceroute/banner/FTP/SFTP, TLS inspect, web archive capture, similar images, video OCR, geo geocode, AI report draft helper server start/stop/ping/restart/script update/autostart; update check and version registry check/download; helper server autostart checkbox disabled with aria-busy while saving)
 - Preset Finder active-filter bar: active search, risk, engine, tag, favorites and recently-added filters appear as chips with per-filter remove buttons and one-click Clear filters; clearing resets search, selects, tag chips, favorites/recently-added toggles and returns to the default view
 - Case list review badge: cases with findings where a review is requested show a Review pending: N badge with a tooltip; the count updates when reviews are requested, cancelled or saved and clears when the finding is reviewed
-- Keyboard shortcut overview: a Keyboard shortcuts button in the footer (after About) and the ? key open a dialog listing real shortcuts only (workspace, case management and desktop mode); the dialog traps focus, closes with Escape and returns focus to the trigger, and Escape in fullscreen closes the dialog before leaving fullscreen
+- Keyboard shortcut overview: a Keyboard shortcuts button in the footer (after About) and the ? key open a dialog listing real shortcuts only (workspace and case management); the dialog traps focus, closes with Escape and returns focus to the trigger, and Escape in fullscreen closes the dialog before leaving fullscreen
 - Case management follow-up: a live autosave status shows Saved with the time or a storage error; field edits coalesce undo snapshots per case and field within one second while keeping synchronous undo/redo; CSV export/import includes finding descriptions, accepts pipe- or semicolon-separated tags, resolves imported relations between finding IDs and reports inline import success or error messages
 - Watchlist controls: each watch can be paused/resumed and paused watches are skipped by the scheduled check loop (manual Check now still works); quiet hours settings (start/end) suppress browser and desktop notifications while checks, case captures and webhooks continue; status text shows whether quiet hours are active
 - Hidden-tab optimization: uptime and desktop clocks, collaboration presence and retry sync, agent task checks, backup scheduler, live layers, Watchlist checks and the preset ticker pause their work while the tab is hidden and resume when it becomes visible
 - Test coverage: tests/v9729.js covers terminology, leaf-card primary-action uniqueness, busy-state restore, Preset Finder active chips/remove/clear and the case-list pending-review badge; tests/v9730.js covers the shortcut overview, case autosave/undo/CSV polish, watchlist pause/quiet hours and hidden-tab guards
 
-60. Knots batch - Universal identifiers, document/travel/finance parser and case route corridor (v9.730)
+59. Knots batch - Universal identifiers, document/travel/finance parser and case route corridor (v9.730)
 - Universal graph entity types: person, domain, IP, email, organisation, phone, wallet, IBAN/bank account, passport/ID, address, vehicle, device, agency/front company, travel leg and other - with matching colours, legends, type filter, Neo4j labels, Cypher/GraphML export and graph analytics.
 - Entity 360 universal pivots: auto-detect and validate phone numbers, Bitcoin/Ethereum wallets, IBANs, passport/document numbers and search address, vehicle, device, agency and travel selectors across cases, findings, evidence, graph, watchlist, snapshots and histories; formatting-insensitive phone and IBAN matching.
 - Document, travel and finance parser card in Cases: parses passport MRZ TD1/TD2/TD3 with check-digit validation (document number, issuing state, names, nationality, DOB, sex, expiry, personal number), PNR/booking text (PNR, tickets, flights, seats, passengers, dates, IATA/city routes), model/recruitment agency contracts (agency, contract number, amounts, dates, clauses) and SWIFT MT103 (reference, value date, currency, amount, ordering customer, beneficiary, accounts, remittance). Generic extraction adds emails, domains, IPs, phones, wallets, valid IBANs, labelled passport, address, vehicle, device, agency and person fields.
@@ -640,7 +515,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Case route / corridor builder: add multi-leg routes (city/airport/country lookup or lat,lon coordinates, mode, date, reference) to the active case; legs are stored in case.route, listed with Remove, plotted on the Case map with mode relation lines and included in Case map playback and GeoJSON export. Hub list covers Ukraine, Eastern Europe, Gulf, Southeast Asia and other regions.
 - Tests: tests/v9731.js covers MRZ check validation, PNR route legs, contract extraction, SWIFT MT103, IBAN validation, universal Entity 360 pivots, graph node/edge creation, case import with typed findings/evidence and route map points.
 
-61. Secure Team Access – user and team login, signed audit chain (v9.731)
+60. Secure Team Access – user and team login, signed audit chain (v9.731)
 - Topbar Team Access button opens the Secure Team panel; when a secure team is enabled with "Require team sign-in when the app opens", startup is gated by a team sign-in screen.
 - Team login: unique 8-character team code and team password (PBKDF2-SHA256, 210,000 iterations, random salt). User login: per-user username and password stored only as a salted PBKDF2 hash.
 - Per-user signing keys: each account gets an ECDSA P-256 key pair. The public key is stored with the account; the private key is encrypted with AES-256-GCM using a key derived from the user's password and decrypted into memory only after successful login.
@@ -652,7 +527,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Local-first: no cloud and no telemetry; accounts, team records and the audit chain live in browser storage. Other devices join with team code, team name, team password and a new local account; existing workspace E2E passphrase in Collaboration → Sync & log remains available for encrypted workspace sync.
 - Test coverage: manual Playwright flow covers create team, add teammate, role sync, signed audit verification, tamper detection, lock/sign-out, wrong-password rejection, reload lock and viewer-role join on a fresh context.
 
-62. CVE Firehose via cves.pw (v9.732)
+61. CVE Firehose via cves.pw (v9.732)
 - New Network → Vulnerabilities card "CVE Firehose · cves.pw" using the key-free public REST API (https://cves.pw/api) with open CORS: Latest critical (days, min CVSS, limit), keyword/exact CVE search, single CVE lookup with plain-language TL;DR and Community nominees.
 - Results render as CVE cards with ID, CVSS badge, publish date, AI TL;DR, detail, nomination count/note and NVD link; requests only run on button press, no background telemetry.
 - To case sends the CVE to the active case via huginCaseCapture with SHA-256 evidence and custody entry; To graph adds a CVE node to the Entity Graph.
@@ -660,7 +535,7 @@ HUGIN:OSINT - local-first investigation workbench - Complete feature list (v9.73
 - Test coverage: tests/v9733.js checks card presence, mocked cves.pw lookup/feed, TLDR rendering, To case finding and graph bridge.
 
 
-63. Mega OSINT batch – Trace, finance, binder, comms, geo, capture, automation, semantic, governance and local files (v9.733)
+62. Mega OSINT batch – Trace, finance, binder, comms, geo, capture, automation, semantic, governance and local files (v9.733)
 - Trace engine (Cases): one-click trace for wallet/domain/IP/email/phone/IBAN/name. Classifies the artifact, computes SHA-256 fingerprint, finds local case/graph/evidence matches, suggests pivots, adds to case with evidence/custody, adds graph nodes/edges and can show a geocoded point on the case map.
 - Financial tracing (Cases): import bank/crypto CSV/TSV/JSON transactions, compute volume/counterparty stats, flag peel chains, fan-in/fan-out, pass-through and watchlist matches, save findings/evidence to case and export fund-flow nodes/edges to graph.
 - Evidence binder (Cases): build numbered exhibits from active-case findings, notes and custody; maintain a redaction log; compute Merkle root; sign manifest with local ECDSA P-256 key; verify Merkle/signature; export signed JSON and printable HTML binder; optional approval gate before save/export/print.
