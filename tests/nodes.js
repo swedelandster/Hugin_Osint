@@ -127,20 +127,25 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(inspectorResult.moduleMounted, 'Selected module exposes its full legacy controls in the inspector');
   const inspectorLayout = await page.evaluate(async () => {
     const insp = document.querySelector('.nx-inspector');
+    const handle = document.querySelector('.nx-inspector-handle');
     const width = Math.round(insp.getBoundingClientRect().width);
-    document.querySelector('.nx-inspector-collapse').click();
-    await new Promise((r) => setTimeout(r, 300));
+    const handleSide = handle ? Math.round(handle.getBoundingClientRect().left + handle.getBoundingClientRect().width / 2) : 0;
+    handle.click();
+    await new Promise((r) => setTimeout(r, 350));
+    const rectCollapsed = insp.getBoundingClientRect();
     const collapsed = document.body.classList.contains('nx-inspector-collapsed');
-    const reopenVisible = getComputedStyle(document.querySelector('.nx-inspector-reopen')).display !== 'none';
-    const movedAway = insp.getBoundingClientRect().left >= window.innerWidth - 2;
-    document.querySelector('.nx-inspector-reopen').click();
-    await new Promise((r) => setTimeout(r, 300));
+    const edgeVisible = Math.round(window.innerWidth - rectCollapsed.left);
+    const handleVisible = handle.getBoundingClientRect().right > window.innerWidth - 80 && getComputedStyle(handle).visibility !== 'hidden';
+    const movedAway = rectCollapsed.left >= window.innerWidth - 60;
+    handle.click();
+    await new Promise((r) => setTimeout(r, 350));
     const reopened = !document.body.classList.contains('nx-inspector-collapsed') && document.querySelector('.nx-inspector').getBoundingClientRect().width > 700;
-    return { width, collapsed, reopenVisible, movedAway, reopened };
+    const handleReturned = Math.round(handle.getBoundingClientRect().left) < Math.round(insp.getBoundingClientRect().left) + 40;
+    return { width, handleSide, collapsed, edgeVisible, handleVisible, movedAway, reopened, handleReturned };
   });
   check(inspectorLayout.width >= 800, 'Inspector is double width (' + inspectorLayout.width + 'px)');
-  check(inspectorLayout.collapsed && inspectorLayout.reopenVisible && inspectorLayout.movedAway, 'Inspector collapses away to the side with a reopen handle');
-  check(inspectorLayout.reopened, 'Inspector reopens from the side handle');
+  check(inspectorLayout.collapsed && inspectorLayout.edgeVisible >= 40 && inspectorLayout.movedAway, 'Collapsed inspector stays visible as a small side edge');
+  check(inspectorLayout.handleVisible && inspectorLayout.reopened && inspectorLayout.handleReturned, 'Collapse button sits on the side and toggles the inspector');
 
   /* Delete node via X button */
   await page.waitForTimeout(300);

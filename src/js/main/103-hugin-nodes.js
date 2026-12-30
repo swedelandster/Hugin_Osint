@@ -168,6 +168,11 @@
     inspectorContent = document.querySelector('.nx-inspector-content');
     inspectorEmpty = document.querySelector('.nx-inspector-empty');
     addBtn = document.querySelector('.nx-add-btn');
+    if (inspector) {
+      inspector.classList.remove('hidden');
+      document.body.classList.add('nx-inspector-open');
+      document.body.classList.add('nx-inspector-collapsed');
+    }
     if (addBtn) {
       addBtn.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -493,12 +498,22 @@
     renderInspectorConnections(node);
   }
 
+  function setInspectorCollapsed(collapsed) {
+    document.body.classList.add('nx-inspector-open');
+    document.body.classList.toggle('nx-inspector-collapsed', collapsed);
+    var handle = inspector ? inspector.querySelector('.nx-inspector-handle') : null;
+    if (handle) {
+      var label = collapsed ? 'Expand inspector' : 'Collapse inspector';
+      handle.setAttribute('aria-label', label);
+      handle.setAttribute('title', label);
+    }
+  }
+
   function openInspector(nodeId) {
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node || !inspector || !inspectorContent || !inspectorEmpty) return;
     inspector.classList.remove('hidden');
-    document.body.classList.add('nx-inspector-open');
-    document.body.classList.remove('nx-inspector-collapsed');
+    setInspectorCollapsed(false);
     inspectorEmpty.style.display = 'none';
     inspectorContent.style.display = 'block';
     if (inspectorNodeId === nodeId && inspectorContent.querySelector('#nx-module-host')) {
@@ -607,9 +622,8 @@
     if (!inspector || !inspectorContent || !inspectorEmpty) return;
     unmountModuleTab();
     inspectorNodeId = null;
-    document.body.classList.remove('nx-inspector-open');
-    document.body.classList.remove('nx-inspector-collapsed');
-    inspector.classList.add('hidden');
+    inspector.classList.remove('hidden');
+    setInspectorCollapsed(true);
     inspectorContent.style.display = 'none';
     inspectorEmpty.style.display = 'flex';
   }
@@ -618,16 +632,12 @@
     if (!inspector) return;
     var closeBtn = inspector.querySelector('.nx-inspector-close');
     if (closeBtn) closeBtn.addEventListener('click', function () { deselectNode(); });
-    var collapseBtn = inspector.querySelector('.nx-inspector-collapse');
-    if (collapseBtn) collapseBtn.addEventListener('click', function (e) {
+    var handle = inspector.querySelector('.nx-inspector-handle');
+    if (handle) handle.addEventListener('click', function (e) {
       e.stopPropagation();
-      document.body.classList.add('nx-inspector-collapsed');
-    });
-    var reopenBtn = document.querySelector('.nx-inspector-reopen');
-    if (reopenBtn) reopenBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      document.body.classList.remove('nx-inspector-collapsed');
-      if (selectedNodeId) openInspector(selectedNodeId);
+      var willCollapse = !document.body.classList.contains('nx-inspector-collapsed');
+      setInspectorCollapsed(willCollapse);
+      if (!willCollapse && selectedNodeId) openInspector(selectedNodeId);
     });
     inspectorContent.addEventListener('click', function (e) {
       var btn = e.target.closest('.nx-conn-remove');
@@ -1224,7 +1234,7 @@
   /* ---------- Background click deselect ---------- */
   document.addEventListener('click', function (e) {
     if (!e.target.closest('.nx-node') && !e.target.closest('.nx-inspector') && !e.target.closest('.nx-add-btn') &&
-        !e.target.closest('.nx-inspector-reopen') && !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-hint') &&
+        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-hint') &&
         !e.target.closest('.nx-connections')) {
       deselectNode();
     }

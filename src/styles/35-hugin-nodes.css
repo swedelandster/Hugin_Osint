@@ -1309,3 +1309,93 @@ html.hugin-nodes body.nx-inspector-collapsed .nx-hint {
     --nx-inspector-w: 100vw;
   }
 }
+
+/* Always-visible inspector: collapsed state leaves a small right edge
+   with the collapse/expand button sitting on its side. */
+html.hugin-nodes {
+  --nx-inspector-edge: 44px;
+}
+
+html.hugin-nodes .nx-inspector {
+  overflow: visible;
+}
+
+html.hugin-nodes body.nx-inspector-collapsed .nx-inspector {
+  transform: translateX(calc(100% - var(--nx-inspector-edge)));
+  opacity: 1;
+  pointer-events: auto;
+  box-shadow: var(--nx-shadow-md);
+}
+
+html.hugin-nodes body.nx-inspector-collapsed .nx-inspector > :not(.nx-inspector-handle) {
+  visibility: hidden;
+}
+
+html.hugin-nodes body.nx-inspector-collapsed .nx-inspector::after {
+  content: "NODE";
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  color: var(--nx-faint);
+  font-family: var(--st-font);
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: .2em;
+  pointer-events: none;
+  z-index: 2;
+}
+
+html.hugin-nodes .nx-inspector-handle {
+  position: absolute;
+  top: 50%;
+  left: -16px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 68px;
+  padding: 0;
+  border: 1px solid var(--nx-border);
+  border-right: 0;
+  border-radius: 11px 0 0 11px;
+  background: var(--nx-surface);
+  color: var(--nx-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: -8px 0 18px -14px rgba(15, 23, 42, .32);
+  z-index: 880;
+  transition: color .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+html.hugin-nodes .nx-inspector-handle:hover {
+  color: var(--nx-accent);
+  border-color: color-mix(in srgb, var(--nx-accent) 35%, var(--nx-border));
+  background: var(--nx-surface);
+  box-shadow: -8px 0 20px -12px color-mix(in srgb, var(--nx-accent) 35%, transparent);
+}
+
+html.hugin-nodes .nx-inspector-handle-arrow {
+  display: inline-block;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform .2s ease;
+}
+
+html.hugin-nodes body.nx-inspector-collapsed .nx-inspector-handle-arrow {
+  transform: rotate(180deg);
+}
+
+html.hugin-nodes body.nx-inspector-collapsed .nx-add-btn {
+  right: calc(var(--nx-inspector-edge) + 16px);
+}
+
+html.hugin-nodes body.nx-inspector-collapsed .nx-hint {
+  max-width: min(620px, calc(100% - var(--nx-inspector-edge) - 46px));
+}
+
+html.hugin-nodes .nx-app {
+  overflow: hidden;
+}
