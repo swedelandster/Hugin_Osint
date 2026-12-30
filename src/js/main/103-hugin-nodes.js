@@ -34,6 +34,30 @@
   };
   var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
 
+  var SUGGESTIONS = {
+    'dashboard-tab': ['generator-tab'],
+    'generator-tab': ['case-tab'],
+    'geo-tab': ['er-map-tab', 'case-tab'],
+    'bc-net-tab': ['geo-tab', 'er-map-tab'],
+    'bc-img-tab': ['er-map-tab', 'case-tab'],
+    'bc-id-tab': ['er-map-tab', 'case-tab'],
+    'er-map-tab': ['case-tab'],
+    'case-tab': ['generator-tab'],
+    'ai-tab': ['case-tab'],
+    'api-tab': ['tools-tab'],
+    'user-tab': ['dashboard-tab'],
+    'tools-tab': ['case-tab']
+  };
+
+  var WORKFLOWS = [
+    { name: 'Domain recon', tabs: ['bc-net-tab', 'geo-tab', 'er-map-tab', 'case-tab'] },
+    { name: 'Identity investigation', tabs: ['bc-id-tab', 'er-map-tab', 'case-tab'] },
+    { name: 'Image verification', tabs: ['bc-img-tab', 'er-map-tab', 'case-tab'] },
+    { name: 'Dork to case', tabs: ['generator-tab', 'case-tab'] },
+    { name: 'Quick tools to case', tabs: ['tools-tab', 'case-tab'] }
+  ];
+  var pipelineRunning = false;
+
   /* ---------- Node state ---------- */
   var nodes = [];
   var connections = [];
@@ -713,6 +737,8 @@
       '<div class="nx-inspector-section">' +
         '<div class="nx-inspector-section-title">Actions</div>' +
         '<button class="nx-btn nx-btn-sm" id="nx-btn-execute-' + node.id + '">Execute module</button>' +
+        '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-runfrom-' + node.id + '">Run from here</button>' +
+        '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-suggest-' + node.id + '">Add suggested: ' + (TABS[getSuggestedTab(node)] ? TABS[getSuggestedTab(node)].title : 'Node') + '</button>' +
         '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-duplicate-' + node.id + '">Duplicate node</button>' +
         '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-sendcase-' + node.id + '">Send to case</button>' +
         '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-delete-' + node.id + '">Delete node</button>' +
@@ -721,6 +747,14 @@
     document.getElementById('nx-btn-execute-' + node.id).addEventListener('click', function (e) {
       e.stopPropagation();
       executeNode(nodeId);
+    });
+    document.getElementById('nx-btn-runfrom-' + node.id).addEventListener('click', function (e) {
+      e.stopPropagation();
+      runWorkflow(nodeId);
+    });
+    document.getElementById('nx-btn-suggest-' + node.id).addEventListener('click', function (e) {
+      e.stopPropagation();
+      addSuggestedNode(nodeId);
     });
     document.getElementById('nx-btn-duplicate-' + node.id).addEventListener('click', function (e) {
       e.stopPropagation();
@@ -1125,6 +1159,11 @@
         deleteNode(selectedNodeId);
         return;
       }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'Enter' && selectedNodeId) {
+        e.preventDefault();
+        runWorkflow(selectedNodeId);
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && selectedNodeId) {
         e.preventDefault();
         executeNode(selectedNodeId);
@@ -1161,15 +1200,23 @@
           var br = el.getBoundingClientRect();
           if (ev.clientX >= br.left && ev.clientX <= br.right &&
               ev.clientY >= br.top && ev.clientY <= br.bottom) {
-            hoveredPort = { nodeId: n.id, port: el.getAttribute('data-port'), type: el.getAttribute('data-port') };
+            var targetPort = el.getAttribute('data-port');
+            var compatible = (drawFrom.port === 'output' && targetPort === 'input') || (drawFrom.port === 'input' && targetPort === 'output');
+            if (compatible) hoveredPort = { nodeId: n.id, port: targetPort, type: targetPort };
           }
         });
       });
+      document.querySelectorAll('.nx-port.drop-target').forEach(function (p) { p.classList.remove('drop-target'); });
+      if (hoveredPort) {
+        var targetEl = document.getElementById(portElId(hoveredPort.port, hoveredPort.nodeId));
+        if (targetEl) targetEl.classList.add('drop-target');
+      }
       render();
     }
     function onDrawEnd(ev) {
       window.removeEventListener('mousemove', onDrawMove);
       window.removeEventListener('mouseup', onDrawEnd);
+      document.querySelectorAll('.nx-port.drop-target').forEach(function (p) { p.classList.remove('drop-target'); });
       if (hoveredPort && hoveredPort.nodeId !== drawFrom.nodeId &&
           ((drawFrom.port === 'output' && hoveredPort.port === 'input') ||
            (drawFrom.port === 'input' && hoveredPort.port === 'output'))) {
@@ -1386,43 +1433,200 @@
     return '';
   }
 
-  function executeNode(nodeId) {
-    var node = nodes.find(function (n) { return n.id === nodeId; });
-    if (!node) return;
-    node._runToken = (node._runToken || 0) + 1;
-    var token = node._runToken;
-    setNodeStatus(nodeId, 'running', 'Running…');
+  function runNode(nodeId) {
+    return new Promise(function (resolve) {
+      var node = nodes.find(function (n) { return n.id === nodeId; });
+      if (!node) { resolve(false); return; }
+      node._runToken = (node._runToken || 0) + 1;
+      var token = node._runToken;
+      setNodeStatus(nodeId, 'running', 'Running…');
 
-    /* Collect input from all connected upstream nodes */
-    var inputs = {};
-    node.inputs.forEach(function (inp) {
-      var src = nodes.find(function (n) { return n.id === inp.from; });
-      if (src && src.data && src.data.output !== undefined) {
-        inputs[inp.port || 'input'] = src.data.output;
+      /* Collect input from all connected upstream nodes */
+      var inputs = {};
+      node.inputs.forEach(function (inp) {
+        var src = nodes.find(function (n) { return n.id === inp.from; });
+        if (src && src.data && src.data.output !== undefined) {
+          inputs[inp.port || 'input'] = src.data.output;
+        }
+      });
+      if (node.data && node.data.input) {
+        inputs.manual = node.data.input;
+      }
+      if (!node.data) node.data = {};
+      node.data.inputs = inputs;
+      node.data.lastRun = new Date().toISOString();
+
+      /* Trigger legacy tab switch to run module logic, then capture its result */
+      var li = document.querySelector('#tab-list > li[onclick*="' + node.tab + '"]');
+      var switched = false;
+      if (li && typeof window.odSwitchTab === 'function') {
+        try { li.click(); switched = true; } catch (e) { switched = false; }
+      }
+      setTimeout(function () {
+        if (node._runToken !== token) { resolve(false); return; }
+        var captured = captureModuleOutput(node);
+        if (captured) node.data.output = captured;
+        setNodeStatus(nodeId, 'complete', 'Complete');
+        if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+        syncNode(nodeId);
+        scheduleSave();
+        resolve(true);
+      }, switched ? 420 : 300);
+    });
+  }
+
+  function executeNode(nodeId) {
+    runNode(nodeId);
+  }
+
+  function getSuggestedTab(node) {
+    if (!node) return null;
+    var candidates = SUGGESTIONS[node.tab] || [];
+    var linkedTabs = {};
+    (node.outputs || []).forEach(function (out) {
+      var target = nodes.find(function (n) { return n.id === out.to; });
+      if (target) linkedTabs[target.tab] = true;
+    });
+    for (var i = 0; i < candidates.length; i++) {
+      if (candidates[i] !== node.tab && !linkedTabs[candidates[i]]) return candidates[i];
+    }
+    return candidates[0] || (TAB_ORDER.indexOf(node.tab) >= 0 ? TAB_ORDER[(TAB_ORDER.indexOf(node.tab) + 1) % TAB_ORDER.length] : null);
+  }
+
+  function addSuggestedNode(nodeId) {
+    var source = nodes.find(function (n) { return n.id === nodeId; });
+    if (!source) return;
+    var tabId = getSuggestedTab(source);
+    if (!tabId) return;
+    var spot = findFreeSpot(source.x + 340, source.y);
+    var created = addNode(tabId, spot.x, spot.y);
+    if (!created) return;
+    addConnection(source.id, 'output', created.id, 'input');
+    selectedNodeId = created.id;
+    render();
+    openInspector(created.id);
+    scheduleSave();
+  }
+
+  function topologicalOrder() {
+    var outgoing = {}, indeg = {};
+    nodes.forEach(function (n) { outgoing[n.id] = []; indeg[n.id] = 0; });
+    connections.forEach(function (c) {
+      var src = c.fromPort === 'output' ? c.fromNode : c.toNode;
+      var dst = c.fromPort === 'output' ? c.toNode : c.fromNode;
+      if (!outgoing[src] || !outgoing[dst]) return;
+      if (outgoing[src].indexOf(dst) < 0) {
+        outgoing[src].push(dst);
+        indeg[dst] += 1;
       }
     });
-    if (node.data && node.data.input) {
-      inputs.manual = node.data.input;
+    var queue = nodes.filter(function (n) { return indeg[n.id] === 0; }).map(function (n) { return n.id; });
+    var order = [], seen = {};
+    while (queue.length) {
+      var id = queue.shift();
+      if (seen[id]) continue;
+      seen[id] = true;
+      order.push(id);
+      outgoing[id].forEach(function (to) {
+        indeg[to] -= 1;
+        if (indeg[to] === 0) queue.push(to);
+      });
     }
-    if (!node.data) node.data = {};
-    node.data.inputs = inputs;
-    node.data.lastRun = new Date().toISOString();
+    nodes.forEach(function (n) { if (!seen[n.id]) order.push(n.id); });
+    return order;
+  }
 
-    /* Trigger legacy tab switch to run module logic, then capture its result */
-    var li = document.querySelector('#tab-list > li[onclick*="' + node.tab + '"]');
-    var switched = false;
-    if (li && typeof window.odSwitchTab === 'function') {
-      try { li.click(); switched = true; } catch (e) { switched = false; }
+  function runWorkflow(startNodeId) {
+    if (pipelineRunning) return;
+    var order = topologicalOrder();
+    if (startNodeId) {
+      var reachable = {};
+      var adjacency = {};
+      connections.forEach(function (c) {
+        var src = c.fromPort === 'output' ? c.fromNode : c.toNode;
+        var dst = c.fromPort === 'output' ? c.toNode : c.fromNode;
+        (adjacency[src] = adjacency[src] || []).push(dst);
+      });
+      var stack = [startNodeId];
+      while (stack.length) {
+        var cur = stack.pop();
+        if (reachable[cur]) continue;
+        reachable[cur] = true;
+        (adjacency[cur] || []).forEach(function (next) { stack.push(next); });
+      }
+      order = order.filter(function (id) { return reachable[id]; });
     }
-    setTimeout(function () {
-      if (node._runToken !== token) return;
-      var captured = captureModuleOutput(node);
-      if (captured) node.data.output = captured;
-      setNodeStatus(nodeId, 'complete', 'Complete');
-      if (inspectorNodeId === nodeId) refreshInspectorValues(node);
-      syncNode(nodeId);
-      scheduleSave();
-    }, switched ? 520 : 360);
+    if (!order.length) return;
+    pipelineRunning = true;
+    var idx = 0;
+    function step() {
+      if (idx >= order.length) {
+        pipelineRunning = false;
+        render();
+        scheduleSave();
+        return;
+      }
+      var nodeId = order[idx++];
+      if (!nodes.some(function (n) { return n.id === nodeId; })) { step(); return; }
+      runNode(nodeId).then(function () {
+        setTimeout(step, 50);
+      });
+    }
+    step();
+  }
+
+  function addWorkflowTemplate(template) {
+    if (!template || !template.tabs || !template.tabs.length) return;
+    var prev = null, first = null;
+    template.tabs.forEach(function (tabId) {
+      if (!TABS[tabId]) return;
+      var node = addNode(tabId, 40, 90);
+      if (!node) return;
+      if (!first) first = node;
+      if (prev) {
+        connections.push({ id: 'conn-' + (nextConnId++), fromNode: prev.id, fromPort: 'output', toNode: node.id, toPort: 'input' });
+      }
+      prev = node;
+    });
+    if (!first) return;
+    rebuildLinks();
+    selectedNodeId = first.id;
+    render();
+    openInspector(first.id);
+    autoLayout();
+    scheduleSave();
+  }
+
+  function importGraphFile() {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json,.json';
+    input.style.display = 'none';
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (!file) { input.remove(); return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(reader.result);
+          historyRestoring = true;
+          unmountModuleTab();
+          selectedNodeId = null;
+          closeInspector();
+          if (applyGraphPayload(parsed, true)) {
+            render();
+            scheduleSave();
+          }
+        } catch (e) {}
+        finally {
+          historyRestoring = false;
+          input.remove();
+        }
+      };
+      reader.readAsText(file);
+    });
+    document.body.appendChild(input);
+    input.click();
   }
 
   /* ---------- Sync node data through connections (realtime, recursive) ---------- */
@@ -1552,6 +1756,18 @@
         run: function () { centerNode(n.id); }
       });
     });
+    if (selectedNodeId) {
+      var selectedNode = nodes.find(function (n) { return n.id === selectedNodeId; });
+      var suggestedTab = selectedNode ? getSuggestedTab(selectedNode) : null;
+      if (suggestedTab && TABS[suggestedTab]) {
+        cmds.push({ label: 'Add suggested: ' + TABS[suggestedTab].title, sub: 'Smart · auto-connect from selected node', icon: '✦', run: function () { addSuggestedNode(selectedNodeId); } });
+      }
+      cmds.push({ label: 'Run from selected node', sub: 'Workflow · run downstream nodes in order', icon: '▶', run: function () { runWorkflow(selectedNodeId); } });
+    }
+    cmds.push({ label: 'Run whole workflow', sub: 'Workflow · execute all nodes in dependency order', icon: '▶', run: function () { runWorkflow(null); } });
+    WORKFLOWS.forEach(function (wf) {
+      cmds.push({ label: 'Add template: ' + wf.name, sub: 'Workflow template · ' + wf.tabs.length + ' connected nodes', icon: '❖', run: function () { addWorkflowTemplate(wf); } });
+    });
     cmds.push({ label: 'Auto arrange nodes', sub: 'Action · tidy graph layout', icon: '▦', run: autoLayout });
     cmds.push({ label: 'Fit view', sub: 'Action', icon: '⛶', run: fitView });
     cmds.push({ label: 'Reset view', sub: 'Action', icon: '↺', run: resetView });
@@ -1572,6 +1788,7 @@
     });
     cmds.push({ label: 'Toggle dark mode', sub: 'Action · appearance', icon: '◐', run: toggleNodesTheme });
     cmds.push({ label: 'Export graph as JSON', sub: 'Action · download local file', icon: '⇩', run: exportGraph });
+    cmds.push({ label: 'Import graph JSON', sub: 'Action · load local file', icon: '⇧', run: importGraphFile });
     cmds.push({ label: 'Reset graph', sub: 'Action · start nodes', icon: '⌫', run: resetGraph });
     return cmds;
   }
@@ -1602,9 +1819,10 @@
     var shown = [];
     var active = 0;
     function renderList() {
-      var q = (input.value || '').trim().toLowerCase();
+      var tokens = (input.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
       shown = all.filter(function (c) {
-        return !q || (c.label + ' ' + c.sub).toLowerCase().indexOf(q) >= 0;
+        var hay = (c.label + ' ' + c.sub).toLowerCase();
+        return tokens.every(function (tok) { return hay.indexOf(tok) >= 0; });
       });
       if (!shown.length) {
         list.innerHTML = '<div class="nx-cmd-empty">No matching commands</div>';
@@ -1683,10 +1901,11 @@
     var search = contextMenuEl.querySelector('.nx-context-menu-search');
     var empty = contextMenuEl.querySelector('.nx-context-menu-empty');
     var filter = function () {
-      var q = (search.value || '').trim().toLowerCase();
+      var tokens = (search.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
       var visible = 0;
       contextMenuEl.querySelectorAll('.nx-context-menu-item').forEach(function (item) {
-        var match = !q || (item.getAttribute('data-search') || '').indexOf(q) >= 0;
+        var hay = item.getAttribute('data-search') || '';
+        var match = tokens.every(function (tok) { return hay.indexOf(tok) >= 0; });
         item.style.display = match ? '' : 'none';
         if (match) visible++;
       });
