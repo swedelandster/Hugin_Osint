@@ -328,6 +328,21 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   }));
   check(arranged.count === afterDuplicate && arranged.minimap === arranged.count, 'Auto arrange tidies the graph and updates the minimap');
 
+  /* Accessibility: help dialog, live region, keyboard focusable nodes/ports */
+  const a11yBase = await page.evaluate(() => ({
+    live: !!document.getElementById('nx-sr-live'),
+    nodes: Array.from(document.querySelectorAll('.nx-node')).every((n) => n.getAttribute('role') === 'group' && n.getAttribute('tabindex') === '0' && !!n.getAttribute('aria-label')),
+    ports: document.querySelectorAll('button.nx-port').length
+  }));
+  check(a11yBase.live && a11yBase.nodes && a11yBase.ports >= 4, 'Nodes, ports and live region are keyboard/screen-reader ready');
+  await page.locator('.nx-help').click();
+  await page.waitForTimeout(150);
+  const helpOpened = await page.locator('.nx-help-overlay').count();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
+  const helpClosed = await page.locator('.nx-help-overlay').count();
+  check(helpOpened === 1 && helpClosed === 0, 'Help dialog opens from toolbar and closes with Escape');
+
   /* No uncaught page errors */
   check(errors.length === 0, 'No uncaught page errors (' + errors.slice(0, 2).join(' | ') + ')');
 
