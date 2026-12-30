@@ -2500,3 +2500,10 @@ html.hugin-nodes .nx-inspector-collapsible[open] > summary {
 html.hugin-nodes .nx-inspector-collapsible[open] > summary::after {
   color: var(--nx-accent);
 }
+
+/* Pipeline input/output is a single collapsed block at the bottom */
+html.hugin-nodes .nx-inspector-pipeline {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--nx-glass-border) 65%, transparent);
+}

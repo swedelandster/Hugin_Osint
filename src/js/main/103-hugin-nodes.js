@@ -1011,9 +1011,10 @@
     return inspectorSectionState;
   }
 
-  function sectionOpenAttr(key) {
+  function sectionOpenAttr(key, defaultOpen) {
     var state = loadInspectorSectionState();
-    return state[key] === false ? '' : ' open';
+    if (state[key] === undefined) return defaultOpen === false ? '' : ' open';
+    return state[key] ? ' open' : '';
   }
 
   function bindInspectorSections() {
@@ -1047,28 +1048,6 @@
     var inputVal = escHtml(node.data && node.data.input != null ? node.data.input : '');
     var outputVal = escHtml(node.data && node.data.output != null ? node.data.output : '');
     inspectorContent.innerHTML =
-      '<details class="nx-inspector-section nx-inspector-collapsible" data-section="config"' + sectionOpenAttr('config') + '>' +
-        '<summary class="nx-inspector-section-title">Input &amp; pipeline</summary>' +
-        '<div class="nx-inspector-section-body">' +
-          '<div class="nx-inspector-field">' +
-            '<label class="nx-inspector-field-label">Label</label>' +
-            '<input type="text" class="nx-inspector-field-input" id="nx-insp-label-' + node.id + '" value="' + escHtml(node.data && node.data.label ? node.data.label : '') + '" placeholder="' + escHtml(info.title) + '">' +
-          '</div>' +
-          '<div class="nx-inspector-field">' +
-            '<label class="nx-inspector-field-label">Pipeline input</label>' +
-            '<input type="text" class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" value="' + inputVal + '" placeholder="Pipeline input — also fills the module main field" title="Passed to the module and connected nodes">' +
-          '</div>' +
-        '</div>' +
-      '</details>' +
-      '<details class="nx-inspector-section nx-inspector-collapsible" data-section="output"' + sectionOpenAttr('output') + '>' +
-        '<summary class="nx-inspector-section-title">Output</summary>' +
-        '<div class="nx-inspector-section-body">' +
-          '<div class="nx-inspector-field">' +
-            '<label class="nx-inspector-field-label">Output</label>' +
-            '<textarea class="nx-inspector-field-input" id="nx-insp-output-' + node.id + '" rows="4" placeholder="Set output to send to connected nodes…">' + outputVal + '</textarea>' +
-          '</div>' +
-        '</div>' +
-      '</details>' +
       '<details class="nx-inspector-section nx-inspector-collapsible" data-section="functions"' + sectionOpenAttr('functions') + '>' +
         '<summary class="nx-inspector-section-title">Module functions</summary>' +
         '<div class="nx-inspector-section-body">' +
@@ -1096,6 +1075,23 @@
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-duplicate-' + node.id + '">Duplicate node</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-sendcase-' + node.id + '">Send to case</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-delete-' + node.id + '">Delete node</button>' +
+        '</div>' +
+      '</details>' +
+      '<details class="nx-inspector-section nx-inspector-collapsible nx-inspector-pipeline" data-section="pipeline"' + sectionOpenAttr('pipeline', false) + '>' +
+        '<summary class="nx-inspector-section-title">Pipeline input &amp; output</summary>' +
+        '<div class="nx-inspector-section-body">' +
+          '<div class="nx-inspector-field">' +
+            '<label class="nx-inspector-field-label">Label</label>' +
+            '<input type="text" class="nx-inspector-field-input" id="nx-insp-label-' + node.id + '" value="' + escHtml(node.data && node.data.label ? node.data.label : '') + '" placeholder="' + escHtml(info.title) + '">' +
+          '</div>' +
+          '<div class="nx-inspector-field">' +
+            '<label class="nx-inspector-field-label">Pipeline input</label>' +
+            '<input type="text" class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" value="' + inputVal + '" placeholder="Pipeline input — also fills the module main field" title="Passed to the module and connected nodes">' +
+          '</div>' +
+          '<div class="nx-inspector-field">' +
+            '<label class="nx-inspector-field-label">Output</label>' +
+            '<textarea class="nx-inspector-field-input" id="nx-insp-output-' + node.id + '" rows="4" placeholder="Set output to send to connected nodes…">' + outputVal + '</textarea>' +
+          '</div>' +
         '</div>' +
       '</details>';
     bindInspectorSections();

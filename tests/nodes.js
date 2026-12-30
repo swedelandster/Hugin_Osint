@@ -247,6 +247,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.locator('.nx-node').nth(0).locator('.nx-node-header').click();
   await page.waitForTimeout(250);
   const nodeAId2 = await page.locator('.nx-node').nth(0).getAttribute('data-node-id');
+  await page.locator('details[data-section="pipeline"] > summary').click();
+  await page.waitForTimeout(100);
   await page.locator('#nx-insp-output-' + nodeAId2).fill('realtime-check');
   await page.waitForTimeout(350);
   const downstreamValue = await page.locator('.nx-node').nth(1).locator('.nx-node-input').inputValue();
