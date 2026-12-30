@@ -1399,3 +1399,22 @@ html.hugin-nodes body.nx-inspector-collapsed .nx-hint {
 html.hugin-nodes .nx-app {
   overflow: hidden;
 }
+
+/* Collapsed inspector edge is translucent glass so the canvas shows through */
+html.hugin-nodes body.nx-inspector-collapsed .nx-inspector {
+  background: color-mix(in srgb, var(--nx-surface) 66%, transparent);
+  border-left-color: color-mix(in srgb, var(--nx-border) 55%, transparent);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+
+html.hugin-nodes body.nx-inspector-collapsed .nx-inspector-handle {
+  background: color-mix(in srgb, var(--nx-surface) 72%, transparent);
+  border-color: color-mix(in srgb, var(--nx-border) 65%, transparent);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+html.hugin-nodes body.nx-inspector-collapsed .nx-inspector::after {
+  color: color-mix(in srgb, var(--nx-text) 55%, transparent);
+}
