@@ -5326,3 +5326,146 @@ html.hugin-nodes .nx-profile-color {
     flex-basis: 26px;
   }
 }
+
+/* ===== Local helper server node panel ===== */
+html.hugin-nodes .nx-server-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 2px;
+  font-size: 12px;
+}
+
+html.hugin-nodes .nx-server-status-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 14px;
+  background: var(--nx-glass-control-bg);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight);
+}
+
+html.hugin-nodes .nx-server-dot {
+  width: 11px;
+  height: 11px;
+  flex: 0 0 11px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: var(--nx-faint);
+}
+
+html.hugin-nodes .nx-server-dot.on {
+  background: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, .16);
+}
+
+html.hugin-nodes .nx-server-dot.off {
+  background: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, .14);
+}
+
+html.hugin-nodes .nx-server-status-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+html.hugin-nodes .nx-server-status-copy strong {
+  color: var(--nx-text);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+html.hugin-nodes .nx-server-status-copy span {
+  color: var(--nx-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+html.hugin-nodes .nx-server-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html.hugin-nodes .nx-server-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px solid var(--nx-border);
+  border-radius: 12px;
+  background: var(--nx-glass-control-bg);
+}
+
+html.hugin-nodes .nx-server-field label {
+  color: var(--nx-text);
+  font-size: 11px;
+  font-weight: 650;
+  margin: 0;
+}
+
+html.hugin-nodes .nx-server-url-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+html.hugin-nodes .nx-server-url-row input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--nx-border);
+  border-radius: 10px;
+  background: var(--nx-bg);
+  color: var(--nx-text);
+  font-family: var(--st-mono);
+  font-size: 11px;
+}
+
+html.hugin-nodes .nx-server-field > span {
+  color: var(--nx-muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+html.hugin-nodes .nx-server-msg {
+  color: var(--nx-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+html.hugin-nodes .nx-server-msg:empty {
+  display: none;
+}
+
+html.hugin-nodes .nx-server-caps {
+  padding: 10px 12px;
+  border: 1px dashed var(--nx-border-strong);
+  border-radius: 12px;
+  color: var(--nx-muted);
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+
+html.hugin-nodes .nx-server-caps:empty {
+  display: none;
+}
+
+html.hugin-nodes .nx-server-note {
+  padding: 10px 12px;
+  border-left: 3px solid var(--nx-accent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--nx-accent) 8%, transparent);
+  color: var(--nx-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+html.hugin-nodes .nx-server-note strong {
+  color: var(--nx-text);
+}

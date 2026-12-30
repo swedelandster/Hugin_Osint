@@ -50,6 +50,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function monitorNodeSignal') && nodesSrc.includes('function peripheryPatterns') && nodesSrc.includes('function sendPeripheryToCase'), 'Nodes includes corner facts card, pattern monitoring and case handoff helpers');
   check(nodesSrc.includes("id=\"nx-btn-interest-") && nodesSrc.includes('function markNodeInteresting'), 'Inspector exposes Mark interesting for selected node values');
   check(nodesSrc.includes('function buildWorkspacePayload') && nodesSrc.includes('function openToolInNode') && nodesSrc.includes("'global-tab'"), 'Nodes exposes every tool and global feature as nodes and exports the full workspace');
+  check(nodesSrc.includes("'server-tab'") && nodesSrc.includes('function renderServerPanel') && nodesSrc.includes('nx-srv-toggle'), 'Local helper server start/stop controls are exposed as a node panel');
   check(nodesSrc.includes('function pinNodeToBar') && nodesSrc.includes('function openProfileMenu') && nodesSrc.includes('function createProfileFromCurrent'), 'Nodes includes drag-to-pin favorites and workspace profiles');
 
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
@@ -594,6 +595,33 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   });
   check(paletteAll > 50 && paletteMatches.some((t) => /Global: Snapshot/i.test(t)), 'Tools button opens a command palette covering the whole app');
   check(globalNode.count === beforeGlobal + 1 && globalNode.tab === 'global-tab' && /Snapshot/i.test(globalNode.title || '') && globalNode.panel && /Open feature/.test(globalNode.openLabel || ''), 'Global app features can also be added as nodes');
+
+  /* Local helper server start/stop node */
+  await page.locator('.nx-add-btn').click();
+  await page.waitForTimeout(100);
+  await page.locator('.nx-context-menu-search').fill('helper server');
+  await page.waitForTimeout(120);
+  const beforeServer = await page.locator('.nx-node').count();
+  await page.locator('.nx-context-menu-tool[data-tool-tab="server-tab"]').first().click();
+  await page.waitForTimeout(350);
+  const serverNode = await page.evaluate(() => {
+    const list = Array.from(document.querySelectorAll('.nx-node'));
+    const n = list[list.length - 1];
+    const panel = document.querySelector('.nx-server-panel');
+    const toggle = panel ? panel.querySelector('#nx-srv-toggle') : null;
+    return {
+      count: list.length,
+      tab: n ? n.getAttribute('data-tab') : '',
+      title: n ? (n.querySelector('.nx-node-title') || {}).textContent : '',
+      panel: !!panel,
+      toggle: toggle ? toggle.textContent.trim() : '',
+      toggleHooks: toggle ? toggle.hasAttribute('data-holehe-toggle') : false,
+      actions: panel ? panel.querySelectorAll('button').length : 0,
+      note: panel ? (panel.querySelector('.nx-server-note') || {}).textContent || '' : ''
+    };
+  });
+  check(serverNode.count === beforeServer + 1 && serverNode.tab === 'server-tab' && /Helper Server/i.test(serverNode.title || '') && serverNode.panel, 'Helper Server node opens the local start/stop server panel');
+  check(/Start Server/.test(serverNode.toggle || '') && serverNode.toggleHooks && serverNode.actions >= 7 && /hugin-holehe-server\.py/.test(serverNode.note || ''), 'Helper Server panel exposes Start/Stop, status, restart, downloads and explains the separate local process');
 
   /* Common Ground node compares cases and builds shared denominators */
   await page.evaluate(() => {

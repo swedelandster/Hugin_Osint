@@ -31,6 +31,7 @@
     'api-tab': { key: 'api', color: '#64748b', group: 'System', title: 'API & Proxy', sub: 'Configure providers, keys and local helper services', icon: '<path d="M20 5l-5 5M14 4l6 6M4 20l6-6M9 11l-4 1.5L3.5 11 7 7.5 5.5 5.5 7 4l1.5 1.5L10 4l6 6-6 6-3.5-3.5"/>' },
     'user-tab': { key: 'pins', color: '#ef4444', group: 'System', title: 'My Pins', sub: 'Pinned modules and saved workspace layouts', icon: '<path d="M12 17v5M6 3h12l-1.5 5 2.5 4H5l2.5-4L6 3z"/>' },
     'tools-tab': { key: 'tools', color: '#65a30d', group: 'System', title: 'Quick Tools', sub: 'Local utilities for encoding, hashing and transforms', icon: '<path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7z"/><path d="M6 6l3 3M4 9l3-3"/>' },
+    'server-tab': { key: 'server', color: '#475569', group: 'System', title: 'Helper Server', sub: 'Start, stop and check the local helper server for sockets and installed tools', icon: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r="1"/><circle cx="7" cy="16.5" r="1"/>' },
     'common-tab': { key: 'common', color: '#d97706', group: 'Workflow', title: 'Common Ground', sub: 'Compare cases and surface shared denominators across desktops', icon: '<circle cx="8" cy="12" r="4"/><circle cx="16" cy="12" r="4"/><path d="M12 4v16M4 12h16"/>' },
     'global-tab': { key: 'global', color: '#0284c7', group: 'Global', title: 'Global tool', sub: 'Run a global Hugin feature as a node', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>' }
   };
@@ -1485,8 +1486,8 @@
     if (inspector && info.color) inspector.style.setProperty('--nx-insp-active', info.color);
     var inputVal = escHtml(node.data && node.data.input != null ? node.data.input : '');
     var outputVal = escHtml(node.data && node.data.output != null ? node.data.output : '');
-    var functionsTitle = node.tab === 'global-tab' ? 'Global feature' : (node.tab === 'common-tab' ? 'Common denominators' : (node.data && node.data.tool ? 'Tool controls' : 'Module functions'));
-    var executeLabel = node.tab === 'global-tab' ? 'Open feature' : (node.tab === 'common-tab' ? 'Refresh comparison' : 'Execute module');
+    var functionsTitle = node.tab === 'global-tab' ? 'Global feature' : (node.tab === 'common-tab' ? 'Common denominators' : (node.tab === 'server-tab' ? 'Local helper server' : (node.data && node.data.tool ? 'Tool controls' : 'Module functions')));
+    var executeLabel = node.tab === 'global-tab' ? 'Open feature' : (node.tab === 'common-tab' ? 'Refresh comparison' : (node.tab === 'server-tab' ? 'Check server status' : 'Execute module'));
     inspectorContent.innerHTML =
       '<details class="nx-inspector-section nx-inspector-collapsible" data-section="functions"' + sectionOpenAttr('functions') + '>' +
         '<summary class="nx-inspector-section-title">' + functionsTitle + '</summary>' +
@@ -1628,6 +1629,9 @@
         refreshInspectorValues(node);
       } else if (node.tab === 'common-tab') {
         renderCommonGroundPanel(node, host);
+        refreshInspectorValues(node);
+      } else if (node.tab === 'server-tab') {
+        renderServerPanel(node, host);
         refreshInspectorValues(node);
       } else {
         mountModuleTab(node.tab, host);
@@ -2896,6 +2900,13 @@
   }
 
   function triggerModuleAction(node) {
+    if (node.tab === 'server-tab') {
+      if (typeof window.odHolehePing === 'function') {
+        try { window.odHolehePing(); } catch (e) { return { acted: false, maxWait: 400, error: String(e && e.message || e) }; }
+        return { acted: true, sync: false, maxWait: 4000, statusSel: '#nx-srv-status', fallback: false };
+      }
+      return { acted: false, maxWait: 400, error: 'Helper server controls are not ready' };
+    }
     if (node.tab === 'common-tab') {
       var cg = computeCommonGround();
       node.data.output = cg.summaryText;
@@ -3503,6 +3514,119 @@
     } catch (e) {}
   }
 
+  function serverPanelStatusText() {
+    var orig = document.getElementById('od-srv-status');
+    return orig ? orig.textContent : 'Not checked yet';
+  }
+
+  function refreshServerPanel(host) {
+    if (!host) return;
+    var box = host.querySelector('.nx-server-panel');
+    if (!box) return;
+    var origSt = document.getElementById('od-srv-status');
+    var origDot = document.getElementById('od-srv-dot');
+    var st = box.querySelector('#nx-srv-status');
+    var dot = box.querySelector('#nx-srv-dot');
+    if (st && origSt) st.textContent = origSt.textContent || 'Not checked yet';
+    if (dot && origDot) {
+      var on = origDot.classList.contains('on');
+      dot.classList.toggle('on', on);
+      dot.classList.toggle('off', !on);
+    }
+    var origTools = document.getElementById('od-srv-tools');
+    var nTools = box.querySelector('#nx-srv-tools');
+    if (origTools && nTools) nTools.innerHTML = origTools.innerHTML;
+    var origMsg = document.getElementById('od-srv-msg');
+    var nMsg = box.querySelector('#nx-srv-msg');
+    if (origMsg && nMsg) nMsg.textContent = origMsg.textContent || '';
+    var url = box.querySelector('#nx-srv-url');
+    if (url && document.activeElement !== url && typeof window.odSrvGet === 'function') {
+      try { var u = window.odSrvGet(); if (u && url.value !== u) url.value = u; } catch (e) {}
+    }
+  }
+
+  function renderServerPanel(node, host) {
+    if (!host) return;
+    var url = 'http://127.0.0.1:8666';
+    try { if (typeof window.odSrvGet === 'function') url = window.odSrvGet() || url; } catch (e) {}
+    var status = serverPanelStatusText();
+    var on = false;
+    var origDot = document.getElementById('od-srv-dot');
+    if (origDot) on = origDot.classList.contains('on');
+    host.innerHTML = '<div class="nx-server-panel">' +
+      '<div class="nx-server-status-row">' +
+        '<span class="nx-server-dot' + (on ? ' on' : ' off') + '" id="nx-srv-dot" aria-hidden="true"></span>' +
+        '<div class="nx-server-status-copy"><strong id="nx-srv-status" role="status" aria-live="polite">' + escHtml(status) + '</strong>' +
+        '<span>The helper server is a separate local process on 127.0.0.1:8666 with control on 8667. The browser talks to its control port; it does not spawn raw sockets by itself.</span></div>' +
+      '</div>' +
+      '<div class="nx-server-actions">' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-server-toggle" id="nx-srv-toggle" data-holehe-toggle>▶ Start Server</button>' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-srv-check>Check status</button>' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-srv-restart>Restart helper server</button>' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-srv-copy>Copy start command</button>' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-srv-download>Download helper server</button>' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-srv-sh>Download .sh launcher</button>' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-srv-bat>Download .bat launcher</button>' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-srv-full>Open full server settings</button>' +
+      '</div>' +
+      '<div class="nx-server-field">' +
+        '<label for="nx-srv-url">Helper server URL</label>' +
+        '<div class="nx-server-url-row"><input type="text" id="nx-srv-url" value="' + escHtml(url) + '" autocomplete="off" spellcheck="false">' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-srv-url-save>Apply URL</button></div>' +
+        '<span>Token, autostart and script update live in the full Helper Server tool card.</span>' +
+      '</div>' +
+      '<div class="nx-server-msg" id="nx-srv-msg" role="status" aria-live="polite"></div>' +
+      '<div class="nx-server-caps" id="nx-srv-tools"></div>' +
+      '<div class="nx-server-note">If this is a browser/file shell, start <strong>hugin-holehe-server.py</strong> once using Copy start command or a launcher; then Start/Stop works against the running manager. In the Electron desktop app the helper server starts and stops automatically.</div>' +
+    '</div>';
+    var box = host.querySelector('.nx-server-panel');
+    var toggle = box.querySelector('#nx-srv-toggle');
+    if (toggle) toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (typeof window.odHoleheToggleServer === 'function') {
+        var res = null;
+        try { res = window.odHoleheToggleServer(); } catch (err) {}
+        if (res && typeof res.then === 'function') res.then(function () { refreshServerPanel(host); }, function () { refreshServerPanel(host); });
+        setTimeout(function () { refreshServerPanel(host); }, 500);
+      }
+    });
+    function wire(sel, fn, after) {
+      var b = box.querySelector(sel);
+      if (!b) return;
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (typeof fn === 'function') { try { fn(b); } catch (err) { showToast(String(err && err.message || err), 'error'); } }
+        if (after) setTimeout(function () { refreshServerPanel(host); }, after);
+      });
+    }
+    wire('[data-srv-check]', function () { if (typeof window.odHolehePing === 'function') { var r = window.odHolehePing(); if (r && r.then) r.then(function () { refreshServerPanel(host); }, function () { refreshServerPanel(host); }); } }, 600);
+    wire('[data-srv-restart]', function (b) { if (typeof window.odSrvRestart === 'function') window.odSrvRestart(b); }, 700);
+    wire('[data-srv-copy]', function () { if (typeof window.odSrvCopyStart === 'function') window.odSrvCopyStart(); });
+    wire('[data-srv-download]', function () { if (typeof window.odHoleheGet === 'function') window.odHoleheGet(); });
+    wire('[data-srv-sh]', function () { if (typeof window.odSrvDownloadLauncher === 'function') window.odSrvDownloadLauncher('sh'); });
+    wire('[data-srv-bat]', function () { if (typeof window.odSrvDownloadLauncher === 'function') window.odSrvDownloadLauncher('bat'); });
+    wire('[data-srv-full]', function () { openToolInNode('tools-tab', 'od-helpersrv-card'); });
+    var urlSave = box.querySelector('[data-srv-url-save]');
+    if (urlSave) urlSave.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var inp = box.querySelector('#nx-srv-url');
+      if (!inp) return;
+      if (typeof window.odSrvSet === 'function') {
+        try { window.odSrvSet(inp.value, 'nx-srv-url'); showToast('Helper server URL saved', 'success'); } catch (err) {}
+      }
+      refreshServerPanel(host);
+    });
+    refreshServerPanel(host);
+    if (typeof window.odHolehePing === 'function') {
+      setTimeout(function () {
+        try {
+          var r = window.odHolehePing();
+          if (r && typeof r.then === 'function') r.then(function () { refreshServerPanel(host); }, function () { refreshServerPanel(host); });
+        } catch (e) {}
+      }, 80);
+    }
+  }
+
   function loadCommonSelection() {
     if (commonSelected) return commonSelected;
     try {
@@ -3839,6 +3963,7 @@
         out.push({ tab: tabId, card: id, title: title, group: TABS[tabId].title });
       });
     });
+    out.push({ tab: 'server-tab', card: 'server:control', title: 'Helper Server · Start/Stop & local tools', group: 'System' });
     out.push({ tab: 'common-tab', card: 'common:compare', title: 'Compare cases & common denominators', group: 'Workflow' });
     globalToolItems().forEach(function (item) {
       out.push({ tab: 'global-tab', card: 'global:' + item.name, title: 'Global: ' + item.label, group: 'Global tools', action: item.name, icon: item.icon });
@@ -3895,7 +4020,7 @@
     scheduleSave();
     showToast('Added ' + nodeDisplayTitle(node) + ' node', 'success');
     announce('Added ' + nodeDisplayTitle(node) + ' node');
-    if (tool && tool.tab !== 'global-tab' && tool.tab !== 'common-tab') {
+    if (tool && tool.tab !== 'global-tab' && tool.tab !== 'common-tab' && tool.tab !== 'server-tab') {
       setTimeout(function () { revealToolCardInHost(cardId, document.getElementById('nx-module-host'), true); }, 90);
     }
   }
@@ -4693,7 +4818,8 @@
           { tab: 'api-tab', title: TABS['api-tab'].title, bar: 'top' },
           { tab: 'user-tab', title: TABS['user-tab'].title, bar: 'top' },
           { tab: 'tools-tab', title: TABS['tools-tab'].title, bar: 'top' },
-          { tab: 'common-tab', tool: 'common:compare', toolTitle: 'Compare cases & common denominators', title: 'Compare cases & common denominators', bar: 'top' }
+          { tab: 'common-tab', tool: 'common:compare', toolTitle: 'Compare cases & common denominators', title: 'Compare cases & common denominators', bar: 'top' },
+          { tab: 'server-tab', title: 'Helper Server', bar: 'top' }
         ];
         var personalDefs = [
           { tab: 'generator-tab', title: TABS['generator-tab'].title, bar: 'top' },
