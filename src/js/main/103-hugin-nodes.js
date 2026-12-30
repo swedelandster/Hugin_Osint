@@ -816,6 +816,37 @@
       e.stopPropagation();
       resetGraph();
     });
+    var themeToggle = document.querySelector('.nx-app .nx-theme-toggle');
+    function updateThemeToggle() {
+      if (!themeToggle) return;
+      var isLight = document.body.classList.contains('light-theme') || document.documentElement.classList.contains('light-theme');
+      themeToggle.textContent = isLight ? 'Dark' : 'Light';
+      var label = isLight ? 'Switch to dark theme' : 'Switch to light theme';
+      themeToggle.setAttribute('aria-label', label);
+      themeToggle.setAttribute('title', label);
+      themeToggle.setAttribute('aria-pressed', String(!isLight));
+    }
+    if (themeToggle) {
+      themeToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (typeof window.odThemeToggle === 'function') {
+          try { window.odThemeToggle(); } catch (err) {}
+        } else {
+          var isLight = document.body.classList.contains('light-theme') || document.documentElement.classList.contains('light-theme');
+          var nextLight = !isLight;
+          document.body.classList.toggle('light-theme', nextLight);
+          document.documentElement.classList.toggle('light-theme', nextLight);
+          try { localStorage.setItem('hugin_theme_v2', nextLight ? 'light' : 'dark'); localStorage.setItem('dork_engine_theme', nextLight ? 'light' : 'dark'); } catch (err) {}
+        }
+        updateThemeToggle();
+      });
+      updateThemeToggle();
+      if (window.MutationObserver) {
+        var observer = new MutationObserver(updateThemeToggle);
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      }
+    }
   }
 
   function setupKeyboard() {

@@ -75,6 +75,23 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(shell.docTitle.includes('Hugin Nodes'), 'Document title is branded Hugin Nodes');
   check(shell.overflow <= 0, 'No horizontal overflow');
 
+  /* Theme toggle switches between light and dark and saves the choice */
+  const themeResult = await page.evaluate(async () => {
+    const btn = document.querySelector('.nx-app .nx-theme-toggle');
+    if (!btn) return { ok: false };
+    const wasLight = document.body.classList.contains('light-theme');
+    btn.click();
+    await new Promise((r) => setTimeout(r, 120));
+    const dark = !document.body.classList.contains('light-theme') && !document.documentElement.classList.contains('light-theme');
+    const darkLabel = btn.textContent.trim();
+    const savedDark = localStorage.getItem('hugin_theme_v2') === 'dark';
+    btn.click();
+    await new Promise((r) => setTimeout(r, 120));
+    const backLight = document.body.classList.contains('light-theme') && document.documentElement.classList.contains('light-theme');
+    return { ok: true, wasLight, dark, darkLabel, savedDark, backLight };
+  });
+  check(themeResult.ok && themeResult.wasLight && themeResult.dark && themeResult.darkLabel === 'Light' && themeResult.savedDark && themeResult.backLight, 'Theme toggle switches between light and dark mode');
+
   /* Default start nodes for Dorks and Cases are present and blink */
   const startNodes = await page.evaluate(() => {
     const list = Array.from(document.querySelectorAll('.nx-node-start'));
