@@ -4793,3 +4793,305 @@ html.hugin-nodes .nx-profile-save:focus-visible {
     padding: 0;
   }
 }
+
+/* Dedicated collaboration icon in the header bar */
+html.hugin-nodes .nx-collab-btn {
+  padding: 0 7px;
+}
+
+html.hugin-nodes .nx-collab-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  pointer-events: none;
+}
+
+html.hugin-nodes body:not(.nx-inspector-collapsed) .nx-top-bar .nx-view-btn {
+  min-width: 28px;
+  padding: 0 5px;
+}
+
+@media (max-width: 720px) {
+  html.hugin-nodes .nx-top-bar .nx-desktop-bar {
+    max-width: 112px;
+  }
+
+  html.hugin-nodes .nx-top-bar .nx-desktop-tab {
+    padding: 0 6px;
+    font-size: 10.5px;
+  }
+
+  html.hugin-nodes .nx-top-bar .nx-desktop-add,
+  html.hugin-nodes .nx-top-bar .nx-desktop-remove {
+    width: 24px;
+    height: 24px;
+  }
+
+  html.hugin-nodes .nx-top-bar .nx-view-btn {
+    min-width: 24px;
+    padding: 0 4px;
+    height: 34px;
+  }
+
+  html.hugin-nodes .nx-top-bar .nx-add-btn {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+  }
+
+  html.hugin-nodes .nx-top-bar .nx-collab-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* ===== Floating, draggable Collaboration icon (independent of bars, zoom and desktops) ===== */
+html.hugin-nodes .nx-collab-fab {
+  position: absolute;
+  z-index: 160;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 12px 0 11px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 999px;
+  background:
+    linear-gradient(140deg, rgba(255, 255, 255, .40) 0%, rgba(255, 255, 255, .10) 32%, rgba(255, 255, 255, .02) 34%, rgba(247, 250, 255, .20) 100%),
+    color-mix(in srgb, var(--nx-surface) 58%, transparent);
+  color: var(--nx-text);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight), var(--nx-glass-shadow);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  font-family: var(--st-font);
+  font-size: 11.5px;
+  font-weight: 750;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease, color .15s ease;
+}
+
+html.hugin-nodes:not(.light-theme) .nx-collab-fab {
+  background:
+    linear-gradient(140deg, rgba(255, 255, 255, .09) 0%, rgba(255, 255, 255, .02) 32%, transparent 34%, rgba(9, 15, 27, .24) 100%),
+    color-mix(in srgb, var(--nx-surface) 56%, transparent);
+}
+
+html.hugin-nodes .nx-collab-fab svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  color: var(--nx-accent);
+  pointer-events: none;
+}
+
+html.hugin-nodes .nx-collab-fab-label {
+  pointer-events: none;
+}
+
+html.hugin-nodes .nx-collab-fab:hover,
+html.hugin-nodes .nx-collab-fab.active {
+  border-color: color-mix(in srgb, var(--nx-accent) 58%, var(--nx-glass-border));
+  color: var(--nx-text);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight), 0 0 0 3px var(--nx-accent-ring), var(--nx-glass-shadow);
+}
+
+html.hugin-nodes .nx-collab-fab.active {
+  background: color-mix(in srgb, var(--nx-accent) 18%, var(--nx-surface));
+}
+
+html.hugin-nodes .nx-collab-fab.dragging {
+  cursor: grabbing;
+  border-color: var(--nx-accent);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight), 0 0 0 4px var(--nx-accent-ring), 0 22px 44px -22px rgba(15, 23, 42, .5);
+}
+
+html.hugin-nodes .nx-collab-fab:focus-visible {
+  outline: 2px solid var(--nx-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  html.hugin-nodes .nx-collab-fab {
+    height: 40px;
+    padding: 0 11px;
+    font-size: 10.5px;
+  }
+}
+
+/* Aero-style dock icon treatment for the floating Collaboration button */
+html.hugin-nodes .nx-collab-fab {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  gap: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .78);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .82) 0%, rgba(255, 255, 255, .26) 42%, rgba(255, 255, 255, .06) 50%, color-mix(in srgb, var(--nx-surface) 56%, transparent) 100%),
+    color-mix(in srgb, var(--nx-accent) 8%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    inset 0 -10px 14px rgba(15, 23, 42, .08),
+    0 12px 26px -12px rgba(15, 23, 42, .45);
+  backdrop-filter: blur(20px) saturate(1.45);
+  -webkit-backdrop-filter: blur(20px) saturate(1.45);
+  overflow: hidden;
+  transition: transform .16s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+
+html.hugin-nodes:not(.light-theme) .nx-collab-fab {
+  border-color: rgba(190, 228, 255, .26);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, .05) 42%, rgba(0, 0, 0, .14) 50%, color-mix(in srgb, var(--nx-surface) 64%, transparent) 100%),
+    color-mix(in srgb, var(--nx-accent) 9%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .22),
+    inset 0 -10px 14px rgba(0, 0, 0, .22),
+    0 14px 28px -14px rgba(0, 0, 0, .75);
+}
+
+html.hugin-nodes .nx-collab-fab::before {
+  content: "";
+  position: absolute;
+  inset: 2px 2px 44% 2px;
+  border-radius: 9px 9px 12px 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .66), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+html.hugin-nodes:not(.light-theme) .nx-collab-fab::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0));
+}
+
+html.hugin-nodes .nx-collab-fab svg {
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  color: var(--nx-accent);
+  filter: drop-shadow(0 1px 2px rgba(255, 255, 255, .55));
+}
+
+html.hugin-nodes .nx-collab-fab-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+html.hugin-nodes .nx-collab-fab:hover,
+html.hugin-nodes .nx-collab-fab:focus-visible {
+  transform: translateY(-2px) scale(1.06);
+  border-color: color-mix(in srgb, var(--nx-accent) 60%, rgba(255, 255, 255, .78));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    inset 0 -10px 14px rgba(15, 23, 42, .08),
+    0 0 0 3px var(--nx-accent-ring),
+    0 18px 32px -14px color-mix(in srgb, var(--nx-accent) 55%, rgba(15, 23, 42, .45));
+}
+
+html.hugin-nodes .nx-collab-fab.active {
+  border-color: var(--nx-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .9),
+    0 0 0 3px var(--nx-accent-ring),
+    0 16px 30px -14px color-mix(in srgb, var(--nx-accent) 60%, rgba(15, 23, 42, .5));
+}
+
+html.hugin-nodes .nx-collab-fab.dragging {
+  transform: scale(.98);
+  cursor: grabbing;
+  border-color: var(--nx-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .85),
+    0 0 0 4px var(--nx-accent-ring),
+    0 24px 42px -18px rgba(15, 23, 42, .58);
+}
+
+@media (max-width: 720px) {
+  html.hugin-nodes .nx-collab-fab {
+    width: 44px;
+    height: 44px;
+  }
+
+  html.hugin-nodes .nx-collab-fab svg {
+    width: 20px;
+    height: 20px;
+    flex-basis: 20px;
+  }
+}
+
+/* Facts card takes the active case name as its heading */
+html.hugin-nodes .nx-facts-title {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Rename dock controls in the profile menu */
+html.hugin-nodes .nx-profile-rename {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nx-muted);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-profile-rename:hover {
+  color: var(--nx-accent);
+  border-color: color-mix(in srgb, var(--nx-accent) 32%, transparent);
+  background: color-mix(in srgb, var(--nx-accent) 9%, transparent);
+}
+
+html.hugin-nodes .nx-profile-row-renaming {
+  padding: 3px;
+  gap: 4px;
+}
+
+html.hugin-nodes .nx-profile-rename-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid var(--nx-accent);
+  border-radius: 8px;
+  background: var(--nx-glass-control-bg);
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  font-size: 11.5px;
+  outline: none;
+  box-shadow: 0 0 0 3px var(--nx-accent-ring);
+}
+
+html.hugin-nodes .nx-profile-rename-save {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--nx-accent) 38%, transparent);
+  border-radius: 8px;
+  background: var(--nx-accent);
+  color: var(--nx-on-accent);
+  font-family: var(--st-font);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-profile-rename:focus-visible {
+  outline: 2px solid var(--nx-accent);
+  outline-offset: 2px;
+}

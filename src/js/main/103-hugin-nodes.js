@@ -144,6 +144,7 @@
   var PROFILES_KEY = 'hugin_nodes_profiles_v1';
   var profileMenuEl = null;
   var lastFocusBeforeProfile = null;
+  var renamingProfileId = null;
   var dragOriginalPositions = {};
   var touchDrag = null;
   var touchPan = null;
@@ -638,6 +639,7 @@
     setupKeyboard();
     initPeripheryCard();
     initFavorites();
+    initFloatingCollab();
     render();
     recordHistory();
     if (periphery.monitorEnabled) setTimeout(scanAllNodeOutputs, 250);
@@ -3790,7 +3792,6 @@
       { label: 'Memo / checklist', hint: 'Ctrl+Alt+N', icon: '☑', name: 'odMemoToggle' },
       { label: 'App lock', hint: 'Lock local data', icon: '⛨', name: 'odAppLockRun' },
       { label: 'Case inbox', hint: 'Updates & mentions', icon: '✉', name: 'odCaseInboxToggle' },
-      { label: 'Collaboration', hint: 'Team & presence', icon: '◎', name: 'odCollabToggle' },
       { label: 'Send last result to active case', hint: 'Case handoff', icon: '⇢', name: 'huginCaseSendLast' },
       { label: 'Fullscreen', hint: 'Ctrl+Shift+F', icon: '⛶', name: 'odFullscreenToggle' },
       { label: 'About & documentation', hint: 'App info and terms', icon: 'ℹ', name: 'openAboutModal' }
@@ -4243,11 +4244,159 @@
   document.addEventListener('click', function (e) {
     if (ignoreNextClick) { ignoreNextClick = false; return; }
     if (!e.target.closest('.nx-node') && !e.target.closest('.nx-inspector') && !e.target.closest('.nx-add-btn') &&
-        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-profile-menu') && !e.target.closest('.nx-top-bar') && !e.target.closest('.nx-bottom-bar') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') && !e.target.closest('.nx-facts-card') &&
+        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-profile-menu') && !e.target.closest('.nx-collab-fab') && !e.target.closest('.nx-top-bar') && !e.target.closest('.nx-bottom-bar') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') && !e.target.closest('.nx-facts-card') &&
         !e.target.closest('.nx-connections')) {
       deselectNode();
     }
   }, true);
+
+  /* ---------- Floating Collaboration icon (independent of bars/zoom/desktops) ---------- */
+  function initFloatingCollab() {
+    var app = document.querySelector('.nx-app');
+    if (!app || app.querySelector('.nx-collab-fab')) return;
+    var POS_KEY = 'hugin_nodes_collab_pos_v1';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nx-collab-fab';
+    btn.setAttribute('aria-label', 'Collaboration');
+    btn.setAttribute('title', 'Collaboration · drag to move');
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5A4.5 4.5 0 0 1 20.5 19"/></svg><span class="nx-collab-fab-label">Collab</span>';
+    app.appendChild(btn);
+
+    function clampPos(x, y) {
+      var w = btn.offsetWidth || 46;
+      var h = btn.offsetHeight || 46;
+      return {
+        x: Math.max(8, Math.min(window.innerWidth - w - 8, Number(x) || 0)),
+        y: Math.max(8, Math.min(window.innerHeight - h - 8, Number(y) || 0))
+      };
+    }
+
+    var pos = null;
+    try {
+      var raw = localStorage.getItem(POS_KEY);
+      if (raw) {
+        var saved = JSON.parse(raw);
+        if (saved && isFinite(saved.x) && isFinite(saved.y)) pos = { x: Number(saved.x), y: Number(saved.y) };
+      }
+    } catch (e) {}
+    if (!pos) pos = { x: 20, y: Math.max(70, window.innerHeight - 140) };
+    pos = clampPos(pos.x, pos.y);
+    function applyPos() {
+      btn.style.left = pos.x + 'px';
+      btn.style.top = pos.y + 'px';
+    }
+    applyPos();
+    function savePos() {
+      try { localStorage.setItem(POS_KEY, JSON.stringify({ x: Math.round(pos.x), y: Math.round(pos.y) })); } catch (e) {}
+    }
+
+    var suppressClick = false;
+    var drag = null;
+    function startDrag(clientX, clientY) {
+      drag = { startX: clientX, startY: clientY, x: pos.x, y: pos.y, moved: false };
+      btn.classList.add('dragging');
+    }
+    function moveDrag(clientX, clientY) {
+      if (!drag) return;
+      var dx = clientX - drag.startX;
+      var dy = clientY - drag.startY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) drag.moved = true;
+      if (!drag.moved) return;
+      pos = clampPos(drag.x + dx, drag.y + dy);
+      applyPos();
+    }
+    function endDrag() {
+      if (!drag) return;
+      var moved = drag.moved;
+      drag = null;
+      btn.classList.remove('dragging');
+      if (moved) {
+        suppressClick = true;
+        savePos();
+        announce('Collaboration icon moved');
+        setTimeout(function () { suppressClick = false; }, 60);
+      }
+    }
+    btn.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      startDrag(e.clientX, e.clientY);
+      function onMove(ev) { moveDrag(ev.clientX, ev.clientY); }
+      function onUp() {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        endDrag();
+      }
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    });
+    btn.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var t = e.touches[0];
+      startDrag(t.clientX, t.clientY);
+      function onMove(ev) {
+        if (!ev.touches || !ev.touches.length) return;
+        ev.preventDefault();
+        moveDrag(ev.touches[0].clientX, ev.touches[0].clientY);
+      }
+      function onEnd() {
+        window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('touchend', onEnd);
+        window.removeEventListener('touchcancel', onEnd);
+        endDrag();
+      }
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onEnd);
+      window.addEventListener('touchcancel', onEnd);
+    }, { passive: false });
+
+    var collabObserved = null;
+    function syncCollabBtn() {
+      var ov = document.getElementById('od-collab-overlay');
+      var open = !!(ov && !ov.hidden);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.classList.toggle('active', open);
+      observeCollabOverlay();
+    }
+    function observeCollabOverlay() {
+      var ov = document.getElementById('od-collab-overlay');
+      if (!ov || ov === collabObserved || !window.MutationObserver) return;
+      collabObserved = ov;
+      var mo = new MutationObserver(syncCollabBtn);
+      mo.observe(ov, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+    }
+    btn.addEventListener('click', function (e) {
+      if (suppressClick) { e.preventDefault(); e.stopPropagation(); return; }
+      e.stopPropagation();
+      if (typeof window.odCollabToggle === 'function') {
+        try { window.odCollabToggle(); } catch (err) {}
+        announce('Collaboration panel');
+      } else {
+        showToast('Collaboration is unavailable', 'warn');
+      }
+      setTimeout(syncCollabBtn, 60);
+    });
+    btn.addEventListener('dblclick', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      pos = clampPos(20, Math.max(70, window.innerHeight - 140));
+      applyPos();
+      savePos();
+      showToast('Collaboration icon reset to corner', 'info');
+    });
+    window.addEventListener('resize', function () {
+      pos = clampPos(pos.x, pos.y);
+      applyPos();
+    });
+    observeCollabOverlay();
+    syncCollabBtn();
+  }
 
   /* ---------- Favorite nodes on the bar ---------- */
   function sanitizeFavorites(arr) {
@@ -4448,6 +4597,7 @@
   function hideProfileMenu() {
     if (profileMenuEl && profileMenuEl.parentNode) profileMenuEl.parentNode.removeChild(profileMenuEl);
     profileMenuEl = null;
+    renamingProfileId = null;
     var rf = lastFocusBeforeProfile;
     lastFocusBeforeProfile = null;
     if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
@@ -4489,26 +4639,54 @@
     announce('Created profile ' + label);
   }
 
+  function commitProfileRename(profileId) {
+    var inp = profileMenuEl ? profileMenuEl.querySelector('[data-profile-rename-input="' + profileId + '"]') : null;
+    var profile = profiles.filter(function (p) { return p.id === profileId; })[0];
+    if (!profile) return;
+    var name = String(inp ? inp.value : '').trim().slice(0, 60);
+    if (!name) {
+      showToast('Dock name cannot be empty', 'warn');
+      return;
+    }
+    profile.name = name;
+    renamingProfileId = null;
+    saveProfiles();
+    renderProfileButton();
+    renderFavorites();
+    renderProfileMenu();
+    showToast('Dock renamed: ' + name, 'success');
+    announce('Dock renamed to ' + name);
+  }
+
   function renderProfileMenu() {
     if (!profileMenuEl) return;
-    profileMenuEl.innerHTML = '<div class="nx-profile-title">Workspace profiles</div>' +
+    profileMenuEl.innerHTML = '<div class="nx-profile-title">Dock profiles</div>' +
       '<div class="nx-profile-list">' +
         profiles.map(function (p) {
+          var renaming = renamingProfileId === p.id;
+          if (renaming) {
+            return '<div class="nx-profile-row active nx-profile-row-renaming">' +
+              '<input type="text" class="nx-profile-rename-input" data-profile-rename-input="' + escHtml(p.id) + '" value="' + escHtml(p.name) + '" maxlength="60" aria-label="Rename dock ' + escHtml(p.name) + '">' +
+              '<button type="button" class="nx-profile-rename-save" data-profile-rename-save="' + escHtml(p.id) + '">Save</button>' +
+              '<button type="button" class="nx-profile-del" data-profile-rename-cancel aria-label="Cancel rename" title="Cancel">×</button>' +
+            '</div>';
+          }
           return '<div class="nx-profile-row' + (p.id === activeProfileId ? ' active' : '') + '">' +
             '<button type="button" class="nx-profile-item" data-profile-id="' + escHtml(p.id) + '">' +
               '<span class="nx-profile-check" aria-hidden="true">' + (p.id === activeProfileId ? '✓' : '') + '</span>' +
               '<span class="nx-profile-name">' + escHtml(p.name) + '</span>' +
               '<span class="nx-profile-count">' + p.favorites.length + '</span>' +
             '</button>' +
-            (profiles.length > 1 ? '<button type="button" class="nx-profile-del" data-profile-del="' + escHtml(p.id) + '" aria-label="Delete profile ' + escHtml(p.name) + '" title="Delete profile">×</button>' : '') +
+            '<button type="button" class="nx-profile-rename" data-profile-rename="' + escHtml(p.id) + '" aria-label="Rename dock ' + escHtml(p.name) + '" title="Rename dock">✎</button>' +
+            (profiles.length > 1 ? '<button type="button" class="nx-profile-del" data-profile-del="' + escHtml(p.id) + '" aria-label="Delete dock ' + escHtml(p.name) + '" title="Delete dock">×</button>' : '') +
           '</div>';
         }).join('') +
       '</div>' +
       '<div class="nx-profile-form">' +
-        '<input type="text" class="nx-profile-input" id="nx-profile-name-input" placeholder="New profile name, e.g. Dork…" maxlength="60" autocomplete="off" aria-label="New profile name">' +
-        '<button type="button" class="nx-profile-save" data-profile-save>Save bar</button>' +
+        '<input type="text" class="nx-profile-input" id="nx-profile-name-input" placeholder="New dock name, e.g. Dork…" maxlength="60" autocomplete="off" aria-label="New dock name">' +
+        '<button type="button" class="nx-profile-save" data-profile-save>Save dock</button>' +
       '</div>' +
-      '<div class="nx-profile-hint">Drag nodes onto the top or bottom bar to pin icons, then save the bar as a profile.</div>';
+      '<div class="nx-profile-hint">Drag nodes onto the top or bottom bar to pin icons, then save the bar as a named dock/profile. Use ✎ to rename a dock.</div>';
   }
 
   function openProfileMenu() {
@@ -4535,6 +4713,24 @@
     var input = profileMenuEl.querySelector('#nx-profile-name-input');
     profileMenuEl.addEventListener('click', function (e) {
       e.stopPropagation();
+      var renameBtn = e.target.closest('[data-profile-rename]');
+      if (renameBtn) {
+        renamingProfileId = renameBtn.getAttribute('data-profile-rename');
+        renderProfileMenu();
+        var rinp = profileMenuEl.querySelector('[data-profile-rename-input="' + renamingProfileId + '"]');
+        if (rinp) { try { rinp.focus(); rinp.select(); } catch (e1) {} }
+        return;
+      }
+      var renameSave = e.target.closest('[data-profile-rename-save]');
+      if (renameSave) {
+        commitProfileRename(renameSave.getAttribute('data-profile-rename-save'));
+        return;
+      }
+      if (e.target.closest('[data-profile-rename-cancel]')) {
+        renamingProfileId = null;
+        renderProfileMenu();
+        return;
+      }
       var del = e.target.closest('[data-profile-del]');
       if (del) {
         var did = del.getAttribute('data-profile-del');
@@ -4563,7 +4759,19 @@
       }
     });
     profileMenuEl.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hideProfileMenu(); return; }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        if (renamingProfileId) { renamingProfileId = null; renderProfileMenu(); return; }
+        hideProfileMenu();
+        return;
+      }
+      var rid = e.target && e.target.getAttribute ? e.target.getAttribute('data-profile-rename-input') : '';
+      if (rid && e.key === 'Enter') {
+        e.preventDefault();
+        commitProfileRename(rid);
+        return;
+      }
       if (e.key === 'Enter' && e.target && e.target.id === 'nx-profile-name-input') {
         e.preventDefault();
         createProfileFromCurrent(e.target.value);
@@ -4572,7 +4780,11 @@
       }
       trapFocusIn(profileMenuEl, e);
     });
-    setTimeout(function () { if (input) input.focus(); }, 0);
+    setTimeout(function () {
+      var renameInput = profileMenuEl ? profileMenuEl.querySelector('[data-profile-rename-input]') : null;
+      if (renameInput) { try { renameInput.focus(); renameInput.select(); } catch (e) {} }
+      else if (input) input.focus();
+    }, 0);
   }
 
   function initFavorites() {
@@ -4837,9 +5049,12 @@
   function updatePeripheryCaseChip() {
     if (!peripheryEl) return;
     var c = activeCaseInfo();
+    var titleEl = peripheryEl.querySelector('.nx-facts-title');
+    if (titleEl) titleEl.textContent = c ? c.title : 'Facts';
+    peripheryEl.setAttribute('aria-label', c ? 'Facts for case ' + c.title : 'Facts and interesting people');
     var chip = peripheryEl.querySelector('.nx-facts-case');
     if (chip) {
-      chip.textContent = c ? c.title : 'No case yet';
+      chip.textContent = c ? 'Facts · active case' : 'No case yet';
       chip.title = c ? 'Active case: ' + c.title : 'No case yet — facts and interesting people stay in the periphery';
       chip.classList.toggle('has-case', !!c);
     }
@@ -4885,10 +5100,11 @@
     var tab = ['facts', 'people', 'patterns'].indexOf(periphery.tab) >= 0 ? periphery.tab : 'facts';
     var collapsed = !!periphery.collapsed;
     peripheryEl.classList.toggle('collapsed', collapsed);
+    peripheryEl.setAttribute('aria-label', c ? 'Facts for case ' + c.title : 'Facts and interesting people');
     var html = '<div class="nx-facts-head">' +
       '<button type="button" class="nx-facts-toggle" data-facts-toggle aria-expanded="' + (collapsed ? 'false' : 'true') + '" title="' + (collapsed ? 'Expand facts card' : 'Collapse facts card') + '">' +
         '<span class="nx-facts-icon" aria-hidden="true">✦</span>' +
-        '<span class="nx-facts-heading"><strong>Facts</strong><span class="nx-facts-case' + (c ? ' has-case' : '') + '" title="' + escHtml(c ? 'Active case: ' + c.title : 'No case yet — facts and interesting people stay in the periphery') + '">' + escHtml(c ? c.title : 'No case yet') + '</span></span>' +
+        '<span class="nx-facts-heading"><strong class="nx-facts-title">' + escHtml(c ? c.title : 'Facts') + '</strong><span class="nx-facts-case' + (c ? ' has-case' : '') + '" title="' + escHtml(c ? 'Active case: ' + c.title : 'No case yet — facts and interesting people stay in the periphery') + '">' + escHtml(c ? 'Facts · active case' : 'No case yet') + '</span></span>' +
         '<span class="nx-facts-chevron" aria-hidden="true">' + (collapsed ? '▸' : '▾') + '</span>' +
       '</button>' +
     '</div>';

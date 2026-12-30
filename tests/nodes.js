@@ -470,7 +470,51 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.keyboard.press('Escape');
   await page.waitForTimeout(100);
   const globalClosed = await page.locator('.nx-global-menu').count();
-  check(globalItems >= 5 && globalClosed === 0, 'Global Hugin tools menu exposes shell actions');
+  const globalLabels = await page.locator('.nx-global-label').allTextContents();
+  check(globalItems >= 5 && globalClosed === 0 && !globalLabels.some((x) => /Collaboration/i.test(x)), 'Global Hugin tools menu exposes shell actions without Collaboration');
+
+  /* Floating, draggable Collaboration icon (not in a bar or menu) */
+  const collabInit = await page.evaluate(() => {
+    const btn = document.querySelector('.nx-collab-fab');
+    if (!btn) return { ok: false };
+    const r = btn.getBoundingClientRect();
+    return {
+      ok: true,
+      inBar: !!document.querySelector('.nx-top-bar .nx-collab-fab, .nx-bottom-bar .nx-collab-fab, .nx-global-menu .nx-collab-fab'),
+      left: Math.round(r.left),
+      top: Math.round(r.top),
+      label: btn.getAttribute('aria-label')
+    };
+  });
+  const fabBox = await page.locator('.nx-collab-fab').boundingBox();
+  await page.mouse.move(fabBox.x + fabBox.width / 2, fabBox.y + fabBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(fabBox.x + fabBox.width / 2 + 90, fabBox.y + fabBox.height / 2 - 60, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForTimeout(160);
+  const collabMoved = await page.evaluate(() => {
+    const btn = document.querySelector('.nx-collab-fab');
+    const r = btn ? btn.getBoundingClientRect() : null;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('hugin_nodes_collab_pos_v1') || 'null'); } catch (e) {}
+    return { left: r ? Math.round(r.left) : 0, top: r ? Math.round(r.top) : 0, saved: saved };
+  });
+  check(collabInit.ok && !collabInit.inBar && collabInit.label === 'Collaboration' && collabMoved.left !== collabInit.left && collabMoved.top !== collabInit.top && !!collabMoved.saved, 'Collaboration floats independently as a movable icon');
+  await page.locator('.nx-collab-fab').click();
+  await page.waitForTimeout(200);
+  const collabOpen = await page.evaluate(() => {
+    const ov = document.getElementById('od-collab-overlay');
+    const btn = document.querySelector('.nx-collab-fab');
+    return { open: !!(ov && !ov.hidden), expanded: btn ? btn.getAttribute('aria-expanded') : '' };
+  });
+  await page.evaluate(() => { if (typeof window.odCollabClose === 'function') window.odCollabClose(); });
+  await page.waitForTimeout(180);
+  const collabClosed = await page.evaluate(() => {
+    const ov = document.getElementById('od-collab-overlay');
+    const btn = document.querySelector('.nx-collab-fab');
+    return { hidden: !ov || ov.hidden, expanded: btn ? btn.getAttribute('aria-expanded') : '' };
+  });
+  check(collabOpen.open && collabOpen.expanded === 'true' && collabClosed.hidden && collabClosed.expanded === 'false', 'Collaboration floating icon opens and closes its panel');
 
   /* Whole-app tool finder: every legacy tool and global feature becomes a node */
   await page.locator('.nx-add-btn').click();
@@ -558,6 +602,9 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return { count: (d.cases || []).length, title: c ? c.title : '', notes: c && c.notes ? c.notes.map((n) => n.text).join(' ') : '', tags: c ? c.tags || [] : [] };
   });
   check(sharedCase.count === 3 && /Shared denominators/i.test(sharedCase.title || '') && /shared\.example\.com/.test(sharedCase.notes) && sharedCase.tags.indexOf('shared') >= 0, 'Common Ground can create a shared case from the common denominators');
+  await page.waitForTimeout(1300);
+  const factsTitle = await page.evaluate(() => (document.querySelector('.nx-facts-title') || {}).textContent || '');
+  check(factsTitle === sharedCase.title, 'Facts card heading takes the active case name');
 
   /* Drag-to-pin favorite icons and workspace profiles */
   await page.locator('.nx-reset-graph').click();
@@ -598,6 +645,24 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   });
   check(profileMenuShown === 1 && profileResult.profiles.some((p) => p.name === 'Dork') && profileResult.profiles.some((p) => p.id === profileResult.active && p.name === 'Dork'), 'Workspace profiles save the current bar icons as a named profile');
 
+  const dorkId = (profileResult.profiles.find((p) => p.name === 'Dork') || {}).id;
+  await page.locator('.nx-profile-btn').click();
+  await page.waitForTimeout(120);
+  await page.locator('[data-profile-rename="' + dorkId + '"]').click();
+  await page.waitForTimeout(80);
+  await page.locator('[data-profile-rename-input="' + dorkId + '"]').fill('Dork Dock');
+  await page.locator('[data-profile-rename-input="' + dorkId + '"]').press('Enter');
+  await page.waitForTimeout(180);
+  const renamedDock = await page.evaluate((id) => {
+    const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
+    const hit = (pd.profiles || []).find((p) => p.id === id);
+    const btn = document.querySelector('.nx-profile-btn');
+    return { name: hit ? hit.name : '', label: btn ? (btn.getAttribute('aria-label') || btn.getAttribute('data-tip') || '') : '' };
+  }, dorkId);
+  check(renamedDock.name === 'Dork Dock' && /Dork Dock/.test(renamedDock.label || ''), 'Dock profiles can be renamed from the dock menu');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(120);
+
   await page.locator('.nx-favorites[data-bar="bottom"] .nx-fav-btn').first().click({ button: 'right' });
   await page.waitForTimeout(150);
   await page.locator('.nx-profile-btn').click();
@@ -606,7 +671,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.waitForTimeout(200);
   const switchedProfile = await page.evaluate(() => {
     const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
-    const dork = (pd.profiles || []).find((p) => p.name === 'Dork');
+    const dork = (pd.profiles || []).find((p) => p.name === 'Dork Dock');
     return { active: pd.active, icons: document.querySelectorAll('.nx-fav-btn').length, dorkCount: dork ? dork.favorites.length : -1 };
   });
   check(switchedProfile.active === 'default' && switchedProfile.icons === 3 && switchedProfile.dorkCount === 2, 'Switching profiles restores that profile to the bar');
