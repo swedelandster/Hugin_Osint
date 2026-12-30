@@ -6198,3 +6198,269 @@ html.hugin-nodes .nx-node-ports .nx-port.nx-option-port.connected {
     gap: 4px;
   }
 }
+
+/* ===== Add anything filter chips ===== */
+html.hugin-nodes .nx-context-menu-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 8px 6px;
+}
+
+html.hugin-nodes .nx-context-menu-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--nx-glass-border, var(--nx-border));
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nx-muted);
+  font-family: var(--st-font);
+  font-size: 10.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-context-menu-filter span {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nx-muted) 14%, transparent);
+  font-family: var(--st-mono);
+  font-size: 9px;
+}
+
+html.hugin-nodes .nx-context-menu-filter:hover,
+html.hugin-nodes .nx-context-menu-filter:focus-visible {
+  color: var(--nx-text);
+  border-color: color-mix(in srgb, var(--nx-accent) 35%, var(--nx-glass-border, var(--nx-border)));
+  outline: none;
+}
+
+html.hugin-nodes .nx-context-menu-filter.active {
+  color: var(--nx-on-accent);
+  border-color: var(--nx-accent);
+  background: var(--nx-accent);
+}
+
+html.hugin-nodes .nx-context-menu-filter.active span {
+  background: color-mix(in srgb, var(--nx-on-accent) 18%, transparent);
+  color: var(--nx-on-accent);
+}
+
+/* ===== Node right-click actions menu ===== */
+html.hugin-nodes .nx-node-menu {
+  position: fixed;
+  z-index: 3900;
+  width: 250px;
+  max-height: min(70vh, 500px);
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 16px;
+  background: var(--nx-glass-panel-bg);
+  color: var(--nx-text);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight), 0 26px 64px -26px rgba(15, 23, 42, .5);
+  backdrop-filter: blur(24px) saturate(1.35);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  font-family: var(--st-font);
+}
+
+html.hugin-nodes .nx-node-menu-title {
+  padding: 5px 9px 7px;
+  color: var(--nx-faint);
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.hugin-nodes .nx-node-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-node-menu-item:hover,
+html.hugin-nodes .nx-node-menu-item:focus-visible {
+  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--nx-accent) 24%, transparent);
+  outline: none;
+}
+
+html.hugin-nodes .nx-node-menu-item.danger {
+  color: var(--st-danger, #b91c1c);
+}
+
+html.hugin-nodes .nx-node-menu-item.danger:hover,
+html.hugin-nodes .nx-node-menu-item.danger:focus-visible {
+  background: color-mix(in srgb, var(--st-danger, #b91c1c) 10%, transparent);
+  border-color: color-mix(in srgb, var(--st-danger, #b91c1c) 30%, transparent);
+}
+
+html.hugin-nodes .nx-node-menu-item:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+html.hugin-nodes .nx-node-menu-ic {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--nx-accent) 14%, transparent);
+  color: var(--nx-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+html.hugin-nodes .nx-node-menu-item.danger .nx-node-menu-ic {
+  background: color-mix(in srgb, var(--st-danger, #b91c1c) 12%, transparent);
+  color: var(--st-danger, #b91c1c);
+}
+
+html.hugin-nodes .nx-node-menu-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+html.hugin-nodes .nx-node-menu-label {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+html.hugin-nodes .nx-node-menu-sub {
+  font-size: 9.5px;
+  color: var(--nx-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== Profile colour picker + duplicate ===== */
+html.hugin-nodes .nx-profile-color-pick {
+  position: relative;
+  width: 20px;
+  height: 24px;
+  flex: 0 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 1px 0 4px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-profile-color-pick:hover,
+html.hugin-nodes .nx-profile-color-pick:focus-within {
+  background: color-mix(in srgb, var(--profile-color, var(--nx-accent)) 14%, transparent);
+}
+
+html.hugin-nodes .nx-profile-color-pick .nx-profile-color {
+  width: 11px;
+  height: 11px;
+}
+
+html.hugin-nodes .nx-profile-color-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-profile-duplicate {
+  font-size: 12px;
+}
+
+html.hugin-nodes .nx-profile-duplicate:hover {
+  color: var(--nx-accent);
+  border-color: color-mix(in srgb, var(--nx-accent) 32%, transparent);
+  background: color-mix(in srgb, var(--nx-accent) 9%, transparent);
+}
+
+/* ===== Command palette sections ===== */
+html.hugin-nodes .nx-cmd-section {
+  padding: 8px 10px 3px;
+  color: var(--nx-faint);
+  font-family: var(--st-mono);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+html.hugin-nodes .nx-cmd-section:first-child {
+  padding-top: 2px;
+}
+
+html.hugin-nodes .nx-cmd-item[data-index] {
+  position: relative;
+}
+
+/* ===== Searchable help ===== */
+html.hugin-nodes .nx-help-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--nx-glass-border);
+}
+
+html.hugin-nodes .nx-help-search-ic {
+  color: var(--nx-accent);
+  font-size: 15px;
+  line-height: 1;
+}
+
+html.hugin-nodes .nx-help-search {
+  flex: 1;
+  width: auto !important;
+  padding: 5px 0 !important;
+  border: 0 !important;
+  outline: none !important;
+  background: transparent !important;
+  color: var(--nx-text) !important;
+  font-family: var(--st-font) !important;
+  font-size: 13px !important;
+  box-shadow: none !important;
+}
+
+html.hugin-nodes .nx-help-count {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nx-accent) 13%, transparent);
+  color: var(--nx-accent);
+  font-family: var(--st-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+html.hugin-nodes .nx-help-empty {
+  padding: 18px;
+  color: var(--nx-muted);
+  font-size: 12px;
+  text-align: center;
+}

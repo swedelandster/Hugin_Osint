@@ -55,6 +55,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function pinNodeToBar') && nodesSrc.includes('function openProfileMenu') && nodesSrc.includes('function createProfileFromCurrent'), 'Nodes includes drag-to-pin favorites and workspace profiles');
   check(nodesSrc.includes('function initPreload') && nodesSrc.includes('nx-preload') && nodesSrc.includes('odTeamAuthLogin') && nodesSrc.includes('PRELOAD_MEMBER_KEY'), 'Nodes includes a separate preload screen for team sign-in and loading profiles');
   check(nodesSrc.includes('function uniqueOptionLabels') && nodesSrc.includes('seenCommand'), 'Nodes deduplicates identical node options and identical tool commands');
+  check(nodesSrc.includes('function showNodeMenu') && nodesSrc.includes('data-menu-filter') && nodesSrc.includes('function duplicateProfile') && nodesSrc.includes('data-profile-color'), 'Nodes adds menu filters, node right-click actions and profile colour/duplicate controls');
+  check(nodesSrc.includes('SEARCH_SYNONYMS') && nodesSrc.includes('function loadRecentCommands') && nodesSrc.includes('nx-cmd-section') && nodesSrc.includes('nx-help-search'), 'Nodes includes synonym search, recent commands, palette sections and searchable help');
 
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const errors = [];
@@ -300,11 +302,14 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const items = menu ? menu.querySelectorAll('.nx-context-menu-item').length : 0;
     const templates = menu ? menu.querySelectorAll('.nx-context-menu-template').length : 0;
     let filtered = 0;
+    let geoMatch = false;
     if (search) {
       search.value = 'geo';
       search.dispatchEvent(new Event('input', { bubbles: true }));
       await new Promise((r) => setTimeout(r, 30));
       filtered = Array.from(menu.querySelectorAll('.nx-context-menu-item')).filter((b) => b.style.display !== 'none').length;
+      const geoItem = menu.querySelector('.nx-context-menu-item[data-tab-id="geo-tab"]');
+      geoMatch = !!geoItem && geoItem.style.display !== 'none';
       search.value = 'generator';
       search.dispatchEvent(new Event('input', { bubbles: true }));
       await new Promise((r) => setTimeout(r, 30));
@@ -312,10 +317,10 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const pick = menu && menu.querySelector('.nx-context-menu-item[data-tab-id="generator-tab"]');
     if (pick) pick.click();
     await new Promise((r) => setTimeout(r, 150));
-    return { ok: true, menuShown: !!menu, items, templates, filtered, nodeCount: document.querySelectorAll('.nx-node').length };
+    return { ok: true, menuShown: !!menu, items, templates, filtered, geoMatch, nodeCount: document.querySelectorAll('.nx-node').length };
   });
   check(createResult.ok && createResult.menuShown && createResult.items === 12, 'Add button opens the searchable 12-module library');
-  check(createResult.templates >= 6 && createResult.filtered === 1, 'Add anything includes guided flows/templates and filters as you type');
+  check(createResult.templates >= 6 && createResult.filtered >= 1 && createResult.geoMatch, 'Add anything includes guided flows/templates and filters as you type');
   check(createResult.nodeCount === 3, 'Picking a module from the library creates a canvas node (' + createResult.nodeCount + ' total)');
 
   /* Collapse inspector after the explicit Add action before touching a node */
@@ -377,6 +382,19 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(inspectorLayout.width >= 800, 'Inspector is double width (' + inspectorLayout.width + 'px)');
   check(inspectorLayout.collapsed && inspectorLayout.edgeVisible >= 40 && inspectorLayout.movedAway, 'Collapsed inspector stays visible as a small side edge');
   check(inspectorLayout.handleVisible && inspectorLayout.reopened && inspectorLayout.handleReturned, 'Collapse button sits on the side and toggles the inspector');
+
+  /* Node right-click action menu */
+  await page.locator('.nx-node').first().click({ button: 'right' });
+  await page.waitForTimeout(150);
+  const nodeMenuInfo = await page.evaluate(() => {
+    const menu = document.querySelector('.nx-node-menu');
+    const labels = menu ? Array.from(menu.querySelectorAll('.nx-node-menu-label')).map((e) => e.textContent || '') : [];
+    return { shown: !!menu, labels };
+  });
+  check(nodeMenuInfo.shown && nodeMenuInfo.labels.indexOf('Run module') >= 0 && nodeMenuInfo.labels.indexOf('Duplicate node') >= 0 && nodeMenuInfo.labels.indexOf('Open controls') >= 0 && nodeMenuInfo.labels.indexOf('Delete node') >= 0, 'Right-clicking a node opens its action menu');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(120);
+  check((await page.locator('.nx-node-menu').count()) === 0, 'Node action menu closes with Escape');
 
   /* Delete node via X button */
   await page.waitForTimeout(300);
@@ -509,6 +527,33 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const items = menu ? Array.from(menu.querySelectorAll('.nx-context-menu-item')) : [];
     const templates = menu ? menu.querySelectorAll('.nx-context-menu-template').length : 0;
     const recents = menu ? menu.querySelectorAll('.nx-context-menu-recent').length : 0;
+    const filterChips = menu ? Array.from(menu.querySelectorAll('.nx-context-menu-filter')) : [];
+    const toolsChip = menu ? menu.querySelector('[data-menu-filter="tools"]') : null;
+    let toolsVisible = 0;
+    let modulesVisibleWhenTools = 0;
+    if (toolsChip) {
+      toolsChip.click();
+      await new Promise(r => setTimeout(r, 60));
+      toolsVisible = Array.from(menu.querySelectorAll('.nx-context-menu-tool')).filter((b) => b.style.display !== 'none' && b.closest('.nx-context-menu-tools-block').style.display !== 'none').length;
+      modulesVisibleWhenTools = Array.from(menu.querySelectorAll('.nx-context-menu-modules-block')).filter((b) => b.style.display !== 'none').length;
+      const allChip = menu.querySelector('[data-menu-filter="all"]');
+      if (allChip) allChip.click();
+      await new Promise(r => setTimeout(r, 60));
+    }
+    let synonymHit = false;
+    if (menu) {
+      const s = menu.querySelector('.nx-context-menu-search');
+      if (s) {
+        s.value = 'person';
+        s.dispatchEvent(new Event('input', { bubbles: true }));
+        await new Promise(r => setTimeout(r, 60));
+        const idItem = menu.querySelector('.nx-context-menu-item[data-tab-id="bc-id-tab"]');
+        synonymHit = !!idItem && idItem.style.display !== 'none';
+        s.value = '';
+        s.dispatchEvent(new Event('input', { bubbles: true }));
+        await new Promise(r => setTimeout(r, 60));
+      }
+    }
     const geo = items.find((b) => b.getAttribute('data-tab-id') === 'geo-tab');
     if (geo) geo.click();
     await new Promise(r => setTimeout(r, 200));
@@ -517,6 +562,10 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       itemCount: items.length,
       templates,
       recents,
+      filterChips: filterChips.length,
+      toolsVisible,
+      modulesVisibleWhenTools,
+      synonymHit,
       after: document.querySelectorAll('.nx-node').length,
       before
     };
@@ -524,6 +573,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(ctxResult.menuShown && ctxResult.itemCount === 12, 'Right-click menu lists all 12 modules');
   check(ctxResult.templates >= 6, 'Right-click menu also lists guided flows and templates');
   check(ctxResult.recents >= 1, 'Add anything shows recently used modules/tools without extra chrome');
+  check(ctxResult.filterChips === 4 && ctxResult.toolsVisible >= 100 && ctxResult.modulesVisibleWhenTools === 0, 'Add anything filter chips switch between all, modules, tools and flows');
+  check(ctxResult.synonymHit, 'Add anything synonym search finds Identity for a person query');
   check(ctxResult.after === ctxResult.before + 1, 'Picking a module from the right-click menu creates its node');
 
   /* Minimap, command palette, undo/redo, duplicate and auto arrange */
@@ -537,11 +588,23 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.keyboard.press('Control+k');
   await page.waitForTimeout(200);
   const paletteItems = await page.locator('.nx-cmd-item').count();
+  const paletteSections = await page.locator('.nx-cmd-section').count();
   await page.locator('.nx-cmd-input').fill('geo');
   await page.locator('.nx-cmd-input').press('Enter');
   await page.waitForTimeout(350);
   const afterPalette = await page.locator('.nx-node').count();
   check(paletteItems > 12 && afterPalette === beforePalette + 1, 'Command palette searches and adds a module');
+  check(paletteSections >= 4, 'Command palette groups commands into labelled sections');
+  await page.keyboard.press('Control+k');
+  await page.waitForTimeout(180);
+  const recentPalette = await page.evaluate(() => {
+    const sec = document.querySelector('.nx-cmd-section');
+    const first = document.querySelector('.nx-cmd-item .nx-cmd-label');
+    return { section: sec ? sec.textContent : '', first: first ? first.textContent : '' };
+  });
+  check(recentPalette.section === 'Recent' && /Geo/i.test(recentPalette.first || ''), 'Command palette remembers recently used commands');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(120);
 
   await page.keyboard.press('Control+z');
   await page.waitForTimeout(350);
@@ -576,6 +639,18 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.locator('.nx-help').click();
   await page.waitForTimeout(150);
   const helpOpened = await page.locator('.nx-help-overlay').count();
+  const helpSearchResult = await page.evaluate(async () => {
+    const inp = document.querySelector('.nx-help-search');
+    const total = document.querySelectorAll('.nx-help-item').length;
+    if (!inp) return { total, visible: -1, count: '' };
+    inp.value = 'connection';
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 80));
+    const visible = Array.from(document.querySelectorAll('.nx-help-item')).filter((x) => x.style.display !== 'none').length;
+    const count = (document.querySelector('#nx-help-count') || {}).textContent || '';
+    return { total, visible, count };
+  });
+  check(helpSearchResult.total >= 20 && helpSearchResult.visible >= 2 && helpSearchResult.visible < helpSearchResult.total && /of/.test(helpSearchResult.count), 'Help dialog searches and filters shortcuts');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(150);
   const helpClosed = await page.locator('.nx-help-overlay').count();
@@ -803,6 +878,27 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return { name: hit ? hit.name : '', label: btn ? (btn.getAttribute('aria-label') || btn.getAttribute('data-tip') || '') : '' };
   }, dorkId);
   check(renamedDock.name === 'Dork Dock' && /Dork Dock/.test(renamedDock.label || ''), 'Dock profiles can be renamed from the dock menu');
+
+  await page.locator('[data-profile-duplicate="' + dorkId + '"]').click();
+  await page.waitForTimeout(180);
+  const dupDock = await page.evaluate((id) => {
+    const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
+    const src = (pd.profiles || []).find((p) => p.id === id);
+    const copy = (pd.profiles || []).find((p) => p.name === 'Dork Dock copy');
+    return { srcColor: src ? src.color : '', copyColor: copy ? copy.color : '', copyIcons: copy ? (copy.favorites || []).length : -1, srcIcons: src ? (src.favorites || []).length : -1 };
+  }, dorkId);
+  check(!!dupDock.copyColor && dupDock.copyColor !== dupDock.srcColor && dupDock.copyIcons === dupDock.srcIcons, 'Profiles can be duplicated with their own colour and dock icons');
+  const colorResult = await page.evaluate((id) => {
+    const inp = document.querySelector('[data-profile-color="' + id + '"]');
+    if (!inp) return null;
+    inp.value = '#123456';
+    inp.dispatchEvent(new Event('change', { bubbles: true }));
+    const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
+    const hit = (pd.profiles || []).find((p) => p.id === id);
+    const dock = document.querySelector('.nx-profile-dock-btn[data-profile-dock-id="' + id + '"]');
+    return { color: hit ? hit.color : '', dockColor: dock ? dock.style.getPropertyValue('--profile-color') : '' };
+  }, dorkId);
+  check(colorResult && colorResult.color === '#123456' && colorResult.dockColor === '#123456', 'Profile colour can be changed from the profile menu and updates the dock');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(120);
 

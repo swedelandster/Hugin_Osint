@@ -158,6 +158,70 @@
     { name: 'Pattern review flow', tabs: ['generator-tab', 'case-tab', 'common-tab'] },
     { name: 'Watch & monitor flow', tabs: ['bc-net-tab', 'dashboard-tab', 'case-tab', 'common-tab'] }
   ];
+  var SEARCH_SYNONYMS = {
+    person: 'identity email social people profile username',
+    people: 'identity email social profile username',
+    domain: 'network dns rdap whois certificate web posture',
+    dns: 'network domain certificate rdap',
+    image: 'images photo picture verify exif metadata qr',
+    photo: 'images picture verify exif',
+    court: 'cases evidence binder exhibit timeline report custody',
+    case: 'cases evidence findings report timeline',
+    email: 'identity network email scan mailbox',
+    phone: 'identity tools phone number sms',
+    network: 'network dns ip asn shodan cidr traceroute',
+    geo: 'geo location map coordinates weather chrono draw',
+    dork: 'generator query search engine operator preset',
+    graph: 'graph entity relation link pivot timeline',
+    wallet: 'crypto bitcoin blockchain finance trace',
+    company: 'identity company sanctions lei ownership',
+    fact: 'facts periphery pattern observation',
+    export: 'export workspace json backup download',
+    login: 'team sign-in access preload profile'
+  };
+
+  function searchMatchesTokens(hay, tokens) {
+    return tokens.every(function (tok) {
+      if (hay.indexOf(tok) >= 0) return true;
+      var syn = SEARCH_SYNONYMS[tok];
+      if (!syn) return false;
+      return syn.split(/\s+/).some(function (word) { return hay.indexOf(word) >= 0; });
+    });
+  }
+
+  function loadRecentCommands() {
+    try {
+      var raw = localStorage.getItem(RECENT_CMD_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      recentCommandLabels = Array.isArray(arr) ? arr.filter(function (x) { return typeof x === 'string' && x; }).slice(0, 8) : [];
+    } catch (e) { recentCommandLabels = []; }
+  }
+
+  function rememberRecentCommand(label) {
+    var text = String(label || '').trim();
+    if (!text) return;
+    recentCommandLabels = recentCommandLabels.filter(function (x) { return x !== text; });
+    recentCommandLabels.unshift(text);
+    if (recentCommandLabels.length > 8) recentCommandLabels.length = 8;
+    try { localStorage.setItem(RECENT_CMD_KEY, JSON.stringify(recentCommandLabels)); } catch (e) {}
+  }
+
+  function paletteSectionFor(c) {
+    var sub = String(c.sub || '');
+    if (c.section) return c.section;
+    if (sub.indexOf('Module ·') === 0) return 'Add module';
+    if (sub.indexOf('Node ·') === 0) return 'Nodes';
+    if (sub.indexOf('Tool ·') === 0) return 'Tools';
+    if (sub.indexOf('Workflow template') === 0) return 'Guided flows';
+    if (sub.indexOf('Workspace profile') === 0 || sub.indexOf('Profile ·') === 0) return 'Profiles';
+    if (sub.indexOf('Desktop ·') === 0) return 'Desktops';
+    if (sub.indexOf('Case ·') === 0 || sub.indexOf('Cases') === 0) return 'Cases';
+    if (sub.indexOf('Global tool ·') === 0) return 'Global tools';
+    if (sub.indexOf('Facts card ·') === 0) return 'Facts & people';
+    if (sub.indexOf('Action · appearance') === 0) return 'Appearance';
+    return 'Actions';
+  }
+
   var pipelineRunning = false;
 
   /* ---------- Node state ---------- */
@@ -214,6 +278,9 @@
   var inspectorSectionState = null;
   var keyboardConnectFrom = null;
   var helpOverlayEl = null;
+  var nodeMenuEl = null;
+  var lastFocusBeforeNodeMenu = null;
+  var nodeMenuNodeId = null;
   var lastFocusBeforePalette = null;
   var lastFocusBeforeMenu = null;
   var lastFocusBeforeHelp = null;
@@ -230,6 +297,8 @@
   var favorites = [];
   var recentSpecs = [];
   var RECENT_KEY = 'hugin_nodes_recent_v1';
+  var recentCommandLabels = [];
+  var RECENT_CMD_KEY = 'hugin_nodes_cmd_recent_v1';
   var PROFILE_COLORS = ['#0d9488', '#16a34a', '#d97706', '#2563eb', '#7c3aed', '#db2777', '#0284c7', '#65a30d'];
   var profileDockEl = null;
   var FAVORITES_KEY = 'hugin_nodes_favorites_v1';
@@ -1057,6 +1126,7 @@
     setupDesktopBar();
     initMode();
     loadRecentSpecs();
+    loadRecentCommands();
     setupKeyboard();
     initPeripheryCard();
     initFavorites();
@@ -1478,6 +1548,15 @@
       if (e.target.closest('.nx-node-run')) return;
       e.stopPropagation();
       executeNode(nodeId);
+    });
+
+    el.addEventListener('contextmenu', function (e) {
+      if (e.target.closest('.nx-port')) return;
+      if (e.target.closest('.nx-node-delete')) return;
+      if (e.target.closest('.nx-node-run')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      showNodeMenu(nodeId, e.clientX, e.clientY);
     });
 
     if (runBtn) {
@@ -2789,7 +2868,20 @@
           var nr = nodeEl.getBoundingClientRect();
           if (ev.clientX >= nr.left && ev.clientX <= nr.right && ev.clientY >= nr.top && ev.clientY <= nr.bottom) {
             var sameNode = n.id === drawFrom.nodeId;
-            var targetPort2 = portKind(drawFrom.port) === 'output' ? 'input' : 'output';
+            var oppositeKind = portKind(drawFrom.port) === 'output' ? 'input' : 'output';
+            var targetPort2 = oppositeKind;
+            if (!sameNode) {
+              var sourceNode = nodes.find(function (x) { return x.id === drawFrom.nodeId; });
+              var sourceLabel = sourceNode ? nodePortLabel(sourceNode, portKind(drawFrom.port), drawFrom.port).toLowerCase() : '';
+              var targetOpts = nodePortOptions(n);
+              var matchIdx = -1;
+              if (sourceLabel) {
+                for (var oi = 0; oi < targetOpts.length; oi++) {
+                  if (String(targetOpts[oi]).toLowerCase() === sourceLabel) { matchIdx = oi; break; }
+                }
+              }
+              if (matchIdx > 0) targetPort2 = portKeyFor(oppositeKind, matchIdx);
+            }
             rawTarget = { nodeId: n.id, port: targetPort2, compatible: !sameNode, sameNode: sameNode, viaNode: true };
             if (!sameNode) hoveredPort = { nodeId: n.id, port: targetPort2, type: targetPort2 };
           }
@@ -4492,7 +4584,7 @@
     getToolIndex().forEach(function (tool) {
       cmds.push({
         label: tool.title,
-        sub: 'Tool · ' + tool.group + ' / ' + tool.card,
+        sub: 'Tool · ' + tool.group,
         icon: '◆',
         run: function () { openToolInNode(tool.tab, tool.card); }
       });
@@ -4532,14 +4624,14 @@
     cmds.push({ label: 'Reset view', sub: 'Action', icon: '↺', run: resetView });
     if (selectedIds().length) {
       var selCount = selectedIds().length;
-      cmds.push({ label: selCount > 1 ? 'Duplicate selected nodes' : 'Duplicate selected node', sub: 'Action', icon: '⧉', run: duplicateSelection });
+      cmds.push({ label: selCount > 1 ? 'Duplicate selected nodes' : 'Duplicate selected node', sub: 'Action · Ctrl+D', icon: '⧉', run: duplicateSelection });
       cmds.push({ label: selCount > 1 ? 'Copy selected nodes' : 'Copy selected node', sub: 'Action · Ctrl+C', icon: '⧉', run: copySelection });
     }
     if (nodeClipboard) {
       cmds.push({ label: 'Paste nodes', sub: 'Action · Ctrl+V', icon: '⧉', run: pasteSelection });
     }
     if (selectedIds().length) {
-      cmds.push({ label: selectedIds().length > 1 ? 'Delete selected nodes' : 'Delete selected node', sub: 'Action · Delete', icon: '⌫', run: deleteSelectedNodes });
+      cmds.push({ label: selectedIds().length > 1 ? 'Delete selected nodes' : 'Delete selected node', sub: 'Action · Delete / Backspace', icon: '⌫', run: deleteSelectedNodes });
     }
     cmds.push({ label: 'Undo', sub: 'Action · Ctrl+Z', icon: '↶', run: undoGraph });
     cmds.push({ label: 'Redo', sub: 'Action · Ctrl+Y', icon: '↷', run: redoGraph });
@@ -4679,8 +4771,8 @@
     hideHelp();
     lastFocusBeforeHelp = document.activeElement;
     var rows = [
-      ['Click + or right-click canvas', 'Open the module library: add any of the 12 modules, a workflow template or search tools'],
-      ['Click or drag a node', 'Select it without sliding out the right inspector; click the side handle (or add/open a node/feature) to expand its real module controls'],
+      ['Click + or right-click canvas', 'Open Add anything: add any of the 12 modules, a workflow template or search tools; use All/Modules/Tools/Flows chips and synonym search'],
+      ['Click or drag a node', 'Select it without sliding out the right inspector; right-click for node actions; click the side handle to expand its controls'],
       ['Double-click node / ▶ / Ctrl+Enter', 'Run the selected module'],
       ['Pipeline input', 'Type in a node card or open Pipeline input & output in the inspector'],
       ['Shift+click / Shift+drag', 'Select multiple nodes or draw a selection box'],
@@ -4708,11 +4800,17 @@
           '<div><div class="nx-help-eyebrow">Hugin Nodes</div><h2 id="nx-help-title">Keyboard shortcuts &amp; help</h2></div>' +
           '<button type="button" class="nx-help-close" aria-label="Close help">×</button>' +
         '</div>' +
+        '<div class="nx-help-search-wrap">' +
+          '<span class="nx-help-search-ic" aria-hidden="true">⌕</span>' +
+          '<input type="text" class="nx-help-search" placeholder="Search shortcuts and help…" aria-label="Search shortcuts and help" autocomplete="off">' +
+          '<span class="nx-help-count" id="nx-help-count">' + rows.length + ' shortcuts</span>' +
+        '</div>' +
         '<div class="nx-help-grid">' +
           rows.map(function (r) {
-            return '<div class="nx-help-item"><span class="nx-help-key">' + escHtml(r[0]) + '</span><span class="nx-help-desc">' + escHtml(r[1]) + '</span></div>';
+            return '<div class="nx-help-item" data-help-search="' + escHtml((r[0] + ' ' + r[1]).toLowerCase()) + '"><span class="nx-help-key">' + escHtml(r[0]) + '</span><span class="nx-help-desc">' + escHtml(r[1]) + '</span></div>';
           }).join('') +
         '</div>' +
+        '<div class="nx-help-empty" hidden>No matching shortcuts</div>' +
         '<div class="nx-help-foot">Tip: use the Desktops bar at the top-left to keep separate graphs for different cases. Templates are available inside the + module library and the Ctrl+K command palette.</div>' +
       '</div>';
     document.body.appendChild(helpOverlayEl);
@@ -4730,6 +4828,23 @@
     });
     var closeBtn = helpOverlayEl.querySelector('.nx-help-close');
     if (closeBtn) closeBtn.addEventListener('click', hideHelp);
+    var helpSearch = helpOverlayEl.querySelector('.nx-help-search');
+    var helpCount = helpOverlayEl.querySelector('#nx-help-count');
+    var helpEmpty = helpOverlayEl.querySelector('.nx-help-empty');
+    if (helpSearch) {
+      helpSearch.addEventListener('input', function () {
+        var tokens = (helpSearch.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+        var visible = 0;
+        helpOverlayEl.querySelectorAll('.nx-help-item').forEach(function (row) {
+          var hay = row.getAttribute('data-help-search') || '';
+          var match = !tokens.length || searchMatchesTokens(hay, tokens);
+          row.style.display = match ? '' : 'none';
+          if (match) visible++;
+        });
+        if (helpCount) helpCount.textContent = visible + ' of ' + rows.length + ' shortcuts';
+        if (helpEmpty) helpEmpty.hidden = visible > 0;
+      });
+    }
     setTimeout(function () { if (closeBtn) closeBtn.focus(); }, 0);
   }
 
@@ -4765,30 +4880,62 @@
     var all = getPaletteCommands();
     var shown = [];
     var active = 0;
+    var sectionOrder = ['Recent', 'Add module', 'Guided flows', 'Tools', 'Nodes', 'Profiles', 'Desktops', 'Cases', 'Facts & people', 'Global tools', 'Appearance', 'Actions'];
     function renderList() {
       var tokens = (input.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
-      shown = all.filter(function (c) {
+      var matched = all.filter(function (c) {
         var hay = (c.label + ' ' + c.sub).toLowerCase();
-        return tokens.every(function (tok) { return hay.indexOf(tok) >= 0; });
+        return searchMatchesTokens(hay, tokens);
       });
+      if (!tokens.length && recentCommandLabels.length) {
+        var byLabel = {};
+        all.forEach(function (c) { if (!byLabel[c.label]) byLabel[c.label] = c; });
+        var recent = recentCommandLabels.map(function (l) { return byLabel[l]; }).filter(Boolean);
+        var recentSet = {};
+        recent.forEach(function (c) { recentSet[c.label] = true; });
+        var rest = matched.filter(function (c) { return !recentSet[c.label]; });
+        shown = recent.map(function (c) { return Object.assign({}, c, { section: 'Recent' }); }).concat(rest);
+      } else {
+        shown = matched;
+      }
+      if (shown.length) {
+        var buckets = {};
+        shown.forEach(function (c, i) {
+          var sec = paletteSectionFor(c);
+          (buckets[sec] = buckets[sec] || []).push({ c: c, i: i });
+        });
+        var ordered = [];
+        sectionOrder.forEach(function (sec) { if (buckets[sec]) ordered = ordered.concat(buckets[sec]); });
+        Object.keys(buckets).forEach(function (sec) { if (sectionOrder.indexOf(sec) < 0) ordered = ordered.concat(buckets[sec]); });
+        shown = ordered.map(function (x) { return Object.assign({}, x.c, { _section: paletteSectionFor(x.c) }); });
+      }
       if (!shown.length) {
-        list.innerHTML = '<div class="nx-cmd-empty">No matching commands</div>';
+        list.innerHTML = '<div class="nx-cmd-empty">No matching commands — try module, tool, flow, case or action</div>';
         return;
       }
       if (active >= shown.length) active = shown.length - 1;
       if (active < 0) active = 0;
-      list.innerHTML = shown.map(function (c, i) {
-        return '<button type="button" class="nx-cmd-item' + (i === active ? ' active' : '') + '" data-index="' + i + '" role="option">' +
+      var html = '';
+      var lastSection = '';
+      shown.forEach(function (c, i) {
+        var sec = c._section || paletteSectionFor(c);
+        if (sec !== lastSection) {
+          html += '<div class="nx-cmd-section" role="presentation">' + escHtml(sec) + '</div>';
+          lastSection = sec;
+        }
+        html += '<button type="button" class="nx-cmd-item' + (i === active ? ' active' : '') + '" data-index="' + i + '" role="option">' +
           '<span class="nx-cmd-ic" aria-hidden="true">' + c.icon + '</span>' +
           '<span class="nx-cmd-copy"><span class="nx-cmd-label">' + escHtml(c.label) + '</span>' +
           '<span class="nx-cmd-sub">' + escHtml(c.sub) + '</span></span></button>';
-      }).join('');
+      });
+      list.innerHTML = html;
       var activeEl = list.querySelector('.nx-cmd-item.active');
       if (activeEl && activeEl.scrollIntoView) activeEl.scrollIntoView({ block: 'nearest' });
     }
     function runIndex(i) {
       var cmd = shown[i];
       if (!cmd) return;
+      rememberRecentCommand(cmd.label);
       hideCommandPalette();
       cmd.run();
     }
@@ -4828,6 +4975,106 @@
     setTimeout(function () { input.focus(); }, 0);
   }
 
+  /* ---------- Node right-click actions ---------- */
+  function hideNodeMenu() {
+    if (nodeMenuEl && nodeMenuEl.parentNode) nodeMenuEl.parentNode.removeChild(nodeMenuEl);
+    nodeMenuEl = null;
+    nodeMenuNodeId = null;
+    var rf = lastFocusBeforeNodeMenu;
+    lastFocusBeforeNodeMenu = null;
+    if (rf && rf.focus && rf.isConnected) {
+      try { rf.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+
+  function showNodeMenu(nodeId, clientX, clientY) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node) return;
+    hideNodeMenu();
+    hideContextMenu();
+    hideGlobalMenu();
+    hideProfileMenu();
+    hideDesktopMenu();
+    if (!isNodeSelected(nodeId) || selectedIds().length !== 1) {
+      setSingleSelection(nodeId);
+      renderNodes();
+      updateInspectorTitle();
+    }
+    nodeMenuNodeId = nodeId;
+    lastFocusBeforeNodeMenu = document.activeElement;
+    var pinned = isNodePinned(node);
+    var hasOutput = node.data && node.data.output != null && String(node.data.output).trim() !== '';
+    var items = [
+      { action: 'run', label: 'Run module', sub: 'Execute this node', icon: '▶' },
+      { action: 'run-from', label: 'Run from here', sub: 'Run downstream chain', icon: '⇉' },
+      { action: 'open', label: 'Open controls', sub: 'Expand the inspector for this node', icon: '▤' },
+      { action: 'duplicate', label: 'Duplicate node', sub: 'Copy on the canvas · Ctrl+D', icon: '⧉' },
+      { action: 'copy', label: 'Copy node', sub: 'Copy to node clipboard · Ctrl+C', icon: '⧉' },
+      { action: pinned ? 'unpin' : 'pin', label: pinned ? 'Unpin from bar' : 'Pin to bar', sub: 'Favorite bar icon', icon: pinned ? '★' : '☆' },
+      { action: 'case', label: 'Send output to case', sub: hasOutput ? 'Handoff to active case' : 'Run the node first', icon: '→', disabled: !hasOutput },
+      { action: 'delete', label: 'Delete node', sub: 'Remove this node and its wires', icon: '×', danger: true }
+    ];
+    nodeMenuEl = document.createElement('div');
+    nodeMenuEl.className = 'nx-node-menu';
+    nodeMenuEl.setAttribute('role', 'menu');
+    nodeMenuEl.setAttribute('aria-label', 'Node actions');
+    nodeMenuEl.innerHTML = '<div class="nx-node-menu-title">' + escHtml(nodeDisplayTitle(node)) + '</div>' +
+      items.map(function (it, i) {
+        return '<button type="button" class="nx-node-menu-item' + (it.danger ? ' danger' : '') + '" role="menuitem" data-node-menu-action="' + it.action + '" data-node-menu-index="' + i + '"' + (it.disabled ? ' disabled' : '') + '>' +
+          '<span class="nx-node-menu-ic" aria-hidden="true">' + it.icon + '</span>' +
+          '<span class="nx-node-menu-copy"><span class="nx-node-menu-label">' + escHtml(it.label) + '</span>' +
+          '<span class="nx-node-menu-sub">' + escHtml(it.sub) + '</span></span></button>';
+      }).join('');
+    document.body.appendChild(nodeMenuEl);
+    var rect = nodeMenuEl.getBoundingClientRect();
+    nodeMenuEl.style.left = Math.max(8, Math.min(clientX, window.innerWidth - rect.width - 8)) + 'px';
+    nodeMenuEl.style.top = Math.max(8, Math.min(clientY, window.innerHeight - rect.height - 8)) + 'px';
+    nodeMenuEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var btn = e.target.closest('[data-node-menu-action]');
+      if (!btn || btn.disabled) return;
+      var action = btn.getAttribute('data-node-menu-action');
+      var id = nodeMenuNodeId;
+      hideNodeMenu();
+      if (!id) return;
+      if (action === 'run') executeNode(id);
+      else if (action === 'run-from') runWorkflow(id);
+      else if (action === 'open') openInspector(id, true);
+      else if (action === 'duplicate') duplicateNode(id);
+      else if (action === 'copy') copySelection();
+      else if (action === 'pin' || action === 'unpin') togglePinnedNode(id);
+      else if (action === 'case') sendNodeToCase(id);
+      else if (action === 'delete') deleteNode(id);
+    });
+    nodeMenuEl.addEventListener('keydown', function (e) {
+      var list = Array.prototype.slice.call(nodeMenuEl.querySelectorAll('.nx-node-menu-item:not(:disabled)'));
+      var idx = list.indexOf(document.activeElement);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        hideNodeMenu();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (list.length) (list[(idx + 1 + list.length) % list.length] || list[0]).focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (list.length) (list[(idx - 1 + list.length) % list.length] || list[0]).focus();
+      } else if (e.key === 'Home' && list.length) {
+        e.preventDefault();
+        list[0].focus();
+      } else if (e.key === 'End' && list.length) {
+        e.preventDefault();
+        list[list.length - 1].focus();
+      } else {
+        trapFocusIn(nodeMenuEl, e);
+      }
+    });
+    setTimeout(function () {
+      var first = nodeMenuEl ? nodeMenuEl.querySelector('.nx-node-menu-item:not(:disabled)') : null;
+      if (first) { try { first.focus({ preventScroll: true }); } catch (e) {} }
+    }, 0);
+  }
+
   /* ---------- Context menu: add any of the 12 modules ---------- */
   function hideContextMenu() {
     if (contextMenuEl && contextMenuEl.parentNode) contextMenuEl.parentNode.removeChild(contextMenuEl);
@@ -4840,6 +5087,7 @@
   }
 
   function showContextMenu(clientX, clientY, opts) {
+    hideNodeMenu();
     hideProfileMenu();
     hideContextMenu();
     opts = opts || {};
@@ -4848,8 +5096,20 @@
     contextMenuEl.className = 'nx-context-menu';
     contextMenuEl.setAttribute('role', 'menu');
     contextMenuEl.setAttribute('aria-label', 'Add anything');
+    var menuTools = getToolIndex();
+    var menuFilter = 'all';
     var html = '<div class="nx-context-menu-title">Add anything</div>' +
-      '<input type="text" class="nx-context-menu-search" placeholder="Search modules, tools, actions, templates…" aria-label="Search modules, tools, actions and templates">';
+      '<input type="text" class="nx-context-menu-search" placeholder="Search modules, tools, actions, templates…" aria-label="Search modules, tools, actions and templates">' +
+      '<div class="nx-context-menu-filters" role="group" aria-label="Filter add-anything results">' +
+        [
+          ['all', 'All', TAB_ORDER.length + menuTools.length + WORKFLOWS.length],
+          ['modules', 'Modules', TAB_ORDER.length],
+          ['tools', 'Tools', menuTools.length],
+          ['flows', 'Flows', WORKFLOWS.length]
+        ].map(function (x) {
+          return '<button type="button" class="nx-context-menu-filter' + (x[0] === 'all' ? ' active' : '') + '" data-menu-filter="' + x[0] + '" aria-pressed="' + (x[0] === 'all' ? 'true' : 'false') + '">' + x[1] + ' <span>' + x[2] + '</span></button>';
+        }).join('') +
+      '</div>';
     if (recentSpecs.length) {
       html += '<div class="nx-context-menu-group-block nx-context-menu-recent-block" data-group="Recent">' +
         '<div class="nx-context-menu-group-title">Recent</div>';
@@ -4872,7 +5132,7 @@
       var group = g.key;
       var tabs = TAB_ORDER.filter(function (tabId) { return TABS[tabId].group === group; });
       if (!tabs.length) return;
-      html += '<div class="nx-context-menu-group-block" data-group="' + escHtml(group) + '">' +
+      html += '<div class="nx-context-menu-group-block nx-context-menu-modules-block" data-group="' + escHtml(group) + '">' +
         '<div class="nx-context-menu-group-title">' + escHtml(g.label) + '</div>';
       tabs.forEach(function (tabId) {
         var info = TABS[tabId];
@@ -4883,7 +5143,7 @@
       });
       html += '</div>';
     });
-    var tools = getToolIndex();
+    var tools = menuTools;
     if (tools.length) {
       html += '<div class="nx-context-menu-group-block nx-context-menu-tools-block" data-group="Tools" style="display:none">' +
         '<div class="nx-context-menu-group-title">Tools &amp; features</div>';
@@ -4895,7 +5155,7 @@
       });
       html += '</div>';
     }
-    html += '<div class="nx-context-menu-group-block" data-group="Templates">' +
+    html += '<div class="nx-context-menu-group-block nx-context-menu-flows-block" data-group="Templates">' +
       '<div class="nx-context-menu-group-title">Guided flows &amp; templates</div>';
     WORKFLOWS.forEach(function (wf, i) {
       var names = wf.tabs.map(function (tabId) { return TABS[tabId] ? TABS[tabId].title : tabId; }).join(' → ');
@@ -4905,7 +5165,7 @@
         '<span class="nx-context-menu-group">' + wf.tabs.length + ' connected nodes</span></span></button>';
     });
     html += '</div>';
-    html += '<div class="nx-context-menu-empty" hidden>No matching modules</div>';
+    html += '<div class="nx-context-menu-empty" hidden>No matches — try dork, domain, image, person or case</div>';
     contextMenuEl.innerHTML = html;
     document.body.appendChild(contextMenuEl);
     var rect = contextMenuEl.getBoundingClientRect();
@@ -4940,15 +5200,23 @@
     var filter = function () {
       var tokens = (search.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
       var visible = 0;
+      var allowModules = menuFilter === 'all' || menuFilter === 'modules';
+      var allowTools = menuFilter === 'tools' || (menuFilter === 'all' && tokens.length > 0);
+      var allowFlows = menuFilter === 'all' || menuFilter === 'flows';
+      var allowRecent = menuFilter === 'all' && !tokens.length;
       contextMenuEl.querySelectorAll('.nx-context-menu-group-block').forEach(function (block) {
         var isTools = block.classList.contains('nx-context-menu-tools-block');
         var isRecent = block.classList.contains('nx-context-menu-recent-block');
-        if (isTools && !tokens.length) { block.style.display = 'none'; return; }
-        if (isRecent && tokens.length) { block.style.display = 'none'; return; }
+        var isModules = block.classList.contains('nx-context-menu-modules-block');
+        var isFlows = block.classList.contains('nx-context-menu-flows-block');
+        if (isTools && !allowTools) { block.style.display = 'none'; return; }
+        if (isRecent && !allowRecent) { block.style.display = 'none'; return; }
+        if (isModules && !allowModules) { block.style.display = 'none'; return; }
+        if (isFlows && !allowFlows) { block.style.display = 'none'; return; }
         var any = false;
         block.querySelectorAll('.nx-context-menu-item, .nx-context-menu-template, .nx-context-menu-tool, .nx-context-menu-recent').forEach(function (item) {
           var hay = item.getAttribute('data-search') || '';
-          var match = tokens.length ? tokens.every(function (tok) { return hay.indexOf(tok) >= 0; }) : !isTools;
+          var match = tokens.length ? searchMatchesTokens(hay, tokens) : true;
           item.style.display = match ? '' : 'none';
           if (match) { any = true; visible++; }
         });
@@ -4958,6 +5226,20 @@
       activeIndex = 0;
       paintActive();
     };
+    contextMenuEl.querySelectorAll('[data-menu-filter]').forEach(function (chip) {
+      chip.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        menuFilter = chip.getAttribute('data-menu-filter') || 'all';
+        contextMenuEl.querySelectorAll('[data-menu-filter]').forEach(function (c) {
+          var on = c === chip;
+          c.classList.toggle('active', on);
+          c.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        filter();
+      });
+    });
+    filter();
     if (search) {
       search.addEventListener('input', filter);
       search.addEventListener('keydown', function (e) {
@@ -5043,6 +5325,7 @@
     });
     document.addEventListener('mousedown', function (e) {
       if (contextMenuEl && !contextMenuEl.contains(e.target)) hideContextMenu();
+      if (nodeMenuEl && !nodeMenuEl.contains(e.target)) hideNodeMenu();
       if (globalMenuEl && !globalMenuEl.contains(e.target) && !e.target.closest('.nx-global-btn')) hideGlobalMenu();
       if (profileMenuEl && !profileMenuEl.contains(e.target) && !e.target.closest('.nx-profile-btn')) hideProfileMenu();
       if (desktopMenuEl && !desktopMenuEl.contains(e.target)) hideDesktopMenu();
@@ -5053,7 +5336,7 @@
   document.addEventListener('click', function (e) {
     if (ignoreNextClick) { ignoreNextClick = false; return; }
     if (!e.target.closest('.nx-node') && !e.target.closest('.nx-inspector') && !e.target.closest('.nx-add-btn') &&
-        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-profile-menu') && !e.target.closest('.nx-desktop-menu') && !e.target.closest('.nx-desktop-rename-input') && !e.target.closest('.nx-profile-dock') && !e.target.closest('.nx-collab-fab') && !e.target.closest('.nx-top-bar') && !e.target.closest('.nx-bottom-bar') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') && !e.target.closest('.nx-facts-card') &&
+        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-node-menu') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-profile-menu') && !e.target.closest('.nx-desktop-menu') && !e.target.closest('.nx-desktop-rename-input') && !e.target.closest('.nx-profile-dock') && !e.target.closest('.nx-collab-fab') && !e.target.closest('.nx-top-bar') && !e.target.closest('.nx-bottom-bar') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') && !e.target.closest('.nx-facts-card') &&
         !e.target.closest('.nx-connections')) {
       deselectNode();
     }
@@ -5679,6 +5962,48 @@
     announce('Dock renamed to ' + name);
   }
 
+  function duplicateProfile(profileId) {
+    var src = profiles.filter(function (p) { return p.id === profileId; })[0];
+    if (!src) return;
+    if (profiles.length >= 24) { showToast('Profile limit reached (24)', 'warn'); return; }
+    var base = String(src.name || 'Profile').trim().slice(0, 54) || 'Profile';
+    var name = (base + ' copy').slice(0, 60);
+    var n = 2;
+    while (profiles.some(function (p) { return p.name.toLowerCase() === name.toLowerCase(); })) {
+      name = (base + ' copy ' + n).slice(0, 60);
+      n++;
+    }
+    var graph = src.graph && Array.isArray(src.graph.nodes) && src.graph.nodes.length
+      ? JSON.parse(JSON.stringify(src.graph))
+      : (src.id === activeProfileId ? JSON.parse(JSON.stringify(buildGraphPayload())) : null);
+    var copy = {
+      id: 'prof_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      name: name,
+      color: nextProfileColor(),
+      favorites: (src.favorites || []).map(function (f) { return Object.assign({}, f); }),
+      graph: graph
+    };
+    profiles.push(copy);
+    saveProfiles();
+    renderProfileMenu();
+    renderProfileDock();
+    showToast('Duplicated profile: ' + copy.name, 'success');
+    announce('Duplicated node network profile ' + copy.name);
+  }
+
+  function commitProfileColor(profileId, value) {
+    var p = profiles.filter(function (x) { return x.id === profileId; })[0];
+    if (!p) return;
+    var color = String(value || '');
+    if (!/^#[0-9a-f]{6}$/i.test(color)) return;
+    p.color = color;
+    saveProfiles();
+    renderProfileDock();
+    renderProfileMenu();
+    showToast('Profile colour updated: ' + p.name, 'success');
+    announce('Profile colour updated for ' + p.name);
+  }
+
   function renderProfileMenu() {
     if (!profileMenuEl) return;
     var activeDesk = desktops.filter(function (d) { return d.id === activeDesktopId; })[0];
@@ -5694,14 +6019,21 @@
             '</div>';
           }
           var pColor = p.color || PROFILE_COLORS[profiles.indexOf(p) % PROFILE_COLORS.length];
+          var pNodes = p.graph && Array.isArray(p.graph.nodes) ? p.graph.nodes.length : 0;
+          var pCount = pNodes ? pNodes : p.favorites.length;
+          var pCountTitle = pNodes ? pNodes + ' nodes · ' + p.favorites.length + ' dock icons' : p.favorites.length + ' dock icons';
           return '<div class="nx-profile-row' + (p.id === activeProfileId ? ' active' : '') + '">' +
+            '<label class="nx-profile-color-pick" style="--profile-color:' + escHtml(pColor) + '" title="Change profile colour" aria-label="Change colour for profile ' + escHtml(p.name) + '">' +
+              '<span class="nx-profile-color" aria-hidden="true"></span>' +
+              '<input type="color" class="nx-profile-color-input" data-profile-color="' + escHtml(p.id) + '" value="' + escHtml(pColor) + '" aria-label="Colour for profile ' + escHtml(p.name) + '">' +
+            '</label>' +
             '<button type="button" class="nx-profile-item" data-profile-id="' + escHtml(p.id) + '">' +
-              '<span class="nx-profile-color" style="--profile-color:' + escHtml(pColor) + '" aria-hidden="true"></span>' +
               '<span class="nx-profile-check" aria-hidden="true">' + (p.id === activeProfileId ? '✓' : '') + '</span>' +
               '<span class="nx-profile-name">' + escHtml(p.name) + '</span>' +
-              '<span class="nx-profile-count">' + p.favorites.length + '</span>' +
+              '<span class="nx-profile-count" title="' + escHtml(pCountTitle) + '">' + pCount + '</span>' +
             '</button>' +
             '<button type="button" class="nx-profile-rename" data-profile-rename="' + escHtml(p.id) + '" aria-label="Rename dock ' + escHtml(p.name) + '" title="Rename dock">✎</button>' +
+            '<button type="button" class="nx-profile-rename nx-profile-duplicate" data-profile-duplicate="' + escHtml(p.id) + '" aria-label="Duplicate profile ' + escHtml(p.name) + '" title="Duplicate profile">⧉</button>' +
             (profiles.length > 1 ? '<button type="button" class="nx-profile-del" data-profile-del="' + escHtml(p.id) + '" aria-label="Delete dock ' + escHtml(p.name) + '" title="Delete dock">×</button>' : '') +
           '</div>';
         }).join('') +
@@ -5754,6 +6086,11 @@
       if (e.target.closest('[data-profile-rename-cancel]')) {
         renamingProfileId = null;
         renderProfileMenu();
+        return;
+      }
+      var dup = e.target.closest('[data-profile-duplicate]');
+      if (dup) {
+        duplicateProfile(dup.getAttribute('data-profile-duplicate'));
         return;
       }
       var del = e.target.closest('[data-profile-del]');
@@ -5822,6 +6159,12 @@
         hideProfileMenu();
         createNewNetwork();
       }
+    });
+    profileMenuEl.addEventListener('change', function (e) {
+      var colorInput = e.target.closest('[data-profile-color]');
+      if (!colorInput) return;
+      e.stopPropagation();
+      commitProfileColor(colorInput.getAttribute('data-profile-color'), colorInput.value);
     });
     profileMenuEl.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
