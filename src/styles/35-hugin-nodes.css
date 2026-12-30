@@ -2804,3 +2804,83 @@ html.hugin-nodes .nx-canvas-wrap {
     outline: 3px solid Highlight !important;
   }
 }
+
+/* Global Hugin tools menu (snapshot, lock, triage, inbox, collaboration, fullscreen) */
+html.hugin-nodes .nx-global-menu {
+  position: fixed;
+  z-index: 3900;
+  width: 280px;
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 18px;
+  background: var(--nx-glass-panel-bg);
+  box-shadow: inset 0 1px 0 var(--nx-glass-highlight), 0 26px 64px -26px rgba(15, 23, 42, .5);
+  backdrop-filter: blur(24px) saturate(1.35);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  font-family: var(--st-font);
+}
+
+html.hugin-nodes .nx-global-menu-title {
+  padding: 5px 9px 7px;
+  color: var(--nx-faint);
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+html.hugin-nodes .nx-global-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-global-item:hover,
+html.hugin-nodes .nx-global-item:focus-visible {
+  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--nx-accent) 24%, transparent);
+  outline: none;
+}
+
+html.hugin-nodes .nx-global-ic {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--nx-accent) 14%, transparent);
+  color: var(--nx-accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+html.hugin-nodes .nx-global-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+html.hugin-nodes .nx-global-label {
+  color: var(--nx-text);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+html.hugin-nodes .nx-global-hint {
+  color: var(--nx-muted);
+  font-size: 10.5px;
+}

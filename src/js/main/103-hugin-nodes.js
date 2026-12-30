@@ -38,7 +38,7 @@
     'dashboard-tab': 'od-case-target',
     'generator-tab': 'dork-quick',
     'geo-tab': 'gt-input',
-    'bc-net-tab': 'od-bc-q-net',
+    'bc-net-tab': 'od-rdap-input',
     'bc-img-tab': 'ai-img-url',
     'bc-id-tab': 'od-bc-q-id',
     'er-map-tab': 'er-node-name',
@@ -126,6 +126,8 @@
   var lastFocusBeforeMenu = null;
   var lastFocusBeforeHelp = null;
   var liveRegionEl = null;
+  var globalMenuEl = null;
+  var lastFocusBeforeGlobal = null;
   var touchDrag = null;
   var touchPan = null;
   var touchPinch = null;
@@ -445,6 +447,7 @@
     var redoBtn = document.querySelector('.nx-app .nx-redo');
     var runBtn = document.querySelector('.nx-app .nx-run-workflow');
     var helpBtn = document.querySelector('.nx-app .nx-help');
+    var globalBtn = document.querySelector('.nx-app .nx-global-btn');
     if (undoBtn) undoBtn.disabled = historyIndex <= 0;
     if (redoBtn) redoBtn.disabled = historyIndex >= history.length - 1;
   }
@@ -1877,6 +1880,7 @@
     var redoBtn = document.querySelector('.nx-app .nx-redo');
     var runBtn = document.querySelector('.nx-app .nx-run-workflow');
     var helpBtn = document.querySelector('.nx-app .nx-help');
+    var globalBtn = document.querySelector('.nx-app .nx-global-btn');
     if (zoomIn) zoomIn.addEventListener('click', function (e) { e.stopPropagation(); setZoom(Math.min(2.5, zoom * 1.18)); scheduleSave(); });
     if (zoomOut) zoomOut.addEventListener('click', function (e) { e.stopPropagation(); setZoom(Math.max(0.3, zoom / 1.18)); scheduleSave(); });
     if (fit) fit.addEventListener('click', function (e) { e.stopPropagation(); fitView(); });
@@ -1889,6 +1893,11 @@
       else runWorkflow(null);
     });
     if (helpBtn) helpBtn.addEventListener('click', function (e) { e.stopPropagation(); openHelp(); });
+    if (globalBtn) globalBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (globalMenuEl) hideGlobalMenu();
+      else openGlobalMenu();
+    });
     if (reset) reset.addEventListener('click', function (e) {
       e.stopPropagation();
       resetGraph();
@@ -1934,6 +1943,7 @@
       var tag = t && t.tagName ? t.tagName.toLowerCase() : '';
       var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable);
       if (e.key === 'Escape') {
+        if (globalMenuEl) { hideGlobalMenu(); return; }
         if (helpOverlayEl) { hideHelp(); return; }
         if (commandPaletteEl) { hideCommandPalette(); return; }
         if (contextMenuEl) { hideContextMenu(); return; }
@@ -2391,6 +2401,72 @@
     return '';
   }
 
+  var MODULE_RUNNERS = {
+    'generator-tab': { fn: 'updateDork', sync: true, maxWait: 800 },
+    'geo-tab': { selector: '#geo-tab button[onclick*="gtLookup"]', requiresInput: true, statusSel: '#gt-status', outputSel: '#gt-details', maxWait: 12000 },
+    'bc-net-tab': { selector: '#bc-net-tab button[onclick*="odRdapLookup"]', requiresInput: true, outputSel: '#od-rdap-out', maxWait: 12000 },
+    'bc-img-tab': { selector: '#bc-img-tab button[onclick*="checkAIImageUrl"]', requiresInput: true, outputSel: '#ai-img-result', maxWait: 12000 },
+    'case-tab': { selector: '#case-tab button[onclick*="odCtxSetTarget"]', requiresInput: true, sync: true, maxWait: 800 },
+    'ai-tab': { selector: '#ai-send', requiresInput: true, statusSel: '#ai-status', maxWait: 20000 }
+  };
+
+  function triggerModuleAction(node) {
+    var cfg = MODULE_RUNNERS[node.tab];
+    if (!cfg) return { acted: false, maxWait: 400 };
+    var input = node.data && node.data.input != null ? String(node.data.input).trim() : '';
+    if (cfg.requiresInput && !input) return { acted: false, maxWait: 400 };
+    var info = { acted: false, sync: !!cfg.sync, maxWait: cfg.maxWait || 4000, statusSel: cfg.statusSel || '', outputSel: cfg.outputSel || '' };
+    try {
+      if (cfg.selector) {
+        var btn = document.querySelector(cfg.selector);
+        if (btn && !btn.disabled) {
+          btn.click();
+          info.acted = true;
+        }
+      } else if (cfg.fn && typeof window[cfg.fn] === 'function') {
+        window[cfg.fn]();
+        info.acted = true;
+      }
+    } catch (e) {
+      info.error = String(e && e.message || e);
+    }
+    return info;
+  }
+
+  function waitForModuleAction(node, info) {
+    return new Promise(function (resolve) {
+      var start = Date.now();
+      var minWait = info.acted ? 350 : 300;
+      var maxWait = info.acted ? info.maxWait : 400;
+      var statusEl = info.statusSel ? document.querySelector(info.statusSel) : null;
+      var beforeStatus = statusEl ? statusEl.textContent : '';
+      var outEl = info.outputSel ? document.querySelector(info.outputSel) : null;
+      var beforeOut = outEl ? outEl.textContent : '';
+      var sawBusy = false;
+      var quiet = 0;
+      function check() {
+        var tab = document.getElementById(node.tab);
+        var busy = !!(tab && tab.querySelector('[aria-busy="true"]'));
+        var curStatus = statusEl ? statusEl.textContent : '';
+        if (/Looking up|Working|Checking|Searching|Loading|Running/i.test(curStatus || '')) busy = true;
+        if (busy) { sawBusy = true; quiet = 0; } else { quiet++; }
+        var changed = (statusEl && curStatus !== beforeStatus) || (outEl && outEl.textContent !== beforeOut);
+        var elapsed = Date.now() - start;
+        if (info.acted) {
+          if ((info.sync && !busy && elapsed >= minWait) || (changed && !busy && elapsed >= minWait) || (sawBusy && !busy && quiet >= 2) || elapsed >= maxWait) {
+            resolve();
+            return;
+          }
+        } else if (elapsed >= minWait) {
+          resolve();
+          return;
+        }
+        setTimeout(check, 120);
+      }
+      setTimeout(check, 100);
+    });
+  }
+
   function runNode(nodeId) {
     return new Promise(function (resolve) {
       var node = nodes.find(function (n) { return n.id === nodeId; });
@@ -2419,23 +2495,27 @@
       node.data.inputs = inputs;
       node.data.lastRun = new Date().toISOString();
 
-      /* Trigger legacy tab switch to run module logic, then capture its result */
+      /* Switch to the legacy tab and trigger the module's actual action when known */
       var li = document.querySelector('#tab-list > li[onclick*="' + node.tab + '"]');
-      var switched = false;
       if (li && typeof window.odSwitchTab === 'function') {
-        try { li.click(); switched = true; } catch (e) { switched = false; }
+        try { li.click(); } catch (e) {}
       }
-      setTimeout(function () {
+      var actionInfo = triggerModuleAction(node);
+      if (actionInfo.error) {
+        setNodeStatus(nodeId, 'error', 'Error');
+        if (!pipelineRunning) announce(runLabel + ' error: ' + actionInfo.error);
+      }
+      waitForModuleAction(node, actionInfo).then(function () {
         if (node._runToken !== token) { resolve(false); return; }
         var captured = captureModuleOutput(node);
         if (captured) node.data.output = captured;
-        setNodeStatus(nodeId, 'complete', 'Complete');
-        if (!pipelineRunning) announce(runLabel + ' complete');
+        if (!actionInfo.error) setNodeStatus(nodeId, 'complete', 'Complete');
+        if (!pipelineRunning && !actionInfo.error) announce(runLabel + ' complete');
         if (inspectorNodeId === nodeId) refreshInspectorValues(node);
         syncNode(nodeId);
         scheduleSave();
-        resolve(true);
-      }, switched ? 420 : 300);
+        resolve(!actionInfo.error);
+      });
     });
   }
 
@@ -2814,9 +2894,109 @@
     cmds.push({ label: 'Toggle dark mode', sub: 'Action · appearance', icon: '◐', run: toggleNodesTheme });
     cmds.push({ label: 'Export graph as JSON', sub: 'Action · download local file', icon: '⇩', run: exportGraph });
     cmds.push({ label: 'Import graph JSON', sub: 'Action · load local file', icon: '⇧', run: importGraphFile });
+    globalToolItems().forEach(function (item) {
+      cmds.push({ label: 'Global: ' + item.label, sub: 'Global tool · ' + item.hint, icon: item.icon, run: function () { try { window[item.name](); } catch (e) {} } });
+    });
     cmds.push({ label: 'Keyboard shortcuts & help', sub: 'Action · ?', icon: '?', run: openHelp });
     cmds.push({ label: 'Reset graph', sub: 'Action · start nodes', icon: '⌫', run: resetGraph });
     return cmds;
+  }
+
+  function globalToolItems() {
+    var defs = [
+      { label: 'Paste & triage', hint: 'Ctrl+Shift+V', icon: '⌘', name: 'odTriageOpen' },
+      { label: 'Snapshot & restore', hint: 'Local backup', icon: '◉', name: 'odSnapToggle' },
+      { label: 'Memo / checklist', hint: 'Ctrl+Alt+N', icon: '☑', name: 'odMemoToggle' },
+      { label: 'App lock', hint: 'Lock local data', icon: '⛨', name: 'odAppLockRun' },
+      { label: 'Case inbox', hint: 'Updates & mentions', icon: '✉', name: 'odCaseInboxToggle' },
+      { label: 'Collaboration', hint: 'Team & presence', icon: '◎', name: 'odCollabToggle' },
+      { label: 'Send last result to active case', hint: 'Case handoff', icon: '⇢', name: 'huginCaseSendLast' },
+      { label: 'Fullscreen', hint: 'Ctrl+Shift+F', icon: '⛶', name: 'odFullscreenToggle' },
+      { label: 'About & documentation', hint: 'App info and terms', icon: 'ℹ', name: 'openAboutModal' }
+    ];
+    return defs.filter(function (d) { return typeof window[d.name] === 'function'; });
+  }
+
+  function hideGlobalMenu() {
+    if (globalMenuEl && globalMenuEl.parentNode) globalMenuEl.parentNode.removeChild(globalMenuEl);
+    globalMenuEl = null;
+    var btn = document.querySelector('.nx-app .nx-global-btn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    var rf = lastFocusBeforeGlobal;
+    lastFocusBeforeGlobal = null;
+    if (rf && rf.focus && rf.isConnected) {
+      try { rf.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+
+  function openGlobalMenu() {
+    hideContextMenu();
+    hideCommandPalette();
+    hideHelp();
+    hideGlobalMenu();
+    var btn = document.querySelector('.nx-app .nx-global-btn');
+    if (!btn) return;
+    lastFocusBeforeGlobal = document.activeElement;
+    var items = globalToolItems();
+    globalMenuEl = document.createElement('div');
+    globalMenuEl.className = 'nx-global-menu';
+    globalMenuEl.setAttribute('role', 'menu');
+    globalMenuEl.setAttribute('aria-label', 'Global Hugin tools');
+    globalMenuEl.innerHTML = '<div class="nx-global-menu-title">Global Hugin tools</div>' +
+      items.map(function (d, i) {
+        return '<button type="button" class="nx-global-item" role="menuitem" data-global-index="' + i + '">' +
+          '<span class="nx-global-ic" aria-hidden="true">' + d.icon + '</span>' +
+          '<span class="nx-global-copy"><span class="nx-global-label">' + escHtml(d.label) + '</span>' +
+          '<span class="nx-global-hint">' + escHtml(d.hint) + '</span></span></button>';
+      }).join('');
+    document.body.appendChild(globalMenuEl);
+    var rect = btn.getBoundingClientRect();
+    var menuRect = globalMenuEl.getBoundingClientRect();
+    var left = Math.min(Math.max(8, rect.left), window.innerWidth - menuRect.width - 8);
+    var top = rect.top - menuRect.height - 8;
+    if (top < 8) top = Math.min(window.innerHeight - menuRect.height - 8, rect.bottom + 8);
+    globalMenuEl.style.left = left + 'px';
+    globalMenuEl.style.top = Math.max(8, top) + 'px';
+    btn.setAttribute('aria-expanded', 'true');
+    function runItem(i) {
+      var item = items[i];
+      if (!item) return;
+      hideGlobalMenu();
+      try { window[item.name](); } catch (e) {}
+      announce(item.label + ' opened');
+    }
+    globalMenuEl.addEventListener('click', function (e) {
+      var b = e.target.closest('.nx-global-item');
+      if (!b) return;
+      runItem(parseInt(b.getAttribute('data-global-index'), 10));
+    });
+    globalMenuEl.addEventListener('keydown', function (e) {
+      var list = Array.prototype.slice.call(globalMenuEl.querySelectorAll('.nx-global-item'));
+      var idx = list.indexOf(document.activeElement);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        hideGlobalMenu();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        (list[(idx + 1 + list.length) % list.length] || list[0]).focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        (list[(idx - 1 + list.length) % list.length] || list[0]).focus();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        if (list[0]) list[0].focus();
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        if (list[list.length - 1]) list[list.length - 1].focus();
+      } else {
+        trapFocusIn(globalMenuEl, e);
+      }
+    });
+    setTimeout(function () {
+      var first = globalMenuEl ? globalMenuEl.querySelector('.nx-global-item') : null;
+      if (first) first.focus();
+    }, 0);
   }
 
   function hideHelp() {
@@ -3113,6 +3293,7 @@
     });
     document.addEventListener('mousedown', function (e) {
       if (contextMenuEl && !contextMenuEl.contains(e.target)) hideContextMenu();
+      if (globalMenuEl && !globalMenuEl.contains(e.target) && !e.target.closest('.nx-global-btn')) hideGlobalMenu();
     });
   }
 
@@ -3120,7 +3301,7 @@
   document.addEventListener('click', function (e) {
     if (ignoreNextClick) { ignoreNextClick = false; return; }
     if (!e.target.closest('.nx-node') && !e.target.closest('.nx-inspector') && !e.target.closest('.nx-add-btn') &&
-        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') &&
+        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') &&
         !e.target.closest('.nx-connections')) {
       deselectNode();
     }

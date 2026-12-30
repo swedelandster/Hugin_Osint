@@ -342,6 +342,13 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.waitForTimeout(150);
   const helpClosed = await page.locator('.nx-help-overlay').count();
   check(helpOpened === 1 && helpClosed === 0, 'Help dialog opens from toolbar and closes with Escape');
+  await page.locator('.nx-global-btn').click();
+  await page.waitForTimeout(150);
+  const globalItems = await page.locator('.nx-global-item').count();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(100);
+  const globalClosed = await page.locator('.nx-global-menu').count();
+  check(globalItems >= 5 && globalClosed === 0, 'Global Hugin tools menu exposes shell actions');
 
   /* No uncaught page errors */
   check(errors.length === 0, 'No uncaught page errors (' + errors.slice(0, 2).join(' | ') + ')');
