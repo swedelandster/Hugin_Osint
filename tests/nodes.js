@@ -174,6 +174,11 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return { ok: true, wasLight, dark, darkLabel, savedDark, backLight };
   });
   check(themeResult.ok && themeResult.wasLight && themeResult.dark && themeResult.darkLabel === 'Light' && themeResult.savedDark && themeResult.backLight, 'Theme toggle switches between light and dark mode');
+  const themeBarPlace = await page.evaluate(() => ({
+    inTop: !!document.querySelector('.nx-top-bar .nx-theme-toggle'),
+    inBottom: !!document.querySelector('.nx-bottom-bar .nx-theme-toggle')
+  }));
+  check(themeBarPlace.inTop && !themeBarPlace.inBottom, 'Theme toggle lives in the top bar and is removed from the bottom bar');
 
   /* Virtual desktops can be added and removed with +/− */
   const desktopResult = await page.evaluate(async () => {
