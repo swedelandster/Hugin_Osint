@@ -57,7 +57,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function preloadHeroHtml') && nodesSrc.includes('function preloadProfileGuide') && nodesSrc.includes('nx-preload-feature') && nodesSrc.includes('nx-preload-headline'), 'Nodes preload intro includes the welcome hero, feature highlights and profile guide badges');
   check(nodesSrc.includes('function openNodesTour') && nodesSrc.includes('NODE_TOUR_STEPS') && nodesSrc.includes('nx-tour-callout') && nodesSrc.includes('data-preload-tour'), 'Nodes includes the guided quick tour and preload tour button');
   check(nodesSrc.includes('function renderCaseChatPanel') && nodesSrc.includes('function postCaseChatMessage') && nodesSrc.includes("'chat-tab'"), 'Nodes includes a Case Chat node that reads and posts messages on a case');
-  check(nodesSrc.includes('function enterNoTeamsMode') && nodesSrc.includes('data-preload-cancel-login') && nodesSrc.includes('data-preload-eye') && nodesSrc.includes('nx-no-teams'), 'Preload login has password visibility toggles and Cancel enters local mode without Teams');
+  check(nodesSrc.includes('function preloadPasswordFieldHtml') && nodesSrc.includes('data-preload-eye') && !nodesSrc.includes('data-preload-cancel-login') && !nodesSrc.includes('data-preload-skip-login'), 'Team login page is exclusive and includes password visibility toggles');
   check(nodesSrc.includes('function uniqueOptionLabels') && nodesSrc.includes('seenCommand'), 'Nodes deduplicates identical node options and identical tool commands');
   check(nodesSrc.includes('function showNodeMenu') && nodesSrc.includes('data-menu-filter') && nodesSrc.includes('function duplicateProfile') && nodesSrc.includes('data-profile-color'), 'Nodes adds menu filters, node right-click actions and profile colour/duplicate controls');
   check(nodesSrc.includes('SEARCH_SYNONYMS') && nodesSrc.includes('function loadRecentCommands') && nodesSrc.includes('nx-cmd-section') && nodesSrc.includes('nx-help-search'), 'Nodes includes synonym search, recent commands, palette sections and searchable help');
@@ -119,10 +119,11 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       code: !!el.querySelector('#nx-preload-join-code'),
       teamName: !!el.querySelector('#nx-preload-join-name'),
       display: !!el.querySelector('#nx-preload-join-display'),
-      login: !!el.querySelector('[data-preload-login]')
+      login: !!el.querySelector('[data-preload-login]'),
+      localEscape: el ? el.querySelectorAll('[data-preload-skip-login],[data-preload-cancel-login]').length : -1
     };
   });
-  check(joinOption.step === 'login' && joinOption.mode === 'join' && joinOption.code && joinOption.teamName && joinOption.display && joinOption.login, 'Team member login option is available without a local team and opens the team-code join form');
+  check(joinOption.step === 'login' && joinOption.mode === 'join' && joinOption.code && joinOption.teamName && joinOption.display && joinOption.login && joinOption.localEscape === 0, 'Team login page is exclusive to team login and opens the team-code join form without a local bypass');
   const joinEye = await page.evaluate(() => {
     const inp = document.getElementById('nx-preload-join-teampw');
     const wrap = inp ? inp.closest('.nx-preload-pw') : null;
@@ -133,8 +134,13 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return { before, after: inp.type, pressed: btn.getAttribute('aria-pressed') };
   });
   check(joinEye && joinEye.before === 'password' && joinEye.after === 'text' && joinEye.pressed === 'true', 'Preload login password field toggles visibility');
-  await page.locator('[data-preload-skip-login]').click();
-  await page.waitForTimeout(200);
+  await page.reload();
+  await page.waitForTimeout(2500);
+  await page.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await page.waitForTimeout(300);
   await page.locator('[data-preload-load]').click();
   await page.waitForTimeout(350);
   const preloadLoaded = await page.evaluate(() => ({ hidden: document.getElementById('nx-preload').hidden, nodes: document.querySelectorAll('.nx-node').length }));
@@ -1449,11 +1455,11 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       mode: el ? el.getAttribute('data-login-mode') : '',
       teams: el ? el.querySelectorAll('#nx-preload-team option').length : 0,
       hasLogin: !!(el && el.querySelector('[data-preload-login]')),
-      cancel: !!(el && el.querySelector('[data-preload-cancel-login]')),
+      localEscape: el ? el.querySelectorAll('[data-preload-skip-login],[data-preload-cancel-login]').length : -1,
       eye: el ? el.querySelectorAll('.nx-preload-eye').length : 0
     };
   });
-  check(loginStep.visible && loginStep.step === 'login' && loginStep.mode === 'member' && loginStep.teams >= 1 && loginStep.hasLogin && loginStep.cancel && loginStep.eye >= 2, 'Team member sign-in is optional from the default profile screen and offers visibility toggles and Cancel');
+  check(loginStep.visible && loginStep.step === 'login' && loginStep.mode === 'member' && loginStep.teams >= 1 && loginStep.hasLogin && loginStep.localEscape === 0 && loginStep.eye >= 2, 'Team member sign-in is optional from the default profile screen and opens an exclusive team login page with visibility toggles');
   await loginPage.locator('#nx-preload-team').selectOption(createdTeam.teamId);
   await loginPage.locator('#nx-preload-teampw').fill('team-pass-123');
   await loginPage.locator('#nx-preload-user').fill('ada');
@@ -1482,68 +1488,6 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(afterProfileLoad.hidden && afterProfileLoad.active === 'personal' && afterProfileLoad.nodes >= 4 && afterProfileLoad.mapped >= 1, 'After sign-in the chosen node network profile loads and is remembered for the member');
   check(loginErrors.length === 0, 'No uncaught login page errors (' + loginErrors.slice(0, 2).join(' | ') + ')');
   await loginContext.close();
-
-  /* Preload Cancel: all the same local features without Teams, chats and sharing */
-  const localContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
-  const localPage = await localContext.newPage();
-  const localErrors = [];
-  localPage.on('pageerror', (e) => localErrors.push(e.message));
-  await localPage.goto('file://' + NODES);
-  await localPage.waitForTimeout(2400);
-  await localPage.evaluate(() => {
-    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
-    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
-  });
-  await localPage.waitForTimeout(250);
-  await localPage.locator('[data-preload-go-login]').click();
-  await localPage.waitForTimeout(200);
-  await localPage.locator('[data-preload-cancel-login]').click();
-  await localPage.waitForTimeout(250);
-  const cancelInfo = await localPage.evaluate(() => {
-    const el = document.getElementById('nx-preload');
-    return {
-      step: el ? el.getAttribute('data-step') : '',
-      banner: el && el.querySelector('.nx-preload-noteams') ? el.querySelector('.nx-preload-noteams').textContent : '',
-      enable: !!(el && el.querySelector('[data-preload-enable-teams]')),
-      loadDisabled: el && el.querySelector('[data-preload-load]') ? el.querySelector('[data-preload-load]').disabled : true
-    };
-  });
-  check(cancelInfo.step === 'profile' && /Teams is off/i.test(cancelInfo.banner) && /all the same local features/i.test(cancelInfo.banner) && cancelInfo.enable && !cancelInfo.loadDisabled, 'Cancel on preload login continues to profiles with Teams off for the session');
-  await localPage.locator('[data-preload-load]').click();
-  await localPage.waitForTimeout(350);
-  const localMode = await localPage.evaluate(() => {
-    const fab = document.querySelector('.nx-collab-fab');
-    const chip = document.getElementById('nx-session-chip');
-    return {
-      noTeams: document.body.classList.contains('nx-no-teams'),
-      fabDisplay: fab ? getComputedStyle(fab).display : '',
-      chip: chip ? chip.textContent : '',
-      nodes: document.querySelectorAll('.nx-node').length
-    };
-  });
-  check(localMode.noTeams && localMode.fabDisplay === 'none' && /No Teams/i.test(localMode.chip) && localMode.nodes === 2, 'Cancel mode enters the workspace with the same start graph and Teams hidden');
-  await localPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
-  await localPage.keyboard.press('Control+k');
-  await localPage.waitForTimeout(140);
-  const localPalette = await localPage.locator('.nx-cmd-label').allTextContents();
-  await localPage.keyboard.press('Escape');
-  await localPage.waitForTimeout(100);
-  const hiddenTeamCmds = localPalette.filter((x) => /Teams & Collaboration|Share selection with team|Add case chat node|Sync graph with team|Open team graph sync panel|Add comment to selected node/i.test(x));
-  check(localPalette.length > 20 && hiddenTeamCmds.length === 0, 'Cancel mode keeps the full local command palette and omits Teams, chat and sharing commands');
-  await localPage.locator('.nx-node').first().click();
-  await localPage.waitForTimeout(120);
-  if (await localPage.evaluate(() => document.body.classList.contains('nx-inspector-collapsed'))) {
-    await localPage.locator('.nx-inspector-handle').click();
-    await localPage.waitForTimeout(220);
-  }
-  const localInspector = await localPage.evaluate(() => {
-    const sec = document.querySelector('.nx-inspector-section[data-section="collab"]');
-    const share = document.querySelector('[id^="nx-btn-share-"]');
-    return { collab: sec ? getComputedStyle(sec).display : '', share: share ? getComputedStyle(share).display : '' };
-  });
-  check(localInspector.collab === 'none' && localInspector.share === 'none', 'Cancel mode hides node comments/team and share controls while keeping local inspector features');
-  check(localErrors.length === 0, 'No uncaught local-only mode errors (' + localErrors.slice(0, 2).join(' | ') + ')');
-  await localContext.close();
 
   /* Case Chat node reads and posts messages on a case */
   const chatContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });

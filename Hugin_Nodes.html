@@ -71116,7 +71116,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
       ['Large graphs & layouts', 'Level-of-detail rendering, off-screen culling and radial/grid/hierarchical auto layouts'],
       ['Triggers background', 'Interval triggers catch up missed runs on reopen and can arm PWA background sync notifications'],
       ['Quick tour', 'Preload button, global menu → Quick tour or Help → Quick tour walks through profiles, canvas, inspector, running nodes and cases'],
-      ['Team member login', 'Free local workspace is the default; preload → Team member sign-in has member and team-code tabs, password visibility toggles, and Cancel to continue with all local features without Teams, chats or sharing'],
+      ['Team member login', 'Free local workspace is the default; preload → Team member sign-in opens an exclusive team login page with member and team-code tabs and password visibility toggles'],
       ['Case Chat node', 'Add Case Chat from Ctrl+K → Add case chat node to read and post messages on a case comment thread'],
       ['Sandbox links', 'Global menu → Sandbox links: show external result URLs and require confirmation before opening'],
       ['Fold inspector cards', 'Inspector header button or global menu expands all cards, or collapses all when any is open'],
@@ -79435,9 +79435,6 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
       '<button type="button" class="nx-preload-eye" data-preload-eye aria-label="Show password" aria-pressed="false" title="Show password">' + preloadIconSvg('eye') + '</button></div></div>';
   }
 
-  function preloadCancelButtonHtml() {
-    return '<button type="button" class="nx-preload-link nx-preload-cancel" data-preload-cancel-login title="All the same features, without Teams, chats or sharing">Cancel · continue without Teams</button>';
-  }
 
   var PRELOAD_PROFILE_GUIDES = {
     default: { kind: 'simple', tagline: 'Focused start with the core tools and fewer controls.', badge: 'Start here' },
@@ -79560,19 +79557,6 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
     if (typeof updateSessionChip === 'function') { try { updateSessionChip(); } catch (e2) {} }
   }
 
-  function enterNoTeamsMode() {
-    noTeamsMode = true;
-    preloadBusy = false;
-    preloadLoginMode = '';
-    preloadAuth = null;
-    var taOverlay = document.getElementById('od-teamauth-overlay');
-    if (taOverlay) taOverlay.hidden = true;
-    document.body.classList.remove('od-ta-locked');
-    applyNoTeamsUi();
-    preloadStep = 'profile';
-    renderPreload();
-    announce('Continuing without Teams — all local features are available');
-  }
 
   function ensurePreloadEl() {
     if (preloadEl && preloadEl.parentNode) return preloadEl;
@@ -79585,16 +79569,6 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
     document.body.appendChild(preloadEl);
     preloadEl.addEventListener('click', function (e) {
       if (e.target.closest('[data-preload-login]')) { submitPreloadLogin(); return; }
-      if (e.target.closest('[data-preload-cancel-login]')) { enterNoTeamsMode(); return; }
-      if (e.target.closest('[data-preload-enable-teams]')) {
-        noTeamsMode = false;
-        applyNoTeamsUi();
-        var tInfo = preloadTeamsInfo().teams;
-        preloadLoginMode = tInfo.length ? 'member' : 'join';
-        preloadStep = 'login';
-        renderPreload();
-        return;
-      }
       var eyeBtn = e.target.closest('[data-preload-eye]');
       if (eyeBtn) {
         e.preventDefault();
@@ -79611,7 +79585,6 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
         }
         return;
       }
-      if (e.target.closest('[data-preload-skip-login]')) { preloadStep = 'profile'; preloadLoginMode = ''; renderPreload(); return; }
       var loginModeBtn = e.target.closest('[data-preload-login-mode]');
       if (loginModeBtn) {
         preloadLoginMode = loginModeBtn.getAttribute('data-preload-login-mode') || 'member';
@@ -79754,14 +79727,12 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
             '<div class="nx-preload-field"><label for="nx-preload-user">Username</label><input id="nx-preload-user" type="text" autocomplete="username" placeholder="username"></div>' +
             preloadPasswordFieldHtml('nx-preload-pass', 'User password', 'Password', 'current-password') +
           '</div>' +
-          '<div class="nx-preload-actions">' +
-            '<button type="button" class="nx-preload-primary" data-preload-login>' + preloadIconSvg('arrow') + '<span>Sign in</span></button>' +
-            '<button type="button" class="nx-preload-link" data-preload-skip-login>Back to profile</button>' +
-            preloadCancelButtonHtml() +
+          '<div class="nx-preload-actions nx-preload-actions-exclusive">' +
+            '<button type="button" class="nx-preload-primary" data-preload-login>' + preloadIconSvg('arrow') + '<span>Sign in to team space</span></button>' +
           '</div>' +
           '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
         '</div>' +
-        '<p class="nx-preload-note">Hugin Nodes is free for local use. Team sign-in is only required to work in a shared team space; local-first with no cloud account and no telemetry.</p>'
+        '<p class="nx-preload-note">Team login is exclusive to the shared team space. For free local use, reload and load a profile without signing in. Local-first with no cloud account and no telemetry.</p>'
       );
       var teamSel = el.querySelector('#nx-preload-team');
       if (teamSel) {
@@ -79792,14 +79763,12 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
           '<div class="nx-preload-field"><label for="nx-preload-join-user">Username</label><input id="nx-preload-join-user" type="text" autocomplete="username" placeholder="username"></div>' +
           preloadPasswordFieldHtml('nx-preload-join-pass', 'User password', 'Min. 8 characters', 'new-password') +
         '</div>' +
-        '<div class="nx-preload-actions">' +
+        '<div class="nx-preload-actions nx-preload-actions-exclusive">' +
           '<button type="button" class="nx-preload-primary" data-preload-login>' + preloadIconSvg('arrow') + '<span>Join team &amp; sign in</span></button>' +
-          '<button type="button" class="nx-preload-link" data-preload-skip-login>Back to profile</button>' +
-          preloadCancelButtonHtml() +
         '</div>' +
         '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
       '</div>' +
-      '<p class="nx-preload-note">Team code, team name and member credentials are stored locally on this device. Joining creates a viewer account that a team owner can promote in Team Access. Local workspace use stays free — no cloud account or telemetry.</p>'
+      '<p class="nx-preload-note">Team login is exclusive to the shared team space. Team code, team name and member credentials are stored locally on this device; joining creates a viewer account that a team owner can promote in Team Access.</p>'
     );
   }
 
@@ -79820,11 +79789,6 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
         '<span class="nx-preload-user-av" style="--c:' + escHtml(preloadAuth.color || '#0d9488') + '">' + escHtml(initials) + '</span>' +
         '<div class="nx-preload-user-copy"><strong>' + escHtml(preloadAuth.accountName) + ' <span class="nx-preload-role">' + escHtml(preloadAuth.role) + '</span></strong>' +
         '<span>@' + escHtml(preloadAuth.username) + ' · ' + escHtml(preloadAuth.teamName) + '</span></div>' +
-      '</div>';
-    } else if (noTeamsMode) {
-      authHtml = '<div class="nx-preload-local nx-preload-local-off">' +
-        '<span class="nx-preload-local-tag">' + preloadIconSvg('lock') + '<span>Teams off · all local features available</span></span>' +
-        '<button type="button" class="nx-preload-link nx-preload-login-link" data-preload-enable-teams>' + preloadIconSvg('users') + '<span>Sign in to Teams</span></button>' +
       '</div>';
     } else {
       var localTag = '<span class="nx-preload-local-tag">' + preloadIconSvg('lock') + '<span>Free local workspace · default · no login needed</span></span>';
@@ -79859,13 +79823,9 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
     var searchHtml = profiles.length > 6
       ? '<div class="nx-preload-search"><span class="nx-preload-search-ic" aria-hidden="true">' + preloadIconSvg('search') + '</span><input id="nx-preload-profile-search" type="text" placeholder="Filter profiles…" autocomplete="off" aria-label="Filter profiles"></div>'
       : '';
-    var noTeamsBanner = noTeamsMode
-      ? '<div class="nx-preload-info-card nx-preload-noteams"><span class="nx-preload-info-ic" aria-hidden="true">' + preloadIconSvg('lock') + '</span><div><strong>Teams is off for this session</strong><span>All the same local features are available — Teams, chats, comments and shared spaces are hidden until you sign in to a team.</span></div></div>'
-      : '';
     el.innerHTML = preloadShellHtml('profile',
       preloadPanelHeadHtml('Load profile', 'Free local workspace by default · sign in only for a shared team space') +
       preloadStepsHtml('profile') +
-      noTeamsBanner +
       authHtml +
       '<div class="nx-preload-profiles-head">' +
         '<div><span class="nx-preload-section-title">Workspace profiles</span><span class="nx-preload-section-sub">Each profile is a saved node network, dock and colour.</span></div>' +
