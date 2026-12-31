@@ -1295,7 +1295,7 @@
     initNodesSnapPop();
     initNodesTooltips();
     initPreload();
-    window.huginNodesBuildGraphSvg = function () { return buildGraphExportSvg('auto'); };
+    window.huginNodesBuildGraphSvg = function (scope) { return buildGraphExportSvg(scope || 'all'); };
     window.huginNodesExportTemplates = exportTemplatesJson;
     if (periphery.monitorEnabled) setTimeout(scanAllNodeOutputs, 250);
   }
@@ -1709,9 +1709,9 @@
           '<button type="button" class="nx-group-btn" data-group-menu title="Group actions" aria-label="Group actions">' + nxMenuIcon('dots') + '</button>' +
         '</div>';
       frame.addEventListener('contextmenu', function (e) {
-        if (e.target.closest('button')) return;
         e.preventDefault();
         e.stopPropagation();
+        if (e.target.closest('button')) return;
         showGroupMenu(group.id, e.clientX, e.clientY);
       });
       var collapseBtn = frame.querySelector('[data-group-collapse]');
@@ -4141,6 +4141,7 @@
   }
 
   function retryFailedNodes() {
+    if (pipelineRunning) { showToast('A workflow is already running', 'warn'); return; }
     var failed = nodes.filter(function (n) {
       var st = nodeLastRunStatus(n);
       return !isNodeBypassed(n) && (st === 'error' || st === 'needs-input');
@@ -4180,7 +4181,7 @@
       return;
     }
     host.innerHTML = runs.map(function (r) {
-      var status = r.status === 'complete' ? 'Complete' : (r.status === 'error' ? 'Error' : (r.status === 'needs-input' ? 'Needs input' : r.status));
+      var status = r.status === 'complete' ? 'Complete' : (r.status === 'error' ? 'Error' : (r.status === 'needs-input' ? 'Needs input' : (r.status === 'bypassed' ? 'Bypassed' : r.status)));
       var cls = r.status === 'complete' ? 'complete' : (r.status === 'error' ? 'error' : (r.status === 'bypassed' ? 'bypassed' : 'needs-input'));
       var time = r.at;
       try { if (r.at) time = new Date(r.at).toLocaleString(); } catch (e) {}
@@ -4701,7 +4702,7 @@
 
   function exportGraph() {
     try {
-      var blob = new Blob([JSON.stringify(buildWorkspacePayload(), null, 2)], { type: 'application/json' });
+      var blob = new Blob([JSON.stringify(buildWorkspacePayload(), null, 2)], { type: 'application/octet-stream' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
@@ -5336,8 +5337,12 @@
     cmds.push({ label: 'Manage workflow templates', sub: 'Template · save, delete, export or import', icon: '❖', run: openTemplateDialog });
     cmds.push({ label: 'Retry failed nodes', sub: 'Workflow · rerun last failed nodes', icon: '↻', run: retryFailedNodes });
     cmds.push({ label: 'Show last workflow run', sub: 'Workflow · node order', icon: '≡', run: showLastWorkflowRun });
-    cmds.push({ label: 'Export graph as SVG', sub: 'Visual · vector network image', icon: '⇩', run: function () { exportGraphImage('svg'); } });
-    cmds.push({ label: 'Export graph as PNG', sub: 'Visual · raster network image', icon: '⇩', run: function () { exportGraphImage('png'); } });
+    cmds.push({ label: 'Export graph as SVG', sub: 'Visual · vector network image', icon: '⇩', run: function () { exportGraphImage('svg', 'all'); } });
+    cmds.push({ label: 'Export graph as PNG', sub: 'Visual · raster network image', icon: '⇩', run: function () { exportGraphImage('png', 'all'); } });
+    if (selectedIds().length) {
+      cmds.push({ label: 'Export selected nodes as SVG', sub: 'Visual · vector selection', icon: '⇩', run: function () { exportGraphImage('svg', 'selected'); } });
+      cmds.push({ label: 'Export selected nodes as PNG', sub: 'Visual · raster selection', icon: '⇩', run: function () { exportGraphImage('png', 'selected'); } });
+    }
     cmds.push({ label: 'Export workflow templates JSON', sub: 'Template · custom templates', icon: '⇩', run: exportTemplatesJson });
     cmds.push({ label: 'Import workflow templates JSON', sub: 'Template · load custom templates', icon: '⇧', run: importTemplatesFromPalette });
     if (selectedIds().length) {
@@ -5850,7 +5855,7 @@
   function exportTemplatesJson() {
     try {
       var doc = { app: 'Hugin', version: 1, type: 'nodes-templates', created: new Date().toISOString(), templates: customTemplates };
-      var blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
+      var blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/octet-stream' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
@@ -5962,29 +5967,26 @@
       var ends = logicalConnectionEnds(c);
       var src = nodes.find(function (n) { return n.id === ends.src; });
       var dst = nodes.find(function (n) { return n.id === ends.dst; });
-      var c1 = (src && TABS[src.tab] && TABS[src.tab].color) || '#64748b';
-      var c2 = (dst && TABS[dst.tab] && TABS[dst.tab].color) || c1;
+      if (!src || !dst || !box[src.id] || !box[dst.id]) return;
+      var c1 = (TABS[src.tab] && TABS[src.tab].color) || '#64748b';
+      var c2 = (TABS[dst.tab] && TABS[dst.tab].color) || c1;
+      var ax = src.x - minX + pad + box[src.id].w;
+      var ay = src.y - minY + pad + box[src.id].h / 2;
+      var bx = dst.x - minX + pad;
+      var by = dst.y - minY + pad + box[dst.id].h / 2;
+      if (src.x > dst.x) { ax = src.x - minX + pad; bx = dst.x - minX + pad + box[dst.id].w; }
       var gid = 'eg' + connGradCount++;
-      connDefs.push({ id: gid, c1: c1, c2: c2, c: c, src: src, dst: dst });
-      out += '<linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient>';
+      connDefs.push({ id: gid, c1: c1, c2: c2, ax: ax, ay: ay, bx: bx, by: by });
+      out += '<linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="' + ax + '" y1="' + ay + '" x2="' + bx + '" y2="' + by + '"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient>';
     });
     out += '</defs>';
     out += '<rect width="100%" height="100%" fill="' + bg + '"/>';
     // connections
     connDefs.forEach(function (g) {
-      var c = g.c;
-      var srcN = g.src, dstN = g.dst;
-      var sx = (c.fromPort && portKind(c.fromPort) === 'output' ? srcN : dstN);
-      var txNode = (c.fromPort && portKind(c.fromPort) === 'output' ? dstN : srcN);
-      // Draw between the two end nodes horizontally; gradient endpoint approximated
-      var ax = srcN.x - minX + pad + box[srcN.id].w;
-      var ay = srcN.y - minY + pad + box[srcN.id].h / 2;
-      var bx = dstN.x - minX + pad;
-      var by = dstN.y - minY + pad + box[dstN.id].h / 2;
-      if (srcN.x > dstN.x) { ax = srcN.x - minX + pad; bx = dstN.x - minX + pad + box[dstN.id].w; }
+      var ax = g.ax, ay = g.ay, bx = g.bx, by = g.by;
       var cp = Math.max(50, Math.min(160, Math.abs(bx - ax) * 0.5));
       var d = 'M ' + ax + ' ' + ay + ' C ' + (ax + (bx >= ax ? cp : -cp)) + ' ' + ay + ' ' + (bx - (bx >= ax ? cp : -cp)) + ' ' + by + ' ' + bx + ' ' + by;
-      out += '<path d="' + d + '" fill="none" stroke="' + g.c1 + '" stroke-width="2.4" stroke-linecap="round" opacity=".82"/>';
+      out += '<path d="' + d + '" fill="none" stroke="url(#' + g.id + ')" stroke-width="2.4" stroke-linecap="round" opacity=".82"/>';
     });
     // groups frames maybe
     groups.forEach(function (g) {
@@ -6024,8 +6026,8 @@
     return out;
   }
 
-  function exportGraphImage(format) {
-    var svg = buildGraphExportSvg('auto');
+  function exportGraphImage(format, scope) {
+    var svg = buildGraphExportSvg(scope || 'all');
     if (!svg) { showToast('No nodes to export', 'warn'); return; }
     if (format === 'svg') {
       try {
