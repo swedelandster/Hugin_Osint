@@ -32,6 +32,8 @@
     'user-tab': { key: 'pins', color: '#ef4444', group: 'System', title: 'My Pins', sub: 'Pinned modules and saved workspace layouts', icon: '<path d="M12 17v5M6 3h12l-1.5 5 2.5 4H5l2.5-4L6 3z"/>' },
     'tools-tab': { key: 'tools', color: '#65a30d', group: 'System', title: 'Quick Tools', sub: 'Local utilities for encoding, hashing and transforms', icon: '<path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7z"/><path d="M6 6l3 3M4 9l3-3"/>' },
     'chat-tab': { key: 'chat', color: '#0284c7', group: 'Workflow', title: 'Case Chat', sub: 'Post and read team messages on a case', icon: '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 12.5h5"/>' },
+    'http-tab': { key: 'http', color: '#0891b2', group: 'Workflow', title: 'HTTP Request', sub: 'Fetch a URL and pass the response downstream', icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>' },
+    'delay-tab': { key: 'delay', color: '#d97706', group: 'Workflow', title: 'Delay', sub: 'Wait before passing input downstream', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' },
     'server-tab': { key: 'server', color: '#475569', group: 'System', title: 'Helper Server', sub: 'Start, stop and check the local helper server for sockets and installed tools', icon: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r="1"/><circle cx="7" cy="16.5" r="1"/>' },
     'common-tab': { key: 'common', color: '#d97706', group: 'Workflow', title: 'Common Ground', sub: 'Compare cases and surface shared denominators across desktops', icon: '<circle cx="8" cy="12" r="4"/><circle cx="16" cy="12" r="4"/><path d="M12 4v16M4 12h16"/>' },
     'global-tab': { key: 'global', color: '#0284c7', group: 'Global', title: 'Global tool', sub: 'Run a global Hugin feature as a node', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>' },
@@ -92,6 +94,8 @@
     'user-tab': ['Pins'],
     'tools-tab': ['Text', 'Hashes', 'OSINT', 'Plugins', 'Capture'],
     'chat-tab': ['Message', 'Timeline', 'Transcript'],
+    'http-tab': ['HTTP'],
+    'delay-tab': ['Wait'],
     'server-tab': ['Start/Stop', 'Status', 'URL', 'Launcher'],
     'common-tab': ['Compare', 'Facts', 'Shared case'],
     'global-tab': ['Feature'],
@@ -612,6 +616,14 @@
       var sf = subflows.filter(function (x) { return x.id === node.data.subflowId; })[0];
       return sf ? 'Subworkflow · ' + sf.name + ' · v' + sf.version + ' · ' + sf.nodes.length + ' nodes' : 'Subworkflow · missing component';
     }
+    if (node.tab === 'http-tab') {
+      var hinfo = sanitizeHttpConfig(node.data && node.data.http);
+      var hhost = hinfo.url.replace(/^https?:\/\//i, '').split(/[\/?#]/)[0];
+      return hinfo.method + (hhost ? ' · ' + hhost.slice(0, 30) : ' · no URL') + (node.data && node.data.httpStatus ? ' · ' + node.data.httpStatus : '');
+    }
+    if (node.tab === 'delay-tab') {
+      return 'Wait ' + sanitizeDelaySeconds(node.data && node.data.delaySeconds) + 's before passing input';
+    }
     if (node.tab === 'chat-tab') {
       var chatInfo = resolveCaseChatCase(node);
       return 'Case chat · ' + (chatInfo && chatInfo.case ? String(chatInfo.case.title || chatInfo.case.id).slice(0, 46) : (noTeamsMode ? 'Teams off' : 'no case selected'));
@@ -739,7 +751,13 @@
           sandboxPreview: (n.data && n.data.sandboxPreview) || '',
           sandboxBranch: (n.data && n.data.sandboxBranch) || '',
           sandboxDetail: (n.data && n.data.sandboxDetail) || '',
-          sandboxLastAt: (n.data && n.data.sandboxLastAt) || ''
+          sandboxLastAt: (n.data && n.data.sandboxLastAt) || '',
+          http: sanitizeHttpConfig(n.data && n.data.http),
+          delaySeconds: sanitizeDelaySeconds(n.data && n.data.delaySeconds),
+          chatCaseId: (n.data && n.data.chatCaseId) || '',
+          httpStatus: (n.data && n.data.httpStatus) ? Number(n.data.httpStatus) || 0 : 0,
+          httpStatusText: (n.data && n.data.httpStatusText) || '',
+          httpFetchedAt: (n.data && n.data.httpFetchedAt) || ''
           }
         };
       }),
@@ -1248,7 +1266,13 @@
           sandboxPreview: n.data && n.data.sandboxPreview != null ? String(n.data.sandboxPreview).slice(0, 4000) : '',
           sandboxBranch: n.data && n.data.sandboxBranch != null ? String(n.data.sandboxBranch).slice(0, 80) : '',
           sandboxDetail: n.data && n.data.sandboxDetail != null ? String(n.data.sandboxDetail).slice(0, 240) : '',
-          sandboxLastAt: n.data && n.data.sandboxLastAt != null ? String(n.data.sandboxLastAt).slice(0, 40) : ''
+          sandboxLastAt: n.data && n.data.sandboxLastAt != null ? String(n.data.sandboxLastAt).slice(0, 40) : '',
+          http: sanitizeHttpConfig(n.data && n.data.http),
+          delaySeconds: sanitizeDelaySeconds(n.data && n.data.delaySeconds),
+          chatCaseId: n.data && n.data.chatCaseId != null ? String(n.data.chatCaseId).slice(0, 80) : '',
+          httpStatus: n.data && n.data.httpStatus ? Number(n.data.httpStatus) || 0 : 0,
+          httpStatusText: n.data && n.data.httpStatusText ? String(n.data.httpStatusText).slice(0, 120) : '',
+          httpFetchedAt: n.data && n.data.httpFetchedAt ? String(n.data.httpFetchedAt).slice(0, 40) : ''
         }
       });
     });
@@ -1486,6 +1510,7 @@
     initNodesSnapPop();
     initNodesTooltips();
     window.huginNodesOpenTour = openNodesTour;
+    window.huginNodesOpenLogin = openPreloadLogin;
     window.huginNodesCloseTour = closeNodesTour;
     window.huginNodesToggleSandbox = toggleNodesSandbox;
     window.huginNodesDrawSandboxZone = function () { drawSandboxZoneMode(); };
@@ -1602,7 +1627,7 @@
         tool: opts && opts.tool ? String(opts.tool) : '',
         toolTitle: opts && opts.toolTitle ? String(opts.toolTitle) : '',
         action: opts && opts.action ? String(opts.action) : '',
-        tags: [], note: '', bypassed: false, runs: [], trigger: { type: 'none', seconds: 30 }, pinnedOutput: '', comments: [], locked: false, lockedBy: '', logic: sanitizeNodeLogic(tabId, defaultLogicConfig(tabId)), branch: '', subflowId: '', subflowVersion: 0, transform: sanitizeNodeTransform(tabId, null), outputMap: '', table: sanitizeNodeTable(null), sensitive: false
+        tags: [], note: '', bypassed: false, runs: [], trigger: { type: 'none', seconds: 30 }, pinnedOutput: '', comments: [], locked: false, lockedBy: '', logic: sanitizeNodeLogic(tabId, defaultLogicConfig(tabId)), branch: '', subflowId: '', subflowVersion: 0, transform: sanitizeNodeTransform(tabId, null), outputMap: '', table: sanitizeNodeTable(null), sensitive: false, http: sanitizeHttpConfig(null), delaySeconds: 1, chatCaseId: ''
       }
     };
     nodes.push(node);
@@ -1645,6 +1670,28 @@
   }
 
   /* ---------- Sandbox zones: drawn rectangles where execution stays in sandbox preview ---------- */
+  function sanitizeHttpConfig(raw) {
+    var r = raw && typeof raw === 'object' ? raw : {};
+    var method = String(r.method || 'GET').toUpperCase();
+    if (['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].indexOf(method) < 0) method = 'GET';
+    var timeout = Number(r.timeout);
+    if (!isFinite(timeout)) timeout = 15;
+    timeout = Math.max(1, Math.min(60, Math.round(timeout)));
+    return {
+      method: method,
+      url: String(r.url == null ? '' : r.url).trim().slice(0, 2000),
+      headers: String(r.headers == null ? '' : r.headers).slice(0, 4000),
+      body: String(r.body == null ? '' : r.body).slice(0, 20000),
+      timeout: timeout
+    };
+  }
+
+  function sanitizeDelaySeconds(v) {
+    var n = Number(v);
+    if (!isFinite(n) || n <= 0) n = 1;
+    return Math.max(0.1, Math.min(120, Math.round(n * 100) / 100));
+  }
+
   function sanitizeSandboxZone(z) {
     if (!z || typeof z !== 'object') return null;
     var w = Math.max(60, Math.min(4000, Number(z.w) || 0));
@@ -3163,6 +3210,8 @@
     var isExtNode = !!(TABS[node.tab] && TABS[node.tab].extension);
     var functionsTitle = isLogicNode(node) ? 'Logic rule' : (isTransformNode(node) ? 'Transform operation' : (isTableNode(node) ? 'Table & notebook' : (isExtNode ? 'Extension node' : (isSubflowNode(node) ? 'Subworkflow component' : (node.tab === 'global-tab' ? 'Global feature' : (node.tab === 'common-tab' ? 'Common denominators' : (node.tab === 'chat-tab' ? 'Case chat thread' : (node.tab === 'server-tab' ? 'Local helper server' : (node.data && node.data.tool ? 'Tool controls' : 'Module functions')))))))));
     var executeLabel = isLogicNode(node) ? 'Evaluate condition' : (isTransformNode(node) ? 'Run transform' : (isTableNode(node) ? 'Build table output' : (isExtNode ? 'Run extension' : (isSubflowNode(node) ? 'Open subworkflow' : (node.tab === 'global-tab' ? 'Open feature' : (node.tab === 'common-tab' ? 'Refresh comparison' : (node.tab === 'chat-tab' ? 'Send input to case chat' : (node.tab === 'server-tab' ? 'Check server status' : 'Execute module'))))))));
+    if (node.tab === 'http-tab') { functionsTitle = 'HTTP request'; executeLabel = 'Send HTTP request'; }
+    if (node.tab === 'delay-tab') { functionsTitle = 'Delay'; executeLabel = 'Wait and pass through'; }
     inspectorContent.innerHTML =
       '<details class="nx-inspector-section nx-inspector-collapsible" data-section="functions"' + sectionOpenAttr('functions') + '>' +
         '<summary class="nx-inspector-section-title">' + functionsTitle + '</summary>' +
@@ -3502,6 +3551,12 @@
         refreshInspectorValues(node);
       } else if (isSubflowNode(node)) {
         renderSubflowPanel(node, host);
+        refreshInspectorValues(node);
+      } else if (node.tab === 'http-tab') {
+        renderHttpPanel(node, host);
+        refreshInspectorValues(node);
+      } else if (node.tab === 'delay-tab') {
+        renderDelayPanel(node, host);
         refreshInspectorValues(node);
       } else if (node.tab === 'chat-tab') {
         renderCaseChatPanel(node, host);
@@ -4194,7 +4249,13 @@
           transform: sanitizeNodeTransform(source.tab, source.data && source.data.transform),
           outputMap: sanitizeOutputMap(source.data && source.data.outputMap),
           table: sanitizeNodeTable(source.data && source.data.table),
-          sensitive: sanitizeSensitiveFlag(source.data && source.data.sensitive)
+          sensitive: sanitizeSensitiveFlag(source.data && source.data.sensitive),
+          http: sanitizeHttpConfig(source.data && source.data.http),
+          delaySeconds: sanitizeDelaySeconds(source.data && source.data.delaySeconds),
+          chatCaseId: source.data && source.data.chatCaseId ? String(source.data.chatCaseId) : '',
+          httpStatus: source.data && source.data.httpStatus ? Number(source.data.httpStatus) || 0 : 0,
+          httpStatusText: source.data && source.data.httpStatusText ? String(source.data.httpStatusText) : '',
+          httpFetchedAt: source.data && source.data.httpFetchedAt ? String(source.data.httpFetchedAt) : ''
     };
     setSingleSelection(copy.id);
     render();
@@ -4882,7 +4943,13 @@
           transform: sanitizeNodeTransform(n.tab, n.data && n.data.transform),
           outputMap: sanitizeOutputMap(n.data && n.data.outputMap),
           table: sanitizeNodeTable(n.data && n.data.table),
-          sensitive: sanitizeSensitiveFlag(n.data && n.data.sensitive)
+          sensitive: sanitizeSensitiveFlag(n.data && n.data.sensitive),
+          http: sanitizeHttpConfig(n.data && n.data.http),
+          delaySeconds: sanitizeDelaySeconds(n.data && n.data.delaySeconds),
+          chatCaseId: n.data && n.data.chatCaseId ? String(n.data.chatCaseId) : '',
+          httpStatus: n.data && n.data.httpStatus ? Number(n.data.httpStatus) || 0 : 0,
+          httpStatusText: n.data && n.data.httpStatusText ? String(n.data.httpStatusText) : '',
+          httpFetchedAt: n.data && n.data.httpFetchedAt ? String(n.data.httpFetchedAt) : ''
           }
         };
       }),
@@ -4930,7 +4997,13 @@
           transform: sanitizeNodeTransform(cn.tab, cn.data && cn.data.transform),
           outputMap: sanitizeOutputMap(cn.data && cn.data.outputMap),
           table: sanitizeNodeTable(cn.data && cn.data.table),
-          sensitive: sanitizeSensitiveFlag(cn.data && cn.data.sensitive)
+          sensitive: sanitizeSensitiveFlag(cn.data && cn.data.sensitive),
+          http: sanitizeHttpConfig(cn.data && cn.data.http),
+          delaySeconds: sanitizeDelaySeconds(cn.data && cn.data.delaySeconds),
+          chatCaseId: cn.data && cn.data.chatCaseId ? String(cn.data.chatCaseId) : '',
+          httpStatus: cn.data && cn.data.httpStatus ? Number(cn.data.httpStatus) || 0 : 0,
+          httpStatusText: cn.data && cn.data.httpStatusText ? String(cn.data.httpStatusText) : '',
+          httpFetchedAt: cn.data && cn.data.httpFetchedAt ? String(cn.data.httpFetchedAt) : ''
       };
       idMap[cn.id] = n.id;
       newIds.push(n.id);
@@ -6151,6 +6224,19 @@
     }).join('');
   }
 
+  function primaryPipelineValue(node) {
+    var val = '';
+    (node && node.inputs || []).some(function (inp) {
+      var src = nodes.find(function (n) { return n.id === inp.from; });
+      if (!src) return false;
+      var v = nodePortOutputValue(src, inp.fromPort || 'output');
+      if (v !== '') { val = String(v); return true; }
+      return false;
+    });
+    if (!val && node && node.data && node.data.input != null) val = String(node.data.input);
+    return val;
+  }
+
   function sandboxUpstreamValues(node) {
     var vals = [];
     (node.inputs || []).forEach(function (inp) {
@@ -6258,6 +6344,124 @@
         syncNode(nodeId);
         scheduleSave();
         resolve(true);
+        return;
+      }
+      if (node.tab === 'http-tab') {
+        var httpCfg = sanitizeHttpConfig(node.data && node.data.http);
+        var httpPrimary = primaryPipelineValue(node);
+        var httpUrl = httpCfg.url || httpPrimary.trim();
+        var httpBody = httpCfg.body;
+        if (!httpBody && httpCfg.url && httpPrimary.trim() && httpCfg.method !== 'GET') httpBody = httpPrimary.trim();
+        if (!/^https?:\/\//i.test(httpUrl)) {
+          setNodeStatus(nodeId, 'error', 'Needs URL');
+          recordNodeRun(node, 'error', 'Enter an http(s) URL', Date.now() - runStartedAt);
+          if (!pipelineRunning) showToast(runLabel + ': enter an http(s) URL', 'warn');
+          scheduleSave();
+          resolve(false);
+          return;
+        }
+        var httpHeaders = {};
+        if (httpCfg.headers && httpCfg.headers.trim()) {
+          try {
+            var parsedHeaders = JSON.parse(httpCfg.headers);
+            if (!parsedHeaders || typeof parsedHeaders !== 'object' || Array.isArray(parsedHeaders)) throw new Error('Headers must be a JSON object');
+            Object.keys(parsedHeaders).forEach(function (k) { httpHeaders[k] = String(parsedHeaders[k]); });
+          } catch (hErr) {
+            setNodeStatus(nodeId, 'error', 'Bad headers');
+            recordNodeRun(node, 'error', 'Headers JSON: ' + String(hErr && hErr.message || hErr), Date.now() - runStartedAt);
+            if (!pipelineRunning) showToast(runLabel + ': invalid headers JSON', 'error');
+            scheduleSave();
+            resolve(false);
+            return;
+          }
+        }
+        if (typeof fetch !== 'function') {
+          setNodeStatus(nodeId, 'error', 'No fetch');
+          recordNodeRun(node, 'error', 'fetch is not available in this browser', Date.now() - runStartedAt);
+          scheduleSave();
+          resolve(false);
+          return;
+        }
+        setNodeStatus(nodeId, 'running', 'Requesting…');
+        if (!pipelineRunning) announce('HTTP ' + httpCfg.method + ' ' + runLabel);
+        var httpController = typeof AbortController === 'function' ? new AbortController() : null;
+        var httpTimedOut = false;
+        var httpTimer = setTimeout(function () { httpTimedOut = true; if (httpController) { try { httpController.abort(); } catch (aErr) {} } }, httpCfg.timeout * 1000);
+        var httpOpts = { method: httpCfg.method, headers: httpHeaders, cache: 'no-store', redirect: 'follow' };
+        if (httpBody && httpCfg.method !== 'GET') httpOpts.body = httpBody;
+        if (httpController) httpOpts.signal = httpController.signal;
+        fetch(httpUrl, httpOpts).then(function (res) {
+          return res.text().then(function (text) { return { res: res, text: text }; });
+        }).then(function (out) {
+          clearTimeout(httpTimer);
+          if (node._runToken !== token) { resolve(false); return; }
+          if (!node.data) node.data = {};
+          node.data.http = sanitizeHttpConfig({ method: httpCfg.method, url: httpUrl, headers: httpCfg.headers, body: httpCfg.body, timeout: httpCfg.timeout });
+          node.data.httpStatus = out.res.status;
+          node.data.httpStatusText = out.res.statusText || '';
+          node.data.httpFetchedAt = new Date().toISOString();
+          node.data.lastRun = new Date().toISOString();
+          node.data.output = String(out.text || '').slice(0, 200000);
+          var httpOk = !!out.res.ok;
+          setNodeStatus(nodeId, httpOk ? 'complete' : 'error', 'HTTP ' + out.res.status);
+          recordNodeRun(node, httpOk ? 'complete' : 'error', httpOk ? '' : ('HTTP ' + out.res.status + (out.res.statusText ? ' ' + out.res.statusText : '')), Date.now() - runStartedAt);
+          if (!pipelineRunning) {
+            showToast(runLabel + ' · HTTP ' + out.res.status, httpOk ? 'success' : 'error');
+            announce(runLabel + ' responded HTTP ' + out.res.status);
+          }
+          if (inspectorNodeId === nodeId) {
+            var httpHost0 = document.getElementById('nx-module-host');
+            if (httpHost0) renderHttpPanel(node, httpHost0);
+            refreshInspectorValues(node);
+          }
+          renderNodes();
+          syncNode(nodeId);
+          if (httpOk) notifyCompleteTriggers(nodeId);
+          scheduleSave();
+          resolve(httpOk);
+        }).catch(function (err) {
+          clearTimeout(httpTimer);
+          if (node._runToken !== token) { resolve(false); return; }
+          var httpErrMsg = httpTimedOut ? ('Request timed out after ' + httpCfg.timeout + 's') : String(err && err.message || err || 'Request failed');
+          setNodeStatus(nodeId, 'error', 'Request failed');
+          recordNodeRun(node, 'error', httpErrMsg, Date.now() - runStartedAt);
+          if (!pipelineRunning) showToast(runLabel + ': ' + httpErrMsg, 'error');
+          if (inspectorNodeId === nodeId) {
+            var httpHostErr = document.getElementById('nx-module-host');
+            if (httpHostErr) renderHttpPanel(node, httpHostErr);
+            refreshInspectorValues(node);
+          }
+          scheduleSave();
+          resolve(false);
+        });
+        return;
+      }
+      if (node.tab === 'delay-tab') {
+        var delaySecs = sanitizeDelaySeconds(node.data && node.data.delaySeconds);
+        var delayPass = primaryPipelineValue(node);
+        if (!delayPass && node.data && node.data.output != null) delayPass = String(node.data.output);
+        setNodeStatus(nodeId, 'running', 'Waiting ' + delaySecs + 's…');
+        if (!pipelineRunning) announce(runLabel + ' waiting ' + delaySecs + ' seconds');
+        setTimeout(function () {
+          if (node._runToken !== token) { resolve(false); return; }
+          if (!node.data) node.data = {};
+          node.data.lastRun = new Date().toISOString();
+          node.data.output = String(delayPass == null ? '' : delayPass);
+          if (node.data.output) monitorNodeSignal(node);
+          setNodeStatus(nodeId, 'complete', 'Complete');
+          recordNodeRun(node, 'complete', '', Date.now() - runStartedAt);
+          if (!pipelineRunning) { showToast(runLabel + ' waited ' + delaySecs + 's', 'success'); announce(runLabel + ' complete after wait'); }
+          if (inspectorNodeId === nodeId) {
+            var delayHost0 = document.getElementById('nx-module-host');
+            if (delayHost0) renderDelayPanel(node, delayHost0);
+            refreshInspectorValues(node);
+          }
+          renderNodes();
+          syncNode(nodeId);
+          notifyCompleteTriggers(nodeId);
+          scheduleSave();
+          resolve(true);
+        }, Math.max(100, Math.round(delaySecs * 1000)));
         return;
       }
       if (isLogicNode(node)) {
@@ -7185,6 +7389,85 @@
     return Object.keys(map).map(function (k) { return map[k]; });
   }
 
+  function renderHttpPanel(node, host) {
+    if (!host) return;
+    var id = node.id;
+    var cfg = sanitizeHttpConfig(node.data && node.data.http);
+    var lastStatus = node.data && node.data.httpStatus
+      ? 'Last response: HTTP ' + node.data.httpStatus + (node.data.httpStatusText ? ' ' + node.data.httpStatusText : '')
+      : 'No request sent yet.';
+    host.innerHTML = '<div class="nx-http-panel">' +
+      '<div class="nx-http-row">' +
+        '<div class="nx-http-field nx-http-method-field"><label for="nx-http-method-' + id + '">Method</label>' +
+          '<select id="nx-http-method-' + id + '">' + ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map(function (m) { return '<option value="' + m + '"' + (cfg.method === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div>' +
+        '<div class="nx-http-field nx-http-url-field"><label for="nx-http-url-' + id + '">URL</label>' +
+          '<input id="nx-http-url-' + id + '" type="url" value="' + escHtml(cfg.url) + '" placeholder="https://api.example.com/data" spellcheck="false" autocomplete="off"></div>' +
+      '</div>' +
+      '<div class="nx-http-field"><label for="nx-http-headers-' + id + '">Headers (JSON)</label>' +
+        '<textarea id="nx-http-headers-' + id + '" rows="2" placeholder="{&quot;Accept&quot;: &quot;application/json&quot;}" spellcheck="false">' + escHtml(cfg.headers) + '</textarea></div>' +
+      '<div class="nx-http-field"><label for="nx-http-body-' + id + '">Request body</label>' +
+        '<textarea id="nx-http-body-' + id + '" rows="2" placeholder="JSON or text body for POST / PUT / PATCH / DELETE" spellcheck="false">' + escHtml(cfg.body) + '</textarea></div>' +
+      '<div class="nx-http-foot">' +
+        '<div class="nx-http-field nx-http-timeout-field"><label for="nx-http-timeout-' + id + '">Timeout (s)</label>' +
+          '<input id="nx-http-timeout-' + id + '" type="number" min="1" max="60" step="1" value="' + cfg.timeout + '"></div>' +
+        '<button type="button" class="nx-btn nx-btn-sm" id="nx-http-send-' + id + '">Send request</button>' +
+      '</div>' +
+      '<div class="nx-http-statusline" id="nx-http-status-' + id + '" role="status" aria-live="polite">' + escHtml(lastStatus) + '</div>' +
+      '<div class="nx-http-note">Runs only when you click Send request / Execute or run the workflow. Sandbox zones preview it without network access. Pipeline input is used as URL when URL is empty, or as request body for non-GET requests.</div>' +
+    '</div>';
+    var methodSel = host.querySelector('#nx-http-method-' + id);
+    var urlIn = host.querySelector('#nx-http-url-' + id);
+    var headersIn = host.querySelector('#nx-http-headers-' + id);
+    var bodyIn = host.querySelector('#nx-http-body-' + id);
+    var timeoutIn = host.querySelector('#nx-http-timeout-' + id);
+    function syncHttpData() {
+      if (!node.data) node.data = {};
+      node.data.http = sanitizeHttpConfig({
+        method: methodSel ? methodSel.value : cfg.method,
+        url: urlIn ? urlIn.value : cfg.url,
+        headers: headersIn ? headersIn.value : cfg.headers,
+        body: bodyIn ? bodyIn.value : cfg.body,
+        timeout: timeoutIn ? timeoutIn.value : cfg.timeout
+      });
+      scheduleSave();
+    }
+    [methodSel, urlIn, headersIn, bodyIn, timeoutIn].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+      el.addEventListener('input', syncHttpData);
+      el.addEventListener('change', function () { syncHttpData(); renderNodes(); });
+    });
+    var sendBtn = host.querySelector('#nx-http-send-' + id);
+    if (sendBtn) sendBtn.addEventListener('click', function (e) { e.stopPropagation(); syncHttpData(); executeNode(node.id); });
+  }
+
+  function renderDelayPanel(node, host) {
+    if (!host) return;
+    var id = node.id;
+    var secs = sanitizeDelaySeconds(node.data && node.data.delaySeconds);
+    host.innerHTML = '<div class="nx-delay-panel">' +
+      '<div class="nx-http-field nx-delay-field"><label for="nx-delay-sec-' + id + '">Wait before passing input downstream</label>' +
+        '<div class="nx-delay-row"><input id="nx-delay-sec-' + id + '" type="number" min="0.1" max="120" step="0.5" value="' + secs + '"><span>seconds</span></div></div>' +
+      '<div class="nx-http-note">Passes pipeline input or upstream output through unchanged after the wait. Useful for rate limits and timed chains. Inside a sandbox zone the wait is previewed without actually waiting.</div>' +
+    '</div>';
+    var inp = host.querySelector('#nx-delay-sec-' + id);
+    if (inp) {
+      inp.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+      inp.addEventListener('input', function () {
+        if (!node.data) node.data = {};
+        node.data.delaySeconds = sanitizeDelaySeconds(inp.value);
+        scheduleSave();
+      });
+      inp.addEventListener('change', function () {
+        if (!node.data) node.data = {};
+        node.data.delaySeconds = sanitizeDelaySeconds(inp.value);
+        inp.value = String(node.data.delaySeconds);
+        renderNodes();
+        scheduleSave();
+      });
+    }
+  }
+
   /* ---------- Case Chat node: read and post case comments ---------- */
   function resolveCaseChatCase(node, caseIdOverride) {
     var doc = null;
@@ -7568,6 +7851,8 @@
     out.push({ tab: 'server-tab', card: 'server:control', title: 'Helper Server · Start/Stop & local tools', group: 'System' });
     out.push({ tab: 'common-tab', card: 'common:compare', title: 'Compare cases & common denominators', group: 'Workflow' });
     out.push({ tab: 'chat-tab', card: 'chat:case', title: 'Case Chat · team messages on a case', group: 'Workflow' });
+    out.push({ tab: 'http-tab', card: 'http:request', title: 'HTTP Request · fetch a URL and pass response downstream', group: 'Workflow' });
+    out.push({ tab: 'delay-tab', card: 'delay:wait', title: 'Delay · wait before passing input downstream', group: 'Workflow' });
     globalToolItems().forEach(function (item) {
       out.push({ tab: 'global-tab', card: 'global:' + item.name, title: 'Global: ' + item.label, group: 'Global tools', action: item.name, icon: item.icon });
     });
@@ -7630,7 +7915,7 @@
     scheduleSave();
     showToast('Added ' + nodeDisplayTitle(node) + ' node', 'success');
     announce('Added ' + nodeDisplayTitle(node) + ' node');
-    if (tool && tool.tab !== 'global-tab' && tool.tab !== 'common-tab' && tool.tab !== 'server-tab' && tool.tab !== 'chat-tab') {
+    if (tool && tool.tab !== 'global-tab' && tool.tab !== 'common-tab' && tool.tab !== 'server-tab' && tool.tab !== 'chat-tab' && tool.tab !== 'http-tab' && tool.tab !== 'delay-tab') {
       setTimeout(function () { revealToolCardInHost(cardId, document.getElementById('nx-module-host'), true); }, 90);
     }
   }
@@ -7670,6 +7955,8 @@
     });
     cmds.push({ label: 'Add table / notebook node', sub: 'Table · rows, notes and CSV / Markdown export', icon: '▦', run: function () { addModuleSmart('table-tab'); } });
     if (!noTeamsMode) cmds.push({ label: 'Add case chat node', sub: 'Chat · team messages on a case', icon: '▣', run: function () { addModuleSmart('chat-tab'); } });
+    cmds.push({ label: 'Add HTTP request node', sub: 'HTTP · fetch a URL and pass the response downstream', icon: '⇄', run: function () { addModuleSmart('http-tab'); } });
+    cmds.push({ label: 'Add delay node', sub: 'Workflow · wait before passing input downstream', icon: '◷', run: function () { addModuleSmart('delay-tab'); } });
     EXT_NODE_TABS.forEach(function (tabId) {
       var edef = extensions.filter(function (x) { return x.tab === tabId; })[0];
       if (!edef) return;
@@ -7709,6 +7996,7 @@
     if (sandboxZones.length) cmds.push({ label: 'Clear all sandbox zones', sub: 'Sandbox · remove zones, keep nodes', icon: '⌫', run: function () { sandboxZones = []; render(); scheduleSave(); showToast('Sandbox zones cleared', 'info'); } });
     cmds.push({ label: isNodesSandboxOn() ? 'Disable sandbox links' : 'Enable sandbox links', sub: 'Security · show URLs and confirm before opening external results', icon: '⛨', run: toggleNodesSandbox });
     cmds.push({ label: 'Open quick tour / getting started', sub: 'Help · guided introduction to profiles, canvas, inspector and cases', icon: '◎', run: function () { openNodesTour(0); } });
+    cmds.push({ label: 'Team sign-in / switch user', sub: 'Account · sign in to a shared team space', icon: '◎', run: openPreloadLogin });
     cmds.push({ label: 'Expand / collapse inspector cards', sub: 'Inspector · open all cards or close all', icon: '⇕', run: toggleInspectorFoldAll });
     cmds.push({ label: 'Server setup guide', sub: 'Help · local helper server quick guide', icon: 'ℹ', run: function () { openNodesServerGuide(); } });
     cmds.push({ label: 'Python installation guide', sub: 'Help · jump to Python installation steps', icon: 'ℹ', run: function () { openNodesServerGuide('python'); } });
@@ -7984,6 +8272,7 @@
       { label: 'Case inbox', hint: 'Updates & mentions', icon: '✉', iconKey: 'inbox', name: 'odCaseInboxToggle', group: 'Investigation' },
       { label: 'Send last result to active case', hint: 'Case handoff', icon: '⇢', iconKey: 'send', name: 'huginCaseSendLast', group: 'Investigation' },
       { label: 'Quick tour', hint: 'Guided introduction to profiles, nodes, inspector and cases', icon: '◎', iconKey: 'help', name: 'huginNodesOpenTour', group: 'Workspace' },
+      { label: 'Team sign-in', hint: 'Sign in as a team user', icon: '◎', iconKey: 'lock', name: 'huginNodesOpenLogin', group: 'System & security' },
       { label: 'Expand / collapse inspector cards', hint: 'Open all inspector cards, or close all when any is open', icon: '⇕', iconKey: 'panel', name: 'huginNodesToggleFoldAll', group: 'Workspace' },
       { label: 'Draw sandbox zone', hint: 'Drag a rectangle on the desktop where nodes run in sandbox preview only', icon: '▣', iconKey: 'lock', name: 'huginNodesDrawSandboxZone', group: 'Workspace' },
       { label: 'App lock', hint: 'Lock local data', icon: '⛨', iconKey: 'lock', name: 'odAppLockRun', group: 'System & security' },
@@ -8144,6 +8433,8 @@
       ['Quick tour', 'Preload button, global menu → Quick tour or Help → Quick tour walks through profiles, canvas, inspector, running nodes and cases'],
       ['Team member login', 'Free local workspace is the default; preload → Team member sign-in opens an exclusive team login page with member and team-code tabs and password visibility toggles'],
       ['Case Chat node', 'Add Case Chat from Ctrl+K → Add case chat node to read and post messages on a case comment thread'],
+      ['HTTP Request node', 'Add HTTP Request from Ctrl+K for GET/POST/PUT/PATCH/DELETE with headers, body and timeout; sends only when executed and never inside a sandbox zone'],
+      ['Delay node', 'Add Delay from Ctrl+K to wait 0.1–120 seconds before passing upstream input downstream'],
       ['Sandbox links', 'Global menu → Sandbox links: show external result URLs and require confirmation before opening'],
       ['Fold inspector cards', 'Inspector header button or global menu expands all cards, or collapses all when any is open'],
       ['Server setup & Python guides', 'Global menu → Server setup guide / Python installation guide opens the original quick guide'],
@@ -9680,6 +9971,20 @@
         item.output = manual || primaryIn;
         item.detail = 'Extension node from ' + (extDef ? extDef.packageName + ' v' + extDef.packageVersion : 'unknown package') + '.';
         simValues[node.id] = item.output; simBranches[node.id] = '';
+      } else if (node.tab === 'http-tab') {
+        var hdry = sanitizeHttpConfig(node.data && node.data.http);
+        item.status = 'would-run';
+        item.label = 'Would send HTTP ' + hdry.method;
+        item.output = primaryIn;
+        item.detail = 'Dry run does not send network requests' + (hdry.url ? ' · ' + hdry.url : ' · no URL set') + '.';
+        simValues[node.id] = primaryIn; simBranches[node.id] = '';
+      } else if (node.tab === 'delay-tab') {
+        var ddry = sanitizeDelaySeconds(node.data && node.data.delaySeconds);
+        item.status = 'would-run';
+        item.label = 'Would wait ' + ddry + 's';
+        item.output = primaryIn;
+        item.detail = 'Delay is skipped in dry run.';
+        simValues[node.id] = primaryIn; simBranches[node.id] = '';
       } else if (isSubflowNode(node)) {
         var sf = subflows.filter(function (x) { return x.id === node.data.subflowId; })[0];
         item.status = 'would-run'; item.label = sf ? 'Would run subworkflow v' + sf.version : 'Missing subworkflow';
@@ -16571,6 +16876,11 @@
         '<section class="nx-preload-panel" aria-label="Team sign-in">' + panelHtml + '</section>' +
       '</div>';
     }
+    if (step === 'launch') {
+      return '<div class="nx-preload-card nx-preload-login-compact nx-preload-launch-shell">' +
+        '<section class="nx-preload-panel" aria-label="Start Hugin Nodes">' + panelHtml + '</section>' +
+      '</div>';
+    }
     return '<div class="nx-preload-card">' +
       preloadHeroHtml(false) +
       '<section class="nx-preload-panel" aria-label="Start workspace">' + panelHtml + '</section>' +
@@ -16910,59 +17220,24 @@
         '<div class="nx-preload-user-copy"><strong>' + escHtml(preloadAuth.accountName) + ' <span class="nx-preload-role">' + escHtml(preloadAuth.role) + '</span></strong>' +
         '<span>@' + escHtml(preloadAuth.username) + ' · ' + escHtml(preloadAuth.teamName) + '</span></div>' +
       '</div>';
-    } else {
-      var localTag = '<span class="nx-preload-local-tag">' + preloadIconSvg('lock') + '<span>Free local workspace · default · no login needed</span></span>';
-      var optionalLogin = '<button type="button" class="nx-preload-link nx-preload-login-link" data-preload-go-login title="Sign in to your shared team space" aria-label="Team member sign-in to shared team space">' + preloadIconSvg('users') + '<span>Team member sign-in</span></button>';
-      authHtml = '<div class="nx-preload-local">' + localTag + optionalLogin + '</div>';
     }
-    var profileHtml = profiles.length ? profiles.map(function (p, i) {
-      var color = p.color || PROFILE_COLORS[i % PROFILE_COLORS.length];
-      var guide = preloadProfileGuide(p);
-      var g = p.graph && Array.isArray(p.graph.nodes) ? p.graph.nodes : null;
-      var links = p.graph && Array.isArray(p.graph.connections) ? p.graph.connections.length : 0;
-      var favCount = Array.isArray(p.favorites) ? p.favorites.length : 0;
-      var meta = g
-        ? g.length + ' node' + (g.length === 1 ? '' : 's') + (links ? ' · ' + links + ' link' + (links === 1 ? '' : 's') : '')
-        : 'Start graph';
-      meta += ' · ' + favCount + ' dock icon' + (favCount === 1 ? '' : 's');
-      var on = p.id === preloadSelectedProfile;
-      var isCurrent = p.id === activeProfileId;
-      var searchText = (p.name + ' ' + guide.tagline + ' ' + meta).toLowerCase();
-      return '<button type="button" class="nx-preload-profile' + (on ? ' selected' : '') + '" data-preload-profile="' + escHtml(p.id) + '" data-profile-search="' + escHtml(searchText) + '" style="--profile-color:' + escHtml(color) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="Select profile ' + escHtml(p.name) + '">' +
-        '<span class="nx-preload-profile-mark" aria-hidden="true">' + preloadIconSvg(guide.kind) + '</span>' +
-        '<span class="nx-preload-profile-copy">' +
-          '<span class="nx-preload-profile-top"><strong>' + escHtml(p.name) + '</strong>' +
-            (isCurrent ? '<span class="nx-preload-profile-active">Current</span>' : (guide.badge ? '<span class="nx-preload-profile-badge">' + escHtml(guide.badge) + '</span>' : '')) +
-          '</span>' +
-          '<span class="nx-preload-profile-desc">' + escHtml(guide.tagline) + '</span>' +
-          '<span class="nx-preload-profile-meta">' + escHtml(meta) + '</span>' +
-        '</span>' +
-        '<span class="nx-preload-profile-check" aria-hidden="true">' + preloadIconSvg('check') + '</span>' +
-      '</button>';
-    }).join('') : '<div class="nx-preload-empty">No saved profiles yet. Create a node network after entering the workspace.</div>';
-    var searchHtml = profiles.length > 6
-      ? '<div class="nx-preload-search"><span class="nx-preload-search-ic" aria-hidden="true">' + preloadIconSvg('search') + '</span><input id="nx-preload-profile-search" type="text" placeholder="Filter profiles…" autocomplete="off" aria-label="Filter profiles"></div>'
-      : '';
-    el.innerHTML = preloadShellHtml('profile',
-      preloadPanelHeadHtml('Load profile', 'Free local workspace by default · sign in only for a shared team space') +
-      preloadStepsHtml('profile') +
+    el.innerHTML = preloadShellHtml('launch',
+      preloadPanelHeadHtml('Hugin Nodes', '') +
       authHtml +
-      '<div class="nx-preload-profiles-head">' +
-        '<div><span class="nx-preload-section-title">Workspace profiles</span><span class="nx-preload-section-sub">Each profile is a saved node network, dock and colour.</span></div>' +
-        '<span class="nx-preload-count" id="nx-preload-count">' + profiles.length + ' saved</span>' +
-      '</div>' +
-      searchHtml +
-      '<div class="nx-preload-profiles" role="group" aria-label="Saved node network profiles">' + profileHtml + '</div>' +
-      '<div class="nx-preload-no-results" hidden>No profiles match this filter.</div>' +
-      '<div class="nx-preload-selection" id="nx-preload-selection" aria-live="polite">' + preloadSelectionSummaryHtml() + '</div>' +
-      '<div class="nx-preload-actions">' +
-        '<button type="button" class="nx-preload-primary" data-preload-load' + (profiles.length ? '' : ' disabled') + '>' + preloadIconSvg('play') + '<span>Load profile</span></button>' +
-        '<button type="button" class="nx-preload-secondary" data-preload-tour>' + preloadIconSvg('help') + '<span>Quick tour</span></button>' +
-        (info.teams.length && preloadAuth ? '<button type="button" class="nx-preload-link" data-preload-go-login>Switch team</button>' : '') +
-      '</div>' +
-      '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
-      '<p class="nx-preload-note">Profiles store the node network, dock icons and colour only. Cases and case data stay separate and are never changed by loading a profile. Double-click a profile to open it right away.</p>'
+      '<div class="nx-preload-launch">' +
+        '<button type="button" class="nx-preload-primary nx-preload-launch-open" data-preload-load>' + preloadIconSvg('arrow') + '<span>Go</span></button>' +
+        '<button type="button" class="nx-preload-secondary nx-preload-launch-signin" data-preload-go-login>' + preloadIconSvg('users') + '<span>Login</span></button>' +
+      '</div>'
     );
+  }
+
+  function openPreloadLogin() {
+    noTeamsMode = false;
+    preloadAuth = null;
+    var loginInfo = preloadTeamsInfo();
+    preloadLoginMode = loginInfo.teams.length ? 'member' : 'join';
+    preloadStep = 'login';
+    renderPreload();
   }
 
   function renderPreload() {

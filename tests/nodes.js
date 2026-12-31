@@ -54,9 +54,10 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes("'server-tab'") && nodesSrc.includes('function renderServerPanel') && nodesSrc.includes('nx-srv-toggle'), 'Local helper server start/stop controls are exposed as a node panel');
   check(nodesSrc.includes('function pinNodeToBar') && nodesSrc.includes('function openProfileMenu') && nodesSrc.includes('function createProfileFromCurrent'), 'Nodes includes drag-to-pin favorites and workspace profiles');
   check(nodesSrc.includes('function initPreload') && nodesSrc.includes('nx-preload') && nodesSrc.includes('odTeamAuthLogin') && nodesSrc.includes('PRELOAD_MEMBER_KEY'), 'Nodes includes a separate preload screen for team sign-in and loading profiles');
-  check(nodesSrc.includes('function preloadHeroHtml') && nodesSrc.includes('function preloadProfileGuide') && nodesSrc.includes('nx-preload-feature') && nodesSrc.includes('nx-preload-headline'), 'Nodes preload intro includes the welcome hero, feature highlights and profile guide badges');
-  check(nodesSrc.includes('function openNodesTour') && nodesSrc.includes('NODE_TOUR_STEPS') && nodesSrc.includes('nx-tour-callout') && nodesSrc.includes('data-preload-tour'), 'Nodes includes the guided quick tour and preload tour button');
+  check(nodesSrc.includes('nx-preload-launch') && nodesSrc.includes('<span>Go</span>') && nodesSrc.includes('<span>Login</span>') && !nodesSrc.includes('class="nx-preload-profiles"'), 'Preload intro is a minimal launch card with just Go and Login');
+  check(nodesSrc.includes('function openNodesTour') && nodesSrc.includes('NODE_TOUR_STEPS') && nodesSrc.includes('nx-tour-callout') && nodesSrc.includes('huginNodesOpenTour'), 'Nodes includes the guided quick tour');
   check(nodesSrc.includes('function renderCaseChatPanel') && nodesSrc.includes('function postCaseChatMessage') && nodesSrc.includes("'chat-tab'"), 'Nodes includes a Case Chat node that reads and posts messages on a case');
+  check(nodesSrc.includes('function renderHttpPanel') && nodesSrc.includes('function renderDelayPanel') && nodesSrc.includes('function sanitizeHttpConfig') && nodesSrc.includes("'http-tab'") && nodesSrc.includes("'delay-tab'"), 'Nodes includes HTTP Request and Delay utility nodes with saved configuration');
   check(nodesSrc.includes('function preloadPasswordFieldHtml') && nodesSrc.includes('data-preload-eye') && !nodesSrc.includes('data-preload-cancel-login') && !nodesSrc.includes('data-preload-skip-login'), 'Team login page is exclusive and includes password visibility toggles');
   check(nodesSrc.includes('function uniqueOptionLabels') && nodesSrc.includes('seenCommand'), 'Nodes deduplicates identical node options and identical tool commands');
   check(nodesSrc.includes('function showNodeMenu') && nodesSrc.includes('data-menu-filter') && nodesSrc.includes('function duplicateProfile') && nodesSrc.includes('data-profile-color'), 'Nodes adds menu filters, node right-click actions and profile colour/duplicate controls');
@@ -91,15 +92,10 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       step: el.getAttribute('data-step'),
       title: (el.querySelector('#nx-preload-title') || {}).textContent || '',
       profiles: el.querySelectorAll('.nx-preload-profile').length,
-      selected: el.querySelectorAll('.nx-preload-profile.selected').length,
       loadDisabled: el.querySelector('[data-preload-load]') ? el.querySelector('[data-preload-load]').disabled : true,
+      launch: !!el.querySelector('.nx-preload-launch'),
+      openLabel: (el.querySelector('[data-preload-load]') || {}).textContent || '',
       hero: !!el.querySelector('.nx-preload-hero'),
-      headline: (el.querySelector('.nx-preload-headline') || {}).textContent || '',
-      features: el.querySelectorAll('.nx-preload-feature').length,
-      descs: el.querySelectorAll('.nx-preload-profile-desc').length,
-      summary: (el.querySelector('#nx-preload-selection') || {}).textContent || '',
-      steps: el.querySelectorAll('.nx-preload-step').length,
-      tour: !!el.querySelector('[data-preload-tour]'),
       loginOption: !!el.querySelector('[data-preload-go-login]'),
       loginLabel: (el.querySelector('[data-preload-go-login]') || {}).textContent || '',
       fullscreen: !!el.querySelector('[data-preload-fullscreen]'),
@@ -107,9 +103,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       card: (() => { const r = el.querySelector('.nx-preload-card').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; })()
     };
   });
-  check(preloadInfo && preloadInfo.visible && preloadInfo.step === 'profile' && preloadInfo.title === 'Load profile' && preloadInfo.profiles >= 4 && preloadInfo.selected === 1 && !preloadInfo.loadDisabled, 'Preload screen shows saved node network profiles ready to load');
-  check(preloadInfo.hero && preloadInfo.headline.length > 10 && preloadInfo.features >= 4 && preloadInfo.descs >= 4 && preloadInfo.steps === 3 && /Ready to open/i.test(preloadInfo.summary) && preloadInfo.tour && preloadInfo.loginOption && /Team member sign-in/i.test(preloadInfo.loginLabel) && preloadInfo.fullscreen && preloadInfo.freeLocal, 'Preload intro shows the welcome hero, feature highlights, profile guidance, free local workspace, team member login and fullscreen option');
-  check(preloadInfo.card.w >= 1200 && preloadInfo.card.h >= 720, 'Preload intro uses a large desktop layout');
+  check(preloadInfo && preloadInfo.visible && preloadInfo.step === 'profile' && preloadInfo.title === 'Hugin Nodes' && preloadInfo.launch && /^Go/i.test(preloadInfo.openLabel.trim()) && preloadInfo.profiles === 0 && !preloadInfo.hero && !preloadInfo.loadDisabled, 'Preload intro is a minimal launch card with Go and no profile block');
+  check(preloadInfo.loginOption && /Login/i.test(preloadInfo.loginLabel) && preloadInfo.fullscreen && preloadInfo.card.w <= 520 && preloadInfo.card.h <= 400, 'Launch card stays ultra compact with just Go, Login and fullscreen');
   await page.locator('[data-preload-fullscreen]').click();
   await page.waitForTimeout(450);
   const preloadFsOn = await page.evaluate(() => ({
@@ -1441,10 +1436,11 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       step: el ? el.getAttribute('data-step') : '',
       title: el ? ((el.querySelector('#nx-preload-title') || {}).textContent || '') : '',
       profiles: el ? el.querySelectorAll('.nx-preload-profile').length : 0,
-      loginOption: !!(el && el.querySelector('[data-preload-go-login]'))
+      loginOption: !!(el && el.querySelector('[data-preload-go-login]')),
+      launch: !!(el && el.querySelector('.nx-preload-launch'))
     };
   });
-  check(defaultProfileStep.visible && defaultProfileStep.step === 'profile' && defaultProfileStep.title === 'Load profile' && defaultProfileStep.profiles >= 4 && defaultProfileStep.loginOption, 'Free local profile selection is the default even when a secure team exists');
+  check(defaultProfileStep.visible && defaultProfileStep.step === 'profile' && defaultProfileStep.title === 'Hugin Nodes' && defaultProfileStep.launch && defaultProfileStep.profiles === 0 && defaultProfileStep.loginOption, 'Free local launch card is the default even when a secure team exists');
   await loginPage.locator('[data-preload-load]').click();
   await loginPage.waitForTimeout(350);
   const freeLocalLoad = await loginPage.evaluate(() => ({
@@ -1489,12 +1485,12 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return {
       step: el ? el.getAttribute('data-step') : '',
       user: el && el.querySelector('.nx-preload-user-copy strong') ? el.querySelector('.nx-preload-user-copy strong').textContent : '',
+      launch: !!(el && el.querySelector('.nx-preload-launch')),
       profiles: el ? el.querySelectorAll('.nx-preload-profile').length : 0,
       taHidden: ta ? ta.hidden : true
     };
   });
-  check(afterLogin.step === 'profile' && /Ada/i.test(afterLogin.user) && afterLogin.profiles >= 4 && afterLogin.taHidden, 'Preload sign-in shows the signed-in member and saved profiles');
-  await loginPage.locator('.nx-preload-profile[data-preload-profile="personal"]').click();
+  check(afterLogin.step === 'profile' && /Ada/i.test(afterLogin.user) && afterLogin.launch && afterLogin.profiles === 0 && afterLogin.taHidden, 'Preload sign-in shows the signed-in member on the minimal launch card');
   await loginPage.locator('[data-preload-load]').click();
   await loginPage.waitForTimeout(400);
   const afterProfileLoad = await loginPage.evaluate(() => {
@@ -1502,7 +1498,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const map = JSON.parse(localStorage.getItem('hugin_nodes_member_profiles_v1') || '{}');
     return { hidden: document.getElementById('nx-preload').hidden, active: pd.active, nodes: document.querySelectorAll('.nx-node').length, mapped: Object.keys(map).length };
   });
-  check(afterProfileLoad.hidden && afterProfileLoad.active === 'personal' && afterProfileLoad.nodes >= 4 && afterProfileLoad.mapped >= 1, 'After sign-in the chosen node network profile loads and is remembered for the member');
+  check(afterProfileLoad.hidden && afterProfileLoad.nodes === 2 && afterProfileLoad.mapped >= 1, 'After sign-in Open workspace enters the node workspace and remembers the member profile');
   check(loginErrors.length === 0, 'No uncaught login page errors (' + loginErrors.slice(0, 2).join(' | ') + ')');
   await loginContext.close();
 
@@ -1577,6 +1573,106 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(chatPosted.a === 2 && /match confirmed/.test(chatPosted.aLast) && chatPosted.b === 1 && chatPosted.bLast === 'Second case message' && /Second case message/.test(chatPosted.output) && chatPosted.input === '', 'Case Chat node posts messages to the selected case comment thread and exports a transcript output');
   check(chatErrors.length === 0, 'No uncaught Case Chat errors (' + chatErrors.slice(0, 2).join(' | ') + ')');
   await chatContext.close();
+
+  /* HTTP Request and Delay utility nodes */
+  const utilContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const utilPage = await utilContext.newPage();
+  const utilErrors = [];
+  utilPage.on('pageerror', (e) => utilErrors.push(e.message));
+  await utilPage.goto('file://' + NODES);
+  await utilPage.waitForTimeout(2400);
+  await utilPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await utilPage.waitForTimeout(250);
+  await utilPage.locator('[data-preload-load]').click();
+  await utilPage.waitForTimeout(320);
+  await utilPage.evaluate(() => {
+    const realFetch = window.fetch.bind(window);
+    window.fetch = function (url, opts) {
+      if (String(url || '').indexOf('https://api.example.test/') === 0) {
+        return Promise.resolve(new Response('{"ok":true,"value":42}', { status: 200, statusText: 'OK', headers: { 'Content-Type': 'application/json' } }));
+      }
+      return realFetch(url, opts);
+    };
+  });
+  const utilPalette = async (q) => {
+    await utilPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+    await utilPage.keyboard.press('Control+k');
+    await utilPage.waitForTimeout(130);
+    await utilPage.locator('.nx-cmd-input').fill(q);
+    await utilPage.waitForTimeout(100);
+    await utilPage.locator('.nx-cmd-input').press('Enter');
+    await utilPage.waitForTimeout(350);
+  };
+  const openUtilInspector = async () => {
+    if (await utilPage.evaluate(() => document.body.classList.contains('nx-inspector-collapsed'))) {
+      await utilPage.locator('.nx-inspector-handle').click();
+      await utilPage.waitForTimeout(220);
+    }
+  };
+  await utilPalette('Add HTTP request node');
+  await openUtilInspector();
+  const httpNodeId = await utilPage.locator('.nx-node[data-tab="http-tab"]').first().getAttribute('data-node-id');
+  const httpPanel = await utilPage.evaluate((id) => ({
+    panel: !!document.querySelector('#nx-http-url-' + id),
+    method: (document.querySelector('#nx-http-method-' + id) || {}).value || '',
+    send: !!document.querySelector('#nx-http-send-' + id)
+  }), httpNodeId);
+  await utilPage.locator('#nx-http-url-' + httpNodeId).fill('https://api.example.test/data');
+  await utilPage.locator('#nx-http-send-' + httpNodeId).click();
+  await utilPage.waitForFunction((id) => {
+    const label = document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-status-label');
+    const prev = document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-output-preview');
+    return !!(label && /HTTP 200/.test(label.textContent || '') && prev && /"value":42/.test(prev.textContent || ''));
+  }, httpNodeId, { timeout: 6000 });
+  await utilPage.waitForTimeout(300);
+  const httpResult = await utilPage.evaluate((id) => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const n = (g.nodes || []).find((x) => x.id === id);
+    const el = document.querySelector('.nx-node[data-node-id="' + id + '"]');
+    return {
+      output: n && n.data ? n.data.output || '' : '',
+      status: n && n.data ? n.data.httpStatus : 0,
+      savedUrl: n && n.data && n.data.http ? n.data.http.url : '',
+      label: el ? ((el.querySelector('.nx-node-status-label') || {}).textContent || '') : '',
+      runStatus: n && n.data && n.data.runs && n.data.runs[0] ? n.data.runs[0].status : ''
+    };
+  }, httpNodeId);
+  check(httpPanel.panel && httpPanel.method === 'GET' && httpPanel.send, 'HTTP Request node opens a modern request panel with method, URL, headers, body and timeout');
+  check(httpResult.output.indexOf('"value":42') >= 0 && httpResult.status === 200 && /HTTP 200/.test(httpResult.label) && httpResult.savedUrl === 'https://api.example.test/data' && httpResult.runStatus === 'complete', 'HTTP Request node sends the request on explicit execution and passes the response downstream');
+
+  await utilPalette('Add delay node');
+  await openUtilInspector();
+  const delayNodeId = await utilPage.locator('.nx-node[data-tab="delay-tab"]').first().getAttribute('data-node-id');
+  await utilPage.locator('#nx-delay-sec-' + delayNodeId).fill('0.15');
+  await utilPage.locator('#nx-delay-sec-' + delayNodeId).blur();
+  await utilPage.waitForTimeout(120);
+  await utilPage.locator('.nx-node[data-node-id="' + delayNodeId + '"] .nx-node-input').fill('delayed-value');
+  await utilPage.locator('.nx-node[data-node-id="' + delayNodeId + '"] .nx-node-run').click();
+  await utilPage.waitForFunction((id) => {
+    const el = document.querySelector('.nx-node[data-node-id="' + id + '"]');
+    const label = el ? el.querySelector('.nx-node-status-label') : null;
+    const prev = el ? el.querySelector('.nx-node-output-preview') : null;
+    return !!(label && /Complete/.test(label.textContent || '') && prev && /delayed-value/.test(prev.textContent || ''));
+  }, delayNodeId, { timeout: 6000 });
+  await utilPage.waitForTimeout(250);
+  const delayResult = await utilPage.evaluate((id) => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const n = (g.nodes || []).find((x) => x.id === id);
+    const el = document.querySelector('.nx-node[data-node-id="' + id + '"]');
+    return {
+      output: n && n.data ? n.data.output || '' : '',
+      seconds: n && n.data ? n.data.delaySeconds : 0,
+      duration: n && n.data && n.data.runs && n.data.runs[0] ? Number(n.data.runs[0].durationMs || 0) : 0,
+      status: n && n.data && n.data.runs && n.data.runs[0] ? n.data.runs[0].status : '',
+      label: el ? ((el.querySelector('.nx-node-status-label') || {}).textContent || '') : ''
+    };
+  }, delayNodeId);
+  check(delayResult.output === 'delayed-value' && delayResult.seconds === 0.15 && delayResult.duration >= 100 && delayResult.status === 'complete' && /Complete/.test(delayResult.label), 'Delay node waits before passing pipeline input downstream and saves its delay setting');
+  check(utilErrors.length === 0, 'No uncaught HTTP or Delay node errors (' + utilErrors.slice(0, 2).join(' | ') + ')');
+  await utilContext.close();
 
   /* Advanced node-system feature pack */
   const featContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
