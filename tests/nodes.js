@@ -56,6 +56,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function initPreload') && nodesSrc.includes('nx-preload') && nodesSrc.includes('odTeamAuthLogin') && nodesSrc.includes('PRELOAD_MEMBER_KEY'), 'Nodes includes a separate preload screen for team sign-in and loading profiles');
   check(nodesSrc.includes('function preloadHeroHtml') && nodesSrc.includes('function preloadProfileGuide') && nodesSrc.includes('nx-preload-feature') && nodesSrc.includes('nx-preload-headline'), 'Nodes preload intro includes the welcome hero, feature highlights and profile guide badges');
   check(nodesSrc.includes('function openNodesTour') && nodesSrc.includes('NODE_TOUR_STEPS') && nodesSrc.includes('nx-tour-callout') && nodesSrc.includes('data-preload-tour'), 'Nodes includes the guided quick tour and preload tour button');
+  check(nodesSrc.includes('function renderCaseChatPanel') && nodesSrc.includes('function postCaseChatMessage') && nodesSrc.includes("'chat-tab'"), 'Nodes includes a Case Chat node that reads and posts messages on a case');
+  check(nodesSrc.includes('function enterNoTeamsMode') && nodesSrc.includes('data-preload-cancel-login') && nodesSrc.includes('data-preload-eye') && nodesSrc.includes('nx-no-teams'), 'Preload login has password visibility toggles and Cancel enters local mode without Teams');
   check(nodesSrc.includes('function uniqueOptionLabels') && nodesSrc.includes('seenCommand'), 'Nodes deduplicates identical node options and identical tool commands');
   check(nodesSrc.includes('function showNodeMenu') && nodesSrc.includes('data-menu-filter') && nodesSrc.includes('function duplicateProfile') && nodesSrc.includes('data-profile-color'), 'Nodes adds menu filters, node right-click actions and profile colour/duplicate controls');
   check(nodesSrc.includes('SEARCH_SYNONYMS') && nodesSrc.includes('function loadRecentCommands') && nodesSrc.includes('nx-cmd-section') && nodesSrc.includes('nx-help-search'), 'Nodes includes synonym search, recent commands, palette sections and searchable help');
@@ -97,11 +99,42 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       descs: el.querySelectorAll('.nx-preload-profile-desc').length,
       summary: (el.querySelector('#nx-preload-selection') || {}).textContent || '',
       steps: el.querySelectorAll('.nx-preload-step').length,
-      tour: !!el.querySelector('[data-preload-tour]')
+      tour: !!el.querySelector('[data-preload-tour]'),
+      loginOption: !!el.querySelector('[data-preload-go-login]'),
+      loginLabel: (el.querySelector('[data-preload-go-login]') || {}).textContent || '',
+      freeLocal: /Free local workspace/i.test(el.textContent || ''),
+      card: (() => { const r = el.querySelector('.nx-preload-card').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; })()
     };
   });
   check(preloadInfo && preloadInfo.visible && preloadInfo.step === 'profile' && preloadInfo.title === 'Load profile' && preloadInfo.profiles >= 4 && preloadInfo.selected === 1 && !preloadInfo.loadDisabled, 'Preload screen shows saved node network profiles ready to load');
-  check(preloadInfo.hero && preloadInfo.headline.length > 10 && preloadInfo.features >= 4 && preloadInfo.descs >= 4 && preloadInfo.steps === 3 && /Ready to open/i.test(preloadInfo.summary) && preloadInfo.tour, 'Preload intro shows the welcome hero, feature highlights, steps, profile guidance and quick tour button');
+  check(preloadInfo.hero && preloadInfo.headline.length > 10 && preloadInfo.features >= 4 && preloadInfo.descs >= 4 && preloadInfo.steps === 3 && /Ready to open/i.test(preloadInfo.summary) && preloadInfo.tour && preloadInfo.loginOption && /Team member sign-in/i.test(preloadInfo.loginLabel) && preloadInfo.freeLocal, 'Preload intro shows the welcome hero, feature highlights, profile guidance, free local workspace and team member login option');
+  check(preloadInfo.card.w >= 1200 && preloadInfo.card.h >= 720, 'Preload intro uses a large desktop layout');
+  await page.locator('[data-preload-go-login]').click();
+  await page.waitForTimeout(200);
+  const joinOption = await page.evaluate(() => {
+    const el = document.getElementById('nx-preload');
+    return {
+      step: el ? el.getAttribute('data-step') : '',
+      mode: el ? el.getAttribute('data-login-mode') : '',
+      code: !!el.querySelector('#nx-preload-join-code'),
+      teamName: !!el.querySelector('#nx-preload-join-name'),
+      display: !!el.querySelector('#nx-preload-join-display'),
+      login: !!el.querySelector('[data-preload-login]')
+    };
+  });
+  check(joinOption.step === 'login' && joinOption.mode === 'join' && joinOption.code && joinOption.teamName && joinOption.display && joinOption.login, 'Team member login option is available without a local team and opens the team-code join form');
+  const joinEye = await page.evaluate(() => {
+    const inp = document.getElementById('nx-preload-join-teampw');
+    const wrap = inp ? inp.closest('.nx-preload-pw') : null;
+    const btn = wrap ? wrap.querySelector('[data-preload-eye]') : null;
+    if (!inp || !btn) return null;
+    const before = inp.type;
+    btn.click();
+    return { before, after: inp.type, pressed: btn.getAttribute('aria-pressed') };
+  });
+  check(joinEye && joinEye.before === 'password' && joinEye.after === 'text' && joinEye.pressed === 'true', 'Preload login password field toggles visibility');
+  await page.locator('[data-preload-skip-login]').click();
+  await page.waitForTimeout(200);
   await page.locator('[data-preload-load]').click();
   await page.waitForTimeout(350);
   const preloadLoaded = await page.evaluate(() => ({ hidden: document.getElementById('nx-preload').hidden, nodes: document.querySelectorAll('.nx-node').length }));
@@ -1367,7 +1400,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const createdTeam = await loginPage.evaluate(async () => {
     try {
       const res = await window.odTeamAuthCreateTeam({ teamName: 'Preload Unit', teamPassword: 'team-pass-123', name: 'Ada', username: 'ada', password: 'user-pass-123', requireLogin: true });
-      return { ok: !!res && !!res.team, teamId: res && res.team ? res.team.id : '' };
+      return { ok: !!res && !!res.team, teamId: res && res.team ? res.team.id : '', code: res && res.team ? res.team.code || '' : '' };
     } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
   });
   check(createdTeam.ok, 'Secure team can be created for preload login (' + (createdTeam.error || '') + ')');
@@ -1378,16 +1411,49 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
   });
   await loginPage.waitForTimeout(250);
+  const defaultProfileStep = await loginPage.evaluate(() => {
+    const el = document.getElementById('nx-preload');
+    return {
+      visible: !!el && !el.hidden && getComputedStyle(el).display !== 'none',
+      step: el ? el.getAttribute('data-step') : '',
+      title: el ? ((el.querySelector('#nx-preload-title') || {}).textContent || '') : '',
+      profiles: el ? el.querySelectorAll('.nx-preload-profile').length : 0,
+      loginOption: !!(el && el.querySelector('[data-preload-go-login]'))
+    };
+  });
+  check(defaultProfileStep.visible && defaultProfileStep.step === 'profile' && defaultProfileStep.title === 'Load profile' && defaultProfileStep.profiles >= 4 && defaultProfileStep.loginOption, 'Free local profile selection is the default even when a secure team exists');
+  await loginPage.locator('[data-preload-load]').click();
+  await loginPage.waitForTimeout(350);
+  const freeLocalLoad = await loginPage.evaluate(() => ({
+    hidden: document.getElementById('nx-preload').hidden,
+    locked: document.body.classList.contains('od-ta-locked'),
+    taHidden: (document.getElementById('od-teamauth-overlay') || {}).hidden !== false,
+    nodes: document.querySelectorAll('.nx-node').length,
+    noTeams: document.body.classList.contains('nx-no-teams')
+  }));
+  check(freeLocalLoad.hidden && !freeLocalLoad.locked && freeLocalLoad.taHidden && freeLocalLoad.nodes === 2 && !freeLocalLoad.noTeams, 'Default free local profile loads without team sign-in even when a secure team exists');
+  await loginPage.reload();
+  await loginPage.waitForTimeout(2500);
+  await loginPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await loginPage.waitForTimeout(250);
+  await loginPage.locator('[data-preload-go-login]').click();
+  await loginPage.waitForTimeout(250);
   const loginStep = await loginPage.evaluate(() => {
     const el = document.getElementById('nx-preload');
     return {
       visible: !!el && !el.hidden && getComputedStyle(el).display !== 'none',
       step: el ? el.getAttribute('data-step') : '',
+      mode: el ? el.getAttribute('data-login-mode') : '',
       teams: el ? el.querySelectorAll('#nx-preload-team option').length : 0,
-      hasLogin: !!(el && el.querySelector('[data-preload-login]'))
+      hasLogin: !!(el && el.querySelector('[data-preload-login]')),
+      cancel: !!(el && el.querySelector('[data-preload-cancel-login]')),
+      eye: el ? el.querySelectorAll('.nx-preload-eye').length : 0
     };
   });
-  check(loginStep.visible && loginStep.step === 'login' && loginStep.teams >= 1 && loginStep.hasLogin, 'Preload screen requires team sign-in before loading a profile');
+  check(loginStep.visible && loginStep.step === 'login' && loginStep.mode === 'member' && loginStep.teams >= 1 && loginStep.hasLogin && loginStep.cancel && loginStep.eye >= 2, 'Team member sign-in is optional from the default profile screen and offers visibility toggles and Cancel');
   await loginPage.locator('#nx-preload-team').selectOption(createdTeam.teamId);
   await loginPage.locator('#nx-preload-teampw').fill('team-pass-123');
   await loginPage.locator('#nx-preload-user').fill('ada');
@@ -1416,6 +1482,140 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(afterProfileLoad.hidden && afterProfileLoad.active === 'personal' && afterProfileLoad.nodes >= 4 && afterProfileLoad.mapped >= 1, 'After sign-in the chosen node network profile loads and is remembered for the member');
   check(loginErrors.length === 0, 'No uncaught login page errors (' + loginErrors.slice(0, 2).join(' | ') + ')');
   await loginContext.close();
+
+  /* Preload Cancel: all the same local features without Teams, chats and sharing */
+  const localContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const localPage = await localContext.newPage();
+  const localErrors = [];
+  localPage.on('pageerror', (e) => localErrors.push(e.message));
+  await localPage.goto('file://' + NODES);
+  await localPage.waitForTimeout(2400);
+  await localPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await localPage.waitForTimeout(250);
+  await localPage.locator('[data-preload-go-login]').click();
+  await localPage.waitForTimeout(200);
+  await localPage.locator('[data-preload-cancel-login]').click();
+  await localPage.waitForTimeout(250);
+  const cancelInfo = await localPage.evaluate(() => {
+    const el = document.getElementById('nx-preload');
+    return {
+      step: el ? el.getAttribute('data-step') : '',
+      banner: el && el.querySelector('.nx-preload-noteams') ? el.querySelector('.nx-preload-noteams').textContent : '',
+      enable: !!(el && el.querySelector('[data-preload-enable-teams]')),
+      loadDisabled: el && el.querySelector('[data-preload-load]') ? el.querySelector('[data-preload-load]').disabled : true
+    };
+  });
+  check(cancelInfo.step === 'profile' && /Teams is off/i.test(cancelInfo.banner) && /all the same local features/i.test(cancelInfo.banner) && cancelInfo.enable && !cancelInfo.loadDisabled, 'Cancel on preload login continues to profiles with Teams off for the session');
+  await localPage.locator('[data-preload-load]').click();
+  await localPage.waitForTimeout(350);
+  const localMode = await localPage.evaluate(() => {
+    const fab = document.querySelector('.nx-collab-fab');
+    const chip = document.getElementById('nx-session-chip');
+    return {
+      noTeams: document.body.classList.contains('nx-no-teams'),
+      fabDisplay: fab ? getComputedStyle(fab).display : '',
+      chip: chip ? chip.textContent : '',
+      nodes: document.querySelectorAll('.nx-node').length
+    };
+  });
+  check(localMode.noTeams && localMode.fabDisplay === 'none' && /No Teams/i.test(localMode.chip) && localMode.nodes === 2, 'Cancel mode enters the workspace with the same start graph and Teams hidden');
+  await localPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+  await localPage.keyboard.press('Control+k');
+  await localPage.waitForTimeout(140);
+  const localPalette = await localPage.locator('.nx-cmd-label').allTextContents();
+  await localPage.keyboard.press('Escape');
+  await localPage.waitForTimeout(100);
+  const hiddenTeamCmds = localPalette.filter((x) => /Teams & Collaboration|Share selection with team|Add case chat node|Sync graph with team|Open team graph sync panel|Add comment to selected node/i.test(x));
+  check(localPalette.length > 20 && hiddenTeamCmds.length === 0, 'Cancel mode keeps the full local command palette and omits Teams, chat and sharing commands');
+  await localPage.locator('.nx-node').first().click();
+  await localPage.waitForTimeout(120);
+  if (await localPage.evaluate(() => document.body.classList.contains('nx-inspector-collapsed'))) {
+    await localPage.locator('.nx-inspector-handle').click();
+    await localPage.waitForTimeout(220);
+  }
+  const localInspector = await localPage.evaluate(() => {
+    const sec = document.querySelector('.nx-inspector-section[data-section="collab"]');
+    const share = document.querySelector('[id^="nx-btn-share-"]');
+    return { collab: sec ? getComputedStyle(sec).display : '', share: share ? getComputedStyle(share).display : '' };
+  });
+  check(localInspector.collab === 'none' && localInspector.share === 'none', 'Cancel mode hides node comments/team and share controls while keeping local inspector features');
+  check(localErrors.length === 0, 'No uncaught local-only mode errors (' + localErrors.slice(0, 2).join(' | ') + ')');
+  await localContext.close();
+
+  /* Case Chat node reads and posts messages on a case */
+  const chatContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const chatPage = await chatContext.newPage();
+  const chatErrors = [];
+  chatPage.on('pageerror', (e) => chatErrors.push(e.message));
+  await chatPage.goto('file://' + NODES);
+  await chatPage.waitForTimeout(2400);
+  await chatPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+    const now = new Date().toISOString();
+    localStorage.setItem('hugin_case_management_v1', JSON.stringify({
+      version: 2,
+      cases: [
+        { id: 'case_a', title: 'Northwind Case', status: 'open', updatedAt: now, comments: [{ id: 'c0', at: '2026-01-01T10:00:00.000Z', authorName: 'Ada Owner', text: 'Initial case note' }] },
+        { id: 'case_b', title: 'Other Case', status: 'open', updatedAt: now, comments: [] }
+      ],
+      updatedAt: now
+    }));
+    localStorage.setItem('od-case-active', 'case_a');
+  });
+  await chatPage.waitForTimeout(250);
+  await chatPage.locator('[data-preload-load]').click();
+  await chatPage.waitForTimeout(300);
+  await chatPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+  await chatPage.keyboard.press('Control+k');
+  await chatPage.waitForTimeout(130);
+  await chatPage.locator('.nx-cmd-input').fill('Add case chat node');
+  await chatPage.waitForTimeout(100);
+  await chatPage.locator('.nx-cmd-input').press('Enter');
+  await chatPage.waitForTimeout(380);
+  const chatNodeId = await chatPage.locator('.nx-node[data-tab="chat-tab"]').first().getAttribute('data-node-id');
+  if (await chatPage.evaluate(() => document.body.classList.contains('nx-inspector-collapsed'))) {
+    await chatPage.locator('.nx-inspector-handle').click();
+    await chatPage.waitForTimeout(220);
+  }
+  const chatInitial = await chatPage.evaluate((id) => ({
+    node: document.querySelectorAll('.nx-node[data-tab="chat-tab"]').length,
+    panel: !!document.querySelector('#nx-chat-panel-' + id),
+    msgs: document.querySelectorAll('#nx-chat-list-' + id + ' .nx-chat-msg').length,
+    first: (document.querySelector('#nx-chat-list-' + id + ' .nx-chat-text') || {}).textContent || '',
+    selected: (document.querySelector('#nx-chat-case-' + id) || {}).value || '',
+    cases: document.querySelectorAll('#nx-chat-case-' + id + ' option').length
+  }), chatNodeId);
+  check(chatInitial.node === 1 && chatInitial.panel && chatInitial.msgs === 1 && chatInitial.first === 'Initial case note' && chatInitial.selected === 'case_a' && chatInitial.cases === 2, 'Case Chat node opens a case, lists its comments and lets you choose the case');
+  await chatPage.locator('#nx-chat-input-' + chatNodeId).fill('Checked the domain registration — match confirmed');
+  await chatPage.locator('#nx-chat-send-' + chatNodeId).click();
+  await chatPage.waitForTimeout(350);
+  await chatPage.locator('#nx-chat-case-' + chatNodeId).selectOption('case_b');
+  await chatPage.waitForTimeout(200);
+  await chatPage.locator('#nx-chat-input-' + chatNodeId).fill('Second case message');
+  await chatPage.locator('#nx-chat-input-' + chatNodeId).press('Enter');
+  await chatPage.waitForTimeout(300);
+  const chatPosted = await chatPage.evaluate((id) => {
+    const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const ca = (doc.cases || []).find((x) => x.id === 'case_a');
+    const cb = (doc.cases || []).find((x) => x.id === 'case_b');
+    const graph = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const node = (graph.nodes || []).find((x) => x.id === id);
+    return {
+      a: (ca && ca.comments ? ca.comments.length : 0),
+      aLast: ca && ca.comments && ca.comments[ca.comments.length - 1] ? ca.comments[ca.comments.length - 1].text : '',
+      b: (cb && cb.comments ? cb.comments.length : 0),
+      bLast: cb && cb.comments && cb.comments[0] ? cb.comments[0].text : '',
+      output: node && node.data ? node.data.output || '' : '',
+      input: (document.getElementById('nx-chat-input-' + id) || {}).value
+    };
+  }, chatNodeId);
+  check(chatPosted.a === 2 && /match confirmed/.test(chatPosted.aLast) && chatPosted.b === 1 && chatPosted.bLast === 'Second case message' && /Second case message/.test(chatPosted.output) && chatPosted.input === '', 'Case Chat node posts messages to the selected case comment thread and exports a transcript output');
+  check(chatErrors.length === 0, 'No uncaught Case Chat errors (' + chatErrors.slice(0, 2).join(' | ') + ')');
+  await chatContext.close();
 
   /* Advanced node-system feature pack */
   const featContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });

@@ -10667,3 +10667,911 @@ html.hugin-nodes .nx-tour-btn-primary:focus-visible {
     animation: none;
   }
 }
+
+/* ===== Larger intro screen and team member sign-in tabs ===== */
+html.hugin-nodes .nx-preload {
+  padding: 28px;
+}
+
+html.hugin-nodes .nx-preload-card {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  width: min(1320px, 100%);
+  min-height: min(740px, calc(100vh - 56px));
+  max-height: calc(100vh - 56px);
+  border-radius: 28px;
+}
+
+html.hugin-nodes .nx-preload-hero {
+  padding: 38px 38px 32px;
+}
+
+html.hugin-nodes .nx-preload-hero-inner {
+  gap: 22px;
+}
+
+html.hugin-nodes .nx-preload-hero-mark {
+  width: 44px;
+  height: 44px;
+  flex-basis: 44px;
+  border-radius: 14px;
+}
+
+html.hugin-nodes .nx-preload-hero-mark .nx-preload-ic {
+  width: 24px;
+  height: 24px;
+}
+
+html.hugin-nodes .nx-preload-hero-name {
+  font-size: 16px;
+}
+
+html.hugin-nodes .nx-preload-hero-tag {
+  font-size: 9.5px;
+}
+
+html.hugin-nodes .nx-preload-hero-copy {
+  padding-top: 8px;
+}
+
+html.hugin-nodes .nx-preload-eyebrow {
+  margin-bottom: 10px;
+  font-size: 10px;
+}
+
+html.hugin-nodes .nx-preload-headline {
+  max-width: 17ch;
+  font-size: 42px;
+  line-height: 1.03;
+}
+
+html.hugin-nodes .nx-preload-lede {
+  margin-top: 14px;
+  max-width: 48ch;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+html.hugin-nodes .nx-preload-features {
+  gap: 10px;
+}
+
+html.hugin-nodes .nx-preload-feature {
+  gap: 11px;
+  padding: 13px 14px 14px;
+  border-radius: 15px;
+}
+
+html.hugin-nodes .nx-preload-feature-ic {
+  width: 32px;
+  height: 32px;
+  flex-basis: 32px;
+  border-radius: 10px;
+}
+
+html.hugin-nodes .nx-preload-feature-ic .nx-preload-ic {
+  width: 18px;
+  height: 18px;
+}
+
+html.hugin-nodes .nx-preload-feature-copy strong {
+  font-size: 13px;
+}
+
+html.hugin-nodes .nx-preload-feature-copy span {
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+html.hugin-nodes .nx-preload-how {
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 15px;
+}
+
+html.hugin-nodes .nx-preload-how-step {
+  gap: 8px;
+}
+
+html.hugin-nodes .nx-preload-how-step b {
+  width: 20px;
+  height: 20px;
+  flex-basis: 20px;
+  font-size: 10px;
+}
+
+html.hugin-nodes .nx-preload-how-step strong {
+  font-size: 11.5px;
+}
+
+html.hugin-nodes .nx-preload-how-step small {
+  font-size: 10px;
+}
+
+html.hugin-nodes .nx-preload-hero-foot {
+  gap: 6px;
+}
+
+html.hugin-nodes .nx-preload-chip {
+  padding: 4px 10px;
+  font-size: 9.5px;
+}
+
+html.hugin-nodes .nx-preload-hero-graph {
+  right: -42px;
+  bottom: -44px;
+  width: 330px;
+}
+
+html.hugin-nodes .nx-preload-panel {
+  padding: 34px 34px 28px;
+}
+
+html.hugin-nodes .nx-preload-panel-head {
+  margin-bottom: 18px;
+}
+
+html.hugin-nodes .nx-preload-brand {
+  gap: 14px;
+}
+
+html.hugin-nodes .nx-preload-shield {
+  width: 46px;
+  height: 46px;
+  flex-basis: 46px;
+  border-radius: 14px;
+}
+
+html.hugin-nodes .nx-preload-shield .nx-preload-ic {
+  width: 24px;
+  height: 24px;
+}
+
+html.hugin-nodes .nx-preload-kicker {
+  margin-bottom: 4px;
+  font-size: 10px;
+}
+
+html.hugin-nodes .nx-preload-card h1 {
+  font-size: 24px;
+}
+
+html.hugin-nodes .nx-preload-sub {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+html.hugin-nodes .nx-preload-steps {
+  margin-bottom: 18px;
+  padding: 5px;
+  border-radius: 13px;
+}
+
+html.hugin-nodes .nx-preload-step {
+  min-width: 110px;
+  gap: 7px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+html.hugin-nodes .nx-preload-step b {
+  width: 20px;
+  height: 20px;
+  flex-basis: 20px;
+  font-size: 10px;
+}
+
+html.hugin-nodes .nx-preload-auth-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border: 1px solid var(--nx-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--nx-surface-2) 78%, transparent);
+}
+
+html.hugin-nodes .nx-preload-auth-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nx-muted);
+  font-family: var(--st-font);
+  font-size: 11.5px;
+  font-weight: 680;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+html.hugin-nodes .nx-preload-auth-tab:hover,
+html.hugin-nodes .nx-preload-auth-tab:focus-visible {
+  color: var(--nx-text);
+  outline: none;
+}
+
+html.hugin-nodes .nx-preload-auth-tab.active {
+  background: var(--nx-surface);
+  color: var(--nx-text);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06), inset 0 0 0 1px var(--nx-border);
+}
+
+html.hugin-nodes .nx-preload-info-card {
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 13px;
+  border-radius: 14px;
+}
+
+html.hugin-nodes .nx-preload-info-ic {
+  width: 34px;
+  height: 34px;
+  flex-basis: 34px;
+  border-radius: 10px;
+}
+
+html.hugin-nodes .nx-preload-info-ic .nx-preload-ic {
+  width: 18px;
+  height: 18px;
+}
+
+html.hugin-nodes .nx-preload-info-card strong {
+  font-size: 13px;
+}
+
+html.hugin-nodes .nx-preload-info-card span:not(.nx-preload-info-ic) {
+  margin-top: 3px;
+  font-size: 11.5px;
+}
+
+html.hugin-nodes .nx-preload-form {
+  gap: 14px;
+}
+
+html.hugin-nodes .nx-preload-field label {
+  margin-bottom: 6px;
+  font-size: 10.5px;
+}
+
+html.hugin-nodes .nx-preload-field input,
+html.hugin-nodes .nx-preload-field select {
+  padding: 12px 13px !important;
+  border-radius: 11px !important;
+  font-size: 14px !important;
+}
+
+html.hugin-nodes .nx-preload-row2 {
+  gap: 12px;
+}
+
+html.hugin-nodes .nx-preload-rule {
+  font-size: 9.5px;
+}
+
+html.hugin-nodes .nx-preload-actions {
+  gap: 10px;
+  margin-top: 4px;
+}
+
+html.hugin-nodes .nx-preload-primary,
+html.hugin-nodes .nx-preload-secondary {
+  min-height: 46px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+html.hugin-nodes .nx-preload-primary .nx-preload-ic,
+html.hugin-nodes .nx-preload-secondary .nx-preload-ic {
+  width: 17px;
+  height: 17px;
+}
+
+html.hugin-nodes .nx-preload-secondary {
+  padding: 11px 15px;
+  font-size: 13px;
+}
+
+html.hugin-nodes .nx-preload-link {
+  gap: 6px;
+  padding: 9px 11px;
+  font-size: 12.5px;
+}
+
+html.hugin-nodes .nx-preload-link .nx-preload-ic {
+  width: 15px;
+  height: 15px;
+}
+
+html.hugin-nodes .nx-preload-login-link {
+  border: 1px solid color-mix(in srgb, var(--nx-accent) 32%, var(--nx-border));
+  background: color-mix(in srgb, var(--nx-accent) 8%, transparent);
+}
+
+html.hugin-nodes .nx-preload-msg {
+  min-height: 17px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+html.hugin-nodes .nx-preload-note {
+  margin-top: 16px;
+  font-size: 11px;
+}
+
+html.hugin-nodes .nx-preload-user {
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 11px 12px;
+  border-radius: 13px;
+}
+
+html.hugin-nodes .nx-preload-user-av {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+  font-size: 12px;
+}
+
+html.hugin-nodes .nx-preload-user-copy strong {
+  font-size: 13.5px;
+}
+
+html.hugin-nodes .nx-preload-user-copy span {
+  font-size: 11px;
+}
+
+html.hugin-nodes .nx-preload-role {
+  padding: 2px 7px;
+  font-size: 9.5px !important;
+}
+
+html.hugin-nodes .nx-preload-local {
+  margin-bottom: 16px;
+  padding: 9px 11px;
+  border-radius: 12px;
+}
+
+html.hugin-nodes .nx-preload-local-tag {
+  font-size: 12px;
+}
+
+html.hugin-nodes .nx-preload-profiles-head {
+  margin: 4px 0 12px;
+}
+
+html.hugin-nodes .nx-preload-section-title {
+  font-size: 12px;
+}
+
+html.hugin-nodes .nx-preload-section-sub {
+  margin-top: 3px;
+  font-size: 11.5px;
+}
+
+html.hugin-nodes .nx-preload-count {
+  padding: 3px 10px;
+  font-size: 10px;
+}
+
+html.hugin-nodes .nx-preload-search {
+  margin-bottom: 10px;
+}
+
+html.hugin-nodes .nx-preload-search input {
+  padding: 10px 12px 10px 34px;
+  font-size: 13px;
+}
+
+html.hugin-nodes .nx-preload-profiles {
+  gap: 10px;
+  max-height: 360px;
+}
+
+html.hugin-nodes .nx-preload-profile {
+  gap: 11px;
+  padding: 13px 13px 13px 12px;
+  border-radius: 15px;
+}
+
+html.hugin-nodes .nx-preload-profile-mark {
+  width: 42px;
+  height: 42px;
+  flex-basis: 42px;
+  border-radius: 12px;
+}
+
+html.hugin-nodes .nx-preload-profile-mark .nx-preload-ic {
+  width: 22px;
+  height: 22px;
+}
+
+html.hugin-nodes .nx-preload-profile-copy {
+  gap: 4px;
+  padding-right: 20px;
+}
+
+html.hugin-nodes .nx-preload-profile-copy strong {
+  font-size: 13.5px;
+}
+
+html.hugin-nodes .nx-preload-profile-badge,
+html.hugin-nodes .nx-preload-profile-active {
+  padding: 2px 6px;
+  font-size: 8px;
+}
+
+html.hugin-nodes .nx-preload-profile-desc {
+  font-size: 11px;
+}
+
+html.hugin-nodes .nx-preload-profile-meta {
+  font-size: 9.5px;
+}
+
+html.hugin-nodes .nx-preload-profile-check {
+  top: 10px;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+}
+
+html.hugin-nodes .nx-preload-profile-check .nx-preload-ic {
+  width: 12px;
+  height: 12px;
+}
+
+html.hugin-nodes .nx-preload-empty,
+html.hugin-nodes .nx-preload-no-results {
+  padding: 18px;
+  font-size: 12.5px;
+}
+
+html.hugin-nodes .nx-preload-selection {
+  gap: 10px;
+  margin-top: 13px;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+html.hugin-nodes .nx-preload-selection-dot {
+  width: 10px;
+  height: 10px;
+  flex-basis: 10px;
+}
+
+html.hugin-nodes .nx-preload-selection-copy {
+  font-size: 11.5px;
+}
+
+html.hugin-nodes .nx-preload-selection-copy > span {
+  font-size: 10px;
+}
+
+@media (max-width: 920px) {
+  html.hugin-nodes .nx-preload {
+    align-items: flex-start;
+    padding: 12px;
+  }
+  html.hugin-nodes .nx-preload-card {
+    grid-template-columns: 1fr;
+    width: 100%;
+    min-height: 0;
+    max-height: calc(100vh - 24px);
+    border-radius: 19px;
+  }
+  html.hugin-nodes .nx-preload-hero {
+    padding: 20px 18px 18px;
+    border-right: 0;
+    border-bottom: 1px solid var(--nx-border);
+  }
+  html.hugin-nodes .nx-preload-hero-inner {
+    gap: 13px;
+  }
+  html.hugin-nodes .nx-preload-headline {
+    max-width: 19ch;
+    font-size: 26px;
+  }
+  html.hugin-nodes .nx-preload-lede {
+    margin-top: 8px;
+    font-size: 12px;
+  }
+  html.hugin-nodes .nx-preload-hero-graph {
+    display: none;
+  }
+  html.hugin-nodes .nx-preload-panel {
+    padding: 20px 16px 18px;
+  }
+  html.hugin-nodes .nx-preload-card h1 {
+    font-size: 22px;
+  }
+  html.hugin-nodes .nx-preload-profiles {
+    grid-template-columns: 1fr;
+    max-height: 300px;
+  }
+  html.hugin-nodes .nx-preload-how {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  html.hugin-nodes .nx-preload-primary,
+  html.hugin-nodes .nx-preload-secondary {
+    min-height: 42px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+  }
+  html.hugin-nodes .nx-preload-field input,
+  html.hugin-nodes .nx-preload-field select {
+    padding: 10px 11px !important;
+    font-size: 13px !important;
+  }
+}
+
+@media (max-width: 520px) {
+  html.hugin-nodes .nx-preload-features {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  html.hugin-nodes .nx-preload-feature {
+    gap: 7px;
+    padding: 8px 8px 9px;
+  }
+  html.hugin-nodes .nx-preload-feature-ic {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+  }
+  html.hugin-nodes .nx-preload-feature-copy strong {
+    font-size: 10.5px;
+  }
+  html.hugin-nodes .nx-preload-feature-copy span {
+    font-size: 9px;
+  }
+  html.hugin-nodes .nx-preload-row2 {
+    grid-template-columns: 1fr;
+  }
+  html.hugin-nodes .nx-preload-steps {
+    gap: 3px;
+  }
+  html.hugin-nodes .nx-preload-step {
+    min-width: 0;
+    padding: 5px 6px;
+    font-size: 9.5px;
+  }
+  html.hugin-nodes .nx-preload-hero-foot {
+    display: none;
+  }
+  html.hugin-nodes .nx-preload-auth-tab {
+    padding: 7px 6px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  html.hugin-nodes .nx-preload-features {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== Advanced preload login: password visibility, cancel and local-only mode ===== */
+html.hugin-nodes .nx-preload-pw {
+  position: relative;
+}
+
+html.hugin-nodes .nx-preload-pw input {
+  padding-right: 46px !important;
+}
+
+html.hugin-nodes .nx-preload-eye {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nx-muted);
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-preload-eye:hover,
+html.hugin-nodes .nx-preload-eye:focus-visible,
+html.hugin-nodes .nx-preload-eye.on {
+  background: color-mix(in srgb, var(--nx-accent) 10%, transparent);
+  color: var(--nx-accent);
+  outline: none;
+}
+
+html.hugin-nodes .nx-preload-eye .nx-preload-ic {
+  width: 17px;
+  height: 17px;
+}
+
+html.hugin-nodes .nx-preload-cancel {
+  margin-left: auto;
+  padding: 9px 12px;
+  border: 1px solid var(--nx-border);
+  color: var(--nx-muted);
+  background: color-mix(in srgb, var(--nx-surface-2) 55%, transparent);
+}
+
+html.hugin-nodes .nx-preload-cancel:hover,
+html.hugin-nodes .nx-preload-cancel:focus-visible {
+  border-color: color-mix(in srgb, #d97706 45%, var(--nx-border));
+  background: color-mix(in srgb, #d97706 8%, transparent);
+  color: var(--nx-text);
+}
+
+html.hugin-nodes .nx-preload-noteams {
+  border-color: color-mix(in srgb, #d97706 32%, var(--nx-border));
+  background: color-mix(in srgb, #d97706 7%, transparent);
+}
+
+html.hugin-nodes .nx-preload-noteams .nx-preload-info-ic {
+  background: color-mix(in srgb, #d97706 13%, transparent);
+  color: #b45309;
+}
+
+html.hugin-nodes .nx-preload-local-off {
+  border-color: color-mix(in srgb, #d97706 34%, var(--nx-border));
+  background: color-mix(in srgb, #d97706 5%, transparent);
+}
+
+html.hugin-nodes.nx-no-teams .nx-collab-fab,
+html.hugin-nodes.nx-no-teams #od-collab-overlay,
+html.hugin-nodes.nx-no-teams #od-teamauth-overlay,
+html.hugin-nodes.nx-no-teams .nx-node-comment-mark,
+html.hugin-nodes.nx-no-teams .nx-collab-badge,
+html.hugin-nodes.nx-no-teams .nx-inspector-section[data-section="collab"],
+html.hugin-nodes.nx-no-teams [id^="nx-btn-share-"] {
+  display: none !important;
+}
+
+@media (max-width: 520px) {
+  html.hugin-nodes .nx-preload-cancel {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+}
+
+/* ===== Case Chat node ===== */
+html.hugin-nodes .nx-chat-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html.hugin-nodes .nx-chat-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+html.hugin-nodes .nx-chat-case-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+html.hugin-nodes .nx-chat-case-row label {
+  color: var(--nx-muted);
+  font-family: var(--st-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+html.hugin-nodes .nx-chat-case-row select {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--nx-border-strong);
+  border-radius: 8px;
+  background: var(--nx-surface);
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  font-size: 11.5px;
+}
+
+html.hugin-nodes .nx-chat-count {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border: 1px solid var(--nx-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nx-surface-2) 75%, transparent);
+  color: var(--nx-muted);
+  font-family: var(--st-mono);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+html.hugin-nodes .nx-chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 270px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--nx-text) 2.5%, transparent);
+}
+
+html.hugin-nodes .nx-chat-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+html.hugin-nodes .nx-chat-av {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--nx-accent) 28%, transparent);
+  background: color-mix(in srgb, var(--nx-accent) 13%, transparent);
+  color: var(--nx-accent);
+  font-family: var(--st-mono);
+  font-size: 8.5px;
+  font-weight: 800;
+}
+
+html.hugin-nodes .nx-chat-bubble {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--nx-glass-border);
+  border-top-left-radius: 3px;
+  border-radius: 10px;
+  background: var(--nx-surface);
+}
+
+html.hugin-nodes .nx-chat-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+  color: var(--nx-muted);
+  font-size: 9px;
+}
+
+html.hugin-nodes .nx-chat-meta strong {
+  color: var(--nx-text);
+  font-size: 10.5px;
+  font-weight: 730;
+}
+
+html.hugin-nodes .nx-chat-target {
+  padding: 1px 5px;
+  border: 1px solid color-mix(in srgb, var(--nx-accent) 30%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nx-accent) 8%, transparent);
+  color: var(--nx-accent);
+  font-size: 8px;
+}
+
+html.hugin-nodes .nx-chat-time {
+  margin-left: auto;
+  color: var(--nx-faint);
+  font-family: var(--st-mono);
+  font-size: 8.5px;
+  white-space: nowrap;
+}
+
+html.hugin-nodes .nx-chat-text {
+  color: var(--nx-text);
+  font-size: 11.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+html.hugin-nodes .nx-chat-empty {
+  padding: 16px 10px;
+  color: var(--nx-muted);
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+html.hugin-nodes .nx-chat-compose {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+html.hugin-nodes .nx-chat-compose textarea {
+  width: 100%;
+  min-height: 58px;
+  resize: vertical;
+  padding: 8px 9px;
+  border: 1px solid var(--nx-border-strong);
+  border-radius: 9px;
+  background: var(--nx-surface);
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  font-size: 11.5px;
+  line-height: 1.45;
+  outline: none;
+}
+
+html.hugin-nodes .nx-chat-compose textarea:focus {
+  border-color: var(--nx-accent);
+  box-shadow: 0 0 0 3px var(--nx-accent-ring);
+}
+
+html.hugin-nodes .nx-chat-compose-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+html.hugin-nodes .nx-chat-hint {
+  color: var(--nx-faint);
+  font-size: 9.5px;
+  line-height: 1.35;
+}
+
+html.hugin-nodes .nx-chat-note {
+  color: var(--nx-faint);
+  font-size: 9.5px;
+  line-height: 1.45;
+}
+
+html.hugin-nodes .nx-chat-off {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px dashed color-mix(in srgb, #d97706 42%, var(--nx-border-strong));
+  border-radius: 11px;
+  background: color-mix(in srgb, #d97706 6%, transparent);
+}
+
+html.hugin-nodes .nx-chat-off > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, #d97706 13%, transparent);
+  color: #b45309;
+}
+
+html.hugin-nodes .nx-chat-off strong {
+  display: block;
+  color: var(--nx-text);
+  font-size: 12px;
+  font-weight: 730;
+}
+
+html.hugin-nodes .nx-chat-off p {
+  margin: 3px 0 0;
+  color: var(--nx-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+html.hugin-nodes.nx-no-teams .nx-node[data-tab="chat-tab"] {
+  display: none !important;
+}

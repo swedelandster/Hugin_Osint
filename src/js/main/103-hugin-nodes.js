@@ -31,6 +31,7 @@
     'api-tab': { key: 'api', color: '#64748b', group: 'System', title: 'API & Proxy', sub: 'Configure providers, keys and local helper services', icon: '<path d="M20 5l-5 5M14 4l6 6M4 20l6-6M9 11l-4 1.5L3.5 11 7 7.5 5.5 5.5 7 4l1.5 1.5L10 4l6 6-6 6-3.5-3.5"/>' },
     'user-tab': { key: 'pins', color: '#ef4444', group: 'System', title: 'My Pins', sub: 'Pinned modules and saved workspace layouts', icon: '<path d="M12 17v5M6 3h12l-1.5 5 2.5 4H5l2.5-4L6 3z"/>' },
     'tools-tab': { key: 'tools', color: '#65a30d', group: 'System', title: 'Quick Tools', sub: 'Local utilities for encoding, hashing and transforms', icon: '<path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7z"/><path d="M6 6l3 3M4 9l3-3"/>' },
+    'chat-tab': { key: 'chat', color: '#0284c7', group: 'Workflow', title: 'Case Chat', sub: 'Post and read team messages on a case', icon: '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 12.5h5"/>' },
     'server-tab': { key: 'server', color: '#475569', group: 'System', title: 'Helper Server', sub: 'Start, stop and check the local helper server for sockets and installed tools', icon: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r="1"/><circle cx="7" cy="16.5" r="1"/>' },
     'common-tab': { key: 'common', color: '#d97706', group: 'Workflow', title: 'Common Ground', sub: 'Compare cases and surface shared denominators across desktops', icon: '<circle cx="8" cy="12" r="4"/><circle cx="16" cy="12" r="4"/><path d="M12 4v16M4 12h16"/>' },
     'global-tab': { key: 'global', color: '#0284c7', group: 'Global', title: 'Global tool', sub: 'Run a global Hugin feature as a node', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>' },
@@ -90,6 +91,7 @@
     'api-tab': ['Proxy', 'Keys', 'Log', 'Backups'],
     'user-tab': ['Pins'],
     'tools-tab': ['Text', 'Hashes', 'OSINT', 'Plugins', 'Capture'],
+    'chat-tab': ['Message', 'Timeline', 'Transcript'],
     'server-tab': ['Start/Stop', 'Status', 'URL', 'Launcher'],
     'common-tab': ['Compare', 'Facts', 'Shared case'],
     'global-tab': ['Feature'],
@@ -609,6 +611,10 @@
     if (isSubflowNode(node)) {
       var sf = subflows.filter(function (x) { return x.id === node.data.subflowId; })[0];
       return sf ? 'Subworkflow · ' + sf.name + ' · v' + sf.version + ' · ' + sf.nodes.length + ' nodes' : 'Subworkflow · missing component';
+    }
+    if (node.tab === 'chat-tab') {
+      var chatInfo = resolveCaseChatCase(node);
+      return 'Case chat · ' + (chatInfo && chatInfo.case ? String(chatInfo.case.title || chatInfo.case.id).slice(0, 46) : (noTeamsMode ? 'Teams off' : 'no case selected'));
     }
     if (node.data && node.data.toolTitle && node.tab !== 'global-tab') return info.title + ' · feature node';
     return info.sub;
@@ -2357,7 +2363,8 @@
     };
     groups.push(group);
     render();
-    scheduleSave();
+    recordHistory();
+    saveGraph();
     showToast('Grouped ' + ids.length + ' nodes as ' + name, 'success');
     announce('Created group ' + name);
   }
@@ -3154,8 +3161,8 @@
     var inputVal = escHtml(node.data && node.data.input != null ? node.data.input : '');
     var outputVal = escHtml(node.data && node.data.output != null ? node.data.output : '');
     var isExtNode = !!(TABS[node.tab] && TABS[node.tab].extension);
-    var functionsTitle = isLogicNode(node) ? 'Logic rule' : (isTransformNode(node) ? 'Transform operation' : (isTableNode(node) ? 'Table & notebook' : (isExtNode ? 'Extension node' : (isSubflowNode(node) ? 'Subworkflow component' : (node.tab === 'global-tab' ? 'Global feature' : (node.tab === 'common-tab' ? 'Common denominators' : (node.tab === 'server-tab' ? 'Local helper server' : (node.data && node.data.tool ? 'Tool controls' : 'Module functions'))))))));
-    var executeLabel = isLogicNode(node) ? 'Evaluate condition' : (isTransformNode(node) ? 'Run transform' : (isTableNode(node) ? 'Build table output' : (isExtNode ? 'Run extension' : (isSubflowNode(node) ? 'Open subworkflow' : (node.tab === 'global-tab' ? 'Open feature' : (node.tab === 'common-tab' ? 'Refresh comparison' : (node.tab === 'server-tab' ? 'Check server status' : 'Execute module')))))));
+    var functionsTitle = isLogicNode(node) ? 'Logic rule' : (isTransformNode(node) ? 'Transform operation' : (isTableNode(node) ? 'Table & notebook' : (isExtNode ? 'Extension node' : (isSubflowNode(node) ? 'Subworkflow component' : (node.tab === 'global-tab' ? 'Global feature' : (node.tab === 'common-tab' ? 'Common denominators' : (node.tab === 'chat-tab' ? 'Case chat thread' : (node.tab === 'server-tab' ? 'Local helper server' : (node.data && node.data.tool ? 'Tool controls' : 'Module functions')))))))));
+    var executeLabel = isLogicNode(node) ? 'Evaluate condition' : (isTransformNode(node) ? 'Run transform' : (isTableNode(node) ? 'Build table output' : (isExtNode ? 'Run extension' : (isSubflowNode(node) ? 'Open subworkflow' : (node.tab === 'global-tab' ? 'Open feature' : (node.tab === 'common-tab' ? 'Refresh comparison' : (node.tab === 'chat-tab' ? 'Send input to case chat' : (node.tab === 'server-tab' ? 'Check server status' : 'Execute module'))))))));
     inspectorContent.innerHTML =
       '<details class="nx-inspector-section nx-inspector-collapsible" data-section="functions"' + sectionOpenAttr('functions') + '>' +
         '<summary class="nx-inspector-section-title">' + functionsTitle + '</summary>' +
@@ -3495,6 +3502,9 @@
         refreshInspectorValues(node);
       } else if (isSubflowNode(node)) {
         renderSubflowPanel(node, host);
+        refreshInspectorValues(node);
+      } else if (node.tab === 'chat-tab') {
+        renderCaseChatPanel(node, host);
         refreshInspectorValues(node);
       } else if (node.tab === 'common-tab') {
         renderCommonGroundPanel(node, host);
@@ -4983,6 +4993,7 @@
     var parts = [count + ' node' + (count === 1 ? '' : 's')];
     if (sel) parts.push(sel + ' selected');
     if (p) parts.push(p.name);
+    if (noTeamsMode) parts.push('No Teams');
     parts.push(document.body.classList.contains('nx-simple-mode') ? 'Simple' : 'Advanced');
     if (workflowLocked) parts.push('Locked');
     if (isViewerRole()) parts.push('Viewer read-only');
@@ -5140,6 +5151,23 @@
         return { acted: true, sync: false, maxWait: 4000, statusSel: '#nx-srv-status', fallback: false };
       }
       return { acted: false, maxWait: 400, error: 'Helper server controls are not ready' };
+    }
+    if (node.tab === 'chat-tab') {
+      if (noTeamsMode) return { acted: false, maxWait: 400, error: 'Chats are off for this local session' };
+      var chatInput = node.data && node.data.input != null ? String(node.data.input).trim() : '';
+      if (chatInput) {
+        var chatPosted = postCaseChatMessage(node, chatInput, true);
+        return chatPosted ? { acted: true, sync: true, maxWait: 500, fallback: false } : { acted: false, maxWait: 400, error: 'No case available for chat' };
+      }
+      var chatCtx0 = resolveCaseChatCase(node);
+      if (!chatCtx0 || !chatCtx0.case) return { acted: false, maxWait: 400, error: 'No case available for chat' };
+      node.data.output = caseChatTranscript(chatCtx0.case);
+      syncNode(node.id);
+      var chatHost0 = document.getElementById('nx-module-host');
+      if (chatHost0 && inspectorNodeId === node.id) renderCaseChatPanel(node, chatHost0);
+      refreshInspectorValues(node);
+      scheduleSave();
+      return { acted: true, sync: true, maxWait: 500, fallback: false };
     }
     if (node.tab === 'common-tab') {
       var cg = computeCommonGround();
@@ -7156,6 +7184,167 @@
     return Object.keys(map).map(function (k) { return map[k]; });
   }
 
+  /* ---------- Case Chat node: read and post case comments ---------- */
+  function resolveCaseChatCase(node, caseIdOverride) {
+    var doc = null;
+    try {
+      var parsed = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+      if (parsed && Array.isArray(parsed.cases)) doc = parsed;
+    } catch (e) {}
+    if (!doc) return { doc: null, case: null, cases: [] };
+    var cases = doc.cases.filter(function (c) { return c && c.id; });
+    var wanted = caseIdOverride ? String(caseIdOverride) : (node && node.data && node.data.chatCaseId ? String(node.data.chatCaseId) : '');
+    if (!wanted) {
+      var active = activeCaseInfo();
+      if (active && active.id) wanted = String(active.id);
+    }
+    var c = cases.filter(function (x) { return String(x.id) === wanted; })[0] || cases[0] || null;
+    if (c && node) {
+      if (!node.data) node.data = {};
+      node.data.chatCaseId = String(c.id);
+    }
+    return { doc: doc, case: c, cases: cases };
+  }
+
+  function caseChatTranscript(c) {
+    if (!c) return '';
+    var list = Array.isArray(c.comments) ? c.comments.slice() : [];
+    list.sort(function (a, b) { return String(a && a.at || '').localeCompare(String(b && b.at || '')); });
+    return list.map(function (cm) {
+      if (!cm) return '';
+      return '[' + String(cm.at || '') + '] ' + String(cm.authorName || 'Member') + ': ' + String(cm.text || '');
+    }).filter(Boolean).join('\n');
+  }
+
+  function caseChatAddComment(doc, c, text) {
+    if (!doc || !c) return null;
+    var clean = String(text == null ? '' : text).trim().slice(0, 2000);
+    if (!clean) return null;
+    var now = new Date().toISOString();
+    var comment = {
+      id: 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      at: now, updatedAt: now,
+      authorId: 'nodes-local', authorName: currentCollabName(),
+      text: clean, targetType: 'case', targetId: '', targetTitle: String(c.title || c.id),
+      mentions: [], attachments: []
+    };
+    c.comments = Array.isArray(c.comments) ? c.comments : [];
+    c.comments.push(comment);
+    c.updatedAt = now;
+    doc.updatedAt = now;
+    if (!doc.version) doc.version = 2;
+    try { localStorage.setItem('hugin_case_management_v1', JSON.stringify(doc)); } catch (e) {}
+    try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e2) {}
+    return comment;
+  }
+
+  function postCaseChatMessage(node, text, fromRun) {
+    if (noTeamsMode) { showToast('Chats are off for this local session', 'warn'); return false; }
+    var clean = String(text == null ? '' : text).trim().slice(0, 2000);
+    if (!clean) { if (!fromRun) showToast('Write a chat message first', 'warn'); return false; }
+    var ctx = resolveCaseChatCase(node);
+    if (!ctx || !ctx.doc || !ctx.case) { showToast('No case available — create a case first', 'warn'); return false; }
+    var comment = caseChatAddComment(ctx.doc, ctx.case, clean);
+    if (!comment) return false;
+    if (!node.data) node.data = {};
+    node.data.input = '';
+    node.data.output = caseChatTranscript(ctx.case);
+    node.data.chatLastAt = comment.at;
+    syncNode(node.id);
+    var host = document.getElementById('nx-module-host');
+    if (host && inspectorNodeId === node.id) renderCaseChatPanel(node, host);
+    refreshInspectorValues(node);
+    renderNodes();
+    scheduleMonitorNode(node.id);
+    scheduleSave();
+    showToast('Message posted to case chat', 'success');
+    announce('Chat message added to case ' + String(ctx.case.title || ctx.case.id));
+    return true;
+  }
+
+  function renderCaseChatPanel(node, host) {
+    if (!host) return;
+    var id = node.id;
+    if (noTeamsMode) {
+      host.innerHTML = '<div class="nx-chat-panel">' +
+        '<div class="nx-chat-off"><span aria-hidden="true">' + preloadIconSvg('lock') + '</span><div><strong>Chats are off for this session</strong><p>You chose to continue without Teams, so case chats, team comments and shared spaces are hidden. Reload Hugin Nodes to sign in to a shared team space.</p></div></div>' +
+      '</div>';
+      return;
+    }
+    var ctx = resolveCaseChatCase(node);
+    var cases = ctx.cases || [];
+    if (!ctx.case) {
+      host.innerHTML = '<div class="nx-chat-panel">' +
+        '<div class="nx-chat-off"><span aria-hidden="true">' + preloadIconSvg('users') + '</span><div><strong>No case selected for chat</strong><p>Create a case in the Cases module first, then return to this node to message the case team.</p></div></div>' +
+      '</div>';
+      return;
+    }
+    var c = ctx.case;
+    var comments = Array.isArray(c.comments) ? c.comments.slice() : [];
+    comments.sort(function (a, b) { return String(a && a.at || '').localeCompare(String(b && b.at || '')); });
+    var options = cases.map(function (x) {
+      return '<option value="' + escHtml(x.id) + '"' + (String(x.id) === String(c.id) ? ' selected' : '') + '>' + escHtml(String(x.title || x.id).slice(0, 60)) + '</option>';
+    }).join('');
+    var listHtml = comments.length ? comments.map(function (cm) {
+      if (!cm) return '';
+      var author = String(cm.authorName || 'Member');
+      var initials = author.trim().slice(0, 2).toUpperCase() || '?';
+      var when = '';
+      try { when = new Date(cm.at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+      var targetLabel = cm.targetType === 'finding' && cm.targetTitle ? 'Finding: ' + String(cm.targetTitle).slice(0, 60) : '';
+      return '<div class="nx-chat-msg">' +
+        '<span class="nx-chat-av" aria-hidden="true">' + escHtml(initials) + '</span>' +
+        '<div class="nx-chat-bubble"><div class="nx-chat-meta"><strong>' + escHtml(author) + '</strong>' +
+          (targetLabel ? '<span class="nx-chat-target">' + escHtml(targetLabel) + '</span>' : '') +
+          '<span class="nx-chat-time">' + escHtml(when) + '</span></div>' +
+          '<div class="nx-chat-text">' + escHtml(cm.text || '') + '</div></div>' +
+      '</div>';
+    }).join('') : '<div class="nx-chat-empty">No messages on this case yet. Write the first update below.</div>';
+    host.innerHTML = '<div class="nx-chat-panel" id="nx-chat-panel-' + id + '">' +
+      '<div class="nx-chat-head">' +
+        '<div class="nx-chat-case-row"><label for="nx-chat-case-' + id + '">Case</label>' +
+          '<select id="nx-chat-case-' + id + '">' + options + '</select></div>' +
+        '<span class="nx-chat-count">' + comments.length + ' message' + (comments.length === 1 ? '' : 's') + '</span>' +
+      '</div>' +
+      '<div class="nx-chat-list" id="nx-chat-list-' + id + '" role="log" aria-live="polite" aria-label="Case chat messages">' + listHtml + '</div>' +
+      '<div class="nx-chat-compose">' +
+        '<textarea id="nx-chat-input-' + id + '" rows="2" placeholder="Message the case team… (@Name to mention)" aria-label="Chat message"></textarea>' +
+        '<div class="nx-chat-compose-foot"><span class="nx-chat-hint">Stored as case comments locally · Enter sends · Shift+Enter adds a line</span>' +
+          '<button type="button" class="nx-btn nx-btn-sm" id="nx-chat-send-' + id + '">Send message</button></div>' +
+      '</div>' +
+      '<div class="nx-chat-note">Case chat posts to the selected case comment thread. Messages also appear in Teams &amp; Collaboration → Comments and sync with team case data.</div>' +
+    '</div>';
+    var sel = host.querySelector('#nx-chat-case-' + id);
+    if (sel) sel.addEventListener('change', function () {
+      if (!node.data) node.data = {};
+      node.data.chatCaseId = sel.value;
+      var nextCtx = resolveCaseChatCase(node);
+      node.data.output = caseChatTranscript(nextCtx.case);
+      syncNode(node.id);
+      renderCaseChatPanel(node, host);
+      refreshInspectorValues(node);
+      scheduleSave();
+    });
+    var sendBtn = host.querySelector('#nx-chat-send-' + id);
+    var input = host.querySelector('#nx-chat-input-' + id);
+    function sendNow() {
+      if (!input) return;
+      if (postCaseChatMessage(node, input.value)) {
+        input.value = '';
+        try { input.focus(); } catch (e) {}
+      }
+    }
+    if (sendBtn) sendBtn.addEventListener('click', function (e) { e.stopPropagation(); sendNow(); });
+    if (input) {
+      input.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendNow(); }
+      });
+    }
+    var listEl = host.querySelector('#nx-chat-list-' + id);
+    if (listEl) listEl.scrollTop = listEl.scrollHeight;
+  }
+
   function computeCommonGround() {
     var cases = getCaseListForCommon();
     var selMap = loadCommonSelection();
@@ -7377,11 +7566,17 @@
     });
     out.push({ tab: 'server-tab', card: 'server:control', title: 'Helper Server · Start/Stop & local tools', group: 'System' });
     out.push({ tab: 'common-tab', card: 'common:compare', title: 'Compare cases & common denominators', group: 'Workflow' });
+    out.push({ tab: 'chat-tab', card: 'chat:case', title: 'Case Chat · team messages on a case', group: 'Workflow' });
     globalToolItems().forEach(function (item) {
       out.push({ tab: 'global-tab', card: 'global:' + item.name, title: 'Global: ' + item.label, group: 'Global tools', action: item.name, icon: item.icon });
     });
     toolIndexCache = out;
     return out;
+  }
+
+  function isTeamsRelatedTool(tool) {
+    if (!tool) return false;
+    return tool.tab === 'chat-tab' || /\b(team|collab|chat)\b/i.test(String(tool.title || ''));
   }
 
   function revealToolCardInHost(cardId, host, flash) {
@@ -7415,6 +7610,7 @@
   function openToolInNode(tabId, cardId) {
     if (!TABS[tabId] || !cardId) return;
     var tool = getToolIndex().filter(function (t) { return t.tab === tabId && t.card === cardId; })[0];
+    if (noTeamsMode && (tabId === 'chat-tab' || isTeamsRelatedTool(tool))) { showToast('Teams and chats are off for this local session', 'warn'); return; }
     rememberRecentSpec({ tab: tabId, card: cardId, title: (tool && tool.title) || cardId, group: (tool && tool.group) || TABS[tabId].title });
     var rect = canvasWrap.getBoundingClientRect();
     var visW = visibleCanvasWidth(true);
@@ -7433,7 +7629,7 @@
     scheduleSave();
     showToast('Added ' + nodeDisplayTitle(node) + ' node', 'success');
     announce('Added ' + nodeDisplayTitle(node) + ' node');
-    if (tool && tool.tab !== 'global-tab' && tool.tab !== 'common-tab' && tool.tab !== 'server-tab') {
+    if (tool && tool.tab !== 'global-tab' && tool.tab !== 'common-tab' && tool.tab !== 'server-tab' && tool.tab !== 'chat-tab') {
       setTimeout(function () { revealToolCardInHost(cardId, document.getElementById('nx-module-host'), true); }, 90);
     }
   }
@@ -7472,6 +7668,7 @@
       } });
     });
     cmds.push({ label: 'Add table / notebook node', sub: 'Table · rows, notes and CSV / Markdown export', icon: '▦', run: function () { addModuleSmart('table-tab'); } });
+    if (!noTeamsMode) cmds.push({ label: 'Add case chat node', sub: 'Chat · team messages on a case', icon: '▣', run: function () { addModuleSmart('chat-tab'); } });
     EXT_NODE_TABS.forEach(function (tabId) {
       var edef = extensions.filter(function (x) { return x.tab === tabId; })[0];
       if (!edef) return;
@@ -7528,6 +7725,7 @@
       } });
     }
     getToolIndex().forEach(function (tool) {
+      if (noTeamsMode && isTeamsRelatedTool(tool)) return;
       cmds.push({
         label: tool.title,
         sub: 'Tool · ' + tool.group,
@@ -7546,7 +7744,7 @@
     cmds.push({ label: 'Add a fact to Facts', sub: 'Facts card · focus fact input', icon: '✦', run: function () { openFactsFocus('facts'); } });
     cmds.push({ label: 'Label an interesting person', sub: 'Facts card · People tab', icon: '★', run: function () { openFactsFocus('people'); } });
     cmds.push({ label: document.body.classList.contains('nx-simple-mode') ? 'Switch to Advanced mode' : 'Switch to Simple mode', sub: 'Mode · show more or fewer controls', icon: '◐', run: function () { applyMode(document.body.classList.contains('nx-simple-mode') ? 'advanced' : 'simple', true); } });
-    if (typeof window.odCollabToggle === 'function') {
+    if (!noTeamsMode && typeof window.odCollabToggle === 'function') {
       cmds.push({ label: 'Teams & Collaboration', sub: 'Global · open collaboration panel', icon: '◎', run: function () { try { window.odCollabToggle(); } catch (e) {} } });
     }
     getCaseListForCommon().slice(0, 12).forEach(function (c) {
@@ -7602,9 +7800,11 @@
     cmds.push({ label: 'Show last workflow run', sub: 'Workflow · node order', icon: '≡', run: showLastWorkflowRun });
     cmds.push({ label: 'Open workflow run panel', sub: 'Workflow · run log, retry and history', icon: '≡', run: openWorkflowRunPanel });
     cmds.push({ label: 'Open run timeline / Gantt', sub: 'Timeline · step durations, waits and run comparison', icon: '▤', run: openRunTimelinePanel });
-    cmds.push({ label: 'Sync graph with team', sub: 'Team sync · graph, comments, locks and presence', icon: '⇄', run: function () { syncGraphWithTeam(false); } });
-    cmds.push({ label: 'Open team graph sync panel', sub: 'Team sync · endpoint status and conflict resolution', icon: '⇄', run: openGraphSyncPanel });
-    if (graphSyncConflict) cmds.push({ label: 'Resolve graph sync conflict', sub: 'Team sync · keep local, use remote or merge', icon: '▲', run: openGraphSyncPanel });
+    if (!noTeamsMode) {
+      cmds.push({ label: 'Sync graph with team', sub: 'Team sync · graph, comments, locks and presence', icon: '⇄', run: function () { syncGraphWithTeam(false); } });
+      cmds.push({ label: 'Open team graph sync panel', sub: 'Team sync · endpoint status and conflict resolution', icon: '⇄', run: openGraphSyncPanel });
+      if (graphSyncConflict) cmds.push({ label: 'Resolve graph sync conflict', sub: 'Team sync · keep local, use remote or merge', icon: '▲', run: openGraphSyncPanel });
+    }
     cmds.push({ label: 'Global search', sub: 'Search · nodes, desktops, notes, comments, cases, checkpoints, templates, runs', icon: '⌕', run: openGlobalSearch });
     cmds.push({ label: 'Backup & restore', sub: 'Backup · rolling local snapshots and restore', icon: '▣', run: openBackupPanel });
     cmds.push({ label: 'Create backup now', sub: 'Backup · manual snapshot', icon: '▣', run: function () { createLocalBackup('Manual backup', false); } });
@@ -7647,10 +7847,10 @@
     });
     if (selectedNodeId) {
       cmds.push({ label: 'Save selected node as preset', sub: 'Presets · stores module, input, tags and note', icon: '▣', run: function () { saveNodeVariantPrompt(selectedNodeId); } });
-      cmds.push({ label: 'Add comment to selected node', sub: 'Team · node comment', icon: '✎', run: function () { commentPrompt(selectedNodeId); } });
+      if (!noTeamsMode) cmds.push({ label: 'Add comment to selected node', sub: 'Team · node comment', icon: '✎', run: function () { commentPrompt(selectedNodeId); } });
       cmds.push({ label: isNodeLockedById(selectedNodeId) ? 'Unlock selected node' : 'Lock selected node', sub: 'Team · protect from moving or editing', icon: '▣', run: function () { toggleNodeLock(selectedNodeId); } });
     }
-    if (selIdsForBulk.length) {
+    if (!noTeamsMode && selIdsForBulk.length) {
       cmds.push({ label: 'Share selection with team', sub: 'Collaboration · copy selected nodes + links JSON', icon: '⇪', run: shareSelectionWithTeam });
     }
     cmds.push({ label: 'Export graph as SVG', sub: 'Visual · vector network image', icon: '⇩', run: function () { exportGraphImage('svg', 'all'); } });
@@ -7941,6 +8141,8 @@
       ['Large graphs & layouts', 'Level-of-detail rendering, off-screen culling and radial/grid/hierarchical auto layouts'],
       ['Triggers background', 'Interval triggers catch up missed runs on reopen and can arm PWA background sync notifications'],
       ['Quick tour', 'Preload button, global menu → Quick tour or Help → Quick tour walks through profiles, canvas, inspector, running nodes and cases'],
+      ['Team member login', 'Free local workspace is the default; preload → Team member sign-in has member and team-code tabs, password visibility toggles, and Cancel to continue with all local features without Teams, chats or sharing'],
+      ['Case Chat node', 'Add Case Chat from Ctrl+K → Add case chat node to read and post messages on a case comment thread'],
       ['Sandbox links', 'Global menu → Sandbox links: show external result URLs and require confirmation before opening'],
       ['Fold inspector cards', 'Inspector header button or global menu expands all cards, or collapses all when any is open'],
       ['Server setup & Python guides', 'Global menu → Server setup guide / Python installation guide opens the original quick guide'],
@@ -9644,7 +9846,7 @@
   function graphSyncHasEndpoint() { return !!graphSyncEndpointFor(collabSyncConf()); }
 
   function scheduleGraphSync() {
-    if (graphSyncApplying) return;
+    if (noTeamsMode || graphSyncApplying) return;
     if (!graphSyncHasEndpoint()) return;
     if (!graphSyncState.pendingLocalAt) {
       graphSyncState.pendingLocalAt = new Date().toISOString();
@@ -9857,6 +10059,7 @@
   }
 
   function openGraphSyncPanel() {
+    if (noTeamsMode) { showToast('Teams is off for this session — reload to sign in to a team', 'info'); return; }
     if (graphSyncPanelEl) { refreshGraphSyncPanel(); return; }
     graphSyncPanelEl = document.createElement('div');
     graphSyncPanelEl.className = 'nx-template-overlay nx-graphsync-overlay';
@@ -9895,6 +10098,7 @@
   }
 
   function syncGraphWithTeam(silent) {
+    if (noTeamsMode) return Promise.resolve({ ok: false, error: 'Teams disabled in local mode' });
     if (graphSyncBusy) return Promise.resolve({ ok: false, error: 'Busy' });
     var cfg = collabSyncConf();
     var ep = graphSyncEndpointFor(cfg);
@@ -11856,6 +12060,7 @@
   }
 
   function writeNodePresence() {
+    if (noTeamsMode) return;
     ensurePresenceId();
     var map = {};
     try {
@@ -11947,6 +12152,7 @@
   }
 
   function shareSelectionWithTeam() {
+    if (noTeamsMode) { showToast('Teams is off for this session', 'warn'); return; }
     var ids = selectedIds();
     if (!ids.length) { showToast('Select a node or group first', 'warn'); return; }
     var clip = buildClipData(ids);
@@ -13714,7 +13920,7 @@
     contextMenuEl.className = 'nx-context-menu';
     contextMenuEl.setAttribute('role', 'menu');
     contextMenuEl.setAttribute('aria-label', 'Add anything');
-    var menuTools = getToolIndex();
+    var menuTools = getToolIndex().filter(function (t) { return !(noTeamsMode && isTeamsRelatedTool(t)); });
     var menuFilter = 'all';
     var html = '<div class="nx-context-menu-title">Add anything</div>' +
       '<input type="text" class="nx-context-menu-search" placeholder="Search modules, tools, actions, templates…" aria-label="Search modules, tools, actions and templates">' +
@@ -16105,7 +16311,11 @@
         '<button type="button" class="nx-tour-close" data-tour-close aria-label="Close quick tour">×</button>' +
       '</div>' +
       '<p class="nx-tour-body">' + escHtml(step.body) + '</p>' +
-      '<ul class="nx-tour-points">' + step.bullets.map(function (b) { return '<li>' + escHtml(b) + '</li>'; }).join('') + '</ul>' +
+      '<ul class="nx-tour-points">' + (noTeamsMode && tourStepIndex === 5 ? [
+        'Capture quick observations and mark interesting people before a case exists',
+        'Send results from any node to the active case',
+        'Teams, chats and shared spaces are off in this local session — reload to sign in to a team'
+      ] : step.bullets).map(function (b) { return '<li>' + escHtml(b) + '</li>'; }).join('') + '</ul>' +
       '<div class="nx-tour-foot">' +
         '<div class="nx-tour-progress" aria-hidden="true">' + dots + '</div>' +
         '<div class="nx-tour-actions">' +
@@ -16189,6 +16399,8 @@
   var preloadAuth = null;
   var preloadSelectedProfile = '';
   var preloadBusy = false;
+  var preloadLoginMode = '';
+  var noTeamsMode = false;
 
   function preloadTeamsInfo() {
     var st = null;
@@ -16232,12 +16444,24 @@
     users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17 14.2a6 6 0 0 1 4 5.8"/>',
     bolt: '<path d="M13 2 5 14h6l-1 8 8-12h-6l1-8z"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-    help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.1a2.5 2.5 0 1 1 4.3 1.9c-.9.7-1.9 1.2-1.9 2.4"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/>'
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.1a2.5 2.5 0 1 1 4.3 1.9c-.9.7-1.9 1.2-1.9 2.4"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/>',
+    eye: '<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+    eyeOff: '<path d="M4 4l16 16M9.5 5.8A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.7 3.7M6.3 7.2A16.6 16.6 0 0 0 2.5 12s3.5 6.5 9.5 6.5c1.5 0 2.8-.4 4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'
   };
 
   function preloadIconSvg(key) {
     var body = PRELOAD_ICON_PATHS[key] || PRELOAD_ICON_PATHS.nodes;
     return '<svg class="nx-preload-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
+  }
+
+  function preloadPasswordFieldHtml(id, label, placeholder, autocomplete) {
+    return '<div class="nx-preload-field"><label for="' + id + '">' + label + '</label>' +
+      '<div class="nx-preload-pw"><input id="' + id + '" type="password" autocomplete="' + autocomplete + '" placeholder="' + placeholder + '">' +
+      '<button type="button" class="nx-preload-eye" data-preload-eye aria-label="Show password" aria-pressed="false" title="Show password">' + preloadIconSvg('eye') + '</button></div></div>';
+  }
+
+  function preloadCancelButtonHtml() {
+    return '<button type="button" class="nx-preload-link nx-preload-cancel" data-preload-cancel-login title="All the same features, without Teams, chats or sharing">Cancel · continue without Teams</button>';
   }
 
   var PRELOAD_PROFILE_GUIDES = {
@@ -16294,7 +16518,7 @@
       ['nodes', 'Realtime node pipeline', 'Connect modules once — edits and output flow downstream as you work.'],
       ['layers', 'Saved workspace profiles', 'Start from a ready network, or save and switch to your own.'],
       ['case', 'Cases & Facts stay central', 'Profiles store only the canvas, dock and colour; case data is never changed.'],
-      ['lock', 'Local-first by default', 'No cloud account, no telemetry. Network calls happen only when you choose.']
+      ['lock', 'Free local workspace', 'No account, no telemetry. Team sign-in is only needed for a shared team space.']
     ];
     var featuresHtml = '<div class="nx-preload-features" role="list">' + features.map(function (f) {
       return '<div class="nx-preload-feature" role="listitem">' +
@@ -16314,13 +16538,13 @@
           '<div><span class="nx-preload-hero-name">Hugin Nodes</span><span class="nx-preload-hero-tag">Visual OSINT workspace</span></div>' +
         '</div>' +
         '<div class="nx-preload-hero-copy">' +
-          '<span class="nx-preload-eyebrow">' + (login ? 'SECURE TEAM ACCESS' : 'LOCAL-FIRST OSINT WORKSPACE') + '</span>' +
+          '<span class="nx-preload-eyebrow">' + (login ? 'SHARED TEAM SPACE' : 'FREE LOCAL-FIRST OSINT WORKSPACE') + '</span>' +
           '<h2 class="nx-preload-headline">' + (login ? 'Your team workspace, unlocked locally.' : 'Turn an investigation into a connected network.') + '</h2>' +
-          '<p class="nx-preload-lede">' + (login ? 'Sign in with your team credentials to unlock your role and load the node network saved for you.' : 'Hugin Nodes puts every Hugin module on one canvas. Connect tools as nodes, let results flow in realtime, and keep cases, facts and findings on your own device.') + '</p>' +
+          '<p class="nx-preload-lede">' + (login ? 'Sign in to your shared team space to unlock your role, audit chain and team profile. Local workspaces stay free and need no account.' : 'Hugin Nodes puts every Hugin module on one canvas. Connect tools as nodes, let results flow in realtime, and keep cases, facts and findings on your own device. Free for everyone — sign in only when you want to work in a shared team space.') + '</p>' +
         '</div>' +
         featuresHtml + howHtml +
         '<div class="nx-preload-hero-foot">' +
-          '<span class="nx-preload-chip">Local-first</span><span class="nx-preload-chip">No telemetry</span><span class="nx-preload-chip">Optional helper server</span><span class="nx-preload-chip">Ctrl+K finds every tool</span>' +
+          '<span class="nx-preload-chip">Free for everyone</span><span class="nx-preload-chip">No telemetry</span><span class="nx-preload-chip">Team space optional</span><span class="nx-preload-chip">Ctrl+K finds every tool</span>' +
         '</div>' +
       '</div>' + preloadHeroGraphSvg() +
     '</section>';
@@ -16344,6 +16568,37 @@
     '</div>';
   }
 
+  function applyNoTeamsUi() {
+    var on = !!noTeamsMode;
+    document.documentElement.classList.toggle('nx-no-teams', on);
+    if (document.body) document.body.classList.toggle('nx-no-teams', on);
+    var fab = document.querySelector('.nx-collab-fab');
+    if (fab) {
+      fab.hidden = on;
+      fab.setAttribute('aria-hidden', on ? 'true' : 'false');
+      fab.style.display = on ? 'none' : '';
+      fab.tabIndex = on ? -1 : 0;
+    }
+    if (on) {
+      try { if (typeof window.odCollabClose === 'function') window.odCollabClose(); } catch (e) {}
+    }
+    if (typeof updateSessionChip === 'function') { try { updateSessionChip(); } catch (e2) {} }
+  }
+
+  function enterNoTeamsMode() {
+    noTeamsMode = true;
+    preloadBusy = false;
+    preloadLoginMode = '';
+    preloadAuth = null;
+    var taOverlay = document.getElementById('od-teamauth-overlay');
+    if (taOverlay) taOverlay.hidden = true;
+    document.body.classList.remove('od-ta-locked');
+    applyNoTeamsUi();
+    preloadStep = 'profile';
+    renderPreload();
+    announce('Continuing without Teams — all local features are available');
+  }
+
   function ensurePreloadEl() {
     if (preloadEl && preloadEl.parentNode) return preloadEl;
     preloadEl = document.createElement('div');
@@ -16355,8 +16610,46 @@
     document.body.appendChild(preloadEl);
     preloadEl.addEventListener('click', function (e) {
       if (e.target.closest('[data-preload-login]')) { submitPreloadLogin(); return; }
-      if (e.target.closest('[data-preload-skip-login]')) { preloadStep = 'profile'; renderPreload(); return; }
-      if (e.target.closest('[data-preload-go-login]')) { preloadStep = 'login'; renderPreload(); return; }
+      if (e.target.closest('[data-preload-cancel-login]')) { enterNoTeamsMode(); return; }
+      if (e.target.closest('[data-preload-enable-teams]')) {
+        noTeamsMode = false;
+        applyNoTeamsUi();
+        var tInfo = preloadTeamsInfo().teams;
+        preloadLoginMode = tInfo.length ? 'member' : 'join';
+        preloadStep = 'login';
+        renderPreload();
+        return;
+      }
+      var eyeBtn = e.target.closest('[data-preload-eye]');
+      if (eyeBtn) {
+        e.preventDefault();
+        var pwWrap = eyeBtn.closest('.nx-preload-pw');
+        var pwInput = pwWrap ? pwWrap.querySelector('input') : null;
+        if (pwInput) {
+          var nowShow = pwInput.type === 'password';
+          pwInput.type = nowShow ? 'text' : 'password';
+          eyeBtn.classList.toggle('on', nowShow);
+          eyeBtn.setAttribute('aria-pressed', nowShow ? 'true' : 'false');
+          eyeBtn.setAttribute('aria-label', nowShow ? 'Hide password' : 'Show password');
+          eyeBtn.setAttribute('title', nowShow ? 'Hide password' : 'Show password');
+          eyeBtn.innerHTML = preloadIconSvg(nowShow ? 'eyeOff' : 'eye');
+        }
+        return;
+      }
+      if (e.target.closest('[data-preload-skip-login]')) { preloadStep = 'profile'; preloadLoginMode = ''; renderPreload(); return; }
+      var loginModeBtn = e.target.closest('[data-preload-login-mode]');
+      if (loginModeBtn) {
+        preloadLoginMode = loginModeBtn.getAttribute('data-preload-login-mode') || 'member';
+        renderPreload();
+        return;
+      }
+      if (e.target.closest('[data-preload-go-login]')) {
+        var loginTeams = preloadTeamsInfo().teams;
+        preloadLoginMode = loginTeams.length ? (preloadLoginMode === 'join' ? 'join' : 'member') : 'join';
+        preloadStep = 'login';
+        renderPreload();
+        return;
+      }
       var profBtn = e.target.closest('[data-preload-profile]');
       if (profBtn) {
         selectPreloadProfile(profBtn.getAttribute('data-preload-profile') || '');
@@ -16443,63 +16736,96 @@
     '</div>';
   }
 
+  function preloadLoginModeHtml(teams, mode) {
+    if (!teams.length) return '';
+    return '<div class="nx-preload-auth-tabs" role="tablist" aria-label="Team sign-in method">' +
+      '<button type="button" role="tab" class="nx-preload-auth-tab' + (mode === 'member' ? ' active' : '') + '" data-preload-login-mode="member" aria-selected="' + (mode === 'member' ? 'true' : 'false') + '">Team member sign-in</button>' +
+      '<button type="button" role="tab" class="nx-preload-auth-tab' + (mode === 'join' ? ' active' : '') + '" data-preload-login-mode="join" aria-selected="' + (mode === 'join' ? 'true' : 'false') + '">Join with team code</button>' +
+    '</div>';
+  }
+
   function renderPreloadLogin(el) {
     var info = preloadTeamsInfo();
     var teams = info.teams;
     var optional = !info.required;
     var canBack = !!preloadAuth;
+    var mode = preloadLoginMode || (teams.length ? 'member' : 'join');
+    if (mode === 'member' && !teams.length) mode = 'join';
+    if (mode !== 'member' && mode !== 'join') mode = teams.length ? 'member' : 'join';
+    preloadLoginMode = mode;
     el.setAttribute('data-step', 'login');
-    if (!teams.length) {
+    el.setAttribute('data-login-mode', mode);
+    if (mode === 'member' && teams.length) {
+      var lastTeam = '';
+      try { lastTeam = localStorage.getItem('hugin_auth_last_team_v1') || ''; } catch (e) {}
+      var chosen = preloadEl.getAttribute('data-team') || lastTeam || (teams[0] && teams[0].id) || '';
+      if (teams.every(function (t) { return t.id !== chosen; })) chosen = teams[0].id;
+      el.setAttribute('data-team', chosen);
       el.innerHTML = preloadShellHtml('login',
-        preloadPanelHeadHtml('Team sign-in', 'Local-first team access · signed audit chain') +
+        preloadPanelHeadHtml('Team sign-in', 'Local-first access · signed audit chain') +
         preloadStepsHtml('login') +
+        preloadLoginModeHtml(teams, 'member') +
         '<div class="nx-preload-info-card">' +
-          '<span class="nx-preload-info-ic" aria-hidden="true">' + preloadIconSvg('shield') + '</span>' +
-          '<div><strong>No secure team on this device yet</strong><span>Create a team in Team Access after entering the workspace, or continue with a local profile.</span></div>' +
+          '<span class="nx-preload-info-ic" aria-hidden="true">' + preloadIconSvg('users') + '</span>' +
+          '<div><strong>Sign in to your shared team space</strong><span>Your role, audit chain and team profile are unlocked on this device; nothing is sent to a cloud service.</span></div>' +
         '</div>' +
-        '<div class="nx-preload-msg err" id="nx-preload-msg" role="status" aria-live="polite">No secure team exists on this device yet. Create one in Team Access, or continue with a local profile.</div>' +
-        '<div class="nx-preload-actions"><button type="button" class="nx-preload-primary" data-preload-skip-login>' + preloadIconSvg('arrow') + '<span>Continue locally</span></button></div>' +
-        '<p class="nx-preload-note">Local workspaces need no account. Everything stays on this device until you choose to share it.</p>'
+        '<div class="nx-preload-form">' +
+          '<div class="nx-preload-field"><label for="nx-preload-team">Team</label><select id="nx-preload-team" autocomplete="off">' +
+            teams.map(function (t) { return '<option value="' + escHtml(t.id) + '"' + (t.id === chosen ? ' selected' : '') + '>' + escHtml(t.name) + ' (' + escHtml(t.code) + ')</option>'; }).join('') +
+          '</select></div>' +
+          preloadPasswordFieldHtml('nx-preload-teampw', 'Team password', 'Team password', 'off') +
+          '<div class="nx-preload-rule"><span>USER LOGIN</span></div>' +
+          '<div class="nx-preload-row2">' +
+            '<div class="nx-preload-field"><label for="nx-preload-user">Username</label><input id="nx-preload-user" type="text" autocomplete="username" placeholder="username"></div>' +
+            preloadPasswordFieldHtml('nx-preload-pass', 'User password', 'Password', 'current-password') +
+          '</div>' +
+          '<div class="nx-preload-actions">' +
+            '<button type="button" class="nx-preload-primary" data-preload-login>' + preloadIconSvg('arrow') + '<span>Sign in</span></button>' +
+            '<button type="button" class="nx-preload-link" data-preload-skip-login>Back to profile</button>' +
+            preloadCancelButtonHtml() +
+          '</div>' +
+          '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
+        '</div>' +
+        '<p class="nx-preload-note">Hugin Nodes is free for local use. Team sign-in is only required to work in a shared team space; local-first with no cloud account and no telemetry.</p>'
       );
+      var teamSel = el.querySelector('#nx-preload-team');
+      if (teamSel) {
+        teamSel.addEventListener('change', function (e) {
+          el.setAttribute('data-team', e.target.value || '');
+          try { localStorage.setItem('hugin_auth_last_team_v1', e.target.value || ''); } catch (err) {}
+        });
+      }
       return;
     }
-    var lastTeam = '';
-    try { lastTeam = localStorage.getItem('hugin_auth_last_team_v1') || ''; } catch (e) {}
-    var chosen = preloadEl.getAttribute('data-team') || lastTeam || (teams[0] && teams[0].id) || '';
-    if (teams.every(function (t) { return t.id !== chosen; })) chosen = teams[0].id;
-    el.setAttribute('data-team', chosen);
     el.innerHTML = preloadShellHtml('login',
-      preloadPanelHeadHtml('Team sign-in', 'Local-first access · signed audit chain') +
+      preloadPanelHeadHtml('Team sign-in', 'Shared team space · local-first access') +
       preloadStepsHtml('login') +
+      preloadLoginModeHtml(teams, 'join') +
       '<div class="nx-preload-info-card">' +
         '<span class="nx-preload-info-ic" aria-hidden="true">' + preloadIconSvg('users') + '</span>' +
-        '<div><strong>Sign in to your local team</strong><span>Your role and audit chain are unlocked on this device; nothing is sent to a cloud service.</span></div>' +
+        '<div><strong>Join your shared team space</strong><span>' + (teams.length ? 'Use a team code to join a team on this device or add a local member account.' : 'Have a team code? Enter it with your credentials to join the shared team space locally. The local workspace stays free and needs no login.') + '</span></div>' +
       '</div>' +
       '<div class="nx-preload-form">' +
-        '<div class="nx-preload-field"><label for="nx-preload-team">Team</label><select id="nx-preload-team" autocomplete="off">' +
-          teams.map(function (t) { return '<option value="' + escHtml(t.id) + '"' + (t.id === chosen ? ' selected' : '') + '>' + escHtml(t.name) + ' (' + escHtml(t.code) + ')</option>'; }).join('') +
-        '</select></div>' +
-        '<div class="nx-preload-field"><label for="nx-preload-teampw">Team password</label><input id="nx-preload-teampw" type="password" autocomplete="off" placeholder="Team password"></div>' +
-        '<div class="nx-preload-rule"><span>USER LOGIN</span></div>' +
         '<div class="nx-preload-row2">' +
-          '<div class="nx-preload-field"><label for="nx-preload-user">Username</label><input id="nx-preload-user" type="text" autocomplete="username" placeholder="username"></div>' +
-          '<div class="nx-preload-field"><label for="nx-preload-pass">User password</label><input id="nx-preload-pass" type="password" autocomplete="current-password" placeholder="Password"></div>' +
+          '<div class="nx-preload-field"><label for="nx-preload-join-code">Team code</label><input id="nx-preload-join-code" type="text" autocomplete="off" placeholder="e.g. AB12CD" maxlength="24"></div>' +
+          '<div class="nx-preload-field"><label for="nx-preload-join-name">Team name</label><input id="nx-preload-join-name" type="text" autocomplete="organization" placeholder="Only needed if new here"></div>' +
+        '</div>' +
+        preloadPasswordFieldHtml('nx-preload-join-teampw', 'Team password', 'Team password', 'off') +
+        '<div class="nx-preload-rule"><span>YOUR MEMBER ACCOUNT</span></div>' +
+        '<div class="nx-preload-field"><label for="nx-preload-join-display">Display name</label><input id="nx-preload-join-display" type="text" autocomplete="name" placeholder="Your name"></div>' +
+        '<div class="nx-preload-row2">' +
+          '<div class="nx-preload-field"><label for="nx-preload-join-user">Username</label><input id="nx-preload-join-user" type="text" autocomplete="username" placeholder="username"></div>' +
+          preloadPasswordFieldHtml('nx-preload-join-pass', 'User password', 'Min. 8 characters', 'new-password') +
         '</div>' +
         '<div class="nx-preload-actions">' +
-          '<button type="button" class="nx-preload-primary" data-preload-login>' + preloadIconSvg('arrow') + '<span>Sign in</span></button>' +
-          (canBack ? '<button type="button" class="nx-preload-link" data-preload-skip-login>Back to profile</button>' : (optional ? '<button type="button" class="nx-preload-link" data-preload-skip-login>Continue locally</button>' : '')) +
+          '<button type="button" class="nx-preload-primary" data-preload-login>' + preloadIconSvg('arrow') + '<span>Join team &amp; sign in</span></button>' +
+          '<button type="button" class="nx-preload-link" data-preload-skip-login>Back to profile</button>' +
+          preloadCancelButtonHtml() +
         '</div>' +
         '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
       '</div>' +
-      '<p class="nx-preload-note">Local-first: no cloud account and no telemetry. Signing in unlocks the team role and uses the saved audit chain; your profile then loads the node network for this workspace.</p>'
+      '<p class="nx-preload-note">Team code, team name and member credentials are stored locally on this device. Joining creates a viewer account that a team owner can promote in Team Access. Local workspace use stays free — no cloud account or telemetry.</p>'
     );
-    var teamSel = el.querySelector('#nx-preload-team');
-    if (teamSel) {
-      teamSel.addEventListener('change', function (e) {
-        el.setAttribute('data-team', e.target.value || '');
-        try { localStorage.setItem('hugin_auth_last_team_v1', e.target.value || ''); } catch (err) {}
-      });
-    }
   }
 
   function renderPreloadProfile(el) {
@@ -16520,11 +16846,15 @@
         '<div class="nx-preload-user-copy"><strong>' + escHtml(preloadAuth.accountName) + ' <span class="nx-preload-role">' + escHtml(preloadAuth.role) + '</span></strong>' +
         '<span>@' + escHtml(preloadAuth.username) + ' · ' + escHtml(preloadAuth.teamName) + '</span></div>' +
       '</div>';
+    } else if (noTeamsMode) {
+      authHtml = '<div class="nx-preload-local nx-preload-local-off">' +
+        '<span class="nx-preload-local-tag">' + preloadIconSvg('lock') + '<span>Teams off · all local features available</span></span>' +
+        '<button type="button" class="nx-preload-link nx-preload-login-link" data-preload-enable-teams>' + preloadIconSvg('users') + '<span>Sign in to Teams</span></button>' +
+      '</div>';
     } else {
-      var optionalLogin = info.teams.length
-        ? '<button type="button" class="nx-preload-link" data-preload-go-login>' + preloadIconSvg('users') + '<span>Sign in with a secure team</span></button>'
-        : '<span class="nx-preload-local-tag">' + preloadIconSvg('lock') + '<span>Local workspace · no secure team on this device</span></span>';
-      authHtml = '<div class="nx-preload-local">' + optionalLogin + '</div>';
+      var localTag = '<span class="nx-preload-local-tag">' + preloadIconSvg('lock') + '<span>Free local workspace · default · no login needed</span></span>';
+      var optionalLogin = '<button type="button" class="nx-preload-link nx-preload-login-link" data-preload-go-login title="Sign in to your shared team space" aria-label="Team member sign-in to shared team space">' + preloadIconSvg('users') + '<span>Team member sign-in</span></button>';
+      authHtml = '<div class="nx-preload-local">' + localTag + optionalLogin + '</div>';
     }
     var profileHtml = profiles.length ? profiles.map(function (p, i) {
       var color = p.color || PROFILE_COLORS[i % PROFILE_COLORS.length];
@@ -16554,9 +16884,13 @@
     var searchHtml = profiles.length > 6
       ? '<div class="nx-preload-search"><span class="nx-preload-search-ic" aria-hidden="true">' + preloadIconSvg('search') + '</span><input id="nx-preload-profile-search" type="text" placeholder="Filter profiles…" autocomplete="off" aria-label="Filter profiles"></div>'
       : '';
+    var noTeamsBanner = noTeamsMode
+      ? '<div class="nx-preload-info-card nx-preload-noteams"><span class="nx-preload-info-ic" aria-hidden="true">' + preloadIconSvg('lock') + '</span><div><strong>Teams is off for this session</strong><span>All the same local features are available — Teams, chats, comments and shared spaces are hidden until you sign in to a team.</span></div></div>'
+      : '';
     el.innerHTML = preloadShellHtml('profile',
-      preloadPanelHeadHtml('Load profile', 'Choose the saved node network for this workspace') +
+      preloadPanelHeadHtml('Load profile', 'Free local workspace by default · sign in only for a shared team space') +
       preloadStepsHtml('profile') +
+      noTeamsBanner +
       authHtml +
       '<div class="nx-preload-profiles-head">' +
         '<div><span class="nx-preload-section-title">Workspace profiles</span><span class="nx-preload-section-sub">Each profile is a saved node network, dock and colour.</span></div>' +
@@ -16585,7 +16919,7 @@
     setTimeout(function () {
       if (!preloadEl || preloadEl.hidden) return;
       var target = preloadStep === 'login'
-        ? (preloadEl.querySelector('#nx-preload-team') || preloadEl.querySelector('.nx-preload-primary'))
+        ? (preloadEl.querySelector('#nx-preload-team') || preloadEl.querySelector('#nx-preload-join-code') || preloadEl.querySelector('.nx-preload-primary'))
         : preloadEl.querySelector('.nx-preload-profile.selected') || preloadEl.querySelector('.nx-preload-primary');
       if (target) { try { target.focus({ preventScroll: true }); } catch (e) {} }
     }, 0);
@@ -16598,8 +16932,72 @@
     msg.className = 'nx-preload-msg' + (kind ? ' ' + kind : '');
   }
 
+  function finishPreloadSignIn(res, fallback) {
+    var acc = res && res.account ? res.account : {};
+    var tm = res && res.team ? res.team : {};
+    preloadAuth = {
+      teamId: tm.id || (fallback && fallback.teamId) || '',
+      teamName: tm.name || (fallback && fallback.teamName) || '',
+      teamCode: tm.code || (fallback && fallback.teamCode) || '',
+      accountName: acc.name || (fallback && fallback.displayName) || acc.username || 'Member',
+      username: acc.username || (fallback && fallback.username) || '',
+      role: acc.role || 'viewer',
+      memberId: acc.memberId || '',
+      color: acc.color || '#0d9488'
+    };
+    preloadBusy = false;
+    preloadLoginMode = '';
+    noTeamsMode = false;
+    applyNoTeamsUi();
+    var taOverlay = document.getElementById('od-teamauth-overlay');
+    if (taOverlay) taOverlay.hidden = true;
+    document.body.classList.remove('od-ta-locked');
+    preloadSelectedProfile = '';
+    preloadStep = 'profile';
+    renderPreload();
+    announce('Signed in as ' + preloadAuth.accountName + ' · choose a profile to load');
+  }
+
   function submitPreloadLogin() {
     if (preloadBusy || !preloadEl) return;
+    var joinMode = !!preloadEl.querySelector('#nx-preload-join-code');
+    var btn = preloadEl.querySelector('[data-preload-login]');
+    if (joinMode) {
+      var codeEl = preloadEl.querySelector('#nx-preload-join-code');
+      var joinNameEl = preloadEl.querySelector('#nx-preload-join-name');
+      var joinTeamPwEl = preloadEl.querySelector('#nx-preload-join-teampw');
+      var displayEl = preloadEl.querySelector('#nx-preload-join-display');
+      var joinUserEl = preloadEl.querySelector('#nx-preload-join-user');
+      var joinPassEl = preloadEl.querySelector('#nx-preload-join-pass');
+      var code = codeEl ? codeEl.value.trim().toUpperCase() : '';
+      var joinTeamName = joinNameEl ? joinNameEl.value.trim() : '';
+      var joinTeamPw = joinTeamPwEl ? joinTeamPwEl.value : '';
+      var displayName = displayEl ? displayEl.value.trim() : '';
+      var joinUser = joinUserEl ? joinUserEl.value.trim() : '';
+      var joinPass = joinPassEl ? joinPassEl.value : '';
+      if (!code || !joinTeamPw || !displayName || !joinUser || !joinPass) {
+        setPreloadMsg('Enter team code, team password, display name, username and user password.', 'err');
+        return;
+      }
+      if (typeof window.odTeamAuthJoinTeam !== 'function') {
+        setPreloadMsg('Team join is not available in this build.', 'err');
+        return;
+      }
+      preloadBusy = true;
+      if (btn) { btn.disabled = true; btn.textContent = 'Joining team…'; }
+      setPreloadMsg('Checking team code and creating your local member account…', '');
+      Promise.resolve(window.odTeamAuthJoinTeam({
+        code: code, teamName: joinTeamName, teamPassword: joinTeamPw,
+        name: displayName, username: joinUser, password: joinPass
+      })).then(function (res) {
+        finishPreloadSignIn(res, { teamName: joinTeamName, teamCode: code, displayName: displayName, username: joinUser });
+      }).catch(function (err) {
+        preloadBusy = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'Join team & sign in'; }
+        setPreloadMsg((err && err.message) || 'Team join failed.', 'err');
+      });
+      return;
+    }
     var teamSel = preloadEl.querySelector('#nx-preload-team');
     var teamPwEl = preloadEl.querySelector('#nx-preload-teampw');
     var userEl = preloadEl.querySelector('#nx-preload-user');
@@ -16617,30 +17015,10 @@
       return;
     }
     preloadBusy = true;
-    var btn = preloadEl.querySelector('[data-preload-login]');
     if (btn) { btn.disabled = true; btn.textContent = 'Signing in…'; }
     setPreloadMsg('Checking team password and deriving signing key…', '');
     Promise.resolve(window.odTeamAuthLogin(teamId, teamPw, user, pass)).then(function (res) {
-      preloadBusy = false;
-      var acc = res && res.account ? res.account : {};
-      var tm = res && res.team ? res.team : {};
-      preloadAuth = {
-        teamId: tm.id || teamId,
-        teamName: tm.name || '',
-        teamCode: tm.code || '',
-        accountName: acc.name || acc.username || 'Member',
-        username: acc.username || user,
-        role: acc.role || 'viewer',
-        memberId: acc.memberId || '',
-        color: acc.color || '#0d9488'
-      };
-      var taOverlay = document.getElementById('od-teamauth-overlay');
-      if (taOverlay) taOverlay.hidden = true;
-      document.body.classList.remove('od-ta-locked');
-      preloadSelectedProfile = '';
-      preloadStep = 'profile';
-      renderPreload();
-      announce('Signed in as ' + preloadAuth.accountName + ' · choose a profile to load');
+      finishPreloadSignIn(res, { teamId: teamId, username: user });
     }).catch(function (err) {
       preloadBusy = false;
       if (btn) { btn.disabled = false; btn.textContent = 'Sign in'; }
@@ -16657,13 +17035,16 @@
     var target = profiles.filter(function (p) { return p.id === profileId; })[0];
     if (!target) { setPreloadMsg('Choose a profile first.', 'err'); return; }
     if (preloadAuth && preloadAuth.memberId) saveMemberProfileFor(preloadAuth.memberId, target.id);
+    var taOverlayLocal = document.getElementById('od-teamauth-overlay');
+    if (taOverlayLocal) taOverlayLocal.hidden = true;
+    document.body.classList.remove('od-ta-locked');
     hidePreload();
     if (activeProfileId !== target.id) {
       switchProfile(target.id);
     } else {
       render();
-      showToast('Loaded profile: ' + target.name, 'success');
-      announce('Loaded node network profile ' + target.name);
+      showToast('Loaded profile: ' + target.name + (noTeamsMode ? ' · Teams off' : ''), 'success');
+      announce('Loaded node network profile ' + target.name + (noTeamsMode ? ' without Teams' : ''));
     }
     try { if (canvasWrap) setTimeout(function () { canvasWrap.focus({ preventScroll: true }); }, 30); } catch (e) {}
     if (preloadTourRequested) {
@@ -16677,8 +17058,11 @@
     preloadSelectedProfile = '';
     preloadBusy = false;
     preloadTourRequested = false;
-    var info = preloadTeamsInfo();
-    preloadStep = info.required ? 'login' : 'profile';
+    preloadLoginMode = '';
+    noTeamsMode = false;
+    applyNoTeamsUi();
+    /* Free local workspace is the default; team member sign-in is optional from the profile screen. */
+    preloadStep = 'profile';
     renderPreload();
   }
 
