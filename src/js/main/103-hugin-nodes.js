@@ -38,8 +38,11 @@
     'logic-switch': { key: 'logic-switch', color: '#8b5cf6', group: 'Logic', title: 'Switch case', sub: 'Route input to a matching case branch', logic: true, icon: '<path d="M4 6h6l4 6-4 6H4M14 12h6M17 9l3 3-3 3"/>' },
     'logic-filter': { key: 'logic-filter', color: '#14b8a6', group: 'Logic', title: 'Filter', sub: 'Pass input only when the condition matches', logic: true, icon: '<path d="M4 5h16l-6 7v6l-4 2v-8z"/>' },
     'logic-merge': { key: 'logic-merge', color: '#f59e0b', group: 'Logic', title: 'Merge', sub: 'Combine multiple upstream inputs into one output', logic: true, icon: '<path d="M5 4v5a4 4 0 0 0 4 4h6a4 4 0 0 1 4 4v3M19 4v5a4 4 0 0 1-4 4H9a4 4 0 0 0-4 4v3"/>' },
+    'transform-tab': { key: 'transform', color: '#0891b2', group: 'Logic', title: 'Transform', sub: 'Extract, split, join, dedupe or convert table data', transform: true, icon: '<path d="M4 7h6l2 5-2 5H4M14 7h6M14 12h6M14 17h6"/>' },
+    'table-tab': { key: 'table', color: '#16a34a', group: 'Workflow', title: 'Table / Notebook', sub: 'Structured rows, notes and CSV / Markdown export', table: true, icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11M3 14h18"/>' },
     'subflow-tab': { key: 'subflow', color: '#7c3aed', group: 'Workflow', title: 'Subworkflow', sub: 'Reusable nested node network component', subflow: true, icon: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="7" y="8" width="4" height="4" rx="1"/><rect x="13" y="12" width="4" height="4" rx="1"/><path d="M11 10h2v4h0"/>' }
   };
+  var EXT_NODE_TABS = [];
   var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
   var LOGIC_TABS = ['logic-if', 'logic-switch', 'logic-filter', 'logic-merge'];
   var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
@@ -94,6 +97,8 @@
     'logic-switch': ['Case 1', 'Case 2', 'Case 3', 'Default'],
     'logic-filter': ['Pass'],
     'logic-merge': ['Merged'],
+    'transform-tab': ['Output'],
+    'table-tab': ['Table'],
     'subflow-tab': ['Flow']
   };
 
@@ -422,6 +427,10 @@
   var STICKY_COLORS = ['#fef3c7', '#dbeafe', '#dcfce7', '#fce7f3'];
   var triggerIntervals = {};
   var triggerInputTimers = {};
+  var schedulerState = {};
+  var SCHEDULER_KEY = 'hugin_nodes_scheduler_v1';
+  var BGSYNC_KEY = 'hugin_nodes_bgsync_v1';
+  var schedulerMirrorTimer = null;
   var healthPanelEl = null;
   var lastFocusBeforeHealth = null;
   var dryRunPanelEl = null;
@@ -435,6 +444,35 @@
   var lastFocusBeforeSubflowDialog = null;
   var checkpointCompareId = '';
   var checkpointDiffSelection = {};
+  var workflowLocked = false;
+  var graphSyncPanelEl = null;
+  var graphSyncConflict = null;
+  var graphSyncTimer = null;
+  var graphSyncLastAt = '';
+  var graphSyncBusy = false;
+  var graphSyncState = { lastSyncAt: '', pendingLocalAt: '', endpoint: '', knownShares: [] };
+  var graphSyncApplying = false;
+  var graphSyncAutoTimer = null;
+  var remoteGraphPresence = {};
+  var privacy = { redact: false, maskEmails: true, maskPhones: true, maskIps: true, maskSecrets: true, customPatterns: [], encryptCheckpoints: false, passphrase: '' };
+  var PRIVACY_KEY = 'hugin_nodes_privacy_v1';
+  var GRAPH_SYNC_KEY = 'hugin_nodes_graph_sync_v1';
+  var LOCK_QUEUE_KEY = 'hugin_nodes_lock_queue_v1';
+  var BACKUPS_KEY = 'hugin_nodes_backups_v1';
+  var backupPanelEl = null;
+  var lastBackupAt = 0;
+  var backupTimer = null;
+  var globalSearchEl = null;
+  var lastFocusBeforeGlobalSearch = null;
+  var runTimelineEl = null;
+  var lastFocusBeforeRunTimeline = null;
+  var runTimelineSelectedId = '';
+  var runTimelineCompareId = '';
+  var extensions = [];
+  var EXTENSIONS_KEY = 'hugin_nodes_extensions_v1';
+  var EXT_RUNTIME_REGISTRY = {};
+  var extensionManagerEl = null;
+  var lastFocusBeforeExtensionManager = null;
   var groups = [];
   var GROUP_COLORS = ['#0ea5e9', '#8b5cf6', '#22c55e', '#f59e0b', '#14b8a6', '#ec4899'];
   var dragGuideX = null;
@@ -551,6 +589,19 @@
       }
       return summary || info.sub;
     }
+    if (isTransformNode(node)) {
+      var tcfg = sanitizeNodeTransform('transform-tab', node.data && node.data.transform) || defaultTransformConfig();
+      var tdetail = tcfg.op === 'json-field' ? ' ' + tcfg.path : (tcfg.pattern ? ' /' + tcfg.pattern + '/' + tcfg.flags : '');
+      return opLabelForTransform(tcfg.op) + tdetail;
+    }
+    if (isTableNode(node)) {
+      var tt = sanitizeNodeTable(node.data && node.data.table);
+      return 'Table · ' + tt.rows.length + ' row' + (tt.rows.length === 1 ? '' : 's') + ' × ' + tt.columns.length + ' cols · ' + String(tt.outputMode || 'csv').toUpperCase() + (tt.note ? ' · note' : '');
+    }
+    if (TABS[node.tab] && TABS[node.tab].extension) {
+      var ext = extensions.filter(function (x) { return x.tab === node.tab; })[0];
+      return ext ? (ext.packageName + ' v' + ext.packageVersion + ' · ' + (EXT_RUNTIME_REGISTRY[node.tab] ? 'runtime' : ext.kind)) : (info.sub || 'Extension');
+    }
     if (isSubflowNode(node)) {
       var sf = subflows.filter(function (x) { return x.id === node.data.subflowId; })[0];
       return sf ? 'Subworkflow · ' + sf.name + ' · v' + sf.version + ' · ' + sf.nodes.length + ' nodes' : 'Subworkflow · missing component';
@@ -641,6 +692,7 @@
   function buildGraphData() {
     return {
       v: 1,
+      locked: !!workflowLocked,
       nodes: nodes.map(function (n) {
         return {
           id: n.id,
@@ -668,7 +720,11 @@
           logic: sanitizeNodeLogic(n.tab, n.data && n.data.logic),
           branch: sanitizeNodeBranch(n.data && n.data.branch),
           subflowId: sanitizeSubflowId(n.data && n.data.subflowId),
-          subflowVersion: sanitizeSubflowVersion(n.data && n.data.subflowVersion)
+          subflowVersion: sanitizeSubflowVersion(n.data && n.data.subflowVersion),
+          transform: sanitizeNodeTransform(n.tab, n.data && n.data.transform),
+          outputMap: sanitizeOutputMap(n.data && n.data.outputMap),
+          table: sanitizeNodeTable(n.data && n.data.table),
+          sensitive: sanitizeSensitiveFlag(n.data && n.data.sensitive)
           }
         };
       }),
@@ -676,7 +732,7 @@
         return { id: c.id, fromNode: c.fromNode, fromPort: c.fromPort, toNode: c.toNode, toPort: c.toPort };
       }),
       groups: groups.map(function (g) {
-        return { id: g.id, name: g.name, color: g.color, collapsed: !!g.collapsed, nodeIds: (g.nodeIds || []).filter(function (id) { return nodes.some(function (n) { return n.id === id; }); }) };
+        return { id: g.id, name: g.name, color: g.color, collapsed: !!g.collapsed, locked: !!g.locked, nodeIds: (g.nodeIds || []).filter(function (id) { return nodes.some(function (n) { return n.id === id; }); }) };
       }),
       stickyNotes: stickyNotes.map(function (sn) { return { id: sn.id, text: sn.text, x: sn.x, y: sn.y, color: sn.color }; })
     };
@@ -708,6 +764,7 @@
         saveProfiles();
       }
       saveDesktopsStore();
+      if (!graphSyncApplying && typeof scheduleGraphSync === 'function') scheduleGraphSync();
     } catch (e) { /* storage may be unavailable in file contexts */ }
   }
 
@@ -1131,6 +1188,7 @@
 
   function applyGraphPayload(parsed, applyView) {
     if (!parsed || !Array.isArray(parsed.nodes) || !parsed.nodes.length) return false;
+    workflowLocked = !!parsed.locked;
     var loadedNodes = [];
     var maxNode = 0;
     parsed.nodes.forEach(function (n) {
@@ -1166,7 +1224,11 @@
           logic: sanitizeNodeLogic(n.tab, n.data && n.data.logic),
           branch: sanitizeNodeBranch(n.data && n.data.branch),
           subflowId: sanitizeSubflowId(n.data && n.data.subflowId),
-          subflowVersion: sanitizeSubflowVersion(n.data && n.data.subflowVersion)
+          subflowVersion: sanitizeSubflowVersion(n.data && n.data.subflowVersion),
+          transform: sanitizeNodeTransform(n.tab, n.data && n.data.transform),
+          outputMap: sanitizeOutputMap(n.data && n.data.outputMap),
+          table: sanitizeNodeTable(n.data && n.data.table),
+          sensitive: sanitizeSensitiveFlag(n.data && n.data.sensitive)
         }
       });
     });
@@ -1200,6 +1262,7 @@
         name: String(g.name || 'Group').trim().slice(0, 60) || 'Group',
         color: /^#[0-9a-f]{6}$/i.test(String(g.color || '')) ? String(g.color) : GROUP_COLORS[0],
         collapsed: !!g.collapsed,
+        locked: !!g.locked,
         nodeIds: ids
       };
     }).filter(Boolean);
@@ -1370,6 +1433,10 @@
 
     if (!canvasWrap || !canvas || !connectionsSvg || !inspector) return;
 
+    loadExtensions();
+    loadPrivacy();
+    loadSchedulerState();
+    loadGraphSyncState();
     initDesktops();
 
     renderCanvas();
@@ -1399,6 +1466,27 @@
     initNodesTooltips();
     initNodeCollabPresence();
     initPreload();
+    checkMissedTriggers('reopen');
+    startBackupScheduler();
+    try {
+      var restoredMsg = sessionStorage.getItem('hugin_nodes_restore_msg_v1');
+      if (restoredMsg) { sessionStorage.removeItem('hugin_nodes_restore_msg_v1'); setTimeout(function () { showToast(restoredMsg, 'success'); }, 700); }
+    } catch (eRm) {}
+    if (location.hash === '#triggers') setTimeout(function () { openTriggerDashboard(); }, 500);
+    if (graphSyncHasEndpoint()) {
+      setTimeout(function () { if (graphSyncHasEndpoint()) syncGraphWithTeam(true); }, 1400);
+      if (graphSyncAutoTimer) clearInterval(graphSyncAutoTimer);
+      graphSyncAutoTimer = setInterval(function () {
+        if (document.visibilityState === 'hidden') return;
+        var c = collabSyncConf();
+        if (!c.endpoint) return;
+        if (c.auto || graphSyncState.pendingLocalAt) syncGraphWithTeam(true);
+      }, 30000);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') checkMissedTriggers('resume');
+    });
+    window.addEventListener('focus', function () { checkMissedTriggers('focus'); });
     window.huginNodesBuildGraphSvg = function (scope) { return buildGraphExportSvg(scope || 'all'); };
     window.huginNodesExportTemplates = exportTemplatesJson;
     window.huginNodesOpenCheckpoints = openCheckpointDialog;
@@ -1409,12 +1497,35 @@
     window.huginNodesOpenPresets = openVariantDialog;
     window.huginNodesOpenHealth = openGraphHealthPanel;
     window.huginNodesOpenTriggers = openTriggerDashboard;
+    window.huginNodesOpenRunTimeline = openRunTimelinePanel;
+    window.huginNodesAutoLayout = autoLayout;
+    window.huginNodesArmBackgroundSync = registerTriggerBackgroundSync;
+    window.huginNodesCheckMissedTriggers = checkMissedTriggers;
+    window.huginNodesSchedulerState = function () { return JSON.parse(JSON.stringify(schedulerState)); };
     window.huginNodesOpenSubflows = openSubflowDialog;
     window.huginNodesPackSubflow = packSelectionAsSubflow;
     window.huginNodesExpandSubflow = expandSubflowInstance;
     window.huginNodesOpenSubflowDesktop = openSubflowAsDesktop;
     window.huginNodesUpdateSubflow = updateSubflowFromSelection;
     window.huginNodesDryRun = dryRunWorkflow;
+    window.huginNodesOpenExtensions = openExtensionManager;
+    window.huginNodesOpenGraphSync = openGraphSyncPanel;
+    window.huginNodesSyncGraph = syncGraphWithTeam;
+    window.huginNodesResolveGraphConflict = resolveGraphSyncConflict;
+    window.huginNodesOpenGlobalSearch = openGlobalSearch;
+    window.huginNodesOpenBackups = openBackupPanel;
+    window.huginNodesCreateBackup = createLocalBackup;
+    window.huginNodesRestoreBackup = restoreLocalBackup;
+    window.huginNodesListBackups = listLocalBackups;
+    window.huginNodesOpenPrivacy = openPrivacyPanel;
+    window.huginNodesMaskText = maskSensitiveText;
+    window.huginNodesEncrypt = encryptLocalObject;
+    window.huginNodesDecrypt = decryptLocalObject;
+    window.huginNodesApplyOutputMap = applyOutputMap;
+    window.huginNodesEvaluateTransform = evaluateTransformNode;
+    window.huginNodesIsViewer = isViewerRole;
+    window.huginNodesIsWorkflowLocked = function () { return workflowLocked; };
+    window.huginNodesSetWorkflowLocked = function (v) { if (v && isViewerRole()) return false; workflowLocked = !!v; render(); scheduleSave(); return true; };
     window.huginNodesAnalyzeHealth = analyzeGraphHealth;
     window.huginNodesShareSelection = shareSelectionWithTeam;
     window.huginNodesAddSticky = addStickyNoteSmart;
@@ -1426,6 +1537,7 @@
   function buildPalette() {} // Right-click menu instead
 
   function addNode(tabId, x, y, opts) {
+    if (!graphWriteAllowed('add nodes')) return null;
     var info = TABS[tabId];
     if (!info) {
       console.error('No info for tab:', tabId);
@@ -1444,7 +1556,7 @@
         tool: opts && opts.tool ? String(opts.tool) : '',
         toolTitle: opts && opts.toolTitle ? String(opts.toolTitle) : '',
         action: opts && opts.action ? String(opts.action) : '',
-        tags: [], note: '', bypassed: false, runs: [], trigger: { type: 'none', seconds: 30 }, pinnedOutput: '', comments: [], locked: false, lockedBy: '', logic: sanitizeNodeLogic(tabId, defaultLogicConfig(tabId)), branch: '', subflowId: '', subflowVersion: 0
+        tags: [], note: '', bypassed: false, runs: [], trigger: { type: 'none', seconds: 30 }, pinnedOutput: '', comments: [], locked: false, lockedBy: '', logic: sanitizeNodeLogic(tabId, defaultLogicConfig(tabId)), branch: '', subflowId: '', subflowVersion: 0, transform: sanitizeNodeTransform(tabId, null), outputMap: '', table: sanitizeNodeTable(null), sensitive: false
       }
     };
     nodes.push(node);
@@ -1693,6 +1805,10 @@
   /* ---------- Canvas render ---------- */
   function renderCanvas() {
     if (!canvas) return;
+    if (canvasWrap) {
+      canvasWrap.classList.toggle('nx-lod-mid', zoom < 0.58 || nodes.length > 140);
+      canvasWrap.classList.toggle('nx-lod-low', zoom < 0.32 || nodes.length > 220);
+    }
     var transform = 'translate(' + panX + 'px, ' + panY + 'px) scale(' + zoom + ')';
     canvas.style.transform = transform;
     canvas.style.webkitTransform = transform;
@@ -1753,7 +1869,7 @@
     var offY = (mh - bh * scale) / 2 - minY * scale;
     minimapState = { scale: scale, offX: offX, offY: offY, viewW: viewW, viewH: viewH, w: mw, h: mh };
     var parts = '';
-    connections.forEach(function (c) {
+    if (nodes.length <= 160) connections.forEach(function (c) {
       var a = nodes.find(function (n) { return n.id === c.fromNode; });
       var b = nodes.find(function (n) { return n.id === c.toNode; });
       if (!a || !b || isNodeHiddenByGroup(a) || isNodeHiddenByGroup(b)) return;
@@ -1830,6 +1946,7 @@
     var items = [
       { action: 'rename', label: 'Rename group', sub: 'Edit the frame title', icon: 'edit' },
       { action: 'collapse', label: group.collapsed ? 'Expand group' : 'Collapse group', sub: 'Show or hide member nodes', icon: group.collapsed ? 'chevronDown' : 'chevronRight' },
+      { action: group.locked ? 'unlock' : 'lock', label: group.locked ? 'Unlock group' : 'Lock group', sub: group.locked ? 'Allow moving and editing members' : 'Protect member nodes from move/edit/delete', icon: group.locked ? 'lockOpen' : 'lock' },
       { action: 'ungroup', label: 'Ungroup', sub: 'Remove frame, keep nodes', icon: 'panel' },
       { action: 'delete', label: 'Delete group & nodes', sub: 'Remove frame and member nodes', icon: 'delete', danger: true }
     ];
@@ -1854,6 +1971,7 @@
       if (!id) return;
       if (action === 'rename') renameGroup(id);
       else if (action === 'collapse') toggleGroupCollapsed(id);
+      else if (action === 'lock' || action === 'unlock') toggleGroupLocked(id);
       else if (action === 'ungroup') ungroupGroup(id);
       else if (action === 'delete') deleteGroupAndNodes(id);
     });
@@ -1866,6 +1984,31 @@
       else trapFocusIn(groupMenuEl, e);
     });
     setTimeout(function () { var first = groupMenuEl ? groupMenuEl.querySelector('.nx-conn-menu-item') : null; if (first) first.focus(); }, 0);
+  }
+
+  function toggleGroupLocked(groupId) {
+    var group = groups.filter(function (g) { return g.id === groupId; })[0];
+    if (!group) return;
+    var next = !group.locked;
+    if (next && !graphWriteAllowed('lock groups')) return;
+    group.locked = next;
+    if (next) {
+      var existing = {};
+      try { existing = JSON.parse(localStorage.getItem(LOCK_QUEUE_KEY) || '{}') || {}; } catch (e0) {}
+      (group.nodeIds || []).forEach(function (id) {
+        var n = nodes.find(function (x) { return x.id === id; });
+        if (n && n.data) {
+          n.data.locked = true;
+          n.data.lockedBy = currentCollabName();
+          existing[id] = { locked: true, lockedBy: currentCollabName(), at: Date.now(), by: currentCollabName() };
+        }
+      });
+      try { localStorage.setItem(LOCK_QUEUE_KEY, JSON.stringify(existing)); } catch (e1) {}
+    }
+    render();
+    scheduleSave();
+    showToast('Group ' + (next ? 'locked' : 'unlocked'), 'info');
+    announce('Group ' + (next ? 'locked' : 'unlocked'));
   }
 
   function renameGroup(groupId) {
@@ -1892,6 +2035,9 @@
   }
 
   function ungroupGroup(groupId) {
+    if (!graphWriteAllowed('ungroup')) return;
+    var grp = groups.filter(function (g) { return g.id === groupId; })[0];
+    if (grp && grp.locked) { showToast('Group is locked — unlock it first', 'warn'); return; }
     groups = groups.filter(function (g) { return g.id !== groupId; });
     render();
     scheduleSave();
@@ -1935,7 +2081,9 @@
   }
 
   function deleteGroupAndNodes(groupId) {
+    if (!graphWriteAllowed('delete groups')) return;
     var group = groups.filter(function (g) { return g.id === groupId; })[0];
+    if (group && group.locked) { showToast('Group is locked — unlock it first', 'warn'); return; }
     if (!group) return;
     var ids = (group.nodeIds || []).slice();
     groups = groups.filter(function (g) { return g.id !== groupId; });
@@ -1959,6 +2107,7 @@
       name: name,
       color: GROUP_COLORS[groups.length % GROUP_COLORS.length],
       collapsed: false,
+      locked: false,
       nodeIds: ids.slice()
     };
     groups.push(group);
@@ -2029,7 +2178,7 @@
       var bounds = groupBounds(group);
       if (!bounds) return;
       var frame = document.createElement('div');
-      frame.className = 'nx-group-frame' + (group.collapsed ? ' collapsed' : '');
+      frame.className = 'nx-group-frame' + (group.collapsed ? ' collapsed' : '') + (group.locked ? ' locked' : '');
       frame.setAttribute('data-group-id', group.id);
       frame.style.setProperty('--group-color', group.color || GROUP_COLORS[0]);
       frame.style.left = bounds.left + 'px';
@@ -2041,7 +2190,7 @@
         '<div class="nx-group-header">' +
           '<span class="nx-group-dot" aria-hidden="true"></span>' +
           '<span class="nx-group-name" title="Double-click to rename">' + escHtml(group.name || 'Group') + '</span>' +
-          '<span class="nx-group-count">' + count + ' node' + (count === 1 ? '' : 's') + '</span>' +
+          '<span class="nx-group-count">' + count + ' node' + (count === 1 ? '' : 's') + (group.locked ? ' · locked' : '') + '</span>' +
           '<button type="button" class="nx-group-btn" data-group-collapse title="' + (group.collapsed ? 'Expand group' : 'Collapse group') + '" aria-label="' + (group.collapsed ? 'Expand group' : 'Collapse group') + '">' + nxMenuIcon(group.collapsed ? 'chevronRight' : 'chevronDown') + '</button>' +
           '<button type="button" class="nx-group-btn" data-group-menu title="Group actions" aria-label="Group actions">' + nxMenuIcon('dots') + '</button>' +
         '</div>';
@@ -2072,6 +2221,8 @@
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         if (e.target.closest('button, input, textarea, select')) return;
         e.stopPropagation();
+        if (group.locked) { showToast('Group is locked — unlock it from the group menu first', 'warn'); return; }
+        if (!graphWriteAllowed('move groups')) return;
         var members = (group.nodeIds || []).map(function (id) { return nodes.find(function (n) { return n.id === id; }); }).filter(Boolean);
         var orig = {};
         members.forEach(function (n) { orig[n.id] = { x: n.x, y: n.y }; });
@@ -2109,6 +2260,12 @@
     canvas.querySelectorAll('.nx-node').forEach(function (el) {
       existing[el.getAttribute('data-node-id')] = el;
     });
+    var cullMode = nodes.length >= 80 && canvasWrap;
+    var cullBounds = null;
+    if (cullMode) {
+      var cRect = canvasWrap.getBoundingClientRect();
+      cullBounds = { left: (-panX) / zoom - 520, top: (-panY) / zoom - 520, right: (-panX + cRect.width) / zoom + 520, bottom: (-panY + cRect.height) / zoom + 520 };
+    }
     nodes.forEach(function (node) {
       var el = existing[node.id];
       if (el && el.getAttribute('data-tab') !== node.tab) {
@@ -2126,6 +2283,13 @@
       el.classList.toggle('nx-group-hidden', isNodeHiddenByGroup(node));
       if (isNodeSelected(node.id)) el.classList.add('selected');
       else el.classList.remove('selected');
+      var culled = false;
+      if (cullMode && cullBounds && node.id !== selectedNodeId && node.id !== inspectorNodeId) {
+        var nw = el.offsetWidth || 264, nh = el.offsetHeight || 230;
+        culled = node.x + nw < cullBounds.left || node.x > cullBounds.right || node.y + nh < cullBounds.top || node.y > cullBounds.bottom;
+      }
+      el.classList.toggle('nx-culled', culled);
+      el.style.display = culled ? 'none' : '';
     });
     Object.keys(existing).forEach(function (id) {
       if (!nodes.some(function (n) { return n.id === id; })) {
@@ -2148,6 +2312,9 @@
     el.setAttribute('tabindex', '0');
     el.setAttribute('aria-label', displayTitle + ' node');
     el.style.setProperty('--nx-node-accent', info.color || 'var(--nx-accent)');
+    var inputFieldHtml = isTableNode(node)
+      ? '<textarea class="nx-node-input nx-node-input-multiline" id="nx-input-' + node.id + '" rows="2" placeholder="Pipeline input…" title="Pipeline input — also fills the module main field">' + escHtml((node.data && node.data.input) || '') + '</textarea>'
+      : '<input type="text" class="nx-node-input" id="nx-input-' + node.id + '" placeholder="Pipeline input…" title="Pipeline input — also fills the module main field" value="' + escHtml((node.data && node.data.input) || '') + '">';
     el.innerHTML =
       '<div class="nx-node-header">' +
         '<button type="button" class="nx-node-delete" aria-label="Delete node" title="Delete node">×</button>' +
@@ -2184,7 +2351,7 @@
       '<div class="nx-node-body" id="nx-body-' + node.id + '">' +
         '<div class="nx-node-tags" id="nx-tags-' + node.id + '" hidden></div>' +
         '<div class="nx-node-presence" id="nx-presence-' + node.id + '" hidden></div>' +
-        '<input type="text" class="nx-node-input" id="nx-input-' + node.id + '" placeholder="Pipeline input…" title="Pipeline input — also fills the module main field" value="' + escHtml((node.data && node.data.input) || '') + '">' +
+        inputFieldHtml +
         '<div class="nx-node-output-preview" id="nx-output-preview-' + node.id + '"></div>' +
         '<div class="nx-node-empty">No incoming connection</div>' +
       '</div>' +
@@ -2200,9 +2367,10 @@
       inputEl.value = inputVal;
     }
     var isLocked = !!(node.data && node.data.locked);
+    var readOnlyNode = isNodeReadOnly(node);
     if (inputEl) {
-      inputEl.readOnly = isLocked;
-      inputEl.title = isLocked ? 'Node is locked — unlock from the inspector or node menu' : 'Pipeline input — also fills the module main field';
+      inputEl.readOnly = readOnlyNode;
+      inputEl.title = readOnlyNode ? (isViewerRole() ? 'Read-only Viewer role' : (workflowLocked ? 'Workflow is locked' : 'Node is locked — unlock from the inspector or node menu')) : 'Pipeline input — also fills the module main field';
     }
     var labelText = nodeDisplayTitle(node);
     var subEl = el.querySelector('.nx-node-sub');
@@ -2228,8 +2396,9 @@
     if (preview) {
       var outText = node.data && node.data.output != null ? String(node.data.output) : '';
       if (outText) {
+        var displayOut = privacyDisplay(outText, node);
         preview.style.display = 'block';
-        preview.textContent = outText.length > 180 ? outText.slice(0, 180) + '…' : outText;
+        preview.textContent = displayOut.length > 180 ? displayOut.slice(0, 180) + '…' : displayOut;
       } else {
         preview.style.display = 'none';
         preview.textContent = '';
@@ -2242,9 +2411,11 @@
       var nodeComments = sanitizeNodeComments(node.data && node.data.comments);
       var locked = !!(node.data && node.data.locked);
       var trigInfo = sanitizeNodeTrigger(node.data && node.data.trigger);
-      if (nodeTags.length || nodeNote || nodeComments.length || locked || trigInfo.type !== 'none') {
+      var isSensitive = sanitizeSensitiveFlag(node.data && node.data.sensitive);
+      if (nodeTags.length || nodeNote || nodeComments.length || locked || trigInfo.type !== 'none' || isSensitive) {
         tagsEl.hidden = false;
         tagsEl.innerHTML = nodeTags.map(function (tag) { return '<span class="nx-node-tag">' + escHtml(tag) + '</span>'; }).join('') +
+          (isSensitive ? '<span class="nx-node-sensitive-mark" title="Sensitive node — role protected and redacted" aria-label="Sensitive node">' + nxMenuIcon('lockOpen') + '</span>' : '') +
           (nodeNote ? '<span class="nx-node-note-mark" title="' + escHtml(nodeNote) + '" aria-label="Node note">' + nxMenuIcon('edit') + '</span>' : '') +
           (trigInfo.type !== 'none' ? '<span class="nx-node-trigger-mark' + (trigInfo.paused ? ' paused' : '') + '" title="' + escHtml(triggerLabel(trigInfo)) + '" aria-label="Trigger">' + nxMenuIcon('bolt') + '</span>' : '') +
           (locked ? '<span class="nx-node-lock-mark" title="Locked' + (node.data.lockedBy ? ' by ' + escHtml(node.data.lockedBy) : '') + '" aria-label="Node locked">' + nxMenuIcon('lock') + '</span>' : '') +
@@ -2256,7 +2427,14 @@
     }
     var presenceEl = el.querySelector('.nx-node-presence');
     if (presenceEl) {
-      var activeRemote = Object.keys(nodePresenceMap).map(function (id) { return nodePresenceMap[id]; }).filter(function (p) { return p && p.nodeId === node.id; });
+      var combinedPresence = Object.keys(nodePresenceMap).map(function (id) { return nodePresenceMap[id]; }).concat(Object.keys(remoteGraphPresence).map(function (id) { return remoteGraphPresence[id]; }));
+      var seenPres = {};
+      var activeRemote = combinedPresence.filter(function (p) {
+        if (!p || p.nodeId !== node.id) return false;
+        var key = p.id || p.name || '';
+        if (seenPres[key]) return false;
+        seenPres[key] = true; return true;
+      });
       if (activeRemote.length) {
         presenceEl.hidden = false;
         presenceEl.innerHTML = activeRemote.slice(0, 4).map(function (p) {
@@ -2268,7 +2446,9 @@
       }
     }
     el.classList.toggle('nx-node-bypassed', isNodeBypassed(node));
-    el.classList.toggle('nx-node-locked', isLocked);
+    el.classList.toggle('nx-node-locked', isLocked || isNodeInLockedGroup(node) || workflowLocked || isViewerRole());
+    el.classList.toggle('nx-workflow-locked', workflowLocked);
+    el.classList.toggle('nx-viewer-readonly', isViewerRole());
     el.classList.toggle('nx-node-commented', sanitizeNodeComments(node.data && node.data.comments).length > 0);
     var titleEl = el.querySelector('.nx-node-title');
     if (titleEl && titleEl.textContent !== labelText) titleEl.textContent = labelText;
@@ -2331,7 +2511,7 @@
     if (inputEl) {
       inputEl.addEventListener('input', function () {
         if (!node.data) node.data = {};
-        if (node.data && node.data.locked) { inputEl.value = node.data.input || ''; return; }
+        if (isNodeReadOnly(node)) { inputEl.value = node.data.input || ''; denyNodeReadOnly(node); return; }
         node.data.input = inputEl.value;
         applyNodeInputToModule(node);
         syncNode(nodeId);
@@ -2347,11 +2527,11 @@
       if (e.target.closest('.nx-node-delete')) return;
       if (e.target.closest('.nx-node-run')) return;
       var lockedNode = nodes.find(function (n) { return n.id === nodeId; });
-      if (lockedNode && lockedNode.data && lockedNode.data.locked) {
+      if (lockedNode && isNodeReadOnly(lockedNode)) {
         e.preventDefault();
         e.stopPropagation();
         if (!isNodeSelected(nodeId)) selectNode(nodeId);
-        showToast('Node is locked — unlock it to move or edit', 'warn');
+        denyNodeReadOnly(lockedNode);
         return;
       }
       if (e.shiftKey) {
@@ -2710,7 +2890,9 @@
       updateInspectorTitle();
       refreshInspectorValues(node);
       renderNodeComments(node);
-      if (inspector) inspector.classList.toggle('nx-inspector-locked', !!(node.data && node.data.locked));
+      if (inspector) inspector.classList.toggle('nx-inspector-locked', isNodeReadOnly(node));
+      if (inspector) inspector.classList.toggle('nx-inspector-readonly', isNodeReadOnly(node));
+      if (inspectorContent.querySelector('#nx-module-host') && isNodeReadOnly(node)) { try { inspectorContent.querySelector('#nx-module-host').inert = true; } catch (eI) {} }
       return;
     }
     inspectorNodeId = nodeId;
@@ -2720,8 +2902,9 @@
     if (inspector && info.color) inspector.style.setProperty('--nx-insp-active', info.color);
     var inputVal = escHtml(node.data && node.data.input != null ? node.data.input : '');
     var outputVal = escHtml(node.data && node.data.output != null ? node.data.output : '');
-    var functionsTitle = isLogicNode(node) ? 'Logic rule' : (isSubflowNode(node) ? 'Subworkflow component' : (node.tab === 'global-tab' ? 'Global feature' : (node.tab === 'common-tab' ? 'Common denominators' : (node.tab === 'server-tab' ? 'Local helper server' : (node.data && node.data.tool ? 'Tool controls' : 'Module functions')))));
-    var executeLabel = isLogicNode(node) ? 'Evaluate condition' : (isSubflowNode(node) ? 'Open subworkflow' : (node.tab === 'global-tab' ? 'Open feature' : (node.tab === 'common-tab' ? 'Refresh comparison' : (node.tab === 'server-tab' ? 'Check server status' : 'Execute module'))));
+    var isExtNode = !!(TABS[node.tab] && TABS[node.tab].extension);
+    var functionsTitle = isLogicNode(node) ? 'Logic rule' : (isTransformNode(node) ? 'Transform operation' : (isTableNode(node) ? 'Table & notebook' : (isExtNode ? 'Extension node' : (isSubflowNode(node) ? 'Subworkflow component' : (node.tab === 'global-tab' ? 'Global feature' : (node.tab === 'common-tab' ? 'Common denominators' : (node.tab === 'server-tab' ? 'Local helper server' : (node.data && node.data.tool ? 'Tool controls' : 'Module functions'))))))));
+    var executeLabel = isLogicNode(node) ? 'Evaluate condition' : (isTransformNode(node) ? 'Run transform' : (isTableNode(node) ? 'Build table output' : (isExtNode ? 'Run extension' : (isSubflowNode(node) ? 'Open subworkflow' : (node.tab === 'global-tab' ? 'Open feature' : (node.tab === 'common-tab' ? 'Refresh comparison' : (node.tab === 'server-tab' ? 'Check server status' : 'Execute module')))))));
     inspectorContent.innerHTML =
       '<details class="nx-inspector-section nx-inspector-collapsible" data-section="functions"' + sectionOpenAttr('functions') + '>' +
         '<summary class="nx-inspector-section-title">' + functionsTitle + '</summary>' +
@@ -2752,6 +2935,7 @@
             '<label class="nx-inspector-field-label">Note</label>' +
             '<textarea class="nx-inspector-field-input" id="nx-insp-note-' + node.id + '" rows="3" placeholder="Private local note for this node…"' + (node.data && node.data.locked ? ' readonly' : '') + '>' + escHtml(sanitizeNodeNote(node.data && node.data.note)) + '</textarea>' +
           '</div>' +
+          '<label class="nx-logic-check"><input type="checkbox" id="nx-insp-sensitive-' + node.id + '"' + (sanitizeSensitiveFlag(node.data && node.data.sensitive) ? ' checked' : '') + '> Sensitive node — require Owner/Editor role to run and redact in exports/shares</label>' +
         '</div>' +
       '</details>' +
       '<details class="nx-inspector-section nx-inspector-collapsible" data-section="runs"' + sectionOpenAttr('runs', false) + '>' +
@@ -2824,16 +3008,23 @@
           '</div>' +
           '<div class="nx-inspector-field">' +
             '<label class="nx-inspector-field-label">Pipeline input</label>' +
-            '<input type="text" class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" value="' + inputVal + '" placeholder="Pipeline input — also fills the module main field" title="Passed to the module and connected nodes"' + (node.data && node.data.locked ? ' readonly' : '') + '>' +
+            (isTableNode(node)
+              ? '<textarea class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" rows="2" placeholder="Pipeline input — CSV or JSON for the table…" title="Passed to the module and connected nodes"' + (node.data && node.data.locked ? ' readonly' : '') + '>' + inputVal + '</textarea>'
+              : '<input type="text" class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" value="' + inputVal + '" placeholder="Pipeline input — also fills the module main field" title="Passed to the module and connected nodes"' + (node.data && node.data.locked ? ' readonly' : '') + '>') +
           '</div>' +
           '<div class="nx-inspector-field">' +
             '<label class="nx-inspector-field-label">Output</label>' +
             '<textarea class="nx-inspector-field-input" id="nx-insp-output-' + node.id + '" rows="4" placeholder="Set output to send to connected nodes…"' + (node.data && node.data.locked ? ' readonly' : '') + '>' + outputVal + '</textarea>' +
           '</div>' +
+          '<div class="nx-inspector-field">' +
+            '<label class="nx-inspector-field-label">Output mapping</label>' +
+            '<input type="text" class="nx-inspector-field-input" id="nx-insp-outmap-' + node.id + '" value="' + escHtml(sanitizeOutputMap(node.data && node.data.outputMap)) + '" placeholder="Optional: $.field.path or /regex/ — sends only that part downstream" title="Applied to output before it flows to connected nodes" autocomplete="off">' +
+          '</div>' +
         '</div>' +
       '</details>';
     bindInspectorSections();
-    if (inspector) inspector.classList.toggle('nx-inspector-locked', !!(node.data && node.data.locked));
+    if (inspector) inspector.classList.toggle('nx-inspector-locked', isNodeReadOnly(node));
+    if (inspector) inspector.classList.toggle('nx-inspector-readonly', isNodeReadOnly(node));
     renderInspectorConnections(node);
     renderNodeRunHistory(node);
     renderNodeComments(node);
@@ -2893,6 +3084,7 @@
     if (trigType) trigType.addEventListener('change', function () {
       if (!node.data) node.data = {};
       node.data.trigger = sanitizeNodeTrigger({ type: trigType.value, seconds: node.data.trigger && node.data.trigger.seconds, paused: node.data.trigger && node.data.trigger.paused });
+      resetTriggerSchedule(node.id);
       var hint = document.getElementById('nx-insp-trigger-hint-' + node.id);
       if (hint) hint.textContent = triggerLabel(node.data.trigger);
       renderNodes();
@@ -2904,6 +3096,7 @@
     if (trigSec) trigSec.addEventListener('change', function () {
       if (!node.data) node.data = {};
       node.data.trigger = sanitizeNodeTrigger({ type: (node.data.trigger && node.data.trigger.type) || 'interval', seconds: trigSec.value, paused: node.data.trigger && node.data.trigger.paused });
+      resetTriggerSchedule(node.id);
       trigSec.value = String(node.data.trigger.seconds);
       var hint = document.getElementById('nx-insp-trigger-hint-' + node.id);
       if (hint) hint.textContent = triggerLabel(node.data.trigger);
@@ -2914,6 +3107,7 @@
     if (trigPaused) trigPaused.addEventListener('change', function () {
       if (!node.data) node.data = {};
       node.data.trigger = sanitizeNodeTrigger({ type: (node.data.trigger && node.data.trigger.type) || 'none', seconds: node.data.trigger && node.data.trigger.seconds, paused: trigPaused.checked });
+      resetTriggerSchedule(node.id);
       var hint = document.getElementById('nx-insp-trigger-hint-' + node.id);
       if (hint) hint.textContent = triggerLabel(node.data.trigger);
       renderNodes();
@@ -2934,15 +3128,24 @@
     }
     var tagsField = document.getElementById('nx-insp-tags-' + node.id);
     if (tagsField) tagsField.addEventListener('input', function () {
-      if (node.data && node.data.locked) return;
+      if (isNodeReadOnly(node)) { denyNodeReadOnly(node); return; }
       if (!node.data) node.data = {};
       node.data.tags = sanitizeNodeTags(String(tagsField.value || '').split(','));
       renderNodes();
       scheduleSave();
     });
+    var sensitiveBox = document.getElementById('nx-insp-sensitive-' + node.id);
+    if (sensitiveBox) sensitiveBox.addEventListener('change', function () {
+      if (isNodeReadOnly(node)) { sensitiveBox.checked = !!(node.data && node.data.sensitive); denyNodeReadOnly(node); return; }
+      if (!node.data) node.data = {};
+      node.data.sensitive = !!sensitiveBox.checked;
+      renderNodes();
+      scheduleSave();
+      showToast(node.data.sensitive ? 'Node marked sensitive' : 'Node no longer sensitive', 'info');
+    });
     var noteField = document.getElementById('nx-insp-note-' + node.id);
     if (noteField) noteField.addEventListener('input', function () {
-      if (node.data && node.data.locked) return;
+      if (isNodeReadOnly(node)) { denyNodeReadOnly(node); return; }
       if (!node.data) node.data = {};
       node.data.note = sanitizeNodeNote(noteField.value);
       renderNodes();
@@ -2964,7 +3167,7 @@
     var inspLabel = document.getElementById('nx-insp-label-' + node.id);
     if (inspLabel) {
       inspLabel.addEventListener('input', function () {
-        if (node.data && node.data.locked) return;
+        if (isNodeReadOnly(node)) { denyNodeReadOnly(node); return; }
         if (!node.data) node.data = {};
         node.data.label = inspLabel.value;
         renderNodes();
@@ -2975,7 +3178,7 @@
     var inspInput = document.getElementById('nx-insp-input-' + node.id);
     if (inspInput) {
       inspInput.addEventListener('input', function () {
-        if (node.data && node.data.locked) return;
+        if (isNodeReadOnly(node)) { denyNodeReadOnly(node); return; }
         if (!node.data) node.data = {};
         node.data.input = inspInput.value;
         var nodeInputEl = document.getElementById('nx-input-' + node.id);
@@ -2989,7 +3192,7 @@
     var inspOutput = document.getElementById('nx-insp-output-' + node.id);
     if (inspOutput) {
       inspOutput.addEventListener('input', function () {
-        if (node.data && node.data.locked) return;
+        if (isNodeReadOnly(node)) { denyNodeReadOnly(node); return; }
         if (!node.data) node.data = {};
         node.data.output = inspOutput.value;
         syncNode(nodeId);
@@ -2998,9 +3201,19 @@
         scheduleSave();
       });
     }
+    var inspOutMap = document.getElementById('nx-insp-outmap-' + node.id);
+    if (inspOutMap) {
+      inspOutMap.addEventListener('input', function () {
+        if (isNodeReadOnly(node)) { denyNodeReadOnly(node); return; }
+        if (!node.data) node.data = {};
+        node.data.outputMap = sanitizeOutputMap(inspOutMap.value);
+        syncNode(nodeId);
+        scheduleSave();
+      });
+    }
     var host = document.getElementById('nx-module-host');
     if (host) {
-      if (node.data && node.data.locked) { try { host.inert = true; } catch (eLock) {} }
+      if (isNodeReadOnly(node)) { try { host.inert = true; } catch (eLock) {} }
       if (node.tab === 'global-tab') {
         var gAction = node.data && node.data.action ? String(node.data.action) : '';
         var gAvailable = gAction && typeof window[gAction] === 'function';
@@ -3018,6 +3231,15 @@
         refreshInspectorValues(node);
       } else if (isLogicNode(node)) {
         renderLogicPanel(node, host);
+        refreshInspectorValues(node);
+      } else if (isTransformNode(node)) {
+        renderTransformPanel(node, host);
+        refreshInspectorValues(node);
+      } else if (isTableNode(node)) {
+        renderTablePanel(node, host);
+        refreshInspectorValues(node);
+      } else if (TABS[node.tab] && TABS[node.tab].extension) {
+        renderExtensionPanel(node, host);
         refreshInspectorValues(node);
       } else if (isSubflowNode(node)) {
         renderSubflowPanel(node, host);
@@ -3037,7 +3259,7 @@
           if (t.type === 'checkbox' || t.type === 'radio' || t.type === 'file') return;
           var primaryId = PRIMARY_INPUTS[node.tab];
           if (primaryId && t.id !== primaryId) return;
-          if (node.data && node.data.locked) return;
+          if (isNodeReadOnly(node)) { denyNodeReadOnly(node); return; }
           if (!node.data) node.data = {};
           node.data.input = t.value;
           scheduleInputTrigger(node.id);
@@ -3065,6 +3287,7 @@
     if (!inspector || !inspectorContent || !inspectorEmpty) return;
     unmountModuleTab();
     inspector.classList.remove('nx-inspector-locked');
+    inspector.classList.remove('nx-inspector-readonly');
     inspectorNodeId = null;
     inspector.classList.remove('hidden');
     setInspectorCollapsed(true);
@@ -3178,8 +3401,8 @@
 
   function startNodeDrag(el, nodeId, clientX, clientY) {
     var dragNode = nodes.find(function (n) { return n.id === nodeId; });
-    if (dragNode && dragNode.data && dragNode.data.locked) {
-      showToast('Node is locked — unlock it to move', 'warn');
+    if (dragNode && isNodeReadOnly(dragNode)) {
+      denyNodeReadOnly(dragNode);
       announce('Node is locked');
       return;
     }
@@ -3591,8 +3814,22 @@
     scheduleSave();
   }
 
-  function autoLayout() {
+  function autoLayout(mode) {
+    if (!graphWriteAllowed('auto arrange nodes')) return;
     if (!nodes.length) return;
+    if (mode === 'grid') {
+      var cols = Math.max(1, Math.ceil(Math.sqrt(nodes.length)));
+      nodes.forEach(function (n, i) {
+        n.x = 40 + (i % cols) * 330;
+        n.y = 90 + Math.floor(i / cols) * 280;
+      });
+      render();
+      fitView();
+      scheduleSave();
+      showToast('Nodes arranged in a compact grid', 'info');
+      announce('Nodes arranged in grid layout');
+      return;
+    }
     var outgoing = {}, indeg = {}, layer = {}, processed = {};
     nodes.forEach(function (n) { outgoing[n.id] = []; indeg[n.id] = 0; layer[n.id] = 0; });
     connections.forEach(function (c) {
@@ -3622,6 +3859,25 @@
       var key = layer[n.id] || 0;
       (groups[key] = groups[key] || []).push(n);
     });
+    if (mode === 'radial') {
+      var cx = 760, cy = 460;
+      Object.keys(groups).sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10); }).forEach(function (key) {
+        var ring = parseInt(key, 10) || 0;
+        var col = groups[key];
+        var radius = ring === 0 ? 0 : 180 + ring * 260;
+        col.forEach(function (n, idx) {
+          var angle = ring === 0 ? 0 : (Math.PI * 2 * idx / Math.max(1, col.length)) - Math.PI / 2;
+          n.x = Math.round(cx + Math.cos(angle) * radius - 132);
+          n.y = Math.round(cy + Math.sin(angle) * radius - 100);
+        });
+      });
+      render();
+      fitView();
+      scheduleSave();
+      showToast('Nodes arranged in a radial layout', 'info');
+      announce('Nodes arranged in radial layout');
+      return;
+    }
     var xCursor = 40;
     Object.keys(groups).sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10); }).forEach(function (key) {
       var col = groups[key].sort(function (a, b) { return a.y - b.y || a.x - b.x; });
@@ -3642,6 +3898,7 @@
   }
 
   function duplicateNode(nodeId) {
+    if (!graphWriteAllowed('duplicate nodes')) return;
     var source = nodes.find(function (n) { return n.id === nodeId; });
     if (!source) return;
     var copy = addNode(source.tab, source.x + 40, source.y + 40);
@@ -3666,7 +3923,11 @@
       logic: sanitizeNodeLogic(source.tab, source.data && source.data.logic),
       branch: sanitizeNodeBranch(source.data && source.data.branch),
       subflowId: sanitizeSubflowId(source.data && source.data.subflowId),
-          subflowVersion: sanitizeSubflowVersion(source.data && source.data.subflowVersion)
+          subflowVersion: sanitizeSubflowVersion(source.data && source.data.subflowVersion),
+          transform: sanitizeNodeTransform(source.tab, source.data && source.data.transform),
+          outputMap: sanitizeOutputMap(source.data && source.data.outputMap),
+          table: sanitizeNodeTable(source.data && source.data.table),
+          sensitive: sanitizeSensitiveFlag(source.data && source.data.sensitive)
     };
     setSingleSelection(copy.id);
     render();
@@ -3675,12 +3936,14 @@
   }
 
   function resetGraph() {
+    if (!graphWriteAllowed('reset the graph')) return;
     hideContextMenu();
     hideCommandPalette();
     focusFilter = null;
     closeLineageView();
     setSingleSelection(null);
     closeInspector();
+    createLocalBackup('Before graph reset', true);
     try { localStorage.removeItem(GRAPH_KEY); } catch (e) {}
     buildDefaultGraph();
     zoom = 1;
@@ -3768,6 +4031,12 @@
       var tag = t && t.tagName ? t.tagName.toLowerCase() : '';
       var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable);
       if (e.key === 'Escape') {
+        if (graphSyncPanelEl) { closeGraphSyncPanel(); return; }
+        if (extensionManagerEl) { closeExtensionManager(); return; }
+        if (globalSearchEl) { closeGlobalSearch(); return; }
+        if (backupPanelEl) { closeBackupPanel(); return; }
+        if (runTimelineEl) { closeRunTimelinePanel(); return; }
+        if (document.getElementById('nx-privacy-overlay')) { closePrivacyPanel(); return; }
         if (document.getElementById('nx-subflow-graph-overlay')) { closeSubflowGraphDialog(); return; }
         if (subflowDialogEl) { closeSubflowDialog(); return; }
         if (triggerPanelEl) { closeTriggerDashboard(); return; }
@@ -3796,6 +4065,11 @@
           try { window.odPalClose(); } catch (err) {}
         }
         openCommandPalette();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.altKey && (e.key === 'f' || e.key === 'F')) {
+        e.preventDefault();
+        openGlobalSearch();
         return;
       }
       if (typing) return;
@@ -4109,15 +4383,17 @@
       arrow.style.fill = toColor;
       arrow.style.setProperty('--nx-conn-color', toColor);
       connectionsSvg.appendChild(arrow);
-      var hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      hit.setAttribute('class', 'nx-connection-hit');
-      hit.setAttribute('d', d);
-      hit.setAttribute('data-conn-id', conn.id);
-      var title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-      var outText = srcNode.data && srcNode.data.output != null ? String(srcNode.data.output).trim() : '';
-      title.textContent = outText ? 'Value: ' + outText.slice(0, 160) + (outText.length > 160 ? '…' : '') + ' — click to disconnect' : 'Click to disconnect';
-      hit.appendChild(title);
-      connectionsSvg.appendChild(hit);
+      if (!(nodes.length > 120 || zoom < 0.45)) {
+        var hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        hit.setAttribute('class', 'nx-connection-hit');
+        hit.setAttribute('d', d);
+        hit.setAttribute('data-conn-id', conn.id);
+        var title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        var outText = srcNode.data && srcNode.data.output != null ? String(srcNode.data.output).trim() : '';
+        title.textContent = outText ? 'Value: ' + outText.slice(0, 160) + (outText.length > 160 ? '…' : '') + ' click to disconnect' : 'Click to disconnect';
+        hit.appendChild(title);
+        connectionsSvg.appendChild(hit);
+      }
     });
     if (drawingConnection && drawFrom) {
       drawConnectionLine(drawFrom.nodeId, drawFrom.port, 0, 0);
@@ -4176,6 +4452,10 @@
   }
 
   function addConnection(fromNodeId, fromPort, toNodeId, toPort) {
+    if (!graphWriteAllowed('connect nodes')) return;
+    var fromCheck = nodes.find(function (n) { return n.id === fromNodeId; });
+    var toCheck = nodes.find(function (n) { return n.id === toNodeId; });
+    if ((fromCheck && isNodeReadOnly(fromCheck)) || (toCheck && isNodeReadOnly(toCheck))) { showToast('A locked node cannot be connected', 'warn'); return; }
     var next = logicalConnectionEnds({ fromNode: fromNodeId, fromPort: fromPort, toNode: toNodeId, toPort: toPort });
     if (next.src === next.dst) {
       showConnectionError('A node cannot connect to itself');
@@ -4201,9 +4481,10 @@
   }
 
   function deleteNode(nodeId) {
+    if (!graphWriteAllowed('delete nodes')) return;
     var target = nodes.find(function (n) { return n.id === nodeId; });
-    if (target && target.data && target.data.locked) {
-      showToast('Node is locked — unlock it before deleting', 'warn');
+    if (target && isNodeReadOnly(target)) {
+      denyNodeReadOnly(target);
       announce('Node is locked');
       return;
     }
@@ -4231,11 +4512,19 @@
   }
 
   function deleteSelectedNodes() {
+    if (!graphWriteAllowed('delete nodes')) return;
     var ids = selectedIds();
     if (!ids.length) return;
     var hadFocus = canvasWrap && canvasWrap.contains(document.activeElement);
     var idSet = {};
-    ids.forEach(function (id) { idSet[id] = true; });
+    var lockedSkipped = 0;
+    ids.forEach(function (id) {
+      var n = nodes.find(function (x) { return x.id === id; });
+      if (n && isNodeReadOnly(n)) { lockedSkipped++; return; }
+      idSet[id] = true;
+    });
+    if (!Object.keys(idSet).length) { if (lockedSkipped) showToast('Locked nodes were not deleted', 'warn'); return; }
+    if (lockedSkipped) showToast(lockedSkipped + ' locked/read-only node' + (lockedSkipped === 1 ? '' : 's') + ' kept', 'info');
     nodes = nodes.filter(function (n) { return !idSet[n.id]; });
     connections = connections.filter(function (c) { return !idSet[c.fromNode] && !idSet[c.toNode]; });
     groups.forEach(function (g) { g.nodeIds = (g.nodeIds || []).filter(function (id) { return !idSet[id]; }); });
@@ -4280,7 +4569,11 @@
           logic: sanitizeNodeLogic(n.tab, n.data && n.data.logic),
           branch: sanitizeNodeBranch(n.data && n.data.branch),
           subflowId: sanitizeSubflowId(n.data && n.data.subflowId),
-          subflowVersion: sanitizeSubflowVersion(n.data && n.data.subflowVersion)
+          subflowVersion: sanitizeSubflowVersion(n.data && n.data.subflowVersion),
+          transform: sanitizeNodeTransform(n.tab, n.data && n.data.transform),
+          outputMap: sanitizeOutputMap(n.data && n.data.outputMap),
+          table: sanitizeNodeTable(n.data && n.data.table),
+          sensitive: sanitizeSensitiveFlag(n.data && n.data.sensitive)
           }
         };
       }),
@@ -4297,6 +4590,7 @@
   }
 
   function pasteGraphData(data) {
+    if (!graphWriteAllowed('paste nodes')) return;
     if (!data || !data.nodes || !data.nodes.length) return;
     var idMap = {};
     var newIds = [];
@@ -4323,7 +4617,11 @@
         logic: sanitizeNodeLogic(cn.tab, cn.data && cn.data.logic),
         branch: sanitizeNodeBranch(cn.data && cn.data.branch),
         subflowId: sanitizeSubflowId(cn.data && cn.data.subflowId),
-          subflowVersion: sanitizeSubflowVersion(cn.data && cn.data.subflowVersion)
+          subflowVersion: sanitizeSubflowVersion(cn.data && cn.data.subflowVersion),
+          transform: sanitizeNodeTransform(cn.tab, cn.data && cn.data.transform),
+          outputMap: sanitizeOutputMap(cn.data && cn.data.outputMap),
+          table: sanitizeNodeTable(cn.data && cn.data.table),
+          sensitive: sanitizeSensitiveFlag(cn.data && cn.data.sensitive)
       };
       idMap[cn.id] = n.id;
       newIds.push(n.id);
@@ -4358,6 +4656,7 @@
   }
 
   function deleteConnection(connId) {
+    if (!graphWriteAllowed('remove connections')) return;
     var conn = connections.find(function (c) { return c.id === connId; });
     if (!conn) return;
     connections = connections.filter(function (c) { return c.id !== connId; });
@@ -4386,6 +4685,8 @@
     if (sel) parts.push(sel + ' selected');
     if (p) parts.push(p.name);
     parts.push(document.body.classList.contains('nx-simple-mode') ? 'Simple' : 'Advanced');
+    if (workflowLocked) parts.push('Locked');
+    if (isViewerRole()) parts.push('Viewer read-only');
     var text = parts.join(' · ');
     if (el.textContent !== text) el.textContent = text;
   }
@@ -4472,6 +4773,7 @@
       return;
     }
     var text = typeof node.data.output === 'string' ? node.data.output : JSON.stringify(node.data.output, null, 2);
+    if (privacy.redact || (node.data && node.data.sensitive)) text = maskSensitiveText(text);
     copyText(text);
     showToast('Output copied', 'success');
     announce('Output copied');
@@ -4738,6 +5040,65 @@
     return isFinite(n) && n > 0 ? Math.min(9999, n) : 0;
   }
 
+  function sanitizeOutputMap(v) {
+    if (v == null) return '';
+    return String(v).trim().slice(0, 300);
+  }
+
+  function defaultTransformConfig() {
+    return { op: 'json-field', path: '$.field', pattern: '', flags: 'g', group: '0', delimiter: ',', hasHeader: true, template: '{{input}}' };
+  }
+
+  function sanitizeNodeTransform(tab, raw) {
+    if (tab && tab !== 'transform-tab') return null;
+    var base = defaultTransformConfig();
+    if (!raw || typeof raw !== 'object') return base;
+    var ops = ['json-field', 'regex-extract', 'regex-replace', 'split', 'join', 'dedupe', 'csv-to-json', 'json-to-csv', 'lines-to-json', 'json-to-lines', 'template'];
+    return {
+      op: ops.indexOf(raw.op) >= 0 ? raw.op : base.op,
+      path: raw.path == null ? '$.field' : String(raw.path).slice(0, 300),
+      pattern: raw.pattern == null ? '' : String(raw.pattern).slice(0, 500),
+      flags: raw.flags == null ? 'g' : String(raw.flags).replace(/[^gimsuy]/g, '').slice(0, 8),
+      group: raw.group == null ? '0' : String(raw.group).slice(0, 10),
+      delimiter: raw.delimiter == null ? ',' : String(raw.delimiter).slice(0, 8),
+      hasHeader: raw.hasHeader !== false,
+      template: raw.template == null ? '{{input}}' : String(raw.template).slice(0, 1000)
+    };
+  }
+
+  function sanitizeNodeTable(raw) {
+    var base = { columns: ['Column 1', 'Column 2'], rows: [['', '']], note: '', outputMode: 'csv', autoImport: true };
+    if (!raw || typeof raw !== 'object') return base;
+    var cols = Array.isArray(raw.columns) ? raw.columns.slice(0, 12).map(function (c, i) { return String(c == null ? ('Column ' + (i + 1)) : c).slice(0, 80); }) : base.columns.slice();
+    if (!cols.length) cols = base.columns.slice();
+    while (cols.length < 2) cols.push('Column ' + (cols.length + 1));
+    var rows = Array.isArray(raw.rows) ? raw.rows.slice(0, 250).map(function (r) {
+      var arr = Array.isArray(r) ? r : [r];
+      var out = [];
+      for (var i = 0; i < cols.length; i++) out.push(String(arr[i] == null ? '' : arr[i]).slice(0, 1000));
+      return out;
+    }) : base.rows;
+    while (rows.length < 1) rows.push(cols.map(function () { return ''; }));
+    var modes = ['json', 'csv', 'markdown', 'tsv'];
+    return {
+      columns: cols,
+      rows: rows,
+      note: raw.note == null ? '' : String(raw.note).slice(0, 4000),
+      outputMode: modes.indexOf(raw.outputMode) >= 0 ? raw.outputMode : 'csv',
+      autoImport: raw.autoImport !== false
+    };
+  }
+
+  function sanitizeSensitiveFlag(v) { return !!v; }
+
+  function isTransformNode(node) {
+    return !!(node && (node.tab === 'transform-tab' || (TABS[node.tab] && TABS[node.tab].transform)));
+  }
+
+  function isTableNode(node) {
+    return !!(node && (node.tab === 'table-tab' || (TABS[node.tab] && TABS[node.tab].table)));
+  }
+
   function isLogicNode(node) {
     return !!(node && TABS[node.tab] && TABS[node.tab].logic);
   }
@@ -4793,7 +5154,8 @@
 
   function nodePortOutputValue(node, port) {
     if (!node || !node.data) return '';
-    var out = node.data.output != null ? String(node.data.output) : '';
+    var raw = node.data.output != null ? String(node.data.output) : '';
+    var out = node.data.outputMap ? applyOutputMap(raw, node.data.outputMap) : raw;
     var branch = node.data.branch ? String(node.data.branch) : '';
     if (branch) return (port || 'output') === branch ? out : '';
     return out;
@@ -4907,6 +5269,7 @@
     html += '</div>';
     host.innerHTML = html;
     function saveLogic(nextCfg) {
+      if (isNodeReadOnly(node)) { denyNodeReadOnly(node); return; }
       if (!node.data) node.data = {};
       node.data.logic = sanitizeNodeLogic(node.tab, nextCfg);
       var subEl = canvas ? canvas.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-sub') : null;
@@ -4972,17 +5335,78 @@
     return 'Local';
   }
 
+  function currentCollabRole() {
+    try { if (typeof window.odCollabRole === 'function') return window.odCollabRole() || 'owner'; } catch (e) {}
+    return 'owner';
+  }
+
+  function isViewerRole() { return currentCollabRole() === 'viewer'; }
+
+  function graphWriteAllowed(actionLabel) {
+    if (isViewerRole()) {
+      showToast('Read-only: current collaboration role is Viewer' + (actionLabel ? ' — cannot ' + actionLabel : ''), 'warn');
+      announce('Read-only Viewer role');
+      return false;
+    }
+    if (workflowLocked) {
+      showToast('Workflow is locked — unlock it before ' + (actionLabel || 'editing'), 'warn');
+      announce('Workflow is locked');
+      return false;
+    }
+    return true;
+  }
+
+  function isNodeInLockedGroup(node) {
+    if (!node) return false;
+    return groups.some(function (g) { return g.locked && g.nodeIds && g.nodeIds.indexOf(node.id) >= 0; });
+  }
+
+  function isNodeReadOnly(node) {
+    if (!node) return false;
+    if (workflowLocked) return true;
+    if (isViewerRole()) return true;
+    if (node.data && node.data.locked) return true;
+    if (isNodeInLockedGroup(node)) return true;
+    return false;
+  }
+
+  function denyNodeReadOnly(node) {
+    if (isViewerRole()) { showToast('Read-only: current collaboration role is Viewer', 'warn'); return; }
+    if (workflowLocked) { showToast('Workflow is locked — unlock it to edit', 'warn'); return; }
+    if (node && isNodeInLockedGroup(node)) { showToast('Node is in a locked group — unlock the group first', 'warn'); return; }
+    showToast('Node is locked — unlock it to move or edit', 'warn');
+  }
+
+  function canRunSensitiveNode(node) {
+    var sensitive = !!(node && node.data && node.data.sensitive);
+    if (!sensitive) return true;
+    var role = currentCollabRole();
+    if (role !== 'owner' && role !== 'editor') {
+      showToast('Sensitive node requires Owner or Editor role (current role: ' + role + ')', 'warn');
+      announce('Sensitive node requires a higher role');
+      return false;
+    }
+    return true;
+  }
+
   function isNodeLockedById(nodeId) {
     var n = nodes.find(function (x) { return x.id === nodeId; });
     return !!(n && n.data && n.data.locked);
   }
 
   function toggleNodeLock(nodeId) {
+    if (!graphWriteAllowed('lock or unlock nodes')) return;
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node) return;
     if (!node.data) node.data = {};
     node.data.locked = !node.data.locked;
     node.data.lockedBy = node.data.locked ? currentCollabName() : '';
+    try {
+      var lq = JSON.parse(localStorage.getItem(LOCK_QUEUE_KEY) || '{}') || {};
+      lq[node.id] = { locked: !!node.data.locked, lockedBy: node.data.lockedBy, at: Date.now(), by: currentCollabName() };
+      localStorage.setItem(LOCK_QUEUE_KEY, JSON.stringify(lq));
+    } catch (eLq) {}
+    if (typeof scheduleGraphSync === 'function') scheduleGraphSync();
     renderNodes();
     if (inspectorNodeId === nodeId) {
       unmountModuleTab();
@@ -5013,6 +5437,7 @@
     scheduleSave();
     announce('Comment added to ' + nodeDisplayTitle(node));
     postNodeCollabEvent({ type: 'comment', nodeId: node.id, nodeTitle: nodeDisplayTitle(node), author: currentCollabName(), text: clean.slice(0, 120), at: Date.now() });
+    scheduleGraphSync();
     return true;
   }
 
@@ -5053,6 +5478,7 @@
   }
 
   function toggleNodeBypass(nodeId) {
+    if (!graphWriteAllowed('toggle bypass')) return;
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node) return;
     if (!node.data) node.data = {};
@@ -5089,6 +5515,179 @@
     if (triggerInputTimers[nodeId]) { clearTimeout(triggerInputTimers[nodeId]); delete triggerInputTimers[nodeId]; }
   }
 
+  function loadSchedulerState() {
+    try {
+      var raw = localStorage.getItem(SCHEDULER_KEY);
+      schedulerState = raw ? JSON.parse(raw) : {};
+      if (!schedulerState || typeof schedulerState !== 'object') schedulerState = {};
+    } catch (e) { schedulerState = {}; }
+  }
+
+  function openSchedulerMirrorDB() {
+    return new Promise(function (resolve, reject) {
+      if (!window.indexedDB) { reject(new Error('IndexedDB unavailable')); return; }
+      var req = indexedDB.open('hugin_nodes_scheduler', 1);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains('state')) db.createObjectStore('state');
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('IndexedDB open failed')); };
+    });
+  }
+
+  function mirrorSchedulerToBackground() {
+    if (schedulerMirrorTimer) clearTimeout(schedulerMirrorTimer);
+    schedulerMirrorTimer = setTimeout(function () {
+      schedulerMirrorTimer = null;
+      var active = [];
+      var nextAt = Infinity;
+      nodes.forEach(function (n) {
+        var trig = sanitizeNodeTrigger(n.data && n.data.trigger);
+        if (trig.type !== 'interval' || trig.paused || isNodeBypassed(n) || (n.data && n.data.locked)) return;
+        var entry = schedulerState[n.id];
+        var due = entry && entry.nextAt ? Number(entry.nextAt) : Date.now() + trig.seconds * 1000;
+        if (due < nextAt) nextAt = due;
+        active.push({ nodeId: n.id, title: nodeDisplayTitle(n), seconds: trig.seconds, nextAt: due });
+      });
+      var summary = { updatedAt: Date.now(), armed: isBackgroundSyncArmed(), nextAt: isFinite(nextAt) ? nextAt : 0, triggers: active.slice(0, 40), url: './Hugin_Nodes.html#triggers' };
+      try {
+        openSchedulerMirrorDB().then(function (db) {
+          try {
+            var tx = db.transaction('state', 'readwrite');
+            tx.objectStore('state').put(summary, 'schedule');
+            tx.oncomplete = function () { try { db.close(); } catch (e) {} };
+          } catch (e) { try { db.close(); } catch (e2) {} }
+        }).catch(function () {});
+      } catch (e) {}
+      try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'hugin-schedule', summary: summary }); } catch (e3) {}
+    }, 300);
+  }
+
+  function saveSchedulerState() {
+    try { localStorage.setItem(SCHEDULER_KEY, JSON.stringify(schedulerState)); } catch (e) {}
+    mirrorSchedulerToBackground();
+  }
+
+  function isBackgroundSyncArmed() {
+    try { return localStorage.getItem(BGSYNC_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function backgroundSyncStatusText() {
+    var armed = isBackgroundSyncArmed();
+    if (!('serviceWorker' in navigator)) return armed ? 'Armed · service worker unavailable on this origin' : 'Foreground + catch-up on reopen';
+    if (!armed) return 'Foreground + catch-up on reopen';
+    if (!('periodicSync' in (window.ServiceWorkerRegistration ? ServiceWorkerRegistration.prototype : {}))) return 'Armed · periodic background sync not supported in this browser';
+    return 'Armed · PWA periodic background sync registered';
+  }
+
+  function registerTriggerBackgroundSync() {
+    if (!('serviceWorker' in navigator)) { showToast('Service workers are unavailable on this origin; missed triggers are caught up when the app reopens', 'warn'); return Promise.resolve(false); }
+    var p = Promise.resolve();
+    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      try { p = Notification.requestPermission().catch(function () { return Notification.permission; }); } catch (e) { p = Promise.resolve(Notification.permission); }
+    }
+    return p.then(function () {
+      return navigator.serviceWorker.ready;
+    }).then(function (reg) {
+      var tasks = [];
+      if ('periodicSync' in reg) {
+        try {
+          tasks.push(reg.periodicSync.register('hugin-trigger-check', { minInterval: 60 * 1000 }).catch(function () {}));
+        } catch (e1) {}
+      }
+      if ('sync' in reg) {
+        try { tasks.push(reg.sync.register('hugin-trigger-sync').catch(function () {})); } catch (e2) {}
+      }
+      return Promise.all(tasks).then(function () {
+        localStorage.setItem(BGSYNC_KEY, '1');
+        try {
+          if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'hugin-schedule', summary: { armed: true, updatedAt: Date.now(), url: './Hugin_Nodes.html#triggers' } });
+        } catch (e3) {}
+        mirrorSchedulerToBackground();
+        showToast('Background trigger notifications armed where the browser supports PWA background sync; missed triggers always catch up on reopen', 'success');
+        announce('Background trigger sync armed');
+        if (triggerPanelEl) renderTriggerDashboard();
+        return true;
+      });
+    }).catch(function () {
+      showToast('Could not register background sync; foreground timers and reopen catch-up remain active', 'warn');
+      return false;
+    });
+  }
+
+  function runTriggerExecution(nodeId, reason, missedCount) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node) return Promise.resolve(false);
+    var trig = sanitizeNodeTrigger(node.data && node.data.trigger);
+    if (trig.type === 'none' || trig.paused || isNodeBypassed(node) || (node.data && node.data.locked)) return Promise.resolve(false);
+    if (pipelineRunning || node._triggerBusy) return Promise.resolve(false);
+    if (trig.type === 'interval') {
+      var prev = schedulerState[nodeId] || {};
+      schedulerState[nodeId] = {
+        seconds: trig.seconds,
+        nextAt: Date.now() + trig.seconds * 1000,
+        lastFiredAt: Date.now(),
+        lastReason: reason || 'timer',
+        lastMissed: missedCount || 0
+      };
+      saveSchedulerState();
+    }
+    node._triggerBusy = true;
+    if (reason === 'catch-up') {
+      showToast('Catching up ' + (missedCount > 1 ? missedCount + ' missed runs of ' : 'missed run: ') + nodeDisplayTitle(node), 'info');
+      announce('Catching up missed trigger for ' + nodeDisplayTitle(node));
+    }
+    return executeNode(nodeId).then(function (ok) { node._triggerBusy = false; if (triggerPanelEl) renderTriggerDashboard(); return ok; }, function () { node._triggerBusy = false; return false; });
+  }
+
+  function checkMissedTriggers(reason) {
+    var now = Date.now();
+    var queue = [];
+    var changed = false;
+    nodes.forEach(function (n) {
+      var trig = sanitizeNodeTrigger(n.data && n.data.trigger);
+      if (trig.type === 'interval') {
+        if (trig.paused || isNodeBypassed(n) || (n.data && n.data.locked)) {
+          if (schedulerState[n.id]) { delete schedulerState[n.id]; changed = true; }
+          return;
+        }
+        var e = schedulerState[n.id];
+        if (!e || e.seconds !== trig.seconds) {
+          schedulerState[n.id] = { seconds: trig.seconds, nextAt: now + trig.seconds * 1000, lastFiredAt: e && e.lastFiredAt || 0, lastReason: '', lastMissed: 0 };
+          changed = true;
+          return;
+        }
+        if (Number(e.nextAt) <= now) {
+          var span = trig.seconds * 1000;
+          var missed = Math.max(1, Math.floor((now - Number(e.nextAt)) / span) + 1);
+          e.lastMissed = missed;
+          e.lastReason = reason || 'catch-up';
+          e.nextAt = now + span;
+          changed = true;
+          queue.push({ id: n.id, missed: missed });
+        }
+      }
+    });
+    Object.keys(schedulerState).forEach(function (id) {
+      if (!nodes.some(function (n) { return n.id === id; })) { delete schedulerState[id]; changed = true; }
+    });
+    if (changed) saveSchedulerState();
+    if (queue.length) {
+      var idx = 0;
+      var next = function () {
+        if (idx >= queue.length) { if (triggerPanelEl) renderTriggerDashboard(); return; }
+        var item = queue[idx++];
+        runTriggerExecution(item.id, 'catch-up', item.missed).then(function () { setTimeout(next, 60); }, function () { setTimeout(next, 60); });
+      };
+      setTimeout(next, 650);
+    }
+  }
+
+  function resetTriggerSchedule(nodeId) {
+    if (schedulerState[nodeId]) { delete schedulerState[nodeId]; saveSchedulerState(); }
+  }
+
   function syncNodeTriggerTimers() {
     var desired = {};
     nodes.forEach(function (n) {
@@ -5103,14 +5702,22 @@
       }
     });
     Object.keys(desired).forEach(function (nodeId) {
+      if (!schedulerState[nodeId] || schedulerState[nodeId].seconds !== desired[nodeId]) {
+        schedulerState[nodeId] = { seconds: desired[nodeId], nextAt: Date.now() + desired[nodeId] * 1000, lastFiredAt: schedulerState[nodeId] && schedulerState[nodeId].lastFiredAt || 0, lastReason: '', lastMissed: 0 };
+        saveSchedulerState();
+      }
       if (triggerIntervals[nodeId]) return;
       var timer = setInterval(function () {
-        var node = nodes.find(function (x) { return x.id === nodeId; });
-        if (!node || isNodeBypassed(node) || (node.data && node.data.locked) || pipelineRunning || node._triggerBusy) return;
-        node._triggerBusy = true;
-        executeNode(nodeId).then(function () { node._triggerBusy = false; }, function () { node._triggerBusy = false; });
+        runTriggerExecution(nodeId, 'timer');
       }, desired[nodeId] * 1000);
       triggerIntervals[nodeId] = { timer: timer, seconds: desired[nodeId] };
+    });
+    nodes.forEach(function (n) {
+      var trig = sanitizeNodeTrigger(n.data && n.data.trigger);
+      if (trig.type === 'interval' && (trig.paused || isNodeBypassed(n) || (n.data && n.data.locked)) && schedulerState[n.id]) {
+        delete schedulerState[n.id];
+        saveSchedulerState();
+      }
     });
     if (triggerPanelEl) renderTriggerDashboard();
   }
@@ -5169,6 +5776,7 @@
     if (!node.data) node.data = {};
     if (!Array.isArray(node.data.runs)) node.data.runs = [];
     var out = node.data.output != null ? String(node.data.output) : '';
+    if (privacy.redact || (node.data && node.data.sensitive)) { out = maskSensitiveText(out); errorText = maskSensitiveText(errorText || ''); }
     node.data.runs.unshift({
       at: new Date().toISOString(),
       status: String(status || 'complete'),
@@ -5193,7 +5801,7 @@
       var cls = r.status === 'complete' ? 'complete' : (r.status === 'error' ? 'error' : (r.status === 'bypassed' ? 'bypassed' : 'needs-input'));
       var time = r.at;
       try { if (r.at) time = new Date(r.at).toLocaleString(); } catch (e) {}
-      var detail = r.error ? r.error : (r.output ? r.output : 'No output captured');
+      var detail = privacyDisplay(r.error ? r.error : (r.output ? r.output : 'No output captured'), node);
       return '<div class="nx-run-item">' +
         '<span class="nx-run-badge ' + cls + '">' + escHtml(status) + '</span>' +
         '<div class="nx-run-copy"><span class="nx-run-time">' + escHtml(time) + (r.durationMs ? ' · ' + escHtml(String(r.durationMs)) + ' ms' : '') + '</span>' +
@@ -5206,6 +5814,7 @@
     return new Promise(function (resolve) {
       var node = nodes.find(function (n) { return n.id === nodeId; });
       if (!node) { resolve(false); return; }
+      if (!canRunSensitiveNode(node)) { resolve(false); return; }
       node._runToken = (node._runToken || 0) + 1;
       var token = node._runToken;
       var runStartedAt = Date.now();
@@ -5265,24 +5874,133 @@
         resolve(true);
         return;
       }
-      if (isSubflowNode(node)) {
-        var sfVal = node.data && node.data.input != null ? String(node.data.input) : '';
-        if (!sfVal && node.inputs.length) {
-          var sfIn = node.inputs[0];
-          var sfSrc = nodes.find(function (n) { return n.id === sfIn.from; });
-          if (sfSrc) sfVal = nodePortOutputValue(sfSrc, sfIn.fromPort || 'output');
+      if (isTransformNode(node)) {
+        setNodeStatus(nodeId, 'running', 'Transforming…');
+        var trRes = evaluateTransformNode(node);
+        if (trRes.status === 'needs-input') {
+          setNodeStatus(nodeId, 'needs-input', 'Needs input');
+          recordNodeRun(node, 'needs-input', trRes.detail || 'Pipeline input required', Date.now() - runStartedAt);
+          if (!pipelineRunning) { showToast(runLabel + ' needs pipeline input', 'warn'); announce(runLabel + ' needs input'); }
+          if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+          scheduleSave();
+          resolve(false);
+          return;
         }
         if (!node.data) node.data = {};
-        node.data.output = sfVal;
+        if (trRes.status === 'error') {
+          setNodeStatus(nodeId, 'error', 'Error');
+          recordNodeRun(node, 'error', trRes.detail || 'Transform error', Date.now() - runStartedAt);
+          if (!pipelineRunning) showToast(runLabel + ': ' + (trRes.detail || 'Transform error'), 'error');
+          if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+          scheduleSave();
+          resolve(false);
+          return;
+        }
+        node.data.lastRun = new Date().toISOString();
+        node.data.output = trRes.output;
         node.data.branch = '';
-        setNodeStatus(nodeId, 'complete', 'Container');
-        recordNodeRun(node, 'complete', 'Subworkflow container passthrough', Date.now() - runStartedAt);
-        if (!pipelineRunning) { showToast(runLabel + ' container passthrough — open or expand to run inner nodes', 'info'); announce(runLabel + ' container passthrough'); }
+        setNodeStatus(nodeId, 'complete', 'Complete');
+        recordNodeRun(node, 'complete', '', Date.now() - runStartedAt);
+        if (!pipelineRunning) { showToast(runLabel + ' · ' + trRes.label, 'success'); announce(runLabel + ' transformed'); }
         if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+        renderNodes();
         syncNode(nodeId);
         notifyCompleteTriggers(nodeId);
         scheduleSave();
         resolve(true);
+        return;
+      }
+      if (isTableNode(node)) {
+        setNodeStatus(nodeId, 'running', 'Building table…');
+        var tbRes = evaluateTableNode(node);
+        if (!node.data) node.data = {};
+        node.data.lastRun = new Date().toISOString();
+        node.data.output = tbRes.output;
+        node.data.branch = '';
+        setNodeStatus(nodeId, 'complete', tbRes.label);
+        recordNodeRun(node, 'complete', '', Date.now() - runStartedAt);
+        if (!pipelineRunning) { showToast(runLabel + ' · ' + tbRes.label, 'success'); announce(runLabel + ' built'); }
+        if (inspectorNodeId === nodeId) { refreshInspectorValues(node); renderTablePanel(node, document.getElementById('nx-module-host')); }
+        renderNodes();
+        syncNode(nodeId);
+        notifyCompleteTriggers(nodeId);
+        scheduleSave();
+        resolve(true);
+        return;
+      }
+      if (TABS[node.tab] && TABS[node.tab].extension) {
+        setNodeStatus(nodeId, 'running', 'Running extension…');
+        var extVals = (node.inputs || []).map(function (inp) { var src = nodes.find(function (n) { return n.id === inp.from; }); return src ? nodePortOutputValue(src, inp.fromPort || 'output') : ''; }).filter(function (v) { return v !== ''; });
+        Promise.resolve(evaluateExtensionNode(node, undefined)).then(function (er) {
+          if (node._runToken !== token) { resolve(false); return; }
+          if (!node.data) node.data = {};
+          if (er.status === 'needs-input') {
+            setNodeStatus(nodeId, 'needs-input', 'Needs input');
+            recordNodeRun(node, 'needs-input', er.detail || 'Pipeline input required', Date.now() - runStartedAt);
+            if (!pipelineRunning) showToast(runLabel + ' needs pipeline input', 'warn');
+            if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+            scheduleSave(); resolve(false); return;
+          }
+          if (er.status === 'error') {
+            setNodeStatus(nodeId, 'error', 'Error');
+            recordNodeRun(node, 'error', er.detail || 'Extension error', Date.now() - runStartedAt);
+            if (!pipelineRunning) showToast(runLabel + ': ' + (er.detail || 'Extension error'), 'error');
+            if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+            scheduleSave(); resolve(false); return;
+          }
+          node.data.lastRun = new Date().toISOString();
+          node.data.output = er.output != null ? String(er.output) : '';
+          node.data.branch = '';
+          setNodeStatus(nodeId, 'complete', 'Complete');
+          recordNodeRun(node, 'complete', '', Date.now() - runStartedAt);
+          if (!pipelineRunning) { showToast(runLabel + ' · ' + (er.label || 'Extension complete'), 'success'); announce(runLabel + ' complete'); }
+          if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+          renderNodes();
+          syncNode(nodeId);
+          notifyCompleteTriggers(nodeId);
+          scheduleSave();
+          resolve(true);
+        }, function (err) {
+          setNodeStatus(nodeId, 'error', 'Error');
+          recordNodeRun(node, 'error', String(err && err.message || err), Date.now() - runStartedAt);
+          scheduleSave(); resolve(false);
+        });
+        return;
+      }
+      if (isSubflowNode(node)) {
+        setNodeStatus(nodeId, 'running', 'Running subworkflow…');
+        if (!pipelineRunning) announce('Running subworkflow ' + runLabel);
+        runSubflowInstance(node).then(function (sr) {
+          if (node._runToken !== token) { resolve(false); return; }
+          if (!node.data) node.data = {};
+          if (!sr.ok) {
+            setNodeStatus(nodeId, 'error', 'Error');
+            recordNodeRun(node, 'error', sr.error || 'Subworkflow failed', Date.now() - runStartedAt);
+            if (!pipelineRunning) showToast(runLabel + ': ' + (sr.error || 'Subworkflow failed'), 'error');
+            if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+            scheduleSave();
+            resolve(false);
+            return;
+          }
+          node.data.lastRun = new Date().toISOString();
+          node.data.output = sr.output || '';
+          node.data.branch = '';
+          setNodeStatus(nodeId, 'complete', 'Complete');
+          recordNodeRun(node, 'complete', '', Date.now() - runStartedAt);
+          if (!pipelineRunning) { showToast(runLabel + ' subworkflow complete', 'success'); announce(runLabel + ' subworkflow complete'); }
+          if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+          renderNodes();
+          syncNode(nodeId);
+          notifyCompleteTriggers(nodeId);
+          scheduleSave();
+          resolve(true);
+        }, function (err) {
+          if (node._runToken !== token) { resolve(false); return; }
+          setNodeStatus(nodeId, 'error', 'Error');
+          recordNodeRun(node, 'error', String(err && err.message || err), Date.now() - runStartedAt);
+          scheduleSave();
+          resolve(false);
+        });
         return;
       }
       setNodeStatus(nodeId, 'running', 'Running…');
@@ -5435,7 +6153,7 @@
     }
     if (!order.length) return;
     pipelineRunning = true;
-    activeWorkflowRun = { order: order.slice(), startedAt: Date.now() };
+    activeWorkflowRun = { order: order.slice(), startedAt: Date.now(), steps: [] };
     updateRunButton();
     announce('Running workflow with ' + order.length + ' node' + (order.length === 1 ? '' : 's'));
     var myToken = ++pipelineToken;
@@ -5447,7 +6165,7 @@
         updateRunButton();
         var wfRun = activeWorkflowRun;
         activeWorkflowRun = null;
-        recordWorkflowRun(wfRun ? wfRun.order : order, 'complete', wfRun ? wfRun.startedAt : Date.now());
+        recordWorkflowRun(wfRun ? wfRun.order : order, 'complete', wfRun ? wfRun.startedAt : Date.now(), wfRun ? wfRun.steps : []);
         announce('Workflow finished');
         render();
         scheduleSave();
@@ -5455,14 +6173,26 @@
       }
       var nodeId = order[idx++];
       if (!nodes.some(function (n) { return n.id === nodeId; })) { step(); return; }
+      var stepStart = Date.now();
+      var stepOffset = activeWorkflowRun ? Math.max(0, stepStart - activeWorkflowRun.startedAt) : 0;
       runNode(nodeId).then(function (ok) {
         if (myToken !== pipelineToken) return;
+        var stepNode = nodes.find(function (n) { return n.id === nodeId; });
+        var stepStatus = stepNode ? (nodeLastRunStatus(stepNode) || (ok === false ? 'error' : 'complete')) : (ok === false ? 'error' : 'complete');
+        if (ok !== false && stepStatus === 'bypassed') stepStatus = 'bypassed';
+        if (activeWorkflowRun) {
+          activeWorkflowRun.steps.push({
+            nodeId: nodeId, title: stepNode ? nodeDisplayTitle(stepNode) : nodeId, tab: stepNode ? stepNode.tab : '',
+            startMs: stepOffset, durationMs: Math.max(0, Date.now() - stepStart), status: stepStatus,
+            error: stepNode && stepNode.data && Array.isArray(stepNode.data.runs) && stepNode.data.runs[0] ? String(stepNode.data.runs[0].error || '').slice(0, 200) : ''
+          });
+        }
         if (ok === false) {
           pipelineRunning = false;
           updateRunButton();
           var wfStopped = activeWorkflowRun;
           activeWorkflowRun = null;
-          recordWorkflowRun(wfStopped ? wfStopped.order : order, 'stopped', wfStopped ? wfStopped.startedAt : Date.now());
+          recordWorkflowRun(wfStopped ? wfStopped.order : order, 'stopped', wfStopped ? wfStopped.startedAt : Date.now(), wfStopped ? wfStopped.steps : []);
           showToast('Workflow stopped', 'warn');
           announce('Workflow stopped');
           render();
@@ -5496,7 +6226,7 @@
     pipelineToken += 1;
     pipelineRunning = false;
     updateRunButton();
-    if (activeWorkflowRun) { recordWorkflowRun(activeWorkflowRun.order, 'cancelled', activeWorkflowRun.startedAt); }
+    if (activeWorkflowRun) { recordWorkflowRun(activeWorkflowRun.order, 'cancelled', activeWorkflowRun.startedAt, activeWorkflowRun.steps || []); }
     announce('Workflow stopped');
     nodes.forEach(function (n) {
       var statusEl = document.getElementById('nx-status-' + n.id);
@@ -5783,7 +6513,7 @@
 
   function exportGraph() {
     try {
-      var blob = new Blob([JSON.stringify(buildWorkspacePayload(), null, 2)], { type: 'application/octet-stream' });
+      var blob = new Blob([JSON.stringify(redactWorkspacePayload(buildWorkspacePayload()), null, 2)], { type: 'application/octet-stream' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
@@ -6333,6 +7063,26 @@
         run: function () { addModuleSmart(tabId); }
       });
     });
+    cmds.push({ label: 'Add transform node', sub: 'Transform · extract, regex, split/join, dedupe or convert', icon: '⇄', run: function () { addModuleSmart('transform-tab'); } });
+    [['json-field', 'Extract JSON field'], ['regex-extract', 'Regex extract'], ['csv-to-json', 'CSV to JSON'], ['json-to-csv', 'JSON to CSV'], ['template', 'Text template']].forEach(function (pair) {
+      cmds.push({ label: 'Add transform: ' + pair[1], sub: 'Transform · ' + pair[0], icon: '⇄', run: function () {
+        var rect = canvasWrap.getBoundingClientRect();
+        var visW = visibleCanvasWidth(true);
+        var spot = findFreeSpot((visW / 2 - panX) / zoom - 132, (rect.height / 2 - panY) / zoom - 100);
+        var n = addNode('transform-tab', spot.x, spot.y);
+        if (!n) return;
+        n.data.transform = sanitizeNodeTransform('transform-tab', Object.assign(defaultTransformConfig(), { op: pair[0] }));
+        setSingleSelection(n.id); render(); openInspector(n.id, true); scheduleSave();
+        showToast('Added transform node: ' + pair[1], 'success');
+      } });
+    });
+    cmds.push({ label: 'Add table / notebook node', sub: 'Table · rows, notes and CSV / Markdown export', icon: '▦', run: function () { addModuleSmart('table-tab'); } });
+    EXT_NODE_TABS.forEach(function (tabId) {
+      var edef = extensions.filter(function (x) { return x.tab === tabId; })[0];
+      if (!edef) return;
+      cmds.push({ label: 'Add extension node: ' + edef.title, sub: 'Extension · ' + edef.packageName + ' v' + edef.packageVersion, icon: '◆', run: function () { addModuleSmart(tabId); } });
+    });
+    cmds.push({ label: 'Manage extensions & node packages', sub: 'Extensions · import/export node packages and runtime API', icon: '▣', run: openExtensionManager });
     nodes.forEach(function (n) {
       var info = TABS[n.tab];
       cmds.push({
@@ -6361,6 +7111,10 @@
       cmds.push({ label: 'Dry run from selected node', sub: 'Sandbox · simulate downstream chain', icon: '▷', run: function () { dryRunWorkflow(selectedNodeId); } });
     }
     cmds.push({ label: 'Add sticky note', sub: 'Canvas · movable note card', icon: '✎', run: addStickyNoteSmart });
+    cmds.push({ label: workflowLocked ? 'Unlock whole workflow' : 'Lock whole workflow (read-only)', sub: 'Protection · block add/edit/move/delete until unlocked', icon: 'lock', run: function () {
+      if (workflowLocked) { workflowLocked = false; render(); scheduleSave(); showToast('Workflow unlocked', 'success'); announce('Workflow unlocked'); return; }
+      if (isViewerRole()) { showToast('Read-only Viewer role cannot lock or unlock workflow', 'warn'); return; }
+      workflowLocked = true; render(); saveGraph(); showToast('Workflow locked — editing and moving are blocked', 'success'); announce('Workflow locked'); focusCanvas(); } });
     if (stickyNotes.length) {
       cmds.push({ label: 'Clear all sticky notes', sub: 'Canvas · remove note cards', icon: '⌫', run: function () {
         stickyNotes = [];
@@ -6410,7 +7164,9 @@
       cmds.push({ label: 'Profile: ' + p.name, sub: 'Workspace profile · ' + p.favorites.length + ' pinned icon' + (p.favorites.length === 1 ? '' : 's'), icon: p.id === activeProfileId ? '◉' : '○', run: function () { switchProfile(p.id); } });
     });
     cmds.push({ label: 'Manage node network profiles', sub: 'Profiles · save/rename/open saved networks', icon: '▤', run: openProfileMenu });
-    cmds.push({ label: 'Auto arrange nodes', sub: 'Action · tidy graph layout', icon: '▦', run: autoLayout });
+    cmds.push({ label: 'Auto arrange nodes', sub: 'Layout · hierarchical dependency columns', icon: '▦', run: autoLayout });
+    cmds.push({ label: 'Auto layout: radial', sub: 'Layout · concentric dependency rings', icon: '◎', run: function () { autoLayout('radial'); } });
+    cmds.push({ label: 'Auto layout: compact grid', sub: 'Layout · dense square grid for large graphs', icon: '▦', run: function () { autoLayout('grid'); } });
     cmds.push({ label: 'Fit view', sub: 'Action', icon: '⛶', run: fitView });
     cmds.push({ label: 'Reset view', sub: 'Action', icon: '↺', run: resetView });
     var selIdsForBulk = selectedIds();
@@ -6441,6 +7197,15 @@
     cmds.push({ label: 'Retry failed nodes', sub: 'Workflow · rerun last failed nodes', icon: '↻', run: retryFailedNodes });
     cmds.push({ label: 'Show last workflow run', sub: 'Workflow · node order', icon: '≡', run: showLastWorkflowRun });
     cmds.push({ label: 'Open workflow run panel', sub: 'Workflow · run log, retry and history', icon: '≡', run: openWorkflowRunPanel });
+    cmds.push({ label: 'Open run timeline / Gantt', sub: 'Timeline · step durations, waits and run comparison', icon: '▤', run: openRunTimelinePanel });
+    cmds.push({ label: 'Sync graph with team', sub: 'Team sync · graph, comments, locks and presence', icon: '⇄', run: function () { syncGraphWithTeam(false); } });
+    cmds.push({ label: 'Open team graph sync panel', sub: 'Team sync · endpoint status and conflict resolution', icon: '⇄', run: openGraphSyncPanel });
+    if (graphSyncConflict) cmds.push({ label: 'Resolve graph sync conflict', sub: 'Team sync · keep local, use remote or merge', icon: '▲', run: openGraphSyncPanel });
+    cmds.push({ label: 'Global search', sub: 'Search · nodes, desktops, notes, comments, cases, checkpoints, templates, runs', icon: '⌕', run: openGlobalSearch });
+    cmds.push({ label: 'Backup & restore', sub: 'Backup · rolling local snapshots and restore', icon: '▣', run: openBackupPanel });
+    cmds.push({ label: 'Create backup now', sub: 'Backup · manual snapshot', icon: '▣', run: function () { createLocalBackup('Manual backup', false); } });
+    if (listLocalBackups().length) cmds.push({ label: 'Restore latest backup', sub: 'Backup · previous workspace', icon: '↺', run: function () { var arr = listLocalBackups(); if (arr.length) restoreLocalBackup(arr[0].id); } });
+    cmds.push({ label: 'Privacy, redaction & encryption', sub: 'Privacy · mask PII, encrypt checkpoints and backups', icon: 'lock', run: openPrivacyPanel });
     cmds.push({ label: 'Check graph health', sub: 'Lint · missing inputs, loops, stale outputs', icon: '◆', run: openGraphHealthPanel });
     cmds.push({ label: 'Open trigger dashboard', sub: 'Automation · active triggers and pause controls', icon: '⚡', run: openTriggerDashboard });
     cmds.push({ label: 'Save graph checkpoint', sub: 'Checkpoint · named local graph snapshot', icon: '◉', run: openCheckpointDialog });
@@ -6674,7 +7439,18 @@
       ['Graph health', 'Lint the graph for missing inputs, loops, stale outputs, incomplete logic and missing subworkflows'],
       ['Checkpoints', 'Save, compare, selectively restore and export/import named graph snapshots'],
       ['Triggers', 'Auto-run a node on input change, upstream completion or interval; pause from the trigger dashboard'],
-      ['Subworkflows', 'Pack selection into a versioned reusable node; open its nested graph, open as desktop or expand into nodes'],
+      ['Subworkflows', 'Pack selection into a versioned reusable node; run internal logic/transform steps, open its nested graph, open as desktop or expand into nodes'],
+      ['Transform & output mapping', 'Transform nodes extract JSON fields, regex, split/join, dedupe and convert CSV/JSON; per-node Output mapping sends only a field or regex match downstream'],
+      ['Table / notebook node', 'Edit rows and columns, import pipeline CSV/JSON, keep Markdown notes and export CSV or Markdown'],
+      ['Global search (Ctrl+Alt+F)', 'Search nodes, other desktops, notes, comments, facts, people, cases, checkpoints, templates, presets, subflows, extensions and runs'],
+      ['Run timeline / Gantt', 'See step durations and waits for each run, compare two runs and export run JSON'],
+      ['Team graph sync', 'Sync graph, comments, locks and presence via the helper server workspace or collaboration endpoint; resolve remote/local conflicts'],
+      ['Roles, locks & sensitive nodes', 'Viewer role is read-only; lock whole workflow or groups; sensitive nodes require Owner/Editor role to run'],
+      ['Privacy & redaction', 'Mask e-mails, phones, IPs, tokens and custom regexes in exports/shares/run history; encrypt checkpoints and backups with AES-GCM'],
+      ['Backup & restore', 'Rolling local backups every few minutes and manual snapshots with restore from the backup panel'],
+      ['Extensions & packages', 'Import/export JSON node packages and register runtime node types via window.HuginNodes.registerNodeType'],
+      ['Large graphs & layouts', 'Level-of-detail rendering, off-screen culling and radial/grid/hierarchical auto layouts'],
+      ['Triggers background', 'Interval triggers catch up missed runs on reopen and can arm PWA background sync notifications'],
       ['Canvas notes & drop', 'Add movable sticky notes; drop text, URLs, JSON or text files onto the canvas'],
       ['Drag Facts header', 'Move the floating Facts card anywhere; click it to expand or collapse'],
       ['Ctrl+Z / Ctrl+Y', 'Undo / redo graph changes'],
@@ -6784,7 +7560,11 @@
           logic: sanitizeNodeLogic(n.tab, n.data && n.data.logic),
           branch: sanitizeNodeBranch(n.data && n.data.branch),
           subflowId: sanitizeSubflowId(n.data && n.data.subflowId),
-          subflowVersion: sanitizeSubflowVersion(n.data && n.data.subflowVersion)
+          subflowVersion: sanitizeSubflowVersion(n.data && n.data.subflowVersion),
+          transform: sanitizeNodeTransform(n.tab, n.data && n.data.transform),
+          outputMap: sanitizeOutputMap(n.data && n.data.outputMap),
+          table: sanitizeNodeTable(n.data && n.data.table),
+          sensitive: sanitizeSensitiveFlag(n.data && n.data.sensitive)
         }
       });
     });
@@ -6877,7 +7657,11 @@
         logic: sanitizeNodeLogic(tn.tab, d.logic),
         branch: sanitizeNodeBranch(d.branch),
         subflowId: sanitizeSubflowId(d.subflowId),
-          subflowVersion: sanitizeSubflowVersion(d.subflowVersion)
+          subflowVersion: sanitizeSubflowVersion(d.subflowVersion),
+          transform: sanitizeNodeTransform(tn.tab, d && d.transform),
+          outputMap: sanitizeOutputMap(d && d.outputMap),
+          table: sanitizeNodeTable(d && d.table),
+          sensitive: sanitizeSensitiveFlag(d && d.sensitive)
       };
       idMap[tn.id] = node.id;
       newIds.push(node.id);
@@ -7027,6 +7811,7 @@
   function exportTemplatesJson() {
     try {
       var doc = { app: 'Hugin', version: 1, type: 'nodes-templates', created: new Date().toISOString(), templates: customTemplates };
+      if (privacy.redact) doc = redactDeep(doc);
       var blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/octet-stream' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
@@ -7182,7 +7967,7 @@
       out += '<g opacity="' + (isNodeBypassed(n) ? '0.55' : '1') + '">';
       out += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="14" fill="' + surface + '" stroke="' + border + '"/>';
       out += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="6" rx="3" fill="' + accent + '"/>';
-      out += '<text x="' + (x + 16) + '" y="' + (y + 38) + '" fill="' + text + '" font-family="Inter,Segoe UI,sans-serif" font-size="15" font-weight="700">' + escHtml(nodeDisplayTitle(n)) + '</text>';
+      out += '<text x="' + (x + 16) + '" y="' + (y + 38) + '" fill="' + text + '" font-family="Inter,Segoe UI,sans-serif" font-size="15" font-weight="700">' + escHtml(privacy.redact ? maskSensitiveText(nodeDisplayTitle(n)) : nodeDisplayTitle(n)) + '</text>';
       out += '<text x="' + (x + 16) + '" y="' + (y + 58) + '" fill="' + muted + '" font-family="Inter,Segoe UI,sans-serif" font-size="11">' + escHtml(nodeDisplaySub(n).slice(0, 44)) + '</text>';
       var tags = sanitizeNodeTags(n.data && n.data.tags);
       if (tags.length) {
@@ -7190,7 +7975,8 @@
       }
       var outText = n.data && n.data.output != null ? String(n.data.output).trim() : '';
       if (outText) {
-        out += '<text x="' + (x + 16) + '" y="' + (y + (tags.length ? 108 : 88)) + '" fill="' + muted + '" font-family="Inter,Segoe UI,sans-serif" font-size="10">' + escHtml(outText.slice(0, 58)) + '</text>';
+        var redactedOut = privacyDisplay(outText, n);
+        out += '<text x="' + (x + 16) + '" y="' + (y + (tags.length ? 108 : 88)) + '" fill="' + muted + '" font-family="Inter,Segoe UI,sans-serif" font-size="10">' + escHtml(redactedOut.slice(0, 58)) + '</text>';
       }
       out += '</g>';
     });
@@ -7349,6 +8135,7 @@
   }
 
   function packSelectionAsSubflow() {
+    if (!graphWriteAllowed('pack subworkflows')) return;
     var ids = selectedIds();
     if (!ids.length) { showToast('Select one or more nodes to pack as a subworkflow', 'warn'); return; }
     if (ids.some(function (id) { var n = nodes.find(function (x) { return x.id === id; }); return n && n.data && n.data.locked; })) {
@@ -7418,6 +8205,7 @@
   }
 
   function updateSubflowFromSelection(subflowId) {
+    if (!graphWriteAllowed('update subworkflows')) return;
     var comp = subflows.filter(function (x) { return x.id === subflowId; })[0];
     if (!comp) { showToast('Subworkflow component not found', 'error'); return; }
     var ids = selectedIds();
@@ -7493,6 +8281,7 @@
   }
 
   function expandSubflowInstance(nodeId) {
+    if (!graphWriteAllowed('expand subworkflows')) return;
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node || !isSubflowNode(node)) return;
     var comp = subflows.filter(function (x) { return x.id === node.data.subflowId; })[0];
@@ -7771,7 +8560,9 @@
       }
       if (e.target.closest('[data-subflow-export]')) {
         try {
-          var blob = new Blob([JSON.stringify({ app: 'Hugin', version: 1, type: 'nodes-subflows', subflows: subflows }, null, 2)], { type: 'application/octet-stream' });
+          var subDoc = { app: 'Hugin', version: 1, type: 'nodes-subflows', subflows: subflows };
+          if (privacy.redact) subDoc = redactDeep(subDoc);
+          var blob = new Blob([JSON.stringify(subDoc, null, 2)], { type: 'application/octet-stream' });
           var url = URL.createObjectURL(blob); var a = document.createElement('a');
           a.href = url; a.download = 'hugin-node-subflows-' + new Date().toISOString().slice(0, 10) + '.json';
           document.body.appendChild(a); a.click(); a.remove();
@@ -7813,6 +8604,155 @@
     setTimeout(function () { var c = subflowDialogEl ? subflowDialogEl.querySelector('.nx-template-close') : null; if (c) c.focus(); }, 0);
   }
 
+  function executeSubflowComponent(comp, externalInput, depth) {
+    return new Promise(function (resolve) {
+      if (!comp || !Array.isArray(comp.nodes) || !comp.nodes.length) { resolve({ ok: false, output: '', error: 'Empty subworkflow component' }); return; }
+      if ((depth || 0) > 4) { resolve({ ok: false, output: '', error: 'Subworkflow nesting is too deep' }); return; }
+      var prefix = '__sf_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5) + '_' + (depth || 0) + '_';
+      var tempNodes = comp.nodes.map(function (cn) {
+        var temp = {
+          id: prefix + cn.id, tab: cn.tab,
+          x: 0, y: 0, isStart: false, inputs: [], outputs: [],
+          data: checkpointNodeData(cn.tab, Object.assign({}, cn.data, { input: '' }))
+        };
+        if (!temp.data) temp.data = {};
+        return temp;
+      });
+      var byCompId = {};
+      comp.nodes.forEach(function (cn, idx) { byCompId[cn.id] = tempNodes[idx]; });
+      var tempConns = (comp.connections || []).map(function (c) {
+        return { id: c.id, fromNode: byCompId[c.fromNode], fromPort: c.fromPort, toNode: byCompId[c.toNode], toPort: c.toPort };
+      }).filter(function (c) { return c.fromNode && c.toNode; });
+      tempConns.forEach(function (c) {
+        c.fromNode.outputs.push({ port: c.fromPort, to: c.toNode.id, toPort: c.toPort });
+        c.toNode.inputs.push({ port: c.toPort, from: c.fromNode.id, fromPort: c.fromPort });
+      });
+      var hasIncoming = {}, hasOutgoing = {};
+      tempConns.forEach(function (c) { hasIncoming[c.toNode.id] = true; hasOutgoing[c.fromNode.id] = true; });
+      var entries = tempNodes.filter(function (n) { return !hasIncoming[n.id]; });
+      var exits = tempNodes.filter(function (n) { return !hasOutgoing[n.id]; });
+      if (!entries.length) entries = [tempNodes[0]];
+      if (!exits.length) exits = [tempNodes[tempNodes.length - 1]];
+      entries.forEach(function (n) {
+        if (!n.data) n.data = {};
+        n.data.input = externalInput == null ? '' : String(externalInput);
+      });
+      var indeg = {}, adj = {};
+      tempNodes.forEach(function (n) { indeg[n.id] = 0; adj[n.id] = []; });
+      tempConns.forEach(function (c) {
+        adj[c.fromNode.id].push(c.toNode.id);
+        indeg[c.toNode.id] += 1;
+      });
+      var queue = tempNodes.filter(function (n) { return indeg[n.id] === 0; }).map(function (n) { return n.id; });
+      var order = [], seen = {};
+      while (queue.length) {
+        var id = queue.shift();
+        if (seen[id]) continue;
+        seen[id] = true;
+        order.push(id);
+        (adj[id] || []).forEach(function (to) { indeg[to] -= 1; if (indeg[to] === 0) queue.push(to); });
+      }
+      tempNodes.forEach(function (n) { if (!seen[n.id]) order.push(n.id); });
+      var results = {};
+      function portValue(srcNode, port) {
+        var r = results[srcNode.id];
+        if (!r) return '';
+        var out = r.output != null ? String(r.output) : '';
+        if (r.branch) return (port || 'output') === r.branch ? out : '';
+        return out;
+      }
+      var idx = 0;
+      function step() {
+        if (idx >= order.length) {
+          var exitVals = exits.map(function (n) { return results[n.id] ? String(results[n.id].output == null ? '' : results[n.id].output) : ''; }).filter(function (v) { return v !== ''; });
+          resolve({ ok: true, output: exitVals.join('\n'), steps: results });
+          return;
+        }
+        var curTempId = order[idx++];
+        var tn = tempNodes.find(function (n) { return n.id === curTempId; });
+        if (!tn) { step(); return; }
+        var upstreamVals = [];
+        var upstreamInputsPorts = [];
+        (tn.inputs || []).forEach(function (inp) {
+          var src = tempNodes.find(function (n) { return n.id === inp.from; });
+          if (!src) return;
+          var v = portValue(src, inp.fromPort || 'output');
+          if (v !== '' && upstreamVals.indexOf(v) < 0) upstreamVals.push(v);
+          upstreamInputsPorts.push({ port: inp.port || 'input', value: v });
+        });
+        var manual = tn.data && tn.data.input != null ? String(tn.data.input) : '';
+        var primary = upstreamVals.length ? upstreamVals[0] : manual;
+        var finish = function (res) {
+          results[tn.id] = res;
+          setTimeout(step, 20);
+        };
+        if (isNodeBypassed(tn)) {
+          finish({ output: manual || primary, branch: '' });
+          return;
+        }
+        if (isLogicNode(tn)) {
+          var logicInputs = upstreamVals.length ? upstreamVals : (manual !== '' ? [manual] : []);
+          var lr = evaluateLogicNode(tn, logicInputs, undefined, true);
+          if (lr.status === 'needs-input') { finish({ output: '', branch: '', error: 'Needs input' }); return; }
+          if (lr.status === 'error') { finish({ output: '', branch: '', error: lr.error || 'Logic error' }); return; }
+          finish({ output: lr.output, branch: lr.branch || '' });
+          return;
+        }
+        if (isTransformNode(tn)) {
+          var tr = evaluateTransformNode(tn, upstreamVals.length ? upstreamVals : (manual !== '' ? [manual] : []));
+          if (tr.status !== 'complete') { finish({ output: '', branch: '', error: tr.detail || 'Transform error' }); return; }
+          finish({ output: tr.output, branch: '' });
+          return;
+        }
+        if (isTableNode(tn)) {
+          var tb = evaluateTableNode(tn, upstreamVals.length ? upstreamVals : (manual !== '' ? [manual] : []), true);
+          finish({ output: tb.output || '', branch: '' });
+          return;
+        }
+        if (isSubflowNode(tn)) {
+          var nested = subflows.filter(function (x) { return x.id === tn.data.subflowId; })[0];
+          if (!nested) { finish({ output: '', branch: '', error: 'Missing nested subworkflow' }); return; }
+          executeSubflowComponent(nested, primary, (depth || 0) + 1).then(function (nr) {
+            if (!nr.ok) { finish({ output: '', branch: '', error: nr.error || 'Nested subworkflow failed' }); return; }
+            finish({ output: nr.output, branch: '' });
+          });
+          return;
+        }
+        /* Legacy module: run its real DOM controls sequentially in this tab. */
+        if (!tn.data) tn.data = {};
+        tn.data.input = primary;
+        var inputsObj = {};
+        upstreamInputsPorts.forEach(function (p) { inputsObj[p.port || 'input'] = p.value; });
+        if (manual) inputsObj.manual = manual;
+        tn.data.inputs = inputsObj;
+        applyNodeInputToModule(tn);
+        var li = document.querySelector('#tab-list > li[onclick*="' + tn.tab + '"]');
+        if (li && typeof window.odSwitchTab === 'function') { try { window.odSwitchTab(tn.tab, li); } catch (e0) {} }
+        var ai = triggerModuleAction(tn);
+        if (ai.missingInput) { finish({ output: '', branch: '', error: 'Needs input' }); return; }
+        if (ai.error) { finish({ output: '', branch: '', error: ai.error }); return; }
+        waitForModuleAction(tn, ai).then(function () {
+          var cap = captureModuleOutput(tn);
+          var out = cap || (tn.data && tn.data.output != null ? String(tn.data.output) : primary);
+          finish({ output: out, branch: '' });
+        });
+      }
+      step();
+    });
+  }
+
+  function runSubflowInstance(node) {
+    var comp = subflows.filter(function (x) { return x.id === node.data.subflowId; })[0];
+    if (!comp) return Promise.resolve({ ok: false, output: '', error: 'Subworkflow component not found' });
+    var inputVal = node.data && node.data.input != null ? String(node.data.input) : '';
+    if (!inputVal && node.inputs && node.inputs.length) {
+      var first = node.inputs[0];
+      var src = nodes.find(function (n) { return n.id === first.from; });
+      if (src) inputVal = nodePortOutputValue(src, first.fromPort || 'output');
+    }
+    return executeSubflowComponent(comp, inputVal, 0);
+  }
+
   /* ---------- Trigger dashboard ---------- */
   function toggleTriggerPaused(nodeId, forcePaused) {
     var node = nodes.find(function (n) { return n.id === nodeId; });
@@ -7822,6 +8762,7 @@
     if (trig.type === 'none') { showToast('This node has no active trigger', 'info'); return; }
     trig.paused = forcePaused === undefined ? !trig.paused : !!forcePaused;
     node.data.trigger = trig;
+    resetTriggerSchedule(nodeId);
     renderNodes();
     refreshInspectorValues(node);
     syncNodeTriggerTimers();
@@ -7839,6 +8780,7 @@
       trig.paused = !!paused;
       if (!n.data) n.data = {};
       n.data.trigger = trig;
+      resetTriggerSchedule(n.id);
       count++;
     });
     if (!count) { showToast('No triggers configured', 'info'); return; }
@@ -7858,7 +8800,7 @@
     if (!body) return;
     var list = nodes.filter(function (n) { return sanitizeNodeTrigger(n.data && n.data.trigger).type !== 'none'; });
     var active = list.filter(function (n) { return !sanitizeNodeTrigger(n.data.trigger).paused; }).length;
-    if (summary) summary.textContent = list.length + ' trigger' + (list.length === 1 ? '' : 's') + ' · ' + active + ' active · ' + (list.length - active) + ' paused';
+    if (summary) summary.innerHTML = '<span>' + list.length + ' trigger' + (list.length === 1 ? '' : 's') + ' · ' + active + ' active · ' + (list.length - active) + ' paused</span><span class="nx-trigger-bg-status">' + escHtml(backgroundSyncStatusText()) + '</span>';
     if (!list.length) {
       body.innerHTML = '<div class="nx-template-empty">No triggers configured yet. Select a node and set Auto-run in the Trigger &amp; automation section.</div>';
       return;
@@ -7901,7 +8843,7 @@
         '<div class="nx-template-hint">Overview of every node set to auto-run on input change, upstream completion or interval. Pausing a trigger keeps its settings without running it.</div>' +
         '<div id="nx-trigger-summary" class="nx-trigger-summary"></div>' +
         '<div id="nx-trigger-body" class="nx-trigger-list"></div>' +
-        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-trigger-pause-all>Pause all</button><button type="button" class="nx-template-btn" data-trigger-resume-all>Resume all</button><span class="nx-template-msg">Local scheduler · runs while this app is open</span></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-trigger-pause-all>Pause all</button><button type="button" class="nx-template-btn" data-trigger-resume-all>Resume all</button><button type="button" class="nx-template-btn" data-trigger-arm-bg>Arm background sync</button><span class="nx-template-msg">Timers + catch-up on reopen + PWA background notifications where supported</span></div>' +
       '</div>';
     document.body.appendChild(triggerPanelEl);
     triggerPanelEl.addEventListener('click', function (e) {
@@ -7909,6 +8851,7 @@
       if (e.target === triggerPanelEl || e.target.closest('.nx-template-close')) { closeTriggerDashboard(); return; }
       if (e.target.closest('[data-trigger-pause-all]')) { setAllTriggersPaused(true); return; }
       if (e.target.closest('[data-trigger-resume-all]')) { setAllTriggersPaused(false); return; }
+      if (e.target.closest('[data-trigger-arm-bg]')) { registerTriggerBackgroundSync(); return; }
       var toggle = e.target.closest('[data-trigger-toggle]');
       if (toggle) { toggleTriggerPaused(toggle.getAttribute('data-trigger-toggle')); return; }
       var run = e.target.closest('[data-trigger-run]');
@@ -8017,12 +8960,34 @@
         item.detail = logicRes.detail || logicRes.error || '';
         if (logicRes.status === 'complete') { simValues[node.id] = item.output; simBranches[node.id] = logicRes.branch || ''; }
         else { simValues[node.id] = ''; simBranches[node.id] = ''; }
+      } else if (isTransformNode(node)) {
+        var trIn = upstreamValues.length ? upstreamValues : (manual !== '' ? [manual] : []);
+        var trRes = evaluateTransformNode(node, trIn);
+        item.status = trRes.status === 'needs-input' ? 'needs-input' : (trRes.status === 'error' ? 'error' : 'logic');
+        item.label = trRes.label || 'Transform';
+        item.output = trRes.output != null ? String(trRes.output) : '';
+        item.detail = trRes.detail || '';
+        simValues[node.id] = item.output; simBranches[node.id] = '';
+      } else if (isTableNode(node)) {
+        var tbIn = upstreamValues.length ? upstreamValues : (manual !== '' ? [manual] : []);
+        var tbRes = evaluateTableNode(node, tbIn, true);
+        item.status = tbRes.status === 'needs-input' ? 'needs-input' : 'logic';
+        item.label = tbRes.label || 'Table';
+        item.output = tbRes.output != null ? String(tbRes.output) : '';
+        item.detail = tbRes.detail || '';
+        simValues[node.id] = item.output; simBranches[node.id] = '';
+      } else if (TABS[node.tab] && TABS[node.tab].extension) {
+        var extDef = extensions.filter(function (x) { return x.tab === node.tab; })[0];
+        item.status = 'would-run'; item.label = extDef ? 'Extension · ' + (EXT_RUNTIME_REGISTRY[node.tab] ? 'runtime' : extDef.kind) : 'Missing extension';
+        item.output = manual || primaryIn;
+        item.detail = 'Extension node from ' + (extDef ? extDef.packageName + ' v' + extDef.packageVersion : 'unknown package') + '.';
+        simValues[node.id] = item.output; simBranches[node.id] = '';
       } else if (isSubflowNode(node)) {
         var sf = subflows.filter(function (x) { return x.id === node.data.subflowId; })[0];
         item.status = 'would-run'; item.label = sf ? 'Would run subworkflow v' + sf.version : 'Missing subworkflow';
         if (!sf) { item.status = 'error'; item.detail = 'Component not found in local library.'; }
         item.output = manual || primaryIn;
-        item.detail = 'Subworkflow node is a reusable container — expand it or open it as a desktop to inspect its internal steps.';
+        item.detail = 'Subworkflow node executes its ' + (sf ? sf.nodes.length : 0) + ' internal nodes in order when run. Expand or open as desktop to inspect steps.';
         simValues[node.id] = item.output; simBranches[node.id] = '';
       } else {
         var runner = MODULE_RUNNERS[node.tab];
@@ -8129,6 +9094,1816 @@
     setTimeout(function () { var c = dryRunPanelEl ? dryRunPanelEl.querySelector('.nx-template-close') : null; if (c) c.focus(); }, 0);
   }
 
+  /* ---------- Team graph sync (helper server / collaboration workspace endpoint) ---------- */
+  function loadGraphSyncState() {
+    try {
+      var raw = localStorage.getItem(GRAPH_SYNC_KEY);
+      var st = raw ? JSON.parse(raw) : null;
+      if (st && typeof st === 'object') {
+        graphSyncState.lastSyncAt = String(st.lastSyncAt || '');
+        graphSyncState.pendingLocalAt = String(st.pendingLocalAt || '');
+        graphSyncState.endpoint = String(st.endpoint || '');
+        graphSyncState.knownShares = Array.isArray(st.knownShares) ? st.knownShares.slice(-60).map(String) : [];
+      }
+    } catch (e) {}
+    graphSyncLastAt = graphSyncState.lastSyncAt;
+  }
+
+  function saveGraphSyncState() {
+    try { localStorage.setItem(GRAPH_SYNC_KEY, JSON.stringify(graphSyncState)); } catch (e) {}
+    graphSyncLastAt = graphSyncState.lastSyncAt || '';
+  }
+
+  function collabSyncConf() {
+    try { if (typeof window.odCollabSyncConfig === 'function') return window.odCollabSyncConfig() || {}; } catch (e) {}
+    try {
+      var raw = localStorage.getItem('hugin_collab_sync_v1');
+      return raw ? JSON.parse(raw) : {};
+    } catch (e2) { return {}; }
+  }
+
+  function graphSyncEndpointFor(cfg) {
+    var ep = String(cfg && cfg.endpoint || '').trim();
+    if (!ep) return '';
+    if (/\/collab\/nodes\/?$/i.test(ep)) return ep;
+    if (/\/collab\/workspace\/?$/i.test(ep)) return ep.replace(/\/collab\/workspace\/?$/i, '/collab/nodes');
+    if (/\/workspace\/?$/i.test(ep)) return ep.replace(/\/workspace\/?$/i, '/nodes');
+    return ep.replace(/\/+$/, '') + '/collab/nodes';
+  }
+
+  function graphSyncHeaders(cfg) {
+    var headers = { 'Accept': 'application/json' };
+    if (cfg && cfg.key) headers['Authorization'] = 'Bearer ' + String(cfg.key);
+    try {
+      var helperBase = (typeof window.odSrvGet === 'function' ? window.odSrvGet() : 'http://127.0.0.1:8666');
+      var hb = new URL(helperBase);
+      var ep = new URL(graphSyncEndpointFor(cfg), location.href);
+      if (hb.host.toLowerCase() === ep.host.toLowerCase() && typeof window.odHelperToken === 'function') {
+        var tok = window.odHelperToken();
+        if (tok) headers['X-Hugin-Token'] = tok;
+      }
+    } catch (e) {}
+    return headers;
+  }
+
+  function graphSyncHasEndpoint() { return !!graphSyncEndpointFor(collabSyncConf()); }
+
+  function scheduleGraphSync() {
+    if (graphSyncApplying) return;
+    if (!graphSyncHasEndpoint()) return;
+    if (!graphSyncState.pendingLocalAt) {
+      graphSyncState.pendingLocalAt = new Date().toISOString();
+      saveGraphSyncState();
+    }
+    if (graphSyncTimer) clearTimeout(graphSyncTimer);
+    graphSyncTimer = setTimeout(function () {
+      graphSyncTimer = null;
+      syncGraphWithTeam(true);
+    }, 1800);
+  }
+
+  function collectGraphSyncLocal() {
+    var graph = buildGraphPayload();
+    var comments = {};
+    nodes.forEach(function (n) {
+      var cs = sanitizeNodeComments(n.data && n.data.comments);
+      if (cs.length) comments[n.id] = cs;
+    });
+    var locks = {};
+    try {
+      var lq = JSON.parse(localStorage.getItem(LOCK_QUEUE_KEY) || '{}') || {};
+      Object.keys(lq).forEach(function (id) { if (lq[id]) locks[id] = lq[id]; });
+    } catch (e) {}
+    nodes.forEach(function (n) {
+      if (n.data && n.data.locked && !locks[n.id]) locks[n.id] = { locked: true, lockedBy: n.data.lockedBy || currentCollabName(), at: Date.now(), by: currentCollabName() };
+    });
+    var shares = [];
+    try {
+      var arr = JSON.parse(localStorage.getItem(SHARED_KEY) || '[]');
+      if (Array.isArray(arr)) shares = arr.slice(0, 12);
+    } catch (e2) {}
+    var presence = {};
+    if (ownPresenceId) {
+      var me = null;
+      try { if (typeof window.odCollabMe === 'function') me = window.odCollabMe(); } catch (e3) {}
+      presence[ownPresenceId] = {
+        memberId: ownPresenceId,
+        name: (me && me.name) || currentCollabName(),
+        color: (me && me.color) || '#0ea5e9',
+        nodeId: selectedNodeId || selectedIds()[0] || '',
+        at: Date.now()
+      };
+    }
+    return { graph: graph, comments: comments, locks: locks, shares: shares, presence: presence };
+  }
+
+  function mergeGraphCommentsFromRemote(remoteComments) {
+    var added = 0;
+    Object.keys(remoteComments || {}).forEach(function (nodeId) {
+      var node = nodes.find(function (n) { return n.id === nodeId; });
+      if (!node) return;
+      if (!node.data) node.data = {};
+      var local = sanitizeNodeComments(node.data.comments);
+      var byId = {};
+      local.forEach(function (c) { byId[c.id] = c; });
+      (Array.isArray(remoteComments[nodeId]) ? remoteComments[nodeId] : []).forEach(function (rc) {
+        var clean = sanitizeNodeComments([rc])[0];
+        if (!clean) return;
+        if (!byId[clean.id]) { local.push(clean); byId[clean.id] = clean; added++; }
+        else if (String(clean.at || '') > String(byId[clean.id].at || '')) { byId[clean.id] = clean; }
+      });
+      node.data.comments = sanitizeNodeComments(Object.keys(byId).map(function (k) { return byId[k]; }));
+    });
+    if (added) {
+      renderNodes();
+      if (inspectorNodeId) { var inode = nodes.find(function (n) { return n.id === inspectorNodeId; }); if (inode) renderNodeComments(inode); }
+      showToast('Merged ' + added + ' comment' + (added === 1 ? '' : 's') + ' from team', 'info');
+    }
+    return added;
+  }
+
+  function mergeGraphLocksFromRemote(remoteLocks) {
+    var changed = 0;
+    var lq = {};
+    try { lq = JSON.parse(localStorage.getItem(LOCK_QUEUE_KEY) || '{}') || {}; } catch (e) {}
+    Object.keys(remoteLocks || {}).forEach(function (nodeId) {
+      var rl = remoteLocks[nodeId];
+      if (!rl) return;
+      var localTs = Number(lq[nodeId] && lq[nodeId].at) || 0;
+      if (Number(rl.at || 0) <= localTs) return;
+      var node = nodes.find(function (n) { return n.id === nodeId; });
+      if (!node) return;
+      if (!node.data) node.data = {};
+      if (!!node.data.locked !== !!rl.locked || (rl.lockedBy && node.data.lockedBy !== rl.lockedBy)) {
+        node.data.locked = !!rl.locked;
+        node.data.lockedBy = rl.locked ? String(rl.lockedBy || 'Team member').slice(0, 60) : '';
+        changed++;
+      }
+      if (rl.by && rl.by !== currentCollabName()) showToast((rl.locked ? 'Locked by ' : 'Unlocked by ') + rl.by + ' on ' + nodeDisplayTitle(node), 'info');
+    });
+    if (changed) {
+      renderNodes();
+      if (inspectorNodeId) { var inode = nodes.find(function (n) { return n.id === inspectorNodeId; }); if (inode) openInspector(inode.id, true); }
+    }
+    return changed;
+  }
+
+  function mergeGraphPresenceFromRemote(remotePresence) {
+    var now = Date.now();
+    var map = {};
+    Object.keys(remotePresence || {}).forEach(function (k) {
+      var p = remotePresence[k];
+      if (!p || !p.memberId || p.memberId === ownPresenceId) return;
+      if (Number(p.at || 0) && now - Number(p.at) > 30000) return;
+      map[p.memberId] = {
+        id: p.memberId, name: String(p.name || 'Team member').slice(0, 60),
+        color: /^#[0-9a-f]{6}$/i.test(String(p.color || '')) ? p.color : '#0ea5e9',
+        nodeId: String(p.nodeId || ''), at: Number(p.at) || now, remote: true
+      };
+    });
+    remoteGraphPresence = map;
+    renderNodes();
+  }
+
+  function mergeGraphSharesFromRemote(remoteShares) {
+    if (!Array.isArray(remoteShares)) return;
+    var known = {};
+    (graphSyncState.knownShares || []).forEach(function (id) { known[id] = true; });
+    var added = false;
+    remoteShares.forEach(function (sh) {
+      if (!sh || !sh.id) return;
+      if (!known[sh.id]) {
+        known[sh.id] = true;
+        graphSyncState.knownShares.push(String(sh.id));
+        added = true;
+        if (sh.from && sh.from !== currentCollabName()) showToast(sh.from + ' shared ' + (sh.count || 0) + ' node' + (sh.count === 1 ? '' : 's') + ' with the team', 'info');
+      }
+    });
+    if (added) { graphSyncState.knownShares = graphSyncState.knownShares.slice(-60); saveGraphSyncState(); }
+  }
+
+  function mergeGraphPayloads(localPayload, remoteGraph) {
+    if (!remoteGraph || !Array.isArray(remoteGraph.nodes)) return localPayload;
+    var nodeMap = {}, connMap = {}, groupMap = {}, stickyMap = {};
+    (remoteGraph.nodes || []).forEach(function (n) { nodeMap[n.id] = JSON.parse(JSON.stringify(n)); });
+    (localPayload.nodes || []).forEach(function (n) { nodeMap[n.id] = JSON.parse(JSON.stringify(n)); });
+    function addConn(c) {
+      if (!c || !nodeMap[c.fromNode] || !nodeMap[c.toNode]) return;
+      var key = c.fromNode + '|' + c.fromPort + '|' + c.toNode + '|' + c.toPort;
+      if (!connMap[key]) connMap[key] = { id: c.id || ('conn-' + Object.keys(connMap).length + 1), fromNode: c.fromNode, fromPort: c.fromPort, toNode: c.toNode, toPort: c.toPort };
+    }
+    (remoteGraph.connections || []).forEach(addConn);
+    (localPayload.connections || []).forEach(addConn);
+    (remoteGraph.groups || []).forEach(function (g) { if (g && g.id) groupMap[g.id] = g; });
+    (localPayload.groups || []).forEach(function (g) { if (g && g.id) groupMap[g.id] = g; });
+    (remoteGraph.stickyNotes || []).forEach(function (s) { if (s && s.id) stickyMap[s.id] = s; });
+    (localPayload.stickyNotes || []).forEach(function (s) { if (s && s.id) stickyMap[s.id] = s; });
+    var merged = {
+      v: 1, locked: !!(localPayload.locked || remoteGraph.locked),
+      nodes: Object.keys(nodeMap).map(function (k) { return nodeMap[k]; }),
+      connections: Object.keys(connMap).map(function (k) { return connMap[k]; }),
+      groups: Object.keys(groupMap).map(function (k) { return groupMap[k]; }),
+      stickyNotes: Object.keys(stickyMap).map(function (k) { return stickyMap[k]; }),
+      view: localPayload.view || remoteGraph.view || { panX: 0, panY: 0, zoom: 1 }
+    };
+    return merged;
+  }
+
+  function applyRemoteGraphToCanvas(remoteGraph, remoteUpdatedAt) {
+    if (!remoteGraph || !Array.isArray(remoteGraph.nodes)) return false;
+    graphSyncApplying = true;
+    try {
+      unmountModuleTab();
+      setSingleSelection(null);
+      closeInspector();
+      if (!applyGraphPayload(JSON.parse(JSON.stringify(remoteGraph)), false)) return false;
+      graphSyncState.pendingLocalAt = '';
+      graphSyncState.lastSyncAt = remoteUpdatedAt || new Date().toISOString();
+      saveGraphSyncState();
+      history = [];
+      historyIndex = -1;
+      render();
+      recordHistory();
+      saveGraph();
+      updateHistoryButtons();
+      showToast('Graph updated from team sync', 'success');
+      announce('Graph updated from team');
+      return true;
+    } finally {
+      graphSyncApplying = false;
+    }
+  }
+
+  function refreshGraphSyncPanel() {
+    var el = graphSyncPanelEl;
+    if (!el) return;
+    var status = el.querySelector('#nx-gsync-status');
+    var conflictBox = el.querySelector('#nx-gsync-conflict');
+    if (status) {
+      var cfg = collabSyncConf();
+      var ep = graphSyncEndpointFor(cfg);
+      status.innerHTML = '<div><span>Endpoint</span><strong>' + (ep ? escHtml(ep) : 'Not configured — open Teams &amp; Collaboration → Sync and connect the helper server workspace or custom endpoint') + '</strong></div>' +
+        '<div><span>Last sync</span><strong>' + (graphSyncState.lastSyncAt ? escHtml((function () { try { return new Date(graphSyncState.lastSyncAt).toLocaleString(); } catch (e) { return graphSyncState.lastSyncAt; } })()) : 'Never') + '</strong></div>' +
+        '<div><span>Local changes</span><strong>' + (graphSyncState.pendingLocalAt ? 'Pending sync' : 'Synced / clean') + '</strong></div>' +
+        '<div><span>Role</span><strong>' + escHtml(currentCollabRole()) + (isViewerRole() ? ' (read-only graph)' : '') + '</strong></div>';
+    }
+    if (conflictBox) {
+      if (graphSyncConflict) {
+        conflictBox.hidden = false;
+        conflictBox.innerHTML = '<strong>Graph conflict detected</strong><span>Remote graph updated ' + escHtml(graphSyncConflict.remoteUpdatedAt || '') + ' while you also had local changes. Choose how to resolve it.</span>' +
+          '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-gsync-resolve="local">Keep local</button><button type="button" class="nx-template-btn" data-gsync-resolve="remote">Use remote</button><button type="button" class="nx-template-btn" data-gsync-resolve="merge">Merge both</button></div>';
+      } else { conflictBox.hidden = true; conflictBox.innerHTML = ''; }
+    }
+  }
+
+  function closeGraphSyncPanel() {
+    if (graphSyncPanelEl && graphSyncPanelEl.parentNode) graphSyncPanelEl.parentNode.removeChild(graphSyncPanelEl);
+    graphSyncPanelEl = null;
+  }
+
+  function openGraphSyncPanel() {
+    if (graphSyncPanelEl) { refreshGraphSyncPanel(); return; }
+    graphSyncPanelEl = document.createElement('div');
+    graphSyncPanelEl.className = 'nx-template-overlay nx-graphsync-overlay';
+    graphSyncPanelEl.innerHTML =
+      '<div class="nx-template-box" role="dialog" aria-modal="true" aria-label="Team graph sync">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // TEAM SYNC</div><h3>Team graph sync</h3></div><button type="button" class="nx-template-close" aria-label="Close graph sync">×</button></div>' +
+        '<div class="nx-template-hint">Syncs the node graph, comments, locks, presence and shared selections with the configured collaboration workspace endpoint or local helper server. Remote graph edits use conflict resolution instead of silently overwriting local work.</div>' +
+        '<div id="nx-gsync-status" class="nx-gsync-status"></div>' +
+        '<div id="nx-gsync-conflict" class="nx-gsync-conflict" hidden></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-gsync-now>Sync graph now</button><button type="button" class="nx-template-btn" data-gsync-collab>Open Teams &amp; Collaboration</button><span class="nx-template-msg" id="nx-gsync-msg">AES envelope supported via collaboration passphrase</span></div>' +
+      '</div>';
+    document.body.appendChild(graphSyncPanelEl);
+    graphSyncPanelEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === graphSyncPanelEl || e.target.closest('.nx-template-close')) { closeGraphSyncPanel(); return; }
+      if (e.target.closest('[data-gsync-now]')) { syncGraphWithTeam(false).then(function (r) { refreshGraphSyncPanel(); if (r && r.ok) showToast('Graph synced with team', 'success'); }); return; }
+      if (e.target.closest('[data-gsync-collab]')) { closeGraphSyncPanel(); try { if (typeof window.odCollabOpen === 'function') window.odCollabOpen(); else if (typeof window.odCollabToggle === 'function') window.odCollabToggle(); } catch (e0) {} return; }
+      var resolveBtn = e.target.closest('[data-gsync-resolve]');
+      if (resolveBtn) { resolveGraphSyncConflict(resolveBtn.getAttribute('data-gsync-resolve')); return; }
+    });
+    graphSyncPanelEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeGraphSyncPanel(); return; }
+      trapFocusIn(graphSyncPanelEl, e);
+    });
+    refreshGraphSyncPanel();
+    setTimeout(function () { var c = graphSyncPanelEl ? graphSyncPanelEl.querySelector('.nx-template-close') : null; if (c) c.focus(); }, 0);
+  }
+
+  function postGraphSyncPayload(ep, cfg, payload) {
+    return fetch(ep, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, graphSyncHeaders(cfg)), body: JSON.stringify(payload), cache: 'no-store' }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (json) {
+        if (!res.ok) throw new Error((json && json.error) || ('POST HTTP ' + res.status));
+        return json || {};
+      });
+    });
+  }
+
+  function syncGraphWithTeam(silent) {
+    if (graphSyncBusy) return Promise.resolve({ ok: false, error: 'Busy' });
+    var cfg = collabSyncConf();
+    var ep = graphSyncEndpointFor(cfg);
+    if (!ep) {
+      if (!silent) showToast('No team graph endpoint configured — open Teams & Collaboration → Sync and connect the local helper workspace or a custom endpoint', 'warn');
+      return Promise.resolve({ ok: false, error: 'No endpoint' });
+    }
+    graphSyncBusy = true;
+    var local = collectGraphSyncLocal();
+    var hasLocalPending = !!graphSyncState.pendingLocalAt || !graphSyncState.lastSyncAt;
+    var localUpdatedAt = graphSyncState.pendingLocalAt || new Date().toISOString();
+    return fetch(ep, { method: 'GET', headers: graphSyncHeaders(cfg), cache: 'no-store' }).then(function (res) {
+      if (res.status === 404) return {};
+      if (!res.ok) throw new Error('GET HTTP ' + res.status);
+      return res.json();
+    }).then(function (remote) {
+      remote = remote && typeof remote === 'object' ? remote : {};
+      mergeGraphCommentsFromRemote(remote.comments);
+      mergeGraphPresenceFromRemote(remote.presence);
+      mergeGraphSharesFromRemote(remote.shares);
+      var remoteUpdatedAt = String(remote.updatedAt || '');
+      var remoteNewer = !!(remote.graph && remoteUpdatedAt && (!graphSyncState.lastSyncAt || remoteUpdatedAt > graphSyncState.lastSyncAt));
+      var localChangedSince = !!graphSyncState.pendingLocalAt || !graphSyncState.lastSyncAt;
+      if (remoteNewer && localChangedSince) {
+        graphSyncConflict = { remoteGraph: remote.graph, remoteUpdatedAt: remoteUpdatedAt, remote: remote, local: local, localUpdatedAt: localUpdatedAt };
+        mergeGraphLocksFromRemote(remote.locks);
+        graphSyncBusy = false;
+        refreshGraphSyncPanel();
+        showToast('Graph sync conflict: remote graph changed while you had local edits', 'warn');
+        announce('Graph sync conflict detected');
+        return { ok: false, conflict: true };
+      }
+      if (remoteNewer && !localChangedSince) {
+        mergeGraphLocksFromRemote(remote.locks);
+        var applied = applyRemoteGraphToCanvas(remote.graph, remoteUpdatedAt);
+        graphSyncBusy = false;
+        refreshGraphSyncPanel();
+        return { ok: true, appliedRemote: applied };
+      }
+      /* Push local graph + metadata */
+      var payload = {
+        workspaceId: 'hugin-local-workspace', by: currentCollabName(), updatedAt: localUpdatedAt, graphUpdatedAt: localUpdatedAt,
+        graph: hasLocalPending || !remote.graph ? local.graph : null,
+        comments: local.comments, locks: local.locks, shares: local.shares, presence: local.presence
+      };
+      return postGraphSyncPayload(ep, cfg, payload).then(function (merged) {
+        mergeGraphCommentsFromRemote(merged.comments);
+        mergeGraphLocksFromRemote(merged.locks);
+        mergeGraphPresenceFromRemote(merged.presence);
+        mergeGraphSharesFromRemote(merged.shares);
+        graphSyncState.pendingLocalAt = '';
+        graphSyncState.lastSyncAt = merged.updatedAt || localUpdatedAt;
+        graphSyncState.endpoint = ep;
+        saveGraphSyncState();
+        try { localStorage.removeItem(LOCK_QUEUE_KEY); } catch (eL) {}
+        graphSyncBusy = false;
+        if (!silent) { showToast('Graph synced with team (' + nodes.length + ' nodes)', 'success'); announce('Graph synced with team'); }
+        refreshGraphSyncPanel();
+        return { ok: true, nodes: nodes.length, updatedAt: graphSyncState.lastSyncAt };
+      });
+    }).catch(function (err) {
+      graphSyncBusy = false;
+      var msg = String(err && err.message || err);
+      if (!silent) showToast('Graph sync failed: ' + msg, 'error');
+      refreshGraphSyncPanel();
+      return { ok: false, error: msg };
+    });
+  }
+
+  function resolveGraphSyncConflict(mode) {
+    var conflict = graphSyncConflict;
+    if (!conflict || !conflict.remote) { showToast('No graph sync conflict to resolve', 'info'); return; }
+    if (mode === 'remote') {
+      graphSyncConflict = null;
+      mergeGraphCommentsFromRemote(conflict.remote.comments);
+      mergeGraphLocksFromRemote(conflict.remote.locks);
+      mergeGraphPresenceFromRemote(conflict.remote.presence);
+      mergeGraphSharesFromRemote(conflict.remote.shares);
+      applyRemoteGraphToCanvas(conflict.remoteGraph, conflict.remoteUpdatedAt);
+      graphSyncState.pendingLocalAt = '';
+      graphSyncState.lastSyncAt = conflict.remoteUpdatedAt;
+      saveGraphSyncState();
+      refreshGraphSyncPanel();
+      showToast('Resolved conflict: remote graph applied', 'success');
+      return;
+    }
+    var graphToSend = mode === 'merge' ? mergeGraphPayloads(conflict.local.graph, conflict.remoteGraph) : conflict.local.graph;
+    var now = new Date().toISOString();
+    var ep = graphSyncEndpointFor(collabSyncConf());
+    var cfg = collabSyncConf();
+    var payload = {
+      workspaceId: 'hugin-local-workspace', by: currentCollabName(), updatedAt: now, graphUpdatedAt: now, graph: graphToSend,
+      comments: conflict.local.comments, locks: conflict.local.locks, shares: conflict.local.shares, presence: conflict.local.presence
+    };
+    postGraphSyncPayload(ep, cfg, payload).then(function (merged) {
+      graphSyncConflict = null;
+      if (mode === 'merge') {
+        graphSyncApplying = true;
+        try {
+          applyGraphPayload(JSON.parse(JSON.stringify(graphToSend)), false);
+          render(); saveGraph();
+        } finally { graphSyncApplying = false; }
+      }
+      mergeGraphCommentsFromRemote(merged.comments);
+      mergeGraphLocksFromRemote(merged.locks);
+      mergeGraphPresenceFromRemote(merged.presence);
+      graphSyncState.pendingLocalAt = '';
+      graphSyncState.lastSyncAt = merged.updatedAt || now;
+      saveGraphSyncState();
+      try { localStorage.removeItem(LOCK_QUEUE_KEY); } catch (eL) {}
+      refreshGraphSyncPanel();
+      showToast('Resolved conflict: ' + (mode === 'merge' ? 'merged both graphs' : 'kept local graph'), 'success');
+      announce('Graph sync conflict resolved');
+    }).catch(function (err) {
+      showToast('Could not resolve conflict: ' + String(err && err.message || err), 'error');
+    });
+  }
+
+  /* ---------- Extension API and local node packages ---------- */
+  function defaultExtIcon() {
+    return '<path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7z"/><path d="M6 6l3 3M4 9l3-3"/>';
+  }
+
+  function normalizeExtensionDef(raw, pkg) {
+    if (!raw || typeof raw !== 'object') return null;
+    var id = String(raw.id || '').toLowerCase().replace(/[^a-z0-9_-]/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    if (!id) return null;
+    var title = String(raw.title || raw.name || 'Custom node').trim().slice(0, 60) || 'Custom node';
+    var kinds = ['template', 'constant', 'transform'];
+    var kind = kinds.indexOf(raw.kind) >= 0 ? raw.kind : 'template';
+    var cfg = raw.config && typeof raw.config === 'object' ? raw.config : {};
+    var transform = raw.transform && typeof raw.transform === 'object' ? raw.transform : (cfg.transform && typeof cfg.transform === 'object' ? cfg.transform : null);
+    return {
+      id: id,
+      tab: 'ext:' + id,
+      title: title,
+      sub: String(raw.sub || raw.description || ('Custom ' + kind + ' node')).slice(0, 140),
+      color: /^#[0-9a-f]{6}$/i.test(String(raw.color || '')) ? raw.color : '#0ea5e9',
+      group: 'Extensions',
+      icon: String(raw.icon || '').slice(0, 600) || '',
+      kind: kind,
+      template: String(raw.template != null ? raw.template : (cfg.template != null ? cfg.template : '{{input}}')).slice(0, 1000),
+      value: String(raw.value != null ? raw.value : (cfg.value != null ? cfg.value : '')).slice(0, 2000),
+      transform: transform ? sanitizeNodeTransform('transform-tab', transform) : null,
+      packageId: String(raw.packageId || (pkg && pkg.id) || 'local').slice(0, 40),
+      packageName: String(raw.packageName || (pkg && pkg.name) || 'Local package').slice(0, 60),
+      packageVersion: String(raw.packageVersion || (pkg && pkg.version) || '1.0.0').slice(0, 20),
+      author: String(raw.author || (pkg && pkg.author) || 'Local').slice(0, 60)
+    };
+  }
+
+  function registerExtensionTab(def) {
+    if (!def || !def.id) return;
+    var tabId = 'ext:' + def.id;
+    var icon = def.icon && /^[MmZzLlHhVvCcSsQqTtAa0-9eE.,\-\s<>()"'=:]+$/.test(def.icon) && /^[a-zA-Z]/.test(def.icon.trim()) && def.icon.indexOf('<script') < 0 ? def.icon : defaultExtIcon();
+    TABS[tabId] = {
+      key: 'ext-' + def.id, color: def.color || '#0ea5e9', group: 'Extensions',
+      title: def.title, sub: def.sub, extension: true, extId: def.id,
+      icon: icon
+    };
+    NODE_OPTIONS[tabId] = ['Output'];
+    if (EXT_NODE_TABS.indexOf(tabId) < 0) EXT_NODE_TABS.push(tabId);
+  }
+
+  function unregisterExtensionTab(id) {
+    var tabId = 'ext:' + id;
+    delete TABS[tabId];
+    delete NODE_OPTIONS[tabId];
+    EXT_NODE_TABS = EXT_NODE_TABS.filter(function (t) { return t !== tabId; });
+    delete EXT_RUNTIME_REGISTRY[tabId];
+  }
+
+  function serializeExtensionDef(def) {
+    return {
+      id: def.id, title: def.title, sub: def.sub, color: def.color, icon: def.icon, kind: def.kind,
+      template: def.template, value: def.value, transform: def.transform,
+      packageId: def.packageId, packageName: def.packageName, packageVersion: def.packageVersion, author: def.author
+    };
+  }
+
+  function loadExtensions() {
+    try {
+      var raw = localStorage.getItem(EXTENSIONS_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      extensions = Array.isArray(arr) ? arr.map(function (d) { return normalizeExtensionDef(d, null); }).filter(Boolean).slice(0, 60) : [];
+    } catch (e) { extensions = []; }
+    extensions.forEach(registerExtensionTab);
+  }
+
+  function saveExtensions() {
+    try { localStorage.setItem(EXTENSIONS_KEY, JSON.stringify(extensions.map(serializeExtensionDef).slice(0, 60))); } catch (e) {}
+  }
+
+  function listExtensionPackages() {
+    var map = {};
+    extensions.forEach(function (d) {
+      var pid = d.packageId || 'local';
+      if (!map[pid]) map[pid] = { id: pid, name: d.packageName || 'Local package', version: d.packageVersion || '1.0.0', author: d.author || 'Local', nodes: [] };
+      map[pid].nodes.push(serializeExtensionDef(d));
+    });
+    return Object.keys(map).map(function (k) { return map[k]; });
+  }
+
+  function importExtensionPackages(doc) {
+    var packages = [];
+    if (doc && Array.isArray(doc.packages)) packages = doc.packages;
+    else if (doc && Array.isArray(doc.nodes)) packages = [doc];
+    else if (doc && typeof doc === 'object' && doc.id && (doc.nodes || doc.title)) packages = [{ id: doc.id, name: doc.name || doc.id, version: doc.version || '1.0.0', author: doc.author || 'Local', nodes: Array.isArray(doc.nodes) ? doc.nodes : [doc] }];
+    var installed = 0;
+    packages.forEach(function (pkg) {
+      if (!pkg || typeof pkg !== 'object') return;
+      var nodes = Array.isArray(pkg.nodes) ? pkg.nodes : [];
+      nodes.forEach(function (raw) {
+        var def = normalizeExtensionDef(Object.assign({}, raw, {
+          packageId: raw.packageId || pkg.id || 'imported',
+          packageName: raw.packageName || pkg.name || 'Imported package',
+          packageVersion: raw.packageVersion || pkg.version || '1.0.0',
+          author: raw.author || pkg.author || 'Unknown'
+        }), pkg);
+        if (!def) return;
+        var existingIdx = extensions.findIndex(function (x) { return x.id === def.id; });
+        if (existingIdx >= 0) extensions[existingIdx] = def;
+        else extensions.push(def);
+        registerExtensionTab(def);
+        installed++;
+      });
+    });
+    extensions = extensions.slice(0, 60);
+    saveExtensions();
+    return installed;
+  }
+
+  function exportExtensionPackages() {
+    return { app: 'Hugin Nodes Extension', version: 1, exportedAt: new Date().toISOString(), packages: listExtensionPackages() };
+  }
+
+  function registerNodeType(def) {
+    if (!def || typeof def !== 'object') return null;
+    var normalized = normalizeExtensionDef(def, null);
+    if (!normalized) { showToast('Extension node needs an id and title', 'warn'); return null; }
+    if (typeof def.run === 'function') EXT_RUNTIME_REGISTRY['ext:' + normalized.id] = def.run;
+    var idx = extensions.findIndex(function (x) { return x.id === normalized.id; });
+    if (idx >= 0) extensions[idx] = normalized; else extensions.push(normalized);
+    registerExtensionTab(normalized);
+    saveExtensions();
+    if (extensionManagerEl) renderExtensionManager();
+    return { id: normalized.id, tab: 'ext:' + normalized.id };
+  }
+
+  function unregisterNodeType(id) {
+    var tabId = 'ext:' + id;
+    var used = nodes.filter(function (n) { return n.tab === tabId; }).length;
+    if (used) { showToast('Cannot remove extension while ' + used + ' node' + (used === 1 ? '' : 's') + ' on the canvas use it', 'warn'); return false; }
+    extensions = extensions.filter(function (x) { return x.id !== id; });
+    unregisterExtensionTab(id);
+    saveExtensions();
+    if (extensionManagerEl) renderExtensionManager();
+    return true;
+  }
+
+  function evaluateExtensionNode(node, suppliedInputs) {
+    var def = extensions.filter(function (x) { return x.tab === node.tab; })[0];
+    var vals = logicInputValues(node, suppliedInputs);
+    var manual = node.data && node.data.input != null ? String(node.data.input) : '';
+    var input = suppliedInputs !== undefined ? (vals[0] || '') : (manual !== '' ? manual : (vals[0] || ''));
+    var runtime = EXT_RUNTIME_REGISTRY[node.tab];
+    if (typeof runtime === 'function') {
+      try {
+        var ctx = { nodeId: node.id, node: node, input: input, values: vals, jsonPath: extractJsonPathValue, transform: evaluateTransformNode };
+        return Promise.resolve(runtime(input, ctx)).then(function (result) {
+          var out = result && typeof result === 'object' && result.output !== undefined ? result.output : result;
+          return { status: 'complete', output: out == null ? '' : (typeof out === 'object' ? JSON.stringify(out) : String(out)), label: 'Extension complete', detail: 'Runtime extension callback' };
+        }).catch(function (err) { return { status: 'error', output: '', label: 'Error', detail: String(err && err.message || err) }; });
+      } catch (err2) { return Promise.resolve({ status: 'error', output: '', label: 'Error', detail: String(err2 && err2.message || err2) }); }
+    }
+    if (!def) return Promise.resolve({ status: 'error', output: '', label: 'Error', detail: 'Extension definition not installed' });
+    if (def.kind === 'constant') return Promise.resolve({ status: 'complete', output: def.value || '', label: 'Constant output', detail: def.packageName + ' v' + def.packageVersion });
+    if (def.kind === 'template') return Promise.resolve({ status: 'complete', output: transformApplyTemplate(def.template || '{{input}}', input), label: 'Template output', detail: def.packageName + ' v' + def.packageVersion });
+    if (def.kind === 'transform') {
+      if (!input && vals.length === 0) return Promise.resolve({ status: 'needs-input', output: '', label: 'Needs input', detail: 'Extension transform node requires pipeline input.' });
+      var fake = { tab: 'transform-tab', data: { transform: def.transform || defaultTransformConfig(), input: input } };
+      var res = evaluateTransformNode(fake, [input]);
+      res.detail = (res.detail ? res.detail + ' · ' : '') + def.packageName + ' v' + def.packageVersion;
+      return Promise.resolve(res);
+    }
+    return Promise.resolve({ status: 'complete', output: input, label: 'Extension', detail: def.packageName });
+  }
+
+  function renderExtensionPanel(node, host) {
+    if (!host || !node) return;
+    var def = extensions.filter(function (x) { return x.tab === node.tab; })[0];
+    if (!def) {
+      host.innerHTML = '<div class="nx-subflow-missing"><strong>Missing extension node type</strong><span>Install the node package that provides ' + escHtml(node.tab) + '.</span><button type="button" class="nx-btn nx-btn-sm" data-ext-open-manager>Open extension manager</button></div>';
+      return;
+    }
+    host.innerHTML = '<div class="nx-ext-panel">' +
+      '<div class="nx-subflow-panel-head"><span class="nx-subflow-panel-badge" style="--sub-color:' + escHtml(def.color) + '">EXTENSION</span>' +
+      '<div><strong>' + escHtml(def.title) + '</strong><span>' + escHtml(def.packageName + ' v' + def.packageVersion + ' · ' + def.author) + '</span></div></div>' +
+      '<div class="nx-logic-note">' + escHtml(def.sub) + '</div>' +
+      '<div class="nx-ext-kv"><span>Node id</span><code>' + escHtml(def.id) + '</code><span>Kind</span><strong>' + escHtml(EXT_RUNTIME_REGISTRY[node.tab] ? 'runtime callback' : def.kind) + '</strong></div>' +
+      (def.kind === 'template' && !EXT_RUNTIME_REGISTRY[node.tab] ? '<div class="nx-inspector-field"><label class="nx-inspector-field-label">Template</label><code class="nx-ext-code">' + escHtml(def.template) + '</code></div>' : '') +
+      (def.kind === 'constant' && !EXT_RUNTIME_REGISTRY[node.tab] ? '<div class="nx-inspector-field"><label class="nx-inspector-field-label">Constant value</label><input class="nx-inspector-field-input" readonly value="' + escHtml(def.value) + '"></div>' : '') +
+      (def.transform && !EXT_RUNTIME_REGISTRY[node.tab] ? '<div class="nx-inspector-field"><label class="nx-inspector-field-label">Transform operation</label><code class="nx-ext-code">' + escHtml(opLabelForTransform(def.transform.op)) + (def.transform.op === 'json-field' ? ' · ' + def.transform.path : (def.transform.pattern ? ' · /' + def.transform.pattern + '/' + def.transform.flags : '')) + '</code></div>' : '') +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-ext-open-manager>Manage extensions &amp; packages</button></div>' +
+    '</div>';
+  }
+
+  function closeExtensionManager() {
+    if (extensionManagerEl && extensionManagerEl.parentNode) extensionManagerEl.parentNode.removeChild(extensionManagerEl);
+    extensionManagerEl = null;
+    var rf = lastFocusBeforeExtensionManager; lastFocusBeforeExtensionManager = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function renderExtensionManager() {
+    if (!extensionManagerEl) return;
+    var list = extensionManagerEl.querySelector('#nx-ext-list');
+    if (!list) return;
+    if (!extensions.length) { list.innerHTML = '<div class="nx-template-empty">No extension node types installed. Import a node package JSON or install the built-in example package.</div>'; return; }
+    list.innerHTML = extensions.map(function (def) {
+      var used = nodes.filter(function (n) { return n.tab === def.tab; }).length;
+      return '<div class="nx-ext-row"><span class="nx-gs-dot" style="--gs-color:' + escHtml(def.color) + '"></span>' +
+        '<div class="nx-ext-copy"><strong>' + escHtml(def.title) + ' <em>' + escHtml(def.packageName + ' v' + def.packageVersion) + '</em></strong>' +
+        '<span>' + escHtml(def.sub) + '</span><small>' + escHtml(def.id) + ' · ' + escHtml(EXT_RUNTIME_REGISTRY[def.tab] ? 'runtime' : def.kind) + (used ? ' · ' + used + ' node(s) in use' : '') + '</small></div>' +
+        '<div class="nx-ext-actions"><button type="button" class="nx-template-btn" data-ext-add="' + escHtml(def.tab) + '">Add node</button>' +
+        '<button type="button" class="nx-template-del" data-ext-delete="' + escHtml(def.id) + '" title="Remove extension" aria-label="Remove extension">' + nxMenuIcon('delete') + '</button></div></div>';
+    }).join('');
+  }
+
+  function installExampleExtension() {
+    var pkg = {
+      id: 'hugin-example-pack', name: 'Hugin Example Pack', version: '1.0.0', author: 'Hugin',
+      nodes: [
+        { id: 'ext-domain-from-url', title: 'Domain from URL', sub: 'Extract hostname from a URL using a regex transform', color: '#0ea5e9', kind: 'transform', transform: { op: 'regex-extract', pattern: 'https?://([^/]+)', flags: '', group: '1' } },
+        { id: 'ext-json-email', title: 'Extract JSON email', sub: 'Read the email field from a JSON object', color: '#22c55e', kind: 'transform', transform: { op: 'json-field', path: '$.email' } },
+        { id: 'ext-report-line', title: 'Report line', sub: 'Format input as a report line with a template', color: '#6366f1', kind: 'template', template: 'REPORT: {{input}} ({{input.length}} chars)' }
+      ]
+    };
+    var n = importExtensionPackages({ packages: [pkg] });
+    showToast('Installed example extension package (' + n + ' node types)', 'success');
+    renderExtensionManager();
+  }
+
+  function openExtensionManager() {
+    if (extensionManagerEl) { renderExtensionManager(); return; }
+    lastFocusBeforeExtensionManager = document.activeElement;
+    extensionManagerEl = document.createElement('div');
+    extensionManagerEl.className = 'nx-template-overlay nx-ext-overlay';
+    extensionManagerEl.innerHTML =
+      '<div class="nx-template-box" role="dialog" aria-modal="true" aria-label="Extensions and node packages">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // EXTENSIONS</div><h3>Extensions &amp; node packages</h3></div><button type="button" class="nx-template-close" aria-label="Close extension manager">×</button></div>' +
+        '<div class="nx-template-hint">Local declarative node packages plus a JavaScript API. Call <code>window.HuginNodes.registerNodeType({ id, title, run(input, ctx) })</code> for in-session runtime nodes or import a JSON package with template, constant and transform node types. Nothing is uploaded.</div>' +
+        '<div id="nx-ext-list" class="nx-ext-list"></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-ext-example>Install example pack</button><button type="button" class="nx-template-btn" data-ext-export>Export packages JSON</button><button type="button" class="nx-template-btn" data-ext-import>Import package JSON</button><input type="file" id="nx-ext-file" accept=".json,application/json" hidden><span id="nx-ext-msg" class="nx-template-msg">' + extensions.length + ' node type' + (extensions.length === 1 ? '' : 's') + ' · local only</span></div>' +
+      '</div>';
+    document.body.appendChild(extensionManagerEl);
+    extensionManagerEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === extensionManagerEl || e.target.closest('.nx-template-close')) { closeExtensionManager(); return; }
+      if (e.target.closest('[data-ext-example]')) { installExampleExtension(); return; }
+      if (e.target.closest('[data-ext-export]')) {
+        try {
+          var doc = exportExtensionPackages();
+          if (privacy.redact) doc = redactDeep(doc);
+          var blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/octet-stream' });
+          var url = URL.createObjectURL(blob); var a = document.createElement('a');
+          a.href = url; a.download = 'hugin-node-extension-pack-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e1) {} }, 1000);
+          showToast('Extension packages exported', 'success');
+        } catch (e2) { showToast('Could not export packages', 'error'); }
+        return;
+      }
+      if (e.target.closest('[data-ext-import]')) { var fi = extensionManagerEl.querySelector('#nx-ext-file'); if (fi) fi.click(); return; }
+      var add = e.target.closest('[data-ext-add]');
+      if (add) {
+        var tab = add.getAttribute('data-ext-add');
+        closeExtensionManager();
+        addModuleSmart(tab);
+        return;
+      }
+      var del = e.target.closest('[data-ext-delete]');
+      if (del) {
+        if (unregisterNodeType(del.getAttribute('data-ext-delete'))) { renderExtensionManager(); showToast('Extension node type removed', 'info'); }
+      }
+    });
+    var fileInput = extensionManagerEl.querySelector('#nx-ext-file');
+    if (fileInput) fileInput.addEventListener('change', function () {
+      var f = fileInput.files && fileInput.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        try {
+          var doc = JSON.parse(rd.result);
+          var n = importExtensionPackages(doc);
+          if (!n) { showToast('No valid extension nodes found', 'error'); }
+          else { renderExtensionManager(); showToast('Imported ' + n + ' extension node type' + (n === 1 ? '' : 's'), 'success'); }
+        } catch (er) { showToast('Invalid extension package JSON', 'error'); }
+        fileInput.value = '';
+      };
+      rd.readAsText(f);
+    });
+    extensionManagerEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeExtensionManager(); return; }
+      trapFocusIn(extensionManagerEl, e);
+    });
+    renderExtensionManager();
+    setTimeout(function () { var c = extensionManagerEl ? extensionManagerEl.querySelector('.nx-template-close') : null; if (c) c.focus(); }, 0);
+  }
+
+  try {
+    window.HuginNodes = window.HuginNodes || {};
+    window.HuginNodes.registerNodeType = registerNodeType;
+    window.HuginNodes.unregisterNodeType = unregisterNodeType;
+    window.HuginNodes.listNodeTypes = function () { return extensions.map(serializeExtensionDef); };
+    window.HuginNodes.exportPackages = exportExtensionPackages;
+    window.HuginNodes.importPackages = importExtensionPackages;
+    window.HuginNodes.openManager = openExtensionManager;
+    window.HuginNodes.getContext = function () { return { nodes: nodes, connections: connections, addNode: addNode, render: render }; };
+  } catch (eApi) {}
+
+  /* ---------- Global search across nodes, desktops, cases, notes, templates ---------- */
+  function closeGlobalSearch() {
+    if (globalSearchEl && globalSearchEl.parentNode) globalSearchEl.parentNode.removeChild(globalSearchEl);
+    globalSearchEl = null;
+    var rf = lastFocusBeforeGlobalSearch; lastFocusBeforeGlobalSearch = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function collectGlobalSearchResults(query, filter) {
+    var tokens = String(query || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var items = [];
+    function add(type, group, title, sub, hay, action, color) {
+      if (filter && filter !== 'all' && filter !== type) return;
+      var h = String(hay || title || '').toLowerCase();
+      if (!tokens.length) return;
+      var score = 0;
+      for (var i = 0; i < tokens.length; i++) {
+        var idx = h.indexOf(tokens[i]);
+        if (idx < 0) return;
+        if (idx === 0) score += 1;
+        else if (idx < 20) score += 2;
+        else score += 4;
+      }
+      items.push({ type: type, group: group, title: title, sub: sub, score: score + (title.toLowerCase().indexOf(tokens[0]) === 0 ? -1 : 0), action: action, color: color || '#0ea5e9' });
+    }
+    /* current graph nodes */
+    nodes.forEach(function (n) {
+      var title = nodeDisplayTitle(n);
+      var tags = sanitizeNodeTags(n.data && n.data.tags).join(' ');
+      var comments = sanitizeNodeComments(n.data && n.data.comments).map(function (c) { return c.author + ' ' + c.text; }).join(' ');
+      var note = sanitizeNodeNote(n.data && n.data.note);
+      var inp = n.data && n.data.input != null ? String(n.data.input) : '';
+      var out = n.data && n.data.output != null ? String(n.data.output) : '';
+      var hay = [title, TABS[n.tab] ? TABS[n.tab].title : n.tab, tags, note, comments, inp, out].join(' ');
+      add('nodes', 'Current graph', title, (TABS[n.tab] ? TABS[n.tab].title : n.tab) + (note ? ' · note' : '') + (tags ? ' · #' + tags.split(' ').join(' #') : ''), hay, function () {
+        closeGlobalSearch();
+        setSingleSelection(n.id); render(); centerNode(n.id); openInspector(n.id, true);
+      }, (TABS[n.tab] && TABS[n.tab].color) || '#0ea5e9');
+    });
+    /* other desktops */
+    saveGraph();
+    desktops.forEach(function (d) {
+      if (d.id === activeDesktopId || !d.graph || !Array.isArray(d.graph.nodes)) return;
+      d.graph.nodes.forEach(function (n) {
+        if (!TABS[n.tab]) return;
+        var title = nodeDisplayTitle({ tab: n.tab, data: n.data || {}, tool: n.data && n.data.tool, toolTitle: n.data && n.data.toolTitle });
+        var tags = sanitizeNodeTags(n.data && n.data.tags).join(' ');
+        var note = sanitizeNodeNote(n.data && n.data.note);
+        var hay = [title, d.name, TABS[n.tab].title, tags, note, n.data && n.data.input, n.data && n.data.output].join(' ');
+        add('nodes', 'Desktop: ' + (d.name || 'Desktop'), title, (TABS[n.tab] ? TABS[n.tab].title : n.tab) + ' · ' + (d.name || 'Desktop'), hay, function () {
+          closeGlobalSearch();
+          switchDesktop(d.id);
+          setTimeout(function () {
+            if (nodes.some(function (x) { return x.id === n.id; })) { setSingleSelection(n.id); render(); centerNode(n.id); openInspector(n.id, true); }
+          }, 380);
+        }, (TABS[n.tab] && TABS[n.tab].color) || '#0ea5e9');
+      });
+    });
+    /* checkpoints */
+    checkpoints.forEach(function (cp) {
+      var hay = [cp.name, cp.enc ? 'encrypted checkpoint' : ''];
+      if (cp.graph && Array.isArray(cp.graph.nodes)) cp.graph.nodes.forEach(function (n) { hay.push(nodeDisplayTitle({ tab: n.tab, data: n.data || {} }), TABS[n.tab] ? TABS[n.tab].title : n.tab, sanitizeNodeNote(n.data && n.data.note)); });
+      add('checkpoints', 'Checkpoints', cp.name, (cp.enc ? 'Encrypted' : ((cp.graph && cp.graph.nodes ? cp.graph.nodes.length : cp.nodeCount || 0) + ' nodes')), hay.join(' '), function () {
+        closeGlobalSearch(); openCheckpointDialog();
+      }, '#d97706');
+    });
+    /* subflows */
+    subflows.forEach(function (sf) {
+      var hay = [sf.name, 'subworkflow'].concat((sf.nodes || []).map(function (n) { return nodeDisplayTitle({ tab: n.tab, data: n.data || {} }) + ' ' + (TABS[n.tab] ? TABS[n.tab].title : n.tab); })).join(' ');
+      add('templates', 'Subworkflows', sf.name, 'v' + sf.version + ' · ' + sf.nodes.length + ' nodes', hay, function () {
+        closeGlobalSearch(); openSubflowGraphDialog(sf.id);
+      }, '#7c3aed');
+    });
+    /* workflow templates */
+    customTemplates.forEach(function (tpl) {
+      var hay = [tpl.name, 'template'].concat((tpl.nodes || []).map(function (n) { return TABS[n.tab] ? TABS[n.tab].title : n.tab; })).join(' ');
+      add('templates', 'Templates', tpl.name, 'Custom · ' + tpl.nodes.length + ' nodes', hay, function () {
+        closeGlobalSearch(); instantiateCustomTemplate(tpl);
+      }, '#0d9488');
+    });
+    /* presets */
+    variants.forEach(function (v) {
+      add('templates', 'Node presets', v.name, (TABS[v.tab] ? TABS[v.tab].title : v.tab) + ' · preset', [v.name, v.label, v.note, v.input, v.tags].join(' '), function () {
+        closeGlobalSearch(); applyNodeVariant(v);
+      }, '#0ea5e9');
+    });
+    /* periphery facts & people */
+    (periphery.facts || []).forEach(function (f) {
+      add('notes', 'Facts', f.text, f.category || 'Fact', [f.text, f.category].join(' '), function () {
+        closeGlobalSearch(); openFactsFocus('facts');
+      }, '#d97706');
+    });
+    (periphery.people || []).forEach(function (p) {
+      add('notes', 'Interesting people', p.name, p.note || 'Person', [p.name, p.note].join(' '), function () {
+        closeGlobalSearch(); openFactsFocus('people');
+      }, '#ec4899');
+    });
+    /* cases */
+    (typeof getCaseListForCommon === 'function' ? getCaseListForCommon() : []).forEach(function (c) {
+      var hay = [c.title, c.summary, c.status, c.tags, c.notes].join(' ');
+      add('cases', 'Cases', c.title, (c.status || 'case') + (c.tags ? ' · ' + c.tags : ''), hay, function () {
+        closeGlobalSearch(); openCaseInWorkspace(c.id, c.title);
+      }, '#eab308');
+    });
+    /* runs */
+    workflowRuns.forEach(function (r) {
+      var hay = r.at + ' ' + (r.order || []).join(' ');
+      add('runs', 'Workflow runs', (r.order || []).join(' → ') || r.id, new Date(r.at).toLocaleString() + ' · ' + r.durationMs + ' ms', hay, function () {
+        closeGlobalSearch(); runTimelineSelectedId = r.id; openRunTimelinePanel();
+      }, '#64748b');
+    });
+    items.sort(function (a, b) { return a.score - b.score || a.title.localeCompare(b.title); });
+    return items.slice(0, 120);
+  }
+
+  function openGlobalSearch(initialQuery) {
+    closeGlobalSearch();
+    lastFocusBeforeGlobalSearch = document.activeElement;
+    globalSearchEl = document.createElement('div');
+    globalSearchEl.className = 'nx-cmd-overlay nx-global-search-overlay';
+    globalSearchEl.innerHTML =
+      '<div class="nx-cmd-box nx-global-search-box" role="dialog" aria-modal="true" aria-label="Global search">' +
+        '<div class="nx-cmd-head"><span class="nx-cmd-ic" aria-hidden="true">⌕</span><input type="text" class="nx-cmd-input nx-global-search-input" placeholder="Search nodes, desktops, notes, comments, cases, checkpoints, templates and runs…" aria-label="Global search" autocomplete="off"></div>' +
+        '<div class="nx-gs-filters" role="group" aria-label="Global search categories">' +
+          [['all', 'All'], ['nodes', 'Nodes'], ['cases', 'Cases'], ['notes', 'Notes & facts'], ['templates', 'Templates'], ['checkpoints', 'Checkpoints'], ['runs', 'Runs']].map(function (x) { return '<button type="button" class="nx-gs-filter' + (x[0] === 'all' ? ' active' : '') + '" data-gs-filter="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+        '</div>' +
+        '<div class="nx-cmd-list nx-gs-list" role="listbox"></div>' +
+        '<div class="nx-gs-foot">Global local search · Ctrl+Alt+F · Enter opens result · Esc closes</div>' +
+      '</div>';
+    document.body.appendChild(globalSearchEl);
+    var input = globalSearchEl.querySelector('.nx-global-search-input');
+    var list = globalSearchEl.querySelector('.nx-gs-list');
+    var filter = 'all';
+    var shown = [];
+    var active = 0;
+    function render() {
+      shown = collectGlobalSearchResults(input.value, filter);
+      active = Math.max(0, Math.min(active, shown.length - 1));
+      if (!input.value.trim()) {
+        list.innerHTML = '<div class="nx-cmd-empty">Type to search across the current graph, other desktops, notes, comments, facts, people, cases, checkpoints, templates, subflows, presets and run history.</div>';
+        return;
+      }
+      if (!shown.length) { list.innerHTML = '<div class="nx-cmd-empty">No matches for “' + escHtml(input.value.trim()) + '” — try another term or category.</div>'; return; }
+      list.innerHTML = shown.map(function (it, i) {
+        return '<button type="button" class="nx-cmd-item nx-gs-item' + (i === active ? ' active' : '') + '" data-gs-index="' + i + '" role="option">' +
+          '<span class="nx-gs-dot" style="--gs-color:' + escHtml(it.color) + '"></span>' +
+          '<span class="nx-cmd-copy"><span class="nx-cmd-label">' + escHtml(it.title) + '</span><span class="nx-cmd-sub">' + escHtml(it.group + ' · ' + it.sub) + '</span></span>' +
+          '<span class="nx-gs-type">' + escHtml(it.type) + '</span></button>';
+      }).join('');
+      var activeEl = list.querySelector('.nx-cmd-item.active');
+      if (activeEl && activeEl.scrollIntoView) activeEl.scrollIntoView({ block: 'nearest' });
+    }
+    function run(index) {
+      var it = shown[index];
+      if (it && it.action) it.action();
+    }
+    input.addEventListener('input', function () { active = 0; render(); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(shown.length - 1, active + 1); render(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, active - 1); render(); }
+      else if (e.key === 'Enter') { e.preventDefault(); run(active); }
+    });
+    globalSearchEl.querySelectorAll('.nx-gs-filter').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        filter = btn.getAttribute('data-gs-filter') || 'all';
+        globalSearchEl.querySelectorAll('.nx-gs-filter').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        active = 0; render(); input.focus();
+      });
+    });
+    list.addEventListener('click', function (e) {
+      var item = e.target.closest('[data-gs-index]');
+      if (!item) return;
+      run(parseInt(item.getAttribute('data-gs-index'), 10));
+    });
+    globalSearchEl.addEventListener('mousedown', function (e) { if (e.target === globalSearchEl) closeGlobalSearch(); });
+    globalSearchEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeGlobalSearch(); return; }
+      trapFocusIn(globalSearchEl, e);
+    });
+    if (initialQuery) input.value = initialQuery;
+    render();
+    setTimeout(function () { input.focus(); try { input.select(); } catch (e) {} }, 0);
+  }
+
+  /* ---------- Rolling local backups and restore ---------- */
+  var BACKUP_KEYS = [GRAPH_KEY, DESKTOPS_KEY, PROFILES_KEY, FAVORITES_KEY, PERIPHERY_KEY, TEMPLATES_KEY, CHECKPOINTS_KEY, SUBFLOWS_KEY, VARIANTS_KEY, WORKFLOW_RUNS_KEY, PRIVACY_KEY, COMMON_KEY, PINNED_CMD_KEY, RECENT_CMD_KEY];
+
+  function listLocalBackups() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(BACKUPS_KEY) || '[]');
+      return Array.isArray(arr) ? arr.filter(function (b) { return b && b.id && b.data; }) : [];
+    } catch (e) { return []; }
+  }
+
+  function pruneBackups(arr, max) {
+    return arr.sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); }).slice(0, max || 6);
+  }
+
+  function createLocalBackup(name, silent) {
+    try {
+      saveGraph();
+      var data = {};
+      var bytes = 0;
+      BACKUP_KEYS.forEach(function (k) {
+        try {
+          var v = localStorage.getItem(k);
+          if (v != null) { data[k] = v; bytes += v.length; }
+        } catch (e0) {}
+      });
+      if (!data[GRAPH_KEY]) { if (!silent) showToast('No graph data to back up yet', 'warn'); return null; }
+      var backup = {
+        id: 'bak_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+        name: String(name || 'Automatic backup').slice(0, 60),
+        at: new Date().toISOString(),
+        size: bytes,
+        nodes: nodes.length,
+        data: data
+      };
+      var arr = listLocalBackups();
+      arr.unshift(backup);
+      var maxKeep = 6;
+      for (var attempt = 0; attempt < 8; attempt++) {
+        arr = pruneBackups(arr, maxKeep);
+        try {
+          localStorage.setItem(BACKUPS_KEY, JSON.stringify(arr));
+          lastBackupAt = Date.now();
+          try { localStorage.setItem('hugin_nodes_last_backup_at', String(lastBackupAt)); } catch (eT) {}
+          if (!silent) { showToast('Backup created: ' + backup.name, 'success'); announce('Local backup created'); }
+          if (backupPanelEl) renderBackupPanel();
+          return backup;
+        } catch (quotaErr) {
+          if (arr.length <= 1) { if (!silent) showToast('Local storage is full; could not save backup', 'error'); return null; }
+          maxKeep = Math.max(1, arr.length - 1);
+        }
+      }
+    } catch (e) { if (!silent) showToast('Could not create backup', 'error'); }
+    return null;
+  }
+
+  function restoreLocalBackup(id) {
+    var backup = listLocalBackups().filter(function (b) { return b.id === id; })[0];
+    if (!backup) { showToast('Backup not found', 'error'); return false; }
+    if (isViewerRole()) { showToast('Read-only Viewer role cannot restore backups', 'warn'); return false; }
+    try {
+      if (!backup.data[GRAPH_KEY]) throw new Error('empty');
+      Object.keys(backup.data).forEach(function (k) {
+        if (BACKUP_KEYS.indexOf(k) >= 0) localStorage.setItem(k, backup.data[k]);
+      });
+      try { sessionStorage.setItem('hugin_nodes_restore_msg_v1', 'Restored backup from ' + new Date(backup.at).toLocaleString()); } catch (e0) {}
+      window.location.reload();
+      return true;
+    } catch (e) { showToast('Could not restore backup', 'error'); return false; }
+  }
+
+  function deleteLocalBackup(id) {
+    var arr = listLocalBackups().filter(function (b) { return b.id !== id; });
+    try { localStorage.setItem(BACKUPS_KEY, JSON.stringify(arr)); } catch (e) {}
+    if (backupPanelEl) renderBackupPanel();
+    showToast('Backup deleted', 'info');
+  }
+
+  function closeBackupPanel() {
+    if (backupPanelEl && backupPanelEl.parentNode) backupPanelEl.parentNode.removeChild(backupPanelEl);
+    backupPanelEl = null;
+  }
+
+  function renderBackupPanel() {
+    if (!backupPanelEl) return;
+    var list = backupPanelEl.querySelector('#nx-backup-list');
+    if (!list) return;
+    var backups = listLocalBackups();
+    if (!backups.length) { list.innerHTML = '<div class="nx-template-empty">No local backups yet. Create one now or let rolling automatic backups run every few minutes.</div>'; return; }
+    list.innerHTML = backups.map(function (b) {
+      var t = b.at; try { t = new Date(b.at).toLocaleString(); } catch (e) {}
+      return '<div class="nx-backup-row"><div class="nx-backup-copy"><strong>' + escHtml(b.name || 'Backup') + '</strong><span>' + escHtml(t) + ' · ' + (b.nodes || 0) + ' nodes · ' + Math.round((b.size || 0) / 1024) + ' KB</span></div>' +
+        '<div class="nx-backup-actions"><button type="button" class="nx-template-btn" data-backup-restore="' + escHtml(b.id) + '">Restore</button><button type="button" class="nx-template-del" data-backup-delete="' + escHtml(b.id) + '" title="Delete backup" aria-label="Delete backup">' + nxMenuIcon('delete') + '</button></div></div>';
+    }).join('');
+  }
+
+  function openBackupPanel() {
+    if (backupPanelEl) { renderBackupPanel(); return; }
+    backupPanelEl = document.createElement('div');
+    backupPanelEl.className = 'nx-template-overlay nx-backup-overlay';
+    backupPanelEl.innerHTML =
+      '<div class="nx-template-box" role="dialog" aria-modal="true" aria-label="Backups and restore">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // BACKUP</div><h3>Backup &amp; restore</h3></div><button type="button" class="nx-template-close" aria-label="Close backups">×</button></div>' +
+        '<div class="nx-template-hint">Rolling local backups snapshot the workspace, desktops, profiles, facts, templates, checkpoints, subflows, presets and run history in this browser. Automatic backups run periodically while the app is open and before destructive restores.</div>' +
+        '<div class="nx-template-save-row"><input type="text" id="nx-backup-name" class="nx-template-input" placeholder="Backup label (optional)…" maxlength="60" autocomplete="off" aria-label="Backup label"><button type="button" class="nx-template-save" data-backup-create>Create backup now</button></div>' +
+        '<div id="nx-backup-list" class="nx-backup-list"></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-backup-restore-latest>Restore latest backup</button><span class="nx-template-msg" id="nx-backup-msg">Up to 6 rolling backups · local only</span></div>' +
+      '</div>';
+    document.body.appendChild(backupPanelEl);
+    backupPanelEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === backupPanelEl || e.target.closest('.nx-template-close')) { closeBackupPanel(); return; }
+      if (e.target.closest('[data-backup-create]')) {
+        var ni = backupPanelEl.querySelector('#nx-backup-name');
+        createLocalBackup(ni && ni.value.trim() || 'Manual backup', false);
+        if (ni) ni.value = '';
+        return;
+      }
+      if (e.target.closest('[data-backup-restore-latest]')) {
+        var arr = listLocalBackups();
+        if (!arr.length) { showToast('No backups to restore', 'info'); return; }
+        restoreLocalBackup(arr[0].id);
+        return;
+      }
+      var rs = e.target.closest('[data-backup-restore]');
+      if (rs) { restoreLocalBackup(rs.getAttribute('data-backup-restore')); return; }
+      var del = e.target.closest('[data-backup-delete]');
+      if (del) { deleteLocalBackup(del.getAttribute('data-backup-delete')); return; }
+    });
+    backupPanelEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeBackupPanel(); return; }
+      trapFocusIn(backupPanelEl, e);
+    });
+    renderBackupPanel();
+    setTimeout(function () { var c = backupPanelEl ? backupPanelEl.querySelector('.nx-template-close') : null; if (c) c.focus(); }, 0);
+  }
+
+  function startBackupScheduler() {
+    try { lastBackupAt = Number(localStorage.getItem('hugin_nodes_last_backup_at') || 0) || 0; } catch (e) { lastBackupAt = 0; }
+    if (backupTimer) clearInterval(backupTimer);
+    backupTimer = setInterval(function () {
+      if (document.visibilityState === 'hidden') return;
+      if (Date.now() - lastBackupAt >= 5 * 60 * 1000) createLocalBackup('Automatic backup', true);
+    }, 60 * 1000);
+    setTimeout(function () {
+      if (Date.now() - lastBackupAt >= 5 * 60 * 1000) createLocalBackup('Automatic backup', true);
+    }, 3000);
+  }
+
+  /* ---------- Privacy, redaction and local AES-GCM encryption ---------- */
+  function loadPrivacy() {
+    var defs = { redact: false, maskEmails: true, maskPhones: true, maskIps: true, maskSecrets: true, customPatterns: [], encryptCheckpoints: false, passphrase: '' };
+    try {
+      var raw = localStorage.getItem(PRIVACY_KEY);
+      var p = raw ? JSON.parse(raw) : null;
+      if (p && typeof p === 'object') {
+        privacy.redact = !!p.redact;
+        privacy.maskEmails = p.maskEmails !== false;
+        privacy.maskPhones = p.maskPhones !== false;
+        privacy.maskIps = p.maskIps !== false;
+        privacy.maskSecrets = p.maskSecrets !== false;
+        privacy.customPatterns = Array.isArray(p.customPatterns) ? p.customPatterns.slice(0, 12).map(function (x) { return String(x).slice(0, 300); }) : [];
+        privacy.encryptCheckpoints = !!p.encryptCheckpoints;
+      }
+      var pass = '';
+      try { pass = sessionStorage.getItem('hugin_nodes_privacy_pass_v1') || ''; } catch (e0) {}
+      privacy.passphrase = pass || privacy.passphrase || '';
+    } catch (e) { privacy = defs; }
+  }
+
+  function savePrivacy() {
+    try {
+      localStorage.setItem(PRIVACY_KEY, JSON.stringify({
+        redact: !!privacy.redact, maskEmails: !!privacy.maskEmails, maskPhones: !!privacy.maskPhones,
+        maskIps: !!privacy.maskIps, maskSecrets: !!privacy.maskSecrets,
+        customPatterns: privacy.customPatterns || [], encryptCheckpoints: !!privacy.encryptCheckpoints
+      }));
+      if (privacy.passphrase) sessionStorage.setItem('hugin_nodes_privacy_pass_v1', privacy.passphrase);
+      else sessionStorage.removeItem('hugin_nodes_privacy_pass_v1');
+    } catch (e) {}
+  }
+
+  function maskSensitiveText(text) {
+    var val = String(text == null ? '' : text);
+    if (!privacy.redact) return val;
+    if (privacy.maskEmails) val = val.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[redacted-email]');
+    if (privacy.maskIps) val = val.replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, '[redacted-ip]');
+    if (privacy.maskPhones) val = val.replace(/(?:\+?\d[\d\s().-]{7,}\d)/g, function (m) { return /\d{3,}/.test(m.replace(/\D/g, '')) && m.replace(/\D/g, '').length >= 8 ? '[redacted-phone]' : m; });
+    if (privacy.maskSecrets) val = val.replace(/\b[A-Za-z0-9_\-]{24,}\b/g, '[redacted-secret]');
+    (privacy.customPatterns || []).forEach(function (pat) {
+      if (!pat) return;
+      var src = String(pat); var flags = ''; var m = src.match(/^\/(.+)\/([gimsuy]*)$/);
+      if (m) { src = m[1]; flags = m[2].replace('g', ''); }
+      try { val = val.replace(new RegExp(src, flags), '[redacted]'); } catch (e) {}
+    });
+    return val;
+  }
+
+  function privacyDisplay(text, node) {
+    if (privacy.redact || (node && node.data && node.data.sensitive)) return maskSensitiveText(text);
+    return String(text == null ? '' : text);
+  }
+
+  function redactNodeDataForExport(d, force) {
+    var out = JSON.parse(JSON.stringify(d || {}));
+    var should = !!force || !!privacy.redact;
+    if (!should) return out;
+    ['input', 'output', 'note', 'pinnedOutput'].forEach(function (k) { if (out[k] != null) out[k] = maskSensitiveText(out[k]); });
+    if (Array.isArray(out.comments)) out.comments.forEach(function (c) { if (c && c.text != null) c.text = maskSensitiveText(c.text); });
+    if (out.table && out.table.note != null) out.table.note = maskSensitiveText(out.table.note);
+    if (out.table && Array.isArray(out.table.rows)) out.table.rows = out.table.rows.map(function (r) { return (r || []).map(function (v) { return maskSensitiveText(v); }); });
+    if (Array.isArray(out.runs)) out.runs.forEach(function (r) { if (r) { if (r.output != null) r.output = maskSensitiveText(r.output); if (r.error != null) r.error = maskSensitiveText(r.error); } });
+    return out;
+  }
+
+  function redactGraphPayloadForExport(payload) {
+    var out = JSON.parse(JSON.stringify(payload || {}));
+    if (Array.isArray(out.nodes)) out.nodes.forEach(function (n) { if (n && n.data) n.data = redactNodeDataForExport(n.data, !!(n.data && n.data.sensitive)); });
+    if (Array.isArray(out.stickyNotes)) out.stickyNotes.forEach(function (sn) { if (sn && sn.text != null) sn.text = maskSensitiveText(sn.text); });
+    return out;
+  }
+
+  function redactDeep(obj) {
+    if (!privacy.redact) return obj;
+    if (typeof obj === 'string') return maskSensitiveText(obj);
+    if (Array.isArray(obj)) return obj.map(redactDeep);
+    if (obj && typeof obj === 'object') {
+      var out = {};
+      Object.keys(obj).forEach(function (k) { out[k] = redactDeep(obj[k]); });
+      return out;
+    }
+    return obj;
+  }
+
+  function redactWorkspacePayload(payload) {
+    var out = redactDeep(JSON.parse(JSON.stringify(payload || {})));
+    function cleanGraph(g) { if (!g || typeof g !== 'object') return g; return redactGraphPayloadForExport(g); }
+    if (out.graph) out.graph = cleanGraph(out.graph);
+    if (Array.isArray(out.desktops)) out.desktops.forEach(function (d) { if (d && d.graph) d.graph = cleanGraph(d.graph); });
+    if (Array.isArray(out.profiles)) out.profiles.forEach(function (p) { if (p && p.graph) p.graph = cleanGraph(p.graph); });
+    return out;
+  }
+
+  function privacyJsonText(obj) {
+    return JSON.stringify(redactDeep(obj), null, 2);
+  }
+
+  function base64FromBytes(bytes) {
+    var arr = new Uint8Array(bytes), str = '';
+    for (var i = 0; i < arr.length; i++) str += String.fromCharCode(arr[i]);
+    return btoa(str);
+  }
+  function bytesFromBase64(str) {
+    var bin = atob(str || ''), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr;
+  }
+  function localKeyFromPass(pass, salt, iter) {
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(String(pass)), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter || 120000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    });
+  }
+  function encryptLocalObject(obj, pass) {
+    if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error('WebCrypto unavailable'));
+    if (!pass) return Promise.reject(new Error('Passphrase required'));
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return localKeyFromPass(pass, salt, 120000).then(function (key) {
+      return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+    }).then(function (ct) {
+      return { huginEncrypted: true, alg: 'AES-GCM', kdf: 'PBKDF2-SHA256', iter: 120000, salt: base64FromBytes(salt), iv: base64FromBytes(iv), data: base64FromBytes(ct), createdAt: new Date().toISOString() };
+    });
+  }
+  function decryptLocalObject(env, pass) {
+    if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error('WebCrypto unavailable'));
+    if (!env || !env.huginEncrypted || !env.salt || !env.iv || !env.data) return Promise.reject(new Error('Not an encrypted payload'));
+    if (!pass) return Promise.reject(new Error('Passphrase required'));
+    return localKeyFromPass(pass, bytesFromBase64(env.salt), Number(env.iter) || 120000).then(function (key) {
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytesFromBase64(env.iv) }, key, bytesFromBase64(env.data));
+    }).then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+  }
+
+  function closePrivacyPanel() {
+    var el = document.getElementById('nx-privacy-overlay');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function openPrivacyPanel() {
+    closePrivacyPanel();
+    var el = document.createElement('div');
+    el.id = 'nx-privacy-overlay';
+    el.className = 'nx-template-overlay nx-privacy-overlay';
+    el.innerHTML =
+      '<div class="nx-template-box" role="dialog" aria-modal="true" aria-label="Privacy, redaction and encryption">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // PRIVACY</div><h3>Privacy, redaction &amp; encryption</h3></div><button type="button" class="nx-template-close" aria-label="Close privacy panel">×</button></div>' +
+        '<div class="nx-template-hint">Redaction masks sensitive values in shares, exports, copies, output inspector and run history without changing the live data used by the workflow. Local encryption uses AES-256-GCM with PBKDF2-SHA-256 in this browser.</div>' +
+        '<div class="nx-privacy-grid">' +
+          '<label class="nx-logic-check"><input type="checkbox" id="nx-priv-redact"' + (privacy.redact ? ' checked' : '') + '> Enable redaction for exports, shares and run history</label>' +
+          '<div class="nx-privacy-sub">' +
+            '<label class="nx-logic-check"><input type="checkbox" id="nx-priv-email"' + (privacy.maskEmails ? ' checked' : '') + '> E-mails → [redacted-email]</label>' +
+            '<label class="nx-logic-check"><input type="checkbox" id="nx-priv-phone"' + (privacy.maskPhones ? ' checked' : '') + '> Phone numbers → [redacted-phone]</label>' +
+            '<label class="nx-logic-check"><input type="checkbox" id="nx-priv-ip"' + (privacy.maskIps ? ' checked' : '') + '> IPv4 addresses → [redacted-ip]</label>' +
+            '<label class="nx-logic-check"><input type="checkbox" id="nx-priv-secret"' + (privacy.maskSecrets ? ' checked' : '') + '> Tokens / long keys → [redacted-secret]</label>' +
+          '</div>' +
+          '<div class="nx-inspector-field"><label class="nx-inspector-field-label" for="nx-priv-custom">Custom regex patterns (one per line, /pattern/flags supported)</label>' +
+          '<textarea class="nx-inspector-field-input" id="nx-priv-custom" rows="3" placeholder="\\b\\d{6}-\\d{4}\\b&#10;/secret-[a-z0-9]+/gi">' + escHtml((privacy.customPatterns || []).join('\n')) + '</textarea></div>' +
+          '<div class="nx-privacy-sep"></div>' +
+          '<div class="nx-inspector-field"><label class="nx-inspector-field-label" for="nx-priv-pass">Local encryption passphrase (kept in this session memory only)</label>' +
+          '<input type="password" class="nx-inspector-field-input" id="nx-priv-pass" value="' + escHtml(privacy.passphrase || '') + '" placeholder="Passphrase for encrypted checkpoints and backups" autocomplete="new-password"></div>' +
+          '<label class="nx-logic-check"><input type="checkbox" id="nx-priv-enc-cp"' + (privacy.encryptCheckpoints ? ' checked' : '') + '> Encrypt new checkpoints at rest in localStorage (AES-GCM)</label>' +
+          '<div class="nx-template-actions nx-privacy-actions">' +
+            '<button type="button" class="nx-template-btn" data-priv-save>Save privacy settings</button>' +
+            '<button type="button" class="nx-template-btn" data-priv-backup-export>Export encrypted backup</button>' +
+            '<button type="button" class="nx-template-btn" data-priv-backup-import>Import encrypted backup</button>' +
+            '<input type="file" id="nx-priv-backup-file" accept=".json,application/json" hidden>' +
+          '</div>' +
+          '<div class="nx-inspector-hint">Encrypted backup contains the workspace, notes, comments, checkpoints, profiles, subflows and workflow runs. Checkpoint encryption protects saved checkpoints at rest; notes and comments are masked in exports/shares when redaction is on and encrypted inside encrypted backups.</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(el);
+    function applyFromUI() {
+      privacy.redact = !!(el.querySelector('#nx-priv-redact') || {}).checked;
+      privacy.maskEmails = !!(el.querySelector('#nx-priv-email') || {}).checked;
+      privacy.maskPhones = !!(el.querySelector('#nx-priv-phone') || {}).checked;
+      privacy.maskIps = !!(el.querySelector('#nx-priv-ip') || {}).checked;
+      privacy.maskSecrets = !!(el.querySelector('#nx-priv-secret') || {}).checked;
+      privacy.encryptCheckpoints = !!(el.querySelector('#nx-priv-enc-cp') || {}).checked;
+      privacy.passphrase = String((el.querySelector('#nx-priv-pass') || {}).value || '');
+      var custom = String((el.querySelector('#nx-priv-custom') || {}).value || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 12);
+      privacy.customPatterns = custom;
+      savePrivacy();
+      render();
+    }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close')) { closePrivacyPanel(); return; }
+      if (e.target.closest('[data-priv-save]')) { applyFromUI(); showToast('Privacy settings saved', 'success'); return; }
+      if (e.target.closest('[data-priv-backup-export]')) { applyFromUI(); exportEncryptedBackup(); return; }
+      if (e.target.closest('[data-priv-backup-import]')) { applyFromUI(); var fi = el.querySelector('#nx-priv-backup-file'); if (fi) fi.click(); return; }
+    });
+    var fileInput = el.querySelector('#nx-priv-backup-file');
+    if (fileInput) fileInput.addEventListener('change', function () {
+      var f = fileInput.files && fileInput.files[0];
+      if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var parsed = null;
+        try { parsed = JSON.parse(rd.result); } catch (e) { showToast('Invalid backup JSON', 'error'); fileInput.value = ''; return; }
+        if (!parsed || !parsed.huginEncrypted) { showToast('Not an encrypted Hugin backup', 'error'); fileInput.value = ''; return; }
+        if (typeof parsed.type === 'string' && parsed.type !== 'nodes-encrypted-backup') { showToast('Not a Nodes encrypted backup', 'error'); fileInput.value = ''; return; }
+        openTextPrompt('Decrypt backup', 'Passphrase', privacy.passphrase || '', function (pass) {
+          if (!pass) return;
+          decryptLocalObject(parsed, pass).then(function (payload) {
+            privacy.passphrase = pass;
+            savePrivacy();
+            var ok = applyWorkspaceImport(payload.workspace || payload);
+            if (payload.checkpoints && Array.isArray(payload.checkpoints)) {
+              checkpoints = payload.checkpoints.filter(function (cp) { return cp && cp.id && (cp.graph || cp.enc); }).slice(0, 20);
+              saveCheckpoints();
+            }
+            if (payload.subflows && Array.isArray(payload.subflows) && !(payload.workspace && payload.workspace.subflows)) {
+              subflows = payload.subflows.map(cleanSubflowRaw).filter(Boolean).slice(0, 40);
+              saveSubflows();
+            }
+            render();
+            showToast(ok || payload.workspace ? 'Encrypted backup restored' : 'Backup decrypted but workspace could not be applied', ok || payload.workspace ? 'success' : 'warn');
+            announce('Encrypted backup imported');
+          }).catch(function () { showToast('Wrong passphrase or corrupted backup', 'error'); });
+        });
+        fileInput.value = '';
+      };
+      rd.readAsText(f);
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePrivacyPanel(); return; }
+      trapFocusIn(el, e);
+    });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) c.focus(); }, 0);
+  }
+
+  function exportEncryptedBackup() {
+    var pass = privacy.passphrase;
+    if (!pass) { showToast('Set an encryption passphrase in the privacy panel first', 'warn'); return; }
+    var payload = {
+      app: 'Hugin', type: 'nodes-encrypted-backup', version: 1,
+      workspace: buildWorkspacePayload(),
+      checkpoints: checkpoints,
+      subflows: subflows
+    };
+    encryptLocalObject(payload, pass).then(function (env) {
+      env.type = 'nodes-encrypted-backup';
+      try {
+        var blob = new Blob([JSON.stringify(env, null, 2)], { type: 'application/octet-stream' });
+        var url = URL.createObjectURL(blob); var a = document.createElement('a');
+        a.href = url; a.download = 'hugin-nodes-encrypted-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+        showToast('Encrypted backup exported (AES-256-GCM)', 'success');
+        announce('Encrypted backup exported');
+      } catch (e2) { showToast('Could not save encrypted backup', 'error'); }
+    }).catch(function (e3) { showToast('Encryption failed: ' + (e3 && e3.message || e3), 'error'); });
+  }
+
+  /* ---------- Output mapping, transform nodes and table / notebook node ---------- */
+  function parseJsonLoose(text) {
+    if (text == null) return { ok: false };
+    var s = String(text).trim();
+    if (!s) return { ok: false };
+    try { return { ok: true, value: JSON.parse(s) }; } catch (e) {}
+    return { ok: false };
+  }
+
+  function extractJsonPathValue(root, path) {
+    var p = String(path == null ? '' : path).trim();
+    if (!p || p === '$' || p === '.') return root;
+    p = p.replace(/^\$/, '');
+    var tokens = [];
+    var re = /\[['"]?([^\]'"]+)['"]?\]|\.?([^\.\[\]]+)/g;
+    var m;
+    while ((m = re.exec(p))) {
+      var tok = m[1] != null ? m[1] : m[2];
+      if (tok == null || tok === '') continue;
+      tokens.push(tok);
+    }
+    var cur = root;
+    for (var i = 0; i < tokens.length; i++) {
+      var key = tokens[i];
+      if (cur == null) return undefined;
+      if (Array.isArray(cur) && /^\d+$/.test(key)) cur = cur[parseInt(key, 10)];
+      else if (typeof cur === 'object') cur = cur[key];
+      else return undefined;
+    }
+    return cur;
+  }
+
+  function jsonSlotToString(v) {
+    if (v == null) return '';
+    if (typeof v === 'object') { try { return JSON.stringify(v); } catch (e) { return String(v); } }
+    return String(v);
+  }
+
+  function applyOutputMap(raw, map) {
+    var text = raw == null ? '' : String(raw);
+    var rule = sanitizeOutputMap(map);
+    if (!rule) return text;
+    var rm = rule.match(/^\/(.+)\/([gimsuy]*)$/);
+    if (rm) {
+      try {
+        var re = new RegExp(rm[1], rm[2].replace('g', ''));
+        var hit = re.exec(text);
+        return hit ? hit[0] : '';
+      } catch (e) { return text; }
+    }
+    var parsed = parseJsonLoose(text);
+    if (!parsed.ok) return '';
+    var val = extractJsonPathValue(parsed.value, rule);
+    return val === undefined ? '' : jsonSlotToString(val);
+  }
+
+  function opLabelForTransform(op) {
+    var names = { 'json-field': 'JSON field', 'regex-extract': 'Regex extract', 'regex-replace': 'Regex replace', split: 'Split', join: 'Join', dedupe: 'Dedupe', 'csv-to-json': 'CSV → JSON', 'json-to-csv': 'JSON → CSV', 'lines-to-json': 'Lines → JSON', 'json-to-lines': 'JSON → Lines', template: 'Template' };
+    return names[op] || op || 'Transform';
+  }
+
+  function parseCsvRows(text, delimiter, hasHeader) {
+    var delim = String(delimiter == null || delimiter === '' ? ',' : delimiter);
+    if (delim === '\\t') delim = '\t';
+    if (delim === '\\n') delim = '\n';
+    var raw = String(text == null ? '' : text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    var rows = [], row = [], cell = '', inQuotes = false;
+    for (var i = 0; i < raw.length; i++) {
+      var ch = raw[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (raw[i + 1] === '"') { cell += '"'; i++; }
+          else inQuotes = false;
+        } else cell += ch;
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === delim) {
+        row.push(cell); cell = '';
+      } else if (ch === '\n') {
+        row.push(cell); cell = '';
+        if (row.length > 1 || row[0] !== '') rows.push(row);
+        row = [];
+      } else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    if (!rows.length) return { columns: ['Column 1'], rows: [['']] };
+    var maxCols = 1;
+    rows.forEach(function (r) { if (r.length > maxCols) maxCols = r.length; });
+    rows = rows.map(function (r) { var out = r.slice(); while (out.length < maxCols) out.push(''); return out; });
+    var columns = [];
+    var dataRows = rows;
+    if (hasHeader !== false) {
+      columns = rows[0].map(function (c, idx) { return String(c || '').trim() || ('Column ' + (idx + 1)); });
+      dataRows = rows.slice(1);
+    } else {
+      for (var ci = 0; ci < maxCols; ci++) columns.push('Column ' + (ci + 1));
+    }
+    if (!dataRows.length) dataRows = [columns.map(function () { return ''; })];
+    return { columns: columns, rows: dataRows };
+  }
+
+  function detectTableDelimiter(text) {
+    var first = String(text || '').split(/\r?\n/)[0] || '';
+    if (first.indexOf('\t') >= 0) return '\t';
+    if (first.indexOf(';') >= 0 && first.indexOf(',') < 0) return ';';
+    return ',';
+  }
+
+  function tableFromJsonValue(value) {
+    var arr = Array.isArray(value) ? value : (value && typeof value === 'object' ? [value] : []);
+    if (!arr.length) return null;
+    var cols = [];
+    arr.forEach(function (row) {
+      if (row && typeof row === 'object' && !Array.isArray(row)) {
+        Object.keys(row).forEach(function (k) { if (cols.indexOf(k) < 0) cols.push(k); });
+      }
+    });
+    if (!cols.length) {
+      var maxLen = 1;
+      arr.forEach(function (r) { if (Array.isArray(r) && r.length > maxLen) maxLen = r.length; });
+      for (var i = 0; i < maxLen; i++) cols.push('Column ' + (i + 1));
+      return { columns: cols, rows: arr.map(function (r) { var a = Array.isArray(r) ? r : [r]; var out = []; for (var j = 0; j < maxLen; j++) out.push(a[j] == null ? '' : (typeof a[j] === 'object' ? JSON.stringify(a[j]) : String(a[j]))); return out; }) };
+    }
+    cols = cols.slice(0, 12);
+    return {
+      columns: cols,
+      rows: arr.slice(0, 250).map(function (row) {
+        return cols.map(function (c) { var v = row && typeof row === 'object' ? row[c] : ''; return v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v)); });
+      })
+    };
+  }
+
+  function parseTableInput(text, delimiter, hasHeader) {
+    var s = String(text == null ? '' : text).trim();
+    if (!s) return null;
+    var parsed = parseJsonLoose(s);
+    if (parsed.ok) {
+      var fromJson = tableFromJsonValue(parsed.value);
+      if (fromJson) return fromJson;
+    }
+    return parseCsvRows(s, delimiter || detectTableDelimiter(s), hasHeader !== false);
+  }
+
+  function formatTableOutput(table, mode, includeNote) {
+    var t = sanitizeNodeTable(table);
+    var cols = t.columns;
+    var rows = t.rows;
+    var m = String(mode || t.outputMode || 'csv');
+    if (m === 'json') {
+      var objs = rows.map(function (r) { var o = {}; cols.forEach(function (c, i) { o[c] = r[i] == null ? '' : r[i]; }); return o; });
+      return JSON.stringify(objs, null, 2);
+    }
+    if (m === 'markdown') {
+      var escCell = function (v) { return String(v == null ? '' : v).replace(/\|/g, '\\|').replace(/\r?\n/g, ' '); };
+      var lines = ['| ' + cols.map(escCell).join(' | ') + ' |', '| ' + cols.map(function () { return '---'; }).join(' | ') + ' |'];
+      rows.forEach(function (r) { lines.push('| ' + cols.map(function (_, i) { return escCell(r[i]); }).join(' | ') + ' |'); });
+      if (includeNote && t.note) lines.push('', t.note);
+      return lines.join('\n');
+    }
+    var delim = m === 'tsv' ? '\t' : ',';
+    var csvCell = function (v) {
+      var s = String(v == null ? '' : v);
+      if (s.indexOf(delim) >= 0 || s.indexOf('"') >= 0 || /[\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    };
+    var out = [cols.map(csvCell).join(delim)];
+    rows.forEach(function (r) { out.push(cols.map(function (_, i) { return csvCell(r[i]); }).join(delim)); });
+    if (includeNote && t.note) out.push('', t.note);
+    return out.join('\n');
+  }
+
+  function transformApplyTemplate(template, input) {
+    var parsed = parseJsonLoose(input);
+    return String(template || '{{input}}').replace(/\{\{\s*([^}]+)\s*\}\}/g, function (_, expr) {
+      expr = String(expr).trim();
+      if (expr === 'input') return input;
+      if (expr === 'input.length') return String(input.length);
+      if (expr === 'firstLine') return input.split(/\r?\n/)[0] || '';
+      if (expr.indexOf('upper:') === 0) return String(input).toUpperCase();
+      if (expr.indexOf('lower:') === 0) return String(input).toLowerCase();
+      if (expr.indexOf('trim:') === 0) return String(input).trim();
+      if (expr.indexOf('json:') === 0) {
+        if (!parsed.ok) return '';
+        var val = extractJsonPathValue(parsed.value, expr.slice(5));
+        return val === undefined ? '' : jsonSlotToString(val);
+      }
+      return '{{' + expr + '}}';
+    });
+  }
+
+  function evaluateTransformNode(node, suppliedInputs) {
+    if (!isTransformNode(node)) return { status: 'error', output: '', label: 'Error', detail: 'Not a transform node' };
+    var cfg = sanitizeNodeTransform('transform-tab', node.data && node.data.transform) || defaultTransformConfig();
+    var vals = logicInputValues(node, suppliedInputs);
+    var manual = node.data && node.data.input != null ? String(node.data.input) : '';
+    var input = suppliedInputs !== undefined ? (vals[0] || '') : (manual !== '' ? manual : (vals[0] || ''));
+    if (vals.length === 0 && input === '') return { status: 'needs-input', output: '', label: 'Needs input', detail: 'Transform node requires pipeline input.' };
+    try {
+      var out = '';
+      if (cfg.op === 'json-field') {
+        var parsed = parseJsonLoose(input);
+        if (!parsed.ok) return { status: 'error', output: '', label: 'Error', detail: 'Input is not valid JSON for JSON field extraction.' };
+        var val = extractJsonPathValue(parsed.value, cfg.path);
+        out = val === undefined ? '' : jsonSlotToString(val);
+      } else if (cfg.op === 'regex-extract') {
+        if (!cfg.pattern) return { status: 'error', output: '', label: 'Error', detail: 'Enter a regex pattern.' };
+        var re = new RegExp(cfg.pattern, cfg.flags || 'g');
+        var results = [];
+        if ((cfg.flags || 'g').indexOf('g') >= 0) {
+          var m, guard = 0;
+          while ((m = re.exec(input)) && guard++ < 500) {
+            var g = /^\d+$/.test(cfg.group) ? m[parseInt(cfg.group, 10)] : m.groups && m.groups[cfg.group];
+            if (g != null) results.push(g);
+            if (m[0] === '') re.lastIndex++;
+          }
+        } else {
+          var single = re.exec(input);
+          if (single) {
+            var g2 = /^\d+$/.test(cfg.group) ? single[parseInt(cfg.group, 10)] : single.groups && single.groups[cfg.group];
+            if (g2 != null) results.push(g2);
+          }
+        }
+        out = results.join('\n');
+      } else if (cfg.op === 'regex-replace') {
+        if (!cfg.pattern) return { status: 'error', output: '', label: 'Error', detail: 'Enter a regex pattern.' };
+        out = input.replace(new RegExp(cfg.pattern, cfg.flags || 'g'), cfg.template || '');
+      } else if (cfg.op === 'split') {
+        var delim = cfg.delimiter === '\\n' ? '\n' : cfg.delimiter;
+        if (delim === '') delim = ',';
+        out = input.split(delim === '\t' ? '\t' : delim).map(function (x) { return x.trim(); }).filter(function (x) { return x !== ''; }).join('\n');
+      } else if (cfg.op === 'join') {
+        var sep = cfg.delimiter === '\\n' ? '\n' : cfg.delimiter;
+        out = input.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x !== ''; }).join(sep === '\\t' ? '\t' : sep);
+      } else if (cfg.op === 'dedupe') {
+        var seen = {}, lines = [];
+        input.split(/\r?\n/).forEach(function (line) { var k = line.trim(); if (!k || seen[k]) return; seen[k] = true; lines.push(line); });
+        out = lines.join('\n');
+      } else if (cfg.op === 'csv-to-json') {
+        var tbl = parseCsvRows(input, cfg.delimiter, cfg.hasHeader);
+        var objs = tbl.rows.map(function (r) { var o = {}; tbl.columns.forEach(function (c, i) { o[c] = r[i] == null ? '' : r[i]; }); return o; });
+        out = JSON.stringify(objs, null, 2);
+        return { status: 'complete', output: out, label: 'CSV → JSON', detail: objs.length + ' row(s)' };
+      } else if (cfg.op === 'json-to-csv') {
+        var pj = parseJsonLoose(input);
+        if (!pj.ok) return { status: 'error', output: '', label: 'Error', detail: 'Input is not valid JSON.' };
+        var t2 = tableFromJsonValue(pj.value);
+        if (!t2) return { status: 'complete', output: '', label: 'JSON → CSV', detail: 'Empty input array' };
+        out = formatTableOutput({ columns: t2.columns, rows: t2.rows, outputMode: cfg.delimiter === '\\t' ? 'tsv' : 'csv' }, cfg.delimiter === '\\t' ? 'tsv' : 'csv');
+      } else if (cfg.op === 'lines-to-json') {
+        out = JSON.stringify(input.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x !== ''; }), null, 2);
+      } else if (cfg.op === 'json-to-lines') {
+        var pj2 = parseJsonLoose(input);
+        if (!pj2.ok) return { status: 'error', output: '', label: 'Error', detail: 'Input is not valid JSON.' };
+        var arr = Array.isArray(pj2.value) ? pj2.value : [pj2.value];
+        out = arr.map(function (x) { return typeof x === 'object' ? JSON.stringify(x) : String(x); }).join('\n');
+      } else if (cfg.op === 'template') {
+        out = transformApplyTemplate(cfg.template, input);
+      }
+      return { status: 'complete', output: out, label: opLabelForTransform(cfg.op), detail: 'Transformed ' + input.length + ' chars → ' + out.length + ' chars' };
+    } catch (e) {
+      return { status: 'error', output: '', label: 'Error', detail: String(e && e.message || e) };
+    }
+  }
+
+  function evaluateTableNode(node, suppliedInputs, noMutate) {
+    if (!isTableNode(node)) return { status: 'error', output: '', label: 'Error', detail: 'Not a table node' };
+    var cfg = sanitizeNodeTable(node.data && node.data.table);
+    var vals = logicInputValues(node, suppliedInputs);
+    var manual = node.data && node.data.input != null ? String(node.data.input) : '';
+    var input = suppliedInputs !== undefined ? (vals[0] || '') : (manual !== '' ? manual : (vals[0] || ''));
+    var imported = 0;
+    if (cfg.autoImport && input.trim() !== '') {
+      try {
+        var parsed = parseTableInput(input, detectTableDelimiter(input), true);
+        if (parsed) {
+          cfg.columns = parsed.columns.slice(0, 12);
+          cfg.rows = parsed.rows.slice(0, 250);
+          imported = cfg.rows.length;
+        }
+      } catch (e) {}
+    }
+    if (!noMutate && node.data) node.data.table = cfg;
+    var out = formatTableOutput(cfg, cfg.outputMode, false);
+    return {
+      status: 'complete', output: out, label: cfg.rows.length + ' row' + (cfg.rows.length === 1 ? '' : 's') + ' · ' + String(cfg.outputMode || 'csv').toUpperCase(),
+      detail: imported ? 'Imported ' + imported + ' row(s) from pipeline input.' : 'Using table data.'
+    };
+  }
+
+  function renderTransformPanel(node, host) {
+    if (!host || !node) return;
+    var cfg = sanitizeNodeTransform('transform-tab', node.data && node.data.transform) || defaultTransformConfig();
+    if (!node.data) node.data = {};
+    if (!node.data.transform) node.data.transform = cfg;
+    var id = node.id;
+    var ops = [['json-field', 'Extract JSON field (path)'], ['regex-extract', 'Regex extract'], ['regex-replace', 'Regex replace'], ['split', 'Split to lines'], ['join', 'Join lines'], ['dedupe', 'Dedupe lines'], ['csv-to-json', 'CSV / TSV → JSON'], ['json-to-csv', 'JSON → CSV / TSV'], ['lines-to-json', 'Lines → JSON array'], ['json-to-lines', 'JSON array → lines'], ['template', 'Text template']];
+    host.innerHTML = '<div class="nx-transform-panel">' +
+      '<div class="nx-inspector-field"><label class="nx-inspector-field-label" for="nx-tr-op-' + id + '">Operation</label><select class="nx-inspector-field-input" id="nx-tr-op-' + id + '">' +
+      ops.map(function (o) { return '<option value="' + o[0] + '"' + (cfg.op === o[0] ? ' selected' : '') + '>' + escHtml(o[1]) + '</option>'; }).join('') +
+      '</select></div>' +
+      '<div class="nx-inspector-field" id="nx-tr-path-field-' + id + '"><label class="nx-inspector-field-label" for="nx-tr-path-' + id + '">JSON path / field</label><input type="text" class="nx-inspector-field-input" id="nx-tr-path-' + id + '" value="' + escHtml(cfg.path) + '" placeholder="$.user.email or items[0].name" autocomplete="off"></div>' +
+      '<div class="nx-inspector-field" id="nx-tr-pattern-field-' + id + '"><label class="nx-inspector-field-label" for="nx-tr-pattern-' + id + '">Regex pattern</label><input type="text" class="nx-inspector-field-input" id="nx-tr-pattern-' + id + '" value="' + escHtml(cfg.pattern) + '" placeholder="[\\\\w.]+@[\\\\w.]+" autocomplete="off"></div>' +
+      '<div class="nx-logic-row">' +
+        '<div class="nx-inspector-field" id="nx-tr-flags-field-' + id + '"><label class="nx-inspector-field-label" for="nx-tr-flags-' + id + '">Regex flags</label><input type="text" class="nx-inspector-field-input" id="nx-tr-flags-' + id + '" value="' + escHtml(cfg.flags) + '" placeholder="g" maxlength="8"></div>' +
+        '<div class="nx-inspector-field" id="nx-tr-group-field-' + id + '"><label class="nx-inspector-field-label" for="nx-tr-group-' + id + '">Capture group</label><input type="text" class="nx-inspector-field-input" id="nx-tr-group-' + id + '" value="' + escHtml(cfg.group) + '" placeholder="0" maxlength="10"></div>' +
+      '</div>' +
+      '<div class="nx-logic-row">' +
+        '<div class="nx-inspector-field" id="nx-tr-delim-field-' + id + '"><label class="nx-inspector-field-label" for="nx-tr-delim-' + id + '">Delimiter</label><input type="text" class="nx-inspector-field-input" id="nx-tr-delim-' + id + '" value="' + escHtml(cfg.delimiter) + '" placeholder="," maxlength="8"></div>' +
+        '<label class="nx-logic-check" id="nx-tr-header-field-' + id + '"><input type="checkbox" id="nx-tr-header-' + id + '"' + (cfg.hasHeader ? ' checked' : '') + '> First row is header</label>' +
+      '</div>' +
+      '<div class="nx-inspector-field" id="nx-tr-template-field-' + id + '"><label class="nx-inspector-field-label" for="nx-tr-template-' + id + '">Template / replacement</label><input type="text" class="nx-inspector-field-input" id="nx-tr-template-' + id + '" value="' + escHtml(cfg.template) + '" placeholder="{{input}} · {{json:field}} · {{upper:input}}"></div>' +
+      '<div class="nx-logic-note" id="nx-tr-hint-' + id + '"></div>' +
+    '</div>';
+    var fields = {
+      op: host.querySelector('#nx-tr-op-' + id), path: host.querySelector('#nx-tr-path-' + id),
+      pattern: host.querySelector('#nx-tr-pattern-' + id), flags: host.querySelector('#nx-tr-flags-' + id),
+      group: host.querySelector('#nx-tr-group-' + id), delimiter: host.querySelector('#nx-tr-delim-' + id),
+      hasHeader: host.querySelector('#nx-tr-header-' + id), template: host.querySelector('#nx-tr-template-' + id),
+      pathField: host.querySelector('#nx-tr-path-field-' + id), patternField: host.querySelector('#nx-tr-pattern-field-' + id),
+      flagsField: host.querySelector('#nx-tr-flags-field-' + id), groupField: host.querySelector('#nx-tr-group-field-' + id),
+      delimField: host.querySelector('#nx-tr-delim-field-' + id), headerField: host.querySelector('#nx-tr-header-field-' + id),
+      templateField: host.querySelector('#nx-tr-template-field-' + id), hint: host.querySelector('#nx-tr-hint-' + id)
+    };
+    function updateVisibility() {
+      var op = fields.op.value;
+      var isJson = op === 'json-field';
+      var isRegexEx = op === 'regex-extract';
+      var isRegexRep = op === 'regex-replace';
+      var isDelim = op === 'split' || op === 'join' || op === 'csv-to-json' || op === 'json-to-csv';
+      if (fields.pathField) fields.pathField.hidden = !isJson;
+      if (fields.patternField) fields.patternField.hidden = !(isRegexEx || isRegexRep);
+      if (fields.flagsField) fields.flagsField.hidden = !(isRegexEx || isRegexRep);
+      if (fields.groupField) fields.groupField.hidden = !isRegexEx;
+      if (fields.delimField) fields.delimField.hidden = !isDelim;
+      if (fields.headerField) fields.headerField.hidden = op !== 'csv-to-json';
+      if (fields.templateField) fields.templateField.hidden = !(op === 'template' || isRegexRep);
+      if (fields.hint) {
+        var hints = {
+          'json-field': 'Parses JSON and outputs the value at the path. Nested values become compact JSON.',
+          'regex-extract': 'Extracts matching text. Use flags g for all matches; each match is written on its own line.',
+          'regex-replace': 'Replaces regex matches with the replacement text (supports $1 capture references).',
+          split: 'Splits input by the delimiter into trimmed lines.',
+          join: 'Joins input lines with the delimiter. Use \\n for a newline.',
+          dedupe: 'Removes duplicate lines while preserving order.',
+          'csv-to-json': 'Parses CSV/TSV text into a JSON array, using the first row as field names when enabled.',
+          'json-to-csv': 'Converts a JSON array of objects or arrays to CSV/TSV.',
+          'lines-to-json': 'Turns text lines into a JSON string array.',
+          'json-to-lines': 'Turns a JSON array into newline-separated values.',
+          template: 'Template tokens: {{input}}, {{input.length}}, {{firstLine}}, {{upper:input}}, {{lower:input}}, {{trim:input}}, {{json:path}}.'
+        };
+        fields.hint.textContent = hints[op] || '';
+      }
+    }
+    function collect() {
+      if (isNodeReadOnly(node)) { denyNodeReadOnly(node); return; }
+      var next = sanitizeNodeTransform('transform-tab', node.data.transform);
+      next.op = fields.op.value;
+      next.path = fields.path ? fields.path.value : '';
+      next.pattern = fields.pattern ? fields.pattern.value : '';
+      next.flags = fields.flags ? fields.flags.value : 'g';
+      next.group = fields.group ? fields.group.value : '0';
+      next.delimiter = fields.delimiter ? fields.delimiter.value : ',';
+      next.hasHeader = !!(fields.hasHeader && fields.hasHeader.checked);
+      next.template = fields.template ? fields.template.value : '';
+      node.data.transform = sanitizeNodeTransform('transform-tab', next);
+      var sub = canvas ? canvas.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-sub') : null;
+      if (sub) sub.textContent = nodeDisplaySub(node);
+      scheduleSave();
+    }
+    fields.op.addEventListener('change', function () { updateVisibility(); collect(); });
+    ['path', 'pattern', 'flags', 'group', 'delimiter', 'template'].forEach(function (k) {
+      if (fields[k]) fields[k].addEventListener('input', collect);
+    });
+    if (fields.hasHeader) fields.hasHeader.addEventListener('change', collect);
+    updateVisibility();
+  }
+
+  function renderTablePanel(node, host) {
+    if (!host || !node) return;
+    if (!node.data) node.data = {};
+    var t = sanitizeNodeTable(node.data.table);
+    node.data.table = t;
+    var id = node.id;
+    host.innerHTML = '<div class="nx-table-panel">' +
+      '<div class="nx-table-toolbar">' +
+        '<select class="nx-inspector-field-input nx-table-mode" id="nx-table-mode-' + id + '" aria-label="Table output format">' +
+          [['csv', 'Output CSV'], ['tsv', 'Output TSV'], ['json', 'Output JSON'], ['markdown', 'Output Markdown']].map(function (o) { return '<option value="' + o[0] + '"' + (t.outputMode === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
+        '</select>' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-table-addrow>+ Row</button>' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-table-addcol>+ Column</button>' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-table-delcol>− Column</button>' +
+      '</div>' +
+      '<label class="nx-logic-check"><input type="checkbox" id="nx-table-auto-' + id + '"' + (t.autoImport ? ' checked' : '') + '> Import pipeline input as table rows on run</label>' +
+      '<div class="nx-table-scroll"><table class="nx-table-grid"><thead><tr>' +
+        t.columns.map(function (c, ci) { return '<th><input type="text" data-table-col="' + ci + '" value="' + escHtml(c) + '" aria-label="Column ' + (ci + 1) + '"></th>'; }).join('') +
+        '<th class="nx-table-rowhead"></th></tr></thead><tbody>' +
+        t.rows.map(function (r, ri) {
+          return '<tr>' + t.columns.map(function (_, ci) { return '<td><input type="text" data-table-cell="' + ri + '-' + ci + '" value="' + escHtml(r[ci] == null ? '' : r[ci]) + '"></td>'; }).join('') +
+            '<td class="nx-table-rowhead"><button type="button" class="nx-table-delrow" data-table-delrow="' + ri + '" title="Delete row" aria-label="Delete row">×</button></td></tr>';
+        }).join('') +
+      '</tbody></table></div>' +
+      '<div class="nx-inspector-field"><label class="nx-inspector-field-label" for="nx-table-note-' + id + '">Notebook note (Markdown)</label><textarea class="nx-inspector-field-input" id="nx-table-note-' + id + '" rows="3" placeholder="Findings, assumptions, next steps…">' + escHtml(t.note) + '</textarea></div>' +
+      '<div class="nx-table-actions">' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-table-load>Load from pipeline input</button>' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-table-export-csv>Export CSV</button>' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-table-export-md>Export Markdown</button>' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-table-clear>Clear rows</button>' +
+      '</div>' +
+      '<div class="nx-inspector-hint">' + t.rows.length + ' row' + (t.rows.length === 1 ? '' : 's') + ' × ' + t.columns.length + ' columns · output as ' + String(t.outputMode).toUpperCase() + '. Drop or pipe CSV/JSON into this node to import rows on run.</div>' +
+    '</div>';
+    function rerender() { renderTablePanel(node, host); }
+    function saveTable() {
+      if (isNodeReadOnly(node)) { denyNodeReadOnly(node); return; }
+      node.data.table = sanitizeNodeTable(node.data.table);
+      var sub = canvas ? canvas.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-sub') : null;
+      if (sub) sub.textContent = nodeDisplaySub(node);
+      scheduleSave();
+    }
+    var modeSel = host.querySelector('#nx-table-mode-' + id);
+    if (modeSel) modeSel.addEventListener('change', function () { node.data.table.outputMode = modeSel.value; saveTable(); rerender(); });
+    var autoBox = host.querySelector('#nx-table-auto-' + id);
+    if (autoBox) autoBox.addEventListener('change', function () { node.data.table.autoImport = !!autoBox.checked; saveTable(); });
+    host.querySelectorAll('[data-table-col]').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        var ci = parseInt(inp.getAttribute('data-table-col'), 10);
+        node.data.table.columns[ci] = inp.value.slice(0, 80);
+        saveTable();
+      });
+    });
+    host.querySelectorAll('[data-table-cell]').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        var parts = String(inp.getAttribute('data-table-cell')).split('-');
+        var ri = parseInt(parts[0], 10), ci = parseInt(parts[1], 10);
+        if (!node.data.table.rows[ri]) return;
+        node.data.table.rows[ri][ci] = inp.value.slice(0, 1000);
+        saveTable();
+      });
+    });
+    host.querySelectorAll('[data-table-delrow]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var ri = parseInt(btn.getAttribute('data-table-delrow'), 10);
+        node.data.table.rows.splice(ri, 1);
+        if (!node.data.table.rows.length) node.data.table.rows.push(node.data.table.columns.map(function () { return ''; }));
+        saveTable(); rerender();
+      });
+    });
+    var addRowBtn = host.querySelector('[data-table-addrow]');
+    if (addRowBtn) addRowBtn.addEventListener('click', function () { node.data.table.rows.push(node.data.table.columns.map(function () { return ''; })); saveTable(); rerender(); });
+    var addColBtn = host.querySelector('[data-table-addcol]');
+    if (addColBtn) addColBtn.addEventListener('click', function () {
+      if (node.data.table.columns.length >= 12) { showToast('Maximum 12 columns', 'warn'); return; }
+      node.data.table.columns.push('Column ' + (node.data.table.columns.length + 1));
+      node.data.table.rows.forEach(function (r) { r.push(''); });
+      saveTable(); rerender();
+    });
+    var delColBtn = host.querySelector('[data-table-delcol]');
+    if (delColBtn) delColBtn.addEventListener('click', function () {
+      if (node.data.table.columns.length <= 2) { showToast('A table needs at least 2 columns', 'warn'); return; }
+      node.data.table.columns.pop();
+      node.data.table.rows.forEach(function (r) { r.pop(); });
+      saveTable(); rerender();
+    });
+    var noteField = host.querySelector('#nx-table-note-' + id);
+    if (noteField) noteField.addEventListener('input', function () { node.data.table.note = noteField.value.slice(0, 4000); saveTable(); });
+    var loadBtn = host.querySelector('[data-table-load]');
+    if (loadBtn) loadBtn.addEventListener('click', function () {
+      var src = node.data.input != null ? String(node.data.input) : '';
+      if (!src.trim()) {
+        var linked = (node.inputs || []).map(function (inp) { var n = nodes.find(function (x) { return x.id === inp.from; }); return n && n.data ? nodePortOutputValue(n, inp.fromPort || 'output') : ''; }).filter(function (v) { return String(v).trim() !== ''; })[0] || '';
+        src = linked;
+      }
+      if (!src.trim()) { showToast('No pipeline input to load from', 'warn'); return; }
+      var parsed = parseTableInput(src, detectTableDelimiter(src), true);
+      if (!parsed) { showToast('Could not parse input as a table', 'error'); return; }
+      node.data.table.columns = parsed.columns.slice(0, 12);
+      node.data.table.rows = parsed.rows.slice(0, 250);
+      saveTable(); rerender();
+      showToast('Loaded ' + node.data.table.rows.length + ' row(s) into table', 'success');
+    });
+    function downloadTable(text, filename) {
+      try {
+        var blob = new Blob([text], { type: 'application/octet-stream' });
+        var url = URL.createObjectURL(blob); var a = document.createElement('a');
+        a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+      } catch (e) { showToast('Could not export table', 'error'); }
+    }
+    var expCsv = host.querySelector('[data-table-export-csv]');
+    if (expCsv) expCsv.addEventListener('click', function () { downloadTable(formatTableOutput(node.data.table, 'csv', false), 'hugin-table-' + new Date().toISOString().slice(0, 10) + '.csv'); showToast('Table exported as CSV', 'success'); });
+    var expMd = host.querySelector('[data-table-export-md]');
+    if (expMd) expMd.addEventListener('click', function () { downloadTable(formatTableOutput(node.data.table, 'markdown', true), 'hugin-notebook-' + new Date().toISOString().slice(0, 10) + '.md'); showToast('Notebook exported as Markdown', 'success'); });
+    var clearBtn = host.querySelector('[data-table-clear]');
+    if (clearBtn) clearBtn.addEventListener('click', function () {
+      node.data.table.rows = [node.data.table.columns.map(function () { return ''; })];
+      saveTable(); rerender();
+    });
+  }
+
   /* ---------- Graph health / lint ---------- */
   function analyzeGraphHealth() {
     var issues = [];
@@ -8189,6 +10964,18 @@
         }
         if (n.tab === 'logic-switch' && !cfg.cases.some(function (c) { return String(c).trim() !== ''; })) {
           issues.push({ severity: 'warn', type: 'logic-config', nodeId: n.id, title: 'Switch has no case values', detail: title + ' will always route to Default until a case value is entered.' });
+        }
+      }
+      if (isTransformNode(n)) {
+        var tcfg = sanitizeNodeTransform('transform-tab', n.data && n.data.transform) || defaultTransformConfig();
+        if (tcfg.op === 'json-field' && !String(tcfg.path || '').trim()) {
+          issues.push({ severity: 'warn', type: 'transform-config', nodeId: n.id, title: 'Transform path is empty', detail: title + ' needs a JSON path such as $.field before it can extract data.' });
+        }
+        if ((tcfg.op === 'regex-extract' || tcfg.op === 'regex-replace') && !String(tcfg.pattern || '').trim()) {
+          issues.push({ severity: 'warn', type: 'transform-config', nodeId: n.id, title: 'Transform regex is missing', detail: title + ' needs a regex pattern.' });
+        }
+        if (tcfg.op === 'template' && !String(tcfg.template || '').trim()) {
+          issues.push({ severity: 'warn', type: 'transform-config', nodeId: n.id, title: 'Transform template is empty', detail: title + ' needs a template or constant value.' });
         }
       }
       if (isSubflowNode(n)) {
@@ -8332,7 +11119,11 @@
       trigger: trig,
       logic: sanitizeNodeLogic(v.tab, v.logic),
       subflowId: sanitizeSubflowId(v.subflowId),
-      subflowVersion: sanitizeSubflowVersion(v.subflowVersion)
+      subflowVersion: sanitizeSubflowVersion(v.subflowVersion),
+          transform: sanitizeNodeTransform(v.tab, v && v.transform),
+          outputMap: sanitizeOutputMap(v && v.outputMap),
+          table: sanitizeNodeTable(v && v.table),
+          sensitive: sanitizeSensitiveFlag(v && v.sensitive)
     };
   }
 
@@ -8361,7 +11152,8 @@
         tool: d.tool, toolTitle: d.toolTitle, action: d.action,
         label: d.label, input: d.input, tags: d.tags, note: d.note,
         bypassed: d.bypassed, trigger: d.trigger, logic: d.logic,
-        subflowId: d.subflowId, subflowVersion: d.subflowVersion
+        subflowId: d.subflowId, subflowVersion: d.subflowVersion,
+        transform: d.transform, outputMap: d.outputMap, table: d.table, sensitive: d.sensitive
       });
       if (!variant) return;
       variants.unshift(variant);
@@ -8373,6 +11165,7 @@
   }
 
   function applyNodeVariant(variant) {
+    if (!graphWriteAllowed('add node presets')) return;
     if (!variant || !TABS[variant.tab]) return;
     var rect = canvasWrap.getBoundingClientRect();
     var visW = visibleCanvasWidth(true);
@@ -8389,7 +11182,11 @@
       pinnedOutput: '', comments: [], locked: false, lockedBy: '',
       logic: sanitizeNodeLogic(variant.tab, variant.logic),
       branch: '', subflowId: sanitizeSubflowId(variant.subflowId),
-          subflowVersion: sanitizeSubflowVersion(variant.subflowVersion)
+          subflowVersion: sanitizeSubflowVersion(variant.subflowVersion),
+          transform: sanitizeNodeTransform(variant.tab, variant && variant.transform),
+          outputMap: sanitizeOutputMap(variant && variant.outputMap),
+          table: sanitizeNodeTable(variant && variant.table),
+          sensitive: sanitizeSensitiveFlag(variant && variant.sensitive)
     };
     setSingleSelection(node.id);
     render();
@@ -8453,7 +11250,9 @@
       }
       if (e.target.closest('[data-variant-export]')) {
         try {
-          var blob = new Blob([JSON.stringify({ app: 'Hugin', version: 1, type: 'nodes-presets', presets: variants }, null, 2)], { type: 'application/octet-stream' });
+          var presetDoc = { app: 'Hugin', version: 1, type: 'nodes-presets', presets: variants };
+          if (privacy.redact) presetDoc = redactDeep(presetDoc);
+          var blob = new Blob([JSON.stringify(presetDoc, null, 2)], { type: 'application/octet-stream' });
           var url = URL.createObjectURL(blob); var a = document.createElement('a');
           a.href = url; a.download = 'hugin-node-presets-' + new Date().toISOString().slice(0, 10) + '.json';
           document.body.appendChild(a); a.click(); a.remove();
@@ -8656,6 +11455,10 @@
     var ids = selectedIds();
     if (!ids.length) { showToast('Select a node or group first', 'warn'); return; }
     var clip = buildClipData(ids);
+    clip.nodes.forEach(function (cn) {
+      var src = nodes.find(function (n) { return n.id === cn.id; });
+      cn.data = redactNodeDataForExport(cn.data, !!(src && src.data && src.data.sensitive));
+    });
     var idSet = {};
     ids.forEach(function (id) { idSet[id] = true; });
     var sharedGroups = groups.filter(function (g) {
@@ -8677,6 +11480,7 @@
     } catch (e) {}
     copyText(text);
     postNodeCollabEvent({ type: 'share', from: currentCollabName(), count: clip.nodes.length, at: Date.now() });
+    scheduleGraphSync();
     showToast('Copied ' + clip.nodes.length + ' node' + (clip.nodes.length === 1 ? '' : 's') + ' with links as a team share payload', 'success');
     announce('Shared selection JSON copied for the team');
   }
@@ -8685,7 +11489,7 @@
     try {
       var raw = localStorage.getItem(CHECKPOINTS_KEY);
       var arr = raw ? JSON.parse(raw) : [];
-      checkpoints = Array.isArray(arr) ? arr.filter(function (cp) { return cp && cp.id && cp.graph; }).slice(0, 20) : [];
+      checkpoints = Array.isArray(arr) ? arr.filter(function (cp) { return cp && cp.id && (cp.graph || cp.enc); }).slice(0, 20) : [];
     } catch (e) { checkpoints = []; }
   }
 
@@ -8697,16 +11501,46 @@
     var label = String(name || '').trim().slice(0, 60);
     if (!label) { showToast('Enter a checkpoint name', 'warn'); return null; }
     saveGraph();
+    var graph = JSON.parse(JSON.stringify(buildGraphPayload()));
     var cp = {
       id: 'cp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
       name: label,
       at: new Date().toISOString(),
-      graph: JSON.parse(JSON.stringify(buildGraphPayload()))
+      nodeCount: graph.nodes ? graph.nodes.length : 0,
+      connectionCount: graph.connections ? graph.connections.length : 0,
+      encrypted: !!privacy.encryptCheckpoints
     };
+    if (privacy.encryptCheckpoints) {
+      if (!privacy.passphrase) { showToast('Set an encryption passphrase in Privacy & redaction before saving encrypted checkpoints', 'warn'); return null; }
+      return encryptLocalObject(graph, privacy.passphrase).then(function (env) {
+        cp.enc = env;
+        cp.graph = null;
+        checkpoints.unshift(cp);
+        if (checkpoints.length > 20) checkpoints.length = 20;
+        saveCheckpoints();
+        return cp;
+      }).catch(function () { showToast('Could not encrypt checkpoint', 'error'); return null; });
+    }
+    cp.graph = graph;
     checkpoints.unshift(cp);
     if (checkpoints.length > 20) checkpoints.length = 20;
     saveCheckpoints();
     return cp;
+  }
+
+  function ensureCheckpointDecrypted(cp, onReady) {
+    if (!cp) return;
+    if (cp.graph) { onReady(); return; }
+    if (!cp.enc) { showToast('Checkpoint data is unavailable', 'error'); return; }
+    openTextPrompt('Unlock encrypted checkpoint', 'Passphrase', privacy.passphrase || '', function (pass) {
+      if (!pass) return;
+      decryptLocalObject(cp.enc, pass).then(function (graph) {
+        cp.graph = graph;
+        privacy.passphrase = pass;
+        savePrivacy();
+        onReady();
+      }).catch(function () { showToast('Wrong passphrase or corrupted checkpoint', 'error'); });
+    });
   }
 
   function checkpointNodeData(tab, d) {
@@ -8731,7 +11565,11 @@
       logic: sanitizeNodeLogic(tab, d.logic),
       branch: sanitizeNodeBranch(d.branch),
       subflowId: sanitizeSubflowId(d.subflowId),
-          subflowVersion: sanitizeSubflowVersion(d.subflowVersion)
+      subflowVersion: sanitizeSubflowVersion(d.subflowVersion),
+      transform: sanitizeNodeTransform(tab, d.transform),
+      outputMap: sanitizeOutputMap(d.outputMap),
+      table: sanitizeNodeTable(d.table),
+      sensitive: sanitizeSensitiveFlag(d.sensitive)
     };
   }
 
@@ -8749,7 +11587,11 @@
       locked: !!d.locked, lockedBy: sanitizeNodeLockedBy(d.lockedBy),
       logic: sanitizeNodeLogic(d.tab || '', d.logic),
       subflowId: sanitizeSubflowId(d.subflowId),
-          subflowVersion: sanitizeSubflowVersion(d.subflowVersion)
+      subflowVersion: sanitizeSubflowVersion(d.subflowVersion),
+      transform: sanitizeNodeTransform(d.tab || '', d.transform),
+      outputMap: sanitizeOutputMap(d.outputMap),
+      table: sanitizeNodeTable(d.table),
+      sensitive: sanitizeSensitiveFlag(d.sensitive)
     });
   }
 
@@ -8833,7 +11675,7 @@
     var host = checkpointDialogEl.querySelector('#nx-checkpoint-diff');
     if (!host) return;
     var cp = checkpoints.filter(function (x) { return x.id === checkpointCompareId; })[0];
-    if (!cp) { host.innerHTML = ''; host.hidden = true; return; }
+    if (!cp || !cp.graph) { host.innerHTML = ''; host.hidden = true; return; }
     var diff = computeCheckpointDiff(cp);
     host.hidden = false;
     var html = '<div class="nx-diff-head"><div><div class="nx-template-eyebrow">COMPARE WITH CURRENT GRAPH</div><strong>' + escHtml(cp.name) + '</strong></div>' +
@@ -8882,6 +11724,7 @@
   }
 
   function restoreCheckpointSelected() {
+    if (!graphWriteAllowed('restore checkpoint parts')) return;
     var cp = checkpoints.filter(function (x) { return x.id === checkpointCompareId; })[0];
     if (!cp || !cp.graph) return;
     var oldGraph = cp.graph;
@@ -8980,7 +11823,7 @@
   }
 
   function checkpointDiffSummary(cp) {
-    if (!cp || !cp.graph) return '';
+    if (cp && cp.enc && !cp.graph) return 'Encrypted';
     var oldNodes = cp.graph.nodes || [];
     var oldConns = cp.graph.connections || [];
     var oldGroups = cp.graph.groups || [];
@@ -8995,6 +11838,7 @@
   }
 
   function restoreCheckpoint(id) {
+    if (!graphWriteAllowed('restore checkpoints')) return;
     var cp = checkpoints.filter(function (x) { return x.id === id; })[0];
     if (!cp || !cp.graph) return;
     if (cp.graph.nodes && cp.graph.nodes.length) {
@@ -9016,6 +11860,8 @@
   }
 
   function deleteCheckpoint(id) {
+    var role = currentCollabRole();
+    if (role !== 'owner' && role !== 'editor') { showToast('Deleting checkpoints requires Owner or Editor role (current role: ' + role + ')', 'warn'); return; }
     checkpoints = checkpoints.filter(function (x) { return x.id !== id; });
     saveCheckpoints();
     renderCheckpointDialog();
@@ -9034,11 +11880,12 @@
         var t = cp.at;
         try { if (cp.at) t = new Date(cp.at).toLocaleString(); } catch (e) {}
         var g = cp.graph || {};
+        var countInfo = cp.enc && !cp.graph ? ((cp.nodeCount || 0) + ' nodes · ' + (cp.connectionCount || 0) + ' links · encrypted') : ((g.nodes || []).length + ' nodes · ' + (g.connections || []).length + ' links · ' + checkpointDiffSummary(cp));
         return '<div class="nx-template-row' + (checkpointCompareId === cp.id ? ' comparing' : '') + '">' +
           '<button type="button" class="nx-template-item" data-checkpoint-restore="' + escHtml(cp.id) + '" title="Restore this checkpoint">' +
             '<span class="nx-template-dot" aria-hidden="true"></span>' +
             '<span class="nx-template-meta-wrap"><strong>' + escHtml(cp.name) + '</strong>' +
-            '<span>' + escHtml(t) + ' · ' + ((g.nodes || []).length) + ' nodes · ' + ((g.connections || []).length) + ' links · ' + escHtml(checkpointDiffSummary(cp)) + '</span></span>' +
+            '<span>' + escHtml(t) + ' · ' + escHtml(countInfo) + '</span></span>' +
           '</button>' +
           '<button type="button" class="nx-template-del nx-checkpoint-compare" data-checkpoint-compare="' + escHtml(cp.id) + '" title="Compare with current graph" aria-label="Compare checkpoint with current graph">' + nxMenuIcon('lineage') + '</button>' +
           '<button type="button" class="nx-template-del" data-checkpoint-del="' + escHtml(cp.id) + '" title="Delete checkpoint" aria-label="Delete checkpoint">' + nxMenuIcon('delete') + '</button>' +
@@ -9072,25 +11919,36 @@
       if (e.target === checkpointDialogEl || e.target.closest('.nx-template-close')) { closeCheckpointDialog(); return; }
       if (e.target.closest('[data-checkpoint-save]')) {
         var created = saveGraphCheckpoint(nameInput ? nameInput.value : '');
-        if (created) {
-          if (nameInput) nameInput.value = '';
-          if (msg) { msg.textContent = 'Saved: ' + created.name; msg.className = 'nx-template-msg ok'; }
-          renderCheckpointDialog();
-        }
+        Promise.resolve(created).then(function (cpSaved) {
+          if (cpSaved) {
+            if (nameInput) nameInput.value = '';
+            if (msg) { msg.textContent = 'Saved: ' + cpSaved.name + (cpSaved.enc ? ' (encrypted)' : ''); msg.className = 'nx-template-msg ok'; }
+            renderCheckpointDialog();
+          }
+        });
         return;
       }
       var compare = e.target.closest('[data-checkpoint-compare]');
       if (compare) {
         var cid = compare.getAttribute('data-checkpoint-compare');
-        checkpointCompareId = checkpointCompareId === cid ? '' : cid;
-        checkpointDiffSelection = {};
-        renderCheckpointDialog();
+        if (checkpointCompareId === cid) { checkpointCompareId = ''; checkpointDiffSelection = {}; renderCheckpointDialog(); return; }
+        var ccp = checkpoints.filter(function (x) { return x.id === cid; })[0];
+        ensureCheckpointDecrypted(ccp, function () {
+          checkpointCompareId = cid;
+          checkpointDiffSelection = {};
+          renderCheckpointDialog();
+        });
         return;
       }
       if (e.target.closest('[data-diff-close]')) { checkpointCompareId = ''; checkpointDiffSelection = {}; renderCheckpointDialog(); return; }
       if (e.target.closest('[data-diff-restore]')) { restoreCheckpointSelected(); return; }
       var restore = e.target.closest('[data-checkpoint-restore]');
-      if (restore) { restoreCheckpoint(restore.getAttribute('data-checkpoint-restore')); return; }
+      if (restore) {
+        var rid = restore.getAttribute('data-checkpoint-restore');
+        var rcp = checkpoints.filter(function (x) { return x.id === rid; })[0];
+        ensureCheckpointDecrypted(rcp, function () { restoreCheckpoint(rid); });
+        return;
+      }
       var del = e.target.closest('[data-checkpoint-del]');
       if (del) {
         if (checkpointCompareId === del.getAttribute('data-checkpoint-del')) { checkpointCompareId = ''; checkpointDiffSelection = {}; }
@@ -9098,7 +11956,13 @@
       }
       if (e.target.closest('[data-checkpoint-export]')) {
         try {
-          var blob = new Blob([JSON.stringify({ app: 'Hugin', version: 1, type: 'nodes-checkpoints', checkpoints: checkpoints }, null, 2)], { type: 'application/octet-stream' });
+          var cpExport = checkpoints.map(function (cp) {
+            if (cp.enc) return cp;
+            var copy = JSON.parse(JSON.stringify(cp));
+            if (copy.graph && privacy.redact) copy.graph = redactGraphPayloadForExport(copy.graph);
+            return copy;
+          });
+          var blob = new Blob([JSON.stringify({ app: 'Hugin', version: 1, type: 'nodes-checkpoints', checkpoints: cpExport }, null, 2)], { type: 'application/octet-stream' });
           var url = URL.createObjectURL(blob); var a = document.createElement('a');
           a.href = url; a.download = 'hugin-node-checkpoints-' + new Date().toISOString().slice(0, 10) + '.json';
           document.body.appendChild(a); a.click(); a.remove();
@@ -9126,9 +11990,10 @@
           var inc = Array.isArray(doc) ? doc : (doc && Array.isArray(doc.checkpoints) ? doc.checkpoints : []);
           var count = 0;
           inc.forEach(function (cp) {
-            if (!cp || !cp.graph || !Array.isArray(cp.graph.nodes)) return;
+            if (!cp || (!(cp.graph && Array.isArray(cp.graph.nodes)) && !cp.enc)) return;
             cp.id = 'cp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
-            cp.name = String(cp.name || 'Imported checkpoint').slice(0, 60);
+            cp.name = String(cp.name || 'Imported checkpoint').slice(0, 80);
+            if (cp.enc) { cp.graph = null; cp.encrypted = true; }
             checkpoints.unshift(cp); count++;
           });
           checkpoints = checkpoints.slice(0, 20);
@@ -9342,6 +12207,7 @@
   }
 
   function smartConnectNode(nodeId) {
+    if (!graphWriteAllowed('smart connect')) return;
     var id = nodeId || selectedNodeId || selectedIds()[0];
     var source = nodes.find(function (n) { return n.id === id; });
     if (!source) { showToast('Select a node first', 'warn'); return; }
@@ -9399,6 +12265,7 @@
   function renderOutputInspectorBody(node) {
     if (!outputInspectorEl || !node) return;
     var raw = node.data && node.data.output != null ? String(node.data.output) : '';
+    if (privacy.redact || (node.data && node.data.sensitive)) raw = maskSensitiveText(raw);
     var parsed = null, isJson = false;
     try { if (raw.trim()) { parsed = JSON.parse(raw); isJson = true; } } catch (e) {}
     var fields = [];
@@ -9443,11 +12310,11 @@
       e.stopPropagation();
       if (e.target === outputInspectorEl || e.target.closest('.nx-template-close')) { closeOutputInspector(); return; }
       var cp = e.target.closest('[data-out-copy]');
-      if (cp) { var raw = node.data && node.data.output != null ? String(node.data.output) : ''; copyText(raw); showToast('Copied node output', 'success'); return; }
+      if (cp) { var raw = node.data && node.data.output != null ? String(node.data.output) : ''; if (privacy.redact || (node.data && node.data.sensitive)) raw = maskSensitiveText(raw); copyText(raw); showToast('Copied node output', 'success'); return; }
       var pathBtn = e.target.closest('[data-out-copy-path]');
       if (pathBtn) { copyText(pathBtn.getAttribute('data-out-copy-path') || ''); showToast('Copied JSON path', 'success'); return; }
       var valBtn = e.target.closest('[data-out-copy-val]');
-      if (valBtn) { copyText(valBtn.getAttribute('data-out-copy-val') || ''); showToast('Copied field value', 'success'); return; }
+      if (valBtn) { var vcopy = valBtn.getAttribute('data-out-copy-val') || ''; if (privacy.redact || (node.data && node.data.sensitive)) vcopy = maskSensitiveText(vcopy); copyText(vcopy); showToast('Copied field value', 'success'); return; }
       var pinBtn = e.target.closest('[data-out-pin]');
       if (pinBtn) {
         if (!node.data) node.data = {};
@@ -9478,19 +12345,164 @@
     } catch (e) { workflowRuns = []; }
   }
 
-  function recordWorkflowRun(order, status, startedAt) {
+  function recordWorkflowRun(order, status, startedAt, steps) {
+    var totalMs = Math.max(0, Date.now() - (Number(startedAt) || Date.now()));
+    var cleanSteps = Array.isArray(steps) ? steps.map(function (st) {
+      return {
+        nodeId: String(st.nodeId || ''), title: String(st.title || '').slice(0, 100), tab: String(st.tab || ''),
+        startMs: Math.max(0, Number(st.startMs) || 0), durationMs: Math.max(0, Number(st.durationMs) || 0),
+        status: String(st.status || 'complete'), error: String(st.error || '').slice(0, 200)
+      };
+    }).slice(0, 120) : [];
+    if (cleanSteps.length) {
+      var maxEnd = 0;
+      cleanSteps.forEach(function (st) { maxEnd = Math.max(maxEnd, st.startMs + st.durationMs); });
+      totalMs = Math.max(totalMs, maxEnd);
+    }
     var run = {
       id: 'run_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
       at: new Date().toISOString(),
       status: String(status || 'complete'),
-      durationMs: Math.max(0, Date.now() - (Number(startedAt) || Date.now())),
-      order: (order || []).map(function (id) { var n = nodes.find(function (x) { return x.id === id; }); return n ? nodeDisplayTitle(n) : id; })
+      durationMs: totalMs,
+      order: (order || []).map(function (id) { var n = nodes.find(function (x) { return x.id === id; }); return n ? nodeDisplayTitle(n) : id; }),
+      steps: cleanSteps
     };
     workflowRuns.unshift(run);
     if (workflowRuns.length > 12) workflowRuns.length = 12;
     try { localStorage.setItem(WORKFLOW_RUNS_KEY, JSON.stringify(workflowRuns)); } catch (e) {}
     try { localStorage.setItem('hugin_nodes_last_workflow_v1', JSON.stringify({ at: run.at, order: run.order })); } catch (e) {}
     activeWorkflowRun = null;
+    if (runTimelineEl) renderRunTimelinePanel();
+    if (workflowRunPanelEl) renderWorkflowRunPanel();
+  }
+
+  function normalizedTimelineSteps(run) {
+    if (!run) return [];
+    if (Array.isArray(run.steps) && run.steps.length) return run.steps;
+    var order = Array.isArray(run.order) ? run.order : [];
+    if (!order.length) return [];
+    var total = Math.max(1, Number(run.durationMs) || order.length * 100);
+    var each = total / order.length;
+    return order.map(function (title, i) {
+      return { nodeId: '', title: title, tab: '', startMs: Math.round(i * each), durationMs: Math.round(each), status: i === order.length - 1 ? (run.status || 'complete') : 'complete', error: '' };
+    });
+  }
+
+  function closeRunTimelinePanel() {
+    if (runTimelineEl && runTimelineEl.parentNode) runTimelineEl.parentNode.removeChild(runTimelineEl);
+    runTimelineEl = null;
+    var rf = lastFocusBeforeRunTimeline; lastFocusBeforeRunTimeline = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function renderRunTimelinePanel() {
+    if (!runTimelineEl) return;
+    var body = runTimelineEl.querySelector('#nx-run-timeline-body');
+    if (!body) return;
+    if (!workflowRuns.length) {
+      body.innerHTML = '<div class="nx-template-empty">No workflow runs yet. Run a workflow to record its timeline.</div>';
+      return;
+    }
+    if (!runTimelineSelectedId || !workflowRuns.some(function (r) { return r.id === runTimelineSelectedId; })) runTimelineSelectedId = workflowRuns[0].id;
+    var selected = workflowRuns.filter(function (r) { return r.id === runTimelineSelectedId; })[0] || workflowRuns[0];
+    var compareRun = runTimelineCompareId && runTimelineCompareId !== selected.id ? workflowRuns.filter(function (r) { return r.id === runTimelineCompareId; })[0] : null;
+    function fmtTime(iso) { try { return iso ? new Date(iso).toLocaleString() : ''; } catch (e) { return iso || ''; } }
+    function fmtDur(ms) { ms = Number(ms) || 0; return ms >= 1000 ? (ms / 1000).toFixed(1) + ' s' : Math.round(ms) + ' ms'; }
+    function statusLabel(st) { return st === 'complete' ? 'Complete' : (st === 'stopped' ? 'Stopped' : (st === 'cancelled' ? 'Cancelled' : (st === 'bypassed' ? 'Bypassed' : (st === 'error' ? 'Error' : (st === 'needs-input' ? 'Needs input' : st))))); }
+    var listHtml = workflowRuns.map(function (r) {
+      var active = r.id === selected.id;
+      return '<button type="button" class="nx-tl-run-item' + (active ? ' active' : '') + '" data-tl-run="' + escHtml(r.id) + '">' +
+        '<span class="nx-run-badge ' + (r.status === 'complete' ? 'complete' : (r.status === 'stopped' || r.status === 'cancelled' ? 'error' : 'needs-input')) + '">' + escHtml(statusLabel(r.status)) + '</span>' +
+        '<span class="nx-tl-run-copy"><strong>' + escHtml(fmtTime(r.at)) + '</strong><small>' + fmtDur(r.durationMs) + ' · ' + ((r.order || []).length) + ' nodes</small></span>' +
+      '</button>';
+    }).join('');
+    var steps = normalizedTimelineSteps(selected);
+    var total = Math.max(1, Number(selected.durationMs) || 1, steps.reduce(function (m, st) { return Math.max(m, Number(st.startMs || 0) + Number(st.durationMs || 0)); }, 0));
+    var axis = '<div class="nx-tl-axis"><span>0</span><span>' + escHtml(fmtDur(total * 0.25)) + '</span><span>' + escHtml(fmtDur(total * 0.5)) + '</span><span>' + escHtml(fmtDur(total * 0.75)) + '</span><span>' + escHtml(fmtDur(total)) + '</span></div>';
+    var stepRows = steps.map(function (st, idx) {
+      var color = (TABS[st.tab] && TABS[st.tab].color) || '#0ea5e9';
+      var left = Math.min(100, Math.max(0, st.startMs / total * 100));
+      var width = Math.min(100 - left, Math.max(1.5, st.durationMs / total * 100));
+      var wait = idx > 0 ? st.startMs - (steps[idx - 1].startMs + steps[idx - 1].durationMs) : 0;
+      return '<div class="nx-tl-step">' +
+        '<div class="nx-tl-step-label"><span class="nx-tl-dot" style="--tl-color:' + escHtml(color) + '"></span><strong>' + escHtml(st.title) + '</strong>' +
+        '<span class="nx-tl-status ' + escHtml(st.status || 'complete') + '">' + escHtml(statusLabel(st.status || 'complete')) + '</span></div>' +
+        '<div class="nx-tl-step-meta">' + escHtml(fmtDur(st.durationMs)) + (st.startMs ? ' · starts +' + escHtml(fmtDur(st.startMs)) : '') + (wait > 25 ? ' · waited ' + escHtml(fmtDur(wait)) : '') + (st.error ? ' · ' + escHtml(st.error) : '') + '</div>' +
+        '<div class="nx-tl-bar-track"><div class="nx-tl-bar ' + escHtml(st.status || 'complete') + '" style="left:' + left.toFixed(2) + '%;width:' + width.toFixed(2) + '%;--tl-color:' + escHtml(color) + '" title="' + escHtml(st.title + ' · ' + fmtDur(st.durationMs)) + '"></div></div>' +
+      '</div>';
+    }).join('');
+    var compareHtml = '';
+    if (compareRun) {
+      var cSteps = normalizedTimelineSteps(compareRun);
+      var mapA = {}, mapB = {};
+      steps.forEach(function (st) { mapA[st.nodeId || st.title] = st; });
+      cSteps.forEach(function (st) { mapB[st.nodeId || st.title] = st; });
+      var diffRows = '';
+      Object.keys(mapA).concat(Object.keys(mapB).filter(function (k) { return !mapA[k]; })).forEach(function (k) {
+        var a = mapA[k], b = mapB[k];
+        var delta = a && b ? Number(a.durationMs) - Number(b.durationMs) : (a ? Number(a.durationMs) : -Number(b.durationMs));
+        var name = (a || b).title || k;
+        if (a && b && Math.abs(delta) === 0 && a.status === b.status) return;
+        diffRows += '<div class="nx-tl-diff-row"><span>' + escHtml(name) + '</span><span>' + (a ? escHtml(fmtDur(a.durationMs)) : '—') + ' vs ' + (b ? escHtml(fmtDur(b.durationMs)) : '—') + '</span><strong class="' + (delta > 0 ? 'slower' : 'faster') + '">' + (delta > 0 ? '+' : '') + escHtml(fmtDur(Math.abs(delta))) + '</strong>' + (a && b && a.status !== b.status ? '<em>' + escHtml(statusLabel(a.status)) + ' / ' + escHtml(statusLabel(b.status)) + '</em>' : (a ? '<em>only in selected</em>' : '<em>only in compared</em>')) + '</div>';
+      });
+      var totalDelta = Number(selected.durationMs || 0) - Number(compareRun.durationMs || 0);
+      compareHtml = '<div class="nx-tl-compare-box"><h4>Compare: ' + escHtml(fmtTime(selected.at)) + ' vs ' + escHtml(fmtTime(compareRun.at)) + '</h4>' +
+        '<div class="nx-tl-compare-summary"><span>Duration delta: <strong class="' + (totalDelta > 0 ? 'slower' : 'faster') + '">' + (totalDelta > 0 ? '+' : '') + escHtml(fmtDur(Math.abs(totalDelta))) + '</strong></span><span>Status: ' + escHtml(statusLabel(selected.status)) + ' / ' + escHtml(statusLabel(compareRun.status)) + '</span></div>' +
+        (diffRows || '<div class="nx-template-empty">Runs have identical step timing and status.</div>') + '</div>';
+    }
+    body.innerHTML = '<div class="nx-tl-layout"><div class="nx-tl-runs">' + listHtml + '</div>' +
+      '<div class="nx-tl-detail"><div class="nx-tl-detail-head"><div><div class="nx-template-eyebrow">RUN TIMELINE</div><strong>' + escHtml(fmtTime(selected.at)) + '</strong></div>' +
+      '<div class="nx-tl-detail-meta">' + escHtml(statusLabel(selected.status)) + ' · ' + escHtml(fmtDur(selected.durationMs)) + ' · ' + steps.length + ' steps</div></div>' +
+      '<div class="nx-tl-gantt">' + axis + stepRows + '</div>' + compareHtml + '</div></div>';
+    var sel = runTimelineEl.querySelector('#nx-tl-compare');
+    if (sel) sel.value = runTimelineCompareId || '';
+  }
+
+  function openRunTimelinePanel() {
+    if (runTimelineEl) { renderRunTimelinePanel(); return; }
+    lastFocusBeforeRunTimeline = document.activeElement;
+    runTimelineEl = document.createElement('div');
+    runTimelineEl.className = 'nx-template-overlay nx-run-timeline-overlay';
+    runTimelineEl.innerHTML =
+      '<div class="nx-template-box nx-tl-box" role="dialog" aria-modal="true" aria-label="Workflow run timeline">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // TIMELINE</div><h3>Run timeline &amp; Gantt</h3></div><button type="button" class="nx-template-close" aria-label="Close run timeline">×</button></div>' +
+        '<div class="nx-template-hint">Step timing and wait gaps for each workflow run. Select a run to inspect its Gantt bars and compare it with another run.</div>' +
+        '<div class="nx-tl-toolbar"><label for="nx-tl-compare">Compare selected run with</label><select id="nx-tl-compare" class="nx-inspector-field-input"><option value="">— no comparison —</option>' + workflowRuns.map(function (r) { var dt = r.at; try { dt = new Date(r.at).toLocaleString(); } catch (e) {} return '<option value="' + escHtml(r.id) + '">' + escHtml(dt + ' · ' + r.durationMs + ' ms') + '</option>'; }).join('') + '</select></div>' +
+        '<div id="nx-run-timeline-body" class="nx-tl-body"></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-tl-export>Export runs JSON</button><span class="nx-template-msg">Local run history · up to 12 runs</span></div>' +
+      '</div>';
+    document.body.appendChild(runTimelineEl);
+    runTimelineEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === runTimelineEl || e.target.closest('.nx-template-close')) { closeRunTimelinePanel(); return; }
+      var runBtn = e.target.closest('[data-tl-run]');
+      if (runBtn) {
+        runTimelineSelectedId = runBtn.getAttribute('data-tl-run');
+        if (runTimelineCompareId === runTimelineSelectedId) runTimelineCompareId = '';
+        renderRunTimelinePanel();
+        return;
+      }
+      if (e.target.closest('[data-tl-export]')) {
+        try {
+          var doc = { app: 'Hugin', type: 'nodes-workflow-runs', exported: new Date().toISOString(), runs: workflowRuns };
+          var blob = new Blob([JSON.stringify(privacy.redact ? redactDeep(doc) : doc, null, 2)], { type: 'application/octet-stream' });
+          var url = URL.createObjectURL(blob); var a = document.createElement('a');
+          a.href = url; a.download = 'hugin-workflow-runs-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e1) {} }, 1000);
+          showToast('Workflow runs exported', 'success');
+        } catch (e2) { showToast('Could not export runs', 'error'); }
+      }
+    });
+    runTimelineEl.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'nx-tl-compare') { runTimelineCompareId = e.target.value; renderRunTimelinePanel(); }
+    });
+    runTimelineEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeRunTimelinePanel(); return; }
+      trapFocusIn(runTimelineEl, e);
+    });
+    renderRunTimelinePanel();
+    setTimeout(function () { var c = runTimelineEl ? runTimelineEl.querySelector('.nx-template-close') : null; if (c) c.focus(); }, 0);
   }
 
   function closeWorkflowRunPanel() {
@@ -9530,7 +12542,7 @@
       '<div class="nx-template-box" role="dialog" aria-modal="true" aria-label="Workflow run panel">' +
         '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // WORKFLOW</div><h3>Workflow run panel</h3></div><button type="button" class="nx-template-close" aria-label="Close workflow run panel">×</button></div>' +
         '<div id="nx-wfrun-body" class="nx-template-list"></div>' +
-        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-wfrun-run>▶ Run whole workflow</button><button type="button" class="nx-template-btn" data-wfrun-retry>Retry failed nodes</button><span class="nx-template-msg">' + (pipelineRunning ? 'Workflow running…' : 'Local run log · last 12 runs') + '</span></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-wfrun-run>▶ Run whole workflow</button><button type="button" class="nx-template-btn" data-wfrun-retry>Retry failed nodes</button><button type="button" class="nx-template-btn" data-wfrun-timeline>Timeline / Gantt</button><span class="nx-template-msg">' + (pipelineRunning ? 'Workflow running…' : 'Local run log · last 12 runs') + '</span></div>' +
       '</div>';
     document.body.appendChild(workflowRunPanelEl);
     workflowRunPanelEl.addEventListener('click', function (e) {
@@ -9538,6 +12550,7 @@
       if (e.target === workflowRunPanelEl || e.target.closest('.nx-template-close')) { closeWorkflowRunPanel(); return; }
       if (e.target.closest('[data-wfrun-run]')) { closeWorkflowRunPanel(); runWorkflow(null); return; }
       if (e.target.closest('[data-wfrun-retry]')) { closeWorkflowRunPanel(); retryFailedNodes(); return; }
+      if (e.target.closest('[data-wfrun-timeline]')) { closeWorkflowRunPanel(); openRunTimelinePanel(); return; }
     });
     workflowRunPanelEl.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeWorkflowRunPanel(); return; } trapFocusIn(workflowRunPanelEl, e); });
     renderWorkflowRunPanel();
@@ -10649,7 +13662,7 @@
         x: 60 + (tabIndex % 3) * 340,
         y: 120 + Math.floor(tabIndex / 3) * 300,
         isStart: false,
-        data: { input: '', output: '', label: d.label || '', tool: d.tool || '', toolTitle: d.toolTitle || '', action: d.action || '', lastRun: '', runs: [], tags: [], note: '', bypassed: false, trigger: { type: 'none', seconds: 30 }, pinnedOutput: '', comments: [], locked: false, lockedBy: '', logic: sanitizeNodeLogic(d.tab, null), branch: '', subflowId: '', subflowVersion: 0 }
+        data: { input: '', output: '', label: d.label || '', tool: d.tool || '', toolTitle: d.toolTitle || '', action: d.action || '', lastRun: '', runs: [], tags: [], note: '', bypassed: false, trigger: { type: 'none', seconds: 30 }, pinnedOutput: '', comments: [], locked: false, lockedBy: '', logic: sanitizeNodeLogic(d.tab, null), branch: '', subflowId: '', subflowVersion: 0, transform: sanitizeNodeTransform(d.tab, null), outputMap: '', table: sanitizeNodeTable(null), sensitive: false }
       });
       if (tabIndex > 0) {
         conns.push({ id: 'conn-' + tabIndex, fromNode: 'node-' + tabIndex, fromPort: 'output', toNode: 'node-' + (tabIndex + 1), toPort: 'input' });

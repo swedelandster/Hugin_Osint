@@ -2064,6 +2064,282 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(flowErrors.length === 0, 'No uncaught logic and subworkflow errors (' + flowErrors.slice(0, 2).join(' | ') + ')');
   await flowContext.close();
 
+  /* Transform, table, global search, timeline, privacy, roles, backups, extensions, sync and subflow execution */
+  const packContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC', permissions: ['clipboard-read', 'clipboard-write'] });
+  const packPage = await packContext.newPage();
+  const packErrors = [];
+  packPage.on('pageerror', (e) => packErrors.push(e.message));
+  const loadPackPage = async (page) => {
+    await page.goto('file://' + NODES);
+    await page.waitForTimeout(2350);
+    await page.evaluate(() => {
+      const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+      const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+    });
+    await page.waitForTimeout(180);
+    await page.locator('[data-preload-load]').click();
+    await page.waitForTimeout(320);
+  };
+  const packPalette = async (page, query) => {
+    await page.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+    await page.keyboard.press('Control+k');
+    await page.waitForTimeout(130);
+    await page.locator('.nx-cmd-input').fill(query);
+    await page.waitForTimeout(95);
+    await page.locator('.nx-cmd-input').press('Enter');
+    await page.waitForTimeout(260);
+  };
+  await loadPackPage(packPage);
+
+  /* Transform + output mapping + table */
+  await packPalette(packPage, 'Add transform: Extract JSON field');
+  const trNodeId = await packPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await packPage.locator('#nx-tr-path-' + trNodeId).fill('$.user.email');
+  await packPage.locator('.nx-node[data-node-id="' + trNodeId + '"] .nx-node-input').fill('{"user":{"email":"analyst@example.org"}}');
+  await packPage.locator('#nx-btn-execute-' + trNodeId).click();
+  await packPage.waitForTimeout(300);
+  const trOut = await packPage.locator('.nx-node[data-node-id="' + trNodeId + '"] .nx-node-output-preview').textContent();
+  const mapOut = await packPage.evaluate(() => window.huginNodesApplyOutputMap('{"a":{"b":"mapped"}}', '$.a.b'));
+  check(trOut === 'analyst@example.org' && mapOut === 'mapped', 'Transform nodes extract JSON fields and output mapping sends only the selected field downstream');
+
+  await packPalette(packPage, 'Add table / notebook node');
+  const tableNodeId = await packPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await packPage.locator('.nx-node[data-node-id="' + tableNodeId + '"] .nx-node-input').fill('name,age\nAlice,30\nBob,25');
+  await packPage.locator('#nx-table-mode-' + tableNodeId).selectOption('json');
+  await packPage.locator('#nx-btn-execute-' + tableNodeId).click();
+  await packPage.waitForTimeout(320);
+  const tableOut = await packPage.locator('.nx-node[data-node-id="' + tableNodeId + '"] .nx-node-output-preview').textContent();
+  const tableJson = (() => { try { return JSON.parse(tableOut); } catch (e) { return null; } })();
+  check(tableJson && tableJson.length === 2 && tableJson[0].name === 'Alice' && tableJson[1].age === '25', 'Table / notebook node imports CSV rows and outputs JSON');
+
+  /* Global search */
+  await packPage.evaluate(() => window.huginNodesOpenGlobalSearch('analyst@example.org'));
+  await packPage.waitForTimeout(220);
+  const gsCount = await packPage.locator('.nx-gs-item').count();
+  check(gsCount >= 1, 'Global search finds values across nodes, notes and other local stores');
+  await packPage.keyboard.press('Escape');
+  await packPage.waitForTimeout(100);
+
+  /* Encrypted checkpoint + privacy */
+  await packPage.evaluate(() => window.huginNodesOpenPrivacy());
+  await packPage.waitForTimeout(150);
+  await packPage.locator('#nx-priv-redact').check();
+  await packPage.locator('#nx-priv-pass').fill('test-passphrase');
+  await packPage.locator('#nx-priv-enc-cp').check();
+  await packPage.locator('[data-priv-save]').click();
+  await packPage.waitForTimeout(120);
+  const masked = await packPage.evaluate(() => window.huginNodesMaskText('Email a@b.com IP 1.2.3.4 phone +4512345678'));
+  check(/\[redacted-email\]/.test(masked) && /\[redacted-ip\]/.test(masked) && /\[redacted-phone\]/.test(masked), 'Privacy redaction masks e-mails, IPs and phone numbers in exports and shares');
+  await packPage.locator('.nx-privacy-overlay .nx-template-close').click();
+  await packPage.waitForTimeout(100);
+  const cryptoRound = await packPage.evaluate(async () => {
+    const env = await window.huginNodesEncrypt({ hello: 'world' }, 'pw');
+    const dec = await window.huginNodesDecrypt(env, 'pw');
+    return { encrypted: !!env.huginEncrypted, value: dec.hello };
+  });
+  check(cryptoRound.encrypted && cryptoRound.value === 'world', 'Local AES-GCM encryption and decryption work');
+  await packPalette(packPage, 'Save graph checkpoint');
+  await packPage.locator('#nx-checkpoint-name-input').fill('Encrypted checkpoint');
+  await packPage.locator('[data-checkpoint-save]').click();
+  await packPage.waitForTimeout(550);
+  const cpEncrypted = await packPage.evaluate(() => {
+    const cps = JSON.parse(localStorage.getItem('hugin_nodes_checkpoints_v1') || '[]');
+    return cps[0] ? { enc: !!cps[0].enc, graph: !!cps[0].graph, name: cps[0].name } : null;
+  });
+  check(cpEncrypted && cpEncrypted.enc && !cpEncrypted.graph && cpEncrypted.name === 'Encrypted checkpoint', 'Checkpoints can be encrypted at rest with AES-GCM');
+  await packPage.locator('.nx-checkpoint-overlay .nx-template-close').click();
+  await packPage.waitForTimeout(100);
+
+  /* Roles, workflow lock and sensitive nodes */
+  await packPage.evaluate((id) => {
+    const el = document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-header');
+    if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  }, trNodeId);
+  await packPage.waitForTimeout(140);
+  if (await packPage.evaluate(() => document.body.classList.contains('nx-inspector-collapsed'))) {
+    await packPage.locator('.nx-inspector-handle').click();
+    await packPage.waitForTimeout(220);
+  }
+  await packPage.evaluate(() => { document.querySelectorAll('.nx-inspector details').forEach((d) => { d.open = true; }); });
+  await packPage.waitForTimeout(100);
+  await packPage.locator('#nx-insp-sensitive-' + trNodeId).check();
+  await packPage.waitForTimeout(180);
+  const roleInfo = await packPage.evaluate(() => {
+    const orig = window.odCollabRole;
+    window.odCollabRole = () => 'viewer';
+    const viewer = window.huginNodesIsViewer();
+    const addBlocked = window.HuginNodes.getContext().addNode('geo-tab', 0, 0) === null;
+    const lockBlocked = window.huginNodesSetWorkflowLocked(true) === false;
+    const runsBefore = (JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}').nodes || []).find((n) => n.id === window.__trId)?.data?.runs?.length || 0;
+    window.odCollabRole = orig;
+    return { viewer, addBlocked, lockBlocked };
+  });
+  check(roleInfo.viewer && roleInfo.addBlocked && roleInfo.lockBlocked, 'Viewer role blocks graph edits, locking and node creation');
+  const wfLock = await packPage.evaluate(() => {
+    window.huginNodesSetWorkflowLocked(true);
+    const locked = window.huginNodesIsWorkflowLocked();
+    const blocked = window.HuginNodes.getContext().addNode('geo-tab', 0, 0) === null;
+    window.huginNodesSetWorkflowLocked(false);
+    return { locked, blocked };
+  });
+  check(wfLock.locked && wfLock.blocked, 'Whole-workflow lock blocks adding and editing nodes');
+
+  /* Backups */
+  const backupInfo = await packPage.evaluate(() => {
+    const before = window.huginNodesListBackups().length;
+    const created = window.huginNodesCreateBackup('Test backup', true);
+    return { before, after: window.huginNodesListBackups().length, ok: !!created };
+  });
+  check(backupInfo.ok && backupInfo.after === backupInfo.before + 1, 'Rolling local backups can be created and listed');
+  await packPage.evaluate(() => window.huginNodesOpenBackups());
+  await packPage.waitForTimeout(120);
+  const backupRows = await packPage.locator('.nx-backup-row').count();
+  check(backupRows >= 1, 'Backup panel lists local snapshots for restore');
+  await packPage.locator('.nx-backup-overlay .nx-template-close').click();
+  await packPage.waitForTimeout(100);
+
+  /* Extensions */
+  await packPage.evaluate(() => window.HuginNodes.openManager());
+  await packPage.waitForTimeout(150);
+  await packPage.locator('[data-ext-example]').click();
+  await packPage.waitForTimeout(220);
+  const extCount = await packPage.evaluate(() => window.HuginNodes.listNodeTypes().length);
+  await packPage.locator('.nx-ext-overlay .nx-template-close').click();
+  await packPage.waitForTimeout(100);
+  await packPalette(packPage, 'Add extension node: Report line');
+  const extNodeId = await packPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await packPage.locator('.nx-node[data-node-id="' + extNodeId + '"] .nx-node-input').fill('abc');
+  await packPage.locator('#nx-btn-execute-' + extNodeId).click();
+  await packPage.waitForTimeout(300);
+  const extOut = await packPage.locator('.nx-node[data-node-id="' + extNodeId + '"] .nx-node-output-preview').textContent();
+  const runtimeRegistered = await packPage.evaluate(() => {
+    window.HuginNodes.registerNodeType({ id: 'runtime-pack-node', title: 'Runtime Pack Node', kind: 'template', run: (input) => 'RT:' + input });
+    return window.HuginNodes.listNodeTypes().some((n) => n.id === 'runtime-pack-node');
+  });
+  check(extCount >= 3 && extOut === 'REPORT: abc (3 chars)' && runtimeRegistered, 'Extension packages can be imported and runtime extension node types registered');
+
+  /* Graph sync with mocked team endpoint + conflict resolution */
+  const syncResult = await packPage.evaluate(async () => {
+    const origCfg = window.odCollabSyncConfig;
+    const origFetch = window.fetch;
+    window.odCollabSyncConfig = () => ({ endpoint: 'http://127.0.0.1:8666/collab/workspace', key: '', passphrase: '', auto: false });
+    let posts = 0;
+    window.fetch = async (url, opt) => {
+      if (String(url).includes('/collab/nodes')) {
+        if ((opt && opt.method) === 'GET') return new Response(JSON.stringify({ ok: true, updatedAt: '2020-01-01T00:00:00.000Z', graph: null, comments: {}, locks: {}, shares: [], presence: {} }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        posts++;
+        const body = JSON.parse(opt.body);
+        return new Response(JSON.stringify({ ok: true, updatedAt: body.graphUpdatedAt, graph: body.graph, comments: body.comments, locks: body.locks, shares: body.shares, presence: body.presence }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return origFetch(url, opt);
+    };
+    const res = await window.huginNodesSyncGraph(true);
+    window.fetch = origFetch;
+    window.odCollabSyncConfig = origCfg;
+    return { res, posts };
+  });
+  check(syncResult.res && syncResult.res.ok && syncResult.posts >= 1, 'Graph layer syncs with the team workspace endpoint');
+
+  /* Subflow execution (logic + transform inside component) */
+  await packPage.evaluate(() => { const f = document.querySelector('.nx-fit-view'); if (f) f.click(); });
+  await packPage.waitForTimeout(160);
+  await packPalette(packPage, 'Add logic node: IF condition');
+  const packIfId = await packPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await packPage.locator('#nx-logic-op-' + packIfId).selectOption('equals');
+  await packPage.locator('#nx-logic-value-' + packIfId).fill('yes');
+  await packPage.locator('.nx-node[data-node-id="' + packIfId + '"] .nx-node-input').fill('yes');
+  await packPalette(packPage, 'Add transform: Text template');
+  const packTrId = await packPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await packPage.locator('#nx-tr-template-' + packTrId).fill('{{upper:input}}');
+  await packPage.evaluate(() => { const f = document.querySelector('.nx-fit-view'); if (f) f.click(); });
+  await packPage.waitForTimeout(160);
+  const po = await packPage.locator('.nx-node[data-node-id="' + packIfId + '"] .nx-port.output').boundingBox();
+  const pi = await packPage.locator('.nx-node[data-node-id="' + packTrId + '"] .nx-port.input').boundingBox();
+  await packPage.mouse.move(po.x + po.width / 2, po.y + po.height / 2);
+  await packPage.mouse.down();
+  await packPage.mouse.move(pi.x + pi.width / 2, pi.y + pi.height / 2, { steps: 10 });
+  await packPage.mouse.up();
+  await packPage.waitForTimeout(220);
+  await packPage.evaluate((ids) => {
+    const a = document.querySelector('.nx-node[data-node-id="' + ids[0] + '"] .nx-node-header');
+    a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  }, [packIfId, packTrId]);
+  await packPage.waitForTimeout(80);
+  await packPage.evaluate((ids) => {
+    const b = document.querySelector('.nx-node[data-node-id="' + ids[1] + '"] .nx-node-header');
+    b.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0, shiftKey: true }));
+  }, [packIfId, packTrId]);
+  await packPage.waitForTimeout(130);
+  await packPalette(packPage, 'Pack selected nodes as subworkflow');
+  await packPage.waitForTimeout(110);
+  await packPage.locator('.nx-prompt-input').fill('Exec Pack');
+  await packPage.locator('.nx-prompt-input').press('Enter');
+  await packPage.waitForTimeout(350);
+  const execSubId = await packPage.locator('.nx-node[data-tab="subflow-tab"]').getAttribute('data-node-id');
+  await packPage.locator('.nx-node[data-node-id="' + execSubId + '"] .nx-node-input').fill('yes');
+  await packPage.locator('.nx-node[data-node-id="' + execSubId + '"] .nx-node-run').click();
+  await packPage.waitForTimeout(900);
+  const subRunOut = await packPage.locator('.nx-node[data-node-id="' + execSubId + '"] .nx-node-output-preview').textContent();
+  check(subRunOut === 'YES', 'Subworkflow nodes execute internal logic and transform steps when run');
+
+  /* Run timeline records step durations across two runs and compares them */
+  await packPage.evaluate((id) => {
+    const el = document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-header');
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  }, execSubId);
+  await packPage.waitForTimeout(120);
+  await packPalette(packPage, 'Run from selected node');
+  await packPage.waitForTimeout(950);
+  await packPalette(packPage, 'Run from selected node');
+  await packPage.waitForTimeout(950);
+  const timelineRuns = await packPage.evaluate(() => JSON.parse(localStorage.getItem('hugin_nodes_workflow_runs_v1') || '[]').length);
+  await packPalette(packPage, 'Open run timeline / Gantt');
+  await packPage.waitForTimeout(200);
+  const tlSteps = await packPage.locator('.nx-tl-step').count();
+  const tlRuns = await packPage.locator('.nx-tl-run-item').count();
+  const tlOptions = await packPage.locator('#nx-tl-compare option').count();
+  let tlCompare = 0;
+  if (tlOptions > 2) {
+    await packPage.locator('#nx-tl-compare').selectOption({ index: 2 });
+    await packPage.waitForTimeout(200);
+    tlCompare = await packPage.locator('.nx-tl-compare-box').count();
+  }
+  check(timelineRuns >= 2 && tlSteps >= 1 && tlRuns >= 2 && tlOptions > 2 && tlCompare === 1, 'Run timeline records step timing and compares two workflow runs');
+  await packPage.locator('.nx-run-timeline-overlay .nx-template-close').click();
+  await packPage.waitForTimeout(100);
+
+  /* Trigger catch-up after reopening the app */
+  await packPage.evaluate((id) => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const n = (g.nodes || []).find((x) => x.id === id);
+    if (n) { n.data.trigger = { type: 'interval', seconds: 30, paused: false }; n.data.input = 'yes'; }
+    localStorage.setItem('hugin_nodes_graph_v1', JSON.stringify(g));
+    const d = JSON.parse(localStorage.getItem('hugin_nodes_desktops_v1') || '{}');
+    if (d.desktops && d.desktops[0] && d.desktops[0].graph && Array.isArray(d.desktops[0].graph.nodes)) {
+      const dn = d.desktops[0].graph.nodes.find((x) => x.id === id);
+      if (dn) { dn.data.trigger = { type: 'interval', seconds: 30, paused: false }; dn.data.input = 'yes'; }
+      localStorage.setItem('hugin_nodes_desktops_v1', JSON.stringify(d));
+    }
+    const p = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
+    if (p.profiles) p.profiles.forEach((pr) => { if (pr.graph && Array.isArray(pr.graph.nodes)) { const pn = pr.graph.nodes.find((x) => x.id === id); if (pn) { pn.data.trigger = { type: 'interval', seconds: 30, paused: false }; pn.data.input = 'yes'; } } });
+    localStorage.setItem('hugin_nodes_profiles_v1', JSON.stringify(p));
+    const sch = JSON.parse(localStorage.getItem('hugin_nodes_scheduler_v1') || '{}');
+    sch[id] = { seconds: 30, nextAt: Date.now() - 70000, lastFiredAt: Date.now() - 90000, lastReason: 'timer', lastMissed: 0 };
+    localStorage.setItem('hugin_nodes_scheduler_v1', JSON.stringify(sch));
+  }, execSubId);
+  await loadPackPage(packPage);
+  await packPage.waitForTimeout(1750);
+  const catchup = await packPage.evaluate((id) => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const n = (g.nodes || []).find((x) => x.id === id);
+    const sch = JSON.parse(localStorage.getItem('hugin_nodes_scheduler_v1') || '{}');
+    return { runs: n && n.data && n.data.runs ? n.data.runs.length : 0, reason: sch[id] ? sch[id].lastReason : '' };
+  }, execSubId);
+  check(catchup.runs >= 1 && catchup.reason === 'catch-up', 'Missed interval triggers catch up when the app reopens');
+
+  check(packErrors.length === 0, 'No uncaught pack feature errors (' + packErrors.slice(0, 2).join(' | ') + ')');
+  await packContext.close();
+
   /* Mobile layout: controls stay inside the viewport and start nodes are visible */
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC' });
   const mobilePage = await mobileContext.newPage();
