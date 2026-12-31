@@ -54,6 +54,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes("'server-tab'") && nodesSrc.includes('function renderServerPanel') && nodesSrc.includes('nx-srv-toggle'), 'Local helper server start/stop controls are exposed as a node panel');
   check(nodesSrc.includes('function pinNodeToBar') && nodesSrc.includes('function openProfileMenu') && nodesSrc.includes('function createProfileFromCurrent'), 'Nodes includes drag-to-pin favorites and workspace profiles');
   check(nodesSrc.includes('function initPreload') && nodesSrc.includes('nx-preload') && nodesSrc.includes('odTeamAuthLogin') && nodesSrc.includes('PRELOAD_MEMBER_KEY'), 'Nodes includes a separate preload screen for team sign-in and loading profiles');
+  check(nodesSrc.includes('function preloadHeroHtml') && nodesSrc.includes('function preloadProfileGuide') && nodesSrc.includes('nx-preload-feature') && nodesSrc.includes('nx-preload-headline'), 'Nodes preload intro includes the welcome hero, feature highlights and profile guide badges');
+  check(nodesSrc.includes('function openNodesTour') && nodesSrc.includes('NODE_TOUR_STEPS') && nodesSrc.includes('nx-tour-callout') && nodesSrc.includes('data-preload-tour'), 'Nodes includes the guided quick tour and preload tour button');
   check(nodesSrc.includes('function uniqueOptionLabels') && nodesSrc.includes('seenCommand'), 'Nodes deduplicates identical node options and identical tool commands');
   check(nodesSrc.includes('function showNodeMenu') && nodesSrc.includes('data-menu-filter') && nodesSrc.includes('function duplicateProfile') && nodesSrc.includes('data-profile-color'), 'Nodes adds menu filters, node right-click actions and profile colour/duplicate controls');
   check(nodesSrc.includes('SEARCH_SYNONYMS') && nodesSrc.includes('function loadRecentCommands') && nodesSrc.includes('nx-cmd-section') && nodesSrc.includes('nx-help-search'), 'Nodes includes synonym search, recent commands, palette sections and searchable help');
@@ -61,6 +63,9 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function initNodesTooltips') && nodesSrc.includes("id = 'nx-tip'"), 'Nodes renders tooltips in a floating bubble so bars do not clip them');
   check(nodesSrc.includes('function showConnectionMenu') && nodesSrc.includes('function reverseConnection') && nodesSrc.includes('function recordNodeRun') && nodesSrc.includes('function openNodeFinder'), 'Nodes includes connection actions, run history and Ctrl+F node finder');
   check(nodesSrc.includes('function searchScore') && nodesSrc.includes("'Selected node'") && nodesSrc.includes('function globalSectionOrder'), 'Nodes includes ranked menu search, selected-node palette section and grouped global tools');
+  check(nodesSrc.includes('function renderSandboxZones') && nodesSrc.includes('function isNodeInSandboxZone') && nodesSrc.includes('nx-sandbox-zone') && nodesSrc.includes('nx-sandbox-boundary'), 'Nodes includes drawn sandbox zones with preview-only execution and boundary guards');
+  check(nodesSrc.includes('function toggleInspectorFoldAll') && nodesSrc.includes('nx-inspector-foldall') && nodesSrc.includes('function toggleNodesSandbox') && nodesSrc.includes('function openNodesServerGuide'), 'Nodes includes original Hugin parity features: sandbox links, inspector fold-all and server/Python guides');
+  check(nodesSrc.includes('nx-fullscreen-btn') && nodesSrc.includes('odFullscreenToggle'), 'Nodes includes the fullscreen workspace mode toggle');
   check(nodesSrc.includes('function groupSelected') && nodesSrc.includes('function openTemplateDialog') && nodesSrc.includes('function buildGraphExportSvg') && nodesSrc.includes('function toggleNodeBypass') && nodesSrc.includes('function retryFailedNodes') && nodesSrc.includes('function togglePinnedCommand'), 'Nodes includes groups, custom templates, graph export, bypass, retry and pinned palette commands');
 
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
@@ -85,10 +90,18 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       title: (el.querySelector('#nx-preload-title') || {}).textContent || '',
       profiles: el.querySelectorAll('.nx-preload-profile').length,
       selected: el.querySelectorAll('.nx-preload-profile.selected').length,
-      loadDisabled: el.querySelector('[data-preload-load]') ? el.querySelector('[data-preload-load]').disabled : true
+      loadDisabled: el.querySelector('[data-preload-load]') ? el.querySelector('[data-preload-load]').disabled : true,
+      hero: !!el.querySelector('.nx-preload-hero'),
+      headline: (el.querySelector('.nx-preload-headline') || {}).textContent || '',
+      features: el.querySelectorAll('.nx-preload-feature').length,
+      descs: el.querySelectorAll('.nx-preload-profile-desc').length,
+      summary: (el.querySelector('#nx-preload-selection') || {}).textContent || '',
+      steps: el.querySelectorAll('.nx-preload-step').length,
+      tour: !!el.querySelector('[data-preload-tour]')
     };
   });
   check(preloadInfo && preloadInfo.visible && preloadInfo.step === 'profile' && preloadInfo.title === 'Load profile' && preloadInfo.profiles >= 4 && preloadInfo.selected === 1 && !preloadInfo.loadDisabled, 'Preload screen shows saved node network profiles ready to load');
+  check(preloadInfo.hero && preloadInfo.headline.length > 10 && preloadInfo.features >= 4 && preloadInfo.descs >= 4 && preloadInfo.steps === 3 && /Ready to open/i.test(preloadInfo.summary) && preloadInfo.tour, 'Preload intro shows the welcome hero, feature highlights, steps, profile guidance and quick tour button');
   await page.locator('[data-preload-load]').click();
   await page.waitForTimeout(350);
   const preloadLoaded = await page.evaluate(() => ({ hidden: document.getElementById('nx-preload').hidden, nodes: document.querySelectorAll('.nx-node').length }));
@@ -2339,6 +2352,217 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
 
   check(packErrors.length === 0, 'No uncaught pack feature errors (' + packErrors.slice(0, 2).join(' | ') + ')');
   await packContext.close();
+
+  /* Original Hugin parity: sandbox zones/links, inspector fold-all, guide links and fullscreen */
+  const parityContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const parityPage = await parityContext.newPage();
+  const parityErrors = [];
+  parityPage.on('pageerror', (e) => parityErrors.push(e.message));
+  await parityPage.goto('file://' + NODES);
+  await parityPage.waitForTimeout(2350);
+  await parityPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await parityPage.waitForTimeout(180);
+  await parityPage.locator('[data-preload-load]').click();
+  await parityPage.waitForTimeout(350);
+  const parityPalette = async (query) => {
+    await parityPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+    await parityPage.keyboard.press('Control+k');
+    await parityPage.waitForTimeout(130);
+    await parityPage.locator('.nx-cmd-input').fill(query);
+    await parityPage.waitForTimeout(95);
+    await parityPage.locator('.nx-cmd-input').press('Enter');
+    await parityPage.waitForTimeout(280);
+  };
+
+  const sandboxToggle = await parityPage.evaluate(() => {
+    const hidden = () => document.getElementById('od-sandbox-toggle');
+    const before = { on: window.huginNodesIsSandboxOn(), engine: window.odSandboxOn ? window.odSandboxOn() : null };
+    window.huginNodesToggleSandbox();
+    const on = {
+      ls: localStorage.getItem('od_sandbox'),
+      cls: !!(hidden() && hidden().classList.contains('on')),
+      aria: hidden() ? hidden().getAttribute('aria-pressed') : '',
+      state: (document.getElementById('od-sandbox-state') || {}).textContent || '',
+      engine: window.odSandboxOn ? window.odSandboxOn() : null
+    };
+    window.huginNodesToggleSandbox();
+    const off = {
+      ls: localStorage.getItem('od_sandbox'),
+      cls: !!(hidden() && hidden().classList.contains('on')),
+      aria: hidden() ? hidden().getAttribute('aria-pressed') : '',
+      state: (document.getElementById('od-sandbox-state') || {}).textContent || '',
+      engine: window.odSandboxOn ? window.odSandboxOn() : null
+    };
+    return { before, on, off };
+  });
+  check(!sandboxToggle.before.on && sandboxToggle.on.ls === '1' && sandboxToggle.on.cls && sandboxToggle.on.aria === 'true' && sandboxToggle.on.state === 'On' && sandboxToggle.on.engine === true && sandboxToggle.off.ls !== '1' && !sandboxToggle.off.cls && sandboxToggle.off.aria === 'false' && sandboxToggle.off.engine === false, 'Nodes sandbox links toggle syncs the shared engine state, hidden toggle and labels');
+
+  await parityPalette('Add transform: Extract JSON field');
+  const parityNodeId = await parityPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await parityPage.locator('.nx-node[data-node-id="' + parityNodeId + '"] .nx-node-input').fill('{"a":"b"}');
+  const parityPath = parityPage.locator('#nx-tr-path-' + parityNodeId);
+  if (await parityPath.count()) await parityPath.fill('$.a');
+  if (await parityPage.evaluate(() => document.body.classList.contains('nx-inspector-collapsed'))) {
+    await parityPage.locator('.nx-inspector-handle').click();
+    await parityPage.waitForTimeout(220);
+  }
+  const foldBefore = await parityPage.evaluate(() => {
+    const content = document.querySelector('.nx-inspector-content');
+    const dets = content ? Array.from(content.querySelectorAll('details')) : [];
+    return { btn: !!document.querySelector('.nx-inspector-foldall'), total: dets.length, open: dets.filter((d) => d.open).length };
+  });
+  await parityPage.locator('.nx-inspector-foldall').click();
+  await parityPage.waitForTimeout(160);
+  const foldClosed = await parityPage.evaluate(() => Array.from(document.querySelectorAll('.nx-inspector-content details')).filter((d) => d.open).length);
+  await parityPage.locator('.nx-inspector-foldall').click();
+  await parityPage.waitForTimeout(160);
+  const foldOpened = await parityPage.evaluate(() => {
+    const dets = Array.from(document.querySelectorAll('.nx-inspector-content details'));
+    const btn = document.querySelector('.nx-inspector-foldall');
+    return { open: dets.filter((d) => d.open).length, total: dets.length, label: btn ? btn.getAttribute('aria-label') : '' };
+  });
+  check(foldBefore.btn && foldBefore.total >= 1 && foldBefore.open >= 1 && foldClosed === 0 && foldOpened.open === foldOpened.total && /Collapse all/i.test(foldOpened.label), 'Inspector fold-all button collapses every card when any is open and expands all when none is open');
+
+  await parityPalette('Create sandbox zone around selection');
+  const zoneCreated = await parityPage.evaluate((id) => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const nodeEl = document.querySelector('.nx-node[data-node-id="' + id + '"]');
+    const zoneEl = document.querySelector('.nx-sandbox-zone');
+    return {
+      zones: document.querySelectorAll('.nx-sandbox-zone').length,
+      saved: Array.isArray(g.sandboxZones) ? g.sandboxZones.length : 0,
+      nodeClass: !!(nodeEl && nodeEl.classList.contains('nx-node-sandbox')),
+      mark: nodeEl ? nodeEl.querySelectorAll('.nx-node-sandbox-mark').length : 0,
+      meta: zoneEl ? ((zoneEl.querySelector('.nx-sandbox-meta') || {}).textContent || '') : ''
+    };
+  }, parityNodeId);
+  check(zoneCreated.zones === 1 && zoneCreated.saved === 1 && zoneCreated.nodeClass && zoneCreated.mark === 1 && /SANDBOX/i.test(zoneCreated.meta), 'Sandbox zone can be created around a selection, is saved and marks nodes inside it');
+
+  await parityPage.locator('.nx-node[data-node-id="' + parityNodeId + '"] .nx-node-run').click();
+  await parityPage.waitForTimeout(450);
+  const zoneRun = await parityPage.evaluate((id) => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const n = (g.nodes || []).find((x) => x.id === id);
+    const el = document.querySelector('.nx-node[data-node-id="' + id + '"]');
+    return {
+      preview: el ? ((el.querySelector('.nx-node-output-preview') || {}).textContent || '') : '',
+      status: el ? ((el.querySelector('.nx-node-status-label') || {}).textContent || '') : '',
+      sandboxPreview: n && n.data ? n.data.sandboxPreview : null,
+      liveOutput: n && n.data ? (n.data.output || '') : 'x',
+      runStatus: n && n.data && n.data.runs && n.data.runs[0] ? n.data.runs[0].status : ''
+    };
+  }, parityNodeId);
+  check(/Sandbox/.test(zoneRun.status) && zoneRun.runStatus === 'sandbox' && zoneRun.sandboxPreview === 'b' && zoneRun.preview.indexOf('Sandbox') === 0 && zoneRun.liveOutput === '', 'Nodes inside a sandbox zone run in sandbox preview without writing live output');
+
+  await parityPalette('Draw sandbox rectangle on desktop');
+  const drawArmed = await parityPage.evaluate(() => !!document.querySelector('.nx-canvas-wrap.nx-sandbox-draw-mode'));
+  const canvasBox = await parityPage.locator('.nx-canvas-wrap').boundingBox();
+  await parityPage.mouse.move(canvasBox.x + 70, canvasBox.y + 280);
+  await parityPage.mouse.down();
+  await parityPage.mouse.move(canvasBox.x + 360, canvasBox.y + 520, { steps: 8 });
+  await parityPage.mouse.up();
+  await parityPage.waitForTimeout(320);
+  const drewZone = await parityPage.evaluate(() => ({ dom: document.querySelectorAll('.nx-sandbox-zone').length, mode: !!document.querySelector('.nx-canvas-wrap.nx-sandbox-draw-mode') }));
+  check(drawArmed && drewZone.dom === 2 && !drewZone.mode, 'Draw sandbox rectangle mode creates a new zone by dragging on the desktop');
+  await parityPage.locator('.nx-sandbox-del').first().click();
+  await parityPage.waitForTimeout(220);
+  const zoneDeleted = await parityPage.locator('.nx-sandbox-zone').count();
+  check(zoneDeleted === 1, 'Sandbox zone can be deleted from its header');
+
+  const guideCalls = await parityPage.evaluate(() => {
+    const calls = [];
+    const original = window.odOpenServerGuide;
+    window.odOpenServerGuide = function (anchor) { calls.push(anchor === undefined ? 'default' : anchor); };
+    const first = window.huginNodesOpenServerGuide();
+    const second = window.huginNodesOpenPythonGuide();
+    window.odOpenServerGuide = original;
+    return { calls, first, second };
+  });
+  check(guideCalls.first === true && guideCalls.second === true && guideCalls.calls.join(',') === 'default,python', 'Server setup and Python guide commands call the original guide with the Python anchor');
+
+  const fsBefore = await parityPage.evaluate(() => ({ btn: !!document.querySelector('.nx-fullscreen-btn'), active: document.body.classList.contains('od-fullscreen') }));
+  await parityPage.locator('.nx-fullscreen-btn').click();
+  await parityPage.waitForTimeout(500);
+  const fsOn = await parityPage.evaluate(() => {
+    const statusbar = document.getElementById('od-fs-statusbar');
+    const top = document.querySelector('.nx-top-bar').getBoundingClientRect();
+    const bottom = document.querySelector('.nx-bottom-bar').getBoundingClientRect();
+    const sr = statusbar ? statusbar.getBoundingClientRect() : null;
+    return {
+      body: document.body.classList.contains('od-fullscreen'),
+      html: document.documentElement.classList.contains('od-fullscreen'),
+      statusbar: !!statusbar && getComputedStyle(statusbar).display !== 'none',
+      statusBottom: !!sr && sr.bottom <= window.innerHeight + 1 && sr.bottom >= window.innerHeight - 40,
+      bottomAbove: !!(sr && bottom.bottom <= sr.top + 1),
+      topInside: top.top >= 0 && top.left >= 0 && top.right <= window.innerWidth + 1,
+      btnActive: !!document.querySelector('.nx-fullscreen-btn') && document.querySelector('.nx-fullscreen-btn').classList.contains('active'),
+      hint: statusbar ? (statusbar.textContent || '') : ''
+    };
+  });
+  check(fsBefore.btn && !fsBefore.active && fsOn.body && fsOn.html && fsOn.statusbar && fsOn.statusBottom && fsOn.bottomAbove && fsOn.topInside && fsOn.btnActive && /Exit fullscreen/i.test(fsOn.hint), 'Nodes toolbar button enters fullscreen with bars clear of the slim status bar');
+  await parityPage.keyboard.press('Escape');
+  await parityPage.waitForTimeout(450);
+  const fsOff = await parityPage.evaluate(() => {
+    const statusbar = document.getElementById('od-fs-statusbar');
+    return {
+      body: document.body.classList.contains('od-fullscreen'),
+      hidden: !statusbar || getComputedStyle(statusbar).display === 'none',
+      btnActive: !!(document.querySelector('.nx-fullscreen-btn') && document.querySelector('.nx-fullscreen-btn').classList.contains('active'))
+    };
+  });
+  check(!fsOff.body && fsOff.hidden && !fsOff.btnActive, 'Esc exits Nodes fullscreen and hides the status bar');
+  await parityPage.keyboard.press('Control+Shift+F');
+  await parityPage.waitForTimeout(500);
+  const fsShortcut = await parityPage.evaluate(() => ({ on: document.body.classList.contains('od-fullscreen'), finder: document.querySelectorAll('.nx-find-overlay').length }));
+  await parityPage.keyboard.press('Escape');
+  await parityPage.waitForTimeout(450);
+  const fsShortcutOff = await parityPage.evaluate(() => document.body.classList.contains('od-fullscreen'));
+  check(fsShortcut.on && fsShortcut.finder === 0 && !fsShortcutOff, 'Ctrl+Shift+F toggles fullscreen in Nodes without opening node finder');
+
+  await parityPage.locator('.nx-help').click();
+  await parityPage.waitForTimeout(150);
+  const helpTourBtn = await parityPage.locator('[data-help-tour]').count();
+  await parityPage.locator('[data-help-tour]').click();
+  await parityPage.waitForTimeout(260);
+  const tourFirst = await parityPage.evaluate(() => {
+    const ov = document.getElementById('nx-tour');
+    const c = ov ? ov.querySelector('.nx-tour-callout') : null;
+    const r = c ? c.getBoundingClientRect() : null;
+    return {
+      open: !!ov && !ov.hidden,
+      title: ov ? ((ov.querySelector('#nx-tour-title') || {}).textContent || '') : '',
+      kicker: ov ? ((ov.querySelector('.nx-tour-kicker') || {}).textContent || '') : '',
+      helpClosed: document.querySelectorAll('.nx-help-overlay').length === 0,
+      within: !!r && r.left >= 0 && r.top >= 0 && r.right <= window.innerWidth + 1 && r.bottom <= window.innerHeight + 1
+    };
+  });
+  await parityPage.locator('[data-tour-next]').click();
+  await parityPage.waitForTimeout(200);
+  const tourSecond = await parityPage.evaluate(() => {
+    const ov = document.getElementById('nx-tour');
+    const spot = ov ? ov.querySelector('.nx-tour-spot') : null;
+    const sr = spot && !spot.hidden ? spot.getBoundingClientRect() : null;
+    return {
+      title: ov ? ((ov.querySelector('#nx-tour-title') || {}).textContent || '') : '',
+      spot: !!sr && sr.width > 10 && sr.height > 10,
+      dots: ov ? ov.querySelectorAll('.nx-tour-dot').length : 0
+    };
+  });
+  await parityPage.keyboard.press('ArrowRight');
+  await parityPage.waitForTimeout(180);
+  const tourThird = await parityPage.evaluate(() => (document.querySelector('#nx-tour-title') || {}).textContent || '');
+  await parityPage.keyboard.press('Escape');
+  await parityPage.waitForTimeout(180);
+  const tourClosed = await parityPage.evaluate(() => ({
+    hidden: document.getElementById('nx-tour') ? document.getElementById('nx-tour').hidden : true,
+    seen: localStorage.getItem('hugin_nodes_tour_seen_v1')
+  }));
+  check(helpTourBtn === 1 && tourFirst.open && /Welcome to Hugin Nodes/i.test(tourFirst.title) && /STEP 1 OF 7/i.test(tourFirst.kicker) && tourFirst.helpClosed && tourFirst.within && /Profiles are saved networks/i.test(tourSecond.title) && tourSecond.spot && tourSecond.dots === 7 && /Add anything/i.test(tourThird) && tourClosed.hidden && tourClosed.seen === '1', 'Quick tour walks through app areas with spotlight, arrow-key navigation and Escape close');
+  check(parityErrors.length === 0, 'No uncaught parity feature errors (' + parityErrors.slice(0, 2).join(' | ') + ')');
+  await parityContext.close();
 
   /* Mobile layout: controls stay inside the viewport and start nodes are visible */
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC' });

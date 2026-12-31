@@ -425,6 +425,10 @@
   var lineageBusy = false;
   var stickyNotes = [];
   var STICKY_COLORS = ['#fef3c7', '#dbeafe', '#dcfce7', '#fce7f3'];
+  var sandboxZones = [];
+  var sandboxDrawMode = false;
+  var sandboxDraftEl = null;
+  var SANDBOX_ZONE_COLOR = '#f59e0b';
   var triggerIntervals = {};
   var triggerInputTimers = {};
   var schedulerState = {};
@@ -679,6 +683,7 @@
     connections = [];
     groups = [];
     stickyNotes = [];
+    sandboxZones = [];
     nextNodeId = 1;
     nextConnId = 1;
     setSingleSelection(null);
@@ -724,7 +729,11 @@
           transform: sanitizeNodeTransform(n.tab, n.data && n.data.transform),
           outputMap: sanitizeOutputMap(n.data && n.data.outputMap),
           table: sanitizeNodeTable(n.data && n.data.table),
-          sensitive: sanitizeSensitiveFlag(n.data && n.data.sensitive)
+          sensitive: sanitizeSensitiveFlag(n.data && n.data.sensitive),
+          sandboxPreview: (n.data && n.data.sandboxPreview) || '',
+          sandboxBranch: (n.data && n.data.sandboxBranch) || '',
+          sandboxDetail: (n.data && n.data.sandboxDetail) || '',
+          sandboxLastAt: (n.data && n.data.sandboxLastAt) || ''
           }
         };
       }),
@@ -734,7 +743,8 @@
       groups: groups.map(function (g) {
         return { id: g.id, name: g.name, color: g.color, collapsed: !!g.collapsed, locked: !!g.locked, nodeIds: (g.nodeIds || []).filter(function (id) { return nodes.some(function (n) { return n.id === id; }); }) };
       }),
-      stickyNotes: stickyNotes.map(function (sn) { return { id: sn.id, text: sn.text, x: sn.x, y: sn.y, color: sn.color }; })
+      stickyNotes: stickyNotes.map(function (sn) { return { id: sn.id, text: sn.text, x: sn.x, y: sn.y, color: sn.color }; }),
+      sandboxZones: sandboxZones.map(function (z) { return { id: z.id, name: z.name, x: z.x, y: z.y, w: z.w, h: z.h, color: z.color }; })
     };
   }
 
@@ -1228,7 +1238,11 @@
           transform: sanitizeNodeTransform(n.tab, n.data && n.data.transform),
           outputMap: sanitizeOutputMap(n.data && n.data.outputMap),
           table: sanitizeNodeTable(n.data && n.data.table),
-          sensitive: sanitizeSensitiveFlag(n.data && n.data.sensitive)
+          sensitive: sanitizeSensitiveFlag(n.data && n.data.sensitive),
+          sandboxPreview: n.data && n.data.sandboxPreview != null ? String(n.data.sandboxPreview).slice(0, 4000) : '',
+          sandboxBranch: n.data && n.data.sandboxBranch != null ? String(n.data.sandboxBranch).slice(0, 80) : '',
+          sandboxDetail: n.data && n.data.sandboxDetail != null ? String(n.data.sandboxDetail).slice(0, 240) : '',
+          sandboxLastAt: n.data && n.data.sandboxLastAt != null ? String(n.data.sandboxLastAt).slice(0, 40) : ''
         }
       });
     });
@@ -1267,6 +1281,7 @@
       };
     }).filter(Boolean);
     stickyNotes = (Array.isArray(parsed.stickyNotes) ? parsed.stickyNotes : []).map(sanitizeStickyNote).filter(Boolean);
+    sandboxZones = (Array.isArray(parsed.sandboxZones) ? parsed.sandboxZones : []).map(sanitizeSandboxZone).filter(Boolean);
     focusFilter = null;
     closeLineageView();
     rebuildLinks();
@@ -1464,6 +1479,31 @@
     recordHistory();
     initNodesSnapPop();
     initNodesTooltips();
+    window.huginNodesOpenTour = openNodesTour;
+    window.huginNodesCloseTour = closeNodesTour;
+    window.huginNodesToggleSandbox = toggleNodesSandbox;
+    window.huginNodesDrawSandboxZone = function () { drawSandboxZoneMode(); };
+    window.huginNodesSandboxZones = function () { return JSON.parse(JSON.stringify(sandboxZones)); };
+    window.huginNodesToggleFoldAll = toggleInspectorFoldAll;
+    window.huginNodesOpenServerGuide = function () { return openNodesServerGuide(); };
+    window.huginNodesOpenPythonGuide = function () { return openNodesServerGuide('python'); };
+    window.huginNodesIsSandboxOn = isNodesSandboxOn;
+    syncNodesSandboxState();
+    (function initInspectorFoldButton() {
+      var header = inspector ? inspector.querySelector('.nx-inspector-header') : null;
+      if (!header || header.querySelector('.nx-inspector-foldall')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nx-inspector-foldall nx-inspector-collapse';
+      btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l5-4 5 4M7 16l5 4 5-4"/></svg>';
+      btn.addEventListener('click', function (e) { e.stopPropagation(); toggleInspectorFoldAll(); });
+      var closeBtn = header.querySelector('.nx-inspector-close');
+      if (closeBtn) header.insertBefore(btn, closeBtn); else header.appendChild(btn);
+      syncInspectorFoldAllButton();
+    })();
+    if (inspectorContent) {
+      inspectorContent.addEventListener('toggle', function () { syncInspectorFoldAllButton(); }, true);
+    }
     initNodeCollabPresence();
     initPreload();
     checkMissedTriggers('reopen');
@@ -1596,6 +1636,210 @@
     render();
     openInspector(node.id, true);
     scheduleSave();
+  }
+
+  /* ---------- Sandbox zones: drawn rectangles where execution stays in sandbox preview ---------- */
+  function sanitizeSandboxZone(z) {
+    if (!z || typeof z !== 'object') return null;
+    var w = Math.max(60, Math.min(4000, Number(z.w) || 0));
+    var h = Math.max(60, Math.min(3000, Number(z.h) || 0));
+    if (!w || !h) return null;
+    return {
+      id: String(z.id || ('sbz_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5))),
+      name: String(z.name || 'Sandbox zone').trim().slice(0, 60) || 'Sandbox zone',
+      x: Number(z.x) || 0, y: Number(z.y) || 0, w: w, h: h,
+      color: /^#[0-9a-f]{6}$/i.test(String(z.color || '')) ? String(z.color) : SANDBOX_ZONE_COLOR
+    };
+  }
+
+  function nodeInsideZone(node, zone) {
+    if (!node || !zone) return false;
+    var cx = Number(node.x || 0) + 132;
+    var cy = Number(node.y || 0) + 100;
+    return cx >= zone.x && cx <= zone.x + zone.w && cy >= zone.y && cy <= zone.y + zone.h;
+  }
+
+  function sandboxZoneForNode(node) {
+    if (!node || !sandboxZones.length) return null;
+    for (var i = 0; i < sandboxZones.length; i++) if (nodeInsideZone(node, sandboxZones[i])) return sandboxZones[i];
+    return null;
+  }
+
+  function isNodeInSandboxZone(node) { return !!sandboxZoneForNode(node); }
+
+  function addSandboxZone(bounds, name) {
+    var zone = sanitizeSandboxZone({
+      id: 'sbz_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+      name: name || ('Sandbox ' + (sandboxZones.length + 1)),
+      x: bounds.x, y: bounds.y, w: bounds.w, h: bounds.h, color: SANDBOX_ZONE_COLOR
+    });
+    if (!zone) return null;
+    sandboxZones.push(zone);
+    render();
+    saveGraph();
+    recordHistory();
+    showToast('Sandbox zone created: ' + zone.name + ' · nodes inside run in sandbox preview only', 'success');
+    announce('Sandbox zone ' + zone.name + ' created');
+    return zone;
+  }
+
+  function removeSandboxZone(zoneId) {
+    sandboxZones = sandboxZones.filter(function (z) { return z.id !== zoneId; });
+    render();
+    scheduleSave();
+    showToast('Sandbox zone removed', 'info');
+    announce('Sandbox zone removed');
+  }
+
+  function renameSandboxZone(zoneId) {
+    var zone = sandboxZones.filter(function (z) { return z.id === zoneId; })[0];
+    if (!zone) return;
+    openTextPrompt('Rename sandbox zone', 'Zone name…', zone.name, function (value) {
+      var label = String(value || '').trim().slice(0, 60);
+      if (!label) return;
+      zone.name = label;
+      renderSandboxZones();
+      scheduleSave();
+      announce('Sandbox zone renamed to ' + label);
+    });
+  }
+
+  function sandboxZoneAroundSelection() {
+    if (!graphWriteAllowed('create sandbox zones')) return;
+    var ids = selectedIds();
+    if (!ids.length) { showToast('Select one or more nodes first', 'warn'); return; }
+    var sel = nodes.filter(function (n) { return ids.indexOf(n.id) >= 0; });
+    if (!sel.length) return;
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    sel.forEach(function (n) {
+      var el = canvas ? canvas.querySelector('.nx-node[data-node-id="' + n.id + '"]') : null;
+      var w = el ? el.offsetWidth : 264;
+      var h = el ? el.offsetHeight : 190;
+      minX = Math.min(minX, n.x); minY = Math.min(minY, n.y);
+      maxX = Math.max(maxX, n.x + w); maxY = Math.max(maxY, n.y + h);
+    });
+    var pad = 56;
+    addSandboxZone({ x: minX - pad, y: minY - pad - 22, w: (maxX - minX) + pad * 2, h: (maxY - minY) + pad * 2 + 22 }, 'Sandbox ' + (sandboxZones.length + 1));
+  }
+
+  function cancelSandboxDrawMode() {
+    sandboxDrawMode = false;
+    if (sandboxDraftEl && sandboxDraftEl.parentNode) sandboxDraftEl.parentNode.removeChild(sandboxDraftEl);
+    sandboxDraftEl = null;
+    if (canvasWrap) canvasWrap.classList.remove('nx-sandbox-draw-mode');
+    announce('Sandbox drawing cancelled');
+  }
+
+  function drawSandboxZoneMode(force) {
+    if (!graphWriteAllowed('create sandbox zones')) return;
+    var next = force === undefined ? !sandboxDrawMode : !!force;
+    if (!next) { cancelSandboxDrawMode(); return; }
+    hideContextMenu(); hideCommandPalette(); hideGlobalMenu(); hideNodeMenu();
+    sandboxDrawMode = true;
+    if (canvasWrap) canvasWrap.classList.add('nx-sandbox-draw-mode');
+    showToast('Draw a sandbox rectangle on the desktop · release to create · Esc cancels', 'info');
+    announce('Sandbox draw mode. Drag a rectangle on the desktop.');
+  }
+
+  function startSandboxDrawRect(e) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!canvas) return;
+    var start = worldPointFromClient(e.clientX, e.clientY);
+    sandboxDraftEl = document.createElement('div');
+    sandboxDraftEl.className = 'nx-sandbox-draft';
+    canvas.appendChild(sandboxDraftEl);
+    function move(ev) {
+      if (!sandboxDraftEl) return;
+      var cur = worldPointFromClient(ev.clientX, ev.clientY);
+      var x = Math.min(start.x, cur.x), y = Math.min(start.y, cur.y);
+      var w = Math.abs(cur.x - start.x), h = Math.abs(cur.y - start.y);
+      sandboxDraftEl.style.left = x + 'px';
+      sandboxDraftEl.style.top = y + 'px';
+      sandboxDraftEl.style.width = w + 'px';
+      sandboxDraftEl.style.height = h + 'px';
+      sandboxDraftEl.dataset.x = String(x); sandboxDraftEl.dataset.y = String(y);
+      sandboxDraftEl.dataset.w = String(w); sandboxDraftEl.dataset.h = String(h);
+    }
+    function up() {
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseup', up);
+      var draft = sandboxDraftEl;
+      sandboxDraftEl = null;
+      if (draft && draft.parentNode) draft.parentNode.removeChild(draft);
+      sandboxDrawMode = false;
+      if (canvasWrap) canvasWrap.classList.remove('nx-sandbox-draw-mode');
+      var x = Number(draft && draft.dataset.x), y = Number(draft && draft.dataset.y);
+      var w = Number(draft && draft.dataset.w), h = Number(draft && draft.dataset.h);
+      if (w >= 60 && h >= 60) {
+        addSandboxZone({ x: x, y: y, w: w, h: h }, 'Sandbox ' + (sandboxZones.length + 1));
+      } else {
+        showToast('Sandbox zone too small — drag a larger rectangle', 'info');
+        announce('Sandbox drawing cancelled');
+      }
+    }
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+    move(e);
+  }
+
+  function renderSandboxZones() {
+    if (!canvas) return;
+    canvas.querySelectorAll('.nx-sandbox-zone').forEach(function (el) { el.remove(); });
+    sandboxZones.forEach(function (zone) {
+      var el = document.createElement('div');
+      el.className = 'nx-sandbox-zone';
+      el.setAttribute('data-zone-id', zone.id);
+      el.style.left = zone.x + 'px';
+      el.style.top = zone.y + 'px';
+      el.style.width = zone.w + 'px';
+      el.style.height = zone.h + 'px';
+      el.style.setProperty('--zone-color', zone.color || SANDBOX_ZONE_COLOR);
+      var count = nodes.filter(function (n) { return nodeInsideZone(n, zone); }).length;
+      el.innerHTML =
+        '<div class="nx-sandbox-head" title="Drag to move · double-click name to rename">' +
+          '<span class="nx-sandbox-dot" aria-hidden="true"></span>' +
+          '<span class="nx-sandbox-name">' + escHtml(zone.name) + '</span>' +
+          '<span class="nx-sandbox-meta">SANDBOX · ' + count + ' node' + (count === 1 ? '' : 's') + ' · preview only</span>' +
+          '<button type="button" class="nx-sandbox-del" data-zone-delete="' + escHtml(zone.id) + '" title="Delete sandbox zone" aria-label="Delete sandbox zone">×</button>' +
+        '</div>' +
+        '<div class="nx-sandbox-watermark" aria-hidden="true">SANDBOX</div>';
+      var head = el.querySelector('.nx-sandbox-head');
+      var nameEl = el.querySelector('.nx-sandbox-name');
+      if (nameEl) nameEl.addEventListener('dblclick', function (e) { e.stopPropagation(); renameSandboxZone(zone.id); });
+      var del = el.querySelector('[data-zone-delete]');
+      if (del) del.addEventListener('click', function (e) { e.stopPropagation(); removeSandboxZone(zone.id); });
+      if (head) head.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target.closest('button')) return;
+        e.stopPropagation();
+        e.preventDefault();
+        var startX = e.clientX, startY = e.clientY, origX = zone.x, origY = zone.y, moved = false;
+        function move(ev) {
+          var dx = (ev.clientX - startX) / zoom, dy = (ev.clientY - startY) / zoom;
+          if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+          if (!moved) return;
+          zone.x = origX + dx; zone.y = origY + dy;
+          el.style.left = zone.x + 'px'; el.style.top = zone.y + 'px';
+        }
+        function up() {
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', up);
+          window.removeEventListener('pointercancel', up);
+          if (moved) {
+            renderNodes();
+            renderConnections();
+            scheduleSave();
+            announce('Sandbox zone moved');
+          }
+        }
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
+      });
+      canvas.insertBefore(el, canvas.firstChild);
+    });
   }
 
   /* ---------- Canvas sticky notes ---------- */
@@ -1820,6 +2064,7 @@
     }
     renderNodes();
     renderGroups();
+    renderSandboxZones();
     renderStickyNotes();
     renderConnections();
     renderMinimap();
@@ -2392,17 +2637,20 @@
     });
     var emptyEl = el.querySelector('.nx-node-empty');
     if (emptyEl) emptyEl.style.display = node.inputs.length > 0 ? 'none' : '';
+    var inSandboxZone = isNodeInSandboxZone(node);
     var preview = el.querySelector('.nx-node-output-preview');
     if (preview) {
-      var outText = node.data && node.data.output != null ? String(node.data.output) : '';
+      var outText = inSandboxZone && node.data && node.data.sandboxPreview != null ? String(node.data.sandboxPreview) : (node.data && node.data.output != null ? String(node.data.output) : '');
       if (outText) {
         var displayOut = privacyDisplay(outText, node);
+        var textOut = (inSandboxZone ? 'Sandbox · ' : '') + displayOut;
         preview.style.display = 'block';
-        preview.textContent = displayOut.length > 180 ? displayOut.slice(0, 180) + '…' : displayOut;
+        preview.textContent = textOut.length > 180 ? textOut.slice(0, 180) + '…' : textOut;
       } else {
         preview.style.display = 'none';
         preview.textContent = '';
       }
+      preview.classList.toggle('nx-preview-sandbox', inSandboxZone);
     }
     var tagsEl = el.querySelector('.nx-node-tags');
     if (tagsEl) {
@@ -2412,9 +2660,10 @@
       var locked = !!(node.data && node.data.locked);
       var trigInfo = sanitizeNodeTrigger(node.data && node.data.trigger);
       var isSensitive = sanitizeSensitiveFlag(node.data && node.data.sensitive);
-      if (nodeTags.length || nodeNote || nodeComments.length || locked || trigInfo.type !== 'none' || isSensitive) {
+      if (nodeTags.length || nodeNote || nodeComments.length || locked || trigInfo.type !== 'none' || isSensitive || inSandboxZone) {
         tagsEl.hidden = false;
         tagsEl.innerHTML = nodeTags.map(function (tag) { return '<span class="nx-node-tag">' + escHtml(tag) + '</span>'; }).join('') +
+          (inSandboxZone ? '<span class="nx-node-sandbox-mark" title="Inside sandbox zone — runs in sandbox preview only; no live network or external actions" aria-label="Sandbox node">SANDBOX</span>' : '') +
           (isSensitive ? '<span class="nx-node-sensitive-mark" title="Sensitive node — role protected and redacted" aria-label="Sensitive node">' + nxMenuIcon('lockOpen') + '</span>' : '') +
           (nodeNote ? '<span class="nx-node-note-mark" title="' + escHtml(nodeNote) + '" aria-label="Node note">' + nxMenuIcon('edit') + '</span>' : '') +
           (trigInfo.type !== 'none' ? '<span class="nx-node-trigger-mark' + (trigInfo.paused ? ' paused' : '') + '" title="' + escHtml(triggerLabel(trigInfo)) + '" aria-label="Trigger">' + nxMenuIcon('bolt') + '</span>' : '') +
@@ -2446,6 +2695,7 @@
       }
     }
     el.classList.toggle('nx-node-bypassed', isNodeBypassed(node));
+    el.classList.toggle('nx-node-sandbox', inSandboxZone);
     el.classList.toggle('nx-node-locked', isLocked || isNodeInLockedGroup(node) || workflowLocked || isViewerRole());
     el.classList.toggle('nx-workflow-locked', workflowLocked);
     el.classList.toggle('nx-viewer-readonly', isViewerRole());
@@ -2893,6 +3143,7 @@
       if (inspector) inspector.classList.toggle('nx-inspector-locked', isNodeReadOnly(node));
       if (inspector) inspector.classList.toggle('nx-inspector-readonly', isNodeReadOnly(node));
       if (inspectorContent.querySelector('#nx-module-host') && isNodeReadOnly(node)) { try { inspectorContent.querySelector('#nx-module-host').inert = true; } catch (eI) {} }
+      syncInspectorFoldAllButton();
       return;
     }
     inspectorNodeId = nodeId;
@@ -3023,6 +3274,7 @@
         '</div>' +
       '</details>';
     bindInspectorSections();
+    syncInspectorFoldAllButton();
     if (inspector) inspector.classList.toggle('nx-inspector-locked', isNodeReadOnly(node));
     if (inspector) inspector.classList.toggle('nx-inspector-readonly', isNodeReadOnly(node));
     renderInspectorConnections(node);
@@ -3711,8 +3963,13 @@
       showConnectionMenu(hit.getAttribute('data-conn-id'), e.clientX, e.clientY);
     });
     canvasWrap.addEventListener('mousedown', function (e) {
+      if (e.button !== 0 || !sandboxDrawMode) return;
+      startSandboxDrawRect(e);
+    }, true);
+    canvasWrap.addEventListener('mousedown', function (e) {
       if (e.button !== 0) return;
-      if (e.target.closest('.nx-node, .nx-port, .nx-group-frame, .nx-sticky-note, .nx-view-controls, .nx-hint, .nx-minimap')) return;
+      if (sandboxDrawMode) return;
+      if (e.target.closest('.nx-node, .nx-port, .nx-group-frame, .nx-sticky-note, .nx-sandbox-zone, .nx-view-controls, .nx-hint, .nx-minimap')) return;
       if (e.shiftKey) {
         e.preventDefault();
         startMarqueeSelection(e);
@@ -4002,6 +4259,34 @@
       themeToggle.setAttribute('aria-pressed', String(!isLight));
       themeToggle.setAttribute('data-theme-state', isLight ? 'light' : 'dark');
     }
+    var fsBtn = document.querySelector('.nx-app .nx-fullscreen-btn');
+    function updateFullscreenToggle() {
+      if (!fsBtn) return;
+      var on = false;
+      try { on = !!(window.odFullscreenIsActive && window.odFullscreenIsActive()); } catch (eFs) {}
+      if (!on) on = document.body.classList.contains('od-fullscreen') || document.documentElement.classList.contains('od-fullscreen');
+      var label = on ? 'Exit fullscreen (Esc)' : 'Enter fullscreen (Ctrl+Shift+F)';
+      fsBtn.classList.toggle('active', on);
+      fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      fsBtn.setAttribute('aria-label', label);
+      fsBtn.setAttribute('title', label);
+      fsBtn.setAttribute('data-tip', label);
+    }
+    if (fsBtn) {
+      fsBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (typeof window.odFullscreenToggle === 'function') { try { window.odFullscreenToggle(); } catch (errFs) {} }
+        else {
+          var on = document.body.classList.toggle('od-fullscreen');
+          document.documentElement.classList.toggle('od-fullscreen', on);
+        }
+        setTimeout(function () { updateFullscreenToggle(); updateSessionChip(); }, 80);
+        setTimeout(function () { updateFullscreenToggle(); updateSessionChip(); }, 280);
+      });
+      updateFullscreenToggle();
+      document.addEventListener('fullscreenchange', function () { updateFullscreenToggle(); updateSessionChip(); });
+      document.addEventListener('webkitfullscreenchange', function () { updateFullscreenToggle(); updateSessionChip(); });
+    }
     if (themeToggle) {
       themeToggle.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -4018,10 +4303,14 @@
       });
       updateThemeToggle();
       if (window.MutationObserver) {
-        var observer = new MutationObserver(updateThemeToggle);
+        var observer = new MutationObserver(function () { updateThemeToggle(); updateFullscreenToggle(); updateSessionChip(); });
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
         observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
       }
+    } else if (window.MutationObserver) {
+      var fsObserver = new MutationObserver(updateFullscreenToggle);
+      fsObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      fsObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
   }
 
@@ -4031,6 +4320,7 @@
       var tag = t && t.tagName ? t.tagName.toLowerCase() : '';
       var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable);
       if (e.key === 'Escape') {
+        if (sandboxDrawMode) { cancelSandboxDrawMode(); return; }
         if (graphSyncPanelEl) { closeGraphSyncPanel(); return; }
         if (extensionManagerEl) { closeExtensionManager(); return; }
         if (globalSearchEl) { closeGlobalSearch(); return; }
@@ -4073,7 +4363,7 @@
         return;
       }
       if (typing) return;
-      if ((e.ctrlKey || e.metaKey) && (e.key === 'f' || e.key === 'F')) {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'f' || e.key === 'F')) {
         e.preventDefault();
         openNodeFinder();
         return;
@@ -4344,6 +4634,8 @@
       var cp2x = tx - cpOff, cp2y = ty;
       var d = 'M ' + sx + ' ' + sy + ' C ' + cp1x + ' ' + sy + ' ' + cp2x + ' ' + ty + ' ' + tx + ' ' + ty;
       var srcNode = portKind(conn.fromPort) === 'output' ? fromNode : toNode;
+      var dstNode = portKind(conn.fromPort) === 'output' ? toNode : fromNode;
+      var crossesSandbox = isNodeInSandboxZone(srcNode) !== isNodeInSandboxZone(dstNode);
       var fromColor = (TABS[fromNode.tab] && TABS[fromNode.tab].color) || '#64748b';
       var toColor = (TABS[toNode.tab] && TABS[toNode.tab].color) || fromColor;
       var gradId = 'nx-conn-grad-' + gradSeq;
@@ -4365,7 +4657,7 @@
       grad.appendChild(stopTo);
       gradDefs.appendChild(grad);
       var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('class', 'nx-connection connected');
+      path.setAttribute('class', 'nx-connection connected' + (crossesSandbox ? ' nx-sandbox-boundary' : ''));
       path.setAttribute('data-conn-id', conn.id);
       path.setAttribute('d', d);
       path.style.stroke = 'url(#' + gradId + ')';
@@ -4377,7 +4669,7 @@
       var ax = tx - arrowBack * Math.cos(angle);
       var ay = ty - arrowBack * Math.sin(angle);
       var arrow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      arrow.setAttribute('class', 'nx-connection-arrow');
+      arrow.setAttribute('class', 'nx-connection-arrow' + (crossesSandbox ? ' nx-sandbox-boundary' : ''));
       arrow.setAttribute('data-conn-id', conn.id);
       arrow.setAttribute('d', 'M ' + (ax - arrowLen * Math.cos(angle) + arrowLen/2 * Math.sin(angle)) + ' ' + (ay - arrowLen * Math.sin(angle) - arrowLen/2 * Math.cos(angle)) + ' L ' + ax + ' ' + ay + ' L ' + (ax - arrowLen * Math.cos(angle) - arrowLen/2 * Math.sin(angle)) + ' ' + (ay - arrowLen * Math.sin(angle) + arrowLen/2 * Math.cos(angle)) + ' Z');
       arrow.style.fill = toColor;
@@ -4390,7 +4682,8 @@
         hit.setAttribute('data-conn-id', conn.id);
         var title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
         var outText = srcNode.data && srcNode.data.output != null ? String(srcNode.data.output).trim() : '';
-        title.textContent = outText ? 'Value: ' + outText.slice(0, 160) + (outText.length > 160 ? '…' : '') + ' click to disconnect' : 'Click to disconnect';
+        if (srcNode.data && isNodeInSandboxZone(srcNode) && srcNode.data.sandboxPreview != null) outText = String(srcNode.data.sandboxPreview).trim();
+        title.textContent = (crossesSandbox ? 'Crosses sandbox boundary · ' : '') + (outText ? 'Value: ' + outText.slice(0, 160) + (outText.length > 160 ? '…' : '') + ' click to disconnect' : 'Click to disconnect');
         hit.appendChild(title);
         connectionsSvg.appendChild(hit);
       }
@@ -4477,6 +4770,12 @@
     rebuildLinks();
     render();
     scheduleSave();
+    var connSrc = nodes.find(function (n) { return n.id === next.src; });
+    var connDst = nodes.find(function (n) { return n.id === next.dst; });
+    if (connSrc && connDst && isNodeInSandboxZone(connSrc) !== isNodeInSandboxZone(connDst)) {
+      showToast('Connection crosses sandbox boundary — sandbox output stays inside the zone', 'info');
+      announce('Connection crosses sandbox boundary');
+    }
     announce('Connected nodes');
   }
 
@@ -4689,6 +4988,10 @@
     if (isViewerRole()) parts.push('Viewer read-only');
     var text = parts.join(' · ');
     if (el.textContent !== text) el.textContent = text;
+    var fsTab = document.getElementById('od-fs-status-tab');
+    if (fsTab) {
+      fsTab.textContent = p ? (p.name + ' · ' + count + ' node' + (count === 1 ? '' : 's') + (sel ? ' · ' + sel + ' selected' : '')) : text;
+    }
   }
 
   function render() {
@@ -5154,6 +5457,13 @@
 
   function nodePortOutputValue(node, port) {
     if (!node || !node.data) return '';
+    if (typeof isNodeInSandboxZone === 'function' && isNodeInSandboxZone(node) && node.data.sandboxPreview != null) {
+      var sraw = String(node.data.sandboxPreview);
+      var sout = node.data.outputMap ? applyOutputMap(sraw, node.data.outputMap) : sraw;
+      var sbranch = node.data.sandboxBranch ? String(node.data.sandboxBranch) : '';
+      if (sbranch) return (port || 'output') === sbranch ? sout : '';
+      return sout;
+    }
     var raw = node.data.output != null ? String(node.data.output) : '';
     var out = node.data.outputMap ? applyOutputMap(raw, node.data.outputMap) : raw;
     var branch = node.data.branch ? String(node.data.branch) : '';
@@ -5619,6 +5929,7 @@
   function runTriggerExecution(nodeId, reason, missedCount) {
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node) return Promise.resolve(false);
+    if (isNodeInSandboxZone(node)) return Promise.resolve(false);
     var trig = sanitizeNodeTrigger(node.data && node.data.trigger);
     if (trig.type === 'none' || trig.paused || isNodeBypassed(node) || (node.data && node.data.locked)) return Promise.resolve(false);
     if (pipelineRunning || node._triggerBusy) return Promise.resolve(false);
@@ -5648,7 +5959,7 @@
     nodes.forEach(function (n) {
       var trig = sanitizeNodeTrigger(n.data && n.data.trigger);
       if (trig.type === 'interval') {
-        if (trig.paused || isNodeBypassed(n) || (n.data && n.data.locked)) {
+        if (trig.paused || isNodeBypassed(n) || (n.data && n.data.locked) || isNodeInSandboxZone(n)) {
           if (schedulerState[n.id]) { delete schedulerState[n.id]; changed = true; }
           return;
         }
@@ -5692,7 +6003,7 @@
     var desired = {};
     nodes.forEach(function (n) {
       var trig = sanitizeNodeTrigger(n.data && n.data.trigger);
-      if (trig.type === 'interval' && !trig.paused && !isNodeBypassed(n) && !(n.data && n.data.locked)) desired[n.id] = trig.seconds;
+      if (trig.type === 'interval' && !trig.paused && !isNodeBypassed(n) && !(n.data && n.data.locked) && !isNodeInSandboxZone(n)) desired[n.id] = trig.seconds;
     });
     Object.keys(triggerIntervals).forEach(function (id) {
       var entry = triggerIntervals[id];
@@ -5714,7 +6025,7 @@
     });
     nodes.forEach(function (n) {
       var trig = sanitizeNodeTrigger(n.data && n.data.trigger);
-      if (trig.type === 'interval' && (trig.paused || isNodeBypassed(n) || (n.data && n.data.locked)) && schedulerState[n.id]) {
+      if (trig.type === 'interval' && (trig.paused || isNodeBypassed(n) || (n.data && n.data.locked) || isNodeInSandboxZone(n)) && schedulerState[n.id]) {
         delete schedulerState[n.id];
         saveSchedulerState();
       }
@@ -5724,7 +6035,7 @@
 
   function scheduleInputTrigger(nodeId) {
     var node = nodes.find(function (n) { return n.id === nodeId; });
-    if (!node || isNodeBypassed(node) || (node.data && node.data.locked) || pipelineRunning) return;
+    if (!node || isNodeBypassed(node) || (node.data && node.data.locked) || isNodeInSandboxZone(node) || pipelineRunning) return;
     var trig = sanitizeNodeTrigger(node.data && node.data.trigger);
     if (trig.type !== 'input' || trig.paused) return;
     if (triggerInputTimers[nodeId]) clearTimeout(triggerInputTimers[nodeId]);
@@ -5744,6 +6055,7 @@
       if (e.src !== sourceId) return;
       var target = nodes.find(function (n) { return n.id === e.dst; });
       if (!target) return;
+      if (isNodeInSandboxZone(target)) return;
       var trig = sanitizeNodeTrigger(target.data && target.data.trigger);
       if (trig.type !== 'complete' || trig.paused || isNodeBypassed(target) || (target.data && target.data.locked) || pipelineRunning) return;
       setTimeout(function () {
@@ -5771,11 +6083,11 @@
     next();
   }
 
-  function recordNodeRun(node, status, errorText, durationMs) {
+  function recordNodeRun(node, status, errorText, durationMs, outputOverride) {
     if (!node) return;
     if (!node.data) node.data = {};
     if (!Array.isArray(node.data.runs)) node.data.runs = [];
-    var out = node.data.output != null ? String(node.data.output) : '';
+    var out = outputOverride != null ? String(outputOverride) : (node.data.output != null ? String(node.data.output) : '');
     if (privacy.redact || (node.data && node.data.sensitive)) { out = maskSensitiveText(out); errorText = maskSensitiveText(errorText || ''); }
     node.data.runs.unshift({
       at: new Date().toISOString(),
@@ -5797,8 +6109,8 @@
       return;
     }
     host.innerHTML = runs.map(function (r) {
-      var status = r.status === 'complete' ? 'Complete' : (r.status === 'error' ? 'Error' : (r.status === 'needs-input' ? 'Needs input' : (r.status === 'bypassed' ? 'Bypassed' : r.status)));
-      var cls = r.status === 'complete' ? 'complete' : (r.status === 'error' ? 'error' : (r.status === 'bypassed' ? 'bypassed' : 'needs-input'));
+      var status = r.status === 'complete' ? 'Complete' : (r.status === 'error' ? 'Error' : (r.status === 'needs-input' ? 'Needs input' : (r.status === 'bypassed' ? 'Bypassed' : (r.status === 'sandbox' ? 'Sandbox' : r.status))));
+      var cls = r.status === 'complete' ? 'complete' : (r.status === 'error' ? 'error' : (r.status === 'bypassed' ? 'bypassed' : (r.status === 'sandbox' ? 'sandbox' : 'needs-input')));
       var time = r.at;
       try { if (r.at) time = new Date(r.at).toLocaleString(); } catch (e) {}
       var detail = privacyDisplay(r.error ? r.error : (r.output ? r.output : 'No output captured'), node);
@@ -5808,6 +6120,49 @@
         '<span class="nx-run-detail">' + escHtml(detail) + '</span></div>' +
       '</div>';
     }).join('');
+  }
+
+  function sandboxUpstreamValues(node) {
+    var vals = [];
+    (node.inputs || []).forEach(function (inp) {
+      var src = nodes.find(function (n) { return n.id === inp.from; });
+      if (!src) return;
+      var v = nodePortOutputValue(src, inp.fromPort || 'output');
+      if (v !== '' && vals.indexOf(String(v)) < 0) vals.push(String(v));
+    });
+    var manual = node.data && node.data.input != null ? String(node.data.input) : '';
+    if (manual !== '' && vals.indexOf(manual) < 0) vals.push(manual);
+    return vals;
+  }
+
+  function evaluateSandboxedNode(node) {
+    var vals = sandboxUpstreamValues(node);
+    var manual = node.data && node.data.input != null ? String(node.data.input) : '';
+    var primary = vals.length ? vals[0] : manual;
+    if (isLogicNode(node)) {
+      var lr = evaluateLogicNode(node, vals, undefined, true);
+      if (lr.status === 'needs-input') return { status: 'needs-input', output: '', branch: '', label: 'Needs input', detail: 'Sandbox preview needs pipeline input.' };
+      if (lr.status === 'error') return { status: 'error', output: '', branch: '', label: 'Sandbox error', detail: lr.error || 'Logic error in sandbox preview.' };
+      return { status: 'complete', output: lr.output || '', branch: lr.branch || '', label: 'Sandbox ' + (lr.label || 'logic'), detail: 'Sandbox logic preview — no live downstream side effects outside the zone.' };
+    }
+    if (isTransformNode(node)) {
+      var tr = evaluateTransformNode(node, vals);
+      if (tr.status === 'needs-input') return { status: 'needs-input', output: '', branch: '', label: 'Needs input', detail: tr.detail || 'Sandbox transform needs input.' };
+      if (tr.status === 'error') return { status: 'error', output: '', branch: '', label: 'Sandbox error', detail: tr.detail || 'Transform error in sandbox preview.' };
+      return { status: 'complete', output: tr.output || '', branch: '', label: 'Sandbox ' + (tr.label || 'transform'), detail: 'Sandbox transform preview — local only.' };
+    }
+    if (isTableNode(node)) {
+      var tb = evaluateTableNode(node, vals, true);
+      return { status: 'complete', output: tb.output || '', branch: '', label: 'Sandbox ' + (tb.label || 'table'), detail: 'Sandbox table preview — changes are not committed to live output.' };
+    }
+    var runner = MODULE_RUNNERS[node.tab];
+    if (runner && runner.requiresInput && !String(primary || '').trim()) {
+      return { status: 'needs-input', output: '', branch: '', label: 'Needs input', detail: 'Sandbox module requires pipeline input; no live module was run.' };
+    }
+    var existingOut = node.data && node.data.output != null ? String(node.data.output) : '';
+    var simOut = String(primary || existingOut || '');
+    var detail = isSubflowNode(node) ? 'Sandbox: subworkflow not executed live; preview only.' : (TABS[node.tab] && TABS[node.tab].extension ? 'Sandbox: extension callback not executed live; preview only.' : 'Sandbox preview — module not executed; no network, helper-server or external requests were sent.');
+    return { status: 'complete', output: simOut, branch: '', label: 'Sandbox', detail: detail };
   }
 
   function runNode(nodeId) {
@@ -5833,6 +6188,45 @@
         recordNodeRun(node, 'bypassed', 'Bypassed — passthrough', Date.now() - runStartedAt);
         syncNode(nodeId);
         notifyCompleteTriggers(nodeId);
+        scheduleSave();
+        resolve(true);
+        return;
+      }
+      if (isNodeInSandboxZone(node)) {
+        setNodeStatus(nodeId, 'running', 'Sandbox…');
+        if (!pipelineRunning) announce('Sandbox run ' + runLabel);
+        if (!node.data) node.data = {};
+        node.data.sandboxPreview = '';
+        node.data.sandboxBranch = '';
+        var sbRes = evaluateSandboxedNode(node);
+        if (sbRes.status === 'needs-input') {
+          setNodeStatus(nodeId, 'needs-input', 'Needs input');
+          recordNodeRun(node, 'sandbox', sbRes.detail || 'Sandbox input required', Date.now() - runStartedAt, '');
+          if (!pipelineRunning) { showToast(runLabel + ' · sandbox needs pipeline input', 'warn'); announce(runLabel + ' sandbox needs input'); }
+          if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+          scheduleSave();
+          resolve(false);
+          return;
+        }
+        if (sbRes.status === 'error') {
+          setNodeStatus(nodeId, 'error', 'Sandbox error');
+          recordNodeRun(node, 'sandbox', sbRes.detail || 'Sandbox error', Date.now() - runStartedAt, '');
+          if (!pipelineRunning) showToast(runLabel + ' · ' + (sbRes.detail || 'Sandbox error'), 'error');
+          if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+          scheduleSave();
+          resolve(false);
+          return;
+        }
+        node.data.sandboxPreview = sbRes.output != null ? String(sbRes.output) : '';
+        node.data.sandboxBranch = sbRes.branch || '';
+        node.data.sandboxDetail = sbRes.detail || '';
+        node.data.sandboxLastAt = new Date().toISOString();
+        setNodeStatus(nodeId, 'complete', 'Sandbox');
+        recordNodeRun(node, 'sandbox', sbRes.detail || '', Date.now() - runStartedAt, node.data.sandboxPreview);
+        if (!pipelineRunning) { showToast(runLabel + ' ran in sandbox preview — no live execution', 'info'); announce(runLabel + ' sandbox preview'); }
+        if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+        renderNodes();
+        syncNode(nodeId);
         scheduleSave();
         resolve(true);
         return;
@@ -6414,6 +6808,7 @@
       var target = nodes.find(function (n) { return n.id === out.to; });
       if (!target) return;
       if (target.data && target.data.locked) return;
+      if (isNodeInSandboxZone(node) && !isNodeInSandboxZone(target)) return;
       var value = nodePortOutputValue(node, out.port || 'output');
       var targetInput = target.inputs.find(function (inp) { return inp.from === nodeId && inp.fromPort === (out.port || 'output'); });
       if (targetInput) targetInput.value = value;
@@ -7111,6 +7506,15 @@
       cmds.push({ label: 'Dry run from selected node', sub: 'Sandbox · simulate downstream chain', icon: '▷', run: function () { dryRunWorkflow(selectedNodeId); } });
     }
     cmds.push({ label: 'Add sticky note', sub: 'Canvas · movable note card', icon: '✎', run: addStickyNoteSmart });
+    cmds.push({ label: sandboxDrawMode ? 'Cancel sandbox zone drawing' : 'Draw sandbox rectangle on desktop', sub: 'Sandbox · drag a rectangle where everything runs in sandbox preview', icon: '▣', run: function () { drawSandboxZoneMode(); } });
+    if (selectedIds().length) cmds.push({ label: 'Create sandbox zone around selection', sub: 'Sandbox · rectangle around selected nodes', icon: '▣', run: sandboxZoneAroundSelection });
+    if (sandboxZones.length) cmds.push({ label: 'Clear all sandbox zones', sub: 'Sandbox · remove zones, keep nodes', icon: '⌫', run: function () { sandboxZones = []; render(); scheduleSave(); showToast('Sandbox zones cleared', 'info'); } });
+    cmds.push({ label: isNodesSandboxOn() ? 'Disable sandbox links' : 'Enable sandbox links', sub: 'Security · show URLs and confirm before opening external results', icon: '⛨', run: toggleNodesSandbox });
+    cmds.push({ label: 'Open quick tour / getting started', sub: 'Help · guided introduction to profiles, canvas, inspector and cases', icon: '◎', run: function () { openNodesTour(0); } });
+    cmds.push({ label: 'Expand / collapse inspector cards', sub: 'Inspector · open all cards or close all', icon: '⇕', run: toggleInspectorFoldAll });
+    cmds.push({ label: 'Server setup guide', sub: 'Help · local helper server quick guide', icon: 'ℹ', run: function () { openNodesServerGuide(); } });
+    cmds.push({ label: 'Python installation guide', sub: 'Help · jump to Python installation steps', icon: 'ℹ', run: function () { openNodesServerGuide('python'); } });
+    cmds.push({ label: (document.body.classList.contains('od-fullscreen') || document.documentElement.classList.contains('od-fullscreen')) ? 'Exit fullscreen' : 'Enter fullscreen', sub: 'Workspace · Ctrl+Shift+F', icon: '⛶', run: function () { if (typeof window.odFullscreenToggle === 'function') window.odFullscreenToggle(); setTimeout(function () { var b = document.querySelector('.nx-fullscreen-btn'); if (b) b.classList.toggle('active', document.body.classList.contains('od-fullscreen')); updateSessionChip(); }, 150); } });
     cmds.push({ label: workflowLocked ? 'Unlock whole workflow' : 'Lock whole workflow (read-only)', sub: 'Protection · block add/edit/move/delete until unlocked', icon: 'lock', run: function () {
       if (workflowLocked) { workflowLocked = false; render(); scheduleSave(); showToast('Workflow unlocked', 'success'); announce('Workflow unlocked'); return; }
       if (isViewerRole()) { showToast('Read-only Viewer role cannot lock or unlock workflow', 'warn'); return; }
@@ -7291,6 +7695,85 @@
     return cmds;
   }
 
+  /* ---------- Original Hugin parity: sandbox links, inspectorfold, server guides ---------- */
+  function isNodesSandboxOn() {
+    try { return localStorage.getItem('od_sandbox') === '1'; } catch (e) { return false; }
+  }
+
+  function syncNodesSandboxState() {
+    var on = isNodesSandboxOn();
+    var t = document.getElementById('od-sandbox-toggle');
+    if (t) {
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var st = document.getElementById('od-sandbox-state');
+    if (st) st.textContent = on ? 'On' : 'Off';
+    try { if (typeof odSandboxSync === 'function') odSandboxSync(); } catch (e) {}
+  }
+
+  function toggleNodesSandbox() {
+    var next = !isNodesSandboxOn();
+    try { localStorage.setItem('od_sandbox', next ? '1' : '0'); } catch (e) {}
+    syncNodesSandboxState();
+    showToast('Sandbox links ' + (next ? 'ON — external URLs are shown and confirmed before opening' : 'OFF — external results open directly'), next ? 'success' : 'info');
+    announce('Sandbox links ' + (next ? 'on' : 'off'));
+    return next;
+  }
+
+  function inspectorFoldDetails() {
+    if (!inspectorContent) return [];
+    return Array.prototype.slice.call(inspectorContent.querySelectorAll('details'));
+  }
+
+  function syncInspectorFoldAllButton() {
+    var btn = document.querySelector('.nx-inspector-foldall');
+    if (!btn) return;
+    var dets = inspectorFoldDetails();
+    var anyOpen = dets.some(function (d) { return d.open; });
+    var label = anyOpen ? 'Collapse all inspector cards' : 'Expand all inspector cards';
+    btn.disabled = !dets.length;
+    btn.classList.toggle('all-open', anyOpen);
+    btn.setAttribute('aria-pressed', anyOpen ? 'true' : 'false');
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+    btn.setAttribute('data-tip', label);
+  }
+
+  function toggleInspectorFoldAll() {
+    var dets = inspectorFoldDetails();
+    if (!dets.length) { showToast('No inspector cards to expand or collapse', 'info'); return false; }
+    var anyOpen = dets.some(function (d) { return d.open; });
+    dets.forEach(function (d) {
+      if (anyOpen) d.removeAttribute('open');
+      else d.setAttribute('open', '');
+      d.open = !anyOpen;
+      if (d.matches && d.matches('details.nx-inspector-collapsible')) {
+        var sec = d.getAttribute('data-section');
+        if (sec) {
+          var state = loadInspectorSectionState();
+          state[sec] = !anyOpen;
+          try { localStorage.setItem(SECTION_STATE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+      }
+    });
+    syncInspectorFoldAllButton();
+    showToast(anyOpen ? 'All inspector cards collapsed' : 'All inspector cards expanded', 'info');
+    announce(anyOpen ? 'All inspector cards collapsed' : 'All inspector cards expanded');
+    return true;
+  }
+
+  function openNodesServerGuide(anchor) {
+    try {
+      if (typeof odOpenServerGuide === 'function') { odOpenServerGuide(anchor); return true; }
+    } catch (e) {}
+    try {
+      if (typeof window.odOpenServerGuide === 'function') { window.odOpenServerGuide(anchor); return true; }
+    } catch (e2) {}
+    showToast('Server setup guide is not available in this build', 'warn');
+    return false;
+  }
+
   function globalToolItems() {
     var defs = [
       { label: 'Paste & triage', hint: 'Ctrl+Shift+V', icon: '⌘', iconKey: 'paste', name: 'odTriageOpen', group: 'Capture & notes' },
@@ -7299,7 +7782,13 @@
       { label: 'Fullscreen', hint: 'Ctrl+Shift+F', icon: '⛶', iconKey: 'fullscreen', name: 'odFullscreenToggle', group: 'Workspace' },
       { label: 'Case inbox', hint: 'Updates & mentions', icon: '✉', iconKey: 'inbox', name: 'odCaseInboxToggle', group: 'Investigation' },
       { label: 'Send last result to active case', hint: 'Case handoff', icon: '⇢', iconKey: 'send', name: 'huginCaseSendLast', group: 'Investigation' },
+      { label: 'Quick tour', hint: 'Guided introduction to profiles, nodes, inspector and cases', icon: '◎', iconKey: 'help', name: 'huginNodesOpenTour', group: 'Workspace' },
+      { label: 'Expand / collapse inspector cards', hint: 'Open all inspector cards, or close all when any is open', icon: '⇕', iconKey: 'panel', name: 'huginNodesToggleFoldAll', group: 'Workspace' },
+      { label: 'Draw sandbox zone', hint: 'Drag a rectangle on the desktop where nodes run in sandbox preview only', icon: '▣', iconKey: 'lock', name: 'huginNodesDrawSandboxZone', group: 'Workspace' },
       { label: 'App lock', hint: 'Lock local data', icon: '⛨', iconKey: 'lock', name: 'odAppLockRun', group: 'System & security' },
+      { label: 'Sandbox links: ' + (isNodesSandboxOn() ? 'On' : 'Off'), hint: 'Show URLs and confirm before opening external results', icon: '⛨', iconKey: 'lock', name: 'huginNodesToggleSandbox', group: 'System & security' },
+      { label: 'Server setup guide', hint: 'Quick guide for the local helper server (Windows, macOS, Linux)', icon: 'ℹ', iconKey: 'help', name: 'huginNodesOpenServerGuide', group: 'System & security' },
+      { label: 'Python installation guide', hint: 'Open the guide at the Python installation steps', icon: 'ℹ', iconKey: 'help', name: 'huginNodesOpenPythonGuide', group: 'System & security' },
       { label: 'About & documentation', hint: 'App info and terms', icon: 'ℹ', iconKey: 'about', name: 'openAboutModal', group: 'System & security' }
     ];
     return defs.filter(function (d) { return typeof window[d.name] === 'function'; });
@@ -7451,6 +7940,10 @@
       ['Extensions & packages', 'Import/export JSON node packages and register runtime node types via window.HuginNodes.registerNodeType'],
       ['Large graphs & layouts', 'Level-of-detail rendering, off-screen culling and radial/grid/hierarchical auto layouts'],
       ['Triggers background', 'Interval triggers catch up missed runs on reopen and can arm PWA background sync notifications'],
+      ['Quick tour', 'Preload button, global menu → Quick tour or Help → Quick tour walks through profiles, canvas, inspector, running nodes and cases'],
+      ['Sandbox links', 'Global menu → Sandbox links: show external result URLs and require confirmation before opening'],
+      ['Fold inspector cards', 'Inspector header button or global menu expands all cards, or collapses all when any is open'],
+      ['Server setup & Python guides', 'Global menu → Server setup guide / Python installation guide opens the original quick guide'],
       ['Canvas notes & drop', 'Add movable sticky notes; drop text, URLs, JSON or text files onto the canvas'],
       ['Drag Facts header', 'Move the floating Facts card anywhere; click it to expand or collapse'],
       ['Ctrl+Z / Ctrl+Y', 'Undo / redo graph changes'],
@@ -7467,7 +7960,7 @@
       '<div class="nx-help-box" role="dialog" aria-modal="true" aria-labelledby="nx-help-title">' +
         '<div class="nx-help-head">' +
           '<div><div class="nx-help-eyebrow">Hugin Nodes</div><h2 id="nx-help-title">Keyboard shortcuts &amp; help</h2></div>' +
-          '<button type="button" class="nx-help-close" aria-label="Close help">×</button>' +
+          '<div class="nx-help-head-actions"><button type="button" class="nx-help-tour-btn" data-help-tour>Quick tour</button><button type="button" class="nx-help-close" aria-label="Close help">×</button></div>' +
         '</div>' +
         '<div class="nx-help-search-wrap">' +
           '<span class="nx-help-search-ic" aria-hidden="true">⌕</span>' +
@@ -7497,6 +7990,8 @@
     });
     var closeBtn = helpOverlayEl.querySelector('.nx-help-close');
     if (closeBtn) closeBtn.addEventListener('click', hideHelp);
+    var helpTourBtn = helpOverlayEl.querySelector('[data-help-tour]');
+    if (helpTourBtn) helpTourBtn.addEventListener('click', function () { hideHelp(); openNodesTour(0); });
     var helpSearch = helpOverlayEl.querySelector('.nx-help-search');
     var helpCount = helpOverlayEl.querySelector('#nx-help-count');
     var helpEmpty = helpOverlayEl.querySelector('.nx-help-empty');
@@ -8810,7 +9305,7 @@
       var st = nodeLastRunStatus(n);
       var last = n.data && n.data.lastRun ? n.data.lastRun : '';
       try { if (last) last = new Date(last).toLocaleString(); } catch (e) {}
-      var statusText = trig.paused ? 'Paused' : 'Active';
+      var statusText = isNodeInSandboxZone(n) ? 'Sandboxed (preview only — live trigger paused)' : (trig.paused ? 'Paused' : 'Active');
       return '<div class="nx-trigger-row' + (trig.paused ? ' paused' : '') + '">' +
         '<span class="nx-trigger-dot" style="--node-color:' + escHtml((TABS[n.tab] && TABS[n.tab].color) || '#0ea5e9') + '"></span>' +
         '<div class="nx-trigger-copy"><strong>' + escHtml(nodeDisplayTitle(n)) + '</strong>' +
@@ -13489,7 +13984,7 @@
   document.addEventListener('click', function (e) {
     if (ignoreNextClick) { ignoreNextClick = false; return; }
     if (!e.target.closest('.nx-node') && !e.target.closest('.nx-inspector') && !e.target.closest('.nx-add-btn') &&
-        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-node-menu') && !e.target.closest('.nx-conn-menu') && !e.target.closest('.nx-group-frame') && !e.target.closest('.nx-group-menu') && !e.target.closest('.nx-prompt-overlay') && !e.target.closest('.nx-template-overlay') && !e.target.closest('.nx-lineage-panel') && !e.target.closest('.nx-sticky-note') && !e.target.closest('.nx-find-overlay') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-profile-menu') && !e.target.closest('.nx-desktop-menu') && !e.target.closest('.nx-desktop-rename-input') && !e.target.closest('.nx-profile-dock') && !e.target.closest('.nx-collab-fab') && !e.target.closest('.nx-top-bar') && !e.target.closest('.nx-bottom-bar') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') && !e.target.closest('.nx-facts-card') &&
+        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-node-menu') && !e.target.closest('.nx-conn-menu') && !e.target.closest('.nx-group-frame') && !e.target.closest('.nx-group-menu') && !e.target.closest('.nx-sandbox-zone') && !e.target.closest('.nx-prompt-overlay') && !e.target.closest('.nx-template-overlay') && !e.target.closest('.nx-lineage-panel') && !e.target.closest('.nx-sticky-note') && !e.target.closest('.nx-find-overlay') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-profile-menu') && !e.target.closest('.nx-desktop-menu') && !e.target.closest('.nx-desktop-rename-input') && !e.target.closest('.nx-profile-dock') && !e.target.closest('.nx-collab-fab') && !e.target.closest('.nx-top-bar') && !e.target.closest('.nx-bottom-bar') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') && !e.target.closest('.nx-facts-card') &&
         !e.target.closest('.nx-connections')) {
       deselectNode();
     }
@@ -15438,6 +15933,255 @@
     });
   }
 
+  /* ---------- Guided quick tour: how to get started in Nodes ---------- */
+  var NODE_TOUR_STEPS = [
+    {
+      icon: 'flow',
+      title: 'Welcome to Hugin Nodes',
+      body: 'Every Hugin module is a node on one canvas. Connect them, run the chain, and keep findings in Cases and Facts.',
+      bullets: [
+        '12 legacy modules plus logic, transform, table and helper-server nodes',
+        'Drag from any port to connect; invalid, duplicate or looped links show a clear warning',
+        'Local-first: no account, no telemetry, external calls only when you choose'
+      ],
+      target: null
+    },
+    {
+      icon: 'layers',
+      title: 'Profiles are saved networks',
+      body: 'Use the coloured profile dock to switch between saved node networks or create your own.',
+      bullets: [
+        'Simple, Personal search, Journalist workflow and Complete are ready to use',
+        'Profiles store only the canvas, dock icons and colour',
+        'Cases, evidence and findings stay separate and are never changed by profiles'
+      ],
+      target: '.nx-profile-dock'
+    },
+    {
+      icon: 'plus',
+      title: 'Add anything from one place',
+      body: 'The + button opens the module library; Ctrl+K searches modules, tools, actions, templates and guided flows.',
+      bullets: [
+        'All 12 modules, feature-tool cards and global actions are nodes',
+        'Drop text, URLs, JSON or text files straight onto the canvas',
+        'Drag a node to the top or bottom bar to pin it as a favorite'
+      ],
+      target: '.nx-add-btn'
+    },
+    {
+      icon: 'play',
+      title: 'Connect and run the chain',
+      body: 'Drag between ports to pass output downstream. Run one node with double-click or the whole workflow from the ▶ button.',
+      bullets: [
+        'Output updates propagate in realtime as connected nodes run',
+        'Double-click a node or press Ctrl+Enter to run it; Ctrl+Shift+Enter runs downstream',
+        'Dry run simulates without network calls; sandbox zones keep nodes in preview only'
+      ],
+      target: '.nx-run-workflow'
+    },
+    {
+      icon: 'panel',
+      title: 'Open the inspector when you need controls',
+      body: 'Selecting a node does not slide out the inspector. Click the side handle to open full module controls, run history and notes.',
+      bullets: [
+        'Use the fold-all button in the inspector header to collapse or expand every card',
+        'Set triggers, tags, locks, output mapping and sensitive flags per node',
+        'Everything works in Simple mode; technical helper-server fields stay under advanced controls'
+      ],
+      target: '.nx-inspector-handle'
+    },
+    {
+      icon: 'case',
+      title: 'Keep facts, people and cases central',
+      body: 'The floating Facts card and Teams dock follow you across desktops so observations never get lost.',
+      bullets: [
+        'Capture quick observations and mark interesting people before a case exists',
+        'Send results from any node to the active case',
+        'Teams & Collaboration floats as a draggable icon; Common Ground compares cases across desktops'
+      ],
+      target: '.nx-facts-card'
+    },
+    {
+      icon: 'help',
+      title: 'Find anything and revisit help',
+      body: 'Use help and the global tools menu for shortcuts, fullscreen, sandbox links, guides and this tour.',
+      bullets: [
+        '? opens searchable shortcuts & help; Ctrl+K finds every action',
+        'Ctrl+Shift+F toggles fullscreen; right-click nodes and connections for actions',
+        'The global tools menu (⋯) also contains this quick tour'
+      ],
+      target: '.nx-help'
+    }
+  ];
+  var tourOverlayEl = null;
+  var tourStepIndex = 0;
+  var tourLastFocus = null;
+  var preloadTourRequested = false;
+
+  function ensureTourOverlay() {
+    if (tourOverlayEl && tourOverlayEl.parentNode) return tourOverlayEl;
+    tourOverlayEl = document.createElement('div');
+    tourOverlayEl.id = 'nx-tour';
+    tourOverlayEl.className = 'nx-tour-overlay';
+    tourOverlayEl.hidden = true;
+    tourOverlayEl.innerHTML = '<div class="nx-tour-spot" aria-hidden="true"></div>' +
+      '<div class="nx-tour-callout" role="dialog" aria-modal="false" aria-labelledby="nx-tour-title" tabindex="-1"></div>';
+    document.body.appendChild(tourOverlayEl);
+    tourOverlayEl.addEventListener('click', function (e) {
+      if (e.target.closest('[data-tour-close]') || e.target.closest('[data-tour-skip]')) { closeNodesTour(); return; }
+      if (e.target.closest('[data-tour-next]')) { nextNodesTourStep(); return; }
+      if (e.target.closest('[data-tour-back]')) { prevNodesTourStep(); return; }
+    });
+    return tourOverlayEl;
+  }
+
+  function positionNodesTour() {
+    if (!tourOverlayEl || tourOverlayEl.hidden) return;
+    var step = NODE_TOUR_STEPS[tourStepIndex] || NODE_TOUR_STEPS[0];
+    var spot = tourOverlayEl.querySelector('.nx-tour-spot');
+    var callout = tourOverlayEl.querySelector('.nx-tour-callout');
+    var target = null;
+    if (step.target) { try { target = document.querySelector(step.target); } catch (e) {} }
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var rect = null;
+    if (target) {
+      var r = target.getBoundingClientRect();
+      if (r.width >= 4 && r.height >= 4 && r.right > 0 && r.bottom > 0 && r.left < vw && r.top < vh) rect = r;
+    }
+    if (rect && spot) {
+      var pad = 6;
+      var sx = Math.max(4, rect.left - pad), sy = Math.max(4, rect.top - pad);
+      var sw = Math.min(vw - sx - 4, rect.width + pad * 2), sh = Math.min(vh - sy - 4, rect.height + pad * 2);
+      spot.hidden = false;
+      spot.style.left = sx + 'px';
+      spot.style.top = sy + 'px';
+      spot.style.width = sw + 'px';
+      spot.style.height = sh + 'px';
+    } else if (spot) {
+      spot.hidden = true;
+    }
+    tourOverlayEl.classList.toggle('nx-tour-center', !rect);
+    var cw = callout ? (callout.offsetWidth || 380) : 380;
+    var ch = callout ? (callout.offsetHeight || 300) : 300;
+    var left = null, top = null;
+    if (rect) {
+      var gap = 16;
+      if (vw - rect.right - gap >= cw) left = rect.right + gap - 6;
+      else if (rect.left - gap >= cw) left = rect.left - cw - gap + 6;
+      else {
+        left = rect.left + rect.width / 2 - cw / 2;
+        top = rect.top > vh / 2 ? rect.top - ch - gap : rect.bottom + gap;
+      }
+      if (left == null) left = (vw - cw) / 2;
+      if (top == null) top = rect.top + rect.height / 2 - ch / 2;
+    } else {
+      left = (vw - cw) / 2;
+      top = (vh - ch) / 2;
+    }
+    left = Math.max(12, Math.min(vw - cw - 12, left));
+    top = Math.max(12, Math.min(vh - ch - 12, top));
+    if (callout) {
+      callout.style.left = Math.round(left) + 'px';
+      callout.style.top = Math.round(top) + 'px';
+    }
+  }
+
+  function renderNodesTour() {
+    if (!tourOverlayEl) return;
+    var step = NODE_TOUR_STEPS[tourStepIndex] || NODE_TOUR_STEPS[0];
+    var callout = tourOverlayEl.querySelector('.nx-tour-callout');
+    if (!callout) return;
+    var last = tourStepIndex >= NODE_TOUR_STEPS.length - 1;
+    var dots = NODE_TOUR_STEPS.map(function (s, i) {
+      return '<span class="nx-tour-dot' + (i === tourStepIndex ? ' on' : (i < tourStepIndex ? ' done' : '')) + '"></span>';
+    }).join('');
+    callout.innerHTML =
+      '<div class="nx-tour-top">' +
+        '<span class="nx-tour-ic" aria-hidden="true">' + preloadIconSvg(step.icon) + '</span>' +
+        '<div class="nx-tour-head-copy">' +
+          '<span class="nx-tour-kicker">QUICK TOUR · STEP ' + (tourStepIndex + 1) + ' OF ' + NODE_TOUR_STEPS.length + '</span>' +
+          '<h3 id="nx-tour-title">' + escHtml(step.title) + '</h3>' +
+        '</div>' +
+        '<button type="button" class="nx-tour-close" data-tour-close aria-label="Close quick tour">×</button>' +
+      '</div>' +
+      '<p class="nx-tour-body">' + escHtml(step.body) + '</p>' +
+      '<ul class="nx-tour-points">' + step.bullets.map(function (b) { return '<li>' + escHtml(b) + '</li>'; }).join('') + '</ul>' +
+      '<div class="nx-tour-foot">' +
+        '<div class="nx-tour-progress" aria-hidden="true">' + dots + '</div>' +
+        '<div class="nx-tour-actions">' +
+          (tourStepIndex > 0 ? '<button type="button" class="nx-tour-btn" data-tour-back>Back</button>' : '<button type="button" class="nx-tour-btn" data-tour-skip>Skip tour</button>') +
+          '<button type="button" class="nx-tour-btn nx-tour-btn-primary" data-tour-next>' + (last ? 'Finish' : 'Next') + '</button>' +
+        '</div>' +
+      '</div>';
+    positionNodesTour();
+    requestAnimationFrame(function () { if (tourOverlayEl && !tourOverlayEl.hidden) positionNodesTour(); });
+    setTimeout(function () {
+      if (!tourOverlayEl || tourOverlayEl.hidden) return;
+      var targetBtn = callout.querySelector('[data-tour-next]') || callout;
+      try { targetBtn.focus({ preventScroll: true }); } catch (e) {}
+    }, 0);
+  }
+
+  function onNodesTourKey(e) {
+    if (!tourOverlayEl || tourOverlayEl.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeNodesTour(); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); nextNodesTourStep(); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); prevNodesTourStep(); return; }
+    if (e.key === 'Tab') {
+      var callout = tourOverlayEl.querySelector('.nx-tour-callout');
+      if (callout) trapFocusIn(callout, e);
+    }
+  }
+
+  function onNodesTourResize() { positionNodesTour(); }
+
+  function openNodesTour(startIndex) {
+    hideContextMenu();
+    hideCommandPalette();
+    hideGlobalMenu();
+    hideProfileMenu();
+    if (typeof hideHelp === 'function') hideHelp();
+    var el = ensureTourOverlay();
+    tourLastFocus = document.activeElement;
+    tourStepIndex = Math.max(0, Math.min(NODE_TOUR_STEPS.length - 1, Number(startIndex) || 0));
+    el.hidden = false;
+    renderNodesTour();
+    document.addEventListener('keydown', onNodesTourKey, true);
+    window.addEventListener('resize', onNodesTourResize);
+    setTimeout(positionNodesTour, 60);
+    announce('Quick tour opened');
+  }
+
+  function closeNodesTour() {
+    if (!tourOverlayEl || tourOverlayEl.hidden) return;
+    tourOverlayEl.hidden = true;
+    document.removeEventListener('keydown', onNodesTourKey, true);
+    window.removeEventListener('resize', onNodesTourResize);
+    try { localStorage.setItem('hugin_nodes_tour_seen_v1', '1'); } catch (e) {}
+    if (tourLastFocus && tourLastFocus.focus && tourLastFocus.isConnected) {
+      try { tourLastFocus.focus({ preventScroll: true }); } catch (e2) {}
+    } else {
+      focusCanvas();
+    }
+    announce('Quick tour closed');
+  }
+
+  function nextNodesTourStep() {
+    if (tourStepIndex >= NODE_TOUR_STEPS.length - 1) {
+      closeNodesTour();
+      showToast('Quick tour complete — press Ctrl+K to add anything', 'success');
+      return;
+    }
+    tourStepIndex++;
+    renderNodesTour();
+  }
+
+  function prevNodesTourStep() {
+    if (tourStepIndex <= 0) return;
+    tourStepIndex--;
+    renderNodesTour();
+  }
+
   /* ---------- Preload screen: team sign-in -> load profile ---------- */
   var PRELOAD_MEMBER_KEY = 'hugin_nodes_member_profiles_v1';
   var preloadEl = null;
@@ -15471,6 +16215,135 @@
     try { localStorage.setItem(PRELOAD_MEMBER_KEY, JSON.stringify(map)); } catch (e) {}
   }
 
+  var PRELOAD_ICON_PATHS = {
+    shield: '<path d="M12 3l7 3v6c0 4.4-2.9 7.7-7 9-4.1-1.3-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    flow: '<circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M7.2 12h4.8l4.3-4.8M12 12l4.3 4.8"/>',
+    nodes: '<circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M8.2 6h7.6M7.2 7.9l3.7 8.2M16.8 7.9l-3.7 8.2"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>',
+    case: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/>',
+    lock: '<rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2.5"/>',
+    simple: '<circle cx="12" cy="12" r="8"/><path d="M12 12l3.6-3.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+    personal: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+    complete: '<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>',
+    custom: '<path d="M12 4l2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8z"/>',
+    play: '<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    check: '<path d="M5 12.5l4.3 4.3L19 7"/>',
+    users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17 14.2a6 6 0 0 1 4 5.8"/>',
+    bolt: '<path d="M13 2 5 14h6l-1 8 8-12h-6l1-8z"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.1a2.5 2.5 0 1 1 4.3 1.9c-.9.7-1.9 1.2-1.9 2.4"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/>'
+  };
+
+  function preloadIconSvg(key) {
+    var body = PRELOAD_ICON_PATHS[key] || PRELOAD_ICON_PATHS.nodes;
+    return '<svg class="nx-preload-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
+  }
+
+  var PRELOAD_PROFILE_GUIDES = {
+    default: { kind: 'simple', tagline: 'Focused start with the core tools and fewer controls.', badge: 'Start here' },
+    personal: { kind: 'personal', tagline: 'Identity, image, geo and dork tools in one search flow.' },
+    casework: { kind: 'case', tagline: 'Cases, network, maps and common ground for investigations.' },
+    complete: { kind: 'complete', tagline: 'All 12 modules, common ground and the helper server.' }
+  };
+
+  function preloadProfileGuide(p) {
+    var id = String(p && p.id || '');
+    if (PRELOAD_PROFILE_GUIDES[id]) return PRELOAD_PROFILE_GUIDES[id];
+    var name = String(p && p.name || '');
+    if (/^simple$/i.test(name)) return PRELOAD_PROFILE_GUIDES.default;
+    if (/personal/i.test(name)) return PRELOAD_PROFILE_GUIDES.personal;
+    if (/journalist|casework/i.test(name)) return PRELOAD_PROFILE_GUIDES.casework;
+    if (/^complete$/i.test(name)) return PRELOAD_PROFILE_GUIDES.complete;
+    return { kind: 'custom', tagline: 'Custom saved node network.', badge: 'Custom' };
+  }
+
+  function preloadSelectionSummaryHtml() {
+    var p = profiles.filter(function (x) { return x.id === preloadSelectedProfile; })[0];
+    if (!p) return '<span class="nx-preload-selection-empty">No profile selected</span>';
+    var guide = preloadProfileGuide(p);
+    var color = p.color || PROFILE_COLORS[0];
+    var g = p.graph && Array.isArray(p.graph.nodes) ? p.graph.nodes : null;
+    var detail = g ? (g.length + ' node' + (g.length === 1 ? '' : 's')) : 'Start graph';
+    return '<span class="nx-preload-selection-dot" aria-hidden="true" style="--profile-color:' + escHtml(color) + '"></span>' +
+      '<span class="nx-preload-selection-copy">Ready to open <strong>' + escHtml(p.name) + '</strong>' +
+      '<span>' + escHtml(guide.tagline) + ' · ' + escHtml(detail) + '</span></span>';
+  }
+
+  function preloadHeroGraphSvg() {
+    return '<svg class="nx-preload-hero-graph" viewBox="0 0 440 260" aria-hidden="true" focusable="false">' +
+      '<path class="hn-wire" d="M108 82 C154 82 162 126 200 126"/>' +
+      '<path class="hn-wire" d="M108 176 C150 176 166 142 200 142"/>' +
+      '<path class="hn-wire" d="M292 126 C328 126 326 90 352 90"/>' +
+      '<path class="hn-wire" d="M292 142 C328 142 326 178 352 178"/>' +
+      '<g class="hn-node"><rect x="34" y="56" width="76" height="50" rx="13"/><circle cx="50" cy="72" r="4"/><rect x="60" y="68" width="34" height="6" rx="3"/><rect x="46" y="86" width="48" height="5" rx="2.5"/></g>' +
+      '<g class="hn-node hn-main"><rect x="200" y="104" width="92" height="60" rx="15"/><circle cx="218" cy="122" r="5"/><rect x="230" y="117" width="42" height="7" rx="3.5"/><rect x="214" y="138" width="62" height="5" rx="2.5"/><rect x="214" y="148" width="40" height="5" rx="2.5"/></g>' +
+      '<g class="hn-node"><rect x="352" y="68" width="60" height="42" rx="12"/><circle cx="366" cy="82" r="4"/><rect x="376" y="78" width="22" height="6" rx="3"/></g>' +
+      '<g class="hn-node"><rect x="352" y="154" width="60" height="42" rx="12"/><circle cx="366" cy="168" r="4"/><rect x="376" y="164" width="22" height="6" rx="3"/></g>' +
+      '<circle class="hn-pulse" cx="199" cy="134" r="4.5"/>' +
+    '</svg>';
+  }
+
+  function preloadHeroHtml(login) {
+    var features = login ? [
+      ['users', 'Local team sign-in', 'Credentials are verified on this device with a signed audit chain.'],
+      ['shield', 'Role-aware workspace', 'Owner, editor and viewer roles decide what can be changed or run.'],
+      ['layers', 'Your profile follows you', 'The node network you choose is remembered for your team member.'],
+      ['lock', 'No cloud account', 'No telemetry and no external requests unless you explicitly start one.']
+    ] : [
+      ['nodes', 'Realtime node pipeline', 'Connect modules once — edits and output flow downstream as you work.'],
+      ['layers', 'Saved workspace profiles', 'Start from a ready network, or save and switch to your own.'],
+      ['case', 'Cases & Facts stay central', 'Profiles store only the canvas, dock and colour; case data is never changed.'],
+      ['lock', 'Local-first by default', 'No cloud account, no telemetry. Network calls happen only when you choose.']
+    ];
+    var featuresHtml = '<div class="nx-preload-features" role="list">' + features.map(function (f) {
+      return '<div class="nx-preload-feature" role="listitem">' +
+        '<span class="nx-preload-feature-ic" aria-hidden="true">' + preloadIconSvg(f[0]) + '</span>' +
+        '<div class="nx-preload-feature-copy"><strong>' + escHtml(f[1]) + '</strong><span>' + escHtml(f[2]) + '</span></div>' +
+      '</div>';
+    }).join('') + '</div>';
+    var howHtml = login ? '' : '<div class="nx-preload-how" aria-label="How Hugin Nodes works">' +
+      '<div class="nx-preload-how-step"><b>1</b><span><strong>Choose a profile</strong><small>Start from a ready network</small></span></div>' +
+      '<div class="nx-preload-how-step"><b>2</b><span><strong>Connect nodes</strong><small>Every module is a node</small></span></div>' +
+      '<div class="nx-preload-how-step"><b>3</b><span><strong>Run & keep findings</strong><small>Send results to Cases and Facts</small></span></div>' +
+    '</div>';
+    return '<section class="nx-preload-hero" aria-label="Hugin Nodes introduction">' +
+      '<div class="nx-preload-hero-inner">' +
+        '<div class="nx-preload-hero-brand">' +
+          '<span class="nx-preload-hero-mark" aria-hidden="true">' + preloadIconSvg('flow') + '</span>' +
+          '<div><span class="nx-preload-hero-name">Hugin Nodes</span><span class="nx-preload-hero-tag">Visual OSINT workspace</span></div>' +
+        '</div>' +
+        '<div class="nx-preload-hero-copy">' +
+          '<span class="nx-preload-eyebrow">' + (login ? 'SECURE TEAM ACCESS' : 'LOCAL-FIRST OSINT WORKSPACE') + '</span>' +
+          '<h2 class="nx-preload-headline">' + (login ? 'Your team workspace, unlocked locally.' : 'Turn an investigation into a connected network.') + '</h2>' +
+          '<p class="nx-preload-lede">' + (login ? 'Sign in with your team credentials to unlock your role and load the node network saved for you.' : 'Hugin Nodes puts every Hugin module on one canvas. Connect tools as nodes, let results flow in realtime, and keep cases, facts and findings on your own device.') + '</p>' +
+        '</div>' +
+        featuresHtml + howHtml +
+        '<div class="nx-preload-hero-foot">' +
+          '<span class="nx-preload-chip">Local-first</span><span class="nx-preload-chip">No telemetry</span><span class="nx-preload-chip">Optional helper server</span><span class="nx-preload-chip">Ctrl+K finds every tool</span>' +
+        '</div>' +
+      '</div>' + preloadHeroGraphSvg() +
+    '</section>';
+  }
+
+  function preloadShellHtml(step, panelHtml) {
+    return '<div class="nx-preload-card">' +
+      preloadHeroHtml(step === 'login') +
+      '<section class="nx-preload-panel" aria-label="Start workspace">' + panelHtml + '</section>' +
+    '</div>';
+  }
+
+  function preloadPanelHeadHtml(title, sub) {
+    return '<div class="nx-preload-panel-head">' +
+      '<div class="nx-preload-brand">' +
+        '<span class="nx-preload-shield" aria-hidden="true">' + preloadIconSvg('shield') + '</span>' +
+        '<div><div class="nx-preload-kicker">HUGIN // PRELOAD</div>' +
+        '<h1 id="nx-preload-title">' + escHtml(title) + '</h1>' +
+        '<p class="nx-preload-sub">' + escHtml(sub) + '</p></div>' +
+      '</div>' +
+    '</div>';
+  }
+
   function ensurePreloadEl() {
     if (preloadEl && preloadEl.parentNode) return preloadEl;
     preloadEl = document.createElement('div');
@@ -15486,18 +16359,28 @@
       if (e.target.closest('[data-preload-go-login]')) { preloadStep = 'login'; renderPreload(); return; }
       var profBtn = e.target.closest('[data-preload-profile]');
       if (profBtn) {
-        preloadSelectedProfile = profBtn.getAttribute('data-preload-profile') || '';
-        preloadEl.querySelectorAll('.nx-preload-profile').forEach(function (b) {
-          var on = b.getAttribute('data-preload-profile') === preloadSelectedProfile;
-          b.classList.toggle('selected', on);
-          b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
+        selectPreloadProfile(profBtn.getAttribute('data-preload-profile') || '');
         return;
       }
       if (e.target.closest('[data-preload-load]')) {
         finishPreload(preloadSelectedProfile);
         return;
       }
+      if (e.target.closest('[data-preload-tour]')) {
+        preloadTourRequested = true;
+        if (preloadSelectedProfile) finishPreload(preloadSelectedProfile);
+        else { preloadTourRequested = false; setPreloadMsg('Choose a profile first, then open the quick tour.', 'err'); }
+        return;
+      }
+    });
+    preloadEl.addEventListener('dblclick', function (e) {
+      var profBtn = e.target.closest('[data-preload-profile]');
+      if (!profBtn) return;
+      selectPreloadProfile(profBtn.getAttribute('data-preload-profile') || '');
+      finishPreload(preloadSelectedProfile);
+    });
+    preloadEl.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'nx-preload-profile-search') filterPreloadProfiles(e.target.value);
     });
     preloadEl.addEventListener('keydown', function (e) {
       e.stopPropagation();
@@ -15512,6 +16395,42 @@
     return preloadEl;
   }
 
+  function selectPreloadProfile(profileId) {
+    if (!preloadEl || !profileId) return;
+    preloadSelectedProfile = profileId;
+    preloadEl.querySelectorAll('.nx-preload-profile').forEach(function (b) {
+      var on = b.getAttribute('data-preload-profile') === preloadSelectedProfile;
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var selection = preloadEl.querySelector('#nx-preload-selection');
+    if (selection) selection.innerHTML = preloadSelectionSummaryHtml();
+  }
+
+  function filterPreloadProfiles(query) {
+    if (!preloadEl) return;
+    var q = String(query || '').trim().toLowerCase();
+    var buttons = Array.prototype.slice.call(preloadEl.querySelectorAll('.nx-preload-profile'));
+    var visible = 0;
+    buttons.forEach(function (b) {
+      var hay = (b.getAttribute('data-profile-search') || '') + ' ' + (b.textContent || '').toLowerCase();
+      var match = !q || hay.indexOf(q) >= 0;
+      b.hidden = !match;
+      if (match) visible++;
+    });
+    var empty = preloadEl.querySelector('.nx-preload-no-results');
+    if (empty) empty.hidden = !(buttons.length && !visible);
+    var countEl = preloadEl.querySelector('#nx-preload-count');
+    if (countEl) countEl.textContent = q ? (visible + ' of ' + buttons.length + ' shown') : (buttons.length + ' saved');
+    if (q && preloadSelectedProfile) {
+      var sel = preloadEl.querySelector('.nx-preload-profile.selected');
+      if (sel && sel.hidden) {
+        var first = buttons.filter(function (b) { return !b.hidden; })[0];
+        if (first) selectPreloadProfile(first.getAttribute('data-preload-profile') || '');
+      }
+    }
+  }
+
   function preloadStepsHtml(active) {
     var labels = [['login', 'Team sign-in'], ['profile', 'Load profile'], ['workspace', 'Workspace']];
     var order = ['login', 'profile', 'workspace'];
@@ -15519,7 +16438,7 @@
     return '<div class="nx-preload-steps" aria-hidden="true">' +
       labels.map(function (x, i) {
         var cls = i < idx ? 'done' : (i === idx ? 'on' : '');
-        return '<span class="nx-preload-step ' + cls + '"><b>' + (i + 1) + '</b>' + x[1] + '</span>';
+        return '<span class="nx-preload-step ' + cls + '"><b>' + (i < idx ? '✓' : (i + 1)) + '</b>' + x[1] + '</span>';
       }).join('') +
     '</div>';
   }
@@ -15531,13 +16450,17 @@
     var canBack = !!preloadAuth;
     el.setAttribute('data-step', 'login');
     if (!teams.length) {
-      el.innerHTML =
-        '<div class="nx-preload-card">' +
-          '<div class="nx-preload-brand"><span class="nx-preload-shield" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-2.9 7.7-7 9-4.1-1.3-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><div class="nx-preload-kicker">HUGIN // PRELOAD</div><h1 id="nx-preload-title">Team sign-in</h1><p class="nx-preload-sub">Local-first team access · signed audit chain</p></div></div>' +
-          preloadStepsHtml('login') +
-          '<div class="nx-preload-msg err" id="nx-preload-msg" role="status" aria-live="polite">No secure team exists on this device yet. Create one in Team Access, or continue with a local profile.</div>' +
-          '<div class="nx-preload-actions"><button type="button" class="nx-preload-link" data-preload-skip-login>Continue locally</button></div>' +
-        '</div>';
+      el.innerHTML = preloadShellHtml('login',
+        preloadPanelHeadHtml('Team sign-in', 'Local-first team access · signed audit chain') +
+        preloadStepsHtml('login') +
+        '<div class="nx-preload-info-card">' +
+          '<span class="nx-preload-info-ic" aria-hidden="true">' + preloadIconSvg('shield') + '</span>' +
+          '<div><strong>No secure team on this device yet</strong><span>Create a team in Team Access after entering the workspace, or continue with a local profile.</span></div>' +
+        '</div>' +
+        '<div class="nx-preload-msg err" id="nx-preload-msg" role="status" aria-live="polite">No secure team exists on this device yet. Create one in Team Access, or continue with a local profile.</div>' +
+        '<div class="nx-preload-actions"><button type="button" class="nx-preload-primary" data-preload-skip-login>' + preloadIconSvg('arrow') + '<span>Continue locally</span></button></div>' +
+        '<p class="nx-preload-note">Local workspaces need no account. Everything stays on this device until you choose to share it.</p>'
+      );
       return;
     }
     var lastTeam = '';
@@ -15545,32 +16468,38 @@
     var chosen = preloadEl.getAttribute('data-team') || lastTeam || (teams[0] && teams[0].id) || '';
     if (teams.every(function (t) { return t.id !== chosen; })) chosen = teams[0].id;
     el.setAttribute('data-team', chosen);
-    el.innerHTML =
-      '<div class="nx-preload-card">' +
-        '<div class="nx-preload-brand"><span class="nx-preload-shield" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-2.9 7.7-7 9-4.1-1.3-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><div class="nx-preload-kicker">HUGIN // PRELOAD</div><h1 id="nx-preload-title">Team sign-in</h1><p class="nx-preload-sub">Local-first access · signed audit chain</p></div></div>' +
-        preloadStepsHtml('login') +
-        '<div class="nx-preload-form">' +
-          '<div class="nx-preload-field"><label for="nx-preload-team">Team</label><select id="nx-preload-team" autocomplete="off">' +
-            teams.map(function (t) { return '<option value="' + escHtml(t.id) + '"' + (t.id === chosen ? ' selected' : '') + '>' + escHtml(t.name) + ' (' + escHtml(t.code) + ')</option>'; }).join('') +
-          '</select></div>' +
-          '<div class="nx-preload-field"><label for="nx-preload-teampw">Team password</label><input id="nx-preload-teampw" type="password" autocomplete="off" placeholder="Team password"></div>' +
-          '<div class="nx-preload-rule"><span>USER LOGIN</span></div>' +
-          '<div class="nx-preload-row2">' +
-            '<div class="nx-preload-field"><label for="nx-preload-user">Username</label><input id="nx-preload-user" type="text" autocomplete="username" placeholder="username"></div>' +
-            '<div class="nx-preload-field"><label for="nx-preload-pass">User password</label><input id="nx-preload-pass" type="password" autocomplete="current-password" placeholder="Password"></div>' +
-          '</div>' +
-          '<div class="nx-preload-actions">' +
-            '<button type="button" class="nx-preload-primary" data-preload-login>Sign in</button>' +
-            (canBack ? '<button type="button" class="nx-preload-link" data-preload-skip-login>Back to profile</button>' : (optional ? '<button type="button" class="nx-preload-link" data-preload-skip-login>Continue locally</button>' : '')) +
-          '</div>' +
-          '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
+    el.innerHTML = preloadShellHtml('login',
+      preloadPanelHeadHtml('Team sign-in', 'Local-first access · signed audit chain') +
+      preloadStepsHtml('login') +
+      '<div class="nx-preload-info-card">' +
+        '<span class="nx-preload-info-ic" aria-hidden="true">' + preloadIconSvg('users') + '</span>' +
+        '<div><strong>Sign in to your local team</strong><span>Your role and audit chain are unlocked on this device; nothing is sent to a cloud service.</span></div>' +
+      '</div>' +
+      '<div class="nx-preload-form">' +
+        '<div class="nx-preload-field"><label for="nx-preload-team">Team</label><select id="nx-preload-team" autocomplete="off">' +
+          teams.map(function (t) { return '<option value="' + escHtml(t.id) + '"' + (t.id === chosen ? ' selected' : '') + '>' + escHtml(t.name) + ' (' + escHtml(t.code) + ')</option>'; }).join('') +
+        '</select></div>' +
+        '<div class="nx-preload-field"><label for="nx-preload-teampw">Team password</label><input id="nx-preload-teampw" type="password" autocomplete="off" placeholder="Team password"></div>' +
+        '<div class="nx-preload-rule"><span>USER LOGIN</span></div>' +
+        '<div class="nx-preload-row2">' +
+          '<div class="nx-preload-field"><label for="nx-preload-user">Username</label><input id="nx-preload-user" type="text" autocomplete="username" placeholder="username"></div>' +
+          '<div class="nx-preload-field"><label for="nx-preload-pass">User password</label><input id="nx-preload-pass" type="password" autocomplete="current-password" placeholder="Password"></div>' +
         '</div>' +
-        '<p class="nx-preload-note">Local-first: no cloud account and no telemetry. Signing in unlocks the team role and uses the saved audit chain; your profile then loads the node network for this workspace.</p>' +
-      '</div>';
-    el.querySelector('#nx-preload-team').addEventListener('change', function (e) {
-      el.setAttribute('data-team', e.target.value || '');
-      try { localStorage.setItem('hugin_auth_last_team_v1', e.target.value || ''); } catch (err) {}
-    });
+        '<div class="nx-preload-actions">' +
+          '<button type="button" class="nx-preload-primary" data-preload-login>' + preloadIconSvg('arrow') + '<span>Sign in</span></button>' +
+          (canBack ? '<button type="button" class="nx-preload-link" data-preload-skip-login>Back to profile</button>' : (optional ? '<button type="button" class="nx-preload-link" data-preload-skip-login>Continue locally</button>' : '')) +
+        '</div>' +
+        '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
+      '</div>' +
+      '<p class="nx-preload-note">Local-first: no cloud account and no telemetry. Signing in unlocks the team role and uses the saved audit chain; your profile then loads the node network for this workspace.</p>'
+    );
+    var teamSel = el.querySelector('#nx-preload-team');
+    if (teamSel) {
+      teamSel.addEventListener('change', function (e) {
+        el.setAttribute('data-team', e.target.value || '');
+        try { localStorage.setItem('hugin_auth_last_team_v1', e.target.value || ''); } catch (err) {}
+      });
+    }
   }
 
   function renderPreloadProfile(el) {
@@ -15593,38 +16522,58 @@
       '</div>';
     } else {
       var optionalLogin = info.teams.length
-        ? '<button type="button" class="nx-preload-link" data-preload-go-login>Sign in with a secure team</button>'
-        : '<span class="nx-preload-local-tag">Local workspace · no secure team on this device</span>';
+        ? '<button type="button" class="nx-preload-link" data-preload-go-login>' + preloadIconSvg('users') + '<span>Sign in with a secure team</span></button>'
+        : '<span class="nx-preload-local-tag">' + preloadIconSvg('lock') + '<span>Local workspace · no secure team on this device</span></span>';
       authHtml = '<div class="nx-preload-local">' + optionalLogin + '</div>';
     }
     var profileHtml = profiles.length ? profiles.map(function (p, i) {
       var color = p.color || PROFILE_COLORS[i % PROFILE_COLORS.length];
+      var guide = preloadProfileGuide(p);
       var g = p.graph && Array.isArray(p.graph.nodes) ? p.graph.nodes : null;
       var links = p.graph && Array.isArray(p.graph.connections) ? p.graph.connections.length : 0;
+      var favCount = Array.isArray(p.favorites) ? p.favorites.length : 0;
       var meta = g
         ? g.length + ' node' + (g.length === 1 ? '' : 's') + (links ? ' · ' + links + ' link' + (links === 1 ? '' : 's') : '')
         : 'Start graph';
-      meta += ' · ' + p.favorites.length + ' dock icon' + (p.favorites.length === 1 ? '' : 's');
+      meta += ' · ' + favCount + ' dock icon' + (favCount === 1 ? '' : 's');
       var on = p.id === preloadSelectedProfile;
-      return '<button type="button" class="nx-preload-profile' + (on ? ' selected' : '') + '" data-preload-profile="' + escHtml(p.id) + '" style="--profile-color:' + escHtml(color) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="Select profile ' + escHtml(p.name) + '">' +
-        '<span class="nx-preload-profile-dot" aria-hidden="true"></span>' +
-        '<span class="nx-preload-profile-copy"><strong>' + escHtml(p.name) + '</strong><span>' + escHtml(meta) + '</span></span>' +
-        '<span class="nx-preload-profile-check" aria-hidden="true">✓</span>' +
+      var isCurrent = p.id === activeProfileId;
+      var searchText = (p.name + ' ' + guide.tagline + ' ' + meta).toLowerCase();
+      return '<button type="button" class="nx-preload-profile' + (on ? ' selected' : '') + '" data-preload-profile="' + escHtml(p.id) + '" data-profile-search="' + escHtml(searchText) + '" style="--profile-color:' + escHtml(color) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="Select profile ' + escHtml(p.name) + '">' +
+        '<span class="nx-preload-profile-mark" aria-hidden="true">' + preloadIconSvg(guide.kind) + '</span>' +
+        '<span class="nx-preload-profile-copy">' +
+          '<span class="nx-preload-profile-top"><strong>' + escHtml(p.name) + '</strong>' +
+            (isCurrent ? '<span class="nx-preload-profile-active">Current</span>' : (guide.badge ? '<span class="nx-preload-profile-badge">' + escHtml(guide.badge) + '</span>' : '')) +
+          '</span>' +
+          '<span class="nx-preload-profile-desc">' + escHtml(guide.tagline) + '</span>' +
+          '<span class="nx-preload-profile-meta">' + escHtml(meta) + '</span>' +
+        '</span>' +
+        '<span class="nx-preload-profile-check" aria-hidden="true">' + preloadIconSvg('check') + '</span>' +
       '</button>';
     }).join('') : '<div class="nx-preload-empty">No saved profiles yet. Create a node network after entering the workspace.</div>';
-    el.innerHTML =
-      '<div class="nx-preload-card">' +
-        '<div class="nx-preload-brand"><span class="nx-preload-shield" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-2.9 7.7-7 9-4.1-1.3-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><div class="nx-preload-kicker">HUGIN // PRELOAD</div><h1 id="nx-preload-title">Load profile</h1><p class="nx-preload-sub">Choose the saved node network for this workspace</p></div></div>' +
-        preloadStepsHtml('profile') +
-        authHtml +
-        '<div class="nx-preload-profiles" role="group" aria-label="Saved node network profiles">' + profileHtml + '</div>' +
-        '<div class="nx-preload-actions">' +
-          '<button type="button" class="nx-preload-primary" data-preload-load' + (profiles.length ? '' : ' disabled') + '>Load profile</button>' +
-          (info.teams.length && preloadAuth ? '<button type="button" class="nx-preload-link" data-preload-go-login>Switch team</button>' : '') +
-        '</div>' +
-        '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
-        '<p class="nx-preload-note">Profiles store the node network, dock icons and colour only. Cases and case data stay separate and are never changed by loading a profile.</p>' +
-      '</div>';
+    var searchHtml = profiles.length > 6
+      ? '<div class="nx-preload-search"><span class="nx-preload-search-ic" aria-hidden="true">' + preloadIconSvg('search') + '</span><input id="nx-preload-profile-search" type="text" placeholder="Filter profiles…" autocomplete="off" aria-label="Filter profiles"></div>'
+      : '';
+    el.innerHTML = preloadShellHtml('profile',
+      preloadPanelHeadHtml('Load profile', 'Choose the saved node network for this workspace') +
+      preloadStepsHtml('profile') +
+      authHtml +
+      '<div class="nx-preload-profiles-head">' +
+        '<div><span class="nx-preload-section-title">Workspace profiles</span><span class="nx-preload-section-sub">Each profile is a saved node network, dock and colour.</span></div>' +
+        '<span class="nx-preload-count" id="nx-preload-count">' + profiles.length + ' saved</span>' +
+      '</div>' +
+      searchHtml +
+      '<div class="nx-preload-profiles" role="group" aria-label="Saved node network profiles">' + profileHtml + '</div>' +
+      '<div class="nx-preload-no-results" hidden>No profiles match this filter.</div>' +
+      '<div class="nx-preload-selection" id="nx-preload-selection" aria-live="polite">' + preloadSelectionSummaryHtml() + '</div>' +
+      '<div class="nx-preload-actions">' +
+        '<button type="button" class="nx-preload-primary" data-preload-load' + (profiles.length ? '' : ' disabled') + '>' + preloadIconSvg('play') + '<span>Load profile</span></button>' +
+        '<button type="button" class="nx-preload-secondary" data-preload-tour>' + preloadIconSvg('help') + '<span>Quick tour</span></button>' +
+        (info.teams.length && preloadAuth ? '<button type="button" class="nx-preload-link" data-preload-go-login>Switch team</button>' : '') +
+      '</div>' +
+      '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
+      '<p class="nx-preload-note">Profiles store the node network, dock icons and colour only. Cases and case data stay separate and are never changed by loading a profile. Double-click a profile to open it right away.</p>'
+    );
   }
 
   function renderPreload() {
@@ -15717,12 +16666,17 @@
       announce('Loaded node network profile ' + target.name);
     }
     try { if (canvasWrap) setTimeout(function () { canvasWrap.focus({ preventScroll: true }); }, 30); } catch (e) {}
+    if (preloadTourRequested) {
+      preloadTourRequested = false;
+      setTimeout(function () { openNodesTour(0); }, 260);
+    }
   }
 
   function initPreload() {
     preloadAuth = null;
     preloadSelectedProfile = '';
     preloadBusy = false;
+    preloadTourRequested = false;
     var info = preloadTeamsInfo();
     preloadStep = info.required ? 'login' : 'profile';
     renderPreload();
