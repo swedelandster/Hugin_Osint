@@ -1604,6 +1604,179 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(featErrors.length === 0, 'No uncaught feature-pack page errors (' + featErrors.slice(0, 2).join(' | ') + ')');
   await featContext.close();
 
+  /* Advanced node-system pack: checkpoints, lineage, triggers, sticky notes, focus, presets, output, workflow, collab */
+  const advContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC', permissions: ['clipboard-read', 'clipboard-write'] });
+  const advPage = await advContext.newPage();
+  const advErrors = [];
+  advPage.on('pageerror', (e) => advErrors.push(e.message));
+  await advPage.goto('file://' + NODES);
+  await advPage.waitForTimeout(2400);
+  await advPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await advPage.waitForTimeout(200);
+  await advPage.locator('[data-preload-load]').click();
+  await advPage.waitForTimeout(300);
+  const advPalette = async (query) => {
+    await advPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+    await advPage.keyboard.press('Control+k');
+    await advPage.waitForTimeout(150);
+    await advPage.locator('.nx-cmd-input').fill(query);
+    await advPage.waitForTimeout(100);
+    await advPage.locator('.nx-cmd-input').press('Enter');
+    await advPage.waitForTimeout(260);
+  };
+
+  await advPalette('Add sticky note');
+  const advStickyCount = await advPage.locator('.nx-sticky-note').count();
+  await advPage.locator('.nx-sticky-note').first().dblclick();
+  await advPage.waitForTimeout(130);
+  await advPage.locator('.nx-prompt-input').fill('Evidence reminder');
+  await advPage.locator('.nx-prompt-input').press('Enter');
+  await advPage.waitForTimeout(200);
+  const advStickyText = await advPage.locator('.nx-sticky-text').first().textContent();
+  check(advStickyCount === 1 && advStickyText === 'Evidence reminder', 'Sticky notes can be added to the canvas and edited by double-click');
+  const stickyBox = await advPage.locator('.nx-sticky-note').first().boundingBox();
+  const stickyPosBefore = await advPage.locator('.nx-sticky-note').first().evaluate((el) => el.style.left + '|' + el.style.top);
+  await advPage.mouse.move(stickyBox.x + 60, stickyBox.y + 50);
+  await advPage.mouse.down();
+  await advPage.mouse.move(stickyBox.x + 130, stickyBox.y + 100, { steps: 8 });
+  await advPage.mouse.up();
+  await advPage.waitForTimeout(300);
+  const stickyPosAfter = await advPage.locator('.nx-sticky-note').first().evaluate((el) => el.style.left + '|' + el.style.top);
+  check(stickyPosBefore !== stickyPosAfter, 'Sticky notes can be dragged freely on the canvas');
+
+  await advPalette('Save graph checkpoint');
+  await advPage.locator('#nx-checkpoint-name-input').fill('Before further edits');
+  await advPage.locator('[data-checkpoint-save]').click();
+  await advPage.waitForTimeout(220);
+  const advCheckpointCount = await advPage.evaluate(() => {
+    const list = document.querySelectorAll('#nx-checkpoint-list .nx-template-row').length;
+    const saved = JSON.parse(localStorage.getItem('hugin_nodes_checkpoints_v1') || '[]');
+    return { list, saved: saved.length, name: saved[0] ? saved[0].name : '', nodes: saved[0] && saved[0].graph ? saved[0].graph.nodes.length : 0 };
+  });
+  check(advCheckpointCount.list === 1 && advCheckpointCount.saved === 1 && advCheckpointCount.name === 'Before further edits' && advCheckpointCount.nodes === 2, 'Graph checkpoints save and list the whole node network');
+  await advPage.locator('.nx-template-close').click();
+  await advPage.waitForTimeout(120);
+
+  const advNodeId = await advPage.locator('.nx-node').first().getAttribute('data-node-id');
+  await advPage.locator('.nx-node').first().locator('.nx-node-header').click();
+  await advPage.waitForTimeout(150);
+  await advPage.locator('.nx-inspector-handle').click();
+  await advPage.waitForTimeout(300);
+  await advPage.evaluate(() => { document.querySelectorAll('.nx-inspector details').forEach((d) => { d.open = true; }); });
+  await advPage.waitForTimeout(150);
+  await advPage.locator('#nx-insp-trigger-type-' + advNodeId).selectOption('interval');
+  await advPage.locator('#nx-insp-trigger-sec-' + advNodeId).fill('15');
+  await advPage.locator('#nx-insp-trigger-sec-' + advNodeId).dispatchEvent('change');
+  await advPage.waitForTimeout(400);
+  const advTrigger = await advPage.evaluate(() => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const n = (g.nodes || [])[0];
+    return n && n.data ? n.data.trigger : null;
+  });
+  check(advTrigger && advTrigger.type === 'interval' && advTrigger.seconds === 15, 'Nodes can store trigger automation settings');
+
+  await advPage.locator('#nx-comment-input-' + advNodeId).fill('Team comment test');
+  await advPage.locator('#nx-comment-add-' + advNodeId).click();
+  await advPage.waitForTimeout(200);
+  const advComment = await advPage.evaluate((id) => ({
+    count: document.querySelectorAll('#nx-comment-list-' + id + ' .nx-comment-item').length,
+    badge: !!document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-comment-mark'),
+    saved: ((JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}').nodes || [])[0] || {}).data ? true : false
+  }), advNodeId);
+  check(advComment.count === 1 && advComment.badge && advComment.saved, 'Nodes support team comments and show a comment badge');
+
+  await advPage.locator('#nx-btn-lock-' + advNodeId).click();
+  await advPage.waitForTimeout(250);
+  const advLockBefore = await advPage.locator('.nx-node[data-node-id="' + advNodeId + '"]').evaluate((el) => el.style.left + '|' + el.style.top);
+  const advLockBox = await advPage.locator('.nx-node[data-node-id="' + advNodeId + '"] .nx-node-header').boundingBox();
+  await advPage.mouse.move(advLockBox.x + 60, advLockBox.y + 12);
+  await advPage.mouse.down();
+  await advPage.mouse.move(advLockBox.x + 160, advLockBox.y + 120, { steps: 8 });
+  await advPage.mouse.up();
+  await advPage.waitForTimeout(250);
+  const advLockAfter = await advPage.locator('.nx-node[data-node-id="' + advNodeId + '"]').evaluate((el) => el.style.left + '|' + el.style.top);
+  const advLocked = await advPage.locator('.nx-node[data-node-id="' + advNodeId + '"]').evaluate((el) => el.classList.contains('nx-node-locked'));
+  check(advLocked && advLockBefore === advLockAfter, 'Locked nodes cannot be dragged');
+  await advPage.locator('#nx-btn-lock-' + advNodeId).click();
+  await advPage.waitForTimeout(220);
+  await advPage.evaluate(() => { document.querySelectorAll('.nx-inspector details').forEach((d) => { d.open = true; }); });
+  await advPage.waitForTimeout(120);
+
+  await advPage.locator('#nx-btn-variant-' + advNodeId).click();
+  await advPage.waitForTimeout(130);
+  await advPage.locator('.nx-prompt-input').fill('First node preset');
+  await advPage.locator('.nx-prompt-input').press('Enter');
+  await advPage.waitForTimeout(220);
+  const advVariants = await advPage.evaluate(() => JSON.parse(localStorage.getItem('hugin_nodes_variants_v1') || '[]'));
+  check(advVariants.length === 1 && advVariants[0].name === 'First node preset' && advVariants[0].tab === 'generator-tab', 'Nodes can be saved as reusable presets');
+  await advPalette('Manage node presets');
+  const advPresetRows = await advPage.locator('#nx-variant-list .nx-template-row').count();
+  const advNodesBeforePreset = await advPage.locator('.nx-node').count();
+  await advPage.locator('[data-variant-use]').first().click();
+  await advPage.waitForTimeout(300);
+  const advNodesAfterPreset = await advPage.locator('.nx-node').count();
+  check(advPresetRows === 1 && advNodesAfterPreset === advNodesBeforePreset + 1, 'Node presets can be inserted from the preset manager');
+
+  await advPalette('Share selection with team');
+  const advShared = await advPage.evaluate(() => JSON.parse(localStorage.getItem('hugin_nodes_shared_v1') || '[]'));
+  check(advShared.length === 1 && advShared[0].count === 1 && advShared[0].payload.nodes.length === 1, 'Selected nodes can be shared as a team payload');
+
+  await advPalette('Show lineage for selected node');
+  const advLineagePanel = await advPage.locator('.nx-lineage-panel').count();
+  const advLineageFocus = await advPage.locator('.nx-node.nx-lineage-focus').count();
+  check(advLineagePanel === 1 && advLineageFocus === 1, 'Data lineage shows upstream and downstream for the selected node');
+  await advPage.locator('.nx-lineage-close').click();
+  await advPage.waitForTimeout(120);
+
+  await advPalette('Inspect selected node output');
+  const advOutputPanel = await advPage.locator('.nx-output-overlay').count();
+  check(advOutputPanel === 1, 'Output inspector opens for the selected node');
+  await advPage.locator('.nx-output-overlay .nx-template-close').click();
+  await advPage.waitForTimeout(120);
+
+  await advPalette('Open workflow run panel');
+  const advRunPanel = await advPage.locator('.nx-wfrun-overlay').count();
+  check(advRunPanel === 1, 'Workflow run panel opens with local run history');
+  await advPage.locator('.nx-wfrun-overlay .nx-template-close').click();
+  await advPage.waitForTimeout(120);
+
+  await advPalette('Focus selected chain');
+  const advFocusHit = await advPage.locator('.nx-node.nx-focus-hit').count();
+  check(advFocusHit >= 1, 'Focus chain filters the canvas to upstream and downstream nodes');
+  await advPalette('Clear focus filter');
+  const advFocusAfter = await advPage.locator('.nx-node.nx-dimmed').count();
+  check(advFocusAfter === 0, 'Focus filter can be cleared');
+
+  const advNodeTotal = await advPage.locator('.nx-node').count();
+  await advPage.evaluate(() => {
+    const wrap = document.querySelector('.nx-canvas-wrap');
+    const dt = new DataTransfer();
+    dt.setData('text/plain', 'https://example.com/dropped');
+    wrap.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, clientX: 700, clientY: 450, dataTransfer: dt }));
+  });
+  await advPage.waitForTimeout(350);
+  const advDropped = await advPage.evaluate(() => Array.from(document.querySelectorAll('.nx-node')).some((e) => /Dropped/.test(e.textContent)));
+  const advNodeTotalAfterDrop = await advPage.locator('.nx-node').count();
+  check(advDropped && advNodeTotalAfterDrop === advNodeTotal + 1, 'Dropped text and URLs become connected-workflow-ready nodes');
+
+  await advPalette('Manage graph checkpoints');
+  await advPage.locator('[data-checkpoint-restore]').first().click();
+  await advPage.waitForTimeout(350);
+  const advRestored = await advPage.evaluate(() => ({
+    nodes: document.querySelectorAll('.nx-node').length,
+    sticky: document.querySelectorAll('.nx-sticky-note').length,
+    text: (document.querySelector('.nx-sticky-text') || {}).textContent || ''
+  }));
+  check(advRestored.nodes === 2 && advRestored.sticky === 1 && advRestored.text === 'Evidence reminder', 'Restoring a graph checkpoint replaces the current network with the saved one');
+  await advPage.locator('.nx-checkpoint-overlay .nx-template-close').click();
+  await advPage.waitForTimeout(120);
+
+  check(advErrors.length === 0, 'No uncaught advanced node-system errors (' + advErrors.slice(0, 2).join(' | ') + ')');
+  await advContext.close();
+
   /* Mobile layout: controls stay inside the viewport and start nodes are visible */
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC' });
   const mobilePage = await mobileContext.newPage();

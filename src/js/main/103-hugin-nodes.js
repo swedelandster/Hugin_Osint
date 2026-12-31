@@ -131,7 +131,15 @@
     flow: '<circle cx="5" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 12h5l3-5M12 12l3 5"/>',
     chevronDown: '<path d="M7 10l5 5 5-5"/>',
     chevronRight: '<path d="M10 7l5 5-5 5"/>',
-    group: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 9h6M9 13h4"/>'
+    group: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 9h6M9 13h4"/>',
+    bolt: '<path d="M13 2 5 14h6l-1 8 8-12h-6l1-8z"/>',
+    lineage: '<circle cx="5" cy="12" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h5V6h5M12 6v6M14 12h3"/>',
+    output: '<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>',
+    checkpoint: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    lockOpen: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 7-2.6"/>',
+    comment: '<path d="M4 5h16v12H9l-5 4z"/>',
+    share: '<circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 11l8-4M8 13l8 4"/>',
+    variant: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/><path d="M11 8h4v4"/>'
   };
 
   function nxMenuIcon(key) {
@@ -372,6 +380,36 @@
   var lastFocusBeforeTemplateDialog = null;
   var customTemplates = [];
   var TEMPLATES_KEY = 'hugin_nodes_templates_v1';
+  var checkpoints = [];
+  var CHECKPOINTS_KEY = 'hugin_nodes_checkpoints_v1';
+  var variants = [];
+  var VARIANTS_KEY = 'hugin_nodes_variants_v1';
+  var variantDialogEl = null;
+  var lastFocusBeforeVariantDialog = null;
+  var nodePresenceMap = {};
+  var ownPresenceId = '';
+  var nodesCollabChannel = null;
+  var presenceTimerId = null;
+  var presenceDebounce = null;
+  var PRESENCE_KEY = 'hugin_nodes_presence_v1';
+  var SHARED_KEY = 'hugin_nodes_shared_v1';
+  var checkpointDialogEl = null;
+  var lastFocusBeforeCheckpointDialog = null;
+  var lineageNodeId = null;
+  var lineagePanelEl = null;
+  var focusFilter = null;
+  var outputInspectorEl = null;
+  var lastFocusBeforeOutputInspector = null;
+  var workflowRunPanelEl = null;
+  var lastFocusBeforeWorkflowRunPanel = null;
+  var workflowRuns = [];
+  var WORKFLOW_RUNS_KEY = 'hugin_nodes_workflow_runs_v1';
+  var activeWorkflowRun = null;
+  var lineageBusy = false;
+  var stickyNotes = [];
+  var STICKY_COLORS = ['#fef3c7', '#dbeafe', '#dcfce7', '#fce7f3'];
+  var triggerIntervals = {};
+  var triggerInputTimers = {};
   var groups = [];
   var GROUP_COLORS = ['#0ea5e9', '#8b5cf6', '#22c55e', '#f59e0b', '#14b8a6', '#ec4899'];
   var dragGuideX = null;
@@ -552,6 +590,7 @@
     nodes = [];
     connections = [];
     groups = [];
+    stickyNotes = [];
     nextNodeId = 1;
     nextConnId = 1;
     setSingleSelection(null);
@@ -583,7 +622,12 @@
             runs: sanitizeNodeRuns(n.data && n.data.runs),
             tags: sanitizeNodeTags(n.data && n.data.tags),
             note: sanitizeNodeNote(n.data && n.data.note),
-            bypassed: !!(n.data && n.data.bypassed)
+            bypassed: !!(n.data && n.data.bypassed),
+            trigger: sanitizeNodeTrigger(n.data && n.data.trigger),
+            pinnedOutput: sanitizeNodePinned(n.data && n.data.pinnedOutput),
+          comments: sanitizeNodeComments(n.data && n.data.comments),
+          locked: !!(n.data && n.data.locked),
+          lockedBy: sanitizeNodeLockedBy(n.data && n.data.lockedBy)
           }
         };
       }),
@@ -592,7 +636,8 @@
       }),
       groups: groups.map(function (g) {
         return { id: g.id, name: g.name, color: g.color, collapsed: !!g.collapsed, nodeIds: (g.nodeIds || []).filter(function (id) { return nodes.some(function (n) { return n.id === id; }); }) };
-      })
+      }),
+      stickyNotes: stickyNotes.map(function (sn) { return { id: sn.id, text: sn.text, x: sn.x, y: sn.y, color: sn.color }; })
     };
   }
 
@@ -1071,7 +1116,12 @@
           runs: sanitizeNodeRuns(n.data && n.data.runs),
           tags: sanitizeNodeTags(n.data && n.data.tags),
           note: sanitizeNodeNote(n.data && n.data.note),
-          bypassed: !!(n.data && n.data.bypassed)
+          bypassed: !!(n.data && n.data.bypassed),
+          trigger: sanitizeNodeTrigger(n.data && n.data.trigger),
+          pinnedOutput: sanitizeNodePinned(n.data && n.data.pinnedOutput),
+          comments: sanitizeNodeComments(n.data && n.data.comments),
+          locked: !!(n.data && n.data.locked),
+          lockedBy: sanitizeNodeLockedBy(n.data && n.data.lockedBy)
         }
       });
     });
@@ -1108,6 +1158,9 @@
         nodeIds: ids
       };
     }).filter(Boolean);
+    stickyNotes = (Array.isArray(parsed.stickyNotes) ? parsed.stickyNotes : []).map(sanitizeStickyNote).filter(Boolean);
+    focusFilter = null;
+    closeLineageView();
     rebuildLinks();
     if (applyView && parsed.view && typeof parsed.view.zoom === 'number' && parsed.view.zoom >= 0.3 && parsed.view.zoom <= 2.5) {
       zoom = parsed.view.zoom;
@@ -1276,6 +1329,7 @@
 
     renderCanvas();
     setupCanvasEvents();
+    setupCanvasDropZone();
     setupInspectorEvents();
     setupContextMenu();
     setupViewControls();
@@ -1286,6 +1340,9 @@
     loadRecentCommands();
     loadPinnedCommands();
     loadCustomTemplates();
+    loadCheckpoints();
+    loadWorkflowRuns();
+    loadVariants();
     setupKeyboard();
     initPeripheryCard();
     initFavorites();
@@ -1294,9 +1351,18 @@
     recordHistory();
     initNodesSnapPop();
     initNodesTooltips();
+    initNodeCollabPresence();
     initPreload();
     window.huginNodesBuildGraphSvg = function (scope) { return buildGraphExportSvg(scope || 'all'); };
     window.huginNodesExportTemplates = exportTemplatesJson;
+    window.huginNodesOpenCheckpoints = openCheckpointDialog;
+    window.huginNodesOpenOutput = openOutputInspector;
+    window.huginNodesOpenLineage = openLineageView;
+    window.huginNodesOpenWorkflowPanel = openWorkflowRunPanel;
+    window.huginNodesOpenPresets = openVariantDialog;
+    window.huginNodesShareSelection = shareSelectionWithTeam;
+    window.huginNodesAddSticky = addStickyNoteSmart;
+    window.huginNodesToggleLock = toggleNodeLock;
     if (periphery.monitorEnabled) setTimeout(scanAllNodeOutputs, 250);
   }
 
@@ -1322,7 +1388,7 @@
         tool: opts && opts.tool ? String(opts.tool) : '',
         toolTitle: opts && opts.toolTitle ? String(opts.toolTitle) : '',
         action: opts && opts.action ? String(opts.action) : '',
-        tags: [], note: '', bypassed: false, runs: []
+        tags: [], note: '', bypassed: false, runs: [], trigger: { type: 'none', seconds: 30 }, pinnedOutput: '', comments: [], locked: false, lockedBy: ''
       }
     };
     nodes.push(node);
@@ -1364,6 +1430,210 @@
     scheduleSave();
   }
 
+  /* ---------- Canvas sticky notes ---------- */
+  function addStickyNote(text, x, y) {
+    var note = sanitizeStickyNote({ text: text, x: Number(x) || 0, y: Number(y) || 0, color: STICKY_COLORS[stickyNotes.length % STICKY_COLORS.length] });
+    if (!note) return null;
+    stickyNotes.push(note);
+    renderStickyNotes();
+    scheduleSave();
+    return note;
+  }
+
+  function addStickyNoteSmart() {
+    var rect = canvasWrap ? canvasWrap.getBoundingClientRect() : { width: 1200, height: 800 };
+    var visW = visibleCanvasWidth(true);
+    var baseX = (visW / 2 - panX) / zoom - 110;
+    var baseY = (rect.height / 2 - panY) / zoom - 60;
+    var note = addStickyNote('New note — double-click to edit', baseX, baseY);
+    if (note) {
+      showToast('Sticky note added', 'success');
+      announce('Sticky note added');
+    }
+    return note;
+  }
+
+  function openStickyNotePrompt(noteId) {
+    var note = stickyNotes.filter(function (n) { return n.id === noteId; })[0];
+    if (!note) return;
+    openTextPrompt('Edit sticky note', 'Write a finding, question or clue…', note.text, function (value) {
+      var text = String(value || '').trim().slice(0, 1200);
+      if (!text) { showToast('Sticky note text cannot be empty', 'warn'); return; }
+      note.text = text;
+      renderStickyNotes();
+      scheduleSave();
+      announce('Sticky note updated');
+    });
+  }
+
+  function cycleStickyColor(noteId) {
+    var note = stickyNotes.filter(function (n) { return n.id === noteId; })[0];
+    if (!note) return;
+    var idx = STICKY_COLORS.indexOf(note.color);
+    note.color = STICKY_COLORS[(idx + 1 + STICKY_COLORS.length) % STICKY_COLORS.length];
+    renderStickyNotes();
+    scheduleSave();
+  }
+
+  function deleteStickyNote(noteId) {
+    stickyNotes = stickyNotes.filter(function (n) { return n.id !== noteId; });
+    renderStickyNotes();
+    scheduleSave();
+    showToast('Sticky note removed', 'info');
+    announce('Sticky note removed');
+  }
+
+  function renderStickyNotes() {
+    if (!canvas) return;
+    canvas.querySelectorAll('.nx-sticky-note').forEach(function (el) { el.remove(); });
+    stickyNotes.forEach(function (note) {
+      var el = document.createElement('div');
+      el.className = 'nx-sticky-note';
+      el.setAttribute('data-sticky-id', note.id);
+      el.style.left = note.x + 'px';
+      el.style.top = note.y + 'px';
+      el.style.background = note.color;
+      el.innerHTML =
+        '<div class="nx-sticky-head">' +
+          '<button type="button" class="nx-sticky-btn" data-sticky-color title="Change note colour" aria-label="Change note colour">' + nxMenuIcon('edit') + '</button>' +
+          '<button type="button" class="nx-sticky-btn" data-sticky-delete title="Delete note" aria-label="Delete note">' + nxMenuIcon('delete') + '</button>' +
+        '</div>' +
+        '<div class="nx-sticky-text" title="Double-click to edit">' + escHtml(note.text) + '</div>';
+      el.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target.closest('button')) return;
+        e.stopPropagation();
+        e.preventDefault();
+        var startX = e.clientX, startY = e.clientY, origX = note.x, origY = note.y, moved = false;
+        function move(ev) {
+          var dx = (ev.clientX - startX) / zoom;
+          var dy = (ev.clientY - startY) / zoom;
+          if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+          if (!moved) return;
+          note.x = origX + dx;
+          note.y = origY + dy;
+          el.style.left = note.x + 'px';
+          el.style.top = note.y + 'px';
+        }
+        function up() {
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', up);
+          window.removeEventListener('pointercancel', up);
+          if (moved) { scheduleSave(); announce('Sticky note moved'); }
+        }
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
+      });
+      el.addEventListener('dblclick', function (e) {
+        if (e.target.closest('button')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openStickyNotePrompt(note.id);
+      });
+      el.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openStickyNotePrompt(note.id);
+      });
+      var del = el.querySelector('[data-sticky-delete]');
+      if (del) del.addEventListener('click', function (e) { e.stopPropagation(); deleteStickyNote(note.id); });
+      var colorBtn = el.querySelector('[data-sticky-color]');
+      if (colorBtn) colorBtn.addEventListener('click', function (e) { e.stopPropagation(); cycleStickyColor(note.id); });
+      canvas.appendChild(el);
+    });
+  }
+
+  /* ---------- Drag and drop content onto the canvas ---------- */
+  function worldPointFromClient(clientX, clientY) {
+    var rect = canvasWrap ? canvasWrap.getBoundingClientRect() : { left: 0, top: 0 };
+    return { x: (clientX - rect.left - panX) / zoom, y: (clientY - rect.top - panY) / zoom };
+  }
+
+  function chooseDropTab(text) {
+    var trimmed = String(text || '').trim();
+    if (/^https?:\/\//i.test(trimmed)) return 'geo-tab';
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return 'bc-id-tab';
+    if (/^\s*[\[{]/.test(trimmed)) return 'tools-tab';
+    return 'tools-tab';
+  }
+
+  function addDroppedNode(text, x, y, labelHint) {
+    var value = String(text || '').trim().slice(0, 8000);
+    if (!value) return null;
+    var tabId = chooseDropTab(value);
+    var spot = findFreeSpot(x - 132, y - 100);
+    var node = addNode(tabId, spot.x, spot.y);
+    if (!node) return null;
+    node.data.input = value;
+    node.data.label = labelHint || 'Dropped content';
+    setSingleSelection(node.id);
+    render();
+    applyNodeInputToModule(node);
+    openInspector(node.id, true);
+    scheduleSave();
+    showToast('Dropped content added as ' + TABS[tabId].title + ' node', 'success');
+    announce('Dropped content as node');
+    return node;
+  }
+
+  function handleCanvasDrop(e) {
+    if (!canvasWrap) return;
+    e.preventDefault();
+    canvasWrap.classList.remove('nx-drop-active');
+    var pt = worldPointFromClient(e.clientX, e.clientY);
+    var dt = e.dataTransfer;
+    if (!dt) return;
+    var files = dt.files && dt.files.length ? Array.prototype.slice.call(dt.files) : [];
+    if (files.length) {
+      var file = files[0];
+      var name = file.name || 'Dropped file';
+      var type = String(file.type || '');
+      var ext = name.split('.').pop().toLowerCase();
+      if (/^text\//.test(type) || /^(json|csv|txt|md|log|xml|html|htm)$/.test(ext)) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          var content = String(reader.result || '');
+          if (ext === 'json') {
+            try { content = JSON.stringify(JSON.parse(content), null, 2); } catch (e0) {}
+          }
+          addDroppedNode(content, pt.x, pt.y, name);
+        };
+        reader.onerror = function () { showToast('Could not read that file', 'error'); };
+        reader.readAsText(file);
+      } else {
+        addStickyNote('Dropped file: ' + name + (file.size ? ' (' + Math.round(file.size / 1024) + ' KB)' : ''), pt.x, pt.y);
+        scheduleSave();
+        showToast('File added as sticky note', 'info');
+      }
+      return;
+    }
+    var text = '';
+    try { text = dt.getData('text/plain') || dt.getData('text/uri-list') || ''; } catch (e1) {}
+    if (!text.trim()) return;
+    if (text.length > 600 || /\n/.test(text.trim())) {
+      var note = addStickyNote(text.trim().slice(0, 1200), pt.x, pt.y);
+      if (note) showToast('Text dropped as sticky note', 'info');
+    } else {
+      addDroppedNode(text, pt.x, pt.y, 'Dropped text');
+    }
+  }
+
+  function setupCanvasDropZone() {
+    if (!canvasWrap) return;
+    canvasWrap.addEventListener('dragover', function (e) {
+      if (e.target && e.target.closest && e.target.closest('input, textarea, select')) return;
+      e.preventDefault();
+      try { if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; } catch (e0) {}
+      canvasWrap.classList.add('nx-drop-active');
+    });
+    canvasWrap.addEventListener('dragleave', function (e) {
+      if (e && e.relatedTarget && canvasWrap.contains(e.relatedTarget)) return;
+      canvasWrap.classList.remove('nx-drop-active');
+    });
+    canvasWrap.addEventListener('drop', handleCanvasDrop);
+  }
+
   /* ---------- Canvas render ---------- */
   function renderCanvas() {
     if (!canvas) return;
@@ -1378,6 +1648,7 @@
     }
     renderNodes();
     renderGroups();
+    renderStickyNotes();
     renderConnections();
     renderMinimap();
     scheduleConnectionRedraw();
@@ -1575,7 +1846,17 @@
   function removeNodesByIds(ids) {
     if (!ids || !ids.length) return;
     var idSet = {};
-    ids.forEach(function (id) { idSet[id] = true; });
+    var lockedSkipped = 0;
+    ids.forEach(function (id) {
+      var n = nodes.find(function (x) { return x.id === id; });
+      if (n && n.data && n.data.locked) { lockedSkipped++; return; }
+      idSet[id] = true;
+    });
+    if (!Object.keys(idSet).length) {
+      if (lockedSkipped) showToast('Locked nodes were not deleted', 'warn');
+      return;
+    }
+    if (lockedSkipped) showToast(lockedSkipped + ' locked node' + (lockedSkipped === 1 ? '' : 's') + ' kept', 'info');
     nodes = nodes.filter(function (n) { return !idSet[n.id]; });
     connections = connections.filter(function (c) { return !idSet[c.fromNode] && !idSet[c.toNode]; });
     groups.forEach(function (g) { g.nodeIds = (g.nodeIds || []).filter(function (id) { return !idSet[id] && nodes.some(function (n) { return n.id === id; }); }); });
@@ -1795,6 +2076,7 @@
         existing[id].remove();
       }
     });
+    applyFocusAndLineageClasses();
   }
 
   function createNodeElement(node) {
@@ -1845,6 +2127,7 @@
       '</div>' +
       '<div class="nx-node-body" id="nx-body-' + node.id + '">' +
         '<div class="nx-node-tags" id="nx-tags-' + node.id + '" hidden></div>' +
+        '<div class="nx-node-presence" id="nx-presence-' + node.id + '" hidden></div>' +
         '<input type="text" class="nx-node-input" id="nx-input-' + node.id + '" placeholder="Pipeline input…" title="Pipeline input — also fills the module main field" value="' + escHtml((node.data && node.data.input) || '') + '">' +
         '<div class="nx-node-output-preview" id="nx-output-preview-' + node.id + '"></div>' +
         '<div class="nx-node-empty">No incoming connection</div>' +
@@ -1859,6 +2142,11 @@
     var inputEl = el.querySelector('.nx-node-input');
     if (inputEl && document.activeElement !== inputEl && inputEl.value !== inputVal) {
       inputEl.value = inputVal;
+    }
+    var isLocked = !!(node.data && node.data.locked);
+    if (inputEl) {
+      inputEl.readOnly = isLocked;
+      inputEl.title = isLocked ? 'Node is locked — unlock from the inspector or node menu' : 'Pipeline input — also fills the module main field';
     }
     var labelText = nodeDisplayTitle(node);
     var subEl = el.querySelector('.nx-node-sub');
@@ -1895,16 +2183,35 @@
     if (tagsEl) {
       var nodeTags = sanitizeNodeTags(node.data && node.data.tags);
       var nodeNote = sanitizeNodeNote(node.data && node.data.note);
-      if (nodeTags.length || nodeNote) {
+      var nodeComments = sanitizeNodeComments(node.data && node.data.comments);
+      var locked = !!(node.data && node.data.locked);
+      if (nodeTags.length || nodeNote || nodeComments.length || locked) {
         tagsEl.hidden = false;
         tagsEl.innerHTML = nodeTags.map(function (tag) { return '<span class="nx-node-tag">' + escHtml(tag) + '</span>'; }).join('') +
-          (nodeNote ? '<span class="nx-node-note-mark" title="' + escHtml(nodeNote) + '" aria-label="Node note">' + nxMenuIcon('edit') + '</span>' : '');
+          (nodeNote ? '<span class="nx-node-note-mark" title="' + escHtml(nodeNote) + '" aria-label="Node note">' + nxMenuIcon('edit') + '</span>' : '') +
+          (locked ? '<span class="nx-node-lock-mark" title="Locked' + (node.data.lockedBy ? ' by ' + escHtml(node.data.lockedBy) : '') + '" aria-label="Node locked">' + nxMenuIcon('lock') + '</span>' : '') +
+          (nodeComments.length ? '<span class="nx-node-comment-mark" title="' + nodeComments.length + ' comment' + (nodeComments.length === 1 ? '' : 's') + '" aria-label="Node comments">' + nxMenuIcon('comment') + '<b>' + nodeComments.length + '</b></span>' : '');
       } else {
         tagsEl.hidden = true;
         tagsEl.innerHTML = '';
       }
     }
+    var presenceEl = el.querySelector('.nx-node-presence');
+    if (presenceEl) {
+      var activeRemote = Object.keys(nodePresenceMap).map(function (id) { return nodePresenceMap[id]; }).filter(function (p) { return p && p.nodeId === node.id; });
+      if (activeRemote.length) {
+        presenceEl.hidden = false;
+        presenceEl.innerHTML = activeRemote.slice(0, 4).map(function (p) {
+          return '<span class="nx-collab-badge" style="--collab-color:' + escHtml(p.color || '#0ea5e9') + '" title="' + escHtml(p.name + ' is working here') + '">' + escHtml(String(p.name || '?').slice(0, 1).toUpperCase()) + '</span>';
+        }).join('');
+      } else {
+        presenceEl.hidden = true;
+        presenceEl.innerHTML = '';
+      }
+    }
     el.classList.toggle('nx-node-bypassed', isNodeBypassed(node));
+    el.classList.toggle('nx-node-locked', isLocked);
+    el.classList.toggle('nx-node-commented', sanitizeNodeComments(node.data && node.data.comments).length > 0);
     var titleEl = el.querySelector('.nx-node-title');
     if (titleEl && titleEl.textContent !== labelText) titleEl.textContent = labelText;
     var statusLabel = el.querySelector('.nx-node-status-label');
@@ -1966,9 +2273,11 @@
     if (inputEl) {
       inputEl.addEventListener('input', function () {
         if (!node.data) node.data = {};
+        if (node.data && node.data.locked) { inputEl.value = node.data.input || ''; return; }
         node.data.input = inputEl.value;
         applyNodeInputToModule(node);
         syncNode(nodeId);
+        scheduleInputTrigger(nodeId);
         scheduleSave();
       });
       inputEl.addEventListener('mousedown', function (e) { e.stopPropagation(); });
@@ -1979,6 +2288,14 @@
       if (e.target.closest('.nx-port')) return;
       if (e.target.closest('.nx-node-delete')) return;
       if (e.target.closest('.nx-node-run')) return;
+      var lockedNode = nodes.find(function (n) { return n.id === nodeId; });
+      if (lockedNode && lockedNode.data && lockedNode.data.locked) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isNodeSelected(nodeId)) selectNode(nodeId);
+        showToast('Node is locked — unlock it to move or edit', 'warn');
+        return;
+      }
       if (e.shiftKey) {
         e.preventDefault();
         e.stopPropagation();
@@ -2262,6 +2579,15 @@
       bypassBtn.textContent = isNodeBypassed(node) ? 'Enable node' : 'Bypass node';
       bypassBtn.title = isNodeBypassed(node) ? 'Restore this node in workflow runs' : 'Skip this node in workflow runs (passthrough)';
     }
+    var trigTypeEl = document.getElementById('nx-insp-trigger-type-' + node.id);
+    if (trigTypeEl && document.activeElement !== trigTypeEl) {
+      var trigVal = sanitizeNodeTrigger(node.data && node.data.trigger);
+      trigTypeEl.value = trigVal.type;
+      var trigSecEl = document.getElementById('nx-insp-trigger-sec-' + node.id);
+      if (trigSecEl && document.activeElement !== trigSecEl) trigSecEl.value = String(trigVal.seconds);
+      var trigHintEl = document.getElementById('nx-insp-trigger-hint-' + node.id);
+      if (trigHintEl) trigHintEl.textContent = triggerLabel(trigVal);
+    }
     renderInspectorConnections(node);
     if (typeof renderNodeRunHistory === 'function') renderNodeRunHistory(node);
   }
@@ -2323,6 +2649,8 @@
     if (inspectorNodeId === nodeId && inspectorContent.querySelector('#nx-module-host')) {
       updateInspectorTitle();
       refreshInspectorValues(node);
+      renderNodeComments(node);
+      if (inspector) inspector.classList.toggle('nx-inspector-locked', !!(node.data && node.data.locked));
       return;
     }
     inspectorNodeId = nodeId;
@@ -2358,11 +2686,11 @@
         '<div class="nx-inspector-section-body">' +
           '<div class="nx-inspector-field">' +
             '<label class="nx-inspector-field-label">Tags (comma separated)</label>' +
-            '<input type="text" class="nx-inspector-field-input" id="nx-insp-tags-' + node.id + '" value="' + escHtml(sanitizeNodeTags(node.data && node.data.tags).join(', ')) + '" placeholder="verified, watch, court…">' +
+            '<input type="text" class="nx-inspector-field-input" id="nx-insp-tags-' + node.id + '" value="' + escHtml(sanitizeNodeTags(node.data && node.data.tags).join(', ')) + '" placeholder="verified, watch, court…"' + (node.data && node.data.locked ? ' readonly' : '') + '>' +
           '</div>' +
           '<div class="nx-inspector-field">' +
             '<label class="nx-inspector-field-label">Note</label>' +
-            '<textarea class="nx-inspector-field-input" id="nx-insp-note-' + node.id + '" rows="3" placeholder="Private local note for this node…">' + escHtml(sanitizeNodeNote(node.data && node.data.note)) + '</textarea>' +
+            '<textarea class="nx-inspector-field-input" id="nx-insp-note-' + node.id + '" rows="3" placeholder="Private local note for this node…"' + (node.data && node.data.locked ? ' readonly' : '') + '>' + escHtml(sanitizeNodeNote(node.data && node.data.note)) + '</textarea>' +
           '</div>' +
         '</div>' +
       '</details>' +
@@ -2370,6 +2698,38 @@
         '<summary class="nx-inspector-section-title">Run history</summary>' +
         '<div class="nx-inspector-section-body">' +
           '<div class="nx-run-history" id="nx-run-history-' + node.id + '"></div>' +
+        '</div>' +
+      '</details>' +
+      '<details class="nx-inspector-section nx-inspector-collapsible" data-section="trigger"' + sectionOpenAttr('trigger', false) + '>' +
+        '<summary class="nx-inspector-section-title">Trigger &amp; automation</summary>' +
+        '<div class="nx-inspector-section-body">' +
+          '<div class="nx-inspector-field">' +
+            '<label class="nx-inspector-field-label" for="nx-insp-trigger-type-' + node.id + '">Auto-run</label>' +
+            '<select class="nx-inspector-field-input" id="nx-insp-trigger-type-' + node.id + '"' + (node.data && node.data.locked ? ' disabled' : '') + '>' +
+              '<option value="none"' + (sanitizeNodeTrigger(node.data && node.data.trigger).type === 'none' ? ' selected' : '') + '>Manual only</option>' +
+              '<option value="input"' + (sanitizeNodeTrigger(node.data && node.data.trigger).type === 'input' ? ' selected' : '') + '>When input changes</option>' +
+              '<option value="complete"' + (sanitizeNodeTrigger(node.data && node.data.trigger).type === 'complete' ? ' selected' : '') + '>When upstream completes</option>' +
+              '<option value="interval"' + (sanitizeNodeTrigger(node.data && node.data.trigger).type === 'interval' ? ' selected' : '') + '>On interval</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="nx-inspector-field">' +
+            '<label class="nx-inspector-field-label" for="nx-insp-trigger-sec-' + node.id + '">Interval (seconds)</label>' +
+            '<input type="number" class="nx-inspector-field-input" id="nx-insp-trigger-sec-' + node.id + '" min="1" max="3600" step="1" value="' + sanitizeNodeTrigger(node.data && node.data.trigger).seconds + '"' + (node.data && node.data.locked ? ' disabled' : '') + '>' +
+          '</div>' +
+          '<div class="nx-inspector-hint" id="nx-insp-trigger-hint-' + node.id + '">' + escHtml(triggerLabel(node.data && node.data.trigger)) + '</div>' +
+        '</div>' +
+      '</details>' +
+      '<details class="nx-inspector-section nx-inspector-collapsible" data-section="collab"' + sectionOpenAttr('collab', false) + '>' +
+        '<summary class="nx-inspector-section-title">Comments &amp; team</summary>' +
+        '<div class="nx-inspector-section-body">' +
+          '<div class="nx-inspector-field">' +
+            '<label class="nx-inspector-field-label">Comments</label>' +
+            '<div class="nx-comment-list" id="nx-comment-list-' + node.id + '"></div>' +
+            '<div class="nx-comment-add-row">' +
+              '<input type="text" class="nx-inspector-field-input" id="nx-comment-input-' + node.id + '" placeholder="Add a comment for your team…" maxlength="600">' +
+              '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" id="nx-comment-add-' + node.id + '">Add</button>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
       '</details>' +
       '<details class="nx-inspector-section nx-inspector-collapsible" data-section="actions"' + sectionOpenAttr('actions') + '>' +
@@ -2383,6 +2743,12 @@
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-interest-' + node.id + '" title="Label the person or value in this node as interesting">★ Mark interesting</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-pin-' + node.id + '" title="Pin this node as an icon on the bar">☆ Pin to bar</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-bypass-' + node.id + '" title="Skip or restore this node in workflow runs">' + (isNodeBypassed(node) ? 'Enable node' : 'Bypass node') + '</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-lock-' + node.id + '" title="Lock this node against moving, editing or deleting">' + (node.data && node.data.locked ? 'Unlock node' : 'Lock node') + '</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-inspect-output-' + node.id + '" title="Inspect output, JSON fields, compare and pin">Inspect output</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-lineage-' + node.id + '" title="Show upstream and downstream lineage">Show lineage</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-smart-' + node.id + '" title="Connect to a recommended next node">Smart connect</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-variant-' + node.id + '" title="Save this node setup as a reusable preset">Save as preset</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-share-' + node.id + '" title="Share this node or selected group with the team">Share selection</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-duplicate-' + node.id + '">Duplicate node</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-sendcase-' + node.id + '" disabled title="Run the node to create output first">Send to case</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-delete-' + node.id + '">Delete node</button>' +
@@ -2393,21 +2759,23 @@
         '<div class="nx-inspector-section-body">' +
           '<div class="nx-inspector-field">' +
             '<label class="nx-inspector-field-label">Label</label>' +
-            '<input type="text" class="nx-inspector-field-input" id="nx-insp-label-' + node.id + '" value="' + escHtml(node.data && node.data.label ? node.data.label : '') + '" placeholder="' + escHtml(nodeDisplayTitle(node)) + '">' +
+            '<input type="text" class="nx-inspector-field-input" id="nx-insp-label-' + node.id + '" value="' + escHtml(node.data && node.data.label ? node.data.label : '') + '" placeholder="' + escHtml(nodeDisplayTitle(node)) + '"' + (node.data && node.data.locked ? ' readonly' : '') + '>' +
           '</div>' +
           '<div class="nx-inspector-field">' +
             '<label class="nx-inspector-field-label">Pipeline input</label>' +
-            '<input type="text" class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" value="' + inputVal + '" placeholder="Pipeline input — also fills the module main field" title="Passed to the module and connected nodes">' +
+            '<input type="text" class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" value="' + inputVal + '" placeholder="Pipeline input — also fills the module main field" title="Passed to the module and connected nodes"' + (node.data && node.data.locked ? ' readonly' : '') + '>' +
           '</div>' +
           '<div class="nx-inspector-field">' +
             '<label class="nx-inspector-field-label">Output</label>' +
-            '<textarea class="nx-inspector-field-input" id="nx-insp-output-' + node.id + '" rows="4" placeholder="Set output to send to connected nodes…">' + outputVal + '</textarea>' +
+            '<textarea class="nx-inspector-field-input" id="nx-insp-output-' + node.id + '" rows="4" placeholder="Set output to send to connected nodes…"' + (node.data && node.data.locked ? ' readonly' : '') + '>' + outputVal + '</textarea>' +
           '</div>' +
         '</div>' +
       '</details>';
     bindInspectorSections();
+    if (inspector) inspector.classList.toggle('nx-inspector-locked', !!(node.data && node.data.locked));
     renderInspectorConnections(node);
     renderNodeRunHistory(node);
+    renderNodeComments(node);
     document.getElementById('nx-btn-execute-' + node.id).addEventListener('click', function (e) {
       e.stopPropagation();
       executeNode(nodeId);
@@ -2444,8 +2812,57 @@
       e.stopPropagation();
       toggleNodeBypass(nodeId);
     });
+    var lockBtn = document.getElementById('nx-btn-lock-' + node.id);
+    if (lockBtn) lockBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      toggleNodeLock(nodeId);
+    });
+    var inspectOutBtn = document.getElementById('nx-btn-inspect-output-' + node.id);
+    if (inspectOutBtn) inspectOutBtn.addEventListener('click', function (e) { e.stopPropagation(); openOutputInspector(nodeId); });
+    var lineageBtn = document.getElementById('nx-btn-lineage-' + node.id);
+    if (lineageBtn) lineageBtn.addEventListener('click', function (e) { e.stopPropagation(); openLineageView(nodeId); });
+    var smartBtn = document.getElementById('nx-btn-smart-' + node.id);
+    if (smartBtn) smartBtn.addEventListener('click', function (e) { e.stopPropagation(); smartConnectNode(nodeId); });
+    var variantBtn = document.getElementById('nx-btn-variant-' + node.id);
+    if (variantBtn) variantBtn.addEventListener('click', function (e) { e.stopPropagation(); saveNodeVariantPrompt(nodeId); });
+    var shareBtn = document.getElementById('nx-btn-share-' + node.id);
+    if (shareBtn) shareBtn.addEventListener('click', function (e) { e.stopPropagation(); shareSelectionWithTeam(); });
+    var trigType = document.getElementById('nx-insp-trigger-type-' + node.id);
+    if (trigType) trigType.addEventListener('change', function () {
+      if (!node.data) node.data = {};
+      node.data.trigger = sanitizeNodeTrigger({ type: trigType.value, seconds: node.data.trigger && node.data.trigger.seconds });
+      var hint = document.getElementById('nx-insp-trigger-hint-' + node.id);
+      if (hint) hint.textContent = triggerLabel(node.data.trigger);
+      renderNodes();
+      syncNodeTriggerTimers();
+      scheduleSave();
+      showToast('Trigger: ' + triggerLabel(node.data.trigger), 'info');
+    });
+    var trigSec = document.getElementById('nx-insp-trigger-sec-' + node.id);
+    if (trigSec) trigSec.addEventListener('change', function () {
+      if (!node.data) node.data = {};
+      node.data.trigger = sanitizeNodeTrigger({ type: (node.data.trigger && node.data.trigger.type) || 'interval', seconds: trigSec.value });
+      trigSec.value = String(node.data.trigger.seconds);
+      var hint = document.getElementById('nx-insp-trigger-hint-' + node.id);
+      if (hint) hint.textContent = triggerLabel(node.data.trigger);
+      syncNodeTriggerTimers();
+      scheduleSave();
+    });
+    var commentAdd = document.getElementById('nx-comment-add-' + node.id);
+    var commentInput = document.getElementById('nx-comment-input-' + node.id);
+    if (commentAdd && commentInput) {
+      var submitComment = function () {
+        if (!addNodeComment(nodeId, commentInput.value)) { showToast('Comment was empty', 'warn'); return; }
+        commentInput.value = '';
+        renderNodeComments(node);
+        showToast('Comment added', 'success');
+      };
+      commentAdd.addEventListener('click', function (e) { e.stopPropagation(); submitComment(); });
+      commentInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); submitComment(); } });
+    }
     var tagsField = document.getElementById('nx-insp-tags-' + node.id);
     if (tagsField) tagsField.addEventListener('input', function () {
+      if (node.data && node.data.locked) return;
       if (!node.data) node.data = {};
       node.data.tags = sanitizeNodeTags(String(tagsField.value || '').split(','));
       renderNodes();
@@ -2453,6 +2870,7 @@
     });
     var noteField = document.getElementById('nx-insp-note-' + node.id);
     if (noteField) noteField.addEventListener('input', function () {
+      if (node.data && node.data.locked) return;
       if (!node.data) node.data = {};
       node.data.note = sanitizeNodeNote(noteField.value);
       renderNodes();
@@ -2474,6 +2892,7 @@
     var inspLabel = document.getElementById('nx-insp-label-' + node.id);
     if (inspLabel) {
       inspLabel.addEventListener('input', function () {
+        if (node.data && node.data.locked) return;
         if (!node.data) node.data = {};
         node.data.label = inspLabel.value;
         renderNodes();
@@ -2484,18 +2903,21 @@
     var inspInput = document.getElementById('nx-insp-input-' + node.id);
     if (inspInput) {
       inspInput.addEventListener('input', function () {
+        if (node.data && node.data.locked) return;
         if (!node.data) node.data = {};
         node.data.input = inspInput.value;
         var nodeInputEl = document.getElementById('nx-input-' + node.id);
         if (nodeInputEl) nodeInputEl.value = inspInput.value;
         applyNodeInputToModule(node);
         syncNode(nodeId);
+        scheduleInputTrigger(nodeId);
         scheduleSave();
       });
     }
     var inspOutput = document.getElementById('nx-insp-output-' + node.id);
     if (inspOutput) {
       inspOutput.addEventListener('input', function () {
+        if (node.data && node.data.locked) return;
         if (!node.data) node.data = {};
         node.data.output = inspOutput.value;
         syncNode(nodeId);
@@ -2506,6 +2928,7 @@
     }
     var host = document.getElementById('nx-module-host');
     if (host) {
+      if (node.data && node.data.locked) { try { host.inert = true; } catch (eLock) {} }
       if (node.tab === 'global-tab') {
         var gAction = node.data && node.data.action ? String(node.data.action) : '';
         var gAvailable = gAction && typeof window[gAction] === 'function';
@@ -2536,8 +2959,10 @@
           if (t.type === 'checkbox' || t.type === 'radio' || t.type === 'file') return;
           var primaryId = PRIMARY_INPUTS[node.tab];
           if (primaryId && t.id !== primaryId) return;
+          if (node.data && node.data.locked) return;
           if (!node.data) node.data = {};
           node.data.input = t.value;
+          scheduleInputTrigger(node.id);
           var nInput = document.getElementById('nx-input-' + node.id);
           if (nInput && nInput.value !== t.value) nInput.value = t.value;
           var iInput = document.getElementById('nx-insp-input-' + node.id);
@@ -2561,6 +2986,7 @@
   function closeInspector() {
     if (!inspector || !inspectorContent || !inspectorEmpty) return;
     unmountModuleTab();
+    inspector.classList.remove('nx-inspector-locked');
     inspectorNodeId = null;
     inspector.classList.remove('hidden');
     setInspectorCollapsed(true);
@@ -2673,6 +3099,12 @@
   }
 
   function startNodeDrag(el, nodeId, clientX, clientY) {
+    var dragNode = nodes.find(function (n) { return n.id === nodeId; });
+    if (dragNode && dragNode.data && dragNode.data.locked) {
+      showToast('Node is locked — unlock it to move', 'warn');
+      announce('Node is locked');
+      return;
+    }
     isDraggingNode = true;
     dragNodeId = nodeId;
     dragMoved = false;
@@ -2979,7 +3411,7 @@
     });
     canvasWrap.addEventListener('mousedown', function (e) {
       if (e.button !== 0) return;
-      if (e.target.closest('.nx-node, .nx-port, .nx-group-frame, .nx-view-controls, .nx-hint, .nx-minimap')) return;
+      if (e.target.closest('.nx-node, .nx-port, .nx-group-frame, .nx-sticky-note, .nx-view-controls, .nx-hint, .nx-minimap')) return;
       if (e.shiftKey) {
         e.preventDefault();
         startMarqueeSelection(e);
@@ -3147,7 +3579,12 @@
       runs: JSON.parse(JSON.stringify(sanitizeNodeRuns(source.data && source.data.runs))),
       tags: sanitizeNodeTags(source.data && source.data.tags),
       note: sanitizeNodeNote(source.data && source.data.note),
-      bypassed: !!(source.data && source.data.bypassed)
+      bypassed: !!(source.data && source.data.bypassed),
+      trigger: sanitizeNodeTrigger(source.data && source.data.trigger),
+      pinnedOutput: sanitizeNodePinned(source.data && source.data.pinnedOutput),
+      comments: JSON.parse(JSON.stringify(sanitizeNodeComments(source.data && source.data.comments))),
+      locked: false,
+      lockedBy: ''
     };
     setSingleSelection(copy.id);
     render();
@@ -3158,6 +3595,8 @@
   function resetGraph() {
     hideContextMenu();
     hideCommandPalette();
+    focusFilter = null;
+    closeLineageView();
     setSingleSelection(null);
     closeInspector();
     try { localStorage.removeItem(GRAPH_KEY); } catch (e) {}
@@ -3247,6 +3686,11 @@
       var tag = t && t.tagName ? t.tagName.toLowerCase() : '';
       var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable);
       if (e.key === 'Escape') {
+        if (variantDialogEl) { closeVariantDialog(); return; }
+        if (checkpointDialogEl) { closeCheckpointDialog(); return; }
+        if (lineagePanelEl) { closeLineageView(); return; }
+        if (outputInspectorEl) { closeOutputInspector(); return; }
+        if (workflowRunPanelEl) { closeWorkflowRunPanel(); return; }
         if (desktopMenuEl) { hideDesktopMenu(); return; }
         if (profileMenuEl) { hideProfileMenu(); return; }
         if (globalMenuEl) { hideGlobalMenu(); return; }
@@ -3561,6 +4005,7 @@
       gradDefs.appendChild(grad);
       var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('class', 'nx-connection connected');
+      path.setAttribute('data-conn-id', conn.id);
       path.setAttribute('d', d);
       path.style.stroke = 'url(#' + gradId + ')';
       path.style.setProperty('--nx-conn-color', fromColor);
@@ -3572,6 +4017,7 @@
       var ay = ty - arrowBack * Math.sin(angle);
       var arrow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       arrow.setAttribute('class', 'nx-connection-arrow');
+      arrow.setAttribute('data-conn-id', conn.id);
       arrow.setAttribute('d', 'M ' + (ax - arrowLen * Math.cos(angle) + arrowLen/2 * Math.sin(angle)) + ' ' + (ay - arrowLen * Math.sin(angle) - arrowLen/2 * Math.cos(angle)) + ' L ' + ax + ' ' + ay + ' L ' + (ax - arrowLen * Math.cos(angle) - arrowLen/2 * Math.sin(angle)) + ' ' + (ay - arrowLen * Math.sin(angle) + arrowLen/2 * Math.cos(angle)) + ' Z');
       arrow.style.fill = toColor;
       arrow.style.setProperty('--nx-conn-color', toColor);
@@ -3589,6 +4035,7 @@
     if (drawingConnection && drawFrom) {
       drawConnectionLine(drawFrom.nodeId, drawFrom.port, 0, 0);
     }
+    if (typeof applyFocusAndLineageClasses === 'function') applyFocusAndLineageClasses();
   }
 
   function rebuildLinks() {
@@ -3667,6 +4114,12 @@
   }
 
   function deleteNode(nodeId) {
+    var target = nodes.find(function (n) { return n.id === nodeId; });
+    if (target && target.data && target.data.locked) {
+      showToast('Node is locked — unlock it before deleting', 'warn');
+      announce('Node is locked');
+      return;
+    }
     var hadFocus = canvasWrap && canvasWrap.contains(document.activeElement);
     nodes = nodes.filter(function (n) { return n.id !== nodeId; });
     connections = connections.filter(function (c) { return c.fromNode !== nodeId && c.toNode !== nodeId; });
@@ -3731,7 +4184,12 @@
             runs: sanitizeNodeRuns(n.data && n.data.runs),
             tags: sanitizeNodeTags(n.data && n.data.tags),
             note: sanitizeNodeNote(n.data && n.data.note),
-            bypassed: !!(n.data && n.data.bypassed)
+            bypassed: !!(n.data && n.data.bypassed),
+            trigger: sanitizeNodeTrigger(n.data && n.data.trigger),
+            pinnedOutput: sanitizeNodePinned(n.data && n.data.pinnedOutput),
+          comments: sanitizeNodeComments(n.data && n.data.comments),
+          locked: !!(n.data && n.data.locked),
+          lockedBy: sanitizeNodeLockedBy(n.data && n.data.lockedBy)
           }
         };
       }),
@@ -3765,7 +4223,12 @@
         runs: JSON.parse(JSON.stringify(sanitizeNodeRuns(cn.data && cn.data.runs))),
         tags: sanitizeNodeTags(cn.data && cn.data.tags),
         note: sanitizeNodeNote(cn.data && cn.data.note),
-        bypassed: !!(cn.data && cn.data.bypassed)
+        bypassed: !!(cn.data && cn.data.bypassed),
+        trigger: sanitizeNodeTrigger(cn.data && cn.data.trigger),
+        pinnedOutput: sanitizeNodePinned(cn.data && cn.data.pinnedOutput),
+        comments: JSON.parse(JSON.stringify(sanitizeNodeComments(cn.data && cn.data.comments))),
+        locked: false,
+        lockedBy: ''
       };
       idMap[cn.id] = n.id;
       newIds.push(n.id);
@@ -3834,7 +4297,9 @@
 
   function render() {
     updateSessionChip();
+    syncNodeTriggerTimers();
     renderCanvas();
+    schedulePresenceUpdate();
     if (selectedNodeId) {
       var node = nodes.find(function (n) { return n.id === selectedNodeId; });
       if (node) {
@@ -4102,6 +4567,106 @@
     return String(v == null ? '' : v).slice(0, 600);
   }
 
+  function sanitizeNodeTrigger(t) {
+    var type = t && ['input', 'complete', 'interval'].indexOf(t.type) >= 0 ? t.type : 'none';
+    var sec = Math.max(1, Math.min(3600, parseInt(t && t.seconds, 10) || 30));
+    return { type: type, seconds: sec };
+  }
+
+  function sanitizeNodePinned(v) {
+    return v == null ? '' : String(v).slice(0, 4000);
+  }
+
+  function sanitizeNodeComments(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(function (c) { return c && String(c.text || '').trim(); }).slice(0, 30).map(function (c) {
+      return {
+        id: String(c.id || ('c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5))),
+        author: String(c.author || 'Local').slice(0, 60),
+        text: String(c.text || '').slice(0, 600),
+        at: String(c.at || new Date().toISOString()).slice(0, 40)
+      };
+    });
+  }
+
+  function sanitizeNodeLockedBy(v) {
+    return v == null ? '' : String(v).slice(0, 60);
+  }
+
+  function currentCollabName() {
+    try {
+      if (typeof window.odCollabMe === 'function') {
+        var me = window.odCollabMe();
+        if (me && me.name) return String(me.name).slice(0, 60);
+      }
+    } catch (e) {}
+    return 'Local';
+  }
+
+  function isNodeLockedById(nodeId) {
+    var n = nodes.find(function (x) { return x.id === nodeId; });
+    return !!(n && n.data && n.data.locked);
+  }
+
+  function toggleNodeLock(nodeId) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node) return;
+    if (!node.data) node.data = {};
+    node.data.locked = !node.data.locked;
+    node.data.lockedBy = node.data.locked ? currentCollabName() : '';
+    renderNodes();
+    if (inspectorNodeId === nodeId) {
+      unmountModuleTab();
+      inspectorNodeId = null;
+      openInspector(nodeId, true);
+    }
+    scheduleSave();
+    showToast(node.data.locked ? 'Node locked' : 'Node unlocked', 'info');
+    announce('Node ' + (node.data.locked ? 'locked' : 'unlocked'));
+  }
+
+  function addNodeComment(nodeId, text) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    var clean = String(text || '').trim().slice(0, 600);
+    if (!node || !clean) return false;
+    if (!node.data) node.data = {};
+    if (!Array.isArray(node.data.comments)) node.data.comments = [];
+    node.data.comments = sanitizeNodeComments(node.data.comments);
+    node.data.comments.push({
+      id: 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+      author: currentCollabName(),
+      text: clean,
+      at: new Date().toISOString()
+    });
+    node.data.comments = node.data.comments.slice(-30);
+    renderNodes();
+    refreshInspectorValues(node);
+    scheduleSave();
+    announce('Comment added to ' + nodeDisplayTitle(node));
+    postNodeCollabEvent({ type: 'comment', nodeId: node.id, nodeTitle: nodeDisplayTitle(node), author: currentCollabName(), text: clean.slice(0, 120), at: Date.now() });
+    return true;
+  }
+
+  function commentPrompt(nodeId) {
+    openTextPrompt('Add node comment', 'Write a note for your team…', '', function (value) {
+      if (!addNodeComment(nodeId, value)) showToast('Comment was empty', 'warn');
+      else showToast('Comment added', 'success');
+    });
+  }
+
+  function sanitizeStickyNote(n) {
+    if (!n || typeof n !== 'object') return null;
+    var text = String(n.text == null ? '' : n.text).trim().slice(0, 1200);
+    if (!text) return null;
+    return {
+      id: String(n.id || ('note_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5))),
+      text: text,
+      x: Number(n.x) || 0,
+      y: Number(n.y) || 0,
+      color: /^#[0-9a-f]{6}$/i.test(String(n.color || '')) ? String(n.color) : STICKY_COLORS[0]
+    };
+  }
+
   function sanitizeNodeRuns(arr) {
     return Array.isArray(arr) ? arr.filter(function (x) { return x && x.status; }).slice(0, 6).map(function (x) {
       return {
@@ -4138,6 +4703,77 @@
   function nodeLastRunStatus(node) {
     var runs = sanitizeNodeRuns(node && node.data && node.data.runs);
     return runs.length ? runs[0].status : '';
+  }
+
+  function triggerLabel(t) {
+    t = sanitizeNodeTrigger(t);
+    if (t.type === 'input') return 'Auto-run on input change';
+    if (t.type === 'complete') return 'Auto-run when upstream completes';
+    if (t.type === 'interval') return 'Auto-run every ' + t.seconds + ' s';
+    return 'Manual only';
+  }
+
+  function clearNodeTriggerTimer(nodeId) {
+    if (triggerIntervals[nodeId]) { clearInterval(triggerIntervals[nodeId].timer || triggerIntervals[nodeId]); delete triggerIntervals[nodeId]; }
+    if (triggerInputTimers[nodeId]) { clearTimeout(triggerInputTimers[nodeId]); delete triggerInputTimers[nodeId]; }
+  }
+
+  function syncNodeTriggerTimers() {
+    var desired = {};
+    nodes.forEach(function (n) {
+      var trig = sanitizeNodeTrigger(n.data && n.data.trigger);
+      if (trig.type === 'interval' && !isNodeBypassed(n) && !(n.data && n.data.locked)) desired[n.id] = trig.seconds;
+    });
+    Object.keys(triggerIntervals).forEach(function (id) {
+      var entry = triggerIntervals[id];
+      if (!desired[id] || !entry || entry.seconds !== desired[id]) {
+        clearInterval(entry && entry.timer ? entry.timer : entry);
+        delete triggerIntervals[id];
+      }
+    });
+    Object.keys(desired).forEach(function (nodeId) {
+      if (triggerIntervals[nodeId]) return;
+      var timer = setInterval(function () {
+        var node = nodes.find(function (x) { return x.id === nodeId; });
+        if (!node || isNodeBypassed(node) || (node.data && node.data.locked) || pipelineRunning || node._triggerBusy) return;
+        node._triggerBusy = true;
+        executeNode(nodeId).then(function () { node._triggerBusy = false; }, function () { node._triggerBusy = false; });
+      }, desired[nodeId] * 1000);
+      triggerIntervals[nodeId] = { timer: timer, seconds: desired[nodeId] };
+    });
+  }
+
+  function scheduleInputTrigger(nodeId) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node || isNodeBypassed(node) || (node.data && node.data.locked) || pipelineRunning) return;
+    var trig = sanitizeNodeTrigger(node.data && node.data.trigger);
+    if (trig.type !== 'input') return;
+    if (triggerInputTimers[nodeId]) clearTimeout(triggerInputTimers[nodeId]);
+    triggerInputTimers[nodeId] = setTimeout(function () {
+      triggerInputTimers[nodeId] = null;
+      var n = nodes.find(function (x) { return x.id === nodeId; });
+      if (!n || isNodeBypassed(n) || (n.data && n.data.locked) || pipelineRunning || n._triggerBusy) return;
+      n._triggerBusy = true;
+      executeNode(nodeId).then(function () { n._triggerBusy = false; }, function () { n._triggerBusy = false; });
+    }, 700);
+  }
+
+  function notifyCompleteTriggers(sourceId) {
+    if (!nodes.some(function (n) { return n.id === sourceId; })) return;
+    connections.forEach(function (c) {
+      var e = logicalConnectionEnds(c);
+      if (e.src !== sourceId) return;
+      var target = nodes.find(function (n) { return n.id === e.dst; });
+      if (!target) return;
+      var trig = sanitizeNodeTrigger(target.data && target.data.trigger);
+      if (trig.type !== 'complete' || isNodeBypassed(target) || (target.data && target.data.locked) || pipelineRunning) return;
+      setTimeout(function () {
+        var t = nodes.find(function (n) { return n.id === target.id; });
+        if (!t || isNodeBypassed(t) || (t.data && t.data.locked) || pipelineRunning || t._triggerBusy) return;
+        t._triggerBusy = true;
+        executeNode(t.id).then(function () { t._triggerBusy = false; }, function () { t._triggerBusy = false; });
+      }, 150);
+    });
   }
 
   function retryFailedNodes() {
@@ -4214,6 +4850,7 @@
         setNodeStatus(nodeId, 'idle', 'Bypassed');
         recordNodeRun(node, 'bypassed', 'Bypassed — passthrough', Date.now() - runStartedAt);
         syncNode(nodeId);
+        notifyCompleteTriggers(nodeId);
         scheduleSave();
         resolve(true);
         return;
@@ -4278,6 +4915,7 @@
         }
         if (inspectorNodeId === nodeId) refreshInspectorValues(node);
         syncNode(nodeId);
+        if (!actionInfo.error) notifyCompleteTriggers(nodeId);
         scheduleSave();
         resolve(!actionInfo.error);
       });
@@ -4367,6 +5005,7 @@
     }
     if (!order.length) return;
     pipelineRunning = true;
+    activeWorkflowRun = { order: order.slice(), startedAt: Date.now() };
     updateRunButton();
     announce('Running workflow with ' + order.length + ' node' + (order.length === 1 ? '' : 's'));
     var myToken = ++pipelineToken;
@@ -4376,7 +5015,9 @@
       if (idx >= order.length) {
         pipelineRunning = false;
         updateRunButton();
-        try { localStorage.setItem('hugin_nodes_last_workflow_v1', JSON.stringify({ at: new Date().toISOString(), order: order.map(function (id) { var n = nodes.find(function (x) { return x.id === id; }); return n ? nodeDisplayTitle(n) : id; }) })); } catch (e) {}
+        var wfRun = activeWorkflowRun;
+        activeWorkflowRun = null;
+        recordWorkflowRun(wfRun ? wfRun.order : order, 'complete', wfRun ? wfRun.startedAt : Date.now());
         announce('Workflow finished');
         render();
         scheduleSave();
@@ -4389,6 +5030,9 @@
         if (ok === false) {
           pipelineRunning = false;
           updateRunButton();
+          var wfStopped = activeWorkflowRun;
+          activeWorkflowRun = null;
+          recordWorkflowRun(wfStopped ? wfStopped.order : order, 'stopped', wfStopped ? wfStopped.startedAt : Date.now());
           showToast('Workflow stopped', 'warn');
           announce('Workflow stopped');
           render();
@@ -4422,6 +5066,7 @@
     pipelineToken += 1;
     pipelineRunning = false;
     updateRunButton();
+    if (activeWorkflowRun) { recordWorkflowRun(activeWorkflowRun.order, 'cancelled', activeWorkflowRun.startedAt); }
     announce('Workflow stopped');
     nodes.forEach(function (n) {
       var statusEl = document.getElementById('nx-status-' + n.id);
@@ -4605,6 +5250,7 @@
     node.outputs.forEach(function (out) {
       var target = nodes.find(function (n) { return n.id === out.to; });
       if (!target) return;
+      if (target.data && target.data.locked) return;
       var targetInput = target.inputs.find(function (inp) { return inp.from === nodeId; });
       if (targetInput) targetInput.value = value;
       if (!target.data) target.data = {};
@@ -4613,6 +5259,7 @@
       if (nodeInputEl && nodeInputEl.value !== value) nodeInputEl.value = value;
       applyNodeInputToModule(target);
       if (inspectorNodeId === target.id) refreshInspectorValues(target);
+      scheduleInputTrigger(target.id);
       syncNode(target.id, visited);
     });
 
@@ -5266,6 +5913,15 @@
     } else {
       cmds.push({ label: 'Run whole workflow', sub: 'Workflow · execute all nodes in dependency order', icon: '▶', run: function () { runWorkflow(null); } });
     }
+    cmds.push({ label: 'Add sticky note', sub: 'Canvas · movable note card', icon: '✎', run: addStickyNoteSmart });
+    if (stickyNotes.length) {
+      cmds.push({ label: 'Clear all sticky notes', sub: 'Canvas · remove note cards', icon: '⌫', run: function () {
+        stickyNotes = [];
+        renderStickyNotes();
+        scheduleSave();
+        showToast('Sticky notes cleared', 'info');
+      } });
+    }
     getToolIndex().forEach(function (tool) {
       cmds.push({
         label: tool.title,
@@ -5337,6 +5993,32 @@
     cmds.push({ label: 'Manage workflow templates', sub: 'Template · save, delete, export or import', icon: '❖', run: openTemplateDialog });
     cmds.push({ label: 'Retry failed nodes', sub: 'Workflow · rerun last failed nodes', icon: '↻', run: retryFailedNodes });
     cmds.push({ label: 'Show last workflow run', sub: 'Workflow · node order', icon: '≡', run: showLastWorkflowRun });
+    cmds.push({ label: 'Open workflow run panel', sub: 'Workflow · run log, retry and history', icon: '≡', run: openWorkflowRunPanel });
+    cmds.push({ label: 'Save graph checkpoint', sub: 'Checkpoint · named local graph snapshot', icon: '◉', run: openCheckpointDialog });
+    cmds.push({ label: 'Manage graph checkpoints', sub: 'Checkpoint · restore, compare, delete', icon: '◉', run: openCheckpointDialog });
+    cmds.push({ label: 'Inspect selected node output', sub: 'Output · JSON fields, compare and pin', icon: '▤', run: openOutputInspector });
+    if (focusFilter) cmds.push({ label: 'Clear focus filter', sub: 'Focus · show all nodes again', icon: '✕', run: clearFocusFilter });
+    if (selIdsForBulk.length) {
+      cmds.push({ label: 'Focus selected chain', sub: 'Focus · upstream + downstream', icon: '◎', run: function () { focusChainFromNode(selectedNodeId || selIdsForBulk[0]); } });
+      cmds.push({ label: 'Show lineage for selected node', sub: 'Lineage · upstream → node → downstream', icon: '⇄', run: function () { openLineageView(selectedNodeId || selIdsForBulk[0]); } });
+      cmds.push({ label: 'Smart connect from selected node', sub: 'Smart · connect recommended next node', icon: '⚡', run: function () { smartConnectNode(selectedNodeId || selIdsForBulk[0]); } });
+    }
+    cmds.push({ label: 'Focus by tag', sub: 'Focus · dim other nodes', icon: '◆', run: focusByTag });
+    cmds.push({ label: 'Focus bypassed nodes', sub: 'Focus · dim other nodes', icon: '⊘', run: function () { focusByStatus('bypassed'); } });
+    cmds.push({ label: 'Focus failed nodes', sub: 'Focus · dim other nodes', icon: '▲', run: function () { focusByStatus('failed'); } });
+    cmds.push({ label: 'Focus complete nodes', sub: 'Focus · dim other nodes', icon: '✓', run: function () { focusByStatus('complete'); } });
+    cmds.push({ label: 'Manage node presets', sub: 'Presets · reusable node setups', icon: '▣', run: openVariantDialog });
+    variants.forEach(function (v) {
+      cmds.push({ label: 'Add node preset: ' + v.name, sub: 'Preset · ' + (TABS[v.tab] ? TABS[v.tab].title : v.tab), icon: '▣', run: function () { applyNodeVariant(v); } });
+    });
+    if (selectedNodeId) {
+      cmds.push({ label: 'Save selected node as preset', sub: 'Presets · stores module, input, tags and note', icon: '▣', run: function () { saveNodeVariantPrompt(selectedNodeId); } });
+      cmds.push({ label: 'Add comment to selected node', sub: 'Team · node comment', icon: '✎', run: function () { commentPrompt(selectedNodeId); } });
+      cmds.push({ label: isNodeLockedById(selectedNodeId) ? 'Unlock selected node' : 'Lock selected node', sub: 'Team · protect from moving or editing', icon: '▣', run: function () { toggleNodeLock(selectedNodeId); } });
+    }
+    if (selIdsForBulk.length) {
+      cmds.push({ label: 'Share selection with team', sub: 'Collaboration · copy selected nodes + links JSON', icon: '⇪', run: shareSelectionWithTeam });
+    }
     cmds.push({ label: 'Export graph as SVG', sub: 'Visual · vector network image', icon: '⇩', run: function () { exportGraphImage('svg', 'all'); } });
     cmds.push({ label: 'Export graph as PNG', sub: 'Visual · raster network image', icon: '⇩', run: function () { exportGraphImage('png', 'all'); } });
     if (selectedIds().length) {
@@ -5621,7 +6303,12 @@
           runs: sanitizeNodeRuns(n.data && n.data.runs),
           tags: sanitizeNodeTags(n.data && n.data.tags),
           note: sanitizeNodeNote(n.data && n.data.note),
-          bypassed: !!(n.data && n.data.bypassed)
+          bypassed: !!(n.data && n.data.bypassed),
+          trigger: sanitizeNodeTrigger(n.data && n.data.trigger),
+          pinnedOutput: sanitizeNodePinned(n.data && n.data.pinnedOutput),
+          comments: sanitizeNodeComments(n.data && n.data.comments),
+          locked: !!(n.data && n.data.locked),
+          lockedBy: sanitizeNodeLockedBy(n.data && n.data.lockedBy)
         }
       });
     });
@@ -5705,7 +6392,12 @@
         runs: JSON.parse(JSON.stringify(sanitizeNodeRuns(d.runs))),
         tags: sanitizeNodeTags(d.tags),
         note: sanitizeNodeNote(d.note),
-        bypassed: !!d.bypassed
+        bypassed: !!d.bypassed,
+        trigger: sanitizeNodeTrigger(d.trigger),
+        pinnedOutput: sanitizeNodePinned(d.pinnedOutput),
+        comments: JSON.parse(JSON.stringify(sanitizeNodeComments(d.comments))),
+        locked: false,
+        lockedBy: ''
       };
       idMap[tn.id] = node.id;
       newIds.push(node.id);
@@ -6073,6 +6765,934 @@
       img.onerror = function () { showToast('Could not render PNG', 'error'); };
       img.src = svgUrl;
     } catch (e) { showToast('Could not export PNG', 'error'); }
+  }
+
+  /* ---------- Node presets / variants ---------- */
+  function cleanVariantRaw(v) {
+    if (!v || typeof v !== 'object' || !TABS[v.tab]) return null;
+    var trig = sanitizeNodeTrigger(v.trigger);
+    return {
+      id: String(v.id || ('var_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5))),
+      name: String(v.name || 'Node preset').trim().slice(0, 60) || 'Node preset',
+      tab: v.tab,
+      tool: v.tool != null ? String(v.tool) : '',
+      toolTitle: v.toolTitle != null ? String(v.toolTitle) : '',
+      action: v.action != null ? String(v.action) : '',
+      label: v.label != null ? String(v.label) : '',
+      input: v.input != null ? String(v.input).slice(0, 4000) : '',
+      tags: sanitizeNodeTags(v.tags),
+      note: sanitizeNodeNote(v.note),
+      bypassed: !!v.bypassed,
+      trigger: trig
+    };
+  }
+
+  function loadVariants() {
+    try {
+      var raw = localStorage.getItem(VARIANTS_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      variants = Array.isArray(arr) ? arr.map(cleanVariantRaw).filter(Boolean).slice(0, 40) : [];
+    } catch (e) { variants = []; }
+  }
+
+  function saveVariants() {
+    try { localStorage.setItem(VARIANTS_KEY, JSON.stringify(variants.slice(0, 40))); } catch (e) {}
+  }
+
+  function saveNodeVariantPrompt(nodeId) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node) return;
+    var suggested = nodeDisplayTitle(node) + (node.data && node.data.label ? '' : ' preset');
+    openTextPrompt('Save node preset', 'Preset name…', suggested, function (value) {
+      var name = String(value || '').trim().slice(0, 60);
+      if (!name) { showToast('Enter a preset name', 'warn'); return; }
+      var d = node.data || {};
+      var variant = cleanVariantRaw({
+        name: name, tab: node.tab,
+        tool: d.tool, toolTitle: d.toolTitle, action: d.action,
+        label: d.label, input: d.input, tags: d.tags, note: d.note,
+        bypassed: d.bypassed, trigger: d.trigger
+      });
+      if (!variant) return;
+      variants.unshift(variant);
+      variants = variants.slice(0, 40);
+      saveVariants();
+      showToast('Saved node preset: ' + variant.name, 'success');
+      announce('Saved node preset ' + variant.name);
+    });
+  }
+
+  function applyNodeVariant(variant) {
+    if (!variant || !TABS[variant.tab]) return;
+    var rect = canvasWrap.getBoundingClientRect();
+    var visW = visibleCanvasWidth(true);
+    var baseX = (visW / 2 - panX) / zoom - 132;
+    var baseY = (rect.height / 2 - panY) / zoom - 100;
+    var spot = findFreeSpot(baseX, baseY);
+    var node = addNode(variant.tab, spot.x, spot.y, { tool: variant.tool, toolTitle: variant.toolTitle, action: variant.action });
+    if (!node) return;
+    node.data = {
+      input: variant.input, output: '', label: variant.label,
+      tool: variant.tool, toolTitle: variant.toolTitle, action: variant.action,
+      lastRun: '', runs: [], tags: sanitizeNodeTags(variant.tags), note: sanitizeNodeNote(variant.note),
+      bypassed: !!variant.bypassed, trigger: sanitizeNodeTrigger(variant.trigger),
+      pinnedOutput: '', comments: [], locked: false, lockedBy: ''
+    };
+    setSingleSelection(node.id);
+    render();
+    applyNodeInputToModule(node);
+    openInspector(node.id, true);
+    scheduleSave();
+    showToast('Added node preset: ' + variant.name, 'success');
+    announce('Added node preset ' + variant.name);
+  }
+
+  function renderVariantDialog() {
+    if (!variantDialogEl) return;
+    var list = variantDialogEl.querySelector('#nx-variant-list');
+    if (!list) return;
+    if (!variants.length) {
+      list.innerHTML = '<div class="nx-template-empty">No node presets yet. Select a node and choose Save as preset, or use the node menu.</div>';
+      return;
+    }
+    list.innerHTML = variants.map(function (v) {
+      return '<div class="nx-template-row">' +
+        '<button type="button" class="nx-template-item" data-variant-use="' + escHtml(v.id) + '" title="Add this preset to the canvas">' +
+          '<span class="nx-template-dot" aria-hidden="true"></span>' +
+          '<span class="nx-template-meta-wrap"><strong>' + escHtml(v.name) + '</strong>' +
+          '<span>' + escHtml(TABS[v.tab] ? TABS[v.tab].title : v.tab) + (v.input ? ' · input preset' : '') + (v.tags.length ? ' · ' + escHtml(v.tags.join(', ')) : '') + '</span></span>' +
+        '</button>' +
+        '<button type="button" class="nx-template-del" data-variant-del="' + escHtml(v.id) + '" title="Delete preset" aria-label="Delete preset">' + nxMenuIcon('delete') + '</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function openVariantDialog() {
+    if (variantDialogEl) { renderVariantDialog(); return; }
+    lastFocusBeforeVariantDialog = document.activeElement;
+    variantDialogEl = document.createElement('div');
+    variantDialogEl.className = 'nx-template-overlay nx-variant-overlay';
+    variantDialogEl.innerHTML =
+      '<div class="nx-template-box" role="dialog" aria-modal="true" aria-label="Node presets">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // PRESETS</div><h3>Node presets</h3></div><button type="button" class="nx-template-close" aria-label="Close node presets">×</button></div>' +
+        '<div class="nx-template-hint">Reusable node setups with module, input, label, tags, note, trigger and bypass state. Presets are local and separate from profiles and cases.</div>' +
+        '<div id="nx-variant-list" class="nx-template-list"></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-variant-export>Export JSON</button><button type="button" class="nx-template-btn" data-variant-import>Import JSON</button><span id="nx-variant-msg" class="nx-template-msg">' + variants.length + ' preset' + (variants.length === 1 ? '' : 's') + '</span></div>' +
+        '<input type="file" id="nx-variant-file" accept=".json,application/json" hidden>' +
+      '</div>';
+    document.body.appendChild(variantDialogEl);
+    variantDialogEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === variantDialogEl || e.target.closest('.nx-template-close')) { closeVariantDialog(); return; }
+      var use = e.target.closest('[data-variant-use]');
+      if (use) {
+        var v = variants.filter(function (x) { return x.id === use.getAttribute('data-variant-use'); })[0];
+        closeVariantDialog();
+        if (v) applyNodeVariant(v);
+        return;
+      }
+      var del = e.target.closest('[data-variant-del]');
+      if (del) {
+        variants = variants.filter(function (x) { return x.id !== del.getAttribute('data-variant-del'); });
+        saveVariants(); renderVariantDialog();
+        showToast('Node preset deleted', 'info');
+        return;
+      }
+      if (e.target.closest('[data-variant-export]')) {
+        try {
+          var blob = new Blob([JSON.stringify({ app: 'Hugin', version: 1, type: 'nodes-presets', presets: variants }, null, 2)], { type: 'application/octet-stream' });
+          var url = URL.createObjectURL(blob); var a = document.createElement('a');
+          a.href = url; a.download = 'hugin-node-presets-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e1) {} }, 1000);
+          showToast('Exported ' + variants.length + ' node presets', 'success');
+        } catch (e2) { showToast('Could not export presets', 'error'); }
+        return;
+      }
+      if (e.target.closest('[data-variant-import]')) { var fi = variantDialogEl.querySelector('#nx-variant-file'); if (fi) fi.click(); return; }
+    });
+    var fileInput = variantDialogEl.querySelector('#nx-variant-file');
+    if (fileInput) fileInput.addEventListener('change', function () {
+      var f = fileInput.files && fileInput.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        try {
+          var doc = JSON.parse(rd.result);
+          var inc = Array.isArray(doc) ? doc : (doc && (Array.isArray(doc.presets) ? doc.presets : (Array.isArray(doc.variants) ? doc.variants : [])));
+          var count = 0;
+          inc.forEach(function (raw) {
+            var v = cleanVariantRaw(raw);
+            if (!v) return;
+            v.id = 'var_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+            variants.unshift(v); count++;
+          });
+          variants = variants.slice(0, 40);
+          saveVariants(); renderVariantDialog();
+          showToast('Imported ' + count + ' node preset' + (count === 1 ? '' : 's'), 'success');
+        } catch (e3) { showToast('Invalid preset JSON', 'error'); }
+        fileInput.value = '';
+      };
+      rd.readAsText(f);
+    });
+    variantDialogEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeVariantDialog(); return; }
+      trapFocusIn(variantDialogEl, e);
+    });
+    renderVariantDialog();
+    setTimeout(function () { var c = variantDialogEl ? variantDialogEl.querySelector('.nx-template-close') : null; if (c) c.focus(); }, 0);
+  }
+
+  function closeVariantDialog() {
+    if (variantDialogEl && variantDialogEl.parentNode) variantDialogEl.parentNode.removeChild(variantDialogEl);
+    variantDialogEl = null;
+    var rf = lastFocusBeforeVariantDialog; lastFocusBeforeVariantDialog = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  /* ---------- Node comments display & graph-level collaboration ---------- */
+  function renderNodeComments(node) {
+    if (!node) return;
+    var host = document.getElementById('nx-comment-list-' + node.id);
+    if (!host) return;
+    var comments = sanitizeNodeComments(node.data && node.data.comments);
+    if (!comments.length) {
+      host.innerHTML = '<div class="nx-comment-empty">No comments yet.</div>';
+      return;
+    }
+    host.innerHTML = comments.slice().reverse().map(function (c) {
+      var t = c.at;
+      try { if (c.at) t = new Date(c.at).toLocaleString(); } catch (e) {}
+      return '<div class="nx-comment-item"><div class="nx-comment-meta"><strong>' + escHtml(c.author) + '</strong><span>' + escHtml(t) + '</span>' +
+        '<button type="button" class="nx-comment-del" data-comment-del="' + escHtml(c.id) + '" title="Delete comment" aria-label="Delete comment">×</button></div>' +
+        '<div class="nx-comment-text">' + escHtml(c.text) + '</div></div>';
+    }).join('');
+    host.querySelectorAll('[data-comment-del]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var cid = btn.getAttribute('data-comment-del');
+        if (!node.data) return;
+        node.data.comments = sanitizeNodeComments(node.data.comments).filter(function (x) { return x.id !== cid; });
+        renderNodeComments(node);
+        renderNodes();
+        refreshInspectorValues(node);
+        scheduleSave();
+      });
+    });
+  }
+
+  function ensurePresenceId() {
+    if (ownPresenceId) return ownPresenceId;
+    try {
+      var saved = sessionStorage.getItem('hugin_nodes_session_member_v1');
+      if (saved) { ownPresenceId = saved; return ownPresenceId; }
+    } catch (e) {}
+    ownPresenceId = 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    try { sessionStorage.setItem('hugin_nodes_session_member_v1', ownPresenceId); } catch (e1) {}
+    return ownPresenceId;
+  }
+
+  function readNodePresence() {
+    var map = {};
+    try {
+      var raw = localStorage.getItem(PRESENCE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          Object.keys(parsed).forEach(function (id) {
+            var p = parsed[id];
+            if (p && p.id && p.id !== ownPresenceId && Date.now() - Number(p.at || 0) < 20000) map[p.id] = p;
+          });
+        }
+      }
+    } catch (e) {}
+    nodePresenceMap = map;
+  }
+
+  function writeNodePresence() {
+    ensurePresenceId();
+    var map = {};
+    try {
+      var raw = localStorage.getItem(PRESENCE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          Object.keys(parsed).forEach(function (id) {
+            var p = parsed[id];
+            if (p && p.id && p.id !== ownPresenceId && Date.now() - Number(p.at || 0) < 20000) map[id] = p;
+          });
+        }
+      }
+    } catch (e) {}
+    var me = null;
+    try { if (typeof window.odCollabMe === 'function') me = window.odCollabMe(); } catch (e1) {}
+    var activeNodeId = selectedNodeId || selectedIds()[0] || '';
+    map[ownPresenceId] = {
+      id: ownPresenceId,
+      name: (me && me.name) || currentCollabName(),
+      color: (me && me.color) || '#0ea5e9',
+      nodeId: activeNodeId,
+      at: Date.now()
+    };
+    try { localStorage.setItem(PRESENCE_KEY, JSON.stringify(map)); } catch (e2) {}
+    readNodePresence();
+    renderNodes();
+  }
+
+  function schedulePresenceUpdate() {
+    if (presenceDebounce) clearTimeout(presenceDebounce);
+    presenceDebounce = setTimeout(function () {
+      presenceDebounce = null;
+      writeNodePresence();
+    }, 260);
+  }
+
+  function postNodeCollabEvent(ev) {
+    if (!ev) return;
+    if (nodesCollabChannel) {
+      try { nodesCollabChannel.postMessage(ev); } catch (e) {}
+    }
+  }
+
+  function initNodeCollabPresence() {
+    ensurePresenceId();
+    readNodePresence();
+    try {
+      if (typeof BroadcastChannel === 'function') {
+        nodesCollabChannel = new BroadcastChannel('hugin_nodes_collab_v1');
+        nodesCollabChannel.onmessage = function (msg) {
+          var data = msg && msg.data;
+          if (!data) return;
+          if (data.type === 'comment') {
+            showToast((data.author || 'Team member') + ' commented on ' + (data.nodeTitle || 'a node') + ': ' + (data.text || ''), 'info');
+            announce('Remote comment on ' + (data.nodeTitle || 'a node'));
+          } else if (data.type === 'share') {
+            showToast((data.from || 'Team member') + ' shared ' + (data.count || 0) + ' node' + (data.count === 1 ? '' : 's'), 'info');
+          }
+        };
+      }
+    } catch (e1) {}
+    window.addEventListener('storage', function (e) {
+      if (e && e.key === PRESENCE_KEY) {
+        readNodePresence();
+        renderNodes();
+        if (inspectorNodeId) {
+          var n = nodes.find(function (x) { return x.id === inspectorNodeId; });
+          if (n) refreshInspectorValues(n);
+        }
+      }
+    });
+    window.addEventListener('beforeunload', function () {
+      try {
+        var raw = localStorage.getItem(PRESENCE_KEY);
+        if (!raw) return;
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed[ownPresenceId]) {
+          delete parsed[ownPresenceId];
+          localStorage.setItem(PRESENCE_KEY, JSON.stringify(parsed));
+        }
+      } catch (e2) {}
+    });
+    if (presenceTimerId) clearInterval(presenceTimerId);
+    presenceTimerId = setInterval(function () {
+      writeNodePresence();
+    }, 5000);
+    writeNodePresence();
+  }
+
+  function shareSelectionWithTeam() {
+    var ids = selectedIds();
+    if (!ids.length) { showToast('Select a node or group first', 'warn'); return; }
+    var clip = buildClipData(ids);
+    var idSet = {};
+    ids.forEach(function (id) { idSet[id] = true; });
+    var sharedGroups = groups.filter(function (g) {
+      return (g.nodeIds || []).some(function (id) { return idSet[id]; });
+    }).map(function (g) {
+      return { id: g.id, name: g.name, color: g.color, collapsed: false, nodeIds: (g.nodeIds || []).filter(function (id) { return idSet[id]; }) };
+    }).filter(function (g) { return g.nodeIds.length; });
+    var payload = {
+      app: 'Hugin', type: 'nodes-share', version: 1,
+      from: currentCollabName(), at: new Date().toISOString(),
+      nodes: clip.nodes, connections: clip.connections, groups: sharedGroups
+    };
+    var text = JSON.stringify(payload, null, 2);
+    try {
+      var arr = JSON.parse(localStorage.getItem(SHARED_KEY) || '[]');
+      if (!Array.isArray(arr)) arr = [];
+      arr.unshift({ id: 'share_' + Date.now().toString(36), from: payload.from, at: payload.at, count: clip.nodes.length, payload: payload });
+      localStorage.setItem(SHARED_KEY, JSON.stringify(arr.slice(0, 12)));
+    } catch (e) {}
+    copyText(text);
+    postNodeCollabEvent({ type: 'share', from: currentCollabName(), count: clip.nodes.length, at: Date.now() });
+    showToast('Copied ' + clip.nodes.length + ' node' + (clip.nodes.length === 1 ? '' : 's') + ' with links as a team share payload', 'success');
+    announce('Shared selection JSON copied for the team');
+  }
+
+  function loadCheckpoints() {
+    try {
+      var raw = localStorage.getItem(CHECKPOINTS_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      checkpoints = Array.isArray(arr) ? arr.filter(function (cp) { return cp && cp.id && cp.graph; }).slice(0, 20) : [];
+    } catch (e) { checkpoints = []; }
+  }
+
+  function saveCheckpoints() {
+    try { localStorage.setItem(CHECKPOINTS_KEY, JSON.stringify(checkpoints.slice(0, 20))); } catch (e) {}
+  }
+
+  function saveGraphCheckpoint(name) {
+    var label = String(name || '').trim().slice(0, 60);
+    if (!label) { showToast('Enter a checkpoint name', 'warn'); return null; }
+    saveGraph();
+    var cp = {
+      id: 'cp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+      name: label,
+      at: new Date().toISOString(),
+      graph: JSON.parse(JSON.stringify(buildGraphPayload()))
+    };
+    checkpoints.unshift(cp);
+    if (checkpoints.length > 20) checkpoints.length = 20;
+    saveCheckpoints();
+    return cp;
+  }
+
+  function checkpointDiffSummary(cp) {
+    if (!cp || !cp.graph) return '';
+    var oldNodes = cp.graph.nodes || [];
+    var oldConns = cp.graph.connections || [];
+    var oldGroups = cp.graph.groups || [];
+    var dn = nodes.length - oldNodes.length;
+    var dc = connections.length - oldConns.length;
+    var dg = groups.length - oldGroups.length;
+    var parts = [];
+    if (dn) parts.push((dn > 0 ? '+' : '') + dn + ' nodes');
+    if (dc) parts.push((dc > 0 ? '+' : '') + dc + ' links');
+    if (dg) parts.push((dg > 0 ? '+' : '') + dg + ' groups');
+    return parts.length ? parts.join(' · ') + ' vs now' : 'Same size as now';
+  }
+
+  function restoreCheckpoint(id) {
+    var cp = checkpoints.filter(function (x) { return x.id === id; })[0];
+    if (!cp || !cp.graph) return;
+    if (cp.graph.nodes && cp.graph.nodes.length) {
+      applyGraphPayload(JSON.parse(JSON.stringify(cp.graph)), true);
+    }
+    setSingleSelection(null);
+    closeInspector();
+    history = [];
+    historyIndex = -1;
+    render();
+    recordHistory();
+    saveGraph();
+    updateHistoryButtons();
+    if (typeof syncStickyAndTriggerState === 'function') syncStickyAndTriggerState();
+    showToast('Restored checkpoint: ' + cp.name, 'success');
+    announce('Restored graph checkpoint ' + cp.name);
+    renderCheckpointDialog();
+  }
+
+  function deleteCheckpoint(id) {
+    checkpoints = checkpoints.filter(function (x) { return x.id !== id; });
+    saveCheckpoints();
+    renderCheckpointDialog();
+    showToast('Checkpoint deleted', 'info');
+  }
+
+  function renderCheckpointDialog() {
+    if (!checkpointDialogEl) return;
+    var list = checkpointDialogEl.querySelector('#nx-checkpoint-list');
+    var msg = checkpointDialogEl.querySelector('#nx-checkpoint-msg');
+    if (!list) return;
+    if (!checkpoints.length) {
+      list.innerHTML = '<div class="nx-template-empty">No checkpoints yet. Type a name above and save the current graph.</div>';
+    } else {
+      list.innerHTML = checkpoints.map(function (cp) {
+        var t = cp.at;
+        try { if (cp.at) t = new Date(cp.at).toLocaleString(); } catch (e) {}
+        var g = cp.graph || {};
+        return '<div class="nx-template-row">' +
+          '<button type="button" class="nx-template-item" data-checkpoint-restore="' + escHtml(cp.id) + '" title="Restore this checkpoint">' +
+            '<span class="nx-template-dot" aria-hidden="true"></span>' +
+            '<span class="nx-template-meta-wrap"><strong>' + escHtml(cp.name) + '</strong>' +
+            '<span>' + escHtml(t) + ' · ' + ((g.nodes || []).length) + ' nodes · ' + ((g.connections || []).length) + ' links · ' + escHtml(checkpointDiffSummary(cp)) + '</span></span>' +
+          '</button>' +
+          '<button type="button" class="nx-template-del" data-checkpoint-del="' + escHtml(cp.id) + '" title="Delete checkpoint" aria-label="Delete checkpoint">' + nxMenuIcon('delete') + '</button>' +
+        '</div>';
+      }).join('');
+    }
+    if (msg && !msg.textContent) msg.textContent = checkpoints.length + ' checkpoint' + (checkpoints.length === 1 ? '' : 's');
+  }
+
+  function openCheckpointDialog() {
+    if (checkpointDialogEl) { renderCheckpointDialog(); return; }
+    lastFocusBeforeCheckpointDialog = document.activeElement;
+    checkpointDialogEl = document.createElement('div');
+    checkpointDialogEl.className = 'nx-template-overlay nx-checkpoint-overlay';
+    checkpointDialogEl.innerHTML =
+      '<div class="nx-template-box" role="dialog" aria-modal="true" aria-label="Graph checkpoints">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">Hugin Nodes</div><h3>Graph checkpoints</h3></div><button type="button" class="nx-template-close" aria-label="Close checkpoints">×</button></div>' +
+        '<div class="nx-template-save-row"><input type="text" id="nx-checkpoint-name-input" class="nx-template-input" placeholder="Checkpoint name, e.g. Before case merge…" maxlength="60" autocomplete="off" aria-label="Checkpoint name"><button type="button" class="nx-template-save" data-checkpoint-save>Save current graph</button></div>' +
+        '<div class="nx-template-hint">Named local snapshots of the whole graph, separate from profiles and cases. Restore replaces the current canvas and keeps undo history for the restored state.</div>' +
+        '<div id="nx-checkpoint-list" class="nx-template-list"></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-checkpoint-export>Export JSON</button><button type="button" class="nx-template-btn" data-checkpoint-import>Import JSON</button><span id="nx-checkpoint-msg" class="nx-template-msg" role="status" aria-live="polite"></span></div>' +
+        '<input type="file" id="nx-checkpoint-file" accept=".json,application/json" hidden>' +
+      '</div>';
+    document.body.appendChild(checkpointDialogEl);
+    var nameInput = checkpointDialogEl.querySelector('#nx-checkpoint-name-input');
+    var msg = checkpointDialogEl.querySelector('#nx-checkpoint-msg');
+    checkpointDialogEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === checkpointDialogEl || e.target.closest('.nx-template-close')) { closeCheckpointDialog(); return; }
+      if (e.target.closest('[data-checkpoint-save]')) {
+        var created = saveGraphCheckpoint(nameInput ? nameInput.value : '');
+        if (created) {
+          if (nameInput) nameInput.value = '';
+          if (msg) { msg.textContent = 'Saved: ' + created.name; msg.className = 'nx-template-msg ok'; }
+          renderCheckpointDialog();
+        }
+        return;
+      }
+      var restore = e.target.closest('[data-checkpoint-restore]');
+      if (restore) { restoreCheckpoint(restore.getAttribute('data-checkpoint-restore')); return; }
+      var del = e.target.closest('[data-checkpoint-del]');
+      if (del) { deleteCheckpoint(del.getAttribute('data-checkpoint-del')); return; }
+      if (e.target.closest('[data-checkpoint-export]')) {
+        try {
+          var blob = new Blob([JSON.stringify({ app: 'Hugin', version: 1, type: 'nodes-checkpoints', checkpoints: checkpoints }, null, 2)], { type: 'application/octet-stream' });
+          var url = URL.createObjectURL(blob); var a = document.createElement('a');
+          a.href = url; a.download = 'hugin-node-checkpoints-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+          showToast('Exported ' + checkpoints.length + ' checkpoints', 'success');
+        } catch (e) { showToast('Could not export checkpoints', 'error'); }
+        return;
+      }
+      if (e.target.closest('[data-checkpoint-import]')) { var fi = checkpointDialogEl.querySelector('#nx-checkpoint-file'); if (fi) fi.click(); return; }
+    });
+    var fileInput = checkpointDialogEl.querySelector('#nx-checkpoint-file');
+    if (fileInput) fileInput.addEventListener('change', function () {
+      var f = fileInput.files && fileInput.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        try {
+          var doc = JSON.parse(rd.result);
+          var inc = Array.isArray(doc) ? doc : (doc && Array.isArray(doc.checkpoints) ? doc.checkpoints : []);
+          var count = 0;
+          inc.forEach(function (cp) {
+            if (!cp || !cp.graph || !Array.isArray(cp.graph.nodes)) return;
+            cp.id = 'cp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+            cp.name = String(cp.name || 'Imported checkpoint').slice(0, 60);
+            checkpoints.unshift(cp); count++;
+          });
+          checkpoints = checkpoints.slice(0, 20);
+          saveCheckpoints(); renderCheckpointDialog();
+          showToast('Imported ' + count + ' checkpoint' + (count === 1 ? '' : 's'), 'success');
+        } catch (e) { showToast('Invalid checkpoint JSON', 'error'); }
+        fileInput.value = '';
+      };
+      rd.readAsText(f);
+    });
+    checkpointDialogEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCheckpointDialog(); return; }
+      if (e.key === 'Enter' && e.target === nameInput) { e.preventDefault(); var b = checkpointDialogEl.querySelector('[data-checkpoint-save]'); if (b) b.click(); return; }
+      trapFocusIn(checkpointDialogEl, e);
+    });
+    renderCheckpointDialog();
+    setTimeout(function () { var c = checkpointDialogEl ? checkpointDialogEl.querySelector('.nx-template-close') : null; if (c) c.focus(); }, 0);
+  }
+
+  function closeCheckpointDialog() {
+    if (checkpointDialogEl && checkpointDialogEl.parentNode) checkpointDialogEl.parentNode.removeChild(checkpointDialogEl);
+    checkpointDialogEl = null;
+    var rf = lastFocusBeforeCheckpointDialog; lastFocusBeforeCheckpointDialog = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function lineageData(nodeId) {
+    var focus = nodes.find(function (n) { return n.id === nodeId; });
+    if (!focus) return null;
+    var adjacency = {};
+    var reverse = {};
+    connections.forEach(function (c) {
+      var e = logicalConnectionEnds(c);
+      (adjacency[e.src] = adjacency[e.src] || []).push(e.dst);
+      (reverse[e.dst] = reverse[e.dst] || []).push(e.src);
+    });
+    function walk(start, map) {
+      var seen = {}, order = [], stack = (map[start] || []).slice();
+      while (stack.length) {
+        var cur = stack.shift();
+        if (seen[cur] || cur === start) continue;
+        seen[cur] = true;
+        var n = nodes.find(function (x) { return x.id === cur; });
+        if (n) order.push(n);
+        (map[cur] || []).forEach(function (next) { if (!seen[next]) stack.push(next); });
+      }
+      return order;
+    }
+    return { focus: focus, upstream: walk(nodeId, reverse), downstream: walk(nodeId, adjacency) };
+  }
+
+  function applyLineageClasses(nodeId) {
+    var lin = lineageData(nodeId);
+    if (!lin) return;
+    var upIds = {}, downIds = {};
+    lin.upstream.forEach(function (n) { upIds[n.id] = true; });
+    lin.downstream.forEach(function (n) { downIds[n.id] = true; });
+    canvas.querySelectorAll('.nx-node').forEach(function (el) {
+      el.classList.remove('nx-lineage-focus', 'nx-lineage-upstream', 'nx-lineage-downstream', 'nx-lineage-dim');
+      var id = el.getAttribute('data-node-id');
+      if (id === nodeId) el.classList.add('nx-lineage-focus');
+      else if (upIds[id]) el.classList.add('nx-lineage-upstream');
+      else if (downIds[id]) el.classList.add('nx-lineage-downstream');
+      else el.classList.add('nx-lineage-dim');
+    });
+    var closure = {};
+    closure[nodeId] = true;
+    lin.upstream.forEach(function (n) { closure[n.id] = true; });
+    lin.downstream.forEach(function (n) { closure[n.id] = true; });
+    connectionsSvg.querySelectorAll('.nx-connection.connected, .nx-connection-arrow').forEach(function (el) {
+      el.classList.remove('nx-lineage-link', 'nx-lineage-dimple');
+      var cid = el.getAttribute('data-conn-id');
+      var c = connections.filter(function (x) { return x.id === cid; })[0];
+      if (!c) return;
+      if (closure[c.fromNode] && closure[c.toNode]) el.classList.add('nx-lineage-link');
+      else el.classList.add('nx-lineage-dimple');
+    });
+  }
+
+  function clearLineageClasses() {
+    if (!canvas) return;
+    canvas.querySelectorAll('.nx-node').forEach(function (el) { el.classList.remove('nx-lineage-focus', 'nx-lineage-upstream', 'nx-lineage-downstream', 'nx-lineage-dim'); });
+    if (connectionsSvg) connectionsSvg.querySelectorAll('.nx-lineage-link, .nx-lineage-dimple').forEach(function (el) { el.classList.remove('nx-lineage-link', 'nx-lineage-dimple'); });
+  }
+
+  function closeLineageView() {
+    if (lineagePanelEl && lineagePanelEl.parentNode) lineagePanelEl.parentNode.removeChild(lineagePanelEl);
+    lineagePanelEl = null;
+    lineageNodeId = null;
+    clearLineageClasses();
+  }
+
+  function openLineageView(nodeId) {
+    var id = nodeId || selectedNodeId || selectedIds()[0];
+    var node = nodes.find(function (n) { return n.id === id; });
+    if (!node) { showToast('Select a node first', 'warn'); return; }
+    closeLineageView();
+    var lin = lineageData(id);
+    if (!lin) return;
+    lineageNodeId = id;
+    lineagePanelEl = document.createElement('div');
+    lineagePanelEl.className = 'nx-lineage-panel';
+    lineagePanelEl.setAttribute('role', 'dialog');
+    lineagePanelEl.setAttribute('aria-label', 'Data lineage');
+    function rowHtml(n) {
+      var out = n.data && n.data.output != null ? String(n.data.output).trim() : '';
+      return '<div class="nx-lineage-row"><span class="nx-lineage-dot" style="--node-color:' + escHtml((TABS[n.tab] && TABS[n.tab].color) || '#0ea5e9') + '"></span><span class="nx-lineage-name">' + escHtml(nodeDisplayTitle(n)) + '</span><span class="nx-lineage-val">' + escHtml(out ? out.slice(0, 90) : 'no output yet') + '</span></div>';
+    }
+    lineagePanelEl.innerHTML =
+      '<div class="nx-lineage-head"><div><div class="nx-lineage-kicker">DATA LINEAGE</div><strong>' + escHtml(nodeDisplayTitle(node)) + '</strong></div><button type="button" class="nx-lineage-close" aria-label="Close lineage" title="Close lineage">×</button></div>' +
+      '<div class="nx-lineage-cols">' +
+        '<div><div class="nx-lineage-col-title">Upstream (' + lin.upstream.length + ')</div>' + (lin.upstream.length ? lin.upstream.map(rowHtml).join('') : '<div class="nx-lineage-none">No upstream nodes</div>') + '</div>' +
+        '<div><div class="nx-lineage-col-title">Downstream (' + lin.downstream.length + ')</div>' + (lin.downstream.length ? lin.downstream.map(rowHtml).join('') : '<div class="nx-lineage-none">No downstream nodes</div>') + '</div>' +
+      '</div>' +
+      '<div class="nx-lineage-actions"><button type="button" class="nx-template-btn" data-lineage-inspect>Inspect node output</button><button type="button" class="nx-template-btn" data-lineage-focus>Focus this chain</button></div>';
+    document.body.appendChild(lineagePanelEl);
+    lineagePanelEl.querySelector('.nx-lineage-close').addEventListener('click', closeLineageView);
+    var inspectBtn = lineagePanelEl.querySelector('[data-lineage-inspect]');
+    if (inspectBtn) inspectBtn.addEventListener('click', function () { openOutputInspector(id); });
+    var focusBtn = lineagePanelEl.querySelector('[data-lineage-focus]');
+    if (focusBtn) focusBtn.addEventListener('click', function () { focusChainFromNode(id); closeLineageView(); });
+    lineagePanelEl.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeLineageView(); } });
+    applyLineageClasses(id);
+    announce('Showing data lineage for ' + nodeDisplayTitle(node) + ': ' + lin.upstream.length + ' upstream, ' + lin.downstream.length + ' downstream');
+  }
+
+  function setFocusFilter(ids, label) {
+    focusFilter = { ids: ids || {}, label: String(label || 'Focus') };
+    render();
+    var count = Object.keys(focusFilter.ids).filter(function (id) { return nodes.some(function (n) { return n.id === id; }); }).length;
+    showToast('Focus: ' + focusFilter.label + ' · ' + count + ' node' + (count === 1 ? '' : 's'), 'info');
+    announce('Focus mode: ' + focusFilter.label);
+  }
+
+  function clearFocusFilter() {
+    if (!focusFilter) return;
+    focusFilter = null;
+    render();
+    showToast('Focus cleared', 'info');
+    announce('Focus filter cleared');
+  }
+
+  function applyFocusAndLineageClasses() {
+    if (!canvas) return;
+    if (focusFilter) {
+      canvas.querySelectorAll('.nx-node').forEach(function (el) {
+        var id = el.getAttribute('data-node-id');
+        el.classList.toggle('nx-dimmed', !focusFilter.ids[id]);
+        el.classList.toggle('nx-focus-hit', !!focusFilter.ids[id]);
+      });
+      if (connectionsSvg) {
+        connectionsSvg.querySelectorAll('.nx-connection.connected, .nx-connection-arrow').forEach(function (el) {
+          var cid = el.getAttribute('data-conn-id');
+          var c = connections.filter(function (x) { return x.id === cid; })[0];
+          var inFocus = c && focusFilter.ids[c.fromNode] && focusFilter.ids[c.toNode];
+          el.classList.toggle('nx-focus-link', !!inFocus);
+          el.classList.toggle('nx-dimmed', !inFocus);
+        });
+      }
+    } else {
+      canvas.querySelectorAll('.nx-node.nx-dimmed, .nx-node.nx-focus-hit').forEach(function (el) {
+        el.classList.remove('nx-dimmed', 'nx-focus-hit');
+      });
+      if (connectionsSvg) {
+        connectionsSvg.querySelectorAll('.nx-connection.nx-focus-link, .nx-connection.nx-dimmed, .nx-connection-arrow.nx-dimmed, .nx-connection-arrow.nx-focus-link').forEach(function (el) {
+          el.classList.remove('nx-focus-link', 'nx-dimmed');
+        });
+      }
+    }
+    if (lineageNodeId) applyLineageClasses(lineageNodeId);
+  }
+
+  function focusChainFromNode(nodeId) {
+    var id = nodeId || selectedNodeId || selectedIds()[0];
+    var node = nodes.find(function (n) { return n.id === id; });
+    if (!node) { showToast('Select a node first', 'warn'); return; }
+    var lin = lineageData(id);
+    if (!lin) return;
+    var ids = {};
+    ids[node.id] = true;
+    lin.upstream.forEach(function (n) { ids[n.id] = true; });
+    lin.downstream.forEach(function (n) { ids[n.id] = true; });
+    setFocusFilter(ids, 'chain from ' + nodeDisplayTitle(node));
+  }
+
+  function focusByTag() {
+    openTextPrompt('Focus by tag', 'verified, watch, court…', '', function (value) {
+      var tag = String(value || '').trim().toLowerCase();
+      if (!tag) return;
+      var ids = {};
+      nodes.forEach(function (n) {
+        var tags = sanitizeNodeTags(n.data && n.data.tags).map(function (x) { return x.toLowerCase(); });
+        if (tags.indexOf(tag) >= 0) ids[n.id] = true;
+      });
+      if (!Object.keys(ids).length) { showToast('No nodes tagged "' + tag + '"', 'info'); return; }
+      setFocusFilter(ids, 'tag #' + tag);
+    });
+  }
+
+  function focusByStatus(kind) {
+    var ids = {};
+    nodes.forEach(function (n) {
+      if (kind === 'bypassed') { if (isNodeBypassed(n)) ids[n.id] = true; }
+      else if (kind === 'failed') { var st = nodeLastRunStatus(n); if (st === 'error' || st === 'needs-input') ids[n.id] = true; }
+      else if (kind === 'complete') { if (nodeLastRunStatus(n) === 'complete') ids[n.id] = true; }
+    });
+    if (!Object.keys(ids).length) { showToast('No ' + kind + ' nodes', 'info'); return; }
+    setFocusFilter(ids, kind + ' nodes');
+  }
+
+  function smartConnectNode(nodeId) {
+    var id = nodeId || selectedNodeId || selectedIds()[0];
+    var source = nodes.find(function (n) { return n.id === id; });
+    if (!source) { showToast('Select a node first', 'warn'); return; }
+    var candidates = SUGGESTIONS[source.tab] || [];
+    if (!candidates.length) { showToast('No smart connection suggestion for this module', 'info'); return; }
+    var existing = connections.map(function (c) { return logicalConnectionEnds(c); });
+    var target = null;
+    for (var i = 0; i < candidates.length; i++) {
+      var candTab = candidates[i];
+      var list = nodes.filter(function (n) { return n.id !== source.id && n.tab === candTab; });
+      for (var j = 0; j < list.length; j++) {
+        var already = existing.some(function (e) { return e.src === source.id && e.dst === list[j].id; });
+        if (!already) { target = list[j]; break; }
+      }
+      if (target) break;
+    }
+    if (!target) {
+      var anyTabNode = nodes.some(function (n) { return n.id !== source.id && candidates.indexOf(n.tab) >= 0; });
+      if (anyTabNode) { showToast('Recommended next nodes are already connected', 'info'); announce('Smart connect: recommended targets already connected'); return; }
+      addSuggestedNode(id);
+      return;
+    }
+    addConnection(source.id, 'output', target.id, 'input');
+    showToast('Smart connected ' + nodeDisplayTitle(source) + ' → ' + nodeDisplayTitle(target), 'success');
+    announce('Smart connected ' + nodeDisplayTitle(source) + ' to ' + nodeDisplayTitle(target));
+  }
+
+  function flattenJsonFields(value, prefix, out, limit) {
+    if (out.length >= limit) return;
+    if (Array.isArray(value)) {
+      value.slice(0, 12).forEach(function (v, i) {
+        var path = (prefix || '$') + '[' + i + ']';
+        if (v && typeof v === 'object') flattenJsonFields(v, path, out, limit);
+        else out.push({ path: path, value: v });
+      });
+    } else if (value && typeof value === 'object') {
+      Object.keys(value).slice(0, 20).forEach(function (k) {
+        var path = (prefix ? prefix + '.' : '') + k;
+        var v = value[k];
+        if (v && typeof v === 'object') flattenJsonFields(v, path, out, limit);
+        else out.push({ path: path, value: v });
+      });
+    } else {
+      out.push({ path: prefix || '$', value: value });
+    }
+  }
+
+  function closeOutputInspector() {
+    if (outputInspectorEl && outputInspectorEl.parentNode) outputInspectorEl.parentNode.removeChild(outputInspectorEl);
+    outputInspectorEl = null;
+    var rf = lastFocusBeforeOutputInspector; lastFocusBeforeOutputInspector = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function renderOutputInspectorBody(node) {
+    if (!outputInspectorEl || !node) return;
+    var raw = node.data && node.data.output != null ? String(node.data.output) : '';
+    var parsed = null, isJson = false;
+    try { if (raw.trim()) { parsed = JSON.parse(raw); isJson = true; } } catch (e) {}
+    var fields = [];
+    if (isJson) flattenJsonFields(parsed, '', fields, 30);
+    var runs = sanitizeNodeRuns(node.data && node.data.runs);
+    var prev = runs.length >= 2 ? runs[1].output : '';
+    var pinned = node.data && node.data.pinnedOutput != null ? String(node.data.pinnedOutput) : '';
+    var comparePrev = runs.length >= 2 ? (prev === raw ? 'Same as previous run' : 'Changed since previous run (' + Math.max(0, raw.length - prev.length) + ' chars)') : 'No previous run to compare';
+    var comparePinned = pinned ? (pinned === raw ? 'Same as pinned output' : 'Changed since pinned output') : 'No pinned output yet';
+    var body = outputInspectorEl.querySelector('#nx-output-inspector-body');
+    if (!body) return;
+    var fieldHtml = fields.length ? '<div class="nx-out-fields"><div class="nx-out-title">Fields <span>' + fields.length + '</span></div>' + fields.slice(0, 30).map(function (f) {
+      return '<div class="nx-out-field-row"><button type="button" class="nx-out-field-path" data-out-copy-path="' + escHtml(f.path) + '" title="Copy JSON path">' + escHtml(f.path) + '</button><span class="nx-out-field-val">' + escHtml(String(f.value)) + '</span><button type="button" class="nx-template-btn" data-out-copy-val="' + escHtml(JSON.stringify(f.value)) + '">Copy</button></div>';
+    }).join('') + '</div>' : '';
+    body.innerHTML =
+      '<div class="nx-out-meta"><span>' + (isJson ? 'JSON · ' + (Array.isArray(parsed) ? 'array[' + parsed.length + ']' : typeof parsed) : 'Text') + '</span><span>' + raw.length + ' chars</span></div>' +
+      '<div class="nx-out-compare"><span>' + escHtml(comparePrev) + '</span><span>' + escHtml(comparePinned) + '</span></div>' +
+      '<pre class="nx-out-pre">' + escHtml(isJson ? JSON.stringify(parsed, null, 2) : (raw || 'No output yet — run the node first')) + '</pre>' +
+      fieldHtml +
+      '<div class="nx-template-actions nx-out-actions">' +
+        '<button type="button" class="nx-template-btn" data-out-copy>Copy output</button>' +
+        '<button type="button" class="nx-template-btn' + (pinned !== raw && raw ? ' primary-out' : '') + '" data-out-pin>' + (pinned === raw && raw ? 'Unpin output' : 'Pin current output') + '</button>' +
+        '<span class="nx-template-msg">' + escHtml(raw ? 'Local output inspector' : 'Run node to create output') + '</span>' +
+      '</div>';
+  }
+
+  function openOutputInspector(nodeId) {
+    var id = nodeId || selectedNodeId || selectedIds()[0];
+    var node = nodes.find(function (n) { return n.id === id; });
+    if (!node) { showToast('Select a node first', 'warn'); return; }
+    closeOutputInspector();
+    lastFocusBeforeOutputInspector = document.activeElement;
+    outputInspectorEl = document.createElement('div');
+    outputInspectorEl.className = 'nx-template-overlay nx-output-overlay';
+    outputInspectorEl.innerHTML =
+      '<div class="nx-template-box" role="dialog" aria-modal="true" aria-label="Output inspector">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // OUTPUT</div><h3>Output inspector · ' + escHtml(nodeDisplayTitle(node)) + '</h3></div><button type="button" class="nx-template-close" aria-label="Close output inspector">×</button></div>' +
+        '<div id="nx-output-inspector-body"></div>' +
+      '</div>';
+    document.body.appendChild(outputInspectorEl);
+    outputInspectorEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === outputInspectorEl || e.target.closest('.nx-template-close')) { closeOutputInspector(); return; }
+      var cp = e.target.closest('[data-out-copy]');
+      if (cp) { var raw = node.data && node.data.output != null ? String(node.data.output) : ''; copyText(raw); showToast('Copied node output', 'success'); return; }
+      var pathBtn = e.target.closest('[data-out-copy-path]');
+      if (pathBtn) { copyText(pathBtn.getAttribute('data-out-copy-path') || ''); showToast('Copied JSON path', 'success'); return; }
+      var valBtn = e.target.closest('[data-out-copy-val]');
+      if (valBtn) { copyText(valBtn.getAttribute('data-out-copy-val') || ''); showToast('Copied field value', 'success'); return; }
+      var pinBtn = e.target.closest('[data-out-pin]');
+      if (pinBtn) {
+        if (!node.data) node.data = {};
+        var rawNow = node.data.output != null ? String(node.data.output) : '';
+        if (!rawNow) { showToast('Run the node first', 'warn'); return; }
+        if (String(node.data.pinnedOutput || '') === rawNow) node.data.pinnedOutput = '';
+        else node.data.pinnedOutput = rawNow;
+        scheduleSave();
+        refreshInspectorValues(node);
+        renderOutputInspectorBody(node);
+        showToast(node.data.pinnedOutput ? 'Output pinned for comparison' : 'Output unpinned', 'success');
+        return;
+      }
+    });
+    outputInspectorEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeOutputInspector(); return; }
+      trapFocusIn(outputInspectorEl, e);
+    });
+    renderOutputInspectorBody(node);
+    setTimeout(function () { var c = outputInspectorEl ? outputInspectorEl.querySelector('.nx-template-close') : null; if (c) c.focus(); }, 0);
+  }
+
+  function loadWorkflowRuns() {
+    try {
+      var raw = localStorage.getItem(WORKFLOW_RUNS_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      workflowRuns = Array.isArray(arr) ? arr.filter(function (r) { return r && r.at; }).slice(0, 12) : [];
+    } catch (e) { workflowRuns = []; }
+  }
+
+  function recordWorkflowRun(order, status, startedAt) {
+    var run = {
+      id: 'run_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+      at: new Date().toISOString(),
+      status: String(status || 'complete'),
+      durationMs: Math.max(0, Date.now() - (Number(startedAt) || Date.now())),
+      order: (order || []).map(function (id) { var n = nodes.find(function (x) { return x.id === id; }); return n ? nodeDisplayTitle(n) : id; })
+    };
+    workflowRuns.unshift(run);
+    if (workflowRuns.length > 12) workflowRuns.length = 12;
+    try { localStorage.setItem(WORKFLOW_RUNS_KEY, JSON.stringify(workflowRuns)); } catch (e) {}
+    try { localStorage.setItem('hugin_nodes_last_workflow_v1', JSON.stringify({ at: run.at, order: run.order })); } catch (e) {}
+    activeWorkflowRun = null;
+  }
+
+  function closeWorkflowRunPanel() {
+    if (workflowRunPanelEl && workflowRunPanelEl.parentNode) workflowRunPanelEl.parentNode.removeChild(workflowRunPanelEl);
+    workflowRunPanelEl = null;
+    var rf = lastFocusBeforeWorkflowRunPanel; lastFocusBeforeWorkflowRunPanel = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function renderWorkflowRunPanel() {
+    if (!workflowRunPanelEl) return;
+    var body = workflowRunPanelEl.querySelector('#nx-wfrun-body');
+    if (!body) return;
+    if (!workflowRuns.length) {
+      body.innerHTML = '<div class="nx-template-empty">No workflow runs yet. Use ▶ Run or Ctrl+Shift+Enter from a node to execute the chain.</div>';
+      return;
+    }
+    body.innerHTML = workflowRuns.map(function (r) {
+      var t = r.at;
+      try { if (r.at) t = new Date(r.at).toLocaleString(); } catch (e) {}
+      var status = r.status === 'stopped' ? 'Stopped' : (r.status === 'cancelled' ? 'Cancelled' : 'Complete');
+      var cls = r.status === 'complete' ? 'complete' : (r.status === 'stopped' ? 'error' : 'needs-input');
+      return '<div class="nx-run-item nx-wfrun-item">' +
+        '<span class="nx-run-badge ' + cls + '">' + escHtml(status) + '</span>' +
+        '<div class="nx-run-copy"><span class="nx-run-time">' + escHtml(t) + ' · ' + escHtml(String(r.durationMs || 0)) + ' ms · ' + (r.order || []).length + ' nodes</span>' +
+        '<span class="nx-run-detail">' + escHtml((r.order || []).join(' → ')) + '</span></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function openWorkflowRunPanel() {
+    if (workflowRunPanelEl) { renderWorkflowRunPanel(); return; }
+    lastFocusBeforeWorkflowRunPanel = document.activeElement;
+    workflowRunPanelEl = document.createElement('div');
+    workflowRunPanelEl.className = 'nx-template-overlay nx-wfrun-overlay';
+    workflowRunPanelEl.innerHTML =
+      '<div class="nx-template-box" role="dialog" aria-modal="true" aria-label="Workflow run panel">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // WORKFLOW</div><h3>Workflow run panel</h3></div><button type="button" class="nx-template-close" aria-label="Close workflow run panel">×</button></div>' +
+        '<div id="nx-wfrun-body" class="nx-template-list"></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-wfrun-run>▶ Run whole workflow</button><button type="button" class="nx-template-btn" data-wfrun-retry>Retry failed nodes</button><span class="nx-template-msg">' + (pipelineRunning ? 'Workflow running…' : 'Local run log · last 12 runs') + '</span></div>' +
+      '</div>';
+    document.body.appendChild(workflowRunPanelEl);
+    workflowRunPanelEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === workflowRunPanelEl || e.target.closest('.nx-template-close')) { closeWorkflowRunPanel(); return; }
+      if (e.target.closest('[data-wfrun-run]')) { closeWorkflowRunPanel(); runWorkflow(null); return; }
+      if (e.target.closest('[data-wfrun-retry]')) { closeWorkflowRunPanel(); retryFailedNodes(); return; }
+    });
+    workflowRunPanelEl.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeWorkflowRunPanel(); return; } trapFocusIn(workflowRunPanelEl, e); });
+    renderWorkflowRunPanel();
+    setTimeout(function () { var c = workflowRunPanelEl ? workflowRunPanelEl.querySelector('.nx-template-close') : null; if (c) c.focus(); }, 0);
   }
 
   function closeTextPrompt() {
@@ -6518,6 +8138,12 @@
       { action: 'open', label: 'Open controls', sub: 'Expand the inspector for this node', icon: 'panel' },
       { action: 'duplicate', label: 'Duplicate node', sub: 'Copy on the canvas · Ctrl+D', icon: 'duplicate' },
       { action: 'copy', label: 'Copy node', sub: 'Copy to node clipboard · Ctrl+C', icon: 'copy' },
+      { action: 'smart-connect', label: 'Smart connect', sub: 'Connect to recommended next node', icon: 'bolt' },
+      { action: 'lineage', label: 'Show data lineage', sub: 'Upstream → node → downstream', icon: 'lineage' },
+      { action: 'inspect-output', label: 'Inspect output', sub: 'JSON tree, fields, compare and pin', icon: 'output' },
+      { action: node.data && node.data.locked ? 'unlock' : 'lock', label: node.data && node.data.locked ? 'Unlock node' : 'Lock node', sub: node.data && node.data.locked ? 'Allow moving and editing again' : 'Protect from moving, editing and deletion', icon: node.data && node.data.locked ? 'lockOpen' : 'lock' },
+      { action: 'comment', label: 'Add comment', sub: 'Team note attached to this node', icon: 'comment' },
+      { action: 'save-preset', label: 'Save as node preset', sub: 'Reuse this setup as a palette preset', icon: 'variant' },
       { action: pinned ? 'unpin' : 'pin', label: pinned ? 'Unpin from bar' : 'Pin to bar', sub: 'Favorite bar icon', icon: pinned ? 'star' : 'pin' },
       { action: isNodeBypassed(node) ? 'enable' : 'bypass', label: isNodeBypassed(node) ? 'Enable node' : 'Bypass node', sub: isNodeBypassed(node) ? 'Restore workflow execution' : 'Skip node with passthrough', icon: 'bypass' },
       { action: 'case', label: 'Send output to case', sub: hasOutput ? 'Handoff to active case' : 'Run the node first', icon: 'send', disabled: !hasOutput },
@@ -6551,6 +8177,12 @@
       else if (action === 'open') openInspector(id, true);
       else if (action === 'duplicate') duplicateNode(id);
       else if (action === 'copy') copySelection();
+      else if (action === 'smart-connect') smartConnectNode(id);
+      else if (action === 'lineage') openLineageView(id);
+      else if (action === 'inspect-output') openOutputInspector(id);
+      else if (action === 'lock' || action === 'unlock') toggleNodeLock(id);
+      else if (action === 'comment') { openInspector(id, true); commentPrompt(id); }
+      else if (action === 'save-preset') saveNodeVariantPrompt(id);
       else if (action === 'pin' || action === 'unpin') togglePinnedNode(id);
       else if (action === 'bypass' || action === 'enable') toggleNodeBypass(id);
       else if (action === 'case') sendNodeToCase(id);
@@ -6985,7 +8617,7 @@
   document.addEventListener('click', function (e) {
     if (ignoreNextClick) { ignoreNextClick = false; return; }
     if (!e.target.closest('.nx-node') && !e.target.closest('.nx-inspector') && !e.target.closest('.nx-add-btn') &&
-        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-node-menu') && !e.target.closest('.nx-conn-menu') && !e.target.closest('.nx-group-frame') && !e.target.closest('.nx-group-menu') && !e.target.closest('.nx-prompt-overlay') && !e.target.closest('.nx-template-overlay') && !e.target.closest('.nx-find-overlay') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-profile-menu') && !e.target.closest('.nx-desktop-menu') && !e.target.closest('.nx-desktop-rename-input') && !e.target.closest('.nx-profile-dock') && !e.target.closest('.nx-collab-fab') && !e.target.closest('.nx-top-bar') && !e.target.closest('.nx-bottom-bar') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') && !e.target.closest('.nx-facts-card') &&
+        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-node-menu') && !e.target.closest('.nx-conn-menu') && !e.target.closest('.nx-group-frame') && !e.target.closest('.nx-group-menu') && !e.target.closest('.nx-prompt-overlay') && !e.target.closest('.nx-template-overlay') && !e.target.closest('.nx-lineage-panel') && !e.target.closest('.nx-sticky-note') && !e.target.closest('.nx-find-overlay') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-profile-menu') && !e.target.closest('.nx-desktop-menu') && !e.target.closest('.nx-desktop-rename-input') && !e.target.closest('.nx-profile-dock') && !e.target.closest('.nx-collab-fab') && !e.target.closest('.nx-top-bar') && !e.target.closest('.nx-bottom-bar') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') && !e.target.closest('.nx-facts-card') &&
         !e.target.closest('.nx-connections')) {
       deselectNode();
     }
@@ -7158,7 +8790,7 @@
         x: 60 + (tabIndex % 3) * 340,
         y: 120 + Math.floor(tabIndex / 3) * 300,
         isStart: false,
-        data: { input: '', output: '', label: d.label || '', tool: d.tool || '', toolTitle: d.toolTitle || '', action: d.action || '', lastRun: '', runs: [], tags: [], note: '', bypassed: false }
+        data: { input: '', output: '', label: d.label || '', tool: d.tool || '', toolTitle: d.toolTitle || '', action: d.action || '', lastRun: '', runs: [], tags: [], note: '', bypassed: false, trigger: { type: 'none', seconds: 30 }, pinnedOutput: '', comments: [], locked: false, lockedBy: '' }
       });
       if (tabIndex > 0) {
         conns.push({ id: 'conn-' + tabIndex, fromNode: 'node-' + tabIndex, fromPort: 'output', toNode: 'node-' + (tabIndex + 1), toPort: 'input' });
