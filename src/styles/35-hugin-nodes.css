@@ -9312,3 +9312,88 @@ html.hugin-nodes .nx-node-input-multiline {
   font-family: var(--st-mono, ui-monospace, monospace);
   font-size: 10.5px;
 }
+
+/* ===== Bars float across the full desktop above canvas and inspector ===== */
+html.hugin-nodes .nx-top-bar,
+html.hugin-nodes .nx-bottom-bar,
+html.hugin-nodes body:not(.nx-inspector-collapsed) .nx-top-bar,
+html.hugin-nodes body:not(.nx-inspector-collapsed) .nx-bottom-bar {
+  left: 12px;
+  right: 12px;
+  z-index: 900;
+  transition: none;
+}
+
+html.hugin-nodes .nx-top-bar {
+  top: 12px;
+}
+
+html.hugin-nodes .nx-bottom-bar {
+  bottom: 12px;
+}
+
+html.hugin-nodes .nx-inspector {
+  box-sizing: border-box;
+  padding-top: 68px;
+  padding-bottom: 68px;
+}
+
+html.hugin-nodes body:not(.nx-inspector-collapsed) .nx-top-bar .nx-top-brand {
+  display: inline-flex;
+}
+
+html.hugin-nodes body:not(.nx-inspector-collapsed) .nx-top-bar .nx-desktop-bar {
+  max-width: none;
+}
+
+html.hugin-nodes body:not(.nx-inspector-collapsed) .nx-top-bar .nx-desktop-bar-label {
+  display: inline;
+}
+
+html.hugin-nodes body:not(.nx-inspector-collapsed) .nx-favorites,
+html.hugin-nodes body:not(.nx-inspector-collapsed) .nx-top-bar .nx-favorites {
+  max-width: 150px;
+}
+
+html.hugin-nodes body:not(.nx-inspector-collapsed) .nx-bottom-bar .nx-favorites {
+  max-width: 150px;
+}
+
+html.hugin-nodes body:not(.nx-inspector-collapsed) .nx-bottom-bar .nx-hint {
+  display: block;
+}
+
+html.hugin-nodes body:not(.nx-inspector-collapsed) .nx-top-bar .nx-tools-btn {
+  width: auto;
+  min-width: 30px;
+  padding: 0 8px;
+  font-size: inherit;
+}
+
+html.hugin-nodes body:not(.nx-inspector-collapsed) .nx-top-bar .nx-tools-btn::before {
+  content: none;
+}
+
+html.hugin-nodes body:not(.nx-inspector-collapsed) .nx-top-bar .nx-view-btn {
+  min-width: 30px;
+  padding: 0 8px;
+}
+
+@media (max-width: 720px) {
+  html.hugin-nodes .nx-top-bar,
+  html.hugin-nodes .nx-bottom-bar,
+  html.hugin-nodes body:not(.nx-inspector-collapsed) .nx-top-bar,
+  html.hugin-nodes body:not(.nx-inspector-collapsed) .nx-bottom-bar {
+    left: 8px;
+    right: 8px;
+  }
+  html.hugin-nodes .nx-inspector {
+    padding-top: 62px;
+    padding-bottom: 70px;
+  }
+}
+
+/* Floating collaboration icon stays above the full-width bars */
+html.hugin-nodes .nx-collab-fab {
+  z-index: 950;
+}
