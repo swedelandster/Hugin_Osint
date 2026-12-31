@@ -375,6 +375,8 @@
   var globalMenuEl = null;
   var lastFocusBeforeGlobal = null;
   var peripheryEl = null;
+  var FACTS_POS_KEY = 'hugin_nodes_facts_pos_v1';
+  var suppressFactsClick = false;
   var PERIPHERY_KEY = 'hugin_nodes_periphery_v1';
   var periphery = { facts: [], people: [], signals: {}, tab: 'facts', collapsed: null, monitorEnabled: true, factCategory: 'General' };
   var peripheryCaseTimer = null;
@@ -7021,6 +7023,28 @@
     '</div>';
   }
 
+  function applyFactsCardPosition(left, top) {
+    if (!peripheryEl) return;
+    var w = peripheryEl.offsetWidth || 264;
+    var h = peripheryEl.offsetHeight || 160;
+    var x = Math.max(8, Math.min(window.innerWidth - w - 8, Number(left) || 0));
+    var y = Math.max(8, Math.min(window.innerHeight - h - 8, Number(top) || 0));
+    peripheryEl.style.left = x + 'px';
+    peripheryEl.style.top = y + 'px';
+    peripheryEl.style.right = 'auto';
+    peripheryEl.style.bottom = 'auto';
+  }
+
+  function saveFactsCardPosition(left, top) {
+    try { localStorage.setItem(FACTS_POS_KEY, JSON.stringify({ x: Math.round(left), y: Math.round(top) })); } catch (e) {}
+  }
+
+  function clampFactsCardPosition() {
+    if (!peripheryEl || !peripheryEl.style.left) return;
+    var r = peripheryEl.getBoundingClientRect();
+    applyFactsCardPosition(r.left, r.top);
+  }
+
   function renderPeripheryCard() {
     if (!peripheryEl) return;
     var c = activeCaseInfo();
@@ -7032,7 +7056,7 @@
     peripheryEl.classList.toggle('collapsed', collapsed);
     peripheryEl.setAttribute('aria-label', c ? 'Facts for case ' + c.title : 'Facts and interesting people');
     var html = '<div class="nx-facts-head">' +
-      '<button type="button" class="nx-facts-toggle" data-facts-toggle aria-expanded="' + (collapsed ? 'false' : 'true') + '" title="' + (collapsed ? 'Expand facts card' : 'Collapse facts card') + '">' +
+      '<button type="button" class="nx-facts-toggle" data-facts-toggle aria-expanded="' + (collapsed ? 'false' : 'true') + '" title="' + (collapsed ? 'Expand facts card' : 'Collapse facts card') + ' · drag to move">' +
         '<span class="nx-facts-icon" aria-hidden="true">✦</span>' +
         '<span class="nx-facts-heading"><strong class="nx-facts-title">' + escHtml(c ? c.title : 'Facts') + '</strong><span class="nx-facts-case' + (c ? ' has-case' : '') + '" title="' + escHtml(c ? 'Active case: ' + c.title : 'No case yet — facts and interesting people stay in the periphery') + '">' + escHtml(c ? 'Facts · active case' : 'No case yet') + '</span></span>' +
         '<span class="nx-facts-chevron" aria-hidden="true">' + (collapsed ? '▸' : '▾') + '</span>' +
@@ -7096,6 +7120,7 @@
       html += '</div>';
     }
     peripheryEl.innerHTML = html;
+    clampFactsCardPosition();
   }
 
   function addPeripheryFact(text, category) {
@@ -7289,7 +7314,56 @@
     peripheryEl.setAttribute('aria-label', 'Facts and interesting people');
     app.appendChild(peripheryEl);
     renderPeripheryCard();
+    try {
+      var rawPos = localStorage.getItem(FACTS_POS_KEY);
+      if (rawPos) {
+        var savedPos = JSON.parse(rawPos);
+        if (savedPos && isFinite(savedPos.x) && isFinite(savedPos.y)) applyFactsCardPosition(savedPos.x, savedPos.y);
+      }
+    } catch (e) {}
+    peripheryEl.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      var head = e.target.closest('.nx-facts-head');
+      if (!head) return;
+      if (e.target.closest('input, select, textarea')) return;
+      var rect = peripheryEl.getBoundingClientRect();
+      var drag = { startX: e.clientX, startY: e.clientY, left: rect.left, top: rect.top, moved: false };
+      function onMove(ev) {
+        if (!drag) return;
+        var dx = ev.clientX - drag.startX;
+        var dy = ev.clientY - drag.startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) drag.moved = true;
+        if (!drag.moved) return;
+        peripheryEl.classList.add('dragging');
+        applyFactsCardPosition(drag.left + dx, drag.top + dy);
+      }
+      function onUp() {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        peripheryEl.classList.remove('dragging');
+        if (drag && drag.moved) {
+          suppressFactsClick = true;
+          var finalRect = peripheryEl.getBoundingClientRect();
+          saveFactsCardPosition(finalRect.left, finalRect.top);
+          showToast('Facts card moved', 'info');
+          announce('Facts card moved. Position saved.');
+          setTimeout(function () { suppressFactsClick = false; }, 90);
+        }
+        drag = null;
+      }
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    });
+    window.addEventListener('resize', clampFactsCardPosition);
     peripheryEl.addEventListener('click', function (e) {
+      if (suppressFactsClick) {
+        suppressFactsClick = false;
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       var t = e.target;
       var toggle = t.closest('[data-facts-toggle]');
       if (toggle) {

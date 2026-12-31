@@ -7079,3 +7079,43 @@ html.hugin-nodes .nx-run-workflow.running .nx-ic-play {
 html.hugin-nodes .nx-run-workflow.running .nx-ic-stop {
   display: block;
 }
+
+/* ===== Floating draggable Facts card ===== */
+html.hugin-nodes .nx-facts-card {
+  z-index: 145;
+  user-select: none;
+}
+
+html.hugin-nodes body.nx-inspector-collapsed .nx-facts-card {
+  right: calc(var(--nx-inspector-edge) + 16px);
+}
+
+html.hugin-nodes .nx-facts-head {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+html.hugin-nodes .nx-facts-toggle {
+  cursor: grab;
+}
+
+html.hugin-nodes .nx-facts-toggle .nx-menu-svg {
+  pointer-events: none;
+}
+
+html.hugin-nodes .nx-facts-card.dragging {
+  transition: none;
+  cursor: grabbing;
+}
+
+html.hugin-nodes .nx-facts-card.dragging .nx-facts-head,
+html.hugin-nodes .nx-facts-card.dragging .nx-facts-toggle {
+  cursor: grabbing;
+}
+
+@media (max-width: 720px) {
+  html.hugin-nodes .nx-facts-card {
+    max-width: calc(100vw - var(--nx-inspector-edge) - 20px);
+  }
+}

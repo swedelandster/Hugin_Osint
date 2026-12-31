@@ -303,6 +303,32 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(factsBase.ok && !factsBase.collapsed && factsBase.inCorner, 'Facts card is always visible in the corner on desktop');
   check(factsBase.chip === 'No case yet' && factsBase.tabs.length === 3, 'Facts card shows periphery status until a case is established');
 
+  /* Facts card floats and can be dragged to a saved position */
+  const factsDragHead = await page.locator('.nx-facts-toggle').boundingBox();
+  const factsBeforeDrag = await page.locator('.nx-facts-card').boundingBox();
+  await page.mouse.move(factsDragHead.x + factsDragHead.width / 2, factsDragHead.y + factsDragHead.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(factsDragHead.x + factsDragHead.width / 2 - 240, factsDragHead.y + factsDragHead.height / 2 + 160, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForTimeout(250);
+  const factsMoved = await page.evaluate(() => {
+    const card = document.querySelector('.nx-facts-card');
+    const r = card.getBoundingClientRect();
+    let pos = null;
+    try { pos = JSON.parse(localStorage.getItem('hugin_nodes_facts_pos_v1') || 'null'); } catch (e) {}
+    return { left: Math.round(r.left), top: Math.round(r.top), pos, collapsed: card.classList.contains('collapsed') };
+  });
+  check(factsMoved.left < Math.round(factsBeforeDrag.x) - 100 && factsMoved.top > Math.round(factsBeforeDrag.y) + 60 && factsMoved.pos && Math.abs(factsMoved.pos.x - factsMoved.left) < 2 && !factsMoved.collapsed, 'Facts card floats and can be dragged to a saved position');
+  await page.locator('.nx-facts-toggle').click();
+  await page.waitForTimeout(180);
+  const factsAfterDragClick = await page.evaluate(() => ({
+    collapsed: document.querySelector('.nx-facts-card').classList.contains('collapsed'),
+    left: Math.round(document.querySelector('.nx-facts-card').getBoundingClientRect().left)
+  }));
+  check(factsAfterDragClick.collapsed && Math.abs(factsAfterDragClick.left - factsMoved.left) < 3, 'Facts button still toggles after floating drag without jumping position');
+  await page.locator('.nx-facts-toggle').click();
+  await page.waitForTimeout(180);
+
   for (let i = 0; i < 3; i++) {
     await page.locator('#nx-fact-input').fill('Thomas Jensen transferred 5000 to account X');
     await page.locator('#nx-fact-category').selectOption('Transfer');
