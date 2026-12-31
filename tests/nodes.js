@@ -1777,6 +1777,293 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(advErrors.length === 0, 'No uncaught advanced node-system errors (' + advErrors.slice(0, 2).join(' | ') + ')');
   await advContext.close();
 
+  /* Logic, graph health, checkpoint diff, dry-run, trigger dashboard and subworkflows */
+  const flowContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const flowPage = await flowContext.newPage();
+  const flowErrors = [];
+  flowPage.on('pageerror', (e) => flowErrors.push(e.message));
+  await flowPage.goto('file://' + NODES);
+  await flowPage.waitForTimeout(2400);
+  await flowPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await flowPage.waitForTimeout(200);
+  await flowPage.locator('[data-preload-load]').click();
+  await flowPage.waitForTimeout(300);
+  const flowPalette = async (query) => {
+    await flowPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+    await flowPage.keyboard.press('Control+k');
+    await flowPage.waitForTimeout(150);
+    await flowPage.locator('.nx-cmd-input').fill(query);
+    await flowPage.waitForTimeout(100);
+    await flowPage.locator('.nx-cmd-input').press('Enter');
+    await flowPage.waitForTimeout(280);
+  };
+  const graphNode = (id) => flowPage.evaluate((nid) => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const n = (g.nodes || []).find((x) => x.id === nid);
+    return n && n.data ? n.data : null;
+  }, id);
+
+  /* IF logic node + branch routing */
+  await flowPalette('Add logic node: IF condition');
+  const ifId = await flowPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await flowPage.locator('#nx-logic-op-' + ifId).selectOption('equals');
+  await flowPage.locator('#nx-logic-value-' + ifId).fill('yes');
+  await flowPage.locator('.nx-node[data-node-id="' + ifId + '"] .nx-node-input').fill('yes');
+  await flowPage.locator('#nx-btn-execute-' + ifId).click();
+  await flowPage.waitForTimeout(350);
+  const ifTrue = await graphNode(ifId);
+  const ifTrueStatus = await flowPage.locator('.nx-node[data-node-id="' + ifId + '"] .nx-node-status-label').textContent();
+  await flowPage.locator('.nx-node[data-node-id="' + ifId + '"] .nx-node-input').fill('no');
+  await flowPage.locator('#nx-btn-execute-' + ifId).click();
+  await flowPage.waitForTimeout(350);
+  const ifFalse = await graphNode(ifId);
+  check(ifTrue && ifTrue.output === 'yes' && ifTrue.branch === 'output' && ifTrueStatus === 'True' && ifFalse && ifFalse.output === 'no' && ifFalse.branch === 'output:1', 'IF logic node routes input to True and False output branches');
+
+  await flowPalette('Add Quick Tools');
+  const toolTargetId = await flowPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await flowPage.evaluate(() => { const f = document.querySelector('.nx-fit-view'); if (f) f.click(); });
+  await flowPage.waitForTimeout(200);
+  const ifOutBox = await flowPage.locator('.nx-node[data-node-id="' + ifId + '"] .nx-port.output').boundingBox();
+  const targetInBox = await flowPage.locator('.nx-node[data-node-id="' + toolTargetId + '"] .nx-port.input').boundingBox();
+  await flowPage.mouse.move(ifOutBox.x + ifOutBox.width / 2, ifOutBox.y + ifOutBox.height / 2);
+  await flowPage.mouse.down();
+  await flowPage.mouse.move(targetInBox.x + targetInBox.width / 2, targetInBox.y + targetInBox.height / 2, { steps: 12 });
+  await flowPage.mouse.up();
+  await flowPage.waitForTimeout(280);
+  await flowPage.locator('.nx-node[data-node-id="' + ifId + '"] .nx-node-input').fill('yes');
+  await flowPage.locator('.nx-node[data-node-id="' + ifId + '"] .nx-node-run').click();
+  await flowPage.waitForTimeout(320);
+  const branchTargetYes = await flowPage.locator('.nx-node[data-node-id="' + toolTargetId + '"] .nx-node-input').inputValue();
+  await flowPage.locator('.nx-node[data-node-id="' + ifId + '"] .nx-node-input').fill('no');
+  await flowPage.locator('.nx-node[data-node-id="' + ifId + '"] .nx-node-run').click();
+  await flowPage.waitForTimeout(320);
+  const branchTargetNo = await flowPage.locator('.nx-node[data-node-id="' + toolTargetId + '"] .nx-node-input').inputValue();
+  check(branchTargetYes === 'yes' && branchTargetNo === '', 'IF branch output propagates only from the chosen output port to downstream nodes');
+
+  /* Switch, Filter and Merge logic nodes */
+  await flowPalette('Add logic node: Switch case');
+  const switchId = await flowPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await flowPage.locator('#nx-logic-caseval-' + switchId + '-0').fill('alpha');
+  await flowPage.locator('.nx-node[data-node-id="' + switchId + '"] .nx-node-input').fill('alpha');
+  await flowPage.locator('#nx-btn-execute-' + switchId).click();
+  await flowPage.waitForTimeout(320);
+  const swA = await graphNode(switchId);
+  const swAStatus = await flowPage.locator('.nx-node[data-node-id="' + switchId + '"] .nx-node-status-label').textContent();
+  await flowPage.locator('.nx-node[data-node-id="' + switchId + '"] .nx-node-input').fill('beta');
+  await flowPage.locator('#nx-btn-execute-' + switchId).click();
+  await flowPage.waitForTimeout(320);
+  const swB = await graphNode(switchId);
+  check(swA && swA.branch === 'output' && swAStatus === 'Case 1' && swB && swB.branch === 'output:3', 'Switch logic node routes matching cases and falls back to Default');
+  await flowPalette('Add logic node: Filter');
+  const filterId = await flowPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await flowPage.locator('#nx-logic-op-' + filterId).selectOption('contains');
+  await flowPage.locator('#nx-logic-value-' + filterId).fill('keep');
+  await flowPage.locator('.nx-node[data-node-id="' + filterId + '"] .nx-node-input').fill('please keep this');
+  await flowPage.locator('#nx-btn-execute-' + filterId).click();
+  await flowPage.waitForTimeout(320);
+  const filterPass = await graphNode(filterId);
+  await flowPage.locator('.nx-node[data-node-id="' + filterId + '"] .nx-node-input').fill('drop this');
+  await flowPage.locator('#nx-btn-execute-' + filterId).click();
+  await flowPage.waitForTimeout(320);
+  const filterBlock = await graphNode(filterId);
+  check(filterPass && filterPass.output === 'please keep this' && filterBlock && filterBlock.output === '', 'Filter logic node passes matches and blocks non-matching input');
+  await flowPalette('Add logic node: Merge');
+  const mergeId = await flowPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await flowPage.locator('#nx-logic-mode-' + mergeId).selectOption('comma');
+  await flowPage.locator('.nx-node[data-node-id="' + mergeId + '"] .nx-node-input').fill('one');
+  await flowPage.locator('#nx-btn-execute-' + mergeId).click();
+  await flowPage.waitForTimeout(320);
+  const mergeData = await graphNode(mergeId);
+  check(mergeData && mergeData.output === 'one' && mergeData.logic && mergeData.logic.mode === 'comma', 'Merge logic node stores its merge mode and combines input');
+
+  /* Graph health lint panel */
+  await flowPalette('Add logic node: IF condition');
+  const incompleteIfId = await flowPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  const healthIssues = await flowPage.evaluate(() => window.huginNodesAnalyzeHealth ? window.huginNodesAnalyzeHealth() : []);
+  const logicIssueFound = healthIssues.some((it) => it.type === 'logic-config');
+  await flowPalette('Check graph health');
+  const healthPanel = await flowPage.locator('.nx-health-overlay').count();
+  const healthRows = await flowPage.locator('.nx-health-row').count();
+  const healthPills = await flowPage.locator('.nx-health-pill').count();
+  check(healthPanel === 1 && healthRows >= 1 && healthPills === 3 && logicIssueFound, 'Graph health lints missing logic values and opens the health panel');
+  await flowPage.locator('.nx-health-overlay .nx-template-close').click();
+  await flowPage.waitForTimeout(100);
+  void incompleteIfId;
+
+  /* Dry-run sandbox */
+  const beforeDryOutput = await graphNode(ifId);
+  await flowPalette('Dry run whole workflow');
+  const dryPanel = await flowPage.locator('.nx-dryrun-overlay').count();
+  const dryRows = await flowPage.locator('.nx-dryrun-row').count();
+  const dryHighlighted = await flowPage.locator('.nx-node.nx-dryrun-run, .nx-node.nx-dryrun-logic, .nx-node.nx-dryrun-needs, .nx-node.nx-dryrun-bypass').count();
+  check(dryPanel === 1 && dryRows >= 4 && dryHighlighted >= 1, 'Dry run preview lists simulated steps and highlights canvas nodes without executing modules');
+  await flowPage.locator('.nx-dryrun-overlay .nx-template-close').click();
+  await flowPage.waitForTimeout(120);
+  const afterDryOutput = await graphNode(ifId);
+  check((beforeDryOutput || {}).output === (afterDryOutput || {}).output, 'Dry run does not mutate saved node outputs');
+
+  /* Trigger dashboard pause/resume */
+  await flowPage.locator('.nx-node[data-node-id="' + ifId + '"]').click();
+  await flowPage.waitForTimeout(130);
+  if (await flowPage.evaluate(() => document.body.classList.contains('nx-inspector-collapsed'))) {
+    await flowPage.locator('.nx-inspector-handle').click();
+    await flowPage.waitForTimeout(220);
+  }
+  await flowPage.evaluate(() => { document.querySelectorAll('.nx-inspector details').forEach((d) => { d.open = true; }); });
+  await flowPage.waitForTimeout(120);
+  await flowPage.locator('#nx-insp-trigger-type-' + ifId).selectOption('interval');
+  await flowPage.waitForTimeout(250);
+  await flowPalette('Open trigger dashboard');
+  const triggerRows = await flowPage.locator('.nx-trigger-row').count();
+  await flowPage.locator('.nx-trigger-row [data-trigger-toggle]').first().click();
+  await flowPage.waitForTimeout(250);
+  const triggerPaused = (await graphNode(ifId)).trigger.paused;
+  await flowPage.locator('.nx-trigger-row [data-trigger-toggle]').first().click();
+  await flowPage.waitForTimeout(250);
+  const triggerResumed = !(await graphNode(ifId)).trigger.paused;
+  check(triggerRows === 1 && triggerPaused === true && triggerResumed === true, 'Trigger dashboard lists active triggers and pauses or resumes them');
+  await flowPage.locator('.nx-trigger-overlay .nx-template-close').click();
+  await flowPage.waitForTimeout(120);
+
+  /* Checkpoint diff and selective restore */
+  await flowPage.locator('.nx-node[data-node-id="' + ifId + '"]').click();
+  await flowPage.waitForTimeout(120);
+  await flowPage.evaluate(() => { document.querySelectorAll('.nx-inspector details').forEach((d) => { d.open = true; }); });
+  await flowPage.locator('#nx-insp-label-' + ifId).fill('Baseline Label');
+  await flowPage.waitForTimeout(220);
+  await flowPalette('Save graph checkpoint');
+  await flowPage.locator('#nx-checkpoint-name-input').fill('Diff Checkpoint');
+  await flowPage.locator('[data-checkpoint-save]').click();
+  await flowPage.waitForTimeout(220);
+  await flowPage.locator('.nx-checkpoint-overlay .nx-template-close').click();
+  await flowPage.waitForTimeout(120);
+  await flowPage.locator('.nx-node[data-node-id="' + ifId + '"]').click();
+  await flowPage.waitForTimeout(120);
+  await flowPage.evaluate(() => { document.querySelectorAll('.nx-inspector details').forEach((d) => { d.open = true; }); });
+  await flowPage.locator('#nx-insp-label-' + ifId).fill('Modified Label');
+  await flowPage.waitForTimeout(220);
+  await flowPage.evaluate(() => window.huginNodesAddSticky());
+  await flowPage.waitForTimeout(200);
+  await flowPalette('Manage graph checkpoints');
+  await flowPage.locator('[data-checkpoint-compare]').first().click();
+  await flowPage.waitForTimeout(200);
+  const diffVisible = await flowPage.locator('#nx-checkpoint-diff:not([hidden])').count();
+  const diffBoxes = flowPage.locator('#nx-checkpoint-diff input[type="checkbox"]');
+  const diffBoxCount = await diffBoxes.count();
+  for (let i = 0; i < diffBoxCount; i++) await diffBoxes.nth(i).uncheck();
+  await flowPage.locator('[data-diff-restore]').click();
+  await flowPage.waitForTimeout(160);
+  const afterNoneRestore = (await graphNode(ifId)).label;
+  for (let i = 0; i < diffBoxCount; i++) await diffBoxes.nth(i).check();
+  await flowPage.locator('[data-diff-restore]').click();
+  await flowPage.waitForTimeout(320);
+  const afterSelectiveRestore = (await graphNode(ifId)).label;
+  const stickyAfterSelectiveRestore = await flowPage.locator('.nx-sticky-note').count();
+  check(diffVisible === 1 && diffBoxCount >= 1 && afterNoneRestore === 'Modified Label' && afterSelectiveRestore === 'Baseline Label' && stickyAfterSelectiveRestore === 1, 'Checkpoint diff shows changes and restores only ticked parts');
+  await flowPage.locator('.nx-checkpoint-overlay .nx-template-close').click();
+  await flowPage.waitForTimeout(120);
+
+  /* Subworkflows: pack, open graph, open desktop, update version and expand */
+  await flowPage.evaluate(() => { const f = document.querySelector('.nx-fit-view'); if (f) f.click(); });
+  await flowPage.waitForTimeout(180);
+  await flowPage.evaluate(() => {
+    const els = document.querySelectorAll('.nx-node');
+    els[0].querySelector('.nx-node-header').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  });
+  await flowPage.waitForTimeout(100);
+  await flowPage.evaluate(() => {
+    const els = document.querySelectorAll('.nx-node');
+    els[1].querySelector('.nx-node-header').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0, shiftKey: true }));
+  });
+  await flowPage.waitForTimeout(150);
+  const subNodesBefore = await flowPage.locator('.nx-node').count();
+  await flowPalette('Pack selected nodes as subworkflow');
+  await flowPage.waitForTimeout(130);
+  await flowPage.locator('.nx-prompt-input').fill('Flow Component');
+  await flowPage.locator('.nx-prompt-input').press('Enter');
+  await flowPage.waitForTimeout(400);
+  const subInfo = await flowPage.evaluate(() => {
+    const list = JSON.parse(localStorage.getItem('hugin_nodes_subflows_v1') || '[]');
+    return { count: list.length, id: list[0] ? list[0].id : '', name: list[0] ? list[0].name : '', version: list[0] ? list[0].version : 0, nodes: list[0] ? list[0].nodes.length : 0 };
+  });
+  const subNodesAfterPack = await flowPage.locator('.nx-node').count();
+  const subNodePresent = await flowPage.locator('.nx-node[data-tab="subflow-tab"]').count();
+  const subPanelVisible = await flowPage.locator('.nx-subflow-panel').count();
+  check(subInfo.count === 1 && subInfo.name === 'Flow Component' && subInfo.version === 1 && subInfo.nodes === 2 && subNodesAfterPack === subNodesBefore - 1 && subNodePresent === 1 && subPanelVisible === 1, 'Selected nodes can be packed into a reusable subworkflow node');
+  await flowPage.locator('[data-subflow-panel-open]').click();
+  await flowPage.waitForTimeout(220);
+  const subGraphOverlay = await flowPage.locator('#nx-subflow-graph-overlay').count();
+  const subGraphChips = await flowPage.locator('#nx-subflow-graph-overlay .nx-subflow-chip').count();
+  const subGraphSvg = await flowPage.locator('#nx-subflow-graph-overlay svg').count();
+  check(subGraphOverlay === 1 && subGraphChips === 2 && subGraphSvg === 1, 'Subworkflow nested graph preview shows internal nodes and links');
+  await flowPage.locator('#nx-subflow-graph-overlay .nx-template-close').click();
+  await flowPage.waitForTimeout(120);
+  const desksBefore = await flowPage.locator('.nx-desktop-tab').count();
+  await flowPage.locator('[data-subflow-panel-desktop]').click();
+  await flowPage.waitForTimeout(400);
+  const desksAfter = await flowPage.locator('.nx-desktop-tab').count();
+  const desktopSubNodes = await flowPage.locator('.nx-node').count();
+  check(desksAfter === desksBefore + 1 && desktopSubNodes === 2, 'Subworkflow can be opened as its own virtual desktop');
+  await flowPage.locator('.nx-desktop-tab').first().click();
+  await flowPage.waitForTimeout(400);
+  await flowPage.evaluate(() => { const f = document.querySelector('.nx-fit-view'); if (f) f.click(); });
+  await flowPage.waitForTimeout(180);
+  await flowPage.evaluate(() => {
+    const el = document.querySelector('.nx-node[data-tab="subflow-tab"] .nx-node-header');
+    if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  });
+  await flowPage.waitForTimeout(150);
+  if (!(await flowPage.locator('.nx-subflow-panel').count()) || await flowPage.evaluate(() => document.body.classList.contains('nx-inspector-collapsed'))) {
+    await flowPage.locator('.nx-inspector-handle').click();
+    await flowPage.waitForTimeout(250);
+  }
+  await flowPage.evaluate(() => {
+    const els = document.querySelectorAll('.nx-node:not([data-tab="subflow-tab"]) .nx-node-header');
+    if (els[0]) els[0].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  });
+  await flowPage.waitForTimeout(90);
+  await flowPage.evaluate(() => {
+    const els = document.querySelectorAll('.nx-node:not([data-tab="subflow-tab"]) .nx-node-header');
+    if (els[1]) els[1].dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0, shiftKey: true }));
+  });
+  await flowPage.waitForTimeout(140);
+  await flowPalette('Manage subworkflows');
+  await flowPage.locator('[data-subflow-update="' + subInfo.id + '"]').click();
+  await flowPage.waitForTimeout(300);
+  const updatedSub = await flowPage.evaluate((id) => {
+    const list = JSON.parse(localStorage.getItem('hugin_nodes_subflows_v1') || '[]');
+    const c = list.find((x) => x.id === id);
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const inst = (g.nodes || []).find((n) => n.tab === 'subflow-tab');
+    return { version: c ? c.version : 0, nodes: c ? c.nodes.length : 0, instVersion: inst && inst.data ? inst.data.subflowVersion : 0 };
+  }, subInfo.id);
+  check(updatedSub.version === 2 && updatedSub.nodes === 2 && updatedSub.instVersion === 2, 'Updating a subworkflow raises its version and updates instance references');
+  await flowPage.locator('.nx-subflow-overlay .nx-template-close').click();
+  await flowPage.waitForTimeout(120);
+  await flowPage.evaluate(() => { const f = document.querySelector('.nx-fit-view'); if (f) f.click(); });
+  await flowPage.waitForTimeout(160);
+  await flowPage.evaluate(() => {
+    const el = document.querySelector('.nx-node[data-tab="subflow-tab"] .nx-node-header');
+    if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  });
+  await flowPage.waitForTimeout(150);
+  if (!(await flowPage.locator('.nx-subflow-panel').count()) || await flowPage.evaluate(() => document.body.classList.contains('nx-inspector-collapsed'))) {
+    await flowPage.locator('.nx-inspector-handle').click();
+    await flowPage.waitForTimeout(220);
+  }
+  const beforeExpand = await flowPage.locator('.nx-node').count();
+  await flowPage.locator('[data-subflow-panel-expand]').click();
+  await flowPage.waitForTimeout(350);
+  const afterExpand = await flowPage.locator('.nx-node').count();
+  const subNodesLeft = await flowPage.locator('.nx-node[data-tab="subflow-tab"]').count();
+  check(afterExpand === beforeExpand - 1 + updatedSub.nodes && subNodesLeft === 0, 'Subworkflow instance can be expanded back into real canvas nodes');
+
+  check(flowErrors.length === 0, 'No uncaught logic and subworkflow errors (' + flowErrors.slice(0, 2).join(' | ') + ')');
+  await flowContext.close();
+
   /* Mobile layout: controls stay inside the viewport and start nodes are visible */
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC' });
   const mobilePage = await mobileContext.newPage();

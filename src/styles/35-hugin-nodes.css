@@ -8089,3 +8089,583 @@ html.hugin-nodes .nx-wfrun-overlay .nx-template-box {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Logic nodes, graph health, checkpoint diff, dry-run, triggers and subworkflows ===== */
+html.hugin-nodes .nx-node-trigger-mark {
+  display: inline-flex;
+  align-items: center;
+  color: #d97706;
+}
+
+html.hugin-nodes .nx-node-trigger-mark.paused {
+  color: var(--nx-muted);
+  opacity: 0.65;
+}
+
+html.hugin-nodes .nx-node-trigger-mark .nx-menu-svg {
+  width: 11px;
+  height: 11px;
+}
+
+html.hugin-nodes .nx-logic-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+html.hugin-nodes .nx-logic-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--nx-text);
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-logic-note {
+  padding: 8px 10px;
+  border: 1px dashed var(--nx-glass-border);
+  border-radius: 8px;
+  color: var(--nx-muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+html.hugin-nodes .nx-logic-note b {
+  color: var(--nx-text);
+}
+
+html.hugin-nodes .nx-health-summary,
+html.hugin-nodes .nx-dryrun-summary,
+html.hugin-nodes .nx-trigger-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  font-size: 11px;
+  color: var(--nx-muted);
+}
+
+html.hugin-nodes .nx-health-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--nx-glass-border);
+  font-size: 10px;
+  font-weight: 750;
+}
+
+html.hugin-nodes .nx-health-pill.error { color: #b91c1c; border-color: rgba(185, 28, 28, 0.28); background: rgba(185, 28, 28, 0.07); }
+html.hugin-nodes .nx-health-pill.warn { color: #b45309; border-color: rgba(180, 83, 9, 0.28); background: rgba(180, 83, 9, 0.07); }
+html.hugin-nodes .nx-health-pill.info { color: #0369a1; border-color: rgba(3, 105, 161, 0.25); background: rgba(3, 105, 161, 0.06); }
+
+html.hugin-nodes .nx-health-list,
+html.hugin-nodes .nx-dryrun-list,
+html.hugin-nodes .nx-trigger-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: min(50vh, 460px);
+  overflow-y: auto;
+  margin-bottom: 4px;
+}
+
+html.hugin-nodes .nx-health-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid var(--nx-glass-border);
+  border-left-width: 3px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--nx-text) 3%, transparent);
+}
+
+html.hugin-nodes .nx-health-row.error { border-left-color: #b91c1c; }
+html.hugin-nodes .nx-health-row.warn { border-left-color: #d97706; }
+html.hugin-nodes .nx-health-row.info { border-left-color: #0284c7; }
+
+html.hugin-nodes .nx-health-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: 0 0 8px;
+}
+
+html.hugin-nodes .nx-health-row.error .nx-health-dot { color: #b91c1c; }
+html.hugin-nodes .nx-health-row.warn .nx-health-dot { color: #d97706; }
+html.hugin-nodes .nx-health-row.info .nx-health-dot { color: #0284c7; }
+
+html.hugin-nodes .nx-health-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html.hugin-nodes .nx-health-copy strong {
+  font-size: 11.5px;
+  color: var(--nx-text);
+}
+
+html.hugin-nodes .nx-health-copy span {
+  font-size: 11px;
+  color: var(--nx-muted);
+  line-height: 1.4;
+}
+
+html.hugin-nodes .nx-health-copy em {
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--nx-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+html.hugin-nodes .nx-checkpoint-overlay .nx-template-box,
+html.hugin-nodes .nx-health-overlay .nx-template-box,
+html.hugin-nodes .nx-dryrun-overlay .nx-template-box,
+html.hugin-nodes .nx-trigger-overlay .nx-template-box,
+html.hugin-nodes .nx-subflow-overlay .nx-template-box,
+html.hugin-nodes .nx-subflow-graph-overlay .nx-template-box {
+  width: min(760px, calc(100vw - 32px));
+  max-width: 760px;
+}
+
+html.hugin-nodes .nx-template-row.comparing {
+  border-color: color-mix(in srgb, var(--nx-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--nx-accent) 7%, transparent);
+}
+
+html.hugin-nodes .nx-checkpoint-compare {
+  color: var(--nx-accent);
+}
+
+html.hugin-nodes .nx-checkpoint-diff {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--nx-text) 2.5%, transparent);
+}
+
+html.hugin-nodes .nx-diff-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+html.hugin-nodes .nx-diff-head strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+html.hugin-nodes .nx-diff-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+html.hugin-nodes .nx-diff-count {
+  font-size: 10px;
+  color: var(--nx-muted);
+  white-space: nowrap;
+}
+
+html.hugin-nodes .nx-diff-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+html.hugin-nodes .nx-diff-section {
+  padding: 8px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 9px;
+  min-width: 0;
+}
+
+html.hugin-nodes .nx-diff-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--nx-muted);
+}
+
+html.hugin-nodes .nx-diff-section-title span {
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html.hugin-nodes .nx-diff-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px 2px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-diff-item.readonly {
+  cursor: default;
+  opacity: 0.78;
+}
+
+html.hugin-nodes .nx-diff-item input {
+  margin-top: 2px;
+}
+
+html.hugin-nodes .nx-diff-dot {
+  width: 7px;
+  height: 7px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--diff-color, #0ea5e9);
+  flex: 0 0 7px;
+}
+
+html.hugin-nodes .nx-diff-dot.added {
+  background: #16a34a;
+}
+
+html.hugin-nodes .nx-diff-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+html.hugin-nodes .nx-diff-copy strong {
+  font-weight: 650;
+  color: var(--nx-text);
+  word-break: break-word;
+}
+
+html.hugin-nodes .nx-diff-copy small {
+  font-size: 9.5px;
+  color: var(--nx-muted);
+}
+
+html.hugin-nodes .nx-diff-none {
+  font-size: 10.5px;
+  color: var(--nx-muted);
+  padding: 3px 2px;
+}
+
+html.hugin-nodes .nx-diff-actions {
+  margin-top: 10px;
+}
+
+html.hugin-nodes .nx-diff-restore {
+  border-color: var(--nx-accent) !important;
+  color: var(--nx-accent) !important;
+  background: color-mix(in srgb, var(--nx-accent) 10%, transparent);
+}
+
+html.hugin-nodes .nx-dryrun-row,
+html.hugin-nodes .nx-trigger-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--nx-text) 3%, transparent);
+}
+
+html.hugin-nodes .nx-dryrun-row.needs,
+html.hugin-nodes .nx-trigger-row.paused {
+  opacity: 0.72;
+}
+
+html.hugin-nodes .nx-dryrun-step {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--nx-text) 8%, transparent);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--nx-muted);
+}
+
+html.hugin-nodes .nx-dryrun-dot,
+html.hugin-nodes .nx-trigger-dot {
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--dry-color, var(--node-color, #0ea5e9));
+  flex: 0 0 9px;
+}
+
+html.hugin-nodes .nx-dryrun-copy,
+html.hugin-nodes .nx-trigger-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html.hugin-nodes .nx-dryrun-copy strong,
+html.hugin-nodes .nx-trigger-copy strong {
+  font-size: 11.5px;
+  color: var(--nx-text);
+}
+
+html.hugin-nodes .nx-dryrun-copy span,
+html.hugin-nodes .nx-trigger-copy span {
+  font-size: 10.5px;
+  color: var(--nx-muted);
+}
+
+html.hugin-nodes .nx-dryrun-copy small,
+html.hugin-nodes .nx-trigger-copy small {
+  font-size: 10px;
+  color: var(--nx-muted);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+html.hugin-nodes .nx-dryrun-preview {
+  font-family: var(--st-mono, ui-monospace, monospace);
+  font-size: 9.5px !important;
+}
+
+html.hugin-nodes .nx-dryrun-badge {
+  align-self: flex-start;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 750;
+  border: 1px solid var(--nx-glass-border);
+}
+
+html.hugin-nodes .nx-dryrun-badge.run { color: #0369a1; border-color: rgba(3, 105, 161, 0.25); background: rgba(3, 105, 161, 0.06); }
+html.hugin-nodes .nx-dryrun-badge.warn { color: #b45309; border-color: rgba(180, 83, 9, 0.28); background: rgba(180, 83, 9, 0.07); }
+html.hugin-nodes .nx-dryrun-badge.logic { color: #7c3aed; border-color: rgba(124, 58, 237, 0.28); background: rgba(124, 58, 237, 0.07); }
+html.hugin-nodes .nx-dryrun-badge.bypass { color: #64748b; }
+html.hugin-nodes .nx-dryrun-badge.error { color: #b91c1c; border-color: rgba(185, 28, 28, 0.28); background: rgba(185, 28, 28, 0.07); }
+
+html.hugin-nodes .nx-node.nx-dryrun-run {
+  box-shadow: 0 0 0 2px rgba(3, 105, 161, 0.55), 0 12px 26px rgba(15, 23, 42, 0.12);
+}
+
+html.hugin-nodes .nx-node.nx-dryrun-needs {
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.65), 0 12px 26px rgba(15, 23, 42, 0.12);
+}
+
+html.hugin-nodes .nx-node.nx-dryrun-logic {
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.55), 0 12px 26px rgba(15, 23, 42, 0.12);
+}
+
+html.hugin-nodes .nx-node.nx-dryrun-bypass {
+  box-shadow: 0 0 0 2px rgba(100, 116, 139, 0.5), 0 12px 26px rgba(15, 23, 42, 0.1);
+}
+
+html.hugin-nodes .nx-node.nx-dryrun-error {
+  box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.65), 0 12px 26px rgba(15, 23, 42, 0.12);
+}
+
+html.hugin-nodes .nx-trigger-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: flex-end;
+}
+
+html.hugin-nodes .nx-subflow-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+  font-size: 10.5px;
+  color: var(--nx-muted);
+}
+
+html.hugin-nodes .nx-subflow-preview,
+html.hugin-nodes .nx-subflow-mini {
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--nx-text) 3%, transparent);
+  overflow: auto;
+  padding: 6px;
+}
+
+html.hugin-nodes .nx-subflow-preview svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+}
+
+html.hugin-nodes .nx-subflow-mini {
+  max-height: 190px;
+}
+
+html.hugin-nodes .nx-subflow-mini svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+html.hugin-nodes .nx-subflow-internal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 9px 0;
+}
+
+html.hugin-nodes .nx-subflow-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--chip-color, #0ea5e9) 35%, transparent);
+  background: color-mix(in srgb, var(--chip-color, #0ea5e9) 9%, transparent);
+  font-size: 9.5px;
+  font-weight: 650;
+  color: var(--nx-text);
+}
+
+html.hugin-nodes .nx-subflow-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+html.hugin-nodes .nx-subflow-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+html.hugin-nodes .nx-subflow-panel-head strong {
+  display: block;
+  font-size: 12.5px;
+}
+
+html.hugin-nodes .nx-subflow-panel-head span {
+  font-size: 10px;
+  color: var(--nx-muted);
+}
+
+html.hugin-nodes .nx-subflow-panel-badge {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--sub-color, #7c3aed) 12%, transparent);
+  color: var(--sub-color, #7c3aed);
+  font-size: 8.5px;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+}
+
+html.hugin-nodes .nx-subflow-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html.hugin-nodes .nx-subflow-missing {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid rgba(185, 28, 28, 0.3);
+  border-radius: 9px;
+  color: var(--nx-muted);
+  font-size: 11px;
+}
+
+html.hugin-nodes .nx-subflow-missing strong {
+  color: #b91c1c;
+}
+
+html.hugin-nodes .nx-subflow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: min(48vh, 430px);
+  overflow-y: auto;
+  margin-bottom: 4px;
+}
+
+html.hugin-nodes .nx-subflow-manager-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--nx-text) 3%, transparent);
+}
+
+html.hugin-nodes .nx-subflow-manager-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 160px;
+  flex: 1 1 auto;
+}
+
+html.hugin-nodes .nx-subflow-manager-copy strong {
+  font-size: 11.5px;
+  color: var(--nx-text);
+}
+
+html.hugin-nodes .nx-subflow-manager-copy em {
+  font-style: normal;
+  color: var(--nx-accent);
+  font-size: 9.5px;
+}
+
+html.hugin-nodes .nx-subflow-manager-copy span {
+  font-size: 10px;
+  color: var(--nx-muted);
+}
+
+html.hugin-nodes .nx-subflow-manager-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+@media (max-width: 760px) {
+  html.hugin-nodes .nx-diff-grid {
+    grid-template-columns: 1fr;
+  }
+  html.hugin-nodes .nx-diff-head {
+    flex-direction: column;
+  }
+  html.hugin-nodes .nx-trigger-row,
+  html.hugin-nodes .nx-dryrun-row {
+    flex-wrap: wrap;
+  }
+  html.hugin-nodes .nx-trigger-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

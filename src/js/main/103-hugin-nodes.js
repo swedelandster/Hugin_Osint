@@ -33,8 +33,15 @@
     'tools-tab': { key: 'tools', color: '#65a30d', group: 'System', title: 'Quick Tools', sub: 'Local utilities for encoding, hashing and transforms', icon: '<path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7z"/><path d="M6 6l3 3M4 9l3-3"/>' },
     'server-tab': { key: 'server', color: '#475569', group: 'System', title: 'Helper Server', sub: 'Start, stop and check the local helper server for sockets and installed tools', icon: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r="1"/><circle cx="7" cy="16.5" r="1"/>' },
     'common-tab': { key: 'common', color: '#d97706', group: 'Workflow', title: 'Common Ground', sub: 'Compare cases and surface shared denominators across desktops', icon: '<circle cx="8" cy="12" r="4"/><circle cx="16" cy="12" r="4"/><path d="M12 4v16M4 12h16"/>' },
-    'global-tab': { key: 'global', color: '#0284c7', group: 'Global', title: 'Global tool', sub: 'Run a global Hugin feature as a node', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>' }
+    'global-tab': { key: 'global', color: '#0284c7', group: 'Global', title: 'Global tool', sub: 'Run a global Hugin feature as a node', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>' },
+    'logic-if': { key: 'logic-if', color: '#0ea5e9', group: 'Logic', title: 'IF condition', sub: 'Route input down True or False branch', logic: true, icon: '<path d="M12 3v6M5 21v-4a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v4M12 9l-3-3M12 9l3-3"/>' },
+    'logic-switch': { key: 'logic-switch', color: '#8b5cf6', group: 'Logic', title: 'Switch case', sub: 'Route input to a matching case branch', logic: true, icon: '<path d="M4 6h6l4 6-4 6H4M14 12h6M17 9l3 3-3 3"/>' },
+    'logic-filter': { key: 'logic-filter', color: '#14b8a6', group: 'Logic', title: 'Filter', sub: 'Pass input only when the condition matches', logic: true, icon: '<path d="M4 5h16l-6 7v6l-4 2v-8z"/>' },
+    'logic-merge': { key: 'logic-merge', color: '#f59e0b', group: 'Logic', title: 'Merge', sub: 'Combine multiple upstream inputs into one output', logic: true, icon: '<path d="M5 4v5a4 4 0 0 0 4 4h6a4 4 0 0 1 4 4v3M19 4v5a4 4 0 0 1-4 4H9a4 4 0 0 0-4 4v3"/>' },
+    'subflow-tab': { key: 'subflow', color: '#7c3aed', group: 'Workflow', title: 'Subworkflow', sub: 'Reusable nested node network component', subflow: true, icon: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="7" y="8" width="4" height="4" rx="1"/><rect x="13" y="12" width="4" height="4" rx="1"/><path d="M11 10h2v4h0"/>' }
   };
+  var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
+  var LOGIC_TABS = ['logic-if', 'logic-switch', 'logic-filter', 'logic-merge'];
   var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
 
   var PRIMARY_INPUTS = {
@@ -82,7 +89,12 @@
     'tools-tab': ['Text', 'Hashes', 'OSINT', 'Plugins', 'Capture'],
     'server-tab': ['Start/Stop', 'Status', 'URL', 'Launcher'],
     'common-tab': ['Compare', 'Facts', 'Shared case'],
-    'global-tab': ['Feature']
+    'global-tab': ['Feature'],
+    'logic-if': ['True', 'False'],
+    'logic-switch': ['Case 1', 'Case 2', 'Case 3', 'Default'],
+    'logic-filter': ['Pass'],
+    'logic-merge': ['Merged'],
+    'subflow-tab': ['Flow']
   };
 
   var NODE_MENU_ICONS = {
@@ -410,6 +422,19 @@
   var STICKY_COLORS = ['#fef3c7', '#dbeafe', '#dcfce7', '#fce7f3'];
   var triggerIntervals = {};
   var triggerInputTimers = {};
+  var healthPanelEl = null;
+  var lastFocusBeforeHealth = null;
+  var dryRunPanelEl = null;
+  var lastFocusBeforeDryRun = null;
+  var dryRunResults = null;
+  var triggerPanelEl = null;
+  var lastFocusBeforeTriggerPanel = null;
+  var subflows = [];
+  var SUBFLOWS_KEY = 'hugin_nodes_subflows_v1';
+  var subflowDialogEl = null;
+  var lastFocusBeforeSubflowDialog = null;
+  var checkpointCompareId = '';
+  var checkpointDiffSelection = {};
   var groups = [];
   var GROUP_COLORS = ['#0ea5e9', '#8b5cf6', '#22c55e', '#f59e0b', '#14b8a6', '#ec4899'];
   var dragGuideX = null;
@@ -518,6 +543,18 @@
   function nodeDisplaySub(node) {
     if (!node) return '';
     var info = TABS[node.tab] || { title: 'Node', sub: '' };
+    if (isLogicNode(node)) {
+      var summary = logicConditionLabel(node);
+      if (node.data && node.data.lastRun && node.data.branch) {
+        var branchLabel = node.tab === 'logic-if' ? (node.data.branch === 'output' ? 'True' : 'False') : (node.tab === 'logic-switch' ? nodePortLabel(node, 'output', node.data.branch) : (node.data.output ? 'Pass' : 'Blocked'));
+        summary += ' · ' + branchLabel;
+      }
+      return summary || info.sub;
+    }
+    if (isSubflowNode(node)) {
+      var sf = subflows.filter(function (x) { return x.id === node.data.subflowId; })[0];
+      return sf ? 'Subworkflow · ' + sf.name + ' · v' + sf.version + ' · ' + sf.nodes.length + ' nodes' : 'Subworkflow · missing component';
+    }
     if (node.data && node.data.toolTitle && node.tab !== 'global-tab') return info.title + ' · feature node';
     return info.sub;
   }
@@ -627,7 +664,11 @@
             pinnedOutput: sanitizeNodePinned(n.data && n.data.pinnedOutput),
           comments: sanitizeNodeComments(n.data && n.data.comments),
           locked: !!(n.data && n.data.locked),
-          lockedBy: sanitizeNodeLockedBy(n.data && n.data.lockedBy)
+          lockedBy: sanitizeNodeLockedBy(n.data && n.data.lockedBy),
+          logic: sanitizeNodeLogic(n.tab, n.data && n.data.logic),
+          branch: sanitizeNodeBranch(n.data && n.data.branch),
+          subflowId: sanitizeSubflowId(n.data && n.data.subflowId),
+          subflowVersion: sanitizeSubflowVersion(n.data && n.data.subflowVersion)
           }
         };
       }),
@@ -1121,7 +1162,11 @@
           pinnedOutput: sanitizeNodePinned(n.data && n.data.pinnedOutput),
           comments: sanitizeNodeComments(n.data && n.data.comments),
           locked: !!(n.data && n.data.locked),
-          lockedBy: sanitizeNodeLockedBy(n.data && n.data.lockedBy)
+          lockedBy: sanitizeNodeLockedBy(n.data && n.data.lockedBy),
+          logic: sanitizeNodeLogic(n.tab, n.data && n.data.logic),
+          branch: sanitizeNodeBranch(n.data && n.data.branch),
+          subflowId: sanitizeSubflowId(n.data && n.data.subflowId),
+          subflowVersion: sanitizeSubflowVersion(n.data && n.data.subflowVersion)
         }
       });
     });
@@ -1343,6 +1388,7 @@
     loadCheckpoints();
     loadWorkflowRuns();
     loadVariants();
+    loadSubflows();
     setupKeyboard();
     initPeripheryCard();
     initFavorites();
@@ -1356,10 +1402,20 @@
     window.huginNodesBuildGraphSvg = function (scope) { return buildGraphExportSvg(scope || 'all'); };
     window.huginNodesExportTemplates = exportTemplatesJson;
     window.huginNodesOpenCheckpoints = openCheckpointDialog;
+    window.huginNodesCheckpointDiff = function (id) { var cp = checkpoints.filter(function (x) { return x.id === id; })[0]; return cp ? computeCheckpointDiff(cp) : null; };
     window.huginNodesOpenOutput = openOutputInspector;
     window.huginNodesOpenLineage = openLineageView;
     window.huginNodesOpenWorkflowPanel = openWorkflowRunPanel;
     window.huginNodesOpenPresets = openVariantDialog;
+    window.huginNodesOpenHealth = openGraphHealthPanel;
+    window.huginNodesOpenTriggers = openTriggerDashboard;
+    window.huginNodesOpenSubflows = openSubflowDialog;
+    window.huginNodesPackSubflow = packSelectionAsSubflow;
+    window.huginNodesExpandSubflow = expandSubflowInstance;
+    window.huginNodesOpenSubflowDesktop = openSubflowAsDesktop;
+    window.huginNodesUpdateSubflow = updateSubflowFromSelection;
+    window.huginNodesDryRun = dryRunWorkflow;
+    window.huginNodesAnalyzeHealth = analyzeGraphHealth;
     window.huginNodesShareSelection = shareSelectionWithTeam;
     window.huginNodesAddSticky = addStickyNoteSmart;
     window.huginNodesToggleLock = toggleNodeLock;
@@ -1388,7 +1444,7 @@
         tool: opts && opts.tool ? String(opts.tool) : '',
         toolTitle: opts && opts.toolTitle ? String(opts.toolTitle) : '',
         action: opts && opts.action ? String(opts.action) : '',
-        tags: [], note: '', bypassed: false, runs: [], trigger: { type: 'none', seconds: 30 }, pinnedOutput: '', comments: [], locked: false, lockedBy: ''
+        tags: [], note: '', bypassed: false, runs: [], trigger: { type: 'none', seconds: 30 }, pinnedOutput: '', comments: [], locked: false, lockedBy: '', logic: sanitizeNodeLogic(tabId, defaultLogicConfig(tabId)), branch: '', subflowId: '', subflowVersion: 0
       }
     };
     nodes.push(node);
@@ -2185,10 +2241,12 @@
       var nodeNote = sanitizeNodeNote(node.data && node.data.note);
       var nodeComments = sanitizeNodeComments(node.data && node.data.comments);
       var locked = !!(node.data && node.data.locked);
-      if (nodeTags.length || nodeNote || nodeComments.length || locked) {
+      var trigInfo = sanitizeNodeTrigger(node.data && node.data.trigger);
+      if (nodeTags.length || nodeNote || nodeComments.length || locked || trigInfo.type !== 'none') {
         tagsEl.hidden = false;
         tagsEl.innerHTML = nodeTags.map(function (tag) { return '<span class="nx-node-tag">' + escHtml(tag) + '</span>'; }).join('') +
           (nodeNote ? '<span class="nx-node-note-mark" title="' + escHtml(nodeNote) + '" aria-label="Node note">' + nxMenuIcon('edit') + '</span>' : '') +
+          (trigInfo.type !== 'none' ? '<span class="nx-node-trigger-mark' + (trigInfo.paused ? ' paused' : '') + '" title="' + escHtml(triggerLabel(trigInfo)) + '" aria-label="Trigger">' + nxMenuIcon('bolt') + '</span>' : '') +
           (locked ? '<span class="nx-node-lock-mark" title="Locked' + (node.data.lockedBy ? ' by ' + escHtml(node.data.lockedBy) : '') + '" aria-label="Node locked">' + nxMenuIcon('lock') + '</span>' : '') +
           (nodeComments.length ? '<span class="nx-node-comment-mark" title="' + nodeComments.length + ' comment' + (nodeComments.length === 1 ? '' : 's') + '" aria-label="Node comments">' + nxMenuIcon('comment') + '<b>' + nodeComments.length + '</b></span>' : '');
       } else {
@@ -2585,6 +2643,8 @@
       trigTypeEl.value = trigVal.type;
       var trigSecEl = document.getElementById('nx-insp-trigger-sec-' + node.id);
       if (trigSecEl && document.activeElement !== trigSecEl) trigSecEl.value = String(trigVal.seconds);
+      var trigPausedEl = document.getElementById('nx-insp-trigger-paused-' + node.id);
+      if (trigPausedEl && document.activeElement !== trigPausedEl) trigPausedEl.checked = !!trigVal.paused;
       var trigHintEl = document.getElementById('nx-insp-trigger-hint-' + node.id);
       if (trigHintEl) trigHintEl.textContent = triggerLabel(trigVal);
     }
@@ -2660,8 +2720,8 @@
     if (inspector && info.color) inspector.style.setProperty('--nx-insp-active', info.color);
     var inputVal = escHtml(node.data && node.data.input != null ? node.data.input : '');
     var outputVal = escHtml(node.data && node.data.output != null ? node.data.output : '');
-    var functionsTitle = node.tab === 'global-tab' ? 'Global feature' : (node.tab === 'common-tab' ? 'Common denominators' : (node.tab === 'server-tab' ? 'Local helper server' : (node.data && node.data.tool ? 'Tool controls' : 'Module functions')));
-    var executeLabel = node.tab === 'global-tab' ? 'Open feature' : (node.tab === 'common-tab' ? 'Refresh comparison' : (node.tab === 'server-tab' ? 'Check server status' : 'Execute module'));
+    var functionsTitle = isLogicNode(node) ? 'Logic rule' : (isSubflowNode(node) ? 'Subworkflow component' : (node.tab === 'global-tab' ? 'Global feature' : (node.tab === 'common-tab' ? 'Common denominators' : (node.tab === 'server-tab' ? 'Local helper server' : (node.data && node.data.tool ? 'Tool controls' : 'Module functions')))));
+    var executeLabel = isLogicNode(node) ? 'Evaluate condition' : (isSubflowNode(node) ? 'Open subworkflow' : (node.tab === 'global-tab' ? 'Open feature' : (node.tab === 'common-tab' ? 'Refresh comparison' : (node.tab === 'server-tab' ? 'Check server status' : 'Execute module'))));
     inspectorContent.innerHTML =
       '<details class="nx-inspector-section nx-inspector-collapsible" data-section="functions"' + sectionOpenAttr('functions') + '>' +
         '<summary class="nx-inspector-section-title">' + functionsTitle + '</summary>' +
@@ -2716,6 +2776,7 @@
             '<label class="nx-inspector-field-label" for="nx-insp-trigger-sec-' + node.id + '">Interval (seconds)</label>' +
             '<input type="number" class="nx-inspector-field-input" id="nx-insp-trigger-sec-' + node.id + '" min="1" max="3600" step="1" value="' + sanitizeNodeTrigger(node.data && node.data.trigger).seconds + '"' + (node.data && node.data.locked ? ' disabled' : '') + '>' +
           '</div>' +
+          '<label class="nx-logic-check"><input type="checkbox" id="nx-insp-trigger-paused-' + node.id + '"' + (sanitizeNodeTrigger(node.data && node.data.trigger).paused ? ' checked' : '') + (node.data && node.data.locked ? ' disabled' : '') + '> Pause this trigger</label>' +
           '<div class="nx-inspector-hint" id="nx-insp-trigger-hint-' + node.id + '">' + escHtml(triggerLabel(node.data && node.data.trigger)) + '</div>' +
         '</div>' +
       '</details>' +
@@ -2778,6 +2839,7 @@
     renderNodeComments(node);
     document.getElementById('nx-btn-execute-' + node.id).addEventListener('click', function (e) {
       e.stopPropagation();
+      if (isSubflowNode(node)) { openSubflowGraphDialog(node.data && node.data.subflowId, node.id); return; }
       executeNode(nodeId);
     });
     var advBtn = document.getElementById('nx-btn-advanced-' + node.id);
@@ -2830,7 +2892,7 @@
     var trigType = document.getElementById('nx-insp-trigger-type-' + node.id);
     if (trigType) trigType.addEventListener('change', function () {
       if (!node.data) node.data = {};
-      node.data.trigger = sanitizeNodeTrigger({ type: trigType.value, seconds: node.data.trigger && node.data.trigger.seconds });
+      node.data.trigger = sanitizeNodeTrigger({ type: trigType.value, seconds: node.data.trigger && node.data.trigger.seconds, paused: node.data.trigger && node.data.trigger.paused });
       var hint = document.getElementById('nx-insp-trigger-hint-' + node.id);
       if (hint) hint.textContent = triggerLabel(node.data.trigger);
       renderNodes();
@@ -2841,10 +2903,20 @@
     var trigSec = document.getElementById('nx-insp-trigger-sec-' + node.id);
     if (trigSec) trigSec.addEventListener('change', function () {
       if (!node.data) node.data = {};
-      node.data.trigger = sanitizeNodeTrigger({ type: (node.data.trigger && node.data.trigger.type) || 'interval', seconds: trigSec.value });
+      node.data.trigger = sanitizeNodeTrigger({ type: (node.data.trigger && node.data.trigger.type) || 'interval', seconds: trigSec.value, paused: node.data.trigger && node.data.trigger.paused });
       trigSec.value = String(node.data.trigger.seconds);
       var hint = document.getElementById('nx-insp-trigger-hint-' + node.id);
       if (hint) hint.textContent = triggerLabel(node.data.trigger);
+      syncNodeTriggerTimers();
+      scheduleSave();
+    });
+    var trigPaused = document.getElementById('nx-insp-trigger-paused-' + node.id);
+    if (trigPaused) trigPaused.addEventListener('change', function () {
+      if (!node.data) node.data = {};
+      node.data.trigger = sanitizeNodeTrigger({ type: (node.data.trigger && node.data.trigger.type) || 'none', seconds: node.data.trigger && node.data.trigger.seconds, paused: trigPaused.checked });
+      var hint = document.getElementById('nx-insp-trigger-hint-' + node.id);
+      if (hint) hint.textContent = triggerLabel(node.data.trigger);
+      renderNodes();
       syncNodeTriggerTimers();
       scheduleSave();
     });
@@ -2943,6 +3015,12 @@
           e.stopPropagation();
           executeNode(node.id);
         });
+        refreshInspectorValues(node);
+      } else if (isLogicNode(node)) {
+        renderLogicPanel(node, host);
+        refreshInspectorValues(node);
+      } else if (isSubflowNode(node)) {
+        renderSubflowPanel(node, host);
         refreshInspectorValues(node);
       } else if (node.tab === 'common-tab') {
         renderCommonGroundPanel(node, host);
@@ -3584,7 +3662,11 @@
       pinnedOutput: sanitizeNodePinned(source.data && source.data.pinnedOutput),
       comments: JSON.parse(JSON.stringify(sanitizeNodeComments(source.data && source.data.comments))),
       locked: false,
-      lockedBy: ''
+      lockedBy: '',
+      logic: sanitizeNodeLogic(source.tab, source.data && source.data.logic),
+      branch: sanitizeNodeBranch(source.data && source.data.branch),
+      subflowId: sanitizeSubflowId(source.data && source.data.subflowId),
+          subflowVersion: sanitizeSubflowVersion(source.data && source.data.subflowVersion)
     };
     setSingleSelection(copy.id);
     render();
@@ -3686,6 +3768,11 @@
       var tag = t && t.tagName ? t.tagName.toLowerCase() : '';
       var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable);
       if (e.key === 'Escape') {
+        if (document.getElementById('nx-subflow-graph-overlay')) { closeSubflowGraphDialog(); return; }
+        if (subflowDialogEl) { closeSubflowDialog(); return; }
+        if (triggerPanelEl) { closeTriggerDashboard(); return; }
+        if (dryRunPanelEl) { closeDryRunPanel(); return; }
+        if (healthPanelEl) { closeGraphHealthPanel(); return; }
         if (variantDialogEl) { closeVariantDialog(); return; }
         if (checkpointDialogEl) { closeCheckpointDialog(); return; }
         if (lineagePanelEl) { closeLineageView(); return; }
@@ -4189,7 +4276,11 @@
             pinnedOutput: sanitizeNodePinned(n.data && n.data.pinnedOutput),
           comments: sanitizeNodeComments(n.data && n.data.comments),
           locked: !!(n.data && n.data.locked),
-          lockedBy: sanitizeNodeLockedBy(n.data && n.data.lockedBy)
+          lockedBy: sanitizeNodeLockedBy(n.data && n.data.lockedBy),
+          logic: sanitizeNodeLogic(n.tab, n.data && n.data.logic),
+          branch: sanitizeNodeBranch(n.data && n.data.branch),
+          subflowId: sanitizeSubflowId(n.data && n.data.subflowId),
+          subflowVersion: sanitizeSubflowVersion(n.data && n.data.subflowVersion)
           }
         };
       }),
@@ -4228,7 +4319,11 @@
         pinnedOutput: sanitizeNodePinned(cn.data && cn.data.pinnedOutput),
         comments: JSON.parse(JSON.stringify(sanitizeNodeComments(cn.data && cn.data.comments))),
         locked: false,
-        lockedBy: ''
+        lockedBy: '',
+        logic: sanitizeNodeLogic(cn.tab, cn.data && cn.data.logic),
+        branch: sanitizeNodeBranch(cn.data && cn.data.branch),
+        subflowId: sanitizeSubflowId(cn.data && cn.data.subflowId),
+          subflowVersion: sanitizeSubflowVersion(cn.data && cn.data.subflowVersion)
       };
       idMap[cn.id] = n.id;
       newIds.push(n.id);
@@ -4570,7 +4665,7 @@
   function sanitizeNodeTrigger(t) {
     var type = t && ['input', 'complete', 'interval'].indexOf(t.type) >= 0 ? t.type : 'none';
     var sec = Math.max(1, Math.min(3600, parseInt(t && t.seconds, 10) || 30));
-    return { type: type, seconds: sec };
+    return { type: type, seconds: sec, paused: !!(t && t.paused) };
   }
 
   function sanitizeNodePinned(v) {
@@ -4591,6 +4686,280 @@
 
   function sanitizeNodeLockedBy(v) {
     return v == null ? '' : String(v).slice(0, 60);
+  }
+
+  function defaultLogicConfig(tab) {
+    if (tab === 'logic-if' || tab === 'logic-filter') return { op: 'contains', value: '', caseSensitive: false };
+    if (tab === 'logic-switch') return { cases: ['', '', ''], caseSensitive: false };
+    if (tab === 'logic-merge') return { mode: 'lines', separator: '\n' };
+    return null;
+  }
+
+  function sanitizeNodeLogic(tab, raw) {
+    var base = defaultLogicConfig(tab);
+    if (!base) return null;
+    if (!raw || typeof raw !== 'object') return base;
+    if (base.op !== undefined) {
+      var ops = ['contains', 'not-contains', 'equals', 'not-equals', 'starts-with', 'ends-with', 'regex', 'greater', 'less', 'exists', 'not-exists', 'empty', 'not-empty'];
+      return {
+        op: ops.indexOf(raw.op) >= 0 ? raw.op : base.op,
+        value: raw.value == null ? '' : String(raw.value).slice(0, 1000),
+        caseSensitive: !!raw.caseSensitive
+      };
+    }
+    if (base.cases) {
+      var cases = Array.isArray(raw.cases) ? raw.cases.slice(0, 3).map(function (c) { return String(c == null ? '' : c).slice(0, 300); }) : base.cases;
+      while (cases.length < 3) cases.push('');
+      return { cases: cases, caseSensitive: !!raw.caseSensitive };
+    }
+    if (base.mode) {
+      var modes = ['lines', 'comma', 'space', 'json', 'unique', 'first', 'custom'];
+      return {
+        mode: modes.indexOf(raw.mode) >= 0 ? raw.mode : base.mode,
+        separator: raw.separator == null ? '\n' : String(raw.separator).slice(0, 20)
+      };
+    }
+    return base;
+  }
+
+  function sanitizeNodeBranch(v) {
+    if (v == null) return '';
+    var text = String(v);
+    return /^(output|input)(:\d+)?$/.test(text) ? text : '';
+  }
+
+  function sanitizeSubflowId(v) {
+    if (v == null) return '';
+    return String(v).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60);
+  }
+
+  function sanitizeSubflowVersion(v) {
+    var n = parseInt(v, 10);
+    return isFinite(n) && n > 0 ? Math.min(9999, n) : 0;
+  }
+
+  function isLogicNode(node) {
+    return !!(node && TABS[node.tab] && TABS[node.tab].logic);
+  }
+
+  function isSubflowNode(node) {
+    return !!(node && node.tab === 'subflow-tab');
+  }
+
+  function logicConditionNeedsValue(op) {
+    return ['contains', 'not-contains', 'equals', 'not-equals', 'starts-with', 'ends-with', 'regex', 'greater', 'less'].indexOf(op) >= 0;
+  }
+
+  function logicTest(value, op, compare, caseSensitive) {
+    var v = String(value == null ? '' : value);
+    var c = String(compare == null ? '' : compare);
+    if (!caseSensitive) { v = v.toLowerCase(); c = c.toLowerCase(); }
+    switch (op) {
+      case 'contains': return v.indexOf(c) >= 0;
+      case 'not-contains': return v.indexOf(c) < 0;
+      case 'equals': return v === c;
+      case 'not-equals': return v !== c;
+      case 'starts-with': return v.indexOf(c) === 0;
+      case 'ends-with': return c.length <= v.length && v.slice(v.length - c.length) === c;
+      case 'regex': try { return new RegExp(compare || '', caseSensitive ? '' : 'i').test(String(value == null ? '' : value)); } catch (e) { return false; }
+      case 'greater': return parseFloat(value) > parseFloat(compare);
+      case 'less': return parseFloat(value) < parseFloat(compare);
+      case 'exists': return v.trim() !== '';
+      case 'not-exists': return v.trim() === '';
+      case 'empty': return v.trim() === '';
+      case 'not-empty': return v.trim() !== '';
+      default: return false;
+    }
+  }
+
+  function logicConditionLabel(node) {
+    var cfg = sanitizeNodeLogic(node.tab, node.data && node.data.logic) || defaultLogicConfig(node.tab);
+    if (!cfg) return '';
+    if (node.tab === 'logic-if') {
+      var opNames = { contains: 'contains', 'not-contains': 'does not contain', equals: 'equals', 'not-equals': 'not equals', 'starts-with': 'starts with', 'ends-with': 'ends with', regex: 'matches regex', greater: '>', less: '<', exists: 'exists', 'not-exists': 'does not exist', empty: 'is empty', 'not-empty': 'is not empty' };
+      return 'IF ' + (opNames[cfg.op] || cfg.op) + (logicConditionNeedsValue(cfg.op) ? ' "' + cfg.value + '"' : '');
+    }
+    if (node.tab === 'logic-filter') {
+      var fop = { contains: 'contains', 'not-contains': 'not contains', equals: 'equals', 'not-equals': 'not equals', 'starts-with': 'starts with', 'ends-with': 'ends with', regex: 'regex', greater: '>', less: '<', exists: 'exists', 'not-exists': 'missing', empty: 'empty', 'not-empty': 'not empty' };
+      return 'Keep if ' + (fop[cfg.op] || cfg.op) + (logicConditionNeedsValue(cfg.op) ? ' "' + cfg.value + '"' : '');
+    }
+    if (node.tab === 'logic-switch') {
+      var set = cfg.cases.filter(function (c) { return String(c).trim() !== ''; });
+      return set.length ? 'Match ' + set.join(' / ') : 'Set case values';
+    }
+    if (node.tab === 'logic-merge') return 'Merge · ' + cfg.mode;
+    return '';
+  }
+
+  function nodePortOutputValue(node, port) {
+    if (!node || !node.data) return '';
+    var out = node.data.output != null ? String(node.data.output) : '';
+    var branch = node.data.branch ? String(node.data.branch) : '';
+    if (branch) return (port || 'output') === branch ? out : '';
+    return out;
+  }
+
+  function logicInputValues(node, suppliedInputs) {
+    if (Array.isArray(suppliedInputs)) {
+      return suppliedInputs.filter(function (v) { return v != null && String(v) !== ''; }).map(function (v) { return String(v); });
+    }
+    var vals = [];
+    (node.inputs || []).forEach(function (inp) {
+      var src = nodes.find(function (n) { return n.id === inp.from; });
+      if (!src || !src.data) return;
+      var v = nodePortOutputValue(src, inp.fromPort || 'output');
+      if (v !== '') vals.push(String(v));
+    });
+    var manual = node.data && node.data.input != null ? String(node.data.input) : '';
+    if (manual !== '' && vals.indexOf(manual) < 0) vals.push(manual);
+    return vals;
+  }
+
+  function mergeLogicValues(values, cfg) {
+    var mode = cfg.mode || 'lines';
+    if (mode === 'first') return values.length ? values[0] : '';
+    if (mode === 'comma') return values.join(', ');
+    if (mode === 'space') return values.join(' ');
+    if (mode === 'json') { try { return JSON.stringify(values); } catch (e) { return values.join('\n'); } }
+    if (mode === 'unique') {
+      var seen = {}, uniq = [];
+      values.forEach(function (v) { String(v).split(/\r?\n/).forEach(function (line) { if (!seen[line]) { seen[line] = true; uniq.push(line); } }); });
+      return uniq.join('\n');
+    }
+    if (mode === 'custom') return values.join(String(cfg.separator == null ? '' : cfg.separator).replace(/\\n/g, '\n'));
+    return values.join('\n');
+  }
+
+  function evaluateLogicNode(node, suppliedInputs, manualOverride, ignoreStoredManual) {
+    if (!isLogicNode(node)) return { status: 'error', error: 'Not a logic node', label: 'Error', output: '', branch: '' };
+    var cfg = sanitizeNodeLogic(node.tab, node.data && node.data.logic) || defaultLogicConfig(node.tab);
+    var vals = logicInputValues(node, suppliedInputs);
+    var manualVal = manualOverride != null ? String(manualOverride) : '';
+    var storedVal = !ignoreStoredManual && node.data && node.data.input != null && String(node.data.input) !== '' ? String(node.data.input) : '';
+    var value = manualVal !== '' ? manualVal : (storedVal !== '' ? storedVal : (vals[0] || ''));
+    if (!vals.length && value === '') {
+      return { status: 'needs-input', error: 'Pipeline input required', label: 'Needs input', output: '', branch: '' };
+    }
+    if (node.tab === 'logic-if') {
+      var pass = logicTest(value, cfg.op, cfg.value, cfg.caseSensitive);
+      return { status: 'complete', output: value, branch: pass ? 'output' : 'output:1', label: pass ? 'True' : 'False', detail: logicConditionLabel(node) };
+    }
+    if (node.tab === 'logic-filter') {
+      var keep = logicTest(value, cfg.op, cfg.value, cfg.caseSensitive);
+      return { status: 'complete', output: keep ? value : '', branch: 'output', label: keep ? 'Passed' : 'Filtered out', detail: logicConditionLabel(node) };
+    }
+    if (node.tab === 'logic-switch') {
+      var hay = cfg.caseSensitive ? String(value).trim() : String(value).trim().toLowerCase();
+      var matched = -1;
+      for (var i = 0; i < 3; i++) {
+        var c = String(cfg.cases[i] == null ? '' : cfg.cases[i]).trim();
+        if (!c) continue;
+        var needle = cfg.caseSensitive ? c : c.toLowerCase();
+        if (hay === needle) { matched = i; break; }
+      }
+      var branch = matched >= 0 ? portKeyFor('output', matched) : 'output:3';
+      return { status: 'complete', output: value, branch: branch, label: matched >= 0 ? 'Case ' + (matched + 1) : 'Default', detail: logicConditionLabel(node) };
+    }
+    if (node.tab === 'logic-merge') {
+      var inputVals = suppliedInputs ? vals : logicInputValues(node);
+      if (!inputVals.length) {
+        return { status: 'needs-input', error: 'Pipeline input required', label: 'Needs input', output: '', branch: '' };
+      }
+      return { status: 'complete', output: mergeLogicValues(inputVals, cfg), branch: 'output', label: 'Merged ' + inputVals.length, detail: logicConditionLabel(node) };
+    }
+    return { status: 'error', error: 'Unsupported logic node', label: 'Error', output: '', branch: '' };
+  }
+
+  function renderLogicPanel(node, host) {
+    if (!host || !node) return;
+    var cfg = sanitizeNodeLogic(node.tab, node.data && node.data.logic) || defaultLogicConfig(node.tab);
+    if (!node.data) node.data = {};
+    if (!node.data.logic) node.data.logic = cfg;
+    var id = node.id;
+    var html = '<div class="nx-logic-panel" data-logic-tab="' + escHtml(node.tab) + '">';
+    if (node.tab === 'logic-if' || node.tab === 'logic-filter') {
+      var ops = [['contains', 'Contains'], ['not-contains', 'Does not contain'], ['equals', 'Equals'], ['not-equals', 'Does not equal'], ['starts-with', 'Starts with'], ['ends-with', 'Ends with'], ['regex', 'Matches regex'], ['greater', 'Greater than (number)'], ['less', 'Less than (number)'], ['exists', 'Exists / not empty'], ['not-exists', 'Does not exist'], ['empty', 'Is empty'], ['not-empty', 'Is not empty']];
+      html += '<div class="nx-inspector-field"><label class="nx-inspector-field-label" for="nx-logic-op-' + id + '">Condition</label>' +
+        '<select class="nx-inspector-field-input" id="nx-logic-op-' + id + '">' + ops.map(function (o) { return '<option value="' + o[0] + '"' + (cfg.op === o[0] ? ' selected' : '') + '>' + escHtml(o[1]) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="nx-inspector-field" id="nx-logic-value-field-' + id + '"><label class="nx-inspector-field-label" for="nx-logic-value-' + id + '">Compare value</label>' +
+        '<input type="text" class="nx-inspector-field-input" id="nx-logic-value-' + id + '" value="' + escHtml(cfg.value) + '" placeholder="value to test against…" autocomplete="off"></div>' +
+        '<label class="nx-logic-check"><input type="checkbox" id="nx-logic-case-' + id + '"' + (cfg.caseSensitive ? ' checked' : '') + '> Case sensitive</label>';
+      if (node.tab === 'logic-if') {
+        html += '<div class="nx-logic-note">True branch uses the <b>True</b> output port; False branch uses <b>False</b>. Downstream nodes only receive input from the chosen branch.</div>';
+      } else {
+        html += '<div class="nx-logic-note">Matching input continues through <b>Pass</b>; non-matching input is blocked and becomes empty.</div>';
+      }
+    } else if (node.tab === 'logic-switch') {
+      html += '<div class="nx-inspector-field"><label class="nx-inspector-field-label">Case values</label>' +
+        [0, 1, 2].map(function (i) {
+          return '<input type="text" class="nx-inspector-field-input nx-logic-case-input" id="nx-logic-caseval-' + id + '-' + i + '" value="' + escHtml(cfg.cases[i] || '') + '" placeholder="Case ' + (i + 1) + ' value…" autocomplete="off">';
+        }).join('') + '</div>' +
+        '<label class="nx-logic-check"><input type="checkbox" id="nx-logic-case-' + id + '"' + (cfg.caseSensitive ? ' checked' : '') + '> Case sensitive</label>' +
+        '<div class="nx-logic-note">Input is compared against each case. A match routes to Case 1, 2 or 3; no match routes to the <b>Default</b> port.</div>';
+    } else if (node.tab === 'logic-merge') {
+      var modes = [['lines', 'Separate lines'], ['comma', 'Comma separated'], ['space', 'Space separated'], ['json', 'JSON array'], ['unique', 'Unique lines'], ['first', 'First non-empty input'], ['custom', 'Custom separator']];
+      html += '<div class="nx-inspector-field"><label class="nx-inspector-field-label" for="nx-logic-mode-' + id + '">Merge mode</label>' +
+        '<select class="nx-inspector-field-input" id="nx-logic-mode-' + id + '">' + modes.map(function (m) { return '<option value="' + m[0] + '"' + (cfg.mode === m[0] ? ' selected' : '') + '>' + escHtml(m[1]) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="nx-inspector-field" id="nx-logic-sep-field-' + id + '"' + (cfg.mode === 'custom' ? '' : ' hidden') + '><label class="nx-inspector-field-label" for="nx-logic-sep-' + id + '">Custom separator</label>' +
+        '<input type="text" class="nx-inspector-field-input" id="nx-logic-sep-' + id + '" value="' + escHtml(cfg.separator) + '" placeholder=", " autocomplete="off"></div>' +
+        '<div class="nx-logic-note">Connects to every incoming node and combines their outputs. Manual pipeline input is used when nothing is connected.</div>';
+    }
+    html += '</div>';
+    host.innerHTML = html;
+    function saveLogic(nextCfg) {
+      if (!node.data) node.data = {};
+      node.data.logic = sanitizeNodeLogic(node.tab, nextCfg);
+      var subEl = canvas ? canvas.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-sub') : null;
+      if (subEl) subEl.textContent = nodeDisplaySub(node);
+      scheduleSave();
+    }
+    if (node.tab === 'logic-if' || node.tab === 'logic-filter') {
+      var opSel = host.querySelector('#nx-logic-op-' + id);
+      var valInput = host.querySelector('#nx-logic-value-' + id);
+      var caseBox = host.querySelector('#nx-logic-case-' + id);
+      var valField = host.querySelector('#nx-logic-value-field-' + id);
+      function onChange() {
+        var cur = sanitizeNodeLogic(node.tab, node.data.logic);
+        cur.op = opSel.value;
+        cur.value = valInput.value;
+        cur.caseSensitive = !!(caseBox && caseBox.checked);
+        if (valField) valField.hidden = !logicConditionNeedsValue(cur.op);
+        saveLogic(cur);
+      }
+      if (opSel) opSel.addEventListener('change', onChange);
+      if (valInput) valInput.addEventListener('input', onChange);
+      if (caseBox) caseBox.addEventListener('change', onChange);
+      if (valField) valField.hidden = !logicConditionNeedsValue(cfg.op);
+    } else if (node.tab === 'logic-switch') {
+      var caseBox2 = host.querySelector('#nx-logic-case-' + id);
+      function onChangeSwitch() {
+        var cur = sanitizeNodeLogic(node.tab, node.data.logic);
+        for (var i = 0; i < 3; i++) {
+          var inp = host.querySelector('#nx-logic-caseval-' + id + '-' + i);
+          cur.cases[i] = inp ? inp.value : '';
+        }
+        cur.caseSensitive = !!(caseBox2 && caseBox2.checked);
+        saveLogic(cur);
+      }
+      [0, 1, 2].forEach(function (i) {
+        var inp = host.querySelector('#nx-logic-caseval-' + id + '-' + i);
+        if (inp) inp.addEventListener('input', onChangeSwitch);
+      });
+      if (caseBox2) caseBox2.addEventListener('change', onChangeSwitch);
+    } else if (node.tab === 'logic-merge') {
+      var modeSel = host.querySelector('#nx-logic-mode-' + id);
+      var sepInput = host.querySelector('#nx-logic-sep-' + id);
+      var sepField = host.querySelector('#nx-logic-sep-field-' + id);
+      function onChangeMerge() {
+        var cur = sanitizeNodeLogic(node.tab, node.data.logic);
+        cur.mode = modeSel.value;
+        cur.separator = sepInput ? sepInput.value : '\n';
+        if (sepField) sepField.hidden = cur.mode !== 'custom';
+        saveLogic(cur);
+      }
+      if (modeSel) modeSel.addEventListener('change', onChangeMerge);
+      if (sepInput) sepInput.addEventListener('input', onChangeMerge);
+    }
   }
 
   function currentCollabName() {
@@ -4707,10 +5076,12 @@
 
   function triggerLabel(t) {
     t = sanitizeNodeTrigger(t);
-    if (t.type === 'input') return 'Auto-run on input change';
-    if (t.type === 'complete') return 'Auto-run when upstream completes';
-    if (t.type === 'interval') return 'Auto-run every ' + t.seconds + ' s';
-    return 'Manual only';
+    var base = 'Manual only';
+    if (t.type === 'input') base = 'Auto-run on input change';
+    else if (t.type === 'complete') base = 'Auto-run when upstream completes';
+    else if (t.type === 'interval') base = 'Auto-run every ' + t.seconds + ' s';
+    if (t.type !== 'none' && t.paused) base += ' (paused)';
+    return base;
   }
 
   function clearNodeTriggerTimer(nodeId) {
@@ -4722,7 +5093,7 @@
     var desired = {};
     nodes.forEach(function (n) {
       var trig = sanitizeNodeTrigger(n.data && n.data.trigger);
-      if (trig.type === 'interval' && !isNodeBypassed(n) && !(n.data && n.data.locked)) desired[n.id] = trig.seconds;
+      if (trig.type === 'interval' && !trig.paused && !isNodeBypassed(n) && !(n.data && n.data.locked)) desired[n.id] = trig.seconds;
     });
     Object.keys(triggerIntervals).forEach(function (id) {
       var entry = triggerIntervals[id];
@@ -4741,13 +5112,14 @@
       }, desired[nodeId] * 1000);
       triggerIntervals[nodeId] = { timer: timer, seconds: desired[nodeId] };
     });
+    if (triggerPanelEl) renderTriggerDashboard();
   }
 
   function scheduleInputTrigger(nodeId) {
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node || isNodeBypassed(node) || (node.data && node.data.locked) || pipelineRunning) return;
     var trig = sanitizeNodeTrigger(node.data && node.data.trigger);
-    if (trig.type !== 'input') return;
+    if (trig.type !== 'input' || trig.paused) return;
     if (triggerInputTimers[nodeId]) clearTimeout(triggerInputTimers[nodeId]);
     triggerInputTimers[nodeId] = setTimeout(function () {
       triggerInputTimers[nodeId] = null;
@@ -4766,7 +5138,7 @@
       var target = nodes.find(function (n) { return n.id === e.dst; });
       if (!target) return;
       var trig = sanitizeNodeTrigger(target.data && target.data.trigger);
-      if (trig.type !== 'complete' || isNodeBypassed(target) || (target.data && target.data.locked) || pipelineRunning) return;
+      if (trig.type !== 'complete' || trig.paused || isNodeBypassed(target) || (target.data && target.data.locked) || pipelineRunning) return;
       setTimeout(function () {
         var t = nodes.find(function (n) { return n.id === target.id; });
         if (!t || isNodeBypassed(t) || (t.data && t.data.locked) || pipelineRunning || t._triggerBusy) return;
@@ -4843,12 +5215,70 @@
         if (!passVal && node.inputs.length) {
           var firstInp = node.inputs[0];
           var srcNode = nodes.find(function (n) { return n.id === firstInp.from; });
-          if (srcNode && srcNode.data && srcNode.data.output != null) passVal = String(srcNode.data.output);
+          if (srcNode && srcNode.data && srcNode.data.output != null) passVal = nodePortOutputValue(srcNode, firstInp.fromPort || 'output');
         }
         if (!node.data) node.data = {};
         node.data.output = passVal;
+        node.data.branch = '';
         setNodeStatus(nodeId, 'idle', 'Bypassed');
         recordNodeRun(node, 'bypassed', 'Bypassed — passthrough', Date.now() - runStartedAt);
+        syncNode(nodeId);
+        notifyCompleteTriggers(nodeId);
+        scheduleSave();
+        resolve(true);
+        return;
+      }
+      if (isLogicNode(node)) {
+        setNodeStatus(nodeId, 'running', 'Evaluating…');
+        if (!pipelineRunning) announce('Evaluating ' + runLabel);
+        var logicRes = evaluateLogicNode(node);
+        if (logicRes.status === 'needs-input') {
+          setNodeStatus(nodeId, 'needs-input', 'Needs input');
+          recordNodeRun(node, 'needs-input', 'Pipeline input required', Date.now() - runStartedAt);
+          if (!pipelineRunning) { showToast(runLabel + ' needs pipeline input', 'warn'); announce(runLabel + ' needs input'); }
+          if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+          scheduleSave();
+          resolve(false);
+          return;
+        }
+        if (!node.data) node.data = {};
+        if (logicRes.status === 'error') {
+          setNodeStatus(nodeId, 'error', 'Error');
+          recordNodeRun(node, 'error', logicRes.error || 'Logic error', Date.now() - runStartedAt);
+          if (!pipelineRunning) showToast(runLabel + ': ' + (logicRes.error || 'Logic error'), 'error');
+          if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+          scheduleSave();
+          resolve(false);
+          return;
+        }
+        node.data.lastRun = new Date().toISOString();
+        node.data.output = logicRes.output;
+        node.data.branch = logicRes.branch;
+        setNodeStatus(nodeId, 'complete', logicRes.label || 'Complete');
+        recordNodeRun(node, 'complete', '', Date.now() - runStartedAt);
+        if (!pipelineRunning) { showToast(runLabel + ' · ' + logicRes.label, 'success'); announce(runLabel + ' · ' + logicRes.label); }
+        if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+        renderNodes();
+        syncNode(nodeId);
+        notifyCompleteTriggers(nodeId);
+        scheduleSave();
+        resolve(true);
+        return;
+      }
+      if (isSubflowNode(node)) {
+        var sfVal = node.data && node.data.input != null ? String(node.data.input) : '';
+        if (!sfVal && node.inputs.length) {
+          var sfIn = node.inputs[0];
+          var sfSrc = nodes.find(function (n) { return n.id === sfIn.from; });
+          if (sfSrc) sfVal = nodePortOutputValue(sfSrc, sfIn.fromPort || 'output');
+        }
+        if (!node.data) node.data = {};
+        node.data.output = sfVal;
+        node.data.branch = '';
+        setNodeStatus(nodeId, 'complete', 'Container');
+        recordNodeRun(node, 'complete', 'Subworkflow container passthrough', Date.now() - runStartedAt);
+        if (!pipelineRunning) { showToast(runLabel + ' container passthrough — open or expand to run inner nodes', 'info'); announce(runLabel + ' container passthrough'); }
+        if (inspectorNodeId === nodeId) refreshInspectorValues(node);
         syncNode(nodeId);
         notifyCompleteTriggers(nodeId);
         scheduleSave();
@@ -4866,7 +5296,7 @@
       node.inputs.forEach(function (inp) {
         var src = nodes.find(function (n) { return n.id === inp.from; });
         if (src && src.data && src.data.output !== undefined) {
-          inputs[inp.port || 'input'] = src.data.output;
+          inputs[inp.port || 'input'] = nodePortOutputValue(src, inp.fromPort || 'output');
         }
       });
       if (node.data && node.data.input) {
@@ -5129,7 +5559,8 @@
       },
       favorites: favorites,
       profiles: profiles,
-      activeProfileId: activeProfileId
+      activeProfileId: activeProfileId,
+      subflows: subflows
     };
   }
 
@@ -5193,6 +5624,10 @@
       saveFavorites();
       renderFavorites();
     }
+    if (parsed && Array.isArray(parsed.subflows)) {
+      subflows = parsed.subflows.map(cleanSubflowRaw).filter(Boolean).slice(0, 40);
+      saveSubflows();
+    }
     history = [];
     historyIndex = -1;
     render();
@@ -5245,13 +5680,12 @@
     visited[nodeId] = true;
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node) return;
-    var value = node.data && node.data.output != null ? node.data.output : '';
-
     node.outputs.forEach(function (out) {
       var target = nodes.find(function (n) { return n.id === out.to; });
       if (!target) return;
       if (target.data && target.data.locked) return;
-      var targetInput = target.inputs.find(function (inp) { return inp.from === nodeId; });
+      var value = nodePortOutputValue(node, out.port || 'output');
+      var targetInput = target.inputs.find(function (inp) { return inp.from === nodeId && inp.fromPort === (out.port || 'output'); });
       if (targetInput) targetInput.value = value;
       if (!target.data) target.data = {};
       target.data.input = value;
@@ -5890,6 +6324,15 @@
         run: function () { addModuleSmart(tabId); }
       });
     });
+    LOGIC_TABS.forEach(function (tabId) {
+      var linfo = TABS[tabId];
+      cmds.push({
+        label: 'Add logic node: ' + linfo.title,
+        sub: 'Logic · ' + linfo.sub,
+        icon: '◆',
+        run: function () { addModuleSmart(tabId); }
+      });
+    });
     nodes.forEach(function (n) {
       var info = TABS[n.tab];
       cmds.push({
@@ -5912,6 +6355,10 @@
       cmds.push({ label: 'Stop running workflow', sub: 'Workflow · cancel current run', icon: '■', run: cancelWorkflow });
     } else {
       cmds.push({ label: 'Run whole workflow', sub: 'Workflow · execute all nodes in dependency order', icon: '▶', run: function () { runWorkflow(null); } });
+    }
+    cmds.push({ label: 'Dry run whole workflow', sub: 'Sandbox · simulate without executing modules', icon: '▷', run: function () { dryRunWorkflow(null); } });
+    if (selectedNodeId) {
+      cmds.push({ label: 'Dry run from selected node', sub: 'Sandbox · simulate downstream chain', icon: '▷', run: function () { dryRunWorkflow(selectedNodeId); } });
     }
     cmds.push({ label: 'Add sticky note', sub: 'Canvas · movable note card', icon: '✎', run: addStickyNoteSmart });
     if (stickyNotes.length) {
@@ -5994,6 +6441,8 @@
     cmds.push({ label: 'Retry failed nodes', sub: 'Workflow · rerun last failed nodes', icon: '↻', run: retryFailedNodes });
     cmds.push({ label: 'Show last workflow run', sub: 'Workflow · node order', icon: '≡', run: showLastWorkflowRun });
     cmds.push({ label: 'Open workflow run panel', sub: 'Workflow · run log, retry and history', icon: '≡', run: openWorkflowRunPanel });
+    cmds.push({ label: 'Check graph health', sub: 'Lint · missing inputs, loops, stale outputs', icon: '◆', run: openGraphHealthPanel });
+    cmds.push({ label: 'Open trigger dashboard', sub: 'Automation · active triggers and pause controls', icon: '⚡', run: openTriggerDashboard });
     cmds.push({ label: 'Save graph checkpoint', sub: 'Checkpoint · named local graph snapshot', icon: '◉', run: openCheckpointDialog });
     cmds.push({ label: 'Manage graph checkpoints', sub: 'Checkpoint · restore, compare, delete', icon: '◉', run: openCheckpointDialog });
     cmds.push({ label: 'Inspect selected node output', sub: 'Output · JSON fields, compare and pin', icon: '▤', run: openOutputInspector });
@@ -6007,6 +6456,22 @@
     cmds.push({ label: 'Focus bypassed nodes', sub: 'Focus · dim other nodes', icon: '⊘', run: function () { focusByStatus('bypassed'); } });
     cmds.push({ label: 'Focus failed nodes', sub: 'Focus · dim other nodes', icon: '▲', run: function () { focusByStatus('failed'); } });
     cmds.push({ label: 'Focus complete nodes', sub: 'Focus · dim other nodes', icon: '✓', run: function () { focusByStatus('complete'); } });
+    if (selectedIds().length) {
+      cmds.push({ label: 'Pack selected nodes as subworkflow', sub: 'Subworkflow · reusable nested component', icon: '▣', run: packSelectionAsSubflow });
+    }
+    cmds.push({ label: 'Manage subworkflows', sub: 'Subworkflow · versioned reusable components', icon: '▣', run: openSubflowDialog });
+    subflows.forEach(function (sf) {
+      cmds.push({ label: 'Add subworkflow: ' + sf.name, sub: 'Subworkflow · v' + sf.version + ' · ' + sf.nodes.length + ' nodes', icon: '▣', run: function () {
+        var rect = canvasWrap.getBoundingClientRect();
+        var visW = visibleCanvasWidth(true);
+        var spot = findFreeSpot((visW / 2 - panX) / zoom - 132, (rect.height / 2 - panY) / zoom - 100);
+        var subNode = addNode('subflow-tab', spot.x, spot.y);
+        if (!subNode) return;
+        subNode.data.label = sf.name; subNode.data.subflowId = sf.id; subNode.data.subflowVersion = sf.version;
+        setSingleSelection(subNode.id); render(); openInspector(subNode.id, true); scheduleSave();
+        showToast('Added subworkflow node: ' + sf.name, 'success');
+      } });
+    });
     cmds.push({ label: 'Manage node presets', sub: 'Presets · reusable node setups', icon: '▣', run: openVariantDialog });
     variants.forEach(function (v) {
       cmds.push({ label: 'Add node preset: ' + v.name, sub: 'Preset · ' + (TABS[v.tab] ? TABS[v.tab].title : v.tab), icon: '▣', run: function () { applyNodeVariant(v); } });
@@ -6204,6 +6669,13 @@
       ['Ctrl+F', 'Find a node on the current canvas by name, tag, note or output'],
       ['Ctrl+G', 'Group selected nodes into a movable, collapsible frame'],
       ['Tags, notes & bypass', 'Add tags/notes in the inspector; bypass a node from the inspector or its right-click menu'],
+      ['Logic nodes', 'Add IF, Switch, Filter or Merge from Ctrl+K to branch, block or combine upstream values using output ports'],
+      ['Dry run', 'Simulate the workflow without executing modules or making network calls; highlighted nodes show what would run'],
+      ['Graph health', 'Lint the graph for missing inputs, loops, stale outputs, incomplete logic and missing subworkflows'],
+      ['Checkpoints', 'Save, compare, selectively restore and export/import named graph snapshots'],
+      ['Triggers', 'Auto-run a node on input change, upstream completion or interval; pause from the trigger dashboard'],
+      ['Subworkflows', 'Pack selection into a versioned reusable node; open its nested graph, open as desktop or expand into nodes'],
+      ['Canvas notes & drop', 'Add movable sticky notes; drop text, URLs, JSON or text files onto the canvas'],
       ['Drag Facts header', 'Move the floating Facts card anywhere; click it to expand or collapse'],
       ['Ctrl+Z / Ctrl+Y', 'Undo / redo graph changes'],
       ['Tools button / Ctrl+K', 'Search the whole app: every tool, module, template, desktop action and global tool'],
@@ -6308,7 +6780,11 @@
           pinnedOutput: sanitizeNodePinned(n.data && n.data.pinnedOutput),
           comments: sanitizeNodeComments(n.data && n.data.comments),
           locked: !!(n.data && n.data.locked),
-          lockedBy: sanitizeNodeLockedBy(n.data && n.data.lockedBy)
+          lockedBy: sanitizeNodeLockedBy(n.data && n.data.lockedBy),
+          logic: sanitizeNodeLogic(n.tab, n.data && n.data.logic),
+          branch: sanitizeNodeBranch(n.data && n.data.branch),
+          subflowId: sanitizeSubflowId(n.data && n.data.subflowId),
+          subflowVersion: sanitizeSubflowVersion(n.data && n.data.subflowVersion)
         }
       });
     });
@@ -6397,7 +6873,11 @@
         pinnedOutput: sanitizeNodePinned(d.pinnedOutput),
         comments: JSON.parse(JSON.stringify(sanitizeNodeComments(d.comments))),
         locked: false,
-        lockedBy: ''
+        lockedBy: '',
+        logic: sanitizeNodeLogic(tn.tab, d.logic),
+        branch: sanitizeNodeBranch(d.branch),
+        subflowId: sanitizeSubflowId(d.subflowId),
+          subflowVersion: sanitizeSubflowVersion(d.subflowVersion)
       };
       idMap[tn.id] = node.id;
       newIds.push(node.id);
@@ -6767,6 +7247,1072 @@
     } catch (e) { showToast('Could not export PNG', 'error'); }
   }
 
+  /* ---------- Subworkflows / reusable nested components ---------- */
+  function componentNodeData(tab, d) {
+    var clean = checkpointNodeData(tab, d);
+    clean.output = '';
+    clean.lastRun = '';
+    clean.runs = [];
+    clean.comments = [];
+    clean.locked = false;
+    clean.lockedBy = '';
+    clean.pinnedOutput = '';
+    clean.branch = '';
+    return clean;
+  }
+
+  function cleanSubflowRaw(raw) {
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.nodes)) return null;
+    var nodesOut = [], idMap = {};
+    raw.nodes.forEach(function (n, idx) {
+      if (!n || !TABS[n.tab] || typeof n.x !== 'number' || typeof n.y !== 'number') return;
+      var rawId = String(n.id || ('n' + (idx + 1)));
+      var nid = 'n' + (nodesOut.length + 1);
+      idMap[rawId] = nid;
+      nodesOut.push({ id: nid, tab: n.tab, x: Number(n.x) || 0, y: Number(n.y) || 0, data: componentNodeData(n.tab, n.data) });
+    });
+    if (!nodesOut.length) return null;
+    var conns = [];
+    (Array.isArray(raw.connections) ? raw.connections : []).forEach(function (c, idx) {
+      if (!c || !idMap[c.fromNode] || !idMap[c.toNode]) return;
+      var fn = nodesOut.find(function (nn) { return nn.id === idMap[c.fromNode]; });
+      var tn = nodesOut.find(function (nn) { return nn.id === idMap[c.toNode]; });
+      conns.push({
+        id: 'c' + (conns.length + 1),
+        fromNode: idMap[c.fromNode],
+        fromPort: normalizeLoadedPort(c.fromPort, 'output', fn),
+        toNode: idMap[c.toNode],
+        toPort: normalizeLoadedPort(c.toPort, 'input', tn)
+      });
+    });
+    var groupsOut = [];
+    (Array.isArray(raw.groups) ? raw.groups : []).forEach(function (g, idx) {
+      if (!g) return;
+      var ids = (Array.isArray(g.nodeIds) ? g.nodeIds : []).map(function (id) { return idMap[id]; }).filter(Boolean);
+      if (!ids.length) return;
+      groupsOut.push({
+        id: 'g' + (groupsOut.length + 1),
+        name: String(g.name || 'Group').trim().slice(0, 60) || 'Group',
+        color: /^#[0-9a-f]{6}$/i.test(String(g.color || '')) ? g.color : GROUP_COLORS[0],
+        collapsed: false,
+        nodeIds: ids
+      });
+    });
+    var id = sanitizeSubflowId(raw.id) || ('sf_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5));
+    return {
+      id: id,
+      name: String(raw.name || 'Subworkflow').trim().slice(0, 60) || 'Subworkflow',
+      version: Math.max(1, sanitizeSubflowVersion(raw.version) || 1),
+      createdAt: String(raw.createdAt || new Date().toISOString()).slice(0, 40),
+      updatedAt: String(raw.updatedAt || raw.createdAt || new Date().toISOString()).slice(0, 40),
+      nodes: nodesOut,
+      connections: conns,
+      groups: groupsOut
+    };
+  }
+
+  function loadSubflows() {
+    try {
+      var raw = localStorage.getItem(SUBFLOWS_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      subflows = Array.isArray(arr) ? arr.map(cleanSubflowRaw).filter(Boolean).slice(0, 40) : [];
+    } catch (e) { subflows = []; }
+  }
+
+  function saveSubflows() {
+    try { localStorage.setItem(SUBFLOWS_KEY, JSON.stringify(subflows.slice(0, 40))); } catch (e) {}
+  }
+
+  function buildComponentParts(ids) {
+    if (!ids || !ids.length) return null;
+    var clip = buildClipData(ids);
+    if (!clip.nodes.length) return null;
+    var minX = Math.min.apply(null, clip.nodes.map(function (n) { return n.x; }));
+    var minY = Math.min.apply(null, clip.nodes.map(function (n) { return n.y; }));
+    var idMap = {};
+    var nodesOut = clip.nodes.map(function (n) {
+      var nid = 'n' + (Object.keys(idMap).length + 1);
+      idMap[n.id] = nid;
+      return { id: nid, tab: n.tab, x: n.x - minX, y: n.y - minY, data: componentNodeData(n.tab, n.data) };
+    });
+    var conns = (clip.connections || []).map(function (c) {
+      return { id: 'c' + 0, fromNode: idMap[c.fromNode], fromPort: c.fromPort, toNode: idMap[c.toNode], toPort: c.toPort };
+    }).filter(function (c) { return c.fromNode && c.toNode; }).map(function (c, idx) { c.id = 'c' + (idx + 1); return c; });
+    var idSet = {};
+    ids.forEach(function (id) { idSet[id] = true; });
+    var groupsOut = groups.filter(function (g) {
+      return (g.nodeIds || []).some(function (id) { return idSet[id]; });
+    }).map(function (g, idx) {
+      return { id: 'g' + (idx + 1), name: g.name, color: g.color, collapsed: false, nodeIds: (g.nodeIds || []).map(function (id) { return idMap[id]; }).filter(Boolean) };
+    }).filter(function (g) { return g.nodeIds.length; });
+    return { nodes: nodesOut, connections: conns, groups: groupsOut };
+  }
+
+  function packSelectionAsSubflow() {
+    var ids = selectedIds();
+    if (!ids.length) { showToast('Select one or more nodes to pack as a subworkflow', 'warn'); return; }
+    if (ids.some(function (id) { var n = nodes.find(function (x) { return x.id === id; }); return n && n.data && n.data.locked; })) {
+      showToast('Unlock locked nodes before packing them as a subworkflow', 'warn');
+      return;
+    }
+    openTextPrompt('Pack as subworkflow', 'Component name…', 'My subworkflow', function (value) {
+      var name = String(value || '').trim().slice(0, 60);
+      if (!name) { showToast('Enter a component name', 'warn'); return; }
+      var current = ids.filter(function (id) { return nodes.some(function (n) { return n.id === id; }); });
+      if (!current.length) { showToast('Selected nodes are no longer available', 'warn'); return; }
+      var parts = buildComponentParts(current);
+      if (!parts) return;
+      var now = new Date().toISOString();
+      var comp = cleanSubflowRaw({
+        id: 'sf_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+        name: name, version: 1, createdAt: now, updatedAt: now,
+        nodes: parts.nodes, connections: parts.connections, groups: parts.groups
+      });
+      if (!comp) return;
+      subflows.unshift(comp);
+      saveSubflows();
+      var idSet = {};
+      current.forEach(function (id) { idSet[id] = true; });
+      var selected = nodes.filter(function (n) { return idSet[n.id]; });
+      var minX = Math.min.apply(null, selected.map(function (n) { return n.x; }));
+      var minY = Math.min.apply(null, selected.map(function (n) { return n.y; }));
+      var incoming = [], outgoing = [];
+      connections.forEach(function (c) {
+        var e = logicalConnectionEnds(c);
+        var sIn = !!idSet[e.src], dIn = !!idSet[e.dst];
+        if (!sIn && dIn) incoming.push(e);
+        else if (sIn && !dIn) outgoing.push(e);
+      });
+      nodes = nodes.filter(function (n) { return !idSet[n.id]; });
+      groups.forEach(function (g) { g.nodeIds = (g.nodeIds || []).filter(function (id) { return !idSet[id]; }); });
+      groups = groups.filter(function (g) { return g.nodeIds && g.nodeIds.length; });
+      connections = connections.filter(function (c) {
+        var e = logicalConnectionEnds(c);
+        return !idSet[e.src] && !idSet[e.dst];
+      });
+      var subNode = addNode('subflow-tab', minX, minY);
+      if (!subNode) return;
+      subNode.data.label = comp.name;
+      subNode.data.subflowId = comp.id;
+      subNode.data.subflowVersion = comp.version;
+      subNode.data.input = '';
+      var seen = {};
+      function addMappedConn(from, fromPort, to, toPort) {
+        if (!nodes.some(function (n) { return n.id === from; }) || !nodes.some(function (n) { return n.id === to; })) return;
+        var key = from + '|' + fromPort + '|' + to + '|' + toPort;
+        if (seen[key]) return;
+        seen[key] = true;
+        connections.push({ id: 'conn-' + (nextConnId++), fromNode: from, fromPort: fromPort, toNode: to, toPort: toPort });
+      }
+      incoming.forEach(function (e) { addMappedConn(e.src, e.srcPort, subNode.id, 'input'); });
+      outgoing.forEach(function (e) { addMappedConn(subNode.id, 'output', e.dst, e.dstPort); });
+      setSingleSelection(subNode.id);
+      render();
+      openInspector(subNode.id, true);
+      saveGraph();
+      recordHistory();
+      showToast('Packed ' + selected.length + ' node' + (selected.length === 1 ? '' : 's') + ' as subworkflow: ' + comp.name, 'success');
+      announce('Packed selection as subworkflow ' + comp.name);
+      if (subflowDialogEl) renderSubflowDialog();
+    });
+  }
+
+  function updateSubflowFromSelection(subflowId) {
+    var comp = subflows.filter(function (x) { return x.id === subflowId; })[0];
+    if (!comp) { showToast('Subworkflow component not found', 'error'); return; }
+    var ids = selectedIds();
+    if (!ids.length) { showToast('Select the nodes that should become the new component version', 'warn'); return; }
+    var parts = buildComponentParts(ids);
+    if (!parts) return;
+    comp.nodes = parts.nodes;
+    comp.connections = parts.connections;
+    comp.groups = parts.groups;
+    comp.version = Math.max(1, (comp.version || 1) + 1);
+    comp.updatedAt = new Date().toISOString();
+    saveSubflows();
+    var instances = 0;
+    function markInstancesInList(list) {
+      var hits = 0;
+      (list || []).forEach(function (n) {
+        if (n && n.tab === 'subflow-tab' && n.data && n.data.subflowId === comp.id) {
+          n.data.subflowVersion = comp.version;
+          hits++;
+        }
+      });
+      return hits;
+    }
+    instances += markInstancesInList(nodes);
+    desktops.forEach(function (d) {
+      if (d.id === activeDesktopId) return;
+      if (d.graph && Array.isArray(d.graph.nodes)) instances += markInstancesInList(d.graph.nodes);
+    });
+    profiles.forEach(function (p) {
+      if (p.id === activeProfileId) return;
+      if (p.graph && Array.isArray(p.graph.nodes)) instances += markInstancesInList(p.graph.nodes);
+    });
+    saveDesktopsStore();
+    saveProfiles();
+    renderNodes();
+    if (inspectorNodeId) {
+      var inode = nodes.find(function (n) { return n.id === inspectorNodeId; });
+      if (inode) refreshInspectorValues(inode);
+    }
+    syncNodeTriggerTimers();
+    scheduleSave();
+    showToast('Updated ' + comp.name + ' to v' + comp.version + ' · ' + instances + ' instance' + (instances === 1 ? '' : 's') + ' use it', 'success');
+    announce('Subworkflow ' + comp.name + ' updated to version ' + comp.version);
+    if (subflowDialogEl) renderSubflowDialog();
+    return comp;
+  }
+
+  function openSubflowAsDesktop(subflowId) {
+    var comp = subflows.filter(function (x) { return x.id === subflowId; })[0];
+    if (!comp) { showToast('Subworkflow component not found', 'error'); return null; }
+    saveGraph();
+    var map = {};
+    var idCounter = 1;
+    var nodesOut = comp.nodes.map(function (cn) {
+      var nid = 'node-' + (idCounter++);
+      map[cn.id] = nid;
+      return { id: nid, tab: cn.tab, x: Number(cn.x) || 0, y: Number(cn.y) || 0, isStart: false, data: checkpointNodeData(cn.tab, cn.data) };
+    });
+    var connsOut = comp.connections.map(function (c, idx) {
+      return { id: 'conn-' + (idx + 1), fromNode: map[c.fromNode], fromPort: c.fromPort, toNode: map[c.toNode], toPort: c.toPort };
+    }).filter(function (c) { return c.fromNode && c.toNode; });
+    var groupsOut = (comp.groups || []).map(function (g, idx) {
+      return { id: 'grp-' + (idx + 1), name: g.name, color: g.color, collapsed: false, nodeIds: (g.nodeIds || []).map(function (id) { return map[id]; }).filter(Boolean) };
+    }).filter(function (g) { return g.nodeIds.length; });
+    var graph = { v: 1, nodes: nodesOut, connections: connsOut, groups: groupsOut, stickyNotes: [], view: { panX: 0, panY: 0, zoom: 1 } };
+    var deskId = 'desk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+    desktops.push({ id: deskId, name: ('Subflow: ' + comp.name).slice(0, 38), graph: graph, profileId: activeProfileId });
+    saveDesktopsStore();
+    switchDesktop(deskId);
+    showToast('Opened subworkflow as desktop: ' + comp.name, 'success');
+    announce('Opened subworkflow ' + comp.name + ' as desktop');
+    return deskId;
+  }
+
+  function expandSubflowInstance(nodeId) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node || !isSubflowNode(node)) return;
+    var comp = subflows.filter(function (x) { return x.id === node.data.subflowId; })[0];
+    if (!comp) { showToast('Subworkflow component not found', 'error'); return; }
+    var baseX = node.x, baseY = node.y;
+    var idMap = {};
+    var newNodes = [];
+    comp.nodes.forEach(function (cn) {
+      var created = addNode(cn.tab, baseX + cn.x, baseY + cn.y);
+      if (!created) return;
+      idMap[cn.id] = created.id;
+      created.data = checkpointNodeData(cn.tab, cn.data);
+      newNodes.push(created);
+    });
+    if (!newNodes.length) { showToast('Subworkflow has no nodes to expand', 'warn'); return; }
+    var internalIn = {}, internalOut = {};
+    comp.connections.forEach(function (c) {
+      if (!idMap[c.fromNode] || !idMap[c.toNode]) return;
+      internalOut[c.fromNode] = true;
+      internalIn[c.toNode] = true;
+    });
+    var entries = comp.nodes.filter(function (cn) { return !internalIn[cn.id]; }).map(function (cn) { return idMap[cn.id]; }).filter(Boolean);
+    var exits = comp.nodes.filter(function (cn) { return !internalOut[cn.id]; }).map(function (cn) { return idMap[cn.id]; }).filter(Boolean);
+    if (!entries.length) entries = [newNodes[0].id];
+    if (!exits.length) exits = [newNodes[newNodes.length - 1].id];
+    var incoming = [], outgoing = [];
+    connections.forEach(function (c) {
+      var e = logicalConnectionEnds(c);
+      if (e.dst === node.id) incoming.push(e);
+      else if (e.src === node.id) outgoing.push(e);
+    });
+    connections = connections.filter(function (c) { return c.fromNode !== node.id && c.toNode !== node.id; });
+    nodes = nodes.filter(function (n) { return n.id !== node.id; });
+    groups.forEach(function (g) { g.nodeIds = (g.nodeIds || []).filter(function (id) { return id !== node.id; }); });
+    groups = groups.filter(function (g) { return g.nodeIds && g.nodeIds.length; });
+    comp.connections.forEach(function (c) {
+      if (!idMap[c.fromNode] || !idMap[c.toNode]) return;
+      connections.push({ id: 'conn-' + (nextConnId++), fromNode: idMap[c.fromNode], fromPort: c.fromPort, toNode: idMap[c.toNode], toPort: c.toPort });
+    });
+    function connect(from, fromPort, to, toPort) {
+      if (!nodes.some(function (n) { return n.id === from; }) || !nodes.some(function (n) { return n.id === to; })) return;
+      var dup = connections.some(function (c) {
+        var e = logicalConnectionEnds(c);
+        return e.src === from && e.srcPort === fromPort && e.dst === to && e.dstPort === toPort;
+      });
+      if (dup) return;
+      connections.push({ id: 'conn-' + (nextConnId++), fromNode: from, fromPort: fromPort, toNode: to, toPort: toPort });
+    }
+    incoming.forEach(function (e) {
+      entries.forEach(function (entryId) { connect(e.src, e.srcPort, entryId, 'input'); });
+    });
+    outgoing.forEach(function (e) {
+      exits.forEach(function (exitId) { connect(exitId, 'output', e.dst, e.dstPort); });
+    });
+    (comp.groups || []).forEach(function (g, idx) {
+      var ids = (g.nodeIds || []).map(function (id) { return idMap[id]; }).filter(Boolean);
+      if (!ids.length) return;
+      groups.push({ id: 'grp-' + Date.now().toString(36) + '-' + (idx + 1), name: g.name, color: g.color, collapsed: false, nodeIds: ids });
+    });
+    rebuildLinks();
+    var newIds = newNodes.map(function (n) { return n.id; });
+    setMultiSelection(newIds, newIds[0]);
+    render();
+    openInspector(newIds[0], true);
+    saveGraph();
+    recordHistory();
+    showToast('Expanded subworkflow ' + comp.name + ' into ' + newNodes.length + ' node' + (newNodes.length === 1 ? '' : 's'), 'success');
+    announce('Expanded subworkflow into nodes');
+  }
+
+  function buildSubflowPreviewSvg(comp) {
+    if (!comp || !comp.nodes || !comp.nodes.length) return '<svg viewBox="0 0 400 120"></svg>';
+    var cardW = 170, cardH = 50, pad = 30;
+    var maxX = 0, maxY = 0;
+    comp.nodes.forEach(function (n) {
+      maxX = Math.max(maxX, Number(n.x) + cardW);
+      maxY = Math.max(maxY, Number(n.y) + cardH);
+    });
+    var W = Math.max(360, maxX + pad * 2), H = Math.max(150, maxY + pad * 2);
+    var pos = {};
+    comp.nodes.forEach(function (n) { pos[n.id] = { x: pad + Number(n.x), y: pad + Number(n.y) }; });
+    var links = '';
+    comp.connections.forEach(function (c) {
+      var a = pos[c.fromNode], b = pos[c.toNode];
+      if (!a || !b) return;
+      var ax = a.x + cardW, ay = a.y + cardH / 2;
+      var bx = b.x, by = b.y + cardH / 2;
+      if (b.x < a.x) { ax = a.x; bx = b.x + cardW; }
+      var cp = Math.max(40, Math.min(120, Math.abs(bx - ax) * 0.5));
+      var d = 'M ' + ax.toFixed(1) + ' ' + ay.toFixed(1) + ' C ' + (ax + (bx >= ax ? cp : -cp)).toFixed(1) + ' ' + ay.toFixed(1) + ' ' + (bx - (bx >= ax ? cp : -cp)).toFixed(1) + ' ' + by.toFixed(1) + ' ' + bx.toFixed(1) + ' ' + by.toFixed(1);
+      links += '<path d="' + d + '" fill="none" stroke="rgba(100,116,139,.65)" stroke-width="2" stroke-linecap="round"/>';
+    });
+    var cards = comp.nodes.map(function (n) {
+      var p = pos[n.id];
+      var info = TABS[n.tab] || { color: '#0ea5e9', title: 'Node', group: '' };
+      var title = nodeDisplayTitle({ tab: n.tab, data: n.data });
+      if (title.length > 23) title = title.slice(0, 22) + '…';
+      return '<g transform="translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')">' +
+        '<rect width="' + cardW + '" height="' + cardH + '" rx="10" fill="var(--nx-glass, #fff)" stroke="' + escHtml(info.color) + '" stroke-width="1.6"/>' +
+        '<rect x="10" y="12" width="8" height="26" rx="3" fill="' + escHtml(info.color) + '"/>' +
+        '<text x="26" y="23" font-size="11" font-weight="700" fill="var(--nx-text, #0f172a)" font-family="Inter, system-ui, sans-serif">' + escHtml(title) + '</text>' +
+        '<text x="26" y="38" font-size="9" fill="var(--nx-muted, #64748b)" font-family="Inter, system-ui, sans-serif">' + escHtml((TABS[n.tab] && TABS[n.tab].title) || n.tab) + '</text>' +
+      '</g>';
+    }).join('');
+    return '<svg viewBox="0 0 ' + W.toFixed(0) + ' ' + H.toFixed(0) + '" role="img" aria-label="Subworkflow graph preview" xmlns="http://www.w3.org/2000/svg">' + links + cards + '</svg>';
+  }
+
+  function closeSubflowGraphDialog() {
+    var el = document.getElementById('nx-subflow-graph-overlay');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    var rf = lastFocusBeforeSubflowGraph; lastFocusBeforeSubflowGraph = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  var lastFocusBeforeSubflowGraph = null;
+
+  function openSubflowGraphDialog(subflowId, instanceNodeId) {
+    var comp = subflows.filter(function (x) { return x.id === subflowId; })[0];
+    if (!comp) { showToast('Subworkflow component not found', 'error'); return; }
+    closeSubflowGraphDialog();
+    lastFocusBeforeSubflowGraph = document.activeElement;
+    var el = document.createElement('div');
+    el.id = 'nx-subflow-graph-overlay';
+    el.className = 'nx-template-overlay nx-subflow-graph-overlay';
+    var inst = instanceNodeId ? nodes.find(function (n) { return n.id === instanceNodeId; }) : null;
+    el.innerHTML =
+      '<div class="nx-template-box nx-subflow-box" role="dialog" aria-modal="true" aria-label="Subworkflow graph">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // SUBWORKFLOW</div><h3>' + escHtml(comp.name) + ' · v' + comp.version + '</h3></div><button type="button" class="nx-template-close" aria-label="Close subworkflow graph">×</button></div>' +
+        '<div class="nx-subflow-meta"><span>' + comp.nodes.length + ' internal nodes</span><span>' + comp.connections.length + ' links</span><span>updated ' + escHtml(String(comp.updatedAt || '').slice(0, 10)) + '</span></div>' +
+        '<div class="nx-subflow-preview">' + buildSubflowPreviewSvg(comp) + '</div>' +
+        '<div class="nx-subflow-internal-list">' + comp.nodes.map(function (n) {
+          return '<span class="nx-subflow-chip" style="--chip-color:' + escHtml((TABS[n.tab] && TABS[n.tab].color) || '#0ea5e9') + '">' + escHtml(nodeDisplayTitle({ tab: n.tab, data: n.data })) + '</span>';
+        }).join('') + '</div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-subflow-graph-desktop>Open as desktop</button>' +
+          (inst ? '<button type="button" class="nx-template-btn" data-subflow-graph-expand>Expand into canvas nodes</button>' : '') +
+          '<button type="button" class="nx-template-btn" data-subflow-graph-manage>Manage components</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close')) { closeSubflowGraphDialog(); return; }
+      if (e.target.closest('[data-subflow-graph-desktop]')) { closeSubflowGraphDialog(); openSubflowAsDesktop(subflowId); return; }
+      if (e.target.closest('[data-subflow-graph-expand]') && instanceNodeId) { closeSubflowGraphDialog(); expandSubflowInstance(instanceNodeId); return; }
+      if (e.target.closest('[data-subflow-graph-manage]')) { closeSubflowGraphDialog(); openSubflowDialog(); return; }
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSubflowGraphDialog(); return; }
+      trapFocusIn(el, e);
+    });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) c.focus(); }, 0);
+  }
+
+  function renderSubflowPanel(node, host) {
+    if (!host || !node) return;
+    var comp = subflows.filter(function (x) { return x.id === node.data.subflowId; })[0];
+    if (!comp) {
+      host.innerHTML = '<div class="nx-subflow-missing"><strong>Missing subworkflow component</strong><span>This instance references a component that is not in the local subworkflow library.</span><button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-subflow-panel-manage>Open subworkflow manager</button></div>';
+      var mb = host.querySelector('[data-subflow-panel-manage]');
+      if (mb) mb.addEventListener('click', function (e) { e.stopPropagation(); openSubflowDialog(); });
+      return;
+    }
+    host.innerHTML =
+      '<div class="nx-subflow-panel">' +
+        '<div class="nx-subflow-panel-head"><span class="nx-subflow-panel-badge" style="--sub-color:' + escHtml((TABS[node.tab] && TABS[node.tab].color) || '#7c3aed') + '">SUBFLOW</span>' +
+        '<div><strong>' + escHtml(comp.name) + '</strong><span>v' + comp.version + ' · ' + comp.nodes.length + ' internal nodes · ' + comp.connections.length + ' links</span></div></div>' +
+        '<div class="nx-subflow-mini">' + buildSubflowPreviewSvg(comp) + '</div>' +
+        '<div class="nx-subflow-panel-actions">' +
+          '<button type="button" class="nx-btn nx-btn-sm" data-subflow-panel-open>Open nested graph</button>' +
+          '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-subflow-panel-desktop>Open as desktop</button>' +
+          '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-subflow-panel-expand>Expand into nodes</button>' +
+          '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-subflow-panel-update>Update component from selection</button>' +
+        '</div>' +
+        '<div class="nx-inspector-hint">Subworkflow nodes are reusable containers. Open the nested graph to inspect it, open it as a separate desktop to edit, or expand this instance into real canvas nodes to run its internal steps.</div>' +
+      '</div>';
+    var openBtn = host.querySelector('[data-subflow-panel-open]');
+    if (openBtn) openBtn.addEventListener('click', function (e) { e.stopPropagation(); openSubflowGraphDialog(comp.id, node.id); });
+    var deskBtn = host.querySelector('[data-subflow-panel-desktop]');
+    if (deskBtn) deskBtn.addEventListener('click', function (e) { e.stopPropagation(); openSubflowAsDesktop(comp.id); });
+    var expBtn = host.querySelector('[data-subflow-panel-expand]');
+    if (expBtn) expBtn.addEventListener('click', function (e) { e.stopPropagation(); expandSubflowInstance(node.id); });
+    var updBtn = host.querySelector('[data-subflow-panel-update]');
+    if (updBtn) updBtn.addEventListener('click', function (e) { e.stopPropagation(); updateSubflowFromSelection(comp.id); });
+  }
+
+  function renderSubflowDialog() {
+    if (!subflowDialogEl) return;
+    var list = subflowDialogEl.querySelector('#nx-subflow-list');
+    if (!list) return;
+    if (!subflows.length) {
+      list.innerHTML = '<div class="nx-template-empty">No subworkflows yet. Select nodes on the canvas and choose Pack selected nodes as subworkflow.</div>';
+      return;
+    }
+    list.innerHTML = subflows.map(function (c) {
+      return '<div class="nx-subflow-manager-row">' +
+        '<div class="nx-subflow-manager-copy"><strong>' + escHtml(c.name) + ' <em>v' + c.version + '</em></strong>' +
+        '<span>' + c.nodes.length + ' node' + (c.nodes.length === 1 ? '' : 's') + ' · ' + c.connections.length + ' link' + (c.connections.length === 1 ? '' : 's') + (c.groups.length ? ' · ' + c.groups.length + ' group' + (c.groups.length === 1 ? '' : 's') : '') + '</span></div>' +
+        '<div class="nx-subflow-manager-actions">' +
+          '<button type="button" class="nx-template-btn" data-subflow-use="' + escHtml(c.id) + '">Add instance</button>' +
+          '<button type="button" class="nx-template-btn" data-subflow-preview="' + escHtml(c.id) + '">Open graph</button>' +
+          '<button type="button" class="nx-template-btn" data-subflow-desktop="' + escHtml(c.id) + '">Desktop</button>' +
+          '<button type="button" class="nx-template-btn" data-subflow-update="' + escHtml(c.id) + '">Update from selection</button>' +
+          '<button type="button" class="nx-template-del" data-subflow-delete="' + escHtml(c.id) + '" title="Delete component" aria-label="Delete component">' + nxMenuIcon('delete') + '</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function closeSubflowDialog() {
+    if (subflowDialogEl && subflowDialogEl.parentNode) subflowDialogEl.parentNode.removeChild(subflowDialogEl);
+    subflowDialogEl = null;
+    var rf = lastFocusBeforeSubflowDialog; lastFocusBeforeSubflowDialog = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function openSubflowDialog() {
+    if (subflowDialogEl) { renderSubflowDialog(); return; }
+    lastFocusBeforeSubflowDialog = document.activeElement;
+    subflowDialogEl = document.createElement('div');
+    subflowDialogEl.className = 'nx-template-overlay nx-subflow-overlay';
+    subflowDialogEl.innerHTML =
+      '<div class="nx-template-box" role="dialog" aria-modal="true" aria-label="Subworkflows">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // COMPONENTS</div><h3>Subworkflows</h3></div><button type="button" class="nx-template-close" aria-label="Close subworkflows">×</button></div>' +
+        '<div class="nx-template-hint">Package any selection as one reusable subworkflow node. Each component has a version; updating it raises the version and updates every instance reference. Open a component as a separate desktop to inspect or edit its internal graph.</div>' +
+        '<div id="nx-subflow-list" class="nx-subflow-list"></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-subflow-pack>Pack current selection</button><button type="button" class="nx-template-btn" data-subflow-export>Export JSON</button><button type="button" class="nx-template-btn" data-subflow-import>Import JSON</button><span id="nx-subflow-msg" class="nx-template-msg">' + subflows.length + ' component' + (subflows.length === 1 ? '' : 's') + '</span></div>' +
+        '<input type="file" id="nx-subflow-file" accept=".json,application/json" hidden>' +
+      '</div>';
+    document.body.appendChild(subflowDialogEl);
+    subflowDialogEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === subflowDialogEl || e.target.closest('.nx-template-close')) { closeSubflowDialog(); return; }
+      if (e.target.closest('[data-subflow-pack]')) { closeSubflowDialog(); packSelectionAsSubflow(); return; }
+      var use = e.target.closest('[data-subflow-use]');
+      if (use) {
+        var comp = subflows.filter(function (x) { return x.id === use.getAttribute('data-subflow-use'); })[0];
+        closeSubflowDialog();
+        if (comp) {
+          var rect = canvasWrap.getBoundingClientRect();
+          var visW = visibleCanvasWidth(true);
+          var spot = findFreeSpot((visW / 2 - panX) / zoom - 132, (rect.height / 2 - panY) / zoom - 100);
+          var subNode = addNode('subflow-tab', spot.x, spot.y);
+          if (subNode) {
+            subNode.data.label = comp.name;
+            subNode.data.subflowId = comp.id;
+            subNode.data.subflowVersion = comp.version;
+            setSingleSelection(subNode.id);
+            render();
+            openInspector(subNode.id, true);
+            scheduleSave();
+            showToast('Added subworkflow node: ' + comp.name, 'success');
+          }
+        }
+        return;
+      }
+      var preview = e.target.closest('[data-subflow-preview]');
+      if (preview) { var pid = preview.getAttribute('data-subflow-preview'); closeSubflowDialog(); openSubflowGraphDialog(pid); return; }
+      var desk = e.target.closest('[data-subflow-desktop]');
+      if (desk) { var did = desk.getAttribute('data-subflow-desktop'); closeSubflowDialog(); openSubflowAsDesktop(did); return; }
+      var upd = e.target.closest('[data-subflow-update]');
+      if (upd) {
+        var uid = upd.getAttribute('data-subflow-update');
+        if (!selectedIds().length) { showToast('Select the nodes on the canvas first, then update the component', 'warn'); return; }
+        updateSubflowFromSelection(uid);
+        return;
+      }
+      var del = e.target.closest('[data-subflow-delete]');
+      if (del) {
+        var delId = del.getAttribute('data-subflow-delete');
+        subflows = subflows.filter(function (x) { return x.id !== delId; });
+        saveSubflows();
+        renderSubflowDialog();
+        renderNodes();
+        if (inspectorNodeId) { var n = nodes.find(function (x) { return x.id === inspectorNodeId; }); if (n) openInspector(n.id, true); }
+        showToast('Subworkflow component deleted', 'info');
+        return;
+      }
+      if (e.target.closest('[data-subflow-export]')) {
+        try {
+          var blob = new Blob([JSON.stringify({ app: 'Hugin', version: 1, type: 'nodes-subflows', subflows: subflows }, null, 2)], { type: 'application/octet-stream' });
+          var url = URL.createObjectURL(blob); var a = document.createElement('a');
+          a.href = url; a.download = 'hugin-node-subflows-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e1) {} }, 1000);
+          showToast('Exported ' + subflows.length + ' subworkflow' + (subflows.length === 1 ? '' : 's'), 'success');
+        } catch (e2) { showToast('Could not export subworkflows', 'error'); }
+        return;
+      }
+      if (e.target.closest('[data-subflow-import]')) { var fi = subflowDialogEl.querySelector('#nx-subflow-file'); if (fi) fi.click(); return; }
+    });
+    var fileInput = subflowDialogEl.querySelector('#nx-subflow-file');
+    if (fileInput) fileInput.addEventListener('change', function () {
+      var f = fileInput.files && fileInput.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        try {
+          var doc = JSON.parse(rd.result);
+          var inc = Array.isArray(doc) ? doc : (doc && Array.isArray(doc.subflows) ? doc.subflows : []);
+          var count = 0;
+          inc.forEach(function (raw) {
+            var c = cleanSubflowRaw(raw);
+            if (!c) return;
+            if (subflows.some(function (x) { return x.id === c.id; })) c.id = 'sf_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+            subflows.unshift(c); count++;
+          });
+          subflows = subflows.slice(0, 40);
+          saveSubflows(); renderSubflowDialog();
+          showToast('Imported ' + count + ' subworkflow' + (count === 1 ? '' : 's'), 'success');
+        } catch (e3) { showToast('Invalid subworkflow JSON', 'error'); }
+        fileInput.value = '';
+      };
+      rd.readAsText(f);
+    });
+    subflowDialogEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSubflowDialog(); return; }
+      trapFocusIn(subflowDialogEl, e);
+    });
+    renderSubflowDialog();
+    setTimeout(function () { var c = subflowDialogEl ? subflowDialogEl.querySelector('.nx-template-close') : null; if (c) c.focus(); }, 0);
+  }
+
+  /* ---------- Trigger dashboard ---------- */
+  function toggleTriggerPaused(nodeId, forcePaused) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node) return;
+    if (!node.data) node.data = {};
+    var trig = sanitizeNodeTrigger(node.data.trigger);
+    if (trig.type === 'none') { showToast('This node has no active trigger', 'info'); return; }
+    trig.paused = forcePaused === undefined ? !trig.paused : !!forcePaused;
+    node.data.trigger = trig;
+    renderNodes();
+    refreshInspectorValues(node);
+    syncNodeTriggerTimers();
+    scheduleSave();
+    showToast('Trigger ' + (trig.paused ? 'paused' : 'resumed') + ' for ' + nodeDisplayTitle(node), 'info');
+    announce('Trigger ' + (trig.paused ? 'paused' : 'resumed'));
+    renderTriggerDashboard();
+  }
+
+  function setAllTriggersPaused(paused) {
+    var count = 0;
+    nodes.forEach(function (n) {
+      var trig = sanitizeNodeTrigger(n.data && n.data.trigger);
+      if (trig.type === 'none') return;
+      trig.paused = !!paused;
+      if (!n.data) n.data = {};
+      n.data.trigger = trig;
+      count++;
+    });
+    if (!count) { showToast('No triggers configured', 'info'); return; }
+    renderNodes();
+    if (inspectorNodeId) { var n = nodes.find(function (x) { return x.id === inspectorNodeId; }); if (n) refreshInspectorValues(n); }
+    syncNodeTriggerTimers();
+    scheduleSave();
+    showToast(count + ' trigger' + (count === 1 ? '' : 's') + (paused ? ' paused' : ' resumed'), 'info');
+    announce('All triggers ' + (paused ? 'paused' : 'resumed'));
+    renderTriggerDashboard();
+  }
+
+  function renderTriggerDashboard() {
+    if (!triggerPanelEl) return;
+    var body = triggerPanelEl.querySelector('#nx-trigger-body');
+    var summary = triggerPanelEl.querySelector('#nx-trigger-summary');
+    if (!body) return;
+    var list = nodes.filter(function (n) { return sanitizeNodeTrigger(n.data && n.data.trigger).type !== 'none'; });
+    var active = list.filter(function (n) { return !sanitizeNodeTrigger(n.data.trigger).paused; }).length;
+    if (summary) summary.textContent = list.length + ' trigger' + (list.length === 1 ? '' : 's') + ' · ' + active + ' active · ' + (list.length - active) + ' paused';
+    if (!list.length) {
+      body.innerHTML = '<div class="nx-template-empty">No triggers configured yet. Select a node and set Auto-run in the Trigger &amp; automation section.</div>';
+      return;
+    }
+    body.innerHTML = list.map(function (n) {
+      var trig = sanitizeNodeTrigger(n.data && n.data.trigger);
+      var st = nodeLastRunStatus(n);
+      var last = n.data && n.data.lastRun ? n.data.lastRun : '';
+      try { if (last) last = new Date(last).toLocaleString(); } catch (e) {}
+      var statusText = trig.paused ? 'Paused' : 'Active';
+      return '<div class="nx-trigger-row' + (trig.paused ? ' paused' : '') + '">' +
+        '<span class="nx-trigger-dot" style="--node-color:' + escHtml((TABS[n.tab] && TABS[n.tab].color) || '#0ea5e9') + '"></span>' +
+        '<div class="nx-trigger-copy"><strong>' + escHtml(nodeDisplayTitle(n)) + '</strong>' +
+        '<span>' + escHtml(triggerLabel(trig)) + '</span>' +
+        '<small>' + escHtml(statusText) + (last ? ' · last run ' + escHtml(last) : ' · never run') + (st ? ' · ' + escHtml(st) : '') + '</small></div>' +
+        '<div class="nx-trigger-actions">' +
+          '<button type="button" class="nx-template-btn" data-trigger-toggle="' + escHtml(n.id) + '">' + (trig.paused ? 'Resume' : 'Pause') + '</button>' +
+          '<button type="button" class="nx-template-btn" data-trigger-run="' + escHtml(n.id) + '">Run now</button>' +
+          '<button type="button" class="nx-template-btn" data-trigger-show="' + escHtml(n.id) + '">Show</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function closeTriggerDashboard() {
+    if (triggerPanelEl && triggerPanelEl.parentNode) triggerPanelEl.parentNode.removeChild(triggerPanelEl);
+    triggerPanelEl = null;
+    var rf = lastFocusBeforeTriggerPanel; lastFocusBeforeTriggerPanel = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function openTriggerDashboard() {
+    if (triggerPanelEl) { renderTriggerDashboard(); return; }
+    lastFocusBeforeTriggerPanel = document.activeElement;
+    triggerPanelEl = document.createElement('div');
+    triggerPanelEl.className = 'nx-template-overlay nx-trigger-overlay';
+    triggerPanelEl.innerHTML =
+      '<div class="nx-template-box" role="dialog" aria-modal="true" aria-label="Trigger dashboard">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // AUTOMATION</div><h3>Trigger dashboard</h3></div><button type="button" class="nx-template-close" aria-label="Close trigger dashboard">×</button></div>' +
+        '<div class="nx-template-hint">Overview of every node set to auto-run on input change, upstream completion or interval. Pausing a trigger keeps its settings without running it.</div>' +
+        '<div id="nx-trigger-summary" class="nx-trigger-summary"></div>' +
+        '<div id="nx-trigger-body" class="nx-trigger-list"></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-trigger-pause-all>Pause all</button><button type="button" class="nx-template-btn" data-trigger-resume-all>Resume all</button><span class="nx-template-msg">Local scheduler · runs while this app is open</span></div>' +
+      '</div>';
+    document.body.appendChild(triggerPanelEl);
+    triggerPanelEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === triggerPanelEl || e.target.closest('.nx-template-close')) { closeTriggerDashboard(); return; }
+      if (e.target.closest('[data-trigger-pause-all]')) { setAllTriggersPaused(true); return; }
+      if (e.target.closest('[data-trigger-resume-all]')) { setAllTriggersPaused(false); return; }
+      var toggle = e.target.closest('[data-trigger-toggle]');
+      if (toggle) { toggleTriggerPaused(toggle.getAttribute('data-trigger-toggle')); return; }
+      var run = e.target.closest('[data-trigger-run]');
+      if (run) {
+        var rid = run.getAttribute('data-trigger-run');
+        executeNode(rid);
+        setTimeout(renderTriggerDashboard, 1200);
+        return;
+      }
+      var show = e.target.closest('[data-trigger-show]');
+      if (show) {
+        var id = show.getAttribute('data-trigger-show');
+        closeTriggerDashboard();
+        if (nodes.some(function (n) { return n.id === id; })) { setSingleSelection(id); render(); centerNode(id); openInspector(id, true); }
+      }
+    });
+    triggerPanelEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeTriggerDashboard(); return; }
+      trapFocusIn(triggerPanelEl, e);
+    });
+    renderTriggerDashboard();
+    setTimeout(function () { var c = triggerPanelEl ? triggerPanelEl.querySelector('.nx-template-close') : null; if (c) c.focus(); }, 0);
+  }
+
+  /* ---------- Dry-run / sandbox preview ---------- */
+  function dryRunOrder(startNodeId) {
+    var order = topologicalOrder();
+    if (startNodeId) {
+      var reachable = {};
+      var adjacency = {};
+      connections.forEach(function (c) {
+        var e = logicalConnectionEnds(c);
+        (adjacency[e.src] = adjacency[e.src] || []).push(e.dst);
+      });
+      var stack = [startNodeId];
+      while (stack.length) {
+        var cur = stack.pop();
+        if (reachable[cur]) continue;
+        reachable[cur] = true;
+        (adjacency[cur] || []).forEach(function (next) { stack.push(next); });
+      }
+      order = order.filter(function (id) { return reachable[id]; });
+    }
+    return order;
+  }
+
+  function clearDryRunClasses() {
+    if (!canvas) return;
+    canvas.querySelectorAll('.nx-node').forEach(function (el) {
+      el.classList.remove('nx-dryrun-run', 'nx-dryrun-needs', 'nx-dryrun-bypass', 'nx-dryrun-logic', 'nx-dryrun-error');
+    });
+  }
+
+  function applyDryRunClasses(items) {
+    clearDryRunClasses();
+    if (!canvas) return;
+    (items || []).forEach(function (it) {
+      var el = canvas.querySelector('.nx-node[data-node-id="' + it.nodeId + '"]');
+      if (!el) return;
+      if (it.status === 'needs-input') el.classList.add('nx-dryrun-needs');
+      else if (it.status === 'bypassed') el.classList.add('nx-dryrun-bypass');
+      else if (it.status === 'logic') el.classList.add('nx-dryrun-logic');
+      else if (it.status === 'error') el.classList.add('nx-dryrun-error');
+      else el.classList.add('nx-dryrun-run');
+    });
+  }
+
+  function dryRunWorkflow(startNodeId) {
+    var order = dryRunOrder(startNodeId);
+    if (!order.length) { showToast('No nodes to dry run', 'info'); return null; }
+    var simValues = {};
+    var simBranches = {};
+    var signed = 0;
+    function simPortValue(srcNode, port) {
+      if (!srcNode) return '';
+      var val = simValues[srcNode.id] != null ? String(simValues[srcNode.id]) : '';
+      var br = simBranches[srcNode.id] || '';
+      if (br) return (port || 'output') === br ? val : '';
+      return val;
+    }
+    var items = [];
+    order.forEach(function (nodeId) {
+      var node = nodes.find(function (n) { return n.id === nodeId; });
+      if (!node) return;
+      var upstreamValues = [];
+      (node.inputs || []).forEach(function (inp) {
+        var src = nodes.find(function (n) { return n.id === inp.from; });
+        if (!src) return;
+        var v = simPortValue(src, inp.fromPort || 'output');
+        if (v !== '' && upstreamValues.indexOf(v) < 0) upstreamValues.push(v);
+      });
+      var manual = node.data && node.data.input != null ? String(node.data.input) : '';
+      var primaryIn = upstreamValues.length ? upstreamValues[0] : (manual || '');
+      var title = nodeDisplayTitle(node);
+      var item = { nodeId: node.id, title: title, tab: node.tab, input: primaryIn, output: '', status: 'would-run', label: 'Would run', detail: '' };
+      if (isNodeBypassed(node)) {
+        var passVal = manual || primaryIn;
+        item.status = 'bypassed'; item.label = 'Bypassed (passthrough)'; item.output = passVal; item.detail = 'Skipped; input passes straight through.';
+        simValues[node.id] = passVal; simBranches[node.id] = '';
+      } else if (isLogicNode(node)) {
+        var logicInputsForDry = upstreamValues.length ? upstreamValues : (manual !== '' ? [manual] : []);
+        var logicRes = evaluateLogicNode(node, logicInputsForDry, undefined, true);
+        item.status = logicRes.status === 'needs-input' ? 'needs-input' : 'logic';
+        item.label = logicRes.label || (logicRes.status === 'needs-input' ? 'Needs input' : 'Logic');
+        item.output = logicRes.output != null ? String(logicRes.output) : '';
+        item.detail = logicRes.detail || logicRes.error || '';
+        if (logicRes.status === 'complete') { simValues[node.id] = item.output; simBranches[node.id] = logicRes.branch || ''; }
+        else { simValues[node.id] = ''; simBranches[node.id] = ''; }
+      } else if (isSubflowNode(node)) {
+        var sf = subflows.filter(function (x) { return x.id === node.data.subflowId; })[0];
+        item.status = 'would-run'; item.label = sf ? 'Would run subworkflow v' + sf.version : 'Missing subworkflow';
+        if (!sf) { item.status = 'error'; item.detail = 'Component not found in local library.'; }
+        item.output = manual || primaryIn;
+        item.detail = 'Subworkflow node is a reusable container — expand it or open it as a desktop to inspect its internal steps.';
+        simValues[node.id] = item.output; simBranches[node.id] = '';
+      } else {
+        var runner = MODULE_RUNNERS[node.tab];
+        var needsInput = !!(runner && runner.requiresInput);
+        if (needsInput && !primaryIn.trim()) {
+          item.status = 'needs-input'; item.label = 'Needs input'; item.output = ''; item.detail = 'This module requires pipeline input or an upstream output.';
+          simValues[node.id] = ''; simBranches[node.id] = '';
+        } else {
+          var existingOut = node.data && node.data.output != null ? String(node.data.output) : '';
+          var simOut = existingOut || primaryIn;
+          item.status = 'would-run'; item.label = node.tab === 'server-tab' ? 'Would check server' : (node.tab === 'global-tab' ? 'Would open feature' : (node.tab === 'common-tab' ? 'Would refresh comparison' : 'Would run module'));
+          item.output = simOut;
+          if (node.data && node.data.locked) item.detail = 'Node is locked; dry run does not change it.';
+          else if (existingOut) item.detail = 'Uses last captured output for downstream preview.';
+          else if (simOut) item.detail = 'Output unknown until live run; input is passed through for downstream preview.';
+          simValues[node.id] = simOut; simBranches[node.id] = '';
+        }
+      }
+      items.push(item);
+      if (item.status !== 'needs-input' && item.status !== 'error') signed++;
+    });
+    dryRunResults = { at: new Date().toISOString(), startNodeId: startNodeId || '', order: order, items: items };
+    openDryRunPanel();
+    showToast('Dry run complete · ' + items.length + ' node' + (items.length === 1 ? '' : 's') + ' simulated, no modules executed', 'info');
+    announce('Dry run complete for ' + items.length + ' nodes');
+    return dryRunResults;
+  }
+
+  function closeDryRunPanel() {
+    if (dryRunPanelEl && dryRunPanelEl.parentNode) dryRunPanelEl.parentNode.removeChild(dryRunPanelEl);
+    dryRunPanelEl = null;
+    clearDryRunClasses();
+    var rf = lastFocusBeforeDryRun; lastFocusBeforeDryRun = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function renderDryRunPanel() {
+    if (!dryRunPanelEl || !dryRunResults) return;
+    var body = dryRunPanelEl.querySelector('#nx-dryrun-body');
+    if (!body) return;
+    var items = dryRunResults.items || [];
+    var needs = items.filter(function (i) { return i.status === 'needs-input'; }).length;
+    var would = items.filter(function (i) { return i.status === 'would-run' || i.status === 'logic' || i.status === 'bypassed'; }).length;
+    var summary = dryRunPanelEl.querySelector('#nx-dryrun-summary');
+    if (summary) summary.textContent = items.length + ' nodes · ' + would + ' would run · ' + needs + ' need input';
+    body.innerHTML = items.map(function (it, idx) {
+      var cls = it.status === 'needs-input' ? 'warn' : (it.status === 'bypassed' ? 'bypass' : (it.status === 'logic' ? 'logic' : (it.status === 'error' ? 'error' : 'run')));
+      var color = (TABS[it.tab] && TABS[it.tab].color) || '#0ea5e9';
+      return '<div class="nx-dryrun-row ' + cls + '">' +
+        '<span class="nx-dryrun-step">' + (idx + 1) + '</span>' +
+        '<span class="nx-dryrun-dot" style="--dry-color:' + escHtml(color) + '"></span>' +
+        '<div class="nx-dryrun-copy"><strong>' + escHtml(it.title) + '</strong>' +
+        '<span class="nx-dryrun-badge ' + cls + '">' + escHtml(it.label) + '</span>' +
+        (it.detail ? '<small>' + escHtml(it.detail) + '</small>' : '') +
+        (it.input ? '<small class="nx-dryrun-preview">Input: ' + escHtml(it.input.length > 120 ? it.input.slice(0, 120) + '…' : it.input) + '</small>' : '') +
+        (it.output ? '<small class="nx-dryrun-preview">Output: ' + escHtml(it.output.length > 120 ? it.output.slice(0, 120) + '…' : it.output) + '</small>' : '') +
+        '</div>' +
+        '<button type="button" class="nx-template-btn" data-dryrun-show="' + escHtml(it.nodeId) + '">Show</button>' +
+      '</div>';
+    }).join('');
+    applyDryRunClasses(items);
+  }
+
+  function openDryRunPanel() {
+    if (dryRunPanelEl) { renderDryRunPanel(); return; }
+    lastFocusBeforeDryRun = document.activeElement;
+    dryRunPanelEl = document.createElement('div');
+    dryRunPanelEl.className = 'nx-template-overlay nx-dryrun-overlay';
+    dryRunPanelEl.innerHTML =
+      '<div class="nx-template-box" role="dialog" aria-modal="true" aria-label="Dry run preview">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // DRY RUN</div><h3>Sandbox preview</h3></div><button type="button" class="nx-template-close" aria-label="Close dry run">×</button></div>' +
+        '<div class="nx-template-hint">Simulates the workflow without running modules, calling the network or changing saved node outputs. Logic nodes are evaluated and missing inputs are listed.</div>' +
+        '<div id="nx-dryrun-summary" class="nx-dryrun-summary"></div>' +
+        '<div id="nx-dryrun-body" class="nx-dryrun-list"></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-dryrun-rerun>Re-run preview</button><button type="button" class="nx-template-btn primary-out" data-dryrun-live>Run live workflow</button><span class="nx-template-msg">No data leaves this device</span></div>' +
+      '</div>';
+    document.body.appendChild(dryRunPanelEl);
+    dryRunPanelEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === dryRunPanelEl || e.target.closest('.nx-template-close')) { closeDryRunPanel(); return; }
+      if (e.target.closest('[data-dryrun-rerun]')) {
+        var start = dryRunResults ? dryRunResults.startNodeId : '';
+        dryRunWorkflow(start || null);
+        return;
+      }
+      if (e.target.closest('[data-dryrun-live]')) {
+        var liveStart = dryRunResults ? dryRunResults.startNodeId : '';
+        closeDryRunPanel();
+        runWorkflow(liveStart || null);
+        return;
+      }
+      var show = e.target.closest('[data-dryrun-show]');
+      if (show) {
+        var id = show.getAttribute('data-dryrun-show');
+        closeDryRunPanel();
+        if (nodes.some(function (n) { return n.id === id; })) { setSingleSelection(id); render(); centerNode(id); openInspector(id, true); }
+      }
+    });
+    dryRunPanelEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDryRunPanel(); return; }
+      trapFocusIn(dryRunPanelEl, e);
+    });
+    renderDryRunPanel();
+    setTimeout(function () { var c = dryRunPanelEl ? dryRunPanelEl.querySelector('.nx-template-close') : null; if (c) c.focus(); }, 0);
+  }
+
+  /* ---------- Graph health / lint ---------- */
+  function analyzeGraphHealth() {
+    var issues = [];
+    var seenNodes = {};
+    nodes.forEach(function (n) { seenNodes[n.id] = true; });
+    var seenConn = {};
+    connections.forEach(function (c) {
+      var e = logicalConnectionEnds(c);
+      if (!seenNodes[e.src] || !seenNodes[e.dst]) return;
+      var key = e.src + '|' + e.srcPort + '|' + e.dst + '|' + e.dstPort;
+      if (seenConn[key]) {
+        issues.push({ severity: 'error', type: 'duplicate-link', nodeId: e.src, title: 'Duplicate connection', detail: 'Two links connect the same ports between ' + nodeDisplayTitle(nodes.find(function (n) { return n.id === e.src; })) + ' and ' + nodeDisplayTitle(nodes.find(function (n) { return n.id === e.dst; })) + '.' });
+      }
+      seenConn[key] = true;
+    });
+    /* cycle detection (Kahn) */
+    var indeg = {}, outAdj = {};
+    nodes.forEach(function (n) { indeg[n.id] = 0; outAdj[n.id] = []; });
+    connections.forEach(function (c) {
+      var e = logicalConnectionEnds(c);
+      if (!seenNodes[e.src] || !seenNodes[e.dst]) return;
+      outAdj[e.src].push(e.dst);
+      indeg[e.dst] = (indeg[e.dst] || 0) + 1;
+    });
+    var queue = nodes.filter(function (n) { return indeg[n.id] === 0; }).map(function (n) { return n.id; });
+    var visited = {};
+    while (queue.length) {
+      var cur = queue.shift();
+      if (visited[cur]) continue;
+      visited[cur] = true;
+      (outAdj[cur] || []).forEach(function (to) {
+        indeg[to] -= 1;
+        if (indeg[to] === 0) queue.push(to);
+      });
+    }
+    var cycleNodes = nodes.filter(function (n) { return !visited[n.id]; });
+    if (cycleNodes.length) {
+      issues.push({ severity: 'error', type: 'cycle', nodeId: cycleNodes[0].id, title: 'Workflow loop detected', detail: cycleNodes.length + ' node' + (cycleNodes.length === 1 ? '' : 's') + ' are part of a loop: ' + cycleNodes.map(nodeDisplayTitle).join(' → ') + '.' });
+    }
+    nodes.forEach(function (n) {
+      var title = nodeDisplayTitle(n);
+      var inCount = (n.inputs || []).length;
+      var outCount = (n.outputs || []).length;
+      if (nodes.length > 1 && !inCount && !outCount) {
+        issues.push({ severity: 'warn', type: 'isolated', nodeId: n.id, title: 'Isolated node', detail: title + ' has no incoming or outgoing connections.' });
+      }
+      var lastStatus = nodeLastRunStatus(n);
+      var runs = sanitizeNodeRuns(n.data && n.data.runs);
+      if (lastStatus === 'error') {
+        issues.push({ severity: 'error', type: 'last-run-error', nodeId: n.id, title: 'Last run failed', detail: title + ': ' + ((runs[0] && runs[0].error) || 'Unknown error') });
+      } else if (lastStatus === 'needs-input') {
+        issues.push({ severity: 'warn', type: 'last-run-needs-input', nodeId: n.id, title: 'Last run needed input', detail: title + ' has not received the pipeline input it requires.' });
+      }
+      if (isLogicNode(n)) {
+        var cfg = sanitizeNodeLogic(n.tab, n.data && n.data.logic) || defaultLogicConfig(n.tab);
+        if (logicConditionNeedsValue(cfg.op) && !String(cfg.value || '').trim()) {
+          issues.push({ severity: 'warn', type: 'logic-config', nodeId: n.id, title: 'Logic rule is incomplete', detail: title + ' needs a compare value before it can route input.' });
+        }
+        if (n.tab === 'logic-switch' && !cfg.cases.some(function (c) { return String(c).trim() !== ''; })) {
+          issues.push({ severity: 'warn', type: 'logic-config', nodeId: n.id, title: 'Switch has no case values', detail: title + ' will always route to Default until a case value is entered.' });
+        }
+      }
+      if (isSubflowNode(n)) {
+        var sf = subflows.filter(function (x) { return x.id === n.data.subflowId; })[0];
+        if (!sf) {
+          issues.push({ severity: 'error', type: 'subflow-missing', nodeId: n.id, title: 'Missing subworkflow', detail: title + ' references a component that is not in the local subworkflow library.' });
+        } else if ((n.data.subflowVersion || 0) && Number(n.data.subflowVersion) !== Number(sf.version)) {
+          issues.push({ severity: 'info', type: 'subflow-version', nodeId: n.id, title: 'Subworkflow has a newer version', detail: title + ' uses v' + n.data.subflowVersion + ' but v' + sf.version + ' is available. Expand or re-pack to update.' });
+        }
+      }
+      var runner = MODULE_RUNNERS[n.tab];
+      if (runner && runner.requiresInput) {
+        var manual = n.data && n.data.input != null ? String(n.data.input).trim() : '';
+        var fromUpstream = false;
+        (n.inputs || []).forEach(function (inp) {
+          var src = nodes.find(function (x) { return x.id === inp.from; });
+          if (src && nodePortOutputValue(src, inp.fromPort || 'output').trim() !== '') fromUpstream = true;
+        });
+        if (!manual && !fromUpstream) {
+          issues.push({ severity: 'warn', type: 'missing-input', nodeId: n.id, title: 'Missing required input', detail: title + ' needs pipeline input or an upstream node with output before it can run.' });
+        }
+      }
+      if (n.data && n.data.output && (n.inputs || []).length) {
+        var ownRun = n.data.lastRun ? Date.parse(n.data.lastRun) : 0;
+        var newerUpstream = null;
+        (n.inputs || []).forEach(function (inp) {
+          var src = nodes.find(function (x) { return x.id === inp.from; });
+          if (!src || !src.data || !src.data.lastRun) return;
+          var t = Date.parse(src.data.lastRun);
+          if (isFinite(t) && t > ownRun) newerUpstream = src;
+        });
+        if (newerUpstream) {
+          issues.push({ severity: 'info', type: 'stale-output', nodeId: n.id, title: 'Output may be stale', detail: title + ' has an output older than upstream node ' + nodeDisplayTitle(newerUpstream) + '.' });
+        }
+      }
+    });
+    return issues;
+  }
+
+  function closeGraphHealthPanel() {
+    if (healthPanelEl && healthPanelEl.parentNode) healthPanelEl.parentNode.removeChild(healthPanelEl);
+    healthPanelEl = null;
+    var rf = lastFocusBeforeHealth; lastFocusBeforeHealth = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function renderGraphHealthPanel() {
+    if (!healthPanelEl) return;
+    var body = healthPanelEl.querySelector('#nx-health-body');
+    var summary = healthPanelEl.querySelector('#nx-health-summary');
+    if (!body) return;
+    var issues = analyzeGraphHealth();
+    var counts = { error: 0, warn: 0, info: 0 };
+    issues.forEach(function (it) { counts[it.severity] = (counts[it.severity] || 0) + 1; });
+    if (summary) {
+      summary.innerHTML = '<span class="nx-health-pill error">' + counts.error + ' error' + (counts.error === 1 ? '' : 's') + '</span>' +
+        '<span class="nx-health-pill warn">' + counts.warn + ' warning' + (counts.warn === 1 ? '' : 's') + '</span>' +
+        '<span class="nx-health-pill info">' + counts.info + ' note' + (counts.info === 1 ? '' : 's') + '</span>';
+    }
+    if (!issues.length) {
+      body.innerHTML = '<div class="nx-template-empty nx-health-clear">Graph looks healthy — no missing inputs, loops or stale outputs detected.</div>';
+      return;
+    }
+    var order = { error: 0, warn: 1, info: 2 };
+    issues.sort(function (a, b) { return (order[a.severity] || 9) - (order[b.severity] || 9); });
+    body.innerHTML = issues.map(function (it) {
+      var node = nodes.find(function (n) { return n.id === it.nodeId; });
+      return '<div class="nx-health-row ' + it.severity + '">' +
+        '<span class="nx-health-dot" aria-hidden="true"></span>' +
+        '<div class="nx-health-copy"><strong>' + escHtml(it.title) + '</strong>' +
+        '<span>' + escHtml(it.detail) + '</span>' +
+        (node ? '<em>' + escHtml((TABS[node.tab] && TABS[node.tab].group) || 'Node') + ' · ' + escHtml(node.tab) + '</em>' : '') +
+        '</div>' +
+        (node ? '<button type="button" class="nx-template-btn" data-health-show="' + escHtml(it.nodeId) + '">Show node</button>' : '') +
+      '</div>';
+    }).join('');
+  }
+
+  function openGraphHealthPanel() {
+    if (healthPanelEl) { renderGraphHealthPanel(); return; }
+    lastFocusBeforeHealth = document.activeElement;
+    healthPanelEl = document.createElement('div');
+    healthPanelEl.className = 'nx-template-overlay nx-health-overlay';
+    healthPanelEl.innerHTML =
+      '<div class="nx-template-box" role="dialog" aria-modal="true" aria-label="Graph health">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // HEALTH</div><h3>Graph health &amp; lint</h3></div><button type="button" class="nx-template-close" aria-label="Close graph health">×</button></div>' +
+        '<div id="nx-health-summary" class="nx-health-summary"></div>' +
+        '<div id="nx-health-body" class="nx-health-list"></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-health-refresh>Re-run check</button><button type="button" class="nx-template-btn" data-health-focus>Focus issue nodes</button><span class="nx-template-msg">Local checks · no data leaves this device</span></div>' +
+      '</div>';
+    document.body.appendChild(healthPanelEl);
+    healthPanelEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === healthPanelEl || e.target.closest('.nx-template-close')) { closeGraphHealthPanel(); return; }
+      if (e.target.closest('[data-health-refresh]')) { renderGraphHealthPanel(); showToast('Graph health re-checked', 'info'); return; }
+      if (e.target.closest('[data-health-focus]')) {
+        var issues = analyzeGraphHealth();
+        var ids = {};
+        issues.forEach(function (it) { if (it.nodeId) ids[it.nodeId] = true; });
+        if (!Object.keys(ids).length) { showToast('No issue nodes to focus', 'info'); return; }
+        closeGraphHealthPanel();
+        setFocusFilter(ids, 'graph health issues');
+        return;
+      }
+      var show = e.target.closest('[data-health-show]');
+      if (show) {
+        var id = show.getAttribute('data-health-show');
+        closeGraphHealthPanel();
+        if (nodes.some(function (n) { return n.id === id; })) {
+          setSingleSelection(id);
+          render();
+          centerNode(id);
+          openInspector(id, true);
+        }
+      }
+    });
+    healthPanelEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeGraphHealthPanel(); return; }
+      trapFocusIn(healthPanelEl, e);
+    });
+    renderGraphHealthPanel();
+    setTimeout(function () { var c = healthPanelEl ? healthPanelEl.querySelector('.nx-template-close') : null; if (c) c.focus(); }, 0);
+  }
+
   /* ---------- Node presets / variants ---------- */
   function cleanVariantRaw(v) {
     if (!v || typeof v !== 'object' || !TABS[v.tab]) return null;
@@ -6783,7 +8329,10 @@
       tags: sanitizeNodeTags(v.tags),
       note: sanitizeNodeNote(v.note),
       bypassed: !!v.bypassed,
-      trigger: trig
+      trigger: trig,
+      logic: sanitizeNodeLogic(v.tab, v.logic),
+      subflowId: sanitizeSubflowId(v.subflowId),
+      subflowVersion: sanitizeSubflowVersion(v.subflowVersion)
     };
   }
 
@@ -6811,7 +8360,8 @@
         name: name, tab: node.tab,
         tool: d.tool, toolTitle: d.toolTitle, action: d.action,
         label: d.label, input: d.input, tags: d.tags, note: d.note,
-        bypassed: d.bypassed, trigger: d.trigger
+        bypassed: d.bypassed, trigger: d.trigger, logic: d.logic,
+        subflowId: d.subflowId, subflowVersion: d.subflowVersion
       });
       if (!variant) return;
       variants.unshift(variant);
@@ -6836,7 +8386,10 @@
       tool: variant.tool, toolTitle: variant.toolTitle, action: variant.action,
       lastRun: '', runs: [], tags: sanitizeNodeTags(variant.tags), note: sanitizeNodeNote(variant.note),
       bypassed: !!variant.bypassed, trigger: sanitizeNodeTrigger(variant.trigger),
-      pinnedOutput: '', comments: [], locked: false, lockedBy: ''
+      pinnedOutput: '', comments: [], locked: false, lockedBy: '',
+      logic: sanitizeNodeLogic(variant.tab, variant.logic),
+      branch: '', subflowId: sanitizeSubflowId(variant.subflowId),
+          subflowVersion: sanitizeSubflowVersion(variant.subflowVersion)
     };
     setSingleSelection(node.id);
     render();
@@ -7156,6 +8709,276 @@
     return cp;
   }
 
+  function checkpointNodeData(tab, d) {
+    d = d || {};
+    return {
+      input: d.input != null ? d.input : '',
+      output: d.output != null ? d.output : '',
+      label: d.label != null ? d.label : '',
+      tool: d.tool != null ? String(d.tool) : '',
+      toolTitle: d.toolTitle != null ? String(d.toolTitle) : '',
+      action: d.action != null ? String(d.action) : '',
+      lastRun: d.lastRun != null ? d.lastRun : '',
+      runs: sanitizeNodeRuns(d.runs),
+      tags: sanitizeNodeTags(d.tags),
+      note: sanitizeNodeNote(d.note),
+      bypassed: !!d.bypassed,
+      trigger: sanitizeNodeTrigger(d.trigger),
+      pinnedOutput: sanitizeNodePinned(d.pinnedOutput),
+      comments: sanitizeNodeComments(d.comments),
+      locked: !!d.locked,
+      lockedBy: sanitizeNodeLockedBy(d.lockedBy),
+      logic: sanitizeNodeLogic(tab, d.logic),
+      branch: sanitizeNodeBranch(d.branch),
+      subflowId: sanitizeSubflowId(d.subflowId),
+          subflowVersion: sanitizeSubflowVersion(d.subflowVersion)
+    };
+  }
+
+  function nodeDataDiffSignature(d) {
+    d = d || {};
+    return JSON.stringify({
+      input: d.input != null ? String(d.input) : '',
+      output: d.output != null ? String(d.output) : '',
+      label: d.label != null ? String(d.label) : '',
+      tool: d.tool || '', toolTitle: d.toolTitle || '', action: d.action || '',
+      tags: sanitizeNodeTags(d.tags), note: sanitizeNodeNote(d.note),
+      bypassed: !!d.bypassed, trigger: sanitizeNodeTrigger(d.trigger),
+      pinnedOutput: sanitizeNodePinned(d.pinnedOutput),
+      comments: sanitizeNodeComments(d.comments),
+      locked: !!d.locked, lockedBy: sanitizeNodeLockedBy(d.lockedBy),
+      logic: sanitizeNodeLogic(d.tab || '', d.logic),
+      subflowId: sanitizeSubflowId(d.subflowId),
+          subflowVersion: sanitizeSubflowVersion(d.subflowVersion)
+    });
+  }
+
+  function computeCheckpointDiff(cp) {
+    var oldGraph = (cp && cp.graph) || {};
+    var oldNodes = Array.isArray(oldGraph.nodes) ? oldGraph.nodes : [];
+    var oldConns = Array.isArray(oldGraph.connections) ? oldGraph.connections : [];
+    var oldGroups = Array.isArray(oldGraph.groups) ? oldGraph.groups : [];
+    var oldSticky = Array.isArray(oldGraph.stickyNotes) ? oldGraph.stickyNotes : [];
+    var nowNodes = {}, nowConns = {}, nowGroups = {}, nowSticky = {};
+    nodes.forEach(function (n) { nowNodes[n.id] = n; });
+    connections.forEach(function (c) { nowConns[c.id] = c; });
+    groups.forEach(function (g) { nowGroups[g.id] = g; });
+    stickyNotes.forEach(function (sn) { nowSticky[sn.id] = sn; });
+    var diff = {
+      nodes: { missing: [], changed: [], moved: [], added: [], unchanged: 0 },
+      connections: { missing: [], changed: [], added: [], unchanged: 0 },
+      groups: { missing: [], changed: [], added: [], unchanged: 0 },
+      sticky: { missing: [], changed: [], added: [], unchanged: 0 }
+    };
+    var oldNodeIds = {};
+    oldNodes.forEach(function (old) {
+      oldNodeIds[old.id] = true;
+      var cur = nowNodes[old.id];
+      if (!cur) { diff.nodes.missing.push(old); return; }
+      var dataChanged = nodeDataDiffSignature(Object.assign({}, old.data, { tab: old.tab })) !== nodeDataDiffSignature(Object.assign({}, cur.data, { tab: cur.tab }));
+      var moved = Number(old.x) !== Number(cur.x) || Number(old.y) !== Number(cur.y) || !!old.isStart !== !!cur.isStart || old.tab !== cur.tab;
+      if (dataChanged) diff.nodes.changed.push({ old: old, now: cur });
+      else if (moved) diff.nodes.moved.push({ old: old, now: cur });
+      else diff.nodes.unchanged += 1;
+    });
+    nodes.forEach(function (n) { if (!oldNodeIds[n.id]) diff.nodes.added.push(n); });
+    var oldConnIds = {};
+    oldConns.forEach(function (old) {
+      oldConnIds[old.id] = true;
+      var cur = nowConns[old.id];
+      if (!cur) { diff.connections.missing.push(old); return; }
+      if (cur.fromNode !== old.fromNode || cur.fromPort !== old.fromPort || cur.toNode !== old.toNode || cur.toPort !== old.toPort) diff.connections.changed.push({ old: old, now: cur });
+      else diff.connections.unchanged += 1;
+    });
+    connections.forEach(function (c) { if (!oldConnIds[c.id]) diff.connections.added.push(c); });
+    function diffCollection(oldArr, nowMap) {
+      var out = { missing: [], changed: [], added: [], unchanged: 0, oldIds: {} };
+      oldArr.forEach(function (old) {
+        out.oldIds[old.id] = true;
+        var cur = nowMap[old.id];
+        if (!cur) { out.missing.push(old); return; }
+        var a = JSON.stringify(old), b = JSON.stringify({ id: cur.id, name: cur.name, color: cur.color, collapsed: !!cur.collapsed, nodeIds: cur.nodeIds, text: cur.text, x: cur.x, y: cur.y });
+        if (old.name !== undefined) b = JSON.stringify({ id: cur.id, name: cur.name, color: cur.color, collapsed: !!cur.collapsed, nodeIds: cur.nodeIds });
+        a = old.name !== undefined ? JSON.stringify({ id: old.id, name: old.name, color: old.color, collapsed: !!old.collapsed, nodeIds: old.nodeIds }) : JSON.stringify(old);
+        if (a !== b) out.changed.push({ old: old, now: cur });
+        else out.unchanged += 1;
+      });
+      Object.keys(nowMap).forEach(function (id) { if (!out.oldIds[id]) out.added.push(nowMap[id]); });
+      return out;
+    }
+    var gd = diffCollection(oldGroups, nowGroups);
+    diff.groups = { missing: gd.missing, changed: gd.changed, added: gd.added, unchanged: gd.unchanged };
+    var sd = diffCollection(oldSticky, nowSticky);
+    diff.sticky = { missing: sd.missing, changed: sd.changed, added: sd.added, unchanged: sd.unchanged };
+    diff.restorableCount = diff.nodes.missing.length + diff.nodes.changed.length + diff.nodes.moved.length +
+      diff.connections.missing.length + diff.connections.changed.length +
+      diff.groups.missing.length + diff.groups.changed.length +
+      diff.sticky.missing.length + diff.sticky.changed.length;
+    diff.totalChanges = diff.restorableCount + diff.nodes.added.length + diff.connections.added.length + diff.groups.added.length + diff.sticky.added.length;
+    return diff;
+  }
+
+  function diffCheckbox(type, id, label, detail, color) {
+    var key = type + ':' + id;
+    var checked = checkpointDiffSelection[key] !== false;
+    return '<label class="nx-diff-item">' +
+      '<input type="checkbox" data-diff-select="' + escHtml(key) + '"' + (checked ? ' checked' : '') + '>' +
+      '<span class="nx-diff-dot" style="--diff-color:' + escHtml(color || '#0ea5e9') + '"></span>' +
+      '<span class="nx-diff-copy"><strong>' + escHtml(label) + '</strong><small>' + escHtml(detail || '') + '</small></span>' +
+    '</label>';
+  }
+
+  function renderCheckpointDiff() {
+    if (!checkpointDialogEl) return;
+    var host = checkpointDialogEl.querySelector('#nx-checkpoint-diff');
+    if (!host) return;
+    var cp = checkpoints.filter(function (x) { return x.id === checkpointCompareId; })[0];
+    if (!cp) { host.innerHTML = ''; host.hidden = true; return; }
+    var diff = computeCheckpointDiff(cp);
+    host.hidden = false;
+    var html = '<div class="nx-diff-head"><div><div class="nx-template-eyebrow">COMPARE WITH CURRENT GRAPH</div><strong>' + escHtml(cp.name) + '</strong></div>' +
+      '<div class="nx-diff-head-actions"><span class="nx-diff-count">' + diff.totalChanges + ' difference' + (diff.totalChanges === 1 ? '' : 's') + '</span><button type="button" class="nx-template-btn" data-diff-close>Close diff</button></div></div>';
+    if (!diff.totalChanges) {
+      html += '<div class="nx-template-empty">Checkpoint and current graph are identical.</div>';
+      host.innerHTML = html; return;
+    }
+    html += '<div class="nx-diff-grid">';
+    function section(title, cls, itemsHtml, counts) {
+      return '<div class="nx-diff-section ' + cls + '"><div class="nx-diff-section-title">' + escHtml(title) + ' <span>' + counts + '</span></div>' + itemsHtml + '</div>';
+    }
+    var nodeHtml = '';
+    diff.nodes.missing.forEach(function (old) {
+      nodeHtml += diffCheckbox('node', old.id, nodeDisplayTitle({ tab: old.tab, data: old.data }) + ' · missing now', TABS[old.tab] ? TABS[old.tab].title : old.tab, (TABS[old.tab] && TABS[old.tab].color) || '#0ea5e9');
+    });
+    diff.nodes.changed.forEach(function (pair) {
+      nodeHtml += diffCheckbox('node', pair.old.id, nodeDisplayTitle({ tab: pair.old.tab, data: pair.old.data }) + ' · changed', 'Restore checkpoint data for this node', (TABS[pair.old.tab] && TABS[pair.old.tab].color) || '#0ea5e9');
+    });
+    diff.nodes.moved.forEach(function (pair) {
+      nodeHtml += diffCheckbox('node', pair.old.id, nodeDisplayTitle({ tab: pair.old.tab, data: pair.old.data }) + ' · moved', 'Restore position from checkpoint', (TABS[pair.old.tab] && TABS[pair.old.tab].color) || '#0ea5e9');
+    });
+    diff.nodes.added.forEach(function (n) {
+      nodeHtml += '<div class="nx-diff-item readonly"><span class="nx-diff-dot added"></span><span class="nx-diff-copy"><strong>' + escHtml(nodeDisplayTitle(n)) + ' · added since checkpoint</strong><small>Only in current graph</small></span></div>';
+    });
+    if (nodeHtml || diff.nodes.unchanged) html += section('Nodes', 'nodes', nodeHtml || '<div class="nx-diff-none">No node differences</div>', diff.nodes.unchanged + ' unchanged');
+    var connHtml = '';
+    function connLabel(c) {
+      var a = nodes.find(function (n) { return n.id === c.fromNode; }) || (cp.graph.nodes || []).find(function (n) { return n.id === c.fromNode; });
+      var b = nodes.find(function (n) { return n.id === c.toNode; }) || (cp.graph.nodes || []).find(function (n) { return n.id === c.toNode; });
+      return (a ? nodeDisplayTitle({ tab: a.tab, data: a.data }) : c.fromNode) + ' → ' + (b ? nodeDisplayTitle({ tab: b.tab, data: b.data }) : c.toNode);
+    }
+    diff.connections.missing.forEach(function (c) { connHtml += diffCheckbox('conn', c.id, connLabel(c) + ' · missing link', c.fromPort + ' → ' + c.toPort, '#64748b'); });
+    diff.connections.changed.forEach(function (p) { connHtml += diffCheckbox('conn', p.old.id, connLabel(p.old) + ' · changed link', 'Restore endpoints', '#64748b'); });
+    diff.connections.added.forEach(function (c) { connHtml += '<div class="nx-diff-item readonly"><span class="nx-diff-dot added"></span><span class="nx-diff-copy"><strong>' + escHtml(connLabel(c)) + ' · added since checkpoint</strong><small>Only in current graph</small></span></div>'; });
+    if (connHtml || diff.connections.unchanged) html += section('Links', 'connections', connHtml || '<div class="nx-diff-none">No link differences</div>', diff.connections.unchanged + ' unchanged');
+    var otherHtml = '';
+    diff.groups.missing.forEach(function (g) { otherHtml += diffCheckbox('group', g.id, 'Group: ' + (g.name || 'Group') + ' · missing', (g.nodeIds || []).length + ' nodes', '#0ea5e9'); });
+    diff.groups.changed.forEach(function (p) { otherHtml += diffCheckbox('group', p.old.id, 'Group: ' + (p.old.name || 'Group') + ' · changed', 'Restore group frame', '#0ea5e9'); });
+    diff.sticky.missing.forEach(function (sn) { otherHtml += diffCheckbox('sticky', sn.id, 'Note: ' + String(sn.text || '').slice(0, 42) + ' · missing', 'Restore sticky note', '#eab308'); });
+    diff.sticky.changed.forEach(function (p) { otherHtml += diffCheckbox('sticky', p.old.id, 'Note: ' + String(p.old.text || '').slice(0, 42) + ' · changed', 'Restore note text/position', '#eab308'); });
+    if (otherHtml) html += section('Groups & notes', 'other', otherHtml, '');
+    html += '</div>';
+    html += '<div class="nx-template-actions nx-diff-actions"><button type="button" class="nx-template-btn nx-diff-restore" data-diff-restore>Restore selected from checkpoint</button><span class="nx-template-msg">Tick the parts you want to bring back; everything else stays as it is now.</span></div>';
+    host.innerHTML = html;
+  }
+
+  function restoreCheckpointSelected() {
+    var cp = checkpoints.filter(function (x) { return x.id === checkpointCompareId; })[0];
+    if (!cp || !cp.graph) return;
+    var oldGraph = cp.graph;
+    var oldNodes = Array.isArray(oldGraph.nodes) ? oldGraph.nodes : [];
+    var oldConns = Array.isArray(oldGraph.connections) ? oldGraph.connections : [];
+    var oldGroups = Array.isArray(oldGraph.groups) ? oldGraph.groups : [];
+    var oldSticky = Array.isArray(oldGraph.stickyNotes) ? oldGraph.stickyNotes : [];
+    var diff = computeCheckpointDiff(cp);
+    var restorable = {};
+    diff.nodes.missing.concat(diff.nodes.moved.map(function (p) { return p.old; })).concat(diff.nodes.changed.map(function (p) { return p.old; })).forEach(function (n) { restorable['node:' + n.id] = true; });
+    diff.connections.missing.concat(diff.connections.changed.map(function (p) { return p.old; })).forEach(function (c) { restorable['conn:' + c.id] = true; });
+    diff.groups.missing.concat(diff.groups.changed.map(function (p) { return p.old; })).forEach(function (g) { restorable['group:' + g.id] = true; });
+    diff.sticky.missing.concat(diff.sticky.changed.map(function (p) { return p.old; })).forEach(function (sn) { restorable['sticky:' + sn.id] = true; });
+    function isSelected(type, id) {
+      var key = type + ':' + id;
+      return !!restorable[key] && checkpointDiffSelection[key] !== false;
+    }
+    var count = 0;
+    var maxNode = 0, maxConn = 0;
+    nodes.forEach(function (n) { var m = String(n.id).match(/(\d+)$/); if (m) maxNode = Math.max(maxNode, parseInt(m[1], 10)); });
+    connections.forEach(function (c) { var m = String(c.id).match(/(\d+)$/); if (m) maxConn = Math.max(maxConn, parseInt(m[1], 10)); });
+    oldNodes.forEach(function (old) {
+      old.id = String(old.id);
+    });
+    oldNodes.forEach(function (old) {
+      if (!isSelected('node', old.id)) return;
+      if (!TABS[old.tab]) return;
+      var existing = nodes.find(function (n) { return n.id === old.id; });
+      var cleanData = checkpointNodeData(old.tab, old.data);
+      if (existing) {
+        existing.tab = old.tab;
+        existing.x = Number(old.x) || 0;
+        existing.y = Number(old.y) || 0;
+        existing.isStart = !!old.isStart;
+        existing.data = cleanData;
+      } else {
+        if (nodes.some(function (n) { return n.id === old.id; })) return;
+        nodes.push({ id: old.id, tab: old.tab, x: Number(old.x) || 0, y: Number(old.y) || 0, isStart: !!old.isStart, inputs: [], outputs: [], data: cleanData });
+        var m = old.id.match(/(\d+)$/);
+        if (m) maxNode = Math.max(maxNode, parseInt(m[1], 10));
+      }
+      count++;
+    });
+    oldConns.forEach(function (old) {
+      if (!isSelected('conn', old.id)) return;
+      if (!nodes.some(function (n) { return n.id === old.fromNode; }) || !nodes.some(function (n) { return n.id === old.toNode; })) return;
+      var fromNodeRef = nodes.find(function (n) { return n.id === old.fromNode; });
+      var toNodeRef = nodes.find(function (n) { return n.id === old.toNode; });
+      var ports = {
+        fromPort: normalizeLoadedPort(old.fromPort, 'output', fromNodeRef),
+        toPort: normalizeLoadedPort(old.toPort, 'input', toNodeRef)
+      };
+      var existing = connections.find(function (c) { return c.id === old.id; });
+      if (existing) { existing.fromNode = old.fromNode; existing.fromPort = ports.fromPort; existing.toNode = old.toNode; existing.toPort = ports.toPort; }
+      else {
+        var dup = connections.some(function (c) {
+          var e = logicalConnectionEnds(c);
+          return e.src === old.fromNode && e.srcPort === ports.fromPort && e.dst === old.toNode && e.dstPort === ports.toPort;
+        });
+        if (dup) return;
+        var cid = old.id && !connections.some(function (c) { return c.id === old.id; }) ? old.id : 'conn-' + (++maxConn + 1);
+        connections.push({ id: cid, fromNode: old.fromNode, fromPort: ports.fromPort, toNode: old.toNode, toPort: ports.toPort });
+      }
+      count++;
+    });
+    oldGroups.forEach(function (g) {
+      if (!isSelected('group', g.id)) return;
+      var ids = (Array.isArray(g.nodeIds) ? g.nodeIds : []).filter(function (id) { return nodes.some(function (n) { return n.id === id; }); });
+      if (!ids.length) return;
+      var clean = { id: String(g.id), name: String(g.name || 'Group').slice(0, 60), color: /^#[0-9a-f]{6}$/i.test(String(g.color || '')) ? g.color : GROUP_COLORS[0], collapsed: !!g.collapsed, nodeIds: ids };
+      var idx = groups.findIndex(function (x) { return x.id === g.id; });
+      if (idx >= 0) groups[idx] = clean; else groups.push(clean);
+      count++;
+    });
+    oldSticky.forEach(function (sn) {
+      if (!isSelected('sticky', sn.id)) return;
+      var clean = sanitizeStickyNote(sn);
+      if (!clean) return;
+      var idx = stickyNotes.findIndex(function (x) { return x.id === clean.id; });
+      if (idx >= 0) stickyNotes[idx] = clean; else stickyNotes.push(clean);
+      count++;
+    });
+    if (!count) { showToast('Nothing selected to restore', 'warn'); return; }
+    nextNodeId = Math.max(nextNodeId, maxNode + 1);
+    nextConnId = Math.max(nextConnId, maxConn + 1);
+    rebuildLinks();
+    setSingleSelection(null);
+    closeInspector();
+    render();
+    saveGraph();
+    recordHistory();
+    showToast('Restored ' + count + ' selected item' + (count === 1 ? '' : 's') + ' from checkpoint', 'success');
+    announce('Restored selected parts from checkpoint');
+    checkpointDiffSelection = {};
+    renderCheckpointDialog();
+  }
+
   function checkpointDiffSummary(cp) {
     if (!cp || !cp.graph) return '';
     var oldNodes = cp.graph.nodes || [];
@@ -7188,6 +9011,7 @@
     if (typeof syncStickyAndTriggerState === 'function') syncStickyAndTriggerState();
     showToast('Restored checkpoint: ' + cp.name, 'success');
     announce('Restored graph checkpoint ' + cp.name);
+    checkpointDiffSelection = {};
     renderCheckpointDialog();
   }
 
@@ -7210,17 +9034,19 @@
         var t = cp.at;
         try { if (cp.at) t = new Date(cp.at).toLocaleString(); } catch (e) {}
         var g = cp.graph || {};
-        return '<div class="nx-template-row">' +
+        return '<div class="nx-template-row' + (checkpointCompareId === cp.id ? ' comparing' : '') + '">' +
           '<button type="button" class="nx-template-item" data-checkpoint-restore="' + escHtml(cp.id) + '" title="Restore this checkpoint">' +
             '<span class="nx-template-dot" aria-hidden="true"></span>' +
             '<span class="nx-template-meta-wrap"><strong>' + escHtml(cp.name) + '</strong>' +
             '<span>' + escHtml(t) + ' · ' + ((g.nodes || []).length) + ' nodes · ' + ((g.connections || []).length) + ' links · ' + escHtml(checkpointDiffSummary(cp)) + '</span></span>' +
           '</button>' +
+          '<button type="button" class="nx-template-del nx-checkpoint-compare" data-checkpoint-compare="' + escHtml(cp.id) + '" title="Compare with current graph" aria-label="Compare checkpoint with current graph">' + nxMenuIcon('lineage') + '</button>' +
           '<button type="button" class="nx-template-del" data-checkpoint-del="' + escHtml(cp.id) + '" title="Delete checkpoint" aria-label="Delete checkpoint">' + nxMenuIcon('delete') + '</button>' +
         '</div>';
       }).join('');
     }
     if (msg && !msg.textContent) msg.textContent = checkpoints.length + ' checkpoint' + (checkpoints.length === 1 ? '' : 's');
+    renderCheckpointDiff();
   }
 
   function openCheckpointDialog() {
@@ -7234,6 +9060,7 @@
         '<div class="nx-template-save-row"><input type="text" id="nx-checkpoint-name-input" class="nx-template-input" placeholder="Checkpoint name, e.g. Before case merge…" maxlength="60" autocomplete="off" aria-label="Checkpoint name"><button type="button" class="nx-template-save" data-checkpoint-save>Save current graph</button></div>' +
         '<div class="nx-template-hint">Named local snapshots of the whole graph, separate from profiles and cases. Restore replaces the current canvas and keeps undo history for the restored state.</div>' +
         '<div id="nx-checkpoint-list" class="nx-template-list"></div>' +
+        '<div id="nx-checkpoint-diff" class="nx-checkpoint-diff" hidden></div>' +
         '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-checkpoint-export>Export JSON</button><button type="button" class="nx-template-btn" data-checkpoint-import>Import JSON</button><span id="nx-checkpoint-msg" class="nx-template-msg" role="status" aria-live="polite"></span></div>' +
         '<input type="file" id="nx-checkpoint-file" accept=".json,application/json" hidden>' +
       '</div>';
@@ -7252,10 +9079,23 @@
         }
         return;
       }
+      var compare = e.target.closest('[data-checkpoint-compare]');
+      if (compare) {
+        var cid = compare.getAttribute('data-checkpoint-compare');
+        checkpointCompareId = checkpointCompareId === cid ? '' : cid;
+        checkpointDiffSelection = {};
+        renderCheckpointDialog();
+        return;
+      }
+      if (e.target.closest('[data-diff-close]')) { checkpointCompareId = ''; checkpointDiffSelection = {}; renderCheckpointDialog(); return; }
+      if (e.target.closest('[data-diff-restore]')) { restoreCheckpointSelected(); return; }
       var restore = e.target.closest('[data-checkpoint-restore]');
       if (restore) { restoreCheckpoint(restore.getAttribute('data-checkpoint-restore')); return; }
       var del = e.target.closest('[data-checkpoint-del]');
-      if (del) { deleteCheckpoint(del.getAttribute('data-checkpoint-del')); return; }
+      if (del) {
+        if (checkpointCompareId === del.getAttribute('data-checkpoint-del')) { checkpointCompareId = ''; checkpointDiffSelection = {}; }
+        deleteCheckpoint(del.getAttribute('data-checkpoint-del')); return;
+      }
       if (e.target.closest('[data-checkpoint-export]')) {
         try {
           var blob = new Blob([JSON.stringify({ app: 'Hugin', version: 1, type: 'nodes-checkpoints', checkpoints: checkpoints }, null, 2)], { type: 'application/octet-stream' });
@@ -7268,6 +9108,13 @@
         return;
       }
       if (e.target.closest('[data-checkpoint-import]')) { var fi = checkpointDialogEl.querySelector('#nx-checkpoint-file'); if (fi) fi.click(); return; }
+    });
+    checkpointDialogEl.addEventListener('change', function (e) {
+      var cb = e.target.closest('[data-diff-select]');
+      if (!cb) return;
+      var key = cb.getAttribute('data-diff-select');
+      if (cb.checked) delete checkpointDiffSelection[key];
+      else checkpointDiffSelection[key] = false;
     });
     var fileInput = checkpointDialogEl.querySelector('#nx-checkpoint-file');
     if (fileInput) fileInput.addEventListener('change', function () {
@@ -7304,6 +9151,8 @@
   function closeCheckpointDialog() {
     if (checkpointDialogEl && checkpointDialogEl.parentNode) checkpointDialogEl.parentNode.removeChild(checkpointDialogEl);
     checkpointDialogEl = null;
+    checkpointCompareId = '';
+    checkpointDiffSelection = {};
     var rf = lastFocusBeforeCheckpointDialog; lastFocusBeforeCheckpointDialog = null;
     if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
   }
@@ -8149,6 +9998,13 @@
       { action: 'case', label: 'Send output to case', sub: hasOutput ? 'Handoff to active case' : 'Run the node first', icon: 'send', disabled: !hasOutput },
       { action: 'delete', label: 'Delete node', sub: 'Remove this node and its wires', icon: 'delete', danger: true }
     ];
+    if (isSubflowNode(node)) {
+      items.splice(items.length - 1, 0,
+        { action: 'subflow-open', label: 'Open subworkflow graph', sub: 'Inspect nested network and versions', icon: 'layers' },
+        { action: 'subflow-desktop', label: 'Open as desktop', sub: 'Edit internal nodes in a separate desktop', icon: 'panel' },
+        { action: 'subflow-expand', label: 'Expand into canvas nodes', sub: 'Replace this instance with its real nodes', icon: 'flow' }
+      );
+    }
     nodeMenuEl = document.createElement('div');
     nodeMenuEl.className = 'nx-node-menu';
     nodeMenuEl.setAttribute('role', 'menu');
@@ -8180,6 +10036,9 @@
       else if (action === 'smart-connect') smartConnectNode(id);
       else if (action === 'lineage') openLineageView(id);
       else if (action === 'inspect-output') openOutputInspector(id);
+      else if (action === 'subflow-open') openSubflowGraphDialog(node.data && node.data.subflowId, id);
+      else if (action === 'subflow-desktop') openSubflowAsDesktop(node.data && node.data.subflowId);
+      else if (action === 'subflow-expand') expandSubflowInstance(id);
       else if (action === 'lock' || action === 'unlock') toggleNodeLock(id);
       else if (action === 'comment') { openInspector(id, true); commentPrompt(id); }
       else if (action === 'save-preset') saveNodeVariantPrompt(id);
@@ -8790,7 +10649,7 @@
         x: 60 + (tabIndex % 3) * 340,
         y: 120 + Math.floor(tabIndex / 3) * 300,
         isStart: false,
-        data: { input: '', output: '', label: d.label || '', tool: d.tool || '', toolTitle: d.toolTitle || '', action: d.action || '', lastRun: '', runs: [], tags: [], note: '', bypassed: false, trigger: { type: 'none', seconds: 30 }, pinnedOutput: '', comments: [], locked: false, lockedBy: '' }
+        data: { input: '', output: '', label: d.label || '', tool: d.tool || '', toolTitle: d.toolTitle || '', action: d.action || '', lastRun: '', runs: [], tags: [], note: '', bypassed: false, trigger: { type: 'none', seconds: 30 }, pinnedOutput: '', comments: [], locked: false, lockedBy: '', logic: sanitizeNodeLogic(d.tab, null), branch: '', subflowId: '', subflowVersion: 0 }
       });
       if (tabIndex > 0) {
         conns.push({ id: 'conn-' + tabIndex, fromNode: 'node-' + tabIndex, fromPort: 'output', toNode: 'node-' + (tabIndex + 1), toPort: 'input' });
