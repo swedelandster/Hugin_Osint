@@ -61,6 +61,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function initNodesTooltips') && nodesSrc.includes("id = 'nx-tip'"), 'Nodes renders tooltips in a floating bubble so bars do not clip them');
   check(nodesSrc.includes('function showConnectionMenu') && nodesSrc.includes('function reverseConnection') && nodesSrc.includes('function recordNodeRun') && nodesSrc.includes('function openNodeFinder'), 'Nodes includes connection actions, run history and Ctrl+F node finder');
   check(nodesSrc.includes('function searchScore') && nodesSrc.includes("'Selected node'") && nodesSrc.includes('function globalSectionOrder'), 'Nodes includes ranked menu search, selected-node palette section and grouped global tools');
+  check(nodesSrc.includes('function groupSelected') && nodesSrc.includes('function openTemplateDialog') && nodesSrc.includes('function buildGraphExportSvg') && nodesSrc.includes('function toggleNodeBypass') && nodesSrc.includes('function retryFailedNodes') && nodesSrc.includes('function togglePinnedCommand'), 'Nodes includes groups, custom templates, graph export, bypass, retry and pinned palette commands');
 
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const errors = [];
@@ -602,7 +603,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const items = Array.from(document.querySelectorAll('.nx-run-history .nx-run-item'));
     return { found: !!det, count: items.length, text: items[0] ? items[0].textContent : '' };
   });
-  check(runHistoryInfo.found && runHistoryInfo.count >= 1 && /Complete/i.test(runHistoryInfo.text), 'Node inspector keeps a run history for executed nodes');
+  check(runHistoryInfo.found && runHistoryInfo.count >= 1 && /Complete/i.test(runHistoryInfo.text) && /\d+ ms/.test(runHistoryInfo.text), 'Node inspector keeps a run history with duration for executed nodes');
 
   /* Right-click canvas opens the module picker with all 12 modules */
   const ctxResult = await page.evaluate(async () => {
@@ -1402,6 +1403,206 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(afterProfileLoad.hidden && afterProfileLoad.active === 'personal' && afterProfileLoad.nodes >= 4 && afterProfileLoad.mapped >= 1, 'After sign-in the chosen node network profile loads and is remembered for the member');
   check(loginErrors.length === 0, 'No uncaught login page errors (' + loginErrors.slice(0, 2).join(' | ') + ')');
   await loginContext.close();
+
+  /* Advanced node-system feature pack */
+  const featContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const featPage = await featContext.newPage();
+  const featErrors = [];
+  featPage.on('pageerror', (e) => featErrors.push(e.message));
+  await featPage.goto('file://' + NODES);
+  await featPage.waitForTimeout(2400);
+  await featPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await featPage.waitForTimeout(200);
+  await featPage.locator('[data-preload-load]').click();
+  await featPage.waitForTimeout(300);
+  const paletteAction = async (query) => {
+    await featPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+    await featPage.keyboard.press('Control+k');
+    await featPage.waitForTimeout(160);
+    await featPage.locator('.nx-cmd-input').fill(query);
+    await featPage.waitForTimeout(100);
+    await featPage.locator('.nx-cmd-input').press('Enter');
+    await featPage.waitForTimeout(300);
+  };
+
+  /* Tags, note and search */
+  const featNodeId = await featPage.locator('.nx-node').first().getAttribute('data-node-id');
+  await featPage.locator('.nx-node').first().locator('.nx-node-header').click();
+  await featPage.waitForTimeout(150);
+  await featPage.locator('.nx-inspector-handle').click();
+  await featPage.waitForTimeout(650);
+  await featPage.locator('details[data-section="meta"] > summary').click();
+  await featPage.waitForTimeout(100);
+  await featPage.locator('#nx-insp-tags-' + featNodeId).fill('verified, watch');
+  await featPage.locator('#nx-insp-note-' + featNodeId).fill('local investigation note');
+  await featPage.waitForTimeout(200);
+  const tagsInfo = await featPage.evaluate((id) => ({
+    tags: Array.from(document.querySelectorAll('.nx-node[data-node-id="' + id + '"] .nx-node-tag')).map((e) => e.textContent),
+    note: !!document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-note-mark')
+  }), featNodeId);
+  check(tagsInfo.tags.length === 2 && tagsInfo.tags.indexOf('verified') >= 0 && tagsInfo.note, 'Nodes support visible tags and note markers');
+  await featPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+  await featPage.keyboard.press('Control+f');
+  await featPage.waitForTimeout(160);
+  await featPage.locator('.nx-find-input').fill('verified');
+  await featPage.waitForTimeout(120);
+  const tagFinder = await featPage.evaluate(() => Array.from(document.querySelectorAll('.nx-find-item')).map((e) => (e.querySelector('.nx-find-name') || {}).textContent || ''));
+  check(tagFinder.length >= 1, 'Ctrl+F node finder searches node tags and notes');
+  await featPage.keyboard.press('Escape');
+  await featPage.waitForTimeout(120);
+
+  /* Bypass / passthrough toggle */
+  await featPage.locator('#nx-btn-bypass-' + featNodeId).click();
+  await featPage.waitForTimeout(200);
+  const bypassOn = await featPage.evaluate((id) => !!document.querySelector('.nx-node[data-node-id="' + id + '"].nx-node-bypassed'), featNodeId);
+  await featPage.locator('.nx-node[data-node-id="' + featNodeId + '"] .nx-node-header').dblclick();
+  await featPage.waitForTimeout(900);
+  const bypassRun = await featPage.evaluate((id) => ({
+    status: (document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-status-label') || {}).textContent || '',
+    history: (document.querySelector('.nx-run-history .nx-run-item') || {}).textContent || ''
+  }), featNodeId);
+  check(bypassOn && /Bypassed/i.test(bypassRun.status) && /bypassed/i.test(bypassRun.history), 'Bypassing a node skips execution with passthrough and logs it');
+  await featPage.locator('#nx-btn-bypass-' + featNodeId).click();
+  await featPage.waitForTimeout(160);
+  const bypassOff = await featPage.evaluate((id) => !document.querySelector('.nx-node[data-node-id="' + id + '"].nx-node-bypassed'), featNodeId);
+  check(bypassOff, 'A bypassed node can be enabled again from the inspector');
+
+  /* Add a third node, then bulk align/distribute/group */
+  await featPage.locator('.nx-add-btn').click();
+  await featPage.waitForTimeout(100);
+  await featPage.locator('.nx-context-menu-item[data-tab-id="geo-tab"]').click();
+  await featPage.waitForTimeout(300);
+  await featPage.locator('.nx-node').nth(0).locator('.nx-node-header').click();
+  await featPage.locator('.nx-node').nth(1).locator('.nx-node-header').click({ modifiers: ['Shift'] });
+  await featPage.locator('.nx-node').nth(2).locator('.nx-node-header').click({ modifiers: ['Shift'] });
+  await featPage.waitForTimeout(150);
+  const multiSelected = await featPage.evaluate(() => document.querySelectorAll('.nx-node.selected').length);
+  check(multiSelected === 3, 'Multi-select includes three nodes for bulk actions');
+  await paletteAction('Distribute selected horizontally');
+  const distInfo = await featPage.evaluate(() => Array.from(document.querySelectorAll('.nx-node.selected')).map((n) => parseFloat(n.style.left)).sort((a, b) => a - b));
+  check(distInfo.length === 3 && Math.abs((distInfo[1] - distInfo[0]) - (distInfo[2] - distInfo[1])) <= 2, 'Distribute horizontally spaces selected nodes evenly');
+  await paletteAction('Align selected top');
+  const alignInfo = await featPage.evaluate(() => Array.from(document.querySelectorAll('.nx-node.selected')).map((n) => n.style.top));
+  check(alignInfo.length === 3 && new Set(alignInfo).size === 1, 'Align selected top aligns node rows');
+
+  /* Group frame: create, collapse, drag, rename */
+  await paletteAction('Group selected nodes');
+  const groupInfo = await featPage.evaluate(() => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}').groups || [];
+    return { frames: document.querySelectorAll('.nx-group-frame').length, count: g.length, name: g[0] ? g[0].name : '', members: g[0] ? g[0].nodeIds.length : 0 };
+  });
+  check(groupInfo.frames === 1 && groupInfo.count === 1 && groupInfo.name === 'Group 1' && groupInfo.members === 3, 'Selected nodes can be grouped into a movable frame');
+  await featPage.locator('[data-group-collapse]').click();
+  await featPage.waitForTimeout(200);
+  const collapsedInfo = await featPage.evaluate(() => ({
+    hidden: document.querySelectorAll('.nx-node.nx-group-hidden').length,
+    collapsed: !!document.querySelector('.nx-group-frame.collapsed')
+  }));
+  check(collapsedInfo.hidden === 3 && collapsedInfo.collapsed, 'Groups can collapse to hide their member nodes');
+  await featPage.locator('[data-group-collapse]').click();
+  await featPage.waitForTimeout(200);
+  const expandedInfo = await featPage.evaluate(() => document.querySelectorAll('.nx-node.nx-group-hidden').length);
+  check(expandedInfo === 0, 'Groups can expand to restore member nodes');
+  const groupHeaderBox = await featPage.locator('.nx-group-header').boundingBox();
+  const beforeDragPos = await featPage.evaluate(() => Array.from(document.querySelectorAll('.nx-node.selected')).map((n) => ({ x: parseFloat(n.style.left), y: parseFloat(n.style.top) })));
+  await featPage.mouse.move(groupHeaderBox.x + groupHeaderBox.width / 2, groupHeaderBox.y + groupHeaderBox.height / 2);
+  await featPage.mouse.down();
+  await featPage.mouse.move(groupHeaderBox.x + groupHeaderBox.width / 2 - 90, groupHeaderBox.y + groupHeaderBox.height / 2 + 180, { steps: 10 });
+  await featPage.mouse.up();
+  await featPage.waitForTimeout(350);
+  const afterDragPos = await featPage.evaluate(() => Array.from(document.querySelectorAll('.nx-node.selected')).map((n) => ({ x: parseFloat(n.style.left), y: parseFloat(n.style.top) })));
+  check(beforeDragPos.length === 3 && afterDragPos.length === 3 && Math.abs((beforeDragPos[0].x - afterDragPos[0].x) - 90) <= 6 && Math.abs((afterDragPos[0].y - beforeDragPos[0].y) - 180) <= 6, 'Dragging a group moves all member nodes together');
+  await featPage.locator('[data-group-menu]').click();
+  await featPage.waitForTimeout(140);
+  const groupMenuLabels = await featPage.evaluate(() => Array.from(document.querySelectorAll('.nx-group-menu .nx-conn-menu-label')).map((e) => e.textContent));
+  check(groupMenuLabels.indexOf('Rename group') >= 0 && groupMenuLabels.indexOf('Ungroup') >= 0 && groupMenuLabels.indexOf('Delete group & nodes') >= 0, 'Group menu exposes rename, ungroup and delete');
+  await featPage.locator('[data-group-menu-action="rename"]').click();
+  await featPage.waitForTimeout(120);
+  await featPage.locator('.nx-prompt-input').fill('Investigation Cluster');
+  await featPage.locator('[data-prompt-ok]').click();
+  await featPage.waitForTimeout(250);
+  const groupRenamed = await featPage.evaluate(() => (document.querySelector('.nx-group-name') || {}).textContent || '');
+  check(groupRenamed === 'Investigation Cluster', 'Groups can be renamed from their menu');
+
+  /* Custom workflow template save + use + dialog import */
+  await paletteAction('Save selection as template');
+  await featPage.waitForTimeout(160);
+  await featPage.locator('#nx-template-name-input').fill('Cluster Flow');
+  await featPage.locator('[data-template-save]').click();
+  await featPage.waitForTimeout(200);
+  const templateSaved = await featPage.evaluate(() => JSON.parse(localStorage.getItem('hugin_nodes_templates_v1') || '[]'));
+  check(templateSaved.length === 1 && templateSaved[0].name === 'Cluster Flow' && templateSaved[0].nodes.length === 3 && templateSaved[0].connections !== undefined, 'Selected nodes are saved as a reusable workflow template');
+  await featPage.locator('.nx-template-close').click();
+  await featPage.waitForTimeout(120);
+  await featPage.locator('.nx-add-btn').click();
+  await featPage.waitForTimeout(120);
+  const customInMenu = await featPage.evaluate(() => Array.from(document.querySelectorAll('.nx-custom-template .nx-context-menu-name')).map((e) => e.textContent));
+  check(customInMenu.indexOf('Cluster Flow') >= 0, 'Custom workflow templates appear in Add anything flows');
+  await featPage.keyboard.press('Escape');
+  await featPage.waitForTimeout(100);
+  const beforeTplInsert = await featPage.locator('.nx-node').count();
+  await paletteAction('Add custom template: Cluster Flow');
+  const afterTplInsert = await featPage.locator('.nx-node').count();
+  check(afterTplInsert === beforeTplInsert + 3, 'Custom workflow template inserts its nodes and links on the canvas');
+  await paletteAction('Manage workflow templates');
+  await featPage.waitForTimeout(120);
+  const tempImportPath = '/tmp/opencode/hugin-import-template.json';
+  fs.writeFileSync(tempImportPath, JSON.stringify({ app: 'Hugin', type: 'nodes-templates', templates: [{ name: 'Imported Flow', nodes: [{ id: 't-0', tab: 'geo-tab', x: 0, y: 0, data: {} }, { id: 't-1', tab: 'case-tab', x: 300, y: 0, data: {} }], connections: [{ fromNode: 't-0', fromPort: 'output', toNode: 't-1', toPort: 'input' }] }] }));
+  await featPage.locator('#nx-template-file').setInputFiles(tempImportPath);
+  await featPage.waitForTimeout(350);
+  const templateImported = await featPage.evaluate(() => JSON.parse(localStorage.getItem('hugin_nodes_templates_v1') || '[]').map((t) => t.name));
+  check(templateImported.indexOf('Imported Flow') >= 0 && templateImported.indexOf('Cluster Flow') >= 0, 'Workflow templates can be imported from JSON');
+  await featPage.locator('.nx-template-close').click();
+  await featPage.waitForTimeout(120);
+
+  /* Pinned palette commands */
+  await featPage.keyboard.press('Control+k');
+  await featPage.waitForTimeout(160);
+  const firstCmdLabel = await featPage.locator('.nx-cmd-item .nx-cmd-label').first().textContent();
+  await featPage.locator('.nx-cmd-pin').first().click();
+  await featPage.waitForTimeout(160);
+  const pinnedInfo = await featPage.evaluate(() => ({
+    pinned: JSON.parse(localStorage.getItem('hugin_nodes_cmd_pinned_v1') || '[]'),
+    section: (document.querySelector('.nx-cmd-section') || {}).textContent || '',
+    first: (document.querySelector('.nx-cmd-item .nx-cmd-label') || {}).textContent || ''
+  }));
+  check(pinnedInfo.pinned.indexOf(firstCmdLabel) >= 0 && pinnedInfo.section === 'Pinned' && pinnedInfo.first === firstCmdLabel, 'Command palette commands can be pinned to the top');
+  await featPage.locator('.nx-cmd-pin').first().click();
+  await featPage.waitForTimeout(120);
+  await featPage.keyboard.press('Escape');
+  await featPage.waitForTimeout(100);
+
+  /* Graph SVG export helper and workflow/retry palette commands */
+  const graphExportInfo = await featPage.evaluate(() => ({
+    svg: window.huginNodesBuildGraphSvg ? window.huginNodesBuildGraphSvg() : '',
+    exportFn: typeof window.huginNodesExportTemplates
+  }));
+  check(typeof graphExportInfo.svg === 'string' && graphExportInfo.svg.indexOf('<svg') >= 0 && /Generator/.test(graphExportInfo.svg) && /<rect/.test(graphExportInfo.svg) && graphExportInfo.exportFn === 'function', 'Graph can be exported as SVG/PNG and templates as JSON');
+  await paletteAction('Retry failed nodes');
+  await featPage.keyboard.press('Control+k');
+  await featPage.waitForTimeout(140);
+  await featPage.locator('.nx-cmd-input').fill('Show last workflow run');
+  await featPage.waitForTimeout(100);
+  const workflowCmd = await featPage.evaluate(() => (document.querySelector('.nx-cmd-item .nx-cmd-label') || {}).textContent || '');
+  check(/Show last workflow run/.test(workflowCmd), 'Workflow retry and last-run commands are available in the palette');
+  await featPage.keyboard.press('Escape');
+  await featPage.waitForTimeout(100);
+
+  /* Delete a group and its nodes from the group menu */
+  await featPage.locator('[data-group-menu]').first().click();
+  await featPage.waitForTimeout(120);
+  await featPage.locator('[data-group-menu-action="delete"]').click();
+  await featPage.waitForTimeout(300);
+  const groupDeleted = await featPage.evaluate(() => ({
+    frames: document.querySelectorAll('.nx-group-frame').length,
+    groups: (JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}').groups || []).length
+  }));
+  check(groupDeleted.frames === 0 && groupDeleted.groups === 0, 'Deleting a group removes its frame and member nodes');
+  check(featErrors.length === 0, 'No uncaught feature-pack page errors (' + featErrors.slice(0, 2).join(' | ') + ')');
+  await featContext.close();
 
   /* Mobile layout: controls stay inside the viewport and start nodes are visible */
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC' });

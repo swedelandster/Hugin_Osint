@@ -7119,3 +7119,512 @@ html.hugin-nodes .nx-facts-card.dragging .nx-facts-toggle {
     max-width: calc(100vw - var(--nx-inspector-edge) - 20px);
   }
 }
+
+/* ===== Node tags, notes and bypass state ===== */
+html.hugin-nodes .nx-node-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+html.hugin-nodes .nx-node-tags[hidden] {
+  display: none !important;
+}
+
+html.hugin-nodes .nx-node-tag {
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--nx-node-accent, var(--nx-accent)) 28%, transparent);
+  background: color-mix(in srgb, var(--nx-node-accent, var(--nx-accent)) 11%, transparent);
+  color: var(--nx-node-accent, var(--nx-accent));
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.hugin-nodes .nx-node-note-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border: 1px solid var(--nx-border);
+  border-radius: 6px;
+  color: var(--nx-muted);
+  background: var(--nx-surface-2);
+  cursor: help;
+}
+
+html.hugin-nodes .nx-node-note-mark .nx-menu-svg {
+  width: 10px;
+  height: 10px;
+}
+
+html.hugin-nodes .nx-node.nx-node-bypassed {
+  opacity: .62;
+  border-style: dashed;
+}
+
+html.hugin-nodes .nx-node.nx-node-bypassed .nx-node-title {
+  text-decoration: line-through;
+}
+
+html.hugin-nodes .nx-node.nx-node-bypassed .nx-node-status-dot {
+  background: #94a3b8;
+}
+
+html.hugin-nodes .nx-node.nx-group-hidden {
+  display: none !important;
+}
+
+html.hugin-nodes .nx-run-badge.bypassed {
+  color: #64748b;
+  background: rgba(148, 163, 184, .16);
+}
+
+/* ===== Groups / movable node frames ===== */
+html.hugin-nodes .nx-group-frame {
+  position: absolute;
+  z-index: 95;
+  border: 1.5px dashed color-mix(in srgb, var(--group-color, var(--nx-accent)) 55%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--group-color, var(--nx-accent)) 6%, transparent);
+  pointer-events: auto;
+  transition: border-color .15s ease, background .15s ease;
+  touch-action: none;
+}
+
+html.hugin-nodes .nx-node-group-target {
+  top: 0;
+}
+
+html.hugin-nodes .nx-group-frame:hover {
+  border-color: color-mix(in srgb, var(--group-color, var(--nx-accent)) 80%, transparent);
+  background: color-mix(in srgb, var(--group-color, var(--nx-accent)) 9%, transparent);
+}
+
+html.hugin-nodes .nx-group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 7px 0 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--group-color, var(--nx-accent)) 26%, transparent);
+  border-radius: 16px 16px 0 0;
+  background: color-mix(in srgb, var(--group-color, var(--nx-accent)) 10%, color-mix(in srgb, var(--nx-surface) 62%, transparent));
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  cursor: grab;
+  user-select: none;
+}
+
+html.hugin-nodes .nx-group-frame.collapsed {
+  min-width: 232px;
+  overflow: hidden;
+}
+
+html.hugin-nodes .nx-group-frame.collapsed .nx-group-header {
+  border-bottom: 0;
+  border-radius: 16px;
+  height: 34px;
+}
+
+html.hugin-nodes .nx-group-frame:active .nx-group-header {
+  cursor: grabbing;
+}
+
+html.hugin-nodes .nx-group-dot {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: var(--group-color, var(--nx-accent));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--group-color, var(--nx-accent)) 22%, transparent);
+}
+
+html.hugin-nodes .nx-group-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: text;
+}
+
+html.hugin-nodes .nx-group-count {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--group-color, var(--nx-accent)) 13%, transparent);
+  color: var(--group-color, var(--nx-accent));
+  font-family: var(--st-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+}
+
+html.hugin-nodes .nx-group-btn {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--nx-muted);
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-group-btn:hover,
+html.hugin-nodes .nx-group-btn:focus-visible {
+  color: var(--group-color, var(--nx-accent));
+  border-color: color-mix(in srgb, var(--group-color, var(--nx-accent)) 30%, transparent);
+  background: color-mix(in srgb, var(--group-color, var(--nx-accent)) 10%, transparent);
+  outline: none;
+}
+
+html.hugin-nodes .nx-group-btn .nx-menu-svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* ===== Generic Nodes text prompt ===== */
+html.hugin-nodes .nx-prompt-overlay,
+html.hugin-nodes .nx-template-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(15, 23, 42, .24);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+html.hugin-nodes .nx-prompt-box {
+  width: min(360px, 100%);
+  padding: 14px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 16px;
+  background: var(--nx-glass-panel-bg);
+  color: var(--nx-text);
+  box-shadow: var(--nx-glass-highlight) 0 1px 0 inset, 0 24px 54px -24px rgba(15, 23, 42, .55);
+  backdrop-filter: blur(24px) saturate(1.35);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  font-family: var(--st-font);
+}
+
+html.hugin-nodes .nx-prompt-title {
+  margin-bottom: 9px;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+html.hugin-nodes .nx-prompt-input {
+  width: 100% !important;
+  padding: 9px 10px !important;
+  border: 1px solid var(--nx-glass-border) !important;
+  border-radius: 9px !important;
+  background: var(--nx-glass-control-bg) !important;
+  color: var(--nx-text) !important;
+  font-family: var(--st-font) !important;
+  font-size: 13px !important;
+}
+
+html.hugin-nodes .nx-prompt-input:focus {
+  border-color: var(--nx-accent) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px var(--nx-accent-ring);
+}
+
+html.hugin-nodes .nx-prompt-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+html.hugin-nodes .nx-prompt-btn {
+  padding: 7px 12px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  font-size: 11.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-prompt-btn.primary {
+  border-color: var(--nx-accent);
+  background: var(--nx-accent);
+  color: var(--nx-on-accent);
+}
+
+/* ===== Workflow template manager dialog ===== */
+html.hugin-nodes .nx-template-box {
+  width: min(520px, 100%);
+  max-height: min(82vh, 620px);
+  overflow: auto;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 18px;
+  background: var(--nx-glass-panel-bg);
+  color: var(--nx-text);
+  box-shadow: var(--nx-glass-highlight) 0 1px 0 inset, 0 26px 64px -26px rgba(15, 23, 42, .55);
+  backdrop-filter: blur(24px) saturate(1.35);
+  -webkit-backdrop-filter: blur(24px) saturate(1.35);
+  font-family: var(--st-font);
+}
+
+html.hugin-nodes .nx-template-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+html.hugin-nodes .nx-template-eyebrow {
+  color: var(--nx-accent);
+  font-family: var(--st-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+html.hugin-nodes .nx-template-box h3 {
+  margin: 2px 0 0;
+  color: var(--nx-text);
+  font-size: 18px;
+  font-weight: 780;
+}
+
+html.hugin-nodes .nx-template-close {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nx-muted);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-template-save-row {
+  display: flex;
+  gap: 7px;
+}
+
+html.hugin-nodes .nx-template-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 10px !important;
+  border: 1px solid var(--nx-glass-border) !important;
+  border-radius: 9px !important;
+  background: var(--nx-glass-control-bg) !important;
+  color: var(--nx-text) !important;
+  font-family: var(--st-font) !important;
+  font-size: 12.5px !important;
+}
+
+html.hugin-nodes .nx-template-save {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border: 1px solid var(--nx-accent);
+  border-radius: 9px;
+  background: var(--nx-accent);
+  color: var(--nx-on-accent);
+  font-family: var(--st-font);
+  font-size: 11.5px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-template-hint {
+  margin: 7px 0 10px;
+  color: var(--nx-muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+html.hugin-nodes .nx-template-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+html.hugin-nodes .nx-template-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--nx-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--nx-surface) 55%, transparent);
+}
+
+html.hugin-nodes .nx-template-item {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border: 0;
+  background: transparent;
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-template-dot {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: var(--nx-accent);
+}
+
+html.hugin-nodes .nx-template-meta-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+html.hugin-nodes .nx-template-meta-wrap strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+html.hugin-nodes .nx-template-meta-wrap span {
+  color: var(--nx-muted);
+  font-size: 10px;
+}
+
+html.hugin-nodes .nx-template-del {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 3px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nx-muted);
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-template-del:hover {
+  color: var(--st-danger, #b91c1c);
+  border-color: color-mix(in srgb, var(--st-danger, #b91c1c) 32%, transparent);
+  background: color-mix(in srgb, var(--st-danger, #b91c1c) 9%, transparent);
+}
+
+html.hugin-nodes .nx-template-del .nx-menu-svg {
+  width: 12px;
+  height: 12px;
+}
+
+html.hugin-nodes .nx-template-empty {
+  padding: 16px;
+  border: 1px dashed var(--nx-border);
+  border-radius: 10px;
+  color: var(--nx-muted);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+html.hugin-nodes .nx-template-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--nx-glass-border);
+}
+
+html.hugin-nodes .nx-template-btn {
+  padding: 6px 10px;
+  border: 1px solid var(--nx-glass-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nx-text);
+  font-family: var(--st-font);
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-template-msg {
+  margin-left: auto;
+  color: var(--nx-muted);
+  font-size: 10px;
+}
+
+html.hugin-nodes .nx-template-msg.ok {
+  color: var(--nx-accent);
+}
+
+/* ===== Pinned command palette rows ===== */
+html.hugin-nodes .nx-cmd-row {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+}
+
+html.hugin-nodes .nx-cmd-row .nx-cmd-item {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html.hugin-nodes .nx-cmd-pin {
+  flex: 0 0 28px;
+  width: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--nx-faint);
+  cursor: pointer;
+}
+
+html.hugin-nodes .nx-cmd-pin .nx-menu-svg {
+  width: 12px;
+  height: 12px;
+}
+
+html.hugin-nodes .nx-cmd-pin:hover,
+html.hugin-nodes .nx-cmd-pin:focus-visible {
+  color: var(--nx-accent);
+  border-color: color-mix(in srgb, var(--nx-accent) 24%, transparent);
+  background: color-mix(in srgb, var(--nx-accent) 10%, transparent);
+  outline: none;
+}
+
+html.hugin-nodes .nx-cmd-pin.pinned {
+  color: var(--nx-accent);
+  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+}

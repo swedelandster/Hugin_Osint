@@ -108,6 +108,7 @@
     duplicate: '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
     copy: '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
     pin: '<path d="M12 17v5M6 3h12l-1.5 5 2.5 4H5l2.5-4L6 3z"/>',
+    bypass: '<circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/>',
     star: '<path d="M12 3l2.7 5.7 6.3.9-4.6 4.5 1.1 6.2L12 17.5 6.5 20.3l1.1-6.2L3 9.6l6.3-.9z"/>',
     case: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>',
     send: '<path d="M4 12h15M13 6l6 6-6 6"/>',
@@ -127,7 +128,10 @@
     edit: '<path d="M4 20l4.5-1L19 8.5 15.5 5 5 15.5z"/>',
     recent: '<path d="M4 9V4h5"/><path d="M4 9a8 8 0 1 1 1.7 8.1"/>',
     tool: '<path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7z"/>',
-    flow: '<circle cx="5" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 12h5l3-5M12 12l3 5"/>'
+    flow: '<circle cx="5" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 12h5l3-5M12 12l3 5"/>',
+    chevronDown: '<path d="M7 10l5 5 5-5"/>',
+    chevronRight: '<path d="M10 7l5 5-5 5"/>',
+    group: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 9h6M9 13h4"/>'
   };
 
   function nxMenuIcon(key) {
@@ -192,8 +196,10 @@
     var kind = parts[0] === 'input' ? 'input' : (parts[0] === 'output' ? 'output' : fallbackKind);
     var idx = parseInt(parts[1], 10);
     if (!isFinite(idx) || idx < 0) idx = 0;
-    var opts = nodePortOptions(node);
-    if (idx >= opts.length) idx = 0;
+    if (node) {
+      var opts = nodePortOptions(node);
+      if (idx >= opts.length) idx = 0;
+    }
     return portKeyFor(kind, idx);
   }
 
@@ -271,6 +277,29 @@
     } catch (e) { recentCommandLabels = []; }
   }
 
+  function loadPinnedCommands() {
+    try {
+      var raw = localStorage.getItem(PINNED_CMD_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      pinnedCommandLabels = Array.isArray(arr) ? arr.filter(function (x) { return typeof x === 'string' && x; }).slice(0, 12) : [];
+    } catch (e) { pinnedCommandLabels = []; }
+  }
+
+  function togglePinnedCommand(label) {
+    var text = String(label || '').trim();
+    if (!text) return;
+    var idx = pinnedCommandLabels.indexOf(text);
+    if (idx >= 0) {
+      pinnedCommandLabels.splice(idx, 1);
+      showToast('Unpinned command', 'info');
+    } else {
+      pinnedCommandLabels.unshift(text);
+      if (pinnedCommandLabels.length > 12) pinnedCommandLabels.length = 12;
+      showToast('Pinned command: ' + text, 'success');
+    }
+    try { localStorage.setItem(PINNED_CMD_KEY, JSON.stringify(pinnedCommandLabels)); } catch (e) {}
+  }
+
   function rememberRecentCommand(label) {
     var text = String(label || '').trim();
     if (!text) return;
@@ -336,6 +365,15 @@
   var commandPaletteEl = null;
   var nodeFinderEl = null;
   var lastFocusBeforeFinder = null;
+  var textPromptEl = null;
+  var lastFocusBeforePrompt = null;
+  var textPromptCallback = null;
+  var templateDialogEl = null;
+  var lastFocusBeforeTemplateDialog = null;
+  var customTemplates = [];
+  var TEMPLATES_KEY = 'hugin_nodes_templates_v1';
+  var groups = [];
+  var GROUP_COLORS = ['#0ea5e9', '#8b5cf6', '#22c55e', '#f59e0b', '#14b8a6', '#ec4899'];
   var dragGuideX = null;
   var dragGuideY = null;
   var pipelineToken = 0;
@@ -362,6 +400,9 @@
   var connMenuEl = null;
   var lastFocusBeforeConnMenu = null;
   var connMenuId = null;
+  var groupMenuEl = null;
+  var lastFocusBeforeGroupMenu = null;
+  var groupMenuId = null;
   var nodesSnapEl = null;
   var lastFocusBeforeSnap = null;
   var nxTipEl = null;
@@ -388,6 +429,8 @@
   var RECENT_KEY = 'hugin_nodes_recent_v1';
   var recentCommandLabels = [];
   var RECENT_CMD_KEY = 'hugin_nodes_cmd_recent_v1';
+  var pinnedCommandLabels = [];
+  var PINNED_CMD_KEY = 'hugin_nodes_cmd_pinned_v1';
   var PROFILE_COLORS = ['#0d9488', '#16a34a', '#d97706', '#2563eb', '#7c3aed', '#db2777', '#0284c7', '#65a30d'];
   var profileDockEl = null;
   var FAVORITES_KEY = 'hugin_nodes_favorites_v1';
@@ -508,6 +551,7 @@
   function buildDefaultGraph() {
     nodes = [];
     connections = [];
+    groups = [];
     nextNodeId = 1;
     nextConnId = 1;
     setSingleSelection(null);
@@ -536,12 +580,18 @@
             toolTitle: (n.data && n.data.toolTitle) || '',
             action: (n.data && n.data.action) || '',
             lastRun: (n.data && n.data.lastRun) || '',
-            runs: sanitizeNodeRuns(n.data && n.data.runs)
+            runs: sanitizeNodeRuns(n.data && n.data.runs),
+            tags: sanitizeNodeTags(n.data && n.data.tags),
+            note: sanitizeNodeNote(n.data && n.data.note),
+            bypassed: !!(n.data && n.data.bypassed)
           }
         };
       }),
       connections: connections.map(function (c) {
         return { id: c.id, fromNode: c.fromNode, fromPort: c.fromPort, toNode: c.toNode, toPort: c.toPort };
+      }),
+      groups: groups.map(function (g) {
+        return { id: g.id, name: g.name, color: g.color, collapsed: !!g.collapsed, nodeIds: (g.nodeIds || []).filter(function (id) { return nodes.some(function (n) { return n.id === id; }); }) };
       })
     };
   }
@@ -1018,7 +1068,10 @@
           toolTitle: n.data && n.data.toolTitle != null ? String(n.data.toolTitle) : '',
           action: n.data && n.data.action != null ? String(n.data.action) : '',
           lastRun: n.data && n.data.lastRun != null ? n.data.lastRun : '',
-          runs: sanitizeNodeRuns(n.data && n.data.runs)
+          runs: sanitizeNodeRuns(n.data && n.data.runs),
+          tags: sanitizeNodeTags(n.data && n.data.tags),
+          note: sanitizeNodeNote(n.data && n.data.note),
+          bypassed: !!(n.data && n.data.bypassed)
         }
       });
     });
@@ -1043,6 +1096,18 @@
     connections = loadedConns;
     nextNodeId = maxNode + 1;
     nextConnId = maxConn + 1;
+    groups = (Array.isArray(parsed.groups) ? parsed.groups : []).map(function (g) {
+      if (!g || !g.id) return null;
+      var ids = (Array.isArray(g.nodeIds) ? g.nodeIds : []).map(String).filter(function (id) { return nodes.some(function (n) { return n.id === id; }); });
+      if (!ids.length) return null;
+      return {
+        id: String(g.id),
+        name: String(g.name || 'Group').trim().slice(0, 60) || 'Group',
+        color: /^#[0-9a-f]{6}$/i.test(String(g.color || '')) ? String(g.color) : GROUP_COLORS[0],
+        collapsed: !!g.collapsed,
+        nodeIds: ids
+      };
+    }).filter(Boolean);
     rebuildLinks();
     if (applyView && parsed.view && typeof parsed.view.zoom === 'number' && parsed.view.zoom >= 0.3 && parsed.view.zoom <= 2.5) {
       zoom = parsed.view.zoom;
@@ -1219,6 +1284,8 @@
     initMode();
     loadRecentSpecs();
     loadRecentCommands();
+    loadPinnedCommands();
+    loadCustomTemplates();
     setupKeyboard();
     initPeripheryCard();
     initFavorites();
@@ -1228,6 +1295,8 @@
     initNodesSnapPop();
     initNodesTooltips();
     initPreload();
+    window.huginNodesBuildGraphSvg = function () { return buildGraphExportSvg('auto'); };
+    window.huginNodesExportTemplates = exportTemplatesJson;
     if (periphery.monitorEnabled) setTimeout(scanAllNodeOutputs, 250);
   }
 
@@ -1252,7 +1321,8 @@
         input: '', output: '', label: '',
         tool: opts && opts.tool ? String(opts.tool) : '',
         toolTitle: opts && opts.toolTitle ? String(opts.toolTitle) : '',
-        action: opts && opts.action ? String(opts.action) : ''
+        action: opts && opts.action ? String(opts.action) : '',
+        tags: [], note: '', bypassed: false, runs: []
       }
     };
     nodes.push(node);
@@ -1307,6 +1377,7 @@
       zoomLabel.setAttribute('aria-label', 'Zoom level ' + pct);
     }
     renderNodes();
+    renderGroups();
     renderConnections();
     renderMinimap();
     scheduleConnectionRedraw();
@@ -1358,12 +1429,13 @@
     connections.forEach(function (c) {
       var a = nodes.find(function (n) { return n.id === c.fromNode; });
       var b = nodes.find(function (n) { return n.id === c.toNode; });
-      if (!a || !b) return;
+      if (!a || !b || isNodeHiddenByGroup(a) || isNodeHiddenByGroup(b)) return;
       var ax = (a.x + 132) * scale + offX, ay = (a.y + 110) * scale + offY;
       var bx = (b.x + 132) * scale + offX, by = (b.y + 110) * scale + offY;
       parts += '<line class="nx-mini-conn" x1="' + ax.toFixed(1) + '" y1="' + ay.toFixed(1) + '" x2="' + bx.toFixed(1) + '" y2="' + by.toFixed(1) + '"/>';
     });
     nodes.forEach(function (n) {
+      if (isNodeHiddenByGroup(n)) return;
       var el = canvas ? canvas.querySelector('.nx-node[data-node-id="' + n.id + '"]') : null;
       var nw = el ? el.offsetWidth : 264;
       var nh = el ? el.offsetHeight : 230;
@@ -1405,6 +1477,295 @@
     });
   }
 
+  function isNodeHiddenByGroup(node) {
+    return !!(node && groups.some(function (g) { return g.collapsed && g.nodeIds && g.nodeIds.indexOf(node.id) >= 0; }));
+  }
+
+  function hideGroupMenu() {
+    if (groupMenuEl && groupMenuEl.parentNode) groupMenuEl.parentNode.removeChild(groupMenuEl);
+    groupMenuEl = null;
+    groupMenuId = null;
+    var rf = lastFocusBeforeGroupMenu;
+    lastFocusBeforeGroupMenu = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function showGroupMenu(groupId, clientX, clientY) {
+    var group = groups.filter(function (g) { return g.id === groupId; })[0];
+    if (!group) return;
+    hideGroupMenu();
+    groupMenuId = groupId;
+    lastFocusBeforeGroupMenu = document.activeElement;
+    groupMenuEl = document.createElement('div');
+    groupMenuEl.className = 'nx-conn-menu nx-group-menu';
+    groupMenuEl.setAttribute('role', 'menu');
+    groupMenuEl.setAttribute('aria-label', 'Group actions');
+    var items = [
+      { action: 'rename', label: 'Rename group', sub: 'Edit the frame title', icon: 'edit' },
+      { action: 'collapse', label: group.collapsed ? 'Expand group' : 'Collapse group', sub: 'Show or hide member nodes', icon: group.collapsed ? 'chevronDown' : 'chevronRight' },
+      { action: 'ungroup', label: 'Ungroup', sub: 'Remove frame, keep nodes', icon: 'panel' },
+      { action: 'delete', label: 'Delete group & nodes', sub: 'Remove frame and member nodes', icon: 'delete', danger: true }
+    ];
+    groupMenuEl.innerHTML = '<div class="nx-conn-menu-title">' + escHtml(group.name || 'Group') + '</div>' +
+      items.map(function (it) {
+        return '<button type="button" class="nx-conn-menu-item' + (it.danger ? ' danger' : '') + '" role="menuitem" data-group-menu-action="' + it.action + '">' +
+          '<span class="nx-conn-menu-ic" aria-hidden="true">' + nxMenuIcon(it.icon) + '</span>' +
+          '<span class="nx-conn-menu-copy"><span class="nx-conn-menu-label">' + escHtml(it.label) + '</span>' +
+          '<span class="nx-conn-menu-sub">' + escHtml(it.sub) + '</span></span></button>';
+      }).join('');
+    document.body.appendChild(groupMenuEl);
+    var rect = groupMenuEl.getBoundingClientRect();
+    groupMenuEl.style.left = Math.max(8, Math.min(clientX, window.innerWidth - rect.width - 8)) + 'px';
+    groupMenuEl.style.top = Math.max(8, Math.min(clientY, window.innerHeight - rect.height - 8)) + 'px';
+    groupMenuEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var btn = e.target.closest('[data-group-menu-action]');
+      if (!btn) return;
+      var action = btn.getAttribute('data-group-menu-action');
+      var id = groupMenuId;
+      hideGroupMenu();
+      if (!id) return;
+      if (action === 'rename') renameGroup(id);
+      else if (action === 'collapse') toggleGroupCollapsed(id);
+      else if (action === 'ungroup') ungroupGroup(id);
+      else if (action === 'delete') deleteGroupAndNodes(id);
+    });
+    groupMenuEl.addEventListener('keydown', function (e) {
+      var list = Array.prototype.slice.call(groupMenuEl.querySelectorAll('.nx-conn-menu-item'));
+      var idx = list.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hideGroupMenu(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); if (list.length) (list[(idx + 1 + list.length) % list.length] || list[0]).focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (list.length) (list[(idx - 1 + list.length) % list.length] || list[0]).focus(); }
+      else trapFocusIn(groupMenuEl, e);
+    });
+    setTimeout(function () { var first = groupMenuEl ? groupMenuEl.querySelector('.nx-conn-menu-item') : null; if (first) first.focus(); }, 0);
+  }
+
+  function renameGroup(groupId) {
+    var group = groups.filter(function (g) { return g.id === groupId; })[0];
+    if (!group) return;
+    openTextPrompt('Rename group', 'Group name…', group.name || 'Group', function (value) {
+      var label = String(value || '').trim().slice(0, 60);
+      if (!label) return;
+      group.name = label;
+      render();
+      scheduleSave();
+      announce('Group renamed to ' + label);
+    });
+  }
+
+  function toggleGroupCollapsed(groupId) {
+    var group = groups.filter(function (g) { return g.id === groupId; })[0];
+    if (!group) return;
+    group.collapsed = !group.collapsed;
+    render();
+    scheduleSave();
+    showToast(group.collapsed ? 'Group collapsed' : 'Group expanded', 'info');
+    announce('Group ' + (group.collapsed ? 'collapsed' : 'expanded'));
+  }
+
+  function ungroupGroup(groupId) {
+    groups = groups.filter(function (g) { return g.id !== groupId; });
+    render();
+    scheduleSave();
+    showToast('Group removed; nodes kept', 'info');
+    announce('Group ungrouped');
+  }
+
+  function removeNodesByIds(ids) {
+    if (!ids || !ids.length) return;
+    var idSet = {};
+    ids.forEach(function (id) { idSet[id] = true; });
+    nodes = nodes.filter(function (n) { return !idSet[n.id]; });
+    connections = connections.filter(function (c) { return !idSet[c.fromNode] && !idSet[c.toNode]; });
+    groups.forEach(function (g) { g.nodeIds = (g.nodeIds || []).filter(function (id) { return !idSet[id] && nodes.some(function (n) { return n.id === id; }); }); });
+    groups = groups.filter(function (g) { return g.nodeIds && g.nodeIds.length; });
+    ids.forEach(function (id) { delete multiSelected[id]; });
+    if (selectedNodeId && idSet[selectedNodeId]) {
+      var remaining = selectedIds();
+      if (remaining.length) {
+        setMultiSelection(remaining, remaining[0]);
+        renderNodes();
+        updateInspectorTitle();
+        openInspector(selectedNodeId);
+      } else {
+        deselectNode();
+      }
+    }
+    rebuildLinks();
+    render();
+    scheduleSave();
+  }
+
+  function deleteGroupAndNodes(groupId) {
+    var group = groups.filter(function (g) { return g.id === groupId; })[0];
+    if (!group) return;
+    var ids = (group.nodeIds || []).slice();
+    groups = groups.filter(function (g) { return g.id !== groupId; });
+    removeNodesByIds(ids);
+    showToast('Group and nodes deleted', 'info');
+    announce('Group and member nodes deleted');
+  }
+
+  function groupSelected() {
+    var ids = selectedIds();
+    if (ids.length < 2) { showToast('Select at least two nodes to group', 'warn'); return; }
+    groups.forEach(function (g) { g.nodeIds = (g.nodeIds || []).filter(function (id) { return ids.indexOf(id) < 0; }); });
+    groups = groups.filter(function (g) { return g.nodeIds && g.nodeIds.length; });
+    var n = groups.length + 1;
+    var name = 'Group ' + n;
+    var existingNames = {};
+    groups.forEach(function (g) { existingNames[g.name] = true; });
+    while (existingNames[name]) { n++; name = 'Group ' + n; }
+    var group = {
+      id: 'grp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+      name: name,
+      color: GROUP_COLORS[groups.length % GROUP_COLORS.length],
+      collapsed: false,
+      nodeIds: ids.slice()
+    };
+    groups.push(group);
+    render();
+    scheduleSave();
+    showToast('Grouped ' + ids.length + ' nodes as ' + name, 'success');
+    announce('Created group ' + name);
+  }
+
+  function ungroupSelected() {
+    var ids = selectedIds();
+    if (!ids.length) { showToast('Select a node first', 'warn'); return; }
+    var changed = false;
+    groups.forEach(function (g) {
+      var before = (g.nodeIds || []).length;
+      g.nodeIds = (g.nodeIds || []).filter(function (id) { return ids.indexOf(id) < 0; });
+      if (g.nodeIds.length !== before) changed = true;
+    });
+    groups = groups.filter(function (g) { return g.nodeIds && g.nodeIds.length; });
+    if (!changed) { showToast('No group for selected nodes', 'info'); return; }
+    render();
+    scheduleSave();
+    showToast('Ungrouped selected nodes', 'info');
+    announce('Removed selected nodes from groups');
+  }
+
+  function groupBounds(group) {
+    var members = (group.nodeIds || []).map(function (id) { return nodes.find(function (n) { return n.id === id; }); }).filter(Boolean);
+    if (!members.length) return null;
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    members.forEach(function (n) {
+      var el = canvas ? canvas.querySelector('.nx-node[data-node-id="' + n.id + '"]') : null;
+      var w = el && el.offsetWidth ? el.offsetWidth : 264;
+      var h = el && el.offsetHeight ? el.offsetHeight : 174;
+      minX = Math.min(minX, n.x);
+      minY = Math.min(minY, n.y);
+      maxX = Math.max(maxX, n.x + w);
+      maxY = Math.max(maxY, n.y + h);
+    });
+    if (!isFinite(minX)) return null;
+    if (group.collapsed) {
+      return { left: minX - 28, top: minY - 64, width: 232, height: 34 };
+    }
+    return {
+      left: minX - 28,
+      top: minY - 68,
+      width: Math.max(232, maxX - minX + 56),
+      height: maxY - minY + 68 + 28
+    };
+  }
+
+  function deleteGroupForSelected() {
+    var ids = selectedIds();
+    var g = groups.filter(function (gr) { return gr.nodeIds.some(function (id) { return ids.indexOf(id) >= 0; }); })[0];
+    if (g) {
+      deleteGroupAndNodes(g.id);
+      return;
+    }
+    if (!ids.length) { showToast('Select a node or group first', 'warn'); return; }
+    removeNodesByIds(ids);
+    showToast('Deleted selected nodes', 'info');
+  }
+
+  function renderGroups() {
+    if (!canvas) return;
+    canvas.querySelectorAll('.nx-group-frame').forEach(function (el) { el.remove(); });
+    groups.forEach(function (group) {
+      var bounds = groupBounds(group);
+      if (!bounds) return;
+      var frame = document.createElement('div');
+      frame.className = 'nx-group-frame' + (group.collapsed ? ' collapsed' : '');
+      frame.setAttribute('data-group-id', group.id);
+      frame.style.setProperty('--group-color', group.color || GROUP_COLORS[0]);
+      frame.style.left = bounds.left + 'px';
+      frame.style.top = bounds.top + 'px';
+      frame.style.width = bounds.width + 'px';
+      frame.style.height = bounds.height + 'px';
+      var count = (group.nodeIds || []).filter(function (id) { return nodes.some(function (n) { return n.id === id; }); }).length;
+      frame.innerHTML =
+        '<div class="nx-group-header">' +
+          '<span class="nx-group-dot" aria-hidden="true"></span>' +
+          '<span class="nx-group-name" title="Double-click to rename">' + escHtml(group.name || 'Group') + '</span>' +
+          '<span class="nx-group-count">' + count + ' node' + (count === 1 ? '' : 's') + '</span>' +
+          '<button type="button" class="nx-group-btn" data-group-collapse title="' + (group.collapsed ? 'Expand group' : 'Collapse group') + '" aria-label="' + (group.collapsed ? 'Expand group' : 'Collapse group') + '">' + nxMenuIcon(group.collapsed ? 'chevronRight' : 'chevronDown') + '</button>' +
+          '<button type="button" class="nx-group-btn" data-group-menu title="Group actions" aria-label="Group actions">' + nxMenuIcon('dots') + '</button>' +
+        '</div>';
+      frame.addEventListener('contextmenu', function (e) {
+        if (e.target.closest('button')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        showGroupMenu(group.id, e.clientX, e.clientY);
+      });
+      var collapseBtn = frame.querySelector('[data-group-collapse]');
+      if (collapseBtn) collapseBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        toggleGroupCollapsed(group.id);
+      });
+      var menuBtn = frame.querySelector('[data-group-menu]');
+      if (menuBtn) menuBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var r = menuBtn.getBoundingClientRect();
+        showGroupMenu(group.id, r.left, r.bottom + 6);
+      });
+      var nameEl = frame.querySelector('.nx-group-name');
+      if (nameEl) nameEl.addEventListener('dblclick', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        renameGroup(group.id);
+      });
+      frame.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target.closest('button, input, textarea, select')) return;
+        e.stopPropagation();
+        var members = (group.nodeIds || []).map(function (id) { return nodes.find(function (n) { return n.id === id; }); }).filter(Boolean);
+        var orig = {};
+        members.forEach(function (n) { orig[n.id] = { x: n.x, y: n.y }; });
+        var startX = e.clientX, startY = e.clientY;
+        var moved = false;
+        function move(ev) {
+          var dx = (ev.clientX - startX) / zoom;
+          var dy = (ev.clientY - startY) / zoom;
+          if (Math.abs(ev.clientX - startX) > 4 || Math.abs(ev.clientY - startY) > 4) moved = true;
+          if (!moved) return;
+          members.forEach(function (n) { var o = orig[n.id]; if (o) { n.x = o.x + dx; n.y = o.y + dy; } });
+          render();
+        }
+        function up() {
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', up);
+          window.removeEventListener('pointercancel', up);
+          if (moved) {
+            scheduleSave();
+            showToast('Moved group: ' + group.name, 'info');
+            announce('Moved group ' + group.name);
+          }
+        }
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
+      });
+      canvas.appendChild(frame);
+    });
+  }
+
   function renderNodes() {
     if (!canvas) return;
     var existing = {};
@@ -1425,6 +1786,7 @@
       }
       el.style.left = node.x + 'px';
       el.style.top = node.y + 'px';
+      el.classList.toggle('nx-group-hidden', isNodeHiddenByGroup(node));
       if (isNodeSelected(node.id)) el.classList.add('selected');
       else el.classList.remove('selected');
     });
@@ -1482,6 +1844,7 @@
         '</div>' +
       '</div>' +
       '<div class="nx-node-body" id="nx-body-' + node.id + '">' +
+        '<div class="nx-node-tags" id="nx-tags-' + node.id + '" hidden></div>' +
         '<input type="text" class="nx-node-input" id="nx-input-' + node.id + '" placeholder="Pipeline input…" title="Pipeline input — also fills the module main field" value="' + escHtml((node.data && node.data.input) || '') + '">' +
         '<div class="nx-node-output-preview" id="nx-output-preview-' + node.id + '"></div>' +
         '<div class="nx-node-empty">No incoming connection</div>' +
@@ -1528,6 +1891,20 @@
         preview.textContent = '';
       }
     }
+    var tagsEl = el.querySelector('.nx-node-tags');
+    if (tagsEl) {
+      var nodeTags = sanitizeNodeTags(node.data && node.data.tags);
+      var nodeNote = sanitizeNodeNote(node.data && node.data.note);
+      if (nodeTags.length || nodeNote) {
+        tagsEl.hidden = false;
+        tagsEl.innerHTML = nodeTags.map(function (tag) { return '<span class="nx-node-tag">' + escHtml(tag) + '</span>'; }).join('') +
+          (nodeNote ? '<span class="nx-node-note-mark" title="' + escHtml(nodeNote) + '" aria-label="Node note">' + nxMenuIcon('edit') + '</span>' : '');
+      } else {
+        tagsEl.hidden = true;
+        tagsEl.innerHTML = '';
+      }
+    }
+    el.classList.toggle('nx-node-bypassed', isNodeBypassed(node));
     var titleEl = el.querySelector('.nx-node-title');
     if (titleEl && titleEl.textContent !== labelText) titleEl.textContent = labelText;
     var statusLabel = el.querySelector('.nx-node-status-label');
@@ -1880,6 +2257,11 @@
       pinBtn.textContent = pinned ? '★ Unpin from bar' : '☆ Pin to bar';
       pinBtn.title = pinned ? 'Remove this favorite icon from the bar' : 'Pin this node as an icon on the bar';
     }
+    var bypassBtn = document.getElementById('nx-btn-bypass-' + node.id);
+    if (bypassBtn) {
+      bypassBtn.textContent = isNodeBypassed(node) ? 'Enable node' : 'Bypass node';
+      bypassBtn.title = isNodeBypassed(node) ? 'Restore this node in workflow runs' : 'Skip this node in workflow runs (passthrough)';
+    }
     renderInspectorConnections(node);
     if (typeof renderNodeRunHistory === 'function') renderNodeRunHistory(node);
   }
@@ -1971,6 +2353,19 @@
           '<div class="nx-conn-list" id="nx-conn-list-' + node.id + '"></div>' +
         '</div>' +
       '</details>' +
+      '<details class="nx-inspector-section nx-inspector-collapsible" data-section="meta"' + sectionOpenAttr('meta', false) + '>' +
+        '<summary class="nx-inspector-section-title">Tags &amp; note</summary>' +
+        '<div class="nx-inspector-section-body">' +
+          '<div class="nx-inspector-field">' +
+            '<label class="nx-inspector-field-label">Tags (comma separated)</label>' +
+            '<input type="text" class="nx-inspector-field-input" id="nx-insp-tags-' + node.id + '" value="' + escHtml(sanitizeNodeTags(node.data && node.data.tags).join(', ')) + '" placeholder="verified, watch, court…">' +
+          '</div>' +
+          '<div class="nx-inspector-field">' +
+            '<label class="nx-inspector-field-label">Note</label>' +
+            '<textarea class="nx-inspector-field-input" id="nx-insp-note-' + node.id + '" rows="3" placeholder="Private local note for this node…">' + escHtml(sanitizeNodeNote(node.data && node.data.note)) + '</textarea>' +
+          '</div>' +
+        '</div>' +
+      '</details>' +
       '<details class="nx-inspector-section nx-inspector-collapsible" data-section="runs"' + sectionOpenAttr('runs', false) + '>' +
         '<summary class="nx-inspector-section-title">Run history</summary>' +
         '<div class="nx-inspector-section-body">' +
@@ -1987,6 +2382,7 @@
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-suggest-' + node.id + '">Add suggested: ' + (TABS[getSuggestedTab(node)] ? TABS[getSuggestedTab(node)].title : 'Node') + '</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-interest-' + node.id + '" title="Label the person or value in this node as interesting">★ Mark interesting</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-pin-' + node.id + '" title="Pin this node as an icon on the bar">☆ Pin to bar</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-bypass-' + node.id + '" title="Skip or restore this node in workflow runs">' + (isNodeBypassed(node) ? 'Enable node' : 'Bypass node') + '</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-duplicate-' + node.id + '">Duplicate node</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-sendcase-' + node.id + '" disabled title="Run the node to create output first">Send to case</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-delete-' + node.id + '">Delete node</button>' +
@@ -2042,6 +2438,25 @@
     document.getElementById('nx-btn-pin-' + node.id).addEventListener('click', function (e) {
       e.stopPropagation();
       togglePinnedNode(nodeId);
+    });
+    var bypassBtn = document.getElementById('nx-btn-bypass-' + node.id);
+    if (bypassBtn) bypassBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      toggleNodeBypass(nodeId);
+    });
+    var tagsField = document.getElementById('nx-insp-tags-' + node.id);
+    if (tagsField) tagsField.addEventListener('input', function () {
+      if (!node.data) node.data = {};
+      node.data.tags = sanitizeNodeTags(String(tagsField.value || '').split(','));
+      renderNodes();
+      scheduleSave();
+    });
+    var noteField = document.getElementById('nx-insp-note-' + node.id);
+    if (noteField) noteField.addEventListener('input', function () {
+      if (!node.data) node.data = {};
+      node.data.note = sanitizeNodeNote(noteField.value);
+      renderNodes();
+      scheduleSave();
     });
     document.getElementById('nx-btn-duplicate-' + node.id).addEventListener('click', function (e) {
       e.stopPropagation();
@@ -2564,7 +2979,7 @@
     });
     canvasWrap.addEventListener('mousedown', function (e) {
       if (e.button !== 0) return;
-      if (e.target.closest('.nx-node, .nx-port, .nx-view-controls, .nx-hint, .nx-minimap')) return;
+      if (e.target.closest('.nx-node, .nx-port, .nx-group-frame, .nx-view-controls, .nx-hint, .nx-minimap')) return;
       if (e.shiftKey) {
         e.preventDefault();
         startMarqueeSelection(e);
@@ -2729,7 +3144,10 @@
       toolTitle: source.data && source.data.toolTitle != null ? String(source.data.toolTitle) : '',
       action: source.data && source.data.action != null ? String(source.data.action) : '',
       lastRun: source.data && source.data.lastRun != null ? source.data.lastRun : '',
-      runs: JSON.parse(JSON.stringify(sanitizeNodeRuns(source.data && source.data.runs)))
+      runs: JSON.parse(JSON.stringify(sanitizeNodeRuns(source.data && source.data.runs))),
+      tags: sanitizeNodeTags(source.data && source.data.tags),
+      note: sanitizeNodeNote(source.data && source.data.note),
+      bypassed: !!(source.data && source.data.bypassed)
     };
     setSingleSelection(copy.id);
     render();
@@ -2894,6 +3312,11 @@
       if ((e.ctrlKey || e.metaKey) && (e.key === 'd' || e.key === 'D') && selectedIds().length) {
         e.preventDefault();
         duplicateSelection();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'g' || e.key === 'G') && selectedIds().length >= 2) {
+        e.preventDefault();
+        groupSelected();
         return;
       }
       if ((e.key === 'Delete' || e.key === 'Backspace') && selectedIds().length) {
@@ -3100,6 +3523,7 @@
       var fromNode = nodes.find(function (n) { return n.id === conn.fromNode; });
       var toNode = nodes.find(function (n) { return n.id === conn.toNode; });
       if (!fromNode || !toNode) return;
+      if (isNodeHiddenByGroup(fromNode) || isNodeHiddenByGroup(toNode)) return;
       var fromPortEl = document.getElementById(portElId(conn.fromPort, fromNode.id));
       var toPortEl = document.getElementById(portElId(conn.toPort, toNode.id));
       if (!fromPortEl || !toPortEl) return;
@@ -3246,6 +3670,8 @@
     var hadFocus = canvasWrap && canvasWrap.contains(document.activeElement);
     nodes = nodes.filter(function (n) { return n.id !== nodeId; });
     connections = connections.filter(function (c) { return c.fromNode !== nodeId && c.toNode !== nodeId; });
+    groups.forEach(function (g) { g.nodeIds = (g.nodeIds || []).filter(function (id) { return id !== nodeId; }); });
+    groups = groups.filter(function (g) { return g.nodeIds && g.nodeIds.length; });
     delete multiSelected[nodeId];
     rebuildLinks();
     if (selectedNodeId === nodeId) {
@@ -3272,6 +3698,8 @@
     ids.forEach(function (id) { idSet[id] = true; });
     nodes = nodes.filter(function (n) { return !idSet[n.id]; });
     connections = connections.filter(function (c) { return !idSet[c.fromNode] && !idSet[c.toNode]; });
+    groups.forEach(function (g) { g.nodeIds = (g.nodeIds || []).filter(function (id) { return !idSet[id]; }); });
+    groups = groups.filter(function (g) { return g.nodeIds && g.nodeIds.length; });
     rebuildLinks();
     setSingleSelection(null);
     renderNodes();
@@ -3300,7 +3728,10 @@
             toolTitle: n.data && n.data.toolTitle != null ? String(n.data.toolTitle) : '',
             action: n.data && n.data.action != null ? String(n.data.action) : '',
             lastRun: n.data && n.data.lastRun != null ? n.data.lastRun : '',
-            runs: sanitizeNodeRuns(n.data && n.data.runs)
+            runs: sanitizeNodeRuns(n.data && n.data.runs),
+            tags: sanitizeNodeTags(n.data && n.data.tags),
+            note: sanitizeNodeNote(n.data && n.data.note),
+            bypassed: !!(n.data && n.data.bypassed)
           }
         };
       }),
@@ -3331,7 +3762,10 @@
         toolTitle: cn.data && cn.data.toolTitle != null ? String(cn.data.toolTitle) : '',
         action: cn.data && cn.data.action != null ? String(cn.data.action) : '',
         lastRun: cn.data && cn.data.lastRun != null ? cn.data.lastRun : '',
-        runs: JSON.parse(JSON.stringify(sanitizeNodeRuns(cn.data && cn.data.runs)))
+        runs: JSON.parse(JSON.stringify(sanitizeNodeRuns(cn.data && cn.data.runs))),
+        tags: sanitizeNodeTags(cn.data && cn.data.tags),
+        note: sanitizeNodeNote(cn.data && cn.data.note),
+        bypassed: !!(cn.data && cn.data.bypassed)
       };
       idMap[cn.id] = n.id;
       newIds.push(n.id);
@@ -3649,18 +4083,79 @@
     });
   }
 
+  function sanitizeNodeTags(arr) {
+    if (!Array.isArray(arr)) return [];
+    var seen = {};
+    var out = [];
+    arr.forEach(function (t) {
+      var text = String(t == null ? '' : t).trim().slice(0, 24);
+      if (!text) return;
+      var key = text.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(text);
+    });
+    return out.slice(0, 8);
+  }
+
+  function sanitizeNodeNote(v) {
+    return String(v == null ? '' : v).slice(0, 600);
+  }
+
   function sanitizeNodeRuns(arr) {
     return Array.isArray(arr) ? arr.filter(function (x) { return x && x.status; }).slice(0, 6).map(function (x) {
       return {
         at: String(x.at || ''),
         status: String(x.status || ''),
         output: String(x.output || '').slice(0, 200),
-        error: String(x.error || '').slice(0, 200)
+        error: String(x.error || '').slice(0, 200),
+        durationMs: Math.max(0, Number(x.durationMs) || 0)
       };
     }) : [];
   }
 
-  function recordNodeRun(node, status, errorText) {
+  function isNodeBypassed(node) {
+    return !!(node && node.data && node.data.bypassed);
+  }
+
+  function toggleNodeBypass(nodeId) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node) return;
+    if (!node.data) node.data = {};
+    node.data.bypassed = !node.data.bypassed;
+    if (node.data.bypassed) {
+      var statusEl = document.getElementById('nx-status-' + nodeId);
+      var labelEl = statusEl ? statusEl.querySelector('.nx-node-status-label') : null;
+      if (labelEl) labelEl.textContent = 'Bypassed';
+    }
+    renderNodes();
+    refreshInspectorValues(node);
+    scheduleSave();
+    showToast(node.data.bypassed ? 'Node bypassed' : 'Node enabled', 'info');
+    announce('Node ' + (node.data.bypassed ? 'bypassed' : 'enabled'));
+  }
+
+  function nodeLastRunStatus(node) {
+    var runs = sanitizeNodeRuns(node && node.data && node.data.runs);
+    return runs.length ? runs[0].status : '';
+  }
+
+  function retryFailedNodes() {
+    var failed = nodes.filter(function (n) {
+      var st = nodeLastRunStatus(n);
+      return !isNodeBypassed(n) && (st === 'error' || st === 'needs-input');
+    });
+    if (!failed.length) { showToast('No failed nodes to retry', 'info'); announce('No failed nodes to retry'); return; }
+    var idx = 0;
+    function next() {
+      if (idx >= failed.length) { showToast('Retried ' + failed.length + ' failed node' + (failed.length === 1 ? '' : 's'), 'success'); return; }
+      var node = failed[idx++];
+      executeNode(node.id).then(function () { setTimeout(next, 50); }, function () { setTimeout(next, 50); });
+    }
+    next();
+  }
+
+  function recordNodeRun(node, status, errorText, durationMs) {
     if (!node) return;
     if (!node.data) node.data = {};
     if (!Array.isArray(node.data.runs)) node.data.runs = [];
@@ -3669,7 +4164,8 @@
       at: new Date().toISOString(),
       status: String(status || 'complete'),
       output: out.slice(0, 200),
-      error: String(errorText || '').slice(0, 200)
+      error: String(errorText || '').slice(0, 200),
+      durationMs: Math.max(0, Math.round(Number(durationMs) || 0))
     });
     if (node.data.runs.length > 6) node.data.runs.length = 6;
   }
@@ -3685,13 +4181,13 @@
     }
     host.innerHTML = runs.map(function (r) {
       var status = r.status === 'complete' ? 'Complete' : (r.status === 'error' ? 'Error' : (r.status === 'needs-input' ? 'Needs input' : r.status));
-      var cls = r.status === 'complete' ? 'complete' : (r.status === 'error' ? 'error' : 'needs-input');
+      var cls = r.status === 'complete' ? 'complete' : (r.status === 'error' ? 'error' : (r.status === 'bypassed' ? 'bypassed' : 'needs-input'));
       var time = r.at;
       try { if (r.at) time = new Date(r.at).toLocaleString(); } catch (e) {}
       var detail = r.error ? r.error : (r.output ? r.output : 'No output captured');
       return '<div class="nx-run-item">' +
         '<span class="nx-run-badge ' + cls + '">' + escHtml(status) + '</span>' +
-        '<div class="nx-run-copy"><span class="nx-run-time">' + escHtml(time) + '</span>' +
+        '<div class="nx-run-copy"><span class="nx-run-time">' + escHtml(time) + (r.durationMs ? ' · ' + escHtml(String(r.durationMs)) + ' ms' : '') + '</span>' +
         '<span class="nx-run-detail">' + escHtml(detail) + '</span></div>' +
       '</div>';
     }).join('');
@@ -3703,7 +4199,24 @@
       if (!node) { resolve(false); return; }
       node._runToken = (node._runToken || 0) + 1;
       var token = node._runToken;
+      var runStartedAt = Date.now();
       var runLabel = nodeDisplayTitle(node);
+      if (isNodeBypassed(node)) {
+        var passVal = node.data && node.data.input != null ? String(node.data.input) : '';
+        if (!passVal && node.inputs.length) {
+          var firstInp = node.inputs[0];
+          var srcNode = nodes.find(function (n) { return n.id === firstInp.from; });
+          if (srcNode && srcNode.data && srcNode.data.output != null) passVal = String(srcNode.data.output);
+        }
+        if (!node.data) node.data = {};
+        node.data.output = passVal;
+        setNodeStatus(nodeId, 'idle', 'Bypassed');
+        recordNodeRun(node, 'bypassed', 'Bypassed — passthrough', Date.now() - runStartedAt);
+        syncNode(nodeId);
+        scheduleSave();
+        resolve(true);
+        return;
+      }
       setNodeStatus(nodeId, 'running', 'Running…');
       if (!pipelineRunning) announce('Running ' + runLabel);
 
@@ -3732,7 +4245,7 @@
       var actionInfo = triggerModuleAction(node);
       if (actionInfo.missingInput) {
         setNodeStatus(nodeId, 'needs-input', 'Needs input');
-        recordNodeRun(node, 'needs-input', 'Pipeline input required');
+        recordNodeRun(node, 'needs-input', 'Pipeline input required', Date.now() - runStartedAt);
         if (!pipelineRunning) {
           showToast(runLabel + ' needs pipeline input', 'warn');
           announce(runLabel + ' needs input');
@@ -3757,7 +4270,7 @@
         if (captured) node.data.output = captured;
         if (node.data.output) monitorNodeSignal(node);
         if (!actionInfo.error) setNodeStatus(nodeId, 'complete', 'Complete');
-        recordNodeRun(node, actionInfo.error ? 'error' : 'complete', actionInfo.error || '');
+        recordNodeRun(node, actionInfo.error ? 'error' : 'complete', actionInfo.error || '', Date.now() - runStartedAt);
         if (!pipelineRunning && !actionInfo.error) {
           showToast(runLabel + ' complete', 'success');
           announce(runLabel + ' complete');
@@ -3862,6 +4375,7 @@
       if (idx >= order.length) {
         pipelineRunning = false;
         updateRunButton();
+        try { localStorage.setItem('hugin_nodes_last_workflow_v1', JSON.stringify({ at: new Date().toISOString(), order: order.map(function (id) { var n = nodes.find(function (x) { return x.id === id; }); return n ? nodeDisplayTitle(n) : id; }) })); } catch (e) {}
         announce('Workflow finished');
         render();
         scheduleSave();
@@ -4762,6 +5276,9 @@
     WORKFLOWS.forEach(function (wf) {
       cmds.push({ label: 'Add template: ' + wf.name, sub: 'Workflow template · ' + wf.tabs.length + ' connected nodes', icon: '❖', run: function () { addWorkflowTemplate(wf); } });
     });
+    customTemplates.forEach(function (tpl) {
+      cmds.push({ label: 'Add custom template: ' + tpl.name, sub: 'Workflow template · Custom · ' + tpl.nodes.length + ' nodes', icon: '❖', run: function () { instantiateCustomTemplate(tpl); } });
+    });
     cmds.push({ label: 'New node network', sub: 'Profile + virtual desktop · blank start graph', icon: '＋', run: createNewNetwork });
     cmds.push({ label: 'Save current network as profile', sub: 'Profile · stores graph, dock icons and colour', icon: '▤', run: openProfileMenu });
     cmds.push({ label: 'Add a fact to Facts', sub: 'Facts card · focus fact input', icon: '✦', run: function () { openFactsFocus('facts'); } });
@@ -4792,6 +5309,37 @@
     cmds.push({ label: 'Auto arrange nodes', sub: 'Action · tidy graph layout', icon: '▦', run: autoLayout });
     cmds.push({ label: 'Fit view', sub: 'Action', icon: '⛶', run: fitView });
     cmds.push({ label: 'Reset view', sub: 'Action', icon: '↺', run: resetView });
+    var selIdsForBulk = selectedIds();
+    if (selIdsForBulk.length) {
+      cmds.push({ label: 'Run selected node' + (selIdsForBulk.length === 1 ? '' : 's'), sub: 'Selection · execute selected nodes in order', icon: '▶', run: runSelectedNodes });
+      cmds.push({ label: 'Tag selected node' + (selIdsForBulk.length === 1 ? '' : 's'), sub: 'Selection · add comma-separated tags', icon: '◆', run: tagSelectedNodes });
+      cmds.push({ label: 'Bypass / enable selected node' + (selIdsForBulk.length === 1 ? '' : 's'), sub: 'Selection · toggle passthrough', icon: '⊘', run: toggleBypassSelected });
+    }
+    if (selIdsForBulk.length >= 2) {
+      cmds.push({ label: 'Align selected left', sub: 'Layout · align edges', icon: '▏', run: function () { alignSelected('left'); } });
+      cmds.push({ label: 'Align selected right', sub: 'Layout · align edges', icon: '▕', run: function () { alignSelected('right'); } });
+      cmds.push({ label: 'Align selected centers', sub: 'Layout · horizontal centers', icon: '▥', run: function () { alignSelected('center'); } });
+      cmds.push({ label: 'Align selected top', sub: 'Layout · align edges', icon: '▔', run: function () { alignSelected('top'); } });
+      cmds.push({ label: 'Align selected bottom', sub: 'Layout · align edges', icon: '▁', run: function () { alignSelected('bottom'); } });
+      cmds.push({ label: 'Align selected middles', sub: 'Layout · vertical centers', icon: '▤', run: function () { alignSelected('middle'); } });
+      cmds.push({ label: 'Group selected nodes', sub: 'Group · create a movable frame', icon: '▣', run: groupSelected });
+      cmds.push({ label: 'Save selection as workflow template', sub: 'Template · reuse selected nodes + links', icon: '❖', run: saveSelectionTemplate });
+    }
+    if (selIdsForBulk.length >= 3) {
+      cmds.push({ label: 'Distribute selected horizontally', sub: 'Layout · even spacing', icon: '↔', run: function () { distributeSelected('horizontal'); } });
+      cmds.push({ label: 'Distribute selected vertically', sub: 'Layout · even spacing', icon: '↕', run: function () { distributeSelected('vertical'); } });
+    }
+    if (selIdsForBulk.length) {
+      cmds.push({ label: 'Ungroup selected nodes', sub: 'Group · remove group frame', icon: '▢', run: ungroupSelected });
+      cmds.push({ label: 'Delete group & selected nodes', sub: 'Group · remove frame and nodes', icon: '⌫', run: deleteGroupForSelected });
+    }
+    cmds.push({ label: 'Manage workflow templates', sub: 'Template · save, delete, export or import', icon: '❖', run: openTemplateDialog });
+    cmds.push({ label: 'Retry failed nodes', sub: 'Workflow · rerun last failed nodes', icon: '↻', run: retryFailedNodes });
+    cmds.push({ label: 'Show last workflow run', sub: 'Workflow · node order', icon: '≡', run: showLastWorkflowRun });
+    cmds.push({ label: 'Export graph as SVG', sub: 'Visual · vector network image', icon: '⇩', run: function () { exportGraphImage('svg'); } });
+    cmds.push({ label: 'Export graph as PNG', sub: 'Visual · raster network image', icon: '⇩', run: function () { exportGraphImage('png'); } });
+    cmds.push({ label: 'Export workflow templates JSON', sub: 'Template · custom templates', icon: '⇩', run: exportTemplatesJson });
+    cmds.push({ label: 'Import workflow templates JSON', sub: 'Template · load custom templates', icon: '⇧', run: importTemplatesFromPalette });
     if (selectedIds().length) {
       var selCount = selectedIds().length;
       cmds.push({ label: selCount > 1 ? 'Duplicate selected nodes' : 'Duplicate selected node', sub: 'Action · Ctrl+D', icon: '⧉', run: duplicateSelection });
@@ -4966,9 +5514,12 @@
       ['Delete / Backspace', 'Delete selected nodes'],
       ['Ctrl+C / Ctrl+V', 'Copy and paste nodes with internal connections'],
       ['Ctrl+D', 'Duplicate selected node(s)'],
+      ['Ctrl+F', 'Find a node on the current canvas by name, tag, note or output'],
+      ['Ctrl+G', 'Group selected nodes into a movable, collapsible frame'],
+      ['Tags, notes & bypass', 'Add tags/notes in the inspector; bypass a node from the inspector or its right-click menu'],
+      ['Drag Facts header', 'Move the floating Facts card anywhere; click it to expand or collapse'],
       ['Ctrl+Z / Ctrl+Y', 'Undo / redo graph changes'],
       ['Tools button / Ctrl+K', 'Search the whole app: every tool, module, template, desktop action and global tool'],
-      ['Ctrl+F', 'Find a node on the current canvas and center it'],
       ['Ctrl+Shift+Enter', 'Run workflow from the selected node'],
       ['F / A / R / + / −', 'Fit view / auto arrange / reset view / zoom'],
       ['Alt+1 … Alt+9', 'Switch virtual desktop'],
@@ -5041,6 +5592,639 @@
     }
   }
 
+  function cleanCustomTemplateRaw(t) {
+    if (!t || typeof t !== 'object' || !Array.isArray(t.nodes) || !t.nodes.length) return null;
+    var nodesOut = [], idMap = {}, maxId = 0;
+    t.nodes.forEach(function (n, idx) {
+      if (!n || !TABS[n.tab] || typeof n.x !== 'number' || typeof n.y !== 'number') return;
+      var rawId = String(n.id || ('t-' + idx));
+      var newId = 't-' + nodesOut.length;
+      idMap[rawId] = newId;
+      nodesOut.push({
+        id: newId,
+        tab: n.tab,
+        x: n.x,
+        y: n.y,
+        data: {
+          input: n.data && n.data.input != null ? String(n.data.input) : '',
+          output: n.data && n.data.output != null ? String(n.data.output) : '',
+          label: n.data && n.data.label != null ? String(n.data.label) : '',
+          tool: n.data && n.data.tool != null ? String(n.data.tool) : '',
+          toolTitle: n.data && n.data.toolTitle != null ? String(n.data.toolTitle) : '',
+          action: n.data && n.data.action != null ? String(n.data.action) : '',
+          lastRun: n.data && n.data.lastRun != null ? String(n.data.lastRun) : '',
+          runs: sanitizeNodeRuns(n.data && n.data.runs),
+          tags: sanitizeNodeTags(n.data && n.data.tags),
+          note: sanitizeNodeNote(n.data && n.data.note),
+          bypassed: !!(n.data && n.data.bypassed)
+        }
+      });
+    });
+    if (!nodesOut.length) return null;
+    var conns = (Array.isArray(t.connections) ? t.connections : []).filter(function (c) {
+      return c && idMap[c.fromNode] && idMap[c.toNode];
+    }).map(function (c) {
+      return {
+        fromNode: idMap[c.fromNode], fromPort: normalizeLoadedPort(c.fromPort, 'output', null),
+        toNode: idMap[c.toNode], toPort: normalizeLoadedPort(c.toPort, 'input', null)
+      };
+    });
+    return {
+      id: String(t.id || ('tpl_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5))),
+      name: String(t.name || 'Template').trim().slice(0, 60) || 'Template',
+      nodes: nodesOut,
+      connections: conns
+    };
+  }
+
+  function loadCustomTemplates() {
+    try {
+      var raw = localStorage.getItem(TEMPLATES_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      customTemplates = Array.isArray(arr) ? arr.map(cleanCustomTemplateRaw).filter(Boolean).slice(0, 40) : [];
+    } catch (e) { customTemplates = []; }
+  }
+
+  function saveCustomTemplates() {
+    try { localStorage.setItem(TEMPLATES_KEY, JSON.stringify(customTemplates)); } catch (e) {}
+  }
+
+  function selectedTemplateData() {
+    var ids = selectedIds();
+    if (!ids.length) return null;
+    var source = buildClipData(ids);
+    if (!source.nodes.length) return null;
+    var minX = Math.min.apply(null, source.nodes.map(function (n) { return n.x; }));
+    var minY = Math.min.apply(null, source.nodes.map(function (n) { return n.y; }));
+    var idMap = {};
+    var nodesOut = source.nodes.map(function (n, idx) {
+      var nid = 't-' + idx;
+      idMap[n.id] = nid;
+      return {
+        id: nid,
+        tab: n.tab,
+        x: n.x - minX,
+        y: n.y - minY,
+        data: JSON.parse(JSON.stringify(n.data || {}))
+      };
+    });
+    var conns = (source.connections || []).map(function (c) {
+      return { fromNode: idMap[c.fromNode], fromPort: c.fromPort, toNode: idMap[c.toNode], toPort: c.toPort };
+    }).filter(function (c) { return c.fromNode && c.toNode; });
+    return { nodes: nodesOut, connections: conns };
+  }
+
+  function instantiateCustomTemplate(tpl) {
+    if (!tpl || !Array.isArray(tpl.nodes) || !tpl.nodes.length) return;
+    var rect = canvasWrap.getBoundingClientRect();
+    var visW = visibleCanvasWidth(true);
+    var baseX = (visW / 2 - panX) / zoom - 180;
+    var baseY = (rect.height / 2 - panY) / zoom - 120;
+    var spot = findFreeSpot(baseX, baseY);
+    var idMap = {};
+    var newIds = [];
+    var first = null;
+    tpl.nodes.forEach(function (tn) {
+      if (!TABS[tn.tab]) return;
+      var node = addNode(tn.tab, spot.x + Number(tn.x || 0), spot.y + Number(tn.y || 0));
+      if (!node) return;
+      var d = tn.data || {};
+      node.data = {
+        input: d.input != null ? String(d.input) : '',
+        output: d.output != null ? String(d.output) : '',
+        label: d.label != null ? String(d.label) : '',
+        tool: d.tool != null ? String(d.tool) : '',
+        toolTitle: d.toolTitle != null ? String(d.toolTitle) : '',
+        action: d.action != null ? String(d.action) : '',
+        lastRun: d.lastRun != null ? String(d.lastRun) : '',
+        runs: JSON.parse(JSON.stringify(sanitizeNodeRuns(d.runs))),
+        tags: sanitizeNodeTags(d.tags),
+        note: sanitizeNodeNote(d.note),
+        bypassed: !!d.bypassed
+      };
+      idMap[tn.id] = node.id;
+      newIds.push(node.id);
+      if (!first) first = node;
+    });
+    if (!newIds.length) return;
+    (tpl.connections || []).forEach(function (cc) {
+      var fromId = idMap[cc.fromNode], toId = idMap[cc.toNode];
+      if (!fromId || !toId) return;
+      if (wouldCreateCycle(fromId, cc.fromPort, toId, cc.toPort)) return;
+      connections.push({ id: 'conn-' + (nextConnId++), fromNode: fromId, fromPort: cc.fromPort, toNode: toId, toPort: cc.toPort });
+    });
+    setMultiSelection(newIds, first.id);
+    render();
+    openInspector(first.id, true);
+    scheduleSave();
+    showToast('Added template: ' + tpl.name + ' (' + newIds.length + ' nodes)', 'success');
+    announce('Added workflow template ' + tpl.name);
+  }
+
+  function createCustomTemplateFromSelection(name) {
+    var label = String(name || '').trim().slice(0, 60);
+    if (!label) { showToast('Enter a template name', 'warn'); return null; }
+    var data = selectedTemplateData();
+    if (!data) { showToast('Select at least one node first', 'warn'); return null; }
+    var tpl = {
+      id: 'tpl_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+      name: label,
+      nodes: data.nodes,
+      connections: data.connections
+    };
+    var existing = customTemplates.filter(function (x) { return x.name.toLowerCase() === label.toLowerCase(); })[0];
+    if (existing) {
+      existing.nodes = tpl.nodes;
+      existing.connections = tpl.connections;
+      saveCustomTemplates();
+      showToast('Updated workflow template: ' + label, 'success');
+      return existing;
+    }
+    customTemplates.unshift(tpl);
+    if (customTemplates.length > 40) customTemplates.length = 40;
+    saveCustomTemplates();
+    showToast('Saved workflow template: ' + label, 'success');
+    announce('Saved custom workflow template ' + label);
+    return tpl;
+  }
+
+  function deleteCustomTemplate(id) {
+    customTemplates = customTemplates.filter(function (t) { return t.id !== id; });
+    saveCustomTemplates();
+    renderTemplateDialog();
+    showToast('Custom template deleted', 'info');
+  }
+
+  function saveSelectionTemplate() {
+    if (!selectedIds().length) { showToast('Select nodes on the canvas first', 'warn'); return; }
+    openTemplateDialog();
+    setTimeout(function () {
+      var inp = templateDialogEl ? templateDialogEl.querySelector('#nx-template-name-input') : null;
+      if (inp) { try { inp.focus(); inp.select(); } catch (e) {} }
+    }, 0);
+  }
+
+  function renderTemplateDialog() {
+    if (!templateDialogEl) return;
+    var list = templateDialogEl.querySelector('#nx-template-list');
+    var msg = templateDialogEl.querySelector('#nx-template-msg');
+    if (!list) return;
+    if (!customTemplates.length) {
+      list.innerHTML = '<div class="nx-template-empty">No custom templates yet. Select nodes on the canvas, name it above and save.</div>';
+    } else {
+      list.innerHTML = customTemplates.map(function (t) {
+        return '<div class="nx-template-row">' +
+          '<button type="button" class="nx-template-item" data-template-insert="' + escHtml(t.id) + '" title="Insert template on canvas">' +
+            '<span class="nx-template-dot" aria-hidden="true"></span>' +
+            '<span class="nx-template-meta-wrap"><strong>' + escHtml(t.name) + '</strong>' +
+            '<span>' + t.nodes.length + ' node' + (t.nodes.length === 1 ? '' : 's') + ' · ' + t.connections.length + ' link' + (t.connections.length === 1 ? '' : 's') + '</span></span>' +
+          '</button>' +
+          '<button type="button" class="nx-template-del" data-template-delete="' + escHtml(t.id) + '" title="Delete template" aria-label="Delete template">' + nxMenuIcon('delete') + '</button>' +
+        '</div>';
+      }).join('');
+    }
+    if (msg && !msg.textContent) msg.textContent = customTemplates.length + ' custom template' + (customTemplates.length === 1 ? '' : 's');
+  }
+
+  function openTemplateDialog() {
+    if (templateDialogEl) { renderTemplateDialog(); return; }
+    lastFocusBeforeTemplateDialog = document.activeElement;
+    templateDialogEl = document.createElement('div');
+    templateDialogEl.className = 'nx-template-overlay';
+    templateDialogEl.innerHTML =
+      '<div class="nx-template-box" role="dialog" aria-modal="true" aria-label="Workflow templates">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">Hugin Nodes</div><h3>Workflow templates</h3></div><button type="button" class="nx-template-close" aria-label="Close templates">×</button></div>' +
+        '<div class="nx-template-save-row"><input type="text" id="nx-template-name-input" class="nx-template-input" placeholder="Template name, e.g. Person search chain…" maxlength="60" autocomplete="off" aria-label="Template name"><button type="button" class="nx-template-save" data-template-save>Save selected nodes</button></div>' +
+        '<div class="nx-template-hint">Select nodes and links on the canvas first. Templates store node types, links, labels, tags and notes.</div>' +
+        '<div id="nx-template-list" class="nx-template-list"></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-template-export>Export JSON</button><button type="button" class="nx-template-btn" data-template-import>Import JSON</button><span id="nx-template-msg" class="nx-template-msg" role="status" aria-live="polite"></span></div>' +
+        '<input type="file" id="nx-template-file" accept=".json,application/json" hidden>' +
+      '</div>';
+    document.body.appendChild(templateDialogEl);
+    var nameInput = templateDialogEl.querySelector('#nx-template-name-input');
+    var msg = templateDialogEl.querySelector('#nx-template-msg');
+    templateDialogEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === templateDialogEl || e.target.closest('.nx-template-close')) { closeTemplateDialog(); return; }
+      if (e.target.closest('[data-template-save]')) {
+        var label = nameInput ? nameInput.value : '';
+        var created = createCustomTemplateFromSelection(label);
+        if (created) {
+          if (nameInput) nameInput.value = '';
+          if (msg) { msg.textContent = 'Saved: ' + created.name; msg.className = 'nx-template-msg ok'; }
+          renderTemplateDialog();
+        }
+        return;
+      }
+      var ins = e.target.closest('[data-template-insert]');
+      if (ins) {
+        var tpl = customTemplates.filter(function (x) { return x.id === ins.getAttribute('data-template-insert'); })[0];
+        closeTemplateDialog();
+        if (tpl) instantiateCustomTemplate(tpl);
+        return;
+      }
+      var del = e.target.closest('[data-template-delete]');
+      if (del) { deleteCustomTemplate(del.getAttribute('data-template-delete')); return; }
+      if (e.target.closest('[data-template-export]')) { exportTemplatesJson(); return; }
+      if (e.target.closest('[data-template-import]')) { var fi = templateDialogEl.querySelector('#nx-template-file'); if (fi) fi.click(); return; }
+    });
+    var fileInput = templateDialogEl.querySelector('#nx-template-file');
+    if (fileInput) fileInput.addEventListener('change', function () { importTemplatesFile(fileInput); });
+    templateDialogEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeTemplateDialog(); return; }
+      if (e.key === 'Enter' && e.target === nameInput) { e.preventDefault(); var b = templateDialogEl.querySelector('[data-template-save]'); if (b) b.click(); return; }
+      trapFocusIn(templateDialogEl, e);
+    });
+    renderTemplateDialog();
+    setTimeout(function () { if (templateDialogEl) { var c = templateDialogEl.querySelector('.nx-template-close'); if (c) c.focus(); } }, 0);
+  }
+
+  function closeTemplateDialog() {
+    if (templateDialogEl && templateDialogEl.parentNode) templateDialogEl.parentNode.removeChild(templateDialogEl);
+    templateDialogEl = null;
+    var rf = lastFocusBeforeTemplateDialog;
+    lastFocusBeforeTemplateDialog = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function exportTemplatesJson() {
+    try {
+      var doc = { app: 'Hugin', version: 1, type: 'nodes-templates', created: new Date().toISOString(), templates: customTemplates };
+      var blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'hugin-node-templates-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+      showToast('Exported ' + customTemplates.length + ' workflow template' + (customTemplates.length === 1 ? '' : 's'), 'success');
+    } catch (e) { showToast('Could not export templates', 'error'); }
+  }
+
+  function importTemplatesFile(input) {
+    var f = input && input.files && input.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var doc = JSON.parse(reader.result);
+        var incoming = Array.isArray(doc) ? doc : (doc && Array.isArray(doc.templates) ? doc.templates : []);
+        if (!incoming.length) throw new Error('empty');
+        var count = 0;
+        incoming.forEach(function (raw) {
+          var clean = cleanCustomTemplateRaw(raw);
+          if (!clean) return;
+          clean.id = 'tpl_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+          var existing = customTemplates.filter(function (x) { return x.name.toLowerCase() === clean.name.toLowerCase(); })[0];
+          if (existing) {
+            existing.nodes = clean.nodes;
+            existing.connections = clean.connections;
+          } else {
+            customTemplates.unshift(clean);
+          }
+          count++;
+        });
+        if (!count) throw new Error('invalid');
+        customTemplates = customTemplates.slice(0, 40);
+        saveCustomTemplates();
+        renderTemplateDialog();
+        showToast('Imported ' + count + ' workflow template' + (count === 1 ? '' : 's'), 'success');
+        announce('Imported workflow templates');
+      } catch (e) { showToast('Invalid template JSON', 'error'); }
+      if (input) input.value = '';
+    };
+    reader.readAsText(f);
+  }
+
+  function importTemplatesFromPalette() {
+    var input = document.getElementById('nx-template-file-global');
+    if (!input) {
+      input = document.createElement('input');
+      input.type = 'file';
+      input.id = 'nx-template-file-global';
+      input.accept = '.json,application/json';
+      input.hidden = true;
+      input.style.display = 'none';
+      input.addEventListener('change', function () { importTemplatesFile(input); });
+      document.body.appendChild(input);
+    }
+    input.click();
+  }
+
+  function showLastWorkflowRun() {
+    var data = null;
+    try { data = JSON.parse(localStorage.getItem('hugin_nodes_last_workflow_v1') || 'null'); } catch (e) {}
+    if (!data || !Array.isArray(data.order) || !data.order.length) {
+      showToast('No workflow run recorded yet', 'info');
+      return;
+    }
+    showToast('Last workflow: ' + data.order.join(' → '), 'info');
+    announce('Last workflow order: ' + data.order.join(' → '));
+  }
+
+  function buildGraphExportSvg(scope) {
+    var ids = null;
+    if (scope && scope !== 'all') {
+      var sel = selectedIds();
+      if (sel.length) ids = {};
+      if (ids) sel.forEach(function (id) { ids[id] = true; });
+    }
+    var renderNodesList = nodes.filter(function (n) { return !isNodeHiddenByGroup(n) && (!ids || ids[n.id]); });
+    if (!renderNodesList.length) renderNodesList = nodes.slice();
+    if (!renderNodesList.length) return '';
+    var box = {};
+    renderNodesList.forEach(function (n) {
+      var el = canvas ? canvas.querySelector('.nx-node[data-node-id="' + n.id + '"]') : null;
+      box[n.id] = { w: el && el.offsetWidth ? el.offsetWidth : 264, h: el && el.offsetHeight ? el.offsetHeight : 174 };
+    });
+    var minX = Math.min.apply(null, renderNodesList.map(function (n) { return n.x; }));
+    var minY = Math.min.apply(null, renderNodesList.map(function (n) { return n.y; }));
+    var maxX = Math.max.apply(null, renderNodesList.map(function (n) { return n.x + box[n.id].w; }));
+    var maxY = Math.max.apply(null, renderNodesList.map(function (n) { return n.y + box[n.id].h; }));
+    var pad = 70;
+    var W = Math.max(420, Math.ceil(maxX - minX + pad * 2));
+    var H = Math.max(280, Math.ceil(maxY - minY + pad * 2));
+    var dark = !(document.body.classList.contains('light-theme') || document.documentElement.classList.contains('light-theme'));
+    var bg = dark ? '#0b0f17' : '#eef2f8';
+    var text = dark ? '#eef2f9' : '#121826';
+    var muted = dark ? '#98a6bc' : '#5c6679';
+    var surface = dark ? '#121926' : '#ffffff';
+    var border = dark ? '#2b3b55' : '#d5deeb';
+    var out = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
+    out += '<defs>';
+    var connGradCount = 0;
+    var connDefs = [];
+    connections.forEach(function (c) {
+      if (ids && (!ids[c.fromNode] || !ids[c.toNode])) return;
+      var from = nodes.find(function (n) { return n.id === c.fromNode; });
+      var to = nodes.find(function (n) { return n.id === c.toNode; });
+      if (!from || !to || !box[from.id] || !box[to.id]) return;
+      var ends = logicalConnectionEnds(c);
+      var src = nodes.find(function (n) { return n.id === ends.src; });
+      var dst = nodes.find(function (n) { return n.id === ends.dst; });
+      var c1 = (src && TABS[src.tab] && TABS[src.tab].color) || '#64748b';
+      var c2 = (dst && TABS[dst.tab] && TABS[dst.tab].color) || c1;
+      var gid = 'eg' + connGradCount++;
+      connDefs.push({ id: gid, c1: c1, c2: c2, c: c, src: src, dst: dst });
+      out += '<linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient>';
+    });
+    out += '</defs>';
+    out += '<rect width="100%" height="100%" fill="' + bg + '"/>';
+    // connections
+    connDefs.forEach(function (g) {
+      var c = g.c;
+      var srcN = g.src, dstN = g.dst;
+      var sx = (c.fromPort && portKind(c.fromPort) === 'output' ? srcN : dstN);
+      var txNode = (c.fromPort && portKind(c.fromPort) === 'output' ? dstN : srcN);
+      // Draw between the two end nodes horizontally; gradient endpoint approximated
+      var ax = srcN.x - minX + pad + box[srcN.id].w;
+      var ay = srcN.y - minY + pad + box[srcN.id].h / 2;
+      var bx = dstN.x - minX + pad;
+      var by = dstN.y - minY + pad + box[dstN.id].h / 2;
+      if (srcN.x > dstN.x) { ax = srcN.x - minX + pad; bx = dstN.x - minX + pad + box[dstN.id].w; }
+      var cp = Math.max(50, Math.min(160, Math.abs(bx - ax) * 0.5));
+      var d = 'M ' + ax + ' ' + ay + ' C ' + (ax + (bx >= ax ? cp : -cp)) + ' ' + ay + ' ' + (bx - (bx >= ax ? cp : -cp)) + ' ' + by + ' ' + bx + ' ' + by;
+      out += '<path d="' + d + '" fill="none" stroke="' + g.c1 + '" stroke-width="2.4" stroke-linecap="round" opacity=".82"/>';
+    });
+    // groups frames maybe
+    groups.forEach(function (g) {
+      if (g.collapsed) return;
+      var members = renderNodesList.filter(function (n) { return g.nodeIds.indexOf(n.id) >= 0; });
+      if (members.length < 2) return;
+      var gx1 = Math.min.apply(null, members.map(function (n) { return n.x; })) - minX + pad - 24;
+      var gy1 = Math.min.apply(null, members.map(function (n) { return n.y; })) - minY + pad - 48;
+      var gx2 = Math.max.apply(null, members.map(function (n) { return n.x + box[n.id].w; })) - minX + pad + 24;
+      var gy2 = Math.max.apply(null, members.map(function (n) { return n.y + box[n.id].h; })) - minY + pad + 24;
+      out += '<rect x="' + gx1 + '" y="' + gy1 + '" width="' + (gx2 - gx1) + '" height="' + (gy2 - gy1) + '" rx="18" fill="none" stroke="' + escHtml(g.color || '#0ea5e9') + '" stroke-width="1.6" stroke-dasharray="6 5" opacity=".75"/>';
+      out += '<text x="' + (gx1 + 14) + '" y="' + (gy1 + 22) + '" fill="' + escHtml(g.color || '#0ea5e9') + '" font-family="Inter,Segoe UI,sans-serif" font-size="14" font-weight="700">' + escHtml(g.name || 'Group') + '</text>';
+    });
+    renderNodesList.forEach(function (n) {
+      var info = TABS[n.tab] || { title: 'Node', color: '#64748b' };
+      var x = n.x - minX + pad;
+      var y = n.y - minY + pad;
+      var w = box[n.id].w;
+      var h = box[n.id].h;
+      var accent = info.color || '#64748b';
+      out += '<g opacity="' + (isNodeBypassed(n) ? '0.55' : '1') + '">';
+      out += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="14" fill="' + surface + '" stroke="' + border + '"/>';
+      out += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="6" rx="3" fill="' + accent + '"/>';
+      out += '<text x="' + (x + 16) + '" y="' + (y + 38) + '" fill="' + text + '" font-family="Inter,Segoe UI,sans-serif" font-size="15" font-weight="700">' + escHtml(nodeDisplayTitle(n)) + '</text>';
+      out += '<text x="' + (x + 16) + '" y="' + (y + 58) + '" fill="' + muted + '" font-family="Inter,Segoe UI,sans-serif" font-size="11">' + escHtml(nodeDisplaySub(n).slice(0, 44)) + '</text>';
+      var tags = sanitizeNodeTags(n.data && n.data.tags);
+      if (tags.length) {
+        out += '<text x="' + (x + 16) + '" y="' + (y + 84) + '" fill="' + accent + '" font-family="Inter,Segoe UI,sans-serif" font-size="10" font-weight="700">' + escHtml(tags.slice(0, 4).map(function (t) { return '#' + t; }).join('  ')) + '</text>';
+      }
+      var outText = n.data && n.data.output != null ? String(n.data.output).trim() : '';
+      if (outText) {
+        out += '<text x="' + (x + 16) + '" y="' + (y + (tags.length ? 108 : 88)) + '" fill="' + muted + '" font-family="Inter,Segoe UI,sans-serif" font-size="10">' + escHtml(outText.slice(0, 58)) + '</text>';
+      }
+      out += '</g>';
+    });
+    out += '</svg>';
+    return out;
+  }
+
+  function exportGraphImage(format) {
+    var svg = buildGraphExportSvg('auto');
+    if (!svg) { showToast('No nodes to export', 'warn'); return; }
+    if (format === 'svg') {
+      try {
+        var blob = new Blob([svg], { type: 'image/svg+xml' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'hugin-nodes-graph-' + new Date().toISOString().slice(0, 10) + '.svg';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+        showToast('Exported graph as SVG', 'success');
+      } catch (e) { showToast('Could not export SVG', 'error'); }
+      return;
+    }
+    try {
+      var img = new Image();
+      var svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      var svgUrl = URL.createObjectURL(svgBlob);
+      img.onload = function () {
+        try {
+          var dims = svg.match(/width="(\d+)" height="(\d+)"/);
+          var W = dims ? parseInt(dims[1], 10) : img.width;
+          var H = dims ? parseInt(dims[2], 10) : img.height;
+          var scale = Math.min(2, Math.max(1, 2400 / Math.max(W, H)));
+          var cv = document.createElement('canvas');
+          cv.width = Math.round(W * scale);
+          cv.height = Math.round(H * scale);
+          var ctx = cv.getContext('2d');
+          ctx.drawImage(img, 0, 0, cv.width, cv.height);
+          cv.toBlob(function (blob) {
+            if (!blob) { showToast('Could not render PNG', 'error'); return; }
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'hugin-nodes-graph-' + new Date().toISOString().slice(0, 10) + '.png';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+            showToast('Exported graph as PNG', 'success');
+          }, 'image/png');
+        } catch (e) { showToast('Could not render PNG', 'error'); }
+        setTimeout(function () { try { URL.revokeObjectURL(svgUrl); } catch (e) {} }, 1000);
+      };
+      img.onerror = function () { showToast('Could not render PNG', 'error'); };
+      img.src = svgUrl;
+    } catch (e) { showToast('Could not export PNG', 'error'); }
+  }
+
+  function closeTextPrompt() {
+    if (textPromptEl && textPromptEl.parentNode) textPromptEl.parentNode.removeChild(textPromptEl);
+    textPromptEl = null;
+    textPromptCallback = null;
+    var rf = lastFocusBeforePrompt;
+    lastFocusBeforePrompt = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function openTextPrompt(title, placeholder, initialValue, onSubmit) {
+    closeTextPrompt();
+    lastFocusBeforePrompt = document.activeElement;
+    textPromptCallback = onSubmit;
+    textPromptEl = document.createElement('div');
+    textPromptEl.className = 'nx-prompt-overlay';
+    textPromptEl.innerHTML =
+      '<div class="nx-prompt-box" role="dialog" aria-modal="true" aria-label="' + escHtml(title) + '">' +
+        '<div class="nx-prompt-title">' + escHtml(title) + '</div>' +
+        '<input type="text" class="nx-prompt-input" placeholder="' + escHtml(placeholder || '') + '" value="' + escHtml(initialValue || '') + '" autocomplete="off">' +
+        '<div class="nx-prompt-actions"><button type="button" class="nx-prompt-btn" data-prompt-cancel>Cancel</button><button type="button" class="nx-prompt-btn primary" data-prompt-ok>Apply</button></div>' +
+      '</div>';
+    document.body.appendChild(textPromptEl);
+    var input = textPromptEl.querySelector('.nx-prompt-input');
+    function submitPrompt() {
+      var value = input ? input.value : '';
+      var cb = textPromptCallback;
+      closeTextPrompt();
+      if (cb) cb(value);
+    }
+    textPromptEl.addEventListener('click', function (e) {
+      if (e.target === textPromptEl || e.target.closest('[data-prompt-cancel]')) { closeTextPrompt(); return; }
+      if (e.target.closest('[data-prompt-ok]')) submitPrompt();
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); submitPrompt(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeTextPrompt(); }
+    });
+    textPromptEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeTextPrompt(); return; }
+      trapFocusIn(textPromptEl, e);
+    });
+    setTimeout(function () { if (input) { input.focus(); input.select(); } }, 0);
+  }
+
+  function alignSelected(mode) {
+    var ids = selectedIds();
+    if (ids.length < 2) { showToast('Select at least two nodes first', 'warn'); return; }
+    var list = ids.map(function (id) {
+      var n = nodes.find(function (x) { return x.id === id; });
+      if (!n) return null;
+      var el = canvas ? canvas.querySelector('.nx-node[data-node-id="' + id + '"]') : null;
+      return { n: n, w: el ? el.offsetWidth : 264, h: el ? el.offsetHeight : 230 };
+    }).filter(Boolean);
+    if (list.length < 2) return;
+    var minX = Math.min.apply(null, list.map(function (x) { return x.n.x; }));
+    var maxX = Math.max.apply(null, list.map(function (x) { return x.n.x + x.w; }));
+    var minY = Math.min.apply(null, list.map(function (x) { return x.n.y; }));
+    var maxY = Math.max.apply(null, list.map(function (x) { return x.n.y + x.h; }));
+    var midX = (minX + maxX) / 2;
+    var midY = (minY + maxY) / 2;
+    list.forEach(function (x) {
+      if (mode === 'left') x.n.x = minX;
+      else if (mode === 'right') x.n.x = maxX - x.w;
+      else if (mode === 'center') x.n.x = Math.round(midX - x.w / 2);
+      else if (mode === 'top') x.n.y = minY;
+      else if (mode === 'bottom') x.n.y = maxY - x.h;
+      else if (mode === 'middle') x.n.y = Math.round(midY - x.h / 2);
+    });
+    render();
+    scheduleSave();
+    showToast('Aligned selected nodes: ' + mode, 'info');
+    announce('Aligned selected nodes ' + mode);
+  }
+
+  function distributeSelected(axis) {
+    var ids = selectedIds();
+    if (ids.length < 3) { showToast('Select at least three nodes first', 'warn'); return; }
+    var list = ids.map(function (id) {
+      var n = nodes.find(function (x) { return x.id === id; });
+      if (!n) return null;
+      var el = canvas ? canvas.querySelector('.nx-node[data-node-id="' + id + '"]') : null;
+      return { n: n, w: el ? el.offsetWidth : 264, h: el ? el.offsetHeight : 230 };
+    }).filter(Boolean);
+    if (list.length < 3) return;
+    var horiz = axis !== 'vertical';
+    list.sort(function (a, b) { return horiz ? (a.n.x - b.n.x) : (a.n.y - b.n.y); });
+    var first = horiz ? list[0].n.x + list[0].w / 2 : list[0].n.y + list[0].h / 2;
+    var last = horiz ? list[list.length - 1].n.x + list[list.length - 1].w / 2 : list[list.length - 1].n.y + list[list.length - 1].h / 2;
+    for (var i = 1; i < list.length - 1; i++) {
+      var center = first + (last - first) * i / (list.length - 1);
+      if (horiz) list[i].n.x = Math.round(center - list[i].w / 2);
+      else list[i].n.y = Math.round(center - list[i].h / 2);
+    }
+    render();
+    scheduleSave();
+    showToast('Distributed selected nodes ' + (horiz ? 'horizontally' : 'vertically'), 'info');
+    announce('Distributed selected nodes');
+  }
+
+  function runSelectedNodes() {
+    var ids = selectedIds();
+    if (!ids.length) { showToast('Select a node first', 'warn'); return; }
+    var idx = 0;
+    function next() {
+      if (idx >= ids.length) { showToast('Ran ' + ids.length + ' selected node' + (ids.length === 1 ? '' : 's'), 'success'); return; }
+      var id = ids[idx++];
+      if (!nodes.some(function (n) { return n.id === id; })) { next(); return; }
+      executeNode(id).then(function () { setTimeout(next, 50); }, function () { setTimeout(next, 50); });
+    }
+    next();
+  }
+
+  function toggleBypassSelected() {
+    var ids = selectedIds();
+    if (!ids.length) { showToast('Select a node first', 'warn'); return; }
+    var allBypassed = ids.every(function (id) {
+      var n = nodes.find(function (x) { return x.id === id; });
+      return isNodeBypassed(n);
+    });
+    ids.forEach(function (id) {
+      var n = nodes.find(function (x) { return x.id === id; });
+      if (!n) return;
+      if (!n.data) n.data = {};
+      n.data.bypassed = !allBypassed;
+    });
+    renderNodes();
+    var sel = selectedNodeId ? nodes.find(function (x) { return x.id === selectedNodeId; }) : null;
+    if (sel) refreshInspectorValues(sel);
+    scheduleSave();
+    showToast(allBypassed ? 'Enabled selected nodes' : 'Bypassed selected nodes', 'info');
+    announce(allBypassed ? 'Enabled selected nodes' : 'Bypassed selected nodes');
+  }
+
+  function tagSelectedNodes() {
+    var ids = selectedIds();
+    if (!ids.length) { showToast('Select a node first', 'warn'); return; }
+    openTextPrompt('Tag selected nodes', 'verified, watch, court…', '', function (value) {
+      var tags = sanitizeNodeTags(String(value || '').split(','));
+      if (!tags.length) { showToast('Type at least one tag', 'warn'); return; }
+      ids.forEach(function (id) {
+        var n = nodes.find(function (x) { return x.id === id; });
+        if (!n) return;
+        if (!n.data) n.data = {};
+        n.data.tags = sanitizeNodeTags((n.data.tags || []).concat(tags));
+      });
+      renderNodes();
+      scheduleSave();
+      showToast('Tagged ' + ids.length + ' node' + (ids.length === 1 ? '' : 's'), 'success');
+      announce('Tagged selected nodes');
+    });
+  }
+
   function hideNodeFinder() {
     if (nodeFinderEl && nodeFinderEl.parentNode) nodeFinderEl.parentNode.removeChild(nodeFinderEl);
     nodeFinderEl = null;
@@ -5080,8 +6264,10 @@
       shown = nodes.map(function (n, i) {
         var info = TABS[n.tab] || { title: 'Node', group: '', color: 'var(--nx-accent)' };
         var label = nodeDisplayTitle(n);
+        var tagText = n.data && Array.isArray(n.data.tags) ? n.data.tags.join(' ') : '';
+        var noteText = n.data && n.data.note ? String(n.data.note) : '';
         var hay = [label, info.title, info.group, n.tab, n.id,
-          (n.data && n.data.label) || '', (n.data && n.data.input) || '', (n.data && n.data.output) || '', (n.data && n.data.toolTitle) || ''].join(' ').toLowerCase();
+          (n.data && n.data.label) || '', (n.data && n.data.input) || '', (n.data && n.data.output) || '', (n.data && n.data.toolTitle) || '', tagText, noteText].join(' ').toLowerCase();
         var score = tokens.length ? searchScore(label, hay, tokens) : 0;
         return { node: n, index: i, info: info, score: score };
       }).filter(function (x) { return x.score >= 0; }).sort(function (a, b) {
@@ -5172,9 +6358,11 @@
     var all = getPaletteCommands();
     var shown = [];
     var active = 0;
-    var sectionOrder = ['Recent', 'Selected node', 'Add module', 'Guided flows', 'Tools', 'Nodes', 'Profiles', 'Desktops', 'Cases', 'Facts & people', 'Global tools', 'Appearance', 'Actions'];
+    var sectionOrder = ['Pinned', 'Recent', 'Selected node', 'Add module', 'Guided flows', 'Tools', 'Nodes', 'Profiles', 'Desktops', 'Cases', 'Facts & people', 'Global tools', 'Appearance', 'Actions'];
     function renderList() {
       var tokens = (input.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+      var byLabel = {};
+      all.forEach(function (c) { if (!byLabel[c.label]) byLabel[c.label] = c; });
       var matched = all.map(function (c, idx) {
         var hay = (c.label + ' ' + c.sub).toLowerCase();
         if (!searchMatchesTokens(hay, tokens)) return null;
@@ -5182,16 +6370,24 @@
       }).filter(Boolean).sort(function (a, b) {
         return b.score - a.score || a.idx - b.idx;
       }).map(function (x) { return x.c; });
-      if (!tokens.length && recentCommandLabels.length) {
-        var byLabel = {};
-        all.forEach(function (c) { if (!byLabel[c.label]) byLabel[c.label] = c; });
-        var recent = recentCommandLabels.map(function (l) { return byLabel[l]; }).filter(Boolean);
+      var pinned = pinnedCommandLabels.map(function (l) { return byLabel[l]; }).filter(function (c) {
+        if (!c) return false;
+        var hay = (c.label + ' ' + c.sub).toLowerCase();
+        return !tokens.length || searchMatchesTokens(hay, tokens);
+      });
+      var pinnedSet = {};
+      pinned.forEach(function (c) { pinnedSet[c.label] = true; });
+      if (!tokens.length) {
+        var recent = recentCommandLabels.map(function (l) { return byLabel[l]; }).filter(function (c) { return c && !pinnedSet[c.label]; });
         var recentSet = {};
         recent.forEach(function (c) { recentSet[c.label] = true; });
-        var rest = matched.filter(function (c) { return !recentSet[c.label]; });
-        shown = recent.map(function (c) { return Object.assign({}, c, { section: 'Recent' }); }).concat(rest);
+        var rest = matched.filter(function (c) { return !pinnedSet[c.label] && !recentSet[c.label]; });
+        shown = pinned.map(function (c) { return Object.assign({}, c, { section: 'Pinned' }); })
+          .concat(recent.map(function (c) { return Object.assign({}, c, { section: 'Recent' }); }))
+          .concat(rest);
       } else {
-        shown = matched;
+        shown = pinned.map(function (c) { return Object.assign({}, c, { section: 'Pinned' }); })
+          .concat(matched.filter(function (c) { return !pinnedSet[c.label]; }));
       }
       if (shown.length) {
         var buckets = {};
@@ -5218,10 +6414,15 @@
           html += '<div class="nx-cmd-section" role="presentation">' + escHtml(sec) + '</div>';
           lastSection = sec;
         }
-        html += '<button type="button" class="nx-cmd-item' + (i === active ? ' active' : '') + '" data-index="' + i + '" role="option">' +
-          '<span class="nx-cmd-ic" aria-hidden="true">' + c.icon + '</span>' +
-          '<span class="nx-cmd-copy"><span class="nx-cmd-label">' + escHtml(c.label) + '</span>' +
-          '<span class="nx-cmd-sub">' + escHtml(c.sub) + '</span></span></button>';
+        var isPinned = pinnedCommandLabels.indexOf(c.label) >= 0;
+        html += '<div class="nx-cmd-row">' +
+          '<button type="button" class="nx-cmd-item' + (i === active ? ' active' : '') + '" data-index="' + i + '" role="option">' +
+            '<span class="nx-cmd-ic" aria-hidden="true">' + c.icon + '</span>' +
+            '<span class="nx-cmd-copy"><span class="nx-cmd-label">' + escHtml(c.label) + '</span>' +
+            '<span class="nx-cmd-sub">' + escHtml(c.sub) + '</span></span>' +
+          '</button>' +
+          '<button type="button" class="nx-cmd-pin' + (isPinned ? ' pinned' : '') + '" data-pin-index="' + i + '" title="' + (isPinned ? 'Unpin command' : 'Pin command to top') + '" aria-label="' + (isPinned ? 'Unpin command' : 'Pin command to top') + '" aria-pressed="' + (isPinned ? 'true' : 'false') + '">' + nxMenuIcon('star') + '</button>' +
+        '</div>';
       });
       list.innerHTML = html;
       var activeEl = list.querySelector('.nx-cmd-item.active');
@@ -5250,6 +6451,16 @@
       }
     });
     list.addEventListener('click', function (e) {
+      var pinBtn = e.target.closest('.nx-cmd-pin');
+      if (pinBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        var pidx = parseInt(pinBtn.getAttribute('data-pin-index'), 10);
+        var pcmd = shown[pidx];
+        if (pcmd) togglePinnedCommand(pcmd.label);
+        renderList();
+        return;
+      }
       var item = e.target.closest('.nx-cmd-item');
       if (!item) return;
       runIndex(parseInt(item.getAttribute('data-index'), 10));
@@ -5306,6 +6517,7 @@
       { action: 'duplicate', label: 'Duplicate node', sub: 'Copy on the canvas · Ctrl+D', icon: 'duplicate' },
       { action: 'copy', label: 'Copy node', sub: 'Copy to node clipboard · Ctrl+C', icon: 'copy' },
       { action: pinned ? 'unpin' : 'pin', label: pinned ? 'Unpin from bar' : 'Pin to bar', sub: 'Favorite bar icon', icon: pinned ? 'star' : 'pin' },
+      { action: isNodeBypassed(node) ? 'enable' : 'bypass', label: isNodeBypassed(node) ? 'Enable node' : 'Bypass node', sub: isNodeBypassed(node) ? 'Restore workflow execution' : 'Skip node with passthrough', icon: 'bypass' },
       { action: 'case', label: 'Send output to case', sub: hasOutput ? 'Handoff to active case' : 'Run the node first', icon: 'send', disabled: !hasOutput },
       { action: 'delete', label: 'Delete node', sub: 'Remove this node and its wires', icon: 'delete', danger: true }
     ];
@@ -5338,6 +6550,7 @@
       else if (action === 'duplicate') duplicateNode(id);
       else if (action === 'copy') copySelection();
       else if (action === 'pin' || action === 'unpin') togglePinnedNode(id);
+      else if (action === 'bypass' || action === 'enable') toggleNodeBypass(id);
       else if (action === 'case') sendNodeToCase(id);
       else if (action === 'delete') deleteNode(id);
     });
@@ -5568,6 +6781,12 @@
         '<span class="nx-context-menu-copy"><span class="nx-context-menu-name">' + escHtml(wf.name) + '</span>' +
         '<span class="nx-context-menu-group">' + wf.tabs.length + ' connected nodes</span></span></button>';
     });
+    customTemplates.forEach(function (tpl, ci) {
+      html += '<button type="button" class="nx-context-menu-template nx-custom-template" role="menuitem" data-custom-template-index="' + ci + '" data-search="' + escHtml((tpl.name + ' custom template workflow ' + tpl.nodes.map(function (nn) { return TABS[nn.tab] ? TABS[nn.tab].title : nn.tab; }).join(' ')).toLowerCase()) + '" title="' + escHtml('Custom template · ' + tpl.nodes.length + ' nodes · ' + tpl.connections.length + ' links') + '">' +
+        '<span class="nx-context-menu-ic nx-template-ic" aria-hidden="true">' + nxMenuIcon('flow') + '</span>' +
+        '<span class="nx-context-menu-copy"><span class="nx-context-menu-name">' + escHtml(tpl.name) + '</span>' +
+        '<span class="nx-context-menu-group">Custom · ' + tpl.nodes.length + ' node' + (tpl.nodes.length === 1 ? '' : 's') + '</span></span></button>';
+    });
     html += '</div>';
     html += '<div class="nx-context-menu-empty" hidden>No matches — try dork, domain, image, person or case</div>';
     contextMenuEl.innerHTML = html;
@@ -5702,7 +6921,13 @@
       var toolTab = btn.getAttribute('data-tool-tab');
       var toolCard = btn.getAttribute('data-tool-card');
       var recentIndex = btn.getAttribute('data-recent-index');
+      var customTemplateIndex = btn.getAttribute('data-custom-template-index');
       hideContextMenu();
+      if (customTemplateIndex != null) {
+        var customTpl = customTemplates[parseInt(customTemplateIndex, 10)];
+        if (customTpl) instantiateCustomTemplate(customTpl);
+        return;
+      }
       if (recentIndex != null) {
         var spec = recentSpecs[parseInt(recentIndex, 10)];
         if (spec) {
@@ -5747,6 +6972,7 @@
       if (contextMenuEl && !contextMenuEl.contains(e.target)) hideContextMenu();
       if (nodeMenuEl && !nodeMenuEl.contains(e.target)) hideNodeMenu();
       if (connMenuEl && !connMenuEl.contains(e.target)) hideConnectionMenu();
+      if (groupMenuEl && !groupMenuEl.contains(e.target)) hideGroupMenu();
       if (globalMenuEl && !globalMenuEl.contains(e.target) && !e.target.closest('.nx-global-btn')) hideGlobalMenu();
       if (profileMenuEl && !profileMenuEl.contains(e.target) && !e.target.closest('.nx-profile-btn')) hideProfileMenu();
       if (desktopMenuEl && !desktopMenuEl.contains(e.target)) hideDesktopMenu();
@@ -5757,7 +6983,7 @@
   document.addEventListener('click', function (e) {
     if (ignoreNextClick) { ignoreNextClick = false; return; }
     if (!e.target.closest('.nx-node') && !e.target.closest('.nx-inspector') && !e.target.closest('.nx-add-btn') &&
-        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-node-menu') && !e.target.closest('.nx-conn-menu') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-profile-menu') && !e.target.closest('.nx-desktop-menu') && !e.target.closest('.nx-desktop-rename-input') && !e.target.closest('.nx-profile-dock') && !e.target.closest('.nx-collab-fab') && !e.target.closest('.nx-top-bar') && !e.target.closest('.nx-bottom-bar') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') && !e.target.closest('.nx-facts-card') &&
+        !e.target.closest('.nx-context-menu') && !e.target.closest('.nx-node-menu') && !e.target.closest('.nx-conn-menu') && !e.target.closest('.nx-group-frame') && !e.target.closest('.nx-group-menu') && !e.target.closest('.nx-prompt-overlay') && !e.target.closest('.nx-template-overlay') && !e.target.closest('.nx-find-overlay') && !e.target.closest('.nx-cmd-overlay') && !e.target.closest('.nx-help-overlay') && !e.target.closest('.nx-global-menu') && !e.target.closest('.nx-profile-menu') && !e.target.closest('.nx-desktop-menu') && !e.target.closest('.nx-desktop-rename-input') && !e.target.closest('.nx-profile-dock') && !e.target.closest('.nx-collab-fab') && !e.target.closest('.nx-top-bar') && !e.target.closest('.nx-bottom-bar') && !e.target.closest('.nx-view-controls') && !e.target.closest('.nx-desktop-bar') && !e.target.closest('.nx-minimap') && !e.target.closest('.nx-hint') && !e.target.closest('.nx-facts-card') &&
         !e.target.closest('.nx-connections')) {
       deselectNode();
     }
@@ -5930,7 +7156,7 @@
         x: 60 + (tabIndex % 3) * 340,
         y: 120 + Math.floor(tabIndex / 3) * 300,
         isStart: false,
-        data: { input: '', output: '', label: d.label || '', tool: d.tool || '', toolTitle: d.toolTitle || '', action: d.action || '', lastRun: '' }
+        data: { input: '', output: '', label: d.label || '', tool: d.tool || '', toolTitle: d.toolTitle || '', action: d.action || '', lastRun: '', runs: [], tags: [], note: '', bypassed: false }
       });
       if (tabIndex > 0) {
         conns.push({ id: 'conn-' + tabIndex, fromNode: 'node-' + tabIndex, fromPort: 'output', toNode: 'node-' + (tabIndex + 1), toPort: 'input' });
