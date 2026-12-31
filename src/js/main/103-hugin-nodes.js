@@ -4990,11 +4990,12 @@
     var p = profiles.filter(function (x) { return x.id === activeProfileId; })[0];
     var count = nodes.length;
     var sel = selectedIds().length;
+    var modeLabel = document.body.classList.contains('nx-simple-mode') ? 'Simple' : 'Advanced';
     var parts = [count + ' node' + (count === 1 ? '' : 's')];
     if (sel) parts.push(sel + ' selected');
-    if (p) parts.push(p.name);
+    if (p && p.name !== modeLabel) parts.push(p.name);
     if (noTeamsMode) parts.push('No Teams');
-    parts.push(document.body.classList.contains('nx-simple-mode') ? 'Simple' : 'Advanced');
+    parts.push(modeLabel);
     if (workflowLocked) parts.push('Locked');
     if (isViewerRole()) parts.push('Viewer read-only');
     var text = parts.join(' · ');
