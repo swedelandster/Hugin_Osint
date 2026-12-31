@@ -16447,7 +16447,8 @@
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.1a2.5 2.5 0 1 1 4.3 1.9c-.9.7-1.9 1.2-1.9 2.4"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/>',
     eye: '<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
-    eyeOff: '<path d="M4 4l16 16M9.5 5.8A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.7 3.7M6.3 7.2A16.6 16.6 0 0 0 2.5 12s3.5 6.5 9.5 6.5c1.5 0 2.8-.4 4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'
+    eyeOff: '<path d="M4 4l16 16M9.5 5.8A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.7 3.7M6.3 7.2A16.6 16.6 0 0 0 2.5 12s3.5 6.5 9.5 6.5c1.5 0 2.8-.4 4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 4l3 3M14 6l2 2"/>'
   };
 
   function preloadIconSvg(key) {
@@ -16457,8 +16458,23 @@
 
   function preloadPasswordFieldHtml(id, label, placeholder, autocomplete) {
     return '<div class="nx-preload-field"><label for="' + id + '">' + label + '</label>' +
-      '<div class="nx-preload-pw"><input id="' + id + '" type="password" autocomplete="' + autocomplete + '" placeholder="' + placeholder + '">' +
-      '<button type="button" class="nx-preload-eye" data-preload-eye aria-label="Show password" aria-pressed="false" title="Show password">' + preloadIconSvg('eye') + '</button></div></div>';
+      '<div class="nx-preload-pw nx-preload-input-wrap">' +
+        '<span class="nx-preload-input-ic" aria-hidden="true">' + preloadIconSvg('lock') + '</span>' +
+        '<input id="' + id + '" type="password" autocomplete="' + autocomplete + '" placeholder="' + placeholder + '">' +
+        '<button type="button" class="nx-preload-eye" data-preload-eye aria-label="Show password" aria-pressed="false" title="Show password">' + preloadIconSvg('eye') + '</button>' +
+      '</div></div>';
+  }
+
+  function preloadTextInputFieldHtml(id, label, placeholder, autocomplete, iconKey, opts) {
+    opts = opts || {};
+    var attrs = ' id="' + id + '" type="' + (opts.type || 'text') + '" autocomplete="' + autocomplete + '" placeholder="' + placeholder + '"';
+    if (opts.maxLength) attrs += ' maxlength="' + opts.maxLength + '"';
+    if (opts.className) attrs += ' class="' + opts.className + '"';
+    if (opts.spellcheck === false) attrs += ' spellcheck="false"';
+    if (opts.autocapitalize) attrs += ' autocapitalize="' + opts.autocapitalize + '"';
+    return '<div class="nx-preload-field"><label for="' + id + '">' + label + '</label>' +
+      '<div class="nx-preload-input-wrap"><span class="nx-preload-input-ic" aria-hidden="true">' + preloadIconSvg(iconKey || 'users') + '</span>' +
+      '<input' + attrs + '></div></div>';
   }
 
 
@@ -16541,18 +16557,45 @@
           '<p class="nx-preload-lede">' + (login ? 'Sign in to your shared team space to unlock your role, audit chain and team profile. Local workspaces stay free and need no account.' : 'Hugin Nodes puts every Hugin module on one canvas. Connect tools as nodes, let results flow in realtime, and keep cases, facts and findings on your own device. Free for everyone — sign in only when you want to work in a shared team space.') + '</p>' +
         '</div>' +
         featuresHtml + howHtml +
-        '<div class="nx-preload-hero-foot">' +
-          '<span class="nx-preload-chip">Free for everyone</span><span class="nx-preload-chip">No telemetry</span><span class="nx-preload-chip">Team space optional</span><span class="nx-preload-chip">Ctrl+K finds every tool</span>' +
+        '<div class="nx-preload-hero-foot">' + (login
+          ? '<span class="nx-preload-chip">Local verification</span><span class="nx-preload-chip">Signed audit chain</span><span class="nx-preload-chip">Role-aware access</span><span class="nx-preload-chip">No cloud account</span>'
+          : '<span class="nx-preload-chip">Free for everyone</span><span class="nx-preload-chip">No telemetry</span><span class="nx-preload-chip">Team space optional</span><span class="nx-preload-chip">Ctrl+K finds every tool</span>') +
         '</div>' +
       '</div>' + preloadHeroGraphSvg() +
     '</section>';
   }
 
   function preloadShellHtml(step, panelHtml) {
+    if (step === 'login') {
+      return '<div class="nx-preload-card nx-preload-login-shell nx-preload-login-compact">' +
+        '<section class="nx-preload-panel" aria-label="Team sign-in">' + panelHtml + '</section>' +
+      '</div>';
+    }
     return '<div class="nx-preload-card">' +
-      preloadHeroHtml(step === 'login') +
+      preloadHeroHtml(false) +
       '<section class="nx-preload-panel" aria-label="Start workspace">' + panelHtml + '</section>' +
     '</div>';
+  }
+
+  function preloadFullscreenButtonHtml() {
+    return '<button type="button" class="nx-preload-fullscreen" data-preload-fullscreen aria-label="Enter fullscreen (Ctrl+Shift+F)" title="Enter fullscreen (Ctrl+Shift+F)">' +
+      preloadIconSvg('fullscreen') + '<span>Fullscreen</span></button>';
+  }
+
+  function syncPreloadFullscreenButton() {
+    if (!preloadEl) return;
+    var btn = preloadEl.querySelector('[data-preload-fullscreen]');
+    if (!btn) return;
+    var on = false;
+    try { if (typeof window.odFullscreenIsActive === 'function') on = !!window.odFullscreenIsActive(); } catch (e) {}
+    if (!on) on = document.body.classList.contains('od-fullscreen') || document.documentElement.classList.contains('od-fullscreen');
+    var label = on ? 'Exit fullscreen (Esc)' : 'Enter fullscreen (Ctrl+Shift+F)';
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+    var span = btn.querySelector('span');
+    if (span) span.textContent = on ? 'Exit fullscreen' : 'Fullscreen';
   }
 
   function preloadPanelHeadHtml(title, sub) {
@@ -16563,6 +16606,7 @@
         '<h1 id="nx-preload-title">' + escHtml(title) + '</h1>' +
         '<p class="nx-preload-sub">' + escHtml(sub) + '</p></div>' +
       '</div>' +
+      preloadFullscreenButtonHtml() +
     '</div>';
   }
 
@@ -16594,6 +16638,18 @@
     preloadEl.setAttribute('aria-labelledby', 'nx-preload-title');
     document.body.appendChild(preloadEl);
     preloadEl.addEventListener('click', function (e) {
+      if (e.target.closest('[data-preload-fullscreen]')) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof window.odFullscreenToggle === 'function') { try { window.odFullscreenToggle(); } catch (err) {} }
+        else {
+          var fsOn = document.documentElement.classList.toggle('od-fullscreen');
+          document.body.classList.toggle('od-fullscreen', fsOn);
+        }
+        setTimeout(syncPreloadFullscreenButton, 80);
+        setTimeout(syncPreloadFullscreenButton, 320);
+        return;
+      }
       if (e.target.closest('[data-preload-login]')) { submitPreloadLogin(); return; }
       var eyeBtn = e.target.closest('[data-preload-eye]');
       if (eyeBtn) {
@@ -16649,14 +16705,42 @@
     preloadEl.addEventListener('input', function (e) {
       if (e.target && e.target.id === 'nx-preload-profile-search') filterPreloadProfiles(e.target.value);
     });
+    preloadEl.addEventListener('keyup', function (e) {
+      if (!e.target || e.target.type !== 'password') return;
+      var caps = false;
+      try { caps = !!(e.getModifierState && e.getModifierState('CapsLock')); } catch (err) {}
+      var hint = preloadEl.querySelector('.nx-preload-caps');
+      if (hint) hint.hidden = !caps;
+    });
+    document.addEventListener('fullscreenchange', syncPreloadFullscreenButton);
+    document.addEventListener('webkitfullscreenchange', syncPreloadFullscreenButton);
     preloadEl.addEventListener('keydown', function (e) {
       e.stopPropagation();
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'F' || e.key === 'f')) {
+        e.preventDefault();
+        if (typeof window.odFullscreenToggle === 'function') { try { window.odFullscreenToggle(); } catch (err) {} }
+        setTimeout(syncPreloadFullscreenButton, 80);
+        setTimeout(syncPreloadFullscreenButton, 320);
+        return;
+      }
       if (e.key === 'Enter' && preloadStep === 'login' && e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) {
         e.preventDefault();
         submitPreloadLogin();
         return;
       }
-      if (e.key === 'Escape') { e.preventDefault(); return; }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        var fsActive = false;
+        try { if (typeof window.odFullscreenIsActive === 'function') fsActive = !!window.odFullscreenIsActive(); } catch (errFs) {}
+        if (!fsActive) fsActive = document.body.classList.contains('od-fullscreen') || document.documentElement.classList.contains('od-fullscreen');
+        if (fsActive) {
+          if (typeof window.odFullscreenExit === 'function') { try { window.odFullscreenExit(); } catch (errFs2) {} }
+          else { document.documentElement.classList.remove('od-fullscreen'); document.body.classList.remove('od-fullscreen'); }
+          setTimeout(syncPreloadFullscreenButton, 80);
+          setTimeout(syncPreloadFullscreenButton, 320);
+        }
+        return;
+      }
       if (typeof trapFocusIn === 'function') trapFocusIn(preloadEl, e);
     });
     return preloadEl;
@@ -16713,16 +16797,28 @@
   function preloadLoginModeHtml(teams, mode) {
     if (!teams.length) return '';
     return '<div class="nx-preload-auth-tabs" role="tablist" aria-label="Team sign-in method">' +
-      '<button type="button" role="tab" class="nx-preload-auth-tab' + (mode === 'member' ? ' active' : '') + '" data-preload-login-mode="member" aria-selected="' + (mode === 'member' ? 'true' : 'false') + '">Team member sign-in</button>' +
-      '<button type="button" role="tab" class="nx-preload-auth-tab' + (mode === 'join' ? ' active' : '') + '" data-preload-login-mode="join" aria-selected="' + (mode === 'join' ? 'true' : 'false') + '">Join with team code</button>' +
+      '<button type="button" role="tab" class="nx-preload-auth-tab' + (mode === 'member' ? ' active' : '') + '" data-preload-login-mode="member" aria-selected="' + (mode === 'member' ? 'true' : 'false') + '">' +
+        '<span class="nx-preload-auth-ic" aria-hidden="true">' + preloadIconSvg('users') + '</span>' +
+        '<span class="nx-preload-auth-txt"><strong>Team member</strong><small>Sign in on this device</small></span>' +
+      '</button>' +
+      '<button type="button" role="tab" class="nx-preload-auth-tab' + (mode === 'join' ? ' active' : '') + '" data-preload-login-mode="join" aria-selected="' + (mode === 'join' ? 'true' : 'false') + '">' +
+        '<span class="nx-preload-auth-ic" aria-hidden="true">' + preloadIconSvg('key') + '</span>' +
+        '<span class="nx-preload-auth-txt"><strong>Join a team</strong><small>Use a team code</small></span>' +
+      '</button>' +
+    '</div>';
+  }
+
+  function preloadAuthTrustHtml() {
+    return '<div class="nx-preload-auth-trust" aria-label="Security notes">' +
+      '<span>' + preloadIconSvg('lock') + 'Local verification</span>' +
+      '<span>' + preloadIconSvg('shield') + 'Signed audit chain</span>' +
+      '<span>' + preloadIconSvg('users') + 'Role-aware access</span>' +
     '</div>';
   }
 
   function renderPreloadLogin(el) {
     var info = preloadTeamsInfo();
     var teams = info.teams;
-    var optional = !info.required;
-    var canBack = !!preloadAuth;
     var mode = preloadLoginMode || (teams.length ? 'member' : 'join');
     if (mode === 'member' && !teams.length) mode = 'join';
     if (mode !== 'member' && mode !== 'join') mode = teams.length ? 'member' : 'join';
@@ -16736,29 +16832,29 @@
       if (teams.every(function (t) { return t.id !== chosen; })) chosen = teams[0].id;
       el.setAttribute('data-team', chosen);
       el.innerHTML = preloadShellHtml('login',
-        preloadPanelHeadHtml('Team sign-in', 'Local-first access · signed audit chain') +
-        preloadStepsHtml('login') +
+        preloadPanelHeadHtml('Team sign-in', 'Sign in to your shared team space') +
         preloadLoginModeHtml(teams, 'member') +
-        '<div class="nx-preload-info-card">' +
-          '<span class="nx-preload-info-ic" aria-hidden="true">' + preloadIconSvg('users') + '</span>' +
-          '<div><strong>Sign in to your shared team space</strong><span>Your role, audit chain and team profile are unlocked on this device; nothing is sent to a cloud service.</span></div>' +
-        '</div>' +
-        '<div class="nx-preload-form">' +
-          '<div class="nx-preload-field"><label for="nx-preload-team">Team</label><select id="nx-preload-team" autocomplete="off">' +
-            teams.map(function (t) { return '<option value="' + escHtml(t.id) + '"' + (t.id === chosen ? ' selected' : '') + '>' + escHtml(t.name) + ' (' + escHtml(t.code) + ')</option>'; }).join('') +
-          '</select></div>' +
-          preloadPasswordFieldHtml('nx-preload-teampw', 'Team password', 'Team password', 'off') +
-          '<div class="nx-preload-rule"><span>USER LOGIN</span></div>' +
-          '<div class="nx-preload-row2">' +
-            '<div class="nx-preload-field"><label for="nx-preload-user">Username</label><input id="nx-preload-user" type="text" autocomplete="username" placeholder="username"></div>' +
-            preloadPasswordFieldHtml('nx-preload-pass', 'User password', 'Password', 'current-password') +
+        '<div class="nx-preload-login-form">' +
+          '<div class="nx-preload-form">' +
+            '<div class="nx-preload-field"><label for="nx-preload-team">Team</label>' +
+              '<div class="nx-preload-input-wrap nx-preload-select-wrap"><span class="nx-preload-input-ic" aria-hidden="true">' + preloadIconSvg('users') + '</span>' +
+              '<select id="nx-preload-team" autocomplete="off">' +
+                teams.map(function (t) { return '<option value="' + escHtml(t.id) + '"' + (t.id === chosen ? ' selected' : '') + '>' + escHtml(t.name) + ' (' + escHtml(t.code) + ')</option>'; }).join('') +
+              '</select></div></div>' +
+            preloadPasswordFieldHtml('nx-preload-teampw', 'Team password', 'Team password', 'off') +
+            '<div class="nx-preload-rule"><span>MEMBER CREDENTIALS</span></div>' +
+            '<div class="nx-preload-row2">' +
+              preloadTextInputFieldHtml('nx-preload-user', 'Username', 'username', 'username', 'users', { spellcheck: false, autocapitalize: 'none' }) +
+              preloadPasswordFieldHtml('nx-preload-pass', 'User password', 'Password', 'current-password') +
+            '</div>' +
+            '<div class="nx-preload-caps" hidden role="status">Caps Lock is on</div>' +
+            '<div class="nx-preload-actions nx-preload-actions-exclusive">' +
+              '<button type="button" class="nx-preload-primary" data-preload-login>' + preloadIconSvg('arrow') + '<span>Sign in to team space</span></button>' +
+            '</div>' +
+            '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
           '</div>' +
-          '<div class="nx-preload-actions nx-preload-actions-exclusive">' +
-            '<button type="button" class="nx-preload-primary" data-preload-login>' + preloadIconSvg('arrow') + '<span>Sign in to team space</span></button>' +
-          '</div>' +
-          '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
-        '</div>' +
-        '<p class="nx-preload-note">Team login is exclusive to the shared team space. For free local use, reload and load a profile without signing in. Local-first with no cloud account and no telemetry.</p>'
+          '<p class="nx-preload-login-foot">Shared team space only · local verification · no telemetry · <span>reload for free local mode</span></p>' +
+        '</div>'
       );
       var teamSel = el.querySelector('#nx-preload-team');
       if (teamSel) {
@@ -16770,31 +16866,29 @@
       return;
     }
     el.innerHTML = preloadShellHtml('login',
-      preloadPanelHeadHtml('Team sign-in', 'Shared team space · local-first access') +
-      preloadStepsHtml('login') +
+      preloadPanelHeadHtml('Team sign-in', 'Join a shared team space with a team code') +
       preloadLoginModeHtml(teams, 'join') +
-      '<div class="nx-preload-info-card">' +
-        '<span class="nx-preload-info-ic" aria-hidden="true">' + preloadIconSvg('users') + '</span>' +
-        '<div><strong>Join your shared team space</strong><span>' + (teams.length ? 'Use a team code to join a team on this device or add a local member account.' : 'Have a team code? Enter it with your credentials to join the shared team space locally. The local workspace stays free and needs no login.') + '</span></div>' +
-      '</div>' +
-      '<div class="nx-preload-form">' +
-        '<div class="nx-preload-row2">' +
-          '<div class="nx-preload-field"><label for="nx-preload-join-code">Team code</label><input id="nx-preload-join-code" type="text" autocomplete="off" placeholder="e.g. AB12CD" maxlength="24"></div>' +
-          '<div class="nx-preload-field"><label for="nx-preload-join-name">Team name</label><input id="nx-preload-join-name" type="text" autocomplete="organization" placeholder="Only needed if new here"></div>' +
+      '<div class="nx-preload-login-form">' +
+        '<div class="nx-preload-form">' +
+          '<div class="nx-preload-row2">' +
+            preloadTextInputFieldHtml('nx-preload-join-code', 'Team code', 'e.g. AB12CD', 'off', 'key', { maxLength: 24, className: 'nx-preload-code-input', spellcheck: false, autocapitalize: 'characters' }) +
+            preloadTextInputFieldHtml('nx-preload-join-name', 'Team name', 'Only needed if new here', 'organization', 'layers') +
+          '</div>' +
+          preloadPasswordFieldHtml('nx-preload-join-teampw', 'Team password', 'Team password', 'off') +
+          '<div class="nx-preload-rule"><span>YOUR MEMBER ACCOUNT</span></div>' +
+          preloadTextInputFieldHtml('nx-preload-join-display', 'Display name', 'Your name', 'name', 'users') +
+          '<div class="nx-preload-row2">' +
+            preloadTextInputFieldHtml('nx-preload-join-user', 'Username', 'username', 'username', 'users', { spellcheck: false, autocapitalize: 'none' }) +
+            preloadPasswordFieldHtml('nx-preload-join-pass', 'User password', 'Min. 8 characters', 'new-password') +
+          '</div>' +
+          '<div class="nx-preload-caps" hidden role="status">Caps Lock is on</div>' +
+          '<div class="nx-preload-actions nx-preload-actions-exclusive">' +
+            '<button type="button" class="nx-preload-primary" data-preload-login>' + preloadIconSvg('arrow') + '<span>Join team &amp; sign in</span></button>' +
+          '</div>' +
+          '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
         '</div>' +
-        preloadPasswordFieldHtml('nx-preload-join-teampw', 'Team password', 'Team password', 'off') +
-        '<div class="nx-preload-rule"><span>YOUR MEMBER ACCOUNT</span></div>' +
-        '<div class="nx-preload-field"><label for="nx-preload-join-display">Display name</label><input id="nx-preload-join-display" type="text" autocomplete="name" placeholder="Your name"></div>' +
-        '<div class="nx-preload-row2">' +
-          '<div class="nx-preload-field"><label for="nx-preload-join-user">Username</label><input id="nx-preload-join-user" type="text" autocomplete="username" placeholder="username"></div>' +
-          preloadPasswordFieldHtml('nx-preload-join-pass', 'User password', 'Min. 8 characters', 'new-password') +
-        '</div>' +
-        '<div class="nx-preload-actions nx-preload-actions-exclusive">' +
-          '<button type="button" class="nx-preload-primary" data-preload-login>' + preloadIconSvg('arrow') + '<span>Join team &amp; sign in</span></button>' +
-        '</div>' +
-        '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
-      '</div>' +
-      '<p class="nx-preload-note">Team login is exclusive to the shared team space. Team code, team name and member credentials are stored locally on this device; joining creates a viewer account that a team owner can promote in Team Access.</p>'
+        '<p class="nx-preload-login-foot">Shared team space only · local verification · no telemetry · <span>reload for free local mode</span></p>' +
+      '</div>'
     );
   }
 
@@ -16877,6 +16971,7 @@
     else renderPreloadProfile(el);
     el.hidden = false;
     document.body.classList.add('nx-preload-open');
+    syncPreloadFullscreenButton();
     setTimeout(function () {
       if (!preloadEl || preloadEl.hidden) return;
       var target = preloadStep === 'login'

@@ -102,13 +102,30 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       tour: !!el.querySelector('[data-preload-tour]'),
       loginOption: !!el.querySelector('[data-preload-go-login]'),
       loginLabel: (el.querySelector('[data-preload-go-login]') || {}).textContent || '',
+      fullscreen: !!el.querySelector('[data-preload-fullscreen]'),
       freeLocal: /Free local workspace/i.test(el.textContent || ''),
       card: (() => { const r = el.querySelector('.nx-preload-card').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; })()
     };
   });
   check(preloadInfo && preloadInfo.visible && preloadInfo.step === 'profile' && preloadInfo.title === 'Load profile' && preloadInfo.profiles >= 4 && preloadInfo.selected === 1 && !preloadInfo.loadDisabled, 'Preload screen shows saved node network profiles ready to load');
-  check(preloadInfo.hero && preloadInfo.headline.length > 10 && preloadInfo.features >= 4 && preloadInfo.descs >= 4 && preloadInfo.steps === 3 && /Ready to open/i.test(preloadInfo.summary) && preloadInfo.tour && preloadInfo.loginOption && /Team member sign-in/i.test(preloadInfo.loginLabel) && preloadInfo.freeLocal, 'Preload intro shows the welcome hero, feature highlights, profile guidance, free local workspace and team member login option');
+  check(preloadInfo.hero && preloadInfo.headline.length > 10 && preloadInfo.features >= 4 && preloadInfo.descs >= 4 && preloadInfo.steps === 3 && /Ready to open/i.test(preloadInfo.summary) && preloadInfo.tour && preloadInfo.loginOption && /Team member sign-in/i.test(preloadInfo.loginLabel) && preloadInfo.fullscreen && preloadInfo.freeLocal, 'Preload intro shows the welcome hero, feature highlights, profile guidance, free local workspace, team member login and fullscreen option');
   check(preloadInfo.card.w >= 1200 && preloadInfo.card.h >= 720, 'Preload intro uses a large desktop layout');
+  await page.locator('[data-preload-fullscreen]').click();
+  await page.waitForTimeout(450);
+  const preloadFsOn = await page.evaluate(() => ({
+    body: document.body.classList.contains('od-fullscreen'),
+    html: document.documentElement.classList.contains('od-fullscreen'),
+    btn: !!document.querySelector('[data-preload-fullscreen]') && document.querySelector('[data-preload-fullscreen]').classList.contains('is-on'),
+    label: (document.querySelector('[data-preload-fullscreen]') || {}).getAttribute ? document.querySelector('[data-preload-fullscreen]').getAttribute('aria-label') : ''
+  }));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(450);
+  const preloadFsOff = await page.evaluate(() => ({
+    body: document.body.classList.contains('od-fullscreen'),
+    html: document.documentElement.classList.contains('od-fullscreen'),
+    btn: !!document.querySelector('[data-preload-fullscreen]') && document.querySelector('[data-preload-fullscreen]').classList.contains('is-on')
+  }));
+  check(preloadFsOn.body && preloadFsOn.html && preloadFsOn.btn && /Exit fullscreen/i.test(preloadFsOn.label) && !preloadFsOff.body && !preloadFsOff.html && !preloadFsOff.btn, 'Preload fullscreen button enters and exits fullscreen with Escape');
   await page.locator('[data-preload-go-login]').click();
   await page.waitForTimeout(200);
   const joinOption = await page.evaluate(() => {
