@@ -347,7 +347,7 @@
     var sub = String(c.sub || '');
     var label = String(c.label || '');
     if (c.section) return c.section;
-    if (label.indexOf('Add suggested:') === 0 || label.indexOf('Run from selected node') === 0 || label.indexOf('Run up to selected node') === 0 || label.indexOf('Open chain container') === 0 || label.indexOf('Auto-run on input for selected node') === 0 || label.indexOf('Disable auto-run on selected node') === 0 || label.indexOf('Toggle collapse for selected node') === 0 || /^(Pin|Unpin) selected node/.test(label)) return 'Selected node';
+    if (label.indexOf('Add suggested:') === 0 || label.indexOf('Run from selected node') === 0 || label.indexOf('Run up to selected node') === 0 || label.indexOf('Open chain container') === 0 || label.indexOf('Auto-run on input for selected node') === 0 || label.indexOf('Disable auto-run on selected node') === 0 || label.indexOf('Toggle collapse for selected node') === 0 || label.indexOf('Select upstream chain') === 0 || label.indexOf('Select downstream chain') === 0 || label.indexOf('Select connected component') === 0 || label.indexOf('Cycle selected node accent colour') === 0 || /^(Pin|Unpin) selected node/.test(label)) return 'Selected node';
     if (sub.indexOf('Module ·') === 0) return 'Add module';
     if (sub.indexOf('Node ·') === 0) return 'Nodes';
     if (sub.indexOf('Tool ·') === 0) return 'Tools';
@@ -800,7 +800,8 @@
           localAi: sanitizeLocalAiConfig(n.data && n.data.localAi, n.tab),
           moduleFields: sanitizeNodeModuleFields(n.data && n.data.moduleFields),
           breakpoint: !!(n.data && n.data.breakpoint),
-          collapsed: !!(n.data && n.data.collapsed)
+          collapsed: !!(n.data && n.data.collapsed),
+          accent: sanitizeNodeAccent(n.data && n.data.accent)
           }
         };
       }),
@@ -1322,7 +1323,8 @@
           localAi: sanitizeLocalAiConfig(n.data && n.data.localAi, n.tab),
           moduleFields: sanitizeNodeModuleFields(n.data && n.data.moduleFields),
           breakpoint: !!(n.data && n.data.breakpoint),
-          collapsed: !!(n.data && n.data.collapsed)
+          collapsed: !!(n.data && n.data.collapsed),
+          accent: sanitizeNodeAccent(n.data && n.data.accent)
         }
       });
     });
@@ -1621,6 +1623,9 @@
     window.huginNodesOpenTriggers = openTriggerDashboard;
     window.huginNodesOpenRunTimeline = openRunTimelinePanel;
     window.huginNodesRunUpTo = runUpToNode;
+    window.huginNodesSetNodeAccent = setNodeAccent;
+    window.huginNodesCycleNodeAccent = cycleNodeAccent;
+    window.huginNodesSelectChain = selectNodeChain;
     window.huginNodesToggleAutoRun = toggleNodeAutoRun;
     window.huginNodesToggleCollapsed = toggleNodeCollapsed;
     window.huginNodesSetAllCollapsed = setAllNodesCollapsed;
@@ -1736,7 +1741,7 @@
         tool: opts && opts.tool ? String(opts.tool) : '',
         toolTitle: opts && opts.toolTitle ? String(opts.toolTitle) : '',
         action: opts && opts.action ? String(opts.action) : '',
-        tags: [], note: '', bypassed: false, runs: [], trigger: sanitizeNodeTrigger({ type: 'none', seconds: 30 }), pinnedOutput: '', comments: [], locked: false, lockedBy: '', logic: sanitizeNodeLogic(tabId, defaultLogicConfig(tabId)), branch: '', subflowId: '', subflowVersion: 0, transform: sanitizeNodeTransform(tabId, null), outputMap: '', table: sanitizeNodeTable(null), sensitive: false, http: sanitizeHttpConfig(null), delaySeconds: 1, chatCaseId: '', batch: sanitizeBatchConfig(null), breakpoint: false, collapsed: false, errorConfig: sanitizeErrorConfig(null), localAi: sanitizeLocalAiConfig(null, tabId)
+        tags: [], note: '', bypassed: false, runs: [], trigger: sanitizeNodeTrigger({ type: 'none', seconds: 30 }), pinnedOutput: '', comments: [], locked: false, lockedBy: '', logic: sanitizeNodeLogic(tabId, defaultLogicConfig(tabId)), branch: '', subflowId: '', subflowVersion: 0, transform: sanitizeNodeTransform(tabId, null), outputMap: '', table: sanitizeNodeTable(null), sensitive: false, http: sanitizeHttpConfig(null), delaySeconds: 1, chatCaseId: '', batch: sanitizeBatchConfig(null), breakpoint: false, collapsed: false, accent: '', errorConfig: sanitizeErrorConfig(null), localAi: sanitizeLocalAiConfig(null, tabId)
       }
     };
     nodes.push(node);
@@ -2802,7 +2807,7 @@
     el.setAttribute('role', 'group');
     el.setAttribute('tabindex', '0');
     el.setAttribute('aria-label', displayTitle + ' node');
-    el.style.setProperty('--nx-node-accent', info.color || 'var(--nx-accent)');
+    el.style.setProperty('--nx-node-accent', nodeAccentFor(node) || 'var(--nx-accent)');
     var lifecycleMultiline = isTableNode(node) || node.tab === 'batch-tab';
     var inputFieldHtml = lifecycleMultiline
       ? '<textarea class="nx-node-input nx-node-input-multiline" id="nx-input-' + node.id + '" rows="2" placeholder="Pipeline input…" title="Pipeline input — also fills the module main field">' + escHtml((node.data && node.data.input) || '') + '</textarea>'
@@ -2844,6 +2849,7 @@
       '<div class="nx-node-body" id="nx-body-' + node.id + '">' +
         '<div class="nx-node-tags" id="nx-tags-' + node.id + '" hidden></div>' +
         '<div class="nx-node-presence" id="nx-presence-' + node.id + '" hidden></div>' +
+        '<div class="nx-node-stats" id="nx-node-stats-' + node.id + '" hidden></div>' +
         '<div class="nx-node-data" id="nx-node-data-' + node.id + '" hidden></div>' +
         inputFieldHtml +
         '<div class="nx-node-output-preview" id="nx-output-preview-' + node.id + '"></div>' +
@@ -2855,6 +2861,7 @@
   }
 
   function updateNodeElement(el, node) {
+    el.style.setProperty('--nx-node-accent', nodeAccentFor(node));
     var inputVal = node.data && node.data.input != null ? String(node.data.input) : '';
     var inputEl = el.querySelector('.nx-node-input');
     if (inputEl && document.activeElement !== inputEl && inputEl.value !== inputVal) {
@@ -2932,6 +2939,29 @@
         dataEl.hidden = true;
         dataEl.innerHTML = '';
       }
+    }
+    var statsEl = el.querySelector('.nx-node-stats');
+    if (statsEl) {
+      var statParts = [];
+      statParts.push('<span class="nx-node-stat" title="Incoming and outgoing connections">' + node.inputs.length + ' in · ' + node.outputs.length + ' out</span>');
+      var statRuns = sanitizeNodeRuns(node.data && node.data.runs);
+      if (statRuns.length) {
+        var lr = statRuns[0];
+        var lrStatus = String(lr.status || 'complete');
+        var lrWord = lrStatus === 'complete' ? 'Complete' : (lrStatus === 'error' ? 'Error' : (lrStatus === 'bypassed' ? 'Bypassed' : (lrStatus === 'sandbox' ? 'Sandbox' : (lrStatus === 'needs-input' ? 'Needs input' : (lrStatus === 'stopped' ? 'Stopped' : lrStatus)))));
+        var lrDur = Number(lr.durationMs) || 0;
+        var lrWhen = '';
+        try { lrWhen = lr.at ? new Date(lr.at).toLocaleString() : ''; } catch (eLr) { lrWhen = lr.at || ''; }
+        statParts.push('<span class="nx-node-stat nx-node-stat-run ' + escHtml(lrStatus) + '" title="Last run' + (lrWhen ? ' · ' + escHtml(lrWhen) : '') + (lr.error ? ' · ' + escHtml(lr.error) : '') + '"><i class="nx-node-stat-dot" aria-hidden="true"></i>' + escHtml(lrWord) + ' · ' + escHtml(lrDur >= 1000 ? (lrDur / 1000).toFixed(1) + ' s' : Math.round(lrDur) + ' ms') + (statRuns.length > 1 ? ' · ' + statRuns.length + ' runs' : '') + '</span>');
+      }
+      var statTrig = sanitizeNodeTrigger(node.data && node.data.trigger);
+      if (statTrig.type !== 'none') {
+        var trigShort = statTrig.type === 'input' ? 'Auto-run' : (statTrig.type === 'complete' ? 'On upstream' : (statTrig.type === 'interval' ? statTrig.seconds + ' s timer' : (statTrig.type === 'cron' ? 'Cron' : (statTrig.type === 'webhook' ? 'Webhook' : 'File watch'))));
+        if (statTrig.paused) trigShort += ' · paused';
+        statParts.push('<span class="nx-node-stat nx-node-stat-trigger' + (statTrig.paused ? ' paused' : '') + '" title="' + escHtml(triggerLabel(statTrig)) + '">⚡ ' + escHtml(trigShort) + '</span>');
+      }
+      statsEl.hidden = false;
+      statsEl.innerHTML = statParts.join('');
     }
     var tagsEl = el.querySelector('.nx-node-tags');
     if (tagsEl) {
@@ -3223,6 +3253,26 @@
     try { updateOutputBar(); } catch (eOb) {}
   }
 
+  function selectNodeChain(nodeId, mode) {
+    var id = nodeId || selectedNodeId || selectedIds()[0];
+    var lin = lineageData(id);
+    if (!lin) { showToast('Select a node first', 'warn'); return false; }
+    var ids = [lin.focus.id];
+    var seen = {}; seen[lin.focus.id] = true;
+    function addNodes(list) {
+      (list || []).forEach(function (n) { if (n && !seen[n.id]) { seen[n.id] = true; ids.push(n.id); } });
+    }
+    if (mode === 'upstream' || mode === 'all') addNodes(lin.upstream);
+    if (mode === 'downstream' || mode === 'all') addNodes(lin.downstream);
+    if (ids.length < 2) { showToast('No connected ' + (mode === 'all' ? 'chain' : mode) + ' nodes to select', 'info'); return false; }
+    setMultiSelection(ids, lin.focus.id);
+    renderNodes();
+    updateInspectorTitle();
+    showToast('Selected ' + ids.length + ' ' + (mode === 'all' ? 'connected' : mode) + ' node' + (ids.length === 1 ? '' : 's'), 'info');
+    announce('Selected ' + ids.length + ' connected nodes');
+    return true;
+  }
+
   function toggleNodeSelection(nodeId) {
     var ids = selectedIds();
     var idx = ids.indexOf(nodeId);
@@ -3385,6 +3435,46 @@
         el.value = raw;
       }
     });
+  }
+
+  var NODE_ACCENT_PALETTE = ['', '#0d9488', '#2563eb', '#7c3aed', '#db2777', '#dc2626', '#d97706', '#16a34a', '#0891b2'];
+
+  function sanitizeNodeAccent(v) {
+    var s = String(v == null ? '' : v).trim();
+    return /^#[0-9a-f]{6}$/i.test(s) ? s.toLowerCase() : '';
+  }
+
+  function nodeAccentFor(node) {
+    if (!node) return '#0d9488';
+    var custom = sanitizeNodeAccent(node.data && node.data.accent);
+    if (custom) return custom;
+    return (TABS[node.tab] && TABS[node.tab].color) || '#0d9488';
+  }
+
+  function setNodeAccent(nodeId, color) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node) return false;
+    if (isNodeReadOnly(node)) { denyNodeReadOnly(node); return false; }
+    if (!node.data) node.data = {};
+    node.data.accent = sanitizeNodeAccent(color);
+    render();
+    var row = document.getElementById('nx-color-row-' + nodeId);
+    if (row) row.querySelectorAll('[data-node-color]').forEach(function (b) {
+      b.classList.toggle('active', sanitizeNodeAccent(b.getAttribute('data-node-color')) === node.data.accent);
+    });
+    scheduleSave();
+    showToast(node.data.accent ? 'Node accent colour updated' : 'Node accent reset to module default', 'success');
+    announce(node.data.accent ? 'Node accent colour updated' : 'Node accent reset');
+    return true;
+  }
+
+  function cycleNodeAccent(nodeId) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node) return false;
+    var cur = sanitizeNodeAccent(node.data && node.data.accent);
+    var idx = NODE_ACCENT_PALETTE.indexOf(cur);
+    var next = NODE_ACCENT_PALETTE[(idx + 1) % NODE_ACCENT_PALETTE.length];
+    return setNodeAccent(nodeId, next);
   }
 
   function sanitizeNodeModuleFields(raw) {
@@ -3782,6 +3872,16 @@
             '<input type="text" class="nx-inspector-field-input" id="nx-insp-label-' + node.id + '" value="' + escHtml(node.data && node.data.label ? node.data.label : '') + '" placeholder="' + escHtml(nodeDisplayTitle(node)) + '"' + (node.data && node.data.locked ? ' readonly' : '') + '>' +
           '</div>' +
           '<div class="nx-inspector-field">' +
+            '<label class="nx-inspector-field-label">Card accent colour</label>' +
+            '<div class="nx-node-color-row" id="nx-color-row-' + node.id + '">' +
+              NODE_ACCENT_PALETTE.map(function (c) {
+                var curAccent = sanitizeNodeAccent(node.data && node.data.accent);
+                var swColor = c || (info.color || '#0d9488');
+                return '<button type="button" class="nx-node-color-swatch' + (curAccent === c ? ' active' : '') + '" data-node-color="' + escHtml(c) + '" style="--swatch:' + escHtml(swColor) + '" title="' + (c ? 'Set card accent ' + escHtml(c) : 'Reset to module default') + '" aria-label="' + (c ? 'Set accent colour ' + escHtml(c) : 'Reset accent colour') + '" aria-pressed="' + (curAccent === c ? 'true' : 'false') + '"></button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="nx-inspector-field">' +
             '<label class="nx-inspector-field-label">Pipeline input</label>' +
             (isTableNode(node) || node.tab === 'batch-tab'
               ? '<textarea class="nx-inspector-field-input" id="nx-insp-input-' + node.id + '" rows="2" placeholder="Pipeline input — CSV, JSON or newline rows…" title="Passed to the module and connected nodes"' + (node.data && node.data.locked ? ' readonly' : '') + '>' + inputVal + '</textarea>'
@@ -4038,6 +4138,13 @@
         scheduleSave();
       });
     }
+    var colorRow = document.getElementById('nx-color-row-' + node.id);
+    if (colorRow) colorRow.querySelectorAll('[data-node-color]').forEach(function (sw) {
+      sw.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setNodeAccent(nodeId, sw.getAttribute('data-node-color') || '');
+      });
+    });
     var inspInput = document.getElementById('nx-insp-input-' + node.id);
     if (inspInput) {
       inspInput.addEventListener('input', function () {
@@ -4884,7 +4991,8 @@
           localAi: sanitizeLocalAiConfig(source.data && source.data.localAi, source.tab),
           moduleFields: sanitizeNodeModuleFields(source.data && source.data.moduleFields),
           breakpoint: !!(source.data && source.data.breakpoint),
-          collapsed: !!(source.data && source.data.collapsed)
+          collapsed: !!(source.data && source.data.collapsed),
+          accent: sanitizeNodeAccent(source.data && source.data.accent)
     };
     setSingleSelection(copy.id);
     render();
@@ -5631,11 +5739,11 @@
     }
     var dragPts = simplifyOrthoPoints([{ x: sx, y: sy }, dragS1, { x: dragMid, y: sy }, { x: dragMid, y: toY }, { x: toX, y: toY }]);
     line.setAttribute('d', connectionPathD(dragPts));
-    var lineColor = (TABS[fromNode.tab] && TABS[fromNode.tab].color) || '#64748b';
+    var lineColor = nodeAccentFor(fromNode) || '#64748b';
     var targetColor = lineColor;
     if (hoveredPort && hoveredPort.nodeId) {
       var targetNode = nodes.find(function (n) { return n.id === hoveredPort.nodeId; });
-      if (targetNode && TABS[targetNode.tab] && TABS[targetNode.tab].color) targetColor = TABS[targetNode.tab].color;
+      if (targetNode) targetColor = nodeAccentFor(targetNode);
     }
     var drawGrad = connectionsSvg.querySelector('#nx-conn-draw-grad');
     if (!drawGrad) {
@@ -5692,8 +5800,8 @@
       var srcNode = portKind(conn.fromPort) === 'output' ? fromNode : toNode;
       var dstNode = portKind(conn.fromPort) === 'output' ? toNode : fromNode;
       var crossesSandbox = isNodeInSandboxZone(srcNode) !== isNodeInSandboxZone(dstNode);
-      var fromColor = (TABS[fromNode.tab] && TABS[fromNode.tab].color) || '#64748b';
-      var toColor = (TABS[toNode.tab] && TABS[toNode.tab].color) || fromColor;
+      var fromColor = nodeAccentFor(fromNode) || '#64748b';
+      var toColor = nodeAccentFor(toNode) || fromColor;
       var outText = srcNode.data && srcNode.data.output != null ? String(srcNode.data.output).trim() : '';
       if (srcNode.data && isNodeInSandboxZone(srcNode) && srcNode.data.sandboxPreview != null) outText = String(srcNode.data.sandboxPreview).trim();
       var gradId = 'nx-conn-grad-' + gradSeq;
@@ -6014,7 +6122,8 @@
           localAi: sanitizeLocalAiConfig(n.data && n.data.localAi, n.tab),
           moduleFields: sanitizeNodeModuleFields(n.data && n.data.moduleFields),
           breakpoint: !!(n.data && n.data.breakpoint),
-          collapsed: !!(n.data && n.data.collapsed)
+          collapsed: !!(n.data && n.data.collapsed),
+          accent: sanitizeNodeAccent(n.data && n.data.accent)
           }
         };
       }),
@@ -6074,7 +6183,8 @@
           localAi: sanitizeLocalAiConfig(cn.data && cn.data.localAi, cn.tab),
           moduleFields: sanitizeNodeModuleFields(cn.data && cn.data.moduleFields),
           breakpoint: !!(cn.data && cn.data.breakpoint),
-          collapsed: !!(cn.data && cn.data.collapsed)
+          collapsed: !!(cn.data && cn.data.collapsed),
+          accent: sanitizeNodeAccent(cn.data && cn.data.accent)
       };
       idMap[cn.id] = n.id;
       newIds.push(n.id);
@@ -10726,6 +10836,10 @@
       cmds.push({ label: 'Run up to selected node', sub: 'Workflow · execute upstream nodes and this node only', icon: '▶', run: function () { runUpToNode(selectedNodeId); } });
       cmds.push({ label: nodeAutoRunOn(selectedNode) ? 'Disable auto-run on selected node' : 'Auto-run on input for selected node', sub: 'Workflow · execute automatically when input changes', icon: '⚡', run: function () { toggleNodeAutoRun(selectedNodeId); } });
       cmds.push({ label: 'Toggle collapse for selected node', sub: 'View · compact header-only node card', icon: '▾', run: function () { toggleNodeCollapsed(selectedNodeId); } });
+      cmds.push({ label: 'Select upstream chain', sub: 'Selection · upstream nodes plus selected node', icon: '⇤', run: function () { selectNodeChain(selectedNodeId, 'upstream'); } });
+      cmds.push({ label: 'Select downstream chain', sub: 'Selection · downstream nodes plus selected node', icon: '⇥', run: function () { selectNodeChain(selectedNodeId, 'downstream'); } });
+      cmds.push({ label: 'Select connected component', sub: 'Selection · every node connected in the chain', icon: '⇄', run: function () { selectNodeChain(selectedNodeId, 'all'); } });
+      cmds.push({ label: 'Cycle selected node accent colour', sub: 'Appearance · custom card colour tag', icon: '◐', run: function () { cycleNodeAccent(selectedNodeId); } });
       cmds.push({ label: 'Start debug run (step-through)', sub: 'Debug · pause before first node, step or continue through breakpoints', icon: '▷', run: function () { startDebugRun(selectedNodeId || null); } });
       cmds.push({ label: 'Toggle breakpoint on selected node', sub: 'Debug · pause workflow before this node runs', icon: '●', run: function () { toggleNodeBreakpoint(selectedNodeId); } });
       cmds.push({ label: isNodePinned(selectedNode) ? 'Unpin selected node from bar' : 'Pin selected node to bar', sub: 'Favorite · bar icon', icon: '☆', run: function () { togglePinnedNode(selectedNodeId); } });
@@ -16247,6 +16361,7 @@
       batch: sanitizeBatchConfig(d.batch),
       breakpoint: !!d.breakpoint,
       collapsed: !!d.collapsed,
+      accent: sanitizeNodeAccent(d.accent),
       errorConfig: sanitizeErrorConfig(d.errorConfig),
       localAi: sanitizeLocalAiConfig(d.localAi)
     };
@@ -16274,6 +16389,7 @@
       batch: sanitizeBatchConfig(d.batch),
       breakpoint: !!d.breakpoint,
       collapsed: !!d.collapsed,
+      accent: sanitizeNodeAccent(d.accent),
       errorConfig: sanitizeErrorConfig(d.errorConfig),
       localAi: sanitizeLocalAiConfig(d.localAi)
     });
@@ -17769,6 +17885,10 @@
       { action: 'copy', label: 'Copy node', sub: 'Copy to node clipboard · Ctrl+C', icon: 'copy' },
       { action: 'smart-connect', label: 'Smart connect', sub: 'Connect to recommended next node', icon: 'bolt' },
       { action: 'lineage', label: 'Show data lineage', sub: 'Upstream → node → downstream', icon: 'lineage' },
+      { action: 'select-upstream', label: 'Select upstream chain', sub: 'Multi-select this node and its ancestors', icon: 'flow' },
+      { action: 'select-downstream', label: 'Select downstream chain', sub: 'Multi-select this node and its descendants', icon: 'flow' },
+      { action: 'select-connected', label: 'Select connected component', sub: 'Multi-select the whole connected chain', icon: 'flow' },
+      { action: 'accent-cycle', label: 'Cycle card accent colour', sub: 'Custom node colour tag saved in the graph', icon: 'sliders' },
       { action: 'container', label: 'Open chain container', sub: 'Non-destructive draft edit of the downstream chain', icon: 'layers' },
       { action: 'inspect-output', label: 'Inspect output', sub: 'JSON tree, fields, compare and pin', icon: 'output' },
       { action: node.data && node.data.locked ? 'unlock' : 'lock', label: node.data && node.data.locked ? 'Unlock node' : 'Lock node', sub: node.data && node.data.locked ? 'Allow moving and editing again' : 'Protect from moving, editing and deletion', icon: node.data && node.data.locked ? 'lockOpen' : 'lock' },
@@ -17820,6 +17940,10 @@
       else if (action === 'copy') copySelection();
       else if (action === 'smart-connect') smartConnectNode(id);
       else if (action === 'lineage') openLineageView(id);
+      else if (action === 'select-upstream') selectNodeChain(id, 'upstream');
+      else if (action === 'select-downstream') selectNodeChain(id, 'downstream');
+      else if (action === 'select-connected') selectNodeChain(id, 'all');
+      else if (action === 'accent-cycle') cycleNodeAccent(id);
       else if (action === 'container') openChainContainer(id);
       else if (action === 'inspect-output') openOutputInspector(id);
       else if (action === 'subflow-open') openSubflowGraphDialog(node.data && node.data.subflowId, id);

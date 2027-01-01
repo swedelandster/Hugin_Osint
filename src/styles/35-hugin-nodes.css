@@ -15301,3 +15301,90 @@ html.hugin-nodes .nx-node-collapse:focus-visible {
   color: var(--nx-text);
   border-color: var(--nx-node-accent, var(--nx-accent));
 }
+
+/* ===== Node stats strip + accent colour swatches ===== */
+html.hugin-nodes .nx-node-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+html.hugin-nodes .nx-node-stats[hidden] {
+  display: none !important;
+}
+html.hugin-nodes .nx-node-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--nx-border) 70%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nx-surface) 70%, transparent);
+  color: var(--nx-muted);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+html.hugin-nodes .nx-node-stat-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--nx-muted);
+  flex: 0 0 5px;
+}
+html.hugin-nodes .nx-node-stat-run.complete {
+  border-color: rgba(22, 163, 74, .26);
+  color: #15803d;
+}
+html.hugin-nodes .nx-node-stat-run.complete .nx-node-stat-dot {
+  background: #22c55e;
+}
+html.hugin-nodes .nx-node-stat-run.error,
+html.hugin-nodes .nx-node-stat-run.stopped {
+  border-color: rgba(220, 38, 38, .28);
+  color: #b91c1c;
+}
+html.hugin-nodes .nx-node-stat-run.error .nx-node-stat-dot,
+html.hugin-nodes .nx-node-stat-run.stopped .nx-node-stat-dot {
+  background: #dc2626;
+}
+html.hugin-nodes .nx-node-stat-run.bypassed {
+  color: var(--nx-muted);
+}
+html.hugin-nodes .nx-node-stat-run.bypassed .nx-node-stat-dot {
+  background: #94a3b8;
+}
+html.hugin-nodes .nx-node-stat-trigger {
+  border-color: rgba(13, 148, 136, .28);
+  background: rgba(13, 148, 136, .08);
+  color: #0f766e;
+}
+html.hugin-nodes .nx-node-stat-trigger.paused {
+  opacity: .62;
+}
+html.hugin-nodes .nx-node-color-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 0 1px;
+}
+html.hugin-nodes .nx-node-color-swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid var(--nx-surface);
+  border-radius: 50%;
+  background: var(--swatch, var(--nx-accent));
+  box-shadow: 0 0 0 1px var(--nx-border);
+  cursor: pointer;
+  transition: transform .14s ease, box-shadow .14s ease;
+}
+html.hugin-nodes .nx-node-color-swatch:hover {
+  transform: scale(1.12);
+}
+html.hugin-nodes .nx-node-color-swatch.active {
+  box-shadow: 0 0 0 2px var(--nx-accent), 0 0 0 4px color-mix(in srgb, var(--nx-accent) 20%, transparent);
+}
