@@ -2,15 +2,7 @@
 
 ![Hugin OSINT - raven, globe and network](docs/hugin-osint-wallpaper.jpg)
 
-local-first investigation workbench in a single HTML file. `Hugin.html` is the canonical standard/reference build and is not edited directly — every other build looks at it and takes it as the starting point. It runs offline in a browser: no CDN, all libraries and fonts inlined. The file is **built from `src/`** but stays fully portable — you can still copy just `Hugin.html` anywhere and open it.
-
-## Hugin Studio
-
-`Hugin_Studio.html` is a complete UI/UX overhaul of the same local-first app, built from the same `src/` sources alongside the classic `Hugin.html` (which stays byte-identical). It replaces the top tab strip with a grouped deep-slate sidebar, a sticky command bar with page titles and a search-command trigger, a new brand mark, redesigned cards, forms, tables, dialogs, command palette, dashboards, light/dark themes and a mobile navigation drawer. Every legacy tab, id, handler, data format and SHA-256 custody flow is preserved — only the shell and visual system differ. Open `Hugin_Studio.html` directly in a browser; run `npm run test:studio` for the Studio parity smoke test.
-
-## Hugin Focus
-
-`Hugin_Focus.html` is a third standalone app version built beside `Hugin.html` (classic) and `Hugin_Studio.html` (Studio), from the same `src/` sources. It keeps the same modules and replaces the Studio sidebar shell with a different spatial structure: a horizontal top ribbon for all 12 modules, a sticky contextual outline pane on the left (split-pane) that lists and scroll-spies the cards in the active module, a masthead and status bar, and a warm paper/ink identity with serif display headings and a teal accent. Every legacy tab, id, handler, data format and SHA-256 custody flow is preserved, the theme toggle and mobile layouts work, and the classic and Studio artifacts remain byte-identical. Open `Hugin_Focus.html` directly in a browser; run `npm run test:focus` for the Focus parity smoke test.
+local-first investigation workbench in a single HTML file. `Hugin.html` is the canonical standard/reference build and is not edited directly — the Nodes build layers on top of it as the shared engine. It runs offline in a browser: no CDN, all libraries and fonts inlined. The file is **built from `src/`** but stays fully portable — you can still copy just `Hugin.html` anywhere and open it.
 
 ## Hugin Nodes
 
@@ -83,21 +75,21 @@ The interface (v9.699) uses a compact top bar with a single-row tab strip, the B
 
 ## Run
 
-Open `Hugin_Nodes.html` (node workspace, default PWA start), `Hugin.html` (classic), `Hugin_Studio.html` (Studio UI) or `Hugin_Focus.html` (Focus UI) directly, or serve the folder:
+Open `Hugin_Nodes.html` (node workspace, default PWA start) or `Hugin.html` (classic) directly, or serve the folder:
 
 ```bash
 python3 -m http.server 8765
-# http://127.0.0.1:8765/Hugin_Nodes.html  or  /Hugin.html  or  /Hugin_Studio.html  or  /Hugin_Focus.html
+# http://127.0.0.1:8765/Hugin_Nodes.html  or  /Hugin.html
 ```
 
 ## Develop
 
-The source of truth is `src/`; `Hugin_Nodes.html`, `Hugin.html`, `Hugin_Studio.html` and `Hugin_Focus.html` are all build outputs. The Studio layer lives in `src/styles/33-hugin-studio.css` and `src/js/main/101-hugin-studio.js` and is injected only into `Hugin_Studio.html`. The Focus layer lives in `src/styles/34-hugin-focus.css` and `src/js/main/102-hugin-focus.js` and is injected only into `Hugin_Focus.html` (reusing the Studio content stylesheet as its base layer). The Nodes layer lives in `src/styles/35-hugin-nodes.css` and `src/js/main/103-hugin-nodes.js` and is injected only into `Hugin_Nodes.html`.
+The source of truth is `src/`; `Hugin.html` and `Hugin_Nodes.html` are the two build outputs. The Nodes base content layer lives in `src/styles/33-hugin-nodes-base.css`, and the Nodes layer lives in `src/styles/35-hugin-nodes.css` and `src/js/main/103-hugin-nodes.js`; both are injected only into `Hugin_Nodes.html`.
 
 ```bash
-npm run build        # reassemble src/ -> Hugin_Nodes.html + Hugin.html + Hugin_Studio.html + Hugin_Focus.html
+npm run build        # reassemble src/ -> Hugin_Nodes.html + Hugin.html
 npm run sync         # re-extract Hugin.html -> src/ (after editing the HTML directly)
-node build.js --check  # verify all four HTML builds match src/ byte-for-byte
+node build.js --check  # verify both HTML builds match src/ byte-for-byte
 ```
 
 Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html` directly (or run `Hugin-bump.js`), run `npm run sync` afterwards so `src/` stays in step. `npm test` fails if the builds drift apart.
@@ -119,8 +111,6 @@ Workflow: edit files in `src/`, then `npm run build`. If you hotfix `Hugin.html`
 npm install          # needed for byte-exact builds and browser tests
 npm test             # browser preflight + build check + static + e2e + data health + plugin API + full a11y audit + encryption/lock + feature tests
 npm run test:static  # fast, no dependencies or browser
-npm run test:studio  # Studio shell parity smoke test (Playwright)
-npm run test:focus   # Focus shell, outline and mobile parity smoke test (Playwright)
 ```
 
 `npm test` now fails fast when Playwright, a supported Node version or Chromium is missing instead of silently skipping the browser suites. Set `HUGIN_SKIP_BROWSER_TESTS=1` to opt out explicitly.
@@ -147,8 +137,7 @@ Updates `<title>`, `<meta name="version">` and `HUGIN_VERSION`, prepends a chang
 | Path | Purpose |
 |---|---|
 | `Hugin.html` | the classic app (UI, i18n, libs, fonts) — build output, still portable on its own |
-| `Hugin_Studio.html` | the Hugin Studio UI overhaul — same app and data contract, sidebar shell, still portable on its own |
-| `Hugin_Focus.html` | the Hugin Focus UI — same app and data contract, top ribbon + contextual outline split-pane, still portable on its own |
+| `Hugin_Nodes.html` | the node-graph workspace — same shared engine and modules, still portable on its own |
 | `src/` | editable source: shell, styles, js modules, vendor libs |
 | `build.js` / `tools/extract.js` | assemble / extract between `src/` and `Hugin.html` |
 | `tests/` | static + browser regression tests |

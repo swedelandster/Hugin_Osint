@@ -552,8 +552,6 @@
   var commonSelected = null;
   var COMMON_KEY = 'hugin_nodes_common_v1';
   var favorites = [];
-  var recentSpecs = [];
-  var RECENT_KEY = 'hugin_nodes_recent_v1';
   var recentCommandLabels = [];
   var RECENT_CMD_KEY = 'hugin_nodes_cmd_recent_v1';
   var pinnedCommandLabels = [];
@@ -1400,23 +1398,6 @@
     updateHistoryButtons();
   }
 
-  function loadRecentSpecs() {
-    try {
-      var raw = localStorage.getItem(RECENT_KEY);
-      var arr = raw ? JSON.parse(raw) : [];
-      recentSpecs = Array.isArray(arr) ? arr.filter(function (x) { return x && x.tab && TABS[x.tab]; }).slice(0, 8) : [];
-    } catch (e) { recentSpecs = []; }
-  }
-
-  function rememberRecentSpec(spec) {
-    if (!spec || !spec.tab || !TABS[spec.tab]) return;
-    var item = { tab: spec.tab, card: spec.card || '', title: spec.title || TABS[spec.tab].title, group: spec.group || TABS[spec.tab].title };
-    recentSpecs = recentSpecs.filter(function (x) { return !(x.tab === item.tab && (x.card || '') === (item.card || '')); });
-    recentSpecs.unshift(item);
-    if (recentSpecs.length > 8) recentSpecs.length = 8;
-    try { localStorage.setItem(RECENT_KEY, JSON.stringify(recentSpecs)); } catch (e) {}
-  }
-
   function openFactsFocus(tab) {
     var which = tab === 'people' ? 'people' : 'facts';
     if (periphery.collapsed) { periphery.collapsed = false; savePeriphery(); }
@@ -1530,7 +1511,6 @@
     setupMinimap();
     setupDesktopBar();
     initMode();
-    loadRecentSpecs();
     loadRecentCommands();
     loadPinnedCommands();
     loadCustomTemplates();
@@ -1750,7 +1730,6 @@
   function createNodeAt(tabId, clientX, clientY) {
     var node = addNode(tabId, clientX, clientY);
     if (!node) return;
-    rememberRecentSpec({ tab: tabId, title: TABS[tabId].title });
     setSingleSelection(node.id);
     render();
     openInspector(node.id, true);
@@ -8315,7 +8294,6 @@
   }
 
   function addModuleSmart(tabId) {
-    rememberRecentSpec({ tab: tabId, title: TABS[tabId] ? TABS[tabId].title : tabId });
     var rect = canvasWrap.getBoundingClientRect();
     var visW = visibleCanvasWidth(true);
     var baseX = (visW / 2 - panX) / zoom - 132;
@@ -9242,7 +9220,6 @@
     if (!TABS[tabId] || !cardId) return;
     var tool = getToolIndex().filter(function (t) { return t.tab === tabId && t.card === cardId; })[0];
     if (noTeamsMode && (tabId === 'chat-tab' || isTeamsRelatedTool(tool))) { showToast('Teams and chats are off for this local session', 'warn'); return; }
-    rememberRecentSpec({ tab: tabId, card: cardId, title: (tool && tool.title) || cardId, group: (tool && tool.group) || TABS[tabId].title });
     var rect = canvasWrap.getBoundingClientRect();
     var visW = visibleCanvasWidth(true);
     var baseX = (visW / 2 - panX) / zoom - 132;
@@ -16597,17 +16574,6 @@
           return '<button type="button" class="nx-context-menu-filter' + (x[0] === 'all' ? ' active' : '') + '" data-menu-filter="' + x[0] + '" aria-pressed="' + (x[0] === 'all' ? 'true' : 'false') + '">' + x[1] + ' <span>' + x[2] + '</span></button>';
         }).join('') +
       '</div>';
-    if (recentSpecs.length) {
-      html += '<div class="nx-context-menu-group-block nx-context-menu-recent-block" data-group="Recent">' +
-        '<div class="nx-context-menu-group-title">Recent</div>';
-      recentSpecs.forEach(function (spec, idx) {
-        html += '<button type="button" class="nx-context-menu-recent" role="menuitem" data-recent-index="' + idx + '" data-search="' + escHtml((spec.title + ' ' + spec.group + ' recent').toLowerCase()) + '" title="Open recently used ' + escHtml(spec.title) + '">' +
-          '<span class="nx-context-menu-ic nx-recent-ic" aria-hidden="true">' + nxMenuIcon('recent') + '</span>' +
-          '<span class="nx-context-menu-copy"><span class="nx-context-menu-name">' + escHtml(spec.title) + '</span>' +
-          '<span class="nx-context-menu-group">' + escHtml(spec.group || 'Recent') + '</span></span></button>';
-      });
-      html += '</div>';
-    }
     var groupOrder = [
       { key: 'Overview', label: 'Start' },
       { key: 'Discover', label: 'Find' },
@@ -16660,7 +16626,7 @@
     html += '</div>';
     html += '<div class="nx-context-menu-empty" hidden>No matches — try dork, domain, image, person or case</div>';
     contextMenuEl.innerHTML = html;
-    Array.prototype.forEach.call(contextMenuEl.querySelectorAll('.nx-context-menu-item, .nx-context-menu-template, .nx-context-menu-tool, .nx-context-menu-recent'), function (it, idx) {
+    Array.prototype.forEach.call(contextMenuEl.querySelectorAll('.nx-context-menu-item, .nx-context-menu-template, .nx-context-menu-tool'), function (it, idx) {
       it.setAttribute('data-order', String(idx));
     });
     document.body.appendChild(contextMenuEl);
@@ -16681,7 +16647,7 @@
     var empty = contextMenuEl.querySelector('.nx-context-menu-empty');
     var activeIndex = 0;
     function allItems() {
-      return Array.prototype.slice.call(contextMenuEl.querySelectorAll('.nx-context-menu-item, .nx-context-menu-template, .nx-context-menu-tool, .nx-context-menu-recent'));
+      return Array.prototype.slice.call(contextMenuEl.querySelectorAll('.nx-context-menu-item, .nx-context-menu-template, .nx-context-menu-tool'));
     }
     function visibleItems() {
       return allItems().filter(function (it) { return it.style.display !== 'none'; });
@@ -16699,18 +16665,15 @@
       var allowModules = menuFilter === 'all' || menuFilter === 'modules';
       var allowTools = menuFilter === 'tools' || (menuFilter === 'all' && tokens.length > 0);
       var allowFlows = menuFilter === 'all' || menuFilter === 'flows';
-      var allowRecent = menuFilter === 'all' && !tokens.length;
       contextMenuEl.querySelectorAll('.nx-context-menu-group-block').forEach(function (block) {
         var isTools = block.classList.contains('nx-context-menu-tools-block');
-        var isRecent = block.classList.contains('nx-context-menu-recent-block');
         var isModules = block.classList.contains('nx-context-menu-modules-block');
         var isFlows = block.classList.contains('nx-context-menu-flows-block');
         if (isTools && !allowTools) { block.style.display = 'none'; return; }
-        if (isRecent && !allowRecent) { block.style.display = 'none'; return; }
         if (isModules && !allowModules) { block.style.display = 'none'; return; }
         if (isFlows && !allowFlows) { block.style.display = 'none'; return; }
         var any = false;
-        var items = Array.prototype.slice.call(block.querySelectorAll('.nx-context-menu-item, .nx-context-menu-template, .nx-context-menu-tool, .nx-context-menu-recent'));
+        var items = Array.prototype.slice.call(block.querySelectorAll('.nx-context-menu-item, .nx-context-menu-template, .nx-context-menu-tool'));
         var scored = items.map(function (item) {
           var hay = item.getAttribute('data-search') || '';
           var nameEl = item.querySelector('.nx-context-menu-name');
@@ -16768,7 +16731,7 @@
       });
     }
     contextMenuEl.addEventListener('mousemove', function (e) {
-      var item = e.target.closest('.nx-context-menu-item, .nx-context-menu-template, .nx-context-menu-tool, .nx-context-menu-recent');
+      var item = e.target.closest('.nx-context-menu-item, .nx-context-menu-template, .nx-context-menu-tool');
       if (!item) return;
       var items = visibleItems();
       var idx = items.indexOf(item);
@@ -16784,26 +16747,17 @@
       trapFocusIn(contextMenuEl, e);
     });
     contextMenuEl.addEventListener('click', function (e) {
-      var btn = e.target.closest('.nx-context-menu-item, .nx-context-menu-template, .nx-context-menu-tool, .nx-context-menu-recent');
+      var btn = e.target.closest('.nx-context-menu-item, .nx-context-menu-template, .nx-context-menu-tool');
       if (!btn) return;
       var tabId = btn.getAttribute('data-tab-id');
       var templateIndex = btn.getAttribute('data-template-index');
       var toolTab = btn.getAttribute('data-tool-tab');
       var toolCard = btn.getAttribute('data-tool-card');
-      var recentIndex = btn.getAttribute('data-recent-index');
       var customTemplateIndex = btn.getAttribute('data-custom-template-index');
       hideContextMenu();
       if (customTemplateIndex != null) {
         var customTpl = customTemplates[parseInt(customTemplateIndex, 10)];
         if (customTpl) instantiateCustomTemplate(customTpl);
-        return;
-      }
-      if (recentIndex != null) {
-        var spec = recentSpecs[parseInt(recentIndex, 10)];
-        if (spec) {
-          if (spec.card) openToolInNode(spec.tab, spec.card);
-          else addModuleSmart(spec.tab);
-        }
         return;
       }
       if (toolTab && toolCard) {

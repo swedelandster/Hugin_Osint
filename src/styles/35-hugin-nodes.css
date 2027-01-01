@@ -514,7 +514,7 @@ html.hugin-nodes .nx-node-status.error .nx-node-status-dot {
   50% { opacity: .7; transform: scale(1.2); box-shadow: 0 0 0 8px color-mix(in srgb, var(--nx-accent-soft) 50%, transparent); }
 }
 
-/* Legacy content styling on top of Studio content layer */
+/* Legacy content styling on top of the Nodes base content layer */
 html.hugin-nodes body.hugin-nodes #main-workspace .card,
 html.hugin-nodes body.hugin-nodes #main-workspace details.card,
 html.hugin-nodes body.hugin-nodes #main-workspace div.card {
@@ -549,7 +549,7 @@ html.hugin-nodes body.hugin-nodes #main-workspace .btn.od-cta-primary {
   font-weight: 650 !important;
 }
 
-/* Hide legacy topbar/workspace structure when Focus is active */
+/* Hide legacy topbar/workspace structure in the Nodes workspace */
 html.hugin-nodes body.hugin-nodes > header.topbar,
 html.hugin-nodes body.hugin-nodes > main.workspace {
   display: none !important;
@@ -5575,38 +5575,6 @@ html.hugin-nodes .nx-simple-mode .nx-inspector:not(.nx-inspector-advanced) .nx-s
 html.hugin-nodes .nx-simple-mode .nx-inspector:not(.nx-inspector-advanced) .nx-server-actions [data-srv-bat],
 html.hugin-nodes .nx-simple-mode .nx-inspector:not(.nx-inspector-advanced) .nx-server-actions [data-srv-full] {
   display: none !important;
-}
-
-/* Recent row in Add anything */
-html.hugin-nodes .nx-context-menu-recent {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 8px 9px;
-  border: 1px solid transparent;
-  border-radius: 11px;
-  background: transparent;
-  color: var(--nx-text);
-  font-family: var(--st-font);
-  text-align: left;
-  cursor: pointer;
-}
-
-html.hugin-nodes .nx-context-menu-recent:hover,
-html.hugin-nodes .nx-context-menu-recent:focus-visible,
-html.hugin-nodes .nx-context-menu-recent.active {
-  background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
-  border-color: color-mix(in srgb, var(--nx-accent) 22%, transparent);
-  outline: none;
-}
-
-html.hugin-nodes .nx-recent-ic {
-  color: var(--nx-accent);
-  border-color: color-mix(in srgb, var(--nx-accent) 24%, transparent);
-  background: color-mix(in srgb, var(--nx-accent) 13%, transparent);
-  font-size: 12px;
 }
 
 /* ===== Top-professional polish: session status, empty inspector, true progressive disclosure ===== */

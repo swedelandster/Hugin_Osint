@@ -7,7 +7,6 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const NODES = path.join(ROOT, 'Hugin_Nodes.html');
-const STUDIO = path.join(ROOT, 'Hugin_Studio.html');
 const CLASSIC = path.join(ROOT, 'Hugin.html');
 
 let failures = 0;
@@ -22,14 +21,14 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
 
   check(fs.existsSync(NODES), 'Hugin_Nodes.html exists');
   const nodesHtml = fs.readFileSync(NODES, 'utf8');
-  const studioHtml = fs.readFileSync(STUDIO, 'utf8');
   const classicHtml = fs.readFileSync(CLASSIC, 'utf8');
   check(nodesHtml.includes('id="hugin-nodes-style"') && nodesHtml.includes('id="hugin-nodes-script"') && nodesHtml.includes('id="hugin-nodes-base"'), 'Nodes layer is injected into Hugin_Nodes.html');
-  check(nodesHtml.includes('<title>Hugin Nodes</title>') && nodesHtml.includes('class="hugin-studio hugin-nodes"'), 'Nodes artifact is branded and scoped');
+  check(nodesHtml.includes('<title>Hugin Nodes</title>') && nodesHtml.includes('class="hugin-nodes-base hugin-nodes"'), 'Nodes artifact is branded and scoped');
   const nodesHead = nodesHtml.slice(0, nodesHtml.indexOf('</head>'));
   check(nodesHead.includes('id="hugin-nodes-style"') && nodesHead.includes('id="hugin-nodes-base"') && nodesHead.includes('id="hugin-nodes-critical"'), 'Nodes styles are in <head> so Hugin shell never flashes');
-  const noNodesLayer = (html) => !html.includes('id="hugin-nodes-style"') && !html.includes('id="hugin-nodes-script"') && !html.includes('class="hugin-studio hugin-nodes"');
-  check(noNodesLayer(classicHtml) && noNodesLayer(studioHtml), 'Classic and Studio artifacts do not load the Nodes layer');
+  const noNodesLayer = (html) => !html.includes('id="hugin-nodes-style"') && !html.includes('id="hugin-nodes-script"') && !html.includes('class="hugin-nodes-base hugin-nodes"');
+  const removedVariants = !fs.existsSync(path.join(ROOT, 'Hugin_Studio.html')) && !fs.existsSync(path.join(ROOT, 'Hugin_Focus.html'));
+  check(noNodesLayer(classicHtml) && removedVariants, 'Classic Hugin.html does not load the Nodes layer and the retired Focus/Studio artifacts are removed');
 
   // Nodes uses its own execution system via odSwitchTab wrapped internally,
   // so legacy handlers aren't inlined. No check needed.
@@ -65,7 +64,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function preloadPasswordFieldHtml') && nodesSrc.includes('data-preload-eye') && !nodesSrc.includes('data-preload-cancel-login') && !nodesSrc.includes('data-preload-skip-login'), 'Team login page is exclusive and includes password visibility toggles');
   check(nodesSrc.includes('function uniqueOptionLabels') && nodesSrc.includes('seenCommand'), 'Nodes deduplicates identical node options and identical tool commands');
   check(nodesSrc.includes('function showNodeMenu') && nodesSrc.includes('data-menu-filter') && nodesSrc.includes('function duplicateProfile') && nodesSrc.includes('data-profile-color'), 'Nodes adds menu filters, node right-click actions and profile colour/duplicate controls');
-  check(nodesSrc.includes('SEARCH_SYNONYMS') && nodesSrc.includes('function loadRecentCommands') && nodesSrc.includes('nx-cmd-section') && nodesSrc.includes('nx-help-search'), 'Nodes includes synonym search, recent commands, palette sections and searchable help');
+  check(nodesSrc.includes('SEARCH_SYNONYMS') && nodesSrc.includes('function loadRecentCommands') && nodesSrc.includes('nx-cmd-section') && nodesSrc.includes('nx-help-search') && !nodesSrc.includes('recentSpecs') && !nodesSrc.includes('nx-context-menu-recent'), 'Nodes includes synonym search, recent commands, palette sections and searchable help without a right-click Recent section');
   check(nodesSrc.includes('function openNodesSnapPop') && nodesSrc.includes('nx-snap-pop'), 'Nodes replaces the large legacy snapshot popup with a compact field');
   check(nodesSrc.includes('function initNodesTooltips') && nodesSrc.includes("id = 'nx-tip'"), 'Nodes renders tooltips in a floating bubble so bars do not clip them');
   check(nodesSrc.includes('function showConnectionMenu') && nodesSrc.includes('function reverseConnection') && nodesSrc.includes('function recordNodeRun') && nodesSrc.includes('function openNodeFinder'), 'Nodes includes connection actions, run history and Ctrl+F node finder');
@@ -682,7 +681,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const menu = document.querySelector('.nx-context-menu');
     const items = menu ? Array.from(menu.querySelectorAll('.nx-context-menu-item')) : [];
     const templates = menu ? menu.querySelectorAll('.nx-context-menu-template').length : 0;
-    const recents = menu ? menu.querySelectorAll('.nx-context-menu-recent').length : 0;
+    const recents = menu ? menu.querySelectorAll('.nx-context-menu-recent, .nx-context-menu-recent-block').length : 0;
     const filterChips = menu ? Array.from(menu.querySelectorAll('.nx-context-menu-filter')) : [];
     const toolsChip = menu ? menu.querySelector('[data-menu-filter="tools"]') : null;
     let toolsVisible = 0;
@@ -728,7 +727,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   });
   check(ctxResult.menuShown && ctxResult.itemCount === 12, 'Right-click menu lists all 12 modules');
   check(ctxResult.templates >= 6, 'Right-click menu also lists guided flows and templates');
-  check(ctxResult.recents >= 1, 'Add anything shows recently used modules/tools without extra chrome');
+  check(ctxResult.recents === 0, 'Right-click Add anything no longer shows a Recent section');
   check(ctxResult.filterChips === 4 && ctxResult.toolsVisible >= 100 && ctxResult.modulesVisibleWhenTools === 0, 'Add anything filter chips switch between all, modules, tools and flows');
   check(ctxResult.synonymHit, 'Add anything synonym search finds Identity for a person query');
   check(ctxResult.after === ctxResult.before + 1, 'Picking a module from the right-click menu creates its node');
