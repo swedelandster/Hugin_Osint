@@ -347,7 +347,7 @@
     var sub = String(c.sub || '');
     var label = String(c.label || '');
     if (c.section) return c.section;
-    if (label.indexOf('Add suggested:') === 0 || label.indexOf('Run from selected node') === 0 || /^(Pin|Unpin) selected node/.test(label)) return 'Selected node';
+    if (label.indexOf('Add suggested:') === 0 || label.indexOf('Run from selected node') === 0 || label.indexOf('Open chain container') === 0 || /^(Pin|Unpin) selected node/.test(label)) return 'Selected node';
     if (sub.indexOf('Module ·') === 0) return 'Add module';
     if (sub.indexOf('Node ·') === 0) return 'Nodes';
     if (sub.indexOf('Tool ·') === 0) return 'Tools';
@@ -441,6 +441,9 @@
   var outputBarFollowRun = false;
   var outputBarRewind = null;
   var outputBarRunNodeId = '';
+  var chainContainerEl = null;
+  var chainContainerState = null;
+  var lastFocusBeforeChainContainer = null;
   var OUTPUT_BAR_EXPANDED_KEY = 'hugin_nodes_output_bar_expanded_v1';
   var OUTPUT_BAR_OPEN_KEY = 'hugin_nodes_output_bar_open_v1';
   var workflowRunPanelEl = null;
@@ -1614,6 +1617,10 @@
     window.huginNodesOpenHealth = openGraphHealthPanel;
     window.huginNodesOpenTriggers = openTriggerDashboard;
     window.huginNodesOpenRunTimeline = openRunTimelinePanel;
+    window.huginNodesOpenChainContainer = openChainContainer;
+    window.huginNodesApplyChainContainer = applyChainContainer;
+    window.huginNodesDiscardChainContainer = function () { closeChainContainer(); };
+    window.huginNodesChainContainerState = chainContainerStateSummary;
     window.huginNodesAutoLayout = autoLayout;
     window.huginNodesToggleSnapToGrid = toggleSnapToGrid;
     window.huginNodesCycleGridSize = cycleGridSize;
@@ -3722,6 +3729,7 @@
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-lock-' + node.id + '" title="Lock this node against moving, editing or deleting">' + (node.data && node.data.locked ? 'Unlock node' : 'Lock node') + '</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-inspect-output-' + node.id + '" title="Inspect output, JSON fields, compare and pin">Inspect output</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-lineage-' + node.id + '" title="Show upstream and downstream lineage">Show lineage</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-container-' + node.id + '" title="Enter a non-destructive container to edit this node and its downstream chain">Chain container</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-smart-' + node.id + '" title="Connect to a recommended next node">Smart connect</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-variant-' + node.id + '" title="Save this node setup as a reusable preset">Save as preset</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-share-' + node.id + '" title="Share this node or selected group with the team">Share selection</button>' +
@@ -3811,6 +3819,8 @@
     if (inspectOutBtn) inspectOutBtn.addEventListener('click', function (e) { e.stopPropagation(); openOutputInspector(nodeId); });
     var lineageBtn = document.getElementById('nx-btn-lineage-' + node.id);
     if (lineageBtn) lineageBtn.addEventListener('click', function (e) { e.stopPropagation(); openLineageView(nodeId); });
+    var containerBtn = document.getElementById('nx-btn-container-' + node.id);
+    if (containerBtn) containerBtn.addEventListener('click', function (e) { e.stopPropagation(); openChainContainer(nodeId); });
     var smartBtn = document.getElementById('nx-btn-smart-' + node.id);
     if (smartBtn) smartBtn.addEventListener('click', function (e) { e.stopPropagation(); smartConnectNode(nodeId); });
     var variantBtn = document.getElementById('nx-btn-variant-' + node.id);
@@ -9182,6 +9192,393 @@
     openCaseHandoff(nodeId);
   }
 
+  /* ---------- Chain Container: non-destructive nested subgraph draft ---------- */
+  function chainContainerNodeTitle(d) {
+    if (!d) return '';
+    var lbl = d.data && d.data.label ? String(d.data.label).trim() : '';
+    if (lbl) return lbl;
+    return d.baseTitle || (TABS[d.tab] ? TABS[d.tab].title : d.id);
+  }
+
+  function chainContainerFindNode(id) {
+    if (!chainContainerState) return null;
+    return chainContainerState.nodes.filter(function (d) { return d.id === id; })[0] || null;
+  }
+
+  function chainContainerOrder(rootId) {
+    var outgoing = {};
+    nodes.forEach(function (n) { outgoing[n.id] = []; });
+    connections.forEach(function (c) {
+      var e = logicalConnectionEnds(c);
+      if (!e || !e.src || !e.dst) return;
+      if (!outgoing[e.src]) outgoing[e.src] = [];
+      if (outgoing[e.src].indexOf(e.dst) < 0) outgoing[e.src].push(e.dst);
+    });
+    var reachable = {};
+    reachable[rootId] = true;
+    var queue = [rootId];
+    while (queue.length) {
+      var cur = queue.shift();
+      (outgoing[cur] || []).forEach(function (to) {
+        if (!reachable[to]) { reachable[to] = true; queue.push(to); }
+      });
+    }
+    var indeg = {};
+    nodes.forEach(function (n) { if (reachable[n.id]) indeg[n.id] = 0; });
+    connections.forEach(function (c) {
+      var e = logicalConnectionEnds(c);
+      if (!e || !e.src || !e.dst || e.src === e.dst) return;
+      if (reachable[e.src] && reachable[e.dst]) indeg[e.dst] = (indeg[e.dst] || 0) + 1;
+    });
+    var ready = [];
+    nodes.forEach(function (n) { if (reachable[n.id] && indeg[n.id] === 0) ready.push(n.id); });
+    ready.sort(function (a, b) {
+      if (a === rootId) return -1;
+      if (b === rootId) return 1;
+      return 0;
+    });
+    var ordered = [];
+    var seen = {};
+    while (ready.length) {
+      var id = ready.shift();
+      if (seen[id]) continue;
+      seen[id] = true;
+      ordered.push(id);
+      (outgoing[id] || []).forEach(function (to) {
+        if (!reachable[to]) return;
+        indeg[to] -= 1;
+        if (indeg[to] <= 0 && !seen[to]) ready.push(to);
+      });
+    }
+    nodes.forEach(function (n) { if (reachable[n.id] && !seen[n.id]) ordered.push(n.id); });
+    return ordered;
+  }
+
+  function chainContainerDraftFromNode(n, locked) {
+    var d = n.data || {};
+    return {
+      id: n.id,
+      tab: n.tab,
+      baseTitle: nodeDisplayTitle(n),
+      tabTitle: TABS[n.tab] ? TABS[n.tab].title : n.tab,
+      color: TABS[n.tab] ? TABS[n.tab].color : '#0d9488',
+      locked: !!locked,
+      data: {
+        label: d.label != null ? String(d.label) : '',
+        input: d.input != null ? String(d.input) : '',
+        output: d.output != null ? String(d.output) : '',
+        note: d.note != null ? String(d.note) : '',
+        bypassed: !!d.bypassed,
+        sensitive: !!d.sensitive
+      }
+    };
+  }
+
+  function chainContainerIsDirty() {
+    if (!chainContainerState) return false;
+    var snap = {};
+    (chainContainerState.snapshot || []).forEach(function (d) { snap[d.id] = d; });
+    return chainContainerState.nodes.some(function (d) {
+      var s = snap[d.id];
+      if (!s) return true;
+      return String(d.data.label || '') !== String(s.data.label || '') ||
+        String(d.data.input || '') !== String(s.data.input || '') ||
+        String(d.data.output || '') !== String(s.data.output || '') ||
+        String(d.data.note || '') !== String(s.data.note || '') ||
+        !!d.data.bypassed !== !!s.data.bypassed ||
+        !!d.data.sensitive !== !!s.data.sensitive;
+    });
+  }
+
+  function chainContainerCardHtml(d, idx) {
+    var state = chainContainerState;
+    var outLinks = (state.edges || []).filter(function (e) { return e.from === d.id; });
+    var linksHtml = outLinks.length ? outLinks.map(function (e) {
+      var t = chainContainerFindNode(e.to);
+      return '<span class="nx-cc-link">→ <span class="nx-cc-link-target" data-cc-link-to="' + escHtml(e.to) + '">' + escHtml(chainContainerNodeTitle(t)) + '</span></span>';
+    }).join('') : '<span class="nx-cc-link nx-cc-link-end">Chain end</span>';
+    var dis = d.locked ? ' disabled' : '';
+    var ro = d.locked ? ' readonly' : '';
+    return '<section class="nx-cc-card" data-cc-node-id="' + escHtml(d.id) + '" style="--cc-accent:' + escHtml(d.color) + '">' +
+      '<div class="nx-cc-card-head">' +
+        '<span class="nx-cc-step">' + (idx + 1) + '</span>' +
+        '<span class="nx-cc-dot" aria-hidden="true"></span>' +
+        '<strong class="nx-cc-title" data-cc-title="' + escHtml(d.id) + '">' + escHtml(chainContainerNodeTitle(d)) + '</strong>' +
+        '<span class="nx-cc-tab">' + escHtml(d.tabTitle) + '</span>' +
+        (d.locked ? '<span class="nx-cc-locked">Read-only</span>' : '') +
+        '<span class="nx-cc-links">' + linksHtml + '</span>' +
+      '</div>' +
+      '<div class="nx-cc-grid">' +
+        '<label class="nx-cc-field nx-cc-field-label">Label<input type="text" data-cc-field="label" value="' + escHtml(d.data.label) + '" placeholder="' + escHtml(d.baseTitle) + '" maxlength="80"' + dis + '></label>' +
+        '<div class="nx-cc-field nx-cc-toggles">' +
+          '<label class="nx-cc-check"><input type="checkbox" data-cc-field="bypassed"' + (d.data.bypassed ? ' checked' : '') + dis + '> Bypass</label>' +
+          '<label class="nx-cc-check"><input type="checkbox" data-cc-field="sensitive"' + (d.data.sensitive ? ' checked' : '') + dis + '> Sensitive</label>' +
+        '</div>' +
+        '<label class="nx-cc-field">Pipeline input<textarea data-cc-field="input" rows="2" placeholder="Input passed to this node and downstream"' + ro + dis + '>' + escHtml(d.data.input) + '</textarea></label>' +
+        '<label class="nx-cc-field">Output<textarea data-cc-field="output" rows="2" placeholder="Output passed down the chain"' + ro + dis + '>' + escHtml(d.data.output) + '</textarea></label>' +
+        '<label class="nx-cc-field nx-cc-field-wide">Note<input type="text" data-cc-field="note" value="' + escHtml(d.data.note) + '" placeholder="Optional note for this step" maxlength="600"' + dis + '></label>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function chainContainerBodyHtml() {
+    if (!chainContainerState) return '';
+    return chainContainerState.order.map(function (id, idx) {
+      var d = chainContainerFindNode(id);
+      return d ? chainContainerCardHtml(d, idx) : '';
+    }).join('');
+  }
+
+  function chainContainerRefreshLinkTitles() {
+    if (!chainContainerEl) return;
+    chainContainerEl.querySelectorAll('.nx-cc-link-target').forEach(function (el) {
+      var id = el.getAttribute('data-cc-link-to');
+      var d = chainContainerFindNode(id);
+      if (d) el.textContent = chainContainerNodeTitle(d);
+    });
+  }
+
+  function chainContainerRefreshStatus() {
+    if (!chainContainerEl) return;
+    var dirty = chainContainerIsDirty();
+    var status = chainContainerEl.querySelector('#nx-cc-status');
+    if (status) {
+      status.textContent = dirty ? 'Draft · changes propagate down the chain (not applied)' : 'Original snapshot · live graph untouched';
+      status.classList.toggle('dirty', dirty);
+    }
+    var applyBtn = chainContainerEl.querySelector('#nx-cc-apply');
+    if (applyBtn) applyBtn.disabled = !dirty;
+    var resetBtn = chainContainerEl.querySelector('#nx-cc-reset');
+    if (resetBtn) resetBtn.disabled = !dirty;
+    var discardBtn = chainContainerEl.querySelector('#nx-cc-discard');
+    if (discardBtn) discardBtn.textContent = dirty ? 'Discard draft' : 'Close';
+  }
+
+  function chainContainerFieldEl(nodeId, field) {
+    if (!chainContainerEl) return null;
+    var card = chainContainerEl.querySelector('.nx-cc-card[data-cc-node-id="' + String(nodeId).replace(/["\\]/g, '\\$&') + '"]');
+    return card ? card.querySelector('[data-cc-field="' + field + '"]') : null;
+  }
+
+  function chainContainerPropagate(sourceId, changedField) {
+    if (!chainContainerState) return;
+    var source = chainContainerFindNode(sourceId);
+    if (!source) return;
+    var value;
+    if (changedField === 'output') value = source.data.output;
+    else if (changedField === 'bypassed') value = source.data.bypassed ? source.data.input : source.data.output;
+    else if (changedField === 'input' && source.data.bypassed) value = source.data.input;
+    else return;
+    var queue = [{ id: sourceId, value: String(value == null ? '' : value) }];
+    var visited = {};
+    visited[sourceId] = true;
+    while (queue.length) {
+      var cur = queue.shift();
+      (chainContainerState.edges || []).filter(function (e) { return e.from === cur.id; }).forEach(function (e) {
+        var target = chainContainerFindNode(e.to);
+        if (!target || target.locked) return;
+        target.data.input = cur.value;
+        var field = chainContainerFieldEl(e.to, 'input');
+        if (field) {
+          field.value = cur.value;
+          field.classList.remove('nx-cc-propagated');
+          void field.offsetWidth;
+          field.classList.add('nx-cc-propagated');
+          setTimeout(function () { field.classList.remove('nx-cc-propagated'); }, 900);
+        }
+        if (target.data.bypassed && !visited[e.to]) {
+          visited[e.to] = true;
+          queue.push({ id: e.to, value: cur.value });
+        }
+      });
+    }
+  }
+
+  function handleChainContainerField(e) {
+    if (!chainContainerEl || !chainContainerState) return;
+    var fieldEl = e.target && e.target.closest ? e.target.closest('[data-cc-field]') : null;
+    if (!fieldEl) return;
+    if (e.type === 'change' && fieldEl.type !== 'checkbox') return;
+    if (e.type === 'input' && fieldEl.type === 'checkbox') return;
+    var card = fieldEl.closest('[data-cc-node-id]');
+    if (!card) return;
+    var nodeId = card.getAttribute('data-cc-node-id');
+    var d = chainContainerFindNode(nodeId);
+    if (!d || d.locked) return;
+    var field = fieldEl.getAttribute('data-cc-field');
+    if (field === 'bypassed' || field === 'sensitive') {
+      d.data[field] = !!fieldEl.checked;
+    } else if (field === 'label') {
+      d.data.label = fieldEl.value.slice(0, 80);
+      var titleEl = card.querySelector('[data-cc-title]');
+      if (titleEl) titleEl.textContent = chainContainerNodeTitle(d);
+      if (nodeId === chainContainerState.rootId) {
+        var heading = chainContainerEl.querySelector('#nx-cc-heading');
+        if (heading) heading.textContent = 'Chain Container — ' + chainContainerNodeTitle(d);
+      }
+      chainContainerRefreshLinkTitles();
+    } else if (field === 'note') {
+      d.data.note = fieldEl.value.slice(0, 600);
+    } else if (field === 'input' || field === 'output') {
+      d.data[field] = fieldEl.value;
+    }
+    if (field === 'output' || field === 'bypassed' || (field === 'input' && d.data.bypassed)) {
+      chainContainerPropagate(nodeId, field);
+    }
+    chainContainerRefreshStatus();
+  }
+
+  function chainContainerResetDraft() {
+    if (!chainContainerState || !chainContainerEl) return;
+    chainContainerState.nodes = JSON.parse(JSON.stringify(chainContainerState.snapshot));
+    var body = chainContainerEl.querySelector('#nx-cc-body');
+    if (body) body.innerHTML = chainContainerBodyHtml();
+    var heading = chainContainerEl.querySelector('#nx-cc-heading');
+    if (heading) {
+      var rootD = chainContainerFindNode(chainContainerState.rootId);
+      if (rootD) heading.textContent = 'Chain Container — ' + chainContainerNodeTitle(rootD);
+    }
+    chainContainerRefreshStatus();
+    showToast('Draft restored to the original snapshot', 'info');
+    announce('Chain container draft restored');
+  }
+
+  function closeChainContainer(options) {
+    options = options || {};
+    var wasDirty = chainContainerIsDirty();
+    if (chainContainerEl && chainContainerEl.parentNode) chainContainerEl.parentNode.removeChild(chainContainerEl);
+    chainContainerEl = null;
+    chainContainerState = null;
+    var rf = lastFocusBeforeChainContainer;
+    lastFocusBeforeChainContainer = null;
+    if (rf && rf.focus && rf.isConnected) { try { rf.focus({ preventScroll: true }); } catch (e) {} }
+    if (!options.applied && !options.silent && wasDirty) {
+      showToast('Draft discarded — live chain unchanged', 'info');
+      announce('Chain container closed without changes');
+    }
+  }
+
+  function applyChainContainer() {
+    if (!chainContainerState) return false;
+    if (!chainContainerIsDirty()) { showToast('No draft changes to apply', 'info'); return false; }
+    if (!graphWriteAllowed('apply chain container draft')) return false;
+    var state = chainContainerState;
+    var rootD = chainContainerFindNode(state.rootId);
+    var rootTitle = chainContainerNodeTitle(rootD);
+    saveGraphCheckpoint('Before chain container: ' + rootTitle);
+    recordHistory();
+    var changed = 0;
+    state.nodes.forEach(function (d) {
+      var n = nodes.find(function (x) { return x.id === d.id; });
+      if (!n || isNodeReadOnly(n)) return;
+      if (!n.data) n.data = {};
+      var before = JSON.stringify([n.data.label || '', n.data.input || '', n.data.output || '', n.data.note || '', !!n.data.bypassed, !!n.data.sensitive]);
+      n.data.label = String(d.data.label || '');
+      n.data.input = String(d.data.input == null ? '' : d.data.input);
+      n.data.output = String(d.data.output == null ? '' : d.data.output);
+      n.data.note = sanitizeNodeNote(d.data.note);
+      n.data.bypassed = !!d.data.bypassed;
+      n.data.sensitive = sanitizeSensitiveFlag(d.data.sensitive);
+      var after = JSON.stringify([n.data.label || '', n.data.input || '', n.data.output || '', n.data.note || '', !!n.data.bypassed, !!n.data.sensitive]);
+      if (before !== after) changed += 1;
+    });
+    if (selectedNodeId) {
+      var sel = nodes.find(function (x) { return x.id === selectedNodeId; });
+      if (sel) applyNodeInputToModule(sel);
+    }
+    render();
+    recordHistory();
+    saveGraph();
+    recordNodesAudit('chain_container_apply', 'Applied chain container draft for "' + rootTitle + '" (' + changed + ' node' + (changed === 1 ? '' : 's') + ' changed)');
+    closeChainContainer({ applied: true });
+    showToast('Chain container applied · ' + changed + ' node' + (changed === 1 ? '' : 's') + ' updated · original saved as checkpoint', 'success');
+    announce('Chain container applied');
+    return true;
+  }
+
+  function openChainContainer(nodeId) {
+    var root = nodes.find(function (n) { return n.id === nodeId; });
+    if (!root) { showToast('Select a node to open its chain container', 'warn'); return false; }
+    if (chainContainerEl) closeChainContainer({ silent: true });
+    var order = chainContainerOrder(root.id);
+    var reach = {};
+    order.forEach(function (id) { reach[id] = true; });
+    var draft = [];
+    order.forEach(function (id) {
+      var n = nodes.find(function (x) { return x.id === id; });
+      if (!n) return;
+      draft.push(chainContainerDraftFromNode(n, isNodeReadOnly(n)));
+    });
+    if (!draft.length) { showToast('No nodes available for this container', 'warn'); return false; }
+    var edges = [];
+    connections.forEach(function (c) {
+      var e = logicalConnectionEnds(c);
+      if (!e || !reach[e.src] || !reach[e.dst]) return;
+      edges.push({ from: e.src, to: e.dst });
+    });
+    chainContainerState = {
+      rootId: root.id,
+      order: order.filter(function (id) { return draft.some(function (d) { return d.id === id; }); }),
+      nodes: draft,
+      edges: edges,
+      snapshot: JSON.parse(JSON.stringify(draft))
+    };
+    lastFocusBeforeChainContainer = document.activeElement;
+    chainContainerEl = document.createElement('div');
+    chainContainerEl.className = 'nx-template-overlay nx-chain-container-overlay';
+    chainContainerEl.innerHTML =
+      '<div class="nx-template-box nx-cc-box" role="dialog" aria-modal="true" aria-label="Chain container">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // CHAIN CONTAINER</div><h3 id="nx-cc-heading">Chain Container — ' + escHtml(nodeDisplayTitle(root)) + '</h3></div><button type="button" class="nx-template-close" aria-label="Close chain container">×</button></div>' +
+        '<div class="nx-cc-top">' +
+          '<div class="nx-template-hint">Non-destructive draft. Edit this node and the chain below it — changes propagate down the draft while the live graph stays untouched until Apply. Applying saves the original chain as a checkpoint.</div>' +
+          '<span class="nx-cc-status" id="nx-cc-status">Original snapshot · live graph untouched</span>' +
+        '</div>' +
+        '<div class="nx-cc-body" id="nx-cc-body">' + chainContainerBodyHtml() + '</div>' +
+        '<div class="nx-cc-footer">' +
+          '<span class="nx-template-msg">' + chainContainerState.nodes.length + ' node' + (chainContainerState.nodes.length === 1 ? '' : 's') + ' in chain · draft isolated from canvas</span>' +
+          '<div class="nx-cc-actions">' +
+            '<button type="button" class="nx-template-btn" id="nx-cc-reset" disabled>Restore original</button>' +
+            '<button type="button" class="nx-template-btn" id="nx-cc-discard">Close</button>' +
+            '<button type="button" class="nx-template-btn primary-out" id="nx-cc-apply" disabled>Apply changes</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(chainContainerEl);
+    chainContainerEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === chainContainerEl || e.target.closest('.nx-template-close') || e.target.closest('#nx-cc-discard')) { closeChainContainer(); return; }
+      if (e.target.closest('#nx-cc-reset')) { chainContainerResetDraft(); return; }
+      if (e.target.closest('#nx-cc-apply')) { applyChainContainer(); return; }
+    });
+    chainContainerEl.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+    chainContainerEl.addEventListener('input', handleChainContainerField);
+    chainContainerEl.addEventListener('change', handleChainContainerField);
+    chainContainerEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeChainContainer(); return; }
+      trapFocusIn(chainContainerEl, e);
+    });
+    chainContainerRefreshStatus();
+    setTimeout(function () {
+      var c = chainContainerEl ? chainContainerEl.querySelector('.nx-template-close') : null;
+      if (c) { try { c.focus(); } catch (e) {} }
+    }, 0);
+    announce('Chain container opened for ' + nodeDisplayTitle(root));
+    return true;
+  }
+
+  function chainContainerStateSummary() {
+    if (!chainContainerState) return null;
+    return {
+      rootId: chainContainerState.rootId,
+      order: chainContainerState.order.slice(),
+      dirty: chainContainerIsDirty(),
+      edges: chainContainerState.edges.map(function (e) { return { from: e.from, to: e.to }; }),
+      nodes: chainContainerState.nodes.map(function (d) {
+        return { id: d.id, label: d.data.label, input: d.data.input, output: d.data.output, note: d.data.note, bypassed: d.data.bypassed, sensitive: d.data.sensitive };
+      })
+    };
+  }
+
   /* ---------- Render inspector ---------- */
   function renderInspector(nodeId) { openInspector(nodeId); }
 
@@ -10210,6 +10607,7 @@
       cmds.push({ label: 'Start debug run (step-through)', sub: 'Debug · pause before first node, step or continue through breakpoints', icon: '▷', run: function () { startDebugRun(selectedNodeId || null); } });
       cmds.push({ label: 'Toggle breakpoint on selected node', sub: 'Debug · pause workflow before this node runs', icon: '●', run: function () { toggleNodeBreakpoint(selectedNodeId); } });
       cmds.push({ label: isNodePinned(selectedNode) ? 'Unpin selected node from bar' : 'Pin selected node to bar', sub: 'Favorite · bar icon', icon: '☆', run: function () { togglePinnedNode(selectedNodeId); } });
+      cmds.push({ label: 'Open chain container for selected node', sub: 'Container · non-destructive draft edit of this node and downstream chain', icon: '▣', run: function () { openChainContainer(selectedNodeId); } });
     }
     if (pipelineRunning) {
       cmds.push({ label: 'Stop running workflow', sub: 'Workflow · cancel current run', icon: '■', run: cancelWorkflow });
@@ -17242,6 +17640,7 @@
       { action: 'copy', label: 'Copy node', sub: 'Copy to node clipboard · Ctrl+C', icon: 'copy' },
       { action: 'smart-connect', label: 'Smart connect', sub: 'Connect to recommended next node', icon: 'bolt' },
       { action: 'lineage', label: 'Show data lineage', sub: 'Upstream → node → downstream', icon: 'lineage' },
+      { action: 'container', label: 'Open chain container', sub: 'Non-destructive draft edit of the downstream chain', icon: 'layers' },
       { action: 'inspect-output', label: 'Inspect output', sub: 'JSON tree, fields, compare and pin', icon: 'output' },
       { action: node.data && node.data.locked ? 'unlock' : 'lock', label: node.data && node.data.locked ? 'Unlock node' : 'Lock node', sub: node.data && node.data.locked ? 'Allow moving and editing again' : 'Protect from moving, editing and deletion', icon: node.data && node.data.locked ? 'lockOpen' : 'lock' },
       { action: 'comment', label: 'Add comment', sub: 'Team note attached to this node', icon: 'comment' },
@@ -17289,6 +17688,7 @@
       else if (action === 'copy') copySelection();
       else if (action === 'smart-connect') smartConnectNode(id);
       else if (action === 'lineage') openLineageView(id);
+      else if (action === 'container') openChainContainer(id);
       else if (action === 'inspect-output') openOutputInspector(id);
       else if (action === 'subflow-open') openSubflowGraphDialog(node.data && node.data.subflowId, id);
       else if (action === 'subflow-desktop') openSubflowAsDesktop(node.data && node.data.subflowId);

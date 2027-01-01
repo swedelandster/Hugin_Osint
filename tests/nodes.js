@@ -47,6 +47,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(tabIds.every((id) => primaryBlock.includes("'" + id + "'")), 'All 12 modules have a primary pipeline input mapping');
   check(nodesSrc.includes('function copyNodeOutput') && nodesSrc.includes('function showToast'), 'Nodes includes output copy and visual feedback helpers');
   check(nodesSrc.includes('function captureModuleField') && nodesSrc.includes('nx-node-data-row') && nodesSrc.includes('restoreModuleFieldsForNode') && nodesSrc.includes('sanitizeNodeModuleFields'), 'Node cards capture, persist and display configured right-panel module data');
+  check(nodesSrc.includes('function openChainContainer') && nodesSrc.includes('function applyChainContainer') && nodesSrc.includes('function chainContainerPropagate') && nodesSrc.includes('nx-chain-container-overlay') && nodesSrc.includes('Non-destructive draft'), 'Each node can open a non-destructive Chain Container draft that propagates downstream');
   check(nodesSrc.includes('function routeConnectionPoints') && nodesSrc.includes('function orthoCoreRoute') && nodesSrc.includes('function connectionPathD') && nodesSrc.includes('segmentHitsRouteObstacles'), 'Connections are routed orthogonally around node cards');
   check(nodesSrc.includes('function connectionEndpointHandlePoint') && nodesSrc.includes('nx-connection-handle') && nodesSrc.includes('data-conn-end'), 'Connections expose draggable endpoint handles for rewiring');
   check(nodesSrc.includes('OUTPUT_BAR_OPEN_KEY') && nodesSrc.includes('nx-output-launcher') && nodesSrc.includes('function setOutputBarOpen') && nodesSrc.includes('nx-output-close'), 'Output bar is closed by default behind an openable bottom handle');
@@ -2692,6 +2693,81 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   }, idNodeId);
   const idField = idCard.fields['od-bc-q-id'];
   check(!idCard.hidden && /Anna Jensen/.test(idCard.text) && /Name, username or handle/i.test(idCard.text) && idCard.input === 'Anna Jensen' && idField && idField.value === 'Anna Jensen', 'Identity node card displays the exact name entered in the right panel and persists it on the node');
+
+  /* Chain Container: non-destructive draft edits propagate down the chain */
+  await packPalette(packPage, 'Add transform');
+  const ccChildId = await packPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await packPage.evaluate(() => { const f = document.querySelector('.nx-fit-view'); if (f) f.click(); });
+  await packPage.waitForTimeout(320);
+  const ccOut = await packPage.locator('.nx-node[data-node-id="' + idNodeId + '"] .nx-port.output').first().boundingBox();
+  const ccIn = await packPage.locator('.nx-node[data-node-id="' + ccChildId + '"] .nx-port.input').first().boundingBox();
+  if (ccOut && ccIn) {
+    await packPage.mouse.move(ccOut.x + ccOut.width / 2, ccOut.y + ccOut.height / 2);
+    await packPage.mouse.down();
+    await packPage.mouse.move(ccIn.x + ccIn.width / 2, ccIn.y + ccIn.height / 2, { steps: 10 });
+    await packPage.mouse.up();
+    await packPage.waitForTimeout(320);
+  }
+  await packPage.evaluate((id) => {
+    const h = document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-header');
+    if (h) h.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 520, clientY: 300 }));
+  }, idNodeId);
+  await packPage.waitForTimeout(220);
+  const ccMenuEntry = await packPage.locator('[data-node-menu-action="container"]').count();
+  if (ccMenuEntry) await packPage.locator('[data-node-menu-action="container"]').click();
+  await packPage.waitForTimeout(320);
+  const ccOpen = await packPage.evaluate(() => ({
+    overlay: !!document.querySelector('.nx-chain-container-overlay'),
+    cards: document.querySelectorAll('.nx-cc-card').length,
+    state: window.huginNodesChainContainerState(),
+    status: (document.querySelector('#nx-cc-status') || {}).textContent || '',
+    applyDisabled: !!(document.querySelector('#nx-cc-apply') || {}).disabled
+  }));
+  await packPage.locator('.nx-cc-card[data-cc-node-id="' + idNodeId + '"] textarea[data-cc-field="output"]').fill('verified public record');
+  await packPage.waitForTimeout(240);
+  const ccProp = await packPage.evaluate(({ rootId, childId }) => {
+    const childIn = document.querySelector('.nx-cc-card[data-cc-node-id="' + childId + '"] textarea[data-cc-field="input"]');
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const r = (g.nodes || []).find((n) => n.id === rootId);
+    return { childInput: childIn ? childIn.value : '', liveOutput: r && r.data ? r.data.output : '', status: (document.querySelector('#nx-cc-status') || {}).textContent || '', dirty: !!(window.huginNodesChainContainerState() || {}).dirty };
+  }, { rootId: idNodeId, childId: ccChildId });
+  await packPage.locator('#nx-cc-discard').click();
+  await packPage.waitForTimeout(240);
+  const ccDiscard = await packPage.evaluate((id) => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const r = (g.nodes || []).find((n) => n.id === id);
+    return { overlay: !!document.querySelector('.nx-chain-container-overlay'), liveOutput: r && r.data ? r.data.output : '' };
+  }, idNodeId);
+  await packPage.evaluate((id) => window.huginNodesOpenChainContainer(id), idNodeId);
+  await packPage.waitForTimeout(260);
+  await packPage.locator('.nx-cc-card[data-cc-node-id="' + idNodeId + '"] textarea[data-cc-field="output"]').fill('verified public record');
+  await packPage.waitForTimeout(220);
+  await packPage.locator('#nx-cc-apply').click();
+  await packPage.waitForTimeout(520);
+  const ccApplied = await packPage.evaluate(({ rootId, childId }) => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const r = (g.nodes || []).find((n) => n.id === rootId);
+    const c = (g.nodes || []).find((n) => n.id === childId);
+    return {
+      overlay: !!document.querySelector('.nx-chain-container-overlay'),
+      rootOut: r && r.data ? r.data.output : '',
+      childIn: c && c.data ? c.data.input : '',
+      checkpoint: JSON.parse(localStorage.getItem('hugin_nodes_checkpoints_v1') || '[]').some((x) => /Before chain container/i.test(x.name || ''))
+    };
+  }, { rootId: idNodeId, childId: ccChildId });
+  await packPage.evaluate((id) => window.huginNodesOpenChainContainer(id), idNodeId);
+  await packPage.waitForTimeout(240);
+  await packPage.locator('.nx-cc-card[data-cc-node-id="' + idNodeId + '"] textarea[data-cc-field="output"]').fill('temporary draft');
+  await packPage.waitForTimeout(180);
+  await packPage.locator('#nx-cc-reset').click();
+  await packPage.waitForTimeout(240);
+  const ccReset = await packPage.evaluate(({ rootId }) => ({
+    output: (document.querySelector('.nx-cc-card[data-cc-node-id="' + rootId + '"] textarea[data-cc-field="output"]') || {}).value || '',
+    dirty: !!(window.huginNodesChainContainerState() || {}).dirty
+  }), { rootId: idNodeId });
+  await packPage.locator('#nx-cc-discard').click();
+  await packPage.waitForTimeout(180);
+  check(ccMenuEntry >= 1 && ccOpen.overlay && ccOpen.cards >= 2 && ccOpen.state && ccOpen.state.order[0] === idNodeId && ccOpen.state.order.indexOf(ccChildId) >= 0 && !ccOpen.state.dirty && ccOpen.applyDisabled && ccProp.childInput === 'verified public record' && ccProp.liveOutput !== 'verified public record' && ccProp.dirty && /Draft/i.test(ccProp.status) && !ccDiscard.overlay && ccDiscard.liveOutput === ccProp.liveOutput && !ccApplied.overlay && ccApplied.rootOut === 'verified public record' && ccApplied.childIn === 'verified public record' && ccApplied.checkpoint && ccReset.output === 'verified public record' && !ccReset.dirty, 'Chain Container edits a downstream draft non-destructively, propagates to child inputs, discards safely and applies with a checkpoint');
 
   check(packErrors.length === 0, 'No uncaught pack feature errors (' + packErrors.slice(0, 2).join(' | ') + ')');
   await packContext.close();
