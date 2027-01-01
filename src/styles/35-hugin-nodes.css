@@ -15227,3 +15227,77 @@ html.hugin-nodes .nx-preload-login-inline .nx-preload-msg {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Collapsible node cards + per-node quick actions ===== */
+html.hugin-nodes .nx-node-collapse {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nx-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+html.hugin-nodes .nx-node-collapse svg {
+  width: 14px;
+  height: 14px;
+  transition: transform .18s ease;
+}
+html.hugin-nodes .nx-node-collapse:hover,
+html.hugin-nodes .nx-node-collapse:focus-visible {
+  border-color: var(--nx-glass-border);
+  background: var(--nx-glass-control-bg, color-mix(in srgb, var(--nx-text) 7%, transparent));
+  color: var(--nx-text);
+  outline: none;
+}
+html.hugin-nodes .nx-node-collapse.collapsed svg,
+html.hugin-nodes .nx-node-collapsed .nx-node-collapse svg {
+  transform: rotate(-90deg);
+}
+html.hugin-nodes .nx-node-collapsed .nx-node-body {
+  display: none !important;
+}
+html.hugin-nodes .nx-node-collapsed .nx-node-header {
+  padding-bottom: 11px;
+  border-radius: 16px;
+  align-items: center;
+}
+html.hugin-nodes .nx-node-collapsed .nx-node-icon {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+}
+html.hugin-nodes .nx-node-collapsed .nx-node-sub {
+  display: none;
+}
+html.hugin-nodes .nx-node-collapsed .nx-node-ports {
+  border: 0;
+}
+
+/* Keep the collapse button clear of header click/double-click targets */
+html.hugin-nodes .nx-node-collapse {
+  position: absolute;
+  top: -8px;
+  right: 17px;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border: 1px solid var(--nx-border);
+  border-radius: 50%;
+  background: var(--nx-surface);
+  color: var(--nx-muted);
+  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, .15);
+  z-index: 7;
+}
+html.hugin-nodes .nx-node-collapse:hover,
+html.hugin-nodes .nx-node-collapse:focus-visible {
+  background: var(--nx-surface);
+  color: var(--nx-text);
+  border-color: var(--nx-node-accent, var(--nx-accent));
+}

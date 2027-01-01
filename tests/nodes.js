@@ -48,6 +48,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function copyNodeOutput') && nodesSrc.includes('function showToast'), 'Nodes includes output copy and visual feedback helpers');
   check(nodesSrc.includes('function captureModuleField') && nodesSrc.includes('nx-node-data-row') && nodesSrc.includes('restoreModuleFieldsForNode') && nodesSrc.includes('sanitizeNodeModuleFields'), 'Node cards capture, persist and display configured right-panel module data');
   check(nodesSrc.includes('function openChainContainer') && nodesSrc.includes('function applyChainContainer') && nodesSrc.includes('function chainContainerPropagate') && nodesSrc.includes('nx-chain-container-overlay') && nodesSrc.includes('Non-destructive draft'), 'Each node can open a non-destructive Chain Container draft that propagates downstream');
+  check(nodesSrc.includes('function runUpToNode') && nodesSrc.includes('upstreamToNodeId') && nodesSrc.includes('function toggleNodeAutoRun') && nodesSrc.includes('function toggleNodeCollapsed') && nodesSrc.includes('function setAllNodesCollapsed') && nodesSrc.includes('nx-node-collapse'), 'Nodes include collapse/expand cards, run up to here and quick auto-run toggles');
   check(nodesSrc.includes('function routeConnectionPoints') && nodesSrc.includes('function orthoCoreRoute') && nodesSrc.includes('function connectionPathD') && nodesSrc.includes('segmentHitsRouteObstacles'), 'Connections are routed orthogonally around node cards');
   check(nodesSrc.includes('function connectionEndpointHandlePoint') && nodesSrc.includes('nx-connection-handle') && nodesSrc.includes('data-conn-end'), 'Connections expose draggable endpoint handles for rewiring');
   check(nodesSrc.includes('OUTPUT_BAR_OPEN_KEY') && nodesSrc.includes('nx-output-launcher') && nodesSrc.includes('function setOutputBarOpen') && nodesSrc.includes('nx-output-close'), 'Output bar is closed by default behind an openable bottom handle');
@@ -2775,6 +2776,37 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await packPage.locator('#nx-cc-discard').click();
   await packPage.waitForTimeout(180);
   check(ccMenuEntry >= 1 && ccOpen.overlay && ccOpen.cards >= 2 && ccOpen.state && ccOpen.state.order[0] === idNodeId && ccOpen.state.order.indexOf(ccChildId) >= 0 && !ccOpen.state.dirty && ccOpen.applyDisabled && ccProp.childInput === 'verified public record' && ccProp.liveOutput !== 'verified public record' && ccProp.dirty && /Draft/i.test(ccProp.status) && !ccDiscard.overlay && ccDiscard.liveOutput === ccProp.liveOutput && !ccApplied.overlay && ccApplied.rootOut === 'verified public record' && ccApplied.childIn === 'verified public record' && ccApplied.checkpoint && ccReset.output === 'verified public record' && !ccReset.dirty, 'Chain Container edits a downstream draft non-destructively, propagates to child inputs, discards safely and applies with a checkpoint');
+
+  /* Collapsible cards, auto-run on input and Run up to here */
+  await packPage.evaluate((id) => { const b = document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-collapse'); if (b) b.click(); }, idNodeId);
+  await packPage.waitForTimeout(280);
+  const collapsedOne = await packPage.evaluate((id) => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const n = (g.nodes || []).find((x) => x.id === id);
+    const el = document.querySelector('.nx-node[data-node-id="' + id + '"]');
+    return { cls: !!(el && el.classList.contains('nx-node-collapsed')), stored: !!(n && n.data && n.data.collapsed), body: el ? getComputedStyle(el.querySelector('.nx-node-body')).display : '' };
+  }, idNodeId);
+  await packPage.evaluate(() => window.huginNodesSetAllCollapsed(true));
+  await packPage.waitForTimeout(260);
+  const allCollapsed = await packPage.evaluate(() => ({ total: document.querySelectorAll('.nx-node').length, collapsed: document.querySelectorAll('.nx-node.nx-node-collapsed').length }));
+  await packPage.evaluate(() => window.huginNodesSetAllCollapsed(false));
+  await packPage.waitForTimeout(260);
+  const allExpanded = await packPage.locator('.nx-node-collapsed').count();
+  check(collapsedOne.cls && collapsedOne.stored && collapsedOne.body === 'none' && allCollapsed.total >= 2 && allCollapsed.collapsed === allCollapsed.total && allExpanded === 0, 'Node cards can collapse to compact headers individually and via Collapse all / Expand all');
+  await packPage.evaluate((id) => window.huginNodesToggleAutoRun(id), idNodeId);
+  await packPage.waitForTimeout(300);
+  const autoOn = await packPage.evaluate((id) => { const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}'); const n = (g.nodes || []).find((x) => x.id === id); return n && n.data && n.data.trigger ? n.data.trigger.type : ''; }, idNodeId);
+  await packPage.evaluate((id) => window.huginNodesToggleAutoRun(id), idNodeId);
+  await packPage.waitForTimeout(300);
+  const autoOff = await packPage.evaluate((id) => { const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}'); const n = (g.nodes || []).find((x) => x.id === id); return n && n.data && n.data.trigger ? n.data.trigger.type : ''; }, idNodeId);
+  check(autoOn === 'input' && autoOff === 'none', 'Quick auto-run toggle enables and disables input-triggered execution');
+  await packPage.evaluate((id) => { window.open = () => null; window.huginNodesRunUpTo(id); }, idNodeId);
+  await packPage.waitForTimeout(1600);
+  const runUpTo = await packPage.evaluate(({ rootId, childId }) => {
+    const st = (id) => { const el = document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-status-label'); return el ? el.textContent : ''; };
+    return { root: st(rootId), child: st(childId) };
+  }, { rootId: idNodeId, childId: ccChildId });
+  check(runUpTo.root === 'Complete' && runUpTo.child !== 'Complete', 'Run up to here executes only the selected node and its upstream ancestors');
 
   check(packErrors.length === 0, 'No uncaught pack feature errors (' + packErrors.slice(0, 2).join(' | ') + ')');
   await packContext.close();

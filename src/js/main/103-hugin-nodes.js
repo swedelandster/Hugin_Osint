@@ -347,7 +347,7 @@
     var sub = String(c.sub || '');
     var label = String(c.label || '');
     if (c.section) return c.section;
-    if (label.indexOf('Add suggested:') === 0 || label.indexOf('Run from selected node') === 0 || label.indexOf('Open chain container') === 0 || /^(Pin|Unpin) selected node/.test(label)) return 'Selected node';
+    if (label.indexOf('Add suggested:') === 0 || label.indexOf('Run from selected node') === 0 || label.indexOf('Run up to selected node') === 0 || label.indexOf('Open chain container') === 0 || label.indexOf('Auto-run on input for selected node') === 0 || label.indexOf('Disable auto-run on selected node') === 0 || label.indexOf('Toggle collapse for selected node') === 0 || /^(Pin|Unpin) selected node/.test(label)) return 'Selected node';
     if (sub.indexOf('Module ·') === 0) return 'Add module';
     if (sub.indexOf('Node ·') === 0) return 'Nodes';
     if (sub.indexOf('Tool ·') === 0) return 'Tools';
@@ -799,7 +799,8 @@
           errorConfig: sanitizeErrorConfig(n.data && n.data.errorConfig),
           localAi: sanitizeLocalAiConfig(n.data && n.data.localAi, n.tab),
           moduleFields: sanitizeNodeModuleFields(n.data && n.data.moduleFields),
-          breakpoint: !!(n.data && n.data.breakpoint)
+          breakpoint: !!(n.data && n.data.breakpoint),
+          collapsed: !!(n.data && n.data.collapsed)
           }
         };
       }),
@@ -1320,7 +1321,8 @@
           errorConfig: sanitizeErrorConfig(n.data && n.data.errorConfig),
           localAi: sanitizeLocalAiConfig(n.data && n.data.localAi, n.tab),
           moduleFields: sanitizeNodeModuleFields(n.data && n.data.moduleFields),
-          breakpoint: !!(n.data && n.data.breakpoint)
+          breakpoint: !!(n.data && n.data.breakpoint),
+          collapsed: !!(n.data && n.data.collapsed)
         }
       });
     });
@@ -1618,6 +1620,10 @@
     window.huginNodesOpenHealth = openGraphHealthPanel;
     window.huginNodesOpenTriggers = openTriggerDashboard;
     window.huginNodesOpenRunTimeline = openRunTimelinePanel;
+    window.huginNodesRunUpTo = runUpToNode;
+    window.huginNodesToggleAutoRun = toggleNodeAutoRun;
+    window.huginNodesToggleCollapsed = toggleNodeCollapsed;
+    window.huginNodesSetAllCollapsed = setAllNodesCollapsed;
     window.huginNodesOpenChainContainer = openChainContainer;
     window.huginNodesApplyChainContainer = applyChainContainer;
     window.huginNodesDiscardChainContainer = function () { closeChainContainer(); };
@@ -1730,7 +1736,7 @@
         tool: opts && opts.tool ? String(opts.tool) : '',
         toolTitle: opts && opts.toolTitle ? String(opts.toolTitle) : '',
         action: opts && opts.action ? String(opts.action) : '',
-        tags: [], note: '', bypassed: false, runs: [], trigger: sanitizeNodeTrigger({ type: 'none', seconds: 30 }), pinnedOutput: '', comments: [], locked: false, lockedBy: '', logic: sanitizeNodeLogic(tabId, defaultLogicConfig(tabId)), branch: '', subflowId: '', subflowVersion: 0, transform: sanitizeNodeTransform(tabId, null), outputMap: '', table: sanitizeNodeTable(null), sensitive: false, http: sanitizeHttpConfig(null), delaySeconds: 1, chatCaseId: '', batch: sanitizeBatchConfig(null), breakpoint: false, errorConfig: sanitizeErrorConfig(null), localAi: sanitizeLocalAiConfig(null, tabId)
+        tags: [], note: '', bypassed: false, runs: [], trigger: sanitizeNodeTrigger({ type: 'none', seconds: 30 }), pinnedOutput: '', comments: [], locked: false, lockedBy: '', logic: sanitizeNodeLogic(tabId, defaultLogicConfig(tabId)), branch: '', subflowId: '', subflowVersion: 0, transform: sanitizeNodeTransform(tabId, null), outputMap: '', table: sanitizeNodeTable(null), sensitive: false, http: sanitizeHttpConfig(null), delaySeconds: 1, chatCaseId: '', batch: sanitizeBatchConfig(null), breakpoint: false, collapsed: false, errorConfig: sanitizeErrorConfig(null), localAi: sanitizeLocalAiConfig(null, tabId)
       }
     };
     nodes.push(node);
@@ -2812,6 +2818,7 @@
           '<div class="nx-node-title">' + escHtml(displayTitle) + '</div>' +
           '<div class="nx-node-sub">' + escHtml(displaySub) + '</div>' +
         '</div>' +
+        '<button type="button" class="nx-node-collapse" aria-label="Collapse node" title="Collapse node" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>' +
         '<button type="button" class="nx-node-run" aria-label="Run module" title="Run module">▶</button>' +
         '<div class="nx-node-status" id="nx-status-' + node.id + '">' +
           '<div class="nx-node-status-dot" aria-hidden="true"></div>' +
@@ -2972,6 +2979,15 @@
     }
     el.classList.toggle('nx-node-start', !!node.isStart);
     el.classList.toggle('nx-node-feature', !!(node.data && node.data.tool));
+    var isCollapsed = !!(node.data && node.data.collapsed);
+    el.classList.toggle('nx-node-collapsed', isCollapsed);
+    var collapseBtnState = el.querySelector('.nx-node-collapse');
+    if (collapseBtnState) {
+      collapseBtnState.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+      collapseBtnState.setAttribute('aria-label', isCollapsed ? 'Expand node' : 'Collapse node');
+      collapseBtnState.setAttribute('title', isCollapsed ? 'Expand node' : 'Collapse node');
+      collapseBtnState.classList.toggle('collapsed', isCollapsed);
+    }
     el.classList.toggle('nx-node-bypassed', isNodeBypassed(node));
     el.classList.toggle('nx-node-sandbox', inSandboxZone);
     el.classList.toggle('nx-node-locked', isLocked || isNodeInLockedGroup(node) || workflowLocked || isViewerRole());
@@ -3055,6 +3071,7 @@
       if (e.target.closest('.nx-port')) return;
       if (e.target.closest('.nx-node-delete')) return;
       if (e.target.closest('.nx-node-run')) return;
+      if (e.target.closest('.nx-node-collapse')) return;
       var lockedNode = nodes.find(function (n) { return n.id === nodeId; });
       if (lockedNode && isNodeReadOnly(lockedNode)) {
         e.preventDefault();
@@ -3085,6 +3102,7 @@
       if (e.target.closest('.nx-port')) return;
       if (e.target.closest('.nx-node-delete')) return;
       if (e.target.closest('.nx-node-run')) return;
+      if (e.target.closest('.nx-node-collapse')) return;
       e.stopPropagation();
       if (suppressClick || e.shiftKey) return;
       if (!isNodeSelected(nodeId)) selectNode(nodeId);
@@ -3101,6 +3119,7 @@
       if (e.target.closest('.nx-port')) return;
       if (e.target.closest('.nx-node-delete')) return;
       if (e.target.closest('.nx-node-run')) return;
+      if (e.target.closest('.nx-node-collapse')) return;
       e.stopPropagation();
       executeNode(nodeId);
     });
@@ -3109,11 +3128,17 @@
       if (e.target.closest('.nx-port')) return;
       if (e.target.closest('.nx-node-delete')) return;
       if (e.target.closest('.nx-node-run')) return;
+      if (e.target.closest('.nx-node-collapse')) return;
       e.preventDefault();
       e.stopPropagation();
       showNodeMenu(nodeId, e.clientX, e.clientY);
     });
 
+    var collapseBtn = el.querySelector('.nx-node-collapse');
+    if (collapseBtn) {
+      collapseBtn.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+      collapseBtn.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); toggleNodeCollapsed(nodeId); });
+    }
     if (runBtn) {
       runBtn.addEventListener('mousedown', function (e) { e.stopPropagation(); });
       runBtn.addEventListener('click', function (e) {
@@ -3501,6 +3526,12 @@
       pinBtn.textContent = pinned ? '★ Unpin from bar' : '☆ Pin to bar';
       pinBtn.title = pinned ? 'Remove this favorite icon from the bar' : 'Pin this node as an icon on the bar';
     }
+    var autoRunBtnState = document.getElementById('nx-btn-autorun-' + node.id);
+    if (autoRunBtnState) {
+      var arOn = nodeAutoRunOn(node);
+      autoRunBtnState.textContent = arOn ? 'Auto-run: On' : 'Auto-run on input';
+      autoRunBtnState.setAttribute('aria-pressed', arOn ? 'true' : 'false');
+    }
     var bypassBtn = document.getElementById('nx-btn-bypass-' + node.id);
     if (bypassBtn) {
       bypassBtn.textContent = isNodeBypassed(node) ? 'Enable node' : 'Bypass node';
@@ -3724,6 +3755,8 @@
           '<button class="nx-btn nx-btn-sm nx-btn-outline nx-btn-advanced" id="nx-btn-advanced-' + node.id + '" title="Reveal the full legacy module controls">Show advanced controls</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-copy-' + node.id + '" disabled title="Run the node to create output first">Copy output</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-runfrom-' + node.id + '" title="Re-run this node and every downstream node">Re-run node + downstream</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-runupto-' + node.id + '" title="Run this node and every upstream node only">Run up to here</button>' +
+          '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-autorun-' + node.id + '" title="Execute this node automatically when its input changes" aria-pressed="' + (nodeAutoRunOn(node) ? 'true' : 'false') + '">' + (nodeAutoRunOn(node) ? 'Auto-run: On' : 'Auto-run on input') + '</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-suggest-' + node.id + '">Add suggested: ' + (TABS[getSuggestedTab(node)] ? TABS[getSuggestedTab(node)].title : 'Node') + '</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-interest-' + node.id + '" title="Label the person or value in this node as interesting">★ Mark interesting</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-pin-' + node.id + '" title="Pin this node as an icon on the bar">☆ Pin to bar</button>' +
@@ -3791,6 +3824,10 @@
       e.stopPropagation();
       rerunFromNode(nodeId);
     });
+    var runUpToBtn = document.getElementById('nx-btn-runupto-' + node.id);
+    if (runUpToBtn) runUpToBtn.addEventListener('click', function (e) { e.stopPropagation(); runUpToNode(nodeId); });
+    var autoRunBtn = document.getElementById('nx-btn-autorun-' + node.id);
+    if (autoRunBtn) autoRunBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleNodeAutoRun(nodeId); });
     document.getElementById('nx-btn-suggest-' + node.id).addEventListener('click', function (e) {
       e.stopPropagation();
       addSuggestedNode(nodeId);
@@ -4846,7 +4883,8 @@
           errorConfig: sanitizeErrorConfig(source.data && source.data.errorConfig),
           localAi: sanitizeLocalAiConfig(source.data && source.data.localAi, source.tab),
           moduleFields: sanitizeNodeModuleFields(source.data && source.data.moduleFields),
-          breakpoint: !!(source.data && source.data.breakpoint)
+          breakpoint: !!(source.data && source.data.breakpoint),
+          collapsed: !!(source.data && source.data.collapsed)
     };
     setSingleSelection(copy.id);
     render();
@@ -5975,7 +6013,8 @@
           errorConfig: sanitizeErrorConfig(n.data && n.data.errorConfig),
           localAi: sanitizeLocalAiConfig(n.data && n.data.localAi, n.tab),
           moduleFields: sanitizeNodeModuleFields(n.data && n.data.moduleFields),
-          breakpoint: !!(n.data && n.data.breakpoint)
+          breakpoint: !!(n.data && n.data.breakpoint),
+          collapsed: !!(n.data && n.data.collapsed)
           }
         };
       }),
@@ -6034,7 +6073,8 @@
           errorConfig: sanitizeErrorConfig(cn.data && cn.data.errorConfig),
           localAi: sanitizeLocalAiConfig(cn.data && cn.data.localAi, cn.tab),
           moduleFields: sanitizeNodeModuleFields(cn.data && cn.data.moduleFields),
-          breakpoint: !!(cn.data && cn.data.breakpoint)
+          breakpoint: !!(cn.data && cn.data.breakpoint),
+          collapsed: !!(cn.data && cn.data.collapsed)
       };
       idMap[cn.id] = n.id;
       newIds.push(n.id);
@@ -8612,6 +8652,64 @@
     runWorkflow(id);
   }
 
+  function runUpToNode(nodeId) {
+    var id = nodeId || selectedNodeId || selectedIds()[0];
+    var node = nodes.find(function (n) { return n.id === id; });
+    if (!node) { showToast('Select a node first', 'warn'); return; }
+    if (pipelineRunning) { showToast('A workflow is already running', 'warn'); return; }
+    showToast('Running upstream chain up to ' + nodeDisplayTitle(node), 'info');
+    announce('Running upstream chain up to ' + nodeDisplayTitle(node));
+    runWorkflow(null, { upstreamToNodeId: id });
+  }
+
+  function nodeAutoRunOn(node) {
+    if (!node) return false;
+    var trig = sanitizeNodeTrigger(node.data && node.data.trigger);
+    return trig.type === 'input' && !trig.paused;
+  }
+
+  function toggleNodeAutoRun(nodeId) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node) return;
+    if (isNodeReadOnly(node)) { denyNodeReadOnly(node); return; }
+    if (!node.data) node.data = {};
+    var trig = sanitizeNodeTrigger(node.data.trigger);
+    if (trig.type === 'input' && !trig.paused) {
+      trig.type = 'none';
+    } else {
+      trig.type = 'input';
+      trig.paused = false;
+    }
+    node.data.trigger = trig;
+    renderNodes();
+    if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+    scheduleSave();
+    var on = nodeAutoRunOn(node);
+    showToast(on ? 'Auto-run on input enabled for ' + nodeDisplayTitle(node) : 'Auto-run disabled for ' + nodeDisplayTitle(node), on ? 'success' : 'info');
+    announce(on ? 'Auto-run on input enabled' : 'Auto-run on input disabled');
+  }
+
+  function toggleNodeCollapsed(nodeId, force) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node) return;
+    if (!node.data) node.data = {};
+    node.data.collapsed = force == null ? !node.data.collapsed : !!force;
+    render();
+    scheduleSave();
+    announce(node.data.collapsed ? 'Node card collapsed' : 'Node card expanded');
+  }
+
+  function setAllNodesCollapsed(collapsed) {
+    nodes.forEach(function (n) {
+      if (!n.data) n.data = {};
+      n.data.collapsed = !!collapsed;
+    });
+    render();
+    scheduleSave();
+    showToast(collapsed ? 'All node cards collapsed' : 'All node cards expanded', 'info');
+    announce(collapsed ? 'All node cards collapsed' : 'All node cards expanded');
+  }
+
   function toggleNodeBreakpoint(nodeId) {
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node) return;
@@ -8704,6 +8802,24 @@
         (adjacency[cur] || []).forEach(function (next) { stack.push(next); });
       }
       order = order.filter(function (id) { return reachable[id]; });
+    }
+    if (opts && opts.upstreamToNodeId) {
+      var wanted = opts.upstreamToNodeId;
+      var reverseAdj = {};
+      connections.forEach(function (c) {
+        var e = logicalConnectionEnds(c);
+        if (!e || !e.src || !e.dst) return;
+        (reverseAdj[e.dst] = reverseAdj[e.dst] || []).push(e.src);
+      });
+      var keep = {};
+      var upStack = [wanted];
+      while (upStack.length) {
+        var uid = upStack.pop();
+        if (keep[uid]) continue;
+        keep[uid] = true;
+        (reverseAdj[uid] || []).forEach(function (prev) { upStack.push(prev); });
+      }
+      order = order.filter(function (id) { return keep[id]; });
     }
     if (!order.length) return;
     pipelineRunning = true;
@@ -10607,6 +10723,9 @@
         cmds.push({ label: 'Add suggested: ' + TABS[suggestedTab].title, sub: 'Smart · auto-connect from selected node', icon: '✦', run: function () { addSuggestedNode(selectedNodeId); } });
       }
       cmds.push({ label: 'Run from selected node', sub: 'Workflow · re-run this node and downstream nodes in order', icon: '▶', run: function () { rerunFromNode(selectedNodeId); } });
+      cmds.push({ label: 'Run up to selected node', sub: 'Workflow · execute upstream nodes and this node only', icon: '▶', run: function () { runUpToNode(selectedNodeId); } });
+      cmds.push({ label: nodeAutoRunOn(selectedNode) ? 'Disable auto-run on selected node' : 'Auto-run on input for selected node', sub: 'Workflow · execute automatically when input changes', icon: '⚡', run: function () { toggleNodeAutoRun(selectedNodeId); } });
+      cmds.push({ label: 'Toggle collapse for selected node', sub: 'View · compact header-only node card', icon: '▾', run: function () { toggleNodeCollapsed(selectedNodeId); } });
       cmds.push({ label: 'Start debug run (step-through)', sub: 'Debug · pause before first node, step or continue through breakpoints', icon: '▷', run: function () { startDebugRun(selectedNodeId || null); } });
       cmds.push({ label: 'Toggle breakpoint on selected node', sub: 'Debug · pause workflow before this node runs', icon: '●', run: function () { toggleNodeBreakpoint(selectedNodeId); } });
       cmds.push({ label: isNodePinned(selectedNode) ? 'Unpin selected node from bar' : 'Pin selected node to bar', sub: 'Favorite · bar icon', icon: '☆', run: function () { togglePinnedNode(selectedNodeId); } });
@@ -10687,6 +10806,8 @@
     });
     cmds.push({ label: 'Manage node network profiles', sub: 'Profiles · save/rename/open saved networks', icon: '▤', run: openProfileMenu });
     cmds.push({ label: 'Auto arrange nodes', sub: 'Layout · hierarchical dependency columns', icon: '▦', run: autoLayout });
+    cmds.push({ label: 'Collapse all node cards', sub: 'View · compact header-only nodes', icon: '▾', run: function () { setAllNodesCollapsed(true); } });
+    cmds.push({ label: 'Expand all node cards', sub: 'View · show full node details', icon: '▸', run: function () { setAllNodesCollapsed(false); } });
     cmds.push({ label: 'Auto layout: radial', sub: 'Layout · concentric dependency rings', icon: '◎', run: function () { autoLayout('radial'); } });
     cmds.push({ label: 'Auto layout: compact grid', sub: 'Layout · dense square grid for large graphs', icon: '▦', run: function () { autoLayout('grid'); } });
     cmds.push({ label: 'Fit view', sub: 'Action', icon: '⛶', run: fitView });
@@ -16125,6 +16246,7 @@
       sensitive: sanitizeSensitiveFlag(d.sensitive),
       batch: sanitizeBatchConfig(d.batch),
       breakpoint: !!d.breakpoint,
+      collapsed: !!d.collapsed,
       errorConfig: sanitizeErrorConfig(d.errorConfig),
       localAi: sanitizeLocalAiConfig(d.localAi)
     };
@@ -16151,6 +16273,7 @@
       sensitive: sanitizeSensitiveFlag(d.sensitive),
       batch: sanitizeBatchConfig(d.batch),
       breakpoint: !!d.breakpoint,
+      collapsed: !!d.collapsed,
       errorConfig: sanitizeErrorConfig(d.errorConfig),
       localAi: sanitizeLocalAiConfig(d.localAi)
     });
@@ -17638,6 +17761,9 @@
     var items = [
       { action: 'run', label: 'Run module', sub: 'Execute this node', icon: 'run' },
       { action: 'run-from', label: 'Run from here', sub: 'Run downstream chain', icon: 'runfrom' },
+      { action: 'run-up-to', label: 'Run up to here', sub: 'Execute this node and its upstream chain', icon: 'runfrom' },
+      { action: nodeAutoRunOn(node) ? 'autorun-off' : 'autorun-on', label: nodeAutoRunOn(node) ? 'Disable auto-run on input' : 'Auto-run on input', sub: 'Execute automatically when input changes', icon: 'bolt' },
+      { action: node.data && node.data.collapsed ? 'expand-card' : 'collapse-card', label: node.data && node.data.collapsed ? 'Expand node card' : 'Collapse node card', sub: 'Compact header-only node view', icon: node.data && node.data.collapsed ? 'chevronDown' : 'chevronRight' },
       { action: 'open', label: 'Open controls', sub: 'Expand the inspector for this node', icon: 'panel' },
       { action: 'duplicate', label: 'Duplicate node', sub: 'Copy on the canvas · Ctrl+D', icon: 'duplicate' },
       { action: 'copy', label: 'Copy node', sub: 'Copy to node clipboard · Ctrl+C', icon: 'copy' },
@@ -17686,6 +17812,9 @@
       if (!id) return;
       if (action === 'run') executeNode(id);
       else if (action === 'run-from') runWorkflow(id);
+      else if (action === 'run-up-to') runUpToNode(id);
+      else if (action === 'autorun-on' || action === 'autorun-off') toggleNodeAutoRun(id);
+      else if (action === 'collapse-card' || action === 'expand-card') toggleNodeCollapsed(id, action === 'collapse-card');
       else if (action === 'open') openInspector(id, true);
       else if (action === 'duplicate') duplicateNode(id);
       else if (action === 'copy') copySelection();
