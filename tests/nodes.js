@@ -56,6 +56,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function initPreload') && nodesSrc.includes('nx-preload') && nodesSrc.includes('odTeamAuthLogin') && nodesSrc.includes('PRELOAD_MEMBER_KEY'), 'Nodes includes a separate preload screen for team sign-in and loading profiles');
   check(nodesSrc.includes('nx-preload-launch') && nodesSrc.includes('<span>Go</span>') && nodesSrc.includes('<span>Login</span>') && !nodesSrc.includes('class="nx-preload-profiles"'), 'Preload intro is a minimal launch card with just Go and Login');
   check(nodesSrc.includes('function openNodesTour') && nodesSrc.includes('NODE_TOUR_STEPS') && nodesSrc.includes('nx-tour-callout') && nodesSrc.includes('huginNodesOpenTour'), 'Nodes includes the guided quick tour');
+  const originalShellHandlers = ['odTriageOpen','odSnapToggle','odMemoToggle','odAppLockRun','odCaseInboxToggle','huginCaseSendLast','odTeamAuthToggle','odCollabToggle','odThemeToggle','odFullscreenToggle','odHoleheToggleServer','odOpenServerGuide','openAboutModal','odShortcutsOpen','odEulaOpen','odOpenUpdateModule','huginNodesOpenDiagnostics'];
+  check(originalShellHandlers.every((n) => nodesHtml.includes(n)) && nodesSrc.includes('Team Access & audit') && nodesSrc.includes('Keyboard shortcut overview') && nodesSrc.includes('Updates & health check') && nodesSrc.includes('System diagnostics') && nodesSrc.includes('Terms & EULA'), 'Nodes exposes every original Hugin topbar and footer feature through global tools and the palette');
   check(nodesSrc.includes('function renderCaseChatPanel') && nodesSrc.includes('function postCaseChatMessage') && nodesSrc.includes("'chat-tab'"), 'Nodes includes a Case Chat node that reads and posts messages on a case');
   check(nodesSrc.includes('function renderHttpPanel') && nodesSrc.includes('function renderDelayPanel') && nodesSrc.includes('function sanitizeHttpConfig') && nodesSrc.includes("'http-tab'") && nodesSrc.includes("'delay-tab'"), 'Nodes includes HTTP Request and Delay utility nodes with saved configuration');
   check(nodesSrc.includes('function preloadPasswordFieldHtml') && nodesSrc.includes('data-preload-eye') && !nodesSrc.includes('data-preload-cancel-login') && !nodesSrc.includes('data-preload-skip-login'), 'Team login page is exclusive and includes password visibility toggles');
@@ -2818,6 +2820,34 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     seen: localStorage.getItem('hugin_nodes_tour_seen_v1')
   }));
   check(helpTourBtn === 1 && tourFirst.open && /Welcome to Hugin Nodes/i.test(tourFirst.title) && /STEP 1 OF 7/i.test(tourFirst.kicker) && tourFirst.helpClosed && tourFirst.within && /Profiles are saved networks/i.test(tourSecond.title) && tourSecond.spot && tourSecond.dots === 7 && /Add anything/i.test(tourThird) && tourClosed.hidden && tourClosed.seen === '1', 'Quick tour walks through app areas with spotlight, arrow-key navigation and Escape close');
+  const originalHandlers = await parityPage.evaluate(() => {
+    const names = ['odTriageOpen','odSnapToggle','odMemoToggle','odAppLockRun','odCaseInboxToggle','huginCaseSendLast','odTeamAuthToggle','odCollabToggle','odThemeToggle','odFullscreenToggle','odHoleheToggleServer','odOpenServerGuide','openAboutModal','odShortcutsOpen','odEulaOpen','odOpenUpdateModule','huginNodesOpenDiagnostics'];
+    return names.filter((n) => typeof window[n] !== 'function');
+  });
+  check(originalHandlers.length === 0, 'Every original Hugin topbar and footer feature handler is available in Nodes');
+  await parityPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+  await parityPage.keyboard.press('Control+k');
+  await parityPage.waitForTimeout(150);
+  const parityPaletteLabels = await parityPage.locator('.nx-cmd-label').allTextContents();
+  await parityPage.keyboard.press('Escape');
+  await parityPage.waitForTimeout(100);
+  const parityRequiredLabels = ['Team Access & audit', 'Helper server start / stop', 'Updates & health check', 'System diagnostics', 'Terms & EULA', 'Keyboard shortcut overview', 'About & documentation', 'Team sign-in'];
+  check(parityRequiredLabels.every((label) => parityPaletteLabels.indexOf('Global: ' + label) >= 0), 'Command palette includes all original Hugin system features');
+  await parityPage.evaluate(() => window.huginNodesOpenDiagnostics());
+  await parityPage.waitForTimeout(380);
+  const diagModal = await parityPage.evaluate(() => ({
+    open: !!document.getElementById('od-om-modal') && document.getElementById('od-om-modal').classList.contains('od-open'),
+    diag: !!document.getElementById('diag-section') && document.getElementById('diag-section').open
+  }));
+  await parityPage.keyboard.press('Escape');
+  await parityPage.waitForTimeout(220);
+  await parityPage.evaluate(() => window.odShortcutsOpen());
+  await parityPage.waitForTimeout(220);
+  const shortcutsOpen = await parityPage.evaluate(() => !!document.getElementById('od-shortcuts-modal') && !document.getElementById('od-shortcuts-modal').hidden);
+  await parityPage.keyboard.press('Escape');
+  await parityPage.waitForTimeout(220);
+  const shortcutsClosed = await parityPage.evaluate(() => document.getElementById('od-shortcuts-modal') ? document.getElementById('od-shortcuts-modal').hidden : false);
+  check(diagModal.open && diagModal.diag && shortcutsOpen && shortcutsClosed, 'Original About diagnostics and keyboard shortcut overview open and close from Nodes');
   check(parityErrors.length === 0, 'No uncaught parity feature errors (' + parityErrors.slice(0, 2).join(' | ') + ')');
   await parityContext.close();
 
