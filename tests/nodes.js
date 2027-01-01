@@ -56,6 +56,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function initPreload') && nodesSrc.includes('nx-preload') && nodesSrc.includes('odTeamAuthLogin') && nodesSrc.includes('PRELOAD_MEMBER_KEY'), 'Nodes includes a separate preload screen for team sign-in and loading profiles');
   check(nodesSrc.includes('nx-preload-launch') && nodesSrc.includes('<span>Go</span>') && nodesSrc.includes('<span>Login</span>') && !nodesSrc.includes('class="nx-preload-profiles"'), 'Preload intro is a minimal launch card with just Go and Login');
   check(nodesSrc.includes('function openNodesTour') && nodesSrc.includes('NODE_TOUR_STEPS') && nodesSrc.includes('nx-tour-callout') && nodesSrc.includes('huginNodesOpenTour'), 'Nodes includes the guided quick tour');
+  check(nodesSrc.includes('function startDebugRun') && nodesSrc.includes('function toggleNodeBreakpoint') && nodesSrc.includes('nx-debug-bar') && nodesSrc.includes('nx-tl-io-diff') && nodesSrc.includes('function runBatchNode') && nodesSrc.includes('function parseYamlDocument') && nodesSrc.includes('xmlToJsonValue') && nodesSrc.includes('function rewireConnection') && nodesSrc.includes('nx-connection-label') && nodesSrc.includes('function isolateChainFromNode') && nodesSrc.includes('function loadGridSettings') && nodesSrc.includes('data-builtin-template-index') && nodesSrc.includes('data-variant-export-one') && nodesSrc.includes('data-subflow-export-one'), 'Nodes includes step-through debugging, extended transforms, batch loop, graph UX and template gallery features');
   const originalShellHandlers = ['odTriageOpen','odSnapToggle','odMemoToggle','odAppLockRun','odCaseInboxToggle','huginCaseSendLast','huginCaseDemoLoad','odTeamAuthToggle','odCollabToggle','odThemeToggle','odFullscreenToggle','odHoleheToggleServer','odOpenServerGuide','openAboutModal','odShortcutsOpen','odEulaOpen','odOpenUpdateModule','huginNodesOpenDiagnostics'];
   check(originalShellHandlers.every((n) => nodesHtml.includes(n)) && nodesSrc.includes('Team Access & audit') && nodesSrc.includes('Keyboard shortcut overview') && nodesSrc.includes('Updates & health check') && nodesSrc.includes('System diagnostics') && nodesSrc.includes('Terms & EULA') && nodesSrc.includes('Try a demo case') && nodesSrc.includes('Teams & Collaboration') && nodesSrc.includes('Toggle light / dark theme'), 'Nodes exposes every original Hugin topbar and footer feature through global tools and the palette');
   check(nodesSrc.includes('function renderCaseChatPanel') && nodesSrc.includes('function postCaseChatMessage') && nodesSrc.includes("'chat-tab'"), 'Nodes includes a Case Chat node that reads and posts messages on a case');
@@ -2850,6 +2851,197 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(diagModal.open && diagModal.diag && shortcutsOpen && shortcutsClosed, 'Original About diagnostics and keyboard shortcut overview open and close from Nodes');
   check(parityErrors.length === 0, 'No uncaught parity feature errors (' + parityErrors.slice(0, 2).join(' | ') + ')');
   await parityContext.close();
+
+  /* Workflow Pro pack: extended transforms, batch/loop, step debugging, timeline I/O diff, graph UX and template gallery */
+  const proContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const proPage = await proContext.newPage();
+  const proErrors = [];
+  proPage.on('pageerror', (e) => proErrors.push(e.message));
+  await proPage.goto('file://' + NODES);
+  await proPage.waitForTimeout(2350);
+  await proPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await proPage.waitForTimeout(180);
+  await proPage.locator('[data-preload-load]').click();
+  await proPage.waitForTimeout(320);
+  const proPalette = async (query) => {
+    await proPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+    await proPage.keyboard.press('Control+k');
+    await proPage.waitForTimeout(130);
+    await proPage.locator('.nx-cmd-input').fill(query);
+    await proPage.waitForTimeout(95);
+    await proPage.locator('.nx-cmd-input').press('Enter');
+    await proPage.waitForTimeout(280);
+  };
+
+  const extendedTransforms = await proPage.evaluate(() => {
+    const ev = (op, cfg, inputs) => window.huginNodesEvaluateTransform({ tab: 'transform-tab', data: { transform: Object.assign({ op }, cfg) } }, inputs);
+    return {
+      yaml: ev('yaml-to-json', {}, ['name: Ada\nskills:\n  - osint\n  - graph\nactive: true']),
+      jsonYaml: ev('json-to-yaml', {}, ['{"name":"Ada","skills":["osint"]}']),
+      xml: ev('xml-to-json', {}, ['<root><name>Ada</name><item id="1">A</item><item id="2">B</item></root>']),
+      html: ev('html-to-text', {}, ['<html><body><h1>Hello</h1><p>World <b>now</b></p><script>x()</script></body></html>']),
+      fieldMap: ev('field-map', { map: 'email=contact\nname=fullName' }, ['[{"email":"a@b.c","name":"Ada","age":3}]']),
+      fuzzy: ev('fuzzy-dedupe', { threshold: 0.8 }, ['Northwind Maritime\nNorthwind Maritime Ltd\nOther']),
+      join: ev('join-keys', { key: 'id' }, ['[{"id":1,"name":"A"},{"id":2,"name":"B"}]', '[{"id":2,"age":9}]']),
+      regexReplace: ev('regex-replace', { pattern: 'a@b\\.c', template: 'redacted' }, ['mail a@b.c'])
+    };
+  });
+  const yamlObj = (() => { try { return JSON.parse(extendedTransforms.yaml.output); } catch (e) { return null; } })();
+  const xmlObj = (() => { try { return JSON.parse(extendedTransforms.xml.output); } catch (e) { return null; } })();
+  const fieldMapArr = (() => { try { return JSON.parse(extendedTransforms.fieldMap.output); } catch (e) { return null; } })();
+  const joinArr = (() => { try { return JSON.parse(extendedTransforms.join.output); } catch (e) { return null; } })();
+  check(yamlObj && yamlObj.name === 'Ada' && Array.isArray(yamlObj.skills) && yamlObj.skills.length === 2 && /name: Ada/.test(extendedTransforms.jsonYaml.output) && xmlObj && xmlObj.root && xmlObj.root.name === 'Ada' && Array.isArray(xmlObj.root.item) && extendedTransforms.html.output === 'Hello\nWorld now' && fieldMapArr && fieldMapArr[0].contact === 'a@b.c' && fieldMapArr[0].fullName === 'Ada' && extendedTransforms.fuzzy.output === 'Northwind Maritime\nOther' && joinArr && joinArr[1].age === 9 && extendedTransforms.regexReplace.output === 'mail redacted', 'Extended transform operations parse YAML, XML, HTML, field maps, fuzzy dedupe, keyed joins and regex replace');
+
+  /* Batch / Loop node runs a subworkflow once per input row */
+  await proPalette('Add transform: Text template');
+  const batchSubTr = await proPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await proPage.locator('#nx-tr-template-' + batchSubTr).fill('[{{input}}]');
+  await proPalette('Pack selected nodes as subworkflow');
+  await proPage.locator('.nx-prompt-input').fill('Row Wrap');
+  await proPage.locator('.nx-prompt-input').press('Enter');
+  await proPage.waitForTimeout(380);
+  await proPalette('Add batch / loop node');
+  const batchNode = await proPage.locator('.nx-node[data-tab="batch-tab"]').first().getAttribute('data-node-id');
+  await proPage.locator('#nx-batch-subflow-' + batchNode).selectOption({ index: 1 });
+  await proPage.locator('.nx-node[data-node-id="' + batchNode + '"] .nx-node-input').fill('a\nb\nc');
+  await proPage.locator('#nx-btn-execute-' + batchNode).click();
+  await proPage.waitForTimeout(1200);
+  const batchOut = await proPage.locator('.nx-node[data-node-id="' + batchNode + '"] .nx-node-output-preview').textContent();
+  const batchToolRow = await proPage.evaluate(() => ({
+    subflowExport: !!document.querySelector('[data-subflow-export-one]'),
+    panel: !!document.querySelector('.nx-batch-panel'),
+    stored: JSON.parse(localStorage.getItem('hugin_nodes_subflows_v1') || '[]').length
+  }));
+  check(batchOut === '[a]\n[b]\n[c]' && batchToolRow.stored >= 1, 'Batch / Loop node runs a subworkflow once per line and collects outputs');
+  await proPage.evaluate(() => window.huginNodesOpenSubflows());
+  await proPage.waitForTimeout(160);
+  const subflowExportBtn = await proPage.locator('[data-subflow-export-one]').count();
+  await proPage.locator('.nx-subflow-overlay .nx-template-close').click();
+  await proPage.waitForTimeout(100);
+  check(subflowExportBtn >= 1, 'Subworkflow manager can export individual components');
+
+  /* Step-through debugging, breakpoints, re-run downstream and run input/output diff */
+  await proPalette('Add transform: Text template');
+  const dbgNode = await proPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await proPage.locator('#nx-tr-template-' + dbgNode).fill('OK:{{input}}');
+  await proPage.locator('.nx-node[data-node-id="' + dbgNode + '"] .nx-node-input').fill('one');
+  await proPage.evaluate((id) => window.huginNodesToggleBreakpoint(id), dbgNode);
+  await proPage.waitForTimeout(120);
+  await proPalette('Run from selected node');
+  await proPage.waitForTimeout(380);
+  const debugPause = await proPage.evaluate(() => ({ state: window.huginNodesDebugState(), bar: !!document.querySelector('.nx-debug-bar'), hasStep: !!document.querySelector('[data-debug-step]'), hasContinue: !!document.querySelector('[data-debug-continue]') }));
+  await proPage.locator('[data-debug-step]').click();
+  await proPage.waitForTimeout(620);
+  const debugStepOut = await proPage.locator('.nx-node[data-node-id="' + dbgNode + '"] .nx-node-output-preview').textContent();
+  const debugDone = await proPage.evaluate(() => window.huginNodesDebugState());
+  await proPage.locator('.nx-node[data-node-id="' + dbgNode + '"] .nx-node-input').fill('two');
+  await proPage.evaluate((id) => { const h = document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-header'); h.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); }, dbgNode);
+  await proPage.waitForTimeout(100);
+  await proPalette('Run from selected node');
+  await proPage.waitForTimeout(380);
+  const debugPause2 = await proPage.evaluate(() => window.huginNodesDebugState());
+  await proPage.locator('[data-debug-continue]').click();
+  await proPage.waitForTimeout(620);
+  const debugOutputs = await proPage.evaluate(() => JSON.parse(localStorage.getItem('hugin_nodes_workflow_runs_v1') || '[]').slice(0, 2).map((r) => r.steps && r.steps[0] ? { input: r.steps[0].input, output: r.steps[0].output } : null));
+  await proPage.evaluate(() => window.huginNodesOpenRunTimeline());
+  await proPage.waitForTimeout(200);
+  await proPage.locator('#nx-tl-compare').selectOption({ index: 2 });
+  await proPage.waitForTimeout(220);
+  const ioDiffCount = await proPage.locator('.nx-tl-io-diff').count();
+  const stepIoCount = await proPage.locator('.nx-tl-step-io').count();
+  await proPage.locator('.nx-run-timeline-overlay .nx-template-close').click();
+  await proPage.waitForTimeout(100);
+  check(debugPause.bar && debugPause.hasStep && debugPause.hasContinue && debugPause.state && debugPause.state.paused && debugPause.state.reason === 'breakpoint' && !debugDone && debugStepOut === 'OK:one' && debugPause2 && debugPause2.reason === 'breakpoint' && debugOutputs.length >= 2 && debugOutputs[0].input === 'two' && debugOutputs[0].output === 'OK:two' && debugOutputs[1].input === 'one' && debugOutputs[1].output === 'OK:one' && ioDiffCount >= 1 && stepIoCount >= 1, 'Step-through debug pauses at breakpoints, steps one node, continues and compares input/output between runs');
+
+  /* Grid/minimap controls, connection labels, rewiring and isolated focus */
+  const gridState = await proPage.evaluate(() => {
+    const before = window.huginNodesGetSnapToGrid();
+    window.huginNodesCycleGridSize();
+    const sized = window.huginNodesGetSnapToGrid();
+    window.huginNodesToggleSnapToGrid();
+    const off = window.huginNodesGetSnapToGrid();
+    const classOff = document.querySelector('.nx-canvas').classList.contains('nx-grid-hidden');
+    window.huginNodesToggleSnapToGrid();
+    window.huginNodesSetSnapToGrid(true);
+    return { before, sized, off, classOff, btn: !!document.querySelector('.nx-grid-toggle'), pressed: document.querySelector('.nx-grid-toggle').getAttribute('aria-pressed') };
+  });
+  check(gridState.before.snap && gridState.before.size === 20 && gridState.sized.size === 40 && !gridState.off.snap && gridState.classOff && gridState.btn && gridState.pressed === 'true', 'Snap to grid can be toggled and resized with a toolbar control and grid visual');
+
+  await proPalette('Add transform: Text template');
+  const thirdNode = await proPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await proPage.evaluate(() => { const f = document.querySelector('.nx-fit-view'); if (f) f.click(); });
+  await proPage.waitForTimeout(220);
+  const nodeTabs = await proPage.evaluate(() => Array.from(document.querySelectorAll('.nx-node')).map((e) => ({ id: e.getAttribute('data-node-id'), tab: e.getAttribute('data-tab') })));
+  const genNode = nodeTabs.find((n) => n.tab === 'generator-tab').id;
+  const caseNode = nodeTabs.find((n) => n.tab === 'case-tab').id;
+  const proPo = await proPage.locator('.nx-node[data-node-id="' + genNode + '"] .nx-port.output').first().boundingBox();
+  const proPi = await proPage.locator('.nx-node[data-node-id="' + caseNode + '"] .nx-port.input').first().boundingBox();
+  await proPage.mouse.move(proPo.x + proPo.width / 2, proPo.y + proPo.height / 2);
+  await proPage.mouse.down();
+  await proPage.mouse.move(proPi.x + proPi.width / 2, proPi.y + proPi.height / 2, { steps: 10 });
+  await proPage.mouse.up();
+  await proPage.waitForTimeout(240);
+  const proConnId = await proPage.locator('.nx-connection.connected').first().getAttribute('data-conn-id');
+  const labelSet = await proPage.evaluate((id) => window.huginNodesSetConnectionLabel(id, 'evidence flow'), proConnId);
+  await proPage.waitForTimeout(150);
+  const edgeLabel = await proPage.locator('.nx-connection-label.custom').textContent();
+  const rewired = await proPage.evaluate(({ id, genNode, thirdNode }) => window.huginNodesRewireConnection(id, genNode, 'output', thirdNode, 'input'), { id: proConnId, genNode, thirdNode });
+  await proPage.waitForTimeout(250);
+  const rewireInfo = await proPage.evaluate((id) => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const c = (g.connections || []).find((x) => x.id === id);
+    return c ? { toNode: c.toNode, label: c.label } : null;
+  }, proConnId);
+  await proPage.evaluate((id) => {
+    const h = document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-header');
+    h.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  }, thirdNode);
+  await proPage.waitForTimeout(120);
+  await proPage.evaluate((id) => window.huginNodesIsolateChain(id), thirdNode);
+  await proPage.waitForTimeout(230);
+  const isolateState = await proPage.evaluate((thirdNode) => {
+    const sel = document.querySelector('.nx-node[data-node-id="' + thirdNode + '"]');
+    const dimmed = Array.from(document.querySelectorAll('.nx-node.nx-dimmed'));
+    return { body: document.body.classList.contains('nx-focus-isolated'), state: window.huginNodesFocusState(), selectedVisible: sel ? getComputedStyle(sel).visibility !== 'hidden' : false, dimmedHidden: dimmed.length > 0 && dimmed.every((el) => getComputedStyle(el).visibility === 'hidden') };
+  }, thirdNode);
+  await proPalette('Clear focus filter');
+  await proPage.waitForTimeout(160);
+  check(labelSet && edgeLabel === 'evidence flow' && rewired && rewireInfo && rewireInfo.toNode === thirdNode && rewireInfo.label === 'evidence flow' && isolateState.body && isolateState.state && isolateState.state.hide && isolateState.selectedVisible && isolateState.dimmedHidden, 'Connections show editable labels, can be rewired to another node and focus isolation hides unrelated nodes');
+
+  /* Template gallery previews, search, built-in insertion and per-item preset export */
+  await proPage.evaluate(() => window.huginNodesOpenTemplateGallery());
+  await proPage.waitForTimeout(200);
+  const galleryAll = await proPage.evaluate(() => ({
+    cards: document.querySelectorAll('.nx-template-card').length,
+    previews: document.querySelectorAll('.nx-template-preview svg').length,
+    search: !!document.querySelector('#nx-template-search')
+  }));
+  await proPage.locator('#nx-template-search').fill('domain recon');
+  await proPage.waitForTimeout(150);
+  const galleryFiltered = await proPage.evaluate(() => ({ cards: document.querySelectorAll('.nx-template-card').length, name: (document.querySelector('.nx-template-card strong') || {}).textContent || '' }));
+  await proPage.locator('[data-builtin-template-index]').first().click();
+  await proPage.waitForTimeout(350);
+  const builtinAdded = await proPage.evaluate(() => document.querySelectorAll('.nx-node').length);
+  await proPage.evaluate((id) => {
+    const h = document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-header');
+    h.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  }, dbgNode);
+  await proPage.waitForTimeout(100);
+  await proPalette('Save selected node as preset');
+  await proPage.locator('.nx-prompt-input').fill('Debug preset');
+  await proPage.locator('.nx-prompt-input').press('Enter');
+  await proPage.waitForTimeout(180);
+  await proPalette('Manage node presets');
+  await proPage.waitForTimeout(180);
+  const presetExportBtn = await proPage.locator('[data-variant-export-one]').count();
+  await proPage.locator('.nx-variant-overlay .nx-template-close').click();
+  await proPage.waitForTimeout(100);
+  check(galleryAll.cards >= 10 && galleryAll.previews === galleryAll.cards && galleryAll.search && galleryFiltered.cards === 1 && galleryFiltered.name === 'Domain recon flow' && builtinAdded >= 5 && presetExportBtn >= 1, 'Template gallery offers previews, search and built-in flow insertion, and node presets can be exported individually');
+  check(proErrors.length === 0, 'No uncaught workflow pro pack errors (' + proErrors.slice(0, 2).join(' | ') + ')');
+  await proContext.close();
 
   /* Mobile layout: controls stay inside the viewport and start nodes are visible */
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC' });

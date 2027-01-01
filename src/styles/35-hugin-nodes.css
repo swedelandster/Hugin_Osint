@@ -13750,3 +13750,324 @@ html.hugin-nodes .nx-preload-launch .nx-preload-secondary {
   font-size: 15px;
   border-radius: 13px;
 }
+
+
+/* ===== Workflow debugging, transform/batch, graph UX and gallery additions ===== */
+html.hugin-nodes .nx-canvas.grid::before {
+  background-size: var(--nx-grid-step, 40px) var(--nx-grid-step, 40px);
+}
+html.hugin-nodes .nx-canvas.nx-grid-hidden::before {
+  opacity: 0;
+}
+html.hugin-nodes body.nx-minimap-hidden .nx-minimap {
+  display: none !important;
+}
+
+/* True focus isolation — temporarily hide nodes outside the selected chain */
+html.hugin-nodes body.nx-focus-isolated .nx-node.nx-dimmed {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+html.hugin-nodes body.nx-focus-isolated .nx-connection.connected.nx-dimmed,
+html.hugin-nodes body.nx-focus-isolated .nx-connection-arrow.nx-dimmed,
+html.hugin-nodes body.nx-focus-isolated .nx-connection-label.nx-dimmed {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+html.hugin-nodes body.nx-focus-isolated .nx-connection-hit {
+  pointer-events: none !important;
+}
+
+/* Breakpoints on nodes and canvas edges */
+html.hugin-nodes .nx-node.nx-node-breakpoint {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, .16), var(--nx-node-shadow);
+}
+html.hugin-nodes .nx-node-breakpoint-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, .14);
+  color: #b91c1c;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .03em;
+}
+html.hugin-nodes:not(.light-theme) .nx-node-breakpoint-mark {
+  color: #fca5a5;
+  background: rgba(220, 38, 38, .24);
+}
+html.hugin-nodes .nx-connection-label {
+  font-size: 10px;
+  font-weight: 650;
+  font-family: Inter, system-ui, sans-serif;
+  fill: var(--nx-text, #0f172a);
+  paint-order: stroke;
+  stroke: var(--nx-surface, #ffffff);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+html.hugin-nodes .nx-connection-label.custom {
+  fill: var(--nx-accent, #0d9488);
+  font-weight: 750;
+}
+
+/* Step-through debug bar */
+html.hugin-nodes .nx-debug-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  z-index: 2600;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(680px, calc(100vw - 28px));
+  padding: 10px 12px 10px 14px;
+  border: 1px solid rgba(220, 38, 38, .35);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--nx-surface, #fff) 94%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 18px 40px -14px rgba(15, 23, 42, .38);
+  color: var(--nx-text, #0f172a);
+}
+html.hugin-nodes .nx-debug-kicker {
+  flex: none;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+html.hugin-nodes .nx-debug-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+html.hugin-nodes .nx-debug-node {
+  font-size: 12px;
+  font-weight: 750;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html.hugin-nodes .nx-debug-reason {
+  color: var(--nx-muted, #64748b);
+  font-size: 10px;
+  line-height: 1.3;
+}
+html.hugin-nodes .nx-debug-actions {
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+  flex: none;
+}
+html.hugin-nodes .nx-debug-btn {
+  padding: 6px 10px;
+  border: 1px solid var(--nx-border, #e2e8f0);
+  border-radius: 8px;
+  background: var(--nx-surface, #fff);
+  color: var(--nx-text, #0f172a);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html.hugin-nodes .nx-debug-btn.primary {
+  background: var(--nx-accent, #0d9488);
+  border-color: var(--nx-accent, #0d9488);
+  color: #fff;
+}
+html.hugin-nodes .nx-debug-btn.danger {
+  color: #b91c1c;
+  border-color: rgba(220, 38, 38, .35);
+}
+html.hugin-nodes .nx-debug-btn:hover {
+  filter: brightness(1.04);
+}
+
+/* Timeline input/output and run comparison */
+html.hugin-nodes .nx-tl-step-io {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+  color: var(--nx-muted, #64748b);
+  font-size: 10px;
+  line-height: 1.4;
+}
+html.hugin-nodes .nx-tl-step-io b {
+  color: var(--nx-text, #0f172a);
+  font-weight: 750;
+  margin-right: 4px;
+}
+html.hugin-nodes .nx-tl-io-diff {
+  margin: -2px 0 6px;
+  padding: 8px 10px;
+  border: 1px solid rgba(13, 148, 136, .22);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--nx-accent, #0d9488) 7%, transparent);
+  font-size: 10px;
+}
+html.hugin-nodes .nx-tl-io-diff > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 8px;
+  margin-bottom: 5px;
+}
+html.hugin-nodes .nx-tl-io-diff > div:last-child {
+  margin-bottom: 0;
+}
+html.hugin-nodes .nx-tl-io-diff b {
+  color: var(--nx-text, #0f172a);
+  font-weight: 750;
+  white-space: nowrap;
+}
+html.hugin-nodes .nx-tl-io-diff code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--nx-text, #334155);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+}
+
+/* Batch / loop panel */
+html.hugin-nodes .nx-batch-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html.hugin-nodes .nx-batch-panel label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--nx-muted, #64748b);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+html.hugin-nodes .nx-batch-panel select,
+html.hugin-nodes .nx-batch-panel input[type="number"] {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--nx-border, #e2e8f0);
+  border-radius: 8px;
+  background: var(--nx-surface, #fff);
+  color: var(--nx-text, #0f172a);
+  font-size: 12px;
+}
+html.hugin-nodes .nx-batch-panel .nx-http-field {
+  min-width: 0;
+  flex: 1;
+}
+
+/* Searchable template gallery with previews */
+html.hugin-nodes .nx-template-search-row {
+  margin: 0 0 10px;
+}
+html.hugin-nodes .nx-template-search-row .nx-template-input {
+  width: 100%;
+}
+html.hugin-nodes .nx-template-gallery-list {
+  max-height: min(58vh, 520px);
+  overflow: auto;
+  padding-right: 2px;
+}
+html.hugin-nodes .nx-template-section-title {
+  margin: 10px 0 6px;
+  color: var(--nx-muted, #64748b);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+html.hugin-nodes .nx-template-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+html.hugin-nodes .nx-template-card {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--nx-border, #e2e8f0);
+  border-radius: 12px;
+  background: var(--nx-surface, #fff);
+  overflow: hidden;
+}
+html.hugin-nodes .nx-template-card-main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  padding: 8px;
+  text-align: left;
+}
+html.hugin-nodes .nx-template-preview {
+  display: block;
+  height: 88px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--nx-bg, #f8fafc) 80%, var(--nx-surface, #fff));
+  border: 1px solid var(--nx-border, #e2e8f0);
+}
+html.hugin-nodes .nx-template-preview svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+html.hugin-nodes .nx-template-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+html.hugin-nodes .nx-template-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--chip-color, var(--nx-accent)) 13%, transparent);
+  color: var(--chip-color, var(--nx-accent));
+  font-size: 9px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+html.hugin-nodes .nx-template-card .nx-template-del {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+}
+html.hugin-nodes .nx-template-export-one {
+  right: 34px !important;
+  font-weight: 800;
+}
+
+@media (max-width: 720px) {
+  html.hugin-nodes .nx-debug-bar {
+    bottom: 76px;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 8px 10px;
+  }
+  html.hugin-nodes .nx-debug-copy {
+    flex: 1 1 140px;
+  }
+  html.hugin-nodes .nx-debug-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+  html.hugin-nodes .nx-debug-btn {
+    flex: 1;
+  }
+  html.hugin-nodes .nx-template-gallery {
+    grid-template-columns: 1fr;
+  }
+}
