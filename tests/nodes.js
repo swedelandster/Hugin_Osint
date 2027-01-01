@@ -46,6 +46,9 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(tabIds.every((id) => runnerBlock.includes("'" + id + "'")), 'All 12 modules have a real execution runner');
   check(tabIds.every((id) => primaryBlock.includes("'" + id + "'")), 'All 12 modules have a primary pipeline input mapping');
   check(nodesSrc.includes('function copyNodeOutput') && nodesSrc.includes('function showToast'), 'Nodes includes output copy and visual feedback helpers');
+  check(nodesSrc.includes('function captureModuleField') && nodesSrc.includes('nx-node-data-row') && nodesSrc.includes('restoreModuleFieldsForNode') && nodesSrc.includes('sanitizeNodeModuleFields'), 'Node cards capture, persist and display configured right-panel module data');
+  check(nodesSrc.includes('function routeConnectionPoints') && nodesSrc.includes('function orthoCoreRoute') && nodesSrc.includes('function connectionPathD') && nodesSrc.includes('segmentHitsRouteObstacles'), 'Connections are routed orthogonally around node cards');
+  check(nodesSrc.includes('OUTPUT_BAR_OPEN_KEY') && nodesSrc.includes('nx-output-launcher') && nodesSrc.includes('function setOutputBarOpen') && nodesSrc.includes('nx-output-close'), 'Output bar is closed by default behind an openable bottom handle');
   check(nodesSrc.includes('function monitorNodeSignal') && nodesSrc.includes('function peripheryPatterns') && nodesSrc.includes('function sendPeripheryToCase'), 'Nodes includes corner facts card, pattern monitoring and case handoff helpers');
   check(nodesSrc.includes("id=\"nx-btn-interest-") && nodesSrc.includes('function markNodeInteresting'), 'Inspector exposes Mark interesting for selected node values');
   check(nodesSrc.includes('function buildWorkspacePayload') && nodesSrc.includes('function openToolInNode') && nodesSrc.includes("'global-tab'"), 'Nodes exposes every tool and global feature as nodes and exports the full workspace');
@@ -205,6 +208,18 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const topOk = shell.topBar && shell.topBar.tag === 'HEADER' && shell.topBar.rect && shell.topBar.rect.y >= 0 && shell.topBar.rect.h > 30 && /blur/.test(shell.topBar.blur || '') && shell.topBar.transform === 'none' && shell.topBar.hasDesktop && shell.topBar.hasAdd && shell.topBar.hasTools && shell.topBar.hasGlobal && shell.topBar.hasHelp;
   const bottomOk = shell.bottomBar && shell.bottomBar.tag === 'FOOTER' && shell.bottomBar.rect && shell.bottomBar.rect.y + shell.bottomBar.rect.h <= 900 && /blur/.test(shell.bottomBar.blur || '') && shell.bottomBar.transform === 'none' && shell.bottomBar.hasControls;
   check(topOk && bottomOk && !shell.barsInsideCanvas, 'Semi-transparent header and footer bars stay fixed above canvas zoom and desktops');
+  const outClosedDefault = await page.evaluate(() => ({
+    state: window.huginNodesOutputState(),
+    launcher: !!document.querySelector('#nx-output-launcher') && !document.querySelector('#nx-output-launcher').hidden,
+    barHidden: document.querySelector('#nx-output-bar').hidden
+  }));
+  await page.locator('#nx-output-launcher').click();
+  await page.waitForTimeout(180);
+  const outOpened = await page.evaluate(() => ({ state: window.huginNodesOutputState(), launcherHidden: document.querySelector('#nx-output-launcher').hidden, barHidden: document.querySelector('#nx-output-bar').hidden }));
+  await page.locator('#nx-output-close').click();
+  await page.waitForTimeout(180);
+  const outClosedAgain = await page.evaluate(() => ({ state: window.huginNodesOutputState(), launcher: !document.querySelector('#nx-output-launcher').hidden, barHidden: document.querySelector('#nx-output-bar').hidden }));
+  check(!outClosedDefault.state.open && outClosedDefault.state.hidden && outClosedDefault.launcher && outClosedDefault.barHidden && outOpened.state.open && !outOpened.state.hidden && !outOpened.barHidden && outOpened.launcherHidden && !outClosedAgain.state.open && outClosedAgain.barHidden && outClosedAgain.launcher, 'Output bar starts closed, opens from the bottom edge handle and closes again');
 
   /* Simple mode is default; Advanced reveals full controls */
   const simpleMode = await page.evaluate(() => ({
@@ -2578,8 +2593,19 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     tlCompare = await packPage.locator('.nx-tl-compare-box').count();
   }
   check(timelineRuns >= 2 && tlSteps >= 1 && tlRuns >= 2 && tlOptions > 2 && tlCompare === 1, 'Run timeline records step timing and compares two workflow runs');
-  await packPage.locator('.nx-run-timeline-overlay .nx-template-close').click();
-  await packPage.waitForTimeout(100);
+  await packPage.locator('.nx-tl-step-edit').first().click();
+  await packPage.waitForTimeout(280);
+  const rewindInfo = await packPage.evaluate(() => ({
+    overlayClosed: !document.querySelector('.nx-run-timeline-overlay'),
+    state: window.huginNodesRewindState(),
+    output: window.huginNodesOutputState(),
+    selected: document.querySelector('.nx-node.selected') ? document.querySelector('.nx-node.selected').getAttribute('data-node-id') : ''
+  }));
+  check(rewindInfo.overlayClosed && rewindInfo.state && rewindInfo.selected === rewindInfo.state.nodeId && rewindInfo.output.open && rewindInfo.output.rewind && rewindInfo.output.rerunVisible && /Re-run chain/i.test(rewindInfo.output.preview || ''), 'Timeline Rewind & edit jumps back to the step node with its previous result and a Re-run chain action');
+  if (await packPage.locator('.nx-run-timeline-overlay').count()) {
+    await packPage.locator('.nx-run-timeline-overlay .nx-template-close').click();
+    await packPage.waitForTimeout(100);
+  }
 
   /* Trigger catch-up after reopening the app */
   await packPage.evaluate((id) => {
@@ -2609,6 +2635,25 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return { runs: n && n.data && n.data.runs ? n.data.runs.length : 0, reason: sch[id] ? sch[id].lastReason : '' };
   }, execSubId);
   check(catchup.runs >= 1 && catchup.reason === 'catch-up', 'Missed interval triggers catch up when the app reopens');
+
+  /* Identity node card mirrors the right-panel data and persists per node */
+  await packPalette(packPage, 'Add Identity');
+  await packPage.waitForTimeout(300);
+  const idNodeId = await packPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  if (await packPage.locator('#nx-btn-advanced-' + idNodeId).count()) {
+    await packPage.locator('#nx-btn-advanced-' + idNodeId).click();
+    await packPage.waitForTimeout(180);
+  }
+  await packPage.locator('#od-bc-q-id').fill('Anna Jensen');
+  await packPage.waitForTimeout(320);
+  const idCard = await packPage.evaluate((id) => {
+    const el = document.getElementById('nx-node-data-' + id);
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const n = (g.nodes || []).find((x) => x.id === id);
+    return { text: el ? el.innerText : '', hidden: el ? el.hidden : true, fields: n && n.data && n.data.moduleFields ? n.data.moduleFields : {}, input: document.getElementById('nx-input-' + id) ? document.getElementById('nx-input-' + id).value : '' };
+  }, idNodeId);
+  const idField = idCard.fields['od-bc-q-id'];
+  check(!idCard.hidden && /Anna Jensen/.test(idCard.text) && /Name, username or handle/i.test(idCard.text) && idCard.input === 'Anna Jensen' && idField && idField.value === 'Anna Jensen', 'Identity node card displays the exact name entered in the right panel and persists it on the node');
 
   check(packErrors.length === 0, 'No uncaught pack feature errors (' + packErrors.slice(0, 2).join(' | ') + ')');
   await packContext.close();
