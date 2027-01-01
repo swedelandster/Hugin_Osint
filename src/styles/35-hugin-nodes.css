@@ -15126,3 +15126,104 @@ html.hugin-nodes .nx-cc-footer .nx-template-btn[disabled] {
     margin-left: 0;
   }
 }
+
+
+/* ===== Inline compact team login inside the launch card ===== */
+html.hugin-nodes .nx-preload-card.nx-preload-login-inline {
+  width: min(420px, 100%);
+  max-height: calc(100vh - 36px);
+  border-radius: 22px;
+  overflow: auto;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-panel {
+  padding: 18px 18px 15px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-panel-head {
+  margin-bottom: 11px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-panel-head h1 {
+  font-size: 20px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-kicker {
+  font-size: 8px;
+  margin-bottom: 3px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-shield {
+  width: 34px;
+  height: 34px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-auth-tabs {
+  gap: 5px;
+  margin-bottom: 9px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-auth-tab {
+  padding: 6px 8px;
+  border-radius: 9px;
+  gap: 6px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-auth-ic {
+  width: 24px;
+  height: 24px;
+  flex-basis: 24px;
+  border-radius: 7px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-auth-ic .nx-preload-ic {
+  width: 13px;
+  height: 13px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-auth-txt strong {
+  font-size: 10.5px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-auth-txt small {
+  display: none;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-form {
+  gap: 6px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-form .nx-preload-field label {
+  margin-bottom: 2px;
+  font-size: 9.5px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-input-wrap input,
+html.hugin-nodes .nx-preload-login-inline .nx-preload-input-wrap select {
+  height: 34px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  font-size: 12px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-row2 {
+  gap: 6px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-rule {
+  margin: 4px 0 2px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-rule span {
+  font-size: 7.5px;
+  padding: 0 5px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-actions-exclusive .nx-preload-primary {
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-login-foot {
+  margin: 7px 0 0;
+  padding-top: 7px;
+  font-size: 8px;
+  line-height: 1.35;
+}
+html.hugin-nodes .nx-preload-login-inline .nx-preload-msg {
+  font-size: 10px;
+}
+@media (max-width: 520px) {
+  html.hugin-nodes .nx-preload-card.nx-preload-login-inline {
+    width: 100%;
+  }
+  html.hugin-nodes .nx-preload-login-inline .nx-preload-panel {
+    padding: 16px 14px 14px;
+  }
+  html.hugin-nodes .nx-preload-login-inline .nx-preload-row2 {
+    grid-template-columns: 1fr;
+  }
+}

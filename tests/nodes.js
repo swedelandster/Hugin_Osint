@@ -57,7 +57,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function applyMode') && nodesSrc.includes('nx-btn-advanced') && nodesSrc.includes('Guided flows'), 'Nodes includes Simple/Advanced modes, progressive disclosure and guided flows');
   check(nodesSrc.includes("'server-tab'") && nodesSrc.includes('function renderServerPanel') && nodesSrc.includes('nx-srv-toggle'), 'Local helper server start/stop controls are exposed as a node panel');
   check(nodesSrc.includes('function pinNodeToBar') && nodesSrc.includes('function openProfileMenu') && nodesSrc.includes('function createProfileFromCurrent'), 'Nodes includes drag-to-pin favorites and workspace profiles');
-  check(nodesSrc.includes('function initPreload') && nodesSrc.includes('nx-preload') && nodesSrc.includes('odTeamAuthLogin') && nodesSrc.includes('PRELOAD_MEMBER_KEY'), 'Nodes includes a separate preload screen for team sign-in and loading profiles');
+  check(nodesSrc.includes('function initPreload') && nodesSrc.includes('nx-preload') && nodesSrc.includes('odTeamAuthLogin') && nodesSrc.includes('PRELOAD_MEMBER_KEY') && nodesSrc.includes('nx-preload-login-inline') && nodesSrc.includes('function startOnDefaultWorkspace'), 'Nodes includes an inline compact team login, default startup workspace and preload screen');
   check(nodesSrc.includes('nx-preload-launch') && nodesSrc.includes('<span>Go</span>') && nodesSrc.includes('<span>Login</span>') && !nodesSrc.includes('class="nx-preload-profiles"'), 'Preload intro is a minimal launch card with just Go and Login');
   check(nodesSrc.includes('function openNodesTour') && nodesSrc.includes('NODE_TOUR_STEPS') && nodesSrc.includes('nx-tour-callout') && nodesSrc.includes('huginNodesOpenTour'), 'Nodes includes the guided quick tour');
   check(nodesSrc.includes('function startDebugRun') && nodesSrc.includes('function toggleNodeBreakpoint') && nodesSrc.includes('nx-debug-bar') && nodesSrc.includes('nx-tl-io-diff') && nodesSrc.includes('function runBatchNode') && nodesSrc.includes('function parseYamlDocument') && nodesSrc.includes('xmlToJsonValue') && nodesSrc.includes('function rewireConnection') && nodesSrc.includes('nx-connection-label') && nodesSrc.includes('function isolateChainFromNode') && nodesSrc.includes('function loadGridSettings') && nodesSrc.includes('data-builtin-template-index') && nodesSrc.includes('data-variant-export-one') && nodesSrc.includes('data-subflow-export-one'), 'Nodes includes step-through debugging, extended transforms, batch loop, graph UX and template gallery features');
@@ -1530,6 +1530,13 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     };
   });
   check(loginStep.visible && loginStep.step === 'login' && loginStep.mode === 'member' && loginStep.teams >= 1 && loginStep.hasLogin && loginStep.localEscape === 0 && loginStep.eye >= 2, 'Team member sign-in is optional from the default profile screen and opens an exclusive team login page with visibility toggles');
+  const inlineLogin = await loginPage.evaluate(() => {
+    const el = document.getElementById('nx-preload');
+    const card = el ? el.querySelector('.nx-preload-card') : null;
+    const r = card ? card.getBoundingClientRect() : null;
+    return { inline: !!(card && card.classList.contains('nx-preload-login-inline') && card.classList.contains('nx-preload-launch-shell')), w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0, title: (el && el.querySelector('#nx-preload-title') ? el.querySelector('#nx-preload-title').textContent : '') };
+  });
+  check(inlineLogin.inline && inlineLogin.w <= 430 && inlineLogin.h <= 460 && inlineLogin.title === 'Hugin Nodes', 'Team login is an inline compact form inside the same launch card');
   await loginPage.locator('#nx-preload-team').selectOption(createdTeam.teamId);
   await loginPage.locator('#nx-preload-teampw').fill('team-pass-123');
   await loginPage.locator('#nx-preload-user').fill('ada');
@@ -3463,6 +3470,52 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(auditUi.rows >= 2 && /Chain valid/i.test(auditUi.msg) && /recorded audit detail/.test(auditUi.detail) && egressUi.overlay && egressUi.rows >= 3 && egressUi.external >= 1 && egressUi.local >= 2 && egressPlan.externalCount >= 1 && promptVisible >= 1 && auditAfterBackup.actions.indexOf('encrypted_backup') >= 0, 'Workspace audit log verifies the local hash chain, encrypted backup prompt records an audit entry and network egress preflight lists local/external destinations');
   check(govErrors.length === 0, 'No uncaught governance pack errors (' + govErrors.slice(0, 2).join(' | ') + ')');
   await govContext.close();
+
+  /* Always start on the default workspace (profile + desktop) */
+  const defaultContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const defaultPage = await defaultContext.newPage();
+  const defaultErrors = [];
+  defaultPage.on('pageerror', (e) => defaultErrors.push(e.message));
+  await defaultPage.goto('file://' + NODES);
+  await defaultPage.waitForTimeout(2400);
+  await defaultPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await defaultPage.waitForTimeout(250);
+  await defaultPage.locator('[data-preload-load]').click();
+  await defaultPage.waitForTimeout(400);
+  const defaultFavsCount = await defaultPage.locator('.nx-fav-btn').count();
+  await defaultPage.locator('.nx-profile-dock-btn[data-profile-dock-id="personal"]').click();
+  await defaultPage.waitForTimeout(400);
+  const switchedAway = await defaultPage.evaluate(() => {
+    const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
+    const ds = JSON.parse(localStorage.getItem('hugin_nodes_desktops_v1') || '{}');
+    return { active: pd.active, deskProfile: ((ds.desktops || []).find((d) => d.id === ds.active) || {}).profileId || '' };
+  });
+  await defaultPage.reload();
+  await defaultPage.waitForTimeout(2400);
+  await defaultPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await defaultPage.waitForTimeout(250);
+  const preloadDefaultActive = await defaultPage.evaluate(() => {
+    const pd = JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}');
+    const ds = JSON.parse(localStorage.getItem('hugin_nodes_desktops_v1') || '{}');
+    return { active: pd.active, deskProfile: ((ds.desktops || []).find((d) => d.id === ds.active) || {}).profileId || '' };
+  });
+  await defaultPage.locator('[data-preload-load]').click();
+  await defaultPage.waitForTimeout(420);
+  const afterDefaultReload = await defaultPage.evaluate(() => ({
+    activeDock: (document.querySelector('.nx-profile-dock-btn.active') || {}).getAttribute ? document.querySelector('.nx-profile-dock-btn.active').getAttribute('data-profile-dock-id') : '',
+    starts: document.querySelectorAll('.nx-node-start').length,
+    nodes: document.querySelectorAll('.nx-node').length,
+    icons: document.querySelectorAll('.nx-fav-btn').length,
+    activeProfile: JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}').active
+  }));
+  check(switchedAway.active !== 'default' && switchedAway.deskProfile !== 'default' && preloadDefaultActive.active === 'default' && preloadDefaultActive.deskProfile === 'default' && afterDefaultReload.activeDock === 'default' && afterDefaultReload.activeProfile === 'default' && afterDefaultReload.starts === 2 && afterDefaultReload.nodes === 2 && afterDefaultReload.icons === defaultFavsCount && defaultErrors.length === 0, 'App always relaunches on the default profile and desktop even after switching workspace');
+  await defaultContext.close();
 
   /* Mobile layout: controls stay inside the viewport and start nodes are visible */
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC' });

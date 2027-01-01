@@ -1540,6 +1540,7 @@
     setupKeyboard();
     initPeripheryCard();
     initFavorites();
+    startOnDefaultWorkspace();
     initFloatingCollab();
     render();
     recordHistory();
@@ -2969,6 +2970,8 @@
         presenceEl.innerHTML = '';
       }
     }
+    el.classList.toggle('nx-node-start', !!node.isStart);
+    el.classList.toggle('nx-node-feature', !!(node.data && node.data.tool));
     el.classList.toggle('nx-node-bypassed', isNodeBypassed(node));
     el.classList.toggle('nx-node-sandbox', inSandboxZone);
     el.classList.toggle('nx-node-locked', isLocked || isNodeInLockedGroup(node) || workflowLocked || isViewerRole());
@@ -18449,6 +18452,38 @@
     }
   }
 
+  function startOnDefaultWorkspace() {
+    if (!profiles || !profiles.length) return;
+    var def = profiles.filter(function (p) { return p.id === 'default'; })[0];
+    if (!def) def = profiles.filter(function (p) { return /^(default|simple)$/i.test(String(p.name || '')); })[0] || profiles[0];
+    if (!def) return;
+    var desk = desktops.filter(function (d) { return (d.profileId || '') === def.id; })[0];
+    if (!desk) {
+      var seedGraph = def.graph && Array.isArray(def.graph.nodes) && def.graph.nodes.length ? JSON.parse(JSON.stringify(def.graph)) : null;
+      desk = { id: 'desk-' + Date.now().toString(36) + '-default', name: def.name || 'Simple', graph: seedGraph, profileId: def.id };
+      desktops.push(desk);
+    }
+    activeProfileId = def.id;
+    activeDesktopId = desk.id;
+    var applied = false;
+    if (desk.graph && applyGraphPayload(desk.graph, true)) applied = true;
+    if (!applied && def.graph && Array.isArray(def.graph.nodes) && def.graph.nodes.length) {
+      applied = applyGraphPayload(JSON.parse(JSON.stringify(def.graph)), true);
+    }
+    if (!applied) {
+      buildDefaultGraph();
+      zoom = 1; panX = 0; panY = 0;
+    }
+    def.graph = JSON.parse(JSON.stringify(buildGraphPayload()));
+    desk.graph = def.graph;
+    favorites = def.favorites.map(function (f) { return Object.assign({}, f); });
+    saveFavorites();
+    saveDesktopsStore();
+    renderFavorites();
+    renderDesktopBar();
+    renderProfileButton();
+  }
+
   function saveProfiles() {
     try { localStorage.setItem(PROFILES_KEY, JSON.stringify({ active: activeProfileId, profiles: profiles })); } catch (e) {}
   }
@@ -20526,7 +20561,7 @@
 
   function preloadShellHtml(step, panelHtml) {
     if (step === 'login') {
-      return '<div class="nx-preload-card nx-preload-login-shell nx-preload-login-compact">' +
+      return '<div class="nx-preload-card nx-preload-login-shell nx-preload-login-compact nx-preload-launch-shell nx-preload-login-inline">' +
         '<section class="nx-preload-panel" aria-label="Team sign-in">' + panelHtml + '</section>' +
       '</div>';
     }
@@ -20796,7 +20831,7 @@
       if (teams.every(function (t) { return t.id !== chosen; })) chosen = teams[0].id;
       el.setAttribute('data-team', chosen);
       el.innerHTML = preloadShellHtml('login',
-        preloadPanelHeadHtml('Team sign-in', 'Sign in to your shared team space') +
+        preloadPanelHeadHtml('Hugin Nodes', '') +
         preloadLoginModeHtml(teams, 'member') +
         '<div class="nx-preload-login-form">' +
           '<div class="nx-preload-form">' +
@@ -20830,7 +20865,7 @@
       return;
     }
     el.innerHTML = preloadShellHtml('login',
-      preloadPanelHeadHtml('Team sign-in', 'Join a shared team space with a team code') +
+      preloadPanelHeadHtml('Hugin Nodes', '') +
       preloadLoginModeHtml(teams, 'join') +
       '<div class="nx-preload-login-form">' +
         '<div class="nx-preload-form">' +
@@ -20862,8 +20897,7 @@
     var memberMap = loadMemberProfileMap();
     var lastId = preloadAuth && preloadAuth.memberId ? memberMap[preloadAuth.memberId] || '' : '';
     if (!preloadSelectedProfile || !profiles.some(function (p) { return p.id === preloadSelectedProfile; })) {
-      if (lastId && profiles.some(function (p) { return p.id === lastId; })) preloadSelectedProfile = lastId;
-      else if (profiles.some(function (p) { return p.id === activeProfileId; })) preloadSelectedProfile = activeProfileId;
+      if (profiles.some(function (p) { return p.id === 'default'; })) preloadSelectedProfile = 'default';
       else if (profiles[0]) preloadSelectedProfile = profiles[0].id;
     }
     var authHtml = '';
