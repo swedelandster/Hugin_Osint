@@ -1051,6 +1051,47 @@ const I18N_EXT = {"findingType":{"en":"Type"},"findingValue":{"en":"Value"},"fin
    save();if($('case-tab')&&$('case-tab').classList.contains('active'))render();
    return true;
  };
+ window.huginCaseImportFinding=async function(finding){
+   if(!finding||typeof finding!=='object')return {ok:false,error:'Invalid finding'};
+   var id=linkLoad().caseId;
+   if(!id){try{id=localStorage.getItem('od-case-active');}catch(e){}}
+   var c=state.cases.find(function(x){return x.id===id;})||current()||state.cases.find(function(x){return x.status==='open';})||state.cases[0];
+   var created=false,nowIso=stamp();
+   if(!c){
+     c={id:'case_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),title:String(finding.caseTitle||'Node handoff case').slice(0,120),status:'open',priority:'normal',summary:'Created from a Hugin Nodes handoff.',owner:'',folder:'',tags:['nodes'],createdAt:nowIso,updatedAt:nowIso,notes:[],links:[],findings:[],custody:[],snapshots:[],timeAttestations:[]};
+     state.cases.unshift(c);created=true;
+     try{await custodyAdd(c,'case.create',c.title);}catch(e0){}
+   }
+   state.selected=c.id;syncActive(c.id);
+   c.findings=Array.isArray(c.findings)?c.findings:[];
+   var title=String(finding.title||'Node output').trim().slice(0,180)||'Node output';
+   var value=String(finding.value==null?'':finding.value).slice(0,300);
+   var description=String(finding.description==null?'':finding.description).slice(0,3000);
+   var source=String(finding.source||'Hugin Nodes').trim().slice(0,120)||'Hugin Nodes';
+   var url=/^https?:\/\//i.test(String(finding.url||''))?String(finding.url).slice(0,900):'';
+   var allowed=['person','domain','ip','email','phone','crypto','hash','document','search','other'];
+   var ftype=allowed.indexOf(String(finding.type||'').toLowerCase())>=0?String(finding.type).toLowerCase():'other';
+   var conf=['low','medium','high'].indexOf(String(finding.confidence||'').toLowerCase())>=0?String(finding.confidence).toLowerCase():'medium';
+   var tags=(Array.isArray(finding.tags)?finding.tags:String(finding.tags||'').split(',')).map(function(x){return String(x||'').trim();}).filter(Boolean).slice(0,12);
+   var text=String(finding.evidenceText==null?(finding.description||finding.value||''):finding.evidenceText);
+   var f={id:'entry_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,5),title:title,description:description,value:value,source:source,url:url,type:ftype,confidence:conf,status:'unverified',tags:tags,relations:[],evidence:[],createdAt:nowIso,addedAt:nowIso};
+   var hash='';
+   if(finding.includeEvidence!==false&&text.trim()!==''){
+     try{
+       hash=await sha256Hex(text);
+       f.evidence.push({id:'ev_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,5),kind:'text',title:String(finding.evidenceTitle||'Node output').slice(0,120),sha256:hash,size:text.length,capturedAt:nowIso,value:text.slice(0,20000)});
+     }catch(e1){}
+   }
+   c.findings.unshift(f);
+   if(c.findings.length>250)c.findings.length=250;
+   c.updatedAt=nowIso;
+   try{await custodyAdd(c,'finding.add',(f.title+' · '+(hash||'no evidence').slice(0,12)).slice(0,200));}catch(e2){}
+   if(hash){try{await custodyAdd(c,'evidence.add',(f.title+' · '+hash.slice(0,12)).slice(0,200));}catch(e3){}}
+   save();render();
+   try{var tab=$('case-tab'),li=document.querySelector('#tab-list li[data-case-tab]');if(li&&tab&&!tab.classList.contains('active'))li.click();if(window.odCaseToolsRender)window.odCaseToolsRender();}catch(e4){}
+   notify('Finding added to '+caseTitle(c)+' with hash '+(hash?hash.slice(0,12)+'…':'skipped'),'success');
+   return {ok:true,caseId:c.id,caseTitle:caseTitle(c),findingId:f.id,sha256:hash,created:created};
+ };
  window.huginCaseSnapshot=async function(){
    const c=current();if(!c)return;
    try{

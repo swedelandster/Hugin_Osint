@@ -112,11 +112,20 @@ function embeddedServer() {
     const bad = await req(control, '/update', { method: 'POST', body: { source: 'def broken(:\n' } });
     if (!bad.json || bad.json.ok !== false) throw new Error('invalid source should be rejected');
 
+    const hookPost = await req(port, '/trigger/webhook?hook=wh_test&token=' + TOKEN, { method: 'POST', body: { hello: 'world' }, headers: { Origin: 'null' }, token: false });
+    if (!hookPost.json || hookPost.json.ok !== true) throw new Error('webhook post failed: ' + hookPost.status + ' ' + hookPost.text.slice(0, 120));
+    const hookPoll = await req(port, '/trigger/poll?hook=wh_test');
+    if (!hookPoll.json || !hookPoll.json.ok || !Array.isArray(hookPoll.json.events) || hookPoll.json.events.length !== 1 || !hookPoll.json.events[0].payload || hookPoll.json.events[0].payload.hello !== 'world') throw new Error('webhook poll mismatch: ' + hookPoll.text.slice(0, 180));
+    const hookEmpty = await req(port, '/trigger/poll?hook=wh_test');
+    if (!hookEmpty.json || hookEmpty.json.events.length !== 0) throw new Error('webhook poll did not drain events');
+    const hookBad = await req(port, '/trigger/webhook?hook=wh_test&token=wrong', { method: 'POST', body: { hello: 'x' }, headers: { Origin: 'null' }, token: false });
+    if (hookBad.status !== 401) throw new Error('webhook with wrong token should be 401, got ' + hookBad.status);
+
     const before = upd.json.sha256;
     await req(control, '/restart', { method: 'POST', body: {} }).catch(() => null);
     const st2 = await waitStatus(control);
     if (st2.script_sha256 !== before) throw new Error('restart did not pick up the updated script');
-    console.log('ok    helper endpoints: status hash, token guard, autostart, update (with backup) and restart');
+    console.log('ok    helper endpoints: status hash, token guard, autostart, update (with backup), restart and trigger webhook');
   } finally {
     try { child.kill('SIGKILL'); } catch (e) {}
     if (childErr && !/^\s*$/.test(childErr)) process.stderr.write(childErr.slice(0, 400));

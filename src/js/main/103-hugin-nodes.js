@@ -35,6 +35,8 @@
     'http-tab': { key: 'http', color: '#0891b2', group: 'Workflow', title: 'HTTP Request', sub: 'Fetch a URL and pass the response downstream', icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>' },
     'delay-tab': { key: 'delay', color: '#d97706', group: 'Workflow', title: 'Delay', sub: 'Wait before passing input downstream', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' },
     'batch-tab': { key: 'batch', color: '#0d9488', group: 'Workflow', title: 'Batch / Loop', sub: 'Run a subworkflow once per line or JSON array item', icon: '<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2.5"/>' },
+    'localai-tab': { key: 'localai', color: '#7c3aed', group: 'Workflow', title: 'Local AI', sub: 'Run a local Ollama prompt, summary or extraction on explicit action only', icon: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9L18 15z"/>' },
+    'embed-tab': { key: 'embed', color: '#6d28d9', group: 'Workflow', title: 'Local Embeddings', sub: 'Create local Ollama embeddings for text without leaving this device', icon: '<rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><path d="M10 7.5h4M7.5 11v3M16.5 11v3M10 17.5h4"/>' },
     'server-tab': { key: 'server', color: '#475569', group: 'System', title: 'Helper Server', sub: 'Start, stop and check the local helper server for sockets and installed tools', icon: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r="1"/><circle cx="7" cy="16.5" r="1"/>' },
     'common-tab': { key: 'common', color: '#d97706', group: 'Workflow', title: 'Common Ground', sub: 'Compare cases and surface shared denominators across desktops', icon: '<circle cx="8" cy="12" r="4"/><circle cx="16" cy="12" r="4"/><path d="M12 4v16M4 12h16"/>' },
     'global-tab': { key: 'global', color: '#0284c7', group: 'Global', title: 'Global tool', sub: 'Run a global Hugin feature as a node', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>' },
@@ -446,6 +448,10 @@
   var SANDBOX_ZONE_COLOR = '#f59e0b';
   var triggerIntervals = {};
   var triggerInputTimers = {};
+  var watchedFileHandles = {};
+  var cronTimerId = null;
+  var webhookTimerId = null;
+  var fileWatchTimerId = null;
   var schedulerState = {};
   var SCHEDULER_KEY = 'hugin_nodes_scheduler_v1';
   var BGSYNC_KEY = 'hugin_nodes_bgsync_v1';
@@ -476,6 +482,7 @@
   var privacy = { redact: false, maskEmails: true, maskPhones: true, maskIps: true, maskSecrets: true, customPatterns: [], encryptCheckpoints: false, passphrase: '' };
   var PRIVACY_KEY = 'hugin_nodes_privacy_v1';
   var GRAPH_SYNC_KEY = 'hugin_nodes_graph_sync_v1';
+  var GRAPH_SYNC_QUEUE_KEY = 'hugin_nodes_graph_queue_v1';
   var LOCK_QUEUE_KEY = 'hugin_nodes_lock_queue_v1';
   var BACKUPS_KEY = 'hugin_nodes_backups_v1';
   var backupPanelEl = null;
@@ -633,6 +640,12 @@
     if (node.tab === 'delay-tab') {
       return 'Wait ' + sanitizeDelaySeconds(node.data && node.data.delaySeconds) + 's before passing input';
     }
+    if (node.tab === 'localai-tab' || node.tab === 'embed-tab') {
+      var lai = sanitizeLocalAiConfig(node.data && node.data.localAi, node.tab);
+      var laiHost = '';
+      try { laiHost = new URL(lai.endpoint).host; } catch (e) {}
+      return (node.tab === 'embed-tab' ? 'Embeddings' : lai.mode) + ' · ' + lai.model + ' · ' + (laiHost || 'local');
+    }
     if (node.tab === 'batch-tab') {
       var bcfg = sanitizeBatchConfig(node.data && node.data.batch);
       var bcomp = subflows.filter(function (x) { return x.id === bcfg.subflowId; })[0];
@@ -773,12 +786,14 @@
           httpStatusText: (n.data && n.data.httpStatusText) || '',
           httpFetchedAt: (n.data && n.data.httpFetchedAt) || '',
           batch: sanitizeBatchConfig(n.data && n.data.batch),
+          errorConfig: sanitizeErrorConfig(n.data && n.data.errorConfig),
+          localAi: sanitizeLocalAiConfig(n.data && n.data.localAi, n.tab),
           breakpoint: !!(n.data && n.data.breakpoint)
           }
         };
       }),
       connections: connections.map(function (c) {
-        return { id: c.id, fromNode: c.fromNode, fromPort: c.fromPort, toNode: c.toNode, toPort: c.toPort, label: sanitizeConnLabel(c.label) };
+        return { id: c.id, fromNode: c.fromNode, fromPort: c.fromPort, toNode: c.toNode, toPort: c.toPort, label: sanitizeConnLabel(c.label), comments: sanitizeConnComments(c.comments) };
       }),
       groups: groups.map(function (g) {
         return { id: g.id, name: g.name, color: g.color, collapsed: !!g.collapsed, locked: !!g.locked, nodeIds: (g.nodeIds || []).filter(function (id) { return nodes.some(function (n) { return n.id === id; }); }) };
@@ -1290,6 +1305,8 @@
           httpStatusText: n.data && n.data.httpStatusText ? String(n.data.httpStatusText).slice(0, 120) : '',
           httpFetchedAt: n.data && n.data.httpFetchedAt ? String(n.data.httpFetchedAt).slice(0, 40) : '',
           batch: sanitizeBatchConfig(n.data && n.data.batch),
+          errorConfig: sanitizeErrorConfig(n.data && n.data.errorConfig),
+          localAi: sanitizeLocalAiConfig(n.data && n.data.localAi, n.tab),
           breakpoint: !!(n.data && n.data.breakpoint)
         }
       });
@@ -1310,7 +1327,8 @@
         fromPort: normalizeLoadedPort(c.fromPort, 'output', fromNodeRef),
         toNode: c.toNode,
         toPort: normalizeLoadedPort(c.toPort, 'input', toNodeRef),
-        label: sanitizeConnLabel(c.label)
+        label: sanitizeConnLabel(c.label),
+        comments: sanitizeConnComments(c.comments)
       });
     });
     connections = loadedConns;
@@ -1580,6 +1598,14 @@
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') checkMissedTriggers('resume');
     });
+    window.addEventListener('online', function () {
+      refreshGraphSyncPanel();
+      if (graphSyncHasEndpoint() && graphSyncState.pendingLocalAt) syncGraphWithTeam(true);
+    });
+    window.addEventListener('offline', function () {
+      if (graphSyncHasEndpoint() && graphSyncState.pendingLocalAt) queueGraphSync('offline');
+      refreshGraphSyncPanel();
+    });
     window.addEventListener('focus', function () { checkMissedTriggers('focus'); });
     window.huginNodesBuildGraphSvg = function (scope) { return buildGraphExportSvg(scope || 'all'); };
     window.huginNodesExportTemplates = exportTemplatesJson;
@@ -1602,6 +1628,7 @@
     window.huginNodesGetSnapToGrid = function () { return { snap: snapToGrid, size: gridSize, minimap: minimapEnabled }; };
     window.huginNodesToggleMinimap = toggleMinimap;
     window.huginNodesRewireConnection = rewireConnection;
+    window.huginNodesAddConnectionComment = addConnectionComment;
     window.huginNodesSetConnectionLabel = function (connId, label) { var c = connections.find(function (x) { return x.id === connId; }); if (!c) return false; c.label = sanitizeConnLabel(label); render(); scheduleSave(); return true; };
     window.huginNodesIsolateChain = isolateChainFromNode;
     window.huginNodesToggleFocusIsolation = toggleFocusIsolation;
@@ -1621,17 +1648,35 @@
     window.huginNodesDebugStop = cancelWorkflow;
     window.huginNodesDebugState = function () { return debugSession ? { paused: !!debugSession.paused, atNodeId: debugSession.atNodeId || '', reason: debugSession.reason || '', idx: debugSession.idx, total: debugSession.order.length } : null; };
     window.huginNodesToggleBreakpoint = toggleNodeBreakpoint;
+    window.huginNodesGetErrorConfig = function (nodeId) { var n = nodes.find(function (x) { return x.id === nodeId; }); return n ? sanitizeErrorConfig(n.data && n.data.errorConfig) : null; };
+    window.huginNodesGetLocalAiConfig = function (nodeId) { var n = nodes.find(function (x) { return x.id === nodeId; }); return n ? sanitizeLocalAiConfig(n.data && n.data.localAi, n.tab) : null; };
+    window.huginNodesTriggerFor = function (nodeId) { var n = nodes.find(function (x) { return x.id === nodeId; }); return n ? sanitizeNodeTrigger(n.data && n.data.trigger) : null; };
+    window.huginNodesCronMatches = cronMatches;
+    window.huginNodesValidateCron = validateCronExpression;
+    window.huginNodesNextCronRun = function (expr, from) { var d = nextCronRun(expr, from ? new Date(from) : null); return d ? d.toISOString() : null; };
+    window.huginNodesTriggerNextRun = triggerNextRunText;
+    window.huginNodesWebhookUrl = function (nodeId) { var n = nodes.find(function (x) { return x.id === nodeId; }); return n ? webhookUrlForNode(n) : ''; };
+    window.huginNodesPickWatchFile = pickWatchFile;
+    window.huginNodesQueueGraphSync = queueGraphSync;
     window.huginNodesRerunFrom = rerunFromNode;
     window.huginNodesOpenExtensions = openExtensionManager;
     window.huginNodesOpenGraphSync = openGraphSyncPanel;
     window.huginNodesSyncGraph = syncGraphWithTeam;
     window.huginNodesResolveGraphConflict = resolveGraphSyncConflict;
+    window.huginNodesGraphSyncQueue = function () { return { count: graphSyncQueueCount(), items: loadGraphSyncQueue(), online: navigator.onLine !== false }; };
     window.huginNodesOpenGlobalSearch = openGlobalSearch;
     window.huginNodesOpenBackups = openBackupPanel;
     window.huginNodesCreateBackup = createLocalBackup;
     window.huginNodesRestoreBackup = restoreLocalBackup;
     window.huginNodesListBackups = listLocalBackups;
     window.huginNodesOpenPrivacy = openPrivacyPanel;
+    window.huginNodesOpenAuditLog = openNodesAuditLog;
+    window.huginNodesRecordAudit = recordNodesAudit;
+    window.huginNodesVerifyAudit = verifyNodesAudit;
+    window.huginNodesPromptEncryptedBackup = promptEncryptedBackup;
+    window.huginNodesPromptEncryptedCheckpoint = promptEncryptedCheckpoint;
+    window.huginNodesEgressPlan = buildEgressPlan;
+    window.huginNodesOpenEgress = openEgressPreview;
     window.huginNodesMaskText = maskSensitiveText;
     window.huginNodesEncrypt = encryptLocalObject;
     window.huginNodesDecrypt = decryptLocalObject;
@@ -1670,7 +1715,7 @@
         tool: opts && opts.tool ? String(opts.tool) : '',
         toolTitle: opts && opts.toolTitle ? String(opts.toolTitle) : '',
         action: opts && opts.action ? String(opts.action) : '',
-        tags: [], note: '', bypassed: false, runs: [], trigger: { type: 'none', seconds: 30 }, pinnedOutput: '', comments: [], locked: false, lockedBy: '', logic: sanitizeNodeLogic(tabId, defaultLogicConfig(tabId)), branch: '', subflowId: '', subflowVersion: 0, transform: sanitizeNodeTransform(tabId, null), outputMap: '', table: sanitizeNodeTable(null), sensitive: false, http: sanitizeHttpConfig(null), delaySeconds: 1, chatCaseId: '', batch: sanitizeBatchConfig(null), breakpoint: false
+        tags: [], note: '', bypassed: false, runs: [], trigger: sanitizeNodeTrigger({ type: 'none', seconds: 30 }), pinnedOutput: '', comments: [], locked: false, lockedBy: '', logic: sanitizeNodeLogic(tabId, defaultLogicConfig(tabId)), branch: '', subflowId: '', subflowVersion: 0, transform: sanitizeNodeTransform(tabId, null), outputMap: '', table: sanitizeNodeTable(null), sensitive: false, http: sanitizeHttpConfig(null), delaySeconds: 1, chatCaseId: '', batch: sanitizeBatchConfig(null), breakpoint: false, errorConfig: sanitizeErrorConfig(null), localAi: sanitizeLocalAiConfig(null, tabId)
       }
     };
     nodes.push(node);
@@ -3260,8 +3305,14 @@
       if (trigSecEl && document.activeElement !== trigSecEl) trigSecEl.value = String(trigVal.seconds);
       var trigPausedEl = document.getElementById('nx-insp-trigger-paused-' + node.id);
       if (trigPausedEl && document.activeElement !== trigPausedEl) trigPausedEl.checked = !!trigVal.paused;
+      var trigCronEl = document.getElementById('nx-insp-trigger-cron-' + node.id);
+      if (trigCronEl && document.activeElement !== trigCronEl) trigCronEl.value = trigVal.cron;
+      var trigChangeEl = document.getElementById('nx-insp-trigger-change-' + node.id);
+      if (trigChangeEl && document.activeElement !== trigChangeEl) trigChangeEl.checked = !!trigVal.onChangeOnly;
+      var trigFileEl = document.getElementById('nx-insp-trigger-file-' + node.id);
+      if (trigFileEl) trigFileEl.value = trigVal.fileName || '';
       var trigHintEl = document.getElementById('nx-insp-trigger-hint-' + node.id);
-      if (trigHintEl) trigHintEl.textContent = triggerLabel(trigVal);
+      if (trigHintEl) trigHintEl.textContent = triggerLabel(trigVal) + (trigVal.type === 'cron' || trigVal.type === 'interval' || trigVal.type === 'file' ? ' · ' + triggerNextRunText(trigVal) : '');
     }
     renderInspectorConnections(node);
     if (typeof renderNodeRunHistory === 'function') renderNodeRunHistory(node);
@@ -3344,6 +3395,8 @@
     if (node.tab === 'http-tab') { functionsTitle = 'HTTP request'; executeLabel = 'Send HTTP request'; }
     if (node.tab === 'delay-tab') { functionsTitle = 'Delay'; executeLabel = 'Wait and pass through'; }
     if (node.tab === 'batch-tab') { functionsTitle = 'Batch / Loop'; executeLabel = 'Run batch through subworkflow'; }
+    if (node.tab === 'localai-tab') { functionsTitle = 'Local AI (Ollama)'; executeLabel = 'Run local model'; }
+    if (node.tab === 'embed-tab') { functionsTitle = 'Local embeddings'; executeLabel = 'Create local embedding'; }
     inspectorContent.innerHTML =
       '<details class="nx-inspector-section nx-inspector-collapsible" data-section="functions"' + sectionOpenAttr('functions') + '>' +
         '<summary class="nx-inspector-section-title">' + functionsTitle + '</summary>' +
@@ -3393,14 +3446,53 @@
               '<option value="input"' + (sanitizeNodeTrigger(node.data && node.data.trigger).type === 'input' ? ' selected' : '') + '>When input changes</option>' +
               '<option value="complete"' + (sanitizeNodeTrigger(node.data && node.data.trigger).type === 'complete' ? ' selected' : '') + '>When upstream completes</option>' +
               '<option value="interval"' + (sanitizeNodeTrigger(node.data && node.data.trigger).type === 'interval' ? ' selected' : '') + '>On interval</option>' +
+              '<option value="cron"' + (sanitizeNodeTrigger(node.data && node.data.trigger).type === 'cron' ? ' selected' : '') + '>On cron schedule</option>' +
+              '<option value="webhook"' + (sanitizeNodeTrigger(node.data && node.data.trigger).type === 'webhook' ? ' selected' : '') + '>On local helper webhook</option>' +
+              '<option value="file"' + (sanitizeNodeTrigger(node.data && node.data.trigger).type === 'file' ? ' selected' : '') + '>When a local file changes</option>' +
             '</select>' +
           '</div>' +
-          '<div class="nx-inspector-field">' +
+          '<div class="nx-inspector-field" id="nx-insp-trigger-sec-field-' + node.id + '">' +
             '<label class="nx-inspector-field-label" for="nx-insp-trigger-sec-' + node.id + '">Interval (seconds)</label>' +
             '<input type="number" class="nx-inspector-field-input" id="nx-insp-trigger-sec-' + node.id + '" min="1" max="3600" step="1" value="' + sanitizeNodeTrigger(node.data && node.data.trigger).seconds + '"' + (node.data && node.data.locked ? ' disabled' : '') + '>' +
           '</div>' +
+          '<div class="nx-inspector-field" id="nx-insp-trigger-cron-field-' + node.id + '">' +
+            '<label class="nx-inspector-field-label" for="nx-insp-trigger-cron-' + node.id + '">Cron expression (minute hour day month weekday)</label>' +
+            '<input type="text" class="nx-inspector-field-input" id="nx-insp-trigger-cron-' + node.id + '" value="' + escHtml(sanitizeNodeTrigger(node.data && node.data.trigger).cron) + '" placeholder="*/5 * * * *" autocomplete="off" spellcheck="false"' + (node.data && node.data.locked ? ' disabled' : '') + '>' +
+          '</div>' +
+          '<div class="nx-inspector-field" id="nx-insp-trigger-webhook-field-' + node.id + '">' +
+            '<label class="nx-inspector-field-label" for="nx-insp-trigger-webhook-' + node.id + '">Local helper webhook URL</label>' +
+            '<div class="nx-comment-add-row"><input type="text" class="nx-inspector-field-input" id="nx-insp-trigger-webhook-' + node.id + '" readonly value="' + escHtml(webhookUrlForNode(node)) + '" placeholder="Select webhook trigger to generate" autocomplete="off"><button type="button" class="nx-btn nx-btn-sm nx-btn-outline" id="nx-insp-trigger-copy-' + node.id + '">Copy</button></div>' +
+          '</div>' +
+          '<div class="nx-inspector-field" id="nx-insp-trigger-file-field-' + node.id + '">' +
+            '<label class="nx-inspector-field-label" for="nx-insp-trigger-file-' + node.id + '">Watched local file</label>' +
+            '<div class="nx-comment-add-row"><input type="text" class="nx-inspector-field-input" id="nx-insp-trigger-file-' + node.id + '" readonly value="' + escHtml(sanitizeNodeTrigger(node.data && node.data.trigger).fileName) + '" placeholder="Choose a local file to watch"><button type="button" class="nx-btn nx-btn-sm nx-btn-outline" id="nx-insp-trigger-pick-' + node.id + '">Choose</button></div>' +
+          '</div>' +
+          '<label class="nx-logic-check"><input type="checkbox" id="nx-insp-trigger-change-' + node.id + '"' + (sanitizeNodeTrigger(node.data && node.data.trigger).onChangeOnly ? ' checked' : '') + (node.data && node.data.locked ? ' disabled' : '') + '> Run only when input value changes</label>' +
           '<label class="nx-logic-check"><input type="checkbox" id="nx-insp-trigger-paused-' + node.id + '"' + (sanitizeNodeTrigger(node.data && node.data.trigger).paused ? ' checked' : '') + (node.data && node.data.locked ? ' disabled' : '') + '> Pause this trigger</label>' +
-          '<div class="nx-inspector-hint" id="nx-insp-trigger-hint-' + node.id + '">' + escHtml(triggerLabel(node.data && node.data.trigger)) + '</div>' +
+          '<div class="nx-inspector-hint" id="nx-insp-trigger-hint-' + node.id + '">' + escHtml(triggerLabel(node.data && node.data.trigger) + ' · ' + triggerNextRunText(node.data && node.data.trigger)) + '</div>' +
+        '</div>' +
+      '</details>' +
+      '<details class="nx-inspector-section nx-inspector-collapsible" data-section="errors"' + sectionOpenAttr('errors', false) + '>' +
+        '<summary class="nx-inspector-section-title">Error handling &amp; rate limit</summary>' +
+        '<div class="nx-inspector-section-body">' +
+          '<div class="nx-inspector-field">' +
+            '<label class="nx-inspector-field-label" for="nx-insp-err-policy-' + node.id + '">When this node fails</label>' +
+            '<select class="nx-inspector-field-input" id="nx-insp-err-policy-' + node.id + '"' + (node.data && node.data.locked ? ' disabled' : '') + '>' +
+              '<option value="stop"' + (sanitizeErrorConfig(node.data && node.data.errorConfig).policy === 'stop' ? ' selected' : '') + '>Stop workflow</option>' +
+              '<option value="continue"' + (sanitizeErrorConfig(node.data && node.data.errorConfig).policy === 'continue' ? ' selected' : '') + '>Continue on error</option>' +
+              '<option value="fallback"' + (sanitizeErrorConfig(node.data && node.data.errorConfig).policy === 'fallback' ? ' selected' : '') + '>Use fallback output</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="nx-logic-row">' +
+            '<div class="nx-inspector-field"><label class="nx-inspector-field-label" for="nx-insp-err-retries-' + node.id + '">Retries</label><input type="number" class="nx-inspector-field-input" id="nx-insp-err-retries-' + node.id + '" min="0" max="5" step="1" value="' + sanitizeErrorConfig(node.data && node.data.errorConfig).retries + '"' + (node.data && node.data.locked ? ' disabled' : '') + '></div>' +
+            '<div class="nx-inspector-field"><label class="nx-inspector-field-label" for="nx-insp-err-delay-' + node.id + '">Retry delay (ms)</label><input type="number" class="nx-inspector-field-input" id="nx-insp-err-delay-' + node.id + '" min="0" max="10000" step="50" value="' + sanitizeErrorConfig(node.data && node.data.errorConfig).retryDelayMs + '"' + (node.data && node.data.locked ? ' disabled' : '') + '></div>' +
+          '</div>' +
+          '<div class="nx-logic-row">' +
+            '<div class="nx-inspector-field"><label class="nx-inspector-field-label" for="nx-insp-err-rate-' + node.id + '">Rate limit (ms)</label><input type="number" class="nx-inspector-field-input" id="nx-insp-err-rate-' + node.id + '" min="0" max="60000" step="100" value="' + sanitizeErrorConfig(node.data && node.data.errorConfig).rateLimitMs + '"' + (node.data && node.data.locked ? ' disabled' : '') + '></div>' +
+            '<label class="nx-logic-check"><input type="checkbox" id="nx-insp-err-backoff-' + node.id + '"' + (sanitizeErrorConfig(node.data && node.data.errorConfig).backoff ? ' checked' : '') + (node.data && node.data.locked ? ' disabled' : '') + '> Exponential backoff</label>' +
+          '</div>' +
+          '<div class="nx-inspector-field"><label class="nx-inspector-field-label" for="nx-insp-err-fallback-' + node.id + '">Fallback output (used with fallback policy)</label><input type="text" class="nx-inspector-field-input" id="nx-insp-err-fallback-' + node.id + '" value="' + escHtml(sanitizeErrorConfig(node.data && node.data.errorConfig).fallbackValue) + '" placeholder="Value passed downstream when the node fails"' + (node.data && node.data.locked ? ' readonly' : '') + '></div>' +
+          '<div class="nx-inspector-hint">Retries wait at least the retry delay before another attempt. Rate limit spaces repeated runs of this node inside a workflow. Continue keeps downstream nodes running; fallback writes the fallback output and continues.</div>' +
         '</div>' +
       '</details>' +
       '<details class="nx-inspector-section nx-inspector-collapsible" data-section="collab"' + sectionOpenAttr('collab', false) + '>' +
@@ -3526,13 +3618,35 @@
     if (variantBtn) variantBtn.addEventListener('click', function (e) { e.stopPropagation(); saveNodeVariantPrompt(nodeId); });
     var shareBtn = document.getElementById('nx-btn-share-' + node.id);
     if (shareBtn) shareBtn.addEventListener('click', function (e) { e.stopPropagation(); shareSelectionWithTeam(); });
+    function updateTriggerInspector() {
+      var trg = sanitizeNodeTrigger(node.data && node.data.trigger);
+      var secF = document.getElementById('nx-insp-trigger-sec-field-' + node.id);
+      var cronF = document.getElementById('nx-insp-trigger-cron-field-' + node.id);
+      var hookF = document.getElementById('nx-insp-trigger-webhook-field-' + node.id);
+      var fileF = document.getElementById('nx-insp-trigger-file-field-' + node.id);
+      if (secF) secF.hidden = trg.type !== 'interval';
+      if (cronF) cronF.hidden = trg.type !== 'cron';
+      if (hookF) hookF.hidden = trg.type !== 'webhook';
+      if (fileF) fileF.hidden = trg.type !== 'file';
+      var fileInp = document.getElementById('nx-insp-trigger-file-' + node.id);
+      if (fileInp) fileInp.value = trg.fileName || '';
+      var hookInp = document.getElementById('nx-insp-trigger-webhook-' + node.id);
+      if (hookInp) hookInp.value = webhookUrlForNode(node);
+      var cronInp = document.getElementById('nx-insp-trigger-cron-' + node.id);
+      if (cronInp && document.activeElement !== cronInp) cronInp.value = trg.cron;
+      var hint = document.getElementById('nx-insp-trigger-hint-' + node.id);
+      if (hint) hint.textContent = triggerLabel(trg) + ' · ' + triggerNextRunText(trg);
+    }
+    updateTriggerInspector();
     var trigType = document.getElementById('nx-insp-trigger-type-' + node.id);
     if (trigType) trigType.addEventListener('change', function () {
       if (!node.data) node.data = {};
-      node.data.trigger = sanitizeNodeTrigger({ type: trigType.value, seconds: node.data.trigger && node.data.trigger.seconds, paused: node.data.trigger && node.data.trigger.paused });
+      var prev = sanitizeNodeTrigger(node.data.trigger);
+      var next = sanitizeNodeTrigger(Object.assign({}, prev, { type: trigType.value }));
+      if (next.type === 'webhook' && !next.webhookToken) next.webhookToken = 'wh_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      node.data.trigger = next;
       resetTriggerSchedule(node.id);
-      var hint = document.getElementById('nx-insp-trigger-hint-' + node.id);
-      if (hint) hint.textContent = triggerLabel(node.data.trigger);
+      updateTriggerInspector();
       renderNodes();
       syncNodeTriggerTimers();
       scheduleSave();
@@ -3541,24 +3655,78 @@
     var trigSec = document.getElementById('nx-insp-trigger-sec-' + node.id);
     if (trigSec) trigSec.addEventListener('change', function () {
       if (!node.data) node.data = {};
-      node.data.trigger = sanitizeNodeTrigger({ type: (node.data.trigger && node.data.trigger.type) || 'interval', seconds: trigSec.value, paused: node.data.trigger && node.data.trigger.paused });
+      var prevSecTrig = sanitizeNodeTrigger(node.data.trigger);
+      if (prevSecTrig.type !== 'interval') return;
+      node.data.trigger = sanitizeNodeTrigger(Object.assign({}, prevSecTrig, { seconds: trigSec.value }));
       resetTriggerSchedule(node.id);
       trigSec.value = String(node.data.trigger.seconds);
-      var hint = document.getElementById('nx-insp-trigger-hint-' + node.id);
-      if (hint) hint.textContent = triggerLabel(node.data.trigger);
+      updateTriggerInspector();
       syncNodeTriggerTimers();
       scheduleSave();
+    });
+    var trigCron = document.getElementById('nx-insp-trigger-cron-' + node.id);
+    if (trigCron) trigCron.addEventListener('change', function () {
+      if (!node.data) node.data = {};
+      var prevCronTrig = sanitizeNodeTrigger(node.data.trigger);
+      if (prevCronTrig.type !== 'cron') return;
+      var val = String(trigCron.value || '').trim();
+      if (!validateCronExpression(val)) { showToast('Cron needs 5 fields, e.g. */5 * * * *', 'warn'); trigCron.value = prevCronTrig.cron; return; }
+      node.data.trigger = sanitizeNodeTrigger(Object.assign({}, prevCronTrig, { cron: val }));
+      resetTriggerSchedule(node.id);
+      updateTriggerInspector();
+      syncNodeTriggerTimers();
+      scheduleSave();
+      showToast('Cron trigger: ' + node.data.trigger.cron, 'info');
+    });
+    var trigChange = document.getElementById('nx-insp-trigger-change-' + node.id);
+    if (trigChange) trigChange.addEventListener('change', function () {
+      if (!node.data) node.data = {};
+      node.data.trigger = sanitizeNodeTrigger(Object.assign({}, node.data.trigger || {}, { onChangeOnly: !!trigChange.checked }));
+      updateTriggerInspector();
+      syncNodeTriggerTimers();
+      scheduleSave();
+    });
+    var trigCopy = document.getElementById('nx-insp-trigger-copy-' + node.id);
+    if (trigCopy) trigCopy.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var u = webhookUrlForNode(node);
+      if (!u) { showToast('Select webhook trigger first', 'warn'); return; }
+      copyText(u);
+      showToast('Webhook URL copied', 'success');
+    });
+    var trigPick = document.getElementById('nx-insp-trigger-pick-' + node.id);
+    if (trigPick) trigPick.addEventListener('click', function (e) {
+      e.stopPropagation();
+      pickWatchFile(node.id);
     });
     var trigPaused = document.getElementById('nx-insp-trigger-paused-' + node.id);
     if (trigPaused) trigPaused.addEventListener('change', function () {
       if (!node.data) node.data = {};
-      node.data.trigger = sanitizeNodeTrigger({ type: (node.data.trigger && node.data.trigger.type) || 'none', seconds: node.data.trigger && node.data.trigger.seconds, paused: trigPaused.checked });
+      node.data.trigger = sanitizeNodeTrigger(Object.assign({}, node.data.trigger || {}, { paused: trigPaused.checked }));
       resetTriggerSchedule(node.id);
-      var hint = document.getElementById('nx-insp-trigger-hint-' + node.id);
-      if (hint) hint.textContent = triggerLabel(node.data.trigger);
+      updateTriggerInspector();
       renderNodes();
       syncNodeTriggerTimers();
       scheduleSave();
+    });
+    function saveErrorConfig() {
+      if (isNodeReadOnly(node)) { denyNodeReadOnly(node); return; }
+      if (!node.data) node.data = {};
+      node.data.errorConfig = sanitizeErrorConfig({
+        policy: (document.getElementById('nx-insp-err-policy-' + node.id) || {}).value,
+        retries: (document.getElementById('nx-insp-err-retries-' + node.id) || {}).value,
+        retryDelayMs: (document.getElementById('nx-insp-err-delay-' + node.id) || {}).value,
+        backoff: !!(document.getElementById('nx-insp-err-backoff-' + node.id) || {}).checked,
+        rateLimitMs: (document.getElementById('nx-insp-err-rate-' + node.id) || {}).value,
+        fallbackValue: (document.getElementById('nx-insp-err-fallback-' + node.id) || {}).value
+      });
+      scheduleSave();
+    }
+    ['nx-insp-err-policy-', 'nx-insp-err-retries-', 'nx-insp-err-delay-', 'nx-insp-err-rate-', 'nx-insp-err-backoff-', 'nx-insp-err-fallback-'].forEach(function (prefix) {
+      var el = document.getElementById(prefix + node.id);
+      if (!el) return;
+      el.addEventListener('change', saveErrorConfig);
+      if (el.type === 'text' || el.type === 'number') el.addEventListener('input', saveErrorConfig);
     });
     var commentAdd = document.getElementById('nx-comment-add-' + node.id);
     var commentInput = document.getElementById('nx-comment-input-' + node.id);
@@ -3698,6 +3866,9 @@
         refreshInspectorValues(node);
       } else if (node.tab === 'batch-tab') {
         renderBatchPanel(node, host);
+        refreshInspectorValues(node);
+      } else if (node.tab === 'localai-tab' || node.tab === 'embed-tab') {
+        renderLocalAiPanel(node, host);
         refreshInspectorValues(node);
       } else if (node.tab === 'chat-tab') {
         renderCaseChatPanel(node, host);
@@ -4430,6 +4601,8 @@
           httpStatusText: source.data && source.data.httpStatusText ? String(source.data.httpStatusText) : '',
           httpFetchedAt: source.data && source.data.httpFetchedAt ? String(source.data.httpFetchedAt) : '',
           batch: sanitizeBatchConfig(source.data && source.data.batch),
+          errorConfig: sanitizeErrorConfig(source.data && source.data.errorConfig),
+          localAi: sanitizeLocalAiConfig(source.data && source.data.localAi, source.tab),
           breakpoint: !!(source.data && source.data.breakpoint)
     };
     setSingleSelection(copy.id);
@@ -4927,6 +5100,8 @@
       arrow.style.setProperty('--nx-conn-color', toColor);
       connectionsSvg.appendChild(arrow);
       var edgeLabel = conn.label ? sanitizeConnLabel(conn.label) : (outText ? outText.replace(/\s+/g, ' ').slice(0, 30) : '');
+      var connComments = sanitizeConnComments(conn.comments);
+      if (connComments.length) edgeLabel = (edgeLabel ? edgeLabel + ' · ' : '') + '💬' + connComments.length;
       if (edgeLabel && nodes.length <= 120 && zoom >= 0.45) {
         var labelText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         labelText.setAttribute('class', 'nx-connection-label' + (conn.label ? ' custom' : ''));
@@ -5026,7 +5201,7 @@
       showConnectionError('Connection would create a loop');
       return;
     }
-    connections.push({ id: 'conn-' + (nextConnId++), fromNode: fromNodeId, fromPort: fromPort, toNode: toNodeId, toPort: toPort, label: '' });
+    connections.push({ id: 'conn-' + (nextConnId++), fromNode: fromNodeId, fromPort: fromPort, toNode: toNodeId, toPort: toPort, label: '', comments: [] });
     rebuildLinks();
     render();
     scheduleSave();
@@ -5174,12 +5349,14 @@
           httpStatusText: n.data && n.data.httpStatusText ? String(n.data.httpStatusText) : '',
           httpFetchedAt: n.data && n.data.httpFetchedAt ? String(n.data.httpFetchedAt) : '',
           batch: sanitizeBatchConfig(n.data && n.data.batch),
+          errorConfig: sanitizeErrorConfig(n.data && n.data.errorConfig),
+          localAi: sanitizeLocalAiConfig(n.data && n.data.localAi, n.tab),
           breakpoint: !!(n.data && n.data.breakpoint)
           }
         };
       }),
       connections: connections.filter(function (c) { return idSet[c.fromNode] && idSet[c.toNode]; }).map(function (c) {
-        return { fromNode: c.fromNode, fromPort: c.fromPort, toNode: c.toNode, toPort: c.toPort, label: sanitizeConnLabel(c.label) };
+        return { fromNode: c.fromNode, fromPort: c.fromPort, toNode: c.toNode, toPort: c.toPort, label: sanitizeConnLabel(c.label), comments: sanitizeConnComments(c.comments) };
       })
     };
   }
@@ -5230,6 +5407,8 @@
           httpStatusText: cn.data && cn.data.httpStatusText ? String(cn.data.httpStatusText) : '',
           httpFetchedAt: cn.data && cn.data.httpFetchedAt ? String(cn.data.httpFetchedAt) : '',
           batch: sanitizeBatchConfig(cn.data && cn.data.batch),
+          errorConfig: sanitizeErrorConfig(cn.data && cn.data.errorConfig),
+          localAi: sanitizeLocalAiConfig(cn.data && cn.data.localAi, cn.tab),
           breakpoint: !!(cn.data && cn.data.breakpoint)
       };
       idMap[cn.id] = n.id;
@@ -5240,7 +5419,7 @@
       var fromId = idMap[cc.fromNode], toId = idMap[cc.toNode];
       if (!fromId || !toId) return;
       if (wouldCreateCycle(fromId, cc.fromPort, toId, cc.toPort)) return;
-      connections.push({ id: 'conn-' + (nextConnId++), fromNode: fromId, fromPort: cc.fromPort, toNode: toId, toPort: cc.toPort, label: sanitizeConnLabel(cc.label) });
+      connections.push({ id: 'conn-' + (nextConnId++), fromNode: fromId, fromPort: cc.fromPort, toNode: toId, toPort: cc.toPort, label: sanitizeConnLabel(cc.label), comments: sanitizeConnComments(cc.comments) });
     });
     rebuildLinks();
     setMultiSelection(newIds, newIds[newIds.length - 1]);
@@ -5597,9 +5776,49 @@
   }
 
   function sanitizeNodeTrigger(t) {
-    var type = t && ['input', 'complete', 'interval'].indexOf(t.type) >= 0 ? t.type : 'none';
+    var type = t && ['input', 'complete', 'interval', 'cron', 'webhook', 'file'].indexOf(t.type) >= 0 ? t.type : 'none';
     var sec = Math.max(1, Math.min(3600, parseInt(t && t.seconds, 10) || 30));
-    return { type: type, seconds: sec, paused: !!(t && t.paused) };
+    var cron = String(t && t.cron != null ? t.cron : '*/5 * * * *').trim().slice(0, 80) || '*/5 * * * *';
+    var token = String(t && t.webhookToken != null ? t.webhookToken : '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
+    return {
+      type: type, seconds: sec, cron: cron, paused: !!(t && t.paused),
+      onChangeOnly: !!(t && t.onChangeOnly),
+      webhookToken: token,
+      fileName: String(t && t.fileName != null ? t.fileName : '').slice(0, 160)
+    };
+  }
+
+  function sanitizeErrorConfig(raw) {
+    var r = raw && typeof raw === 'object' ? raw : {};
+    var policies = ['stop', 'continue', 'fallback'];
+    return {
+      policy: policies.indexOf(r.policy) >= 0 ? r.policy : 'stop',
+      retries: Math.max(0, Math.min(5, parseInt(r.retries, 10) || 0)),
+      retryDelayMs: Math.max(0, Math.min(10000, parseInt(r.retryDelayMs, 10) || 250)),
+      backoff: !!r.backoff,
+      rateLimitMs: Math.max(0, Math.min(60000, parseInt(r.rateLimitMs, 10) || 0)),
+      fallbackValue: r.fallbackValue == null ? '' : String(r.fallbackValue).slice(0, 4000)
+    };
+  }
+
+  function sanitizeLocalAiConfig(raw, tab) {
+    var r = raw && typeof raw === 'object' ? raw : {};
+    var mode = ['generate', 'summarize', 'extract', 'embed'].indexOf(r.mode) >= 0 ? r.mode : 'generate';
+    if (tab === 'embed-tab') mode = 'embed';
+    if (tab === 'localai-tab' && mode === 'embed') mode = 'generate';
+    var endpoint = String(r.endpoint == null ? '' : r.endpoint).trim().replace(/\/+$/, '').slice(0, 300) || 'http://127.0.0.1:11434';
+    var timeout = Math.max(5, Math.min(180, parseInt(r.timeout, 10) || 45));
+    return {
+      mode: mode,
+      model: String(r.model == null ? '' : r.model).trim().slice(0, 80) || (mode === 'embed' ? 'nomic-embed-text' : 'llama3.2'),
+      endpoint: endpoint,
+      prompt: String(r.prompt == null ? '' : r.prompt).slice(0, 4000) || (mode === 'summarize' ? 'Summarize the following input concisely. Return only the summary.\n\n{{input}}' : (mode === 'extract' ? 'Extract key facts, entities and indicators as bullet points. Return only the extracted result.\n\n{{input}}' : '{{input}}')),
+      timeout: timeout
+    };
+  }
+
+  function sanitizeConnComments(arr) {
+    return sanitizeNodeComments(arr);
   }
 
   function sanitizeNodePinned(v) {
@@ -5685,7 +5904,7 @@
     if (tab && tab !== 'transform-tab') return null;
     var base = defaultTransformConfig();
     if (!raw || typeof raw !== 'object') return base;
-    var ops = ['json-field', 'regex-extract', 'regex-replace', 'split', 'join', 'dedupe', 'csv-to-json', 'json-to-csv', 'lines-to-json', 'json-to-lines', 'template', 'yaml-to-json', 'json-to-yaml', 'xml-to-json', 'html-to-text', 'field-map', 'fuzzy-dedupe', 'join-keys'];
+    var ops = ['json-field', 'regex-extract', 'regex-replace', 'split', 'join', 'dedupe', 'csv-to-json', 'json-to-csv', 'lines-to-json', 'json-to-lines', 'template', 'yaml-to-json', 'json-to-yaml', 'xml-to-json', 'html-to-text', 'field-map', 'fuzzy-dedupe', 'join-keys', 'redact'];
     var threshold = parseFloat(raw.threshold);
     if (!isFinite(threshold)) threshold = 0.85;
     return {
@@ -6144,14 +6363,269 @@
     return runs.length ? runs[0].status : '';
   }
 
+  function cronFieldMatch(field, value, min, max) {
+    var f = String(field || '*').trim();
+    if (!f || f === '?') return true;
+    return f.split(',').some(function (part) {
+      part = part.trim();
+      if (!part) return false;
+      var step = 1;
+      var slash = part.split('/');
+      if (slash.length > 1) {
+        step = parseInt(slash[1], 10);
+        if (!isFinite(step) || step <= 0) step = 1;
+        part = slash[0];
+      }
+      var start, end;
+      if (part === '*') { start = min; end = max; }
+      else if (part.indexOf('-') >= 0) {
+        var rg = part.split('-');
+        start = parseInt(rg[0], 10); end = parseInt(rg[1], 10);
+      } else {
+        start = parseInt(part, 10); end = part.indexOf('/') >= 0 ? max : start;
+      }
+      if (!isFinite(start) || !isFinite(end)) return false;
+      if (start < min) start = min;
+      if (end > max) end = max;
+      if (end < start) return false;
+      for (var v = start; v <= end; v += step) if (v === value) return true;
+      return false;
+    });
+  }
+
+  function cronFieldValid(field, min, max) {
+    var f = String(field || '').trim();
+    if (!f) return false;
+    return f.split(',').every(function (part) {
+      part = part.trim();
+      if (!part) return false;
+      var slash = part.split('/');
+      if (slash.length > 2) return false;
+      if (slash.length === 2) {
+        var step = parseInt(slash[1], 10);
+        if (!isFinite(step) || step <= 0) return false;
+        part = slash[0];
+      }
+      if (part === '*' || part === '?') return true;
+      if (part.indexOf('-') >= 0) {
+        var rg = part.split('-');
+        if (rg.length !== 2) return false;
+        var a = parseInt(rg[0], 10), b = parseInt(rg[1], 10);
+        if (!isFinite(a) || !isFinite(b)) return false;
+        return a >= min && b <= max && a <= b;
+      }
+      var v = parseInt(part, 10);
+      return isFinite(v) && v >= min && v <= max;
+    });
+  }
+
+  function validateCronExpression(expr) {
+    var parts = String(expr || '').trim().split(/\s+/);
+    if (parts.length !== 5) return false;
+    return cronFieldValid(parts[0], 0, 59) && cronFieldValid(parts[1], 0, 23) && cronFieldValid(parts[2], 1, 31) && cronFieldValid(parts[3], 1, 12) && cronFieldValid(parts[4], 0, 7);
+  }
+
+  function cronMatches(expr, date) {
+    var parts = String(expr || '').trim().split(/\s+/);
+    if (parts.length !== 5) return false;
+    var d = date || new Date();
+    if (!cronFieldMatch(parts[0], d.getMinutes(), 0, 59)) return false;
+    if (!cronFieldMatch(parts[1], d.getHours(), 0, 23)) return false;
+    if (!cronFieldMatch(parts[3], d.getMonth() + 1, 1, 12)) return false;
+    var domOk = cronFieldMatch(parts[2], d.getDate(), 1, 31);
+    var dowVal = d.getDay() === 0 && cronFieldMatch(parts[4], 7, 0, 7) && !cronFieldMatch(parts[4], 0, 0, 7) ? 7 : d.getDay();
+    var dowOk = cronFieldMatch(parts[4], dowVal, 0, 7);
+    var domRestricted = parts[2] !== '*' && parts[2] !== '?';
+    var dowRestricted = parts[4] !== '*' && parts[4] !== '?';
+    if (domRestricted && dowRestricted) return domOk || dowOk;
+    return domOk && dowOk;
+  }
+
+  function nextCronRun(expr, fromDate) {
+    if (!validateCronExpression(expr)) return null;
+    var d = new Date((fromDate ? fromDate.getTime() : Date.now()) + 60000);
+    d.setSeconds(0, 0);
+    var limit = 60 * 24 * 32;
+    for (var i = 0; i < limit; i++) {
+      if (cronMatches(expr, d)) return new Date(d.getTime());
+      d.setMinutes(d.getMinutes() + 1);
+    }
+    return null;
+  }
+
+  function helperBaseUrl() {
+    try { if (typeof window.odSrvGet === 'function') return window.odSrvGet() || 'http://127.0.0.1:8666'; } catch (e) {}
+    return 'http://127.0.0.1:8666';
+  }
+
+  function helperAuthToken() {
+    try { if (typeof window.odHelperToken === 'function') return window.odHelperToken() || ''; } catch (e) {}
+    return '';
+  }
+
+  function ensureWebhookToken(node) {
+    if (!node) return '';
+    if (!node.data) node.data = {};
+    var trig = sanitizeNodeTrigger(node.data.trigger);
+    if (!trig.webhookToken) {
+      trig.webhookToken = 'wh_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      node.data.trigger = trig;
+    }
+    return trig.webhookToken;
+  }
+
+  function webhookUrlForNode(node) {
+    if (!node) return '';
+    var trig = sanitizeNodeTrigger(node.data && node.data.trigger);
+    if (!trig.webhookToken) return '';
+    return helperBaseUrl() + '/trigger/webhook?hook=' + encodeURIComponent(trig.webhookToken) + '&token=' + encodeURIComponent(helperAuthToken());
+  }
+
+  function triggerNextRunText(t) {
+    t = sanitizeNodeTrigger(t);
+    if (t.type === 'interval') {
+      return 'Next run in ' + t.seconds + ' s';
+    }
+    if (t.type === 'cron') {
+      var next = nextCronRun(t.cron);
+      return next ? 'Next run ' + next.toLocaleString() : 'Invalid cron expression';
+    }
+    if (t.type === 'webhook') return t.webhookToken ? 'Awaiting webhook event' : 'Webhook token not generated yet';
+    if (t.type === 'file') return t.fileName ? 'Watching ' + t.fileName : 'No local file selected';
+    if (t.type === 'input' || t.type === 'complete') return 'Event-driven';
+    return '';
+  }
+
   function triggerLabel(t) {
     t = sanitizeNodeTrigger(t);
     var base = 'Manual only';
     if (t.type === 'input') base = 'Auto-run on input change';
     else if (t.type === 'complete') base = 'Auto-run when upstream completes';
     else if (t.type === 'interval') base = 'Auto-run every ' + t.seconds + ' s';
+    else if (t.type === 'cron') base = 'Auto-run by cron "' + t.cron + '"';
+    else if (t.type === 'webhook') base = 'Webhook trigger';
+    else if (t.type === 'file') base = 'Auto-run when file changes' + (t.fileName ? ': ' + t.fileName : '');
+    if (t.onChangeOnly && t.type !== 'input' && t.type !== 'none') base += ' · only when input changes';
     if (t.type !== 'none' && t.paused) base += ' (paused)';
     return base;
+  }
+
+  function pickWatchFile(nodeId) {
+    var node = nodes.find(function (n) { return n.id === nodeId; });
+    if (!node) return;
+    function acceptFile(file, handle) {
+      if (!file) return;
+      if (!node.data) node.data = {};
+      var trig = sanitizeNodeTrigger(node.data.trigger);
+      trig.type = 'file';
+      trig.fileName = String(file.name || 'local file').slice(0, 160);
+      node.data.trigger = trig;
+      watchedFileHandles[nodeId] = { file: handle ? null : file, handle: handle || null, lastModified: file.lastModified || 0, size: file.size || 0 };
+      resetTriggerSchedule(nodeId);
+      syncNodeTriggerTimers();
+      var fileField = document.getElementById('nx-insp-trigger-file-' + nodeId);
+      if (fileField) fileField.value = trig.fileName;
+      var hintEl = document.getElementById('nx-insp-trigger-hint-' + nodeId);
+      if (hintEl) hintEl.textContent = triggerLabel(trig) + ' · ' + triggerNextRunText(trig);
+      if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+      scheduleSave();
+      showToast('Watching local file: ' + trig.fileName, 'success');
+      announce('Local file watch selected');
+    }
+    if (typeof window.showOpenFilePicker === 'function') {
+      window.showOpenFilePicker({ multiple: false }).then(function (handles) {
+        var handle = handles && handles[0];
+        if (!handle) return;
+        return handle.getFile().then(function (f) { acceptFile(f, handle); });
+      }).catch(function () {});
+      return;
+    }
+    var inp = document.getElementById('nx-file-watch-input');
+    if (!inp) {
+      inp = document.createElement('input');
+      inp.type = 'file';
+      inp.id = 'nx-file-watch-input';
+      inp.className = 'nx-file-watch-input';
+      inp.hidden = true;
+      inp.style.display = 'none';
+      inp.addEventListener('click', function (e) { e.stopPropagation(); });
+      inp.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+      (inspector || document.body).appendChild(inp);
+    }
+    inp.value = '';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0];
+      if (f) acceptFile(f, null);
+    };
+    inp.click();
+  }
+
+  function pollFileWatches() {
+    nodes.forEach(function (n) {
+      var trig = sanitizeNodeTrigger(n.data && n.data.trigger);
+      if (trig.type !== 'file' || trig.paused || isNodeBypassed(n) || (n.data && n.data.locked) || isNodeInSandboxZone(n)) return;
+      var entry = watchedFileHandles[n.id];
+      if (!entry || !entry.handle || !entry.handle.getFile) return;
+      entry.handle.getFile().then(function (f) {
+        if ((f.lastModified || 0) === entry.lastModified && (f.size || 0) === entry.size) return;
+        entry.lastModified = f.lastModified || 0;
+        entry.size = f.size || 0;
+        return f.text().then(function (text) {
+          if (!n.data) n.data = {};
+          n.data.input = String(text || '').slice(0, 200000);
+          syncNode(n.id);
+          scheduleSave();
+          runTriggerExecution(n.id, 'file');
+        });
+      }).catch(function () {});
+    });
+  }
+
+  function pollWebhookTriggers() {
+    nodes.forEach(function (n) {
+      var trig = sanitizeNodeTrigger(n.data && n.data.trigger);
+      if (trig.type !== 'webhook' || trig.paused || isNodeBypassed(n) || (n.data && n.data.locked) || isNodeInSandboxZone(n) || !trig.webhookToken) return;
+      if (n._webhookPollBusy) return;
+      n._webhookPollBusy = true;
+      var url = helperBaseUrl() + '/trigger/poll?hook=' + encodeURIComponent(trig.webhookToken);
+      var headers = { 'Accept': 'application/json' };
+      var tok = helperAuthToken();
+      if (tok) headers['X-Hugin-Token'] = tok;
+      fetch(url, { method: 'GET', headers: headers, cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).then(function (json) {
+        n._webhookPollBusy = false;
+        if (!json || !json.ok || !Array.isArray(json.events) || !json.events.length) return;
+        var ev = json.events[json.events.length - 1];
+        var payload = ev && ev.payload != null ? (typeof ev.payload === 'string' ? ev.payload : JSON.stringify(ev.payload)) : '';
+        if (!n.data) n.data = {};
+        if (payload !== '') n.data.input = payload.slice(0, 200000);
+        syncNode(n.id);
+        scheduleSave();
+        runTriggerExecution(n.id, 'webhook');
+      }).catch(function () { n._webhookPollBusy = false; });
+    });
+  }
+
+  function checkCronTriggers() {
+    var now = new Date();
+    var changed = false;
+    nodes.forEach(function (n) {
+      var trig = sanitizeNodeTrigger(n.data && n.data.trigger);
+      if (trig.type !== 'cron' || trig.paused || isNodeBypassed(n) || (n.data && n.data.locked) || isNodeInSandboxZone(n)) return;
+      if (!cronMatches(trig.cron, now)) return;
+      var key = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate() + ' ' + now.getHours() + ':' + now.getMinutes();
+      var st = schedulerState[n.id] || {};
+      if (st.lastCronMinute === key) return;
+      st.cron = trig.cron;
+      st.lastCronMinute = key;
+      st.lastFiredAt = now.getTime();
+      st.lastReason = 'cron';
+      var next = nextCronRun(trig.cron, now);
+      st.nextAt = next ? next.getTime() : 0;
+      schedulerState[n.id] = st;
+      changed = true;
+      runTriggerExecution(n.id, 'cron');
+    });
+    if (changed) saveSchedulerState();
   }
 
   function clearNodeTriggerTimer(nodeId) {
@@ -6267,6 +6741,12 @@
     var trig = sanitizeNodeTrigger(node.data && node.data.trigger);
     if (trig.type === 'none' || trig.paused || isNodeBypassed(node) || (node.data && node.data.locked)) return Promise.resolve(false);
     if (pipelineRunning || node._triggerBusy) return Promise.resolve(false);
+    if (trig.onChangeOnly) {
+      var currentInput = nodeInputSnapshot(node);
+      if (node.data && node.data.lastTriggerInput === currentInput) return Promise.resolve(false);
+      if (!node.data) node.data = {};
+      node.data.lastTriggerInput = currentInput;
+    }
     if (trig.type === 'interval') {
       var prev = schedulerState[nodeId] || {};
       schedulerState[nodeId] = {
@@ -6276,6 +6756,22 @@
         lastReason: reason || 'timer',
         lastMissed: missedCount || 0
       };
+      saveSchedulerState();
+    } else if (trig.type === 'cron') {
+      var cst = schedulerState[nodeId] || {};
+      var cnext = nextCronRun(trig.cron, new Date());
+      cst.cron = trig.cron;
+      cst.nextAt = cnext ? cnext.getTime() : 0;
+      cst.lastFiredAt = Date.now();
+      cst.lastReason = reason || 'cron';
+      schedulerState[nodeId] = cst;
+      saveSchedulerState();
+    } else if (trig.type === 'webhook' || trig.type === 'file') {
+      var est = schedulerState[nodeId] || {};
+      est.lastFiredAt = Date.now();
+      est.lastReason = reason || trig.type;
+      est.nextAt = 0;
+      schedulerState[nodeId] = est;
       saveSchedulerState();
     }
     node._triggerBusy = true;
@@ -6364,6 +6860,20 @@
         saveSchedulerState();
       }
     });
+    var hasCron = false, hasWebhook = false, hasFile = false;
+    nodes.forEach(function (n) {
+      var trig = sanitizeNodeTrigger(n.data && n.data.trigger);
+      if (trig.paused || isNodeBypassed(n) || (n.data && n.data.locked) || isNodeInSandboxZone(n)) return;
+      if (trig.type === 'cron') hasCron = true;
+      else if (trig.type === 'webhook') hasWebhook = true;
+      else if (trig.type === 'file') hasFile = true;
+    });
+    if (cronTimerId) { clearInterval(cronTimerId); cronTimerId = null; }
+    if (webhookTimerId) { clearInterval(webhookTimerId); webhookTimerId = null; }
+    if (fileWatchTimerId) { clearInterval(fileWatchTimerId); fileWatchTimerId = null; }
+    if (hasCron) { cronTimerId = setInterval(checkCronTriggers, 10000); setTimeout(checkCronTriggers, 250); }
+    if (hasWebhook) { webhookTimerId = setInterval(pollWebhookTriggers, 2500); setTimeout(pollWebhookTriggers, 400); }
+    if (hasFile) { fileWatchTimerId = setInterval(pollFileWatches, 1500); }
     if (triggerPanelEl) renderTriggerDashboard();
   }
 
@@ -6504,6 +7014,9 @@
     }
     if (node.tab === 'batch-tab') {
       return { status: 'complete', output: String(primary || ''), branch: '', label: 'Sandbox batch', detail: 'Sandbox: batch subworkflow is not executed live; preview only.' };
+    }
+    if (node.tab === 'localai-tab' || node.tab === 'embed-tab') {
+      return { status: 'complete', output: String(primary || ''), branch: '', label: 'Sandbox local AI', detail: 'Sandbox: local model is not called; preview only.' };
     }
     var runner = MODULE_RUNNERS[node.tab];
     if (runner && runner.requiresInput && !String(primary || '').trim()) {
@@ -6829,6 +7342,94 @@
         });
         return;
       }
+      if (node.tab === 'localai-tab' || node.tab === 'embed-tab') {
+        var laCfg = sanitizeLocalAiConfig(node.data && node.data.localAi, node.tab);
+        var laVals = logicInputValues(node);
+        var laManual = node.data && node.data.input != null ? String(node.data.input) : '';
+        var laInput = laManual !== '' ? laManual : (laVals[0] || '');
+        var laIsEmbed = node.tab === 'embed-tab';
+        var laNeeds = laIsEmbed ? !laInput.trim() : ((laCfg.mode === 'summarize' || laCfg.mode === 'extract') && !laInput.trim());
+        if (laNeeds) {
+          setNodeStatus(nodeId, 'needs-input', 'Needs input');
+          recordNodeRun(node, 'needs-input', 'Local AI node requires input text', Date.now() - runStartedAt);
+          if (!pipelineRunning) showToast(runLabel + ' needs input text', 'warn');
+          scheduleSave(); resolve(false); return;
+        }
+        var laEndpointOk = false;
+        try { var laUrl = new URL(laCfg.endpoint); laEndpointOk = ['127.0.0.1', 'localhost', '[::1]', '::1'].indexOf(laUrl.hostname) >= 0; } catch (laE) {}
+        if (!laEndpointOk) {
+          setNodeStatus(nodeId, 'error', 'Local endpoint only');
+          recordNodeRun(node, 'error', 'Local AI endpoint must be localhost or 127.0.0.1', Date.now() - runStartedAt);
+          if (!pipelineRunning) showToast(runLabel + ': endpoint must be localhost or 127.0.0.1', 'warn');
+          scheduleSave(); resolve(false); return;
+        }
+        if (typeof fetch !== 'function') {
+          setNodeStatus(nodeId, 'error', 'No fetch');
+          recordNodeRun(node, 'error', 'fetch is not available in this browser', Date.now() - runStartedAt);
+          scheduleSave(); resolve(false); return;
+        }
+        var laPrompt = laIsEmbed ? laInput : String(laCfg.prompt || '{{input}}').replace(/\{\{\s*input\s*\}\}/g, laInput);
+        if (!laIsEmbed && laCfg.mode === 'generate' && !laInput.trim() && !String(laCfg.prompt || '').trim()) laPrompt = '';
+        if (!laIsEmbed && !laPrompt.trim()) {
+          setNodeStatus(nodeId, 'needs-input', 'Needs prompt');
+          recordNodeRun(node, 'needs-input', 'Local AI prompt is empty', Date.now() - runStartedAt);
+          scheduleSave(); resolve(false); return;
+        }
+        setNodeStatus(nodeId, 'running', laIsEmbed ? 'Embedding…' : 'Local AI…');
+        if (!pipelineRunning) announce((laIsEmbed ? 'Local embedding ' : 'Local AI ') + runLabel);
+        var laController = typeof AbortController === 'function' ? new AbortController() : null;
+        var laTimedOut = false;
+        var laTimer = setTimeout(function () { laTimedOut = true; if (laController) { try { laController.abort(); } catch (laErr) {} } }, laCfg.timeout * 1000);
+        var laReqUrl = laCfg.endpoint.replace(/\/+$/, '') + (laIsEmbed ? '/api/embeddings' : '/api/generate');
+        var laReqBody = laIsEmbed ? { model: laCfg.model, prompt: laInput } : { model: laCfg.model, prompt: laPrompt, stream: false };
+        var laReq = { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(laReqBody), cache: 'no-store' };
+        if (laController) laReq.signal = laController.signal;
+        fetch(laReqUrl, laReq).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (json) { return { res: res, json: json }; });
+        }).then(function (out) {
+          clearTimeout(laTimer);
+          if (node._runToken !== token) { resolve(false); return; }
+          if (!out.res.ok) {
+            var laErr = 'Ollama HTTP ' + out.res.status + (out.json && out.json.error ? ': ' + out.json.error : '');
+            setNodeStatus(nodeId, 'error', 'Local AI error');
+            recordNodeRun(node, 'error', laErr, Date.now() - runStartedAt);
+            if (!pipelineRunning) showToast(runLabel + ': ' + laErr, 'error');
+            scheduleSave(); resolve(false); return;
+          }
+          var laOut = '';
+          if (laIsEmbed) {
+            var emb = out.json && (out.json.embedding || out.json.embeddings || (out.json.data && out.json.data[0] && out.json.data[0].embedding));
+            if (!emb) throw new Error('Ollama returned no embedding');
+            laOut = JSON.stringify(emb);
+          } else {
+            laOut = out.json && out.json.response != null ? String(out.json.response) : '';
+            if (!laOut) throw new Error('Ollama returned no response text');
+          }
+          if (!node.data) node.data = {};
+          node.data.localAi = sanitizeLocalAiConfig(laCfg, node.tab);
+          node.data.lastRun = new Date().toISOString();
+          node.data.output = laOut;
+          node.data.branch = '';
+          setNodeStatus(nodeId, 'complete', laIsEmbed ? 'Embedding ready' : 'Local AI complete');
+          recordNodeRun(node, 'complete', '', Date.now() - runStartedAt);
+          if (!pipelineRunning) { showToast(runLabel + ' · ' + (laIsEmbed ? 'embedding ready' : 'local AI complete'), 'success'); announce(runLabel + ' local AI complete'); }
+          if (inspectorNodeId === nodeId) refreshInspectorValues(node);
+          renderNodes();
+          syncNode(nodeId);
+          notifyCompleteTriggers(nodeId);
+          scheduleSave();
+          resolve(true);
+        }).catch(function (err) {
+          clearTimeout(laTimer);
+          if (node._runToken !== token) { resolve(false); return; }
+          var laErrMsg = laTimedOut ? ('Local model timed out after ' + laCfg.timeout + 's') : String(err && err.message || err || 'Local model request failed');
+          setNodeStatus(nodeId, 'error', 'Local AI failed');
+          recordNodeRun(node, 'error', laErrMsg, Date.now() - runStartedAt);
+          if (!pipelineRunning) showToast(runLabel + ': ' + laErrMsg, 'error');
+          scheduleSave(); resolve(false);
+        });
+        return;
+      }
       if (node.tab === 'batch-tab') {
         setNodeStatus(nodeId, 'running', 'Running batch…');
         if (!pipelineRunning) announce('Running batch ' + runLabel);
@@ -7138,6 +7739,67 @@
     announce(node.data.breakpoint ? 'Breakpoint enabled' : 'Breakpoint removed');
   }
 
+  function executeNodeWithErrorPolicy(nodeId, token) {
+    return new Promise(function (resolve) {
+      var cfgNode = nodes.find(function (n) { return n.id === nodeId; });
+      if (!cfgNode) { resolve(false); return; }
+      var cfg = sanitizeErrorConfig(cfgNode.data && cfgNode.data.errorConfig);
+      var attempt = 0;
+      function nextAttempt() {
+        if (token !== undefined && token !== pipelineToken) { resolve(false); return; }
+        var node = nodes.find(function (n) { return n.id === nodeId; });
+        if (!node) { resolve(false); return; }
+        var now = Date.now();
+        var lastAt = Number(node._rateLastAt) || 0;
+        var wait = cfg.rateLimitMs > 0 && lastAt ? Math.max(0, cfg.rateLimitMs - (now - lastAt)) : 0;
+        setTimeout(function () {
+          if (token !== undefined && token !== pipelineToken) { resolve(false); return; }
+          var nn = nodes.find(function (n) { return n.id === nodeId; });
+          if (!nn) { resolve(false); return; }
+          nn._rateLastAt = Date.now();
+          runNode(nodeId).then(function (ok) {
+            if (ok !== false) { resolve(true); return; }
+            attempt++;
+            if (attempt <= cfg.retries) {
+              var delay = Math.min(30000, cfg.retryDelayMs * (cfg.backoff ? Math.pow(2, attempt - 1) : 1));
+              showToast('Retrying ' + nodeDisplayTitle(nn) + ' (' + attempt + '/' + cfg.retries + ')', 'warn');
+              setTimeout(nextAttempt, Math.max(0, delay));
+              return;
+            }
+            var n2 = nodes.find(function (n) { return n.id === nodeId; });
+            if (!n2) { resolve(false); return; }
+            if (!n2.data) n2.data = {};
+            if (cfg.policy === 'fallback') {
+              n2.data.output = cfg.fallbackValue;
+              n2.data.lastRun = new Date().toISOString();
+              n2.data.branch = '';
+              setNodeStatus(nodeId, 'complete', 'Fallback');
+              recordNodeRun(n2, 'complete', 'Fallback after ' + attempt + ' failed attempt' + (attempt === 1 ? '' : 's'), 0, cfg.fallbackValue);
+              renderNodes();
+              syncNode(nodeId);
+              notifyCompleteTriggers(nodeId);
+              scheduleSave();
+              showToast('Fallback value applied for ' + nodeDisplayTitle(n2), 'info');
+              resolve(true);
+              return;
+            }
+            if (cfg.policy === 'continue') {
+              n2.data.continueOnError = true;
+              setNodeStatus(nodeId, 'error', 'Error · continued');
+              renderNodes();
+              scheduleSave();
+              showToast(nodeDisplayTitle(n2) + ' failed — continuing workflow', 'warn');
+              resolve(true);
+              return;
+            }
+            resolve(false);
+          }, function () { resolve(false); });
+        }, wait);
+      }
+      nextAttempt();
+    });
+  }
+
   function runWorkflow(startNodeId, opts) {
     if (pipelineRunning) return;
     var order = topologicalOrder();
@@ -7185,6 +7847,7 @@
         activeWorkflowRun = null;
         cleanupDebug();
         recordWorkflowRun(wfRun ? wfRun.order : order, 'complete', wfRun ? wfRun.startedAt : Date.now(), wfRun ? wfRun.steps : []);
+        recordNodesAudit('workflow_run', 'Ran ' + (wfRun ? wfRun.order.length : order.length) + ' node(s)' + (opts && opts.debug ? ' in debug mode' : ''));
         announce('Workflow finished');
         render();
         scheduleSave();
@@ -7213,7 +7876,7 @@
       var stepOffset = activeWorkflowRun ? Math.max(0, stepStart - activeWorkflowRun.startedAt) : 0;
       var captureNode = nodes.find(function (n) { return n.id === nodeId; });
       var stepInputSnapshot = nodeInputSnapshot(captureNode);
-      runNode(nodeId).then(function (ok) {
+      executeNodeWithErrorPolicy(nodeId, myToken).then(function (ok) {
         if (myToken !== pipelineToken) return;
         var stepNode = nodes.find(function (n) { return n.id === nodeId; });
         var stepStatus = stepNode ? (nodeLastRunStatus(stepNode) || (ok === false ? 'error' : 'complete')) : (ok === false ? 'error' : 'complete');
@@ -7478,32 +8141,163 @@
   }
 
   /* ---------- Send output to a case ---------- */
-  function sendNodeToCase(nodeId) {
+  var HANDOFF_LOG_KEY = 'hugin_nodes_handoffs_v1';
+
+  function loadHandoffLog() {
+    try { var arr = JSON.parse(localStorage.getItem(HANDOFF_LOG_KEY) || '[]'); return Array.isArray(arr) ? arr.slice(0, 100) : []; } catch (e) { return []; }
+  }
+
+  function recordHandoff(entry) {
+    var arr = loadHandoffLog();
+    arr.unshift(Object.assign({ at: new Date().toISOString() }, entry));
+    try { localStorage.setItem(HANDOFF_LOG_KEY, JSON.stringify(arr.slice(0, 100))); } catch (e) {}
+  }
+
+  function guessFindingType(text) {
+    var s = String(text || '').trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.split(/\s+/)[0] || '')) return 'email';
+    if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(s.split(/\s+/)[0] || '')) return 'ip';
+    if (/^[a-f0-9]{64}$/i.test(s.trim())) return 'hash';
+    if (/^https?:\/\//i.test(s)) return 'domain';
+    return 'other';
+  }
+
+  function closeCaseHandoff() {
+    var el = document.getElementById('nx-handoff-overlay');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function buildCasePackage(node, pending) {
+    var activeCase = null;
+    try { if (typeof window.huginCaseActive === 'function') activeCase = window.huginCaseActive(); } catch (e) {}
+    var c = activeCase ? JSON.parse(JSON.stringify(activeCase)) : null;
+    var sources = [];
+    if (c) {
+      (c.links || []).forEach(function (l) { if (l && l.url) sources.push({ kind: 'source', title: l.title || '', url: l.url, caseId: c.id }); });
+      (c.findings || []).forEach(function (f) { if (f && (f.url || f.source)) sources.push({ kind: 'finding', title: f.title || f.value || '', url: f.url || '', source: f.source || '', caseId: c.id }); });
+    }
+    var nodeOut = '';
+    if (node && node.data) {
+      var raw = node.data.output != null ? String(node.data.output) : '';
+      nodeOut = (privacy.redact || (node.data && node.data.sensitive)) ? maskSensitiveText(raw) : raw;
+    }
+    var pkg = {
+      app: 'Hugin', type: 'nodes-case-package', version: 1,
+      exportedAt: new Date().toISOString(),
+      case: c,
+      sources: sources,
+      node: node ? { id: node.id, title: nodeDisplayTitle(node), tab: node.tab, output: nodeOut.slice(0, 20000) } : null,
+      pendingFinding: pending || null,
+      handoffs: loadHandoffLog().filter(function (h) { return !c || h.caseId === c.id || h.nodeId === (node && node.id); }).slice(0, 50)
+    };
+    if (privacy.redact || (node && node.data && node.data.sensitive)) pkg = redactDeep(pkg);
+    return pkg;
+  }
+
+  function downloadCasePackage(nodeId, pending) {
+    var node = nodeId ? nodes.find(function (n) { return n.id === nodeId; }) : null;
+    var pkg = buildCasePackage(node, pending);
+    try {
+      var blob = new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/octet-stream' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'hugin-case-package-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+      recordNodesAudit && recordNodesAudit('case_package_export', 'Exported case package' + (pkg.case ? ' for ' + pkg.case.title : '') + ' with ' + pkg.sources.length + ' source reference(s)');
+      showToast('Case package exported with source references', 'success');
+      announce('Case package exported');
+    } catch (e) { showToast('Could not export case package', 'error'); }
+  }
+
+  function openCaseHandoff(nodeId) {
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node || !node.data || node.data.output == null || String(node.data.output).trim() === '') {
       showToast('No output to send yet', 'warn');
       announce('No output to send yet');
       return;
     }
-    var out = node.data.output;
-    var text = typeof out === 'string' ? out : JSON.stringify(out, null, 2);
-    var sent = false;
-    if (typeof window.odCaseSendLast === 'function') {
-      try { window.odCaseSendLast(text); sent = true; } catch (e) {}
+    closeCaseHandoff();
+    var rawOut = String(node.data.output);
+    var sensitive = !!(node.data && node.data.sensitive) || privacy.redact;
+    var previewText = sensitive ? maskSensitiveText(rawOut) : rawOut;
+    var activeCase = null;
+    try { if (typeof window.huginCaseActive === 'function') activeCase = window.huginCaseActive(); } catch (e) {}
+    var defaultTitle = (nodeDisplayTitle(node) + ' output').slice(0, 180);
+    var firstLine = rawOut.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean)[0] || '';
+    var defaultValue = firstLine.slice(0, 300);
+    var defaultType = guessFindingType(rawOut);
+    var defaultSource = 'Hugin Nodes · ' + nodeDisplayTitle(node);
+    var el = document.createElement('div');
+    el.id = 'nx-handoff-overlay';
+    el.className = 'nx-template-overlay nx-handoff-overlay';
+    el.innerHTML =
+      '<div class="nx-template-box nx-handoff-box" role="dialog" aria-modal="true" aria-label="Case handoff preview">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // CASE HANDOFF</div><h3>Send to case with evidence</h3></div><button type="button" class="nx-template-close" aria-label="Close handoff preview">×</button></div>' +
+        '<div class="nx-template-hint">Preview what will be written before it reaches the case. Sending creates a finding, SHA-256 hashes the evidence locally and appends both to the case custody chain.</div>' +
+        '<div class="nx-handoff-target">Target case: <strong>' + escHtml(activeCase ? (activeCase.title || activeCase.id) : 'No active case — a new handoff case will be created') + '</strong></div>' +
+        '<div class="nx-handoff-preview"><pre id="nx-handoff-preview-text">' + escHtml(previewText.slice(0, 4000)) + (previewText.length > 4000 ? '…' : '') + '</pre></div>' +
+        '<div class="nx-inspector-field"><label class="nx-inspector-field-label" for="nx-handoff-title">Finding title</label><input type="text" class="nx-inspector-field-input" id="nx-handoff-title" maxlength="180" value="' + escHtml(defaultTitle) + '"></div>' +
+        '<div class="nx-http-row"><div class="nx-http-field"><label for="nx-handoff-value">Primary value</label><input type="text" class="nx-inspector-field-input" id="nx-handoff-value" maxlength="300" value="' + escHtml(defaultValue) + '" placeholder="Indicator or summary value"></div>' +
+        '<div class="nx-http-field nx-http-timeout-field"><label for="nx-handoff-type">Type</label><select class="nx-inspector-field-input" id="nx-handoff-type">' + [['other','Other'],['domain','Domain'],['ip','IP address'],['email','Email'],['hash','Hash'],['person','Person'],['phone','Phone'],['crypto','Crypto'],['document','Document'],['search','Search']].map(function (o) { return '<option value="' + o[0] + '"' + (defaultType === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div></div>' +
+        '<div class="nx-http-row"><div class="nx-http-field"><label for="nx-handoff-tags">Tags (comma separated)</label><input type="text" class="nx-inspector-field-input" id="nx-handoff-tags" value="nodes,handoff" placeholder="nodes, evidence"></div>' +
+        '<div class="nx-http-field"><label for="nx-handoff-source">Source</label><input type="text" class="nx-inspector-field-input" id="nx-handoff-source" maxlength="120" value="' + escHtml(defaultSource) + '"></div></div>' +
+        '<div class="nx-inspector-field"><label class="nx-inspector-field-label" for="nx-handoff-desc">Description</label><textarea class="nx-inspector-field-input" id="nx-handoff-desc" rows="2" maxlength="3000">' + escHtml((node.data.note || ('Captured from ' + nodeDisplayTitle(node)))) + '</textarea></div>' +
+        '<label class="nx-logic-check"><input type="checkbox" id="nx-handoff-evidence" checked> Hash content as evidence and add SHA-256 + custody entries' + (sensitive ? ' (redaction is active for this node)' : '') + '</label>' +
+        '<div class="nx-handoff-hash-note" id="nx-handoff-hash-note">SHA-256 will be computed locally from the previewed content on send.</div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-handoff-send">Send finding + evidence</button><button type="button" class="nx-template-btn" id="nx-handoff-export">Export case package</button><button type="button" class="nx-template-btn" id="nx-handoff-cancel">Cancel</button></div>' +
+      '</div>';
+    document.body.appendChild(el);
+    var titleEl = el.querySelector('#nx-handoff-title');
+    if (titleEl) { try { titleEl.focus(); titleEl.select(); } catch (e1) {} }
+    function readForm() {
+      var tags = String((el.querySelector('#nx-handoff-tags') || {}).value || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      return {
+        title: (el.querySelector('#nx-handoff-title') || {}).value || '',
+        value: (el.querySelector('#nx-handoff-value') || {}).value || '',
+        type: (el.querySelector('#nx-handoff-type') || {}).value || 'other',
+        tags: tags,
+        source: (el.querySelector('#nx-handoff-source') || {}).value || 'Hugin Nodes',
+        description: (el.querySelector('#nx-handoff-desc') || {}).value || '',
+        includeEvidence: !!(el.querySelector('#nx-handoff-evidence') || {}).checked,
+        evidenceText: previewText,
+        evidenceTitle: nodeDisplayTitle(node) + ' output',
+        confidence: 'medium'
+      };
     }
-    if (!sent) {
-      showToast('Case handoff is unavailable', 'warn');
-      announce('Case handoff is unavailable');
-      return;
-    }
-    showToast('Output sent to active case', 'success');
-    announce('Output sent to active case');
-    var statusEl = document.getElementById('nx-status-' + nodeId);
-    var statusLabel = statusEl ? statusEl.querySelector('.nx-node-status-label') : null;
-    if (statusLabel) statusLabel.textContent = 'Sent to case';
-    setTimeout(function () {
-      if (statusLabel) statusLabel.textContent = 'Complete';
-    }, 1200);
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-handoff-cancel')) { closeCaseHandoff(); return; }
+      if (e.target.closest('#nx-handoff-export')) {
+        downloadCasePackage(nodeId, { nodeId: nodeId, nodeTitle: nodeDisplayTitle(node), finding: readForm(), preview: previewText.slice(0, 20000) });
+        return;
+      }
+      if (e.target.closest('#nx-handoff-send')) {
+        var form = readForm();
+        if (!form.title.trim() && !form.value.trim() && !form.description.trim()) { showToast('Add a title, value or description first', 'warn'); return; }
+        if (typeof window.huginCaseImportFinding !== 'function') { showToast('Case module is not ready', 'error'); return; }
+        window.huginCaseImportFinding(form).then(function (res) {
+          if (!res || !res.ok) { showToast('Could not send to case', 'error'); return; }
+          recordHandoff({ nodeId: nodeId, nodeTitle: nodeDisplayTitle(node), caseId: res.caseId, caseTitle: res.caseTitle, findingId: res.findingId, sha256: res.sha256, title: form.title });
+          recordNodesAudit('case_handoff', 'Sent "' + (form.title || nodeDisplayTitle(node)) + '" to case ' + (res.caseTitle || res.caseId) + (res.sha256 ? ' · sha256 ' + res.sha256.slice(0, 12) : ''));
+          closeCaseHandoff();
+          showToast('Finding + evidence sent to ' + (res.caseTitle || 'case') + (res.sha256 ? ' · SHA-256 ' + res.sha256.slice(0, 12) + '…' : ''), 'success');
+          announce('Sent to case with evidence');
+          var statusEl = document.getElementById('nx-status-' + nodeId);
+          var statusLabel = statusEl ? statusEl.querySelector('.nx-node-status-label') : null;
+          if (statusLabel) { statusLabel.textContent = 'Sent to case'; setTimeout(function () { if (statusLabel) statusLabel.textContent = 'Complete'; }, 1400); }
+        }).catch(function () { showToast('Could not send to case', 'error'); });
+      }
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCaseHandoff(); return; }
+      trapFocusIn(el, e);
+    });
+  }
+
+  function sendNodeToCase(nodeId) {
+    openCaseHandoff(nodeId);
   }
 
   /* ---------- Render inspector ---------- */
@@ -7927,6 +8721,45 @@
       if (!el) return;
       el.addEventListener('change', function () { save(); renderNodes(); });
       if (el.type === 'number') el.addEventListener('input', save);
+    });
+  }
+
+  function renderLocalAiPanel(node, host) {
+    if (!host || !node) return;
+    var id = node.id;
+    var isEmbed = node.tab === 'embed-tab';
+    var cfg = sanitizeLocalAiConfig(node.data && node.data.localAi, node.tab);
+    node.data.localAi = cfg;
+    var modes = isEmbed ? '<input type="hidden" id="nx-lai-mode-' + id + '" value="embed">' : '<select id="nx-lai-mode-' + id + '"><option value="generate"' + (cfg.mode === 'generate' ? ' selected' : '') + '>Generate</option><option value="summarize"' + (cfg.mode === 'summarize' ? ' selected' : '') + '>Summarize</option><option value="extract"' + (cfg.mode === 'extract' ? ' selected' : '') + '>Extract facts</option></select>';
+    host.innerHTML = '<div class="nx-http-panel nx-localai-panel">' +
+      '<div class="nx-http-row">' +
+        '<div class="nx-http-field"><label for="nx-lai-mode-' + id + '">Operation</label>' + modes + '</div>' +
+        '<div class="nx-http-field"><label for="nx-lai-model-' + id + '">Local model</label><input id="nx-lai-model-' + id + '" type="text" value="' + escHtml(cfg.model) + '" placeholder="' + (isEmbed ? 'nomic-embed-text' : 'llama3.2') + '" spellcheck="false" autocomplete="off"></div>' +
+      '</div>' +
+      '<div class="nx-http-row">' +
+        '<div class="nx-http-field nx-http-url-field"><label for="nx-lai-endpoint-' + id + '">Local Ollama endpoint</label><input id="nx-lai-endpoint-' + id + '" type="url" value="' + escHtml(cfg.endpoint) + '" placeholder="http://127.0.0.1:11434" spellcheck="false" autocomplete="off"></div>' +
+        '<div class="nx-http-field nx-http-timeout-field"><label for="nx-lai-timeout-' + id + '">Timeout (s)</label><input id="nx-lai-timeout-' + id + '" type="number" min="5" max="180" step="1" value="' + cfg.timeout + '"></div>' +
+      '</div>' +
+      (isEmbed ? '' : '<div class="nx-http-field"><label for="nx-lai-prompt-' + id + '">Prompt template</label><textarea id="nx-lai-prompt-' + id + '" rows="3" placeholder="{{input}}" spellcheck="false">' + escHtml(cfg.prompt) + '</textarea></div>') +
+      '<div class="nx-http-note">Explicit local-only model call: no request is sent until you run this node or workflow. Uses Ollama on localhost/127.0.0.1 (default port 11434). Sandbox zones preview it without network access. ' + (isEmbed ? 'Pipeline input is embedded as text.' : 'Use {{input}} in the prompt to insert upstream text.') + '</div>' +
+    '</div>';
+    function syncLocalAi() {
+      if (!node.data) node.data = {};
+      node.data.localAi = sanitizeLocalAiConfig({
+        mode: (host.querySelector('#nx-lai-mode-' + id) || {}).value,
+        model: (host.querySelector('#nx-lai-model-' + id) || {}).value,
+        endpoint: (host.querySelector('#nx-lai-endpoint-' + id) || {}).value,
+        prompt: (host.querySelector('#nx-lai-prompt-' + id) || {}).value,
+        timeout: (host.querySelector('#nx-lai-timeout-' + id) || {}).value
+      }, node.tab);
+      scheduleSave();
+    }
+    ['nx-lai-mode-', 'nx-lai-model-', 'nx-lai-endpoint-', 'nx-lai-prompt-', 'nx-lai-timeout-'].forEach(function (prefix) {
+      var el = host.querySelector('#' + prefix + id);
+      if (!el) return;
+      el.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+      el.addEventListener('input', syncLocalAi);
+      el.addEventListener('change', function () { syncLocalAi(); renderNodes(); });
     });
   }
 
@@ -8363,6 +9196,8 @@
     out.push({ tab: 'http-tab', card: 'http:request', title: 'HTTP Request · fetch a URL and pass response downstream', group: 'Workflow' });
     out.push({ tab: 'delay-tab', card: 'delay:wait', title: 'Delay · wait before passing input downstream', group: 'Workflow' });
     out.push({ tab: 'batch-tab', card: 'batch:loop', title: 'Batch / Loop · run a subworkflow per line or JSON item', group: 'Workflow' });
+    out.push({ tab: 'localai-tab', card: 'localai:ollama', title: 'Local AI · Ollama generate, summarize or extract', group: 'Workflow' });
+    out.push({ tab: 'embed-tab', card: 'embed:local', title: 'Local Embeddings · create local Ollama embeddings', group: 'Workflow' });
     globalToolItems().forEach(function (item) {
       out.push({ tab: 'global-tab', card: 'global:' + item.name, title: 'Global: ' + item.label, group: 'Global tools', action: item.name, icon: item.icon });
     });
@@ -8425,7 +9260,7 @@
     scheduleSave();
     showToast('Added ' + nodeDisplayTitle(node) + ' node', 'success');
     announce('Added ' + nodeDisplayTitle(node) + ' node');
-    if (tool && tool.tab !== 'global-tab' && tool.tab !== 'common-tab' && tool.tab !== 'server-tab' && tool.tab !== 'chat-tab' && tool.tab !== 'http-tab' && tool.tab !== 'delay-tab' && tool.tab !== 'batch-tab') {
+    if (tool && tool.tab !== 'global-tab' && tool.tab !== 'common-tab' && tool.tab !== 'server-tab' && tool.tab !== 'chat-tab' && tool.tab !== 'http-tab' && tool.tab !== 'delay-tab' && tool.tab !== 'batch-tab' && tool.tab !== 'localai-tab' && tool.tab !== 'embed-tab') {
       setTimeout(function () { revealToolCardInHost(cardId, document.getElementById('nx-module-host'), true); }, 90);
     }
   }
@@ -8451,7 +9286,7 @@
       });
     });
     cmds.push({ label: 'Add transform node', sub: 'Transform · extract, regex, split/join, dedupe or convert', icon: '⇄', run: function () { addModuleSmart('transform-tab'); } });
-    [['json-field', 'Extract JSON field'], ['regex-extract', 'Regex extract'], ['regex-replace', 'Regex replace'], ['csv-to-json', 'CSV to JSON'], ['json-to-csv', 'JSON to CSV'], ['split', 'Split to lines'], ['join', 'Join lines'], ['dedupe', 'Dedupe lines'], ['fuzzy-dedupe', 'Fuzzy dedupe'], ['field-map', 'Field rename / map'], ['join-keys', 'Join JSON arrays on key'], ['yaml-to-json', 'YAML to JSON'], ['json-to-yaml', 'JSON to YAML'], ['xml-to-json', 'XML to JSON'], ['html-to-text', 'HTML to text'], ['template', 'Text template']].forEach(function (pair) {
+    [['json-field', 'Extract JSON field'], ['regex-extract', 'Regex extract'], ['regex-replace', 'Regex replace'], ['csv-to-json', 'CSV to JSON'], ['json-to-csv', 'JSON to CSV'], ['split', 'Split to lines'], ['join', 'Join lines'], ['dedupe', 'Dedupe lines'], ['fuzzy-dedupe', 'Fuzzy dedupe'], ['field-map', 'Field rename / map'], ['join-keys', 'Join JSON arrays on key'], ['yaml-to-json', 'YAML to JSON'], ['json-to-yaml', 'JSON to YAML'], ['xml-to-json', 'XML to JSON'], ['html-to-text', 'HTML to text'], ['redact', 'Redact sensitive values'], ['template', 'Text template']].forEach(function (pair) {
       cmds.push({ label: 'Add transform: ' + pair[1], sub: 'Transform · ' + pair[0], icon: '⇄', run: function () {
         var rect = canvasWrap.getBoundingClientRect();
         var visW = visibleCanvasWidth(true);
@@ -8468,6 +9303,8 @@
     cmds.push({ label: 'Add HTTP request node', sub: 'HTTP · fetch a URL and pass the response downstream', icon: '⇄', run: function () { addModuleSmart('http-tab'); } });
     cmds.push({ label: 'Add delay node', sub: 'Workflow · wait before passing input downstream', icon: '◷', run: function () { addModuleSmart('delay-tab'); } });
     cmds.push({ label: 'Add batch / loop node', sub: 'Workflow · run a subworkflow once per line or JSON item', icon: '↻', run: function () { addModuleSmart('batch-tab'); } });
+    cmds.push({ label: 'Add local Ollama AI node', sub: 'Local AI · generate, summarize or extract with a local Ollama model', icon: '✦', run: function () { addModuleSmart('localai-tab'); } });
+    cmds.push({ label: 'Add local embedding node', sub: 'Local AI · create embeddings with a local Ollama model', icon: '▦', run: function () { addModuleSmart('embed-tab'); } });
     EXT_NODE_TABS.forEach(function (tabId) {
       var edef = extensions.filter(function (x) { return x.tab === tabId; })[0];
       if (!edef) return;
@@ -8612,6 +9449,10 @@
     cmds.push({ label: 'Create backup now', sub: 'Backup · manual snapshot', icon: '▣', run: function () { createLocalBackup('Manual backup', false); } });
     if (listLocalBackups().length) cmds.push({ label: 'Restore latest backup', sub: 'Backup · previous workspace', icon: '↺', run: function () { var arr = listLocalBackups(); if (arr.length) restoreLocalBackup(arr[0].id); } });
     cmds.push({ label: 'Privacy, redaction & encryption', sub: 'Privacy · mask PII, encrypt checkpoints and backups', icon: 'lock', run: openPrivacyPanel });
+    cmds.push({ label: 'Export encrypted backup', sub: 'Security · AES-256-GCM workspace backup', icon: 'lock', run: promptEncryptedBackup });
+    cmds.push({ label: 'Save encrypted checkpoint', sub: 'Security · encrypted graph checkpoint', icon: 'lock', run: promptEncryptedCheckpoint });
+    cmds.push({ label: 'Open workspace audit log', sub: 'Security · local hash chain, signed team audit and activity', icon: 'lock', run: openNodesAuditLog });
+    cmds.push({ label: 'Preview network egress before run', sub: 'Privacy · list what the workflow may send before executing it', icon: '⇪', run: function () { openEgressPreview(selectedNodeId || null); } });
     cmds.push({ label: 'Check graph health', sub: 'Lint · missing inputs, loops, stale outputs', icon: '◆', run: openGraphHealthPanel });
     cmds.push({ label: 'Open trigger dashboard', sub: 'Automation · active triggers and pause controls', icon: '⚡', run: openTriggerDashboard });
     cmds.push({ label: 'Save graph checkpoint', sub: 'Checkpoint · named local graph snapshot', icon: '◉', run: openCheckpointDialog });
@@ -8818,6 +9659,8 @@
       { label: 'Python installation guide', hint: 'Open the guide at the Python installation steps', icon: 'ℹ', iconKey: 'help', name: 'huginNodesOpenPythonGuide', group: 'System & security' },
       { label: 'Updates & health check', hint: 'Library checks, service health and app version', icon: '↻', iconKey: 'recent', name: 'odOpenUpdateModule', group: 'System & security' },
       { label: 'System diagnostics', hint: 'Run local self-checks and copy diagnostics', icon: 'ℹ', iconKey: 'about', name: 'huginNodesOpenDiagnostics', group: 'System & security' },
+      { label: 'Workspace audit log', hint: 'Local hash chain, signed team audit and collaboration activity', icon: '◎', iconKey: 'lock', name: 'huginNodesOpenAuditLog', group: 'System & security' },
+      { label: 'Network egress overview', hint: 'Preview what the workflow may send before executing it', icon: '⇪', iconKey: 'lock', name: 'huginNodesOpenEgress', group: 'System & security' },
       { label: 'Terms & EULA', hint: 'Read the end user licence agreement', icon: 'ℹ', iconKey: 'about', name: 'odEulaOpen', group: 'System & security' },
       { label: 'Keyboard shortcut overview', hint: 'Complete original keyboard shortcut list', icon: '⌨', iconKey: 'help', name: 'odShortcutsOpen', group: 'System & security' },
       { label: 'About & documentation', hint: 'App info, changelog and docs', icon: 'ℹ', iconKey: 'about', name: 'openAboutModal', group: 'System & security' }
@@ -8958,7 +9801,11 @@
       ['Dry run', 'Simulate the workflow without executing modules or making network calls; highlighted nodes show what would run'],
       ['Graph health', 'Lint the graph for missing inputs, loops, stale outputs, incomplete logic and missing subworkflows'],
       ['Checkpoints', 'Save, compare, selectively restore and export/import named graph snapshots'],
-      ['Triggers', 'Auto-run a node on input change, upstream completion or interval; pause from the trigger dashboard'],
+      ['Triggers', 'Auto-run a node on input change, upstream completion, interval, cron schedule (5-field cron with next-run hint), local helper webhook (copy URL from the inspector or trigger dashboard) or local file change. Optionally run only when the input value changed; pause from the trigger dashboard'],
+      ['Error handling & rate limit', 'Per node choose Stop workflow, Continue on error or Fallback output; add retries with optional exponential backoff, a per-node rate limit delay and a fallback value passed downstream'],
+      ['Local AI nodes', 'Local Ollama node (generate, summarize, extract) and Local Embeddings node call only localhost/127.0.0.1:11434 on explicit run; sandbox zones and dry run never call the model'],
+      ['Case handoff with evidence', 'Send node output to a case through a preview: creates a finding, hashes the previewed content with SHA-256, appends finding/evidence custody entries and can export a case package JSON with source references'],
+      ['Audit log, encrypted exports & egress preflight', 'Workspace audit log verifies a local hash chain plus signed team audit and collaboration activity; export encrypted backups and checkpoints directly from commands; Preview network egress lists local/external destinations before a run; Redact transform masks PII before export'],
       ['Subworkflows', 'Pack selection into a versioned reusable node; run internal logic/transform steps, open its nested graph, open as desktop or expand into nodes'],
       ['Transform & output mapping', 'Transform nodes extract JSON fields, regex extract/replace, split/join, dedupe/fuzzy dedupe, field rename/map, join JSON arrays on key, parse YAML/XML, extract HTML text and convert CSV/JSON/table data; per-node Output mapping sends only a field or regex match downstream'],
       ['Batch / Loop node', 'Add Batch / Loop from Ctrl+K to run a subworkflow once per input line or JSON array item and collect the outputs as lines, JSON or concatenated text'],
@@ -8967,7 +9814,7 @@
       ['Global search (Ctrl+Alt+F)', 'Search nodes, other desktops, notes, comments, facts, people, cases, checkpoints, templates, presets, subflows, extensions and runs'],
       ['Run timeline / Gantt', 'See step durations, waits and input/output previews for each run, compare two runs including input/output differences and export run JSON'],
       ['Canvas grid, minimap & focus isolation', 'Toggle snap-to-grid from the toolbar or Ctrl+K, cycle grid size 10/20/40/80 px, show/hide the minimap, dim a chain or isolate it to temporarily hide unrelated nodes'],
-      ['Edge labels & rewiring', 'Drag an existing connection to a new port to rewire it; right-click a connection to edit its edge label, reverse direction or disconnect'],
+      ['Edge labels, comments & rewiring', 'Drag an existing connection to a new port to rewire it; right-click a connection to edit its edge label, add a team comment, reverse direction or disconnect. Team graph sync shows an offline/retry queue and conflict preview counts'],
       ['Template gallery', 'Manage workflow templates opens a searchable gallery with node previews for custom templates and built-in guided flows, plus individual preset and subflow JSON export'],
       ['Team graph sync', 'Sync graph, comments, locks and presence via the helper server workspace or collaboration endpoint; resolve remote/local conflicts'],
       ['Roles, locks & sensitive nodes', 'Viewer role is read-only; lock whole workflow or groups; sensitive nodes require Owner/Editor role to run'],
@@ -9101,7 +9948,9 @@
           outputMap: sanitizeOutputMap(n.data && n.data.outputMap),
           table: sanitizeNodeTable(n.data && n.data.table),
           sensitive: sanitizeSensitiveFlag(n.data && n.data.sensitive),
-          batch: sanitizeBatchConfig(n.data && n.data.batch)
+          batch: sanitizeBatchConfig(n.data && n.data.batch),
+          errorConfig: sanitizeErrorConfig(n.data && n.data.errorConfig),
+          localAi: sanitizeLocalAiConfig(n.data && n.data.localAi, n.tab)
         }
       });
     });
@@ -9154,7 +10003,7 @@
       };
     });
     var conns = (source.connections || []).map(function (c) {
-      return { fromNode: idMap[c.fromNode], fromPort: c.fromPort, toNode: idMap[c.toNode], toPort: c.toPort, label: sanitizeConnLabel(c.label) };
+      return { fromNode: idMap[c.fromNode], fromPort: c.fromPort, toNode: idMap[c.toNode], toPort: c.toPort, label: sanitizeConnLabel(c.label), comments: sanitizeConnComments(c.comments) };
     }).filter(function (c) { return c.fromNode && c.toNode; });
     return { nodes: nodesOut, connections: conns };
   }
@@ -9199,7 +10048,9 @@
           outputMap: sanitizeOutputMap(d && d.outputMap),
           table: sanitizeNodeTable(d && d.table),
           sensitive: sanitizeSensitiveFlag(d && d.sensitive),
-          batch: sanitizeBatchConfig(d && d.batch)
+          batch: sanitizeBatchConfig(d && d.batch),
+          errorConfig: sanitizeErrorConfig(d && d.errorConfig),
+          localAi: sanitizeLocalAiConfig(d && d.localAi, tn.tab)
       };
       idMap[tn.id] = node.id;
       newIds.push(node.id);
@@ -9210,7 +10061,7 @@
       var fromId = idMap[cc.fromNode], toId = idMap[cc.toNode];
       if (!fromId || !toId) return;
       if (wouldCreateCycle(fromId, cc.fromPort, toId, cc.toPort)) return;
-      connections.push({ id: 'conn-' + (nextConnId++), fromNode: fromId, fromPort: cc.fromPort, toNode: toId, toPort: cc.toPort, label: sanitizeConnLabel(cc.label) });
+      connections.push({ id: 'conn-' + (nextConnId++), fromNode: fromId, fromPort: cc.fromPort, toNode: toId, toPort: cc.toPort, label: sanitizeConnLabel(cc.label), comments: sanitizeConnComments(cc.comments) });
     });
     setMultiSelection(newIds, first.id);
     render();
@@ -9726,7 +10577,7 @@
       return { id: nid, tab: n.tab, x: n.x - minX, y: n.y - minY, data: componentNodeData(n.tab, n.data) };
     });
     var conns = (clip.connections || []).map(function (c) {
-      return { id: 'c' + 0, fromNode: idMap[c.fromNode], fromPort: c.fromPort, toNode: idMap[c.toNode], toPort: c.toPort, label: sanitizeConnLabel(c.label) };
+      return { id: 'c' + 0, fromNode: idMap[c.fromNode], fromPort: c.fromPort, toNode: idMap[c.toNode], toPort: c.toPort, label: sanitizeConnLabel(c.label), comments: sanitizeConnComments(c.comments) };
     }).filter(function (c) { return c.fromNode && c.toNode; }).map(function (c, idx) { c.id = 'c' + (idx + 1); return c; });
     var idSet = {};
     ids.forEach(function (id) { idSet[id] = true; });
@@ -9869,7 +10720,7 @@
       return { id: nid, tab: cn.tab, x: Number(cn.x) || 0, y: Number(cn.y) || 0, isStart: false, data: checkpointNodeData(cn.tab, cn.data) };
     });
     var connsOut = comp.connections.map(function (c, idx) {
-      return { id: 'conn-' + (idx + 1), fromNode: map[c.fromNode], fromPort: c.fromPort, toNode: map[c.toNode], toPort: c.toPort, label: sanitizeConnLabel(c.label) };
+      return { id: 'conn-' + (idx + 1), fromNode: map[c.fromNode], fromPort: c.fromPort, toNode: map[c.toNode], toPort: c.toPort, label: sanitizeConnLabel(c.label), comments: sanitizeConnComments(c.comments) };
     }).filter(function (c) { return c.fromNode && c.toNode; });
     var groupsOut = (comp.groups || []).map(function (g, idx) {
       return { id: 'grp-' + (idx + 1), name: g.name, color: g.color, collapsed: false, nodeIds: (g.nodeIds || []).map(function (id) { return map[id]; }).filter(Boolean) };
@@ -9923,7 +10774,7 @@
     groups = groups.filter(function (g) { return g.nodeIds && g.nodeIds.length; });
     comp.connections.forEach(function (c) {
       if (!idMap[c.fromNode] || !idMap[c.toNode]) return;
-      connections.push({ id: 'conn-' + (nextConnId++), fromNode: idMap[c.fromNode], fromPort: c.fromPort, toNode: idMap[c.toNode], toPort: c.toPort, label: sanitizeConnLabel(c.label) });
+      connections.push({ id: 'conn-' + (nextConnId++), fromNode: idMap[c.fromNode], fromPort: c.fromPort, toNode: idMap[c.toNode], toPort: c.toPort, label: sanitizeConnLabel(c.label), comments: sanitizeConnComments(c.comments) });
     });
     function connect(from, fromPort, to, toPort) {
       if (!nodes.some(function (n) { return n.id === from; }) || !nodes.some(function (n) { return n.id === to; })) return;
@@ -10437,8 +11288,9 @@
         '<span class="nx-trigger-dot" style="--node-color:' + escHtml((TABS[n.tab] && TABS[n.tab].color) || '#0ea5e9') + '"></span>' +
         '<div class="nx-trigger-copy"><strong>' + escHtml(nodeDisplayTitle(n)) + '</strong>' +
         '<span>' + escHtml(triggerLabel(trig)) + '</span>' +
-        '<small>' + escHtml(statusText) + (last ? ' · last run ' + escHtml(last) : ' · never run') + (st ? ' · ' + escHtml(st) : '') + '</small></div>' +
+        '<small>' + escHtml(triggerNextRunText(trig)) + ' · ' + escHtml(statusText) + (last ? ' · last run ' + escHtml(last) : ' · never run') + (st ? ' · ' + escHtml(st) : '') + '</small></div>' +
         '<div class="nx-trigger-actions">' +
+          (trig.type === 'webhook' ? '<button type="button" class="nx-template-btn" data-trigger-copy-hook="' + escHtml(n.id) + '">Copy URL</button>' : '') +
           '<button type="button" class="nx-template-btn" data-trigger-toggle="' + escHtml(n.id) + '">' + (trig.paused ? 'Resume' : 'Pause') + '</button>' +
           '<button type="button" class="nx-template-btn" data-trigger-run="' + escHtml(n.id) + '">Run now</button>' +
           '<button type="button" class="nx-template-btn" data-trigger-show="' + escHtml(n.id) + '">Show</button>' +
@@ -10462,7 +11314,7 @@
     triggerPanelEl.innerHTML =
       '<div class="nx-template-box" role="dialog" aria-modal="true" aria-label="Trigger dashboard">' +
         '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // AUTOMATION</div><h3>Trigger dashboard</h3></div><button type="button" class="nx-template-close" aria-label="Close trigger dashboard">×</button></div>' +
-        '<div class="nx-template-hint">Overview of every node set to auto-run on input change, upstream completion or interval. Pausing a trigger keeps its settings without running it.</div>' +
+        '<div class="nx-template-hint">Overview of every node set to auto-run on input change, upstream completion, interval, cron schedule, local helper webhook or local file change. Pausing a trigger keeps its settings without running it.</div>' +
         '<div id="nx-trigger-summary" class="nx-trigger-summary"></div>' +
         '<div id="nx-trigger-body" class="nx-trigger-list"></div>' +
         '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-trigger-pause-all>Pause all</button><button type="button" class="nx-template-btn" data-trigger-resume-all>Resume all</button><button type="button" class="nx-template-btn" data-trigger-arm-bg>Arm background sync</button><span class="nx-template-msg">Timers + catch-up on reopen + PWA background notifications where supported</span></div>' +
@@ -10474,6 +11326,12 @@
       if (e.target.closest('[data-trigger-pause-all]')) { setAllTriggersPaused(true); return; }
       if (e.target.closest('[data-trigger-resume-all]')) { setAllTriggersPaused(false); return; }
       if (e.target.closest('[data-trigger-arm-bg]')) { registerTriggerBackgroundSync(); return; }
+      var copyHook = e.target.closest('[data-trigger-copy-hook]');
+      if (copyHook) {
+        var hnode = nodes.find(function (x) { return x.id === copyHook.getAttribute('data-trigger-copy-hook'); });
+        if (hnode) { var hu = webhookUrlForNode(hnode); if (hu) { copyText(hu); showToast('Webhook URL copied (helper server must be running)', 'success'); } }
+        return;
+      }
       var toggle = e.target.closest('[data-trigger-toggle]');
       if (toggle) { toggleTriggerPaused(toggle.getAttribute('data-trigger-toggle')); return; }
       var run = e.target.closest('[data-trigger-run]');
@@ -10618,6 +11476,13 @@
         item.output = primaryIn;
         item.detail = 'Delay is skipped in dry run.';
         simValues[node.id] = primaryIn; simBranches[node.id] = '';
+      } else if (node.tab === 'localai-tab' || node.tab === 'embed-tab') {
+        var laidry = sanitizeLocalAiConfig(node.data && node.data.localAi, node.tab);
+        item.status = 'would-run';
+        item.label = node.tab === 'embed-tab' ? 'Would call local embeddings' : 'Would call local Ollama (' + laidry.mode + ')';
+        item.output = manual || primaryIn;
+        item.detail = 'Dry run does not call the local model · ' + laidry.endpoint + ' · ' + laidry.model + '.';
+        simValues[node.id] = item.output; simBranches[node.id] = '';
       } else if (node.tab === 'batch-tab') {
         var bdry = sanitizeBatchConfig(node.data && node.data.batch);
         var bsf = subflows.filter(function (x) { return x.id === bdry.subflowId; })[0];
@@ -10792,12 +11657,39 @@
 
   function graphSyncHasEndpoint() { return !!graphSyncEndpointFor(collabSyncConf()); }
 
+  function loadGraphSyncQueue() {
+    try { var arr = JSON.parse(localStorage.getItem(GRAPH_SYNC_QUEUE_KEY) || '[]'); return Array.isArray(arr) ? arr.slice(-100) : []; } catch (e) { return []; }
+  }
+
+  function saveGraphSyncQueue(arr) {
+    try { localStorage.setItem(GRAPH_SYNC_QUEUE_KEY, JSON.stringify((arr || []).slice(-100))); } catch (e) {}
+  }
+
+  function queueGraphSync(reason) {
+    var arr = loadGraphSyncQueue();
+    arr.push({ at: new Date().toISOString(), reason: String(reason || 'sync failed').slice(0, 120) });
+    saveGraphSyncQueue(arr);
+    refreshGraphSyncPanel();
+  }
+
+  function clearGraphSyncQueue() {
+    saveGraphSyncQueue([]);
+    refreshGraphSyncPanel();
+  }
+
+  function graphSyncQueueCount() { return loadGraphSyncQueue().length; }
+
   function scheduleGraphSync() {
     if (noTeamsMode || graphSyncApplying) return;
     if (!graphSyncHasEndpoint()) return;
     if (!graphSyncState.pendingLocalAt) {
       graphSyncState.pendingLocalAt = new Date().toISOString();
       saveGraphSyncState();
+    }
+    if (navigator.onLine === false) {
+      queueGraphSync('offline');
+      refreshGraphSyncPanel();
+      return;
     }
     if (graphSyncTimer) clearTimeout(graphSyncTimer);
     graphSyncTimer = setTimeout(function () {
@@ -10812,6 +11704,10 @@
     nodes.forEach(function (n) {
       var cs = sanitizeNodeComments(n.data && n.data.comments);
       if (cs.length) comments[n.id] = cs;
+    });
+    connections.forEach(function (c) {
+      var ccs = sanitizeConnComments(c.comments);
+      if (ccs.length) comments['edge:' + c.id] = ccs;
     });
     var locks = {};
     try {
@@ -10843,14 +11739,29 @@
 
   function mergeGraphCommentsFromRemote(remoteComments) {
     var added = 0;
-    Object.keys(remoteComments || {}).forEach(function (nodeId) {
-      var node = nodes.find(function (n) { return n.id === nodeId; });
+    Object.keys(remoteComments || {}).forEach(function (key) {
+      if (key.indexOf('edge:') === 0) {
+        var conn = connections.find(function (c) { return c.id === key.slice(5); });
+        if (!conn) return;
+        var localEdge = sanitizeConnComments(conn.comments || []);
+        var byEdge = {};
+        localEdge.forEach(function (c) { byEdge[c.id] = c; });
+        (Array.isArray(remoteComments[key]) ? remoteComments[key] : []).forEach(function (rc) {
+          var cleanEdge = sanitizeConnComments([rc])[0];
+          if (!cleanEdge) return;
+          if (!byEdge[cleanEdge.id]) { localEdge.push(cleanEdge); byEdge[cleanEdge.id] = cleanEdge; added++; }
+          else if (String(cleanEdge.at || '') > String(byEdge[cleanEdge.id].at || '')) byEdge[cleanEdge.id] = cleanEdge;
+        });
+        conn.comments = sanitizeConnComments(Object.keys(byEdge).map(function (k) { return byEdge[k]; }));
+        return;
+      }
+      var node = nodes.find(function (n) { return n.id === key; });
       if (!node) return;
       if (!node.data) node.data = {};
       var local = sanitizeNodeComments(node.data.comments);
       var byId = {};
       local.forEach(function (c) { byId[c.id] = c; });
-      (Array.isArray(remoteComments[nodeId]) ? remoteComments[nodeId] : []).forEach(function (rc) {
+      (Array.isArray(remoteComments[key]) ? remoteComments[key] : []).forEach(function (rc) {
         var clean = sanitizeNodeComments([rc])[0];
         if (!clean) return;
         if (!byId[clean.id]) { local.push(clean); byId[clean.id] = clean; added++; }
@@ -10860,6 +11771,7 @@
     });
     if (added) {
       renderNodes();
+      render();
       if (inspectorNodeId) { var inode = nodes.find(function (n) { return n.id === inspectorNodeId; }); if (inode) renderNodeComments(inode); }
       showToast('Merged ' + added + ' comment' + (added === 1 ? '' : 's') + ' from team', 'info');
     }
@@ -10986,15 +11898,31 @@
     if (status) {
       var cfg = collabSyncConf();
       var ep = graphSyncEndpointFor(cfg);
+      var qArr = loadGraphSyncQueue();
+      var lastQ = qArr.length ? qArr[qArr.length - 1] : null;
       status.innerHTML = '<div><span>Endpoint</span><strong>' + (ep ? escHtml(ep) : 'Not configured — open Teams &amp; Collaboration → Sync and connect the helper server workspace or custom endpoint') + '</strong></div>' +
         '<div><span>Last sync</span><strong>' + (graphSyncState.lastSyncAt ? escHtml((function () { try { return new Date(graphSyncState.lastSyncAt).toLocaleString(); } catch (e) { return graphSyncState.lastSyncAt; } })()) : 'Never') + '</strong></div>' +
         '<div><span>Local changes</span><strong>' + (graphSyncState.pendingLocalAt ? 'Pending sync' : 'Synced / clean') + '</strong></div>' +
+        '<div><span>Connection</span><strong>' + (navigator.onLine === false ? 'Offline' : 'Online') + '</strong></div>' +
+        '<div><span>Offline / retry queue</span><strong>' + qArr.length + ' pending' + (lastQ ? ' · last: ' + escHtml(lastQ.reason) + ' at ' + escHtml((function () { try { return new Date(lastQ.at).toLocaleTimeString(); } catch (e) { return lastQ.at; } })()) : ' · empty') + '</strong></div>' +
         '<div><span>Role</span><strong>' + escHtml(currentCollabRole()) + (isViewerRole() ? ' (read-only graph)' : '') + '</strong></div>';
     }
     if (conflictBox) {
       if (graphSyncConflict) {
         conflictBox.hidden = false;
+        var ln = (graphSyncConflict.local && graphSyncConflict.local.graph && graphSyncConflict.local.graph.nodes) || [];
+        var rn = (graphSyncConflict.remoteGraph && graphSyncConflict.remoteGraph.nodes) || [];
+        var lmap = {}; ln.forEach(function (n) { lmap[n.id] = n; });
+        var rmap = {}; rn.forEach(function (n) { rmap[n.id] = n; });
+        var changedNodes = [];
+        Object.keys(rmap).forEach(function (id) {
+          if (!lmap[id]) changedNodes.push('remote only: ' + ((rmap[id].data && rmap[id].data.label) || rmap[id].tab || id));
+          else if (JSON.stringify(lmap[id]) !== JSON.stringify(rmap[id])) changedNodes.push('changed: ' + ((lmap[id].data && lmap[id].data.label) || lmap[id].tab || id));
+        });
+        Object.keys(lmap).forEach(function (id) { if (!rmap[id]) changedNodes.push('local only: ' + ((lmap[id].data && lmap[id].data.label) || lmap[id].tab || id)); });
         conflictBox.innerHTML = '<strong>Graph conflict detected</strong><span>Remote graph updated ' + escHtml(graphSyncConflict.remoteUpdatedAt || '') + ' while you also had local changes. Choose how to resolve it.</span>' +
+          '<div class="nx-gsync-conflict-preview"><span>Local: ' + ln.length + ' nodes · ' + ((graphSyncConflict.local && graphSyncConflict.local.graph && graphSyncConflict.local.graph.connections) || []).length + ' links</span><span>Remote: ' + rn.length + ' nodes · ' + ((graphSyncConflict.remoteGraph && graphSyncConflict.remoteGraph.connections) || []).length + ' links</span>' +
+          '<small>' + escHtml(changedNodes.length ? changedNodes.slice(0, 8).join(' · ') + (changedNodes.length > 8 ? ' …' : '') : 'Node counts match; differences are in links, groups or metadata.') + '</small></div>' +
           '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-gsync-resolve="local">Keep local</button><button type="button" class="nx-template-btn" data-gsync-resolve="remote">Use remote</button><button type="button" class="nx-template-btn" data-gsync-resolve="merge">Merge both</button></div>';
       } else { conflictBox.hidden = true; conflictBox.innerHTML = ''; }
     }
@@ -11101,6 +12029,7 @@
         graphSyncState.endpoint = ep;
         saveGraphSyncState();
         try { localStorage.removeItem(LOCK_QUEUE_KEY); } catch (eL) {}
+        clearGraphSyncQueue();
         graphSyncBusy = false;
         if (!silent) { showToast('Graph synced with team (' + nodes.length + ' nodes)', 'success'); announce('Graph synced with team'); }
         refreshGraphSyncPanel();
@@ -11109,7 +12038,8 @@
     }).catch(function (err) {
       graphSyncBusy = false;
       var msg = String(err && err.message || err);
-      if (!silent) showToast('Graph sync failed: ' + msg, 'error');
+      queueGraphSync(navigator.onLine === false ? 'offline' : ('sync failed: ' + msg));
+      if (!silent) showToast('Graph sync failed: ' + msg + ' — queued for retry', 'error');
       refreshGraphSyncPanel();
       return { ok: false, error: msg };
     });
@@ -11755,7 +12685,7 @@
         '<div class="nx-template-hint">Rolling local backups snapshot the workspace, desktops, profiles, facts, templates, checkpoints, subflows, presets and run history in this browser. Automatic backups run periodically while the app is open and before destructive restores.</div>' +
         '<div class="nx-template-save-row"><input type="text" id="nx-backup-name" class="nx-template-input" placeholder="Backup label (optional)…" maxlength="60" autocomplete="off" aria-label="Backup label"><button type="button" class="nx-template-save" data-backup-create>Create backup now</button></div>' +
         '<div id="nx-backup-list" class="nx-backup-list"></div>' +
-        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-backup-restore-latest>Restore latest backup</button><span class="nx-template-msg" id="nx-backup-msg">Up to 6 rolling backups · local only</span></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-backup-restore-latest>Restore latest backup</button><button type="button" class="nx-template-btn" data-backup-encrypted>Export encrypted backup</button><span class="nx-template-msg" id="nx-backup-msg">Up to 6 rolling backups · local only</span></div>' +
       '</div>';
     document.body.appendChild(backupPanelEl);
     backupPanelEl.addEventListener('click', function (e) {
@@ -11767,6 +12697,7 @@
         if (ni) ni.value = '';
         return;
       }
+      if (e.target.closest('[data-backup-encrypted]')) { closeBackupPanel(); promptEncryptedBackup(); return; }
       if (e.target.closest('[data-backup-restore-latest]')) {
         var arr = listLocalBackups();
         if (!arr.length) { showToast('No backups to restore', 'info'); return; }
@@ -11936,6 +12867,273 @@
     if (el && el.parentNode) el.parentNode.removeChild(el);
   }
 
+  var NODES_AUDIT_KEY = 'hugin_nodes_audit_v1';
+  var nodesAuditEl = null;
+  var nodesAuditChain = Promise.resolve();
+
+  function loadNodesAudit() {
+    try { var arr = JSON.parse(localStorage.getItem(NODES_AUDIT_KEY) || '[]'); return Array.isArray(arr) ? arr.slice(-300) : []; } catch (e) { return []; }
+  }
+
+  function saveNodesAudit(arr) {
+    try { localStorage.setItem(NODES_AUDIT_KEY, JSON.stringify((arr || []).slice(-300))); } catch (e) {}
+  }
+
+  function nodesSha256Text(text) {
+    if (window.crypto && crypto.subtle && window.TextEncoder) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text))).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      });
+    }
+    var h = 0;
+    for (var i = 0; i < String(text).length; i++) h = ((h << 5) - h + String(text).charCodeAt(i)) | 0;
+    return Promise.resolve('fallback-' + (h >>> 0).toString(16));
+  }
+
+  function nodesAuditCanon(e) {
+    return [e.seq, e.at, e.action, e.detail, e.prevHash].join('\n');
+  }
+
+  function recordNodesAudit(action, detail) {
+    var act = String(action || 'event').slice(0, 80);
+    var det = String(detail || '').slice(0, 500);
+    nodesAuditChain = nodesAuditChain.then(function () {
+      var arr = loadNodesAudit();
+      var last = arr.length ? arr[arr.length - 1] : null;
+      var entry = {
+        seq: last ? (Number(last.seq) + 1) : 1,
+        at: new Date().toISOString(),
+        action: act,
+        detail: det,
+        prevHash: last ? last.hash : 'GENESIS',
+        hash: ''
+      };
+      return nodesSha256Text(nodesAuditCanon(entry)).then(function (hash) {
+        entry.hash = hash;
+        arr.push(entry);
+        saveNodesAudit(arr);
+        if (nodesAuditEl) renderNodesAuditLog();
+        return entry;
+      });
+    }).catch(function () { return null; });
+    return nodesAuditChain;
+  }
+
+  function verifyNodesAudit() {
+    var arr = loadNodesAudit();
+    var prev = 'GENESIS';
+    var chain = Promise.resolve();
+    arr.forEach(function (e, idx) {
+      chain = chain.then(function () {
+        if (String(e.prevHash || '') !== prev) return { ok: false, count: arr.length, brokenAt: e.seq || (idx + 1), error: 'Previous hash mismatch at entry ' + (e.seq || (idx + 1)) };
+        return nodesSha256Text(nodesAuditCanon(e)).then(function (hash) {
+          if (hash !== e.hash) return { ok: false, count: arr.length, brokenAt: e.seq || (idx + 1), error: 'Hash mismatch at entry ' + (e.seq || (idx + 1)) };
+          prev = e.hash;
+          return null;
+        });
+      });
+    });
+    return chain.then(function (failed) { return failed || { ok: true, count: arr.length, brokenAt: 0, error: '' }; });
+  }
+
+  function nodesAuditRowsHtml(arr) {
+    if (!arr.length) return '<div class="nx-template-empty">No local Nodes audit entries yet. Workflow runs, handoffs, encrypted exports and sync events will be recorded here.</div>';
+    return arr.slice().reverse().map(function (e) {
+      var t = e.at;
+      try { t = new Date(e.at).toLocaleString(); } catch (er) {}
+      return '<div class="nx-audit-row"><span class="nx-audit-seq">#' + escHtml(String(e.seq)) + '</span><span class="nx-audit-act">' + escHtml(e.action) + '</span><span class="nx-audit-time">' + escHtml(t) + '</span><code>' + escHtml(String(e.hash || '').slice(0, 20)) + '…</code><div class="nx-audit-detail">' + escHtml(e.detail || '') + '</div></div>';
+    }).join('');
+  }
+
+  function renderNodesAuditLog() {
+    if (!nodesAuditEl) return;
+    var local = loadNodesAudit();
+    var teamBox = nodesAuditEl.querySelector('#nx-audit-team');
+    if (teamBox) {
+      var bundle = null;
+      try { if (typeof window.odTeamAuthAuditBundle === 'function') bundle = window.odTeamAuthAuditBundle(); } catch (e) {}
+      if (bundle && bundle.chain && bundle.chain.length) {
+        teamBox.innerHTML = '<div class="nx-audit-sub">Signed team audit · ' + escHtml(bundle.team && bundle.team.name || 'Team') + ' · ' + bundle.chain.length + ' entries</div>' +
+          bundle.chain.slice(-12).reverse().map(function (e) {
+            return '<div class="nx-audit-row"><span class="nx-audit-seq">#' + escHtml(String(e.seq)) + '</span><span class="nx-audit-act">' + escHtml(e.action) + '</span><span class="nx-audit-time">' + escHtml(e.name || '') + '</span><code>' + escHtml(String(e.hash || '').slice(0, 16)) + '…</code><div class="nx-audit-detail">' + escHtml(e.detail || '') + '</div></div>';
+          }).join('');
+      } else {
+        teamBox.innerHTML = '<div class="nx-template-empty">No signed team audit chain in this session. Sign in via Team Access &amp; audit to record ECDSA-signed team events.</div>';
+      }
+    }
+    var collabBox = nodesAuditEl.querySelector('#nx-audit-collab');
+    if (collabBox) {
+      var evs = [];
+      try { if (typeof window.odCollabEvents === 'function') evs = window.odCollabEvents() || []; } catch (e1) {}
+      collabBox.innerHTML = evs.length ? evs.slice(0, 12).map(function (ev) {
+        var t = ev.at; try { t = new Date(ev.at).toLocaleString(); } catch (e2) {}
+        return '<div class="nx-audit-row"><span class="nx-audit-act">' + escHtml(ev.name || 'Team') + '</span><span class="nx-audit-time">' + escHtml(t) + '</span><div class="nx-audit-detail">' + escHtml(ev.text || '') + '</div></div>';
+      }).join('') : '<div class="nx-template-empty">No collaboration activity in this session.</div>';
+    }
+    var localBox = nodesAuditEl.querySelector('#nx-audit-local');
+    if (localBox) localBox.innerHTML = nodesAuditRowsHtml(local);
+    var summary = nodesAuditEl.querySelector('#nx-audit-summary');
+    if (summary) summary.textContent = local.length + ' local entries · hash-chained locally';
+  }
+
+  function closeNodesAuditLog() {
+    if (nodesAuditEl && nodesAuditEl.parentNode) nodesAuditEl.parentNode.removeChild(nodesAuditEl);
+    nodesAuditEl = null;
+  }
+
+  function openNodesAuditLog() {
+    closeNodesAuditLog();
+    nodesAuditEl = document.createElement('div');
+    nodesAuditEl.className = 'nx-template-overlay nx-audit-overlay';
+    nodesAuditEl.innerHTML =
+      '<div class="nx-template-box nx-audit-box" role="dialog" aria-modal="true" aria-label="Workspace audit log">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // AUDIT</div><h3>Workspace audit log</h3></div><button type="button" class="nx-template-close" aria-label="Close audit log">×</button></div>' +
+        '<div class="nx-template-hint">Local Nodes actions are hash-chained on this device. Signed team audit entries and collaboration activity appear when available. Nothing leaves this browser unless you export it.</div>' +
+        '<div class="nx-audit-summary" id="nx-audit-summary"></div>' +
+        '<div class="nx-audit-section"><h4>Signed team audit chain</h4><div id="nx-audit-team"></div></div>' +
+        '<div class="nx-audit-section"><h4>Collaboration activity</h4><div id="nx-audit-collab"></div></div>' +
+        '<div class="nx-audit-section"><h4>Local Nodes hash chain</h4><div id="nx-audit-local" class="nx-audit-list"></div></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-audit-verify>Verify local chain</button><button type="button" class="nx-template-btn" data-audit-export>Export audit JSON</button><button type="button" class="nx-template-btn" data-audit-team-open>Open Team Access &amp; audit</button><span class="nx-template-msg" id="nx-audit-msg" role="status" aria-live="polite"></span></div>' +
+      '</div>';
+    document.body.appendChild(nodesAuditEl);
+    nodesAuditEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === nodesAuditEl || e.target.closest('.nx-template-close')) { closeNodesAuditLog(); return; }
+      if (e.target.closest('[data-audit-verify]')) {
+        verifyNodesAudit().then(function (res) {
+          var msg = nodesAuditEl ? nodesAuditEl.querySelector('#nx-audit-msg') : null;
+          if (msg) { msg.textContent = res.ok ? ('Chain valid · ' + res.count + ' entries') : ('CHAIN INVALID · ' + res.error); msg.className = 'nx-template-msg ' + (res.ok ? 'ok' : 'error'); }
+        });
+        return;
+      }
+      if (e.target.closest('[data-audit-export]')) {
+        var bundle = null;
+        try { if (typeof window.odTeamAuthAuditBundle === 'function') bundle = window.odTeamAuthAuditBundle(); } catch (e1) {}
+        var doc = { app: 'Hugin Nodes', type: 'nodes-audit', version: 1, exportedAt: new Date().toISOString(), localChain: loadNodesAudit(), teamAudit: bundle, collabEvents: (function () { try { return window.odCollabEvents ? window.odCollabEvents() : []; } catch (e2) { return []; } })() };
+        try {
+          var blob = new Blob([JSON.stringify(privacy.redact ? redactDeep(doc) : doc, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob); var a = document.createElement('a');
+          a.href = url; a.download = 'hugin-nodes-audit-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e3) {} }, 1000);
+          showToast('Audit log exported', 'success');
+        } catch (e4) { showToast('Could not export audit log', 'error'); }
+        recordNodesAudit('audit_export', 'Exported workspace audit log');
+        return;
+      }
+      if (e.target.closest('[data-audit-team-open]')) {
+        closeNodesAuditLog();
+        try { if (typeof window.odTeamAuthOpen === 'function') window.odTeamAuthOpen(); else if (typeof window.odTeamAuthToggle === 'function') window.odTeamAuthToggle(); } catch (e5) {}
+      }
+    });
+    nodesAuditEl.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeNodesAuditLog(); return; } trapFocusIn(nodesAuditEl, e); });
+    renderNodesAuditLog();
+    setTimeout(function () { var c = nodesAuditEl ? nodesAuditEl.querySelector('.nx-template-close') : null; if (c) c.focus(); }, 0);
+  }
+
+  function promptEncryptedBackup() {
+    if (privacy.passphrase) { exportEncryptedBackup(); return; }
+    openTextPrompt('Encrypted backup passphrase', 'Passphrase for AES-256-GCM backup…', '', function (pass) {
+      if (!pass) return;
+      privacy.passphrase = pass;
+      savePrivacy();
+      exportEncryptedBackup();
+    });
+  }
+
+  function promptEncryptedCheckpoint() {
+    function chooseName() {
+      openTextPrompt('Save encrypted checkpoint', 'Checkpoint name…', 'Encrypted checkpoint', function (name) {
+        if (!String(name || '').trim()) { showToast('Enter a checkpoint name', 'warn'); return; }
+        privacy.encryptCheckpoints = true;
+        savePrivacy();
+        var res = saveGraphCheckpoint(name);
+        Promise.resolve(res).then(function (cpSaved) {
+          if (cpSaved) {
+            recordNodesAudit('encrypted_checkpoint', 'Saved encrypted checkpoint "' + cpSaved.name + '"');
+            showToast('Encrypted checkpoint saved', 'success');
+            if (checkpointDialogEl) renderCheckpointDialog();
+          }
+        });
+      });
+    }
+    if (!privacy.passphrase) {
+      openTextPrompt('Encrypted checkpoint passphrase', 'Passphrase for AES-256-GCM checkpoints…', '', function (pass) {
+        if (!pass) return;
+        privacy.passphrase = pass;
+        privacy.encryptCheckpoints = true;
+        savePrivacy();
+        chooseName();
+      });
+    } else chooseName();
+  }
+
+  function buildEgressPlan(startNodeId) {
+    var order = dryRunOrder(startNodeId);
+    var tabs = {};
+    TAB_ORDER.forEach(function (tabId) { var t = TABS[tabId]; if (t && ['case-tab', 'dashboard-tab', 'user-tab', 'er-map-tab'].indexOf(tabId) < 0) tabs[tabId] = true; });
+    var items = [];
+    order.forEach(function (id) {
+      var n = nodes.find(function (x) { return x.id === id; });
+      if (!n) return;
+      var title = nodeDisplayTitle(n);
+      var bypassed = isNodeBypassed(n);
+      var sandbox = isNodeInSandboxZone(n);
+      var item = null;
+      if (isNodeInSandboxZone(n)) {
+        item = { nodeId: n.id, title: title, kind: 'Sandboxed node', destination: 'No network — sandbox preview only', method: '', local: true, skipped: true, sandbox: true };
+      } else if (bypassed) {
+        item = { nodeId: n.id, title: title, kind: 'Bypassed node', destination: 'No network — passthrough', method: '', local: true, skipped: true };
+      } else if (n.tab === 'http-tab') {
+        var hcfg = sanitizeHttpConfig(n.data && n.data.http);
+        var primary = primaryPipelineValue(n);
+        var url = hcfg.url || primary.trim();
+        var host = url;
+        try { host = url ? new URL(url).host : ''; } catch (e) { host = url; }
+        item = { nodeId: n.id, title: title, kind: 'HTTP Request', destination: host || url || 'No URL set (pipeline input may supply it)', method: hcfg.method, local: false, skipped: false };
+      } else if (n.tab === 'localai-tab' || n.tab === 'embed-tab') {
+        var lcfg = sanitizeLocalAiConfig(n.data && n.data.localAi, n.tab);
+        item = { nodeId: n.id, title: title, kind: n.tab === 'embed-tab' ? 'Local Embeddings' : 'Local AI', destination: lcfg.endpoint + (n.tab === 'embed-tab' ? '/api/embeddings' : '/api/generate') + ' · ' + lcfg.model, method: 'POST', local: true, skipped: false };
+      } else if (tabs[n.tab] || (TABS[n.tab] && TABS[n.tab].extension)) {
+        item = { nodeId: n.id, title: title, kind: (TABS[n.tab] && TABS[n.tab].title) || 'Module', destination: (n.data && (n.data.toolTitle || n.data.tool)) ? String(n.data.toolTitle || n.data.tool) + ' · external service(s) according to module configuration' : ((TABS[n.tab] && TABS[n.tab].sub) || 'External service(s) according to module configuration'), method: 'Module', local: false, skipped: false };
+      } else if (n.tab === 'subflow-tab' || n.tab === 'batch-tab') {
+        item = { nodeId: n.id, title: title, kind: n.tab === 'batch-tab' ? 'Batch / Loop' : 'Subworkflow', destination: 'Check nested component nodes for network calls', method: '', local: false, skipped: false };
+      }
+      if (item) items.push(item);
+    });
+    return { at: new Date().toISOString(), startNodeId: startNodeId || '', items: items, externalCount: items.filter(function (i) { return !i.local && !i.skipped; }).length, localCount: items.filter(function (i) { return i.local && !i.skipped; }).length, skippedCount: items.filter(function (i) { return i.skipped; }).length };
+  }
+
+  function openEgressPreview(startNodeId) {
+    var plan = buildEgressPlan(startNodeId);
+    var el = document.createElement('div');
+    el.id = 'nx-egress-overlay';
+    el.className = 'nx-template-overlay nx-egress-overlay';
+    el.innerHTML =
+      '<div class="nx-template-box nx-egress-box" role="dialog" aria-modal="true" aria-label="Network egress overview">' +
+        '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // NETWORK PREFLIGHT</div><h3>What will this run send out?</h3></div><button type="button" class="nx-template-close" aria-label="Close egress overview">×</button></div>' +
+        '<div class="nx-template-hint">Read-only overview before executing the workflow. Nothing is sent by opening this panel; network nodes only act when you explicitly run the workflow or module.</div>' +
+        '<div class="nx-egress-summary"><span>' + plan.items.length + ' relevant nodes</span><span>' + plan.externalCount + ' may use external services</span><span>' + plan.localCount + ' local-only calls</span><span>' + plan.skippedCount + ' skipped / sandboxed</span></div>' +
+        '<div class="nx-egress-list">' + (plan.items.length ? plan.items.map(function (it) {
+          return '<div class="nx-egress-row ' + (it.skipped ? 'skipped' : (it.local ? 'local' : 'external')) + '">' +
+            '<span class="nx-egress-badge">' + (it.skipped ? (it.sandbox ? 'SANDBOX' : 'SKIPPED') : (it.local ? 'LOCAL' : 'EXTERNAL')) + '</span>' +
+            '<div><strong>' + escHtml(it.title) + '</strong><span>' + escHtml(it.kind) + (it.method ? ' · ' + escHtml(it.method) : '') + ' · ' + escHtml(it.destination) + '</span></div>' +
+          '</div>';
+        }).join('') : '<div class="nx-template-empty">No network-capable nodes in this run.</div>') + '</div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" data-egress-run>Run workflow now</button><button type="button" class="nx-template-btn" data-egress-dry>Dry run instead</button><span class="nx-template-msg">No telemetry · external requests only on explicit action</span></div>' +
+      '</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close')) { if (el.parentNode) el.parentNode.removeChild(el); return; }
+      if (e.target.closest('[data-egress-run]')) { if (el.parentNode) el.parentNode.removeChild(el); runWorkflow(startNodeId || null); return; }
+      if (e.target.closest('[data-egress-dry]')) { if (el.parentNode) el.parentNode.removeChild(el); dryRunWorkflow(startNodeId || null); return; }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (el.parentNode) el.parentNode.removeChild(el); return; } trapFocusIn(el, e); });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) c.focus(); }, 0);
+    return plan;
+  }
+
   function openPrivacyPanel() {
     closePrivacyPanel();
     var el = document.createElement('div');
@@ -12046,6 +13244,7 @@
         a.href = url; a.download = 'hugin-nodes-encrypted-backup-' + new Date().toISOString().slice(0, 10) + '.json';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+        recordNodesAudit('encrypted_backup', 'Exported AES-256-GCM encrypted backup');
         showToast('Encrypted backup exported (AES-256-GCM)', 'success');
         announce('Encrypted backup exported');
       } catch (e2) { showToast('Could not save encrypted backup', 'error'); }
@@ -12109,7 +13308,7 @@
   }
 
   function opLabelForTransform(op) {
-    var names = { 'json-field': 'JSON field', 'regex-extract': 'Regex extract', 'regex-replace': 'Regex replace', split: 'Split', join: 'Join', dedupe: 'Dedupe', 'csv-to-json': 'CSV → JSON', 'json-to-csv': 'JSON → CSV', 'lines-to-json': 'Lines → JSON', 'json-to-lines': 'JSON → Lines', template: 'Template', 'yaml-to-json': 'YAML → JSON', 'json-to-yaml': 'JSON → YAML', 'xml-to-json': 'XML → JSON', 'html-to-text': 'HTML → text', 'field-map': 'Field map', 'fuzzy-dedupe': 'Fuzzy dedupe', 'join-keys': 'Join on key' };
+    var names = { 'json-field': 'JSON field', 'regex-extract': 'Regex extract', 'regex-replace': 'Regex replace', split: 'Split', join: 'Join', dedupe: 'Dedupe', 'csv-to-json': 'CSV → JSON', 'json-to-csv': 'JSON → CSV', 'lines-to-json': 'Lines → JSON', 'json-to-lines': 'JSON → Lines', template: 'Template', 'yaml-to-json': 'YAML → JSON', 'json-to-yaml': 'JSON → YAML', 'xml-to-json': 'XML → JSON', 'html-to-text': 'HTML → text', 'field-map': 'Field map', 'fuzzy-dedupe': 'Fuzzy dedupe', 'join-keys': 'Join on key', redact: 'Redact' };
     return names[op] || op || 'Transform';
   }
 
@@ -12662,6 +13861,11 @@
           kept.push(line);
         });
         out = kept.join('\n');
+      } else if (cfg.op === 'redact') {
+        var prevRedactFlag = privacy.redact;
+        privacy.redact = true;
+        try { out = typeof maskSensitiveText === 'function' ? maskSensitiveText(input) : input; }
+        finally { privacy.redact = prevRedactFlag; }
       } else if (cfg.op === 'join-keys') {
         var pjLeft = parseJsonLoose(input);
         var leftArr = null, rightArr = null;
@@ -12714,7 +13918,7 @@
     if (!node.data) node.data = {};
     if (!node.data.transform) node.data.transform = cfg;
     var id = node.id;
-    var ops = [['json-field', 'Extract JSON field (path)'], ['regex-extract', 'Regex extract'], ['regex-replace', 'Regex replace'], ['split', 'Split to lines'], ['join', 'Join lines'], ['dedupe', 'Dedupe lines'], ['fuzzy-dedupe', 'Fuzzy dedupe lines'], ['csv-to-json', 'CSV / TSV → JSON'], ['json-to-csv', 'JSON → CSV / TSV'], ['lines-to-json', 'Lines → JSON array'], ['json-to-lines', 'JSON array → lines'], ['field-map', 'Field rename / map'], ['join-keys', 'Join JSON arrays on key'], ['yaml-to-json', 'YAML → JSON'], ['json-to-yaml', 'JSON → YAML'], ['xml-to-json', 'XML → JSON'], ['html-to-text', 'HTML → text'], ['template', 'Text template']];
+    var ops = [['json-field', 'Extract JSON field (path)'], ['regex-extract', 'Regex extract'], ['regex-replace', 'Regex replace'], ['split', 'Split to lines'], ['join', 'Join lines'], ['dedupe', 'Dedupe lines'], ['fuzzy-dedupe', 'Fuzzy dedupe lines'], ['csv-to-json', 'CSV / TSV → JSON'], ['json-to-csv', 'JSON → CSV / TSV'], ['lines-to-json', 'Lines → JSON array'], ['json-to-lines', 'JSON array → lines'], ['field-map', 'Field rename / map'], ['join-keys', 'Join JSON arrays on key'], ['yaml-to-json', 'YAML → JSON'], ['json-to-yaml', 'JSON → YAML'], ['xml-to-json', 'XML → JSON'], ['html-to-text', 'HTML → text'], ['redact', 'Redact sensitive values'], ['template', 'Text template']];
     host.innerHTML = '<div class="nx-transform-panel">' +
       '<div class="nx-inspector-field"><label class="nx-inspector-field-label" for="nx-tr-op-' + id + '">Operation</label><select class="nx-inspector-field-input" id="nx-tr-op-' + id + '">' +
       ops.map(function (o) { return '<option value="' + o[0] + '"' + (cfg.op === o[0] ? ' selected' : '') + '>' + escHtml(o[1]) + '</option>'; }).join('') +
@@ -12784,7 +13988,8 @@
           'html-to-text': 'Extracts visible text from HTML and drops scripts, styles and templates.',
           'field-map': 'Renames JSON keys in objects and arrays. Use one old=new mapping per line; unmapped keys are kept.',
           'fuzzy-dedupe': 'Keeps the first line and drops later lines whose bigram similarity is at or above the threshold.',
-          'join-keys': 'Merges two JSON arrays on a key. Pipe two arrays in, or feed {"left":[...],"right":[...]} as one JSON value.'
+          'join-keys': 'Merges two JSON arrays on a key. Pipe two arrays in, or feed {"left":[...],"right":[...]} as one JSON value.',
+          redact: 'Masks e-mails, phones, IPv4 addresses, tokens and custom privacy regexes before text continues downstream or is exported.'
         };
         fields.hint.textContent = hints[op] || '';
       }
@@ -13157,7 +14362,9 @@
           outputMap: sanitizeOutputMap(v && v.outputMap),
           table: sanitizeNodeTable(v && v.table),
           sensitive: sanitizeSensitiveFlag(v && v.sensitive),
-          batch: sanitizeBatchConfig(v && v.batch)
+          batch: sanitizeBatchConfig(v && v.batch),
+          errorConfig: sanitizeErrorConfig(v && v.errorConfig),
+          localAi: sanitizeLocalAiConfig(v && v.localAi, v.tab)
     };
   }
 
@@ -13187,7 +14394,8 @@
         label: d.label, input: d.input, tags: d.tags, note: d.note,
         bypassed: d.bypassed, trigger: d.trigger, logic: d.logic,
         subflowId: d.subflowId, subflowVersion: d.subflowVersion,
-        transform: d.transform, outputMap: d.outputMap, table: d.table, sensitive: d.sensitive, batch: d.batch
+        transform: d.transform, outputMap: d.outputMap, table: d.table, sensitive: d.sensitive, batch: d.batch,
+        errorConfig: d.errorConfig, localAi: d.localAi
       });
       if (!variant) return;
       variants.unshift(variant);
@@ -13221,7 +14429,9 @@
           outputMap: sanitizeOutputMap(variant && variant.outputMap),
           table: sanitizeNodeTable(variant && variant.table),
           sensitive: sanitizeSensitiveFlag(variant && variant.sensitive),
-          batch: sanitizeBatchConfig(variant && variant.batch)
+          batch: sanitizeBatchConfig(variant && variant.batch),
+          errorConfig: sanitizeErrorConfig(variant && variant.errorConfig),
+          localAi: sanitizeLocalAiConfig(variant && variant.localAi, variant.tab)
     };
     setSingleSelection(node.id);
     render();
@@ -13473,6 +14683,9 @@
             announce('Remote comment on ' + (data.nodeTitle || 'a node'));
           } else if (data.type === 'share') {
             showToast((data.from || 'Team member') + ' shared ' + (data.count || 0) + ' node' + (data.count === 1 ? '' : 's'), 'info');
+          } else if (data.type === 'edge-comment') {
+            showToast((data.author || 'Team member') + ' commented on a connection: ' + (data.text || ''), 'info');
+            announce('Remote comment on a connection');
           }
         };
       }
@@ -13573,6 +14786,7 @@
         checkpoints.unshift(cp);
         if (checkpoints.length > 20) checkpoints.length = 20;
         saveCheckpoints();
+        recordNodesAudit('encrypted_checkpoint', 'Saved encrypted checkpoint "' + cp.name + '"');
         return cp;
       }).catch(function () { showToast('Could not encrypt checkpoint', 'error'); return null; });
     }
@@ -13626,7 +14840,9 @@
       table: sanitizeNodeTable(d.table),
       sensitive: sanitizeSensitiveFlag(d.sensitive),
       batch: sanitizeBatchConfig(d.batch),
-      breakpoint: !!d.breakpoint
+      breakpoint: !!d.breakpoint,
+      errorConfig: sanitizeErrorConfig(d.errorConfig),
+      localAi: sanitizeLocalAiConfig(d.localAi)
     };
   }
 
@@ -13650,7 +14866,9 @@
       table: sanitizeNodeTable(d.table),
       sensitive: sanitizeSensitiveFlag(d.sensitive),
       batch: sanitizeBatchConfig(d.batch),
-      breakpoint: !!d.breakpoint
+      breakpoint: !!d.breakpoint,
+      errorConfig: sanitizeErrorConfig(d.errorConfig),
+      localAi: sanitizeLocalAiConfig(d.localAi)
     });
   }
 
@@ -14642,7 +15860,7 @@
       '<div class="nx-template-box" role="dialog" aria-modal="true" aria-label="Workflow run panel">' +
         '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // WORKFLOW</div><h3>Workflow run panel</h3></div><button type="button" class="nx-template-close" aria-label="Close workflow run panel">×</button></div>' +
         '<div id="nx-wfrun-body" class="nx-template-list"></div>' +
-        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-wfrun-run>▶ Run whole workflow</button><button type="button" class="nx-template-btn" data-wfrun-debug>▷ Start debug run</button><button type="button" class="nx-template-btn" data-wfrun-retry>Retry failed nodes</button><button type="button" class="nx-template-btn" data-wfrun-timeline>Timeline / Gantt</button><span class="nx-template-msg">' + (pipelineRunning ? 'Workflow running…' : 'Local run log · last 12 runs') + '</span></div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-wfrun-run>▶ Run whole workflow</button><button type="button" class="nx-template-btn" data-wfrun-debug>▷ Start debug run</button><button type="button" class="nx-template-btn" data-wfrun-egress>Network egress</button><button type="button" class="nx-template-btn" data-wfrun-retry>Retry failed nodes</button><button type="button" class="nx-template-btn" data-wfrun-timeline>Timeline / Gantt</button><span class="nx-template-msg">' + (pipelineRunning ? 'Workflow running…' : 'Local run log · last 12 runs') + '</span></div>' +
       '</div>';
     document.body.appendChild(workflowRunPanelEl);
     workflowRunPanelEl.addEventListener('click', function (e) {
@@ -14650,6 +15868,7 @@
       if (e.target === workflowRunPanelEl || e.target.closest('.nx-template-close')) { closeWorkflowRunPanel(); return; }
       if (e.target.closest('[data-wfrun-run]')) { closeWorkflowRunPanel(); runWorkflow(null); return; }
       if (e.target.closest('[data-wfrun-debug]')) { closeWorkflowRunPanel(); startDebugRun(selectedNodeId || null); return; }
+      if (e.target.closest('[data-wfrun-egress]')) { closeWorkflowRunPanel(); openEgressPreview(selectedNodeId || null); return; }
       if (e.target.closest('[data-wfrun-retry]')) { closeWorkflowRunPanel(); retryFailedNodes(); return; }
       if (e.target.closest('[data-wfrun-timeline]')) { closeWorkflowRunPanel(); openRunTimelinePanel(); return; }
     });
@@ -15225,12 +16444,32 @@
     var cycle = wouldCreateCycle(newFrom, newFromPort, newTo, newToPort);
     connections = original;
     if (cycle) { showConnectionError('Connection would create a loop'); return; }
-    connections[idx] = { id: conn.id, fromNode: newFrom, fromPort: newFromPort, toNode: newTo, toPort: newToPort, label: sanitizeConnLabel(conn.label) };
+    connections[idx] = { id: conn.id, fromNode: newFrom, fromPort: newFromPort, toNode: newTo, toPort: newToPort, label: sanitizeConnLabel(conn.label), comments: sanitizeConnComments(conn.comments) };
     rebuildLinks();
     render();
     scheduleSave();
     showToast('Connection direction reversed', 'success');
     announce('Connection direction reversed');
+  }
+
+  function addConnectionComment(connId, text) {
+    var conn = connections.find(function (c) { return c.id === connId; });
+    var clean = String(text || '').trim().slice(0, 600);
+    if (!conn || !clean) return false;
+    conn.comments = sanitizeConnComments(conn.comments || []);
+    conn.comments.push({
+      id: 'cc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+      author: currentCollabName(),
+      text: clean,
+      at: new Date().toISOString()
+    });
+    conn.comments = conn.comments.slice(-30);
+    render();
+    scheduleSave();
+    postNodeCollabEvent({ type: 'edge-comment', connId: conn.id, author: currentCollabName(), text: clean, at: Date.now() });
+    showToast('Connection comment added', 'success');
+    announce('Connection comment added');
+    return true;
   }
 
   function showConnectionMenu(connId, clientX, clientY) {
@@ -15247,8 +16486,10 @@
     var srcNode = nodes.find(function (n) { return n.id === ends.src; });
     var dstNode = nodes.find(function (n) { return n.id === ends.dst; });
     var title = (srcNode ? nodeDisplayTitle(srcNode) : 'Unknown') + ' → ' + (dstNode ? nodeDisplayTitle(dstNode) : 'Unknown');
+    var connCommentCount = sanitizeConnComments(conn.comments).length;
     var items = [
       { action: 'label', label: 'Edit edge label', sub: conn.label ? 'Current: ' + conn.label : 'Show a short custom label on the wire', icon: 'edit' },
+      { action: 'comment', label: 'Add connection comment', sub: connCommentCount + ' existing comment' + (connCommentCount === 1 ? '' : 's'), icon: 'comment' },
       { action: 'reverse', label: 'Reverse direction', sub: 'Swap source and target', icon: 'reverse' },
       { action: 'disconnect', label: 'Disconnect', sub: 'Remove this connection', icon: 'disconnect', danger: true }
     ];
@@ -15284,6 +16525,13 @@
           render();
           scheduleSave();
           showToast(c2.label ? 'Edge label saved' : 'Edge label cleared', 'success');
+        });
+        return;
+      }
+      if (action === 'comment') {
+        var cc0 = connections.find(function (c) { return c.id === id; });
+        if (cc0) openTextPrompt('Connection comment', 'Note for this link…', '', function (val) {
+          if (!addConnectionComment(id, val)) showToast('Comment was empty', 'warn');
         });
         return;
       }

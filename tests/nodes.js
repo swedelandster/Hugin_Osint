@@ -57,6 +57,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('nx-preload-launch') && nodesSrc.includes('<span>Go</span>') && nodesSrc.includes('<span>Login</span>') && !nodesSrc.includes('class="nx-preload-profiles"'), 'Preload intro is a minimal launch card with just Go and Login');
   check(nodesSrc.includes('function openNodesTour') && nodesSrc.includes('NODE_TOUR_STEPS') && nodesSrc.includes('nx-tour-callout') && nodesSrc.includes('huginNodesOpenTour'), 'Nodes includes the guided quick tour');
   check(nodesSrc.includes('function startDebugRun') && nodesSrc.includes('function toggleNodeBreakpoint') && nodesSrc.includes('nx-debug-bar') && nodesSrc.includes('nx-tl-io-diff') && nodesSrc.includes('function runBatchNode') && nodesSrc.includes('function parseYamlDocument') && nodesSrc.includes('xmlToJsonValue') && nodesSrc.includes('function rewireConnection') && nodesSrc.includes('nx-connection-label') && nodesSrc.includes('function isolateChainFromNode') && nodesSrc.includes('function loadGridSettings') && nodesSrc.includes('data-builtin-template-index') && nodesSrc.includes('data-variant-export-one') && nodesSrc.includes('data-subflow-export-one'), 'Nodes includes step-through debugging, extended transforms, batch loop, graph UX and template gallery features');
+  check(nodesSrc.includes('function cronMatches') && nodesSrc.includes('function validateCronExpression') && nodesSrc.includes('sanitizeErrorConfig') && nodesSrc.includes('localai-tab') && nodesSrc.includes('embed-tab') && nodesSrc.includes('function executeNodeWithErrorPolicy') && nodesSrc.includes('function openCaseHandoff') && nodesSrc.includes('huginCaseImportFinding') && nodesSrc.includes('sanitizeConnComments') && nodesSrc.includes('GRAPH_SYNC_QUEUE_KEY') && nodesSrc.includes("redact: 'Redact'") && nodesSrc.includes('function recordNodesAudit') && nodesSrc.includes('function buildEgressPlan') && nodesHtml.includes('/trigger/webhook') && nodesHtml.includes('huginCaseImportFinding'), 'Nodes includes cron/webhook/file triggers, error policy, local AI, case handoff, edge comments, offline queue, audit log and egress preflight');
   const originalShellHandlers = ['odTriageOpen','odSnapToggle','odMemoToggle','odAppLockRun','odCaseInboxToggle','huginCaseSendLast','huginCaseDemoLoad','odTeamAuthToggle','odCollabToggle','odThemeToggle','odFullscreenToggle','odHoleheToggleServer','odOpenServerGuide','openAboutModal','odShortcutsOpen','odEulaOpen','odOpenUpdateModule','huginNodesOpenDiagnostics'];
   check(originalShellHandlers.every((n) => nodesHtml.includes(n)) && nodesSrc.includes('Team Access & audit') && nodesSrc.includes('Keyboard shortcut overview') && nodesSrc.includes('Updates & health check') && nodesSrc.includes('System diagnostics') && nodesSrc.includes('Terms & EULA') && nodesSrc.includes('Try a demo case') && nodesSrc.includes('Teams & Collaboration') && nodesSrc.includes('Toggle light / dark theme'), 'Nodes exposes every original Hugin topbar and footer feature through global tools and the palette');
   check(nodesSrc.includes('function renderCaseChatPanel') && nodesSrc.includes('function postCaseChatMessage') && nodesSrc.includes("'chat-tab'"), 'Nodes includes a Case Chat node that reads and posts messages on a case');
@@ -3042,6 +3043,268 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(galleryAll.cards >= 10 && galleryAll.previews === galleryAll.cards && galleryAll.search && galleryFiltered.cards === 1 && galleryFiltered.name === 'Domain recon flow' && builtinAdded >= 5 && presetExportBtn >= 1, 'Template gallery offers previews, search and built-in flow insertion, and node presets can be exported individually');
   check(proErrors.length === 0, 'No uncaught workflow pro pack errors (' + proErrors.slice(0, 2).join(' | ') + ')');
   await proContext.close();
+
+  /* Governance & local-first pack: triggers, error policy, local AI, case handoff, collaboration and audit */
+  const govContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const govPage = await govContext.newPage();
+  const govErrors = [];
+  govPage.on('pageerror', (e) => govErrors.push(e.message));
+  await govPage.goto('file://' + NODES);
+  await govPage.waitForTimeout(2350);
+  await govPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await govPage.waitForTimeout(180);
+  await govPage.locator('[data-preload-load]').click();
+  await govPage.waitForTimeout(320);
+  const govPalette = async (query) => {
+    await govPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+    await govPage.keyboard.press('Control+k');
+    await govPage.waitForTimeout(130);
+    await govPage.locator('.nx-cmd-input').fill(query);
+    await govPage.waitForTimeout(95);
+    await govPage.locator('.nx-cmd-input').press('Enter');
+    await govPage.waitForTimeout(280);
+  };
+  const govEnsureInspector = async () => {
+    if (await govPage.evaluate(() => document.body.classList.contains('nx-inspector-collapsed'))) {
+      await govPage.locator('.nx-inspector-handle').click();
+      await govPage.waitForTimeout(220);
+    }
+    await govPage.evaluate(() => { document.querySelectorAll('.nx-inspector details').forEach((d) => { d.open = true; }); });
+    await govPage.waitForTimeout(70);
+  };
+  const govSelectNode = async (id) => {
+    await govPage.evaluate((nodeId) => {
+      const h = document.querySelector('.nx-node[data-node-id="' + nodeId + '"] .nx-node-header');
+      if (h) h.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    }, id);
+    await govPage.waitForTimeout(130);
+  };
+
+  /* Cron, webhook and local file trigger configuration */
+  await govPalette('Add transform: Text template');
+  const trigNode = await govPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await govPage.waitForTimeout(120);
+  await govSelectNode(trigNode);
+  await govEnsureInspector();
+  await govPage.locator('#nx-insp-trigger-type-' + trigNode).selectOption('cron');
+  await govPage.waitForTimeout(100);
+  await govPage.locator('#nx-insp-trigger-cron-' + trigNode).fill('5 3 * * *');
+  await govPage.locator('#nx-insp-trigger-cron-' + trigNode).dispatchEvent('change');
+  await govPage.waitForTimeout(180);
+  const cronUi = await govPage.evaluate((id) => ({
+    trig: window.huginNodesTriggerFor(id),
+    valid: window.huginNodesValidateCron('5 3 * * *'),
+    bad: window.huginNodesValidateCron('bad'),
+    match: window.huginNodesCronMatches('5 3 * * *', new Date(2026, 0, 1, 3, 5)),
+    next: window.huginNodesNextCronRun('*/5 * * * *', new Date(2026, 0, 1, 3, 2)),
+    hint: (document.getElementById('nx-insp-trigger-hint-' + id) || {}).textContent || ''
+  }), trigNode);
+  await govPage.locator('#nx-insp-trigger-type-' + trigNode).selectOption('webhook');
+  await govPage.waitForTimeout(170);
+  const webhookUrl = await govPage.evaluate((id) => ({
+    trig: window.huginNodesTriggerFor(id),
+    url: document.getElementById('nx-insp-trigger-webhook-' + id) ? document.getElementById('nx-insp-trigger-webhook-' + id).value : window.huginNodesWebhookUrl(id)
+  }), trigNode);
+  await govPage.locator('#nx-insp-trigger-type-' + trigNode).selectOption('file');
+  await govPage.waitForTimeout(100);
+  await govPage.evaluate(() => { window.showOpenFilePicker = undefined; });
+  fs.writeFileSync('/tmp/opencode/hugin-watch-test.txt', 'watch payload');
+  const [watchChooser] = await Promise.all([
+    govPage.waitForEvent('filechooser'),
+    govPage.locator('#nx-insp-trigger-pick-' + trigNode).click()
+  ]);
+  await watchChooser.setFiles('/tmp/opencode/hugin-watch-test.txt');
+  await govPage.waitForTimeout(280);
+  const fileUi = await govPage.evaluate((id) => ({ trig: window.huginNodesTriggerFor(id), shown: (document.getElementById('nx-insp-trigger-file-' + id) || {}).value || '', next: window.huginNodesTriggerNextRun(window.huginNodesTriggerFor(id)) }), trigNode);
+  await govPage.locator('#nx-insp-trigger-change-' + trigNode).check();
+  await govPage.waitForTimeout(100);
+  const changeOnly = await govPage.evaluate((id) => window.huginNodesTriggerFor(id).onChangeOnly, trigNode);
+  check(cronUi.valid && !cronUi.bad && cronUi.match && cronUi.next === '2026-01-01T03:05:00.000Z' && cronUi.trig.type === 'cron' && cronUi.trig.cron === '5 3 * * *' && /Next run/.test(cronUi.hint) && webhookUrl.trig.type === 'webhook' && /^wh_/.test(webhookUrl.trig.webhookToken || '') && /\/trigger\/webhook\?hook=/.test(webhookUrl.url) && fileUi.trig.type === 'file' && fileUi.trig.fileName === 'hugin-watch-test.txt' && fileUi.next.indexOf('Watching hugin-watch-test.txt') === 0 && changeOnly === true, 'Cron, local helper webhook and local file triggers are configured with next-run hints and change-only filtering');
+
+  /* Error handling: retries, fallback and rate limit */
+  await govPage.evaluate(() => {
+    window.__flakyGov = 0;
+    window.HuginNodes.registerNodeType({ id: 'flaky-gov', title: 'Flaky Gov Node', run: function (input) {
+      window.__flakyGov++;
+      if (window.__flakyGov === 1) throw new Error('transient failure');
+      return 'RETRY:' + input;
+    } });
+  });
+  await govPalette('Add extension node: Flaky Gov Node');
+  const flakyNode = await govPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await govPage.waitForTimeout(140);
+  await govSelectNode(flakyNode);
+  await govEnsureInspector();
+  await govPage.locator('.nx-node[data-node-id="' + flakyNode + '"] .nx-node-input').fill('abc');
+  await govPage.locator('#nx-insp-err-retries-' + flakyNode).fill('1');
+  await govPage.locator('#nx-insp-err-delay-' + flakyNode).fill('25');
+  await govPage.locator('#nx-insp-err-rate-' + flakyNode).fill('40');
+  await govPage.waitForTimeout(100);
+  await govSelectNode(flakyNode);
+  await govPalette('Run from selected node');
+  await govPage.waitForTimeout(1300);
+  const retryResult = await govPage.evaluate((id) => ({
+    attempts: window.__flakyGov,
+    out: (document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-output-preview') || {}).textContent || '',
+    cfg: window.huginNodesGetErrorConfig(id)
+  }), flakyNode);
+  await govPalette('Add transform: Extract JSON field');
+  const fallbackNode = await govPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await govPage.waitForTimeout(140);
+  await govSelectNode(fallbackNode);
+  await govEnsureInspector();
+  await govPage.locator('.nx-node[data-node-id="' + fallbackNode + '"] .nx-node-input').fill('not valid json');
+  await govPage.locator('#nx-insp-err-policy-' + fallbackNode).selectOption('fallback');
+  await govPage.locator('#nx-insp-err-fallback-' + fallbackNode).fill('FALLBACK');
+  await govPage.waitForTimeout(100);
+  await govSelectNode(fallbackNode);
+  await govPalette('Run from selected node');
+  await govPage.waitForTimeout(600);
+  const fallbackResult = await govPage.evaluate((id) => ({
+    out: (document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-output-preview') || {}).textContent || '',
+    cfg: window.huginNodesGetErrorConfig(id),
+    status: (document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-status-label') || {}).textContent || ''
+  }), fallbackNode);
+  check(retryResult.attempts === 2 && retryResult.out === 'RETRY:abc' && retryResult.cfg.retries === 1 && retryResult.cfg.rateLimitMs === 40 && fallbackResult.out === 'FALLBACK' && fallbackResult.cfg.policy === 'fallback' && /Fallback/i.test(fallbackResult.status), 'Error policy retries failed nodes, applies rate limit settings and falls back to configured output');
+
+  /* Local AI and local embeddings nodes */
+  await govPalette('Add local Ollama AI node');
+  const localAiNode = await govPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await govPage.waitForTimeout(140);
+  await govSelectNode(localAiNode);
+  await govEnsureInspector();
+  const localAiPanel = await govPage.evaluate((id) => ({ panel: !!document.querySelector('.nx-localai-panel'), cfg: window.huginNodesGetLocalAiConfig(id) }), localAiNode);
+  await govPage.locator('.nx-node[data-node-id="' + localAiNode + '"] .nx-node-input').fill('Hello local model');
+  await govPage.evaluate(() => {
+    window.fetch = async (url, opt) => {
+      if (String(url).includes('/api/generate')) return new Response(JSON.stringify({ response: 'LOCAL:' + JSON.parse(opt.body).prompt }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      if (String(url).includes('/api/embeddings')) return new Response(JSON.stringify({ embedding: [0.1, 0.2, 0.3] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      return new Response('{}', { status: 404 });
+    };
+  });
+  await govPage.locator('#nx-btn-execute-' + localAiNode).click();
+  await govPage.waitForTimeout(480);
+  const localAiOut = await govPage.locator('.nx-node[data-node-id="' + localAiNode + '"] .nx-node-output-preview').textContent();
+  await govPalette('Add local embedding node');
+  const embedNode = await govPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  await govPage.waitForTimeout(140);
+  await govSelectNode(embedNode);
+  await govEnsureInspector();
+  await govPage.locator('.nx-node[data-node-id="' + embedNode + '"] .nx-node-input').fill('embed me');
+  await govPage.locator('#nx-btn-execute-' + embedNode).click();
+  await govPage.waitForTimeout(480);
+  const embedOut = await govPage.locator('.nx-node[data-node-id="' + embedNode + '"] .nx-node-output-preview').textContent();
+  check(localAiPanel.panel && localAiPanel.cfg.endpoint === 'http://127.0.0.1:11434' && localAiOut === 'LOCAL:Hello local model' && embedOut === '[0.1,0.2,0.3]', 'Local AI and local embedding nodes call localhost Ollama only on explicit run and return text or JSON embeddings');
+
+  /* Case handoff preview, evidence hash, custody and case package export */
+  await govSelectNode(fallbackNode);
+  await govEnsureInspector();
+  await govPage.locator('#nx-btn-sendcase-' + fallbackNode).click();
+  await govPage.waitForTimeout(220);
+  const handoffUi = await govPage.evaluate(() => ({
+    open: !!document.querySelector('#nx-handoff-overlay'),
+    preview: (document.querySelector('#nx-handoff-preview-text') || {}).textContent || '',
+    target: (document.querySelector('.nx-handoff-target') || {}).textContent || '',
+    send: !!document.querySelector('#nx-handoff-send'),
+    exportBtn: !!document.querySelector('#nx-handoff-export')
+  }));
+  const [pkgDownload] = await Promise.all([
+    govPage.waitForEvent('download'),
+    govPage.locator('#nx-handoff-export').click()
+  ]);
+  await govPage.locator('#nx-handoff-title').fill('Gov handoff evidence');
+  await govPage.locator('#nx-handoff-tags').fill('nodes,evidence');
+  await govPage.locator('#nx-handoff-send').click();
+  await govPage.waitForTimeout(900);
+  const handoffSaved = await govPage.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const c = (d.cases || []).find((x) => (x.findings || []).some((f) => f.title === 'Gov handoff evidence'));
+    const f = c ? c.findings.find((x) => x.title === 'Gov handoff evidence') : null;
+    const log = JSON.parse(localStorage.getItem('hugin_nodes_handoffs_v1') || '[]');
+    return {
+      caseTitle: c ? c.title : '',
+      finding: f ? { title: f.title, sha: f.evidence && f.evidence[0] ? f.evidence[0].sha256 : '', tags: f.tags } : null,
+      custody: c ? (c.custody || []).length : 0,
+      handoffLog: log.length,
+      overlayClosed: !document.querySelector('#nx-handoff-overlay')
+    };
+  });
+  check(handoffUi.open && handoffUi.preview === 'FALLBACK' && /Target case/i.test(handoffUi.target) && handoffUi.send && handoffUi.exportBtn && /hugin-case-package/.test(pkgDownload.suggestedFilename()) && handoffSaved.finding && handoffSaved.finding.title === 'Gov handoff evidence' && /^[a-f0-9]{64}$/.test(handoffSaved.finding.sha) && handoffSaved.custody >= 2 && handoffSaved.handoffLog >= 1 && handoffSaved.overlayClosed, 'Case handoff previews before saving, hashes evidence with SHA-256, appends custody and exports a case package');
+
+  /* Edge comments and offline sync queue visibility */
+  const gpo = await govPage.locator('.nx-node[data-tab="generator-tab"] .nx-port.output').first().boundingBox();
+  const gpi = await govPage.locator('.nx-node[data-tab="case-tab"] .nx-port.input').first().boundingBox();
+  await govPage.mouse.move(gpo.x + gpo.width / 2, gpo.y + gpo.height / 2);
+  await govPage.mouse.down();
+  await govPage.mouse.move(gpi.x + gpi.width / 2, gpi.y + gpi.height / 2, { steps: 10 });
+  await govPage.mouse.up();
+  await govPage.waitForTimeout(240);
+  const edgeConnId = await govPage.locator('.nx-connection.connected').first().getAttribute('data-conn-id');
+  const edgeAdded = await govPage.evaluate((id) => window.huginNodesAddConnectionComment(id, 'edge review note'), edgeConnId);
+  await govPage.waitForTimeout(260);
+  const edgeLabelText = await govPage.locator('.nx-connection-label').first().textContent();
+  const edgeSaved = await govPage.evaluate((id) => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const c = (g.connections || []).find((x) => x.id === id);
+    return c && c.comments ? c.comments : [];
+  }, edgeConnId);
+  const queueResult = await govPage.evaluate(() => { window.huginNodesQueueGraphSync('offline test'); return window.huginNodesGraphSyncQueue(); });
+  await govPage.evaluate(() => window.huginNodesOpenGraphSync());
+  await govPage.waitForTimeout(180);
+  const gsyncText = await govPage.locator('#nx-gsync-status').textContent();
+  await govPage.locator('.nx-graphsync-overlay .nx-template-close').click();
+  await govPage.waitForTimeout(90);
+  check(edgeAdded && /💬1/.test(edgeLabelText) && edgeSaved.length === 1 && edgeSaved[0].text === 'edge review note' && queueResult.count >= 1 && /Offline \/ retry queue/i.test(gsyncText) && /pending/.test(gsyncText), 'Connections carry team comments and the graph sync panel shows a visible offline retry queue');
+
+  /* Redaction transform, audit log, encrypted backup prompt and network egress preflight */
+  const redactEval = await govPage.evaluate(() => window.huginNodesEvaluateTransform({ tab: 'transform-tab', data: { transform: { op: 'redact' } } }, ['mail a@b.com ip 1.2.3.4']));
+  check(redactEval.status === 'complete' && /\[redacted-email\]/.test(redactEval.output) && /\[redacted-ip\]/.test(redactEval.output), 'Redact transform masks sensitive values before downstream export');
+  await govPage.evaluate(() => window.huginNodesRecordAudit('gov_test_action', 'recorded audit detail'));
+  await govPage.waitForTimeout(250);
+  await govPage.evaluate(() => window.huginNodesOpenAuditLog());
+  await govPage.waitForTimeout(200);
+  await govPage.locator('[data-audit-verify]').click();
+  await govPage.waitForTimeout(320);
+  const auditUi = await govPage.evaluate(() => ({
+    rows: document.querySelectorAll('#nx-audit-local .nx-audit-row').length,
+    msg: (document.querySelector('#nx-audit-msg') || {}).textContent || '',
+    detail: (document.querySelector('#nx-audit-local') || {}).textContent || ''
+  }));
+  await govPage.locator('.nx-audit-overlay .nx-template-close').click();
+  await govPage.waitForTimeout(80);
+  const egressPlan = await govPage.evaluate(() => {
+    window.huginNodesOpenEgress(null);
+    const p = window.huginNodesEgressPlan(null);
+    return p;
+  });
+  await govPage.waitForTimeout(200);
+  const egressUi = await govPage.evaluate(() => ({
+    overlay: !!document.querySelector('#nx-egress-overlay'),
+    rows: document.querySelectorAll('.nx-egress-row').length,
+    external: document.querySelectorAll('.nx-egress-row.external').length,
+    local: document.querySelectorAll('.nx-egress-row.local').length,
+    summary: (document.querySelector('.nx-egress-summary') || {}).textContent || ''
+  }));
+  await govPage.locator('.nx-egress-overlay .nx-template-close').click();
+  await govPage.waitForTimeout(80);
+  await govPage.evaluate(() => window.huginNodesPromptEncryptedBackup());
+  await govPage.waitForTimeout(180);
+  const promptVisible = await govPage.locator('.nx-prompt-input').count();
+  if (promptVisible) {
+    await govPage.locator('.nx-prompt-input').fill('gov-passphrase');
+    await govPage.locator('.nx-prompt-input').press('Enter');
+    await govPage.waitForTimeout(800);
+  }
+  const auditAfterBackup = await govPage.evaluate(() => {
+    const arr = JSON.parse(localStorage.getItem('hugin_nodes_audit_v1') || '[]');
+    return { actions: arr.map((e) => e.action), last: arr.length ? arr[arr.length - 1] : null };
+  });
+  check(auditUi.rows >= 2 && /Chain valid/i.test(auditUi.msg) && /recorded audit detail/.test(auditUi.detail) && egressUi.overlay && egressUi.rows >= 3 && egressUi.external >= 1 && egressUi.local >= 2 && egressPlan.externalCount >= 1 && promptVisible >= 1 && auditAfterBackup.actions.indexOf('encrypted_backup') >= 0, 'Workspace audit log verifies the local hash chain, encrypted backup prompt records an audit entry and network egress preflight lists local/external destinations');
+  check(govErrors.length === 0, 'No uncaught governance pack errors (' + govErrors.slice(0, 2).join(' | ') + ')');
+  await govContext.close();
 
   /* Mobile layout: controls stay inside the viewport and start nodes are visible */
   const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'UTC' });
