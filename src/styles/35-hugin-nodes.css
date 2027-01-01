@@ -14826,3 +14826,56 @@ html.hugin-nodes .nx-output-launcher:focus-visible .nx-output-handle-chevron {
     font-size: 9px;
   }
 }
+
+
+/* ===== Connection endpoint drag handles ===== */
+html.hugin-nodes .nx-connection-handle {
+  cursor: grab;
+  pointer-events: all;
+  opacity: .62;
+  transition: opacity .15s ease;
+}
+html.hugin-nodes .nx-connection-handle:hover,
+html.hugin-nodes .nx-connection-handle:focus-visible {
+  opacity: 1;
+}
+html.hugin-nodes .nx-connection-handle-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+html.hugin-nodes .nx-connection-handle-dot {
+  fill: var(--nx-surface, #ffffff);
+  stroke: var(--nx-accent, #0d9488);
+  stroke-width: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 3px rgba(15, 23, 42, .25));
+}
+html.hugin-nodes .nx-connection-handle:hover .nx-connection-handle-dot {
+  fill: var(--nx-accent, #0d9488);
+  stroke: var(--nx-surface, #ffffff);
+  stroke-width: 2.3;
+}
+html.hugin-nodes .nx-connection-handle:active {
+  cursor: grabbing;
+}
+
+/* ===== Fullscreen: keep Output handle and terminal clear of bars ===== */
+html.hugin-nodes body.od-fullscreen .nx-output-launcher {
+  bottom: 96px;
+}
+html.hugin-nodes body.od-fullscreen.nx-output-bar-open .nx-output-bar {
+  bottom: 98px;
+}
+html.hugin-nodes body.od-fullscreen .nx-profile-dock {
+  bottom: 76px;
+}
+html.hugin-nodes body.od-fullscreen.nx-output-bar-open .nx-profile-dock {
+  bottom: calc(var(--nx-output-offset, 150px) + 4px);
+}
+html.hugin-nodes body.od-fullscreen .nx-minimap {
+  bottom: 76px;
+}
+html.hugin-nodes body.od-fullscreen.nx-output-bar-open .nx-minimap {
+  bottom: var(--nx-output-offset, 150px);
+}

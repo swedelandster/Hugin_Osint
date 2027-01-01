@@ -4545,6 +4545,23 @@
     });
     connectionsSvg.addEventListener('mousedown', function (e) {
       if (e.button !== 0) return;
+      var endpoint = e.target.closest('.nx-connection-handle');
+      if (endpoint) {
+        e.stopPropagation();
+        e.preventDefault();
+        var hConnId = endpoint.getAttribute('data-conn-id');
+        var hEnd = endpoint.getAttribute('data-conn-end');
+        var hConn = connections.find(function (c) { return c.id === hConnId; });
+        if (!hConn) return;
+        var hSrc = nodes.find(function (n) { return n.id === hConn.fromNode; });
+        var hDst = nodes.find(function (n) { return n.id === hConn.toNode; });
+        if ((hSrc && isNodeReadOnly(hSrc)) || (hDst && isNodeReadOnly(hDst))) return;
+        var fixedNode = hEnd === 'from' ? hConn.toNode : hConn.fromNode;
+        var fixedPort = hEnd === 'from' ? hConn.toPort : hConn.fromPort;
+        connRewireSuppressClick = true;
+        startConnection(fixedPort, fixedNode, portKind(fixedPort), e.clientX, e.clientY, { rewireConnId: hConnId });
+        return;
+      }
       var hit = e.target.closest('.nx-connection-hit');
       if (!hit) return;
       e.stopPropagation();
@@ -4671,7 +4688,9 @@
       maxY = Math.max(maxY, n.y + h);
     });
     var rect = canvasWrap.getBoundingClientRect();
-    var visibleW = rect.width - (inspector && !inspector.classList.contains('hidden') ? inspector.offsetWidth : 0);
+    var inspectorCollapsed = document.body.classList.contains('nx-inspector-collapsed');
+    var inspectorSpace = inspectorCollapsed ? 44 : (inspector && !inspector.classList.contains('hidden') ? inspector.offsetWidth : 0);
+    var visibleW = rect.width - inspectorSpace;
     var pad = 90;
     var bw = Math.max(1, maxX - minX);
     var bh = Math.max(1, maxY - minY);
@@ -5174,10 +5193,16 @@
         } else if (!rawTarget.compatible) {
           showConnectionError('Connect an output port to an input port');
         } else if (rewireConnId) {
+          connRewireSuppressClick = true;
+          setTimeout(function () { connRewireSuppressClick = false; }, 160);
           rewireConnection(rewireConnId, drawFrom.nodeId, drawFrom.port, rawTarget.nodeId, rawTarget.port);
         } else {
           addConnection(drawFrom.nodeId, drawFrom.port, rawTarget.nodeId, rawTarget.port);
         }
+      }
+      if (rewireConnId) {
+        connRewireSuppressClick = true;
+        setTimeout(function () { connRewireSuppressClick = false; }, 160);
       }
       drawingConnection = false;
       drawFrom = null;
@@ -5512,6 +5537,18 @@
     return { x: last.x, y: last.y };
   }
 
+  function connectionEndpointHandlePoint(points, atStart) {
+    if (!points || !points.length) return { x: 0, y: 0 };
+    var a = atStart ? points[0] : points[points.length - 1];
+    var b = atStart ? points[1] : points[points.length - 2];
+    if (!b) return { x: a.x, y: a.y };
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 0.01) return { x: a.x, y: a.y };
+    var off = Math.min(14, len * 0.45);
+    return { x: a.x + (dx / len) * off, y: a.y + (dy / len) * off };
+  }
+
   function connectionEndAngle(points) {
     if (!points || points.length < 2) return 0;
     var last = points[points.length - 1], prev = points[points.length - 2];
@@ -5668,6 +5705,32 @@
         title.textContent = (crossesSandbox ? 'Crosses sandbox boundary · ' : '') + (conn.label ? conn.label + ' · ' : '') + (outText ? 'Value: ' + outText.slice(0, 160) + (outText.length > 160 ? '…' : '') + ' click to disconnect' : 'Click to disconnect');
         hit.appendChild(title);
         connectionsSvg.appendChild(hit);
+        function appendEndpointHandle(endKey, pt, labelText) {
+          var grp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          grp.setAttribute('class', 'nx-connection-handle');
+          grp.setAttribute('data-conn-id', conn.id);
+          grp.setAttribute('data-conn-end', endKey);
+          grp.setAttribute('role', 'button');
+          grp.setAttribute('aria-label', labelText);
+          var hitC = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          hitC.setAttribute('class', 'nx-connection-handle-hit');
+          hitC.setAttribute('cx', String(routePointFmt(pt.x)));
+          hitC.setAttribute('cy', String(routePointFmt(pt.y)));
+          hitC.setAttribute('r', '12');
+          var dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('class', 'nx-connection-handle-dot');
+          dot.setAttribute('cx', String(routePointFmt(pt.x)));
+          dot.setAttribute('cy', String(routePointFmt(pt.y)));
+          dot.setAttribute('r', '4.5');
+          var tip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+          tip.textContent = labelText;
+          grp.appendChild(hitC);
+          grp.appendChild(dot);
+          grp.appendChild(tip);
+          connectionsSvg.appendChild(grp);
+        }
+        appendEndpointHandle('from', connectionEndpointHandlePoint(routePoints, true), 'Drag to move this end of the connection (keeps the other end)');
+        appendEndpointHandle('to', connectionEndpointHandlePoint(routePoints, false), 'Drag to move this end of the connection (keeps the other end)');
       }
     });
     if (drawingConnection && drawFrom) {
@@ -6114,6 +6177,15 @@
       outputLauncherEl = launcher;
     }
     window.addEventListener('resize', function () { positionOutputBar(); });
+    var refreshOutputBarPlacement = function () {
+      requestAnimationFrame(function () { positionOutputBar(); });
+      setTimeout(function () { positionOutputBar(); }, 80);
+    };
+    document.addEventListener('fullscreenchange', refreshOutputBarPlacement);
+    document.addEventListener('webkitfullscreenchange', refreshOutputBarPlacement);
+    try {
+      new MutationObserver(function () { refreshOutputBarPlacement(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    } catch (eObs) {}
     updateOutputBar();
     return outputBarEl;
   }
@@ -6367,6 +6439,15 @@
   function captureModuleOutput(node) {
     var tabEl = document.getElementById(node.tab);
     if (!tabEl) return '';
+    var runnerCfg = MODULE_RUNNERS && MODULE_RUNNERS[node.tab];
+    if (runnerCfg && runnerCfg.outputSel) {
+      var preferred = document.querySelector(runnerCfg.outputSel);
+      if (preferred && !preferred.closest('[hidden]') && preferred.style.display !== 'none') {
+        var prefRaw = (typeof preferred.value === 'string' && preferred.value) ? preferred.value : (preferred.textContent || '');
+        var prefText = prefRaw.replace(/\s+$/, '');
+        if (prefText && prefText.trim().length) return prefText.slice(0, 30000);
+      }
+    }
     var selectors = [
       'textarea[id*="out"]',
       'textarea[id*="result"]',
@@ -10615,7 +10696,7 @@
       ['Global search (Ctrl+Alt+F)', 'Search nodes, other desktops, notes, comments, facts, people, cases, checkpoints, templates, presets, subflows, extensions and runs'],
       ['Run timeline / Gantt', 'See step durations, waits and input/output previews for each run, compare two runs including input/output differences and export run JSON'],
       ['Canvas grid, minimap & focus isolation', 'Toggle snap-to-grid from the toolbar or Ctrl+K, cycle grid size 10/20/40/80 px, show/hide the minimap, dim a chain or isolate it to temporarily hide unrelated nodes'],
-      ['Edge labels, comments & rewiring', 'Drag an existing connection to a new port to rewire it; right-click a connection to edit its edge label, add a team comment, reverse direction or disconnect. Team graph sync shows an offline/retry queue and conflict preview counts'],
+      ['Edge labels, comments & rewiring', 'Drag either endpoint dot on a connection to move that end to another port without deleting the wire; you can also drag the line itself. Right-click a connection to edit its edge label, add a team comment, reverse direction or disconnect. Team graph sync shows an offline/retry queue and conflict preview counts'],
       ['Template gallery', 'Manage workflow templates opens a searchable gallery with node previews for custom templates and built-in guided flows, plus individual preset and subflow JSON export'],
       ['Team graph sync', 'Sync graph, comments, locks and presence via the helper server workspace or collaboration endpoint; resolve remote/local conflicts'],
       ['Roles, locks & sensitive nodes', 'Viewer role is read-only; lock whole workflow or groups; sensitive nodes require Owner/Editor role to run'],

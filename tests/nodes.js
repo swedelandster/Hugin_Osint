@@ -48,6 +48,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function copyNodeOutput') && nodesSrc.includes('function showToast'), 'Nodes includes output copy and visual feedback helpers');
   check(nodesSrc.includes('function captureModuleField') && nodesSrc.includes('nx-node-data-row') && nodesSrc.includes('restoreModuleFieldsForNode') && nodesSrc.includes('sanitizeNodeModuleFields'), 'Node cards capture, persist and display configured right-panel module data');
   check(nodesSrc.includes('function routeConnectionPoints') && nodesSrc.includes('function orthoCoreRoute') && nodesSrc.includes('function connectionPathD') && nodesSrc.includes('segmentHitsRouteObstacles'), 'Connections are routed orthogonally around node cards');
+  check(nodesSrc.includes('function connectionEndpointHandlePoint') && nodesSrc.includes('nx-connection-handle') && nodesSrc.includes('data-conn-end'), 'Connections expose draggable endpoint handles for rewiring');
   check(nodesSrc.includes('OUTPUT_BAR_OPEN_KEY') && nodesSrc.includes('nx-output-launcher') && nodesSrc.includes('function setOutputBarOpen') && nodesSrc.includes('nx-output-close'), 'Output bar is closed by default behind an openable bottom handle');
   check(nodesSrc.includes('function monitorNodeSignal') && nodesSrc.includes('function peripheryPatterns') && nodesSrc.includes('function sendPeripheryToCase'), 'Nodes includes corner facts card, pattern monitoring and case handoff helpers');
   check(nodesSrc.includes("id=\"nx-btn-interest-") && nodesSrc.includes('function markNodeInteresting'), 'Inspector exposes Mark interesting for selected node values');
@@ -216,10 +217,27 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.locator('#nx-output-launcher').click();
   await page.waitForTimeout(180);
   const outOpened = await page.evaluate(() => ({ state: window.huginNodesOutputState(), launcherHidden: document.querySelector('#nx-output-launcher').hidden, barHidden: document.querySelector('#nx-output-bar').hidden }));
+  await page.evaluate(() => {
+    document.body.classList.add('od-fullscreen');
+    document.documentElement.classList.add('od-fullscreen');
+  });
+  await page.waitForTimeout(300);
+  const outFs = await page.evaluate(() => {
+    const ob = document.getElementById('nx-output-bar');
+    const bb = document.querySelector('.nx-bottom-bar');
+    const or = ob.getBoundingClientRect(), br = bb.getBoundingClientRect();
+    return { hidden: ob.hidden, display: getComputedStyle(ob).display, aboveBottomBar: or.bottom <= br.top + 1, overlap: or.bottom > br.top && or.top < br.bottom };
+  });
+  await page.evaluate(() => {
+    document.body.classList.remove('od-fullscreen');
+    document.documentElement.classList.remove('od-fullscreen');
+  });
+  await page.waitForTimeout(220);
   await page.locator('#nx-output-close').click();
   await page.waitForTimeout(180);
   const outClosedAgain = await page.evaluate(() => ({ state: window.huginNodesOutputState(), launcher: !document.querySelector('#nx-output-launcher').hidden, barHidden: document.querySelector('#nx-output-bar').hidden }));
   check(!outClosedDefault.state.open && outClosedDefault.state.hidden && outClosedDefault.launcher && outClosedDefault.barHidden && outOpened.state.open && !outOpened.state.hidden && !outOpened.barHidden && outOpened.launcherHidden && !outClosedAgain.state.open && outClosedAgain.barHidden && outClosedAgain.launcher, 'Output bar starts closed, opens from the bottom edge handle and closes again');
+  check(outFs && !outFs.hidden && outFs.display !== 'none' && outFs.aboveBottomBar && !outFs.overlap, 'Output bar stays visible above the bottom bar in fullscreen mode');
 
   /* Simple mode is default; Advanced reveals full controls */
   const simpleMode = await page.evaluate(() => ({
@@ -1358,6 +1376,26 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return c ? { fromNode: c.fromNode, fromPort: c.fromPort, toNode: c.toNode, toPort: c.toPort } : null;
   });
   check(restoredConn && restoredConn.fromNode === 'node-1' && restoredConn.fromPort === 'output' && restoredConn.toNode === 'node-2' && restoredConn.toPort === 'input', 'Reversing a connection twice restores its original direction');
+
+  /* Drag a connection endpoint handle to rewire one end without deleting the edge */
+  const handleConnId = await reloadPage.locator('.nx-connection.connected').first().getAttribute('data-conn-id');
+  await reloadPage.evaluate((id) => window.huginNodesSetConnectionLabel(id, 'keep label'), handleConnId);
+  await reloadPage.waitForTimeout(220);
+  const srcHandle = await reloadPage.locator('.nx-connection-handle[data-conn-end="from"]').first().boundingBox();
+  const newSourcePort = await portBox(0, 'output:1');
+  await reloadPage.mouse.move(srcHandle.x + srcHandle.width / 2, srcHandle.y + srcHandle.height / 2);
+  await reloadPage.mouse.down();
+  await reloadPage.mouse.move(newSourcePort.x + newSourcePort.width / 2, newSourcePort.y + newSourcePort.height / 2, { steps: 12 });
+  await reloadPage.mouse.up();
+  await reloadPage.waitForTimeout(420);
+  const endpointRewire = await reloadPage.evaluate((id) => {
+    const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const c = (g.connections || []).find((x) => x.id === id);
+    return { count: document.querySelectorAll('.nx-connection.connected').length, conn: c ? { id: c.id, fromPort: c.fromPort, toNode: c.toNode, toPort: c.toPort, label: c.label } : null };
+  }, handleConnId);
+  check(endpointRewire.count === 1 && endpointRewire.conn && endpointRewire.conn.fromPort === 'output:1' && endpointRewire.conn.toNode === 'node-2' && endpointRewire.conn.toPort === 'input' && endpointRewire.conn.label === 'keep label', 'Dragging a connection endpoint handle rewires that end and keeps the same edge, label and other end');
+  await reloadPage.evaluate((id) => { window.huginNodesRewireConnection(id, 'node-1', 'output', 'node-2', 'input'); window.huginNodesSetConnectionLabel(id, ''); }, handleConnId);
+  await reloadPage.waitForTimeout(260);
 
   /* Invalid or duplicate connections show red warnings instead of silently doing nothing */
   await clearToasts();
