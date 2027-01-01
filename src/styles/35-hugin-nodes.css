@@ -14739,11 +14739,11 @@ html.hugin-nodes .nx-output-launcher {
   gap: 7px;
   height: 32px;
   padding: 0 11px 0 8px;
-  border: 1px solid rgba(45, 212, 191, .32);
+  border: 1px solid rgba(45, 212, 191, .28);
   border-radius: 11px 11px 0 0;
   background:
-    linear-gradient(180deg, rgba(45, 212, 191, .13), rgba(8, 17, 29, .92)),
-    #07101c;
+    linear-gradient(180deg, rgba(45, 212, 191, .10), rgba(8, 17, 29, .58)),
+    rgba(7, 16, 28, .52);
   color: #ccfbf1;
   font-family: var(--st-font, Inter, system-ui, sans-serif);
   font-size: 10px;
@@ -14751,10 +14751,13 @@ html.hugin-nodes .nx-output-launcher {
   letter-spacing: .08em;
   text-transform: uppercase;
   cursor: pointer;
+  opacity: .68;
+  backdrop-filter: blur(14px) saturate(1.35);
+  -webkit-backdrop-filter: blur(14px) saturate(1.35);
   box-shadow:
-    0 -8px 24px -14px rgba(0, 0, 0, .55),
+    0 -8px 24px -14px rgba(0, 0, 0, .40),
     inset 0 1px 0 rgba(255, 255, 255, .10);
-  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, color .16s ease;
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, color .16s ease, opacity .16s ease;
 }
 html.hugin-nodes .nx-output-launcher[hidden] {
   display: none !important;
@@ -14805,6 +14808,7 @@ html.hugin-nodes .nx-output-launcher:focus-visible {
   transform: translateX(-50%) translateY(-2px);
   border-color: rgba(94, 234, 212, .65);
   color: #f0fdfa;
+  opacity: 1;
   box-shadow:
     0 -10px 26px -12px rgba(45, 212, 191, .38),
     inset 0 1px 0 rgba(255, 255, 255, .14);
