@@ -21,6 +21,7 @@
   var TABS = {
     'dashboard-tab': { key: 'dashboard', color: '#0ea5e9', group: 'Overview', title: 'Dashboard', sub: 'Overview of cases, findings and monitoring', icon: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>' },
     'generator-tab': { key: 'generator', color: '#0d9488', group: 'Discover', title: 'Dork Generator', sub: 'Build precise search queries across engines and presets', icon: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>' },
+    'social-tab': { key: 'social', color: '#be123c', group: 'Discover', title: 'Social Tracker', sub: 'Track social media targets locally, build platform queries and import findings', icon: '<circle cx="12" cy="12" r="9"/><path d="M8 12a4 4 0 0 1 4-4M16 12a4 4 0 0 1-4 4"/><circle cx="12" cy="12" r="2"/>' },
     'geo-tab': { key: 'geo', color: '#22c55e', group: 'Analysis', title: 'Geo Location', sub: 'Geocode, map and analyze places and routes', icon: '<path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>' },
     'bc-net-tab': { key: 'network', color: '#2563eb', group: 'Analysis', title: 'Network', sub: 'DNS, IP, domains and infrastructure lookups', icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>' },
     'bc-img-tab': { key: 'images', color: '#f97316', group: 'Analysis', title: 'Images', sub: 'Verify images, metadata and reverse image search', icon: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l5-4 3.5 3 3-2.5L20 17"/>' },
@@ -50,13 +51,14 @@
     'subflow-tab': { key: 'subflow', color: '#7c3aed', group: 'Workflow', title: 'Subworkflow', sub: 'Reusable nested node network component', subflow: true, icon: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="7" y="8" width="4" height="4" rx="1"/><rect x="13" y="12" width="4" height="4" rx="1"/><path d="M11 10h2v4h0"/>' }
   };
   var EXT_NODE_TABS = [];
-  var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'team-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
+  var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'social-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'team-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
   var LOGIC_TABS = ['logic-if', 'logic-switch', 'logic-filter', 'logic-merge'];
-  var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'team-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
+  var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'social-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'team-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
 
   var PRIMARY_INPUTS = {
     'dashboard-tab': 'od-e360-query',
     'generator-tab': 'dork-quick',
+    'social-tab': '',
     'geo-tab': 'gt-input',
     'bc-net-tab': 'od-rdap-input',
     'bc-img-tab': 'ai-img-url',
@@ -71,13 +73,14 @@
 
   var SUGGESTIONS = {
     'dashboard-tab': ['generator-tab'],
-    'generator-tab': ['case-tab'],
+    'generator-tab': ['social-tab', 'case-tab'],
+    'social-tab': ['case-tab', 'generator-tab'],
     'geo-tab': ['er-map-tab', 'case-tab'],
     'bc-net-tab': ['geo-tab', 'er-map-tab'],
     'bc-img-tab': ['er-map-tab', 'case-tab'],
     'bc-id-tab': ['er-map-tab', 'case-tab'],
     'er-map-tab': ['case-tab'],
-    'case-tab': ['generator-tab', 'team-tab'],
+    'case-tab': ['generator-tab', 'social-tab', 'team-tab'],
     'team-tab': ['case-tab', 'chat-tab'],
     'ai-tab': ['case-tab'],
     'api-tab': ['tools-tab'],
@@ -88,6 +91,7 @@
   var NODE_OPTIONS = {
     'dashboard-tab': ['Overview', 'Statistics', 'History', 'Search'],
     'generator-tab': ['Query', 'Engines', 'Presets', 'Operators', 'Anonymity'],
+    'social-tab': ['Targets', 'Queries', 'Findings', 'Platforms'],
     'geo-tab': ['Lookup', 'Batch', 'Chrono', 'Map', 'Coords'],
     'bc-net-tab': ['Domains & DNS', 'IP & ASN', 'Threat', 'Posture', 'Vulnerabilities'],
     'bc-img-tab': ['Verify', 'Process', 'Documents', 'Archive'],
@@ -675,6 +679,12 @@
       var teamCountNow = teamCasesFor(teamCtxNow).length;
       return 'Team · ' + String(teamCtxNow.name || 'Team').slice(0, 34) + ' · ' + teamCountNow + ' case' + (teamCountNow === 1 ? '' : 's');
     }
+    if (node.tab === 'social-tab') {
+      var socialCaseNow = resolveSocialCase(node);
+      var socialAllNow = loadSocialTrackers().targets;
+      var socialCountNow = socialCaseNow ? socialAllNow.filter(function (t) { return String(t.caseId) === String(socialCaseNow.id); }).length : 0;
+      return 'Social tracker · ' + (socialCaseNow ? String(socialCaseNow.title || socialCaseNow.id).slice(0, 38) : 'no case') + ' · ' + socialCountNow + ' target' + (socialCountNow === 1 ? '' : 's');
+    }
     if (node.data && node.data.toolTitle && node.tab !== 'global-tab') return info.title + ' · feature node';
     return info.sub;
   }
@@ -963,7 +973,13 @@
   var CASE_HISTORY_KEY = 'hugin_nodes_case_history_v1';
   var CASE_AUTO_ENABLED_KEY = 'hugin_nodes_case_auto_nodes_v1';
   var CASE_AUTO_MAP_KEY = 'hugin_nodes_case_auto_map_v1';
+  var CASE_WATCH_KEY = 'hugin_nodes_case_watch_v1';
+  var SOCIAL_KEY = 'hugin_nodes_social_tracker_v1';
+  var AI_LOCAL_STATUS_KEY = 'hugin_nodes_local_ai_status_v1';
   var caseAutoNodesTimer = null;
+  var caseWatchLastSync = 0;
+  var caseWatchLastNodes = 0;
+  var teamSyncChannel = null;
   var CASE_COLORS = ['#0d9488', '#2563eb', '#7c3aed', '#db2777', '#dc2626', '#d97706', '#65a30d', '#0891b2'];
   var caseHistoryTimer = null;
   var caseHistoryScheduledReason = 'auto';
@@ -1107,8 +1123,8 @@
     desired['x:ai'] = {
       tab: 'ai-tab', label: 'AI brief · ' + String(c.title || caseId).slice(0, 60),
       input: 'Summarize ' + String(c.title || caseId) + ', priority ' + String(c.priority || 'normal') + ', ' + findings.length + ' findings, ' + notes.length + ' notes and ' + tasks.length + ' tasks. Highlight trafficking, wallet, shell-company and evidence actions.',
-      output: ['LOCAL CASE BRIEF', String(c.title || caseId), 'Summary: ' + String(c.summary || 'No summary'), 'Findings: ' + findings.length, 'Notes: ' + notes.length, 'Tasks: ' + tasks.filter(function (t) { return t && !t.done; }).length + ' open', 'Key entities: ' + findings.slice(0, 8).map(function (f) { return String(f.title || f.value || ''); }).filter(Boolean).join(' · ')].join('\n'),
-      note: 'Live case node · AI Agent prompt and local brief. Run the AI Agent node for live model analysis.',
+      output: ['LOCAL CASE BRIEF', String(c.title || caseId), 'Summary: ' + String(c.summary || 'No summary'), 'Findings: ' + findings.length, 'Notes: ' + notes.length, 'Tasks: ' + tasks.filter(function (t) { return t && !t.done; }).length + ' open', 'Key entities: ' + findings.slice(0, 8).map(function (f) { return String(f.title || f.value || ''); }).filter(Boolean).join(' · '), 'Local AI readiness: ' + localAiStatusText()].join('\n'),
+      note: 'Live case node · AI Agent prompt and local brief. Run AI Agent for model analysis or use Ctrl+K → Check local AI readiness (Ollama).',
       tags: ['case-auto', 'ai', 'brief']
     };
     desired['x:table'] = {
@@ -1202,6 +1218,41 @@
         }
       }
     });
+    // Group every case instance into its own collapsible cluster.
+    var caseGroupIds = {};
+    docCases.forEach(function (cc) {
+      var ccId = String(cc.id);
+      var gid = 'casegrp_' + ccId.replace(/[^a-z0-9_-]/gi, '');
+      caseGroupIds[gid] = true;
+      var ccTitle = String(cc.title || ccId);
+      var memberIds = [];
+      function addMember(id) { if (id && memberIds.indexOf(id) < 0) memberIds.push(id); }
+      addMember(state.nodes['case:' + ccId]);
+      Object.keys(state.nodes).forEach(function (k) {
+        if (k.indexOf('f:' + ccId + ':') === 0) addMember(state.nodes[k]);
+      });
+      if (ccId === String(caseId)) ['x:graph', 'x:ai', 'x:table', 'x:chat'].forEach(function (k) { addMember(state.nodes[k]); });
+      memberIds = memberIds.filter(function (id) { return nodes.some(function (n) { return n.id === id; }); });
+      if (!memberIds.length) return;
+      var existingG = groups.filter(function (g) { return g.id === gid; })[0];
+      var gname = 'Case · ' + ccTitle.slice(0, 62);
+      if (existingG) {
+        var sameIds = JSON.stringify(existingG.nodeIds || []) === JSON.stringify(memberIds);
+        if (!sameIds || existingG.name !== gname || !existingG.autoCase) {
+          existingG.nodeIds = memberIds.slice();
+          existingG.name = gname;
+          existingG.autoCase = true;
+          existingG.color = nodesCaseColor(ccId);
+          changed = true;
+        }
+      } else {
+        groups.push({ id: gid, name: gname, color: nodesCaseColor(ccId), collapsed: false, locked: false, nodeIds: memberIds.slice(), autoCase: true });
+        changed = true;
+      }
+    });
+    var groupCountBefore = groups.length;
+    groups = groups.filter(function (g) { return !g.autoCase || caseGroupIds[g.id]; });
+    if (groups.length !== groupCountBefore) changed = true;
     // Case notes become sticky notes alongside the live case graph.
     var desiredNotes = {};
     notes.forEach(function (n, idx) {
@@ -1251,6 +1302,17 @@
         if (si) try { render(); } catch (eR3) {}
       }
       try { scheduleSave(); } catch (eS) {}
+    }
+    caseWatchLastSync = Date.now();
+    caseWatchLastNodes = Object.keys(state.nodes).length;
+    try {
+      localStorage.setItem(CASE_WATCH_KEY, JSON.stringify({
+        activeCaseId: String(caseId), watching: true, nodes: caseWatchLastNodes,
+        cases: docCases.length, lastSyncAt: new Date(caseWatchLastSync).toISOString()
+      }));
+    } catch (eWatch) {}
+    if (changed || added || opts.layout) {
+      try { if (caseDashOpen()) renderCaseDash(); } catch (eDashWatch) {}
     }
     return { created: added, total: Object.keys(state.nodes).length };
   }
@@ -1950,6 +2012,7 @@
             '</div>' +
             (reviewPending ? '<div class="nx-case-dash-review">Review pending: ' + reviewPending + '</div>' : '') +
             '<div class="nx-case-dash-meta">Updated ' + escHtml(updated) + '</div>' +
+            '<div class="nx-case-dash-meta nx-case-dash-watch" id="nx-case-dash-watch">' + escHtml(caseWatcherStatusText()) + '</div>' +
             (recent ? '<ul class="nx-case-dash-recent">' + recent + '</ul>' : '') +
             '<div class="nx-case-dash-actions">' +
               '<button type="button" data-dash-action="open">Open case</button>' +
@@ -2042,6 +2105,15 @@
     try { renderCaseDash(); } catch (eDash) {}
   }
 
+  function caseWatcherStatusText() {
+    var on = caseAutoNodesEnabled();
+    if (!on) return 'Live case watcher OFF — turn on Live to create nodes as cases grow';
+    var when = caseWatchLastSync ? (function () { try { return new Date(caseWatchLastSync).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch (e) { return ''; } })() : 'pending';
+    var count = 0;
+    try { var d = readCaseDoc(); count = Array.isArray(d.cases) ? d.cases.filter(function (c) { return c && !c.deletedAt; }).length : 0; } catch (e2) {}
+    return 'Live case watcher ON · ' + count + ' case' + (count === 1 ? '' : 's') + ' · ' + caseWatchLastNodes + ' auto nodes · last sync ' + when + ' · watches open workspace and other tabs';
+  }
+
   function applyCaseQuickToElement(el, info) {
     if (!el) return;
     var quick = el.querySelector('.nx-node-case-quick');
@@ -2061,7 +2133,7 @@
       var autoOn = caseAutoNodesEnabled();
       autoBtn.classList.toggle('active', autoOn);
       autoBtn.setAttribute('aria-pressed', autoOn ? 'true' : 'false');
-      autoBtn.title = autoOn ? 'Live case nodes ON — case findings generate canvas nodes continuously' : 'Live case nodes OFF — generate canvas nodes from findings as the case grows';
+      autoBtn.title = autoOn ? caseWatcherStatusText() : 'Live case nodes OFF — generate canvas nodes from findings as the case grows';
     }
     var delBtn = quick.querySelector('.nx-node-case-quick-delete');
     if (delBtn) {
@@ -3678,6 +3750,16 @@
           if (teamNode2) { var teamHost2 = document.getElementById('nx-module-host'); if (teamHost2) renderTeamPanel(teamNode2, teamHost2); }
           renderNodes();
         } catch (eTeamRoomSync) {}
+      });
+    }
+    try { initTeamSyncChannel(); } catch (eTeamInit) {}
+    if (!window.__nxCaseWatchVisibilityHooked) {
+      window.__nxCaseWatchVisibilityHooked = true;
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) return;
+        try { renderCaseSwitcher(); } catch (eV0) {}
+        try { if (caseAutoNodesEnabled()) scheduleCaseAutoNodesSync(); } catch (eV1) {}
+        try { renderCaseDash(); } catch (eV2) {}
       });
     }
     if (!window.__nxCaseHistoryInterval) {
@@ -7206,6 +7288,9 @@
       } else if (node.tab === 'team-tab') {
         renderTeamPanel(node, host);
         refreshInspectorValues(node);
+      } else if (node.tab === 'social-tab') {
+        renderSocialPanel(node, host);
+        refreshInspectorValues(node);
       } else if (node.tab === 'common-tab') {
         renderCommonGroundPanel(node, host);
         refreshInspectorValues(node);
@@ -9726,6 +9811,17 @@
       syncNode(node.id);
       var chatHost0 = document.getElementById('nx-module-host');
       if (chatHost0 && inspectorNodeId === node.id) renderCaseChatPanel(node, chatHost0);
+      refreshInspectorValues(node);
+      scheduleSave();
+      return { acted: true, sync: true, maxWait: 500, fallback: false };
+    }
+    if (node.tab === 'social-tab') {
+      var socCase = resolveSocialCase(node);
+      if (!socCase) { node.data.output = 'Social tracker · no active case'; syncNode(node.id); return { acted: true, sync: true, maxWait: 400, fallback: false }; }
+      node.data.output = socialTrackerTranscript(socCase.id);
+      syncNode(node.id);
+      var socHost = document.getElementById('nx-module-host');
+      if (socHost && inspectorNodeId === node.id) renderSocialPanel(node, socHost);
       refreshInspectorValues(node);
       scheduleSave();
       return { acted: true, sync: true, maxWait: 500, fallback: false };
@@ -13649,7 +13745,42 @@
   }
 
   function saveTeamRoomStore(store) {
-    try { localStorage.setItem(TEAM_ROOM_KEY, JSON.stringify(store || { version: 1, teams: {} })); return true; } catch (e) { return false; }
+    try { localStorage.setItem(TEAM_ROOM_KEY, JSON.stringify(store || { version: 1, teams: {} })); teamSyncBroadcast('team-room'); return true; } catch (e) { return false; }
+  }
+
+  function teamSyncBroadcast(type, detail) {
+    try {
+      if (!teamSyncChannel && typeof BroadcastChannel === 'function') {
+        teamSyncChannel = new BroadcastChannel('hugin_team_sync_v1');
+        bindTeamSyncMessages();
+      }
+      if (teamSyncChannel) teamSyncChannel.postMessage({ type: String(type || 'team-activity'), detail: detail || {}, at: Date.now() });
+    } catch (e) {}
+  }
+
+  function bindTeamSyncMessages() {
+    if (!teamSyncChannel) return;
+    try {
+      teamSyncChannel.onmessage = function (ev) {
+        var msg = ev && ev.data ? ev.data : null;
+        if (!msg) return;
+        try {
+          var tn = nodes.find(function (n) { return n.tab === 'team-tab' && n.id === inspectorNodeId; });
+          if (tn) { var th = document.getElementById('nx-module-host'); if (th) renderTeamPanel(tn, th); }
+          renderCaseSwitcher(); renderNodes();
+        } catch (e) {}
+      };
+    } catch (e2) {}
+  }
+
+  function initTeamSyncChannel() {
+    if (teamSyncChannel) return;
+    try {
+      if (typeof BroadcastChannel === 'function') {
+        teamSyncChannel = new BroadcastChannel('hugin_team_sync_v1');
+        bindTeamSyncMessages();
+      }
+    } catch (e) {}
   }
 
   function teamRoomMessages(ctx) {
@@ -13700,6 +13831,7 @@
     if (!doc.version) doc.version = 2;
     writeCaseDoc(doc);
     try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e0) {}
+    teamSyncBroadcast('team-comment', { caseId: String(caseId), teamId: String(ctx.id) });
     return comment;
   }
 
@@ -13779,6 +13911,7 @@
     if (!doc.version) doc.version = 2;
     writeCaseDoc(doc);
     try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e0) {}
+    teamSyncBroadcast('team-case', { caseId: id, teamId: String(ctx.id) });
     activateTeamCase(ctx, id);
     if (node) {
       if (!node.data) node.data = {};
@@ -13827,7 +13960,7 @@
         '<span class="nx-team-mark" aria-hidden="true">' + preloadIconSvg('users') + '</span>' +
         '<div class="nx-team-heading"><span class="nx-team-kicker">TEAM // ' + escHtml(ctx.name) + (ctx.code ? ' · ' + escHtml(ctx.code) : '') + '</span>' +
           '<strong>' + escHtml(ctx.memberName || 'Member') + '</strong>' +
-          '<small>' + escHtml(ctx.role || 'member') + ' · ' + cases.length + ' case' + (cases.length === 1 ? '' : 's') + ' · ' + members.length + ' member' + (members.length === 1 ? '' : 's') + '</small></div>' +
+          '<small>' + escHtml(ctx.role || 'member') + ' · ' + cases.length + ' case' + (cases.length === 1 ? '' : 's') + ' · ' + members.length + ' member' + (members.length === 1 ? '' : 's') + ' · <span class="nx-team-sync-badge" title="Local team sync broadcasts changes between open workspace tabs in this browser">local sync</span></small></div>' +
         '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-team-open-collab>Collaboration</button>' +
       '</div>' +
       '<div class="nx-team-tabs" role="tablist" aria-label="Team sections">' +
@@ -14139,6 +14272,274 @@
     if (listEl) listEl.scrollTop = listEl.scrollHeight;
   }
 
+  /* ---------- Social Tracker: local, user-triggered social media target tracking ---------- */
+  var SOCIAL_PLATFORMS = [
+    { id: 'facebook', label: 'Facebook', region: 'Asia · Europe · groups', base: 'site:facebook.com' },
+    { id: 'instagram', label: 'Instagram', region: 'Puppy farms · adverts', base: 'site:instagram.com' },
+    { id: 'telegram', label: 'Telegram', region: 'Broker channels · transport', base: 'site:t.me' },
+    { id: 'tiktok', label: 'TikTok', region: 'Courier video · geolocation', base: 'site:tiktok.com' },
+    { id: 'whatsapp', label: 'WhatsApp', region: 'Transport groups · phone contacts', base: '"whatsapp" OR "wa.me"' },
+    { id: 'x', label: 'X / Twitter', region: 'Recruitment · broker posts', base: 'site:x.com OR site:twitter.com' },
+    { id: 'youtube', label: 'YouTube', region: 'Video · route evidence', base: 'site:youtube.com' },
+    { id: 'vk', label: 'VK', region: 'Eastern Europe · groups', base: 'site:vk.com' },
+    { id: 'okru', label: 'OK.ru', region: 'Eastern Europe · groups', base: 'site:ok.ru' },
+    { id: 'olx', label: 'OLX', region: 'Asia · Europe listings', base: 'site:olx.*' },
+    { id: 'bazos', label: 'Bazos', region: 'Eastern Europe listings', base: 'site:bazos.*' },
+    { id: 'marktplaats', label: 'Marktplaats', region: 'Puppy farm adverts', base: 'site:marktplaats.nl' }
+  ];
+
+  function socialPlatformInfo(platformId) {
+    return SOCIAL_PLATFORMS.filter(function (x) { return x.id === String(platformId); })[0] || SOCIAL_PLATFORMS[0];
+  }
+
+  function socialCaseList() {
+    var doc = readCaseDoc();
+    return (Array.isArray(doc.cases) ? doc.cases : []).filter(function (c) { return c && c.id && !c.deletedAt; });
+  }
+
+  function resolveSocialCase(node, override) {
+    var cases = socialCaseList();
+    var wanted = override ? String(override) : (node && node.data && node.data.socialCaseId ? String(node.data.socialCaseId) : '');
+    if (!wanted) wanted = String(nodesActiveCaseId() || '');
+    var c = cases.filter(function (x) { return String(x.id) === wanted; })[0] || cases[0] || null;
+    if (c && node) {
+      if (!node.data) node.data = {};
+      node.data.socialCaseId = String(c.id);
+    }
+    return c;
+  }
+
+  function loadSocialTrackers() {
+    try {
+      var d = JSON.parse(localStorage.getItem(SOCIAL_KEY) || '{}') || {};
+      var arr = Array.isArray(d.targets) ? d.targets : [];
+      return { version: 1, targets: arr.filter(function (t) { return t && t.id && t.caseId; }).slice(-500) };
+    } catch (e) { return { version: 1, targets: [] }; }
+  }
+
+  function saveSocialTrackers(store) {
+    try { localStorage.setItem(SOCIAL_KEY, JSON.stringify({ version: 1, targets: (store && store.targets || []).slice(-500) })); return true; } catch (e) { return false; }
+  }
+
+  function socialQueryFor(entry) {
+    if (!entry) return '';
+    var info = socialPlatformInfo(entry.platform);
+    var parts = [info.base];
+    var target = String(entry.target || '').trim();
+    if (target) parts.push(target.indexOf(' ') >= 0 ? '"' + target.replace(/"/g, '') + '"' : target);
+    var kws = String(entry.keywords || '').split(',').map(function (k) { return k.trim(); }).filter(Boolean);
+    kws.forEach(function (k) { parts.push(k.indexOf(':') >= 0 ? k : '"' + k.replace(/"/g, '') + '"'); });
+    return parts.join(' ').trim();
+  }
+
+  function socialTrackerTranscript(caseId) {
+    var all = loadSocialTrackers().targets.filter(function (t) { return String(t.caseId) === String(caseId); });
+    if (!all.length) return 'SOCIAL TRACKER · LOCAL TARGETS\nCase: ' + String(caseId || '') + '\nNo local social targets yet. Add a platform, target and keywords in the Social Tracker node.';
+    var lines = ['SOCIAL TRACKER · LOCAL TARGETS', 'Case: ' + String(caseId || ''), 'Tracked targets: ' + all.length, ''];
+    all.forEach(function (t, idx) {
+      var info = socialPlatformInfo(t.platform);
+      lines.push((idx + 1) + '. ' + info.label + ' · ' + String(t.target || 'keywords only') + ' · ' + String(t.status || 'watching'));
+      lines.push('   Query: ' + socialQueryFor(t));
+      if (t.keywords) lines.push('   Keywords: ' + String(t.keywords));
+      lines.push('   Added: ' + String(t.createdAt || '') + (t.lastImportedAt ? ' · Last finding import: ' + String(t.lastImportedAt) : ''));
+    });
+    return lines.join('\n');
+  }
+
+  function renderSocialPanel(node, host) {
+    if (!host) return;
+    var id = node.id;
+    var cases = socialCaseList();
+    var sc = resolveSocialCase(node);
+    if (!sc) {
+      host.innerHTML = '<div class="nx-social-panel nx-chat-panel"><div class="nx-chat-off"><span aria-hidden="true">' + preloadIconSvg('search') + '</span><div><strong>No case selected for social tracking</strong><p>Create a case in the Cases module, then add social targets here. Nothing is fetched automatically.</p></div></div></div>';
+      return;
+    }
+    var all = loadSocialTrackers();
+    var trackers = all.targets.filter(function (t) { return String(t.caseId) === String(sc.id); });
+    var caseOpts = cases.map(function (c) {
+      return '<option value="' + escHtml(c.id) + '"' + (String(c.id) === String(sc.id) ? ' selected' : '') + '>' + escHtml(String(c.title || c.id).slice(0, 60)) + '</option>';
+    }).join('');
+    var platformOpts = SOCIAL_PLATFORMS.map(function (p) {
+      return '<option value="' + escHtml(p.id) + '">' + escHtml(p.label + ' · ' + p.region) + '</option>';
+    }).join('');
+    var rows = trackers.length ? trackers.map(function (t) {
+      var info = socialPlatformInfo(t.platform);
+      var q = socialQueryFor(t);
+      return '<div class="nx-social-row" data-social-row="' + escHtml(t.id) + '">' +
+        '<div class="nx-social-row-head"><strong>' + escHtml(info.label) + '</strong><span>' + escHtml(String(t.target || 'keywords only')) + '</span><em>' + escHtml(String(t.status || 'watching')) + '</em></div>' +
+        '<code class="nx-social-query">' + escHtml(q) + '</code>' +
+        (t.keywords ? '<small>Keywords: ' + escHtml(String(t.keywords)) + '</small>' : '') +
+        '<div class="nx-social-row-actions">' +
+          '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-social-copy="' + escHtml(t.id) + '">Copy query</button>' +
+          '<button type="button" class="nx-btn nx-btn-sm" data-social-import="' + escHtml(t.id) + '">Import finding</button>' +
+          '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-social-remove="' + escHtml(t.id) + '">Remove</button>' +
+        '</div>' +
+      '</div>';
+    }).join('') : '<div class="nx-chat-empty">No social targets for this case yet. Add a platform, target or handle and keywords — then copy the query to Dork Generator or import a verified observation as a finding.</div>';
+    host.innerHTML = '<div class="nx-social-panel nx-chat-panel" id="nx-social-panel-' + id + '">' +
+      '<div class="nx-chat-head nx-social-head">' +
+        '<div class="nx-social-case-row"><span class="nx-team-kicker">SOCIAL TRACKER // LOCAL TARGETS</span><strong>' + escHtml(sc.title) + '</strong>' +
+          '<select id="nx-social-case-' + id + '" aria-label="Social tracker case">' + caseOpts + '</select></div>' +
+        '<span class="nx-chat-count">' + trackers.length + ' target' + (trackers.length === 1 ? '' : 's') + '</span>' +
+      '</div>' +
+      '<div class="nx-social-form">' +
+        '<label for="nx-social-platform-' + id + '">Platform<select id="nx-social-platform-' + id + '">' + platformOpts + '</select></label>' +
+        '<label for="nx-social-target-' + id + '">Target, handle or URL<input id="nx-social-target-' + id + '" type="text" placeholder="e.g. t.me/mekong-route-broker or Mae Sot jobs" autocomplete="off"></label>' +
+        '<label for="nx-social-keywords-' + id + '">Keywords<input id="nx-social-keywords-' + id + '" type="text" placeholder="trafficking, puppy farm, job offer" autocomplete="off"></label>' +
+        '<button type="button" class="nx-btn nx-btn-sm" id="nx-social-add-' + id + '">＋ Add tracker</button>' +
+      '</div>' +
+      '<div class="nx-social-list" id="nx-social-list-' + id + '">' + rows + '</div>' +
+      '<div class="nx-chat-note">Stored locally only. Social Tracker never scrapes or calls social networks in the background. Copy the query into Dork Generator, or import a verified observation as a finding + SHA-256 evidence so live case nodes update.</div>' +
+    '</div>';
+    function refreshPanelOutputs() {
+      if (!node.data) node.data = {};
+      node.data.output = socialTrackerTranscript(sc.id);
+      syncNode(node.id);
+      refreshInspectorValues(node);
+      try { renderNodes(); } catch (eR) {}
+      scheduleSave();
+    }
+    var caseSel = host.querySelector('#nx-social-case-' + id);
+    if (caseSel) caseSel.addEventListener('change', function () {
+      if (!node.data) node.data = {};
+      node.data.socialCaseId = caseSel.value || '';
+      renderSocialPanel(node, host);
+      refreshPanelOutputs();
+      renderSocialPanel(node, host);
+    });
+    var addBtn = host.querySelector('#nx-social-add-' + id);
+    function addNow() {
+      var p = host.querySelector('#nx-social-platform-' + id);
+      var ti = host.querySelector('#nx-social-target-' + id);
+      var ki = host.querySelector('#nx-social-keywords-' + id);
+      var target = ti ? String(ti.value || '').trim().slice(0, 240) : '';
+      var keywords = ki ? String(ki.value || '').trim().slice(0, 240) : '';
+      if (!target && !keywords) { showToast('Enter a social target or keywords first', 'warn'); return; }
+      var store = loadSocialTrackers();
+      var platform = p ? String(p.value || 'facebook') : 'facebook';
+      var dupe = store.targets.some(function (t) { return String(t.caseId) === String(sc.id) && String(t.platform) === platform && String(t.target || '') === target && String(t.keywords || '') === keywords; });
+      if (dupe) { showToast('That social target is already tracked for this case', 'info'); return; }
+      var entry = {
+        id: 'soc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+        caseId: String(sc.id), platform: platform, target: target, keywords: keywords,
+        status: 'watching-local', createdAt: new Date().toISOString(), lastImportedAt: ''
+      };
+      store.targets.push(entry);
+      saveSocialTrackers(store);
+      try { recordNodesAudit('social_tracker', 'Added local social target ' + socialPlatformInfo(platform).label + ' · ' + (target || keywords)); } catch (eAud) {}
+      renderSocialPanel(node, host);
+      refreshPanelOutputs();
+      showToast('Social target added locally', 'success');
+      announce('Social target added locally');
+    }
+    if (addBtn) addBtn.addEventListener('click', function (e) { e.stopPropagation(); addNow(); });
+    [host.querySelector('#nx-social-target-' + id), host.querySelector('#nx-social-keywords-' + id)].forEach(function (inp) {
+      if (!inp) return;
+      inp.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addNow(); } });
+    });
+    host.querySelectorAll('[data-social-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var tid = btn.getAttribute('data-social-copy') || '';
+        var entry = loadSocialTrackers().targets.filter(function (t) { return String(t.id) === tid; })[0];
+        if (!entry) return;
+        var q = socialQueryFor(entry);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(q).then(function () { showToast('Social query copied', 'success'); }, function () { showToast('Query ready: ' + q, 'info'); });
+        } else showToast('Query ready: ' + q, 'info');
+      });
+    });
+    host.querySelectorAll('[data-social-import]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var tid = btn.getAttribute('data-social-import') || '';
+        var store = loadSocialTrackers();
+        var entry = store.targets.filter(function (t) { return String(t.id) === tid; })[0];
+        if (!entry) return;
+        if (typeof window.huginCaseImportFinding !== 'function') { showToast('Case import is not available right now', 'warn'); return; }
+        var info = socialPlatformInfo(entry.platform);
+        var q = socialQueryFor(entry);
+        var title = 'Social tracking · ' + info.label + ' · ' + String(entry.target || entry.keywords || 'target').slice(0, 80);
+        var now = new Date().toISOString();
+        btn.disabled = true;
+        try {
+          window.huginCaseImportFinding({
+            caseId: String(sc.id), title: title, value: String(entry.target || entry.keywords || q), type: 'url',
+            description: 'Local social tracker observation for ' + info.label + '. Query: ' + q,
+            source: 'Social Tracker · ' + info.label, tags: ['social-media', entry.platform, 'tracking'],
+            includeEvidence: true, evidenceText: 'Platform: ' + info.label + '\nTarget: ' + String(entry.target || '') + '\nKeywords: ' + String(entry.keywords || '') + '\nQuery: ' + q,
+            evidenceTitle: title, confidence: 'medium'
+          }).then(function (res) {
+            entry.status = 'observed-imported';
+            entry.lastImportedAt = now;
+            saveSocialTrackers(store);
+            try { recordNodesAudit('social_import', 'Imported social observation into case: ' + title); } catch (eAud) {}
+            renderSocialPanel(node, host);
+            refreshPanelOutputs();
+            try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (eRel) {}
+            try { scheduleCaseAutoNodesSync(); } catch (eSync) {}
+            showToast(res && res.ok ? 'Social observation imported as finding' : 'Could not import observation', res && res.ok ? 'success' : 'warn');
+          }).catch(function () { btn.disabled = false; showToast('Could not import social observation', 'error'); });
+        } catch (eImp) { btn.disabled = false; showToast('Could not import social observation', 'error'); }
+      });
+    });
+    host.querySelectorAll('[data-social-remove]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var tid = btn.getAttribute('data-social-remove') || '';
+        var store = loadSocialTrackers();
+        store.targets = store.targets.filter(function (t) { return String(t.id) !== tid; });
+        saveSocialTrackers(store);
+        renderSocialPanel(node, host);
+        refreshPanelOutputs();
+        showToast('Social target removed', 'info');
+      });
+    });
+  }
+
+  function loadLocalAiStatus() {
+    try {
+      var d = JSON.parse(localStorage.getItem(AI_LOCAL_STATUS_KEY) || '{}') || {};
+      return { checkedAt: String(d.checkedAt || ''), state: String(d.state || 'unchecked'), models: Array.isArray(d.models) ? d.models : [], endpoint: String(d.endpoint || 'http://127.0.0.1:11434'), error: String(d.error || '') };
+    } catch (e) { return { checkedAt: '', state: 'unchecked', models: [], endpoint: 'http://127.0.0.1:11434', error: '' }; }
+  }
+
+  function localAiStatusText() {
+    var st = loadLocalAiStatus();
+    if (st.state === 'ready') return 'Ollama ready at ' + st.endpoint + ' · ' + st.models.slice(0, 5).join(', ') + (st.checkedAt ? ' · checked ' + st.checkedAt : '');
+    if (st.state === 'offline') return 'Not configured / offline at ' + st.endpoint + (st.error ? ' · ' + st.error : '') + (st.checkedAt ? ' · checked ' + st.checkedAt : '');
+    return 'Not checked yet — run Ctrl+K → Check local AI readiness (Ollama)';
+  }
+
+  function checkLocalAiReadiness() {
+    var endpoint = 'http://127.0.0.1:11434';
+    showToast('Checking local Ollama at ' + endpoint + '…', 'info');
+    return fetch(endpoint + '/api/tags', { method: 'GET' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      var models = Array.isArray(data && data.models) ? data.models.map(function (m) { return String(m && (m.name || m.model) || ''); }).filter(Boolean) : [];
+      var st = { checkedAt: new Date().toISOString(), state: models.length ? 'ready' : 'offline', models: models.slice(0, 30), endpoint: endpoint, error: models.length ? '' : 'No local models installed' };
+      try { localStorage.setItem(AI_LOCAL_STATUS_KEY, JSON.stringify(st)); } catch (e) {}
+      try { recordNodesAudit('local_ai_check', 'Local Ollama readiness: ' + st.state + ' · ' + models.length + ' model(s)'); } catch (eAud) {}
+      if (caseAutoNodesEnabled()) { try { syncActiveCaseNodes({ layout: false }); } catch (eSync) {} }
+      showToast(st.state === 'ready' ? 'Local AI ready · ' + models.length + ' model' + (models.length === 1 ? '' : 's') : 'Local AI offline or no local models', st.state === 'ready' ? 'success' : 'warn');
+      announce('Local AI readiness: ' + st.state);
+      return st;
+    }).catch(function (err) {
+      var st = { checkedAt: new Date().toISOString(), state: 'offline', models: [], endpoint: endpoint, error: String(err && err.message || err).slice(0, 120) };
+      try { localStorage.setItem(AI_LOCAL_STATUS_KEY, JSON.stringify(st)); } catch (e) {}
+      try { recordNodesAudit('local_ai_check', 'Local Ollama readiness: offline · ' + st.error); } catch (eAud) {}
+      if (caseAutoNodesEnabled()) { try { syncActiveCaseNodes({ layout: false }); } catch (eSync) {} }
+      showToast('Local AI not configured at ' + endpoint + ' — start local Ollama or install a model', 'warn');
+      return st;
+    });
+  }
+  window.huginNodesCheckLocalAi = checkLocalAiReadiness;
+  window.huginNodesSocialQuery = function (entry) { return socialQueryFor(entry); };
+
   function computeCommonGround() {
     var cases = getCaseListForCommon();
     var selMap = loadCommonSelection();
@@ -14360,6 +14761,7 @@
     });
     out.push({ tab: 'server-tab', card: 'server:control', title: 'Helper Server · Start/Stop & local tools', group: 'System' });
     out.push({ tab: 'common-tab', card: 'common:compare', title: 'Compare cases & common denominators', group: 'Workflow' });
+    out.push({ tab: 'social-tab', card: 'social:tracker', title: 'Social Tracker · local social media targets, queries and findings', group: 'Discover' });
     out.push({ tab: 'chat-tab', card: 'chat:case', title: 'Case Chat · team messages on a case', group: 'Workflow' });
     out.push({ tab: 'http-tab', card: 'http:request', title: 'HTTP Request · fetch a URL and pass response downstream', group: 'Workflow' });
     out.push({ tab: 'delay-tab', card: 'delay:wait', title: 'Delay · wait before passing input downstream', group: 'Workflow' });
@@ -14427,7 +14829,7 @@
     scheduleSave();
     showToast('Added ' + nodeDisplayTitle(node) + ' node', 'success');
     announce('Added ' + nodeDisplayTitle(node) + ' node');
-    if (tool && tool.tab !== 'global-tab' && tool.tab !== 'common-tab' && tool.tab !== 'server-tab' && tool.tab !== 'chat-tab' && tool.tab !== 'http-tab' && tool.tab !== 'delay-tab' && tool.tab !== 'batch-tab' && tool.tab !== 'localai-tab' && tool.tab !== 'embed-tab') {
+    if (tool && tool.tab !== 'global-tab' && tool.tab !== 'common-tab' && tool.tab !== 'server-tab' && tool.tab !== 'chat-tab' && tool.tab !== 'social-tab' && tool.tab !== 'http-tab' && tool.tab !== 'delay-tab' && tool.tab !== 'batch-tab' && tool.tab !== 'localai-tab' && tool.tab !== 'embed-tab') {
       setTimeout(function () { revealToolCardInHost(cardId, document.getElementById('nx-module-host'), true); }, 90);
     }
   }
@@ -14576,6 +14978,9 @@
     cmds.push({ label: 'Save workflow to active case', sub: 'Cases · store full workflow snapshot with evidence and custody', icon: '▣', run: function () { saveWorkflowToCase(); } });
     cmds.push({ label: workflowCaseAuditEnabled() ? 'Stop logging workflow runs to case' : 'Log workflow runs to active case', sub: 'Cases · automatic run timeline captured to active case custody', icon: '▣', run: function () { setWorkflowCaseAudit(!workflowCaseAuditEnabled()); } });
     cmds.push({ label: caseAutoNodesEnabled() ? 'Turn off live case nodes' : 'Turn on live case nodes', sub: 'Cases · auto-generate canvas nodes from findings and notes as the case grows', icon: '▣', run: toggleCaseAutoNodes });
+    cmds.push({ label: 'Add social tracker node', sub: 'Social · track targets, build platform queries and import findings locally', icon: '◎', run: function () { addModuleSmart('social-tab'); } });
+    cmds.push({ label: 'Check local AI readiness (Ollama)', sub: 'AI · explicit localhost check for installed local models (no external request)', icon: '✦', run: checkLocalAiReadiness });
+    cmds.push({ label: 'Lock app & encrypt local cases', sub: 'Security · AES-GCM lock of cases, graph, social targets and team conversations', icon: 'lock', run: function () { if (typeof window.odAppLockRun === 'function') { try { window.odAppLockRun(); } catch (eLock) { showToast('App lock is not available', 'warn'); } } else showToast('App lock is not available in this build', 'warn'); } });
     cmds.push({ label: 'New case', sub: 'Cases · create and activate a new case', icon: '＋', run: function () { handleCaseNodeAction('new'); } });
     cmds.push({ label: 'New case from template', sub: 'Cases · investigation, phishing/domain, breach, due diligence or person', icon: '▣', run: openCaseTemplatePicker });
     cmds.push({ label: 'Choose guided demo scenario', sub: 'Demos · Northwind Maritime, Phantom Logistics or Harbour Watch', icon: '▣', run: openDemoPicker });
