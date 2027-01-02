@@ -1106,6 +1106,21 @@
         };
       });
     });
+    try {
+      (typeof buildCrossCaseEntityIndex === 'function' ? buildCrossCaseEntityIndex() : []).forEach(function (item) {
+        if (!item || !item.cases || Object.keys(item.cases).length < 2) return;
+        var etype = String(item.type || 'value');
+        var eTab = caseAutoFindingTab(etype === 'geo' ? 'location' : (etype === 'wallet' ? 'wallet' : etype));
+        var caseLines = Object.keys(item.cases).map(function (cid) { return '- ' + item.cases[cid] + ' (' + cid + ')'; });
+        desired['shared:' + item.key] = {
+          tab: eTab, label: 'Shared · ' + String(item.value || item.key).slice(0, 70),
+          input: String(item.value || ''), output: ['CROSS-CASE ENTITY', 'Type: ' + etype, 'Value: ' + String(item.value || ''), 'Cases: ' + Object.keys(item.cases).length, 'Hits: ' + item.count].concat(caseLines).join('\n'),
+          note: 'Automatic cross-case entity link · shared by ' + Object.keys(item.cases).length + ' cases',
+          tags: ['case-auto', 'shared-entity', etype],
+          unbound: true, caseBinding: '', entityCases: Object.keys(item.cases)
+        };
+      });
+    } catch (eSharedBuild) {}
     var findingRows = findings.map(function (f) {
       return [String(f.title || ''), String(f.type || ''), String(f.value || ''), String(f.confidence || ''), String(f.source || '')];
     });
@@ -1125,7 +1140,7 @@
     desired['x:ai'] = {
       tab: 'ai-tab', label: 'AI brief · ' + String(c.title || caseId).slice(0, 60),
       input: 'Summarize ' + String(c.title || caseId) + ', priority ' + String(c.priority || 'normal') + ', ' + findings.length + ' findings, ' + notes.length + ' notes and ' + tasks.length + ' tasks. Highlight trafficking, wallet, shell-company and evidence actions.',
-      output: ['LOCAL CASE BRIEF', String(c.title || caseId), 'Summary: ' + String(c.summary || 'No summary'), 'Findings: ' + findings.length, 'Notes: ' + notes.length, 'Tasks: ' + tasks.filter(function (t) { return t && !t.done; }).length + ' open', 'Key entities: ' + findings.slice(0, 8).map(function (f) { return String(f.title || f.value || ''); }).filter(Boolean).join(' · '), 'Local AI readiness: ' + localAiStatusText()].join('\n'),
+      output: ['LOCAL CASE BRIEF', String(c.title || caseId), 'Summary: ' + String(c.summary || 'No summary'), 'Findings: ' + findings.length, 'Notes: ' + notes.length, 'Tasks: ' + tasks.filter(function (t) { return t && !t.done; }).length + ' open', 'Key entities: ' + findings.slice(0, 8).map(function (f) { return String(f.title || f.value || ''); }).filter(Boolean).join(' · '), 'Local AI readiness: ' + localAiStatusText(), (c.aiSummary && c.aiSummary.text ? 'AI summary (' + String(c.aiSummary.model || 'local') + '): ' + String(c.aiSummary.text).slice(0, 1200) : 'AI summary: not generated yet — run Ctrl+K → Generate local AI case summary (Ollama)')].join('\n'),
       note: 'Live case node · AI Agent prompt and local brief. Run AI Agent for model analysis or use Ctrl+K → Check local AI readiness (Ollama).',
       tags: ['case-auto', 'ai', 'brief']
     };
@@ -1188,7 +1203,7 @@
         changed = true;
       }
       if (!node.data) node.data = {};
-      var targetCaseId = d.caseBinding ? String(d.caseBinding) : String(caseId);
+      var targetCaseId = d.unbound ? '' : (d.caseBinding ? String(d.caseBinding) : String(caseId));
       var sig = [d.tab, d.label, d.input, d.output, d.note, targetCaseId].join('|');
       if (node.data._caseAutoSig !== sig || String(node.data.caseBinding || '') !== targetCaseId) {
         node.data.label = d.label;
@@ -1219,6 +1234,21 @@
           connections.push({ id: 'conn-' + (nextConnId++), fromNode: node.id, fromPort: 'output', toNode: hub.id, toPort: 'input', label: '', comments: [] });
           changed = true;
         }
+      }
+      if (key.indexOf('shared:') === 0 && d.entityCases && d.entityCases.length) {
+        d.entityCases.forEach(function (ecid) {
+          var caseNodeId = state.nodes['case:' + String(ecid)];
+          if (!caseNodeId || caseNodeId === node.id) return;
+          if (!nodes.some(function (n) { return n.id === caseNodeId; })) return;
+          var linked = connections.some(function (conn) {
+            var ends = logicalConnectionEnds(conn);
+            return ends && ends.src === node.id && ends.dst === caseNodeId;
+          });
+          if (!linked) {
+            connections.push({ id: 'conn-' + (nextConnId++), fromNode: node.id, fromPort: 'output', toNode: caseNodeId, toPort: 'input', label: '', comments: [] });
+            changed = true;
+          }
+        });
       }
     });
     // Group every case instance into its own collapsible cluster.
@@ -5661,6 +5691,10 @@
       cullBounds = { left: (-panX) / zoom - 520, top: (-panY) / zoom - 520, right: (-panX + cRect.width) / zoom + 520, bottom: (-panY + cRect.height) / zoom + 520 };
     }
     nodes.forEach(function (node) {
+      if (nodes.length >= 350 && cullBounds && !existing[node.id] && node.id !== selectedNodeId && node.id !== inspectorNodeId) {
+        var vw = 264, vh = 230;
+        if (node.x + vw < cullBounds.left || node.x > cullBounds.right || node.y + vh < cullBounds.top || node.y > cullBounds.bottom) return;
+      }
       var el = existing[node.id];
       if (el && el.getAttribute('data-tab') !== node.tab) {
         el.remove();
@@ -6023,6 +6057,25 @@
     if (!node) return;
 
     var header = el.querySelector('.nx-node-header');
+    if (header) {
+      var lpTimer = null, lpStart = null, lpFired = false;
+      header.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        lpFired = false;
+        lpStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        clearTimeout(lpTimer);
+        lpTimer = setTimeout(function () {
+          lpFired = true; suppressClick = true;
+          showNodeMenu(nodeId, lpStart.x, lpStart.y);
+          setTimeout(function () { suppressClick = false; }, 220);
+        }, 600);
+      }, { passive: true });
+      header.addEventListener('touchmove', function (e) {
+        if (!lpStart || !e.touches || !e.touches[0]) return;
+        if (Math.hypot(e.touches[0].clientX - lpStart.x, e.touches[0].clientY - lpStart.y) > 10) { clearTimeout(lpTimer); lpTimer = null; }
+      }, { passive: true });
+      header.addEventListener('touchend', function () { clearTimeout(lpTimer); lpTimer = null; lpStart = null; }, { passive: true });
+    }
     var deleteBtn = el.querySelector('.nx-node-delete');
     var runBtn = el.querySelector('.nx-node-run');
     var inputEl = el.querySelector('.nx-node-input');
@@ -14823,12 +14876,14 @@
   window.huginNodesBuildCrossCaseEntityIndex = buildCrossCaseEntityIndex;
   window.huginNodesOpenCrossCaseEntities = openCrossCaseEntityPanel;
 
-  function buildCaseDossierHtml(caseId) {
+  function buildCaseDossierHtml(caseId, template) {
     var doc = readCaseDoc();
     var wanted = String(caseId || nodesActiveCaseId() || '');
     var c = (Array.isArray(doc.cases) ? doc.cases : []).filter(function (x) { return x && String(x.id) === wanted; })[0];
     if (!c) return '<!doctype html><html><body><h1>No case selected</h1></body></html>';
     var title = String(c.title || c.id);
+    var tplId = String(template || 'general');
+    var tpl = REPORT_TEMPLATES[tplId] || REPORT_TEMPLATES.general;
     var findings = Array.isArray(c.findings) ? c.findings : [];
     var notes = Array.isArray(c.notes) ? c.notes : [];
     var tasks = Array.isArray(c.tasks) ? c.tasks : [];
@@ -14845,7 +14900,7 @@
     var custodyRows = custody.slice(-60).map(function (e) { return '<tr><td>' + escHtml(String(e.at || e.createdAt || '')) + '</td><td>' + escHtml(String(e.action || e.type || '')) + '</td><td>' + escHtml(String(e.detail || e.text || e.value || '')) + '</td></tr>'; }).join('');
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>' + escHtml(title + ' · Case dossier') + '</title>' +
       '<style>body{font-family:Inter,system-ui,Segoe UI,sans-serif;margin:32px;color:#0f172a;line-height:1.45}h1{margin:0 0 6px;font-size:26px}h2{margin-top:26px;font-size:16px;border-bottom:1px solid #cbd5e1;padding-bottom:4px}.meta{color:#64748b;font-size:12px}table{border-collapse:collapse;width:100%;font-size:11px;margin-top:8px}th,td{border:1px solid #cbd5e1;padding:6px;text-align:left;vertical-align:top}th{background:#f1f5f9}code{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;overflow-wrap:anywhere}ul{margin:6px 0 0 18px;padding:0}.tag{display:inline-block;border:1px solid #94a3b8;border-radius:999px;padding:1px 7px;margin:0 4px 4px 0;font-size:10px}@media print{body{margin:14mm}}</style></head><body>' +
-      '<h1>' + escHtml(title) + '</h1><div class="meta">Generated locally by Hugin Nodes · ' + escHtml(generated) + ' · Case ID ' + escHtml(String(c.id || '')) + '</div>' +
+      '<h1>' + escHtml(title) + '</h1><div class="meta">' + escHtml(tpl.label) + ' · Generated locally by Hugin Nodes · ' + escHtml(generated) + ' · Case ID ' + escHtml(String(c.id || '')) + '</div><div class="meta">' + escHtml(tpl.lens) + '</div>' +
       '<p>' + escHtml(String(c.summary || 'No summary')) + '</p>' +
       '<div>' + (Array.isArray(c.tags) ? c.tags : []).map(function (t) { return '<span class="tag">' + escHtml(String(t)) + '</span>'; }).join('') + '</div>' +
       '<div class="meta">Status: ' + escHtml(String(c.status || 'open')) + ' · Priority: ' + escHtml(String(c.priority || 'normal')) + ' · Owner: ' + escHtml(String(c.owner || 'Unassigned')) + ' · Folder: ' + escHtml(String(c.folder || 'Cases')) + '</div>' +
@@ -14864,16 +14919,18 @@
     if (el && el.parentNode) el.parentNode.removeChild(el);
   }
 
-  function openCaseDossierPreview() {
+  function openCaseDossierPreview(template) {
     closeCaseDossierPreview();
     var active = activeCaseInfo();
     if (!active) { showToast('No active case', 'warn'); return; }
-    var html = buildCaseDossierHtml(active.id);
+    var tplId = String(template || 'general');
+    var tpl = REPORT_TEMPLATES[tplId] || REPORT_TEMPLATES.general;
+    var html = buildCaseDossierHtml(active.id, tplId);
     var el = document.createElement('div');
     el.id = 'nx-dossier-overlay';
     el.className = 'nx-template-overlay nx-dossier-overlay';
     el.innerHTML = '<div class="nx-template-box nx-dossier-box" role="dialog" aria-modal="true" aria-label="Case dossier preview">' +
-      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">CASE DOSSIER // ' + escHtml(active.title) + '</div><h3>Report preview</h3></div><button type="button" class="nx-template-close" aria-label="Close dossier preview">×</button></div>' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">' + escHtml(tpl.label.toUpperCase()) + ' // ' + escHtml(active.title) + '</div><h3>Report preview</h3></div><button type="button" class="nx-template-close" aria-label="Close dossier preview">×</button></div>' +
       '<div class="nx-template-hint">Printable local report with findings, evidence hashes, notes, tasks and custody timeline. Nothing leaves this browser unless you download or print it.</div>' +
       '<iframe class="nx-dossier-frame" id="nx-dossier-frame" title="Case dossier preview" sandbox="allow-modals"></iframe>' +
       '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-dossier-download">Download HTML</button><button type="button" class="nx-template-btn" id="nx-dossier-print">Print / PDF</button><button type="button" class="nx-template-btn" id="nx-dossier-close">Close</button></div>' +
@@ -15817,7 +15874,19 @@
       if (!file) { reject(new Error('No file')); return; }
       var name = String(file.name || '').toLowerCase();
       var mime = String(file.type || '').toLowerCase();
-      if (mime.indexOf('image/') === 0) { resolve({ text: '', note: 'Image file — stored as evidence; no local OCR available in this browser.' }); return; }
+      if (mime.indexOf('image/') === 0) {
+        if (window.TextDetector && window.createImageBitmap) {
+          Promise.resolve().then(function () { return createImageBitmap(file); }).then(function (bmp) {
+            return new TextDetector().detect(bmp);
+          }).then(function (blocks) {
+            var text = (blocks || []).map(function (b) { return String(b.rawText || b.text || ''); }).filter(Boolean).join('\n');
+            resolve({ text: text, note: text ? 'Image OCR via browser TextDetector' : 'Image file — no text detected; stored as evidence.' });
+          }).catch(function () { resolve({ text: '', note: 'Image file — OCR unavailable; stored as evidence.' }); });
+          return;
+        }
+        resolve({ text: '', note: 'Image file — stored as evidence; no local OCR available in this browser.' });
+        return;
+      }
       var reader = new FileReader();
       reader.onerror = function () { reject(new Error('Could not read file')); };
       reader.onload = function () {
@@ -15826,19 +15895,28 @@
           if (name.endsWith('.html') || name.endsWith('.htm') || mime.indexOf('html') >= 0) {
             var doc = new DOMParser().parseFromString(text, 'text/html');
             if (doc.body) text = doc.body.textContent || text;
-          }
-          if (name.endsWith('.pdf') || mime.indexOf('pdf') >= 0) {
+          } else if (name.endsWith('.eml') || mime.indexOf('rfc822') >= 0) {
+            var hdrs = [];
+            text.split(/\r?\n\r?\n/)[0].split(/\r?\n/).slice(0, 25).forEach(function (line) { if (/^(from|to|cc|bcc|subject|date|reply-to|message-id):/i.test(line)) hdrs.push(line); });
+            text = hdrs.join('\n') + '\n\n' + text;
+          } else if (name.endsWith('.mbox')) {
+            text = text.replace(/^From .*$/gm, '--- message ---');
+          } else if (name.endsWith('.pst') || name.endsWith('.zip')) {
+            var printable = text.replace(/[^\x20-\x7e\n\r\t]+/g, ' ').replace(/\s+/g, ' ');
+            text = printable.slice(0, 80000);
+          } else if (name.endsWith('.pdf') || mime.indexOf('pdf') >= 0) {
             var lines = [];
             var re = /\(([^()\\]{3,})\)/g, mm;
             while ((mm = re.exec(text)) && lines.length < 400) lines.push(mm[1]);
             if (!lines.length) {
-              var printable = text.replace(/[^\x20-\x7e\n\r\t]+/g, ' ').replace(/\s+/g, ' ');
-              text = printable.slice(0, 60000);
+              var printablePdf = text.replace(/[^\x20-\x7e\n\r\t]+/g, ' ').replace(/\s+/g, ' ');
+              text = printablePdf.slice(0, 60000);
               lines.push('PDF text extracted as printable strings.');
             }
             text = lines.join('\n');
+          } else if (name.endsWith('.json') || mime.indexOf('json') >= 0) {
+            try { text = JSON.stringify(JSON.parse(text), null, 2); } catch (e0) {}
           }
-          if (name.endsWith('.json') || mime.indexOf('json') >= 0) { try { text = JSON.stringify(JSON.parse(text), null, 2); } catch (e0) {} }
           resolve({ text: text.slice(0, 200000), note: '' });
         } catch (e) { resolve({ text: text.slice(0, 200000), note: '' }); }
       };
@@ -15886,7 +15964,7 @@
       '<div class="nx-template-head"><div><div class="nx-template-eyebrow">IMPORT // DOCUMENT &amp; EXPORT</div><h3>Import document or export</h3></div><button type="button" class="nx-template-close" aria-label="Close document import">×</button></div>' +
       '<div class="nx-template-hint">Supports TXT, MD, CSV, JSON, HTML, EML, PDF (best-effort text) and images. Indicators are extracted locally and stored as findings + SHA-256 evidence; the original file is archived in IndexedDB evidence storage.</div>' +
       '<div class="nx-doc-import-form"><label>Source label<input id="nx-doc-import-label" type="text" value="' + escHtml(active.title || 'Document') + '" autocomplete="off"></label>' +
-      '<label>File<input id="nx-doc-import-file" type="file" accept=".txt,.md,.csv,.json,.html,.htm,.eml,.pdf,image/*"></label>' +
+      '<label>File(s)<input id="nx-doc-import-file" type="file" multiple accept=".txt,.md,.csv,.json,.html,.htm,.eml,.mbox,.pst,.zip,.pdf,image/*"></label>' +
       '<label>Pasted text<textarea id="nx-doc-import-text" rows="6" placeholder="Paste document, email, CSV or export text here…"></textarea></label>' +
       '<div class="nx-template-msg" id="nx-doc-import-status">0 indicators detected</div></div>' +
       '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-doc-import-run">Import findings to active case</button><button type="button" class="nx-template-btn" id="nx-doc-import-close">Close</button></div>' +
@@ -15897,19 +15975,22 @@
     var labelEl = el.querySelector('#nx-doc-import-label');
     var fileEl = el.querySelector('#nx-doc-import-file');
     var pendingFile = null;
+    var pendingFiles = [];
     function updateCount() { if (statusEl && textEl) { var n = extractDocumentIndicators(textEl.value || '').length; statusEl.textContent = n + ' indicator' + (n === 1 ? '' : 's') + ' detected'; } }
     if (textEl) textEl.addEventListener('input', updateCount);
     if (fileEl) fileEl.addEventListener('change', function () {
-      var file = fileEl.files && fileEl.files[0];
-      if (!file) return;
-      pendingFile = file;
-      if (labelEl) labelEl.value = file.name;
-      if (statusEl) statusEl.textContent = 'Reading ' + file.name + '…';
-      parseDocumentFile(file).then(function (res) {
-        if (textEl) textEl.value = res.text || '';
+      var files = Array.prototype.slice.call(fileEl.files || []);
+      if (!files.length) return;
+      pendingFiles = files;
+      pendingFile = files[0];
+      if (labelEl) labelEl.value = files.map(function (f) { return f.name; }).join(', ').slice(0, 180);
+      if (statusEl) statusEl.textContent = 'Reading ' + files.length + ' file' + (files.length === 1 ? '' : 's') + '…';
+      Promise.all(files.map(function (f) { return parseDocumentFile(f).catch(function () { return { text: '', note: f.name + ': could not read' }; }); })).then(function (results) {
+        if (textEl) textEl.value = results.map(function (r, i) { return '--- ' + files[i].name + ' ---\n' + (r.text || ''); }).join('\n\n');
         updateCount();
-        if (statusEl && res.note) statusEl.textContent = res.note;
-      }).catch(function () { if (statusEl) statusEl.textContent = 'Could not read file'; });
+        var notes = results.map(function (r) { return r.note; }).filter(Boolean);
+        if (statusEl && notes.length) statusEl.textContent = notes.join(' · ');
+      });
     });
     function closeIt() { if (el.parentNode) el.parentNode.removeChild(el); }
     el.addEventListener('click', function (e) {
@@ -15919,16 +16000,19 @@
         var label = (labelEl && labelEl.value || 'Document').trim() || 'Document';
         var text = (textEl && textEl.value || '').trim();
         var runBtn = e.target.closest('#nx-doc-import-run');
-        if (!text && !pendingFile) { showToast('Choose a file or paste text first', 'warn'); return; }
+        if (!text && !pendingFiles.length && !pendingFile) { showToast('Choose a file or paste text first', 'warn'); return; }
         runBtn.disabled = true;
-        var storePromise = pendingFile ? storeEvidenceFile(pendingFile, active.id).catch(function () { return null; }) : Promise.resolve(null);
-        storePromise.then(function (storedRec) {
+        var filesToStore = pendingFiles.length ? pendingFiles.slice() : (pendingFile ? [pendingFile] : []);
+        var storePromise = filesToStore.length ? Promise.all(filesToStore.map(function (f) { return storeEvidenceFile(f, active.id).catch(function () { return null; }); })) : Promise.resolve([]);
+        storePromise.then(function (storedRecs) {
+          storedRecs = (storedRecs || []).filter(Boolean);
+          function attachAll() { return storedRecs.reduce(function (ch, rec) { return ch.then(function () { return attachEvidenceRecord(rec); }); }, Promise.resolve()); }
           if (!text) {
-            if (storedRec) { return attachEvidenceRecord(storedRec); }
+            if (storedRecs.length) { return attachAll(); }
             return null;
           }
           return importDocumentText(active.id, label, text).then(function (res) {
-            if (storedRec) return attachEvidenceRecord(storedRec).then(function () { return res; });
+            if (storedRecs.length) return attachAll().then(function () { return res; });
             return res;
           });
         }).then(function (res) {
@@ -16337,6 +16421,7 @@
       });
       document.querySelector('.nx-app').appendChild(fab);
     }
+    try { startBackgroundDaemonWorker(); } catch (eDaemon) {}
     updateBgQueueBadge();
   }
   function openBackgroundQueuePanel() {
@@ -16378,6 +16463,638 @@
   window.huginNodesEnqueueBackgroundTask = enqueueBackgroundTask;
   window.huginNodesProcessBackgroundQueue = processBackgroundQueue;
   window.huginNodesOpenBackgroundQueue = openBackgroundQueuePanel;
+
+  /* ---------- Official social connectors, per-finding compartments, background daemon and encrypted team sync ---------- */
+  var CONNECTOR_KEYS_KEY = 'hugin_nodes_connector_keys_v1';
+  var SYNC_CONFLICTS_KEY = 'hugin_nodes_sync_conflicts_v1';
+  var bgDaemonWorker = null;
+  var bgDaemonTimer = null;
+
+  var SOCIAL_CONNECTORS = [
+    { id: 'youtube', label: 'YouTube Data API', keyLabel: 'YouTube API key', placeholder: 'AIza…' },
+    { id: 'x', label: 'X / Twitter API v2', keyLabel: 'Bearer token', placeholder: 'AAAAAAAA…' },
+    { id: 'telegram', label: 'Telegram Bot API', keyLabel: 'Bot token', placeholder: '123456:ABC…' },
+    { id: 'meta', label: 'Meta Graph API', keyLabel: 'Access token', placeholder: 'EAA…' }
+  ];
+
+  function socialConnectorDef(id) {
+    return SOCIAL_CONNECTORS.filter(function (c) { return c.id === String(id); })[0] || SOCIAL_CONNECTORS[0];
+  }
+  function loadConnectorKeys() {
+    try { var d = JSON.parse(localStorage.getItem(CONNECTOR_KEYS_KEY) || '{}'); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch (e) { return {}; }
+  }
+  function saveConnectorKeys(d) { try { localStorage.setItem(CONNECTOR_KEYS_KEY, JSON.stringify(d || {})); } catch (e) {} }
+  function setSocialConnectorKey(id, value) {
+    var keys = loadConnectorKeys();
+    if (value) keys[String(id)] = String(value).trim(); else delete keys[String(id)];
+    saveConnectorKeys(keys);
+    return !!keys[String(id)];
+  }
+  function runSocialConnector(connectorId, credential, query) {
+    var def = socialConnectorDef(connectorId);
+    var token = String(credential || '').trim();
+    var q = String(query || '').trim();
+    if (!token) return Promise.resolve({ ok: false, connector: def.id, error: 'Missing credential for ' + def.label, results: [] });
+    var fetcher = typeof window.odFetch === 'function' ? window.odFetch : fetch;
+    var url = '', opts = { method: 'GET', headers: {} };
+    if (def.id === 'youtube') {
+      if (!q) return Promise.resolve({ ok: false, connector: def.id, error: 'Enter a YouTube search query', results: [] });
+      url = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=10&q=' + encodeURIComponent(q) + '&key=' + encodeURIComponent(token);
+    } else if (def.id === 'x') {
+      if (!q) return Promise.resolve({ ok: false, connector: def.id, error: 'Enter an X search query', results: [] });
+      url = 'https://api.x.com/2/tweets/search/recent?max_results=10&query=' + encodeURIComponent(q);
+      opts.headers['Authorization'] = 'Bearer ' + token;
+    } else if (def.id === 'telegram') {
+      url = 'https://api.telegram.org/bot' + encodeURIComponent(token) + '/getUpdates';
+    } else if (def.id === 'meta') {
+      if (!q) return Promise.resolve({ ok: false, connector: def.id, error: 'Enter a Meta search query', results: [] });
+      url = 'https://graph.facebook.com/v20.0/search?type=page&fields=id,name&limit=10&q=' + encodeURIComponent(q) + '&access_token=' + encodeURIComponent(token);
+    }
+    return Promise.resolve().then(function () { return fetcher(url, opts); }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      var results = [];
+      if (def.id === 'youtube') {
+        ((data && data.items) || []).forEach(function (it) {
+          var sn = it && it.snippet ? it.snippet : {};
+          var vid = it && it.id && it.id.videoId ? it.id.videoId : '';
+          results.push({ title: String(sn.title || 'YouTube video'), url: vid ? 'https://www.youtube.com/watch?v=' + vid : '', description: String(sn.description || '') });
+        });
+      } else if (def.id === 'x') {
+        ((data && data.data) || []).forEach(function (t) { results.push({ title: String((t && t.text || '').slice(0, 100)), url: 'https://x.com/i/web/status/' + String(t && t.id || ''), description: String(t && t.text || '') }); });
+      } else if (def.id === 'telegram') {
+        ((data && data.result) || []).forEach(function (u) {
+          var msg = u && (u.message || u.channel_post || u.edited_message) ? (u.message || u.channel_post || u.edited_message) : null;
+          if (msg) results.push({ title: 'Telegram · ' + String((msg.chat && (msg.chat.title || msg.chat.username)) || 'message'), url: '', description: String(msg.text || msg.caption || '') });
+        });
+        if (!results.length) results.push({ title: 'Telegram Bot API reachable', url: '', description: 'No pending updates returned.' });
+      } else if (def.id === 'meta') {
+        ((data && data.data) || []).forEach(function (p) { results.push({ title: String(p && p.name || 'Meta page'), url: 'https://www.facebook.com/' + String(p && p.id || ''), description: 'Facebook page ID ' + String(p && p.id || '') }); });
+      }
+      results = results.slice(0, 20);
+      try { recordNodesAudit('social_connector', def.label + ' · ' + (q || 'updates') + ' · ' + results.length + ' result(s)'); } catch (eAud) {}
+      return { ok: true, connector: def.id, query: q, results: results };
+    }).catch(function (err) {
+      try { recordNodesAudit('social_connector_error', def.label + ' · ' + String(err && err.message || err)); } catch (eAud2) {}
+      return { ok: false, connector: def.id, query: q, error: String(err && err.message || err), results: [] };
+    });
+  }
+  function openSocialConnectorsPanel() {
+    var old = document.getElementById('nx-social-connectors-overlay');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var active = activeCaseInfo();
+    var keys = loadConnectorKeys();
+    var opts = SOCIAL_CONNECTORS.map(function (c) { return '<option value="' + c.id + '">' + escHtml(c.label + ' · ' + (keys[c.id] ? 'credential saved' : 'no credential')) + '</option>'; }).join('');
+    var el = document.createElement('div');
+    el.id = 'nx-social-connectors-overlay';
+    el.className = 'nx-template-overlay nx-api-lookup-overlay nx-social-connectors-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-api-lookup-box" role="dialog" aria-modal="true" aria-label="Official social connectors">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">SOCIAL // OFFICIAL API CONNECTORS</div><h3>Official social media connectors</h3></div><button type="button" class="nx-template-close" aria-label="Close social connectors">×</button></div>' +
+      '<div class="nx-template-hint">Explicit user-triggered calls to official platform APIs. Credentials are stored locally in this browser and included in App Lock encryption. No scraping and no background calls.</div>' +
+      '<div class="nx-api-lookup-form"><label>Connector<select id="nx-connector-provider">' + opts + '</select></label>' +
+      '<label>Credential<input id="nx-connector-credential" type="password" placeholder="API key / bearer token" autocomplete="off"></label>' +
+      '<label>Query or target<input id="nx-connector-query" type="text" placeholder="search query or @channel" autocomplete="off"></label>' +
+      '<button type="button" class="nx-template-btn primary-out" id="nx-connector-run">Run connector</button></div>' +
+      '<div class="nx-template-msg" id="nx-connector-status">Ready · choose a connector and press Run connector</div>' +
+      '<div class="nx-api-lookup-results" id="nx-connector-results"></div>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn" id="nx-connector-import" disabled>Import results to active case</button><button type="button" class="nx-template-btn" id="nx-connector-close">Close</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    var lastResults = [], lastLabel = '', lastQuery = '';
+    var sel = el.querySelector('#nx-connector-provider');
+    var cred = el.querySelector('#nx-connector-credential');
+    function syncPlaceholder() {
+      var def = socialConnectorDef(sel ? sel.value : 'youtube');
+      if (cred) { cred.value = ''; cred.placeholder = def.placeholder || 'Credential'; }
+    }
+    if (sel) sel.addEventListener('change', syncPlaceholder);
+    syncPlaceholder();
+    function closeIt() { if (el.parentNode) el.parentNode.removeChild(el); }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-connector-close')) { closeIt(); return; }
+      if (e.target.closest('#nx-connector-run')) {
+        var id = sel ? sel.value : 'youtube';
+        var q = (el.querySelector('#nx-connector-query') || {}).value || '';
+        var typed = cred ? String(cred.value || '').trim() : '';
+        if (typed) { setSocialConnectorKey(id, typed); cred.value = ''; if (sel) sel.options[sel.selectedIndex].textContent = socialConnectorDef(id).label + ' · credential saved'; }
+        var token = typed || (loadConnectorKeys()[id] || '');
+        var status = el.querySelector('#nx-connector-status');
+        if (status) status.textContent = 'Running explicit ' + socialConnectorDef(id).label + ' call…';
+        runSocialConnector(id, token, q).then(function (res) {
+          var box = el.querySelector('#nx-connector-results');
+          var imp = el.querySelector('#nx-connector-import');
+          if (!res || !res.ok) { if (status) status.textContent = res ? res.error : 'Connector failed'; if (box) box.innerHTML = ''; if (imp) imp.disabled = true; return; }
+          lastResults = res.results; lastLabel = socialConnectorDef(res.connector).label; lastQuery = res.query;
+          if (status) status.textContent = res.results.length + ' result(s) from ' + lastLabel;
+          if (box) box.innerHTML = res.results.length ? res.results.map(function (r) { return '<div class="nx-api-lookup-row"><strong>' + escHtml(r.title || '') + '</strong><small>' + escHtml(r.url || '') + '</small><p>' + escHtml(r.description || '') + '</p></div>'; }).join('') : '<div class="nx-template-empty">No results returned.</div>';
+          if (imp) imp.disabled = !res.results.length || !active;
+        });
+        return;
+      }
+      if (e.target.closest('#nx-connector-import')) {
+        if (!lastResults.length || !active) return;
+        var created = 0;
+        lastResults.slice(0, 12).reduce(function (chain, r) { return chain.then(function () {
+          return window.huginCaseImportFinding({ caseId: active.id, title: 'Social connector · ' + lastLabel + ' · ' + String(r.title || '').slice(0, 90), value: String(r.url || r.title || '').slice(0, 300), type: 'search', description: String(r.description || ''), source: 'Official connector · ' + lastLabel, url: r.url || '', tags: ['social-connector', 'official-api'], includeEvidence: true, evidenceText: 'Connector: ' + lastLabel + '\nQuery: ' + lastQuery + '\nTitle: ' + String(r.title || '') + '\nURL: ' + String(r.url || '') + '\n' + String(r.description || ''), evidenceTitle: String(r.title || 'Connector result'), confidence: 'medium' }).then(function (x) { if (x && x.ok) created++; }).catch(function () {});
+        }); }, Promise.resolve()).then(function () {
+          try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (eRel) {}
+          try { scheduleCaseAutoNodesSync(); } catch (eSync) {}
+          showToast('Imported ' + created + ' connector result' + (created === 1 ? '' : 's') + ' to active case', 'success');
+          closeIt();
+        });
+      }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIt(); return; } trapFocusIn(el, e); });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) { try { c.focus(); } catch (e2) {} } }, 0);
+  }
+  window.huginNodesOpenSocialConnectors = openSocialConnectorsPanel;
+  window.huginNodesRunSocialConnector = runSocialConnector;
+  window.huginNodesSetSocialConnectorKey = setSocialConnectorKey;
+
+  function openFindingCompartmentsPanel() {
+    var old = document.getElementById('nx-finding-compartments-overlay');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var active = activeCaseInfo();
+    if (!active) { showToast('No active case', 'warn'); return; }
+    var doc = readCaseDoc();
+    var c = nodesCaseById(doc, active.id) || {};
+    var findings = Array.isArray(c.findings) ? c.findings : [];
+    var rows = findings.length ? findings.map(function (f) {
+      return '<label class="nx-split-check nx-compartment-row"><input type="checkbox" data-compartment-finding="' + escHtml(String(f.id)) + '"' + (f.compartment ? ' checked' : '') + '> <span>' + escHtml(String(f.title || f.value || 'Finding').slice(0, 100)) + '</span><em>' + escHtml(String(f.type || '')) + '</em></label>';
+    }).join('') : '<div class="nx-template-empty">No findings in this case.</div>';
+    var el = document.createElement('div');
+    el.id = 'nx-finding-compartments-overlay';
+    el.className = 'nx-template-overlay nx-finding-compartments-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-case-merge-box" role="dialog" aria-modal="true" aria-label="Finding compartments">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">ACCESS // FINDING COMPARTMENTS</div><h3>Need-to-know findings</h3></div><button type="button" class="nx-template-close" aria-label="Close finding compartments">×</button></div>' +
+      '<div class="nx-template-hint">Tick findings that should be hidden from the Viewer role. Analysts, editors and owners continue to see them locally. Viewer roles see redacted values in live nodes, dossier and CSV exports.</div>' +
+      '<div class="nx-split-findings" style="max-height:50vh;">' + rows + '</div>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-compartment-save">Save compartments</button><button type="button" class="nx-template-btn" id="nx-compartment-close">Close</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    function closeIt() { if (el.parentNode) el.parentNode.removeChild(el); }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-compartment-close')) { closeIt(); return; }
+      if (e.target.closest('#nx-compartment-save')) {
+        var d = readCaseDoc();
+        var cc = nodesCaseById(d, active.id);
+        if (!cc) return;
+        var set = {};
+        el.querySelectorAll('[data-compartment-finding]:checked').forEach(function (i) { set[i.getAttribute('data-compartment-finding')] = true; });
+        var count = 0;
+        (Array.isArray(cc.findings) ? cc.findings : []).forEach(function (f) { if (f && set[String(f.id)]) { f.compartment = 'need-to-know'; count++; } else if (f) { delete f.compartment; } });
+        var now = new Date().toISOString();
+        cc.custody = Array.isArray(cc.custody) ? cc.custody : [];
+        cc.custody.push({ id: 'cust_comp_' + Date.now().toString(36), action: 'case.compartments', detail: count + ' finding(s) restricted to need-to-know', at: now });
+        cc.updatedAt = now; d.updatedAt = now;
+        writeCaseDoc(d);
+        try { recordNodesAudit('compartments', String(cc.title || cc.id) + ' · ' + count + ' restricted'); } catch (eAud) {}
+        try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (eRel) {}
+        try { scheduleCaseAutoNodesSync(); renderCaseDash(); } catch (eSync) {}
+        showToast('Finding compartments saved · ' + count + ' restricted', 'success');
+        closeIt();
+      }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIt(); return; } trapFocusIn(el, e); });
+    setTimeout(function () { var c2 = el.querySelector('.nx-template-close'); if (c2) { try { c2.focus(); } catch (e3) {} } }, 0);
+  }
+  window.huginNodesOpenFindingCompartments = openFindingCompartmentsPanel;
+
+  function startBackgroundDaemonWorker() {
+    if (!bgDaemonWorker && !bgDaemonTimer) {
+      try {
+        if (typeof Worker === 'function') {
+          var code = 'setInterval(function(){postMessage("tick");},15000);';
+          var url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+          bgDaemonWorker = new Worker(url);
+          bgDaemonWorker.onmessage = function () { if (!document.hidden) { try { processBackgroundQueue({ silent: true }); } catch (e) {} } };
+        }
+      } catch (e) { bgDaemonWorker = null; }
+      if (!bgDaemonWorker) bgDaemonTimer = setInterval(function () { if (!document.hidden) { try { processBackgroundQueue({ silent: true }); } catch (e2) {} } }, 15000);
+    }
+    try {
+      if (!document.getElementById('nx-pwa-manifest')) {
+        var manifest = { name: 'Hugin Nodes', short_name: 'Hugin Nodes', start_url: location.href, display: 'standalone', background_color: '#eef1f6', theme_color: '#0d9488' };
+        var murl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+        var link = document.createElement('link'); link.id = 'nx-pwa-manifest'; link.rel = 'manifest'; link.href = murl; document.head.appendChild(link);
+      }
+    } catch (e3) {}
+  }
+  window.huginNodesBgDaemonActive = function () { return !!(bgDaemonWorker || bgDaemonTimer); };
+  window.huginNodesStartBgDaemon = startBackgroundDaemonWorker;
+
+  function collectTeamSyncPayload() {
+    var doc = readCaseDoc();
+    return { version: 1, exportedAt: new Date().toISOString(), cases: Array.isArray(doc.cases) ? doc.cases : [], teamRoom: loadTeamRoomStore(), connectorKeys: loadConnectorKeys(), rules: loadCaseRules() };
+  }
+  function exportTeamSyncEncrypted(pass) {
+    if (!pass || String(pass).length < 8) return Promise.reject(new Error('Passphrase must be at least 8 characters'));
+    return encryptLocalObject(collectTeamSyncPayload(), pass).then(function (env) { env.type = 'nodes-team-sync'; env.version = 1; return env; });
+  }
+  function loadSyncConflicts() { try { var a = JSON.parse(localStorage.getItem(SYNC_CONFLICTS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function saveSyncConflicts(a) { try { localStorage.setItem(SYNC_CONFLICTS_KEY, JSON.stringify((a || []).slice(0, 100))); } catch (e) {} }
+  function mergeTeamSyncPayload(payload, mode) {
+    if (!payload || !Array.isArray(payload.cases)) return Promise.resolve({ ok: false, error: 'Invalid sync payload' });
+    var doc = readCaseDoc();
+    doc.cases = Array.isArray(doc.cases) ? doc.cases : [];
+    var incomingNewer = mode !== 'local';
+    var added = 0, updated = 0, conflicts = [];
+    payload.cases.forEach(function (inc) {
+      if (!inc || !inc.id) return;
+      var idx = doc.cases.findIndex(function (x) { return x && String(x.id) === String(inc.id); });
+      if (idx < 0) { doc.cases.push(JSON.parse(JSON.stringify(inc))); added++; return; }
+      var local = doc.cases[idx];
+      var lt = Date.parse(local.updatedAt || local.createdAt || '') || 0;
+      var it = Date.parse(inc.updatedAt || inc.createdAt || '') || 0;
+      if (incomingNewer ? it >= lt : it > lt) { doc.cases[idx] = JSON.parse(JSON.stringify(inc)); updated++; }
+      else if (lt > it) conflicts.push({ caseId: String(inc.id), title: String(inc.title || local.title || inc.id), localAt: local.updatedAt || '', remoteAt: inc.updatedAt || '', resolution: incomingNewer ? 'local-kept-newer' : 'local-kept' });
+    });
+    var now = new Date().toISOString(); doc.updatedAt = now;
+    writeCaseDoc(doc);
+    if (payload.teamRoom && payload.teamRoom.teams) {
+      var room = loadTeamRoomStore();
+      Object.keys(payload.teamRoom.teams).forEach(function (tid) {
+        var localList = Array.isArray(room.teams[tid]) ? room.teams[tid] : [];
+        var seen = {}; localList.forEach(function (m) { if (m && m.id) seen[m.id] = true; });
+        (Array.isArray(payload.teamRoom.teams[tid]) ? payload.teamRoom.teams[tid] : []).forEach(function (m) { if (m && m.id && !seen[m.id]) { localList.push(m); seen[m.id] = true; } });
+        room.teams[tid] = localList.slice(-500);
+      });
+      saveTeamRoomStore(room);
+      try { teamSyncBroadcast('team-import'); } catch (eT) {}
+    }
+    if (Array.isArray(payload.rules) && payload.rules.length) {
+      var rules = loadCaseRules(); var rseen = {}; rules.forEach(function (r) { if (r && r.id) rseen[r.id] = true; });
+      payload.rules.forEach(function (r) { if (r && r.id && !rseen[r.id]) { rules.push(r); rseen[r.id] = true; } });
+      saveCaseRules(rules);
+    }
+    if (conflicts.length) { var allC = loadSyncConflicts(); saveSyncConflicts(conflicts.concat(allC)); }
+    try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (eRel) {}
+    try { renderCaseSwitcher(); renderNodes(); } catch (eR) {}
+    try { recordNodesAudit('team_sync_import', 'Added ' + added + ' · updated ' + updated + ' · conflicts ' + conflicts.length); } catch (eAud) {}
+    return Promise.resolve({ ok: true, added: added, updated: updated, conflicts: conflicts.length });
+  }
+  function importTeamSyncEncrypted(env, pass, mode) {
+    if (!env || !env.huginEncrypted) return Promise.resolve({ ok: false, error: 'Not an encrypted sync package' });
+    if (env.type && env.type !== 'nodes-team-sync') return Promise.resolve({ ok: false, error: 'Not a Hugin Nodes team sync package' });
+    return decryptLocalObject(env, pass).then(function (payload) { return mergeTeamSyncPayload(payload, mode); }).catch(function () { return { ok: false, error: 'Wrong passphrase or damaged package' }; });
+  }
+  function openTeamSyncPanel() {
+    var old = document.getElementById('nx-team-sync-overlay');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var conflicts = loadSyncConflicts();
+    var conflictHtml = conflicts.length ? conflicts.slice(0, 10).map(function (c) { return '<li>' + escHtml(String(c.title || c.caseId)) + ' · local ' + escHtml(String(c.localAt || '')) + ' vs remote ' + escHtml(String(c.remoteAt || '')) + '</li>'; }).join('') : '<li>No sync conflicts recorded.</li>';
+    var el = document.createElement('div');
+    el.id = 'nx-team-sync-overlay';
+    el.className = 'nx-template-overlay nx-team-sync-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-case-merge-box" role="dialog" aria-modal="true" aria-label="Encrypted team sync">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">TEAM // ENCRYPTED MULTI-DEVICE SYNC</div><h3>Encrypted team sync package</h3></div><button type="button" class="nx-template-close" aria-label="Close team sync">×</button></div>' +
+      '<div class="nx-template-hint">Move cases, team chat, connector keys and rules between devices with an AES-256-GCM encrypted file. Local-first: the package only moves where you copy the file. Conflicts are kept newest-wins per case and logged locally.</div>' +
+      '<div class="nx-filter-grid"><label>Sync passphrase (min. 8)<input id="nx-team-sync-pass" type="password" autocomplete="new-password" placeholder="Passphrase"></label><label>Import file<input id="nx-team-sync-file" type="file" accept=".json,.hugin-sync"></label></div>' +
+      '<div class="nx-template-msg" id="nx-team-sync-status"></div>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-team-sync-export">Export encrypted package</button><button type="button" class="nx-template-btn primary-out" id="nx-team-sync-import">Import encrypted package</button><button type="button" class="nx-template-btn" id="nx-team-sync-close">Close</button></div>' +
+      '<div class="nx-template-eyebrow" style="margin-top:10px;">RECENT CONFLICTS</div><ul class="nx-only-list">' + conflictHtml + '</ul>' +
+    '</div>';
+    document.body.appendChild(el);
+    function closeIt() { if (el.parentNode) el.parentNode.removeChild(el); }
+    var status = el.querySelector('#nx-team-sync-status');
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-team-sync-close')) { closeIt(); return; }
+      var pass = (el.querySelector('#nx-team-sync-pass') || {}).value || '';
+      if (e.target.closest('#nx-team-sync-export')) {
+        exportTeamSyncEncrypted(pass).then(function (env) {
+          nodesDownloadText('hugin-team-sync-' + new Date().toISOString().slice(0, 10) + '.hugin-sync', JSON.stringify(env, null, 2), 'application/json');
+          logNodesExport('team_sync_export', 'Encrypted team sync package');
+          if (status) status.textContent = 'Encrypted package exported. Copy the file to the other device.';
+          showToast('Encrypted team sync package exported', 'success');
+        }).catch(function (err) { if (status) status.textContent = String(err && err.message || err); });
+        return;
+      }
+      if (e.target.closest('#nx-team-sync-import')) {
+        var file = (el.querySelector('#nx-team-sync-file') || {}).files && el.querySelector('#nx-team-sync-file').files[0];
+        if (!file) { if (status) status.textContent = 'Choose a .hugin-sync file first'; return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+          var env; try { env = JSON.parse(String(reader.result || '{}')); } catch (err) { if (status) status.textContent = 'Not a valid sync file'; return; }
+          importTeamSyncEncrypted(env, pass).then(function (res) {
+            if (res && res.ok) { if (status) status.textContent = 'Imported · ' + res.added + ' new, ' + res.updated + ' updated, ' + res.conflicts + ' conflict(s)'; showToast('Team sync imported', 'success'); }
+            else if (status) status.textContent = res && res.error || 'Import failed';
+          });
+        };
+        reader.readAsText(file);
+      }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIt(); return; } trapFocusIn(el, e); });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) { try { c.focus(); } catch (e2) {} } }, 0);
+  }
+  window.huginNodesOpenTeamSync = openTeamSyncPanel;
+  window.huginNodesExportTeamSync = exportTeamSyncEncrypted;
+  window.huginNodesImportTeamSync = importTeamSyncEncrypted;
+
+  /* ---------- Local AI summary, graph clustering, case packages and report templates ---------- */
+  function runLocalAiCaseSummary(caseId) {
+    var cid = String(caseId || nodesActiveCaseId() || '');
+    if (!cid) return Promise.reject(new Error('No active case'));
+    var doc = readCaseDoc();
+    var c = nodesCaseById(doc, cid);
+    if (!c) return Promise.reject(new Error('Case not found'));
+    var status = loadLocalAiStatus();
+    var endpoint = status.endpoint || 'http://127.0.0.1:11434';
+    var model = (status.models && status.models[0]) || 'llama3.2';
+    var findings = Array.isArray(c.findings) ? c.findings : [];
+    var lines = findings.slice(0, 30).map(function (f, i) { return (i + 1) + '. [' + String(f.type || 'other') + '] ' + String(f.title || '') + ' — ' + String(f.value || '') + ' — ' + String(f.description || '').slice(0, 220); });
+    var prompt = 'You are a local OSINT case analyst. Summarise this trafficking/finance case in English with clear risk points and cite finding numbers in square brackets.\nCase: ' + String(c.title || c.id) + '\nSummary: ' + String(c.summary || '') + '\nFindings:\n' + lines.join('\n') + '\nReturn a concise structured brief.';
+    var fetcher = typeof window.odFetch === 'function' ? window.odFetch : fetch;
+    return Promise.resolve().then(function () {
+      return fetcher(endpoint + '/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: model, prompt: prompt, stream: false }) });
+    }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (data) {
+      var text = String(data && (data.response || data.message) || '').trim();
+      if (!text) throw new Error('Local model returned no text');
+      var now = new Date().toISOString();
+      c.aiSummary = { text: text.slice(0, 6000), model: model, at: now, sources: findings.slice(0, 12).map(function (f) { return String(f.title || f.value || ''); }) };
+      c.updatedAt = now; doc.updatedAt = now;
+      writeCaseDoc(doc);
+      try { recordNodesAudit('ai_summary', String(c.title || c.id) + ' · ' + model); } catch (eAud) {}
+      try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e0) {}
+      if (caseAutoNodesEnabled()) { try { syncActiveCaseNodes({ layout: false }); } catch (e1) {} }
+      try { renderCaseDash(); } catch (e2) {}
+      showToast('Local AI summary generated with ' + model, 'success');
+      return { ok: true, text: c.aiSummary.text, model: model };
+    }).catch(function (err) {
+      showToast('Local AI summary failed — check Ollama at ' + endpoint, 'warn');
+      return { ok: false, error: String(err && err.message || err) };
+    });
+  }
+  function openLocalAiSummaryPanel() {
+    var old = document.getElementById('nx-ai-summary-overlay');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var active = activeCaseInfo();
+    if (!active) { showToast('No active case', 'warn'); return; }
+    var doc = readCaseDoc();
+    var c = nodesCaseById(doc, active.id) || {};
+    var status = loadLocalAiStatus();
+    var el = document.createElement('div');
+    el.id = 'nx-ai-summary-overlay';
+    el.className = 'nx-template-overlay nx-ai-summary-overlay';
+    function summaryHtml() {
+      var cached = c.aiSummary;
+      return '<div class="nx-template-head"><div><div class="nx-template-eyebrow">AI // LOCAL OLLAMA SUMMARY · ' + escHtml(active.title) + '</div><h3>Local AI case brief</h3></div><button type="button" class="nx-template-close" aria-label="Close AI summary">×</button></div>' +
+        '<div class="nx-template-hint">Uses only the local Ollama endpoint ' + escHtml(status.endpoint || 'http://127.0.0.1:11434') + '. Nothing is sent externally. Readiness: ' + escHtml(localAiStatusText()) + '.</div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-ai-summary-run">Generate local AI summary</button><button type="button" class="nx-template-btn" id="nx-ai-summary-close">Close</button></div>' +
+        '<div class="nx-template-msg" id="nx-ai-summary-status">' + (cached ? 'Cached brief from ' + escHtml(String(cached.model || '')) + ' · ' + escHtml(String(cached.at || '')) : 'No local AI summary generated yet.') + '</div>' +
+        (cached && cached.text ? '<pre class="nx-ai-summary-text">' + escHtml(String(cached.text)) + '</pre><div class="nx-template-hint">Sources: ' + escHtml((cached.sources || []).slice(0, 12).join(' · ')) + '</div>' : '');
+    }
+    el.innerHTML = '<div class="nx-template-box nx-case-merge-box" role="dialog" aria-modal="true" aria-label="Local AI case summary">' + summaryHtml() + '</div>';
+    document.body.appendChild(el);
+    function closeIt() { if (el.parentNode) el.parentNode.removeChild(el); }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-ai-summary-close')) { closeIt(); return; }
+      if (e.target.closest('#nx-ai-summary-run')) {
+        var statusEl = el.querySelector('#nx-ai-summary-status');
+        if (statusEl) statusEl.textContent = 'Running local Ollama model…';
+        runLocalAiCaseSummary(active.id).then(function (res) {
+          if (res && res.ok) {
+            var d2 = readCaseDoc(); c = nodesCaseById(d2, active.id) || c;
+            el.querySelector('.nx-template-box').innerHTML = summaryHtml();
+          } else if (statusEl) statusEl.textContent = 'Not configured or model failed: ' + String(res && res.error || 'unknown error');
+        });
+      }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIt(); return; } trapFocusIn(el, e); });
+    setTimeout(function () { var c2 = el.querySelector('.nx-template-close'); if (c2) { try { c2.focus(); } catch (e3) {} } }, 0);
+  }
+  window.huginNodesRunLocalAiSummary = runLocalAiCaseSummary;
+  window.huginNodesOpenLocalAiSummary = openLocalAiSummaryPanel;
+
+  function autoClusterGraphBy(mode) {
+    mode = String(mode || 'module');
+    groups = groups.filter(function (g) { return !g.autoClusterGroup; });
+    var buckets = {}, labels = {};
+    nodes.forEach(function (n) {
+      if (!n || !n.tab) return;
+      var key = '', label = '';
+      if (mode === 'tag') {
+        var tags = n.data && Array.isArray(n.data.tags) ? n.data.tags.filter(function (t) { return t && ['case-auto','finding','case','case-file','shared-entity'].indexOf(t) < 0; }) : [];
+        key = tags[0] ? 'tag:' + String(tags[0]).toLowerCase() : '';
+        label = tags[0] ? String(tags[0]) : '';
+      } else if (mode === 'platform') {
+        var blob = (Array.isArray(n.data && n.data.tags) ? n.data.tags.join(' ') : '') + ' ' + nodeDisplayTitle(n) + ' ' + (n.data && n.data.input || '');
+        var platforms = ['facebook', 'instagram', 'telegram', 'tiktok', 'whatsapp', 'youtube', 'vk', 'twitter', 'x.com'];
+        var hit = platforms.filter(function (p) { return blob.toLowerCase().indexOf(p) >= 0; })[0];
+        key = hit ? 'platform:' + hit : '';
+        label = hit ? hit : '';
+      } else if (mode === 'cluster') {
+        var isCluster = n.data && Array.isArray(n.data.tags) ? n.data.tags.filter(function (t) { return ['case-auto','finding','case','case-file'].indexOf(t) < 0; })[0] : '';
+        key = isCluster ? 'tag:' + String(isCluster).toLowerCase() : '';
+        label = isCluster ? String(isCluster) : '';
+      } else {
+        key = 'module:' + String(n.tab);
+        label = TABS[n.tab] ? TABS[n.tab].title : String(n.tab);
+      }
+      if (!key) return;
+      if (!buckets[key]) { buckets[key] = []; labels[key] = label; }
+      buckets[key].push(n.id);
+    });
+    var created = 0;
+    Object.keys(buckets).forEach(function (key, idx) {
+      var ids = buckets[key];
+      if (ids.length < 2) return;
+      var gid = 'cluster_' + mode + '_' + key.replace(/[^a-z0-9]+/gi, '_').slice(0, 40);
+      groups = groups.filter(function (g) { return g.id !== gid; });
+      groups.push({ id: gid, name: 'Cluster · ' + String(labels[key] || key).slice(0, 46), color: (typeof GROUP_COLORS !== 'undefined' ? GROUP_COLORS[(idx + 1) % GROUP_COLORS.length] : '#0d9488'), collapsed: false, locked: false, nodeIds: ids.slice(), autoClusterGroup: true });
+      created++;
+    });
+    render();
+    scheduleSave();
+    showToast('Auto-clustered graph into ' + created + ' group' + (created === 1 ? '' : 's') + ' by ' + mode, created ? 'success' : 'info');
+    return created;
+  }
+  function openGraphClusterPanel() {
+    var old = document.getElementById('nx-graph-cluster-overlay');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var el = document.createElement('div');
+    el.id = 'nx-graph-cluster-overlay';
+    el.className = 'nx-template-overlay nx-node-filter-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-node-filter-box" role="dialog" aria-modal="true" aria-label="Auto cluster graph">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">GRAPH // AUTO CLUSTERING</div><h3>Auto-cluster canvas nodes</h3></div><button type="button" class="nx-template-close" aria-label="Close graph clustering">×</button></div>' +
+      '<div class="nx-template-hint">Create collapsible groups from the current graph. Existing manual/case groups stay intact; previous auto-cluster groups are replaced.</div>' +
+      '<div class="nx-filter-grid"><label>Cluster by<select id="nx-cluster-mode"><option value="module">Module type</option><option value="tag">First finding tag</option><option value="platform">Social platform</option><option value="cluster">Investigation topic tag</option></select></label></div>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-cluster-apply">Apply clustering</button><button type="button" class="nx-template-btn" id="nx-cluster-close">Close</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    function closeIt() { if (el.parentNode) el.parentNode.removeChild(el); }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-cluster-close')) { closeIt(); return; }
+      if (e.target.closest('#nx-cluster-apply')) { autoClusterGraphBy((el.querySelector('#nx-cluster-mode') || {}).value || 'module'); closeIt(); }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIt(); return; } trapFocusIn(el, e); });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) { try { c.focus(); } catch (e2) {} } }, 0);
+  }
+  window.huginNodesAutoClusterGraph = autoClusterGraphBy;
+  window.huginNodesOpenGraphClusterPanel = openGraphClusterPanel;
+
+  function blobToDataUrl(blob) {
+    return new Promise(function (resolve) {
+      try { var r = new FileReader(); r.onload = function () { resolve(String(r.result || '')); }; r.onerror = function () { resolve(''); }; r.readAsDataURL(blob); } catch (e) { resolve(''); }
+    });
+  }
+  function dataUrlToBlob(dataUrl, mime) {
+    try {
+      var parts = String(dataUrl || '').split(',');
+      if (parts.length < 2) return null;
+      var bin = atob(parts[1]), arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime || (parts[0].match(/data:([^;]+)/) || [])[1] || 'application/octet-stream' });
+    } catch (e) { return null; }
+  }
+  function buildNodesCasePackage(caseId) {
+    var cid = String(caseId || nodesActiveCaseId() || '');
+    var doc = readCaseDoc();
+    var c = nodesCaseById(doc, cid);
+    if (!c) return Promise.reject(new Error('Case not found'));
+    return evidenceStoreList().then(function (files) {
+      var scoped = (files || []).filter(function (f) { return f && String(f.caseId || '') === cid; });
+      return Promise.all(scoped.map(function (f) {
+        return (f.blob ? blobToDataUrl(f.blob) : Promise.resolve('')).then(function (dataUrl) { return { id: f.id, name: f.name, mime: f.mime, size: f.size, sha256: f.sha256, createdAt: f.createdAt, dataUrl: dataUrl }; });
+      })).then(function (evFiles) {
+        return { format: 'hugin-nodes-case-package', version: 1, exportedAt: new Date().toISOString(), case: JSON.parse(JSON.stringify(c)), evidenceFiles: evFiles };
+      });
+    });
+  }
+  function exportCasePackage(caseId, pass) {
+    var active = activeCaseInfo();
+    var cid = String(caseId || (active && active.id) || nodesActiveCaseId() || '');
+    if (!cid) return Promise.reject(new Error('No active case'));
+    return buildNodesCasePackage(cid).then(function (pkg) {
+      return pass ? encryptLocalObject(pkg, pass).then(function (env) { env.type = 'nodes-case-package'; return env; }) : pkg;
+    }).then(function (out) {
+      nodesDownloadText('hugin-case-package-' + cid.replace(/[^a-z0-9_-]/gi, '') + (pass ? '.hugin-enc' : '') + '.json', JSON.stringify(out, null, 2), 'application/json');
+      logNodesExport('case_package', cid + (pass ? ' · encrypted' : ''));
+      showToast('Case package exported', 'success');
+      return out;
+    });
+  }
+  function importCasePackage(pkg, pass) {
+    var ready = pkg && pkg.huginEncrypted ? decryptLocalObject(pkg, pass).then(function (p) { return p; }) : Promise.resolve(pkg);
+    return ready.then(function (payload) {
+      if (!payload || payload.format !== 'hugin-nodes-case-package' || !payload.case || !payload.case.id) throw new Error('Not a Nodes case package');
+      var doc = readCaseDoc();
+      doc.cases = Array.isArray(doc.cases) ? doc.cases : [];
+      var c = JSON.parse(JSON.stringify(payload.case));
+      if (doc.cases.some(function (x) { return x && String(x.id) === String(c.id); })) {
+        c.id = 'case_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+        c.title = String(c.title || 'Imported case') + ' (imported)';
+      }
+      var now = new Date().toISOString();
+      c.importedAt = now; c.updatedAt = now;
+      c.custody = Array.isArray(c.custody) ? c.custody : [];
+      c.custody.push({ id: 'cust_import_' + Date.now().toString(36), action: 'case.import', detail: 'Imported from local case package', at: now });
+      doc.cases.unshift(c); doc.updatedAt = now;
+      writeCaseDoc(doc);
+      var files = Array.isArray(payload.evidenceFiles) ? payload.evidenceFiles : [];
+      return Promise.all(files.map(function (f) {
+        var blob = f.dataUrl ? dataUrlToBlob(f.dataUrl, f.mime) : null;
+        if (!blob) return Promise.resolve(false);
+        return evidenceStorePut({ id: (f.id ? String(f.id) + '_imp_' : 'evf_') + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: f.name || 'evidence-file', mime: f.mime || blob.type || 'application/octet-stream', size: blob.size || f.size || 0, sha256: f.sha256 || '', caseId: String(c.id), createdAt: f.createdAt || now, blob: blob }).then(function () { return true; }).catch(function () { return false; });
+      })).then(function (restored) {
+        try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e0) {}
+        try { switchNodesCase(c.id, c.title, { silent: true }); renderCaseSwitcher(); renderNodes(); } catch (e1) {}
+        try { recordNodesAudit('case_import', String(c.title || c.id) + ' · ' + files.length + ' evidence file(s)'); } catch (eAud) {}
+        showToast('Case package imported · ' + files.filter(Boolean).length + ' evidence file(s)', 'success');
+        return { ok: true, caseId: c.id, title: c.title, evidenceFiles: files.filter(Boolean).length, restored: restored.filter(Boolean).length };
+      });
+    }).catch(function (err) { return { ok: false, error: String(err && err.message || err) }; });
+  }
+  function openCasePackagePanel() {
+    var old = document.getElementById('nx-case-package-overlay');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var active = activeCaseInfo();
+    var el = document.createElement('div');
+    el.id = 'nx-case-package-overlay';
+    el.className = 'nx-template-overlay nx-case-package-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-case-merge-box" role="dialog" aria-modal="true" aria-label="Case package export and import">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">CASES // COMPLETE CASE PACKAGE</div><h3>Export or import complete case package</h3></div><button type="button" class="nx-template-close" aria-label="Close case package">×</button></div>' +
+      '<div class="nx-template-hint">A complete local package contains the case, findings, notes, tasks, custody, links, rules references and IndexedDB evidence files. Add a passphrase to encrypt the package with AES-256-GCM. Imported cases get a new ID when an ID already exists.</div>' +
+      '<div class="nx-filter-grid"><label>Optional passphrase (min. 8 for encryption)<input id="nx-package-pass" type="password" autocomplete="new-password" placeholder="Leave empty for plain JSON"></label><label>Import package file<input id="nx-package-file" type="file" accept=".json,.hugin-enc"></label></div>' +
+      '<div class="nx-template-msg" id="nx-package-status">' + (active ? 'Active case: ' + escHtml(active.title) : 'No active case selected') + '</div>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-package-export"' + (active ? '' : ' disabled') + '>Export active case package</button><button type="button" class="nx-template-btn primary-out" id="nx-package-import">Import package</button><button type="button" class="nx-template-btn" id="nx-package-close">Close</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    function closeIt() { if (el.parentNode) el.parentNode.removeChild(el); }
+    var status = el.querySelector('#nx-package-status');
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-package-close')) { closeIt(); return; }
+      var pass = (el.querySelector('#nx-package-pass') || {}).value || '';
+      if (e.target.closest('#nx-package-export')) {
+        if (!active) return;
+        exportCasePackage(active.id, pass).then(function () { if (status) status.textContent = 'Case package exported' + (pass ? ' (encrypted)' : ''); }).catch(function (err) { if (status) status.textContent = String(err && err.message || err); });
+        return;
+      }
+      if (e.target.closest('#nx-package-import')) {
+        var file = (el.querySelector('#nx-package-file') || {}).files && el.querySelector('#nx-package-file').files[0];
+        if (!file) { if (status) status.textContent = 'Choose a case package file first'; return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+          var pkg; try { pkg = JSON.parse(String(reader.result || '{}')); } catch (err) { if (status) status.textContent = 'Not a valid package file'; return; }
+          importCasePackage(pkg, pass).then(function (res) {
+            if (res && res.ok) { if (status) status.textContent = 'Imported · ' + res.title + ' · ' + res.evidenceFiles + ' evidence file(s)'; showToast('Case package imported', 'success'); }
+            else if (status) status.textContent = res && res.error || 'Import failed';
+          });
+        };
+        reader.readAsText(file);
+      }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIt(); return; } trapFocusIn(el, e); });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) { try { c.focus(); } catch (e2) {} } }, 0);
+  }
+  window.huginNodesBuildCasePackage = buildNodesCasePackage;
+  window.huginNodesExportCasePackage = exportCasePackage;
+  window.huginNodesImportCasePackage = importCasePackage;
+  window.huginNodesOpenCasePackage = openCasePackagePanel;
+
+  var REPORT_TEMPLATES = {
+    general: { label: 'General case dossier', lens: 'Complete case overview with findings, evidence, notes, tasks, links and custody.' },
+    trafficking: { label: 'Trafficking investigation report', lens: 'Focus on recruitment, routes, safehouses, forged documents, victims and network entities.' },
+    financial: { label: 'Financial tracing report', lens: 'Focus on wallets, IBANs, peel chains, shell companies, sanctions and payment evidence.' },
+    timeline: { label: 'Investigative timeline report', lens: 'Chronological events, custody changes, notes and time-linked findings.' },
+    authority: { label: 'Authority handover dossier', lens: 'Numbered exhibits, evidence SHA-256 hashes, custody chain and source references.' }
+  };
+  function openReportTemplatePicker() {
+    var old = document.getElementById('nx-report-template-overlay');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var active = activeCaseInfo();
+    if (!active) { showToast('No active case', 'warn'); return; }
+    var opts = Object.keys(REPORT_TEMPLATES).map(function (id) { return '<option value="' + id + '">' + escHtml(REPORT_TEMPLATES[id].label) + '</option>'; }).join('');
+    var el = document.createElement('div');
+    el.id = 'nx-report-template-overlay';
+    el.className = 'nx-template-overlay nx-report-template-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-node-filter-box" role="dialog" aria-modal="true" aria-label="Report template">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">REPORTS // TEMPLATES · ' + escHtml(active.title) + '</div><h3>Choose report template</h3></div><button type="button" class="nx-template-close" aria-label="Close report templates">×</button></div>' +
+      '<div class="nx-template-hint">Templates change the dossier structure and framing while using the same local case data. You can preview, print/PDF or download HTML.</div>' +
+      '<div class="nx-filter-grid"><label>Report template<select id="nx-report-template-select">' + opts + '</select></label></div>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-report-template-open">Open report preview</button><button type="button" class="nx-template-btn" id="nx-report-template-close">Close</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    function closeIt() { if (el.parentNode) el.parentNode.removeChild(el); }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-report-template-close')) { closeIt(); return; }
+      if (e.target.closest('#nx-report-template-open')) {
+        var tpl = (el.querySelector('#nx-report-template-select') || {}).value || 'general';
+        closeIt();
+        openCaseDossierPreview(tpl);
+      }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIt(); return; } trapFocusIn(el, e); });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) { try { c.focus(); } catch (e2) {} } }, 0);
+  }
+  window.huginNodesOpenReportTemplates = openReportTemplatePicker;
 
   function computeCommonGround() {
     var cases = getCaseListForCommon();
@@ -16841,6 +17558,14 @@
     cmds.push({ label: 'Export active case GraphML', sub: 'Reports · GraphML for Gephi/yEd and graph tools', icon: '⇩', run: exportActiveCaseGraphML });
     cmds.push({ label: 'Export active case Cytoscape JSON', sub: 'Reports · Cytoscape-compatible JSON graph', icon: '⇩', run: exportActiveCaseCytoscape });
     cmds.push({ label: 'Export active case timeline CSV', sub: 'Reports · timeline events as CSV', icon: '⇩', run: exportActiveCaseTimelineCsv });
+    cmds.push({ label: 'Official social media connectors', sub: 'Social · explicit YouTube / X / Telegram / Meta API calls with locally saved credentials', icon: '◎', run: openSocialConnectorsPanel });
+    cmds.push({ label: 'Finding compartments (need-to-know)', sub: 'Access · hide selected findings from Viewer role', icon: '⛨', run: openFindingCompartmentsPanel });
+    cmds.push({ label: 'Start background worker daemon', sub: 'Workspace · local background timer worker for queued tasks', icon: '◷', run: function () { startBackgroundDaemonWorker(); showToast('Local background worker daemon active', 'success'); } });
+    cmds.push({ label: 'Encrypted team sync package', sub: 'Team · AES-GCM encrypted case/team sync file between devices', icon: '⛨', run: openTeamSyncPanel });
+    cmds.push({ label: 'Generate local AI case summary (Ollama)', sub: 'AI · explicit localhost Ollama summary with finding citations', icon: '✦', run: openLocalAiSummaryPanel });
+    cmds.push({ label: 'Auto-cluster graph nodes', sub: 'Graph · group by module, tag, social platform or topic', icon: '▦', run: openGraphClusterPanel });
+    cmds.push({ label: 'Export or import complete case package', sub: 'Cases · findings, evidence files, custody, links and optional encryption', icon: '▣', run: openCasePackagePanel });
+    cmds.push({ label: 'Choose report template & preview', sub: 'Reports · general, trafficking, financial, timeline or authority dossier', icon: '▣', run: openReportTemplatePicker });
     cmds.push({ label: 'New case', sub: 'Cases · create and activate a new case', icon: '＋', run: function () { handleCaseNodeAction('new'); } });
     cmds.push({ label: 'New case from template', sub: 'Cases · investigation, phishing/domain, breach, due diligence or person', icon: '▣', run: openCaseTemplatePicker });
     cmds.push({ label: 'Choose guided demo scenario', sub: 'Demos · Northwind Maritime, Phantom Logistics or Harbour Watch', icon: '▣', run: openDemoPicker });
