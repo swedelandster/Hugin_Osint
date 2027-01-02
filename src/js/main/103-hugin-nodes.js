@@ -945,6 +945,210 @@
     }
   }
 
+  /* ---------- Active case switcher in the desktop bar ---------- */
+  var DEMO_CASE_ID = 'case_demo_northwind';
+  function nodesCaseList() {
+    var out = [];
+    try {
+      var doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+      if (doc && Array.isArray(doc.cases)) {
+        out = doc.cases.filter(function (c) { return c && c.id; }).map(function (c) {
+          return { id: String(c.id), title: String(c.title || c.titleKey || 'Untitled case'), status: String(c.status || 'open') };
+        });
+        return out;
+      }
+    } catch (e) {}
+    try {
+      var legacy = JSON.parse(localStorage.getItem('od-cases') || '[]') || [];
+      out = legacy.filter(function (c) { return c && c.id; }).map(function (c) {
+        return { id: String(c.id), title: String(c.name || c.title || 'Untitled case'), status: 'open' };
+      });
+    } catch (e2) {}
+    return out;
+  }
+
+  function nodesActiveCaseId() {
+    var id = '';
+    try { if (typeof window.huginCaseActiveId === 'function') id = window.huginCaseActiveId() || ''; } catch (e0) {}
+    if (!id) { try { id = localStorage.getItem('od-case-active') || ''; } catch (e1) {} }
+    return id ? String(id) : '';
+  }
+
+  function renderCaseSwitcher() {
+    var sel = document.getElementById('nx-case-select');
+    if (!sel) return;
+    var list = nodesCaseList();
+    var activeId = nodesActiveCaseId();
+    var hasActive = list.some(function (c) { return c.id === activeId; });
+    var html = '<option value="" disabled hidden>' + (list.length ? 'No case selected' : 'No cases yet') + '</option>';
+    list.forEach(function (c) {
+      html += '<option value="' + escHtml(c.id) + '">' + escHtml(c.title) + '</option>';
+    });
+    html += '<option value="__demo__">Load demo case…</option>';
+    sel.innerHTML = html;
+    sel.value = hasActive ? activeId : '';
+    var bar = sel.closest ? sel.closest('.nx-case-bar') : null;
+    if (bar) {
+      bar.classList.toggle('has-case', hasActive);
+      var label = bar.querySelector('.nx-case-bar-label');
+      if (label) label.textContent = 'Case';
+    }
+    var active = list.filter(function (c) { return c.id === activeId; })[0];
+    sel.title = active ? ('Active case: ' + active.title + ' · switch case for handoffs, facts and chat') : 'Switch active case or load the demo case';
+    sel.setAttribute('aria-label', active ? ('Active case: ' + active.title) : 'Switch active case');
+    var delBtn = document.getElementById('nx-case-delete');
+    if (delBtn) {
+      delBtn.disabled = !active;
+      delBtn.title = active ? ('Delete case: ' + active.title) : 'No active case to delete';
+      delBtn.setAttribute('aria-label', active ? ('Delete active case: ' + active.title) : 'Delete active case');
+    }
+    try { syncCaseNodeCards(); } catch (eSync) {}
+    try { updatePeripheryCaseChip(); } catch (eChip) {}
+  }
+
+  function applyCaseQuickToElement(el, info) {
+    if (!el) return;
+    var quick = el.querySelector('.nx-node-case-quick');
+    if (!quick) return;
+    var nameEl = quick.querySelector('.nx-node-case-quick-name');
+    if (nameEl) nameEl.textContent = info ? info.title : 'No active case';
+    var delBtn = quick.querySelector('.nx-node-case-quick-delete');
+    if (delBtn) {
+      delBtn.disabled = !info;
+      delBtn.title = info ? ('Delete case: ' + info.title) : 'No active case to delete';
+      delBtn.setAttribute('aria-label', info ? ('Delete active case: ' + info.title) : 'Delete active case');
+    }
+    quick.classList.toggle('has-case', !!info);
+  }
+
+  function syncCaseNodeCards() {
+    var info = activeCaseInfo();
+    var cards = document.querySelectorAll('.nx-node[data-tab="case-tab"]');
+    for (var i = 0; i < cards.length; i++) applyCaseQuickToElement(cards[i], info);
+  }
+
+  function deleteActiveNodesCase() {
+    var id = nodesActiveCaseId();
+    if (!id) { showToast('No active case to delete', 'warn'); return; }
+    var item = nodesCaseList().filter(function (c) { return c.id === id; })[0];
+    if (!item) return;
+    var title = item.title || id;
+    if (typeof window.huginCaseDeleteById !== 'function') {
+      showToast('Case module is not ready', 'error');
+      return;
+    }
+    var result;
+    try { result = window.huginCaseDeleteById(id, false); } catch (e) { showToast('Could not delete case', 'error'); return; }
+    Promise.resolve(result).then(function (deleted) {
+      if (!deleted) return;
+      renderCaseSwitcher();
+      renderCaseTabIfMounted();
+      try { renderNodes(); } catch (eR) {}
+      showToast('Case deleted: ' + title, 'success');
+      announce('Case deleted: ' + title);
+    }).catch(function () { showToast('Could not delete case', 'error'); });
+  }
+
+  function deleteCaseFromSwitcher() { deleteActiveNodesCase(); }
+
+  function switchNodesCase(caseId, title) {
+    if (!caseId) return;
+    try { if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(caseId, title || ''); } catch (e0) {}
+    try { localStorage.setItem('od-case-active', caseId); } catch (e1) {}
+    renderCaseSwitcher();
+    renderCaseTabIfMounted();
+    showToast('Active case: ' + (title || caseId), 'success');
+    announce('Active case switched to ' + (title || caseId));
+  }
+
+  function renderCaseTabIfMounted() {
+    try { if (typeof window.huginCaseRender === 'function') window.huginCaseRender(); } catch (e0) {}
+  }
+
+  function loadDemoCaseFromSwitcher() {
+    if (typeof window.huginCaseDemoLoad === 'function') {
+      var res = window.huginCaseDemoLoad();
+      if (res && typeof res.then === 'function') {
+        res.then(function () { renderCaseSwitcher(); renderCaseTabIfMounted(); })
+          .catch(function () { renderCaseSwitcher(); });
+      } else {
+        renderCaseSwitcher();
+      }
+      return;
+    }
+    showToast('Case module is not ready', 'error');
+  }
+
+  function initCaseSwitcher() {
+    var sel = document.getElementById('nx-case-select');
+    if (!sel) return;
+    if (!sel.getAttribute('data-bound')) {
+      sel.setAttribute('data-bound', '1');
+      sel.addEventListener('focus', function () { renderCaseSwitcher(); });
+      sel.addEventListener('mousedown', function () { renderCaseSwitcher(); });
+      sel.addEventListener('change', function () {
+        var val = sel.value;
+        if (!val) {
+          renderCaseSwitcher();
+          return;
+        }
+        if (val === '__demo__') {
+          sel.value = '';
+          loadDemoCaseFromSwitcher();
+          return;
+        }
+        var item = nodesCaseList().filter(function (c) { return c.id === val; })[0];
+        switchNodesCase(val, item ? item.title : '');
+      });
+    }
+    var delBtn = document.getElementById('nx-case-delete');
+    if (delBtn && !delBtn.getAttribute('data-bound')) {
+      delBtn.setAttribute('data-bound', '1');
+      delBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        deleteCaseFromSwitcher();
+      });
+    }
+    var wrap = function (name, after) {
+      var orig = window[name];
+      if (typeof orig !== 'function' || orig.__nxCaseSwitcherWrapped) return;
+      var wrapped = function () {
+        var r = orig.apply(this, arguments);
+        if (r && typeof r.then === 'function') {
+          try { r.then(function () { after(); }, function () { after(); }); } catch (e) {}
+        } else {
+          try { after(); } catch (e) {}
+        }
+        return r;
+      };
+      wrapped.__nxCaseSwitcherWrapped = true;
+      try { window[name] = wrapped; } catch (e2) {}
+    };
+    wrap('huginCaseSetActive', renderCaseSwitcher);
+    wrap('huginCaseNew', renderCaseSwitcher);
+    wrap('huginCaseDemoLoad', function () { renderCaseSwitcher(); renderCaseTabIfMounted(); });
+    wrap('huginCaseReload', renderCaseSwitcher);
+    wrap('huginCaseImport', renderCaseSwitcher);
+    wrap('huginCaseImportStandard', renderCaseSwitcher);
+    wrap('huginCaseDuplicate', renderCaseSwitcher);
+    wrap('huginCasePurge', renderCaseSwitcher);
+    wrap('huginCaseDelete', renderCaseSwitcher);
+    wrap('huginCaseDeleteById', renderCaseSwitcher);
+    wrap('huginCaseRender', renderCaseSwitcher);
+    if (!window.__nxCaseSwitcherStorageHooked) {
+      window.__nxCaseSwitcherStorageHooked = true;
+      window.addEventListener('storage', function (ev) {
+        if (!ev || !ev.key) return;
+        if (ev.key === 'hugin_case_management_v1' || ev.key === 'od-case-active' || ev.key === 'od-cases' || ev.key === 'hugin_invest_link_v1') {
+          try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e0) {}
+          try { renderCaseSwitcher(); } catch (e) {}
+        }
+      });
+    }
+    renderCaseSwitcher();
+  }
+
   function beginDesktopRename(id) {
     if (!desktops.some(function (d) { return d.id === id; })) return;
     hideDesktopMenu();
@@ -1545,6 +1749,7 @@
     initPeripheryCard();
     initFavorites();
     startOnDefaultWorkspace();
+    initCaseSwitcher();
     initFloatingCollab();
     render();
     recordHistory();
@@ -2812,6 +3017,16 @@
     var inputFieldHtml = lifecycleMultiline
       ? '<textarea class="nx-node-input nx-node-input-multiline" id="nx-input-' + node.id + '" rows="2" placeholder="Pipeline input…" title="Pipeline input — also fills the module main field">' + escHtml((node.data && node.data.input) || '') + '</textarea>'
       : '<input type="text" class="nx-node-input" id="nx-input-' + node.id + '" placeholder="Pipeline input…" title="Pipeline input — also fills the module main field" value="' + escHtml((node.data && node.data.input) || '') + '">';
+    var caseQuickHtml = node.tab === 'case-tab'
+      ? '<div class="nx-node-case-quick" role="group" aria-label="Active case actions">' +
+          '<span class="nx-node-case-quick-label">Active case</span>' +
+          '<span class="nx-node-case-quick-name">No active case</span>' +
+          '<button type="button" class="nx-node-case-quick-delete" aria-label="Delete active case" title="Delete active case" disabled>' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M7 7l1 12h8l1-12M10 11v5M14 11v5"/></svg>' +
+            '<span>Delete case</span>' +
+          '</button>' +
+        '</div>'
+      : '';
     el.innerHTML =
       '<div class="nx-node-header">' +
         '<button type="button" class="nx-node-delete" aria-label="Delete node" title="Delete node">×</button>' +
@@ -2851,6 +3066,7 @@
         '<div class="nx-node-presence" id="nx-presence-' + node.id + '" hidden></div>' +
         '<div class="nx-node-stats" id="nx-node-stats-' + node.id + '" hidden></div>' +
         '<div class="nx-node-data" id="nx-node-data-' + node.id + '" hidden></div>' +
+        caseQuickHtml +
         inputFieldHtml +
         '<div class="nx-node-output-preview" id="nx-output-preview-' + node.id + '"></div>' +
         '<div class="nx-node-empty">No incoming connection</div>' +
@@ -3036,6 +3252,7 @@
     el.setAttribute('aria-label', labelText + ' — ' + TABS[node.tab].title + (statusLabel ? ', ' + statusLabel.textContent : ''));
     var runBtn = el.querySelector('.nx-node-run');
     if (runBtn) runBtn.setAttribute('aria-label', 'Run ' + labelText);
+    if (node.tab === 'case-tab') applyCaseQuickToElement(el, activeCaseInfo());
   }
 
   function clearKeyboardConnect() {
@@ -3183,6 +3400,21 @@
       e.preventDefault();
       deleteNode(nodeId);
     });
+
+    var caseQuickBtn = el.querySelector('.nx-node-case-quick-delete');
+    if (caseQuickBtn) {
+      caseQuickBtn.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+      caseQuickBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        e.preventDefault();
+        deleteActiveNodesCase();
+      });
+    }
+    var caseQuick = el.querySelector('.nx-node-case-quick');
+    if (caseQuick) {
+      caseQuick.addEventListener('mousedown', function (e) { if (e.target.closest('.nx-node-case-quick-delete')) e.stopPropagation(); });
+      caseQuick.addEventListener('dblclick', function (e) { if (e.target.closest('.nx-node-case-quick-delete')) e.stopPropagation(); });
+    }
 
     el.addEventListener('keydown', function (e) {
       if (e.target !== el) return;
@@ -3627,6 +3859,13 @@
       bypassBtn.textContent = isNodeBypassed(node) ? 'Enable node' : 'Bypass node';
       bypassBtn.title = isNodeBypassed(node) ? 'Restore this node in workflow runs' : 'Skip this node in workflow runs (passthrough)';
     }
+    var delCaseInspBtn = document.getElementById('nx-btn-deletecase-' + node.id);
+    if (delCaseInspBtn) {
+      var acInsp = activeCaseInfo();
+      delCaseInspBtn.disabled = !acInsp;
+      delCaseInspBtn.title = acInsp ? ('Delete case: ' + acInsp.title) : 'No active case to delete';
+      delCaseInspBtn.setAttribute('aria-label', acInsp ? ('Delete active case: ' + acInsp.title) : 'Delete active case');
+    }
     var trigTypeEl = document.getElementById('nx-insp-trigger-type-' + node.id);
     if (trigTypeEl && document.activeElement !== trigTypeEl) {
       var trigVal = sanitizeNodeTrigger(node.data && node.data.trigger);
@@ -3861,6 +4100,7 @@
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-share-' + node.id + '" title="Share this node or selected group with the team">Share selection</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-duplicate-' + node.id + '">Duplicate node</button>' +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-sendcase-' + node.id + '" disabled title="Run the node to create output first">Send to case</button>' +
+          (node.tab === 'case-tab' ? '<button class="nx-btn nx-btn-sm nx-btn-outline nx-btn-danger-outline" id="nx-btn-deletecase-' + node.id + '" title="Delete the active case with confirmation">Delete active case</button>' : '') +
           '<button class="nx-btn nx-btn-sm nx-btn-outline" id="nx-btn-delete-' + node.id + '">Delete node</button>' +
         '</div>' +
       '</details>' +
@@ -4121,6 +4361,12 @@
     document.getElementById('nx-btn-sendcase-' + node.id).addEventListener('click', function (e) {
       e.stopPropagation();
       sendNodeToCase(nodeId);
+    });
+    var delCaseBtn = document.getElementById('nx-btn-deletecase-' + node.id);
+    if (delCaseBtn) delCaseBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      e.preventDefault();
+      deleteActiveNodesCase();
     });
     document.getElementById('nx-btn-delete-' + node.id).addEventListener('click', function (e) {
       e.stopPropagation();
@@ -17900,6 +18146,12 @@
       { action: 'case', label: 'Send output to case', sub: hasOutput ? 'Handoff to active case' : 'Run the node first', icon: 'send', disabled: !hasOutput },
       { action: 'delete', label: 'Delete node', sub: 'Remove this node and its wires', icon: 'delete', danger: true }
     ];
+    if (node.tab === 'case-tab') {
+      var activeCaseMenu = activeCaseInfo();
+      items.splice(items.length - 1, 0,
+        { action: 'case-delete', label: 'Delete active case', sub: activeCaseMenu ? ('Delete "' + activeCaseMenu.title + '" with confirmation') : 'No active case selected', icon: 'delete', danger: true, disabled: !activeCaseMenu }
+      );
+    }
     if (isSubflowNode(node)) {
       items.splice(items.length - 1, 0,
         { action: 'subflow-open', label: 'Open subworkflow graph', sub: 'Inspect nested network and versions', icon: 'layers' },
@@ -17956,6 +18208,7 @@
       else if (action === 'bypass' || action === 'enable') toggleNodeBypass(id);
       else if (action === 'breakpoint-on' || action === 'breakpoint-off') toggleNodeBreakpoint(id);
       else if (action === 'case') sendNodeToCase(id);
+      else if (action === 'case-delete') deleteActiveNodesCase();
       else if (action === 'delete') deleteNode(id);
     });
     nodeMenuEl.addEventListener('keydown', function (e) {
@@ -18712,26 +18965,64 @@
     if (!def) return;
     var desk = desktops.filter(function (d) { return (d.profileId || '') === def.id; })[0];
     if (!desk) {
-      var seedGraph = def.graph && Array.isArray(def.graph.nodes) && def.graph.nodes.length ? JSON.parse(JSON.stringify(def.graph)) : null;
-      desk = { id: 'desk-' + Date.now().toString(36) + '-default', name: def.name || 'Simple', graph: seedGraph, profileId: def.id };
+      desk = { id: 'desk-' + Date.now().toString(36) + '-default', name: def.name || 'Simple', graph: null, profileId: def.id };
       desktops.push(desk);
     }
+    var previousGraph = null;
+    if (desk.graph && Array.isArray(desk.graph.nodes) && desk.graph.nodes.length) previousGraph = JSON.parse(JSON.stringify(desk.graph));
+    else if (def.graph && Array.isArray(def.graph.nodes) && def.graph.nodes.length) previousGraph = JSON.parse(JSON.stringify(def.graph));
     activeProfileId = def.id;
     activeDesktopId = desk.id;
-    var applied = false;
-    if (desk.graph && applyGraphPayload(desk.graph, true)) applied = true;
-    if (!applied && def.graph && Array.isArray(def.graph.nodes) && def.graph.nodes.length) {
-      applied = applyGraphPayload(JSON.parse(JSON.stringify(def.graph)), true);
+    workflowLocked = false;
+    buildDefaultGraph();
+    zoom = 1; panX = 0; panY = 0;
+    var freshPayload = JSON.parse(JSON.stringify(buildGraphPayload()));
+    function freshCore(g) {
+      g = g || {};
+      return JSON.stringify({
+        nodes: (Array.isArray(g.nodes) ? g.nodes : []).map(function (n) {
+          return { id: n.id, tab: n.tab, x: n.x, y: n.y, isStart: !!n.isStart, data: n.data || {} };
+        }),
+        connections: (Array.isArray(g.connections) ? g.connections : []).map(function (c) {
+          return { id: c.id, fromNode: c.fromNode, fromPort: c.fromPort, toNode: c.toNode, toPort: c.toPort, label: c.label || '', comments: c.comments || [] };
+        }),
+        groups: Array.isArray(g.groups) ? g.groups : [],
+        stickyNotes: Array.isArray(g.stickyNotes) ? g.stickyNotes : [],
+        sandboxZones: Array.isArray(g.sandboxZones) ? g.sandboxZones : []
+      });
     }
-    if (!applied) {
-      buildDefaultGraph();
-      zoom = 1; panX = 0; panY = 0;
+    if (previousGraph && freshCore(previousGraph) !== freshCore(freshPayload)) {
+      var cp = {
+        id: 'cp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+        name: ('Before fresh start · ' + new Date().toISOString().slice(0, 16).replace('T', ' ')).slice(0, 60),
+        at: new Date().toISOString(),
+        nodeCount: Array.isArray(previousGraph.nodes) ? previousGraph.nodes.length : 0,
+        connectionCount: Array.isArray(previousGraph.connections) ? previousGraph.connections.length : 0,
+        encrypted: !!privacy.encryptCheckpoints
+      };
+      function storeFreshBackup(cpObj, graphOrNull, encEnv) {
+        if (encEnv) { cpObj.enc = encEnv; cpObj.graph = null; }
+        else cpObj.graph = graphOrNull;
+        checkpoints.unshift(cpObj);
+        if (checkpoints.length > 20) checkpoints.length = 20;
+        saveCheckpoints();
+      }
+      if (privacy.encryptCheckpoints && privacy.passphrase && typeof encryptLocalObject === 'function') {
+        try {
+          encryptLocalObject(previousGraph, privacy.passphrase).then(function (env) { storeFreshBackup(cp, null, env); }).catch(function () {});
+        } catch (eFreshEnc) {}
+      } else if (!privacy.encryptCheckpoints) {
+        storeFreshBackup(cp, previousGraph, null);
+      }
     }
-    def.graph = JSON.parse(JSON.stringify(buildGraphPayload()));
-    desk.graph = def.graph;
-    favorites = def.favorites.map(function (f) { return Object.assign({}, f); });
+    def.graph = freshPayload;
+    desk.graph = JSON.parse(JSON.stringify(freshPayload));
+    desk.profileId = def.id;
+    if (!desk.name || /^Desktop \d+$/.test(String(desk.name || ''))) desk.name = def.name || 'Simple';
+    favorites = (def.favorites || []).map(function (f) { return Object.assign({}, f); });
     saveFavorites();
     saveDesktopsStore();
+    saveGraph();
     renderFavorites();
     renderDesktopBar();
     renderProfileButton();
@@ -20853,12 +21144,11 @@
   function preloadPanelHeadHtml(title, sub) {
     return '<div class="nx-preload-panel-head">' +
       '<div class="nx-preload-brand">' +
-        '<span class="nx-preload-shield" aria-hidden="true">' + preloadIconSvg('shield') + '</span>' +
-        '<div><div class="nx-preload-kicker">HUGIN // PRELOAD</div>' +
+        '<span class="nx-preload-shield" aria-hidden="true">' + preloadIconSvg('nodes') + '</span>' +
+        '<div><div class="nx-preload-kicker">HUGIN:OSINT // NODES</div>' +
         '<h1 id="nx-preload-title">' + escHtml(title) + '</h1>' +
         '<p class="nx-preload-sub">' + escHtml(sub) + '</p></div>' +
       '</div>' +
-      preloadFullscreenButtonHtml() +
     '</div>';
   }
 
@@ -20921,13 +21211,13 @@
       }
       var loginModeBtn = e.target.closest('[data-preload-login-mode]');
       if (loginModeBtn) {
-        preloadLoginMode = loginModeBtn.getAttribute('data-preload-login-mode') || 'member';
+        preloadLoginMode = loginModeBtn.getAttribute('data-preload-login-mode') || 'sign';
         renderPreload();
         return;
       }
       if (e.target.closest('[data-preload-go-login]')) {
         var loginTeams = preloadTeamsInfo().teams;
-        preloadLoginMode = loginTeams.length ? (preloadLoginMode === 'join' ? 'join' : 'member') : 'join';
+        preloadLoginMode = loginTeams.length ? 'sign' : 'join';
         preloadStep = 'login';
         renderPreload();
         return;
@@ -20968,13 +21258,6 @@
     document.addEventListener('webkitfullscreenchange', syncPreloadFullscreenButton);
     preloadEl.addEventListener('keydown', function (e) {
       e.stopPropagation();
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'F' || e.key === 'f')) {
-        e.preventDefault();
-        if (typeof window.odFullscreenToggle === 'function') { try { window.odFullscreenToggle(); } catch (err) {} }
-        setTimeout(syncPreloadFullscreenButton, 80);
-        setTimeout(syncPreloadFullscreenButton, 320);
-        return;
-      }
       if (e.key === 'Enter' && preloadStep === 'login' && e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) {
         e.preventDefault();
         submitPreloadLogin();
@@ -21046,17 +21329,20 @@
     '</div>';
   }
 
-  function preloadLoginModeHtml(teams, mode) {
-    if (!teams.length) return '';
-    return '<div class="nx-preload-auth-tabs" role="tablist" aria-label="Team sign-in method">' +
-      '<button type="button" role="tab" class="nx-preload-auth-tab' + (mode === 'member' ? ' active' : '') + '" data-preload-login-mode="member" aria-selected="' + (mode === 'member' ? 'true' : 'false') + '">' +
-        '<span class="nx-preload-auth-ic" aria-hidden="true">' + preloadIconSvg('users') + '</span>' +
-        '<span class="nx-preload-auth-txt"><strong>Team member</strong><small>Sign in on this device</small></span>' +
-      '</button>' +
-      '<button type="button" role="tab" class="nx-preload-auth-tab' + (mode === 'join' ? ' active' : '') + '" data-preload-login-mode="join" aria-selected="' + (mode === 'join' ? 'true' : 'false') + '">' +
-        '<span class="nx-preload-auth-ic" aria-hidden="true">' + preloadIconSvg('key') + '</span>' +
-        '<span class="nx-preload-auth-txt"><strong>Join a team</strong><small>Use a team code</small></span>' +
-      '</button>' +
+  function preloadLoginModeHtml(mode) {
+    var tabs = [
+      ['sign', 'Sign in', 'users'],
+      ['join', 'Join team', 'key'],
+      ['create', 'Create team', 'shield']
+    ];
+    return '<div class="nx-preload-auth-tabs" role="tablist" aria-label="Team access">' +
+      tabs.map(function (t) {
+        var active = mode === t[0];
+        return '<button type="button" role="tab" class="nx-preload-auth-tab' + (active ? ' active' : '') + '" data-preload-login-mode="' + t[0] + '" aria-selected="' + (active ? 'true' : 'false') + '">' +
+          '<span class="nx-preload-auth-ic" aria-hidden="true">' + preloadIconSvg(t[2]) + '</span>' +
+          '<span class="nx-preload-auth-txt"><strong>' + escHtml(t[1]) + '</strong></span>' +
+        '</button>';
+      }).join('') +
     '</div>';
   }
 
@@ -21071,43 +21357,46 @@
   function renderPreloadLogin(el) {
     var info = preloadTeamsInfo();
     var teams = info.teams;
-    var mode = preloadLoginMode || (teams.length ? 'member' : 'join');
-    if (mode === 'member' && !teams.length) mode = 'join';
-    if (mode !== 'member' && mode !== 'join') mode = teams.length ? 'member' : 'join';
+    var mode = preloadLoginMode;
+    if (mode !== 'sign' && mode !== 'join' && mode !== 'create') mode = teams.length ? 'sign' : 'join';
     preloadLoginMode = mode;
     el.setAttribute('data-step', 'login');
     el.setAttribute('data-login-mode', mode);
-    if (mode === 'member' && teams.length) {
-      var lastTeam = '';
-      try { lastTeam = localStorage.getItem('hugin_auth_last_team_v1') || ''; } catch (e) {}
-      var chosen = preloadEl.getAttribute('data-team') || lastTeam || (teams[0] && teams[0].id) || '';
-      if (teams.every(function (t) { return t.id !== chosen; })) chosen = teams[0].id;
-      el.setAttribute('data-team', chosen);
-      el.innerHTML = preloadShellHtml('login',
-        preloadPanelHeadHtml('Hugin Nodes', '') +
-        preloadLoginModeHtml(teams, 'member') +
-        '<div class="nx-preload-login-form">' +
-          '<div class="nx-preload-form">' +
-            '<div class="nx-preload-field"><label for="nx-preload-team">Team</label>' +
-              '<div class="nx-preload-input-wrap nx-preload-select-wrap"><span class="nx-preload-input-ic" aria-hidden="true">' + preloadIconSvg('users') + '</span>' +
-              '<select id="nx-preload-team" autocomplete="off">' +
-                teams.map(function (t) { return '<option value="' + escHtml(t.id) + '"' + (t.id === chosen ? ' selected' : '') + '>' + escHtml(t.name) + ' (' + escHtml(t.code) + ')</option>'; }).join('') +
-              '</select></div></div>' +
-            preloadPasswordFieldHtml('nx-preload-teampw', 'Team password', 'Team password', 'off') +
-            '<div class="nx-preload-rule"><span>MEMBER CREDENTIALS</span></div>' +
-            '<div class="nx-preload-row2">' +
-              preloadTextInputFieldHtml('nx-preload-user', 'Username', 'username', 'username', 'users', { spellcheck: false, autocapitalize: 'none' }) +
-              preloadPasswordFieldHtml('nx-preload-pass', 'User password', 'Password', 'current-password') +
-            '</div>' +
-            '<div class="nx-preload-caps" hidden role="status">Caps Lock is on</div>' +
-            '<div class="nx-preload-actions nx-preload-actions-exclusive">' +
-              '<button type="button" class="nx-preload-primary" data-preload-login>' + preloadIconSvg('arrow') + '<span>Sign in to team space</span></button>' +
-            '</div>' +
-            '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
+    var panel = preloadPanelHeadHtml('Hugin Nodes', '') + preloadLoginModeHtml(mode);
+    var foot = '<p class="nx-preload-login-foot">Local team access · ECDSA signed audit · no cloud · no telemetry</p>';
+    var formHtml = '';
+    if (mode === 'sign') {
+      if (teams.length) {
+        var lastTeam = '';
+        try { lastTeam = localStorage.getItem('hugin_auth_last_team_v1') || ''; } catch (e) {}
+        var chosen = preloadEl.getAttribute('data-team') || lastTeam || (teams[0] && teams[0].id) || '';
+        if (teams.every(function (t) { return t.id !== chosen; })) chosen = teams[0].id;
+        el.setAttribute('data-team', chosen);
+        formHtml = '<div class="nx-preload-login-form"><div class="nx-preload-form">' +
+          '<div class="nx-preload-field"><label for="nx-preload-team">Team</label>' +
+            '<div class="nx-preload-input-wrap nx-preload-select-wrap"><span class="nx-preload-input-ic" aria-hidden="true">' + preloadIconSvg('users') + '</span>' +
+            '<select id="nx-preload-team" autocomplete="off">' +
+              teams.map(function (t) { return '<option value="' + escHtml(t.id) + '"' + (t.id === chosen ? ' selected' : '') + '>' + escHtml(t.name) + ' (' + escHtml(t.code) + ')</option>'; }).join('') +
+            '</select></div></div>' +
+          '<div class="nx-preload-row2">' +
+            preloadTextInputFieldHtml('nx-preload-user', 'Username', 'username', 'username', 'users', { spellcheck: false, autocapitalize: 'none' }) +
+            preloadPasswordFieldHtml('nx-preload-pass', 'Password', 'Password', 'current-password') +
           '</div>' +
-          '<p class="nx-preload-login-foot">Shared team space only · local verification · no telemetry · <span>reload for free local mode</span></p>' +
-        '</div>'
-      );
+          '<div class="nx-preload-caps" hidden role="status">Caps Lock is on</div>' +
+          '<div class="nx-preload-actions nx-preload-actions-exclusive">' +
+            '<button type="button" class="nx-preload-primary" data-preload-login>' + preloadIconSvg('arrow') + '<span>Sign in</span></button>' +
+          '</div>' +
+          '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
+        '</div>' + foot + '</div>';
+      } else {
+        formHtml = '<div class="nx-preload-login-form"><div class="nx-preload-form">' +
+          '<p class="nx-preload-note" style="font-size:11px;line-height:1.45;color:var(--nx-muted);margin:4px 0 8px;">No team on this device yet. Join with a team code or create a new team.</p>' +
+          '<div class="nx-preload-actions nx-preload-actions-exclusive">' +
+            '<button type="button" class="nx-preload-secondary" data-preload-login-mode="join">' + preloadIconSvg('key') + '<span>Join team</span></button>' +
+          '</div>' +
+        '</div>' + foot + '</div>';
+      }
+      el.innerHTML = preloadShellHtml('login', panel + formHtml);
       var teamSel = el.querySelector('#nx-preload-team');
       if (teamSel) {
         teamSel.addEventListener('change', function (e) {
@@ -21117,31 +21406,46 @@
       }
       return;
     }
-    el.innerHTML = preloadShellHtml('login',
-      preloadPanelHeadHtml('Hugin Nodes', '') +
-      preloadLoginModeHtml(teams, 'join') +
-      '<div class="nx-preload-login-form">' +
-        '<div class="nx-preload-form">' +
-          '<div class="nx-preload-row2">' +
-            preloadTextInputFieldHtml('nx-preload-join-code', 'Team code', 'e.g. AB12CD', 'off', 'key', { maxLength: 24, className: 'nx-preload-code-input', spellcheck: false, autocapitalize: 'characters' }) +
-            preloadTextInputFieldHtml('nx-preload-join-name', 'Team name', 'Only needed if new here', 'organization', 'layers') +
-          '</div>' +
-          preloadPasswordFieldHtml('nx-preload-join-teampw', 'Team password', 'Team password', 'off') +
-          '<div class="nx-preload-rule"><span>YOUR MEMBER ACCOUNT</span></div>' +
-          preloadTextInputFieldHtml('nx-preload-join-display', 'Display name', 'Your name', 'name', 'users') +
-          '<div class="nx-preload-row2">' +
-            preloadTextInputFieldHtml('nx-preload-join-user', 'Username', 'username', 'username', 'users', { spellcheck: false, autocapitalize: 'none' }) +
-            preloadPasswordFieldHtml('nx-preload-join-pass', 'User password', 'Min. 8 characters', 'new-password') +
-          '</div>' +
-          '<div class="nx-preload-caps" hidden role="status">Caps Lock is on</div>' +
-          '<div class="nx-preload-actions nx-preload-actions-exclusive">' +
-            '<button type="button" class="nx-preload-primary" data-preload-login>' + preloadIconSvg('arrow') + '<span>Join team &amp; sign in</span></button>' +
-          '</div>' +
-          '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
+    if (mode === 'join') {
+      formHtml = '<div class="nx-preload-login-form"><div class="nx-preload-form">' +
+        '<div class="nx-preload-row2">' +
+          preloadTextInputFieldHtml('nx-preload-join-code', 'Team code', 'e.g. AB12CD', 'off', 'key', { maxLength: 24, className: 'nx-preload-code-input', spellcheck: false, autocapitalize: 'characters' }) +
+          preloadTextInputFieldHtml('nx-preload-join-name', 'Team name', 'Only needed if new here', 'organization', 'layers') +
         '</div>' +
-        '<p class="nx-preload-login-foot">Shared team space only · local verification · no telemetry · <span>reload for free local mode</span></p>' +
-      '</div>'
-    );
+        preloadPasswordFieldHtml('nx-preload-join-teampw', 'Team password', 'Team password', 'off') +
+        '<div class="nx-preload-rule"><span>YOUR ACCOUNT</span></div>' +
+        preloadTextInputFieldHtml('nx-preload-join-display', 'Display name', 'Your name', 'name', 'users') +
+        '<div class="nx-preload-row2">' +
+          preloadTextInputFieldHtml('nx-preload-join-user', 'Username', 'username', 'username', 'users', { spellcheck: false, autocapitalize: 'none' }) +
+          preloadPasswordFieldHtml('nx-preload-join-pass', 'Password', 'Min. 8 characters', 'new-password') +
+        '</div>' +
+        '<div class="nx-preload-caps" hidden role="status">Caps Lock is on</div>' +
+        '<div class="nx-preload-actions nx-preload-actions-exclusive">' +
+          '<button type="button" class="nx-preload-primary" data-preload-login>' + preloadIconSvg('arrow') + '<span>Join team</span></button>' +
+        '</div>' +
+        '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
+      '</div>' + foot + '</div>';
+    } else {
+      formHtml = '<div class="nx-preload-login-form"><div class="nx-preload-form">' +
+        '<div class="nx-preload-row2">' +
+          preloadTextInputFieldHtml('nx-preload-create-team', 'Team name', 'e.g. Investigations', 'organization', 'layers') +
+          preloadPasswordFieldHtml('nx-preload-create-teampw', 'Team password', 'Min. 8 characters', 'new-password') +
+        '</div>' +
+        '<div class="nx-preload-rule"><span>OWNER ACCOUNT</span></div>' +
+        preloadTextInputFieldHtml('nx-preload-create-name', 'Display name', 'Your name', 'name', 'users') +
+        '<div class="nx-preload-row2">' +
+          preloadTextInputFieldHtml('nx-preload-create-user', 'Username', 'username', 'username', 'users', { spellcheck: false, autocapitalize: 'none' }) +
+          preloadPasswordFieldHtml('nx-preload-create-pass', 'Password', 'Min. 8 characters', 'new-password') +
+        '</div>' +
+        '<label class="nx-preload-inline-check" style="display:flex;align-items:center;gap:6px;font-size:10px;color:var(--nx-muted);font-weight:650;"><input id="nx-preload-create-require" type="checkbox" checked> Require team sign-in on this device</label>' +
+        '<div class="nx-preload-caps" hidden role="status">Caps Lock is on</div>' +
+        '<div class="nx-preload-actions nx-preload-actions-exclusive">' +
+          '<button type="button" class="nx-preload-primary" data-preload-login>' + preloadIconSvg('arrow') + '<span>Create team</span></button>' +
+        '</div>' +
+        '<div class="nx-preload-msg" id="nx-preload-msg" role="status" aria-live="polite"></div>' +
+      '</div>' + foot + '</div>';
+    }
+    el.innerHTML = preloadShellHtml('login', panel + formHtml);
   }
 
   function renderPreloadProfile(el) {
@@ -21163,12 +21467,13 @@
       '</div>';
     }
     el.innerHTML = preloadShellHtml('launch',
-      preloadPanelHeadHtml('Hugin Nodes', '') +
+      preloadPanelHeadHtml('Hugin Nodes', 'Local-first OSINT workspace') +
       authHtml +
       '<div class="nx-preload-launch">' +
         '<button type="button" class="nx-preload-primary nx-preload-launch-open" data-preload-load>' + preloadIconSvg('arrow') + '<span>Go</span></button>' +
         '<button type="button" class="nx-preload-secondary nx-preload-launch-signin" data-preload-go-login>' + preloadIconSvg('users') + '<span>Login</span></button>' +
-      '</div>'
+      '</div>' +
+      '<div class="nx-preload-launch-meta"><span>' + preloadIconSvg('lock') + 'Local only</span><span>' + preloadIconSvg('shield') + 'No telemetry</span><span>' + preloadIconSvg('users') + 'Team optional</span></div>'
     );
   }
 
@@ -21176,7 +21481,7 @@
     noTeamsMode = false;
     preloadAuth = null;
     var loginInfo = preloadTeamsInfo();
-    preloadLoginMode = loginInfo.teams.length ? 'member' : 'join';
+    preloadLoginMode = loginInfo.teams.length ? 'sign' : 'join';
     preloadStep = 'login';
     renderPreload();
   }
@@ -21191,7 +21496,7 @@
     setTimeout(function () {
       if (!preloadEl || preloadEl.hidden) return;
       var target = preloadStep === 'login'
-        ? (preloadEl.querySelector('#nx-preload-team') || preloadEl.querySelector('#nx-preload-join-code') || preloadEl.querySelector('.nx-preload-primary'))
+        ? (preloadEl.querySelector('#nx-preload-team') || preloadEl.querySelector('#nx-preload-join-code') || preloadEl.querySelector('#nx-preload-create-team') || preloadEl.querySelector('.nx-preload-primary'))
         : preloadEl.querySelector('.nx-preload-profile.selected') || preloadEl.querySelector('.nx-preload-primary');
       if (target) { try { target.focus({ preventScroll: true }); } catch (e) {} }
     }, 0);
@@ -21232,23 +21537,25 @@
 
   function submitPreloadLogin() {
     if (preloadBusy || !preloadEl) return;
-    var joinMode = !!preloadEl.querySelector('#nx-preload-join-code');
+    var mode = preloadEl.getAttribute('data-login-mode') || preloadLoginMode || 'sign';
     var btn = preloadEl.querySelector('[data-preload-login]');
-    if (joinMode) {
-      var codeEl = preloadEl.querySelector('#nx-preload-join-code');
-      var joinNameEl = preloadEl.querySelector('#nx-preload-join-name');
-      var joinTeamPwEl = preloadEl.querySelector('#nx-preload-join-teampw');
-      var displayEl = preloadEl.querySelector('#nx-preload-join-display');
-      var joinUserEl = preloadEl.querySelector('#nx-preload-join-user');
-      var joinPassEl = preloadEl.querySelector('#nx-preload-join-pass');
-      var code = codeEl ? codeEl.value.trim().toUpperCase() : '';
-      var joinTeamName = joinNameEl ? joinNameEl.value.trim() : '';
-      var joinTeamPw = joinTeamPwEl ? joinTeamPwEl.value : '';
-      var displayName = displayEl ? displayEl.value.trim() : '';
-      var joinUser = joinUserEl ? joinUserEl.value.trim() : '';
-      var joinPass = joinPassEl ? joinPassEl.value : '';
+    function setBusy(busy, label) {
+      if (!btn) return;
+      btn.disabled = !!busy;
+      var sp = btn.querySelector('span');
+      if (sp) sp.textContent = label;
+    }
+    setPreloadMsg('', '');
+    if (mode === 'join') {
+      var code = (preloadEl.querySelector('#nx-preload-join-code') || {}).value || '';
+      var joinTeamName = (preloadEl.querySelector('#nx-preload-join-name') || {}).value || '';
+      var joinTeamPw = (preloadEl.querySelector('#nx-preload-join-teampw') || {}).value || '';
+      var displayName = (preloadEl.querySelector('#nx-preload-join-display') || {}).value || '';
+      var joinUser = (preloadEl.querySelector('#nx-preload-join-user') || {}).value || '';
+      var joinPass = (preloadEl.querySelector('#nx-preload-join-pass') || {}).value || '';
+      code = code.trim().toUpperCase(); joinTeamName = joinTeamName.trim(); displayName = displayName.trim(); joinUser = joinUser.trim();
       if (!code || !joinTeamPw || !displayName || !joinUser || !joinPass) {
-        setPreloadMsg('Enter team code, team password, display name, username and user password.', 'err');
+        setPreloadMsg('Enter team code, team password, display name, username and password.', 'err');
         return;
       }
       if (typeof window.odTeamAuthJoinTeam !== 'function') {
@@ -21256,8 +21563,8 @@
         return;
       }
       preloadBusy = true;
-      if (btn) { btn.disabled = true; btn.textContent = 'Joining team…'; }
-      setPreloadMsg('Checking team code and creating your local member account…', '');
+      setBusy(true, 'Joining team…');
+      setPreloadMsg('Verifying team code and creating your local account…', '');
       Promise.resolve(window.odTeamAuthJoinTeam({
         code: code, teamName: joinTeamName, teamPassword: joinTeamPw,
         name: displayName, username: joinUser, password: joinPass
@@ -21265,21 +21572,46 @@
         finishPreloadSignIn(res, { teamName: joinTeamName, teamCode: code, displayName: displayName, username: joinUser });
       }).catch(function (err) {
         preloadBusy = false;
-        if (btn) { btn.disabled = false; btn.textContent = 'Join team & sign in'; }
+        setBusy(false, 'Join team');
         setPreloadMsg((err && err.message) || 'Team join failed.', 'err');
       });
       return;
     }
-    var teamSel = preloadEl.querySelector('#nx-preload-team');
-    var teamPwEl = preloadEl.querySelector('#nx-preload-teampw');
-    var userEl = preloadEl.querySelector('#nx-preload-user');
-    var passEl = preloadEl.querySelector('#nx-preload-pass');
-    var teamId = teamSel ? teamSel.value : '';
-    var teamPw = teamPwEl ? teamPwEl.value : '';
-    var user = userEl ? userEl.value : '';
-    var pass = passEl ? passEl.value : '';
-    if (!teamId || !teamPw || !user || !pass) {
-      setPreloadMsg('Enter team password, username and user password.', 'err');
+    if (mode === 'create') {
+      var teamName = ((preloadEl.querySelector('#nx-preload-create-team') || {}).value || '').trim();
+      var teamPw = (preloadEl.querySelector('#nx-preload-create-teampw') || {}).value || '';
+      var ownerName = ((preloadEl.querySelector('#nx-preload-create-name') || {}).value || '').trim();
+      var ownerUser = ((preloadEl.querySelector('#nx-preload-create-user') || {}).value || '').trim();
+      var ownerPass = (preloadEl.querySelector('#nx-preload-create-pass') || {}).value || '';
+      var requireLogin = !!(preloadEl.querySelector('#nx-preload-create-require') || {}).checked;
+      if (!teamName || !teamPw || !ownerName || !ownerUser || !ownerPass) {
+        setPreloadMsg('Enter team name, team password, display name, username and password.', 'err');
+        return;
+      }
+      if (typeof window.odTeamAuthCreateTeam !== 'function') {
+        setPreloadMsg('Team creation is not available in this build.', 'err');
+        return;
+      }
+      preloadBusy = true;
+      setBusy(true, 'Creating team…');
+      setPreloadMsg('Deriving keys and creating the signed audit chain…', '');
+      Promise.resolve(window.odTeamAuthCreateTeam({
+        teamName: teamName, teamPassword: teamPw, name: ownerName,
+        username: ownerUser, password: ownerPass, requireLogin: requireLogin
+      })).then(function (res) {
+        finishPreloadSignIn(res, { teamName: teamName, displayName: ownerName, username: ownerUser });
+      }).catch(function (err) {
+        preloadBusy = false;
+        setBusy(false, 'Create team');
+        setPreloadMsg((err && err.message) || 'Could not create team.', 'err');
+      });
+      return;
+    }
+    var teamId = (preloadEl.querySelector('#nx-preload-team') || {}).value || '';
+    var user = ((preloadEl.querySelector('#nx-preload-user') || {}).value || '').trim();
+    var pass = (preloadEl.querySelector('#nx-preload-pass') || {}).value || '';
+    if (!teamId || !user || !pass) {
+      setPreloadMsg('Select a team and enter username and password.', 'err');
       return;
     }
     if (typeof window.odTeamAuthLogin !== 'function') {
@@ -21287,13 +21619,13 @@
       return;
     }
     preloadBusy = true;
-    if (btn) { btn.disabled = true; btn.textContent = 'Signing in…'; }
-    setPreloadMsg('Checking team password and deriving signing key…', '');
-    Promise.resolve(window.odTeamAuthLogin(teamId, teamPw, user, pass)).then(function (res) {
+    setBusy(true, 'Signing in…');
+    setPreloadMsg('Unlocking your locally encrypted signing key…', '');
+    Promise.resolve(window.odTeamAuthLogin(teamId, '', user, pass)).then(function (res) {
       finishPreloadSignIn(res, { teamId: teamId, username: user });
     }).catch(function (err) {
       preloadBusy = false;
-      if (btn) { btn.disabled = false; btn.textContent = 'Sign in'; }
+      setBusy(false, 'Sign in');
       setPreloadMsg((err && err.message) || 'Sign-in failed.', 'err');
     });
   }
@@ -21318,6 +21650,8 @@
       showToast('Loaded profile: ' + target.name + (noTeamsMode ? ' · Teams off' : ''), 'success');
       announce('Loaded node network profile ' + target.name + (noTeamsMode ? ' without Teams' : ''));
     }
+    try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (eCaseReload) {}
+    try { if (typeof renderCaseSwitcher === 'function') renderCaseSwitcher(); } catch (eCase) {}
     try { if (canvasWrap) setTimeout(function () { canvasWrap.focus({ preventScroll: true }); }, 30); } catch (e) {}
     if (preloadTourRequested) {
       preloadTourRequested = false;

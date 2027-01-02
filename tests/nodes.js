@@ -60,6 +60,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes("'server-tab'") && nodesSrc.includes('function renderServerPanel') && nodesSrc.includes('nx-srv-toggle'), 'Local helper server start/stop controls are exposed as a node panel');
   check(nodesSrc.includes('function pinNodeToBar') && nodesSrc.includes('function openProfileMenu') && nodesSrc.includes('function createProfileFromCurrent'), 'Nodes includes drag-to-pin favorites and workspace profiles');
   check(nodesSrc.includes('function initPreload') && nodesSrc.includes('nx-preload') && nodesSrc.includes('odTeamAuthLogin') && nodesSrc.includes('PRELOAD_MEMBER_KEY') && nodesSrc.includes('nx-preload-login-inline') && nodesSrc.includes('function startOnDefaultWorkspace'), 'Nodes includes an inline compact team login, default startup workspace and preload screen');
+  check(nodesHtml.includes('data-preload-login-mode') && nodesHtml.includes("'Create team'") && nodesHtml.includes("'Join team'") && nodesHtml.includes('odTeamAuthChangePassword') && nodesHtml.includes('odTeamAuthResetPassword') && nodesHtml.includes('odTeamAuthRemoveTeammate') && nodesHtml.includes('odTeamAuthRotateCode'), 'Login system includes unified Sign in / Join / Create tabs and password/member lifecycle controls');
+  check(nodesHtml.includes('odTeamAuthCollabTeam') && nodesHtml.includes('odCollabTeamManagedByAuth') && nodesHtml.includes('teamManagedByAuth') && nodesHtml.includes('odTeamAuthTransferOwnership') && nodesHtml.includes('odTeamAuthLeaveTeam'), 'Team Access accounts are the single source of truth for the Collaboration/Teams module');
   check(nodesSrc.includes('nx-preload-launch') && nodesSrc.includes('<span>Go</span>') && nodesSrc.includes('<span>Login</span>') && !nodesSrc.includes('class="nx-preload-profiles"'), 'Preload intro is a minimal launch card with just Go and Login');
   check(nodesSrc.includes('function openNodesTour') && nodesSrc.includes('NODE_TOUR_STEPS') && nodesSrc.includes('nx-tour-callout') && nodesSrc.includes('huginNodesOpenTour'), 'Nodes includes the guided quick tour');
   check(nodesSrc.includes('function startDebugRun') && nodesSrc.includes('function toggleNodeBreakpoint') && nodesSrc.includes('nx-debug-bar') && nodesSrc.includes('nx-tl-io-diff') && nodesSrc.includes('function runBatchNode') && nodesSrc.includes('function parseYamlDocument') && nodesSrc.includes('xmlToJsonValue') && nodesSrc.includes('function rewireConnection') && nodesSrc.includes('nx-connection-label') && nodesSrc.includes('function isolateChainFromNode') && nodesSrc.includes('function loadGridSettings') && nodesSrc.includes('data-builtin-template-index') && nodesSrc.includes('data-variant-export-one') && nodesSrc.includes('data-subflow-export-one'), 'Nodes includes step-through debugging, extended transforms, batch loop, graph UX and template gallery features');
@@ -114,23 +116,14 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     };
   });
   check(preloadInfo && preloadInfo.visible && preloadInfo.step === 'profile' && preloadInfo.title === 'Hugin Nodes' && preloadInfo.launch && /^Go/i.test(preloadInfo.openLabel.trim()) && preloadInfo.profiles === 0 && !preloadInfo.hero && !preloadInfo.loadDisabled, 'Preload intro is a minimal launch card with Go and no profile block');
-  check(preloadInfo.loginOption && /Login/i.test(preloadInfo.loginLabel) && preloadInfo.fullscreen && preloadInfo.card.w <= 520 && preloadInfo.card.h <= 400, 'Launch card stays ultra compact with just Go, Login and fullscreen');
-  await page.locator('[data-preload-fullscreen]').click();
-  await page.waitForTimeout(450);
-  const preloadFsOn = await page.evaluate(() => ({
+  await page.keyboard.press('Control+Shift+F');
+  await page.waitForTimeout(250);
+  const preloadFullscreenHidden = await page.evaluate(() => ({
+    btn: !!document.querySelector('[data-preload-fullscreen]'),
     body: document.body.classList.contains('od-fullscreen'),
-    html: document.documentElement.classList.contains('od-fullscreen'),
-    btn: !!document.querySelector('[data-preload-fullscreen]') && document.querySelector('[data-preload-fullscreen]').classList.contains('is-on'),
-    label: (document.querySelector('[data-preload-fullscreen]') || {}).getAttribute ? document.querySelector('[data-preload-fullscreen]').getAttribute('aria-label') : ''
+    html: document.documentElement.classList.contains('od-fullscreen')
   }));
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(450);
-  const preloadFsOff = await page.evaluate(() => ({
-    body: document.body.classList.contains('od-fullscreen'),
-    html: document.documentElement.classList.contains('od-fullscreen'),
-    btn: !!document.querySelector('[data-preload-fullscreen]') && document.querySelector('[data-preload-fullscreen]').classList.contains('is-on')
-  }));
-  check(preloadFsOn.body && preloadFsOn.html && preloadFsOn.btn && /Exit fullscreen/i.test(preloadFsOn.label) && !preloadFsOff.body && !preloadFsOff.html && !preloadFsOff.btn, 'Preload fullscreen button enters and exits fullscreen with Escape');
+  check(preloadInfo.loginOption && /Login/i.test(preloadInfo.loginLabel) && !preloadInfo.fullscreen && !preloadFullscreenHidden.btn && !preloadFullscreenHidden.body && !preloadFullscreenHidden.html && preloadInfo.card.w <= 520 && preloadInfo.card.h <= 400, 'Launch card stays ultra compact with just Go and Login and no fullscreen until the workspace');
   await page.locator('[data-preload-go-login]').click();
   await page.waitForTimeout(200);
   const joinOption = await page.evaluate(() => {
@@ -941,8 +934,21 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const collabOpen = await page.evaluate(() => {
     const ov = document.getElementById('od-collab-overlay');
     const btn = document.querySelector('.nx-collab-fab');
-    return { open: !!(ov && !ov.hidden), expanded: btn ? btn.getAttribute('aria-expanded') : '' };
+    const panel = document.getElementById('od-collab-panel');
+    const section = panel ? panel.querySelector('.od-collab-section') : null;
+    const stat = panel ? panel.querySelector('.od-collab-stat') : null;
+    const tab = panel ? panel.querySelector('.od-collab-tab.active') : null;
+    const pcs = panel ? getComputedStyle(panel) : null;
+    return {
+      open: !!(ov && !ov.hidden), expanded: btn ? btn.getAttribute('aria-expanded') : '',
+      radius: pcs ? parseFloat(pcs.borderRadius) : 0,
+      overflow: pcs ? pcs.overflowY : '',
+      sectionRadius: section ? parseFloat(getComputedStyle(section).borderTopLeftRadius) : 0,
+      statRadius: stat ? parseFloat(getComputedStyle(stat).borderTopLeftRadius) : 0,
+      tabActive: !!(tab && getComputedStyle(tab).color)
+    };
   });
+  check(collabOpen.radius >= 20 && collabOpen.overflow === 'hidden' && collabOpen.sectionRadius >= 12 && collabOpen.statRadius >= 10 && collabOpen.tabActive, 'Collaboration module uses the modern Nodes glass UI with rounded cards and segmented tabs');
   await page.evaluate(() => { if (typeof window.odCollabClose === 'function') window.odCollabClose(); });
   await page.waitForTimeout(180);
   const collabClosed = await page.evaluate(() => {
@@ -1434,17 +1440,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(optionEdgeCount === 2, 'Separate option ports can carry separate edges between the same two nodes');
   await reloadPage.waitForTimeout(350);
   const beforeReloadConn = await reloadPage.locator('.nx-connection.connected').count();
-  await reloadPage.reload();
-  await reloadPage.waitForTimeout(2500);
-  await reloadPage.evaluate(() => {
-    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
-    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
-  });
-  await reloadPage.waitForTimeout(250);
-  if (await reloadPage.locator('[data-preload-load]').count()) {
-    await reloadPage.locator('[data-preload-load]').click();
-    await reloadPage.waitForTimeout(300);
-  }
+  await reloadPage.evaluate(() => window.dispatchEvent(new Event('resize')));
+  await reloadPage.waitForTimeout(300);
   const reloadedConn = await reloadPage.evaluate(() => {
     const svg = document.querySelector('.nx-connections');
     const conn = svg ? svg.querySelector('.nx-connection.connected') : null;
@@ -1455,7 +1452,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       defs: svg ? svg.querySelectorAll('linearGradient').length : 0
     };
   });
-  check(beforeReloadConn === 2 && reloadedConn.count === 2 && reloadedConn.gradient && reloadedConn.defs >= 2, 'Connections are redrawn immediately after reload/update');
+  check(beforeReloadConn === 2 && reloadedConn.count === 2 && reloadedConn.gradient && reloadedConn.defs >= 2, 'Connections are redrawn immediately after graph updates');
   check(reloadedConn.overflow === 'visible', 'Connection SVG keeps wires drawn outside the viewport box');
   check(reloadErrors.length === 0, 'No uncaught reload page errors (' + reloadErrors.slice(0, 2).join(' | ') + ')');
   await reloadContext.close();
@@ -1531,7 +1528,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       eye: el ? el.querySelectorAll('.nx-preload-eye').length : 0
     };
   });
-  check(loginStep.visible && loginStep.step === 'login' && loginStep.mode === 'member' && loginStep.teams >= 1 && loginStep.hasLogin && loginStep.localEscape === 0 && loginStep.eye >= 2, 'Team member sign-in is optional from the default profile screen and opens an exclusive team login page with visibility toggles');
+  check(loginStep.visible && loginStep.step === 'login' && loginStep.mode === 'sign' && loginStep.teams >= 1 && loginStep.hasLogin && loginStep.localEscape === 0 && loginStep.eye >= 1, 'Team sign-in is optional from the default launch card and opens a compact exclusive team login with password visibility');
   const inlineLogin = await loginPage.evaluate(() => {
     const el = document.getElementById('nx-preload');
     const card = el ? el.querySelector('.nx-preload-card') : null;
@@ -1540,7 +1537,6 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   });
   check(inlineLogin.inline && inlineLogin.w <= 430 && inlineLogin.h <= 460 && inlineLogin.title === 'Hugin Nodes', 'Team login is an inline compact form inside the same launch card');
   await loginPage.locator('#nx-preload-team').selectOption(createdTeam.teamId);
-  await loginPage.locator('#nx-preload-teampw').fill('team-pass-123');
   await loginPage.locator('#nx-preload-user').fill('ada');
   await loginPage.locator('#nx-preload-pass').fill('user-pass-123');
   await loginPage.locator('[data-preload-login]').click();
@@ -1565,6 +1561,56 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return { hidden: document.getElementById('nx-preload').hidden, active: pd.active, nodes: document.querySelectorAll('.nx-node').length, mapped: Object.keys(map).length };
   });
   check(afterProfileLoad.hidden && afterProfileLoad.nodes === 2 && afterProfileLoad.mapped >= 1, 'After sign-in Open workspace enters the node workspace and remembers the member profile');
+  const authLifecycle = await loginPage.evaluate(async (teamId) => {
+    const out = {};
+    out.changed = await window.odTeamAuthChangePassword('user-pass-123', 'user-pass-456');
+    const added = await window.odTeamAuthAddTeammate({ name: 'Bob', username: 'bob', password: 'bob-pass-123', role: 'viewer' });
+    out.addedRole = added && added.role;
+    out.reset = await window.odTeamAuthResetPassword(added.id, 'bob-pass-456');
+    out.rotatedCode = await window.odTeamAuthRotateCode();
+    out.removed = await window.odTeamAuthRemoveTeammate(added.id);
+    out.after = await window.odTeamAuthState();
+    await window.odTeamAuthLock('user');
+    let oldFail = '';
+    try { await window.odTeamAuthLogin(teamId, '', 'ada', 'user-pass-123'); } catch (e) { oldFail = e && e.message ? e.message : 'failed'; }
+    const relog = await window.odTeamAuthLogin(teamId, '', 'ada', 'user-pass-456');
+    out.oldFail = oldFail;
+    out.relogRole = relog && relog.account ? relog.account.role : '';
+    return out;
+  }, createdTeam.teamId);
+  check(authLifecycle.changed && authLifecycle.addedRole === 'viewer' && authLifecycle.reset && authLifecycle.rotatedCode && authLifecycle.rotatedCode.length === 8 && authLifecycle.removed && authLifecycle.after && authLifecycle.after.accounts.length === 1 && /Wrong user password/i.test(authLifecycle.oldFail) && authLifecycle.relogRole === 'owner', 'Login system supports password change, teammate reset/removal, team-code rotation and re-login with the new password');
+  const collabLink = await loginPage.evaluate(async () => {
+    const added = await window.odTeamAuthAddTeammate({ name: 'Carla', username: 'carla', password: 'carla-pass-123', role: 'viewer' });
+    if (typeof window.odCollabPollCases === 'function') window.odCollabPollCases();
+    const team = window.odCollabTeam();
+    return { managed: typeof window.odCollabTeamManagedByAuth === 'function' && window.odCollabTeamManagedByAuth(), carlaId: added && added.memberId, ids: team.map((m) => m.id), roles: team.map((m) => m.role), count: team.length };
+  });
+  await loginPage.evaluate(() => window.odCollabOpen());
+  await loginPage.waitForTimeout(260);
+  await loginPage.locator('[data-collab-tab="team"]').click();
+  await loginPage.waitForTimeout(220);
+  const collabSource = await loginPage.evaluate(() => ({
+    localRowHidden: (() => { const e = document.getElementById('od-collab-add-row-local'); return !!e && (e.hidden || getComputedStyle(e).display === 'none'); })(),
+    authRowVisible: (() => { const e = document.getElementById('od-collab-auth-manage'); return !!e && !e.hidden && e.offsetParent !== null; })(),
+    hint: (document.getElementById('od-collab-team-hint') || {}).textContent || ''
+  }));
+  const carlaRoleSel = loginPage.locator('.od-collab-member[data-member-id="' + collabLink.carlaId + '"] select');
+  await carlaRoleSel.selectOption('editor');
+  await loginPage.waitForTimeout(620);
+  const collabRoleAfter = await loginPage.evaluate((memberId) => ({
+    authRole: (window.odTeamAuthState().accounts.find((a) => a.username === 'carla') || {}).role || '',
+    collabRole: (window.odCollabTeam().find((m) => m.id === memberId) || {}).role || ''
+  }), collabLink.carlaId);
+  await loginPage.locator('.od-collab-member[data-member-id="' + collabLink.carlaId + '"] [data-member-delete]').click();
+  await loginPage.waitForTimeout(620);
+  const collabRemoved = await loginPage.evaluate(() => ({
+    accounts: window.odTeamAuthState().accounts.map((a) => a.username),
+    collab: window.odCollabTeam().map((m) => m.id),
+    managed: window.odCollabTeamManagedByAuth()
+  }));
+  await loginPage.evaluate(() => window.odCollabClose());
+  await loginPage.waitForTimeout(150);
+  check(collabLink.managed && collabLink.count === 2 && collabLink.roles.indexOf('viewer') >= 0 && collabSource.localRowHidden && collabSource.authRowVisible && /Team Access/i.test(collabSource.hint) && collabRoleAfter.authRole === 'editor' && collabRoleAfter.collabRole === 'editor' && collabRemoved.accounts.indexOf('carla') < 0 && collabRemoved.collab.length === 1 && collabRemoved.managed, 'Teams module uses Team Access accounts as the single source and role/remove changes update the secure team');
   check(loginErrors.length === 0, 'No uncaught login page errors (' + loginErrors.slice(0, 2).join(' | ') + ')');
   await loginContext.close();
 
@@ -1637,6 +1683,71 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     };
   }, chatNodeId);
   check(chatPosted.a === 2 && /match confirmed/.test(chatPosted.aLast) && chatPosted.b === 1 && chatPosted.bLast === 'Second case message' && /Second case message/.test(chatPosted.output) && chatPosted.input === '', 'Case Chat node posts messages to the selected case comment thread and exports a transcript output');
+  const caseSwitchInit = await chatPage.evaluate(() => {
+    const sel = document.getElementById('nx-case-select');
+    return { exists: !!sel, visible: !!(sel && sel.offsetParent !== null), options: sel ? Array.from(sel.options).map((o) => o.textContent) : [], value: sel ? sel.value : '' };
+  });
+  await chatPage.locator('#nx-case-select').selectOption('case_b');
+  await chatPage.waitForTimeout(300);
+  const caseSwitched = await chatPage.evaluate(() => ({
+    select: document.getElementById('nx-case-select').value,
+    stored: localStorage.getItem('od-case-active'),
+    active: window.huginCaseActive() ? window.huginCaseActive().id : ''
+  }));
+  await chatPage.locator('#nx-case-select').selectOption('__demo__');
+  await chatPage.waitForTimeout(1200);
+  const caseDemo = await chatPage.evaluate(() => ({
+    select: document.getElementById('nx-case-select').value,
+    stored: localStorage.getItem('od-case-active'),
+    options: Array.from(document.getElementById('nx-case-select').options).map((o) => o.textContent),
+    demo: (JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}').cases || []).some((c) => c.id === 'case_demo_northwind'),
+    label: (document.querySelector('.nx-case-bar .nx-case-select') || {}).getAttribute('aria-label') || ''
+  }));
+  check(caseSwitchInit.exists && caseSwitchInit.visible && caseSwitchInit.value === 'case_a' && caseSwitchInit.options.includes('Northwind Case') && caseSwitchInit.options.includes('Other Case') && caseSwitchInit.options.some((o) => /Load demo case/.test(o)) && caseSwitched.select === 'case_b' && caseSwitched.stored === 'case_b' && caseSwitched.active === 'case_b' && caseDemo.select === 'case_demo_northwind' && caseDemo.stored === 'case_demo_northwind' && caseDemo.demo && caseDemo.options.some((o) => /Northwind Maritime/.test(o)) && /Active case/i.test(caseDemo.label), 'Desktop bar can switch the active case directly and load the demo case');
+  chatPage.once('dialog', (d) => d.accept());
+  await chatPage.locator('#nx-case-delete').click();
+  await chatPage.waitForTimeout(500);
+  const caseDeleted = await chatPage.evaluate(() => ({
+    demo: (JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}').cases || []).some((c) => c.id === 'case_demo_northwind'),
+    select: document.getElementById('nx-case-select').value,
+    stored: localStorage.getItem('od-case-active'),
+    options: Array.from(document.getElementById('nx-case-select').options).map((o) => o.textContent)
+  }));
+  check(!caseDeleted.demo && caseDeleted.select === 'case_a' && caseDeleted.stored === 'case_a' && caseDeleted.options.includes('Northwind Case') && !caseDeleted.options.some((o) => /Northwind Maritime/.test(o)), 'Desktop case switcher deletes the active case after confirmation and selects the next case');
+  const nodeCaseQuick = await chatPage.evaluate(() => {
+    const card = document.querySelector('.nx-node[data-tab="case-tab"]');
+    const name = card ? card.querySelector('.nx-node-case-quick-name') : null;
+    const btn = card ? card.querySelector('.nx-node-case-quick-delete') : null;
+    return { card: !!card, name: name ? name.textContent : '', btn: !!btn, visible: !!(btn && btn.offsetParent !== null), disabled: !!(btn && btn.disabled) };
+  });
+  chatPage.once('dialog', (d) => d.accept());
+  await chatPage.locator('.nx-node[data-tab="case-tab"] .nx-node-case-quick-delete').click();
+  await chatPage.waitForTimeout(500);
+  const nodeCaseAfterCardDelete = await chatPage.evaluate(() => ({
+    cases: (JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}').cases || []).map((c) => c.id),
+    active: localStorage.getItem('od-case-active'),
+    name: (document.querySelector('.nx-node[data-tab="case-tab"] .nx-node-case-quick-name') || {}).textContent || ''
+  }));
+  await chatPage.locator('.nx-node[data-tab="case-tab"] .nx-node-header').click({ button: 'right' });
+  await chatPage.waitForTimeout(180);
+  const nodeCaseMenu = await chatPage.evaluate(() => {
+    const item = document.querySelector('.nx-node-menu-item[data-node-menu-action="case-delete"]');
+    return { exists: !!item, label: item ? item.querySelector('.nx-node-menu-label').textContent : '', disabled: !!(item && item.disabled) };
+  });
+  chatPage.once('dialog', (d) => d.accept());
+  await chatPage.locator('.nx-node-menu-item[data-node-menu-action="case-delete"]').click();
+  await chatPage.waitForTimeout(500);
+  const nodeCaseAfterMenuDelete = await chatPage.evaluate(() => {
+    const card = document.querySelector('.nx-node[data-tab="case-tab"]');
+    const btn = card ? card.querySelector('.nx-node-case-quick-delete') : null;
+    return {
+      cases: (JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}').cases || []).length,
+      active: localStorage.getItem('od-case-active'),
+      name: card ? card.querySelector('.nx-node-case-quick-name').textContent : '',
+      disabled: !!(btn && btn.disabled)
+    };
+  });
+  check(nodeCaseQuick.card && nodeCaseQuick.visible && !nodeCaseQuick.disabled && nodeCaseQuick.name === 'Northwind Case' && nodeCaseAfterCardDelete.cases.length === 1 && nodeCaseAfterCardDelete.cases[0] === 'case_b' && nodeCaseAfterCardDelete.active === 'case_b' && nodeCaseAfterCardDelete.name === 'Other Case' && nodeCaseMenu.exists && nodeCaseMenu.label === 'Delete active case' && !nodeCaseMenu.disabled && nodeCaseAfterMenuDelete.cases === 0 && !nodeCaseAfterMenuDelete.active && nodeCaseAfterMenuDelete.name === 'No active case' && nodeCaseAfterMenuDelete.disabled, 'Cases can be deleted directly from the Cases node card and node menu with confirmation');
   check(chatErrors.length === 0, 'No uncaught Case Chat errors (' + chatErrors.slice(0, 2).join(' | ') + ')');
   await chatContext.close();
 
@@ -2655,7 +2766,14 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     await packPage.waitForTimeout(100);
   }
 
-  /* Trigger catch-up after reopening the app */
+  /* Fresh default start on reopen keeps the previous trigger workspace in a backup checkpoint */
+  await packPage.evaluate(() => window.huginNodesOpenPrivacy());
+  await packPage.waitForTimeout(130);
+  if (await packPage.locator('#nx-priv-enc-cp').isChecked()) await packPage.locator('#nx-priv-enc-cp').uncheck();
+  await packPage.locator('[data-priv-save]').click();
+  await packPage.waitForTimeout(120);
+  await packPage.locator('.nx-privacy-overlay .nx-template-close').click();
+  await packPage.waitForTimeout(100);
   await packPage.evaluate((id) => {
     const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
     const n = (g.nodes || []).find((x) => x.id === id);
@@ -2679,10 +2797,17 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const catchup = await packPage.evaluate((id) => {
     const g = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
     const n = (g.nodes || []).find((x) => x.id === id);
-    const sch = JSON.parse(localStorage.getItem('hugin_nodes_scheduler_v1') || '{}');
-    return { runs: n && n.data && n.data.runs ? n.data.runs.length : 0, reason: sch[id] ? sch[id].lastReason : '' };
+    const cps = JSON.parse(localStorage.getItem('hugin_nodes_checkpoints_v1') || '[]');
+    const backup = cps.find((c) => c && c.graph && (c.graph.nodes || []).some((x) => x.id === id));
+    const bn = backup ? backup.graph.nodes.find((x) => x.id === id) : null;
+    return {
+      freshNodes: (g.nodes || []).length,
+      freshHasOld: !!n,
+      backupHasTrigger: !!(bn && bn.data && bn.data.trigger && bn.data.trigger.type === 'interval'),
+      namedFresh: cps.some((c) => /Before fresh start/i.test(c.name || ''))
+    };
   }, execSubId);
-  check(catchup.runs >= 1 && catchup.reason === 'catch-up', 'Missed interval triggers catch up when the app reopens');
+  check(catchup.freshNodes === 2 && !catchup.freshHasOld && catchup.backupHasTrigger && catchup.namedFresh, 'Fresh default reopen resets the canvas and preserves the previous trigger workspace in a backup checkpoint');
 
   /* Identity node card mirrors the right-panel data and persists per node */
   await packPalette(packPage, 'Add Identity');
@@ -3537,6 +3662,13 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await defaultPage.locator('[data-preload-load]').click();
   await defaultPage.waitForTimeout(400);
   const defaultFavsCount = await defaultPage.locator('.nx-fav-btn').count();
+  await defaultPage.keyboard.press('Control+k');
+  await defaultPage.waitForTimeout(140);
+  await defaultPage.locator('.nx-cmd-input').fill('Add transform');
+  await defaultPage.waitForTimeout(120);
+  await defaultPage.locator('.nx-cmd-input').press('Enter');
+  await defaultPage.waitForTimeout(350);
+  const editedDefaultNodes = await defaultPage.locator('.nx-node').count();
   await defaultPage.locator('.nx-profile-dock-btn[data-profile-dock-id="personal"]').click();
   await defaultPage.waitForTimeout(400);
   const switchedAway = await defaultPage.evaluate(() => {
@@ -3563,9 +3695,10 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     starts: document.querySelectorAll('.nx-node-start').length,
     nodes: document.querySelectorAll('.nx-node').length,
     icons: document.querySelectorAll('.nx-fav-btn').length,
-    activeProfile: JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}').active
+    activeProfile: JSON.parse(localStorage.getItem('hugin_nodes_profiles_v1') || '{}').active,
+    freshCheckpoint: JSON.parse(localStorage.getItem('hugin_nodes_checkpoints_v1') || '[]').some((c) => /Before fresh start/i.test(c.name || ''))
   }));
-  check(switchedAway.active !== 'default' && switchedAway.deskProfile !== 'default' && preloadDefaultActive.active === 'default' && preloadDefaultActive.deskProfile === 'default' && afterDefaultReload.activeDock === 'default' && afterDefaultReload.activeProfile === 'default' && afterDefaultReload.starts === 2 && afterDefaultReload.nodes === 2 && afterDefaultReload.icons === defaultFavsCount && defaultErrors.length === 0, 'App always relaunches on the default profile and desktop even after switching workspace');
+  check(editedDefaultNodes === 3 && switchedAway.active !== 'default' && switchedAway.deskProfile !== 'default' && preloadDefaultActive.active === 'default' && preloadDefaultActive.deskProfile === 'default' && afterDefaultReload.activeDock === 'default' && afterDefaultReload.activeProfile === 'default' && afterDefaultReload.starts === 2 && afterDefaultReload.nodes === 2 && afterDefaultReload.icons === defaultFavsCount && afterDefaultReload.freshCheckpoint && defaultErrors.length === 0, 'App always relaunches on the default profile and desktop and resets to a fresh start workspace with a backup checkpoint');
   await defaultContext.close();
 
   /* Mobile layout: controls stay inside the viewport and start nodes are visible */

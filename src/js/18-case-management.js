@@ -1150,7 +1150,9 @@ window.huginCustodyVerifyUI=async function(){
    save(); render();
    if(typeof notify==='function') notify('Case duplicated','success');
  };
- window.huginCaseDelete=async function(){const c=current();if(!c||!(window.odAsk?await window.odAsk(tr('delCaseConfirm').replace('{r}',c.title),{danger:true,title:'Delete case'}):confirm(tr('delCaseConfirm').replace('{r}',c.title))))return;state.cases=state.cases.filter(x=>x.id!==c.id);state.selected=state.cases[0]?.id||null;save();render();};
+ function deleteCaseCore(id){state.cases=state.cases.filter(x=>x.id!==id);if(state.selected===id||!state.cases.some(x=>x.id===state.selected)){state.selected=state.cases[0]?.id||null;if(state.selected){syncActive(state.selected);}else{try{localStorage.removeItem('od-case-active');}catch(e0){}const L=linkLoad();if(L.caseId){delete L.caseId;linkSave(L);}}}save();render();}
+ window.huginCaseDeleteById=async function(id,skipConfirm){const c=state.cases.find(x=>x.id===id)||null;if(!c)return false;if(!skipConfirm){const ok=window.odAsk?await window.odAsk(tr('delCaseConfirm').replace('{r}',c.title),{danger:true,title:'Delete case'}):confirm(tr('delCaseConfirm').replace('{r}',c.title));if(!ok)return false;}deleteCaseCore(c.id);return true;};
+ window.huginCaseDelete=async function(){const c=current();if(!c)return false;return window.huginCaseDeleteById(c.id,false);};
  function download(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1200);}
  window.huginCaseExport=async function(){
    const payload={app:'HUGIN Case Management',version:2,exportedAt:stamp(),cases:state.cases};

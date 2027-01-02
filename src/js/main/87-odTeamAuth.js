@@ -6,6 +6,7 @@
   var AUDIT_KEY = 'hugin_auth_audit_v1';
   var SESSION_SKEY = 'hugin_auth_session_v1';
   var LAST_TEAM_KEY = 'hugin_auth_last_team_v1';
+  var THROTTLE_KEY = 'hugin_auth_throttle_v1';
   var PW_ITER = 210000;
   var KEY_ITER = 150000;
   var ROLE_RANK = { viewer: 1, editor: 2, owner: 3 };
@@ -52,6 +53,21 @@
   function accountsForTeam(teamId) { return loadAccounts().filter(function (a) { return a.teamId === teamId; }); }
   function findAccount(teamId, username) { username = normUser(username); return accountsForTeam(teamId).find(function (a) { return a.username === username; }) || null; }
   function authManaged() { return loadTeams().some(function (t) { return t.requireLogin !== false; }); }
+  function loadThrottle() { var d = parse(lsGet(THROTTLE_KEY), {}); return (d && typeof d === 'object') ? d : {}; }
+  function saveThrottle(d) { lsSet(THROTTLE_KEY, JSON.stringify(d || {})); }
+  function throttleRemaining(key) {
+    var db = loadThrottle(); var e = db[key]; if (!e) return 0;
+    var left = Number(e.until || 0) - Date.now();
+    if (left <= 0) { delete db[key]; saveThrottle(db); return 0; }
+    return left;
+  }
+  function markLoginFailure(key) {
+    var db = loadThrottle(); var e = db[key] || { count: 0, until: 0 };
+    e.count = Number(e.count || 0) + 1;
+    if (e.count >= 5) { e.until = Date.now() + 60000; e.count = 0; }
+    db[key] = e; saveThrottle(db);
+  }
+  function clearLoginFailure(key) { var db = loadThrottle(); if (db[key]) { delete db[key]; saveThrottle(db); } }
 
   /* ---------- crypto ---------- */
   async function sha256Hex(text) {
@@ -176,21 +192,19 @@
   }
   function saveCollabRoster(list) { lsSet('hugin_collab_team_v1', JSON.stringify(list)); }
   function syncCollabRoster(team, accounts) {
-    var roster = collabRoster(), map = {}, order = [];
-    roster.forEach(function (m) { if (m && m.id) { map[m.id] = m; order.push(m.id); } });
-    (accounts || []).filter(function (a) { return a.teamId === team.id; }).forEach(function (a) {
-      var old = map[a.memberId] || {};
-      if (!map[a.memberId]) order.push(a.memberId);
-      map[a.memberId] = {
+    var oldRoster = collabRoster();
+    var oldMap = {};
+    oldRoster.forEach(function (m) { if (m && m.id) oldMap[m.id] = m; });
+    var list = (accounts || []).filter(function (a) { return a && a.teamId === team.id; }).map(function (a) {
+      var old = oldMap[a.memberId] || {};
+      return {
         id: a.memberId, name: a.name, role: cleanRole(a.role),
-        color: old.color || a.color || COLORS[0], avatar: old.avatar || '',
+        color: old.color || a.color || COLORS[0], avatar: old.avatar || a.avatar || '',
         createdAt: old.createdAt || a.createdAt || stamp(), updatedAt: stamp()
       };
     });
-    // keep at least one owner in roster
-    var owners = order.filter(function (id) { return map[id] && map[id].role === 'owner'; });
-    if (!owners.length && order.length) map[order[0]].role = 'owner';
-    saveCollabRoster(order.map(function (id) { return map[id]; }).filter(Boolean));
+    if (list.length && !list.some(function (m) { return m.role === 'owner'; })) list[0].role = 'owner';
+    saveCollabRoster(list);
   }
   function activateCollab() {
     if (!current) return;
@@ -200,6 +214,13 @@
     updateTopbar();
   }
   window.odTeamAuthCollabMemberId = function () { return current && current.account ? current.account.memberId : ''; };
+  window.odTeamAuthCollabTeam = function () {
+    if (!current) return null;
+    var accounts = accountsForTeam(current.team.id);
+    return accounts.map(function (a) {
+      return { id: a.memberId, name: a.name, role: cleanRole(a.role), color: a.color || COLORS[0], avatar: a.avatar || '', createdAt: a.createdAt || stamp(), updatedAt: a.updatedAt || a.createdAt || stamp() };
+    });
+  };
   window.odTeamAuthIsLocked = function () {
     var teams = loadTeams();
     if (!teams.length) return false;
@@ -258,7 +279,7 @@
     };
     teams.push(team); accounts.push(acc);
     saveTeams(teams); saveAccounts(accounts);
-    current = { team: team, account: acc, privateKey: kp.privateKey, publicKey: kp.publicKey };
+    current = { team: team, account: acc, privateKey: kp.privateKey, publicKey: kp.publicKey, privJwk: kp.privJwk };
     ssSet(SESSION_SKEY, JSON.stringify({ teamId: team.id, accountId: acc.id, at: Date.now() }));
     lsSet(LAST_TEAM_KEY, team.id);
     await syncCollabRoster(team, accounts);
@@ -335,7 +356,7 @@
       pubKey: kp.pubJwk, pubFp: kp.pubFp, encPriv: await encryptPrivateJwk(kp.privJwk, password), createdAt: stamp(), updatedAt: stamp()
     };
     accounts.push(acc); saveAccounts(accounts);
-    current = { team: team, account: acc, privateKey: kp.privateKey, publicKey: kp.publicKey };
+    current = { team: team, account: acc, privateKey: kp.privateKey, publicKey: kp.publicKey, privJwk: kp.privJwk };
     ssSet(SESSION_SKEY, JSON.stringify({ teamId: team.id, accountId: acc.id, at: Date.now() }));
     lsSet(LAST_TEAM_KEY, team.id);
     await syncCollabRoster(team, accounts);
@@ -345,25 +366,43 @@
   }
 
   async function login(teamId, teamPassword, username, password) {
+    if (arguments.length === 3) { password = username; username = teamPassword; teamPassword = ''; }
     var teams = loadTeams();
     var team = teamById(teamId) || teams.find(function (t) { return String(t.code || '').toUpperCase() === String(teamId || '').toUpperCase(); });
     if (!team) throw new Error('Select a team.');
-    var th = await pwHash(teamPassword, team.pwSalt, Number(team.pwIter) || PW_ITER);
-    if (!safeEqual(th, team.pwHash)) {
-      try { await appendAudit(team.id, 'login_failed', 'Wrong team password for @' + normUser(username), null); } catch (e) {}
-      throw new Error('Wrong team password.');
+    var throttleKey = team.id + '|' + normUser(username);
+    var waitMs = throttleRemaining(throttleKey);
+    if (waitMs > 0) throw new Error('Too many failed attempts. Try again in ' + Math.ceil(waitMs / 1000) + ' s.');
+    if (teamPassword != null && String(teamPassword) !== '') {
+      var th = await pwHash(teamPassword, team.pwSalt, Number(team.pwIter) || PW_ITER);
+      if (!safeEqual(th, team.pwHash)) {
+        markLoginFailure(throttleKey);
+        try { await appendAudit(team.id, 'login_failed', 'Wrong team password for @' + normUser(username), null); } catch (e) {}
+        throw new Error('Wrong team password.');
+      }
     }
-    var acc = findAccount(team.id, username);
-    if (!acc) throw new Error('Unknown user in this team.');
+    var accounts = loadAccounts();
+    var acc = accounts.find(function (a) { return a.teamId === team.id && a.username === normUser(username); }) || null;
+    if (!acc) {
+      markLoginFailure(throttleKey);
+      try { await appendAudit(team.id, 'login_failed', 'Unknown user @' + normUser(username), null); } catch (e) {}
+      throw new Error('Unknown user in this team.');
+    }
     var uh = await pwHash(password, acc.pwSalt, Number(acc.pwIter) || PW_ITER);
     if (!safeEqual(uh, acc.pwHash)) {
+      markLoginFailure(throttleKey);
       try { await appendAudit(team.id, 'login_failed', 'Wrong user password for @' + acc.username, null); } catch (e) {}
       throw new Error('Wrong user password.');
     }
+    clearLoginFailure(throttleKey);
     var privJwk = await decryptPrivateJwk(acc.encPriv, password);
     var priv = await crypto.subtle.importKey('jwk', privJwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
     var pub = await crypto.subtle.importKey('jwk', acc.pubKey, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
-    current = { team: team, account: acc, privateKey: priv, publicKey: pub };
+    acc.lastLoginAt = stamp();
+    saveAccounts(accounts);
+    current = { team: team, account: acc, privateKey: priv, publicKey: pub, privJwk: privJwk };
+    if (overlay) overlay.hidden = true;
+    document.body.classList.remove('od-ta-locked');
     ssSet(SESSION_SKEY, JSON.stringify({ teamId: team.id, accountId: acc.id, at: Date.now() }));
     lsSet(LAST_TEAM_KEY, team.id);
     lastActivity = Date.now();
@@ -371,6 +410,122 @@
     activateCollab();
     await appendAudit(team.id, 'login', 'Signed in as @' + acc.username + ' (' + acc.name + ', ' + acc.role + ')', acc);
     return { team: team, account: acc };
+  }
+
+  async function changePassword(currentPassword, newPassword) {
+    if (!current) throw new Error('Sign in first.');
+    var np = String(newPassword || '');
+    if (np.length < 8) throw new Error('New password must be at least 8 characters.');
+    var accounts = loadAccounts();
+    var acc = accounts.find(function (a) { return a.id === current.account.id && a.teamId === current.team.id; });
+    if (!acc) throw new Error('Account not found.');
+    var oldHash = await pwHash(String(currentPassword || ''), acc.pwSalt, Number(acc.pwIter) || PW_ITER);
+    if (!safeEqual(oldHash, acc.pwHash)) throw new Error('Current password is wrong.');
+    var salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+    acc.pwSalt = salt;
+    acc.pwIter = PW_ITER;
+    acc.pwHash = await pwHash(np, salt, PW_ITER);
+    acc.encPriv = await encryptPrivateJwk(current.privJwk, np);
+    acc.updatedAt = stamp();
+    saveAccounts(accounts);
+    current.account = acc;
+    await appendAudit(current.team.id, 'password_changed', 'Changed own password for @' + acc.username, acc);
+    return true;
+  }
+
+  async function resetTeammatePassword(accountId, newPassword) {
+    if (!current || current.account.role !== 'owner') throw new Error('Only a team owner can reset passwords.');
+    var np = String(newPassword || '');
+    if (np.length < 8) throw new Error('Temporary password must be at least 8 characters.');
+    if (accountId === current.account.id) throw new Error('Use Change my password for your own account.');
+    var accounts = loadAccounts();
+    var acc = accounts.find(function (a) { return a.id === accountId && a.teamId === current.team.id; });
+    if (!acc) throw new Error('Account not found.');
+    var kp = await generateKeyPair();
+    var salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+    acc.pwSalt = salt;
+    acc.pwIter = PW_ITER;
+    acc.pwHash = await pwHash(np, salt, PW_ITER);
+    acc.pubKey = kp.pubJwk; acc.pubFp = kp.pubFp;
+    acc.encPriv = await encryptPrivateJwk(kp.privJwk, np);
+    acc.updatedAt = stamp();
+    saveAccounts(accounts);
+    await appendAudit(current.team.id, 'password_reset', 'Reset password and signing key for @' + acc.username, current.account);
+    return acc;
+  }
+
+  async function removeTeammate(accountId) {
+    if (!current || current.account.role !== 'owner') throw new Error('Only a team owner can remove members.');
+    if (accountId === current.account.id || accountId === current.account.memberId) throw new Error('Sign out to leave your own account.');
+    var accounts = loadAccounts();
+    var acc = accounts.find(function (a) { return a.teamId === current.team.id && (a.id === accountId || a.memberId === accountId); });
+    if (!acc) throw new Error('Account not found.');
+    if (acc.role === 'owner') {
+      var owners = accounts.filter(function (a) { return a.teamId === current.team.id && a.role === 'owner'; });
+      if (owners.length <= 1) throw new Error('The team must keep at least one owner.');
+    }
+    accounts = accounts.filter(function (a) { return a.id !== acc.id; });
+    saveAccounts(accounts);
+    syncCollabRoster(current.team, accounts);
+    try { if (typeof window.odCollabPollCases === 'function') window.odCollabPollCases(); } catch (e) {}
+    await appendAudit(current.team.id, 'account_removed', 'Removed account @' + acc.username + ' (' + acc.name + ', ' + acc.role + ')', current.account);
+    return true;
+  }
+
+  async function rotateTeamCode() {
+    if (!current || current.account.role !== 'owner') throw new Error('Only a team owner can rotate the team code.');
+    var teams = loadTeams();
+    var t = teams.find(function (x) { return x.id === current.team.id; });
+    if (!t) throw new Error('Team not found.');
+    var code;
+    do { code = teamCode(); } while (teamByCode(code));
+    var old = t.code;
+    t.code = code;
+    saveTeams(teams);
+    current.team = t;
+    await appendAudit(t.id, 'code_rotated', 'Rotated team code (old ' + old + ' → new ' + code + ')', current.account);
+    return code;
+  }
+
+  async function transferOwnership(memberId) {
+    if (!current || current.account.role !== 'owner') throw new Error('Only a team owner can transfer ownership.');
+    var accounts = loadAccounts();
+    var target = accounts.find(function (a) { return a.teamId === current.team.id && (a.memberId === memberId || a.id === memberId); });
+    if (!target) throw new Error('Member account not found.');
+    if (target.id === current.account.id) throw new Error('You are already the owner.');
+    var self = accounts.find(function (a) { return a.id === current.account.id; });
+    var oldOwner = current.account;
+    target.role = 'owner'; target.updatedAt = stamp();
+    if (self) { self.role = 'editor'; self.updatedAt = stamp(); }
+    saveAccounts(accounts);
+    if (self) current.account = self;
+    syncCollabRoster(current.team, accounts);
+    try { if (typeof window.odCollabPollCases === 'function') window.odCollabPollCases(); } catch (e) {}
+    try { if (typeof window.odCollabSetActive === 'function' && current) window.odCollabSetActive(current.account.memberId); } catch (e) {}
+    await appendAudit(current.team.id, 'ownership_transferred', 'Transferred ownership from @' + oldOwner.username + ' to @' + target.username, current.account);
+    updateTopbar();
+    return target;
+  }
+
+  async function leaveTeamSelf() {
+    if (!current) throw new Error('Sign in first.');
+    var accounts = loadAccounts();
+    var self = accounts.find(function (a) { return a.id === current.account.id && a.teamId === current.team.id; });
+    if (!self) throw new Error('Account not found.');
+    if (self.role === 'owner') {
+      var owners = accounts.filter(function (a) { return a.teamId === current.team.id && a.role === 'owner'; });
+      if (owners.length <= 1) throw new Error('Transfer ownership or delete the team before leaving.');
+    }
+    var teamName = current.team.name;
+    accounts = accounts.filter(function (a) { return a.id !== self.id; });
+    saveAccounts(accounts);
+    syncCollabRoster(current.team, accounts);
+    await appendAudit(current.team.id, 'account_left', 'Left team as @' + self.username, self);
+    current = null; ssDel(SESSION_SKEY);
+    try { if (typeof window.odCollabClose === 'function') window.odCollabClose(); } catch (e) {}
+    updateTopbar();
+    if (authManaged()) showLock('You left ' + teamName + '. Sign in with another account or reload for free local mode.');
+    return true;
   }
 
   async function lockTeam(reason) {
@@ -388,7 +543,7 @@
   async function changeRole(accountId, role) {
     if (!current || current.account.role !== 'owner') throw new Error('Only a team owner can change roles.');
     role = cleanRole(role);
-    var accounts = loadAccounts(), acc = accounts.find(function (a) { return a.id === accountId && a.teamId === current.team.id; });
+    var accounts = loadAccounts(), acc = accounts.find(function (a) { return a.teamId === current.team.id && (a.id === accountId || a.memberId === accountId); });
     if (!acc) throw new Error('Account not found.');
     if (acc.role === 'owner' && role !== 'owner') {
       var owners = accounts.filter(function (a) { return a.teamId === current.team.id && a.role === 'owner'; });
@@ -428,9 +583,7 @@
           '<div class="od-ta-brand"><span class="od-ta-shield" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-2.9 7.7-7 9-4.1-1.3-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><div class="od-ta-kicker">HUGIN // SECURE TEAM</div><h3 id="od-ta-lock-title">Team sign-in</h3><p class="od-ta-sub">Local-first access · signed audit chain</p></div></div>' +
           '<div class="od-ta-form">' +
             '<div class="od-ta-group"><label for="od-ta-lock-team">Team</label><select id="od-ta-lock-team"></select></div>' +
-            '<div class="od-ta-group"><label for="od-ta-lock-teampw">Team password</label><input id="od-ta-lock-teampw" type="password" autocomplete="off" placeholder="Team password" /></div>' +
-            '<div class="od-ta-rule"><span>USER LOGIN</span></div>' +
-            '<div class="od-ta-row2"><div class="od-ta-group"><label for="od-ta-lock-user">Username</label><input id="od-ta-lock-user" type="text" autocomplete="username" placeholder="username" /></div><div class="od-ta-group"><label for="od-ta-lock-pass">User password</label><input id="od-ta-lock-pass" type="password" autocomplete="current-password" placeholder="Password" /></div></div>' +
+            '<div class="od-ta-row2"><div class="od-ta-group"><label for="od-ta-lock-user">Username</label><input id="od-ta-lock-user" type="text" autocomplete="username" placeholder="username" /></div><div class="od-ta-group"><label for="od-ta-lock-pass">Password</label><input id="od-ta-lock-pass" type="password" autocomplete="current-password" placeholder="Password" /></div></div>' +
             '<div class="od-ta-actions"><button type="button" id="od-ta-lock-login" class="od-ta-btn primary">Sign in</button><span id="od-ta-lock-msg" class="od-ta-msg" role="status" aria-live="polite"></span></div>' +
           '</div>' +
           '<div class="od-ta-lock-links"><button type="button" id="od-ta-lock-join-toggle" class="od-ta-link">Join team with code</button></div>' +
@@ -451,7 +604,7 @@
     // lock handlers
     $('od-ta-lock-login').addEventListener('click', submitLockLogin);
     $('od-ta-lock-pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitLockLogin(); });
-    $('od-ta-lock-teampw').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitLockLogin(); });
+
     $('od-ta-lock-join-toggle').addEventListener('click', function () { var f = $('od-ta-lock-join'); f.hidden = !f.hidden; if (!f.hidden) $('od-ta-join-code').focus(); });
     $('od-ta-join-submit').addEventListener('click', submitJoin);
     $('od-ta-join-pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitJoin(); });
@@ -473,14 +626,13 @@
   async function submitLockLogin() {
     if (loginBusy) return;
     var teamId = $('od-ta-lock-team') ? $('od-ta-lock-team').value : '';
-    var teamPw = $('od-ta-lock-teampw') ? $('od-ta-lock-teampw').value : '';
     var user = $('od-ta-lock-user') ? $('od-ta-lock-user').value : '';
     var pass = $('od-ta-lock-pass') ? $('od-ta-lock-pass').value : '';
     setMsg('od-ta-lock-msg', '');
-    if (!teamId || !teamPw || !user || !pass) { setMsg('od-ta-lock-msg', 'Enter team password, username and user password.', 'err'); return; }
+    if (!teamId || !user || !pass) { setMsg('od-ta-lock-msg', 'Select a team and enter username and password.', 'err'); return; }
     loginBusy = true; var btn = $('od-ta-lock-login'); if (btn) btn.disabled = true;
     try {
-      await login(teamId, teamPw, user, pass);
+      await login(teamId, '', user, pass);
       if (overlay) overlay.hidden = true;
       panelMode = 'panel';
       openPanel();
@@ -510,7 +662,6 @@
     fillLockTeams();
     var jf = $('od-ta-lock-join'); if (jf) jf.hidden = true;
     setMsg('od-ta-lock-msg', msg || '');
-    var tp = $('od-ta-lock-teampw'); if (tp) tp.value = '';
     var up = $('od-ta-lock-pass'); if (up) up.value = '';
     var u = $('od-ta-lock-user'); if (u) { u.value = ''; setTimeout(function () { try { u.focus(); } catch (e) {} }, 60); }
     document.body.classList.add('od-ta-locked');
@@ -549,7 +700,7 @@
     if (!teams.length) {
       body.innerHTML =
         '<div class="od-ta-section"><h4>Create a secure team</h4>' +
-        '<p class="od-ta-p">Local-first team login: team password + personal user password. Each account gets an ECDSA P-256 signing key; the private key is encrypted with the user password. Team activity is written to a signed, hash-chained audit trail.</p>' +
+        '<p class="od-ta-p">Local-first team access: create one owner account with a team code and enrollment password. Each member has a personal password and an ECDSA P-256 signing key (private key encrypted locally). Team activity is written to a signed, hash-chained audit trail.</p>' +
         '<div class="od-ta-form">' +
           '<div class="od-ta-row2"><div class="od-ta-group"><label for="od-ta-new-team">Team name</label><input id="od-ta-new-team" type="text" maxlength="60" placeholder="e.g. Investigations Unit" /></div><div class="od-ta-group"><label for="od-ta-new-teampw">Team password (min 8)</label><input id="od-ta-new-teampw" type="password" autocomplete="new-password" /></div></div>' +
           '<div class="od-ta-rule"><span>OWNER USER LOGIN</span></div>' +
@@ -557,7 +708,7 @@
           '<div class="od-ta-row2"><div class="od-ta-group"><label for="od-ta-new-pass">User password (min 8)</label><input id="od-ta-new-pass" type="password" autocomplete="new-password" /></div><div class="od-ta-group"><label>&nbsp;</label><label class="od-ta-check"><input id="od-ta-new-require" type="checkbox" checked /> Require team sign-in on start</label></div></div>' +
           '<div class="od-ta-actions"><button type="button" id="od-ta-create-btn" class="od-ta-btn primary">Create secure team</button><span id="od-ta-create-msg" class="od-ta-msg" role="status" aria-live="polite"></span></div>' +
         '</div>' +
-        '<p class="od-ta-note">No cloud and no telemetry. Accounts and the signed audit chain stay in this browser; export the signed audit JSON to archive or hand over.</p></div>';
+        '<p class="od-ta-note">No cloud and no telemetry. Accounts and the signed audit chain stay in this browser; share the team code + enrollment password so teammates can join on another device.</p></div>';
       $('od-ta-create-btn').addEventListener('click', async function () {
         var btn = this; if (loginBusy) return; loginBusy = true; btn.disabled = true; setMsg('od-ta-create-msg', 'Deriving keys…');
         try {
@@ -583,6 +734,14 @@
       '<button type="button" id="od-ta-signout" class="od-ta-btn danger">Lock / sign out</button></div>' +
       '<div class="od-ta-tabs"><button type="button" class="od-ta-tab' + (panelTab === 'team' ? ' active' : '') + '" data-ta-tab="team">Team</button><button type="button" class="od-ta-tab' + (panelTab === 'audit' ? ' active' : '') + '" data-ta-tab="audit">Audit chain <span class="od-ta-count">' + chain.length + '</span></button></div>';
     if (panelTab === 'team') {
+      var changePwForm = '<div class="od-ta-section"><h4>Change my password</h4><div class="od-ta-form"><div class="od-ta-row2"><div class="od-ta-group"><label for="od-ta-cpw-old">Current password</label><input id="od-ta-cpw-old" type="password" autocomplete="current-password" /></div><div class="od-ta-group"><label for="od-ta-cpw-new">New password (min 8)</label><input id="od-ta-cpw-new" type="password" autocomplete="new-password" /></div></div><div class="od-ta-actions"><button type="button" id="od-ta-cpw-btn" class="od-ta-btn primary">Update password</button><span id="od-ta-cpw-msg" class="od-ta-msg" role="status" aria-live="polite"></span></div></div></div>';
+      var manageForm = owner ? (
+        '<div class="od-ta-section"><h4>Manage member access</h4><div class="od-ta-form"><div class="od-ta-row2"><div class="od-ta-group"><label for="od-ta-manage-account">Member</label><select id="od-ta-manage-account">' +
+        myAccounts.filter(function (a) { return a.id !== acc.id; }).map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.name) + ' (@' + esc(a.username) + ' · ' + esc(a.role) + ')</option>'; }).join('') +
+        '</select></div><div class="od-ta-group"><label for="od-ta-manage-pass">New temporary password (min 8)</label><input id="od-ta-manage-pass" type="password" autocomplete="new-password" /></div></div>' +
+        '<div class="od-ta-actions"><button type="button" id="od-ta-reset-btn" class="od-ta-btn">Reset password</button><button type="button" id="od-ta-remove-btn" class="od-ta-btn danger">Remove member</button><span id="od-ta-manage-msg" class="od-ta-msg" role="status" aria-live="polite"></span></div>' +
+        '<p class="od-ta-note">Resetting a member generates a fresh signing key encrypted with the temporary password. The member can change it after signing in.</p></div></div>'
+      ) : '';
       var addForm = owner ? (
         '<div class="od-ta-section"><h4>Add teammate account</h4>' +
         '<div class="od-ta-form"><div class="od-ta-row2"><div class="od-ta-group"><label for="od-ta-add-name">Display name</label><input id="od-ta-add-name" type="text" maxlength="60" /></div><div class="od-ta-group"><label for="od-ta-add-user">Username</label><input id="od-ta-add-user" type="text" maxlength="32" autocomplete="off" /></div></div>' +
@@ -594,11 +753,13 @@
       var settings = owner ? (
         '<div class="od-ta-section"><h4>Security settings</h4><div class="od-ta-inline"><label class="od-ta-check"><input id="od-ta-set-require" type="checkbox"' + (team.requireLogin !== false ? ' checked' : '') + ' /> Require team sign-in when the app opens</label>' +
         '<label for="od-ta-set-idle">Auto-lock after</label><select id="od-ta-set-idle" class="od-ta-select">' + [1,5,10,15,30,60].map(function (m) { return '<option value="' + m + '"' + ((Number(team.idleMinutes) || 10) === m ? ' selected' : '') + '>' + m + ' min</option>'; }).join('') + '</select>' +
-        '<button type="button" id="od-ta-set-save" class="od-ta-btn">Save</button><span id="od-ta-set-msg" class="od-ta-msg" role="status" aria-live="polite"></span></div></div>'
+        '<button type="button" id="od-ta-set-save" class="od-ta-btn">Save</button><span id="od-ta-set-msg" class="od-ta-msg" role="status" aria-live="polite"></span></div>' +
+        '<div class="od-ta-inline"><span class="od-ta-note" style="margin:0">Team code: <code>' + esc(team.code) + '</code></span><button type="button" id="od-ta-rotate-code" class="od-ta-btn">Generate new team code</button><span id="od-ta-code-msg" class="od-ta-msg" role="status" aria-live="polite"></span></div></div>'
       ) : '';
       body.innerHTML = head +
         '<div class="od-ta-section"><h4>Team members &amp; roles</h4><div class="od-ta-members">' + memberRows(team, myAccounts) + '</div>' +
-        '<p class="od-ta-note">Role changes update both the secure account and the collaboration roster. Private signing keys never leave the browser and are encrypted with each user’s password.</p></div>' + addForm + settings;
+        '<p class="od-ta-note">Role changes update both the secure account and the collaboration roster. Private signing keys never leave the browser and are encrypted with each user’s password.</p></div>' +
+        changePwForm + manageForm + addForm + settings;
     } else {
       body.innerHTML = head +
         '<div class="od-ta-section"><h4>Signed audit chain</h4>' +
@@ -619,6 +780,35 @@
         await addTeammate({ name: $('od-ta-add-name').value, username: $('od-ta-add-user').value, password: $('od-ta-add-pass').value, role: $('od-ta-add-role').value, linkMemberId: $('od-ta-add-link') ? $('od-ta-add-link').value : '' });
         setMsg('od-ta-add-msg', 'Account added.', 'ok'); toast('Teammate account added.', 'success'); renderPanel();
       } catch (e) { setMsg('od-ta-add-msg', (e && e.message) || 'Could not add account.', 'err'); addBtn.disabled = false; }
+    });
+    var cpwBtn = $('od-ta-cpw-btn'); if (cpwBtn) cpwBtn.addEventListener('click', async function () {
+      cpwBtn.disabled = true; setMsg('od-ta-cpw-msg', 'Re-encrypting signing key…');
+      try {
+        await changePassword($('od-ta-cpw-old').value, $('od-ta-cpw-new').value);
+        $('od-ta-cpw-old').value = ''; $('od-ta-cpw-new').value = '';
+        setMsg('od-ta-cpw-msg', 'Password updated.', 'ok'); toast('Password updated.', 'success');
+      } catch (e) { setMsg('od-ta-cpw-msg', (e && e.message) || 'Could not update password.', 'err'); }
+      finally { cpwBtn.disabled = false; }
+    });
+    var resetBtn = $('od-ta-reset-btn'); if (resetBtn) resetBtn.addEventListener('click', async function () {
+      resetBtn.disabled = true; setMsg('od-ta-manage-msg', 'Generating encrypted signing key…');
+      try {
+        await resetTeammatePassword($('od-ta-manage-account').value, $('od-ta-manage-pass').value);
+        $('od-ta-manage-pass').value = '';
+        setMsg('od-ta-manage-msg', 'Password reset. Share the temporary password securely.', 'ok'); toast('Member password reset.', 'success');
+      } catch (e) { setMsg('od-ta-manage-msg', (e && e.message) || 'Could not reset password.', 'err'); }
+      finally { resetBtn.disabled = false; }
+    });
+    var removeBtn = $('od-ta-remove-btn'); if (removeBtn) removeBtn.addEventListener('click', async function () {
+      var sel = $('od-ta-manage-account'); if (!sel || !sel.value) { setMsg('od-ta-manage-msg', 'Select a member first.', 'warn'); return; }
+      removeBtn.disabled = true;
+      try { await removeTeammate(sel.value); toast('Member removed.', 'success'); renderPanel(); }
+      catch (e) { setMsg('od-ta-manage-msg', (e && e.message) || 'Could not remove member.', 'err'); removeBtn.disabled = false; }
+    });
+    var rotateBtn = $('od-ta-rotate-code'); if (rotateBtn) rotateBtn.addEventListener('click', async function () {
+      rotateBtn.disabled = true; setMsg('od-ta-code-msg', 'Generating…');
+      try { var newCode = await rotateTeamCode(); toast('New team code: ' + newCode, 'success'); renderPanel(); }
+      catch (e) { setMsg('od-ta-code-msg', (e && e.message) || 'Could not rotate code.', 'err'); rotateBtn.disabled = false; }
     });
     var setSave = $('od-ta-set-save'); if (setSave) setSave.addEventListener('click', async function () {
       try { await saveSettings({ requireLogin: $('od-ta-set-require').checked, idleMinutes: $('od-ta-set-idle').value }); setMsg('od-ta-set-msg', 'Saved.', 'ok'); toast('Security settings saved.', 'success'); } catch (e) { setMsg('od-ta-set-msg', (e && e.message) || 'Could not save.', 'err'); }
@@ -732,6 +922,12 @@
   window.odTeamAuthLogin = login;
   window.odTeamAuthChangeRole = changeRole;
   window.odTeamAuthSaveSettings = saveSettings;
+  window.odTeamAuthChangePassword = changePassword;
+  window.odTeamAuthResetPassword = resetTeammatePassword;
+  window.odTeamAuthRemoveTeammate = removeTeammate;
+  window.odTeamAuthRotateCode = rotateTeamCode;
+  window.odTeamAuthTransferOwnership = transferOwnership;
+  window.odTeamAuthLeaveTeam = leaveTeamSelf;
   window.odTeamAuthAudit = function () { return current ? (JSON.parse(JSON.stringify(loadAudit().teams[current.team.id] || []))) : []; };
   window.odTeamAuthResetLocal = function () { // test/help only: clears secure team auth data, leaves cases intact
     [ACCOUNTS_KEY, TEAMS_KEY, AUDIT_KEY, LAST_TEAM_KEY].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });

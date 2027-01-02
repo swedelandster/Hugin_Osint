@@ -94,7 +94,27 @@
   function saveTeam() { lsSet(TEAM_KEY, JSON.stringify(team)); }
   function ownerCount() { return team.filter(function (m) { return m.role === 'owner'; }).length; }
 
+  function authTeamActiveList() {
+    if (typeof window.odTeamAuthCollabTeam === 'function') {
+      try {
+        var list = window.odTeamAuthCollabTeam();
+        if (Array.isArray(list) && list.length) return cleanTeam(list.map(function (m) { return Object.assign({}, m, { color: m.color || COLORS[0] }); }));
+      } catch (e) {}
+    }
+    return null;
+  }
+  function teamManagedByAuth() { return !!authTeamActiveList(); }
+
   function ensureTeam(activeId) {
+    var authList = authTeamActiveList();
+    if (authList) {
+      team = authList;
+      if (!team.some(function (m) { return m.role === 'owner'; })) team[0].role = 'owner';
+      var forcedAuth = (typeof window.odTeamAuthCollabMemberId === 'function') ? window.odTeamAuthCollabMemberId() : '';
+      me = team.find(function (m) { return m.id === forcedAuth; }) || team.find(function (m) { return m.role === 'owner'; }) || team[0];
+      ssSet(ACTIVE_SKEY, me.id);
+      return;
+    }
     var raw = cleanTeam(parse(lsGet(TEAM_KEY), []));
     if (!raw.length) {
       var actor = lsGet('hugin_actor_v1') || '';
@@ -109,6 +129,15 @@
     saveTeam();
   }
   function reloadTeamKeepActive() {
+    var authList = authTeamActiveList();
+    if (authList) {
+      team = authList;
+      if (!team.some(function (m) { return m.role === 'owner'; })) team[0].role = 'owner';
+      var forcedAuth = (typeof window.odTeamAuthCollabMemberId === 'function') ? window.odTeamAuthCollabMemberId() : '';
+      me = team.find(function (m) { return m.id === forcedAuth; }) || team.find(function (m) { return m.role === 'owner'; }) || team[0];
+      ssSet(ACTIVE_SKEY, me.id);
+      return;
+    }
     var keep = (typeof window.odTeamAuthCollabMemberId === 'function' && window.odTeamAuthCollabMemberId()) || (me ? me.id : '');
     var raw = cleanTeam(parse(lsGet(TEAM_KEY), []));
     if (!raw.length) { ensureTeam(keep); return; }
@@ -1815,9 +1844,10 @@
       '<div class="od-collab-section"><h4>Team members &amp; roles</h4>' +
       '<p id="od-collab-team-hint" class="small-muted" style="margin:0 0 6px;"></p>' +
       '<div id="od-collab-team-list" class="od-collab-team-list"></div>' +
-      '<div class="od-collab-add-row"><div class="form-group" style="margin:0;flex:1;min-width:150px;"><label for="od-collab-member-name">New member</label><input id="od-collab-member-name" type="text" maxlength="60" placeholder="Name" /></div>' +
+      '<div class="od-collab-add-row" id="od-collab-add-row-local"><div class="form-group" style="margin:0;flex:1;min-width:150px;"><label for="od-collab-member-name">New member</label><input id="od-collab-member-name" type="text" maxlength="60" placeholder="Name" /></div>' +
       '<div class="form-group" style="margin:0;"><label for="od-collab-member-role">Role</label><select id="od-collab-member-role"><option value="editor">Editor</option><option value="viewer">Viewer</option><option value="owner">Owner</option></select></div>' +
       '<button type="button" id="od-collab-member-add" class="btn btn-success btn-sm">Add member</button></div>' +
+      '<div class="od-collab-add-row" id="od-collab-auth-manage" hidden><button type="button" id="od-collab-open-auth" class="btn btn-secondary btn-sm">Open Team Access &amp; Audit</button><span class="small-muted">Secure team accounts are the single source for members and roles. Add teammates, reset passwords and rotate the team code there.</span></div>' +
       '<p class="small-muted" style="margin:6px 0 0;">Owners manage the team and cases; editors can edit cases; viewers are read-only. Each browser tab can run as a different active user to try live collaboration.</p>' +
       '<div class="od-collab-team-actions"><button type="button" id="od-collab-leave-btn" class="btn btn-secondary btn-sm">Leave team</button><select id="od-collab-transfer-select" class="od-collab-role-select" aria-label="New workspace owner"></select><button type="button" id="od-collab-transfer-btn" class="btn btn-secondary btn-sm">Transfer ownership</button></div>' +
       '<div id="od-collab-reports-wrap" class="od-collab-reports-wrap" hidden><h5>Member reports</h5><p id="od-collab-reports-hint" class="small-muted" style="margin:0 0 6px;"></p><div id="od-collab-reports" class="od-collab-reports"></div></div>' +
@@ -1898,6 +1928,10 @@
     $('od-collab-member-add').addEventListener('click', function () {
       var inp = $('od-collab-member-name');
       if (addMember(inp ? inp.value : '', val('od-collab-member-role'))) { if (inp) inp.value = ''; }
+    });
+    $('od-collab-open-auth').addEventListener('click', function () {
+      if (typeof window.odTeamAuthOpen === 'function') { try { window.odTeamAuthOpen(); return; } catch (e) {} }
+      if (typeof window.odTeamAuthToggle === 'function') { try { window.odTeamAuthToggle(); } catch (e2) {} }
     });
     $('od-collab-case-assign').addEventListener('click', function () { assignCase(val('od-collab-case-assignee')); });
     $('od-collab-team-delete').addEventListener('click', function () { deleteTeam(); });
@@ -2104,14 +2138,25 @@
     var box = $('od-collab-team-list');
     if (!box) return;
     var owner = role() === 'owner';
+    var managed = teamManagedByAuth();
     var hint = $('od-collab-team-hint');
-    if (hint) hint.textContent = owner ? 'As owner you can add members, change roles and remove members.' : 'Only an owner can add members or change roles.';
+    if (hint) hint.textContent = managed
+      ? (owner ? 'Synced from Team Access & Audit. You can change roles and remove members here; adding accounts opens Team Access.' : 'Synced from Team Access & Audit. Only a team owner can change roles or remove members.')
+      : (owner ? 'As owner you can add members, change roles and remove members.' : 'Only an owner can add members or change roles.');
+    var addLocal = $('od-collab-add-row-local');
+    if (addLocal) addLocal.hidden = managed;
+    if (addLocal) addLocal.style.display = managed ? 'none' : '';
+    var authRow = $('od-collab-auth-manage');
+    if (authRow) authRow.hidden = !managed;
+    if (authRow) authRow.style.display = managed ? '' : 'none';
     var delTeam = $('od-collab-team-delete');
     var delHint = $('od-collab-team-delete-hint');
-    if (delTeam) delTeam.disabled = !owner;
-    if (delHint) delHint.textContent = owner
-      ? 'Deletes the team roster, roles, case access settings, presence, activity and website sync settings. Cases and comments stay in Case Management.'
-      : 'Only a workspace owner can delete the team.';
+    if (delTeam) { delTeam.hidden = managed; delTeam.style.display = managed ? 'none' : ''; delTeam.disabled = managed || !owner; }
+    if (delHint) delHint.textContent = managed
+      ? 'Secure team lifecycle is managed in Team Access & Audit. Use the transfer/leave controls or open Team Access.'
+      : (owner
+        ? 'Deletes the team roster, roles, case access settings, presence, activity and website sync settings. Cases and comments stay in Case Management.'
+        : 'Only a workspace owner can delete the team.');
     box.innerHTML = '';
     team.forEach(function (m) {
       var row = document.createElement('div');
@@ -2144,7 +2189,16 @@
         sel.appendChild(o);
       });
       sel.disabled = !owner;
-      sel.addEventListener('change', function () { setRole(m.id, sel.value); });
+      sel.addEventListener('change', function () {
+        if (teamManagedByAuth() && typeof window.odTeamAuthChangeRole === 'function') {
+          var nextRole = sel.value;
+          Promise.resolve(window.odTeamAuthChangeRole(m.id, nextRole)).then(function () {
+            reloadTeamKeepActive(); renderPanel(); updateTopbar(); toast('Role updated in secure team.', 'success');
+          }).catch(function (err) {
+            toast((err && err.message) || 'Could not change role.', 'warn'); reloadTeamKeepActive(); renderPanel();
+          });
+        } else setRole(m.id, sel.value);
+      });
       row.appendChild(av); row.appendChild(dot); row.appendChild(nm); row.appendChild(sel);
       if (m.id !== me.id) {
         var actions = document.createElement('div');
@@ -2158,7 +2212,15 @@
           var del = document.createElement('button');
           del.type = 'button'; del.className = 'btn btn-danger btn-sm';
           del.textContent = 'Delete'; del.setAttribute('data-member-delete', m.id);
-          del.addEventListener('click', function () { removeMember(m.id); });
+          del.addEventListener('click', function () {
+            if (teamManagedByAuth() && typeof window.odTeamAuthRemoveTeammate === 'function') {
+              Promise.resolve(window.odTeamAuthRemoveTeammate(m.id)).then(function () {
+                reloadTeamKeepActive(); renderPanel(); updateTopbar(); toast('Member removed from secure team.', 'success');
+              }).catch(function (err) {
+                toast((err && err.message) || 'Could not remove member.', 'warn'); reloadTeamKeepActive(); renderPanel();
+              });
+            } else removeMember(m.id);
+          });
           actions.appendChild(del);
         }
         row.appendChild(actions);
@@ -2482,6 +2544,17 @@
     return true;
   }
   async function leaveTeam() {
+    if (teamManagedByAuth() && typeof window.odTeamAuthLeaveTeam === 'function') {
+      if (!me) return false;
+      if (role() === 'owner' && ownerCount() <= 1) { toast('Transfer ownership before leaving the team.', 'warn'); return false; }
+      var okSecureLeave = await askConfirm('Leave the secure team? You will lose access until invited again.', { danger: true, title: 'Leave team', okLabel: 'Leave team', cancelLabel: 'Cancel' });
+      if (!okSecureLeave) return false;
+      try {
+        await window.odTeamAuthLeaveTeam();
+        toast('Left the secure team.', 'success');
+        return true;
+      } catch (err) { toast((err && err.message) || 'Could not leave team.', 'warn'); return false; }
+    }
     if (typeof window.odTeamAuthIsLocked === 'function' && window.odTeamAuthIsLocked()) { toast('Secure team login active — sign out from Team Access.', 'warn'); return false; }
     if (!me) return false;
     if (role() === 'owner' && ownerCount() <= 1) { toast('Transfer ownership or delete the team before leaving.', 'warn'); return false; }
@@ -2504,10 +2577,21 @@
     return true;
   }
   async function transferOwnership(memberId) {
+    var target = memberById(memberId);
+    if (!target || (me && target.id === me.id)) { toast('Choose another team member.', 'warn'); return false; }
+    if (teamManagedByAuth() && typeof window.odTeamAuthTransferOwnership === 'function') {
+      if (role() !== 'owner') { toast('Only a workspace owner can transfer ownership.', 'warn'); return false; }
+      var okSecure = await askConfirm('Transfer secure team ownership to ' + target.name + '? You will become an Editor.', { title: 'Transfer ownership', okLabel: 'Transfer ownership', cancelLabel: 'Cancel' });
+      if (!okSecure) return false;
+      try {
+        await window.odTeamAuthTransferOwnership(target.id);
+        reloadTeamKeepActive(); renderPanel(); updateTopbar();
+        toast('Ownership transferred to ' + target.name + '.', 'success');
+        return true;
+      } catch (err) { toast((err && err.message) || 'Could not transfer ownership.', 'warn'); return false; }
+    }
     if (typeof window.odTeamAuthIsLocked === 'function' && window.odTeamAuthIsLocked()) { toast('Secure team login active — manage roles in Team Access.', 'warn'); return false; }
     if (role() !== 'owner') { toast('Only a workspace owner can transfer ownership.', 'warn'); return false; }
-    var target = memberById(memberId);
-    if (!target || target.id === me.id) { toast('Choose another team member.', 'warn'); return false; }
     var ok = await askConfirm('Transfer workspace ownership to ' + target.name + '? You will become an Editor.', { title: 'Transfer ownership', okLabel: 'Transfer ownership', cancelLabel: 'Cancel' });
     if (!ok) return false;
     target.role = 'owner'; target.updatedAt = stamp();
@@ -2681,6 +2765,7 @@
   window.odCollabCanEdit = canEdit;
   window.odCollabMe = function () { return me ? JSON.parse(JSON.stringify(me)) : null; };
   window.odCollabTeam = function () { return team.map(function (m) { return JSON.parse(JSON.stringify(m)); }); };
+  window.odCollabTeamManagedByAuth = teamManagedByAuth;
   window.odCollabSetActive = setActive;
   window.odCollabSetName = setName;
   window.odCollabSetColor = setColor;
