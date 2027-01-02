@@ -25802,14 +25802,30 @@
     if (preloadStep === 'profile') renderPreload();
   }
 
+  var PRELOAD_TOUR_STEPS = [
+    { icon: 'nodes', kicker: 'QUICK TOUR · 1 OF 7', title: 'One canvas, every module', body: 'Each node is a real Hugin module: Dork Generator, Geo, Network, Identity, Images, Graph, Cases, AI, Social Tracker and more. Add anything from the + button or Ctrl+K.' },
+    { icon: 'flow', kicker: 'QUICK TOUR · 2 OF 7', title: 'Connect the pipeline', body: 'Drag from an output port to an input port. Outputs flow downstream from node to node, and double-click runs a single node. Everything stays local.' },
+    { icon: 'layers', kicker: 'QUICK TOUR · 3 OF 7', title: 'Right bar: the Inspector', body: 'Click a node to open the right bar with the real module, input/output, notes, tags, runs, comments and triggers. Drag a node to move it without opening the Inspector; collapse the right bar to the labeled Inspector rail.' },
+    { icon: 'play', kicker: 'QUICK TOUR · 4 OF 7', title: 'Bottom Run bar and controls', body: 'The lower Run bar runs the whole workflow, shows session status, and holds undo/redo, zoom, fit view, auto arrange, grid snap, reset and Simple/Advanced mode. The output bar follows runs and lets you send results straight into a case.' },
+    { icon: 'search', kicker: 'QUICK TOUR · 5 OF 7', title: 'Right-click everywhere', body: 'Right-click the canvas to add modules or templates. Right-click a node for actions, a connection to reverse or disconnect it, a case node for case actions, and a group or case cluster to collapse, lock or reorganise it.' },
+    { icon: 'case', kicker: 'QUICK TOUR · 6 OF 7', title: 'Cases, clusters and live nodes', body: 'Cases keep findings, notes, evidence and custody. Turn on Live in the Cases node and every case instance and finding becomes its own connected node as the case grows; each case can fold into a Case · … cluster.' },
+    { icon: 'shield', kicker: 'QUICK TOUR · 7 OF 7', title: 'Start safe and local', body: 'Go opens a clean local workspace, Login opens local team access, and Try demo loads the fictional Case 0912 · Mekong Route so you can explore without touching real data.' }
+  ];
+
+  function preloadTourFabHtml() {
+    return '<button type="button" class="nx-preload-tour-fab" data-preload-tour-open title="Quick tour of the node workspace" aria-label="Open quick tour">' + preloadIconSvg('help') + '<span>Quick tour</span></button>';
+  }
+
   function preloadShellHtml(step, panelHtml) {
     if (step === 'login') {
       return '<div class="nx-preload-card nx-preload-login-shell nx-preload-login-compact nx-preload-launch-shell nx-preload-login-inline">' +
+        preloadTourFabHtml() +
         '<section class="nx-preload-panel" aria-label="Team sign-in">' + panelHtml + '</section>' +
       '</div>';
     }
     if (step === 'launch') {
       return '<div class="nx-preload-card nx-preload-login-compact nx-preload-launch-shell">' +
+        preloadTourFabHtml() +
         '<section class="nx-preload-panel" aria-label="Start Hugin Nodes">' + panelHtml + '</section>' +
       '</div>';
     }
@@ -25879,6 +25895,12 @@
     preloadEl.setAttribute('aria-labelledby', 'nx-preload-title');
     document.body.appendChild(preloadEl);
     preloadEl.addEventListener('click', function (e) {
+      if (e.target.closest('[data-preload-tour-open]')) {
+        e.preventDefault();
+        e.stopPropagation();
+        openPreloadQuickTour(0);
+        return;
+      }
       if (e.target.closest('[data-preload-fullscreen]')) {
         e.preventDefault();
         e.stopPropagation();
@@ -26164,6 +26186,64 @@
     }
     el.innerHTML = preloadShellHtml('login', panel + formHtml);
   }
+
+  function closePreloadQuickTour() {
+    var el = document.getElementById('nx-preload-tour-overlay');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function renderPreloadQuickTour(index) {
+    var overlay = document.getElementById('nx-preload-tour-overlay');
+    if (!overlay) return;
+    var steps = PRELOAD_TOUR_STEPS;
+    var idx = Math.max(0, Math.min(steps.length - 1, Number(index) || 0));
+    overlay.setAttribute('data-tour-index', String(idx));
+    var st = steps[idx];
+    var box = overlay.querySelector('.nx-preload-tour-box');
+    if (!box) return;
+    box.innerHTML = '<div class="nx-preload-tour-head">' +
+        '<span class="nx-preload-tour-icon" aria-hidden="true">' + preloadIconSvg(st.icon) + '</span>' +
+        '<div><div class="nx-preload-tour-kicker">' + escHtml(st.kicker) + '</div><h2 id="nx-preload-tour-title">' + escHtml(st.title) + '</h2></div>' +
+        '<button type="button" class="nx-preload-tour-close" data-preload-tour-close aria-label="Close quick tour">×</button>' +
+      '</div>' +
+      '<p class="nx-preload-tour-body">' + escHtml(st.body) + '</p>' +
+      '<div class="nx-preload-tour-dots" aria-label="Tour steps">' + steps.map(function (x, i) { return '<span class="' + (i === idx ? 'active' : '') + '"></span>'; }).join('') + '</div>' +
+      '<div class="nx-preload-tour-actions">' +
+        '<button type="button" class="nx-preload-tour-btn" data-preload-tour-back' + (idx === 0 ? ' disabled' : '') + '>Back</button>' +
+        '<button type="button" class="nx-preload-tour-btn primary-out" data-preload-tour-next>' + (idx === steps.length - 1 ? 'Done' : 'Next') + '</button>' +
+      '</div>';
+    var title = box.querySelector('#nx-preload-tour-title');
+    if (title) { try { title.focus(); } catch (e) {} }
+  }
+
+  function openPreloadQuickTour(startIndex) {
+    closePreloadQuickTour();
+    var overlay = document.createElement('div');
+    overlay.id = 'nx-preload-tour-overlay';
+    overlay.className = 'nx-preload-tour-overlay';
+    overlay.innerHTML = '<div class="nx-preload-tour-box" role="dialog" aria-modal="true" aria-labelledby="nx-preload-tour-title" tabindex="-1"></div>';
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === overlay || e.target.closest('[data-preload-tour-close]')) { closePreloadQuickTour(); return; }
+      var idx = Number(overlay.getAttribute('data-tour-index')) || 0;
+      if (e.target.closest('[data-preload-tour-next]')) {
+        if (idx >= PRELOAD_TOUR_STEPS.length - 1) { closePreloadQuickTour(); return; }
+        renderPreloadQuickTour(idx + 1);
+        return;
+      }
+      if (e.target.closest('[data-preload-tour-back]')) renderPreloadQuickTour(idx - 1);
+    });
+    overlay.addEventListener('keydown', function (e) {
+      var idx = Number(overlay.getAttribute('data-tour-index')) || 0;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePreloadQuickTour(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); if (idx < PRELOAD_TOUR_STEPS.length - 1) renderPreloadQuickTour(idx + 1); else closePreloadQuickTour(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); if (idx > 0) renderPreloadQuickTour(idx - 1); }
+    });
+    renderPreloadQuickTour(startIndex || 0);
+    setTimeout(function () { var t = overlay.querySelector('#nx-preload-tour-title'); if (t) { try { t.focus(); } catch (e2) {} } }, 0);
+  }
+  window.huginNodesOpenPreloadTour = openPreloadQuickTour;
 
   function renderPreloadProfile(el) {
     el.setAttribute('data-step', 'profile');

@@ -120,6 +120,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       openLabel: (el.querySelector('[data-preload-load]') || {}).textContent || '',
       hero: !!el.querySelector('.nx-preload-hero'),
       loginOption: !!el.querySelector('[data-preload-go-login]'),
+      tourButton: !!el.querySelector('[data-preload-tour-open]'),
       loginLabel: (el.querySelector('[data-preload-go-login]') || {}).textContent || '',
       editions: Array.from(el.querySelectorAll('[data-preload-edition]')).map((b) => b.getAttribute('data-preload-edition') + ':' + b.getAttribute('aria-checked')),
       editionHint: (el.querySelector('.nx-preload-edition-hint') || {}).textContent || '',
@@ -136,7 +137,26 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     body: document.body.classList.contains('od-fullscreen'),
     html: document.documentElement.classList.contains('od-fullscreen')
   }));
-  check(preloadInfo.loginOption && /Login/i.test(preloadInfo.loginLabel) && !preloadInfo.fullscreen && !preloadFullscreenHidden.btn && !preloadFullscreenHidden.body && !preloadFullscreenHidden.html && preloadInfo.card.w <= 520 && preloadInfo.card.h <= 400, 'Launch card stays ultra compact with just Go and Login and no fullscreen until the workspace');
+  check(preloadInfo.loginOption && /Login/i.test(preloadInfo.loginLabel) && preloadInfo.tourButton && !preloadInfo.fullscreen && !preloadFullscreenHidden.btn && !preloadFullscreenHidden.body && !preloadFullscreenHidden.html && preloadInfo.card.w <= 520 && preloadInfo.card.h <= 400, 'Launch card stays ultra compact with Go, Login and Quick tour and no fullscreen until the workspace');
+  await page.locator('[data-preload-tour-open]').click();
+  await page.waitForTimeout(180);
+  const preTour1 = await page.evaluate(() => {
+    const o = document.getElementById('nx-preload-tour-overlay');
+    return { overlay: !!o, title: o ? (o.querySelector('#nx-preload-tour-title') || {}).textContent || '' : '', kicker: o ? (o.querySelector('.nx-preload-tour-kicker') || {}).textContent || '' : '', dots: o ? o.querySelectorAll('.nx-preload-tour-dots span').length : 0, body: o ? (o.querySelector('.nx-preload-tour-body') || {}).textContent || '' : '', preload: !document.getElementById('nx-preload').hidden };
+  });
+  await page.locator('#nx-preload-tour-overlay [data-preload-tour-next]').click();
+  await page.waitForTimeout(120);
+  const preTour2 = await page.evaluate(() => {
+    const o = document.getElementById('nx-preload-tour-overlay');
+    return { title: o ? (o.querySelector('#nx-preload-tour-title') || {}).textContent || '' : '', step: o ? o.getAttribute('data-tour-index') : '' };
+  });
+  await page.locator('#nx-preload-tour-overlay [data-preload-tour-next]').click();
+  await page.waitForTimeout(100);
+  const preTour3 = await page.evaluate(() => (document.querySelector('#nx-preload-tour-overlay .nx-preload-tour-body') || {}).textContent || '');
+  await page.locator('#nx-preload-tour-overlay [data-preload-tour-close]').click();
+  await page.waitForTimeout(120);
+  const preTourClosed = await page.evaluate(() => !document.getElementById('nx-preload-tour-overlay'));
+  check(preTour1.overlay && preTour1.preload && /One canvas, every module/i.test(preTour1.title) && preTour1.kicker === 'QUICK TOUR · 1 OF 7' && preTour1.dots === 7 && preTour2.step === '1' && /Connect the pipeline/i.test(preTour2.title) && /Right bar/i.test(preTour3) && preTourClosed, 'Login/preload screen offers a seven-step quick tour covering canvas, right bar, bottom Run bar, right-click menus, cases and local start');
   check(preloadInfo.editions.length === 2 && preloadInfo.editions.includes('nodes:true') && preloadInfo.editions.includes('original:false') && /share your local cases, findings, evidence and pipeline/i.test(preloadInfo.editionHint), 'Preloader offers a Nodes or Original interface choice on the shared local pipeline');
   await page.locator('[data-preload-go-login]').click();
   await page.waitForTimeout(200);
@@ -149,10 +169,11 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       teamName: !!el.querySelector('#nx-preload-join-name'),
       display: !!el.querySelector('#nx-preload-join-display'),
       login: !!el.querySelector('[data-preload-login]'),
+      tour: !!el.querySelector('[data-preload-tour-open]'),
       localEscape: el ? el.querySelectorAll('[data-preload-skip-login],[data-preload-cancel-login]').length : -1
     };
   });
-  check(joinOption.step === 'login' && joinOption.mode === 'join' && joinOption.code && joinOption.teamName && joinOption.display && joinOption.login && joinOption.localEscape === 0, 'Team login page is exclusive to team login and opens the team-code join form without a local bypass');
+  check(joinOption.step === 'login' && joinOption.mode === 'join' && joinOption.code && joinOption.teamName && joinOption.display && joinOption.login && joinOption.tour && joinOption.localEscape === 0, 'Team login page is exclusive to team login, offers the quick tour and opens the team-code join form without a local bypass');
   const joinEye = await page.evaluate(() => {
     const inp = document.getElementById('nx-preload-join-teampw');
     const wrap = inp ? inp.closest('.nx-preload-pw') : null;
