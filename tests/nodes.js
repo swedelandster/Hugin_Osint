@@ -74,6 +74,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes("'team-tab': {") && nodesSrc.includes('function renderTeamPanel') && nodesSrc.includes('function activeTeamContext') && nodesSrc.includes('function teamCasesFor') && nodesSrc.includes('function createTeamCase') && nodesSrc.includes('function addTeamCaseComment') && nodesSrc.includes('function postTeamRoomMessage') && nodesSrc.includes("TEAM_ROOM_KEY = 'hugin_team_room_v1'") && nodesSrc.includes('teamId: String(ctx.id)'), 'Nodes includes a Team module that keeps its cases and conversations scoped to the active team');
   check(nodesSrc.includes('function syncActiveCaseNodes') && nodesSrc.includes('function setCaseAutoNodes') && nodesSrc.includes('CASE_AUTO_ENABLED_KEY') && nodesSrc.includes('CASE_AUTO_MAP_KEY') && nodesSrc.includes("id: 'mekong'") && nodesSrc.includes('Case 0912 · Mekong Route') && nodesSrc.includes('Live case node · ') && nodesSrc.includes("desired['case:' + ccId]") && nodesSrc.includes('Case file · ') && nodesSrc.includes('autoCase: true') && nodesSrc.includes('Case · '), 'Nodes can generate live case nodes continuously as Case 0912 / Mekong Route and other cases grow and cluster every case instance');
   check(nodesSrc.includes("'social-tab'") && nodesSrc.includes('function renderSocialPanel') && nodesSrc.includes('SOCIAL_PLATFORMS') && nodesSrc.includes('function socialQueryFor') && nodesSrc.includes('function socialTrackerTranscript') && nodesSrc.includes('SOCIAL_KEY') && nodesSrc.includes('function initTeamSyncChannel') && nodesSrc.includes('hugin_team_sync_v1') && nodesSrc.includes('function caseWatcherStatusText') && nodesSrc.includes('CASE_WATCH_KEY') && nodesSrc.includes('function checkLocalAiReadiness') && nodesSrc.includes('AI_LOCAL_STATUS_KEY'), 'Nodes includes local social media tracking, collapsible case clusters, background case watcher status, local team tab sync and explicit local AI readiness checks');
+  check(nodesSrc.includes('function buildCrossCaseEntityIndex') && nodesSrc.includes('function openCrossCaseEntityPanel') && nodesSrc.includes('function buildCaseDossierHtml') && nodesSrc.includes('function openCaseDossierPreview') && nodesSrc.includes('function exportActiveCaseStix') && nodesSrc.includes('function openCaseTimelinePlayback') && nodesSrc.includes('function openApiReadinessPanel') && nodesSrc.includes('function importSocialExportToCase') && nodesSrc.includes('data-dash-action="dossier"') && nodesSrc.includes('data-dash-action="playback"'), 'Nodes includes cross-case entity resolution, printable dossier and STIX export, case timeline/geo playback, API key readiness and social export import');
   check(classicHtml.includes("'hugin_nodes_social_tracker_v1'") && classicHtml.includes("'hugin_nodes_graph_v1'") && classicHtml.includes("'hugin_team_room_v1'") && classicHtml.includes("'hugin_nodes_case_auto_map_v1'") && classicHtml.includes("'hugin_nodes_desktops_v1'"), 'App lock encrypts Nodes graphs, live case maps, social targets, desktops and team conversations');
   check(nodesHtml.includes('odWorkspaceMode') && classicHtml.includes('odWorkspaceMode') && nodesSrc.includes('nx-preload-edition') && nodesSrc.includes('huginNodesOpenOriginal') && nodesSrc.includes('consumeWorkspaceModeHandoff') && nodesSrc.includes('hugin_workspace_mode_v1') && classicHtml.includes('hugin_mode_handoff_v1') && nodesHtml.includes('Hugin.html') && classicHtml.includes('Hugin_Nodes.html'), 'Original Hugin and Hugin Nodes share the local workspace-mode bridge, preloader interface choice and handoff pipeline');
   check(classicHtml.includes('od-send-to-nodes') && classicHtml.includes('od-case-nodes-btn') && classicHtml.includes('odSendOriginalToNodes') && classicHtml.includes('hugin_nodes_inbox_v1') && nodesSrc.includes('applyOriginalNodesHandoff') && nodesSrc.includes('consumeOriginalNodesHandoffs') && nodesSrc.includes('odPeekNodesHandoffs'), 'Original Hugin has Send to Nodes in the top bar and on tool outputs, routing to the matching Nodes module with input and result');
@@ -2140,7 +2141,75 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     });
     socialResult = { ok: added.count === 1 && /site:t\.me/.test(added.query) && /"trafficking"/.test(added.query) && added.rows === 1 && imported.status === 'observed-imported' && imported.finding && imported.count === 37 && imported.node };
   }
-  check(socialIds.title === 'Social Tracker' && socialResult.ok, 'Social Tracker stores local platform targets, builds social queries, imports a verified observation as finding and updates live case nodes without scraping');
+  let socialExportResult = { ok: false };
+  if (socialIds.target && socialResult.ok) {
+    await livePage.locator('[id^="nx-social-platform-"]').selectOption('whatsapp');
+    await livePage.locator('[id^="nx-social-export-text-"]').fill('New lead new-lead@example.org phone +40 555 019 999 wallet 0x1111222233334444555566667777888899990000 https://t.me/new-broker-channel coord 13.7500, 100.5100');
+    await livePage.waitForTimeout(300);
+    const detected = await livePage.evaluate(() => (document.querySelector('[id^="nx-social-export-count-"]') || {}).textContent || '');
+    await livePage.locator('[id^="nx-social-export-import-"]').click();
+    await livePage.waitForTimeout(1900);
+    const exp = await livePage.evaluate(() => {
+      const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+      const c = (doc.cases || []).find((x) => x.id === 'case_demo_mekong') || {};
+      const exports = (c.findings || []).filter((f) => /^Social export · WhatsApp/.test(f.title || ''));
+      const titles = Array.from(document.querySelectorAll('.nx-node-title')).map((el) => el.textContent || '');
+      return { findings: (c.findings || []).length, exports: exports.map((f) => ({ type: f.type, value: f.value })), node: titles.some((x) => /Social export · WhatsApp · email/.test(x)) };
+    });
+    const vals = exp.exports.map((x) => x.value);
+    socialExportResult = { ok: /5 indicators detected/.test(detected) && exp.exports.length === 5 && vals.includes('new-lead@example.org') && vals.includes('+40 555 019 999') && vals.includes('0x1111222233334444555566667777888899990000') && vals.includes('https://t.me/new-broker-channel') && vals.includes('13.7500, 100.5100') && exp.exports.some((x) => x.type === 'email') && exp.exports.some((x) => x.type === 'phone') && exp.exports.some((x) => x.type === 'crypto') && exp.findings === 42 && exp.node };
+  }
+  check(socialIds.title === 'Social Tracker' && socialResult.ok && socialExportResult.ok, 'Social Tracker stores local platform targets, builds social queries, imports a verified observation and pasted export findings with evidence, and updates live case nodes without scraping');
+
+  /* New Nodes case tools: cross-case entity resolution, dossier/STIX, timeline playback and API readiness */
+  await livePage.evaluate(() => window.huginNodesOpenCrossCaseEntities());
+  await livePage.waitForTimeout(220);
+  const crossInfo = await livePage.evaluate(() => {
+    const idx = window.huginNodesBuildCrossCaseEntityIndex();
+    const overlay = document.getElementById('nx-cross-case-overlay');
+    return { count: idx.length, puppy: idx.some((x) => x.value === 'puppy-farm-broker.example'), overlay: !!overlay, rows: overlay ? overlay.querySelectorAll('tbody tr').length : 0, text: overlay ? overlay.textContent : '' };
+  });
+  await livePage.locator('#nx-cross-case-overlay .nx-template-close').click();
+  await livePage.waitForTimeout(160);
+  const dossierInfo = await livePage.evaluate(() => {
+    const html = window.huginNodesBuildCaseDossier();
+    window.huginNodesOpenCaseDossierPreview();
+    const overlay = document.getElementById('nx-dossier-overlay');
+    return { htmlLen: html.length, title: html.includes('Case 0912 · Mekong Route'), findings: /Findings \(\d+\)/.test(html), sha: html.includes('Evidence SHA-256'), overlay: !!overlay, frame: !!(overlay && overlay.querySelector('#nx-dossier-frame')) };
+  });
+  const dossierPreview = await livePage.evaluate(() => { const f = document.getElementById('nx-dossier-frame'); return f ? String(f.getAttribute('srcdoc') || '').slice(0, 120) : ''; });
+  await livePage.locator('#nx-dossier-overlay .nx-template-close').click();
+  await livePage.waitForTimeout(160);
+  const playbackInfo = await livePage.evaluate(() => {
+    window.huginNodesOpenCaseTimelinePlayback();
+    const overlay = document.getElementById('nx-playback-overlay');
+    return { overlay: !!overlay, steps: overlay ? overlay.querySelectorAll('.nx-playback-step').length : 0, points: overlay ? overlay.querySelectorAll('[data-playback-point]').length : 0 };
+  });
+  await livePage.locator('#nx-playback-step').click();
+  await livePage.waitForTimeout(150);
+  const playbackStepped = await livePage.evaluate(() => ({ active: document.querySelectorAll('.nx-playback-step.active').length, now: (document.getElementById('nx-playback-now') || {}).textContent || '' }));
+  await livePage.locator('#nx-playback-overlay .nx-template-close').click();
+  await livePage.waitForTimeout(160);
+  const apiInfo = await livePage.evaluate(() => {
+    const st = window.huginNodesApiReadiness();
+    window.huginNodesOpenApiReadiness();
+    const overlay = document.getElementById('nx-api-readiness-overlay');
+    return { total: st.total, overlay: !!overlay, rows: overlay ? overlay.querySelectorAll('tbody tr').length : 0 };
+  });
+  await livePage.locator('#nx-api-readiness-overlay .nx-template-close').click();
+  await livePage.waitForTimeout(160);
+  const stixInfo = await livePage.evaluate(() => {
+    const originalClick = HTMLAnchorElement.prototype.click;
+    let captured = null;
+    HTMLAnchorElement.prototype.click = function () { captured = { href: this.href, download: this.download }; };
+    const bundle = window.huginNodesExportCaseStix();
+    HTMLAnchorElement.prototype.click = originalClick;
+    return { ok: !!(bundle && bundle.type === 'bundle' && bundle.spec_version === '2.1' && Array.isArray(bundle.objects) && bundle.objects.length > 5), download: captured ? captured.download : '' };
+  });
+  check(crossInfo.count >= 1 && crossInfo.puppy && crossInfo.overlay && crossInfo.rows >= 1 && /puppy-farm-broker\.example/.test(crossInfo.text), 'Cross-case entity resolution finds shared indicators and opens the cross-case entity report');
+  check(dossierInfo.htmlLen > 5000 && dossierInfo.title && dossierInfo.findings && dossierInfo.sha && dossierInfo.overlay && dossierInfo.frame && /China|Mekong|DOCTYPE/i.test(dossierPreview), 'Case dossier builds and previews a printable local report with findings, evidence hashes and custody');
+  check(playbackInfo.overlay && playbackInfo.steps >= 30 && playbackInfo.points >= 2 && playbackStepped.active === 1 && /Event \d+ \/ \d+/.test(playbackStepped.now), 'Case timeline and route playback steps through local findings, notes and custody with a local coordinate preview');
+  check(apiInfo.total >= 28 && apiInfo.overlay && apiInfo.rows >= 28 && stixInfo.ok && /\.json$/.test(stixInfo.download), 'API key readiness overview lists key slots and the active case exports a STIX 2.1 bundle');
   await liveContext.close();
 
   /* Case Chat node reads and posts messages on a case */
