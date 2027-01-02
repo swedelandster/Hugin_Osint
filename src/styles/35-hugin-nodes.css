@@ -18494,3 +18494,109 @@ html.hugin-nodes .nx-preload-tour-btn:disabled { opacity: .45; cursor: default; 
   html.hugin-nodes .nx-preload-tour-fab span { display: none; }
   html.hugin-nodes .nx-preload-tour-fab { padding: 6px; }
 }
+
+/* Graph filter, focus, performance and new Nodes feature overlays */
+html.hugin-nodes .nx-node { contain: layout style; }
+html.hugin-nodes .nx-connection.nx-focus-dim,
+html.hugin-nodes .nx-connection-arrow.nx-focus-dim { opacity: .1 !important; }
+html.hugin-nodes .nx-node.nx-focus-dim { opacity: .14 !important; filter: grayscale(.9); pointer-events: none; }
+html.hugin-nodes .nx-node.nx-filter-out { display: none !important; }
+html.hugin-nodes .nx-performance-mode .nx-node { box-shadow: none !important; backdrop-filter: none !important; transition: none !important; }
+html.hugin-nodes .nx-performance-mode .nx-node-header,
+html.hugin-nodes .nx-performance-mode .nx-connections { filter: none !important; }
+html.hugin-nodes .nx-performance-mode .nx-connections { shape-rendering: optimizeSpeed; }
+
+html.hugin-nodes .nx-api-lookup-box { width: min(760px, 95vw); max-height: 88vh; display: flex; flex-direction: column; }
+html.hugin-nodes .nx-api-lookup-form { display: grid; grid-template-columns: minmax(180px, .8fr) minmax(0, 1.4fr) auto; gap: 8px; align-items: end; margin: 8px 0; }
+html.hugin-nodes .nx-api-lookup-form label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; color: var(--nx-muted); }
+html.hugin-nodes .nx-api-lookup-form input,
+html.hugin-nodes .nx-api-lookup-form select { padding: 7px 9px; border-radius: 8px; border: 1px solid var(--nx-border); background: var(--nx-surface); color: var(--nx-text); font-size: 12px; }
+html.hugin-nodes .nx-api-lookup-results { flex: 1 1 auto; min-height: 90px; max-height: 42vh; overflow: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+html.hugin-nodes .nx-api-lookup-row { border: 1px solid var(--nx-border); border-radius: 9px; padding: 8px 10px; background: color-mix(in srgb, var(--nx-surface) 88%, transparent); }
+html.hugin-nodes .nx-api-lookup-row strong { display: block; font-size: 12px; color: var(--nx-text); }
+html.hugin-nodes .nx-api-lookup-row small { display: block; font-size: 10.5px; color: var(--nx-accent); overflow-wrap: anywhere; margin-top: 2px; }
+html.hugin-nodes .nx-api-lookup-row p { margin: 4px 0 0; font-size: 11px; color: var(--nx-muted); line-height: 1.45; }
+
+html.hugin-nodes .nx-case-merge-box { width: min(980px, 95vw); max-height: 88vh; display: flex; flex-direction: column; overflow: auto; }
+html.hugin-nodes .nx-case-ops-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+html.hugin-nodes .nx-case-op { border: 1px solid var(--nx-border); border-radius: 11px; padding: 10px; background: color-mix(in srgb, var(--nx-surface) 84%, transparent); display: flex; flex-direction: column; gap: 7px; }
+html.hugin-nodes .nx-case-op h4 { margin: 0; font-size: 12px; color: var(--nx-text); }
+html.hugin-nodes .nx-case-op p { margin: 0; font-size: 10.5px; line-height: 1.45; color: var(--nx-muted); }
+html.hugin-nodes .nx-case-op label { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; font-weight: 700; color: var(--nx-muted); }
+html.hugin-nodes .nx-case-op input,
+html.hugin-nodes .nx-case-op select { padding: 6px 8px; border-radius: 7px; border: 1px solid var(--nx-border); background: var(--nx-surface); color: var(--nx-text); font-size: 11.5px; }
+html.hugin-nodes .nx-split-findings { max-height: 160px; overflow: auto; display: flex; flex-direction: column; gap: 3px; border: 1px solid var(--nx-border); border-radius: 8px; padding: 6px; }
+html.hugin-nodes .nx-split-check { display: flex !important; flex-direction: row !important; align-items: baseline; gap: 5px !important; font-size: 10.5px !important; font-weight: 500 !important; color: var(--nx-text) !important; }
+html.hugin-nodes .nx-split-check span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+html.hugin-nodes .nx-split-check em { margin-left: auto; font-style: normal; color: var(--nx-muted); font-size: 9px; }
+
+html.hugin-nodes .nx-node-filter-box { width: min(720px, 95vw); }
+html.hugin-nodes .nx-filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+html.hugin-nodes .nx-filter-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; color: var(--nx-muted); }
+html.hugin-nodes .nx-filter-grid input,
+html.hugin-nodes .nx-filter-grid select { padding: 7px 9px; border-radius: 8px; border: 1px solid var(--nx-border); background: var(--nx-surface); color: var(--nx-text); font-size: 12px; }
+
+html.hugin-nodes .nx-evidence-store-box { width: min(860px, 95vw); max-height: 88vh; display: flex; flex-direction: column; }
+html.hugin-nodes .nx-evidence-upload { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+html.hugin-nodes .nx-evidence-list { flex: 1 1 auto; min-height: 100px; max-height: 52vh; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+html.hugin-nodes .nx-evidence-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border: 1px solid var(--nx-border); border-radius: 10px; padding: 8px 10px; background: color-mix(in srgb, var(--nx-surface) 88%, transparent); }
+html.hugin-nodes .nx-evidence-main { flex: 1 1 220px; min-width: 0; }
+html.hugin-nodes .nx-evidence-main strong { display: block; font-size: 12px; color: var(--nx-text); overflow-wrap: anywhere; }
+html.hugin-nodes .nx-evidence-main small { display: block; font-size: 10.5px; color: var(--nx-muted); overflow-wrap: anywhere; }
+html.hugin-nodes .nx-evidence-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+
+html.hugin-nodes .nx-document-import-box { width: min(780px, 95vw); max-height: 90vh; display: flex; flex-direction: column; overflow: auto; }
+html.hugin-nodes .nx-doc-import-form { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+html.hugin-nodes .nx-doc-import-form label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; color: var(--nx-muted); }
+html.hugin-nodes .nx-doc-import-form input,
+html.hugin-nodes .nx-doc-import-form textarea { padding: 7px 9px; border-radius: 8px; border: 1px solid var(--nx-border); background: var(--nx-surface); color: var(--nx-text); font-size: 12px; }
+html.hugin-nodes .nx-doc-import-form textarea { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11.5px; resize: vertical; }
+
+html.hugin-nodes .nx-case-rules-box { width: min(800px, 95vw); max-height: 88vh; display: flex; flex-direction: column; overflow: auto; }
+html.hugin-nodes .nx-rule-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; margin: 8px 0; }
+html.hugin-nodes .nx-rule-form label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; color: var(--nx-muted); }
+html.hugin-nodes .nx-rule-form input,
+html.hugin-nodes .nx-rule-form select { padding: 7px 9px; border-radius: 8px; border: 1px solid var(--nx-border); background: var(--nx-surface); color: var(--nx-text); font-size: 12px; }
+html.hugin-nodes .nx-rule-list { display: flex; flex-direction: column; gap: 6px; max-height: 34vh; overflow: auto; margin: 6px 0; }
+html.hugin-nodes .nx-rule-row { display: flex; align-items: center; gap: 8px; border: 1px solid var(--nx-border); border-radius: 9px; padding: 7px 9px; }
+html.hugin-nodes .nx-rule-copy { flex: 1 1 auto; min-width: 0; }
+html.hugin-nodes .nx-rule-copy strong { display: block; font-size: 11.5px; color: var(--nx-text); }
+html.hugin-nodes .nx-rule-copy small { display: block; font-size: 10.5px; color: var(--nx-muted); overflow-wrap: anywhere; }
+
+html.hugin-nodes .nx-case-access-box { width: min(760px, 95vw); max-height: 88vh; display: flex; flex-direction: column; }
+html.hugin-nodes .nx-case-access-form { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+html.hugin-nodes .nx-case-access-form label { font-size: 11.5px; color: var(--nx-text); }
+html.hugin-nodes .nx-case-access-form input[type="date"] { margin-left: 6px; padding: 5px 7px; border-radius: 7px; border: 1px solid var(--nx-border); background: var(--nx-surface); color: var(--nx-text); }
+
+html.hugin-nodes .nx-bg-queue-box { width: min(760px, 95vw); max-height: 88vh; display: flex; flex-direction: column; }
+html.hugin-nodes .nx-bg-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+html.hugin-nodes .nx-bg-stats span { border: 1px solid var(--nx-border); border-radius: 9px; padding: 7px 9px; text-align: center; font-size: 10px; color: var(--nx-muted); display: flex; flex-direction: column; gap: 2px; }
+html.hugin-nodes .nx-bg-stats b { font-size: 13px; color: var(--nx-text); }
+html.hugin-nodes .nx-bg-stats b.ok { color: #15803d; }
+html.hugin-nodes .nx-bg-stats b.warn { color: #b45309; }
+html.hugin-nodes .nx-bg-list { flex: 1 1 auto; min-height: 80px; max-height: 42vh; overflow: auto; display: flex; flex-direction: column; gap: 5px; }
+html.hugin-nodes .nx-bg-row { display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid color-mix(in srgb, var(--nx-border) 65%, transparent); padding: 6px 4px; font-size: 11.5px; }
+html.hugin-nodes .nx-bg-row strong { color: var(--nx-text); }
+html.hugin-nodes .nx-bg-row small { margin-left: auto; color: var(--nx-muted); font-size: 10px; }
+html.hugin-nodes .nx-bg-status { font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--nx-border); color: var(--nx-muted); }
+html.hugin-nodes .nx-bg-status.pending { color: #b45309; border-color: rgba(180,83,9,.4); }
+html.hugin-nodes .nx-bg-status.done { color: #15803d; border-color: rgba(21,128,61,.4); }
+html.hugin-nodes .nx-bg-status.error { color: #b91c1c; border-color: rgba(185,28,28,.4); }
+
+/* Mobile quick capture */
+html.hugin-nodes .nx-mobile-capture { display: none; }
+@media (max-width: 760px) {
+  html.hugin-nodes .nx-mobile-capture {
+    display: inline-flex; align-items: center; gap: 5px;
+    position: fixed; right: 14px; bottom: 74px; z-index: 900;
+    padding: 10px 13px; border-radius: 999px; border: 1px solid var(--nx-accent);
+    background: var(--nx-accent); color: #04201c; font-size: 12px; font-weight: 800;
+    box-shadow: 0 10px 28px -10px rgba(13,148,136,.65); cursor: pointer;
+  }
+  html.hugin-nodes .nx-api-lookup-form,
+  html.hugin-nodes .nx-case-ops-grid,
+  html.hugin-nodes .nx-filter-grid,
+  html.hugin-nodes .nx-rule-form { grid-template-columns: 1fr; }
+  html.hugin-nodes .nx-bg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.hugin-nodes .nx-node { touch-action: manipulation; }
+}

@@ -75,6 +75,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(nodesSrc.includes('function syncActiveCaseNodes') && nodesSrc.includes('function setCaseAutoNodes') && nodesSrc.includes('CASE_AUTO_ENABLED_KEY') && nodesSrc.includes('CASE_AUTO_MAP_KEY') && nodesSrc.includes("id: 'mekong'") && nodesSrc.includes('Case 0912 · Mekong Route') && nodesSrc.includes('Live case node · ') && nodesSrc.includes("desired['case:' + ccId]") && nodesSrc.includes('Case file · ') && nodesSrc.includes('autoCase: true') && nodesSrc.includes('Case · '), 'Nodes can generate live case nodes continuously as Case 0912 / Mekong Route and other cases grow and cluster every case instance');
   check(nodesSrc.includes("'social-tab'") && nodesSrc.includes('function renderSocialPanel') && nodesSrc.includes('SOCIAL_PLATFORMS') && nodesSrc.includes('function socialQueryFor') && nodesSrc.includes('function socialTrackerTranscript') && nodesSrc.includes('SOCIAL_KEY') && nodesSrc.includes('function initTeamSyncChannel') && nodesSrc.includes('hugin_team_sync_v1') && nodesSrc.includes('function caseWatcherStatusText') && nodesSrc.includes('CASE_WATCH_KEY') && nodesSrc.includes('function checkLocalAiReadiness') && nodesSrc.includes('AI_LOCAL_STATUS_KEY'), 'Nodes includes local social media tracking, collapsible case clusters, background case watcher status, local team tab sync and explicit local AI readiness checks');
   check(nodesSrc.includes('function buildCrossCaseEntityIndex') && nodesSrc.includes('function openCrossCaseEntityPanel') && nodesSrc.includes('function buildCaseDossierHtml') && nodesSrc.includes('function openCaseDossierPreview') && nodesSrc.includes('function exportActiveCaseStix') && nodesSrc.includes('function openCaseTimelinePlayback') && nodesSrc.includes('function openApiReadinessPanel') && nodesSrc.includes('function importSocialExportToCase') && nodesSrc.includes('data-dash-action="dossier"') && nodesSrc.includes('data-dash-action="playback"'), 'Nodes includes cross-case entity resolution, printable dossier and STIX export, case timeline/geo playback, API key readiness and social export import');
+  check(nodesSrc.includes('function runNodesApiLookup') && nodesSrc.includes('function openApiLookupPanel') && nodesSrc.includes('function nodesMergeCases') && nodesSrc.includes('function nodesSplitCase') && nodesSrc.includes('function nodesLinkCases') && nodesSrc.includes('function openNodeFilterPanel') && nodesSrc.includes('function setFocusNeighborhood') && nodesSrc.includes('function graphPerformanceMode') && nodesSrc.includes('hugin_nodes_evidence_db_v1') && nodesSrc.includes('function importDocumentText') && nodesSrc.includes('function addCaseRule') && nodesSrc.includes('function runCaseAutomationRules') && nodesSrc.includes('function setCaseAccessPolicy') && nodesSrc.includes('function openBackgroundQueuePanel') && nodesSrc.includes('function exportActiveCaseFindingsCsv') && nodesSrc.includes('function exportActiveCaseGraphML') && nodesSrc.includes('function exportActiveCaseCytoscape') && nodesSrc.includes('function openCaseMergePanel') && nodesSrc.includes("port.addEventListener('touchstart'") && nodesSrc.includes('nx-mobile-capture'), 'Nodes includes explicit API lookup, case merge/split/link, canvas filters/focus/performance, IndexedDB evidence, document import, automation rules, access/retention, background queue, extra report formats and touch capture');
   check(classicHtml.includes("'hugin_nodes_social_tracker_v1'") && classicHtml.includes("'hugin_nodes_graph_v1'") && classicHtml.includes("'hugin_team_room_v1'") && classicHtml.includes("'hugin_nodes_case_auto_map_v1'") && classicHtml.includes("'hugin_nodes_desktops_v1'"), 'App lock encrypts Nodes graphs, live case maps, social targets, desktops and team conversations');
   check(nodesHtml.includes('odWorkspaceMode') && classicHtml.includes('odWorkspaceMode') && nodesSrc.includes('nx-preload-edition') && nodesSrc.includes('huginNodesOpenOriginal') && nodesSrc.includes('consumeWorkspaceModeHandoff') && nodesSrc.includes('hugin_workspace_mode_v1') && classicHtml.includes('hugin_mode_handoff_v1') && nodesHtml.includes('Hugin.html') && classicHtml.includes('Hugin_Nodes.html'), 'Original Hugin and Hugin Nodes share the local workspace-mode bridge, preloader interface choice and handoff pipeline');
   check(classicHtml.includes('od-send-to-nodes') && classicHtml.includes('od-case-nodes-btn') && classicHtml.includes('odSendOriginalToNodes') && classicHtml.includes('hugin_nodes_inbox_v1') && nodesSrc.includes('applyOriginalNodesHandoff') && nodesSrc.includes('consumeOriginalNodesHandoffs') && nodesSrc.includes('odPeekNodesHandoffs'), 'Original Hugin has Send to Nodes in the top bar and on tool outputs, routing to the matching Nodes module with input and result');
@@ -2231,6 +2232,112 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(dossierInfo.htmlLen > 5000 && dossierInfo.title && dossierInfo.findings && dossierInfo.sha && dossierInfo.overlay && dossierInfo.frame && /China|Mekong|DOCTYPE/i.test(dossierPreview), 'Case dossier builds and previews a printable local report with findings, evidence hashes and custody');
   check(playbackInfo.overlay && playbackInfo.steps >= 30 && playbackInfo.points >= 2 && playbackStepped.active === 1 && /Event \d+ \/ \d+/.test(playbackStepped.now), 'Case timeline and route playback steps through local findings, notes and custody with a local coordinate preview');
   check(apiInfo.total >= 28 && apiInfo.overlay && apiInfo.rows >= 28 && stixInfo.ok && /\.json$/.test(stixInfo.download), 'API key readiness overview lists key slots and the active case exports a STIX 2.1 bundle');
+
+  /* API lookup, filters/focus/performance, evidence IndexedDB, document import, rules, access, queue and reports */
+  const apiLookupResult = await livePage.evaluate(async () => {
+    const missing = await window.huginNodesRunApiLookup('brave', 'example.com');
+    window.huginNodesOpenApiLookup();
+    const overlay = !!document.getElementById('nx-api-lookup-overlay');
+    const c = document.querySelector('#nx-api-lookup-overlay .nx-template-close');
+    if (c) c.click();
+    return { missing: missing && !missing.ok && /Missing API key/.test(missing.error || ''), overlay };
+  });
+  const filterPerfResult = await livePage.evaluate(() => {
+    const before = document.querySelectorAll('.nx-node').length;
+    window.huginNodesSetNodeFilter({ query: 'Payment wallet', caseId: 'case_demo_mekong' });
+    const hidden = document.querySelectorAll('.nx-node.nx-filter-out').length;
+    const visible = Array.from(document.querySelectorAll('.nx-node')).filter((el) => el.style.display !== 'none' && !el.classList.contains('nx-filter-out')).length;
+    window.huginNodesClearNodeFilter();
+    const after = document.querySelectorAll('.nx-node.nx-filter-out').length;
+    const perfBefore = window.huginNodesTogglePerformanceMode();
+    const perfClass = document.documentElement.classList.contains('nx-performance-mode');
+    window.huginNodesTogglePerformanceMode();
+    const rootId = (document.querySelector('.nx-node[data-tab="case-tab"]') || {}).getAttribute ? document.querySelector('.nx-node[data-tab="case-tab"]').getAttribute('data-node-id') : '';
+    window.huginNodesSetFocusNeighborhood(rootId, 1);
+    const dimmed = document.querySelectorAll('.nx-node.nx-focus-dim').length;
+    window.huginNodesClearFocusNeighborhood();
+    return { before, hidden, visible, after, perfBefore, perfClass, dimmed };
+  });
+  const evidenceResult = await livePage.evaluate(async () => {
+    const file = new File(['local evidence payload'], 'evidence-test.txt', { type: 'text/plain' });
+    const rec = await window.huginNodesEvidenceStore.storeFile(file, 'case_demo_mekong');
+    const list = await window.huginNodesEvidenceStore.list();
+    const attached = await window.huginNodesEvidenceStore.attach(rec);
+    return { sha: rec.sha256 || '', listed: list.some((x) => x.id === rec.id), attached: !!(attached && attached.ok) };
+  });
+  await livePage.waitForTimeout(400);
+  const docImportResult = await livePage.evaluate(async () => {
+    const res = await window.huginNodesImportDocumentText('case_demo_mekong', 'test-export', 'Contact doc-lead@example.org phone +40 555 011 222 at 44.4268, 26.1025');
+    return { ok: !!(res && res.ok), count: res ? res.count : 0 };
+  });
+  await livePage.waitForTimeout(500);
+  const rulesResult = await livePage.evaluate(() => {
+    const rule = window.huginNodesAddCaseRule({ name: 'Test email escalation', type: 'email', keyword: 'doc-lead', tag: 'rule-tagged', note: 'Rule note applied' });
+    const count = window.huginNodesRunCaseRules('case_demo_mekong');
+    const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const c = (doc.cases || []).find((x) => x.id === 'case_demo_mekong') || {};
+    const f = (c.findings || []).find((x) => /doc-lead@example\.org/.test(x.value || '')) || {};
+    return { added: !!rule, count, tagged: Array.isArray(f.tags) && f.tags.indexOf('rule-tagged') >= 0, note: (c.notes || []).some((n) => /Rule note applied/.test(n.text || '')) };
+  });
+  await livePage.waitForTimeout(350);
+  const accessResult = await livePage.evaluate(() => {
+    const p = window.huginNodesSetCaseAccessPolicy('case_demo_mekong', { legalHold: true, redactViewer: true, retentionUntil: '2030-01-01' });
+    window.huginNodesOpenCaseAccessPanel();
+    const overlay = !!document.getElementById('nx-case-access-overlay');
+    const close = document.querySelector('#nx-case-access-overlay .nx-template-close');
+    if (close) close.click();
+    return { legalHold: !!(p && p.legalHold), retention: p && p.retentionUntil, overlay };
+  });
+  const reportsResult = await livePage.evaluate(() => {
+    const orig = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {};
+    const csv = window.huginNodesBuildFindingsCsv('case_demo_mekong');
+    const graphml = window.huginNodesBuildGraphML('case_demo_mekong');
+    const cyto = window.huginNodesBuildCytoscape('case_demo_mekong');
+    const tl = window.huginNodesBuildTimelineCsv('case_demo_mekong');
+    const okCsv = window.huginNodesExportFindingsCsv();
+    const okGraph = window.huginNodesExportGraphML();
+    const okCyto = window.huginNodesExportCytoscape();
+    const okTl = window.huginNodesExportTimelineCsv();
+    HTMLAnchorElement.prototype.click = orig;
+    const log = window.huginNodesExportLog();
+    return { csv: /Title.*EvidenceSHA256/.test(csv) && /doc-lead@example\.org/.test(csv), graphml: /<graphml/.test(graphml) && /finding_/.test(graphml), cyto: !!(cyto.elements && cyto.elements.nodes.length > 5), tl: /At.*Kind.*Title/.test(tl), exports: okCsv && okGraph && okCyto && okTl, logged: ['findings_csv', 'graphml', 'cytoscape_json', 'timeline_csv'].every((t) => log.some((x) => x.type === t)) };
+  });
+  const bgQueueResult = await livePage.evaluate(async () => {
+    const task = window.huginNodesEnqueueBackgroundTask('run-case-rules', { caseId: 'case_demo_mekong' });
+    const processed = await window.huginNodesProcessBackgroundQueue({ silent: true });
+    const q = JSON.parse(localStorage.getItem('hugin_nodes_bg_queue_v1') || '[]');
+    const done = q.some((t) => t.id === task.id && t.status === 'done');
+    window.huginNodesOpenBackgroundQueue();
+    const overlay = !!document.getElementById('nx-bg-queue-overlay');
+    const close = document.querySelector('#nx-bg-queue-overlay .nx-template-close');
+    if (close) close.click();
+    return { processed, done, overlay, mobileFab: !!document.getElementById('nx-mobile-capture') };
+  });
+  const caseOpsResult = await livePage.evaluate(() => {
+    const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const now = new Date().toISOString();
+    doc.cases.push({ id: 'case_op_a', title: 'Case Op A', status: 'open', priority: 'normal', summary: 'Ops test', owner: 'Test', folder: 'Test', tags: ['ops'], notes: [], links: [], findings: [{ id: 'op_f1', title: 'Op finding 1', value: 'op-one.example', type: 'domain', description: 'one', source: 'test', confidence: 'medium', status: 'verified', tags: ['op'], evidence: [], createdAt: now, addedAt: now }, { id: 'op_f2', title: 'Op finding 2', value: 'op-two.example', type: 'domain', description: 'two', source: 'test', confidence: 'medium', status: 'verified', tags: ['op'], evidence: [], createdAt: now, addedAt: now }], custody: [{ id: 'op_c1', action: 'case.create', detail: 'Case Op A', at: now }], snapshots: [], tasks: [], comments: [], createdAt: now, updatedAt: now });
+    doc.cases.push({ id: 'case_op_b', title: 'Case Op B', status: 'open', priority: 'normal', summary: 'Ops target', owner: 'Test', folder: 'Test', tags: ['ops'], notes: [], links: [], findings: [], custody: [{ id: 'op_c2', action: 'case.create', detail: 'Case Op B', at: now }], snapshots: [], tasks: [], comments: [], createdAt: now, updatedAt: now });
+    localStorage.setItem('hugin_case_management_v1', JSON.stringify(doc));
+    if (window.huginCaseReload) window.huginCaseReload();
+    const linked = window.huginNodesLinkCases('case_op_a', 'case_op_b', 'ops test link');
+    const merged = window.huginNodesMergeCases('case_op_a', 'case_op_b');
+    const split = window.huginNodesSplitCase('case_op_b', ['op_f1'], 'Case Op Split');
+    const d2 = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const a = (d2.cases || []).find((c) => c.id === 'case_op_a') || {};
+    const b = (d2.cases || []).find((c) => c.id === 'case_op_b') || {};
+    return { linked, merged: !!(merged && merged.ok && merged.findings === 2), split: !!(split && split.ok && split.moved === 1), aStatus: a.status, aLinks: (a.linkedCases || []).length, bLinks: (b.linkedCases || []).length, splitCase: !!split && !!split.caseId };
+  });
+  check(apiLookupResult.missing && apiLookupResult.overlay, 'API lookup panel opens and reports missing keys locally before any explicit request');
+  check(filterPerfResult.before > 10 && filterPerfResult.hidden > 5 && filterPerfResult.visible >= 1 && filterPerfResult.visible < filterPerfResult.before && filterPerfResult.after === 0 && filterPerfResult.perfClass && filterPerfResult.dimmed >= 1, 'Canvas node filter, focus neighbourhood and graph performance mode work on the live graph');
+  check(evidenceResult.sha.length === 64 && evidenceResult.listed && evidenceResult.attached, 'Evidence archive hashes and stores a local file in IndexedDB and attaches it as case evidence');
+  check(docImportResult.ok && docImportResult.count >= 3, 'Document import extracts indicators from text into findings and evidence');
+  check(rulesResult.added && rulesResult.count >= 1 && rulesResult.tagged && rulesResult.note, 'Local automation rules tag findings and add notes');
+  check(accessResult.legalHold && accessResult.retention === '2030-01-01' && accessResult.overlay, 'Case access policy stores legal hold, retention and viewer redaction');
+  check(reportsResult.csv && reportsResult.graphml && reportsResult.cyto && reportsResult.tl && reportsResult.exports && reportsResult.logged, 'Findings CSV, GraphML, Cytoscape JSON and timeline CSV exports are generated and logged');
+  check(bgQueueResult.processed >= 1 && bgQueueResult.done && bgQueueResult.overlay && bgQueueResult.mobileFab, 'Background queue processes local tasks, opens status panel and exposes mobile capture');
+  check(caseOpsResult.linked && caseOpsResult.merged && caseOpsResult.split && caseOpsResult.aStatus === 'merged' && caseOpsResult.aLinks >= 1 && caseOpsResult.bLinks >= 1 && caseOpsResult.splitCase, 'Case merge, split and linked-case relationships update cases and links');
   await liveContext.close();
 
   /* Case Chat node reads and posts messages on a case */
@@ -4838,6 +4945,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return { ok: r.left >= 0 && r.right <= window.innerWidth + 1 && r.top >= 0 && r.bottom <= window.innerHeight + 1, count: menu.querySelectorAll('.nx-context-menu-item').length };
   });
   check(mobilePicker.ok && mobilePicker.count === 14, 'Mobile module library fits the screen with all 14 modules');
+  const mobileCapture = await mobilePage.evaluate(() => { const b = document.getElementById('nx-mobile-capture'); if (!b) return { ok: false }; const r = b.getBoundingClientRect(); return { ok: getComputedStyle(b).display !== 'none' && r.width > 20 && r.right <= window.innerWidth + 1 && r.bottom <= window.innerHeight + 1 }; });
+  check(mobileCapture.ok, 'Mobile workspace shows a quick Capture button inside the viewport');
   check(mobileErrors.length === 0, 'No uncaught mobile page errors (' + mobileErrors.slice(0, 2).join(' | ') + ')');
   await mobileContext.close();
 

@@ -1082,16 +1082,17 @@
       var ccId = String(cc.id);
       var ccFindings = Array.isArray(cc.findings) ? cc.findings : [];
       var ccTitle = String(cc.title || ccId);
+      var ccRedact = !!(cc.accessPolicy && cc.accessPolicy.redactViewer !== false && isViewerRole());
       ccFindings.forEach(function (f, idx) {
         if (!f) return;
         var key = 'f:' + ccId + ':' + String(f.id || idx);
         var type = String(f.type || 'other').toLowerCase();
         var title = String(f.title || f.value || ('Finding ' + (idx + 1))).slice(0, 120);
-        var value = String(f.value == null ? '' : f.value);
+        var value = ccRedact ? '[redacted for viewer]' : String(f.value == null ? '' : f.value);
         var ev = Array.isArray(f.evidence) && f.evidence[0] ? f.evidence[0] : null;
         var lines = ['CASE FINDING · ' + type.toUpperCase(), title];
         if (value) lines.push('Value: ' + value);
-        if (f.description) lines.push(String(f.description));
+        if (f.description && !ccRedact) lines.push(String(f.description));
         if (f.source) lines.push('Source: ' + String(f.source));
         if (f.confidence) lines.push('Confidence: ' + String(f.confidence));
         if (ev && ev.sha256) lines.push('Evidence SHA-256: ' + String(ev.sha256));
@@ -1100,7 +1101,8 @@
           tab: caseAutoFindingTab(type), label: title, input: value, output: lines.join('\n'),
           note: 'Live case node · ' + ccTitle + ' · finding ' + (idx + 1) + ' of ' + ccFindings.length,
           tags: ['case-auto', type, 'finding'],
-          caseBinding: ccId
+          caseBinding: ccId,
+          createdAt: String(f.addedAt || f.createdAt || '')
         };
       });
     });
@@ -1196,6 +1198,7 @@
         var baseTags = Array.isArray(node.data.tags) ? node.data.tags.filter(function (t) { return ['case-auto', 'finding', 'case', 'case-file'].indexOf(t) < 0; }) : [];
         node.data.tags = sanitizeNodeTags(baseTags.concat(d.tags));
         node.data.caseBinding = targetCaseId;
+        if (d.createdAt) node.data.createdAt = d.createdAt;
         if (d.table) node.data.table = sanitizeNodeTable(d.table);
         if (d.chatCaseId) node.data.chatCaseId = String(d.chatCaseId);
         node.data._caseAutoSig = sig;
@@ -1313,6 +1316,9 @@
     } catch (eWatch) {}
     if (changed || added || opts.layout) {
       try { if (caseDashOpen()) renderCaseDash(); } catch (eDashWatch) {}
+      if (findings.length) {
+        setTimeout(function () { try { runCaseAutomationRules(caseId, { silent: true }); } catch (eRule) {} }, 140);
+      }
     }
     return { created: added, total: Object.keys(state.nodes).length };
   }
@@ -3757,6 +3763,7 @@
       });
     }
     try { initTeamSyncChannel(); } catch (eTeamInit) {}
+    try { initBackgroundQueue(); } catch (eBgInit) {}
     if (!window.__nxCaseWatchVisibilityHooked) {
       window.__nxCaseWatchVisibilityHooked = true;
       document.addEventListener('visibilitychange', function () {
@@ -5640,6 +5647,9 @@
 
   function renderNodes() {
     if (!canvas) return;
+    var filterOn = nodeFilterActive();
+    var focusSet = focusNeighborhoodSet();
+    try { document.documentElement.classList.toggle('nx-performance-mode', graphPerformanceMode()); } catch (ePerf) {}
     var existing = {};
     canvas.querySelectorAll('.nx-node').forEach(function (el) {
       existing[el.getAttribute('data-node-id')] = el;
@@ -5665,10 +5675,15 @@
       el.style.left = node.x + 'px';
       el.style.top = node.y + 'px';
       el.classList.toggle('nx-group-hidden', isNodeHiddenByGroup(node));
+      var filteredOut = filterOn && !nodePassesVisualFilter(node);
+      var focusDim = !!(focusSet && !focusSet[node.id]);
+      el.classList.toggle('nx-filter-out', filteredOut);
+      el.classList.toggle('nx-focus-dim', focusDim);
       if (isNodeSelected(node.id)) el.classList.add('selected');
       else el.classList.remove('selected');
       var culled = false;
-      if (cullMode && cullBounds && node.id !== selectedNodeId && node.id !== inspectorNodeId) {
+      if (filteredOut) culled = true;
+      else if (cullMode && cullBounds && node.id !== selectedNodeId && node.id !== inspectorNodeId) {
         var nw = el.offsetWidth || 264, nh = el.offsetHeight || 230;
         culled = node.x + nw < cullBounds.left || node.x > cullBounds.right || node.y + nh < cullBounds.top || node.y > cullBounds.bottom;
       }
@@ -6183,6 +6198,13 @@
         clearKeyboardConnect();
         startConnection(port, nodeId, port.getAttribute('data-port'), e.clientX, e.clientY);
       });
+      port.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        e.stopPropagation();
+        e.preventDefault();
+        clearKeyboardConnect();
+        startConnection(port, nodeId, port.getAttribute('data-port'), e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
       port.addEventListener('click', function (e) {
         e.stopPropagation();
         if (e.detail === 0) handlePortKeyboard(port, nodeId, port.getAttribute('data-port'));
@@ -8349,6 +8371,8 @@
     window.addEventListener('mousemove', onDrawMove);
     window.addEventListener('mouseup', onDrawEnd);
     window.addEventListener('pointerup', onDrawEnd);
+    window.addEventListener('touchmove', onDrawMove, { passive: false });
+    window.addEventListener('touchend', onDrawEnd, { passive: false });
     function clearConnectionTargets() {
       document.querySelectorAll('.nx-port.drop-target, .nx-port.invalid-target').forEach(function (p) {
         p.classList.remove('drop-target', 'invalid-target');
@@ -8360,9 +8384,12 @@
     function onDrawMove(ev) {
       hoveredPort = null;
       rawTarget = null;
+      var pt = (ev.touches && ev.touches[0]) || (ev.changedTouches && ev.changedTouches[0]) || ev;
+      if (ev.cancelable && ev.type === 'touchmove') ev.preventDefault();
+      var cx = pt.clientX, cy = pt.clientY;
       var rect = canvasWrap.getBoundingClientRect();
-      var wx = (ev.clientX - rect.left - panX) / zoom;
-      var wy = (ev.clientY - rect.top - panY) / zoom;
+      var wx = (cx - rect.left - panX) / zoom;
+      var wy = (cy - rect.top - panY) / zoom;
       drawConnectionLine(drawFrom.nodeId, drawFrom.port, wx, wy);
       /* Exact port hit first — any port type is captured so invalid drops can warn. */
       nodes.forEach(function (n) {
@@ -8372,8 +8399,8 @@
         nodeElP.querySelectorAll('.nx-port').forEach(function (el) {
           if (rawTarget) return;
           var br = el.getBoundingClientRect();
-          if (ev.clientX >= br.left && ev.clientX <= br.right &&
-              ev.clientY >= br.top && ev.clientY <= br.bottom) {
+          if (cx >= br.left && cx <= br.right &&
+              cy >= br.top && cy <= br.bottom) {
             var targetPort = el.getAttribute('data-port') || 'input';
             var same = n.id === drawFrom.nodeId;
             var fromKind = portKind(drawFrom.port);
@@ -8391,7 +8418,7 @@
           var nodeEl = canvas ? canvas.querySelector('.nx-node[data-node-id="' + n.id + '"]') : null;
           if (!nodeEl) return;
           var nr = nodeEl.getBoundingClientRect();
-          if (ev.clientX >= nr.left && ev.clientX <= nr.right && ev.clientY >= nr.top && ev.clientY <= nr.bottom) {
+          if (cx >= nr.left && cx <= nr.right && cy >= nr.top && cy <= nr.bottom) {
             var sameNode = n.id === drawFrom.nodeId;
             var oppositeKind = portKind(drawFrom.port) === 'output' ? 'input' : 'output';
             var targetPort2 = oppositeKind;
@@ -8429,6 +8456,8 @@
       window.removeEventListener('mousemove', onDrawMove);
       window.removeEventListener('mouseup', onDrawEnd);
       window.removeEventListener('pointerup', onDrawEnd);
+      window.removeEventListener('touchmove', onDrawMove);
+      window.removeEventListener('touchend', onDrawEnd);
       clearConnectionTargets();
       if (!drawFrom) {
         drawingConnection = false;
@@ -8876,6 +8905,9 @@
       var toNode = nodes.find(function (n) { return n.id === conn.toNode; });
       if (!fromNode || !toNode) return;
       if (isNodeHiddenByGroup(fromNode) || isNodeHiddenByGroup(toNode)) return;
+      if (!nodePassesVisualFilter(fromNode) || !nodePassesVisualFilter(toNode)) return;
+      var focusSetConn = focusNeighborhoodSet();
+      var focusDimConn = !!(focusSetConn && (!focusSetConn[fromNode.id] || !focusSetConn[toNode.id]));
       var fromPortEl = document.getElementById(portElId(conn.fromPort, fromNode.id));
       var toPortEl = document.getElementById(portElId(conn.toPort, toNode.id));
       if (!fromPortEl || !toPortEl) return;
@@ -8914,7 +8946,7 @@
       grad.appendChild(stopTo);
       gradDefs.appendChild(grad);
       var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('class', 'nx-connection connected' + (crossesSandbox ? ' nx-sandbox-boundary' : ''));
+      path.setAttribute('class', 'nx-connection connected' + (crossesSandbox ? ' nx-sandbox-boundary' : '') + (focusDimConn ? ' nx-focus-dim' : ''));
       path.setAttribute('data-conn-id', conn.id);
       path.setAttribute('d', d);
       path.style.stroke = 'url(#' + gradId + ')';
@@ -14681,6 +14713,7 @@
   /* ---------- Cross-case entity resolution, dossier/report exports, timeline playback and API readiness ---------- */
   function nodesDownloadText(filename, text, mime) {
     try {
+      try { logNodesExport(mime || 'download', filename || 'export'); } catch (eLog) {}
       var blob = new Blob([String(text == null ? '' : text)], { type: mime || 'text/plain;charset=utf-8' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
@@ -15075,6 +15108,1276 @@
   }
   window.huginNodesOpenApiReadiness = openApiReadinessPanel;
   window.huginNodesApiReadiness = apiReadinessState;
+
+  /* ---------- API lookup, case merge/split/link, node filters and focus mode ---------- */
+  var NODE_FILTER_KEY = 'hugin_nodes_node_filter_v1';
+  var PERF_MODE_KEY = 'hugin_nodes_perf_mode_v1';
+  var nodeFilterState = { query: '', tab: '', caseId: '', status: '', from: '', to: '' };
+  var focusNeighborhoodId = null;
+  var focusNeighborhoodHops = 2;
+
+  function apiKeyInputValue(id) {
+    var el = document.getElementById(id);
+    return el && el.value ? String(el.value).trim() : '';
+  }
+
+  var API_LOOKUP_PROVIDERS = [
+    { id: 'brave', label: 'Brave Search', key: 'api-key-brave', hint: 'Web search results' },
+    { id: 'serper', label: 'Serper (Google)', key: 'api-key-serper', hint: 'Google organic results' },
+    { id: 'tavily', label: 'Tavily Search', key: 'api-key-tavily', hint: 'AI search results with snippets' },
+    { id: 'shodan', label: 'Shodan host', key: 'api-key-shodan', hint: 'Host lookup by IP' },
+    { id: 'virustotal', label: 'VirusTotal domain', key: 'api-key-virustotal', hint: 'Domain reputation lookup' },
+    { id: 'hibp', label: 'Have I Been Pwned', key: 'api-key-hibp', hint: 'Breach lookup by email' }
+  ];
+
+  function apiLookupProvider(id) {
+    return API_LOOKUP_PROVIDERS.filter(function (p) { return p.id === String(id); })[0] || API_LOOKUP_PROVIDERS[0];
+  }
+
+  function runNodesApiLookup(providerId, query) {
+    var provider = apiLookupProvider(providerId);
+    var q = String(query == null ? '' : query).trim();
+    if (!q) return Promise.resolve({ ok: false, provider: provider.id, error: 'Enter a query first', results: [] });
+    var key = apiKeyInputValue(provider.key);
+    if (!key) return Promise.resolve({ ok: false, provider: provider.id, error: 'Missing API key · ' + provider.label + ' (' + provider.key + ')', results: [] });
+    var fetcher = typeof window.odFetch === 'function' ? window.odFetch : fetch;
+    var url = '', opts = { method: 'GET', headers: {} };
+    if (provider.id === 'brave') {
+      url = 'https://api.search.brave.com/res/v1/web/search?q=' + encodeURIComponent(q) + '&count=10';
+      opts.headers['X-Subscription-Token'] = key;
+      opts.headers['Accept'] = 'application/json';
+    } else if (provider.id === 'serper') {
+      url = 'https://google.serper.dev/search';
+      opts.method = 'POST'; opts.headers['X-API-KEY'] = key; opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify({ q: q, num: 10 });
+    } else if (provider.id === 'tavily') {
+      url = 'https://api.tavily.com/search';
+      opts.method = 'POST'; opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify({ api_key: key, query: q, max_results: 10 });
+    } else if (provider.id === 'shodan') {
+      url = 'https://api.shodan.io/shodan/host/' + encodeURIComponent(q) + '?key=' + encodeURIComponent(key);
+    } else if (provider.id === 'virustotal') {
+      url = 'https://www.virustotal.com/api/v3/domains/' + encodeURIComponent(q);
+      opts.headers['x-apikey'] = key;
+    } else if (provider.id === 'hibp') {
+      url = 'https://haveibeenpwned.com/api/v3/breachedaccount/' + encodeURIComponent(q) + '?truncateResponse=true';
+      opts.headers['hibp-api-key'] = key; opts.headers['user-agent'] = 'Hugin-Nodes';
+    }
+    return Promise.resolve().then(function () { return fetcher(url, opts); }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var ct = r.headers && r.headers.get ? (r.headers.get('content-type') || '') : '';
+      return ct.indexOf('json') >= 0 ? r.json() : r.text().then(function (t) { return { text: t }; });
+    }).then(function (data) {
+      var results = [];
+      if (provider.id === 'brave') {
+        ((data && data.web && data.web.results) || []).forEach(function (x) { results.push({ title: String(x.title || ''), url: String(x.url || ''), description: String(x.description || '') }); });
+      } else if (provider.id === 'serper') {
+        (Array.isArray(data && data.organic) ? data.organic : []).forEach(function (x) { results.push({ title: String(x.title || ''), url: String(x.link || ''), description: String(x.snippet || '') }); });
+      } else if (provider.id === 'tavily') {
+        (Array.isArray(data && data.results) ? data.results : []).forEach(function (x) { results.push({ title: String(x.title || ''), url: String(x.url || ''), description: String(x.content || '') }); });
+      } else if (provider.id === 'shodan') {
+        results.push({ title: 'Shodan host · ' + q, url: 'https://www.shodan.io/host/' + encodeURIComponent(q), description: [data && data.org, data && data.os, data && data.country_name, data && Array.isArray(data.ports) ? 'ports ' + data.ports.join(', ') : ''].filter(Boolean).join(' · ') });
+      } else if (provider.id === 'virustotal') {
+        var attr = data && data.data && data.data.attributes ? data.data.attributes : {};
+        results.push({ title: 'VirusTotal · ' + q, url: 'https://www.virustotal.com/gui/domain/' + encodeURIComponent(q), description: 'Reputation ' + String(attr.reputation == null ? '—' : attr.reputation) + ' · stats ' + JSON.stringify(attr.last_analysis_stats || {}) });
+      } else if (provider.id === 'hibp') {
+        (Array.isArray(data) ? data : []).forEach(function (b) { results.push({ title: 'Breach · ' + String(b.Name || b.name || 'breach'), url: 'https://haveibeenpwned.com/', description: String(b.Title || b.title || 'Known breach record') }); });
+      }
+      results = results.slice(0, 20);
+      try { recordNodesAudit('api_lookup', provider.label + ' · ' + q + ' · ' + results.length + ' result(s)'); } catch (eAud) {}
+      return { ok: true, provider: provider.id, query: q, results: results };
+    }).catch(function (err) {
+      try { recordNodesAudit('api_lookup_error', provider.label + ' · ' + q + ' · ' + String(err && err.message || err)); } catch (eAud2) {}
+      return { ok: false, provider: provider.id, query: q, error: String(err && err.message || err), results: [] };
+    });
+  }
+
+  function openApiLookupPanel() {
+    var old = document.getElementById('nx-api-lookup-overlay');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var active = activeCaseInfo();
+    var st = apiReadinessState();
+    var options = API_LOOKUP_PROVIDERS.map(function (p) {
+      var has = !!apiKeyInputValue(p.key);
+      return '<option value="' + p.id + '">' + escHtml(p.label + ' · ' + (has ? 'key configured' : 'key missing')) + '</option>';
+    }).join('');
+    var el = document.createElement('div');
+    el.id = 'nx-api-lookup-overlay';
+    el.className = 'nx-template-overlay nx-api-lookup-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-api-lookup-box" role="dialog" aria-modal="true" aria-label="API lookup">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">API &amp; PROXY // EXPLICIT LOOKUP</div><h3>API lookup from Nodes</h3></div><button type="button" class="nx-template-close" aria-label="Close API lookup">×</button></div>' +
+      '<div class="nx-template-hint">Uses keys from the original API &amp; Proxy key vault. ' + st.configured + ' of ' + st.total + ' known key slots are configured. Requests run only when you press Run lookup.</div>' +
+      '<div class="nx-api-lookup-form"><label for="nx-api-lookup-provider">Provider<select id="nx-api-lookup-provider">' + options + '</select></label>' +
+      '<label for="nx-api-lookup-query">Query<input id="nx-api-lookup-query" type="text" placeholder="domain, IP, email or search query" autocomplete="off"></label>' +
+      '<button type="button" class="nx-template-btn primary-out" id="nx-api-lookup-run">Run lookup</button></div>' +
+      '<div class="nx-template-msg" id="nx-api-lookup-status">Ready · nothing is sent until you press Run lookup</div>' +
+      '<div class="nx-api-lookup-results" id="nx-api-lookup-results"></div>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn" id="nx-api-lookup-import" disabled>Import results to active case</button><button type="button" class="nx-template-btn" id="nx-api-lookup-close">Close</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    var lastResults = [];
+    var lastProvider = '';
+    var lastQuery = '';
+    function closeIt() { if (el.parentNode) el.parentNode.removeChild(el); }
+    function renderResults(res) {
+      var box = el.querySelector('#nx-api-lookup-results');
+      var status = el.querySelector('#nx-api-lookup-status');
+      var imp = el.querySelector('#nx-api-lookup-import');
+      if (!res || !res.ok) {
+        if (status) status.textContent = res ? String(res.error || 'Lookup failed') : 'Lookup failed';
+        if (box) box.innerHTML = '';
+        if (imp) imp.disabled = true;
+        return;
+      }
+      lastResults = res.results || []; lastProvider = apiLookupProvider(res.provider).label; lastQuery = res.query;
+      if (status) status.textContent = res.results.length + ' result(s) from ' + lastProvider + ' for "' + res.query + '"';
+      if (box) box.innerHTML = res.results.length ? res.results.map(function (r) {
+        return '<div class="nx-api-lookup-row"><strong>' + escHtml(r.title || '(untitled)') + '</strong><small>' + escHtml(r.url || '') + '</small><p>' + escHtml(r.description || '') + '</p></div>';
+      }).join('') : '<div class="nx-template-empty">No results returned.</div>';
+      if (imp) imp.disabled = !res.results.length || !active;
+    }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-api-lookup-close')) { closeIt(); return; }
+      if (e.target.closest('#nx-api-lookup-run')) {
+        var prov = el.querySelector('#nx-api-lookup-provider');
+        var q = el.querySelector('#nx-api-lookup-query');
+        var status = el.querySelector('#nx-api-lookup-status');
+        if (status) status.textContent = 'Running explicit lookup…';
+        runNodesApiLookup(prov ? prov.value : 'brave', q ? q.value : '').then(renderResults);
+        return;
+      }
+      if (e.target.closest('#nx-api-lookup-import')) {
+        if (!lastResults.length || !active || typeof window.huginCaseImportFinding !== 'function') return;
+        var seq = lastResults.slice(0, 12);
+        var created = 0;
+        seq.reduce(function (chain, r) { return chain.then(function () {
+          return window.huginCaseImportFinding({ caseId: active.id, title: 'API lookup · ' + lastProvider + ' · ' + String(r.title || '').slice(0, 90), value: String(r.url || r.title || '').slice(0, 300), type: /^https?:\/\//.test(r.url || '') ? 'search' : 'other', description: String(r.description || ''), source: 'API lookup · ' + lastProvider, url: r.url || '', tags: ['api-lookup', 'external'], includeEvidence: true, evidenceText: 'Provider: ' + lastProvider + '\nQuery: ' + lastQuery + '\nTitle: ' + String(r.title || '') + '\nURL: ' + String(r.url || '') + '\n' + String(r.description || ''), evidenceTitle: String(r.title || 'API result'), confidence: 'medium' }).then(function (x) { if (x && x.ok) created++; }).catch(function () {});
+        }); }, Promise.resolve()).then(function () {
+          try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (eRel) {}
+          try { scheduleCaseAutoNodesSync(); } catch (eSync) {}
+          showToast('Imported ' + created + ' API result' + (created === 1 ? '' : 's') + ' to case', 'success');
+          closeIt();
+        });
+      }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIt(); return; } trapFocusIn(el, e); });
+    setTimeout(function () { var q = el.querySelector('#nx-api-lookup-query'); if (q) { try { q.focus(); } catch (e2) {} } }, 20);
+  }
+  window.huginNodesOpenApiLookup = openApiLookupPanel;
+  window.huginNodesRunApiLookup = runNodesApiLookup;
+
+  function nodesCaseById(doc, id) {
+    return (Array.isArray(doc.cases) ? doc.cases : []).filter(function (c) { return c && String(c.id) === String(id); })[0] || null;
+  }
+
+  function nodesLinkCases(fromId, toId, reason) {
+    if (!fromId || !toId || String(fromId) === String(toId)) return false;
+    var doc = readCaseDoc();
+    var from = nodesCaseById(doc, fromId), to = nodesCaseById(doc, toId);
+    if (!from || !to) return false;
+    var now = new Date().toISOString();
+    var why = String(reason || 'related').trim().slice(0, 200) || 'related';
+    from.linkedCases = Array.isArray(from.linkedCases) ? from.linkedCases : [];
+    to.linkedCases = Array.isArray(to.linkedCases) ? to.linkedCases : [];
+    function addLink(c, other, title) {
+      if (c.linkedCases.some(function (l) { return l && String(l.id) === String(other.id); })) return;
+      c.linkedCases.push({ id: String(other.id), title: String(title || other.title || other.id), reason: why, at: now });
+    }
+    addLink(from, to, to.title);
+    addLink(to, from, from.title);
+    from.updatedAt = now; to.updatedAt = now; doc.updatedAt = now;
+    writeCaseDoc(doc);
+    try { recordNodesAudit('case_link', String(from.title || fromId) + ' ↔ ' + String(to.title || toId) + ' · ' + why); } catch (eAud) {}
+    try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e0) {}
+    try { renderCaseSwitcher(); renderCaseDash(); } catch (e1) {}
+    return true;
+  }
+
+  function nodesMergeCases(sourceId, targetId) {
+    if (!sourceId || !targetId || String(sourceId) === String(targetId)) return { ok: false, error: 'Choose two different cases' };
+    var doc = readCaseDoc();
+    var source = nodesCaseById(doc, sourceId), target = nodesCaseById(doc, targetId);
+    if (!source || !target) return { ok: false, error: 'Case not found' };
+    var now = new Date().toISOString();
+    captureCaseHistory('before case merge', targetId);
+    function mergeList(key) {
+      var src = Array.isArray(source[key]) ? source[key] : [];
+      target[key] = Array.isArray(target[key]) ? target[key] : [];
+      src.forEach(function (item) {
+        if (!item || typeof item !== 'object') return;
+        var copy = JSON.parse(JSON.stringify(item));
+        if (copy.sourceCaseId == null && String(source.id) !== String(target.id)) copy.sourceCaseId = String(source.id);
+        if (key === 'findings') {
+          var title = String(copy.title || '');
+          copy.title = title + (title.indexOf('[merged]') >= 0 ? '' : ' [merged]');
+        }
+        target[key].push(copy);
+      });
+    }
+    ['findings', 'notes', 'tasks', 'links', 'comments'].forEach(mergeList);
+    var srcCustody = Array.isArray(source.custody) ? source.custody : [];
+    target.custody = Array.isArray(target.custody) ? target.custody : [];
+    srcCustody.forEach(function (ev) { if (ev) target.custody.push(Object.assign({}, ev, { detail: 'Merged from ' + String(source.title || source.id) + ' · ' + String(ev.detail || ev.action || '') })); });
+    target.custody.push({ id: 'cust_merge_' + Date.now().toString(36), action: 'case.merge', detail: 'Merged ' + String(source.title || source.id) + ' into this case', at: now });
+    target.tags = Array.isArray(target.tags) ? target.tags.slice() : [];
+    (Array.isArray(source.tags) ? source.tags : []).forEach(function (t) { if (t && target.tags.indexOf(t) < 0) target.tags.push(t); });
+    target.linkedCases = Array.isArray(target.linkedCases) ? target.linkedCases : [];
+    if (!target.linkedCases.some(function (l) { return l && String(l.id) === String(source.id); })) target.linkedCases.push({ id: String(source.id), title: String(source.title || source.id), reason: 'merged', at: now });
+    source.status = 'merged';
+    source.mergedInto = String(target.id);
+    source.summary = String(source.summary || '') + ' · Merged into ' + String(target.title || target.id);
+    ['findings', 'notes', 'tasks', 'links', 'comments'].forEach(function (k) { source[k] = []; });
+    source.custody = [{ id: 'cust_merge_src_' + Date.now().toString(36), action: 'case.merge', detail: 'Merged into ' + String(target.title || target.id), at: now }];
+    source.updatedAt = now; target.updatedAt = now; doc.updatedAt = now;
+    writeCaseDoc(doc);
+    try { recordNodesAudit('case_merge', String(source.title || sourceId) + ' → ' + String(target.title || targetId)); } catch (eAud) {}
+    try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e0) {}
+    try { switchNodesCase(target.id, target.title, { silent: true }); } catch (e1) {}
+    try { renderCaseSwitcher(); renderCaseTabIfMounted(); renderNodes(); } catch (e2) {}
+    return { ok: true, targetId: target.id, findings: (target.findings || []).length };
+  }
+
+  function nodesSplitCase(caseId, findingIds, newTitle) {
+    var ids = Array.isArray(findingIds) ? findingIds.map(String) : [];
+    var title = String(newTitle || '').trim().slice(0, 180) || 'Split case';
+    var doc = readCaseDoc();
+    var source = nodesCaseById(doc, caseId);
+    if (!source || !ids.length) return { ok: false, error: 'Choose a case and at least one finding' };
+    var moved = [], keep = [];
+    (Array.isArray(source.findings) ? source.findings : []).forEach(function (f) { if (f && ids.indexOf(String(f.id)) >= 0) moved.push(JSON.parse(JSON.stringify(f))); else if (f) keep.push(f); });
+    if (!moved.length) return { ok: false, error: 'No matching findings selected' };
+    var now = new Date().toISOString();
+    var newId = 'case_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    var c = {
+      id: newId, title: title, status: 'open', priority: source.priority || 'normal', summary: 'Split from ' + String(source.title || source.id),
+      owner: source.owner || '', folder: source.folder || '', tags: Array.isArray(source.tags) ? source.tags.slice() : [],
+      notes: [], links: [], findings: moved, comments: [],
+      custody: [{ id: 'cust_split_' + Date.now().toString(36), action: 'case.create', detail: 'Split from ' + String(source.title || source.id), at: now }],
+      snapshots: [], tasks: [], linkedCases: [{ id: String(source.id), title: String(source.title || source.id), reason: 'split', at: now }],
+      createdAt: now, updatedAt: now
+    };
+    source.findings = keep;
+    source.linkedCases = Array.isArray(source.linkedCases) ? source.linkedCases : [];
+    source.linkedCases.push({ id: newId, title: title, reason: 'split', at: now });
+    source.custody = Array.isArray(source.custody) ? source.custody : [];
+    source.custody.push({ id: 'cust_split_src_' + Date.now().toString(36), action: 'case.split', detail: moved.length + ' finding(s) moved to ' + title, at: now });
+    source.updatedAt = now; doc.updatedAt = now;
+    doc.cases.unshift(c);
+    writeCaseDoc(doc);
+    try { recordNodesAudit('case_split', String(source.title || source.id) + ' → ' + title + ' · ' + moved.length + ' finding(s)'); } catch (eAud) {}
+    try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e0) {}
+    try { renderCaseSwitcher(); renderCaseTabIfMounted(); renderNodes(); } catch (e2) {}
+    return { ok: true, caseId: newId, title: title, moved: moved.length };
+  }
+
+  function openCaseMergePanel() {
+    var old = document.getElementById('nx-case-merge-overlay');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var cases = socialCaseList();
+    if (cases.length < 2) { showToast('Create at least two cases to merge, split or link', 'warn'); return; }
+    var active = activeCaseInfo();
+    var opts = cases.map(function (c) { return '<option value="' + escHtml(c.id) + '">' + escHtml(String(c.title || c.id).slice(0, 70) + ' · ' + (Array.isArray(c.findings) ? c.findings.length : 0) + ' findings') + '</option>'; }).join('');
+    var activeId = active ? String(active.id) : String(cases[0].id);
+    var el = document.createElement('div');
+    el.id = 'nx-case-merge-overlay';
+    el.className = 'nx-template-overlay nx-case-merge-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-case-merge-box" role="dialog" aria-modal="true" aria-label="Case merge split and links">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">CASES // MERGE · SPLIT · LINK</div><h3>Case operations</h3></div><button type="button" class="nx-template-close" aria-label="Close case operations">×</button></div>' +
+      '<div class="nx-case-ops-grid">' +
+        '<section class="nx-case-op"><h4>Merge cases</h4><p>Move findings, notes, tasks, links and comments from the source into the target. The source is marked merged.</p>' +
+          '<label>Source<select id="nx-merge-source">' + opts.replace('value="' + escHtml(activeId) + '"', 'value="' + escHtml(activeId) + '" selected') + '</select></label>' +
+          '<label>Target<select id="nx-merge-target">' + opts + '</select></label>' +
+          '<button type="button" class="nx-template-btn primary-out" id="nx-merge-run">Merge source into target</button></section>' +
+        '<section class="nx-case-op"><h4>Split case</h4><p>Move selected findings into a new linked case.</p>' +
+          '<label>Source case<select id="nx-split-case">' + opts.replace('value="' + escHtml(activeId) + '"', 'value="' + escHtml(activeId) + '" selected') + '</select></label>' +
+          '<label>New case title<input id="nx-split-title" type="text" placeholder="e.g. Case 0917 · Split route" autocomplete="off"></label>' +
+          '<div class="nx-split-findings" id="nx-split-findings"></div>' +
+          '<button type="button" class="nx-template-btn primary-out" id="nx-split-run">Split selected findings</button></section>' +
+        '<section class="nx-case-op"><h4>Link cases</h4><p>Add a reversible local relationship between two cases with a reason.</p>' +
+          '<label>From<select id="nx-link-from">' + opts.replace('value="' + escHtml(activeId) + '"', 'value="' + escHtml(activeId) + '" selected') + '</select></label>' +
+          '<label>To<select id="nx-link-to">' + opts + '</select></label>' +
+          '<label>Reason<input id="nx-link-reason" type="text" placeholder="shared wallet, split route, same network…" autocomplete="off"></label>' +
+          '<button type="button" class="nx-template-btn primary-out" id="nx-link-run">Link cases</button></section>' +
+      '</div>' +
+      '<div class="nx-template-msg" id="nx-case-ops-msg"></div>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn" id="nx-case-ops-close">Close</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    function msg(t, cls) { var m = el.querySelector('#nx-case-ops-msg'); if (m) { m.textContent = t || ''; m.className = 'nx-template-msg' + (cls ? ' ' + cls : ''); } }
+    function fillSplitFindings() {
+      var sel = el.querySelector('#nx-split-case');
+      var box = el.querySelector('#nx-split-findings');
+      if (!sel || !box) return;
+      var doc = readCaseDoc();
+      var c = nodesCaseById(doc, sel.value);
+      var list = c && Array.isArray(c.findings) ? c.findings : [];
+      box.innerHTML = list.length ? list.map(function (f) {
+        return '<label class="nx-split-check"><input type="checkbox" value="' + escHtml(String(f.id)) + '"> <span>' + escHtml(String(f.title || f.value || 'Finding').slice(0, 90)) + '</span><em>' + escHtml(String(f.type || '')) + '</em></label>';
+      }).join('') : '<div class="nx-template-empty">No findings in this case.</div>';
+    }
+    el.addEventListener('change', function (e) { if (e.target && e.target.id === 'nx-split-case') fillSplitFindings(); });
+    fillSplitFindings();
+    function closeIt() { if (el.parentNode) el.parentNode.removeChild(el); }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-case-ops-close')) { closeIt(); return; }
+      if (e.target.closest('#nx-merge-run')) {
+        var s = el.querySelector('#nx-merge-source').value, t = el.querySelector('#nx-merge-target').value;
+        if (s === t) { msg('Choose two different cases for merge.', 'error'); return; }
+        var res = nodesMergeCases(s, t);
+        if (res && res.ok) { showToast('Cases merged · ' + res.findings + ' findings in target', 'success'); closeIt(); } else msg(res && res.error || 'Could not merge cases', 'error');
+        return;
+      }
+      if (e.target.closest('#nx-split-run')) {
+        var cid = el.querySelector('#nx-split-case').value;
+        var ids = Array.prototype.slice.call(el.querySelectorAll('#nx-split-findings input:checked')).map(function (i) { return i.value; });
+        var res2 = nodesSplitCase(cid, ids, el.querySelector('#nx-split-title').value);
+        if (res2 && res2.ok) { showToast('Split into new case · ' + res2.moved + ' finding(s)', 'success'); closeIt(); } else msg(res2 && res2.error || 'Could not split case', 'error');
+        return;
+      }
+      if (e.target.closest('#nx-link-run')) {
+        var ok = nodesLinkCases(el.querySelector('#nx-link-from').value, el.querySelector('#nx-link-to').value, el.querySelector('#nx-link-reason').value);
+        if (ok) { showToast('Cases linked locally', 'success'); closeIt(); } else msg('Choose two different cases to link.', 'error');
+      }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIt(); return; } trapFocusIn(el, e); });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) { try { c.focus(); } catch (e2) {} } }, 0);
+  }
+  window.huginNodesOpenCaseMergePanel = openCaseMergePanel;
+  window.huginNodesMergeCases = nodesMergeCases;
+  window.huginNodesSplitCase = nodesSplitCase;
+  window.huginNodesLinkCases = nodesLinkCases;
+
+  function loadNodeFilterState() {
+    try {
+      var d = JSON.parse(localStorage.getItem(NODE_FILTER_KEY) || '{}') || {};
+      nodeFilterState = { query: String(d.query || ''), tab: String(d.tab || ''), caseId: String(d.caseId || ''), status: String(d.status || ''), from: String(d.from || ''), to: String(d.to || '') };
+    } catch (e) { nodeFilterState = { query: '', tab: '', caseId: '', status: '', from: '', to: '' }; }
+  }
+  function saveNodeFilterState() {
+    try { localStorage.setItem(NODE_FILTER_KEY, JSON.stringify(nodeFilterState)); } catch (e) {}
+  }
+  function nodeFilterActive() {
+    var f = nodeFilterState || {};
+    return !!(String(f.query || '').trim() || f.tab || f.caseId || f.status || f.from || f.to);
+  }
+  function nodeMatchesFilter(node) {
+    if (!node) return true;
+    var f = nodeFilterState || {};
+    if (f.tab && String(node.tab) !== String(f.tab)) return false;
+    if (f.caseId === '__unbound__') { if (node.data && node.data.caseBinding) return false; }
+    else if (f.caseId && String((node.data && node.data.caseBinding) || '') !== String(f.caseId)) return false;
+    if (f.status) {
+      var lr = node.data && node.data.lastRun;
+      var hasRun = !!lr;
+      var isErr = !!(lr && (lr.status === 'error' || /error|fail/i.test(String(lr.status || lr.output || ''))));
+      if (f.status === 'error' && !isErr) return false;
+      if (f.status === 'ran' && !hasRun) return false;
+      if (f.status === 'unrun' && hasRun) return false;
+    }
+    if (f.from || f.to) {
+      var at = node.data && (node.data._autoAt || node.data.createdAt || node.data.updatedAt);
+      var t = at ? Date.parse(at) : NaN;
+      if (!isFinite(t)) return false;
+      if (f.from && t < Date.parse(f.from + 'T00:00:00')) return false;
+      if (f.to && t > Date.parse(f.to + 'T23:59:59')) return false;
+    }
+    if (f.query) {
+      var hay = [nodeDisplayTitle(node), nodeDisplaySub(node), (node.data && node.data.note) || '', (node.data && Array.isArray(node.data.tags) ? node.data.tags.join(' ') : ''), (node.data && node.data.input) || ''].join(' ').toLowerCase();
+      String(f.query).toLowerCase().split(/\s+/).filter(Boolean).forEach(function (term) { if (hay.indexOf(term) < 0) hay = '\u0000'; });
+      if (hay === '\u0000') return false;
+    }
+    return true;
+  }
+  function nodePassesVisualFilter(node) {
+    return !nodeFilterActive() || nodeMatchesFilter(node) || !!(node && node.id === selectedNodeId);
+  }
+  function applyNodeFilter() {
+    saveNodeFilterState();
+    renderNodes();
+    renderConnections();
+    var count = nodeFilterActive() ? nodes.filter(nodeMatchesFilter).length : nodes.length;
+    try { renderCaseSwitcher(); } catch (e) {}
+    if (nodeFilterActive()) showToast('Node filter active · ' + count + ' of ' + nodes.length + ' nodes visible', 'info');
+    return count;
+  }
+  function setNodeFilter(filter) {
+    nodeFilterState = Object.assign({ query: '', tab: '', caseId: '', status: '', from: '', to: '' }, filter || {});
+    return applyNodeFilter();
+  }
+  function clearNodeFilter() { return setNodeFilter({}); }
+
+  function openNodeFilterPanel() {
+    var old = document.getElementById('nx-node-filter-overlay');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var cases = socialCaseList();
+    var tabs = TAB_ORDER.map(function (t) { return '<option value="' + escHtml(t) + '"' + (nodeFilterState.tab === t ? ' selected' : '') + '>' + escHtml(TABS[t].title) + '</option>'; }).join('');
+    var caseOpts = '<option value="">Any case</option><option value="__unbound__"' + (nodeFilterState.caseId === '__unbound__' ? ' selected' : '') + '>Unbound nodes</option>' + cases.map(function (c) { return '<option value="' + escHtml(c.id) + '"' + (nodeFilterState.caseId === c.id ? ' selected' : '') + '>' + escHtml(String(c.title || c.id).slice(0, 60)) + '</option>'; }).join('');
+    var el = document.createElement('div');
+    el.id = 'nx-node-filter-overlay';
+    el.className = 'nx-template-overlay nx-node-filter-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-node-filter-box" role="dialog" aria-modal="true" aria-label="Find and filter nodes">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">NODES // CANVAS FILTER</div><h3>Find and filter nodes</h3></div><button type="button" class="nx-template-close" aria-label="Close node filter">×</button></div>' +
+      '<div class="nx-template-hint">Show only nodes that match the query, module, bound case, run status or creation date. The filter is visual only — data and connections stay unchanged.</div>' +
+      '<div class="nx-filter-grid">' +
+        '<label>Text query<input id="nx-filter-query" type="search" value="' + escHtml(nodeFilterState.query) + '" placeholder="label, tag, note, input…" autocomplete="off"></label>' +
+        '<label>Module<select id="nx-filter-tab"><option value="">Any module</option>' + tabs + '</select></label>' +
+        '<label>Bound case<select id="nx-filter-case">' + caseOpts + '</select></label>' +
+        '<label>Run status<select id="nx-filter-status"><option value="">Any status</option><option value="error"' + (nodeFilterState.status === 'error' ? ' selected' : '') + '>Errors only</option><option value="ran"' + (nodeFilterState.status === 'ran' ? ' selected' : '') + '>Already run</option><option value="unrun"' + (nodeFilterState.status === 'unrun' ? ' selected' : '') + '>Not run yet</option></select></label>' +
+        '<label>Created from<input id="nx-filter-from" type="date" value="' + escHtml(nodeFilterState.from) + '"></label>' +
+        '<label>Created to<input id="nx-filter-to" type="date" value="' + escHtml(nodeFilterState.to) + '"></label>' +
+      '</div>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-filter-apply">Apply filter</button><button type="button" class="nx-template-btn" id="nx-filter-clear">Clear filter</button><button type="button" class="nx-template-btn" id="nx-filter-close">Close</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    function closeIt() { if (el.parentNode) el.parentNode.removeChild(el); }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-filter-close')) { closeIt(); return; }
+      if (e.target.closest('#nx-filter-apply')) {
+        setNodeFilter({
+          query: (el.querySelector('#nx-filter-query') || {}).value || '',
+          tab: (el.querySelector('#nx-filter-tab') || {}).value || '',
+          caseId: (el.querySelector('#nx-filter-case') || {}).value || '',
+          status: (el.querySelector('#nx-filter-status') || {}).value || '',
+          from: (el.querySelector('#nx-filter-from') || {}).value || '',
+          to: (el.querySelector('#nx-filter-to') || {}).value || ''
+        });
+        closeIt();
+        return;
+      }
+      if (e.target.closest('#nx-filter-clear')) { clearNodeFilter(); closeIt(); showToast('Node filter cleared', 'info'); }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIt(); return; } trapFocusIn(el, e); });
+    setTimeout(function () { var q = el.querySelector('#nx-filter-query'); if (q) { try { q.focus(); } catch (e2) {} } }, 0);
+  }
+  window.huginNodesOpenNodeFilterPanel = openNodeFilterPanel;
+  window.huginNodesSetNodeFilter = setNodeFilter;
+  window.huginNodesClearNodeFilter = clearNodeFilter;
+  window.huginNodesGetNodeFilter = function () { return Object.assign({}, nodeFilterState); };
+
+  function focusNeighborhoodSet() {
+    if (!focusNeighborhoodId) return null;
+    var root = nodes.filter(function (n) { return n.id === focusNeighborhoodId; })[0];
+    if (!root) { focusNeighborhoodId = null; return null; }
+    var set = {};
+    set[focusNeighborhoodId] = true;
+    var frontier = [focusNeighborhoodId];
+    for (var depth = 0; depth < focusNeighborhoodHops; depth++) {
+      var next = [];
+      frontier.forEach(function (id) {
+        connections.forEach(function (c) {
+          if (!c) return;
+          var a = String(c.fromNode), b = String(c.toNode);
+          if (a === id && !set[b]) { set[b] = true; next.push(b); }
+          else if (b === id && !set[a]) { set[a] = true; next.push(a); }
+        });
+      });
+      frontier = next;
+      if (!frontier.length) break;
+    }
+    return set;
+  }
+  function setFocusNeighborhood(nodeId, hops) {
+    focusNeighborhoodId = nodeId || null;
+    focusNeighborhoodHops = Math.max(1, Math.min(5, Number(hops) || 2));
+    renderNodes();
+    renderConnections();
+    if (focusNeighborhoodId) showToast('Focus mode · showing ' + focusNeighborhoodHops + '-hop neighbourhood', 'info');
+    return focusNeighborhoodId;
+  }
+  function focusSelectedNeighborhood() {
+    var id = selectedNodeId || selectedIds()[0];
+    if (!id) { showToast('Select a node to focus its neighbourhood', 'warn'); return; }
+    setFocusNeighborhood(id, focusNeighborhoodHops);
+  }
+  function clearFocusNeighborhood() { return setFocusNeighborhood(null); }
+  window.huginNodesFocusSelectedNeighborhood = focusSelectedNeighborhood;
+  window.huginNodesSetFocusNeighborhood = setFocusNeighborhood;
+  window.huginNodesClearFocusNeighborhood = clearFocusNeighborhood;
+
+  function graphPerformanceMode() {
+    var pref = '';
+    try { pref = localStorage.getItem(PERF_MODE_KEY) || ''; } catch (e) {}
+    if (pref === 'on') return true;
+    if (pref === 'off') return false;
+    return nodes.length >= 120;
+  }
+  function toggleGraphPerformanceMode() {
+    var current = graphPerformanceMode();
+    try { localStorage.setItem(PERF_MODE_KEY, current ? 'off' : 'on'); } catch (e) {}
+    render();
+    showToast(!current ? 'Graph performance mode ON — lighter shadows and animations' : 'Graph performance mode set to auto', 'info');
+    return !current;
+  }
+  window.huginNodesTogglePerformanceMode = toggleGraphPerformanceMode;
+
+  /* ---------- IndexedDB evidence store, document import, rules, access policy and report formats ---------- */
+  var EVIDENCE_DB_NAME = 'hugin_nodes_evidence_db_v1';
+  var EVIDENCE_STORE_NAME = 'files';
+  var evidenceMemStore = [];
+  var CASE_RULES_KEY = 'hugin_nodes_case_rules_v1';
+  var RULES_APPLIED_KEY = 'hugin_nodes_case_rules_applied_v1';
+  var EXPORT_LOG_KEY = 'hugin_nodes_export_log_v1';
+  var BG_QUEUE_KEY = 'hugin_nodes_bg_queue_v1';
+  var bgQueueRunning = false;
+  var rulesRunning = false;
+
+  function sha256BlobHex(blob) {
+    if (window.crypto && crypto.subtle && blob && blob.arrayBuffer) {
+      return blob.arrayBuffer().then(function (buf) { return crypto.subtle.digest('SHA-256', buf); }).then(function (digest) {
+        return Array.prototype.map.call(new Uint8Array(digest), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      });
+    }
+    return Promise.resolve('0'.repeat(64));
+  }
+
+  function evidenceDbOpen() {
+    return new Promise(function (resolve, reject) {
+      if (!window.indexedDB) { reject(new Error('IndexedDB unavailable')); return; }
+      var req;
+      try { req = indexedDB.open(EVIDENCE_DB_NAME, 1); } catch (e) { reject(e); return; }
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains(EVIDENCE_STORE_NAME)) db.createObjectStore(EVIDENCE_STORE_NAME, { keyPath: 'id' });
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('IndexedDB open failed')); };
+    });
+  }
+  function evidenceStorePut(rec) {
+    return evidenceDbOpen().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(EVIDENCE_STORE_NAME, 'readwrite');
+        tx.objectStore(EVIDENCE_STORE_NAME).put(rec);
+        tx.oncomplete = function () { try { db.close(); } catch (e) {} resolve(rec); };
+        tx.onerror = function () { try { db.close(); } catch (e) {} reject(tx.error || new Error('IndexedDB put failed')); };
+      });
+    }).catch(function () {
+      evidenceMemStore = evidenceMemStore.filter(function (x) { return x.id !== rec.id; });
+      evidenceMemStore.unshift(rec);
+      return rec;
+    });
+  }
+  function evidenceStoreList() {
+    return evidenceDbOpen().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(EVIDENCE_STORE_NAME, 'readonly');
+        var req = tx.objectStore(EVIDENCE_STORE_NAME).getAll();
+        req.onsuccess = function () { try { db.close(); } catch (e) {} resolve((req.result || []).sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); })); };
+        req.onerror = function () { try { db.close(); } catch (e) {} reject(req.error || new Error('IndexedDB list failed')); };
+      });
+    }).catch(function () { return evidenceMemStore.slice(); });
+  }
+  function evidenceStoreDelete(id) {
+    return evidenceDbOpen().then(function (db) {
+      return new Promise(function (resolve) {
+        var tx = db.transaction(EVIDENCE_STORE_NAME, 'readwrite');
+        tx.objectStore(EVIDENCE_STORE_NAME).delete(id);
+        tx.oncomplete = function () { try { db.close(); } catch (e) {} resolve(true); };
+        tx.onerror = function () { try { db.close(); } catch (e) {} resolve(false); };
+      });
+    }).catch(function () {
+      evidenceMemStore = evidenceMemStore.filter(function (x) { return x.id !== id; });
+      return true;
+    });
+  }
+  function storeEvidenceFile(file, caseId) {
+    var id = 'evf_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    return sha256BlobHex(file).then(function (hash) {
+      var rec = {
+        id: id, name: String(file.name || 'evidence-file'), mime: String(file.type || 'application/octet-stream'), size: Number(file.size) || 0,
+        sha256: hash, caseId: String(caseId || nodesActiveCaseId() || ''), createdAt: new Date().toISOString(), blob: file
+      };
+      return evidenceStorePut(rec);
+    });
+  }
+  function attachEvidenceRecord(rec) {
+    var active = activeCaseInfo();
+    if (!active) { showToast('No active case', 'warn'); return Promise.resolve({ ok: false }); }
+    if (typeof window.huginCaseImportFinding !== 'function') return Promise.resolve({ ok: false });
+    return window.huginCaseImportFinding({
+      caseId: active.id, title: 'Evidence file · ' + String(rec.name || 'file').slice(0, 100), value: String(rec.sha256 || ''), type: 'hash',
+      description: 'Local file stored in browser IndexedDB evidence archive. ' + String(rec.name || '') + ' · ' + (rec.size || 0) + ' bytes · ' + String(rec.mime || ''),
+      source: 'Evidence archive · IndexedDB', tags: ['evidence', 'file', 'indexeddb'], includeEvidence: true,
+      evidenceText: 'File: ' + String(rec.name || '') + '\nMIME: ' + String(rec.mime || '') + '\nSize: ' + String(rec.size || 0) + '\nSHA-256: ' + String(rec.sha256 || ''),
+      evidenceTitle: String(rec.name || 'Evidence file'), confidence: 'high'
+    }).then(function (res) {
+      if (res && res.ok) {
+        try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e0) {}
+        try { scheduleCaseAutoNodesSync(); } catch (e1) {}
+      }
+      return res || { ok: false };
+    });
+  }
+  function openEvidenceStorePanel() {
+    var old = document.getElementById('nx-evidence-store-overlay');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var el = document.createElement('div');
+    el.id = 'nx-evidence-store-overlay';
+    el.className = 'nx-template-overlay nx-evidence-store-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-evidence-store-box" role="dialog" aria-modal="true" aria-label="Evidence file archive">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">EVIDENCE // INDEXEDDB ARCHIVE</div><h3>Local evidence files</h3></div><button type="button" class="nx-template-close" aria-label="Close evidence archive">×</button></div>' +
+      '<div class="nx-template-hint">Files are hashed with SHA-256 and stored only in this browser’s IndexedDB. Attach an item to the active case to create a finding, evidence hash and live node.</div>' +
+      '<div class="nx-evidence-upload"><input type="file" id="nx-evidence-file-input" aria-label="Choose evidence file"><span id="nx-evidence-upload-status" class="nx-template-msg"></span></div>' +
+      '<div class="nx-evidence-list" id="nx-evidence-list"><div class="nx-template-empty">Loading local evidence files…</div></div>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn" id="nx-evidence-close">Close</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    function closeIt() { if (el.parentNode) el.parentNode.removeChild(el); }
+    function fmtSize(n) { n = Number(n) || 0; if (n < 1024) return n + ' B'; if (n < 1048576) return (n / 1024).toFixed(1) + ' KB'; return (n / 1048576).toFixed(1) + ' MB'; }
+    function renderList() {
+      evidenceStoreList().then(function (items) {
+        var box = el.querySelector('#nx-evidence-list');
+        if (!box || !el.parentNode) return;
+        box.innerHTML = items.length ? items.map(function (rec) {
+          return '<div class="nx-evidence-row" data-evidence-id="' + escHtml(rec.id) + '"><div class="nx-evidence-main"><strong>' + escHtml(String(rec.name || 'file')) + '</strong>' +
+            '<small>' + escHtml(String(rec.mime || '')) + ' · ' + fmtSize(rec.size) + ' · ' + escHtml(String(rec.sha256 || '').slice(0, 20)) + '… · ' + escHtml(String(rec.createdAt || '')) + '</small></div>' +
+            '<div class="nx-evidence-actions"><button type="button" class="nx-btn nx-btn-sm" data-evidence-attach="' + escHtml(rec.id) + '">Attach to case</button>' +
+            '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-evidence-download="' + escHtml(rec.id) + '">Download</button>' +
+            '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-evidence-delete="' + escHtml(rec.id) + '">Remove</button></div></div>';
+        }).join('') : '<div class="nx-template-empty">No local evidence files stored yet. Choose a file above to hash and archive it.</div>';
+        box._items = items;
+      });
+    }
+    renderList();
+    var fileInput = el.querySelector('#nx-evidence-file-input');
+    if (fileInput) fileInput.addEventListener('change', function () {
+      var file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      var status = el.querySelector('#nx-evidence-upload-status');
+      if (status) status.textContent = 'Hashing and storing ' + file.name + '…';
+      storeEvidenceFile(file, nodesActiveCaseId()).then(function (rec) {
+        if (status) status.textContent = 'Stored · SHA-256 ' + String(rec.sha256 || '').slice(0, 16) + '…';
+        fileInput.value = '';
+        renderList();
+        showToast('Evidence file stored locally', 'success');
+      }).catch(function () { if (status) status.textContent = 'Could not store file'; });
+    });
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-evidence-close')) { closeIt(); return; }
+      var box = el.querySelector('#nx-evidence-list');
+      var items = box && box._items ? box._items : [];
+      var attachBtn = e.target.closest('[data-evidence-attach]');
+      if (attachBtn) {
+        var rec = items.filter(function (x) { return String(x.id) === attachBtn.getAttribute('data-evidence-attach'); })[0];
+        if (!rec) return;
+        attachBtn.disabled = true;
+        attachEvidenceRecord(rec).then(function (res) {
+          attachBtn.disabled = false;
+          showToast(res && res.ok ? 'Evidence file attached to active case' : 'Could not attach evidence file', res && res.ok ? 'success' : 'warn');
+        });
+        return;
+      }
+      var dlBtn = e.target.closest('[data-evidence-download]');
+      if (dlBtn) {
+        var rec2 = items.filter(function (x) { return String(x.id) === dlBtn.getAttribute('data-evidence-download'); })[0];
+        if (!rec2 || !rec2.blob) { showToast('File data is not available in this fallback store', 'warn'); return; }
+        try {
+          var url = URL.createObjectURL(rec2.blob); var a = document.createElement('a'); a.href = url; a.download = String(rec2.name || 'evidence-file'); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (x) {} }, 1200);
+        } catch (err) { showToast('Could not download file', 'error'); }
+        return;
+      }
+      var delBtn = e.target.closest('[data-evidence-delete]');
+      if (delBtn) {
+        var id = delBtn.getAttribute('data-evidence-delete') || '';
+        evidenceStoreDelete(id).then(function () { renderList(); showToast('Evidence file removed', 'info'); });
+      }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIt(); return; } trapFocusIn(el, e); });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) { try { c.focus(); } catch (e2) {} } }, 0);
+  }
+  window.huginNodesEvidenceStore = { open: evidenceDbOpen, put: evidenceStorePut, list: evidenceStoreList, delete: evidenceStoreDelete, storeFile: storeEvidenceFile, attach: attachEvidenceRecord, openPanel: openEvidenceStorePanel };
+  window.huginNodesOpenEvidenceStore = openEvidenceStorePanel;
+
+  function extractDocumentIndicators(text) {
+    var base = extractSocialExportIndicators(text);
+    var out = base.slice(), seen = {};
+    base.forEach(function (x) { seen[x.type + ':' + x.value.toLowerCase()] = true; });
+    function add(type, value) {
+      var v = String(value || '').trim();
+      if (!v || v.length < 4 || out.length >= 16) return;
+      var k = type + ':' + v.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = true;
+      out.push({ type: type, value: v });
+    }
+    var src = String(text || ''), m;
+    var ipRe = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
+    while ((m = ipRe.exec(src)) && out.length < 16) add('ip', m[0]);
+    var hashRe = /\b[a-f0-9]{64}\b/gi;
+    while ((m = hashRe.exec(src)) && out.length < 16) add('hash', m[0].toLowerCase());
+    return out.slice(0, 16);
+  }
+
+  function parseDocumentFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error('No file')); return; }
+      var name = String(file.name || '').toLowerCase();
+      var mime = String(file.type || '').toLowerCase();
+      if (mime.indexOf('image/') === 0) { resolve({ text: '', note: 'Image file — stored as evidence; no local OCR available in this browser.' }); return; }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('Could not read file')); };
+      reader.onload = function () {
+        var text = String(reader.result || '');
+        try {
+          if (name.endsWith('.html') || name.endsWith('.htm') || mime.indexOf('html') >= 0) {
+            var doc = new DOMParser().parseFromString(text, 'text/html');
+            if (doc.body) text = doc.body.textContent || text;
+          }
+          if (name.endsWith('.pdf') || mime.indexOf('pdf') >= 0) {
+            var lines = [];
+            var re = /\(([^()\\]{3,})\)/g, mm;
+            while ((mm = re.exec(text)) && lines.length < 400) lines.push(mm[1]);
+            if (!lines.length) {
+              var printable = text.replace(/[^\x20-\x7e\n\r\t]+/g, ' ').replace(/\s+/g, ' ');
+              text = printable.slice(0, 60000);
+              lines.push('PDF text extracted as printable strings.');
+            }
+            text = lines.join('\n');
+          }
+          if (name.endsWith('.json') || mime.indexOf('json') >= 0) { try { text = JSON.stringify(JSON.parse(text), null, 2); } catch (e0) {} }
+          resolve({ text: text.slice(0, 200000), note: '' });
+        } catch (e) { resolve({ text: text.slice(0, 200000), note: '' }); }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  function importDocumentText(caseId, sourceLabel, text) {
+    var found = extractDocumentIndicators(text);
+    if (!found.length) return Promise.resolve({ ok: false, count: 0, total: 0 });
+    if (typeof window.huginCaseImportFinding !== 'function') return Promise.resolve({ ok: false, count: 0, total: found.length });
+    var doc = readCaseDoc();
+    var c = nodesCaseById(doc, caseId);
+    var existing = {};
+    if (c && Array.isArray(c.findings)) c.findings.forEach(function (f) { if (f && f.value) existing[String(f.value).trim().toLowerCase()] = true; });
+    var queue = found.filter(function (x) { return !existing[String(x.value).trim().toLowerCase()]; }).slice(0, 12);
+    if (!queue.length) return Promise.resolve({ ok: true, count: 0, total: found.length, duplicates: true });
+    var label = String(sourceLabel || 'Document').slice(0, 80);
+    var typeMap = { wallet: 'crypto', domain: 'domain', url: 'domain', iban: 'other', location: 'other', username: 'person', email: 'email', phone: 'phone', hash: 'hash', ip: 'ip' };
+    var created = 0;
+    return queue.reduce(function (chain, item) {
+      return chain.then(function () {
+        var title = 'Document import · ' + label + ' · ' + item.type;
+        return window.huginCaseImportFinding({
+          caseId: String(caseId), title: title, value: item.value, type: typeMap[item.type] || 'other',
+          description: 'Extracted locally from ' + label + '. Review before further use.', source: 'Document import · ' + label,
+          tags: ['import', 'document', 'extracted'], includeEvidence: true,
+          evidenceText: 'Source: ' + label + '\nType: ' + item.type + '\nIndicator: ' + item.value + '\nExcerpt:\n' + srcExcerpt(text, item.value),
+          evidenceTitle: title, confidence: 'medium'
+        }).then(function (res) { if (res && res.ok) created++; }).catch(function () {});
+      });
+    }, Promise.resolve()).then(function () { return { ok: created > 0, count: created, total: found.length }; });
+  }
+  window.huginNodesImportDocumentText = importDocumentText;
+
+  function openDocumentImportPanel() {
+    var old = document.getElementById('nx-document-import-overlay');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var active = activeCaseInfo();
+    if (!active) { showToast('No active case', 'warn'); return; }
+    var el = document.createElement('div');
+    el.id = 'nx-document-import-overlay';
+    el.className = 'nx-template-overlay nx-document-import-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-document-import-box" role="dialog" aria-modal="true" aria-label="Import document or export">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">IMPORT // DOCUMENT &amp; EXPORT</div><h3>Import document or export</h3></div><button type="button" class="nx-template-close" aria-label="Close document import">×</button></div>' +
+      '<div class="nx-template-hint">Supports TXT, MD, CSV, JSON, HTML, EML, PDF (best-effort text) and images. Indicators are extracted locally and stored as findings + SHA-256 evidence; the original file is archived in IndexedDB evidence storage.</div>' +
+      '<div class="nx-doc-import-form"><label>Source label<input id="nx-doc-import-label" type="text" value="' + escHtml(active.title || 'Document') + '" autocomplete="off"></label>' +
+      '<label>File<input id="nx-doc-import-file" type="file" accept=".txt,.md,.csv,.json,.html,.htm,.eml,.pdf,image/*"></label>' +
+      '<label>Pasted text<textarea id="nx-doc-import-text" rows="6" placeholder="Paste document, email, CSV or export text here…"></textarea></label>' +
+      '<div class="nx-template-msg" id="nx-doc-import-status">0 indicators detected</div></div>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-doc-import-run">Import findings to active case</button><button type="button" class="nx-template-btn" id="nx-doc-import-close">Close</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    var textEl = el.querySelector('#nx-doc-import-text');
+    var statusEl = el.querySelector('#nx-doc-import-status');
+    var labelEl = el.querySelector('#nx-doc-import-label');
+    var fileEl = el.querySelector('#nx-doc-import-file');
+    var pendingFile = null;
+    function updateCount() { if (statusEl && textEl) { var n = extractDocumentIndicators(textEl.value || '').length; statusEl.textContent = n + ' indicator' + (n === 1 ? '' : 's') + ' detected'; } }
+    if (textEl) textEl.addEventListener('input', updateCount);
+    if (fileEl) fileEl.addEventListener('change', function () {
+      var file = fileEl.files && fileEl.files[0];
+      if (!file) return;
+      pendingFile = file;
+      if (labelEl) labelEl.value = file.name;
+      if (statusEl) statusEl.textContent = 'Reading ' + file.name + '…';
+      parseDocumentFile(file).then(function (res) {
+        if (textEl) textEl.value = res.text || '';
+        updateCount();
+        if (statusEl && res.note) statusEl.textContent = res.note;
+      }).catch(function () { if (statusEl) statusEl.textContent = 'Could not read file'; });
+    });
+    function closeIt() { if (el.parentNode) el.parentNode.removeChild(el); }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-doc-import-close')) { closeIt(); return; }
+      if (e.target.closest('#nx-doc-import-run')) {
+        var label = (labelEl && labelEl.value || 'Document').trim() || 'Document';
+        var text = (textEl && textEl.value || '').trim();
+        var runBtn = e.target.closest('#nx-doc-import-run');
+        if (!text && !pendingFile) { showToast('Choose a file or paste text first', 'warn'); return; }
+        runBtn.disabled = true;
+        var storePromise = pendingFile ? storeEvidenceFile(pendingFile, active.id).catch(function () { return null; }) : Promise.resolve(null);
+        storePromise.then(function (storedRec) {
+          if (!text) {
+            if (storedRec) { return attachEvidenceRecord(storedRec); }
+            return null;
+          }
+          return importDocumentText(active.id, label, text).then(function (res) {
+            if (storedRec) return attachEvidenceRecord(storedRec).then(function () { return res; });
+            return res;
+          });
+        }).then(function (res) {
+          runBtn.disabled = false;
+          try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (eRel) {}
+          try { scheduleCaseAutoNodesSync(); } catch (eSync) {}
+          var imported = res && typeof res.count === 'number' ? res : { count: 0 };
+          if (res && res.ok !== false) {
+            try { recordNodesAudit('document_import', label + ' · ' + imported.count + ' finding(s)'); } catch (eAud) {}
+            showToast('Imported ' + imported.count + ' document finding' + (imported.count === 1 ? '' : 's') + (pendingFile ? ' and archived file' : ''), 'success');
+          }
+          closeIt();
+        }).catch(function () { runBtn.disabled = false; showToast('Could not import document', 'error'); });
+      }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIt(); return; } trapFocusIn(el, e); });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) { try { c.focus(); } catch (e2) {} } }, 0);
+  }
+  window.huginNodesOpenDocumentImport = openDocumentImportPanel;
+
+  function loadCaseRules() {
+    try { var arr = JSON.parse(localStorage.getItem(CASE_RULES_KEY) || '[]'); return Array.isArray(arr) ? arr.filter(function (r) { return r && r.id; }).slice(0, 80) : []; } catch (e) { return []; }
+  }
+  function saveCaseRules(arr) { try { localStorage.setItem(CASE_RULES_KEY, JSON.stringify((arr || []).slice(0, 80))); } catch (e) {} }
+  function loadRulesApplied() { try { var d = JSON.parse(localStorage.getItem(RULES_APPLIED_KEY) || '{}'); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch (e) { return {}; } }
+  function saveRulesApplied(d) { try { localStorage.setItem(RULES_APPLIED_KEY, JSON.stringify(d || {})); } catch (e) {} }
+  function addCaseRule(rule) {
+    var r = rule || {};
+    var name = String(r.name || 'Rule').trim().slice(0, 80) || 'Rule';
+    var type = String(r.type || '').trim().toLowerCase();
+    var keyword = String(r.keyword || '').trim().slice(0, 120);
+    var tag = String(r.tag || '').trim().slice(0, 40);
+    var note = String(r.note || '').trim().slice(0, 300);
+    if (!type && !keyword) return null;
+    if (!tag && !note) return null;
+    var item = { id: 'rule_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5), name: name, enabled: true, type: type, keyword: keyword, tag: tag, note: note, createdAt: new Date().toISOString() };
+    var rules = loadCaseRules(); rules.unshift(item); saveCaseRules(rules);
+    try { recordNodesAudit('rule_added', name); } catch (eAud) {}
+    return item;
+  }
+  function toggleCaseRule(id) {
+    var rules = loadCaseRules();
+    var r = rules.filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!r) return null;
+    r.enabled = !r.enabled;
+    saveCaseRules(rules);
+    return r;
+  }
+  function deleteCaseRule(id) { saveCaseRules(loadCaseRules().filter(function (r) { return String(r.id) !== String(id); })); return true; }
+  function caseRuleMatches(rule, finding) {
+    if (!rule || !finding) return false;
+    var type = String(finding.type || '').toLowerCase();
+    if (rule.type && rule.type !== 'any' && rule.type !== type) return false;
+    if (rule.keyword) {
+      var hay = [finding.title, finding.value, finding.description, Array.isArray(finding.tags) ? finding.tags.join(' ') : ''].join(' ').toLowerCase();
+      if (hay.indexOf(String(rule.keyword).toLowerCase()) < 0) return false;
+    }
+    return true;
+  }
+  function runCaseAutomationRules(caseId, opts) {
+    if (rulesRunning) return 0;
+    var cid = String(caseId || nodesActiveCaseId() || '');
+    if (!cid) return 0;
+    var rules = loadCaseRules().filter(function (r) { return r.enabled !== false; });
+    if (!rules.length) return 0;
+    var doc = readCaseDoc();
+    var c = nodesCaseById(doc, cid);
+    if (!c) return 0;
+    var applied = loadRulesApplied();
+    var changed = false, count = 0;
+    rulesRunning = true;
+    try {
+      (Array.isArray(c.findings) ? c.findings : []).forEach(function (f) {
+        if (!f) return;
+        rules.forEach(function (r) {
+          var key = String(r.id) + ':' + cid + ':' + String(f.id || '');
+          if (applied[key]) return;
+          if (!caseRuleMatches(r, f)) return;
+          applied[key] = new Date().toISOString();
+          if (r.tag) {
+            f.tags = Array.isArray(f.tags) ? f.tags.slice() : [];
+            if (f.tags.indexOf(r.tag) < 0) f.tags.push(r.tag);
+          }
+          if (r.note) {
+            c.notes = Array.isArray(c.notes) ? c.notes : [];
+            c.notes.push({ id: 'note_rule_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5), text: 'Rule "' + String(r.name || 'Rule') + '": ' + r.note + ' · ' + String(f.title || f.value || ''), createdAt: new Date().toISOString(), addedAt: new Date().toISOString() });
+          }
+          count++; changed = true;
+        });
+      });
+      if (changed) {
+        var now = new Date().toISOString();
+        c.updatedAt = now; doc.updatedAt = now;
+        writeCaseDoc(doc);
+        try { recordNodesAudit('rule_run', cid + ' · ' + count + ' match(es)'); } catch (eAud) {}
+        if (!(opts && opts.silent)) {
+          try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (eRel) {}
+          try { renderCaseSwitcher(); renderNodes(); } catch (eR) {}
+          showToast('Automation rules applied to ' + count + ' finding(s)', 'success');
+        } else {
+          setTimeout(function () { try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (eRel2) {} }, 80);
+        }
+      }
+      saveRulesApplied(applied);
+    } finally { rulesRunning = false; }
+    return count;
+  }
+  function openCaseRulesPanel() {
+    var old = document.getElementById('nx-case-rules-overlay');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var el = document.createElement('div');
+    el.id = 'nx-case-rules-overlay';
+    el.className = 'nx-template-overlay nx-case-rules-overlay';
+    function renderBody() {
+      var rules = loadCaseRules();
+      var list = rules.length ? rules.map(function (r) {
+        return '<div class="nx-rule-row"><div class="nx-rule-copy"><strong>' + escHtml(r.name || 'Rule') + '</strong><small>' + (r.type && r.type !== 'any' ? 'type ' + escHtml(r.type) + ' · ' : '') + (r.keyword ? 'contains "' + escHtml(r.keyword) + '" · ' : '') + (r.tag ? 'tag "' + escHtml(r.tag) + '"' : '') + (r.note ? ' · note' : '') + '</small></div>' +
+          '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-rule-toggle="' + escHtml(r.id) + '">' + (r.enabled === false ? 'Enable' : 'Pause') + '</button>' +
+          '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-rule-delete="' + escHtml(r.id) + '">Delete</button></div>';
+      }).join('') : '<div class="nx-template-empty">No local rules yet. Add a rule like: type email + keyword shipping → tag urgent.</div>';
+      return '<div class="nx-template-head"><div><div class="nx-template-eyebrow">AUTOMATION // LOCAL RULES</div><h3>Rules on findings</h3></div><button type="button" class="nx-template-close" aria-label="Close automation rules">×</button></div>' +
+        '<div class="nx-template-hint">Rules run locally when live case nodes sync, or when you press Run rules now. They only tag findings and add notes — no network and no destructive changes.</div>' +
+        '<div class="nx-rule-form"><label>Rule name<input id="nx-rule-name" type="text" placeholder="e.g. Wallet escalation" autocomplete="off"></label>' +
+        '<label>When finding type<select id="nx-rule-type"><option value="any">Any type</option><option value="email">Email</option><option value="domain">Domain</option><option value="ip">IP</option><option value="phone">Phone</option><option value="wallet">Wallet / crypto</option><option value="iban">IBAN</option><option value="hash">Hash</option><option value="location">Location</option><option value="document">Document</option></select></label>' +
+        '<label>And text contains<input id="nx-rule-keyword" type="text" placeholder="keyword (optional)" autocomplete="off"></label>' +
+        '<label>Apply tag<input id="nx-rule-tag" type="text" placeholder="e.g. urgent" autocomplete="off"></label>' +
+        '<label>Add note<input id="nx-rule-note" type="text" placeholder="Optional case note" autocomplete="off"></label>' +
+        '<button type="button" class="nx-template-btn primary-out" id="nx-rule-add">Add rule</button></div>' +
+        '<div class="nx-rule-list">' + list + '</div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-rule-run">Run rules now</button><button type="button" class="nx-template-btn" id="nx-rule-close">Close</button></div>';
+    }
+    el.innerHTML = '<div class="nx-template-box nx-case-rules-box" role="dialog" aria-modal="true" aria-label="Automation rules">' + renderBody() + '</div>';
+    document.body.appendChild(el);
+    function closeIt() { if (el.parentNode) el.parentNode.removeChild(el); }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-rule-close')) { closeIt(); return; }
+      if (e.target.closest('#nx-rule-add')) {
+        var rule = addCaseRule({ name: (el.querySelector('#nx-rule-name') || {}).value, type: (el.querySelector('#nx-rule-type') || {}).value, keyword: (el.querySelector('#nx-rule-keyword') || {}).value, tag: (el.querySelector('#nx-rule-tag') || {}).value, note: (el.querySelector('#nx-rule-note') || {}).value });
+        if (!rule) { showToast('Choose a type or keyword, plus a tag or note', 'warn'); return; }
+        el.querySelector('.nx-template-box').innerHTML = renderBody();
+        showToast('Automation rule added locally', 'success');
+        return;
+      }
+      var tog = e.target.closest('[data-rule-toggle]');
+      if (tog) { toggleCaseRule(tog.getAttribute('data-rule-toggle')); el.querySelector('.nx-template-box').innerHTML = renderBody(); return; }
+      var del = e.target.closest('[data-rule-delete]');
+      if (del) { deleteCaseRule(del.getAttribute('data-rule-delete')); el.querySelector('.nx-template-box').innerHTML = renderBody(); return; }
+      if (e.target.closest('#nx-rule-run')) { var n = runCaseAutomationRules(nodesActiveCaseId()); if (!n) showToast('No new findings matched the enabled rules', 'info'); el.querySelector('.nx-template-box').innerHTML = renderBody(); }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIt(); return; } trapFocusIn(el, e); });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) { try { c.focus(); } catch (e2) {} } }, 0);
+  }
+  window.huginNodesAddCaseRule = addCaseRule;
+  window.huginNodesRunCaseRules = runCaseAutomationRules;
+  window.huginNodesToggleCaseRule = toggleCaseRule;
+  window.huginNodesDeleteCaseRule = deleteCaseRule;
+  window.huginNodesOpenCaseRules = openCaseRulesPanel;
+
+  function loadNodesExportLog() {
+    try { var arr = JSON.parse(localStorage.getItem(EXPORT_LOG_KEY) || '[]'); return Array.isArray(arr) ? arr.slice(0, 300) : []; } catch (e) { return []; }
+  }
+  function logNodesExport(type, detail) {
+    try {
+      var arr = loadNodesExportLog();
+      arr.unshift({ at: new Date().toISOString(), type: String(type || 'export'), detail: String(detail || '').slice(0, 300), caseId: String(nodesActiveCaseId() || '') });
+      localStorage.setItem(EXPORT_LOG_KEY, JSON.stringify(arr.slice(0, 300)));
+    } catch (e) {}
+  }
+  window.huginNodesExportLog = loadNodesExportLog;
+
+  function caseAccessPolicy(caseId) {
+    var doc = readCaseDoc();
+    var c = nodesCaseById(doc, caseId || nodesActiveCaseId());
+    var p = c && c.accessPolicy && typeof c.accessPolicy === 'object' ? c.accessPolicy : {};
+    return { legalHold: !!p.legalHold, redactViewer: p.redactViewer !== false, retentionUntil: String(p.retentionUntil || '') };
+  }
+  function setCaseAccessPolicy(caseId, policy) {
+    var doc = readCaseDoc();
+    var c = nodesCaseById(doc, caseId || nodesActiveCaseId());
+    if (!c) return null;
+    var p = policy || {};
+    c.accessPolicy = { legalHold: !!p.legalHold, redactViewer: p.redactViewer !== false, retentionUntil: String(p.retentionUntil || '').slice(0, 20) };
+    var now = new Date().toISOString();
+    c.custody = Array.isArray(c.custody) ? c.custody : [];
+    c.custody.push({ id: 'cust_access_' + Date.now().toString(36), action: 'case.access_policy', detail: 'Legal hold: ' + (c.accessPolicy.legalHold ? 'ON' : 'OFF') + ' · Retention: ' + (c.accessPolicy.retentionUntil || 'none') + ' · Viewer redaction: ' + (c.accessPolicy.redactViewer ? 'ON' : 'OFF'), at: now });
+    c.updatedAt = now; doc.updatedAt = now;
+    writeCaseDoc(doc);
+    try { recordNodesAudit('access_policy', String(c.title || c.id) + ' · legal hold ' + (c.accessPolicy.legalHold ? 'ON' : 'OFF')); } catch (eAud) {}
+    try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e0) {}
+    try { renderCaseDash(); } catch (e1) {}
+    return c.accessPolicy;
+  }
+  function openCaseAccessPanel() {
+    var old = document.getElementById('nx-case-access-overlay');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var active = activeCaseInfo();
+    if (!active) { showToast('No active case', 'warn'); return; }
+    var policy = caseAccessPolicy(active.id);
+    var log = loadNodesExportLog();
+    var logRows = log.length ? log.slice(0, 40).map(function (e) { return '<tr><td>' + escHtml(String(e.at || '')) + '</td><td>' + escHtml(String(e.type || '')) + '</td><td>' + escHtml(String(e.detail || '')) + '</td></tr>'; }).join('') : '<tr><td colspan="3" class="nx-entity-empty">No local exports logged yet.</td></tr>';
+    var el = document.createElement('div');
+    el.id = 'nx-case-access-overlay';
+    el.className = 'nx-template-overlay nx-case-access-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-case-access-box" role="dialog" aria-modal="true" aria-label="Case access, legal hold and export log">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">CASE ACCESS // ' + escHtml(active.title) + '</div><h3>Access, legal hold &amp; export log</h3></div><button type="button" class="nx-template-close" aria-label="Close case access">×</button></div>' +
+      '<div class="nx-template-hint">Local access policy and retention metadata for this case. Viewer roles see redacted sensitive finding values when redaction is on.</div>' +
+      '<div class="nx-case-access-form">' +
+        '<label class="nx-logic-check"><input type="checkbox" id="nx-access-legal"' + (policy.legalHold ? ' checked' : '') + '> Legal hold — prevent deletion/retention expiry (local flag)</label>' +
+        '<label class="nx-logic-check"><input type="checkbox" id="nx-access-redact"' + (policy.redactViewer ? ' checked' : '') + '> Redact sensitive finding values for Viewer role</label>' +
+        '<label>Retention until<input type="date" id="nx-access-retention" value="' + escHtml(policy.retentionUntil) + '"></label>' +
+      '</div>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-access-save">Save access policy</button><button type="button" class="nx-template-btn" id="nx-access-close">Close</button></div>' +
+      '<div class="nx-template-eyebrow" style="margin-top:10px;">LOCAL EXPORT LOG</div>' +
+      '<div class="nx-entity-table-wrap"><table class="nx-entity-table"><thead><tr><th>At</th><th>Type</th><th>Detail</th></tr></thead><tbody>' + logRows + '</tbody></table></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    function closeIt() { if (el.parentNode) el.parentNode.removeChild(el); }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-access-close')) { closeIt(); return; }
+      if (e.target.closest('#nx-access-save')) {
+        setCaseAccessPolicy(active.id, { legalHold: !!(el.querySelector('#nx-access-legal') || {}).checked, redactViewer: !!(el.querySelector('#nx-access-redact') || {}).checked, retentionUntil: (el.querySelector('#nx-access-retention') || {}).value || '' });
+        showToast('Case access policy saved locally', 'success');
+        closeIt();
+      }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIt(); return; } trapFocusIn(el, e); });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) { try { c.focus(); } catch (e2) {} } }, 0);
+  }
+  window.huginNodesCaseAccessPolicy = caseAccessPolicy;
+  window.huginNodesSetCaseAccessPolicy = setCaseAccessPolicy;
+  window.huginNodesOpenCaseAccessPanel = openCaseAccessPanel;
+
+  /* Report formats */
+  function csvCell(v) { var s = String(v == null ? '' : v); return '"' + s.replace(/"/g, '""').replace(/\r?\n/g, ' ') + '"'; }
+  function buildCaseFindingsCsv(caseId) {
+    var doc = readCaseDoc();
+    var c = nodesCaseById(doc, caseId || nodesActiveCaseId());
+    if (!c) return '';
+    var rows = [['Title', 'Type', 'Value', 'Confidence', 'Status', 'Source', 'Tags', 'EvidenceSHA256', 'Description']];
+    (Array.isArray(c.findings) ? c.findings : []).forEach(function (f) {
+      var ev = Array.isArray(f.evidence) && f.evidence[0] ? (f.evidence[0].sha256 || '') : '';
+      rows.push([f.title, f.type, f.value, f.confidence, f.status, f.source, Array.isArray(f.tags) ? f.tags.join(' | ') : '', ev, f.description]);
+    });
+    return rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+  }
+  function exportActiveCaseFindingsCsv() {
+    var active = activeCaseInfo(); if (!active) { showToast('No active case', 'warn'); return false; }
+    var csv = buildCaseFindingsCsv(active.id);
+    nodesDownloadText('hugin-case-findings-' + String(active.id).replace(/[^a-z0-9_-]/gi, '') + '.csv', csv, 'text/csv;charset=utf-8');
+    logNodesExport('findings_csv', active.title);
+    showToast('Findings CSV exported', 'success');
+    return true;
+  }
+  function escXml(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function buildCaseGraphML(caseId) {
+    var doc = readCaseDoc();
+    var c = nodesCaseById(doc, caseId || nodesActiveCaseId());
+    if (!c) return '';
+    var lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<graphml xmlns="http://graphml.graphdrawing.org/xmlns">', '  <key id="label" for="node" attr.name="label" attr.type="string"/>', '  <key id="type" for="node" attr.name="type" attr.type="string"/>', '  <key id="sha256" for="node" attr.name="sha256" attr.type="string"/>', '  <graph id="G" edgedefault="directed">'];
+    lines.push('    <node id="case"><data key="label">' + escXml(c.title || c.id) + '</data><data key="type">case</data></node>');
+    (Array.isArray(c.findings) ? c.findings : []).forEach(function (f, idx) {
+      var id = 'finding_' + idx;
+      var ev = Array.isArray(f.evidence) && f.evidence[0] ? (f.evidence[0].sha256 || '') : '';
+      lines.push('    <node id="' + id + '"><data key="label">' + escXml(f.title || f.value || id) + '</data><data key="type">' + escXml(f.type || 'other') + '</data><data key="sha256">' + escXml(ev) + '</data></node>');
+      lines.push('    <edge source="case" target="' + id + '"/>');
+    });
+    lines.push('  </graph>', '</graphml>');
+    return lines.join('\n');
+  }
+  function exportActiveCaseGraphML() {
+    var active = activeCaseInfo(); if (!active) { showToast('No active case', 'warn'); return false; }
+    nodesDownloadText('hugin-case-graph-' + String(active.id).replace(/[^a-z0-9_-]/gi, '') + '.graphml', buildCaseGraphML(active.id), 'application/xml;charset=utf-8');
+    logNodesExport('graphml', active.title);
+    showToast('GraphML exported', 'success');
+    return true;
+  }
+  function buildCaseCytoscape(caseId) {
+    var doc = readCaseDoc();
+    var c = nodesCaseById(doc, caseId || nodesActiveCaseId());
+    if (!c) return { elements: { nodes: [], edges: [] } };
+    var nodesOut = [{ data: { id: 'case', label: String(c.title || c.id), type: 'case' } }];
+    var edgesOut = [];
+    (Array.isArray(c.findings) ? c.findings : []).forEach(function (f, idx) {
+      var id = 'finding_' + idx;
+      nodesOut.push({ data: { id: id, label: String(f.title || f.value || id), type: String(f.type || 'other'), value: String(f.value || '') } });
+      edgesOut.push({ data: { id: 'e_' + idx, source: 'case', target: id } });
+    });
+    return { elements: { nodes: nodesOut, edges: edgesOut } };
+  }
+  function exportActiveCaseCytoscape() {
+    var active = activeCaseInfo(); if (!active) { showToast('No active case', 'warn'); return false; }
+    nodesDownloadText('hugin-case-cytoscape-' + String(active.id).replace(/[^a-z0-9_-]/gi, '') + '.json', JSON.stringify(buildCaseCytoscape(active.id), null, 2), 'application/json');
+    logNodesExport('cytoscape_json', active.title);
+    showToast('Cytoscape JSON exported', 'success');
+    return true;
+  }
+  function buildCaseTimelineCsv(caseId) {
+    var doc = readCaseDoc();
+    var c = nodesCaseById(doc, caseId || nodesActiveCaseId());
+    if (!c) return '';
+    var events = buildCaseTimelineEvents(c);
+    var rows = [['At', 'Kind', 'Title', 'Detail']];
+    events.forEach(function (ev) { rows.push([ev.at, ev.kind, ev.title, ev.detail]); });
+    return rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+  }
+  function exportActiveCaseTimelineCsv() {
+    var active = activeCaseInfo(); if (!active) { showToast('No active case', 'warn'); return false; }
+    nodesDownloadText('hugin-case-timeline-' + String(active.id).replace(/[^a-z0-9_-]/gi, '') + '.csv', buildCaseTimelineCsv(active.id), 'text/csv;charset=utf-8');
+    logNodesExport('timeline_csv', active.title);
+    showToast('Timeline CSV exported', 'success');
+    return true;
+  }
+  window.huginNodesBuildFindingsCsv = buildCaseFindingsCsv;
+  window.huginNodesExportFindingsCsv = exportActiveCaseFindingsCsv;
+  window.huginNodesBuildGraphML = buildCaseGraphML;
+  window.huginNodesExportGraphML = exportActiveCaseGraphML;
+  window.huginNodesBuildCytoscape = buildCaseCytoscape;
+  window.huginNodesExportCytoscape = exportActiveCaseCytoscape;
+  window.huginNodesBuildTimelineCsv = buildCaseTimelineCsv;
+  window.huginNodesExportTimelineCsv = exportActiveCaseTimelineCsv;
+
+  /* ---------- Local background queue, offline status and mobile capture ---------- */
+  function loadBgQueue() {
+    try { var arr = JSON.parse(localStorage.getItem(BG_QUEUE_KEY) || '[]'); return Array.isArray(arr) ? arr.slice(0, 120) : []; } catch (e) { return []; }
+  }
+  function saveBgQueue(arr) { try { localStorage.setItem(BG_QUEUE_KEY, JSON.stringify((arr || []).slice(0, 120))); } catch (e) {} }
+  function enqueueBackgroundTask(type, data) {
+    var task = { id: 'bg_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5), type: String(type || 'sync-case-nodes'), data: data || {}, createdAt: new Date().toISOString(), status: 'pending', lastError: '' };
+    var q = loadBgQueue(); q.push(task); saveBgQueue(q);
+    try { recordNodesAudit('bg_queue', 'Queued ' + task.type); } catch (eAud) {}
+    return task;
+  }
+  function runBackgroundTask(task) {
+    if (!task) return Promise.resolve(false);
+    if (task.type === 'sync-case-nodes') {
+      try { if (caseAutoNodesEnabled()) syncActiveCaseNodes({ layout: true }); } catch (e) {}
+      return Promise.resolve(true);
+    }
+    if (task.type === 'run-case-rules') {
+      try { runCaseAutomationRules(task.data && task.data.caseId); } catch (e) {}
+      return Promise.resolve(true);
+    }
+    if (task.type === 'snapshot-case') {
+      try { if (typeof window.huginCaseSnapshot === 'function') return Promise.resolve(window.huginCaseSnapshot()).then(function () { return true; }).catch(function () { return true; }); } catch (e) {}
+      return Promise.resolve(true);
+    }
+    if (task.type === 'import-document') {
+      return importDocumentText(task.data && task.data.caseId, task.data && task.data.label, task.data && task.data.text).then(function (r) { return !!(r && r.ok); }).catch(function () { return false; });
+    }
+    return Promise.resolve(true);
+  }
+  function processBackgroundQueue(opts) {
+    if (bgQueueRunning) return Promise.resolve(0);
+    var q = loadBgQueue();
+    var pending = q.filter(function (t) { return t && t.status === 'pending'; });
+    if (!pending.length) return Promise.resolve(0);
+    bgQueueRunning = true;
+    var processed = 0;
+    return pending.slice(0, 12).reduce(function (chain, task) {
+      return chain.then(function () {
+        return runBackgroundTask(task).then(function (ok) {
+          task.status = ok ? 'done' : 'error';
+          task.lastError = ok ? '' : 'Task failed locally';
+          task.finishedAt = new Date().toISOString();
+          processed++;
+          saveBgQueue(loadBgQueue().map(function (x) { return x && x.id === task.id ? task : x; }));
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      bgQueueRunning = false;
+      try { updateBgQueueBadge(); } catch (e) {}
+      if (processed && !(opts && opts.silent)) showToast('Processed ' + processed + ' queued background task' + (processed === 1 ? '' : 's'), 'success');
+      return processed;
+    }).catch(function () { bgQueueRunning = false; return processed; });
+  }
+  function updateBgQueueBadge() {
+    var pending = loadBgQueue().filter(function (t) { return t && t.status === 'pending'; }).length;
+    var fab = document.getElementById('nx-mobile-capture');
+    if (fab) fab.setAttribute('data-bg-pending', String(pending));
+  }
+  function initBackgroundQueue() {
+    if (!window.__nxBgQueueBound) {
+      window.__nxBgQueueBound = true;
+      window.addEventListener('online', function () { try { processBackgroundQueue({ silent: true }); } catch (e) {} });
+      window.addEventListener('offline', function () { showToast('Offline — queued tasks stay local until the browser is online', 'info'); });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { processBackgroundQueue({ silent: true }); } catch (e0) {} } });
+      setInterval(function () {
+        if (document.hidden) return;
+        var q = loadBgQueue();
+        if (q.some(function (t) { return t && t.status === 'pending'; })) processBackgroundQueue({ silent: true });
+      }, 20000);
+    }
+    if (!document.getElementById('nx-mobile-capture') && document.querySelector('.nx-app')) {
+      var fab = document.createElement('button');
+      fab.type = 'button';
+      fab.id = 'nx-mobile-capture';
+      fab.className = 'nx-mobile-capture';
+      fab.setAttribute('aria-label', 'Quick capture file or finding');
+      fab.title = 'Quick capture: import file, link or finding';
+      fab.innerHTML = '<span aria-hidden="true">＋</span><span>Capture</span>';
+      fab.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        try { openDocumentImportPanel(); } catch (e1) {}
+      });
+      document.querySelector('.nx-app').appendChild(fab);
+    }
+    updateBgQueueBadge();
+  }
+  function openBackgroundQueuePanel() {
+    var old = document.getElementById('nx-bg-queue-overlay');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    function render() {
+      var q = loadBgQueue();
+      var pending = q.filter(function (t) { return t && t.status === 'pending'; }).length;
+      var done = q.filter(function (t) { return t && t.status === 'done'; }).length;
+      var errors = q.filter(function (t) { return t && t.status === 'error'; }).length;
+      var rows = q.length ? q.slice().reverse().slice(0, 50).map(function (t) {
+        return '<div class="nx-bg-row"><span class="nx-bg-status ' + escHtml(String(t.status || 'pending')) + '">' + escHtml(String(t.status || 'pending')) + '</span><strong>' + escHtml(String(t.type || 'task')) + '</strong><small>' + escHtml(String(t.createdAt || '')) + (t.lastError ? ' · ' + escHtml(t.lastError) : '') + '</small></div>';
+      }).join('') : '<div class="nx-template-empty">No queued or completed local background tasks.</div>';
+      var online = typeof navigator.onLine === 'boolean' ? navigator.onLine : true;
+      var pwa = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches ? 'Standalone PWA window' : (('serviceWorker' in navigator) ? 'Browser service-worker capable' : 'Offline local mode');
+      return '<div class="nx-template-head"><div><div class="nx-template-eyebrow">OFFLINE &amp; BACKGROUND QUEUE</div><h3>Local queue and offline status</h3></div><button type="button" class="nx-template-close" aria-label="Close background queue">×</button></div>' +
+        '<div class="nx-template-hint">Queued work is stored locally and runs when the workspace is open or becomes visible again. Nothing is sent to a server. PWA status: ' + escHtml(pwa) + '.</div>' +
+        '<div class="nx-bg-stats"><span><b class="' + (online ? 'ok' : 'warn') + '">' + (online ? 'Online' : 'Offline') + '</b>Network</span><span><b>' + pending + '</b>Pending</span><span><b>' + done + '</b>Done</span><span><b>' + errors + '</b>Errors</span></div>' +
+        '<div class="nx-bg-list">' + rows + '</div>' +
+        '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-bg-process">Process queue now</button><button type="button" class="nx-template-btn" id="nx-bg-sync">Queue case sync</button><button type="button" class="nx-template-btn" id="nx-bg-clear">Clear finished</button><button type="button" class="nx-template-btn" id="nx-bg-close">Close</button></div>';
+    }
+    var el = document.createElement('div');
+    el.id = 'nx-bg-queue-overlay';
+    el.className = 'nx-template-overlay nx-bg-queue-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-bg-queue-box" role="dialog" aria-modal="true" aria-label="Background queue and offline status">' + render() + '</div>';
+    document.body.appendChild(el);
+    function closeIt() { if (el.parentNode) el.parentNode.removeChild(el); }
+    function refresh() { el.querySelector('.nx-template-box').innerHTML = render(); }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-bg-close')) { closeIt(); return; }
+      if (e.target.closest('#nx-bg-process')) { processBackgroundQueue().then(function () { refresh(); }); return; }
+      if (e.target.closest('#nx-bg-sync')) { enqueueBackgroundTask('sync-case-nodes', { caseId: nodesActiveCaseId() }); try { updateBgQueueBadge(); } catch (x) {} refresh(); showToast('Case sync queued for background processing', 'info'); return; }
+      if (e.target.closest('#nx-bg-clear')) { saveBgQueue(loadBgQueue().filter(function (t) { return t && t.status === 'pending'; })); refresh(); return; }
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeIt(); return; } trapFocusIn(el, e); });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) { try { c.focus(); } catch (e2) {} } }, 0);
+  }
+  window.huginNodesEnqueueBackgroundTask = enqueueBackgroundTask;
+  window.huginNodesProcessBackgroundQueue = processBackgroundQueue;
+  window.huginNodesOpenBackgroundQueue = openBackgroundQueuePanel;
 
   function computeCommonGround() {
     var cases = getCaseListForCommon();
@@ -15522,6 +16825,22 @@
     cmds.push({ label: 'Export active case as STIX 2.1', sub: 'Cases · local STIX bundle with case identity and indicators', icon: '⇩', run: exportActiveCaseStix });
     cmds.push({ label: 'Open case timeline & geo playback', sub: 'Cases · step through findings, notes and custody with local route preview', icon: '▷', run: openCaseTimelinePlayback });
     cmds.push({ label: 'API key readiness overview', sub: 'API & Proxy · which key slots are configured this session', icon: '⛨', run: openApiReadinessPanel });
+    cmds.push({ label: 'Run explicit API lookup', sub: 'API & Proxy · Brave, Serper, Tavily, Shodan, VirusTotal or HIBP with vault keys', icon: '◎', run: openApiLookupPanel });
+    cmds.push({ label: 'Merge, split or link cases', sub: 'Cases · combine findings, split a case or add a linked-case relationship', icon: '▣', run: openCaseMergePanel });
+    cmds.push({ label: 'Find and filter nodes', sub: 'Canvas · filter by text, module, case, status or date', icon: '⌕', run: openNodeFilterPanel });
+    cmds.push({ label: 'Focus selected node neighbourhood', sub: 'Canvas · dim everything outside the selected node chain', icon: '◉', run: focusSelectedNeighborhood });
+    cmds.push({ label: 'Clear node focus mode', sub: 'Canvas · restore full graph brightness', icon: '○', run: clearFocusNeighborhood });
+    cmds.push({ label: 'Clear node filter', sub: 'Canvas · show all nodes again', icon: '⌫', run: function () { clearNodeFilter(); showToast('Node filter cleared', 'info'); } });
+    cmds.push({ label: 'Toggle graph performance mode', sub: 'Canvas · lighter shadows and animations for large graphs', icon: '▦', run: toggleGraphPerformanceMode });
+    cmds.push({ label: 'Open evidence file archive', sub: 'Evidence · SHA-256 files stored locally in IndexedDB', icon: '▣', run: openEvidenceStorePanel });
+    cmds.push({ label: 'Import document or export', sub: 'Import · TXT, CSV, JSON, HTML, EML, PDF or image into findings + evidence', icon: '⇩', run: openDocumentImportPanel });
+    cmds.push({ label: 'Automation rules on findings', sub: 'Automation · local tag/note rules that run when cases grow', icon: '⚙', run: openCaseRulesPanel });
+    cmds.push({ label: 'Case access, legal hold & export log', sub: 'Cases · retention, viewer redaction and local export history', icon: '⛨', run: openCaseAccessPanel });
+    cmds.push({ label: 'Background queue & offline status', sub: 'Workspace · local queued tasks, online/offline and PWA status', icon: '◷', run: openBackgroundQueuePanel });
+    cmds.push({ label: 'Export active case findings CSV', sub: 'Reports · CSV with evidence hashes and tags', icon: '⇩', run: exportActiveCaseFindingsCsv });
+    cmds.push({ label: 'Export active case GraphML', sub: 'Reports · GraphML for Gephi/yEd and graph tools', icon: '⇩', run: exportActiveCaseGraphML });
+    cmds.push({ label: 'Export active case Cytoscape JSON', sub: 'Reports · Cytoscape-compatible JSON graph', icon: '⇩', run: exportActiveCaseCytoscape });
+    cmds.push({ label: 'Export active case timeline CSV', sub: 'Reports · timeline events as CSV', icon: '⇩', run: exportActiveCaseTimelineCsv });
     cmds.push({ label: 'New case', sub: 'Cases · create and activate a new case', icon: '＋', run: function () { handleCaseNodeAction('new'); } });
     cmds.push({ label: 'New case from template', sub: 'Cases · investigation, phishing/domain, breach, due diligence or person', icon: '▣', run: openCaseTemplatePicker });
     cmds.push({ label: 'Choose guided demo scenario', sub: 'Demos · Northwind Maritime, Phantom Logistics or Harbour Watch', icon: '▣', run: openDemoPicker });
