@@ -1053,16 +1053,18 @@ const I18N_EXT = {"findingType":{"en":"Type"},"findingValue":{"en":"Value"},"fin
  };
  window.huginCaseImportFinding=async function(finding){
    if(!finding||typeof finding!=='object')return {ok:false,error:'Invalid finding'};
+   var explicitCaseId=finding&&finding.caseId?String(finding.caseId):'';
+   var explicitCase=explicitCaseId?state.cases.find(function(x){return String(x.id)===explicitCaseId;}):null;
    var id=linkLoad().caseId;
    if(!id){try{id=localStorage.getItem('od-case-active');}catch(e){}}
-   var c=state.cases.find(function(x){return x.id===id;})||current()||state.cases.find(function(x){return x.status==='open';})||state.cases[0];
+   var c=explicitCase||state.cases.find(function(x){return x.id===id;})||current()||state.cases.find(function(x){return x.status==='open';})||state.cases[0];
    var created=false,nowIso=stamp();
    if(!c){
      c={id:'case_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),title:String(finding.caseTitle||'Node handoff case').slice(0,120),status:'open',priority:'normal',summary:'Created from a Hugin Nodes handoff.',owner:'',folder:'',tags:['nodes'],createdAt:nowIso,updatedAt:nowIso,notes:[],links:[],findings:[],custody:[],snapshots:[],timeAttestations:[]};
      state.cases.unshift(c);created=true;
      try{await custodyAdd(c,'case.create',c.title);}catch(e0){}
    }
-   state.selected=c.id;syncActive(c.id);
+   if(!explicitCase){state.selected=c.id;syncActive(c.id);}
    c.findings=Array.isArray(c.findings)?c.findings:[];
    var title=String(finding.title||'Node output').trim().slice(0,180)||'Node output';
    var value=String(finding.value==null?'':finding.value).slice(0,300);

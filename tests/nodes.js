@@ -70,6 +70,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(originalShellHandlers.every((n) => nodesHtml.includes(n)) && nodesSrc.includes('Team Access & audit') && nodesSrc.includes('Keyboard shortcut overview') && nodesSrc.includes('Updates & health check') && nodesSrc.includes('System diagnostics') && nodesSrc.includes('Terms & EULA') && nodesSrc.includes('Try a demo case') && nodesSrc.includes('Teams & Collaboration') && nodesSrc.includes('Toggle light / dark theme'), 'Nodes exposes every original Hugin topbar and footer feature through global tools and the palette');
   check(nodesSrc.includes('function renderCaseChatPanel') && nodesSrc.includes('function postCaseChatMessage') && nodesSrc.includes("'chat-tab'"), 'Nodes includes a Case Chat node that reads and posts messages on a case');
   check(nodesSrc.includes('CASE_TRASH_KEY') && nodesSrc.includes('CASE_HISTORY_KEY') && nodesSrc.includes('function captureCaseHistory') && nodesSrc.includes('function renderCaseVault') && nodesSrc.includes('function restoreTrashCase') && nodesSrc.includes('function restoreHistoryEntry') && nodesSrc.includes('function handleCaseNodeAction') && nodesSrc.includes('function switchNodesCase') && nodesSrc.includes('function runToBreakpoint') && nodesSrc.includes('data-preload-demo') && nodesSrc.includes("id=\"nx-handoff-case\"") && nodesHtml.includes('id="nx-case-vault"') && nodesHtml.includes('id="nx-case-vault-count"') && nodesHtml.includes('id="nx-case-dot"'), 'Nodes includes per-desktop cases, case colors, vault trash and auto-snapshots, node case actions, demo launch, handoff target selector and run-to-breakpoint');
+  check(nodesSrc.includes('DEMO_TOUR_STEPS') && nodesSrc.includes('function startDemoWorkspace') && nodesSrc.includes('function renderCaseDash') && nodesSrc.includes('function openCasePicker') && nodesSrc.includes('function openBatchCaseHandoff') && nodesSrc.includes('function saveWorkflowToCase') && nodesSrc.includes('function auditWorkflowRunToCase') && nodesSrc.includes('function shareDesktopCaseBinding') && nodesSrc.includes('maybeAutoSendNodeToCase') && nodesSrc.includes('data-preload-demo') && nodesHtml.includes('id="nx-case-dash"') && nodesHtml.includes('hugin_nodes_case_trash_v1') && nodesHtml.includes('hugin_nodes_case_history_v1') && nodesSrc.includes('CASE_TRASH_KEY, CASE_HISTORY_KEY'), 'Nodes includes guided demo workflow, case dashboard, quick case picker, vault search/diff/bulk actions, backup of cases, node case bindings, workflow snapshots/run audit, team-shared desktop bindings, batch handoff and encrypted vault keys');
   check(nodesSrc.includes('function renderHttpPanel') && nodesSrc.includes('function renderDelayPanel') && nodesSrc.includes('function sanitizeHttpConfig') && nodesSrc.includes("'http-tab'") && nodesSrc.includes("'delay-tab'"), 'Nodes includes HTTP Request and Delay utility nodes with saved configuration');
   check(nodesSrc.includes('function preloadPasswordFieldHtml') && nodesSrc.includes('data-preload-eye') && !nodesSrc.includes('data-preload-cancel-login') && !nodesSrc.includes('data-preload-skip-login'), 'Team login page is exclusive and includes password visibility toggles');
   check(nodesSrc.includes('function uniqueOptionLabels') && nodesSrc.includes('seenCommand'), 'Nodes deduplicates identical node options and identical tool commands');
@@ -1639,9 +1640,14 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     options: document.getElementById('nx-case-select') ? Array.from(document.getElementById('nx-case-select').options).map((o) => o.textContent) : [],
     quick: (document.querySelector('.nx-node-case-quick-name') || {}).textContent || '',
     demo: (JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}').cases || []).some((c) => c.id === 'case_demo_northwind'),
-    nodes: document.querySelectorAll('.nx-node').length
+    nodes: document.querySelectorAll('.nx-node').length,
+    transform: !!document.querySelector('.nx-node[data-tab="transform-tab"]'),
+    connections: document.querySelectorAll('.nx-connection').length,
+    tourOpen: !!(document.querySelector('#nx-tour') && !document.querySelector('#nx-tour').hidden),
+    tourTitle: (document.querySelector('#nx-tour-title') || {}).textContent || '',
+    dash: (document.querySelector('#nx-case-dash') || {}).innerText || ''
   }));
-  check(demoLaunchButton.exists && demoLaunchButton.visible && /Try demo/i.test(demoLaunchButton.label) && demoLaunch.preloadHidden && demoLaunch.select === 'case_demo_northwind' && demoLaunch.demo && demoLaunch.options.some((o) => /Northwind Maritime/.test(o)) && demoLaunch.quick === 'Demo case · Northwind Maritime' && demoLaunch.nodes === 2 && demoErrors.length === 0, 'Launch card Try demo opens a fresh default workspace with the fictional demo case loaded');
+  check(demoLaunchButton.exists && demoLaunchButton.visible && /Try demo/i.test(demoLaunchButton.label) && demoLaunch.preloadHidden && demoLaunch.select === 'case_demo_northwind' && demoLaunch.demo && demoLaunch.options.some((o) => /Northwind Maritime/.test(o)) && demoLaunch.quick === 'Demo case · Northwind Maritime' && demoLaunch.nodes === 3 && demoLaunch.transform && demoLaunch.connections === 2 && demoLaunch.tourOpen && demoLaunch.tourTitle === 'Demo case loaded' && /Feature Case|Northwind/.test(demoLaunch.dash + ' ' + demoLaunch.quick) && demoErrors.length === 0, 'Launch card Try demo loads the fictional demo case, a three-node demo workflow, demo tour and case dashboard');
   await demoContext.close();
 
   /* Case Chat node reads and posts messages on a case */
@@ -1877,6 +1883,205 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(quickNew.cases === 1 && quickNew.select !== '' && quickRenamed.quick === 'Field Case' && quickRenamed.titles.includes('Field Case') && quickDup.cases.length === 2 && /\(copy\)/.test(quickDup.quick) && quickDup.select === quickDup.cases.find((c) => /\(copy\)/.test(c.title)).id && quickDeleted.trash === quickTrashBase + 1 && quickDeleted.undo && quickDeleted.cases === 1 && quickUndone.trash === quickTrashBase && quickUndone.cases === 2 && /\(copy\)/.test(quickUndone.quick) && vaultBeforeRestore.open && vaultBeforeRestore.trashRows === quickTrashBase + 1 && vaultBeforeRestore.tabs.some((t) => /Auto-snapshots/.test(t)) && !vaultRestored.open && vaultRestored.trash === quickTrashBase && vaultRestored.cases === 2 && /\(copy\)/.test(vaultRestored.quick) && vaultHistory.rows > 0 && vaultHistory.hasRestore, 'Cases node quick actions create, rename and duplicate cases; deleted cases go to local trash with Undo and vault restore plus auto-snapshots');
   check(chatErrors.length === 0, 'No uncaught Case Chat errors (' + chatErrors.slice(0, 2).join(' | ') + ')');
   await chatContext.close();
+
+  /* Expansion pack: dashboard, picker, vault search/diff/bulk, bindings, workflow save/audit, team binding, batch handoff */
+  const expContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const expPage = await expContext.newPage();
+  const expErrors = [];
+  expPage.on('pageerror', (e) => expErrors.push(e.message));
+  await expPage.goto('file://' + NODES);
+  await expPage.waitForTimeout(2400);
+  await expPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+    const now = new Date().toISOString();
+    localStorage.setItem('hugin_case_management_v1', JSON.stringify({ version: 2, updatedAt: now, cases: [{
+      id: 'case_feature', title: 'Feature Case', status: 'open', priority: 'high', summary: 'Expansion test case', owner: 'Analyst', folder: 'QA', tags: ['feature', 'test'],
+      createdAt: now, updatedAt: now, notes: [{ id: 'n1', text: 'Seed note', createdAt: now }],
+      links: [], findings: [{ id: 'f1', title: 'Seed finding', value: 'seed.example.com', description: 'Seed', type: 'domain', source: 'seed', tags: [], createdAt: now }],
+      custody: [{ id: 'c1', action: 'case.create', at: now }, { id: 'c2', action: 'finding.add', at: now }],
+      snapshots: [], tasks: [{ id: 't1', text: 'Review seed finding', done: false }], comments: []
+    }] }));
+    localStorage.setItem('od-case-active', 'case_feature');
+    try { localStorage.removeItem('hugin_nodes_case_trash_v1'); localStorage.removeItem('hugin_nodes_case_history_v1'); } catch (er) {}
+  });
+  await expPage.waitForTimeout(200);
+  await expPage.locator('[data-preload-load]').click();
+  await expPage.waitForTimeout(1100);
+  const expDash = await expPage.evaluate(() => {
+    const card = document.getElementById('nx-case-dash');
+    const text = card ? card.innerText : '';
+    const stats = card ? Array.from(card.querySelectorAll('.nx-case-dash-stats span')).map((x) => x.innerText.replace(/\s+/g, ' ').trim()) : [];
+    const rect = card ? card.getBoundingClientRect() : null;
+    return { shown: !!(card && rect && rect.width > 0 && rect.height > 0 && getComputedStyle(card).display !== 'none'), text, stats };
+  });
+  check(expDash.shown && /Feature Case/.test(expDash.text) && /OPEN · HIGH/i.test(expDash.text) && expDash.stats.some((x) => /^1\s*FINDINGS/i.test(x)) && expDash.stats.some((x) => /^2\s*CUSTODY/i.test(x)) && expDash.stats.some((x) => /^1\s*NOTES/i.test(x)) && expDash.stats.some((x) => /^1\s*OPEN TASKS/i.test(x)), 'Active case dashboard shows the active case status, findings, custody, notes and open tasks');
+
+  await expPage.keyboard.press('Control+Shift+O');
+  await expPage.waitForTimeout(200);
+  const pickerOpen = await expPage.evaluate(() => ({ open: !!document.getElementById('nx-case-picker'), items: document.querySelectorAll('.nx-case-picker-item').length, title: (document.querySelector('.nx-case-picker-item strong') || {}).textContent || '', actions: Array.from(document.querySelectorAll('.nx-case-picker-foot button')).map((b) => b.textContent) }));
+  await expPage.locator('#nx-case-picker-input').fill('feature');
+  await expPage.waitForTimeout(150);
+  const pickerFiltered = await expPage.locator('.nx-case-picker-item').count();
+  await expPage.locator('#nx-case-picker-input').press('Enter');
+  await expPage.waitForTimeout(250);
+  const pickerClosed = await expPage.evaluate(() => !document.getElementById('nx-case-picker') && localStorage.getItem('od-case-active'));
+  check(pickerOpen.open && pickerOpen.items === 1 && /Feature Case/.test(pickerOpen.title) && pickerOpen.actions.some((x) => /New case/.test(x)) && pickerOpen.actions.some((x) => /Try demo/.test(x)) && pickerFiltered === 1 && pickerClosed === 'case_feature', 'Ctrl+Shift+O opens a searchable quick case picker with New case, Try demo and vault shortcuts');
+
+  expPage.once('dialog', (d) => d.accept('Feature Renamed'));
+  await expPage.locator('.nx-node-case-quick-act[data-case-quick-action="rename"]').click();
+  await expPage.waitForTimeout(1000);
+  await expPage.locator('#nx-case-vault').click();
+  await expPage.waitForTimeout(220);
+  await expPage.locator('[data-vault-tab="history"]').click();
+  await expPage.waitForTimeout(220);
+  const vaultSearch = await expPage.evaluate(() => ({ search: !!document.getElementById('nx-vault-search'), rows: document.querySelectorAll('.nx-case-vault-row').length, checks: document.querySelectorAll('.nx-vault-check').length }));
+  await expPage.locator('#nx-vault-search').fill('does-not-exist');
+  await expPage.waitForTimeout(180);
+  const vaultSearchEmpty = await expPage.evaluate(() => (document.querySelector('.nx-case-vault-empty') || {}).textContent || '');
+  await expPage.locator('#nx-vault-search').fill('');
+  await expPage.waitForTimeout(180);
+  const oldSnapshotRow = expPage.locator('.nx-case-vault-row').filter({ hasText: 'Feature Case' }).first();
+  await oldSnapshotRow.locator('[data-vault-action="diff-history"]').click();
+  await expPage.waitForTimeout(220);
+  const vaultDiff = await expPage.evaluate(() => ({ panel: !!document.querySelector('.nx-case-vault-diff'), diffRows: document.querySelectorAll('.nx-case-diff-row').length, back: !!document.querySelector('[data-vault-action="diff-back"]'), confirm: !!document.querySelector('[data-vault-action="confirm-restore-history"]') }));
+  await expPage.locator('[data-vault-action="diff-back"]').click();
+  await expPage.waitForTimeout(150);
+  await expPage.locator('.nx-template-close[data-vault-action="close"]').click();
+  await expPage.waitForTimeout(120);
+  check(vaultSearch.search && vaultSearch.rows >= 1 && vaultSearch.checks >= 1 && /No snapshots match/.test(vaultSearchEmpty) && vaultDiff.panel && vaultDiff.diffRows >= 1 && vaultDiff.back && vaultDiff.confirm, 'Case Vault searches snapshots, supports bulk selection and shows a field diff before restoring');
+
+  expPage.once('dialog', (d) => d.accept());
+  await expPage.locator('.nx-node-case-quick-act[data-case-quick-action="delete"]').click();
+  await expPage.waitForTimeout(600);
+  await expPage.locator('#nx-case-vault').click();
+  await expPage.waitForTimeout(220);
+  await expPage.locator('.nx-vault-check').first().click();
+  await expPage.waitForTimeout(220);
+  const vaultMulti = await expPage.evaluate(() => ({ checked: document.querySelectorAll('.nx-vault-check:checked').length, restoreSelected: !!document.querySelector('[data-vault-action="restore-selected"]'), deleteSelected: !!document.querySelector('[data-vault-action="delete-selected"]') }));
+  await expPage.locator('[data-vault-action="restore-selected"]').click();
+  await expPage.waitForTimeout(700);
+  const vaultRestoredMulti = await expPage.evaluate(() => ({ open: !!document.getElementById('nx-case-vault-overlay'), cases: (JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}').cases || []).map((c) => c.title), trash: JSON.parse(localStorage.getItem('hugin_nodes_case_trash_v1') || '[]').length }));
+  check(vaultMulti.checked === 1 && vaultMulti.restoreSelected && vaultMulti.deleteSelected && !vaultRestoredMulti.open && vaultRestoredMulti.cases.includes('Feature Renamed') && vaultRestoredMulti.trash === 0, 'Case Vault restores multiple selected trash entries');
+
+  const expPalette = async (query) => {
+    await expPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+    await expPage.keyboard.press('Control+k');
+    await expPage.waitForTimeout(120);
+    await expPage.locator('.nx-cmd-input').fill(query);
+    await expPage.waitForTimeout(90);
+    await expPage.locator('.nx-cmd-input').press('Enter');
+    await expPage.waitForTimeout(280);
+  };
+  await expPalette('Add transform: Extract JSON field');
+  const boundTr = await expPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  if (await expPage.evaluate(() => document.body.classList.contains('nx-inspector-collapsed'))) {
+    await expPage.locator('.nx-inspector-handle').click();
+    await expPage.waitForTimeout(280);
+  }
+  await expPage.evaluate((id) => { const el = document.getElementById('nx-insp-casebind-' + id); const d = el && el.closest('details'); if (d) d.open = true; }, boundTr);
+  await expPage.waitForTimeout(120);
+  await expPage.locator('#nx-insp-casebind-' + boundTr).selectOption('case_feature');
+  await expPage.locator('#nx-insp-autocase-' + boundTr).check();
+  await expPage.locator('#nx-tr-path-' + boundTr).fill('$.email');
+  await expPage.locator('.nx-node[data-node-id="' + boundTr + '"] .nx-node-input').fill('{"email":"bound@example.com"}');
+  await expPage.locator('#nx-btn-execute-' + boundTr).click();
+  await expPage.waitForTimeout(900);
+  const boundResult = await expPage.evaluate((id) => ({
+    doc: JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}'),
+    chip: (document.querySelector('.nx-node[data-node-id="' + id + '"] .nx-node-bound-case') || {}).innerText || ''
+  }), boundTr);
+  const boundFindings = (boundResult.doc.cases || []).find((c) => c.id === 'case_feature').findings || [];
+  check(boundFindings.some((f) => f.value === 'bound@example.com' && (f.tags || []).includes('auto-case')) && /Feature Renamed/.test(boundResult.chip) && /auto-send/.test(boundResult.chip), 'Nodes can bind a target case and auto-send completed output into that case with evidence');
+
+  expPage.once('dialog', (d) => d.accept('Bound Flow'));
+  await expPalette('Save workflow to active case');
+  await expPage.waitForTimeout(1100);
+  const workflowSaved = await expPage.evaluate(() => {
+    const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const c = (doc.cases || []).find((x) => x.id === 'case_feature') || {};
+    const backup = window.huginNodesCreateBackup ? window.huginNodesCreateBackup('Case vault backup', true) : null;
+    const latest = window.huginNodesListBackups ? window.huginNodesListBackups()[0] : null;
+    return {
+      workflows: (c.workflows || []).map((w) => w.name),
+      finding: (c.findings || []).some((f) => /Workflow saved: Bound Flow/.test(f.title || '') && (f.tags || []).includes('workflow')),
+      backupHasCases: !!(latest && latest.data && latest.data.hugin_case_management_v1),
+      backupHasVault: !!(latest && latest.data && (latest.data.hugin_nodes_case_history_v1 || latest.data.hugin_nodes_case_trash_v1)),
+      backupCreated: !!backup
+    };
+  });
+  check(workflowSaved.workflows.includes('Bound Flow') && workflowSaved.finding && workflowSaved.backupCreated && workflowSaved.backupHasCases && workflowSaved.backupHasVault, 'Saving a workflow stores a full snapshot in the case with evidence and local backups include cases and the Case Vault');
+
+  await expPage.locator('.nx-node[data-node-id="' + boundTr + '"] .nx-node-header').click({ button: 'right' });
+  await expPage.waitForTimeout(150);
+  await expPage.keyboard.press('Escape');
+  await expPage.locator('.nx-desktop-tab.active').click({ button: 'right' });
+  await expPage.waitForTimeout(160);
+  const desktopMenuExtra = await expPage.evaluate(() => ({
+    share: !!document.querySelector('.nx-desktop-menu-item[data-desktop-action="share-desktop-case"]'),
+    audit: !!document.querySelector('.nx-desktop-menu-item[data-desktop-action="toggle-case-audit"]'),
+    save: !!document.querySelector('.nx-desktop-menu-item[data-desktop-action="save-workflow-case"]')
+  }));
+  await expPage.locator('.nx-desktop-menu-item[data-desktop-action="share-desktop-case"]').click();
+  await expPage.waitForTimeout(250);
+  const sharedBind = await expPage.evaluate(() => {
+    const arr = JSON.parse(localStorage.getItem('hugin_nodes_desktop_case_shares_v1') || '[]');
+    return { count: arr.length, payload: arr[0] ? arr[0].payload : null };
+  });
+  await expPage.locator('.nx-desktop-tab.active').click({ button: 'right' });
+  await expPage.waitForTimeout(150);
+  await expPage.locator('.nx-desktop-menu-item[data-desktop-action="toggle-case-audit"]').click();
+  await expPage.waitForTimeout(200);
+  const auditEnabled = await expPage.evaluate(() => localStorage.getItem('hugin_nodes_workflow_case_audit_v1'));
+  await expPage.locator('.nx-node[data-node-id="' + boundTr + '"] .nx-node-header').click();
+  await expPage.waitForTimeout(180);
+  await expPage.keyboard.press('Control+Shift+Enter');
+  await expPage.waitForTimeout(1400);
+  const auditRun = await expPage.evaluate(() => {
+    const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const c = (doc.cases || []).find((x) => x.id === 'case_feature') || {};
+    return { finding: (c.findings || []).some((f) => (f.tags || []).includes('run-audit')) };
+  });
+  check(desktopMenuExtra.share && desktopMenuExtra.audit && desktopMenuExtra.save && sharedBind.count >= 1 && sharedBind.payload && sharedBind.payload.type === 'nodes-desktop-case' && sharedBind.payload.caseId === 'case_feature' && auditEnabled === '1' && auditRun.finding, 'Desktop menu shares desktop case binding with the team and can log workflow runs into the active case');
+
+  await expPalette('Add transform: Extract JSON field');
+  const batchTr2 = await expPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
+  if (await expPage.evaluate(() => document.body.classList.contains('nx-inspector-collapsed'))) {
+    await expPage.locator('.nx-inspector-handle').click();
+    await expPage.waitForTimeout(280);
+  }
+  await expPage.locator('#nx-tr-path-' + batchTr2).fill('$.email');
+  await expPage.locator('.nx-node[data-node-id="' + batchTr2 + '"] .nx-node-input').fill('{"email":"batch2@example.com"}');
+  await expPage.locator('#nx-btn-execute-' + batchTr2).click();
+  await expPage.waitForTimeout(700);
+  const beforeBatch = await expPage.evaluate(() => ((JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}').cases || []).find((c) => c.id === 'case_feature').findings || []).length);
+  await expPage.locator('.nx-node[data-node-id="' + boundTr + '"] .nx-node-header').click();
+  await expPage.locator('.nx-node[data-node-id="' + batchTr2 + '"] .nx-node-header').click({ modifiers: ['Shift'] });
+  await expPage.waitForTimeout(180);
+  await expPage.evaluate(([id1, id2]) => {
+    const p1 = document.querySelector('.nx-node[data-node-id="' + id1 + '"] .nx-node-output-preview');
+    const p2 = document.querySelector('.nx-node[data-node-id="' + id2 + '"] .nx-node-output-preview');
+    const caseEl = document.querySelector('.nx-node[data-tab="case-tab"]');
+    const dt = new DataTransfer();
+    dt.setData('application/x-hugin-node-output', JSON.stringify({ nodeIds: [id1, id2] }));
+    p1.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    caseEl.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    caseEl.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    p1.dispatchEvent(new DragEvent('dragend', { bubbles: true, cancelable: true, dataTransfer: dt }));
+  }, [boundTr, batchTr2]);
+  await expPage.waitForTimeout(350);
+  const batchUi = await expPage.evaluate(() => ({ overlay: !!document.getElementById('nx-batch-handoff-overlay'), rows: document.querySelectorAll('.nx-batch-handoff-row').length, target: !!document.getElementById('nx-batch-handoff-case') }));
+  await expPage.locator('#nx-batch-handoff-send').click();
+  await expPage.waitForTimeout(1600);
+  const batchAfter = await expPage.evaluate(() => {
+    const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const c = (doc.cases || []).find((x) => x.id === 'case_feature') || {};
+    const log = JSON.parse(localStorage.getItem('hugin_nodes_handoffs_v1') || '[]');
+    return { findings: (c.findings || []).length, batchTags: (c.findings || []).filter((f) => (f.tags || []).includes('batch-handoff')).length, log: log.length, closed: !document.getElementById('nx-batch-handoff-overlay') };
+  });
+  check(batchUi.overlay && batchUi.rows === 2 && batchUi.target && batchAfter.findings >= beforeBatch + 2 && batchAfter.batchTags === 2 && batchAfter.closed && batchAfter.log >= 2, 'Dragging multiple node outputs onto the Cases node opens batch handoff and writes each finding with evidence');
+  check(expErrors.length === 0, 'No uncaught expansion errors (' + expErrors.slice(0, 2).join(' | ') + ')');
+  await expContext.close();
 
   /* HTTP Request and Delay utility nodes */
   const utilContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
@@ -2493,10 +2698,10 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await flowPalette('Open trigger dashboard');
   const triggerRows = await flowPage.locator('.nx-trigger-row').count();
   await flowPage.locator('.nx-trigger-row [data-trigger-toggle]').first().click();
-  await flowPage.waitForTimeout(250);
+  await flowPage.waitForTimeout(500);
   const triggerPaused = (await graphNode(ifId)).trigger.paused;
   await flowPage.locator('.nx-trigger-row [data-trigger-toggle]').first().click();
-  await flowPage.waitForTimeout(250);
+  await flowPage.waitForTimeout(500);
   const triggerResumed = !(await graphNode(ifId)).trigger.paused;
   check(triggerRows === 1 && triggerPaused === true && triggerResumed === true, 'Trigger dashboard lists active triggers and pauses or resumes them');
   await flowPage.locator('.nx-trigger-overlay .nx-template-close').click();
