@@ -18,7 +18,8 @@
    investigation: { title: 'New investigation', priority: 'normal', tags: ['investigation'], note: 'Scope:\nSources to check:\nNext steps:' },
    breach: { title: 'Data breach response', priority: 'high', tags: ['breach'], note: 'Affected systems:\nIndicators:\nNotification requirements:' },
    due: { title: 'Due diligence', priority: 'normal', tags: ['due-diligence'], note: 'Entity:\nOwnership:\nRed flags:' },
-   person: { title: 'Person of interest', priority: 'normal', tags: ['person'], note: 'Identity:\nAccounts:\nAssociates:' }
+   person: { title: 'Person of interest', priority: 'normal', tags: ['person'], note: 'Identity:\nAccounts:\nAssociates:' },
+   phishing: { title: 'Phishing / domain review', priority: 'high', tags: ['phishing', 'domain'], note: 'Suspected domain:\nLookalike evidence:\nHosting / DNS:\nNext steps:' }
  };
  var hcTagFilter = '';
  function snap(){ return JSON.stringify(state.cases); }
@@ -1153,8 +1154,8 @@ window.huginCustodyVerifyUI=async function(){
    save(); render();
    if(typeof notify==='function') notify('Case duplicated','success');
  };
- function deleteCaseCore(id){const removed=state.cases.find(x=>x.id===id)||null;state.cases=state.cases.filter(x=>x.id!==id);if(state.selected===id||!state.cases.some(x=>x.id===state.selected)){state.selected=state.cases[0]?.id||null;if(state.selected){syncActive(state.selected);}else{try{localStorage.removeItem('od-case-active');}catch(e0){}const L=linkLoad();if(L.caseId){delete L.caseId;linkSave(L);}}}save();render();if(removed){try{if(typeof window.huginNodesCaseDeleted==='function')window.huginNodesCaseDeleted(removed);}catch(e1){}}}
- window.huginCaseDeleteById=async function(id,skipConfirm){const c=state.cases.find(x=>x.id===id)||null;if(!c)return false;if(!skipConfirm){const ok=window.odAsk?await window.odAsk(tr('delCaseConfirm').replace('{r}',c.title),{danger:true,title:'Delete case'}):confirm(tr('delCaseConfirm').replace('{r}',c.title));if(!ok)return false;}deleteCaseCore(c.id);return true;};
+ function deleteCaseCore(id){if(typeof window.huginNodesVaultLocked==='function'&&window.huginNodesVaultLocked()){if(window.odToast)window.odToast('Unlock Case Vault before deleting cases','warn');return false;}const removed=state.cases.find(x=>x.id===id)||null;state.cases=state.cases.filter(x=>x.id!==id);if(state.selected===id||!state.cases.some(x=>x.id===state.selected)){state.selected=state.cases[0]?.id||null;if(state.selected){syncActive(state.selected);}else{try{localStorage.removeItem('od-case-active');}catch(e0){}const L=linkLoad();if(L.caseId){delete L.caseId;linkSave(L);}}}save();render();if(removed){try{if(typeof window.huginNodesCaseDeleted==='function')window.huginNodesCaseDeleted(removed);}catch(e1){}}return true;}
+ window.huginCaseDeleteById=async function(id,skipConfirm){const c=state.cases.find(x=>x.id===id)||null;if(!c)return false;if(!skipConfirm){const ok=window.odAsk?await window.odAsk(tr('delCaseConfirm').replace('{r}',c.title),{danger:true,title:'Delete case'}):confirm(tr('delCaseConfirm').replace('{r}',c.title));if(!ok)return false;}return deleteCaseCore(c.id);};
  window.huginCaseDelete=async function(){const c=current();if(!c)return false;return window.huginCaseDeleteById(c.id,false);};
  function download(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1200);}
  window.huginCaseExport=async function(){

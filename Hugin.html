@@ -29771,7 +29771,7 @@ const UPD_I18N = { en: {
         (function () {
             'use strict';
             var KEY = 'hugin_app_lock_v1';
-            var KEYS = ['od-cases', 'od-case-active', 'od-case-last', 'hugin_case_management_v1', 'hugin_nodes_case_trash_v1', 'hugin_nodes_case_history_v1', 'hugin_entity_graph_v1', 'hugin-dash-v1', 'od_sessions_v2', 'od_snapshot_last', 'dork_engine_history', 'od-net-history', 'od-soc-last', 'hugin_er_engine', 'hugin_er_layout'];
+            var KEYS = ['od-cases', 'od-case-active', 'od-case-last', 'hugin_case_management_v1', 'hugin_nodes_case_trash_v1', 'hugin_nodes_case_history_v1', 'hugin_nodes_vault_lock_v1', 'hugin_entity_graph_v1', 'hugin-dash-v1', 'od_sessions_v2', 'od_snapshot_last', 'dork_engine_history', 'od-net-history', 'od-soc-last', 'hugin_er_engine', 'hugin_er_layout'];
             var T = { en: { title: 'The app is locked', sub: 'Enter the password to unlock case data.', pw: 'Password', unlock: 'Unlock', wrong: 'Wrong password – try again.', warn: 'WARNING: The password cannot be recovered. Case data, sessions and history are encrypted and removed from the browser until you unlock. Continue?', pw1: 'Choose an app-lock password (min. 8 chars):', pw2: 'Repeat the password:', short: 'The password must be at least 8 characters.', mismatch: 'The passwords do not match.', locked: 'App locked – {n} data keys encrypted.', fail: 'Could not lock the app.', nowarn: 'If you forget the password, the data cannot be recovered.', noData: 'No case data to lock yet.' } };
             function lang() { try { var s = odLsGet('dork_engine_lang'); if (s) return s; } catch (e) { } var e = document.getElementById('languageSelect'); return (e && e.value) || 'en'; }
             function d() { return T[lang()] || T.en; }
@@ -41724,13 +41724,14 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
       return true;
     } catch (e) { toast('Could not create case', 'warn'); return false; }
   }
-  window.odSendTo = function (target, value) {
+  window.odSendTo = function (target, value, opts) {
     switch (String(target || '')) {
       case 'geo': return sendToGeo(value);
       case 'dork': return sendToDork(value);
       case 'case': return window.huginSendToCase(value) || true;
       case 'graph': return window.huginSendToGraph(value) || true;
       case 'newcase': return sendToNewCase(value);
+      case 'nodes': return typeof window.odSendOriginalToNodes === 'function' ? !!window.odSendOriginalToNodes({ text: String(value || ''), element: opts && opts.element ? opts.element : null, autoOpen: true }) : false;
       default: return false;
     }
   };
@@ -41790,6 +41791,15 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
       dorkBtn.removeAttribute('data-case-title-key');
       dorkBtn.title = 'Send the output to the Dork Generator';
       dorkBtn.addEventListener('click', function () { sendToDork(pre.textContent || ''); });
+      var nodesBtn = mkBtn('od-case-nodes-btn', 'case-nodes', 'Send to Nodes');
+      nodesBtn.removeAttribute('data-case-title-key');
+      nodesBtn.title = 'Send this output to the matching Hugin Nodes module';
+      nodesBtn.addEventListener('click', function () {
+        var txt = String(pre.textContent || '').trim();
+        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Nothing to send'), 'warn'); return; }
+        if (typeof window.odSendOriginalToNodes === 'function') window.odSendOriginalToNodes({ text: txt, element: pre, autoOpen: true });
+        else if (window.odToast) odToast('Hugin Nodes bridge is not ready', 'warn');
+      });
       send.addEventListener('click', function () {
         var txt = String(pre.textContent || '').trim();
         if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Nothing to send'), 'warn'); return; }
@@ -41825,7 +41835,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
         var name = 'hugin-' + slug(toolName(pre)) + '-' + new Date().toISOString().slice(0, 10) + '.json';
         if (download(name, JSON.stringify(data, null, 2), 'application/json')) { if (window.odToast) odToast(t('exportDone', 'Exported') + ': ' + name, 'success'); }
       });
-      row.appendChild(send); row.appendChild(graph); row.appendChild(geoBtn); row.appendChild(dorkBtn); row.appendChild(newCaseBtn); row.appendChild(copy); row.appendChild(csvBtn); row.appendChild(jsonBtn); row.appendChild(crossBtn);
+      row.appendChild(send); row.appendChild(graph); row.appendChild(geoBtn); row.appendChild(dorkBtn); row.appendChild(nodesBtn); row.appendChild(newCaseBtn); row.appendChild(copy); row.appendChild(csvBtn); row.appendChild(jsonBtn); row.appendChild(crossBtn);
       pre.parentNode.insertBefore(row, pre);
     });
   }
@@ -41844,6 +41854,7 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-04T13:42:49.144Z","counts":{"tot
       var b = row.querySelector('.od-case-send-btn'); if (b) b.textContent = t('case-send', 'To case');
       b = row.querySelector('.od-case-graph-btn'); if (b) b.textContent = t('case-graph', 'To graph');
       b = row.querySelector('.od-case-copy-btn'); if (b) b.textContent = t('trustCopy', 'Copy');
+      b = row.querySelector('.od-case-nodes-btn'); if (b) b.textContent = t('case-nodes', 'Send to Nodes');
     });
   });
 })();
@@ -45355,7 +45366,8 @@ try {
    investigation: { title: 'New investigation', priority: 'normal', tags: ['investigation'], note: 'Scope:\nSources to check:\nNext steps:' },
    breach: { title: 'Data breach response', priority: 'high', tags: ['breach'], note: 'Affected systems:\nIndicators:\nNotification requirements:' },
    due: { title: 'Due diligence', priority: 'normal', tags: ['due-diligence'], note: 'Entity:\nOwnership:\nRed flags:' },
-   person: { title: 'Person of interest', priority: 'normal', tags: ['person'], note: 'Identity:\nAccounts:\nAssociates:' }
+   person: { title: 'Person of interest', priority: 'normal', tags: ['person'], note: 'Identity:\nAccounts:\nAssociates:' },
+   phishing: { title: 'Phishing / domain review', priority: 'high', tags: ['phishing', 'domain'], note: 'Suspected domain:\nLookalike evidence:\nHosting / DNS:\nNext steps:' }
  };
  var hcTagFilter = '';
  function snap(){ return JSON.stringify(state.cases); }
@@ -46490,8 +46502,8 @@ window.huginCustodyVerifyUI=async function(){
    save(); render();
    if(typeof notify==='function') notify('Case duplicated','success');
  };
- function deleteCaseCore(id){const removed=state.cases.find(x=>x.id===id)||null;state.cases=state.cases.filter(x=>x.id!==id);if(state.selected===id||!state.cases.some(x=>x.id===state.selected)){state.selected=state.cases[0]?.id||null;if(state.selected){syncActive(state.selected);}else{try{localStorage.removeItem('od-case-active');}catch(e0){}const L=linkLoad();if(L.caseId){delete L.caseId;linkSave(L);}}}save();render();if(removed){try{if(typeof window.huginNodesCaseDeleted==='function')window.huginNodesCaseDeleted(removed);}catch(e1){}}}
- window.huginCaseDeleteById=async function(id,skipConfirm){const c=state.cases.find(x=>x.id===id)||null;if(!c)return false;if(!skipConfirm){const ok=window.odAsk?await window.odAsk(tr('delCaseConfirm').replace('{r}',c.title),{danger:true,title:'Delete case'}):confirm(tr('delCaseConfirm').replace('{r}',c.title));if(!ok)return false;}deleteCaseCore(c.id);return true;};
+ function deleteCaseCore(id){if(typeof window.huginNodesVaultLocked==='function'&&window.huginNodesVaultLocked()){if(window.odToast)window.odToast('Unlock Case Vault before deleting cases','warn');return false;}const removed=state.cases.find(x=>x.id===id)||null;state.cases=state.cases.filter(x=>x.id!==id);if(state.selected===id||!state.cases.some(x=>x.id===state.selected)){state.selected=state.cases[0]?.id||null;if(state.selected){syncActive(state.selected);}else{try{localStorage.removeItem('od-case-active');}catch(e0){}const L=linkLoad();if(L.caseId){delete L.caseId;linkSave(L);}}}save();render();if(removed){try{if(typeof window.huginNodesCaseDeleted==='function')window.huginNodesCaseDeleted(removed);}catch(e1){}}return true;}
+ window.huginCaseDeleteById=async function(id,skipConfirm){const c=state.cases.find(x=>x.id===id)||null;if(!c)return false;if(!skipConfirm){const ok=window.odAsk?await window.odAsk(tr('delCaseConfirm').replace('{r}',c.title),{danger:true,title:'Delete case'}):confirm(tr('delCaseConfirm').replace('{r}',c.title));if(!ok)return false;}return deleteCaseCore(c.id);};
  window.huginCaseDelete=async function(){const c=current();if(!c)return false;return window.huginCaseDeleteById(c.id,false);};
  function download(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1200);}
  window.huginCaseExport=async function(){
@@ -63221,6 +63233,371 @@ window.OD_PRESET_HEALTH = {"checkedAt":"2026-12-28T12:48:25.869Z","counts":{"tot
     renderProfiles();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+/*!HUGIN-FILE:js/main/101-odWorkspaceMode.js*//* Shared workspace-mode bridge: keeps Original Hugin (Hugin.html) and the Hugin Nodes
+   canvas (Hugin_Nodes.html) on the same local data pipeline. Cases, findings, evidence,
+   facts handoff, entity graph, auth and settings live in shared localStorage keys; this
+   module synchronises the active case and adds a handoff record when switching modes. */
+(function () {
+  'use strict';
+
+  var MODE_KEY = 'hugin_workspace_mode_v1';
+  var HANDOFF_KEY = 'hugin_mode_handoff_v1';
+  var INBOX_KEY = 'hugin_nodes_inbox_v1';
+  var HANDOFF_MAX_AGE_MS = 30 * 60 * 1000;
+  var PRIMARY_INPUT_IDS = {
+    'dashboard-tab': 'od-e360-query',
+    'generator-tab': 'dork-quick',
+    'geo-tab': 'gt-input',
+    'bc-net-tab': 'od-rdap-input',
+    'bc-img-tab': 'ai-img-url',
+    'bc-id-tab': 'od-bc-q-id',
+    'er-map-tab': 'er-node-name',
+    'case-tab': 'od-ctx-target',
+    'ai-tab': 'ai-input',
+    'api-tab': 'api-proxy-url',
+    'user-tab': 'od-user-filter',
+    'tools-tab': 'tool-input'
+  };
+
+  function lsGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  function lsSet(key, value) {
+    try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
+  }
+
+  function fileName() {
+    try { return String(location.pathname || '').split('/').pop() || ''; } catch (e) { return ''; }
+  }
+
+  function currentMode() {
+    if (document.documentElement && document.documentElement.classList.contains('hugin-nodes')) return 'nodes';
+    if (document.body && document.body.classList.contains('hugin-nodes')) return 'nodes';
+    return /nodes/i.test(fileName()) ? 'nodes' : 'original';
+  }
+
+  function storedMode() {
+    return lsGet(MODE_KEY) === 'original' ? 'original' : 'nodes';
+  }
+
+  function setStoredMode(mode) {
+    var next = mode === 'original' ? 'original' : 'nodes';
+    lsSet(MODE_KEY, next);
+    return next;
+  }
+
+  function targetFile(mode) {
+    return mode === 'original' ? 'Hugin.html' : 'Hugin_Nodes.html';
+  }
+
+  function readActiveCase() {
+    var id = '';
+    var link = null;
+    try { link = JSON.parse(lsGet('hugin_invest_link_v1') || 'null'); } catch (e0) { link = null; }
+    try { if (typeof window.huginCaseActiveId === 'function') id = window.huginCaseActiveId() || ''; } catch (e1) {}
+    if (!id && link && link.caseId) id = String(link.caseId);
+    if (!id) id = lsGet('od-case-active') || '';
+    var title = '';
+    if (id) {
+      try {
+        var doc = JSON.parse(lsGet('hugin_case_management_v1') || '{}');
+        var list = Array.isArray(doc.cases) ? doc.cases : [];
+        var found = list.filter(function (c) { return c && String(c.id) === String(id); })[0];
+        if (found) title = String(found.title || '');
+      } catch (e2) {}
+    }
+    return { id: id ? String(id) : '', title: title };
+  }
+
+  function syncContext() {
+    var active = readActiveCase();
+    if (active.id) {
+      lsSet('od-case-active', active.id);
+      try {
+        var link = JSON.parse(lsGet('hugin_invest_link_v1') || '{}') || {};
+        link.caseId = active.id;
+        lsSet('hugin_invest_link_v1', JSON.stringify(link));
+      } catch (e0) {}
+    }
+    return active;
+  }
+
+  function writeHandoff(from, to, active) {
+    var payload = {
+      app: 'Hugin',
+      type: 'workspace-mode-handoff',
+      version: 1,
+      from: from,
+      to: to,
+      at: new Date().toISOString(),
+      caseId: active && active.id ? active.id : '',
+      caseTitle: active && active.title ? active.title : ''
+    };
+    lsSet(HANDOFF_KEY, JSON.stringify(payload));
+    return payload;
+  }
+
+  function readHandoff() {
+    var raw = lsGet(HANDOFF_KEY);
+    if (!raw) return null;
+    try {
+      var h = JSON.parse(raw);
+      if (!h || !h.at) return null;
+      var age = Date.now() - new Date(h.at).getTime();
+      if (!isFinite(age) || age < 0 || age > HANDOFF_MAX_AGE_MS) return null;
+      return h;
+    } catch (e) { return null; }
+  }
+
+  function readInbox() {
+    try {
+      var arr = JSON.parse(lsGet(INBOX_KEY) || '[]');
+      return Array.isArray(arr) ? arr.filter(function (x) { return x && typeof x === 'object'; }) : [];
+    } catch (e) { return []; }
+  }
+
+  function writeInbox(items) {
+    lsSet(INBOX_KEY, JSON.stringify((items || []).slice(-20)));
+  }
+
+  function peekNodesHandoffs() {
+    return readInbox();
+  }
+
+  function consumeNodesHandoffs() {
+    var items = readInbox();
+    if (items.length) writeInbox([]);
+    return items;
+  }
+
+  function queueNodesHandoff(item) {
+    var arr = readInbox();
+    arr.push(item);
+    writeInbox(arr);
+    return item;
+  }
+
+  function activeOriginalTab() {
+    var tab = document.querySelector('.tab-content.active');
+    return tab && tab.id ? tab : null;
+  }
+
+  function originalModuleInput(tabId) {
+    var id = PRIMARY_INPUT_IDS[tabId];
+    if (!id) return '';
+    var el = document.getElementById(id);
+    return el && typeof el.value === 'string' ? el.value : '';
+  }
+
+  function originalCurrentOutput(tabEl) {
+    if (tabEl) {
+      try {
+        var candidates = Array.prototype.slice.call(tabEl.querySelectorAll('pre[id$="-out"], pre#gt-details, div[id$="-out"]'));
+        for (var i = candidates.length - 1; i >= 0; i--) {
+          var el = candidates[i];
+          if (el.hidden || el.offsetParent === null) continue;
+          var text = String(el.textContent || '').trim();
+          if (text) return text.slice(0, 40000);
+        }
+      } catch (e0) {}
+    }
+    try {
+      var last = window.huginCaseLast || JSON.parse(lsGet('od-case-last') || 'null');
+      if (last && (last.detail || last.text)) return String(last.detail || last.text).slice(0, 40000);
+    } catch (e1) {}
+    return '';
+  }
+
+  function closestToolInfo(el, tabEl) {
+    if (!el || !el.closest) return { tool: '', toolTitle: '' };
+    var node = el;
+    while (node && node !== tabEl && node !== document.body) {
+      if (node.id && (node.classList.contains('card') || node.tagName === 'DETAILS' || node.hasAttribute('data-od-tool-group'))) {
+        var head = node.querySelector('h3, summary');
+        return { tool: node.id, toolTitle: String(head ? head.textContent : node.id).replace(/\s+/g, ' ').trim().slice(0, 120) };
+      }
+      node = node.parentElement;
+    }
+    return { tool: '', toolTitle: '' };
+  }
+
+  function originalModuleTitle(tabEl, tabId) {
+    try {
+      var li = document.querySelector('.main-tabs li.active');
+      if (li && tabEl && li.getAttribute('onclick') && li.getAttribute('onclick').indexOf(tabId) >= 0) {
+        return String(li.textContent || '').replace(/\s+/g, ' ').trim();
+      }
+      var map = {
+        'dashboard-tab': 'Dashboard', 'generator-tab': 'Dork Generator', 'geo-tab': 'Geo Location',
+        'bc-net-tab': 'Network', 'bc-img-tab': 'Images', 'bc-id-tab': 'Identity', 'er-map-tab': 'Graph',
+        'case-tab': 'Cases', 'ai-tab': 'AI Agent', 'api-tab': 'API & Proxy', 'user-tab': 'My Pins', 'tools-tab': 'Quick Tools'
+      };
+      return map[tabId] || tabId || 'Module';
+    } catch (e) { return tabId || 'Module'; }
+  }
+
+  function buildOriginalHandoff(opts) {
+    opts = opts || {};
+    var element = opts.element || null;
+    var tabEl = element && element.closest ? element.closest('.tab-content') : null;
+    if (!tabEl) tabEl = activeOriginalTab();
+    var tabId = String(opts.tabId || (tabEl && tabEl.id) || 'generator-tab');
+    if (!PRIMARY_INPUT_IDS[tabId]) tabId = 'generator-tab';
+    var moduleTitle = String(opts.moduleTitle || originalModuleTitle(tabEl, tabId));
+    var info = closestToolInfo(element, tabEl);
+    var tool = String(opts.tool || info.tool || '');
+    var toolTitle = String(opts.toolTitle || info.toolTitle || '');
+    var input = typeof opts.input === 'string' ? opts.input : originalModuleInput(tabId);
+    var output = String(opts.text == null ? originalCurrentOutput(tabEl) : opts.text).trim();
+    if (!input && tabId === 'generator-tab' && output) input = output.slice(0, 2000);
+    var active = readActiveCase();
+    var label = toolTitle || moduleTitle;
+    return {
+      id: 'nxh_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      app: 'Hugin',
+      type: 'nodes-handoff',
+      version: 1,
+      from: 'original',
+      to: 'nodes',
+      at: new Date().toISOString(),
+      autoOpen: opts.autoOpen !== false,
+      module: tabId,
+      moduleTitle: moduleTitle,
+      tool: tool,
+      toolTitle: toolTitle,
+      input: String(input || '').slice(0, 200000),
+      output: output.slice(0, 200000),
+      label: label,
+      note: 'Sent from Original Hugin · ' + label,
+      caseId: active.id,
+      caseTitle: active.title
+    };
+  }
+
+  function sendOriginalToNodes(opts) {
+    opts = opts || {};
+    var item = buildOriginalHandoff(opts);
+    queueNodesHandoff(item);
+    var active = syncContext();
+    setStoredMode('nodes');
+    writeHandoff('original', 'nodes', active && active.id ? active : { id: item.caseId, title: item.caseTitle });
+    if (opts.navigate === false) return item;
+    var file = targetFile('nodes');
+    try { window.location.href = file + '?handoff=1'; } catch (eNav) { try { window.location.assign(file + '?handoff=1'); } catch (eNav2) {} }
+    return item;
+  }
+
+  function switchTo(mode) {
+    var target = mode === 'original' ? 'original' : 'nodes';
+    var from = currentMode();
+    try {
+      window.dispatchEvent(new CustomEvent('hugin:mode-handoff', { detail: { from: from, to: target } }));
+    } catch (eEvt) {}
+    var active = syncContext();
+    setStoredMode(target);
+    writeHandoff(from, target, active);
+    var file = targetFile(target);
+    if (fileName() === file) return { ok: true, same: true, file: file, caseId: active.id };
+    try { window.location.href = file; } catch (eNav) { try { window.location.assign(file); } catch (eNav2) {} }
+    return { ok: true, same: false, file: file, caseId: active.id };
+  }
+
+  window.odWorkspaceMode = {
+    current: currentMode,
+    stored: storedMode,
+    setStored: setStoredMode,
+    targetFile: targetFile,
+    readActiveCase: readActiveCase,
+    syncContext: syncContext,
+    readHandoff: readHandoff,
+    writeHandoff: writeHandoff,
+    switchTo: switchTo,
+    peekNodesHandoffs: peekNodesHandoffs,
+    consumeNodesHandoffs: consumeNodesHandoffs,
+    queueNodesHandoff: queueNodesHandoff,
+    buildOriginalHandoff: buildOriginalHandoff,
+    sendOriginalToNodes: sendOriginalToNodes
+  };
+  window.odWorkspaceModeSwitch = function (mode) { return switchTo(mode); };
+  window.odSendOriginalToNodes = sendOriginalToNodes;
+  window.odPeekNodesHandoffs = peekNodesHandoffs;
+  window.odConsumeNodesHandoffs = consumeNodesHandoffs;
+
+  function addClassicSwitchButton() {
+    if (currentMode() !== 'original') return;
+    if (document.getElementById('od-mode-switch-btn')) return;
+    var controls = document.querySelector('.topbar-controls');
+    if (!controls) return;
+    if (!document.getElementById('od-mode-bridge-css')) {
+      var style = document.createElement('style');
+      style.id = 'od-mode-bridge-css';
+      style.textContent = '#od-send-to-nodes{display:inline-flex;align-items:center;gap:7px;padding:6px 10px!important;border:1px solid rgba(34,211,238,.42)!important;border-radius:8px!important;background:rgba(34,211,238,.08)!important;color:#e6fbff!important;font-size:12px!important;font-weight:700!important;white-space:nowrap;}#od-send-to-nodes:hover{background:rgba(34,211,238,.18)!important;border-color:rgba(34,211,238,.75)!important;}#od-send-to-nodes .od-ui-ic{width:15px;height:15px;display:block;}#od-mode-switch-btn{width:42px;}#od-send-to-nodes.od-sending{opacity:.7;}@media (max-width:1050px){#od-send-to-nodes .od-send-label{display:none;}}';
+      (document.head || document.documentElement).appendChild(style);
+    }
+    if (!document.getElementById('od-send-to-nodes')) {
+      var sendBtn = document.createElement('button');
+      sendBtn.type = 'button';
+      sendBtn.id = 'od-send-to-nodes';
+      sendBtn.className = 'transparent-control od-send-to-nodes-btn';
+      sendBtn.setAttribute('aria-label', 'Send to Hugin Nodes');
+      sendBtn.setAttribute('title', 'Send current module and result to the matching Hugin Nodes module');
+      sendBtn.setAttribute('data-tip', 'Send to Nodes – opens the matching module with your input and result');
+      sendBtn.innerHTML = '<svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7.7 7.2l2.8 8.2M16.3 8.3l-2.8 7.1M8 6.5l8 .5"/></svg><span class="od-send-label">Send to Nodes</span>';
+      sendBtn.addEventListener('click', function () { sendOriginalToNodes({ autoOpen: true }); });
+      var anchor = document.getElementById('od-mode-switch-btn') || document.getElementById('od-fullscreen-btn');
+      if (anchor && anchor.parentNode === controls) controls.insertBefore(sendBtn, anchor);
+      else controls.appendChild(sendBtn);
+    }
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'od-mode-switch-btn';
+    btn.className = 'transparent-control od-mode-switch-btn';
+    btn.setAttribute('aria-label', 'Switch to Hugin Nodes workspace');
+    btn.setAttribute('title', 'Switch to Hugin Nodes workspace');
+    btn.setAttribute('data-tip', 'Hugin Nodes – same cases, findings, evidence and pipeline');
+    btn.innerHTML = '<svg class="od-ui-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7.7 7.2l2.8 8.2M16.3 8.3l-2.8 7.1M8 6.5l8 .5"/></svg>';
+    btn.addEventListener('click', function () { switchTo('nodes'); });
+    var fs = document.getElementById('od-fullscreen-btn');
+    if (fs && fs.parentNode === controls) controls.insertBefore(btn, fs);
+    else controls.appendChild(btn);
+  }
+
+  function announceIncomingHandoff() {
+    var h = readHandoff();
+    if (!h || currentMode() !== h.to || h.from === h.to) return;
+    var title = h.caseTitle || '';
+    if (h.from === 'nodes' && currentMode() === 'original') {
+      var msg = 'Carried over from Hugin Nodes' + (title ? ' · active case: ' + title : ' · shared case/evidence pipeline');
+      if (typeof window.odToast === 'function') { try { window.odToast(msg, 'info'); } catch (e0) {} }
+      try {
+        if (typeof window.huginCaseReload === 'function') window.huginCaseReload();
+      } catch (e1) {}
+    } else if (h.from === 'original' && currentMode() === 'nodes') {
+      try {
+        if (window.__huginNodesShowToast) window.__huginNodesShowToast('Carried over from Original Hugin' + (title ? ' · active case: ' + title : ' · shared case/evidence pipeline'), 'info');
+      } catch (e2) {}
+    }
+  }
+
+  function boot() {
+    addClassicSwitchButton();
+    announceIncomingHandoff();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  /* If Original and Nodes are open in two tabs, keep their case views in sync live. */
+  window.addEventListener('storage', function (ev) {
+    if (!ev || !ev.key) return;
+    if (ev.key === 'hugin_case_management_v1' || ev.key === 'od-case-active' || ev.key === 'hugin_invest_link_v1') {
+      if (currentMode() === 'original' && typeof window.huginCaseReload === 'function') {
+        try { window.huginCaseReload(); } catch (e0) {}
+      }
+    }
+  });
 })();
 </script>
 <style id="hugin-knots-css">/*!HUGIN-FILE:styles/29-od-knots.css*/#od-docparse-card textarea{width:100%;min-height:120px;font:12px/1.45 ui-monospace,Consolas,monospace;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;resize:vertical;box-sizing:border-box}#od-docparse-card .od-kp-lbl{display:block;font-size:11.5px;color:var(--text-muted);margin:6px 0 4px}.od-kp-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.od-kp-out{margin-top:8px}.od-kp-tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.od-kp-tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(94,234,212,.14);color:#0f766e;border:1px solid rgba(15,118,110,.25)}body:not(.light-theme) .od-kp-tag{color:#5eead4;border-color:rgba(94,234,212,.3)}.od-kp-tag.is-muted{background:rgba(148,163,184,.12);color:var(--text-muted);border-color:var(--border)}.od-kp-warn{border:1px solid rgba(248,113,113,.5);background:rgba(248,113,113,.08);color:#f87171;border-radius:7px;padding:6px 9px;font-size:12px;margin:6px 0}.od-kp-sec{border-top:1px dashed var(--border);padding-top:8px;margin-top:8px}.od-kp-sec h4{margin:0 0 6px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted)}.od-kp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:5px 14px}.od-kp-kv{display:flex;flex-direction:column;gap:1px;font-size:11.5px;min-width:0}.od-kp-kv span{color:var(--text-muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}.od-kp-kv b{font-weight:600;overflow-wrap:anywhere}.od-kp-ent{display:flex;flex-direction:column;gap:5px}.od-kp-entity{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;border:1px solid var(--border);border-radius:7px;padding:5px 8px;background:rgba(127,127,127,.04);font-size:12px}.od-kp-entity code{font-size:11.5px;overflow-wrap:anywhere}.od-kp-entity small{flex-basis:100%;color:var(--text-muted);font-size:11px}.od-kp-type{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:700;background:rgba(59,130,246,.14);color:#1d4ed8;white-space:nowrap}body:not(.light-theme) .od-kp-type{color:#93c5fd}.od-kp-type[data-type=passport]{background:rgba(192,132,252,.16);color:#7e22ce}.od-kp-type[data-type=agency]{background:rgba(249,115,22,.15);color:#c2410c}.od-kp-type[data-type=phone]{background:rgba(251,113,133,.15);color:#be123c}.od-kp-type[data-type=wallet]{background:rgba(245,158,11,.16);color:#a16207}.od-kp-type[data-type=iban]{background:rgba(45,212,191,.16);color:#0f766e}.od-kp-type[data-type=travel]{background:rgba(52,211,153,.16);color:#047857}.od-kp-rel{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11.5px;padding:3px 0;border-bottom:1px solid var(--border)}.od-kp-rel:last-child{border-bottom:0}.od-kp-rel span{color:var(--text-muted)}.od-kp-rel code{overflow-wrap:anywhere}.od-kp-leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border-bottom:1px solid var(--border);padding:5px 0;font-size:12px}.od-kp-leg:last-child{border-bottom:0}.od-kp-leg b{font-weight:600}.od-kp-leg span{color:var(--text-muted);font-size:11px;flex:1;min-width:120px}.od-kp-rt-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px 10px;align-items:end;margin:6px 0}.od-kp-rt-form label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--text-muted)}.od-kp-rt-form input,.od-kp-rt-form select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 7px;font-size:12px;min-width:0}.od-kp-legs{margin-top:6px}/*!HUGIN-FILE:styles/30-od-team-auth.css*/#od-teamauth-btn{position:relative}.od-ta-badge{position:absolute;top:2px;right:2px;min-width:15px;height:15px;line-height:15px;padding:0 3px;border-radius:999px;background:#0c8f55;color:#fff;font-size:9.5px;font-weight:800;text-align:center;font-family:var(--mono,monospace);box-shadow:0 0 0 1px rgba(255,255,255,.9)}.od-ta-badge.on{background:#0c8f55;color:#fff}.od-ta-badge.locked{background:#d64545;color:#fff}.od-ta-overlay{position:fixed;inset:0;z-index:2200;background:rgba(8,30,42,.38);display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}.od-ta-overlay[hidden]{display:none!important}.od-ta-lock{width:100%;display:flex;align-items:center;justify-content:center}.od-ta-lock[hidden],.od-ta-panel[hidden]{display:none!important}.od-ta-lock-card{width:min(520px,96vw);max-height:92vh;overflow:auto;border:1px solid #b9d2dd;border-radius:16px;background:linear-gradient(180deg,#fff,#eef6f8);box-shadow:0 28px 80px rgba(7,30,42,.28),0 2px 6px rgba(7,30,42,.08);padding:24px 24px 20px;color:#0b2431}.od-ta-brand{display:flex;gap:13px;align-items:flex-start;margin-bottom:16px}.od-ta-shield{flex:none;width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(180deg,#18a9c9,#0b7f9c);box-shadow:0 4px 12px rgba(11,127,156,.28)}.od-ta-shield svg{width:23px;height:23px}.od-ta-kicker{font-family:var(--mono,monospace);font-size:10.5px;letter-spacing:.16em;color:#0b7f9c;margin-bottom:3px;font-weight:700}.od-ta-brand h3,.od-ta-head h3{margin:0;font-size:22px;line-height:1.15;color:#0b2431;font-weight:700}.od-ta-sub{margin:4px 0 0;font-size:12px;color:#466576}.od-ta-panel{width:min(860px,96vw);max-height:92vh;display:flex;flex-direction:column;border:1px solid #b9d2dd;border-radius:16px;background:linear-gradient(180deg,#fff,#eef6f8);box-shadow:0 28px 80px rgba(7,30,42,.28),0 2px 6px rgba(7,30,42,.08);color:#0b2431;overflow:hidden}.od-ta-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #d5e4ea;background:rgba(255,255,255,.7);flex:none}.od-ta-body{padding:18px 20px 22px;overflow:auto}.od-ta-form{display:flex;flex-direction:column;gap:11px}.od-ta-group{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}.od-ta-row2{display:flex;gap:11px;flex-wrap:wrap}.od-ta-row2>.od-ta-group{min-width:180px}#od-teamauth-overlay .od-ta-group label{display:block;color:#36586a!important;font-family:var(--mono,monospace)!important;font-size:10.5px!important;letter-spacing:.07em!important;text-transform:uppercase!important;font-weight:700!important;margin:0!important}#od-teamauth-overlay .od-ta-group input,#od-teamauth-overlay .od-ta-group select,#od-teamauth-overlay .od-ta-panel textarea,#od-teamauth-overlay .od-ta-select{background:#fff!important;color:#0b2431!important;border:1px solid #b9d2dd!important;border-radius:8px!important;font-size:13px!important;padding:9px 10px!important;box-shadow:inset 0 1px 2px rgba(7,30,42,.05)!important;width:100%;box-sizing:border-box;outline:0}#od-teamauth-overlay .od-ta-select{width:auto!important;padding:6px 8px!important}#od-teamauth-overlay .od-ta-group input::placeholder{color:#7b98a6!important;opacity:1!important}#od-teamauth-overlay .od-ta-group input:focus,#od-teamauth-overlay .od-ta-group select:focus,#od-teamauth-overlay .od-ta-select:focus{border-color:#0b8fae!important;box-shadow:0 0 0 3px rgba(14,143,174,.16)!important}#od-teamauth-overlay option{background:#fff;color:#0b2431}.od-ta-rule{display:flex;align-items:center;gap:8px;margin:4px 0 0;color:#0b7f9c;font-family:var(--mono,monospace);font-size:10px;font-weight:700;letter-spacing:.15em}.od-ta-rule::after{content:"";flex:1;height:1px;background:#d5e4ea}.od-ta-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:2px}#od-teamauth-overlay .od-ta-btn{border:1px solid #b9d2dd;border-radius:8px;background:#f2f8fa;color:#0b2431;font:inherit;font-family:inherit!important;font-size:12.5px;font-weight:600;padding:8px 13px;cursor:pointer;white-space:nowrap}#od-teamauth-overlay .od-ta-btn:hover{border-color:#7fb6c7;background:#e6f2f6}#od-teamauth-overlay .od-ta-btn:disabled{opacity:.5;cursor:not-allowed}#od-teamauth-overlay .od-ta-btn.primary{border-color:#0b7f9c;background:linear-gradient(180deg,#18a9c9,#0b83a1);color:#fff;font-weight:700}#od-teamauth-overlay .od-ta-btn.primary:hover{background:linear-gradient(180deg,#2bbad8,#0c8fae)}#od-teamauth-overlay .od-ta-btn.danger{border-color:#e3b1b1;background:#fdf1f1;color:#a32626}#od-teamauth-overlay .od-ta-btn.danger:hover{background:#fbe2e2}#od-teamauth-overlay .od-ta-btn.ghost{background:0 0;color:#36586a}.od-ta-msg{font-size:12px;color:#466576}.od-ta-msg.err{color:#b3261e}.od-ta-msg.ok{color:#0c7a46}.od-ta-msg.warn{color:#8a5a00}.od-ta-lock-links{margin-top:12px;padding-top:11px;border-top:1px solid #d5e4ea;display:flex;justify-content:center}.od-ta-link{border:0;background:0 0;color:#0b7f9c;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.od-ta-link:hover{color:#075d73}.od-ta-joinform{margin-top:10px;padding:12px;border:1px solid #d5e4ea;border-radius:10px;background:#f5fafb}.od-ta-section{border:1px solid #d5e4ea;border-radius:11px;background:#fff;padding:13px 14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(7,30,42,.04)}.od-ta-section h4{margin:0 0 9px;font-size:13px;letter-spacing:.02em;color:#0b2431}.od-ta-note,.od-ta-p{margin:0 0 9px;font-size:12px;line-height:1.5;color:#466576}.od-ta-note{margin:8px 0 0;font-size:11.5px}.od-ta-idcard{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:12px 13px;margin-bottom:13px;border:1px solid #b9d2dd;border-radius:11px;background:linear-gradient(135deg,#e8f6fa,#f6fbfc)}.od-ta-avatar{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c,#22d3ee);color:#041018;font-weight:800;font-size:13px}.od-ta-idmain{flex:1;min-width:180px;display:flex;flex-direction:column;gap:2px;font-size:12px;color:#466576}.od-ta-idmain strong{font-size:14px;color:#0b2431;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.od-ta-idmain code{font-family:var(--mono,monospace);color:#0b7f9c;font-size:11.5px;font-weight:700}.od-ta-role{font-family:var(--mono,monospace);font-size:10px;text-transform:uppercase;letter-spacing:.08em;padding:1px 7px;border-radius:999px;border:1px solid #9ccbd8;background:#eef8fb;color:#0b6f88}.od-ta-tabs{display:flex;gap:6px;margin:0 0 12px;padding:4px;border:1px solid #d5e4ea;border-radius:9px;background:#f2f8fa}.od-ta-tab{flex:1;border:1px solid transparent;border-radius:7px;background:0 0;color:#466576;font:inherit;font-size:12px;font-weight:700;padding:7px 10px;cursor:pointer;font-family:var(--mono,monospace)}.od-ta-tab.active{background:#fff;border-color:#9ccbd8;color:#0b2431;box-shadow:0 1px 2px rgba(7,30,42,.08)}.od-ta-count{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;background:#dceff5;color:#0b6f88;font-size:10px}.od-ta-members{display:flex;flex-direction:column;gap:6px}.od-ta-member{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:8px 10px;border:1px solid #d5e4ea;border-radius:8px;background:#f8fbfc}.od-ta-dot{width:9px;height:9px;border-radius:50%;background:var(--c,#22d3ee);flex:none;box-shadow:0 0 0 2px rgba(11,127,156,.08)}.od-ta-member-main{flex:1;min-width:170px;display:flex;flex-direction:column;gap:1px;font-size:12.5px}.od-ta-member-main strong{color:#0b2431}.od-ta-you{font-weight:400;color:#0b7f9c;font-size:11px}.od-ta-member-meta{font-size:10.5px;color:#5d7b8a;font-family:var(--mono,monospace)}#od-teamauth-overlay .od-ta-inline .od-ta-select,#od-teamauth-overlay .od-ta-member .od-ta-select{background:#fff!important;color:#0b2431!important;width:auto!important}.od-ta-member .od-ta-select{min-width:96px}.od-ta-check{display:inline-flex!important;align-items:center;gap:7px;font-family:inherit!important;font-size:12px!important;text-transform:none!important;letter-spacing:0!important;color:#0b2431!important;cursor:pointer;font-weight:500!important}.od-ta-check input{width:auto!important;height:auto!important;padding:0!important;accent-color:#0b8fae;box-shadow:none!important}.od-ta-inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#od-teamauth-overlay .od-ta-inline label{font-size:12px!important;color:#36586a!important;font-family:inherit!important;letter-spacing:0!important;text-transform:none!important}.od-ta-audit-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}.od-ta-audit-row{border:1px solid #d5e4ea;border-radius:8px;padding:7px 9px;background:#f8fbfc;font-size:12px}.od-ta-audit-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#0b2431}.od-ta-seq{font-family:var(--mono,monospace);font-size:10.5px;color:#0b7f9c;font-weight:700}.od-ta-audit-act{font-family:var(--mono,monospace);font-size:10px;letter-spacing:.04em;padding:1px 6px;border-radius:5px;background:#e5f1f5;color:#36586a}.od-ta-audit-time{margin-left:auto;font-size:10.5px;color:#5d7b8a}.od-ta-audit-detail{margin:4px 0;color:#234454;line-height:1.4;overflow-wrap:anywhere}.od-ta-audit-meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-family:var(--mono,monospace);font-size:10px;color:#5d7b8a}.od-ta-audit-meta code{font-size:10px;color:#466576}.od-ta-pill{padding:1px 6px;border-radius:999px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.od-ta-pill.ok{background:#e5f7ee;color:#0c7a46;border:1px solid #a9dfc2}.od-ta-pill.warn{background:#fdf4dc;color:#8a5a00;border:1px solid #ecd08a}body.od-ta-locked{overflow:hidden}@media (max-width:640px){.od-ta-lock-card{padding:18px 15px 15px}.od-ta-body{padding:13px 12px 16px}.od-ta-head{padding:12px 13px}.od-ta-audit-time{margin-left:0;width:100%}}/*!HUGIN-FILE:styles/31-od-cvespw.css*/#od-cvespw-card .od-cvespw-opts{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}#od-cvespw-card .od-cvespw-opts .form-group{flex:1;min-width:110px;margin:0}#od-cvespw-card .od-cvespw-btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.od-cvespw-status{font-size:12px;margin-top:8px;color:var(--text-muted);min-height:16px}.od-cvespw-status.ok{color:#0c7a46}.od-cvespw-status.warn{color:#8a5a00}.od-cvespw-status.err{color:#b3261e}.od-cvespw-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}.od-cvespw-item{border:1px solid rgba(100,130,150,.28);border-radius:9px;padding:9px 10px;background:rgba(120,160,180,.06)}.od-cvespw-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text-muted)}.od-cvespw-top strong{font-size:13px;color:var(--text,#0b2431);font-family:var(--mono,monospace)}.od-cvespw-score{padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;background:rgba(120,140,155,.16);color:var(--text,#0b2431)}.od-cvespw-score.high{background:#fdf1dc;color:#8a5a00;border:1px solid #ecd08a}.od-cvespw-score.crit{background:#fde6e4;color:#a32626;border:1px solid #e3b1b1}.od-cvespw-tldr{font-size:13px;font-weight:600;line-height:1.4;margin:5px 0 3px;color:var(--text,#0b2431)}.od-cvespw-detail{font-size:12px;line-height:1.45;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.od-cvespw-note{font-size:12px;font-style:italic;color:var(--text-muted);margin:2px 0}.od-cvespw-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:7px}.od-cvespw-link{font-size:12px;font-weight:600;text-decoration:none;margin-right:auto}/*!HUGIN-FILE:styles/32-od-megabatch.css*/.od-mega-stack{display:flex;flex-direction:column;gap:14px;margin:14px 0}.od-mega-card{margin:0!important}.od-mega-card>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}.od-mega-card>summary::-webkit-details-marker{display:none}.od-mega-card>summary>span:first-child{font-weight:700;font-size:14px;color:var(--text,#0b2431)}.od-mega-badge{font-size:10.5px;font-weight:700;color:#0e7490;background:#e0f2fe;border:1px solid #bae6fd;border-radius:999px;padding:1px 8px}.od-mega-sub{font-size:12px;color:var(--text-muted);margin:4px 0 10px;line-height:1.45}.od-mega-body{display:flex;flex-direction:column;gap:9px}.od-mega-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.od-mega-grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.od-mega-field{display:flex;flex-direction:column;gap:3px;min-width:0}.od-mega-field>label,.od-mega-lbl{font-size:11.5px;font-weight:600;color:var(--text-muted)}.od-mega-body input[type=number],.od-mega-body input[type=text],.od-mega-body input[type=url],.od-mega-body select,.od-mega-body textarea{width:100%;box-sizing:border-box;font-size:12.5px;padding:6px 8px;border:1px solid var(--border,#b9cfd9);border-radius:7px;background:var(--bg,#fff);color:var(--text,#0b2431)}.od-mega-body textarea{resize:vertical;min-height:74px;font-family:var(--mono,ui-monospace,monospace);line-height:1.4}.od-mega-btns{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.od-mega-btn{font-size:12px;font-weight:600;padding:5px 11px;border-radius:7px;border:1px solid var(--border,#b9cfd9);background:#f4f9fb;color:var(--text,#0b2431);cursor:pointer}.od-mega-btn:hover{background:#e8f4f8}.od-mega-btn.primary{background:#0e7490;border-color:#0e7490;color:#fff}.od-mega-btn.primary:hover{background:#0c637b}.od-mega-btn.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c}.od-mega-btn:disabled{opacity:.55;cursor:not-allowed}.od-mega-status{font-size:12px;color:var(--text-muted);min-height:16px;line-height:1.4;overflow-wrap:anywhere}.od-mega-status.od-mega-err{color:#b3261e}.od-mega-chips{display:flex;gap:6px;flex-wrap:wrap}.od-mega-chip{font-size:11px;padding:2px 8px;border-radius:999px;background:#eef6f9;border:1px solid #cfe3ea;color:#0b4a5c;font-family:var(--mono,monospace);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.od-mega-chip.kw{background:#fff7ed;border-color:#fed7aa;color:#9a3412}.od-mega-chip.flag{background:#fef2f2;border-color:#fecaca;color:#991b1b}.od-mega-chip.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}.od-mega-stats{display:flex;gap:8px;flex-wrap:wrap}.od-mega-stat{flex:1;min-width:100px;border:1px solid #d6e6ec;border-radius:9px;padding:7px 9px;background:#f7fbfc}.od-mega-stat b{display:block;font-size:16px;color:#0b4a5c}.od-mega-stat span{font-size:10.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em}.od-mega-list{display:flex;flex-direction:column;gap:6px}.od-mega-row{border:1px solid #dbe8ee;border-radius:8px;padding:7px 9px;background:#fbfdfe;font-size:12px;line-height:1.42}.od-mega-row strong{color:#0b2431}.od-mega-row .meta{font-size:11px;color:var(--text-muted)}.od-mega-row.flag{border-color:#fecaca;background:#fff8f8}.od-mega-table-wrap{max-height:260px;overflow:auto;border:1px solid #dbe8ee;border-radius:8px}.od-mega-table{width:100%;border-collapse:collapse;font-size:11.5px}.od-mega-table td,.od-mega-table th{text-align:left;padding:5px 7px;border-bottom:1px solid #e8f0f4;vertical-align:top}.od-mega-table th{position:sticky;top:0;background:#eef6f9;color:#0b4a5c;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em}.od-mega-mono,.od-mega-table td.mono{font-family:var(--mono,monospace);font-size:11px;overflow-wrap:anywhere}.od-mega-step{display:flex;gap:9px;border:1px solid #dbe8ee;border-radius:9px;padding:8px 10px;background:#fbfdfe}.od-mega-step .num{flex:0 0 22px;height:22px;border-radius:50%;background:#0e7490;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}.od-mega-step.next .num{background:#94a3b8}.od-mega-step .st{font-size:12.5px;font-weight:600;color:#0b2431}.od-mega-step .sd{font-size:11.5px;color:var(--text-muted);line-height:1.42;margin-top:2px;overflow-wrap:anywhere}.od-mega-code{font-family:var(--mono,monospace);font-size:10.5px;background:#f1f7f9;border:1px solid #d6e6ec;border-radius:6px;padding:3px 6px;overflow-wrap:anywhere;color:#0b4a5c}.od-mega-log{font-family:var(--mono,monospace);font-size:11px;background:#f7fbfc;border:1px solid #dbe8ee;border-radius:8px;padding:8px;max-height:160px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#243746}.od-mega-split{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:760px){.od-mega-split{grid-template-columns:1fr}}.od-mega-hidden{display:none!important}.od-mega-ok{color:#0c7a46}.od-mega-warn{color:#8a5a00}.od-mega-note{font-size:11px;color:var(--text-muted);line-height:1.45}.od-mega-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}.od-mega-inline input[type=checkbox]{width:auto}body:not(.light-theme) .od-mega-badge{background:#163048;border-color:#2e5d7d;color:#cfe8ff}body:not(.light-theme) .od-mega-body input[type=number],body:not(.light-theme) .od-mega-body input[type=text],body:not(.light-theme) .od-mega-body input[type=url],body:not(.light-theme) .od-mega-body select,body:not(.light-theme) .od-mega-body textarea{background:#0d1526;color:#e8f1ff;border-color:#3a5278}body:not(.light-theme) .od-mega-btn{background:#16243c;border-color:#3a5278;color:#e8f1ff}body:not(.light-theme) .od-mega-btn:hover{background:#203454}body:not(.light-theme) .od-mega-btn.primary{background:#0e7490;border-color:#1a9ab8;color:#fff}body:not(.light-theme) .od-mega-btn.primary:hover{background:#128aa9}body:not(.light-theme) .od-mega-btn.danger{background:#3d161a;border-color:#8a2c34;color:#ffccd2}body:not(.light-theme) .od-mega-status.od-mega-err{color:#fca5a5}body:not(.light-theme) .od-mega-chip{background:#163048;border-color:#2e5d7d;color:#cfe8ff}body:not(.light-theme) .od-mega-chip.kw{background:#3a2610;border-color:#7a4a16;color:#ffd7a3}body:not(.light-theme) .od-mega-chip.flag{background:#3d161a;border-color:#8a2c34;color:#ffccd2}body:not(.light-theme) .od-mega-chip.ok{background:#0d3326;border-color:#1f6e50;color:#b8f5d8}body:not(.light-theme) .od-mega-stat{background:#111c31;border-color:#3a5278}body:not(.light-theme) .od-mega-stat b{color:#cfe8ff}body:not(.light-theme) .od-mega-stat span{color:#b8c9e6}body:not(.light-theme) .od-mega-row{background:#111c31;border-color:#3a5278;color:#e8f1ff}body:not(.light-theme) .od-mega-row strong{color:#e8f1ff}body:not(.light-theme) .od-mega-row .meta{color:#b8c9e6}body:not(.light-theme) .od-mega-row.flag{background:#2b1418;border-color:#8a2c34}body:not(.light-theme) .od-mega-table-wrap{border-color:#3a5278}body:not(.light-theme) .od-mega-table td,body:not(.light-theme) .od-mega-table th{border-bottom-color:#2b3e5c}body:not(.light-theme) .od-mega-table th{background:#16243c;color:#cfe8ff}body:not(.light-theme) .od-mega-table td{color:#e8f1ff}body:not(.light-theme) .od-mega-step{background:#111c31;border-color:#3a5278}body:not(.light-theme) .od-mega-step .st{color:#e8f1ff}body:not(.light-theme) .od-mega-step .sd{color:#b8c9e6}body:not(.light-theme) .od-mega-code{background:#0d1526;border-color:#3a5278;color:#cfe8ff}body:not(.light-theme) .od-mega-log{background:#0d1526;border-color:#3a5278;color:#d5e5ff}body:not(.light-theme) .od-mega-ok{color:#86efac}body:not(.light-theme) .od-mega-warn{color:#fcd34d}body:not(.light-theme) .od-mega-field>label,body:not(.light-theme) .od-mega-lbl,body:not(.light-theme) .od-mega-note,body:not(.light-theme) .od-mega-status,body:not(.light-theme) .od-mega-sub{color:#b8c9e6}

@@ -178,13 +178,14 @@
       return true;
     } catch (e) { toast('Could not create case', 'warn'); return false; }
   }
-  window.odSendTo = function (target, value) {
+  window.odSendTo = function (target, value, opts) {
     switch (String(target || '')) {
       case 'geo': return sendToGeo(value);
       case 'dork': return sendToDork(value);
       case 'case': return window.huginSendToCase(value) || true;
       case 'graph': return window.huginSendToGraph(value) || true;
       case 'newcase': return sendToNewCase(value);
+      case 'nodes': return typeof window.odSendOriginalToNodes === 'function' ? !!window.odSendOriginalToNodes({ text: String(value || ''), element: opts && opts.element ? opts.element : null, autoOpen: true }) : false;
       default: return false;
     }
   };
@@ -244,6 +245,15 @@
       dorkBtn.removeAttribute('data-case-title-key');
       dorkBtn.title = 'Send the output to the Dork Generator';
       dorkBtn.addEventListener('click', function () { sendToDork(pre.textContent || ''); });
+      var nodesBtn = mkBtn('od-case-nodes-btn', 'case-nodes', 'Send to Nodes');
+      nodesBtn.removeAttribute('data-case-title-key');
+      nodesBtn.title = 'Send this output to the matching Hugin Nodes module';
+      nodesBtn.addEventListener('click', function () {
+        var txt = String(pre.textContent || '').trim();
+        if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Nothing to send'), 'warn'); return; }
+        if (typeof window.odSendOriginalToNodes === 'function') window.odSendOriginalToNodes({ text: txt, element: pre, autoOpen: true });
+        else if (window.odToast) odToast('Hugin Nodes bridge is not ready', 'warn');
+      });
       send.addEventListener('click', function () {
         var txt = String(pre.textContent || '').trim();
         if (!txt) { if (window.odToast) odToast(t('case-nothing', 'Nothing to send'), 'warn'); return; }
@@ -279,7 +289,7 @@
         var name = 'hugin-' + slug(toolName(pre)) + '-' + new Date().toISOString().slice(0, 10) + '.json';
         if (download(name, JSON.stringify(data, null, 2), 'application/json')) { if (window.odToast) odToast(t('exportDone', 'Exported') + ': ' + name, 'success'); }
       });
-      row.appendChild(send); row.appendChild(graph); row.appendChild(geoBtn); row.appendChild(dorkBtn); row.appendChild(newCaseBtn); row.appendChild(copy); row.appendChild(csvBtn); row.appendChild(jsonBtn); row.appendChild(crossBtn);
+      row.appendChild(send); row.appendChild(graph); row.appendChild(geoBtn); row.appendChild(dorkBtn); row.appendChild(nodesBtn); row.appendChild(newCaseBtn); row.appendChild(copy); row.appendChild(csvBtn); row.appendChild(jsonBtn); row.appendChild(crossBtn);
       pre.parentNode.insertBefore(row, pre);
     });
   }
@@ -298,6 +308,7 @@
       var b = row.querySelector('.od-case-send-btn'); if (b) b.textContent = t('case-send', 'To case');
       b = row.querySelector('.od-case-graph-btn'); if (b) b.textContent = t('case-graph', 'To graph');
       b = row.querySelector('.od-case-copy-btn'); if (b) b.textContent = t('trustCopy', 'Copy');
+      b = row.querySelector('.od-case-nodes-btn'); if (b) b.textContent = t('case-nodes', 'Send to Nodes');
     });
   });
 })();

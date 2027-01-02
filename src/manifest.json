@@ -832,7 +832,8 @@
       "js/main/97-odSemantic.js",
       "js/main/98-odTeamLevel2.js",
       "js/main/99-odDesktopFiles.js",
-      "js/main/100-odWorkflow.js"
+      "js/main/100-odWorkflow.js",
+      "js/main/101-odWorkspaceMode.js"
     ]
   },
   {

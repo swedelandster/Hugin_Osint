@@ -32,6 +32,7 @@
     'user-tab': { key: 'pins', color: '#ef4444', group: 'System', title: 'My Pins', sub: 'Pinned modules and saved workspace layouts', icon: '<path d="M12 17v5M6 3h12l-1.5 5 2.5 4H5l2.5-4L6 3z"/>' },
     'tools-tab': { key: 'tools', color: '#65a30d', group: 'System', title: 'Quick Tools', sub: 'Local utilities for encoding, hashing and transforms', icon: '<path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7z"/><path d="M6 6l3 3M4 9l3-3"/>' },
     'chat-tab': { key: 'chat', color: '#0284c7', group: 'Workflow', title: 'Case Chat', sub: 'Post and read team messages on a case', icon: '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 12.5h5"/>' },
+    'team-tab': { key: 'team', color: '#0f766e', group: 'Team', title: 'Team', sub: 'Team cases and conversations kept inside the active team', icon: '<circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5A4.5 4.5 0 0 1 20.5 19"/>' },
     'http-tab': { key: 'http', color: '#0891b2', group: 'Workflow', title: 'HTTP Request', sub: 'Fetch a URL and pass the response downstream', icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>' },
     'delay-tab': { key: 'delay', color: '#d97706', group: 'Workflow', title: 'Delay', sub: 'Wait before passing input downstream', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' },
     'batch-tab': { key: 'batch', color: '#0d9488', group: 'Workflow', title: 'Batch / Loop', sub: 'Run a subworkflow once per line or JSON array item', icon: '<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2.5"/>' },
@@ -49,9 +50,9 @@
     'subflow-tab': { key: 'subflow', color: '#7c3aed', group: 'Workflow', title: 'Subworkflow', sub: 'Reusable nested node network component', subflow: true, icon: '<rect x="3" y="4" width="18" height="16" rx="3"/><rect x="7" y="8" width="4" height="4" rx="1"/><rect x="13" y="12" width="4" height="4" rx="1"/><path d="M11 10h2v4h0"/>' }
   };
   var EXT_NODE_TABS = [];
-  var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
+  var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'team-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
   var LOGIC_TABS = ['logic-if', 'logic-switch', 'logic-filter', 'logic-merge'];
-  var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
+  var TAB_ORDER = ['dashboard-tab', 'generator-tab', 'geo-tab', 'bc-net-tab', 'bc-img-tab', 'bc-id-tab', 'er-map-tab', 'case-tab', 'team-tab', 'ai-tab', 'api-tab', 'user-tab', 'tools-tab'];
 
   var PRIMARY_INPUTS = {
     'dashboard-tab': 'od-e360-query',
@@ -76,7 +77,8 @@
     'bc-img-tab': ['er-map-tab', 'case-tab'],
     'bc-id-tab': ['er-map-tab', 'case-tab'],
     'er-map-tab': ['case-tab'],
-    'case-tab': ['generator-tab'],
+    'case-tab': ['generator-tab', 'team-tab'],
+    'team-tab': ['case-tab', 'chat-tab'],
     'ai-tab': ['case-tab'],
     'api-tab': ['tools-tab'],
     'user-tab': ['dashboard-tab'],
@@ -97,6 +99,7 @@
     'user-tab': ['Pins'],
     'tools-tab': ['Text', 'Hashes', 'OSINT', 'Plugins', 'Capture'],
     'chat-tab': ['Message', 'Timeline', 'Transcript'],
+    'team-tab': ['Cases', 'Chat', 'Members'],
     'http-tab': ['HTTP'],
     'delay-tab': ['Wait'],
     'server-tab': ['Start/Stop', 'Status', 'URL', 'Launcher'],
@@ -666,6 +669,12 @@
       var chatInfo = resolveCaseChatCase(node);
       return 'Case chat · ' + (chatInfo && chatInfo.case ? String(chatInfo.case.title || chatInfo.case.id).slice(0, 46) : (noTeamsMode ? 'Teams off' : 'no case selected'));
     }
+    if (node.tab === 'team-tab') {
+      var teamCtxNow = activeTeamContext();
+      if (!teamCtxNow) return noTeamsMode ? 'Team · Teams off for this session' : 'Team · no team workspace';
+      var teamCountNow = teamCasesFor(teamCtxNow).length;
+      return 'Team · ' + String(teamCtxNow.name || 'Team').slice(0, 34) + ' · ' + teamCountNow + ' case' + (teamCountNow === 1 ? '' : 's');
+    }
     if (node.data && node.data.toolTitle && node.tab !== 'global-tab') return info.title + ' · feature node';
     return info.sub;
   }
@@ -952,6 +961,9 @@
   var DEMO_CASE_ID = 'case_demo_northwind';
   var CASE_TRASH_KEY = 'hugin_nodes_case_trash_v1';
   var CASE_HISTORY_KEY = 'hugin_nodes_case_history_v1';
+  var CASE_AUTO_ENABLED_KEY = 'hugin_nodes_case_auto_nodes_v1';
+  var CASE_AUTO_MAP_KEY = 'hugin_nodes_case_auto_map_v1';
+  var caseAutoNodesTimer = null;
   var CASE_COLORS = ['#0d9488', '#2563eb', '#7c3aed', '#db2777', '#dc2626', '#d97706', '#65a30d', '#0891b2'];
   var caseHistoryTimer = null;
   var caseHistoryScheduledReason = 'auto';
@@ -962,6 +974,301 @@
 
   function writeCaseDoc(doc) {
     try { localStorage.setItem('hugin_case_management_v1', JSON.stringify(doc)); return true; } catch (e) { return false; }
+  }
+
+  function caseAutoNodesEnabled() {
+    try { return localStorage.getItem(CASE_AUTO_ENABLED_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function loadCaseAutoMap() {
+    try {
+      var d = JSON.parse(localStorage.getItem(CASE_AUTO_MAP_KEY) || '{}');
+      return d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveCaseAutoMap(map) {
+    try { localStorage.setItem(CASE_AUTO_MAP_KEY, JSON.stringify(map || {})); } catch (e) {}
+  }
+
+  function caseAutoFindingTab(type) {
+    var t = String(type || '').toLowerCase();
+    if (t === 'domain' || t === 'ip' || t === 'url' || t === 'asn') return 'bc-net-tab';
+    if (t === 'email' || t === 'phone' || t === 'person' || t === 'username' || t === 'org' || t === 'wallet' || t === 'crypto' || t === 'iban') return 'bc-id-tab';
+    if (t === 'image') return 'bc-img-tab';
+    if (t === 'geo' || t === 'location' || t === 'route') return 'geo-tab';
+    if (t === 'hash') return 'tools-tab';
+    return 'tools-tab';
+  }
+
+  function removeCaseAutoNodeById(nodeId) {
+    if (!nodeId) return false;
+    var before = nodes.length;
+    nodes = nodes.filter(function (n) { return n.id !== nodeId; });
+    if (nodes.length === before) return false;
+    connections = connections.filter(function (c) { return c.fromNode !== nodeId && c.toNode !== nodeId; });
+    groups.forEach(function (g) { if (Array.isArray(g.nodeIds)) g.nodeIds = g.nodeIds.filter(function (id) { return id !== nodeId; }); });
+    if (selectedNodeId === nodeId) {
+      selectedNodeId = null;
+      multiSelected = {};
+    }
+    if (inspectorNodeId === nodeId) { try { closeInspector(); } catch (e) {} }
+    return true;
+  }
+
+  function removeCaseAutoStateNodes(state) {
+    var changed = false;
+    if (!state || typeof state !== 'object') return false;
+    if (state.nodes && typeof state.nodes === 'object') {
+      Object.keys(state.nodes).forEach(function (k) {
+        if (removeCaseAutoNodeById(state.nodes[k])) changed = true;
+      });
+      state.nodes = {};
+    }
+    if (state.stickies && typeof state.stickies === 'object') {
+      var ids = {};
+      Object.keys(state.stickies).forEach(function (k) { if (state.stickies[k]) ids[state.stickies[k]] = true; });
+      if (Object.keys(ids).length) {
+        var before = stickyNotes.length;
+        stickyNotes = stickyNotes.filter(function (sn) { return !sn || !ids[sn.id]; });
+        if (stickyNotes.length !== before) changed = true;
+      }
+      state.stickies = {};
+    }
+    return changed;
+  }
+
+  function syncActiveCaseNodes(opts) {
+    opts = opts || {};
+    var desktopId = activeDesktopId || 'default';
+    var caseId = nodesActiveCaseId();
+    var doc = readCaseDoc();
+    var c = caseId ? (Array.isArray(doc.cases) ? doc.cases : []).filter(function (x) { return x && String(x.id) === String(caseId); })[0] : null;
+    var map = loadCaseAutoMap();
+    var state = map[desktopId] && typeof map[desktopId] === 'object' ? map[desktopId] : { caseId: '', nodes: {}, stickies: {} };
+    if (!state.nodes || typeof state.nodes !== 'object') state.nodes = {};
+    if (!state.stickies || typeof state.stickies !== 'object') state.stickies = {};
+    if (!caseId || !c) {
+      if (removeCaseAutoStateNodes(state)) { render(); scheduleSave(); }
+      if (map[desktopId]) { delete map[desktopId]; saveCaseAutoMap(map); }
+      return { created: 0, total: 0 };
+    }
+    var changed = false;
+    if (state.caseId && String(state.caseId) !== String(caseId)) {
+      if (removeCaseAutoStateNodes(state)) changed = true;
+      state = { caseId: String(caseId), nodes: {}, stickies: {} };
+    }
+    state.caseId = String(caseId);
+    var findings = Array.isArray(c.findings) ? c.findings : [];
+    var desired = {};
+    findings.forEach(function (f, idx) {
+      if (!f) return;
+      var key = 'f:' + String(f.id || idx);
+      var type = String(f.type || 'other').toLowerCase();
+      var title = String(f.title || f.value || ('Finding ' + (idx + 1))).slice(0, 120);
+      var value = String(f.value == null ? '' : f.value);
+      var ev = Array.isArray(f.evidence) && f.evidence[0] ? f.evidence[0] : null;
+      var lines = ['CASE FINDING · ' + type.toUpperCase(), title];
+      if (value) lines.push('Value: ' + value);
+      if (f.description) lines.push(String(f.description));
+      if (f.source) lines.push('Source: ' + String(f.source));
+      if (f.confidence) lines.push('Confidence: ' + String(f.confidence));
+      if (ev && ev.sha256) lines.push('Evidence SHA-256: ' + String(ev.sha256));
+      if (Array.isArray(f.tags) && f.tags.length) lines.push('Tags: ' + f.tags.slice(0, 6).join(', '));
+      desired[key] = {
+        tab: caseAutoFindingTab(type), label: title, input: value, output: lines.join('\n'),
+        note: 'Live case node · ' + String(c.title || caseId) + ' · finding ' + (idx + 1) + ' of ' + findings.length,
+        tags: ['case-auto', type, 'finding']
+      };
+    });
+    var findingRows = findings.map(function (f) {
+      return [String(f.title || ''), String(f.type || ''), String(f.value || ''), String(f.confidence || ''), String(f.source || '')];
+    });
+    var findingLines = findings.map(function (f, idx) {
+      return (idx + 1) + '. ' + String(f.title || f.value || 'Finding') + ' [' + String(f.type || 'other') + '] ' + String(f.value || '');
+    });
+    var comments = Array.isArray(c.comments) ? c.comments : [];
+    var notes = Array.isArray(c.notes) ? c.notes : [];
+    var tasks = Array.isArray(c.tasks) ? c.tasks : [];
+    desired['x:graph'] = {
+      tab: 'er-map-tab', label: 'Entity graph · ' + String(c.title || caseId).slice(0, 60),
+      input: findings.map(function (f) { return String(f.value || f.title || ''); }).filter(Boolean).join('\n'),
+      output: ['CASE ENTITY GRAPH', 'Entities: ' + findings.length, 'Links: ' + findings.filter(function (f) { return f && f.value; }).length].concat(findingLines.slice(0, 24)).join('\n'),
+      note: 'Live case node · entity graph generated from all case findings.',
+      tags: ['case-auto', 'graph', 'entities']
+    };
+    desired['x:ai'] = {
+      tab: 'ai-tab', label: 'AI brief · ' + String(c.title || caseId).slice(0, 60),
+      input: 'Summarize ' + String(c.title || caseId) + ', priority ' + String(c.priority || 'normal') + ', ' + findings.length + ' findings, ' + notes.length + ' notes and ' + tasks.length + ' tasks. Highlight trafficking, wallet, shell-company and evidence actions.',
+      output: ['LOCAL CASE BRIEF', String(c.title || caseId), 'Summary: ' + String(c.summary || 'No summary'), 'Findings: ' + findings.length, 'Notes: ' + notes.length, 'Tasks: ' + tasks.filter(function (t) { return t && !t.done; }).length + ' open', 'Key entities: ' + findings.slice(0, 8).map(function (f) { return String(f.title || f.value || ''); }).filter(Boolean).join(' · ')].join('\n'),
+      note: 'Live case node · AI Agent prompt and local brief. Run the AI Agent node for live model analysis.',
+      tags: ['case-auto', 'ai', 'brief']
+    };
+    desired['x:table'] = {
+      tab: 'table-tab', label: 'Findings table · ' + String(c.title || caseId).slice(0, 60),
+      input: findingLines.join('\n'),
+      output: formatTableOutput({ columns: ['Title', 'Type', 'Value', 'Confidence', 'Source'], rows: findingRows.length ? findingRows : [['', '', '', '', '']], outputMode: 'markdown' }, 'markdown', false),
+      table: { columns: ['Title', 'Type', 'Value', 'Confidence', 'Source'], rows: findingRows.length ? findingRows : [['', '', '', '', '']], note: 'Live table generated from ' + findings.length + ' case findings.', outputMode: 'markdown', autoImport: false },
+      note: 'Live case node · Table / Notebook generated from all case findings.',
+      tags: ['case-auto', 'table', 'findings']
+    };
+    desired['x:chat'] = {
+      tab: 'chat-tab', label: 'Case chat · ' + String(c.title || caseId).slice(0, 60),
+      input: '', chatCaseId: String(caseId),
+      output: typeof caseChatTranscript === 'function' ? caseChatTranscript(c) : comments.map(function (cm) { return String(cm.authorName || 'Member') + ': ' + String(cm.text || ''); }).join('\n'),
+      note: 'Live case node · Case Chat bound to the active case and its conversation thread.',
+      tags: ['case-auto', 'chat', 'comments']
+    };
+    var docCases = Array.isArray(doc.cases) ? doc.cases.filter(function (cc) { return cc && cc.id; }) : [];
+    docCases.forEach(function (cc) {
+      var ccId = String(cc.id);
+      var ccFindings = Array.isArray(cc.findings) ? cc.findings : [];
+      var ccNotes = Array.isArray(cc.notes) ? cc.notes : [];
+      var ccTasks = Array.isArray(cc.tasks) ? cc.tasks : [];
+      var ccTitle = String(cc.title || ccId);
+      desired['case:' + ccId] = {
+        tab: 'dashboard-tab', label: 'Case file · ' + ccTitle.slice(0, 78),
+        input: String(cc.summary || ccTitle),
+        output: ['CASE FILE', ccTitle, 'Status: ' + String(cc.status || 'open') + ' · Priority: ' + String(cc.priority || 'normal'), 'Owner: ' + String(cc.owner || 'Unassigned') + ' · Folder: ' + String(cc.folder || 'Cases'), 'Findings: ' + ccFindings.length + ' · Notes: ' + ccNotes.length + ' · Open tasks: ' + ccTasks.filter(function (t) { return t && !t.done; }).length, 'Summary: ' + String(cc.summary || 'No summary')].concat(Array.isArray(cc.tags) && cc.tags.length ? ['Tags: ' + cc.tags.slice(0, 8).join(', ')] : []).join('\n'),
+        note: 'Live case node · created automatically for case ' + ccTitle,
+        tags: ['case-auto', 'case', 'case-file'],
+        caseBinding: ccId
+      };
+    });
+    var added = 0;
+    Object.keys(state.nodes).forEach(function (k) {
+      if (desired[k]) return;
+      if (removeCaseAutoNodeById(state.nodes[k])) changed = true;
+      delete state.nodes[k];
+    });
+    var anchor = nodes.filter(function (n) { return n.tab === 'case-tab'; })[0] || null;
+    if (!anchor) anchor = addNode('case-tab', 40, 90);
+    if (anchor) {
+      if (!anchor.data) anchor.data = {};
+      if (!anchor.data.caseBinding) anchor.data.caseBinding = String(caseId);
+      var anchorNote = 'Live case graph · ' + String(c.title || caseId) + ' · ' + Object.keys(desired).length + ' finding node' + (Object.keys(desired).length === 1 ? '' : 's');
+      if (anchor.data.note !== anchorNote) { anchor.data.note = anchorNote; changed = true; }
+    }
+    Object.keys(desired).forEach(function (key) {
+      var d = desired[key];
+      var node = state.nodes[key] ? nodes.filter(function (n) { return n.id === state.nodes[key]; })[0] : null;
+      if (!node) {
+        node = addNode(d.tab, 40, 90);
+        if (!node) return;
+        state.nodes[key] = node.id;
+        added++;
+        changed = true;
+      }
+      if (!node.data) node.data = {};
+      var targetCaseId = d.caseBinding ? String(d.caseBinding) : String(caseId);
+      var sig = [d.tab, d.label, d.input, d.output, d.note, targetCaseId].join('|');
+      if (node.data._caseAutoSig !== sig || String(node.data.caseBinding || '') !== targetCaseId) {
+        node.data.label = d.label;
+        node.data.input = d.input;
+        node.data.output = d.output;
+        node.data.note = d.note;
+        var baseTags = Array.isArray(node.data.tags) ? node.data.tags.filter(function (t) { return ['case-auto', 'finding', 'case', 'case-file'].indexOf(t) < 0; }) : [];
+        node.data.tags = sanitizeNodeTags(baseTags.concat(d.tags));
+        node.data.caseBinding = targetCaseId;
+        if (d.table) node.data.table = sanitizeNodeTable(d.table);
+        if (d.chatCaseId) node.data.chatCaseId = String(d.chatCaseId);
+        node.data._caseAutoSig = sig;
+        changed = true;
+      }
+      if (anchor && anchor.id && node.id !== anchor.id) {
+        var exists = connections.some(function (conn) {
+          var ends = logicalConnectionEnds(conn);
+          return ends && ends.src === node.id && ends.dst === anchor.id;
+        });
+        if (!exists) {
+          connections.push({ id: 'conn-' + (nextConnId++), fromNode: node.id, fromPort: 'output', toNode: anchor.id, toPort: 'input', label: '', comments: [] });
+          changed = true;
+        }
+      }
+    });
+    // Case notes become sticky notes alongside the live case graph.
+    var desiredNotes = {};
+    notes.forEach(function (n, idx) {
+      if (!n) return;
+      var text = String(n.text || n.title || '').trim().slice(0, 300);
+      if (!text) return;
+      desiredNotes['n:' + String(n.id || idx)] = text;
+    });
+    Object.keys(state.stickies).forEach(function (k) {
+      if (desiredNotes[k]) return;
+      var sid = state.stickies[k];
+      var before = stickyNotes.length;
+      stickyNotes = stickyNotes.filter(function (sn) { return !sn || sn.id !== sid; });
+      if (stickyNotes.length !== before) changed = true;
+      delete state.stickies[k];
+    });
+    Object.keys(desiredNotes).forEach(function (k) {
+      var sid = 'cauto_' + String(desktopId).replace(/[^a-z0-9_-]/gi, '') + '_' + k.replace(/[^a-z0-9_-]/gi, '');
+      var sn = stickyNotes.filter(function (x) { return x && x.id === sid; })[0];
+      if (!sn) {
+        sn = { id: sid, text: desiredNotes[k], x: 40, y: 900, color: '#fef3c7', caseAuto: true, caseAutoDesktop: desktopId, caseAutoKey: k };
+        stickyNotes.push(sn);
+        state.stickies[k] = sid;
+        changed = true;
+      } else if (sn.text !== desiredNotes[k]) {
+        sn.text = desiredNotes[k];
+        changed = true;
+      }
+    });
+    map[desktopId] = state;
+    saveCaseAutoMap(map);
+    if (changed || added || opts.layout) {
+      try { rebuildLinks(); } catch (eR) {}
+      if (added || opts.layout) { try { autoLayout(null, { silent: true }); } catch (eL) { render(); } }
+      else { try { render(); } catch (eR2) {} }
+      var anchorAfter = nodes.filter(function (n) { return n.tab === 'case-tab'; })[0];
+      if (anchorAfter) {
+        var si = 0;
+        Object.keys(state.stickies || {}).forEach(function (k) {
+          var sn2 = stickyNotes.filter(function (x) { return x && x.id === state.stickies[k]; })[0];
+          if (sn2) {
+            sn2.x = Math.max(40, anchorAfter.x - 280 * (si + 1));
+            sn2.y = anchorAfter.y + 270;
+            si++;
+          }
+        });
+        if (si) try { render(); } catch (eR3) {}
+      }
+      try { scheduleSave(); } catch (eS) {}
+    }
+    return { created: added, total: Object.keys(state.nodes).length };
+  }
+
+  function setCaseAutoNodes(on, opts) {
+    var enabled = !!on;
+    try { localStorage.setItem(CASE_AUTO_ENABLED_KEY, enabled ? '1' : '0'); } catch (e0) {}
+    if (enabled) {
+      try { syncActiveCaseNodes({ layout: true }); } catch (e1) {}
+    }
+    try { syncCaseNodeCards(); } catch (e2) {}
+    try { renderNodes(); } catch (e3) {}
+    if (!(opts && opts.silent)) {
+      showToast(enabled ? 'Live case nodes ON — findings generate nodes as the case grows' : 'Live case nodes OFF', enabled ? 'success' : 'info');
+      announce(enabled ? 'Live case nodes enabled' : 'Live case nodes disabled');
+    }
+    return enabled;
+  }
+
+  function toggleCaseAutoNodes() {
+    var next = !caseAutoNodesEnabled();
+    if (next && !nodesActiveCaseId()) {
+      showToast('Live case nodes armed — create or select a case to generate nodes', 'info');
+    }
+    return setCaseAutoNodes(next);
+  }
+
+  function scheduleCaseAutoNodesSync() {
+    if (!caseAutoNodesEnabled()) return;
+    if (caseAutoNodesTimer) clearTimeout(caseAutoNodesTimer);
+    caseAutoNodesTimer = setTimeout(function () {
+      caseAutoNodesTimer = null;
+      try { syncActiveCaseNodes(); } catch (e) {}
+    }, 160);
   }
 
   function nodesCaseList() {
@@ -1013,7 +1320,12 @@
     return (h >>> 0).toString(36);
   }
 
+  function vaultLocked() {
+    try { return !!localStorage.getItem('hugin_nodes_vault_lock_v1'); } catch (e) { return false; }
+  }
+
   function loadCaseTrash() {
+    if (vaultLocked()) return [];
     var out = [];
     try {
       var raw = JSON.parse(localStorage.getItem(CASE_TRASH_KEY) || '[]');
@@ -1030,10 +1342,12 @@
   }
 
   function saveCaseTrash(list) {
+    if (vaultLocked()) return;
     try { localStorage.setItem(CASE_TRASH_KEY, JSON.stringify((list || []).slice(0, 40))); } catch (e) {}
   }
 
   function loadCaseHistory() {
+    if (vaultLocked()) return [];
     var out = [];
     try {
       var raw = JSON.parse(localStorage.getItem(CASE_HISTORY_KEY) || '[]');
@@ -1043,12 +1357,20 @@
   }
 
   function saveCaseHistory(list) {
+    if (vaultLocked()) return;
     try { localStorage.setItem(CASE_HISTORY_KEY, JSON.stringify((list || []).slice(0, 30))); } catch (e) {}
   }
 
   function updateCaseVaultBadge() {
     var btn = document.getElementById('nx-case-vault');
     if (!btn) return;
+    if (vaultLocked()) {
+      var badgeL = document.getElementById('nx-case-vault-count');
+      if (badgeL) { badgeL.hidden = false; badgeL.textContent = '🔒'; }
+      btn.title = 'Case Vault locked · click to unlock with your vault passphrase';
+      btn.setAttribute('aria-label', 'Case Vault locked, click to unlock');
+      return;
+    }
     var trashCount = loadCaseTrash().length;
     var historyCount = loadCaseHistory().length;
     var total = trashCount + historyCount;
@@ -1062,6 +1384,7 @@
   }
 
   function captureCaseHistory(reason, onlyCaseId) {
+    if (vaultLocked()) return;
     var doc = readCaseDoc();
     var cases = doc && Array.isArray(doc.cases) ? doc.cases.filter(function (c) { return c && c.id; }) : [];
     if (!cases.length) return;
@@ -1216,6 +1539,39 @@
     return false;
   }
 
+  var DESKTOP_CASE_HISTORY_KEY = 'hugin_nodes_desktop_case_history_v1';
+  var DESKTOP_CASE_CONFLICTS_KEY = 'hugin_nodes_desktop_case_conflicts_v1';
+
+  function loadDesktopBindingHistory() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(DESKTOP_CASE_HISTORY_KEY) || '[]');
+      return Array.isArray(arr) ? arr.filter(function (x) { return x && x.desktopId; }).slice(0, 40) : [];
+    } catch (e) { return []; }
+  }
+
+  function saveDesktopBindingHistory(arr) {
+    try { localStorage.setItem(DESKTOP_CASE_HISTORY_KEY, JSON.stringify((arr || []).slice(0, 40))); } catch (e) {}
+  }
+
+  function recordDesktopBindingHistory(entry) {
+    var arr = loadDesktopBindingHistory();
+    arr.unshift(Object.assign({ at: new Date().toISOString() }, entry));
+    saveDesktopBindingHistory(arr.slice(0, 40));
+  }
+
+  function loadDesktopCaseConflicts() {
+    try {
+      var obj = JSON.parse(localStorage.getItem(DESKTOP_CASE_CONFLICTS_KEY) || '{}');
+      return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveDesktopCaseConflicts(obj) {
+    try { localStorage.setItem(DESKTOP_CASE_CONFLICTS_KEY, JSON.stringify(obj || {})); } catch (e) {}
+    try { if (document.getElementById('nx-desktop-bindings-overlay')) openDesktopBindingPanel(); } catch (eP) {}
+    try { renderDesktopBar(); renderCaseDash(); } catch (eD) {}
+  }
+
   function shareDesktopCaseBinding(desk, opts) {
     if (!desk) desk = desktops.filter(function (d) { return d.id === activeDesktopId; })[0];
     if (!desk) return;
@@ -1239,12 +1595,116 @@
     });
     arr.unshift(entry);
     saveDesktopCaseShares(arr.slice(0, 30));
+    recordDesktopBindingHistory({ desktopId: String(desk.id), desktopName: String(desk.name || ''), caseId: caseId, caseTitle: item ? item.title : '', by: currentCollabName(), source: 'shared' });
     try { scheduleGraphSync(); } catch (eS) {}
     if (!(opts && opts.silent)) {
       showToast('Shared desktop case binding with team: ' + (item ? item.title : 'No case'), 'success');
       announce('Desktop case binding shared with team');
     }
   }
+
+  function resolveDesktopBindingConflict(desktopId, choice) {
+    var conflicts = loadDesktopCaseConflicts();
+    var cf = conflicts[String(desktopId)];
+    if (!cf) return;
+    var desk = desktops.filter(function (d) { return String(d.id) === String(desktopId); })[0];
+    if (!desk) { delete conflicts[String(desktopId)]; saveDesktopCaseConflicts(conflicts); return; }
+    if (choice === 'team') {
+      var remoteId = String(cf.remoteCaseId || '');
+      if (remoteId && !nodesCaseList().some(function (c) { return c.id === remoteId; })) {
+        showToast('Team case is not available on this device yet', 'warn');
+        return;
+      }
+      desk.caseId = remoteId;
+      saveDesktopsStore();
+      recordDesktopBindingHistory({ desktopId: String(desk.id), desktopName: String(desk.name || ''), caseId: remoteId, caseTitle: cf.remoteCaseTitle || '', by: cf.from || 'team', source: 'team chosen' });
+      delete conflicts[String(desktopId)];
+      saveDesktopCaseConflicts(conflicts);
+      renderDesktopBar();
+      if (desk.id === activeDesktopId) applyDesktopCaseFor(desk);
+      showToast('Desktop binding now uses the team case', 'success');
+    } else {
+      recordDesktopBindingHistory({ desktopId: String(desk.id), desktopName: String(desk.name || ''), caseId: desk.caseId || '', caseTitle: cf.localCaseTitle || '', by: currentCollabName(), source: 'local kept' });
+      delete conflicts[String(desktopId)];
+      saveDesktopCaseConflicts(conflicts);
+      showToast('Kept local desktop case binding', 'info');
+    }
+  }
+
+  function closeDesktopBindingPanel() {
+    var el = document.getElementById('nx-desktop-bindings-overlay');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function openDesktopBindingPanel() {
+    closeDesktopBindingPanel();
+    var conflicts = loadDesktopCaseConflicts();
+    var history = loadDesktopBindingHistory();
+    var list = nodesCaseList();
+    function caseTitle(id) { var hit = list.filter(function (c) { return c.id === id; })[0]; return hit ? hit.title : (id || 'No case'); }
+    var bindingRows = desktops.map(function (d) {
+      var hist = history.filter(function (h) { return String(h.desktopId) === String(d.id); })[0];
+      var activeMark = d.id === activeDesktopId ? ' · active' : '';
+      return '<div class="nx-case-vault-row"><span class="nx-case-vault-dot" style="background:' + (d.caseId ? nodesCaseColor(d.caseId) : 'var(--nx-faint)') + '"></span>' +
+        '<div class="nx-case-vault-copy"><strong>' + escHtml((d.name || 'Desktop') + activeMark) + '</strong>' +
+        '<small>Case: ' + escHtml(caseTitle(d.caseId)) + (hist ? ' · last shared by ' + escHtml(hist.by || '?') + ' (' + escHtml(hist.source || '') + ')' : ' · not shared yet') + '</small></div>' +
+        '<div class="nx-case-vault-row-actions"><button type="button" class="nx-btn nx-btn-sm" data-db-share="' + escHtml(d.id) + '">Share binding</button></div></div>';
+    }).join('');
+    var conflictKeys = Object.keys(conflicts);
+    var conflictRows = conflictKeys.map(function (k) {
+      var c = conflicts[k];
+      return '<div class="nx-case-vault-row selected"><span class="nx-case-vault-dot" style="background:#f59e0b"></span>' +
+        '<div class="nx-case-vault-copy"><strong>' + escHtml(c.desktopName || k) + '</strong>' +
+        '<small>Local: ' + escHtml(c.localCaseTitle || c.localCaseId) + ' · Team (' + escHtml(c.from || 'member') + '): ' + escHtml(c.remoteCaseTitle || c.remoteCaseId || 'No case') + '</small></div>' +
+        '<div class="nx-case-vault-row-actions"><button type="button" class="nx-btn nx-btn-sm" data-db-resolve="local" data-db-desktop="' + escHtml(k) + '">Keep local</button>' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-db-resolve="team" data-db-desktop="' + escHtml(k) + '">Use team</button></div></div>';
+    }).join('') || '<div class="nx-case-vault-empty">No desktop/case binding conflicts.</div>';
+    var histRows = history.slice(0, 15).map(function (h) {
+      var when = '';
+      try { when = new Date(h.at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e0) { when = String(h.at || ''); }
+      return '<div class="nx-case-vault-row"><span class="nx-case-vault-dot" style="background:' + (h.caseId ? nodesCaseColor(h.caseId) : 'var(--nx-faint)') + '"></span>' +
+        '<div class="nx-case-vault-copy"><strong>' + escHtml(h.desktopName || h.desktopId) + ' → ' + escHtml(h.caseTitle || h.caseId || 'No case') + '</strong>' +
+        '<small>' + escHtml(when) + ' · ' + escHtml(h.by || '?') + ' · ' + escHtml(h.source || '') + '</small></div></div>';
+    }).join('') || '<div class="nx-case-vault-empty">No desktop binding history yet.</div>';
+    var el = document.createElement('div');
+    el.id = 'nx-desktop-bindings-overlay';
+    el.className = 'nx-case-vault-overlay';
+    el.innerHTML = '<div class="nx-case-vault-panel" role="dialog" aria-modal="true" aria-label="Desktop case bindings and conflicts">' +
+      '<div class="nx-case-vault-head"><div><div class="nx-case-vault-kicker">TEAM SYNC // DESKTOP CASE BINDINGS</div><h3>Desktop case bindings</h3><p>See which case each desktop is bound to, who shared it last and resolve team conflicts.</p></div>' +
+        '<button type="button" class="nx-template-close" data-db-close aria-label="Close desktop bindings">×</button></div>' +
+      '<div class="nx-case-vault-body">' +
+        '<div class="nx-vault-section-title">Current bindings</div>' + bindingRows +
+        '<div class="nx-vault-section-title">Team conflicts (' + conflictKeys.length + ')</div>' + conflictRows +
+        '<div class="nx-vault-section-title">Recent sharing history</div>' + histRows +
+      '</div>' +
+      '<div class="nx-case-vault-foot"><button type="button" class="nx-btn nx-btn-sm" data-db-close>Close</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('[data-db-close]')) { closeDesktopBindingPanel(); return; }
+      var shareBtn = e.target.closest('[data-db-share]');
+      if (shareBtn) {
+        var desk = desktops.filter(function (d) { return d.id === shareBtn.getAttribute('data-db-share'); })[0];
+        if (desk) shareDesktopCaseBinding(desk);
+        openDesktopBindingPanel();
+        return;
+      }
+      var resolveBtn = e.target.closest('[data-db-resolve]');
+      if (resolveBtn) {
+        resolveDesktopBindingConflict(resolveBtn.getAttribute('data-db-desktop'), resolveBtn.getAttribute('data-db-resolve'));
+        openDesktopBindingPanel();
+      }
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDesktopBindingPanel(); return; }
+      trapFocusIn(el, e);
+    });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) { try { c.focus(); } catch (eT) {} } }, 0);
+  }
+
+  window.huginNodesApplyTeamShares = function(arr) { mergeGraphSharesFromRemote(arr); };
+  window.huginNodesOpenDesktopBindings = openDesktopBindingPanel;
 
   function applyDesktopCaseFor(desk) {
     if (!desk) return;
@@ -1270,8 +1730,161 @@
     renderCaseTabIfMounted();
   }
 
+  var CASE_DASH_OPEN_KEY = 'hugin_nodes_case_dash_open_v1';
+
   function caseDashCollapsed() {
     try { return localStorage.getItem('hugin_nodes_case_dash_collapsed_v1') === '1'; } catch (e) { return false; }
+  }
+
+  function caseDashOpen() {
+    try { return localStorage.getItem(CASE_DASH_OPEN_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function syncCaseDashButton() {
+    var btn = document.getElementById('nx-case-dash-btn');
+    if (!btn) return;
+    var open = caseDashOpen();
+    btn.classList.toggle('active', open);
+    btn.setAttribute('aria-pressed', open ? 'true' : 'false');
+    btn.setAttribute('aria-label', open ? 'Hide case dashboard' : 'Show case dashboard');
+    btn.setAttribute('title', open ? 'Hide case dashboard' : 'Show case dashboard');
+  }
+
+  function setCaseDashOpen(open) {
+    try { localStorage.setItem(CASE_DASH_OPEN_KEY, open ? '1' : '0'); } catch (e0) {}
+    renderCaseDash();
+    announce(open ? 'Case dashboard shown' : 'Case dashboard hidden');
+    return !!open;
+  }
+
+  function toggleCaseDashboard() {
+    return setCaseDashOpen(!caseDashOpen());
+  }
+
+  function mutateActiveCaseDoc(reason, mutator) {
+    var caseId = nodesActiveCaseId();
+    if (!caseId) { showToast('No active case', 'warn'); return false; }
+    var doc = readCaseDoc();
+    var c = (Array.isArray(doc.cases) ? doc.cases : []).filter(function (x) { return String(x.id) === String(caseId); })[0];
+    if (!c) { showToast('Active case was not found', 'warn'); return false; }
+    captureCaseHistory(reason || 'dashboard edit', caseId);
+    try { mutator(c, doc); } catch (e) { showToast('Could not update case', 'error'); return false; }
+    var now = new Date().toISOString();
+    c.updatedAt = now;
+    doc.updatedAt = now;
+    writeCaseDoc(doc);
+    try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e0) {}
+    renderCaseSwitcher();
+    try { renderCaseTabIfMounted(); } catch (e1) {}
+    try { renderCaseDash(); } catch (e2) {}
+    return true;
+  }
+
+  function dashboardAddNote() {
+    var active = activeCaseInfo();
+    if (!active) { showToast('No active case', 'warn'); return; }
+    var ask = window.odAskPrompt ? window.odAskPrompt('Add note to case "' + active.title + '"', '', { title: 'Add note' }) : Promise.resolve(window.prompt('Add note', ''));
+    Promise.resolve(ask).then(function (val) {
+      var text = String(val == null ? '' : val).trim().slice(0, 2000);
+      if (!text) return;
+      var added = mutateActiveCaseDoc('before dashboard note', function (c) {
+        c.notes = Array.isArray(c.notes) ? c.notes : [];
+        var at = new Date().toISOString();
+        c.notes.push({ id: 'note_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5), text: text, createdAt: at, addedAt: at });
+      });
+      if (added) showToast('Note added to case', 'success');
+    });
+  }
+
+  function dashboardAddTask() {
+    var active = activeCaseInfo();
+    if (!active) { showToast('No active case', 'warn'); return; }
+    var ask = window.odAskPrompt ? window.odAskPrompt('Add task to case "' + active.title + '"', '', { title: 'Add task' }) : Promise.resolve(window.prompt('Add task', ''));
+    Promise.resolve(ask).then(function (val) {
+      var text = String(val == null ? '' : val).trim().slice(0, 300);
+      if (!text) return;
+      var added = mutateActiveCaseDoc('before dashboard task', function (c) {
+        c.tasks = Array.isArray(c.tasks) ? c.tasks : [];
+        c.tasks.push({ id: 'task_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5), text: text, done: false, createdAt: new Date().toISOString() });
+      });
+      if (added) showToast('Task added to case', 'success');
+    });
+  }
+
+  function dashboardAddFinding() {
+    var active = activeCaseInfo();
+    if (!active) { showToast('No active case', 'warn'); return; }
+    if (typeof window.huginCaseImportFinding !== 'function') { showToast('Case module is not ready', 'error'); return; }
+    var askTitle = window.odAskPrompt ? window.odAskPrompt('Finding title for case "' + active.title + '"', '', { title: 'Add finding' }) : Promise.resolve(window.prompt('Finding title', ''));
+    Promise.resolve(askTitle).then(function (titleVal) {
+      var title = String(titleVal == null ? '' : titleVal).trim().slice(0, 180);
+      if (!title) return;
+      var askValue = window.odAskPrompt ? window.odAskPrompt('Primary value (domain, IP, email, hash… optional)', '', { title: 'Finding value' }) : Promise.resolve(window.prompt('Primary value (optional)', ''));
+      return Promise.resolve(askValue).then(function (valueVal) {
+        var value = String(valueVal == null ? '' : valueVal).trim().slice(0, 300);
+        var at = new Date().toISOString();
+        captureCaseHistory('before dashboard finding', active.id);
+        return window.huginCaseImportFinding({
+          caseId: active.id, title: title, value: value, type: guessFindingType(value || title),
+          tags: ['dashboard'], source: 'Hugin Nodes · case dashboard',
+          description: 'Added from the active case dashboard.', includeEvidence: true,
+          evidenceText: title + (value ? '\n' + value : ''), evidenceTitle: title, confidence: 'medium', createdAt: at
+        }).then(function (res) {
+          if (!res || !res.ok) { showToast('Could not add finding', 'error'); return; }
+          renderCaseSwitcher(); renderCaseTabIfMounted(); renderCaseDash();
+          showToast('Finding added to ' + (res.caseTitle || 'case') + ' with evidence', 'success');
+        });
+      });
+    }).catch(function () { showToast('Could not add finding', 'error'); });
+  }
+
+  function closeCaseCustodyTimeline() {
+    var el = document.getElementById('nx-custody-timeline-overlay');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function openCaseCustodyTimeline() {
+    closeCaseCustodyTimeline();
+    var active = activeCaseInfo();
+    if (!active) { showToast('No active case', 'warn'); return; }
+    var doc = readCaseDoc();
+    var full = (Array.isArray(doc.cases) ? doc.cases : []).filter(function (c) { return String(c.id) === String(active.id); })[0] || {};
+    var custody = Array.isArray(full.custody) ? full.custody.slice() : [];
+    var entries = custody.slice().sort(function (a, b) { return String(a.at || a.createdAt || '').localeCompare(String(b.at || b.createdAt || '')); });
+    var rows = entries.length ? entries.map(function (e, i) {
+      var when = e.at || e.createdAt || '';
+      try { when = new Date(when).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch (e1) {}
+      return '<div class="nx-custody-step"><span class="nx-custody-node" aria-hidden="true"></span>' +
+        '<div class="nx-custody-card"><div class="nx-custody-top"><strong>#' + (i + 1) + ' · ' + escHtml(String(e.action || e.type || 'event')) + '</strong><time>' + escHtml(String(when)) + '</time></div>' +
+        '<p>' + escHtml(String(e.detail || e.text || e.value || '')) + '</p>' +
+        (e.hash || e.sha256 ? '<code>' + escHtml(String(e.hash || e.sha256).slice(0, 32)) + '…</code>' : '') +
+        '</div></div>';
+    }).join('') : '<div class="nx-template-empty">No custody entries yet for this case.</div>';
+    var el = document.createElement('div');
+    el.id = 'nx-custody-timeline-overlay';
+    el.className = 'nx-template-overlay nx-custody-timeline-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-custody-box" role="dialog" aria-modal="true" aria-label="Case custody timeline">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">CASE CUSTODY // ' + escHtml(active.title) + '</div><h3>Custody timeline</h3></div><button type="button" class="nx-template-close" aria-label="Close custody timeline">×</button></div>' +
+      '<div class="nx-template-hint">' + entries.length + ' custody entr' + (entries.length === 1 ? 'y' : 'ies') + ' recorded locally for this case. Times are shown in your local timezone.</div>' +
+      '<div class="nx-custody-timeline">' + rows + '</div>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-custody-open-case">Open Cases node</button><button type="button" class="nx-template-btn" id="nx-custody-close">Close</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-custody-close')) { closeCaseCustodyTimeline(); return; }
+      if (e.target.closest('#nx-custody-open-case')) {
+        closeCaseCustodyTimeline();
+        openCaseInWorkspace(active.id, active.title);
+        var node = nodes.filter(function (n) { return n.tab === 'case-tab'; })[0];
+        if (node) { selectNode(node.id); openInspector(node.id, true); }
+      }
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCaseCustodyTimeline(); return; }
+      trapFocusIn(el, e);
+    });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) { try { c.focus(); } catch (e2) {} } }, 0);
   }
 
   function renderCaseDash() {
@@ -1281,8 +1894,10 @@
     var doc = readCaseDoc();
     var full = active ? (Array.isArray(doc.cases) ? doc.cases : []).filter(function (c) { return String(c.id) === String(active.id); })[0] : null;
     var collapsed = caseDashCollapsed();
+    card.hidden = !caseDashOpen();
     card.classList.toggle('collapsed', collapsed);
     card.classList.toggle('has-case', !!active);
+    syncCaseDashButton();
     if (active) card.style.setProperty('--case-color', nodesCaseColor(active.id));
     else card.style.removeProperty('--case-color');
     if (!active) {
@@ -1295,9 +1910,17 @@
       var custodyCount = full && Array.isArray(full.custody) ? full.custody.length : 0;
       var notesCount = full && Array.isArray(full.notes) ? full.notes.length : 0;
       var tasksOpen = full && Array.isArray(full.tasks) ? full.tasks.filter(function (t) { return t && !t.done; }).length : 0;
+      var reviewPending = full && Array.isArray(full.findings) ? full.findings.filter(function (f) { return f && f.review && f.review.requested === true; }).length : 0;
+      var pendingApprovals = loadAutoApprovals().length;
+      var digestUnread = digestUnreadCount();
       var status = full && full.status ? String(full.status) : 'open';
       var priority = full && full.priority ? String(full.priority) : 'normal';
       var updated = full && full.updatedAt ? (function () { try { return new Date(full.updatedAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return String(full.updatedAt); } })() : '—';
+      var recent = full && Array.isArray(full.custody) ? full.custody.slice(-3).reverse().map(function (e) {
+        var when = '';
+        try { when = new Date(e.at || e.createdAt || '').toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e1) { when = String(e.at || ''); }
+        return '<li><span>' + escHtml(String(e.action || e.type || 'event')) + '</span><small>' + escHtml(when) + '</small></li>';
+      }).join('') : '';
       card.innerHTML = '<div class="nx-case-dash-head"><span class="nx-case-dash-dot" aria-hidden="true"></span>' +
         '<div class="nx-case-dash-title"><strong>' + escHtml(active.title) + '</strong><small>' + escHtml(status + ' · ' + priority) + '</small></div>' +
         '<button type="button" class="nx-case-dash-toggle" data-dash-action="toggle" aria-expanded="' + (!collapsed) + '" aria-label="' + (collapsed ? 'Expand case dashboard' : 'Collapse case dashboard') + '">' + (collapsed ? '▸' : '▾') + '</button></div>' +
@@ -1309,11 +1932,19 @@
               '<span><b>' + notesCount + '</b>Notes</span>' +
               '<span><b>' + tasksOpen + '</b>Open tasks</span>' +
             '</div>' +
+            (reviewPending ? '<div class="nx-case-dash-review">Review pending: ' + reviewPending + '</div>' : '') +
             '<div class="nx-case-dash-meta">Updated ' + escHtml(updated) + '</div>' +
+            (recent ? '<ul class="nx-case-dash-recent">' + recent + '</ul>' : '') +
             '<div class="nx-case-dash-actions">' +
               '<button type="button" data-dash-action="open">Open case</button>' +
               '<button type="button" data-dash-action="switch">Switch</button>' +
               '<button type="button" data-dash-action="vault">Vault</button>' +
+              '<button type="button" data-dash-action="note">＋ Note</button>' +
+              '<button type="button" data-dash-action="task">＋ Task</button>' +
+              '<button type="button" data-dash-action="finding">＋ Finding</button>' +
+              '<button type="button" data-dash-action="timeline">Timeline</button>' +
+              '<button type="button" data-dash-action="approvals">Approvals' + (pendingApprovals ? ' (' + pendingApprovals + ')' : '') + '</button>' +
+              '<button type="button" data-dash-action="digest">Digest' + (digestUnread ? ' (' + digestUnread + ')' : '') + '</button>' +
             '</div>' +
           '</div>') +
         '</div>';
@@ -1338,9 +1969,15 @@
           return;
         }
         if (act === 'new') { handleCaseNodeAction('new'); return; }
-        if (act === 'demo') { loadDemoCaseFromSwitcher(); return; }
+        if (act === 'demo') { startDemoWorkspace(); return; }
         if (act === 'vault') { renderCaseVault('trash'); return; }
         if (act === 'switch') { openCasePicker(); return; }
+        if (act === 'note') { dashboardAddNote(); return; }
+        if (act === 'task') { dashboardAddTask(); return; }
+        if (act === 'finding') { dashboardAddFinding(); return; }
+        if (act === 'timeline') { openCaseCustodyTimeline(); return; }
+        if (act === 'approvals') { openAutoApprovalQueue(); return; }
+        if (act === 'digest') { openTriggerDigest(); return; }
       });
     }
   }
@@ -1403,6 +2040,13 @@
       dot.style.background = info ? nodesCaseColor(info.id) : 'var(--nx-faint)';
     }
     quick.querySelectorAll('[data-needs-case]').forEach(function (btn) { btn.disabled = !info; });
+    var autoBtn = quick.querySelector('[data-case-quick-action="autograph"]');
+    if (autoBtn) {
+      var autoOn = caseAutoNodesEnabled();
+      autoBtn.classList.toggle('active', autoOn);
+      autoBtn.setAttribute('aria-pressed', autoOn ? 'true' : 'false');
+      autoBtn.title = autoOn ? 'Live case nodes ON — case findings generate canvas nodes continuously' : 'Live case nodes OFF — generate canvas nodes from findings as the case grows';
+    }
     var delBtn = quick.querySelector('.nx-node-case-quick-delete');
     if (delBtn) {
       delBtn.title = info ? ('Delete case: ' + info.title) : 'No active case to delete';
@@ -1435,6 +2079,8 @@
       announce('New case created');
       return;
     }
+    if (action === 'template') { openCaseTemplatePicker(); return; }
+    if (action === 'autograph') { toggleCaseAutoNodes(); renderCaseSwitcher(); return; }
     if (action === 'delete') { deleteActiveNodesCase(); return; }
     if (!ensureCase()) return;
     if (action === 'rename') {
@@ -1475,6 +2121,267 @@
     }
   }
 
+  var DIGEST_KEY = 'hugin_nodes_trigger_digest_v1';
+
+  function loadDigest() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(DIGEST_KEY) || '[]');
+      return Array.isArray(arr) ? arr.filter(function (e) { return e && e.id; }).slice(0, 100) : [];
+    } catch (e) { return []; }
+  }
+
+  function saveDigest(arr) {
+    try { localStorage.setItem(DIGEST_KEY, JSON.stringify((arr || []).slice(0, 100))); } catch (e) {}
+  }
+
+  function recordDigestEvent(type, title, detail, meta) {
+    var arr = loadDigest();
+    arr.unshift(Object.assign({
+      id: 'dg_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      type: String(type || 'event'), title: String(title || '').slice(0, 180), detail: String(detail || '').slice(0, 300),
+      at: new Date().toISOString(), ack: false
+    }, meta || {}));
+    saveDigest(arr.slice(0, 100));
+    try { renderCaseDash(); } catch (eD) {}
+  }
+
+  function digestUnreadCount() {
+    return loadDigest().filter(function (e) { return !e.ack; }).length;
+  }
+
+  function closeTriggerDigest() {
+    var el = document.getElementById('nx-trigger-digest-overlay');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function openTriggerDigest() {
+    closeTriggerDigest();
+    var entries = loadDigest();
+    var unreadBefore = entries.filter(function (e) { return !e.ack; }).length;
+    var rows = entries.length ? entries.map(function (e) {
+      var when = '';
+      try { when = new Date(e.at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e0) { when = String(e.at || ''); }
+      var typeLabel = e.type === 'missed-trigger' ? 'Missed trigger' : (e.type === 'failed-run' ? 'Failed run' : (e.type === 'auto-send' ? 'Auto-send' : (e.type === 'approval' ? 'Approval' : e.type)));
+      var actions = '';
+      if (e.type === 'missed-trigger' && e.nodeId) actions += '<button type="button" class="nx-btn nx-btn-sm" data-digest-run="' + escHtml(e.nodeId) + '">Run now</button>';
+      if (e.type === 'failed-run' && e.nodeId) actions += '<button type="button" class="nx-btn nx-btn-sm" data-digest-rerun="' + escHtml(e.nodeId) + '">Re-run node</button>';
+      if (e.caseId) actions += '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-digest-case="' + escHtml(e.caseId) + '">Open case</button>';
+      return '<div class="nx-digest-row' + (e.ack ? '' : ' unread') + '"><span class="nx-digest-dot t-' + escHtml(e.type) + '"></span>' +
+        '<div class="nx-digest-copy"><strong>' + escHtml(typeLabel) + ' · ' + escHtml(e.title || '') + (e.ack ? '' : ' <em>Unread</em>') + '</strong>' +
+        '<small>' + escHtml(when) + '</small><p>' + escHtml(e.detail || '') + '</p></div>' +
+        (actions ? '<div class="nx-digest-actions">' + actions + '</div>' : '') + '</div>';
+    }).join('') : '<div class="nx-template-empty">No digest events yet. Missed triggers, failed runs, auto-sends and approvals appear here.</div>';
+    var el = document.createElement('div');
+    el.id = 'nx-trigger-digest-overlay';
+    el.className = 'nx-template-overlay nx-trigger-digest-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-digest-box" role="dialog" aria-modal="true" aria-label="Trigger digest">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">AUTOMATION // LOCAL DIGEST</div><h3>Trigger digest</h3></div><button type="button" class="nx-template-close" aria-label="Close trigger digest">×</button></div>' +
+      '<div class="nx-template-hint">Recent missed triggers, failed runs, auto-sends and approvals since your last check. Times are local and nothing leaves this device.' + (unreadBefore ? ' · ' + unreadBefore + ' unread' : '') + '</div>' +
+      '<div class="nx-digest-list">' + rows + '</div>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-digest-clear>Clear digest</button><button type="button" class="nx-template-btn" data-digest-close>Close</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    if (unreadBefore) {
+      var all = loadDigest();
+      all.forEach(function (e) { e.ack = true; });
+      saveDigest(all);
+      try { renderCaseDash(); } catch (eA) {}
+    }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('[data-digest-close]')) { closeTriggerDigest(); return; }
+      if (e.target.closest('[data-digest-clear]')) { saveDigest([]); closeTriggerDigest(); showToast('Digest cleared', 'info'); try { renderCaseDash(); } catch (eC) {} return; }
+      var runBtn = e.target.closest('[data-digest-run]');
+      if (runBtn) {
+        var rid = runBtn.getAttribute('data-digest-run');
+        closeTriggerDigest();
+        runTriggerExecution(rid, 'digest').then(function (ok) { if (ok !== false) showToast('Triggered node run', 'success'); });
+        return;
+      }
+      var rerunBtn = e.target.closest('[data-digest-rerun]');
+      if (rerunBtn) {
+        var nid = rerunBtn.getAttribute('data-digest-rerun');
+        closeTriggerDigest();
+        if (nodes.some(function (n) { return n.id === nid; })) { selectNode(nid); executeNode(nid); }
+        return;
+      }
+      var caseBtn = e.target.closest('[data-digest-case]');
+      if (caseBtn) {
+        var cid = caseBtn.getAttribute('data-digest-case');
+        var item = nodesCaseList().filter(function (c) { return c.id === cid; })[0];
+        closeTriggerDigest();
+        if (item) openCaseInWorkspace(cid, item.title);
+      }
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeTriggerDigest(); return; }
+      trapFocusIn(el, e);
+    });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) { try { c.focus(); } catch (eF) {} } }, 0);
+  }
+  window.huginNodesOpenTriggerDigest = openTriggerDigest;
+  window.huginNodesRecordDigestEvent = recordDigestEvent;
+
+  var AUTO_GUARD_KEY = 'hugin_nodes_auto_guardrails_v1';
+  var AUTO_APPROVALS_KEY = 'hugin_nodes_auto_approvals_v1';
+
+  function loadAutoGuard() {
+    var defs = { enabled: true, dedupeWindowSec: 600, maxPerRun: 10, requireApprovalForSensitive: true, previewAutoSend: false };
+    try {
+      var raw = JSON.parse(localStorage.getItem(AUTO_GUARD_KEY) || '{}') || {};
+      return {
+        enabled: raw.enabled !== false,
+        dedupeWindowSec: Math.max(0, Math.min(86400, parseInt(raw.dedupeWindowSec, 10) || defs.dedupeWindowSec)),
+        maxPerRun: Math.max(1, Math.min(100, parseInt(raw.maxPerRun, 10) || defs.maxPerRun)),
+        requireApprovalForSensitive: raw.requireApprovalForSensitive !== false,
+        previewAutoSend: !!raw.previewAutoSend
+      };
+    } catch (e) { return defs; }
+  }
+
+  function saveAutoGuard(g) {
+    var clean = {
+      enabled: g && g.enabled !== false,
+      dedupeWindowSec: Math.max(0, Math.min(86400, parseInt(g && g.dedupeWindowSec, 10) || 0)),
+      maxPerRun: Math.max(1, Math.min(100, parseInt(g && g.maxPerRun, 10) || 10)),
+      requireApprovalForSensitive: !g || g.requireApprovalForSensitive !== false,
+      previewAutoSend: !!(g && g.previewAutoSend)
+    };
+    try { localStorage.setItem(AUTO_GUARD_KEY, JSON.stringify(clean)); } catch (e) {}
+    return clean;
+  }
+
+  function loadAutoApprovals() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(AUTO_APPROVALS_KEY) || '[]');
+      return Array.isArray(arr) ? arr.filter(function (e) { return e && e.id && e.form; }).slice(0, 50) : [];
+    } catch (e) { return []; }
+  }
+
+  function saveAutoApprovals(arr) {
+    try { localStorage.setItem(AUTO_APPROVALS_KEY, JSON.stringify((arr || []).slice(0, 50))); } catch (e) {}
+    try { renderCaseDash(); } catch (eD) {}
+  }
+
+  function queueAutoApproval(entry) {
+    var arr = loadAutoApprovals();
+    arr.unshift(Object.assign({ id: 'ap_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6), at: new Date().toISOString() }, entry));
+    saveAutoApprovals(arr);
+    try { recordDigestEvent('approval', 'Auto-send queued for approval', (entry.reason || '') + ' · ' + (entry.nodeTitle || ''), { nodeId: entry.nodeId, caseId: entry.caseId }); } catch (eDig) {}
+    showToast('Auto-send queued for approval', 'info');
+    announce('Auto-send queued for approval');
+  }
+
+  function closeAutoApprovalQueue() {
+    var el = document.getElementById('nx-auto-approvals-overlay');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function openAutoApprovalQueue() {
+    closeAutoApprovalQueue();
+    var list = loadAutoApprovals();
+    var g = loadAutoGuard();
+    var el = document.createElement('div');
+    el.id = 'nx-auto-approvals-overlay';
+    el.className = 'nx-template-overlay nx-auto-approvals-overlay';
+    var rows = list.length ? list.map(function (e) {
+      return '<div class="nx-approval-row"><div class="nx-approval-copy"><strong>' + escHtml(e.nodeTitle || 'Node output') + ' → ' + escHtml(e.caseTitle || e.caseId || 'case') + '</strong>' +
+        '<small>' + escHtml((e.reason || 'Approval') + ' · ' + new Date(e.at).toLocaleString()) + '</small>' +
+        '<pre>' + escHtml(String((e.form && e.form.value) || (e.form && e.form.evidenceText) || '').slice(0, 400)) + '</pre></div>' +
+        '<div class="nx-approval-actions"><button type="button" class="nx-template-btn primary-out" data-approval-approve="' + escHtml(e.id) + '">Approve &amp; send</button>' +
+        '<button type="button" class="nx-template-btn" data-approval-reject="' + escHtml(e.id) + '">Reject</button></div></div>';
+    }).join('') : '<div class="nx-template-empty">No auto-sends waiting for approval. Sensitive or previewed auto-sends appear here until approved.</div>';
+    el.innerHTML = '<div class="nx-template-box nx-approval-box" role="dialog" aria-modal="true" aria-label="Auto-send approvals">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // AUTOMATION GUARDRAILS</div><h3>Auto-send approvals</h3></div><button type="button" class="nx-template-close" aria-label="Close approvals">×</button></div>' +
+      '<div class="nx-template-hint">Guardrails protect case evidence from accidental duplicates or unintended sensitive writes. Approve an item to write the finding and SHA-256 evidence with custody, or reject it and leave the case unchanged.</div>' +
+      '<div class="nx-approval-summary">Guardrails: ' + (g.enabled ? ('dedupe ' + g.dedupeWindowSec + ' s · max ' + g.maxPerRun + ' per run · sensitive approval ' + (g.requireApprovalForSensitive ? 'on' : 'off') + ' · preview ' + (g.previewAutoSend ? 'on' : 'off')) : 'off') + '</div>' +
+      '<div class="nx-approval-list">' + rows + '</div>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn" data-approval-settings>Guardrail settings</button><button type="button" class="nx-template-btn" data-approval-close>Close</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('[data-approval-close]')) { closeAutoApprovalQueue(); return; }
+      if (e.target.closest('[data-approval-settings]')) { closeAutoApprovalQueue(); openAutoGuardrailSettings(); return; }
+      var ap = e.target.closest('[data-approval-approve]');
+      if (ap) {
+        var id = ap.getAttribute('data-approval-approve');
+        var arr = loadAutoApprovals();
+        var entry = arr.filter(function (x) { return x.id === id; })[0];
+        if (!entry) return;
+        var form = Object.assign({}, entry.form || {}, { caseId: entry.caseId });
+        Promise.resolve(window.huginCaseImportFinding ? window.huginCaseImportFinding(form) : { ok: false }).then(function (res) {
+          if (!res || !res.ok) { showToast('Could not send approved finding', 'error'); return; }
+          saveAutoApprovals(loadAutoApprovals().filter(function (x) { return x.id !== id; }));
+          closeAutoApprovalQueue();
+          renderCaseSwitcher(); renderCaseTabIfMounted();
+          showToast('Approved finding sent to ' + (res.caseTitle || 'case'), 'success');
+          announce('Auto-send approved');
+        }).catch(function () { showToast('Could not send approved finding', 'error'); });
+        return;
+      }
+      var rj = e.target.closest('[data-approval-reject]');
+      if (rj) {
+        var rid = rj.getAttribute('data-approval-reject');
+        saveAutoApprovals(loadAutoApprovals().filter(function (x) { return x.id !== rid; }));
+        openAutoApprovalQueue();
+        showToast('Auto-send rejected', 'info');
+      }
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAutoApprovalQueue(); return; }
+      trapFocusIn(el, e);
+    });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) { try { c.focus(); } catch (e0) {} } }, 0);
+  }
+
+  function closeAutoGuardrailSettings() {
+    var el = document.getElementById('nx-auto-guard-settings');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function openAutoGuardrailSettings() {
+    closeAutoGuardrailSettings();
+    var g = loadAutoGuard();
+    var el = document.createElement('div');
+    el.id = 'nx-auto-guard-settings';
+    el.className = 'nx-template-overlay nx-auto-guard-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-guard-box" role="dialog" aria-modal="true" aria-label="Automation guardrail settings">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">HUGIN NODES // AUTOMATION GUARDRAILS</div><h3>Automation guardrails</h3></div><button type="button" class="nx-template-close" aria-label="Close guardrail settings">×</button></div>' +
+      '<div class="nx-template-hint">Guardrails apply to auto-send from bound nodes and batch handoffs. Nothing is uploaded; settings stay local.</div>' +
+      '<label class="nx-logic-check"><input type="checkbox" id="nx-guard-enabled"' + (g.enabled ? ' checked' : '') + '> Enable automation guardrails</label>' +
+      '<div class="nx-http-row"><div class="nx-http-field"><label for="nx-guard-dedupe">Deduplicate same output for (seconds)</label><input type="number" class="nx-inspector-field-input" id="nx-guard-dedupe" min="0" max="86400" value="' + g.dedupeWindowSec + '"></div>' +
+      '<div class="nx-http-field"><label for="nx-guard-max">Max findings per run / batch</label><input type="number" class="nx-inspector-field-input" id="nx-guard-max" min="1" max="100" value="' + g.maxPerRun + '"></div></div>' +
+      '<label class="nx-logic-check"><input type="checkbox" id="nx-guard-sensitive"' + (g.requireApprovalForSensitive ? ' checked' : '') + '> Require approval before auto-sending outputs from sensitive nodes</label>' +
+      '<label class="nx-logic-check"><input type="checkbox" id="nx-guard-preview"' + (g.previewAutoSend ? ' checked' : '') + '> Preview every auto-send in the approval queue before writing to a case</label>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-guard-save">Save guardrails</button><button type="button" class="nx-template-btn" id="nx-guard-cancel">Cancel</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-guard-cancel')) { closeAutoGuardrailSettings(); return; }
+      if (e.target.closest('#nx-guard-save')) {
+        var next = saveAutoGuard({
+          enabled: !!el.querySelector('#nx-guard-enabled').checked,
+          dedupeWindowSec: el.querySelector('#nx-guard-dedupe').value,
+          maxPerRun: el.querySelector('#nx-guard-max').value,
+          requireApprovalForSensitive: !!el.querySelector('#nx-guard-sensitive').checked,
+          previewAutoSend: !!el.querySelector('#nx-guard-preview').checked
+        });
+        closeAutoGuardrailSettings();
+        showToast('Automation guardrails saved', 'success');
+        announce('Automation guardrails saved');
+        try { renderCaseDash(); } catch (eR) {}
+        if (next.previewAutoSend || next.requireApprovalForSensitive) showToast('Sensitive or previewed auto-sends will wait in Approvals', 'info');
+      }
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAutoGuardrailSettings(); return; }
+      trapFocusIn(el, e);
+    });
+    setTimeout(function () { var c = el.querySelector('.nx-template-close'); if (c) { try { c.focus(); } catch (e0) {} } }, 0);
+  }
+
   function maybeAutoSendNodeToCase(nodeId, outputOverride) {
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (!node || !node.data || !node.data.autoCase || !node.data.caseBinding) return;
@@ -1485,8 +2392,11 @@
     var raw = outputOverride != null ? String(outputOverride) : (node.data.output != null ? String(node.data.output) : '');
     if (!raw.trim()) return;
     var hash = caseTextHash(raw);
-    if (node.data.lastAutoCaseHash === hash) return;
-    node.data.lastAutoCaseHash = hash;
+    var g = loadAutoGuard();
+    if (g.enabled && node.data.lastAutoCaseHash === hash) {
+      var lastAt = Number(node.data.lastAutoCaseAt) || 0;
+      if (!lastAt || (Date.now() - lastAt) < g.dedupeWindowSec * 1000) return;
+    }
     if (typeof window.huginCaseImportFinding !== 'function') return;
     var sensitive = !!node.data.sensitive || privacy.redact;
     var evidenceText = sensitive ? maskSensitiveText(raw) : raw;
@@ -1505,12 +2415,28 @@
       evidenceTitle: title,
       confidence: 'medium'
     };
+    node.data.lastAutoCaseHash = hash;
+    node.data.lastAutoCaseAt = Date.now();
+    var queueReason = '';
+    if (g.enabled && g.previewAutoSend) queueReason = 'Auto-send preview';
+    else if (g.enabled && g.requireApprovalForSensitive && sensitive) queueReason = 'Sensitive output approval';
+    if (queueReason) {
+      queueAutoApproval({ nodeId: node.id, nodeTitle: nodeDisplayTitle(node), caseId: caseId, caseTitle: item.title, reason: queueReason, form: form });
+      scheduleSave();
+      return;
+    }
+    if (g.enabled && activeWorkflowRun && (activeWorkflowRun.autoCaseSent || 0) >= g.maxPerRun) {
+      showToast('Guardrail: max auto-sends per run reached (' + g.maxPerRun + ')', 'warn');
+      return;
+    }
+    if (g.enabled && activeWorkflowRun) activeWorkflowRun.autoCaseSent = (activeWorkflowRun.autoCaseSent || 0) + 1;
     Promise.resolve(window.huginCaseImportFinding(form)).then(function (res) {
       if (!res || !res.ok) return;
       recordNodesAudit('case_auto_handoff', 'Auto-sent "' + title + '" from ' + nodeDisplayTitle(node) + ' to case ' + (res.caseTitle || caseId));
+      try { recordDigestEvent('auto-send', 'Node output auto-sent', nodeDisplayTitle(node) + ' → ' + (res.caseTitle || 'case'), { nodeId: node.id, caseId: res.caseId || caseId }); } catch (eDig) {}
       showToast('Auto-sent ' + nodeDisplayTitle(node) + ' to ' + (res.caseTitle || 'case'), 'success');
       announce('Node output auto-sent to case');
-      try { renderCaseSwitcher(); } catch (eRs) {}
+      try { renderCaseSwitcher(); renderCaseDash(); } catch (eRs) {}
     }).catch(function () {});
   }
 
@@ -1619,6 +2545,7 @@
   }
 
   function deleteActiveNodesCase() {
+    if (vaultLocked()) { showToast('Unlock Case Vault before deleting cases', 'warn'); return; }
     var id = nodesActiveCaseId();
     if (!id) { showToast('No active case to delete', 'warn'); return; }
     var item = nodesCaseList().filter(function (c) { return c.id === id; })[0];
@@ -1686,33 +2613,166 @@
     showToast('Case module is not ready', 'error');
   }
 
-  function startDemoWorkspace() {
-    loadDemoCaseFromSwitcher();
-    setTimeout(function () {
+  function closeDemoPicker() {
+    var el = document.getElementById('nx-demo-picker-overlay');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function resetDemoData() {
+    closeDemoPicker();
+    var doc = readCaseDoc();
+    var cases = Array.isArray(doc.cases) ? doc.cases : [];
+    var removedIds = {};
+    var kept = cases.filter(function (c) { if (c && /^case_demo_/.test(String(c.id || ''))) { removedIds[String(c.id)] = true; return false; } return true; });
+    doc.cases = kept;
+    doc.updatedAt = new Date().toISOString();
+    writeCaseDoc(doc);
+    saveCaseTrash(loadCaseTrash().filter(function (t) { return !removedIds[String(t.caseId || '')] && !/^case_demo_/.test(String(t.caseId || '')); }));
+    saveCaseHistory(loadCaseHistory().filter(function (h) { return !removedIds[String(h.caseId || '')] && !/^case_demo_/.test(String(h.caseId || '')); }));
+    var activeId = nodesActiveCaseId();
+    if (removedIds[activeId]) {
+      var next = kept[0] || null;
+      if (next) { try { localStorage.setItem('od-case-active', String(next.id)); } catch (eA) {} }
+      else { try { localStorage.removeItem('od-case-active'); } catch (eB) {} }
+    }
+    try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (eR) {}
+    if (kept[0] && removedIds[activeId]) switchNodesCase(String(kept[0].id), String(kept[0].title || kept[0].id), { silent: true });
+    try { localStorage.removeItem(CASE_AUTO_ENABLED_KEY); localStorage.removeItem(CASE_AUTO_MAP_KEY); } catch (eAutoReset) {}
+    buildDefaultGraph();
+    zoom = 1; panX = 0; panY = 0;
+    render(); recordHistory(); saveGraph();
+    renderCaseSwitcher();
+    try { renderPeripheryCard(); } catch (eP) {}
+    showToast('Demo cases and demo workflow removed', 'info');
+    announce('Demo data reset');
+  }
+
+  function openDemoPicker() {
+    closeDemoPicker();
+    var el = document.createElement('div');
+    el.id = 'nx-demo-picker-overlay';
+    el.className = 'nx-demo-picker-overlay';
+    el.innerHTML = '<div class="nx-demo-picker-panel" role="dialog" aria-modal="true" aria-label="Choose demo scenario">' +
+      '<div class="nx-demo-picker-head"><div><div class="nx-demo-picker-kicker">HUGIN NODES // FICTIONAL DEMOS</div><h3>Choose a guided demo scenario</h3><p>Each scenario loads a fictional case, a three-node workflow and a short tour. Nothing is uploaded.</p></div><button type="button" class="nx-template-close" data-demo-picker-close aria-label="Close demo scenarios">×</button></div>' +
+      '<div class="nx-demo-picker-grid">' + DEMO_SCENARIOS.map(function (sc) {
+        return '<button type="button" class="nx-demo-scenario" data-demo-scenario="' + escHtml(sc.id) + '">' +
+          '<span class="nx-demo-scenario-kicker">' + escHtml(sc.kicker) + '</span>' +
+          '<strong>' + escHtml(sc.name) + '</strong><span>' + escHtml(sc.desc) + '</span>' +
+          '<em>Open scenario →</em></button>';
+      }).join('') + '</div>' +
+      '<div class="nx-demo-picker-foot"><button type="button" data-demo-reset>Reset demo data</button><span>All demo data is fictional · local only</span></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('[data-demo-picker-close]')) { closeDemoPicker(); return; }
+      var btn = e.target.closest('[data-demo-scenario]');
+      if (btn) { var id = btn.getAttribute('data-demo-scenario'); closeDemoPicker(); launchDemoScenario(id); return; }
+      if (e.target.closest('[data-demo-reset]')) resetDemoData();
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDemoPicker(); return; }
+      trapFocusIn(el, e);
+    });
+    setTimeout(function () { var b = el.querySelector('.nx-demo-scenario'); if (b) { try { b.focus(); } catch (e0) {} } }, 0);
+  }
+
+  function launchDemoScenario(scenarioId) {
+    var sc = DEMO_SCENARIOS.filter(function (x) { return x.id === scenarioId; })[0] || DEMO_SCENARIOS[0];
+    showToast('Loading demo scenario: ' + sc.name, 'info');
+    Promise.resolve(ensureDemoScenarioCase(sc)).then(function () {
+      buildDefaultGraph();
+      zoom = 1; panX = 0; panY = 0;
+      render();
       var gen = nodes.find(function (n) { return n.tab === 'generator-tab'; });
       var caseNode = nodes.find(function (n) { return n.tab === 'case-tab'; });
-      var tr = nodes.find(function (n) { return n.tab === 'transform-tab' && n.data && n.data.demoTransform; });
-      if (gen && caseNode && !tr) {
+      if (gen && caseNode) {
         var spot = findFreeSpot(Math.min(292, gen.x + 276), Math.max(110, gen.y - 10));
-        tr = addNode('transform-tab', spot.x, spot.y);
+        var tr = addNode('transform-tab', spot.x, spot.y);
         if (tr) {
           if (!tr.data) tr.data = {};
-          tr.data.label = 'Demo: extract portal email';
+          tr.data.label = sc.transformLabel;
           tr.data.demoTransform = true;
-          tr.data.transform = sanitizeNodeTransform('transform-tab', { op: 'regex-extract', pattern: '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}', flags: '', group: '0' });
-          tr.data.input = 'Northwind portal contact: ops@northwind.example';
-          tr.data.note = 'Fictional demo node. Run it to extract ops@northwind.example, then drag its output onto the Cases node.';
+          tr.data.transform = sanitizeNodeTransform('transform-tab', { op: 'regex-extract', pattern: sc.pattern, flags: sc.flags || '', group: '0' });
+          tr.data.input = sc.input;
+          tr.data.note = 'Fictional demo node for ' + sc.name + '. Run it and drag the output onto the Cases node.';
           addConnection(gen.id, 'output', tr.id, 'input');
           addConnection(tr.id, 'output', caseNode.id, 'input');
           render();
           recordHistory();
           scheduleSave();
           showToast('Demo workflow ready: Dork Generator → Transform → Cases', 'success');
-          announce('Demo workflow added to the canvas');
+          announce('Demo workflow added for ' + sc.name);
         }
       }
-      try { openNodesTour(0, DEMO_TOUR_STEPS); } catch (eTour) {}
-    }, 620);
+      if (sc.liveCaseNodes) {
+        try { setCaseAutoNodes(true, { silent: true }); } catch (eLive) {}
+        try { syncActiveCaseNodes({ layout: true }); } catch (eLive2) {}
+      }
+      renderCaseSwitcher();
+      try { renderPeripheryCard(); } catch (eRc) {}
+      setTimeout(function () { try { openNodesTour(0, buildDemoTourSteps(sc)); } catch (eTour) {} }, 280);
+    }).catch(function () { showToast('Could not load demo scenario', 'error'); });
+  }
+
+  function startDemoWorkspace() {
+    openDemoPicker();
+  }
+
+  var NODE_CASE_TEMPLATES = [
+    { id: 'investigation', name: 'General investigation', desc: 'Purpose, sources to check and next steps.', tags: ['investigation'] },
+    { id: 'phishing', name: 'Phishing / domain review', desc: 'Suspected domain, lookalike evidence, hosting / DNS and next steps.', tags: ['phishing', 'domain'] },
+    { id: 'breach', name: 'Data breach response', desc: 'Affected systems, indicators and notification requirements.', tags: ['breach'] },
+    { id: 'due', name: 'Company ownership due diligence', desc: 'Entity, ownership and red flags.', tags: ['due-diligence'] },
+    { id: 'person', name: 'Person public-record check', desc: 'Identity, accounts and associates.', tags: ['person'] }
+  ];
+
+  function closeCaseTemplatePicker() {
+    var el = document.getElementById('nx-case-template-overlay');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function createCaseFromTemplate(tplId) {
+    closeCaseTemplatePicker();
+    var tpl = NODE_CASE_TEMPLATES.filter(function (t) { return t.id === tplId; })[0] || NODE_CASE_TEMPLATES[0];
+    if (typeof window.huginCaseNew !== 'function') { showToast('Case module is not ready', 'error'); return; }
+    captureCaseHistory('before new template');
+    try {
+      window.huginCaseNew(tpl.id);
+      renderCaseSwitcher();
+      renderCaseTabIfMounted();
+      try { renderNodes(); renderCaseDash(); } catch (eR) {}
+      showToast('Created case from template: ' + tpl.name, 'success');
+      announce('New case created from template');
+    } catch (eNew) { showToast('Could not create case from template', 'error'); }
+  }
+
+  function openCaseTemplatePicker() {
+    closeCaseTemplatePicker();
+    var el = document.createElement('div');
+    el.id = 'nx-case-template-overlay';
+    el.className = 'nx-case-template-overlay';
+    el.innerHTML = '<div class="nx-case-template-panel" role="dialog" aria-modal="true" aria-label="New case from template">' +
+      '<div class="nx-case-template-head"><div><div class="nx-case-template-kicker">HUGIN NODES // CASE TEMPLATES</div><h3>New case from template</h3><p>Start with a prepared structure, default tags and a note outline. Everything stays local.</p></div><button type="button" class="nx-template-close" data-case-template-close aria-label="Close case templates">×</button></div>' +
+      '<div class="nx-case-template-grid">' + NODE_CASE_TEMPLATES.map(function (tpl) {
+        return '<button type="button" class="nx-case-template-card" data-case-template="' + escHtml(tpl.id) + '">' +
+          '<strong>' + escHtml(tpl.name) + '</strong><span>' + escHtml(tpl.desc) + '</span>' +
+          '<em>' + tpl.tags.map(function (t) { return '#' + t; }).join(' ') + '</em></button>';
+      }).join('') + '</div>' +
+      '<div class="nx-case-template-foot"><button type="button" data-case-template-close>Cancel</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('[data-case-template-close]')) { closeCaseTemplatePicker(); return; }
+      var btn = e.target.closest('[data-case-template]');
+      if (btn) createCaseFromTemplate(btn.getAttribute('data-case-template'));
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCaseTemplatePicker(); return; }
+      trapFocusIn(el, e);
+    });
+    setTimeout(function () { var b = el.querySelector('.nx-case-template-card'); if (b) { try { b.focus(); } catch (e0) {} } }, 0);
   }
 
   var casePickerEl = null;
@@ -1773,7 +2833,7 @@
         '<button type="button" class="nx-template-close" data-case-picker-close aria-label="Close quick case switch">×</button></div>' +
       '<div class="nx-case-picker-search"><span aria-hidden="true">⌕</span><input type="search" id="nx-case-picker-input" placeholder="Search cases by title, tag, owner or id…" autocomplete="off" aria-label="Search cases"></div>' +
       '<div id="nx-case-picker-list" class="nx-case-picker-list" role="listbox" aria-label="Cases"></div>' +
-      '<div class="nx-case-picker-foot"><button type="button" data-case-picker-action="new">＋ New case</button><button type="button" data-case-picker-action="demo">Try demo</button><button type="button" data-case-picker-action="vault">Case vault</button><span>↑↓ navigate · Enter switch · Esc close</span></div>' +
+      '<div class="nx-case-picker-foot"><button type="button" data-case-picker-action="new">＋ New case</button><button type="button" data-case-picker-action="template">From template</button><button type="button" data-case-picker-action="demo">Try demo</button><button type="button" data-case-picker-action="vault">Case vault</button><span>↑↓ navigate · Enter switch · Esc close</span></div>' +
     '</div>';
     document.body.appendChild(casePickerEl);
     var input = casePickerEl.querySelector('#nx-case-picker-input');
@@ -1785,9 +2845,9 @@
       var item = e.target.closest('[data-case-picker-id]');
       if (item) {
         var id = item.getAttribute('data-case-picker-id');
-        var info = nodesCaseList().filter(function (c) { return c.id === id; })[0];
+        var selInfo = nodesCaseList().filter(function (c) { return c.id === id; })[0];
         closeCasePicker();
-        switchNodesCase(id, info ? info.title : '');
+        switchNodesCase(id, selInfo ? selInfo.title : '');
         return;
       }
       var actionBtn = e.target.closest('[data-case-picker-action]');
@@ -1795,7 +2855,8 @@
         var act = actionBtn.getAttribute('data-case-picker-action');
         closeCasePicker();
         if (act === 'new') handleCaseNodeAction('new');
-        else if (act === 'demo') loadDemoCaseFromSwitcher();
+        else if (act === 'template') openCaseTemplatePicker();
+        else if (act === 'demo') startDemoWorkspace();
         else if (act === 'vault') renderCaseVault('trash');
       }
     });
@@ -1816,11 +2877,200 @@
     setTimeout(function () { try { input.focus(); input.select(); } catch (eF) {} }, 0);
   }
   window.huginNodesOpenCasePicker = openCasePicker;
+  window.huginNodesCaseAutoNodesEnabled = caseAutoNodesEnabled;
+  window.huginNodesSetCaseAutoNodes = setCaseAutoNodes;
+  window.huginNodesToggleCaseAutoNodes = toggleCaseAutoNodes;
+  window.huginNodesSyncCaseNodes = function (opts) { return syncActiveCaseNodes(opts || { layout: true }); };
+  window.huginNodesToggleCaseDashboard = toggleCaseDashboard;
+  window.huginNodesSetCaseDashboardOpen = setCaseDashOpen;
+  window.huginNodesCaseDashboardOpen = caseDashOpen;
 
   function closeCaseVault() {
     var el = document.getElementById('nx-case-vault-overlay');
     if (el && el.parentNode) el.parentNode.removeChild(el);
   }
+
+  var VAULT_CFG_KEY = 'hugin_nodes_vault_lock_cfg_v1';
+  var VAULT_SESSION_PASS = 'hugin_nodes_vault_pass_v1';
+  var vaultIdleTimer = null;
+  var vaultActivityBound = false;
+
+  function vaultCfg() {
+    try {
+      var c = JSON.parse(localStorage.getItem(VAULT_CFG_KEY) || '{}') || {};
+      return { idleMin: c.idleMin == null ? 10 : Math.max(0, Number(c.idleMin) || 0), hidden: c.hidden == null ? true : !!c.hidden };
+    } catch (e) { return { idleMin: 10, hidden: true }; }
+  }
+
+  function saveVaultCfg(c) {
+    try { localStorage.setItem(VAULT_CFG_KEY, JSON.stringify({ idleMin: Math.max(0, Number(c && c.idleMin) || 0), hidden: c && c.hidden !== false })); } catch (e) {}
+  }
+
+  function vaultSessionPass() {
+    try { return sessionStorage.getItem(VAULT_SESSION_PASS) || ''; } catch (e) { return ''; }
+  }
+
+  function setVaultSessionPass(p) {
+    try { if (p) sessionStorage.setItem(VAULT_SESSION_PASS, p); else sessionStorage.removeItem(VAULT_SESSION_PASS); } catch (e) {}
+  }
+
+  function vaultArmIdle() {
+    if (vaultIdleTimer) { clearTimeout(vaultIdleTimer); vaultIdleTimer = null; }
+    if (vaultLocked() || !vaultSessionPass()) return;
+    var cfg = vaultCfg();
+    if (!cfg.idleMin) return;
+    vaultIdleTimer = setTimeout(function () { autoLockVault(); }, cfg.idleMin * 60000);
+  }
+
+  function bindVaultActivity() {
+    if (vaultActivityBound) return;
+    vaultActivityBound = true;
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) {
+      document.addEventListener(ev, function () { if (!vaultLocked() && vaultSessionPass()) vaultArmIdle(); }, { passive: true, capture: true });
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && !vaultLocked() && vaultSessionPass() && vaultCfg().hidden) autoLockVault();
+    });
+  }
+
+  function vaultLockWithPassword(pass, opts) {
+    if (!pass || String(pass).length < 8) return Promise.reject(new Error('Passphrase must be at least 8 characters'));
+    var trash = loadCaseTrash();
+    var history = loadCaseHistory();
+    return encryptLocalObject({ trash: trash, history: history }, pass).then(function (env) {
+      try {
+        localStorage.setItem('hugin_nodes_vault_lock_v1', JSON.stringify(env));
+        localStorage.removeItem(CASE_TRASH_KEY);
+        localStorage.removeItem(CASE_HISTORY_KEY);
+      } catch (e0) { throw new Error('Could not store encrypted vault'); }
+      setVaultSessionPass('');
+      if (vaultIdleTimer) { clearTimeout(vaultIdleTimer); vaultIdleTimer = null; }
+      closeCaseVault();
+      updateCaseVaultBadge();
+      try { renderCaseDash(); } catch (eD) {}
+      if (!(opts && opts.silent)) {
+        showToast('Case Vault locked and encrypted', 'success');
+        announce('Case Vault locked');
+      }
+      return true;
+    });
+  }
+
+  function vaultUnlockWithPassword(pass) {
+    if (!vaultLocked()) return Promise.resolve(true);
+    var env = null;
+    try { env = JSON.parse(localStorage.getItem('hugin_nodes_vault_lock_v1') || 'null'); } catch (e0) { env = null; }
+    if (!env) return Promise.reject(new Error('Vault data is missing or damaged'));
+    return decryptLocalObject(env, pass).then(function (data) {
+      var trash = data && Array.isArray(data.trash) ? data.trash : [];
+      var history = data && Array.isArray(data.history) ? data.history : [];
+      try {
+        localStorage.setItem(CASE_TRASH_KEY, JSON.stringify(trash.slice(0, 40)));
+        localStorage.setItem(CASE_HISTORY_KEY, JSON.stringify(history.slice(0, 30)));
+        localStorage.removeItem('hugin_nodes_vault_lock_v1');
+      } catch (e1) { throw new Error('Could not restore vault data'); }
+      setVaultSessionPass(pass);
+      bindVaultActivity();
+      vaultArmIdle();
+      updateCaseVaultBadge();
+      try { renderCaseDash(); } catch (e2) {}
+      showToast('Case Vault unlocked', 'success');
+      announce('Case Vault unlocked');
+      return true;
+    }).catch(function () { throw new Error('Wrong passphrase'); });
+  }
+
+  function autoLockVault() {
+    var pass = vaultSessionPass();
+    if (!pass || vaultLocked()) return;
+    vaultLockWithPassword(pass, { silent: true, auto: true }).then(function () {
+      showToast('Case Vault auto-locked', 'info');
+    }).catch(function () {});
+  }
+
+  function closeVaultPassPrompt() {
+    var el = document.getElementById('nx-vault-pass-overlay');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function promptVaultLock() {
+    if (vaultLocked()) { renderCaseVault('trash'); return; }
+    closeVaultPassPrompt();
+    var cfg = vaultCfg();
+    var el = document.createElement('div');
+    el.id = 'nx-vault-pass-overlay';
+    el.className = 'nx-template-overlay nx-vault-pass-overlay';
+    el.innerHTML = '<div class="nx-template-box nx-vault-pass-box" role="dialog" aria-modal="true" aria-label="Lock Case Vault">' +
+      '<div class="nx-template-head"><div><div class="nx-template-eyebrow">CASE VAULT // ENCRYPTION</div><h3>Lock Case Vault</h3></div><button type="button" class="nx-template-close" aria-label="Close vault passphrase">×</button></div>' +
+      '<div class="nx-template-hint">Choose a separate passphrase for trash and auto-snapshots. The vault keys are encrypted locally with AES-GCM and removed from localStorage until you unlock. The passphrase cannot be recovered.</div>' +
+      '<div class="nx-inspector-field"><label for="nx-vault-pass1">Vault passphrase (min. 8 characters)</label><input type="password" class="nx-inspector-field-input" id="nx-vault-pass1" autocomplete="new-password"></div>' +
+      '<div class="nx-inspector-field"><label for="nx-vault-pass2">Repeat passphrase</label><input type="password" class="nx-inspector-field-input" id="nx-vault-pass2" autocomplete="new-password"></div>' +
+      '<div class="nx-http-row"><div class="nx-http-field"><label for="nx-vault-autolock-set">Auto-lock</label><select class="nx-inspector-field-input" id="nx-vault-autolock-set">' + [[0, 'Off'], [5, '5 minutes'], [10, '10 minutes'], [15, '15 minutes'], [30, '30 minutes']].map(function (o) { return '<option value="' + o[0] + '"' + (cfg.idleMin === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="nx-template-msg" id="nx-vault-pass-msg"></div>' +
+      '<div class="nx-template-actions"><button type="button" class="nx-template-btn primary-out" id="nx-vault-lock-go">Lock vault</button><button type="button" class="nx-template-btn" id="nx-vault-lock-cancel">Cancel</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    function tryLock() {
+      var p1 = (el.querySelector('#nx-vault-pass1') || {}).value || '';
+      var p2 = (el.querySelector('#nx-vault-pass2') || {}).value || '';
+      var msg = el.querySelector('#nx-vault-pass-msg');
+      if (p1.length < 8) { msg.textContent = 'Passphrase must be at least 8 characters.'; msg.className = 'nx-template-msg error'; return; }
+      if (p1 !== p2) { msg.textContent = 'Passphrases do not match.'; msg.className = 'nx-template-msg error'; return; }
+      var cfgNext = vaultCfg(); cfgNext.idleMin = Number((el.querySelector('#nx-vault-autolock-set') || {}).value) || 0; saveVaultCfg(cfgNext);
+      vaultLockWithPassword(p1).then(function () { closeVaultPassPrompt(); }).catch(function (err) {
+        msg.textContent = String(err && err.message || 'Could not lock vault'); msg.className = 'nx-template-msg error';
+      });
+    }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('.nx-template-close') || e.target.closest('#nx-vault-lock-cancel')) { closeVaultPassPrompt(); return; }
+      if (e.target.closest('#nx-vault-lock-go')) tryLock();
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeVaultPassPrompt(); return; }
+      if (e.key === 'Enter' && e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); tryLock(); return; }
+      trapFocusIn(el, e);
+    });
+    setTimeout(function () { var i = el.querySelector('#nx-vault-pass1'); if (i) { try { i.focus(); } catch (e3) {} } }, 0);
+  }
+
+  function renderVaultUnlockScreen() {
+    closeCaseVault();
+    var el = document.createElement('div');
+    el.id = 'nx-case-vault-overlay';
+    el.className = 'nx-case-vault-overlay';
+    el.innerHTML = '<div class="nx-case-vault-panel nx-vault-unlock-panel" role="dialog" aria-modal="true" aria-label="Unlock Case Vault">' +
+      '<div class="nx-case-vault-head"><div><div class="nx-case-vault-kicker">CASE VAULT // LOCKED</div><h3>Unlock Case Vault</h3><p>Trash and auto-snapshots are encrypted locally. Enter your vault passphrase to unlock.</p></div>' +
+        '<button type="button" class="nx-template-close" data-vault-action="close" aria-label="Close case vault">×</button></div>' +
+      '<div class="nx-vault-unlock-body"><label for="nx-vault-unlock-pass">Vault passphrase</label><input type="password" id="nx-vault-unlock-pass" class="nx-inspector-field-input" autocomplete="current-password" placeholder="Vault passphrase">' +
+      '<div class="nx-template-msg" id="nx-vault-unlock-msg"></div>' +
+      '<div class="nx-case-vault-foot"><button type="button" class="nx-btn nx-btn-sm" data-vault-action="close">Close</button><button type="button" class="nx-btn nx-btn-sm" id="nx-vault-unlock-go">Unlock vault</button></div></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    var input = el.querySelector('#nx-vault-unlock-pass');
+    function go() {
+      var pass = input ? input.value : '';
+      var msg = el.querySelector('#nx-vault-unlock-msg');
+      vaultUnlockWithPassword(pass).then(function () { renderCaseVault('trash'); }).catch(function (err) {
+        if (msg) { msg.textContent = String(err && err.message || 'Wrong passphrase'); msg.className = 'nx-template-msg error'; }
+      });
+    }
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === el || e.target.closest('[data-vault-action="close"]')) { closeCaseVault(); return; }
+      if (e.target.closest('#nx-vault-unlock-go')) go();
+    });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCaseVault(); return; }
+      if (e.key === 'Enter' && e.target === input) { e.preventDefault(); go(); return; }
+      trapFocusIn(el, e);
+    });
+    setTimeout(function () { if (input) { try { input.focus(); } catch (e4) {} } }, 0);
+  }
+
+  window.huginNodesVaultLock = vaultLockWithPassword;
+  window.huginNodesVaultUnlock = vaultUnlockWithPassword;
+  window.huginNodesVaultLocked = vaultLocked;
 
   var caseVaultTab = 'trash';
   var caseVaultQuery = '';
@@ -1926,12 +3176,90 @@
     '</div>';
   }
 
+  var caseVaultWorkflowCompareId = '';
+
+  function allWorkflowSnapshots() {
+    var doc = readCaseDoc();
+    var out = [];
+    (Array.isArray(doc.cases) ? doc.cases : []).forEach(function (c) {
+      if (!c) return;
+      (Array.isArray(c.workflows) ? c.workflows : []).forEach(function (w) {
+        if (!w || !w.id || !w.payload) return;
+        out.push(Object.assign({}, w, { caseId: String(c.id), caseTitle: String(c.title || c.id), key: String(c.id) + '|' + String(w.id) }));
+      });
+    });
+    return out;
+  }
+
+  function workflowCompareHtml(item) {
+    var payload = item.payload || {};
+    var desks = Array.isArray(payload.desktops) ? payload.desktops : [];
+    var active = desks.filter(function (d) { return d && d.id === payload.activeDesktopId; })[0] || desks[0] || null;
+    var graph = active && active.graph ? active.graph : (payload.graph && Array.isArray(payload.graph.nodes) ? payload.graph : { nodes: [], connections: [] });
+    var snapNodes = Array.isArray(graph.nodes) ? graph.nodes : [];
+    var curNodes = nodes || [];
+    function nodeKey(n) { return String((n && n.title) || (n && n.tab) || (n && n.id) || ''); }
+    var snapTitles = snapNodes.map(nodeKey);
+    var curTitles = curNodes.map(function (n) { return nodeKey({ title: nodeDisplayTitle(n), tab: n.tab, id: n.id }); });
+    var onlySnap = snapTitles.filter(function (t) { return curTitles.indexOf(t) < 0; });
+    var onlyCur = curTitles.filter(function (t) { return snapTitles.indexOf(t) < 0; });
+    var snapConns = Array.isArray(graph.connections) ? graph.connections.length : 0;
+    var curConns = Array.isArray(connections) ? connections.length : 0;
+    var rows = '';
+    rows += caseDiffLine('Name', item.name || item.title, item.name || item.title);
+    rows += caseDiffLine('Snapshot saved', (function () { try { return new Date(item.at || item.savedAt || '').toLocaleString(); } catch (e) { return String(item.at || ''); } })(), (function () { try { return new Date(item.at || item.savedAt || '').toLocaleString(); } catch (e) { return String(item.at || ''); } })());
+    rows += caseDiffLine('Node count', snapNodes.length, curNodes.length);
+    rows += caseDiffLine('Connection count', snapConns, curConns);
+    rows += caseDiffLine('Desktops in snapshot', desks.length, desktops.length);
+    if (onlySnap.length || onlyCur.length) {
+      rows += '<div class="nx-case-diff-row changed"><span class="nx-case-diff-label">Nodes</span><div class="nx-case-diff-vals">' +
+        (onlySnap.length ? '<span class="old"><em>Only in snapshot</em>' + onlySnap.slice(0, 12).map(escHtml).join('<br>') + '</span>' : '') +
+        (onlyCur.length ? '<span class="new"><em>Only on canvas now</em>' + onlyCur.slice(0, 12).map(escHtml).join('<br>') + '</span>' : '') +
+      '</div></div>';
+    }
+    if (!rows) rows = '<div class="nx-case-vault-empty">No differences between this snapshot and the current workflow.</div>';
+    return '<div class="nx-case-vault-diff"><div class="nx-case-vault-diff-head"><strong>' + escHtml(item.name || 'Workflow snapshot') + '</strong><small>Case: ' + escHtml(item.caseTitle || item.caseId) + ' · saved workflow vs current canvas</small></div>' + rows + '</div>';
+  }
+
+  function deleteWorkflowSnapshot(item) {
+    if (!item) return;
+    var doc = readCaseDoc();
+    var c = (Array.isArray(doc.cases) ? doc.cases : []).filter(function (x) { return String(x.id) === String(item.caseId); })[0];
+    if (!c) return;
+    c.workflows = (Array.isArray(c.workflows) ? c.workflows : []).filter(function (w) { return String(w.id) !== String(item.id); });
+    c.updatedAt = new Date().toISOString();
+    writeCaseDoc(doc);
+    try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e0) {}
+    renderCaseSwitcher();
+    renderCaseVault('workflows');
+    showToast('Workflow snapshot deleted', 'info');
+  }
+
+  function restoreWorkflowSnapshot(item, skipAsk) {
+    if (!item || !item.payload) return;
+    var msg = 'Restore workflow "' + (item.name || 'snapshot') + '" to the canvas? Current unsaved canvas changes are replaced.';
+    var ask = skipAsk ? Promise.resolve(true) : (window.odAsk ? window.odAsk(msg, { title: 'Restore workflow snapshot' }) : Promise.resolve(window.confirm(msg)));
+    Promise.resolve(ask).then(function (ok) {
+      if (!ok) return;
+      captureCaseHistory('before workflow restore');
+      var payload = JSON.parse(JSON.stringify(item.payload));
+      var applied = false;
+      try { applied = applyWorkspaceImport(payload); } catch (eA) { applied = false; }
+      if (!applied) { showToast('Could not restore that workflow snapshot', 'error'); return; }
+      closeCaseVault();
+      showToast('Workflow "' + (item.name || 'snapshot') + '" restored to the canvas', 'success');
+      announce('Workflow snapshot restored');
+    });
+  }
+
   function renderCaseVault(tab) {
     var existing = document.getElementById('nx-case-vault-overlay');
     closeCaseVault();
-    if (tab) caseVaultTab = tab === 'history' ? 'history' : 'trash';
+    if (tab) caseVaultTab = (tab === 'history' || tab === 'workflows') ? tab : 'trash';
     tab = caseVaultTab || 'trash';
     if (tab !== 'history') caseVaultDiffEntryId = '';
+    if (tab !== 'workflows') caseVaultWorkflowCompareId = '';
+    if (vaultLocked()) { renderVaultUnlockScreen(); return; }
     var trashAll = loadCaseTrash();
     var historyAll = loadCaseHistory();
     var q = String(caseVaultQuery || '').trim().toLowerCase();
@@ -1983,8 +3311,24 @@
         '</div>' +
       '</div>';
     }).join('') : '<div class="nx-case-vault-empty">' + (historyAll.length ? 'No snapshots match your search.' : 'No automatic snapshots yet. Snapshots are captured before changes and periodically while the workspace is open.') + '</div>';
+    var workflowsAll = allWorkflowSnapshots();
+    var workflows = workflowsAll.filter(function (w) {
+      if (!q) return true;
+      return (String(w.name || '') + ' ' + String(w.caseTitle || '') + ' ' + String(w.at || '')).toLowerCase().indexOf(q) >= 0;
+    });
+    var workflowsHtml = workflows.length ? workflows.map(function (w) {
+      return '<div class="nx-case-vault-row"><span class="nx-case-vault-dot" style="background:' + nodesCaseColor(w.caseId) + '"></span>' +
+        '<div class="nx-case-vault-copy"><strong>' + escHtml(w.name || 'Workflow snapshot') + '</strong>' +
+        '<small>' + escHtml(w.caseTitle || w.caseId) + ' · ' + escHtml(fmtAt(w.at || w.savedAt)) + ' · ' + escHtml(String(w.nodeCount || 0)) + ' nodes · ' + escHtml(String(w.connectionCount || 0)) + ' links</small></div>' +
+        '<div class="nx-case-vault-row-actions">' +
+          '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-vault-action="diff-workflow" data-entry-id="' + escHtml(w.key) + '">Compare</button>' +
+          '<button type="button" class="nx-btn nx-btn-sm" data-vault-action="restore-workflow" data-entry-id="' + escHtml(w.key) + '">Restore to canvas</button>' +
+          '<button type="button" class="nx-btn nx-btn-sm nx-btn-danger-outline" data-vault-action="delete-workflow" data-entry-id="' + escHtml(w.key) + '">Delete</button>' +
+        '</div></div>';
+    }).join('') : '<div class="nx-case-vault-empty">' + (workflowsAll.length ? 'No workflow snapshots match your search.' : 'No workflow snapshots yet. Use Save workflow to active case in the inspector, desktop menu or Ctrl+K.') + '</div>';
     var diffEntry = caseVaultDiffEntryId ? historyAll.filter(function (h) { return h.id === caseVaultDiffEntryId; })[0] : null;
-    var bodyHtml = tab === 'history' && diffEntry ? renderCaseDiffHtml(diffEntry) : (tab === 'trash' ? trashHtml : historyHtml);
+    var compareWorkflow = caseVaultWorkflowCompareId ? workflowsAll.filter(function (w) { return w.key === caseVaultWorkflowCompareId; })[0] : null;
+    var bodyHtml = tab === 'history' && diffEntry ? renderCaseDiffHtml(diffEntry) : (tab === 'workflows' ? (compareWorkflow ? workflowCompareHtml(compareWorkflow) : workflowsHtml) : (tab === 'trash' ? trashHtml : historyHtml));
     var selCount = tab === 'trash' ? selectedTrash.length : selectedHistory.length;
     var overlay = document.createElement('div');
     overlay.id = 'nx-case-vault-overlay';
@@ -1996,18 +3340,22 @@
         '<div class="nx-case-vault-tabs" role="tablist">' +
           '<button type="button" class="nx-case-vault-tab' + (tab === 'trash' ? ' active' : '') + '" role="tab" aria-selected="' + (tab === 'trash' ? 'true' : 'false') + '" data-vault-tab="trash">Trash <span>' + trashAll.length + '</span></button>' +
           '<button type="button" class="nx-case-vault-tab' + (tab === 'history' ? ' active' : '') + '" role="tab" aria-selected="' + (tab === 'history' ? 'true' : 'false') + '" data-vault-tab="history">Auto-snapshots <span>' + historyAll.length + '</span></button>' +
+          '<button type="button" class="nx-case-vault-tab' + (tab === 'workflows' ? ' active' : '') + '" role="tab" aria-selected="' + (tab === 'workflows' ? 'true' : 'false') + '" data-vault-tab="workflows">Workflows <span>' + workflowsAll.length + '</span></button>' +
         '</div>' +
         '<div class="nx-case-vault-toolbar">' +
-          '<input type="search" id="nx-vault-search" class="nx-vault-search" placeholder="Search ' + (tab === 'trash' ? 'trash' : 'snapshots') + '…" value="' + escHtml(caseVaultQuery) + '" aria-label="Search case vault" autocomplete="off">' +
-          '<span class="nx-vault-count">' + (tab === 'trash' ? trash.length + ' of ' + trashAll.length : history.length + ' of ' + historyAll.length) + '</span>' +
+          '<input type="search" id="nx-vault-search" class="nx-vault-search" placeholder="Search ' + (tab === 'trash' ? 'trash' : (tab === 'workflows' ? 'workflow snapshots' : 'snapshots')) + '…" value="' + escHtml(caseVaultQuery) + '" aria-label="Search case vault" autocomplete="off">' +
+          '<span class="nx-vault-count">' + (tab === 'trash' ? trash.length + ' of ' + trashAll.length : (tab === 'workflows' ? workflows.length + ' of ' + workflowsAll.length : history.length + ' of ' + historyAll.length)) + '</span>' +
         '</div>' +
         '<div class="nx-case-vault-body">' + bodyHtml + '</div>' +
         '<div class="nx-case-vault-foot">' +
           (diffEntry ? '<button type="button" class="nx-btn nx-btn-sm" data-vault-action="diff-back">Back</button><button type="button" class="nx-btn nx-btn-sm" data-vault-action="confirm-restore-history" data-entry-id="' + escHtml(diffEntry.id) + '">Restore snapshot</button>' :
-            ((selCount ? '<button type="button" class="nx-btn nx-btn-sm" data-vault-action="' + (tab === 'trash' ? 'restore-selected' : '') + '"' + (tab === 'trash' ? '' : ' hidden') + '>Restore selected (' + selCount + ')</button><button type="button" class="nx-btn nx-btn-sm nx-btn-danger-outline" data-vault-action="delete-selected"' + (tab === 'history' ? '' : '') + '>Delete selected (' + selCount + ')</button>' : '') +
+            (compareWorkflow ? '<button type="button" class="nx-btn nx-btn-sm" data-vault-action="workflow-diff-back">Back</button><button type="button" class="nx-btn nx-btn-sm" data-vault-action="restore-workflow" data-entry-id="' + escHtml(compareWorkflow.key) + '">Restore to canvas</button>' :
+            ((tab !== 'workflows' && selCount ? '<button type="button" class="nx-btn nx-btn-sm" data-vault-action="' + (tab === 'trash' ? 'restore-selected' : '') + '"' + (tab === 'trash' ? '' : ' hidden') + '>Restore selected (' + selCount + ')</button><button type="button" class="nx-btn nx-btn-sm nx-btn-danger-outline" data-vault-action="delete-selected">Delete selected (' + selCount + ')</button>' : '') +
             (tab === 'trash' && trashAll.length ? '<button type="button" class="nx-btn nx-btn-sm nx-btn-danger-outline" data-vault-action="empty-trash">Empty trash</button>' : '') +
+            '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-vault-action="vault-lock">Lock vault</button>' +
+            '<select id="nx-vault-autolock" class="nx-vault-autolock" aria-label="Case Vault auto-lock">' + [[0, 'Auto-lock off'], [5, 'Auto-lock 5 min'], [10, 'Auto-lock 10 min'], [15, 'Auto-lock 15 min']].map(function (o) { return '<option value="' + o[0] + '"' + (vaultCfg().idleMin === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
             '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-vault-action="app-lock">App lock / encrypt cases</button>' +
-            '<button type="button" class="nx-btn nx-btn-sm" data-vault-action="close">Close</button>')) +
+            '<button type="button" class="nx-btn nx-btn-sm" data-vault-action="close">Close</button>'))) +
         '</div>' +
       '</div>';
     document.body.appendChild(overlay);
@@ -2020,6 +3368,11 @@
         if (s2) { s2.focus(); try { s2.setSelectionRange(s2.value.length, s2.value.length); } catch (eSel) {} }
       });
     }
+    var autoSel = overlay.querySelector('#nx-vault-autolock');
+    if (autoSel) autoSel.addEventListener('change', function () {
+      var c = vaultCfg(); c.idleMin = Number(autoSel.value) || 0; saveVaultCfg(c); vaultArmIdle();
+      showToast(c.idleMin ? ('Case Vault auto-lock: ' + c.idleMin + ' min') : 'Case Vault auto-lock off', 'info');
+    });
     overlay.addEventListener('change', function (e) {
       var cb = e.target.closest('[data-vault-select]');
       if (!cb) return;
@@ -2055,6 +3408,19 @@
         renderCaseVault(tab);
         return;
       }
+      if (action === 'diff-workflow') { caseVaultWorkflowCompareId = entryId; renderCaseVault('workflows'); return; }
+      if (action === 'workflow-diff-back') { caseVaultWorkflowCompareId = ''; renderCaseVault('workflows'); return; }
+      if (action === 'restore-workflow' || action === 'confirm-restore-workflow') {
+        var wfItem = allWorkflowSnapshots().filter(function (w) { return w.key === entryId; })[0];
+        if (wfItem) restoreWorkflowSnapshot(wfItem, action === 'confirm-restore-workflow');
+        return;
+      }
+      if (action === 'delete-workflow') {
+        var wfDel = allWorkflowSnapshots().filter(function (w) { return w.key === entryId; })[0];
+        if (wfDel) deleteWorkflowSnapshot(wfDel);
+        return;
+      }
+      if (action === 'vault-lock') { promptVaultLock(); return; }
       if (action === 'diff-history') { caseVaultDiffEntryId = entryId; renderCaseVault('history'); return; }
       if (action === 'diff-back') { caseVaultDiffEntryId = ''; renderCaseVault('history'); return; }
       if (action === 'confirm-restore-history') { restoreHistoryEntry(entryId, true); return; }
@@ -2089,6 +3455,114 @@
     }, 0);
   }
 
+  function consumeWorkspaceModeHandoff() {
+    var h = null;
+    try { if (window.odWorkspaceMode && window.odWorkspaceMode.readHandoff) h = window.odWorkspaceMode.readHandoff(); } catch (e0) {}
+    if (!h || h.to !== 'nodes' || h.from === 'nodes') return;
+    var caseId = String(h.caseId || '');
+    if (!caseId) caseId = nodesActiveCaseId();
+    if (!caseId) return;
+    var list = nodesCaseList();
+    var item = list.filter(function (c) { return String(c.id) === String(caseId); })[0];
+    if (!item) return;
+    var desk = desktops.filter(function (d) { return d.id === activeDesktopId; })[0];
+    if (desk && String(desk.caseId || '') !== String(caseId)) {
+      desk.caseId = caseId;
+      saveDesktopsStore();
+    }
+    try { if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(caseId, item.title); } catch (e1) {}
+    try { localStorage.setItem('od-case-active', caseId); } catch (e2) {}
+    try {
+      var link = JSON.parse(localStorage.getItem('hugin_invest_link_v1') || '{}') || {};
+      link.caseId = caseId;
+      localStorage.setItem('hugin_invest_link_v1', JSON.stringify(link));
+    } catch (e3) {}
+  }
+
+  function applyOriginalNodesHandoff(item) {
+    if (!item || typeof item !== 'object') return null;
+    var moduleId = String(item.module || item.tabId || 'generator-tab');
+    if (!TABS[moduleId]) moduleId = 'generator-tab';
+    var caseId = String(item.caseId || '');
+    var caseItem = caseId ? nodesCaseList().filter(function (c) { return String(c.id) === caseId; })[0] : null;
+    if (caseItem) {
+      var desk = desktops.filter(function (d) { return d.id === activeDesktopId; })[0];
+      if (desk && String(desk.caseId || '') !== caseId) {
+        desk.caseId = caseId;
+        saveDesktopsStore();
+      }
+      try { if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(caseId, caseItem.title); } catch (eCase0) {}
+      try { localStorage.setItem('od-case-active', caseId); } catch (eCase1) {}
+      try {
+        var link = JSON.parse(localStorage.getItem('hugin_invest_link_v1') || '{}') || {};
+        link.caseId = caseId;
+        localStorage.setItem('hugin_invest_link_v1', JSON.stringify(link));
+      } catch (eCase2) {}
+    }
+    var toolId = String(item.tool || '').slice(0, 120);
+    var toolTitle = String(item.toolTitle || '').slice(0, 120);
+    var node = null;
+    if (toolId) {
+      node = nodes.filter(function (n) { return n.tab === moduleId && n.data && String(n.data.tool || '') === toolId; })[0] || null;
+    }
+    if (!node && !toolId && (moduleId === 'generator-tab' || moduleId === 'case-tab')) {
+      node = nodes.filter(function (n) { return n.tab === moduleId; })[0] || null;
+    }
+    if (!node) {
+      var rect = canvasWrap ? canvasWrap.getBoundingClientRect() : { width: 1200, height: 800 };
+      var visW = typeof visibleCanvasWidth === 'function' ? visibleCanvasWidth(true) : rect.width;
+      var spot = findFreeSpot((visW / 2 - panX) / zoom - 132, (rect.height / 2 - panY) / zoom - 100);
+      node = addNode(moduleId, spot.x, spot.y, { tool: toolId, toolTitle: toolTitle, action: '' });
+    }
+    if (!node) return null;
+    if (!node.data) node.data = {};
+    var input = String(item.input == null ? '' : item.input).slice(0, 200000);
+    var output = String(item.output == null ? '' : item.output).slice(0, 200000);
+    if (input) node.data.input = input;
+    if (output) {
+      node.data.output = output;
+      node.data.lastRun = new Date().toISOString();
+    }
+    if (toolId) {
+      node.data.tool = toolId;
+      if (toolTitle) node.data.toolTitle = toolTitle;
+      if (toolTitle) node.data.label = toolTitle.slice(0, 80);
+    }
+    node.data.note = String(item.note || 'Sent from Original Hugin').slice(0, 600);
+    if (!Array.isArray(node.data.tags)) node.data.tags = [];
+    if (node.data.tags.indexOf('original') < 0) node.data.tags.push('original');
+    if (!node.data.trigger || typeof node.data.trigger !== 'object') node.data.trigger = sanitizeNodeTrigger({ type: 'none', seconds: 30 });
+    return node;
+  }
+
+  function consumeOriginalNodesHandoffs() {
+    var items = [];
+    try { if (typeof window.odConsumeNodesHandoffs === 'function') items = window.odConsumeNodesHandoffs(); } catch (e0) {}
+    if (!Array.isArray(items) || !items.length) return 0;
+    var created = [];
+    items.forEach(function (item) {
+      var node = applyOriginalNodesHandoff(item);
+      if (node) created.push(node);
+    });
+    if (!created.length) return 0;
+    var last = created[created.length - 1];
+    setSingleSelection(last.id);
+    render();
+    try { centerNode(last.id); } catch (eCenter) {}
+    openInspector(last.id, true);
+    try { renderCaseSwitcher(); renderCaseDash(); updatePeripheryCaseChip(); } catch (eUi) {}
+    scheduleSave();
+    var label = nodeDisplayTitle(last);
+    showToast('Sent from Original Hugin · ' + label, 'success');
+    announce('Original Hugin sent to node ' + label);
+    return created.length;
+  }
+
+  function openOriginalHugin() {
+    if (window.odWorkspaceMode && window.odWorkspaceMode.switchTo) window.odWorkspaceMode.switchTo('original');
+    else window.location.href = 'Hugin.html';
+  }
+
   function initCaseSwitcher() {
     var sel = document.getElementById('nx-case-select');
     if (!sel) return;
@@ -2117,6 +3591,16 @@
         deleteCaseFromSwitcher();
       });
     }
+    var dashBtn = document.getElementById('nx-case-dash-btn');
+    if (dashBtn && !dashBtn.getAttribute('data-bound')) {
+      dashBtn.setAttribute('data-bound', '1');
+      dashBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleCaseDashboard();
+      });
+    }
+    syncCaseDashButton();
     var vaultBtn = document.getElementById('nx-case-vault');
     if (vaultBtn && !vaultBtn.getAttribute('data-bound')) {
       vaultBtn.setAttribute('data-bound', '1');
@@ -2145,7 +3629,7 @@
     wrap('huginCaseSetActive', renderCaseSwitcher, function () { var cid = nodesActiveCaseId(); if (cid) captureCaseHistory('before switch', cid); });
     wrap('huginCaseNew', renderCaseSwitcher, function () { captureCaseHistory('before new'); });
     wrap('huginCaseDemoLoad', function () { renderCaseSwitcher(); renderCaseTabIfMounted(); try { renderNodes(); } catch (e) {} }, function () { captureCaseHistory('before demo'); });
-    wrap('huginCaseReload', renderCaseSwitcher);
+    wrap('huginCaseReload', function () { renderCaseSwitcher(); scheduleCaseAutoNodesSync(); });
     wrap('huginCaseImport', renderCaseSwitcher, function () { captureCaseHistory('before import'); });
     wrap('huginCaseImportStandard', renderCaseSwitcher, function () { captureCaseHistory('before import'); });
     wrap('huginCaseDuplicate', renderCaseSwitcher, function () { captureCaseHistory('before duplicate'); });
@@ -2161,12 +3645,35 @@
         if (ev.key === 'hugin_case_management_v1' || ev.key === 'od-case-active' || ev.key === 'od-cases' || ev.key === 'hugin_invest_link_v1') {
           try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e0) {}
           try { renderCaseSwitcher(); } catch (e) {}
+          try { renderCaseDash(); } catch (eDashSync) {}
+          try { updatePeripheryCaseChip(); } catch (eChipSync) {}
+          try { renderCaseTabIfMounted(); } catch (eTabSync) {}
+          try {
+            var teamNode = nodes.find(function (n) { return n.tab === 'team-tab' && n.id === inspectorNodeId; });
+            if (teamNode) { var teamHost = document.getElementById('nx-module-host'); if (teamHost) renderTeamPanel(teamNode, teamHost); }
+            renderNodes();
+          } catch (eTeamSync) {}
         }
+      });
+      window.addEventListener('storage', function (ev) {
+        if (!ev || ev.key !== 'hugin_team_room_v1') return;
+        try {
+          var teamNode2 = nodes.find(function (n) { return n.tab === 'team-tab' && n.id === inspectorNodeId; });
+          if (teamNode2) { var teamHost2 = document.getElementById('nx-module-host'); if (teamHost2) renderTeamPanel(teamNode2, teamHost2); }
+          renderNodes();
+        } catch (eTeamRoomSync) {}
       });
     }
     if (!window.__nxCaseHistoryInterval) {
       window.__nxCaseHistoryInterval = true;
       setInterval(function () { if (!document.hidden) scheduleCaseHistoryCapture('auto'); }, 45000);
+    }
+    if (!window.__nxCaseAutoInterval) {
+      window.__nxCaseAutoInterval = true;
+      setInterval(function () {
+        if (document.hidden || !caseAutoNodesEnabled()) return;
+        try { syncActiveCaseNodes(); } catch (eAuto) {}
+      }, 1200);
     }
     renderCaseSwitcher();
     setTimeout(function () { try { captureCaseHistory('auto'); } catch (eInitHist) {} }, 900);
@@ -2224,6 +3731,7 @@
       '<button type="button" class="nx-desktop-menu-item" role="menuitem" data-desktop-action="left">Move left</button>' +
       '<button type="button" class="nx-desktop-menu-item" role="menuitem" data-desktop-action="right">Move right</button>' +
       '<button type="button" class="nx-desktop-menu-item" role="menuitem" data-desktop-action="share-desktop-case">Share case binding with team</button>' +
+      '<button type="button" class="nx-desktop-menu-item" role="menuitem" data-desktop-action="desktop-bindings">Desktop binding history &amp; conflicts' + (Object.keys(loadDesktopCaseConflicts()).length ? ' (' + Object.keys(loadDesktopCaseConflicts()).length + ')' : '') + '</button>' +
       '<button type="button" class="nx-desktop-menu-item" role="menuitem" data-desktop-action="toggle-case-audit">' + (workflowCaseAuditEnabled() ? 'Stop logging workflow runs to case' : 'Log workflow runs to active case') + '</button>' +
       '<button type="button" class="nx-desktop-menu-item" role="menuitem" data-desktop-action="save-workflow-case">Save workflow to active case…</button>' +
       (desktops.length > 1 ? '<button type="button" class="nx-desktop-menu-item danger" role="menuitem" data-desktop-action="remove">Remove desktop</button>' : '');
@@ -2242,6 +3750,7 @@
       else if (action === 'left') moveDesktop(id, -1);
       else if (action === 'right') moveDesktop(id, 1);
       else if (action === 'share-desktop-case') shareDesktopCaseBinding(d);
+      else if (action === 'desktop-bindings') openDesktopBindingPanel();
       else if (action === 'toggle-case-audit') setWorkflowCaseAudit(!workflowCaseAuditEnabled());
       else if (action === 'save-workflow-case') saveWorkflowToCase();
       else if (action === 'remove') removeDesktopById(id);
@@ -2786,6 +4295,21 @@
     initPeripheryCard();
     initFavorites();
     startOnDefaultWorkspace();
+    consumeWorkspaceModeHandoff();
+    window.addEventListener('hugin:mode-handoff', function (ev) {
+      if (!ev || !ev.detail || ev.detail.to !== 'original') return;
+      try { saveGraph(); } catch (eSave) {}
+      try { syncDesktopCaseRefs(); } catch (eRefs) {}
+      try {
+        var activeCase = nodesActiveCaseId();
+        if (activeCase) {
+          localStorage.setItem('od-case-active', activeCase);
+          var link = JSON.parse(localStorage.getItem('hugin_invest_link_v1') || '{}') || {};
+          link.caseId = activeCase;
+          localStorage.setItem('hugin_invest_link_v1', JSON.stringify(link));
+        }
+      } catch (eCtx) {}
+    });
     initCaseSwitcher();
     initFloatingCollab();
     render();
@@ -2793,7 +4317,10 @@
     initNodesSnapPop();
     initNodesTooltips();
     window.huginNodesOpenTour = openNodesTour;
+    window.huginNodesOpenOriginal = openOriginalHugin;
+    window.odConsumeOriginalNodesHandoffs = consumeOriginalNodesHandoffs;
     window.huginNodesOpenLogin = openPreloadLogin;
+    window.__huginNodesShowToast = showToast;
     window.huginNodesOpenDiagnostics = openNodesDiagnostics;
     window.huginNodesCloseTour = closeNodesTour;
     window.huginNodesToggleSandbox = toggleNodesSandbox;
@@ -2821,6 +4348,13 @@
     }
     initNodeCollabPresence();
     initPreload();
+    try {
+      var pendingOriginal = typeof window.odPeekNodesHandoffs === 'function' ? window.odPeekNodesHandoffs() : [];
+      if (Array.isArray(pendingOriginal) && pendingOriginal.some(function (it) { return it && it.autoOpen; })) {
+        hidePreload();
+        consumeOriginalNodesHandoffs();
+      }
+    } catch (eIncomingHandoff) {}
     checkMissedTriggers('reopen');
     startBackupScheduler();
     try {
@@ -4070,6 +5604,8 @@
             '<span class="nx-node-case-quick-label">Active case</span>' +
             '<span class="nx-node-case-quick-name">No active case</span></div>' +
           '<div class="nx-node-case-quick-actions">' +
+            '<button type="button" class="nx-node-case-quick-act nx-node-case-quick-auto" data-case-quick-action="autograph" title="Live case nodes — generate canvas nodes as the case grows" aria-label="Toggle live case nodes" aria-pressed="false">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7.7 7.2l2.8 8.2M16.3 8.3l-2.8 7.1M8 6.5l8 .5"/></svg><span>Live</span></button>' +
             '<button type="button" class="nx-node-case-quick-act" data-case-quick-action="new" title="New case" aria-label="New case">' +
               '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>' +
             '<button type="button" class="nx-node-case-quick-act" data-case-quick-action="rename" data-needs-case title="Rename active case" aria-label="Rename active case" disabled>' +
@@ -4086,7 +5622,6 @@
     el.innerHTML =
       '<div class="nx-node-header">' +
         '<button type="button" class="nx-node-delete" aria-label="Delete node" title="Delete node">×</button>' +
-        '<div class="nx-node-start-badge">Start here</div>' +
         '<div class="nx-node-icon">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + info.icon + '</svg>' +
         '</div>' +
@@ -4398,7 +5933,7 @@
       if (lockedNode && isNodeReadOnly(lockedNode)) {
         e.preventDefault();
         e.stopPropagation();
-        if (!isNodeSelected(nodeId)) selectNode(nodeId);
+        if (!isNodeSelected(nodeId)) selectNodeForDrag(nodeId);
         denyNodeReadOnly(lockedNode);
         return;
       }
@@ -4408,15 +5943,9 @@
         toggleNodeSelection(nodeId);
         return;
       }
-      if (!isNodeSelected(nodeId)) {
-        selectNode(nodeId);
-      } else if (selectedNodeId !== nodeId) {
-        selectedNodeId = nodeId;
-        multiSelected[nodeId] = true;
-        renderNodes();
-        updateInspectorTitle();
-        openInspector(nodeId);
-      }
+      /* Select visually for dragging, but defer opening the inspector until
+         a real click (mouseup without movement) decides the gesture. */
+      selectNodeForDrag(nodeId);
       startNodeDrag(el, nodeId, e.clientX, e.clientY);
     });
 
@@ -4427,14 +5956,7 @@
       if (e.target.closest('.nx-node-collapse')) return;
       e.stopPropagation();
       if (suppressClick || e.shiftKey) return;
-      if (!isNodeSelected(nodeId)) selectNode(nodeId);
-      else if (selectedNodeId !== nodeId) {
-        selectedNodeId = nodeId;
-        multiSelected[nodeId] = true;
-        renderNodes();
-        updateInspectorTitle();
-        openInspector(nodeId);
-      }
+      selectNode(nodeId, { expand: true });
     });
 
     el.addEventListener('dblclick', function (e) {
@@ -4588,12 +6110,29 @@
     });
   }
 
-  function selectNode(nodeId) {
+  function selectNodeForDrag(nodeId) {
+    if (!isNodeSelected(nodeId)) {
+      setSingleSelection(nodeId);
+      renderNodes();
+      updateInspectorTitle();
+    } else if (selectedNodeId !== nodeId) {
+      selectedNodeId = nodeId;
+      multiSelected[nodeId] = true;
+      renderNodes();
+      updateInspectorTitle();
+    }
+    /* Dragging must never slide a collapsed inspector out. If the inspector is
+       already open, keep it in sync with the dragged node. */
+    if (!document.body.classList.contains('nx-inspector-collapsed')) openInspector(nodeId);
+    try { updateOutputBar(); } catch (eObDrag) {}
+  }
+
+  function selectNode(nodeId, opts) {
     setSingleSelection(nodeId);
     outputBarFollowRun = false;
     renderNodes();
     updateInspectorTitle();
-    openInspector(nodeId);
+    openInspector(nodeId, !!(opts && opts.expand));
     try { updateOutputBar(); } catch (eOb) {}
     var node = nodes.find(function (n) { return n.id === nodeId; });
     if (node) {
@@ -5097,6 +6636,7 @@
     if (node.tab === 'batch-tab') { functionsTitle = 'Batch / Loop'; executeLabel = 'Run batch through subworkflow'; }
     if (node.tab === 'localai-tab') { functionsTitle = 'Local AI (Ollama)'; executeLabel = 'Run local model'; }
     if (node.tab === 'embed-tab') { functionsTitle = 'Local embeddings'; executeLabel = 'Create local embedding'; }
+    if (node.tab === 'team-tab') { functionsTitle = 'Team workspace'; executeLabel = 'Sync team output'; }
     inspectorContent.innerHTML =
       '<details class="nx-inspector-section nx-inspector-collapsible" data-section="functions"' + sectionOpenAttr('functions') + '>' +
         '<summary class="nx-inspector-section-title">' + functionsTitle + '</summary>' +
@@ -5647,6 +7187,9 @@
       } else if (node.tab === 'chat-tab') {
         renderCaseChatPanel(node, host);
         refreshInspectorValues(node);
+      } else if (node.tab === 'team-tab') {
+        renderTeamPanel(node, host);
+        refreshInspectorValues(node);
       } else if (node.tab === 'common-tab') {
         renderCommonGroundPanel(node, host);
         refreshInspectorValues(node);
@@ -5845,7 +7388,8 @@
     updateBarDropHighlight(e.clientX, e.clientY, dragMoved || Math.abs(e.clientX - dragStart.x) > 5 || Math.abs(e.clientY - dragStart.y) > 5);
     var dx = e.clientX - dragStart.x;
     var dy = e.clientY - dragStart.y;
-    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) dragMoved = true;
+    if (!dragMoved && Math.abs(dx) <= 3 && Math.abs(dy) <= 3) return;
+    dragMoved = true;
     var node = nodes.find(function (n) { return n.id === dragNodeId; });
     if (node) {
       if (dragGroup.length > 1) {
@@ -6284,7 +7828,7 @@
     scheduleSave();
   }
 
-  function autoLayout(mode) {
+  function autoLayout(mode, opts) {
     if (!graphWriteAllowed('auto arrange nodes')) return;
     if (!nodes.length) return;
     if (mode === 'grid') {
@@ -6296,8 +7840,10 @@
       render();
       fitView();
       scheduleSave();
-      showToast('Nodes arranged in a compact grid', 'info');
-      announce('Nodes arranged in grid layout');
+      if (!(opts && opts.silent)) {
+        showToast('Nodes arranged in a compact grid', 'info');
+        announce('Nodes arranged in grid layout');
+      }
       return;
     }
     var outgoing = {}, indeg = {}, layer = {}, processed = {};
@@ -6344,8 +7890,10 @@
       render();
       fitView();
       scheduleSave();
-      showToast('Nodes arranged in a radial layout', 'info');
-      announce('Nodes arranged in radial layout');
+      if (!(opts && opts.silent)) {
+        showToast('Nodes arranged in a radial layout', 'info');
+        announce('Nodes arranged in radial layout');
+      }
       return;
     }
     var xCursor = 40;
@@ -6364,7 +7912,7 @@
     render();
     fitView();
     scheduleSave();
-    announce('Nodes arranged automatically');
+    if (!(opts && opts.silent)) announce('Nodes arranged automatically');
   }
 
   function duplicateNode(nodeId) {
@@ -6691,9 +8239,11 @@
     var rewireConnId = options && options.rewireConnId ? String(options.rewireConnId) : '';
     hoveredPort = null;
     var rawTarget = null;
+    var drawFinished = false;
     render();
     window.addEventListener('mousemove', onDrawMove);
     window.addEventListener('mouseup', onDrawEnd);
+    window.addEventListener('pointerup', onDrawEnd);
     function clearConnectionTargets() {
       document.querySelectorAll('.nx-port.drop-target, .nx-port.invalid-target').forEach(function (p) {
         p.classList.remove('drop-target', 'invalid-target');
@@ -6769,9 +8319,19 @@
       render();
     }
     function onDrawEnd(ev) {
+      if (drawFinished) return;
+      drawFinished = true;
       window.removeEventListener('mousemove', onDrawMove);
       window.removeEventListener('mouseup', onDrawEnd);
+      window.removeEventListener('pointerup', onDrawEnd);
       clearConnectionTargets();
+      if (!drawFrom) {
+        drawingConnection = false;
+        hoveredPort = null;
+        rawTarget = null;
+        render();
+        return;
+      }
       if (rawTarget) {
         if (rawTarget.sameNode) {
           showConnectionError('A node cannot connect to itself');
@@ -8117,6 +9677,26 @@
       }
       return { acted: false, maxWait: 400, error: 'Helper server controls are not ready' };
     }
+    if (node.tab === 'team-tab') {
+      var teamCtxRun = activeTeamContext();
+      if (!teamCtxRun) return { acted: false, maxWait: 400, error: noTeamsMode ? 'Teams are off for this local session' : 'No team workspace is available' };
+      var teamInput = node.data && node.data.input != null ? String(node.data.input).trim() : '';
+      if (teamInput) {
+        if (String(teamCtxRun.role || 'owner') === 'viewer') return { acted: false, maxWait: 400, error: 'Read-only Viewer role cannot post team messages' };
+        var teamTargetCase = node.data && node.data.teamChatCaseId ? String(node.data.teamChatCaseId) : '';
+        if (teamTargetCase && teamCasesFor(teamCtxRun).some(function (c) { return String(c.id) === teamTargetCase; })) addTeamCaseComment(teamCtxRun, teamTargetCase, teamInput);
+        else postTeamRoomMessage(teamCtxRun, teamInput);
+        node.data.input = '';
+      }
+      node.data.output = teamTranscript(teamCtxRun);
+      syncNode(node.id);
+      var teamHostRun = document.getElementById('nx-module-host');
+      if (teamHostRun && inspectorNodeId === node.id) renderTeamPanel(node, teamHostRun);
+      refreshInspectorValues(node);
+      renderNodes();
+      scheduleSave();
+      return { acted: true, sync: true, maxWait: 500, fallback: false };
+    }
     if (node.tab === 'chat-tab') {
       if (noTeamsMode) return { acted: false, maxWait: 400, error: 'Chats are off for this local session' };
       var chatInput = node.data && node.data.input != null ? String(node.data.input).trim() : '';
@@ -9292,6 +10872,7 @@
           e.nextAt = now + span;
           changed = true;
           queue.push({ id: n.id, missed: missed });
+          try { recordDigestEvent('missed-trigger', nodeDisplayTitle(n), 'Missed ' + missed + ' scheduled run' + (missed === 1 ? '' : 's') + ' (' + (reason || 'catch-up') + ')', { nodeId: n.id }); } catch (eDig) {}
         }
       }
     });
@@ -9426,6 +11007,9 @@
       durationMs: Math.max(0, Math.round(Number(durationMs) || 0))
     });
     if (node.data.runs.length > 6) node.data.runs.length = 6;
+    if (String(status || '') === 'error') {
+      try { recordDigestEvent('failed-run', nodeDisplayTitle(node), String(errorText || 'Run failed').slice(0, 200), { nodeId: node.id }); } catch (eDigErr) {}
+    }
     if (String(status || '') === 'complete' && node.data && node.data.autoCase && node.data.caseBinding) {
       var autoOut = outputOverride != null ? String(outputOverride) : out;
       setTimeout(function () { try { maybeAutoSendNodeToCase(node.id, autoOut); } catch (eAuto) {} }, 0);
@@ -10913,6 +12497,11 @@
       if (!e.target.closest('#nx-batch-handoff-send')) return;
       var checked = Array.prototype.slice.call(el.querySelectorAll('[data-batch-node]')).filter(function (cb) { return cb.checked; }).map(function (cb) { return cb.getAttribute('data-batch-node'); });
       if (!checked.length) { showToast('Select at least one node to send', 'warn'); return; }
+      var batchGuard = loadAutoGuard();
+      if (batchGuard.enabled && checked.length > batchGuard.maxPerRun) {
+        showToast('Guardrail allows max ' + batchGuard.maxPerRun + ' findings per batch — sending the first ' + batchGuard.maxPerRun, 'warn');
+        checked = checked.slice(0, batchGuard.maxPerRun);
+      }
       var targetSelect = el.querySelector('#nx-batch-handoff-case');
       var targetId = targetSelect ? String(targetSelect.value || '') : '';
       var firstNode = nodes.find(function (n) { return n.id === checked[0]; });
@@ -11982,6 +13571,398 @@
   }
 
   /* ---------- Case Chat node: read and post case comments ---------- */
+  /* ---------- Team module: team-scoped cases and conversations ---------- */
+  var TEAM_ROOM_KEY = 'hugin_team_room_v1';
+
+  function activeTeamContext() {
+    var st = null;
+    try { if (typeof window.odTeamAuthState === 'function') st = window.odTeamAuthState(); } catch (e0) {}
+    if (st && st.signedIn && st.team) {
+      var acc = st.account || {};
+      var authMembers = Array.isArray(st.accounts) ? st.accounts : [];
+      return {
+        id: String(st.team.id || ''),
+        name: String(st.team.name || 'Team'),
+        code: String(st.team.code || ''),
+        memberId: String(acc.memberId || acc.id || ''),
+        memberName: String(acc.name || acc.username || 'Member'),
+        username: String(acc.username || ''),
+        role: String(acc.role || 'viewer'),
+        members: authMembers.map(function (a) {
+          return { id: String(a.memberId || a.id || ''), name: String(a.name || a.username || 'Member'), username: String(a.username || ''), role: String(a.role || 'viewer') };
+        }),
+        source: 'team-access'
+      };
+    }
+    if (noTeamsMode) return null;
+    var roster = [];
+    try { if (typeof window.odCollabTeam === 'function') roster = window.odCollabTeam() || []; } catch (e1) {}
+    if (!Array.isArray(roster) || !roster.length) return null;
+    var me = null;
+    try { if (typeof window.odCollabMe === 'function') me = window.odCollabMe(); } catch (e2) {}
+    return {
+      id: 'collab_local',
+      name: 'Local team workspace',
+      code: '',
+      memberId: me ? String(me.id || '') : '',
+      memberName: me ? String(me.name || 'Local owner') : 'Local owner',
+      username: me ? String(me.name || '') : '',
+      role: me ? String(me.role || 'owner') : 'owner',
+      members: roster.map(function (m) {
+        return { id: String(m.id || ''), name: String(m.name || 'Member'), username: '', role: String(m.role || 'editor') };
+      }),
+      source: 'collab'
+    };
+  }
+
+  function teamCasesFor(ctx) {
+    if (!ctx || !ctx.id) return [];
+    var doc = readCaseDoc();
+    var list = Array.isArray(doc.cases) ? doc.cases : [];
+    return list.filter(function (c) { return c && c.id && !c.deletedAt && String(c.teamId || '') === String(ctx.id); });
+  }
+
+  function loadTeamRoomStore() {
+    try {
+      var d = JSON.parse(localStorage.getItem(TEAM_ROOM_KEY) || '{}');
+      if (!d || typeof d !== 'object') d = {};
+      if (!d.teams || typeof d.teams !== 'object' || Array.isArray(d.teams)) d.teams = {};
+      d.version = 1;
+      return d;
+    } catch (e) { return { version: 1, teams: {} }; }
+  }
+
+  function saveTeamRoomStore(store) {
+    try { localStorage.setItem(TEAM_ROOM_KEY, JSON.stringify(store || { version: 1, teams: {} })); return true; } catch (e) { return false; }
+  }
+
+  function teamRoomMessages(ctx) {
+    if (!ctx || !ctx.id) return [];
+    var store = loadTeamRoomStore();
+    var list = Array.isArray(store.teams[String(ctx.id)]) ? store.teams[String(ctx.id)] : [];
+    return list.filter(function (m) { return m && m.id && m.text; }).slice(-500);
+  }
+
+  function postTeamRoomMessage(ctx, text) {
+    if (!ctx || !ctx.id) return null;
+    if (String(ctx.role || 'owner') === 'viewer') { showToast('Read-only Viewer role cannot post team messages', 'warn'); return null; }
+    var clean = String(text == null ? '' : text).trim().slice(0, 2000);
+    if (!clean) return null;
+    var now = new Date().toISOString();
+    var msg = {
+      id: 'tm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      at: now, teamId: String(ctx.id), authorId: ctx.memberId || 'team-member', authorName: ctx.memberName || 'Member',
+      role: ctx.role || 'editor', text: clean, kind: 'team'
+    };
+    var store = loadTeamRoomStore();
+    var list = Array.isArray(store.teams[String(ctx.id)]) ? store.teams[String(ctx.id)] : [];
+    list.push(msg);
+    store.teams[String(ctx.id)] = list.slice(-500);
+    saveTeamRoomStore(store);
+    return msg;
+  }
+
+  function addTeamCaseComment(ctx, caseId, text) {
+    if (!ctx || !ctx.id || !caseId) return null;
+    if (String(ctx.role || 'owner') === 'viewer') { showToast('Read-only Viewer role cannot post team messages', 'warn'); return null; }
+    var clean = String(text == null ? '' : text).trim().slice(0, 2000);
+    if (!clean) return null;
+    var doc = readCaseDoc();
+    var c = (Array.isArray(doc.cases) ? doc.cases : []).filter(function (x) { return x && String(x.id) === String(caseId) && String(x.teamId || '') === String(ctx.id); })[0];
+    if (!c) return null;
+    captureCaseHistory('before team message', c.id);
+    var now = new Date().toISOString();
+    var comment = {
+      id: 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      at: now, updatedAt: now, authorId: ctx.memberId || 'team-member', authorName: ctx.memberName || 'Member',
+      text: clean, targetType: 'case', targetId: '', targetTitle: String(c.title || c.id), mentions: [], attachments: []
+    };
+    c.comments = Array.isArray(c.comments) ? c.comments : [];
+    c.comments.push(comment);
+    c.updatedAt = now;
+    doc.updatedAt = now;
+    if (!doc.version) doc.version = 2;
+    writeCaseDoc(doc);
+    try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e0) {}
+    return comment;
+  }
+
+  function teamConversationFeed(ctx, cases) {
+    var feed = teamRoomMessages(ctx).map(function (m) {
+      return { id: m.id, at: m.at, authorName: m.authorName || 'Member', role: m.role || '', text: m.text || '', caseId: '', caseTitle: '', kind: 'team' };
+    });
+    (cases || []).forEach(function (c) {
+      var comments = Array.isArray(c.comments) ? c.comments : [];
+      comments.forEach(function (cm) {
+        if (!cm || !cm.text) return;
+        feed.push({
+          id: String(cm.id || ''), at: String(cm.at || cm.createdAt || ''), authorName: String(cm.authorName || 'Member'),
+          role: '', text: String(cm.text || ''), caseId: String(c.id), caseTitle: String(c.title || c.id), kind: 'case'
+        });
+      });
+    });
+    feed.sort(function (a, b) { return String(a.at || '').localeCompare(String(b.at || '')); });
+    return feed.slice(-300);
+  }
+
+  function teamTranscript(ctx) {
+    if (!ctx) return '';
+    var cases = teamCasesFor(ctx);
+    var feed = teamConversationFeed(ctx, cases);
+    return feed.map(function (m) {
+      return '[' + String(m.at || '') + '] ' + (m.caseTitle ? '[' + m.caseTitle + '] ' : '') + String(m.authorName || 'Member') + ': ' + String(m.text || '');
+    }).join('\n');
+  }
+
+  function activateTeamCase(ctx, caseId) {
+    if (!ctx || !caseId) return false;
+    var item = nodesCaseList().filter(function (c) { return String(c.id) === String(caseId); })[0];
+    if (!item) return false;
+    var teamDoc = readCaseDoc();
+    var full = (Array.isArray(teamDoc.cases) ? teamDoc.cases : []).filter(function (c) { return c && String(c.id) === String(caseId) && String(c.teamId || '') === String(ctx.id); })[0];
+    if (!full) { showToast('That case is not part of this team workspace', 'warn'); return false; }
+    var desk = desktops.filter(function (d) { return d.id === activeDesktopId; })[0];
+    if (desk && String(desk.caseId || '') !== String(caseId)) {
+      desk.caseId = String(caseId);
+      saveDesktopsStore();
+      if (teamSharingActive()) { try { shareDesktopCaseBinding(desk, { silent: true }); } catch (eShare) {} }
+    }
+    try { if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive(String(caseId), item.title); } catch (e0) {}
+    try { localStorage.setItem('od-case-active', String(caseId)); } catch (e1) {}
+    try {
+      var link = JSON.parse(localStorage.getItem('hugin_invest_link_v1') || '{}') || {};
+      link.caseId = String(caseId);
+      localStorage.setItem('hugin_invest_link_v1', JSON.stringify(link));
+    } catch (e2) {}
+    try { renderCaseSwitcher(); renderCaseDash(); updatePeripheryCaseChip(); renderCaseTabIfMounted(); renderDesktopBar(); } catch (e3) {}
+    return true;
+  }
+
+  function createTeamCase(ctx, title, node) {
+    if (!ctx || !ctx.id) { showToast('No team workspace is available', 'warn'); return null; }
+    if (String(ctx.role || 'owner') === 'viewer') { showToast('Read-only Viewer role cannot create team cases', 'warn'); return null; }
+    var cleanTitle = String(title == null ? '' : title).trim().slice(0, 180);
+    if (!cleanTitle) { showToast('Enter a team case title', 'warn'); return null; }
+    captureCaseHistory('before team case new');
+    var now = new Date().toISOString();
+    var id = 'case_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    var teamTag = String(ctx.name || 'team').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'team';
+    var c = {
+      id: id, title: cleanTitle, status: 'open', priority: 'normal',
+      summary: 'Team case inside ' + ctx.name + '. Only team cases and conversations are shown in the Team module.',
+      owner: ctx.memberName || 'Member', folder: 'Team', tags: ['team', teamTag],
+      teamId: String(ctx.id), teamName: String(ctx.name || 'Team'), teamCode: String(ctx.code || ''), teamScope: 'team',
+      createdAt: now, updatedAt: now, notes: [], links: [], findings: [],
+      custody: [{ id: 'cust_' + Date.now().toString(36), action: 'case.create', detail: 'Created inside Team module · ' + ctx.name, at: now }],
+      snapshots: [], timeAttestations: [], tasks: [], comments: []
+    };
+    var doc = readCaseDoc();
+    doc.cases = Array.isArray(doc.cases) ? doc.cases : [];
+    doc.cases.unshift(c);
+    doc.updatedAt = now;
+    if (!doc.version) doc.version = 2;
+    writeCaseDoc(doc);
+    try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e0) {}
+    activateTeamCase(ctx, id);
+    if (node) {
+      if (!node.data) node.data = {};
+      node.data.output = teamTranscript(ctx);
+      syncNode(node.id);
+    }
+    try { renderNodes(); } catch (e1) {}
+    showToast('Team case created inside ' + ctx.name + ': ' + cleanTitle, 'success');
+    announce('Team case created');
+    return c;
+  }
+
+  function renderTeamPanel(node, host) {
+    if (!host) return;
+    var id = node.id;
+    if (!node.data) node.data = {};
+    function bindOpenTeamAuth(root) {
+      root.querySelectorAll('[data-team-open-auth]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (typeof window.odTeamAuthOpen === 'function') { try { window.odTeamAuthOpen(); return; } catch (e0) {} }
+          if (typeof window.huginNodesOpenLogin === 'function') { try { window.huginNodesOpenLogin(); return; } catch (e1) {} }
+          openPreloadLogin();
+        });
+      });
+      root.querySelectorAll('[data-team-open-collab]').forEach(function (b) {
+        b.addEventListener('click', function () { try { if (typeof window.odCollabOpen === 'function') window.odCollabOpen(); else if (typeof window.odCollabToggle === 'function') window.odCollabToggle(); } catch (e2) {} });
+      });
+    }
+    if (noTeamsMode) {
+      host.innerHTML = '<div class="nx-team-panel"><div class="nx-chat-off"><span aria-hidden="true">' + preloadIconSvg('lock') + '</span><div><strong>Teams are off for this session</strong><p>Reload Hugin Nodes and sign in to a team workspace to use the Team module.</p></div></div></div>';
+      return;
+    }
+    var ctx = activeTeamContext();
+    if (!ctx) {
+      host.innerHTML = '<div class="nx-team-panel"><div class="nx-chat-off"><span aria-hidden="true">' + preloadIconSvg('users') + '</span><div><strong>No team workspace available</strong><p>Create or join a team in Team Access to keep team cases and conversations inside the team.</p><button type="button" class="nx-btn nx-btn-sm" data-team-open-auth>Open Team Access</button></div></div></div>';
+      bindOpenTeamAuth(host);
+      return;
+    }
+    var tab = ['cases', 'chat', 'members'].indexOf(node.data.teamTab) >= 0 ? node.data.teamTab : 'cases';
+    var cases = teamCasesFor(ctx);
+    var feed = teamConversationFeed(ctx, cases);
+    var members = Array.isArray(ctx.members) ? ctx.members : [];
+    var activeCaseIdNow = nodesActiveCaseId();
+    var html = '<div class="nx-team-panel" id="nx-team-panel-' + id + '">' +
+      '<div class="nx-team-head">' +
+        '<span class="nx-team-mark" aria-hidden="true">' + preloadIconSvg('users') + '</span>' +
+        '<div class="nx-team-heading"><span class="nx-team-kicker">TEAM // ' + escHtml(ctx.name) + (ctx.code ? ' · ' + escHtml(ctx.code) : '') + '</span>' +
+          '<strong>' + escHtml(ctx.memberName || 'Member') + '</strong>' +
+          '<small>' + escHtml(ctx.role || 'member') + ' · ' + cases.length + ' case' + (cases.length === 1 ? '' : 's') + ' · ' + members.length + ' member' + (members.length === 1 ? '' : 's') + '</small></div>' +
+        '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-team-open-collab>Collaboration</button>' +
+      '</div>' +
+      '<div class="nx-team-tabs" role="tablist" aria-label="Team sections">' +
+        [['cases', 'Cases', cases.length], ['chat', 'Chat', feed.length], ['members', 'Members', members.length]].map(function (x) {
+          var on = tab === x[0];
+          return '<button type="button" role="tab" class="nx-team-tab' + (on ? ' active' : '') + '" data-team-tab="' + x[0] + '" aria-selected="' + (on ? 'true' : 'false') + '">' + x[1] + ' <span>' + x[2] + '</span></button>';
+        }).join('') +
+      '</div>' +
+      '<div class="nx-team-body">';
+    if (tab === 'cases') {
+      var canWrite = String(ctx.role || 'owner') !== 'viewer';
+      html += '<div class="nx-team-new-case">' +
+        '<input type="text" id="nx-team-new-case-' + id + '" maxlength="180" placeholder="New team case title…" aria-label="New team case title" autocomplete="off"' + (canWrite ? '' : ' disabled') + '>' +
+        '<button type="button" class="nx-btn nx-btn-sm" id="nx-team-new-case-btn-' + id + '"' + (canWrite ? '' : ' disabled') + '>New team case</button>' +
+      '</div>';
+      if (!cases.length) {
+        html += '<div class="nx-team-empty">No team cases yet. Create the first case above — it will stay inside ' + escHtml(ctx.name) + ' and not appear in personal case lists.</div>';
+      } else {
+        html += '<div class="nx-team-case-list">' + cases.map(function (c) {
+          var isActive = String(c.id) === String(activeCaseIdNow);
+          var findings = Array.isArray(c.findings) ? c.findings.length : 0;
+          var notes = Array.isArray(c.notes) ? c.notes.length : 0;
+          var comments = Array.isArray(c.comments) ? c.comments.length : 0;
+          var updated = '';
+          try { updated = new Date(c.updatedAt || c.createdAt || '').toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e0) {}
+          return '<div class="nx-team-case-row' + (isActive ? ' active' : '') + '" data-team-case-row="' + escHtml(c.id) + '">' +
+            '<button type="button" class="nx-team-case-main" data-team-case-select="' + escHtml(c.id) + '">' +
+              '<strong>' + escHtml(String(c.title || c.id)) + '</strong>' +
+              '<small>' + escHtml(String(c.status || 'open')) + ' · ' + escHtml(String(c.priority || 'normal')) + ' · ' + findings + ' findings · ' + notes + ' notes · ' + comments + ' messages' + (updated ? ' · ' + escHtml(updated) : '') + '</small>' +
+            '</button>' +
+            '<span class="nx-team-case-actions">' +
+              (isActive ? '<span class="nx-team-case-badge">Active</span>' : '') +
+              '<button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-team-case-open="' + escHtml(c.id) + '">Open</button>' +
+            '</span>' +
+          '</div>';
+        }).join('') + '</div>';
+      }
+    } else if (tab === 'chat') {
+      var canPost = String(ctx.role || 'owner') !== 'viewer';
+      var selectedChatCase = String(node.data.teamChatCaseId || '');
+      if (selectedChatCase && !cases.some(function (c) { return String(c.id) === selectedChatCase; })) selectedChatCase = '';
+      html += '<div class="nx-team-chat-head">' +
+        '<label for="nx-team-chat-case-' + id + '">Conversation</label>' +
+        '<select id="nx-team-chat-case-' + id + '">' +
+          '<option value=""' + (!selectedChatCase ? ' selected' : '') + '>Team channel · ' + escHtml(ctx.name) + '</option>' +
+          cases.map(function (c) { return '<option value="' + escHtml(c.id) + '"' + (selectedChatCase === String(c.id) ? ' selected' : '') + '>' + escHtml('Case: ' + String(c.title || c.id).slice(0, 60)) + '</option>'; }).join('') +
+        '</select>' +
+        '<span class="nx-team-chat-count">' + feed.length + ' message' + (feed.length === 1 ? '' : 's') + '</span>' +
+      '</div>' +
+      '<div class="nx-team-chat-list" id="nx-team-chat-list-' + id + '" role="log" aria-live="polite" aria-label="Team chat messages">' +
+        (feed.length ? feed.map(function (m) {
+          var initials = String(m.authorName || '?').trim().slice(0, 2).toUpperCase() || '?';
+          var when = '';
+          try { when = new Date(m.at || '').toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e1) {}
+          return '<div class="nx-team-msg' + (m.kind === 'case' ? ' is-case' : '') + '">' +
+            '<span class="nx-chat-av" aria-hidden="true">' + escHtml(initials) + '</span>' +
+            '<div class="nx-chat-bubble"><div class="nx-chat-meta"><strong>' + escHtml(m.authorName || 'Member') + '</strong>' +
+              (m.caseTitle ? '<span class="nx-chat-target">Case: ' + escHtml(String(m.caseTitle).slice(0, 60)) + '</span>' : '<span class="nx-chat-target">Team channel</span>') +
+              '<span class="nx-chat-time">' + escHtml(when) + '</span></div>' +
+              '<div class="nx-chat-text">' + escHtml(m.text || '') + '</div></div>' +
+          '</div>';
+        }).join('') : '<div class="nx-chat-empty">No team conversations yet. Post in the team channel or open a team case conversation below.</div>') +
+      '</div>' +
+      '<div class="nx-chat-compose">' +
+        '<textarea id="nx-team-chat-input-' + id + '" rows="2" placeholder="Message ' + escHtml(ctx.name) + '…" aria-label="Team chat message"' + (canPost ? '' : ' disabled') + '></textarea>' +
+        '<div class="nx-chat-compose-foot"><span class="nx-chat-hint">' + (canPost ? 'Kept inside this team only · Enter sends · Shift+Enter adds a line' : 'Read-only Viewer role') + '</span>' +
+          '<button type="button" class="nx-btn nx-btn-sm" id="nx-team-chat-send-' + id + '"' + (canPost ? '' : ' disabled') + '>Send message</button></div>' +
+      '</div>';
+    } else {
+      html += '<div class="nx-team-members">' + (members.length ? members.map(function (m) {
+        var initials = String(m.name || '?').trim().slice(0, 2).toUpperCase() || '?';
+        var isMe = String(m.id || '') === String(ctx.memberId || '');
+        return '<div class="nx-team-member' + (isMe ? ' is-me' : '') + '">' +
+          '<span class="nx-team-member-av" aria-hidden="true">' + escHtml(initials) + '</span>' +
+          '<div class="nx-team-member-copy"><strong>' + escHtml(m.name || 'Member') + (isMe ? ' <em>you</em>' : '') + '</strong>' +
+            '<small>' + escHtml(m.username ? '@' + m.username + ' · ' : '') + escHtml(m.role || 'member') + '</small></div>' +
+          '<span class="nx-team-role nx-team-role-' + escHtml(String(m.role || 'viewer')) + '">' + escHtml(String(m.role || 'viewer')) + '</span>' +
+        '</div>';
+      }).join('') : '<div class="nx-team-empty">No team members available yet.</div>') + '</div>' +
+      '<div class="nx-team-members-foot"><button type="button" class="nx-btn nx-btn-sm nx-btn-outline" data-team-open-auth>Team Access &amp; roles</button>' +
+      (ctx.source !== 'team-access' ? '<span class="nx-team-hint">Local team workspace — sign in to Team Access to use your named team and member roles.</span>' : '<span class="nx-team-hint">Members and roles come from Team Access accounts.</span>') + '</div>';
+    }
+    html += '</div><div class="nx-team-note">Team-scoped: only cases and conversations tagged with team ' + escHtml(ctx.name) + ' are shown here. Personal cases stay in the Cases module.</div></div>';
+    host.innerHTML = html;
+    bindOpenTeamAuth(host);
+    host.querySelectorAll('[data-team-tab]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        node.data.teamTab = b.getAttribute('data-team-tab') || 'cases';
+        scheduleSave();
+        renderTeamPanel(node, host);
+      });
+    });
+    if (tab === 'cases') {
+      var newInput = host.querySelector('#nx-team-new-case-' + id);
+      var newBtn = host.querySelector('#nx-team-new-case-btn-' + id);
+      function createNow() {
+        if (!newInput) return;
+        var created = createTeamCase(ctx, newInput.value, node);
+        if (created) renderTeamPanel(node, host);
+      }
+      if (newBtn) newBtn.addEventListener('click', createNow);
+      if (newInput) newInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); createNow(); } });
+      host.querySelectorAll('[data-team-case-select]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var cid = b.getAttribute('data-team-case-select') || '';
+          if (activateTeamCase(ctx, cid)) { renderTeamPanel(node, host); renderNodes(); }
+        });
+      });
+      host.querySelectorAll('[data-team-case-open]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var cid = b.getAttribute('data-team-case-open') || '';
+          var item = nodesCaseList().filter(function (c) { return String(c.id) === String(cid); })[0];
+          if (item && activateTeamCase(ctx, cid)) openCaseInWorkspace(cid, item.title);
+        });
+      });
+    } else if (tab === 'chat') {
+      var chatSel = host.querySelector('#nx-team-chat-case-' + id);
+      var chatInput = host.querySelector('#nx-team-chat-input-' + id);
+      var chatSend = host.querySelector('#nx-team-chat-send-' + id);
+      if (chatSel) chatSel.addEventListener('change', function () {
+        node.data.teamChatCaseId = chatSel.value || '';
+        scheduleSave();
+        renderTeamPanel(node, host);
+      });
+      function sendTeamNow() {
+        if (!chatInput || String(ctx.role || 'owner') === 'viewer') return;
+        var text = String(chatInput.value || '').trim();
+        if (!text) { showToast('Write a team message first', 'warn'); return; }
+        var targetCase = chatSel ? String(chatSel.value || '') : '';
+        var posted = targetCase ? addTeamCaseComment(ctx, targetCase, text) : postTeamRoomMessage(ctx, text);
+        if (!posted) { showToast('Could not post team message', 'error'); return; }
+        chatInput.value = '';
+        node.data.output = teamTranscript(ctx);
+        syncNode(node.id);
+        renderCaseSwitcher(); renderCaseDash(); updatePeripheryCaseChip();
+        renderTeamPanel(node, host);
+        refreshInspectorValues(node);
+        renderNodes();
+        scheduleSave();
+        showToast(targetCase ? 'Message posted to team case' : 'Message posted in team channel', 'success');
+        announce('Team message posted');
+      }
+      if (chatSend) chatSend.addEventListener('click', sendTeamNow);
+      if (chatInput) chatInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendTeamNow(); }
+      });
+      var chatList = host.querySelector('#nx-team-chat-list-' + id);
+      if (chatList) chatList.scrollTop = chatList.scrollHeight;
+    }
+  }
+
   function resolveCaseChatCase(node, caseIdOverride) {
     var doc = null;
     try {
@@ -12378,7 +14359,7 @@
 
   function isTeamsRelatedTool(tool) {
     if (!tool) return false;
-    return tool.tab === 'chat-tab' || /\b(team|collab|chat)\b/i.test(String(tool.title || ''));
+    return tool.tab === 'chat-tab' || tool.tab === 'team-tab' || /\b(team|collab|chat)\b/i.test(String(tool.title || ''));
   }
 
   function revealToolCardInHost(cardId, host, flash) {
@@ -12557,6 +14538,7 @@
     customTemplates.forEach(function (tpl) {
       cmds.push({ label: 'Add custom template: ' + tpl.name, sub: 'Workflow template · Custom · ' + tpl.nodes.length + ' nodes', icon: '❖', run: function () { instantiateCustomTemplate(tpl); } });
     });
+    cmds.push({ label: 'Open original Hugin', sub: 'Workspace mode · classic layout sharing active case, findings and evidence', icon: '▣', run: openOriginalHugin });
     cmds.push({ label: 'New node network', sub: 'Profile + virtual desktop · blank start graph', icon: '＋', run: createNewNetwork });
     cmds.push({ label: 'Save current network as profile', sub: 'Profile · stores graph, dock icons and colour', icon: '▤', run: openProfileMenu });
     cmds.push({ label: 'Add a fact to Facts', sub: 'Facts card · focus fact input', icon: '✦', run: function () { openFactsFocus('facts'); } });
@@ -12568,11 +14550,19 @@
     getCaseListForCommon().slice(0, 12).forEach(function (c) {
       cmds.push({ label: 'Case: ' + c.title, sub: 'Open case in Cases node · ' + c.status, icon: '▣', run: function () { openCaseInWorkspace(c.id, c.title); } });
     });
+    cmds.push({ label: (caseDashOpen() ? 'Hide case dashboard' : 'Show case dashboard'), sub: 'Cases · optional desktop panel for active case stats and actions', icon: '▣', run: toggleCaseDashboard });
     cmds.push({ label: 'Case vault: trash & auto-snapshots', sub: 'Cases · restore deleted cases or previous snapshots', icon: '▣', run: function () { renderCaseVault('trash'); } });
+    cmds.push({ label: 'Workflow snapshots in Case Vault', sub: 'Cases · compare and restore workflows saved in cases', icon: '▣', run: function () { renderCaseVault('workflows'); } });
+    cmds.push({ label: 'Desktop case bindings & team conflicts', sub: 'Team sync · see binding history and keep local or use team', icon: '▣', run: openDesktopBindingPanel });
+    cmds.push({ label: 'Auto-send approvals', sub: 'Automation guardrails · review sensitive or previewed auto-sends', icon: '▣', run: openAutoApprovalQueue });
+    cmds.push({ label: 'Automation guardrail settings', sub: 'Automation guardrails · dedupe window, max findings, approval and preview', icon: '▣', run: openAutoGuardrailSettings });
     cmds.push({ label: 'Quick switch case', sub: 'Cases · search and activate a case · Ctrl+Shift+O', icon: '▣', run: function () { openCasePicker(); } });
     cmds.push({ label: 'Save workflow to active case', sub: 'Cases · store full workflow snapshot with evidence and custody', icon: '▣', run: function () { saveWorkflowToCase(); } });
     cmds.push({ label: workflowCaseAuditEnabled() ? 'Stop logging workflow runs to case' : 'Log workflow runs to active case', sub: 'Cases · automatic run timeline captured to active case custody', icon: '▣', run: function () { setWorkflowCaseAudit(!workflowCaseAuditEnabled()); } });
+    cmds.push({ label: caseAutoNodesEnabled() ? 'Turn off live case nodes' : 'Turn on live case nodes', sub: 'Cases · auto-generate canvas nodes from findings and notes as the case grows', icon: '▣', run: toggleCaseAutoNodes });
     cmds.push({ label: 'New case', sub: 'Cases · create and activate a new case', icon: '＋', run: function () { handleCaseNodeAction('new'); } });
+    cmds.push({ label: 'New case from template', sub: 'Cases · investigation, phishing/domain, breach, due diligence or person', icon: '▣', run: openCaseTemplatePicker });
+    cmds.push({ label: 'Choose guided demo scenario', sub: 'Demos · Northwind Maritime, Phantom Logistics or Harbour Watch', icon: '▣', run: openDemoPicker });
     cmds.push({ label: 'Rename active case', sub: 'Cases · change the active case title', icon: '✎', run: function () { handleCaseNodeAction('rename'); } });
     cmds.push({ label: 'Delete active case', sub: 'Cases · move the active case to local trash', icon: '▣', run: function () { deleteActiveNodesCase(); } });
     cmds.push({ label: 'Rename current desktop', sub: 'Desktop · double-click a tab or use this', icon: '✎', run: function () { beginDesktopRename(activeDesktopId); } });
@@ -12643,6 +14633,7 @@
     cmds.push({ label: 'Preview network egress before run', sub: 'Privacy · list what the workflow may send before executing it', icon: '⇪', run: function () { openEgressPreview(selectedNodeId || null); } });
     cmds.push({ label: 'Check graph health', sub: 'Lint · missing inputs, loops, stale outputs', icon: '◆', run: openGraphHealthPanel });
     cmds.push({ label: 'Open trigger dashboard', sub: 'Automation · active triggers and pause controls', icon: '⚡', run: openTriggerDashboard });
+    cmds.push({ label: 'Open trigger digest', sub: 'Automation · missed triggers, failed runs, auto-sends and approvals', icon: '⚡', run: openTriggerDigest });
     cmds.push({ label: 'Save graph checkpoint', sub: 'Checkpoint · named local graph snapshot', icon: '◉', run: openCheckpointDialog });
     cmds.push({ label: 'Manage graph checkpoints', sub: 'Checkpoint · restore, compare, delete', icon: '◉', run: openCheckpointDialog });
     cmds.push({ label: 'Inspect selected node output', sub: 'Output · JSON fields, compare and pin', icon: '▤', run: openOutputInspector });
@@ -12832,10 +14823,12 @@
       { label: 'Snapshot & restore', hint: 'Local backup', icon: '◉', iconKey: 'snap', name: 'odSnapToggle', group: 'Workspace' },
       { label: 'Memo / checklist', hint: 'Ctrl+Alt+N', icon: '☑', iconKey: 'memo', name: 'odMemoToggle', group: 'Capture & notes' },
       { label: 'Fullscreen', hint: 'Ctrl+Shift+F', icon: '⛶', iconKey: 'fullscreen', name: 'odFullscreenToggle', group: 'Workspace' },
+      { label: (caseDashOpen() ? 'Hide case dashboard' : 'Show case dashboard'), hint: 'Optional desktop panel for active case stats, notes, tasks and findings', icon: '▣', iconKey: 'case', name: 'huginNodesToggleCaseDashboard', group: 'Investigation' },
       { label: 'Case inbox', hint: 'Updates & mentions', icon: '✉', iconKey: 'inbox', name: 'odCaseInboxToggle', group: 'Investigation' },
       { label: 'Send last result to active case', hint: 'Case handoff', icon: '⇢', iconKey: 'send', name: 'huginCaseSendLast', group: 'Investigation' },
       { label: 'Try a demo case', hint: 'Load the fictional Northwind Maritime demo investigation', icon: '▣', iconKey: 'case', name: 'huginCaseDemoLoad', group: 'Investigation' },
       { label: 'Teams & Collaboration', hint: 'Open team collaboration, comments and roles', icon: '◎', iconKey: 'lock', name: 'odCollabToggle', group: 'Investigation' },
+      { label: 'Open original Hugin', hint: 'Switch to the classic layout with the same active case, findings and evidence', icon: '▣', iconKey: 'case', name: 'huginNodesOpenOriginal', group: 'Workspace' },
       { label: 'Quick tour', hint: 'Guided introduction to profiles, nodes, inspector and cases', icon: '◎', iconKey: 'help', name: 'huginNodesOpenTour', group: 'Workspace' },
       { label: 'Team sign-in', hint: 'Sign in as a team user', icon: '◎', iconKey: 'lock', name: 'huginNodesOpenLogin', group: 'System & security' },
       { label: 'Expand / collapse inspector cards', hint: 'Open all inspector cards, or close all when any is open', icon: '⇕', iconKey: 'panel', name: 'huginNodesToggleFoldAll', group: 'Workspace' },
@@ -15029,12 +17022,28 @@
         if (targetDesk && sh.from && sh.from !== currentCollabName()) {
           var validCase = p.caseId && nodesCaseList().some(function (c) { return c.id === String(p.caseId); });
           var nextCase = validCase ? String(p.caseId) : '';
-          if (String(targetDesk.caseId || '') !== nextCase) {
-            targetDesk.caseId = nextCase;
-            saveDesktopsStore();
-            renderDesktopBar();
-            if (targetDesk.id === activeDesktopId && nextCase) applyDesktopCaseFor(targetDesk);
-            showToast(sh.from + ' shared desktop case binding: ' + (p.caseTitle || targetDesk.name || 'Desktop'), 'info');
+          var localCase = String(targetDesk.caseId || '');
+          if (localCase !== nextCase) {
+            if (!localCase) {
+              targetDesk.caseId = nextCase;
+              saveDesktopsStore();
+              renderDesktopBar();
+              recordDesktopBindingHistory({ desktopId: String(targetDesk.id), desktopName: String(targetDesk.name || ''), caseId: nextCase, caseTitle: p.caseTitle || '', by: sh.from, source: 'team applied' });
+              if (targetDesk.id === activeDesktopId && nextCase) applyDesktopCaseFor(targetDesk);
+              showToast(sh.from + ' shared desktop case binding: ' + (p.caseTitle || targetDesk.name || 'Desktop'), 'info');
+            } else {
+              var conflicts = loadDesktopCaseConflicts();
+              var localItem = nodesCaseList().filter(function (c) { return c.id === localCase; })[0];
+              conflicts[String(targetDesk.id)] = {
+                desktopId: String(targetDesk.id), desktopName: String(targetDesk.name || 'Desktop'),
+                localCaseId: localCase, localCaseTitle: localItem ? localItem.title : localCase,
+                remoteCaseId: nextCase, remoteCaseTitle: p.caseTitle || '',
+                from: sh.from, at: new Date().toISOString()
+              };
+              saveDesktopCaseConflicts(conflicts);
+              recordDesktopBindingHistory({ desktopId: String(targetDesk.id), desktopName: String(targetDesk.name || ''), caseId: nextCase, caseTitle: p.caseTitle || '', by: sh.from, source: 'team conflict' });
+              showToast(sh.from + ' proposed a different case binding for desktop ' + (targetDesk.name || 'Desktop'), 'warn');
+            }
           }
         }
       }
@@ -15710,6 +17719,30 @@
         closeGlobalSearch(); openCaseInWorkspace(c.id, c.title);
       }, '#eab308');
     });
+    /* Case Vault: trash and snapshots */
+    if (!vaultLocked()) {
+      loadCaseTrash().forEach(function (t) {
+        var c = t.case || {};
+        var hay = [t.title, c.title, c.summary, c.tags, (c.findings || []).map(function (f) { return (f.title || '') + ' ' + (f.value || ''); }).join(' '), 'trash deleted'].join(' ');
+        add('vault', 'Case Vault · Trash', t.title || c.title || 'Untitled case', 'Deleted ' + (t.deletedAt || '') + ' · restore from Case Vault', hay, function () {
+          closeGlobalSearch(); caseVaultQuery = ''; renderCaseVault('trash');
+        }, '#dc2626');
+      });
+      loadCaseHistory().forEach(function (h) {
+        var c = h.case || {};
+        var hay = [h.title, c.title, h.reason, c.summary, c.tags, (c.findings || []).map(function (f) { return (f.title || '') + ' ' + (f.value || ''); }).join(' '), 'snapshot history'].join(' ');
+        add('vault', 'Case Vault · Auto-snapshots', h.title || c.title || 'Untitled case', (h.reason || 'auto') + ' · ' + (h.at || '') + ' · restore or diff in Case Vault', hay, function () {
+          closeGlobalSearch(); caseVaultQuery = ''; renderCaseVault('history');
+        }, '#7c3aed');
+      });
+    }
+    /* Saved workflow snapshots inside cases */
+    (typeof allWorkflowSnapshots === 'function' ? allWorkflowSnapshots() : []).forEach(function (w) {
+      var hay = [w.name, w.caseTitle, w.caseId, 'workflow snapshot saved'].join(' ');
+      add('workflows', 'Case workflows', w.name || 'Workflow snapshot', w.caseTitle + ' · ' + (w.at || '') + ' · ' + (w.nodeCount || 0) + ' nodes', hay, function () {
+        closeGlobalSearch(); caseVaultWorkflowCompareId = w.key; caseVaultTab = 'workflows'; renderCaseVault('workflows');
+      }, '#0d9488');
+    });
     /* runs */
     workflowRuns.forEach(function (r) {
       var hay = r.at + ' ' + (r.order || []).join(' ');
@@ -15728,9 +17761,9 @@
     globalSearchEl.className = 'nx-cmd-overlay nx-global-search-overlay';
     globalSearchEl.innerHTML =
       '<div class="nx-cmd-box nx-global-search-box" role="dialog" aria-modal="true" aria-label="Global search">' +
-        '<div class="nx-cmd-head"><span class="nx-cmd-ic" aria-hidden="true">⌕</span><input type="text" class="nx-cmd-input nx-global-search-input" placeholder="Search nodes, desktops, notes, comments, cases, checkpoints, templates and runs…" aria-label="Global search" autocomplete="off"></div>' +
+        '<div class="nx-cmd-head"><span class="nx-cmd-ic" aria-hidden="true">⌕</span><input type="text" class="nx-cmd-input nx-global-search-input" placeholder="Search nodes, desktops, notes, cases, Case Vault, workflows, checkpoints, templates and runs…" aria-label="Global search" autocomplete="off"></div>' +
         '<div class="nx-gs-filters" role="group" aria-label="Global search categories">' +
-          [['all', 'All'], ['nodes', 'Nodes'], ['cases', 'Cases'], ['notes', 'Notes & facts'], ['templates', 'Templates'], ['checkpoints', 'Checkpoints'], ['runs', 'Runs']].map(function (x) { return '<button type="button" class="nx-gs-filter' + (x[0] === 'all' ? ' active' : '') + '" data-gs-filter="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+          [['all', 'All'], ['nodes', 'Nodes'], ['cases', 'Cases'], ['vault', 'Vault'], ['workflows', 'Workflows'], ['notes', 'Notes & facts'], ['templates', 'Templates'], ['checkpoints', 'Checkpoints'], ['runs', 'Runs']].map(function (x) { return '<button type="button" class="nx-gs-filter' + (x[0] === 'all' ? ' active' : '') + '" data-gs-filter="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
         '</div>' +
         '<div class="nx-cmd-list nx-gs-list" role="listbox"></div>' +
         '<div class="nx-gs-foot">Global local search · Ctrl+Alt+F · Enter opens result · Esc closes</div>' +
@@ -15791,7 +17824,7 @@
   }
 
   /* ---------- Rolling local backups and restore ---------- */
-  var BACKUP_KEYS = [GRAPH_KEY, DESKTOPS_KEY, PROFILES_KEY, FAVORITES_KEY, PERIPHERY_KEY, TEMPLATES_KEY, CHECKPOINTS_KEY, SUBFLOWS_KEY, VARIANTS_KEY, WORKFLOW_RUNS_KEY, PRIVACY_KEY, COMMON_KEY, PINNED_CMD_KEY, RECENT_CMD_KEY, 'hugin_case_management_v1', 'od-case-active', 'hugin_invest_link_v1', CASE_TRASH_KEY, CASE_HISTORY_KEY];
+  var BACKUP_KEYS = [GRAPH_KEY, DESKTOPS_KEY, PROFILES_KEY, FAVORITES_KEY, PERIPHERY_KEY, TEMPLATES_KEY, CHECKPOINTS_KEY, SUBFLOWS_KEY, VARIANTS_KEY, WORKFLOW_RUNS_KEY, PRIVACY_KEY, COMMON_KEY, PINNED_CMD_KEY, RECENT_CMD_KEY, 'hugin_case_management_v1', 'od-case-active', 'hugin_invest_link_v1', CASE_TRASH_KEY, CASE_HISTORY_KEY, CASE_AUTO_ENABLED_KEY, CASE_AUTO_MAP_KEY];
 
   function listLocalBackups() {
     try {
@@ -19596,6 +21629,8 @@
       var activeCaseMenu = activeCaseInfo();
       items.splice(items.length - 1, 0,
         { action: 'case-new', label: 'New case', sub: 'Create and activate a new case', icon: 'plus' },
+        { action: 'case-template', label: 'New case from template…', sub: 'Investigation, phishing, breach, due diligence or person', icon: 'case' },
+        { action: 'case-workflows', label: 'Workflow snapshots', sub: 'View, compare or restore workflows saved in cases', icon: 'layers' },
         { action: 'case-rename', label: 'Rename active case', sub: activeCaseMenu ? ('Rename "' + activeCaseMenu.title + '"') : 'No active case selected', icon: 'sliders', disabled: !activeCaseMenu },
         { action: 'case-duplicate', label: 'Duplicate active case', sub: activeCaseMenu ? ('Copy "' + activeCaseMenu.title + '"') : 'No active case selected', icon: 'duplicate', disabled: !activeCaseMenu },
         { action: 'case-export', label: 'Export active case', sub: activeCaseMenu ? ('Download "' + activeCaseMenu.title + '"') : 'No active case selected', icon: 'send', disabled: !activeCaseMenu },
@@ -19660,6 +21695,8 @@
       else if (action === 'breakpoint-on' || action === 'breakpoint-off') toggleNodeBreakpoint(id);
       else if (action === 'case') sendNodeToCase(id);
       else if (action === 'case-new') handleCaseNodeAction('new');
+      else if (action === 'case-template') openCaseTemplatePicker();
+      else if (action === 'case-workflows') renderCaseVault('workflows');
       else if (action === 'case-rename') handleCaseNodeAction('rename');
       else if (action === 'case-duplicate') handleCaseNodeAction('duplicate');
       else if (action === 'case-export') handleCaseNodeAction('export');
@@ -19886,6 +21923,7 @@
       { key: 'Discover', label: 'Find' },
       { key: 'Analysis', label: 'Find & verify' },
       { key: 'Workflow', label: 'Connect & document' },
+      { key: 'Team', label: 'Team' },
       { key: 'System', label: 'System' }
     ];
     groupOrder.forEach(function (g) {
@@ -21412,6 +23450,7 @@
   function updatePeripheryCaseChip() {
     if (!peripheryEl) return;
     var c = activeCaseInfo();
+    peripheryEl.hidden = !c;
     var titleEl = peripheryEl.querySelector('.nx-facts-title');
     if (titleEl) titleEl.textContent = c ? c.title : 'Facts';
     peripheryEl.setAttribute('aria-label', c ? 'Facts for case ' + c.title : 'Facts and interesting people');
@@ -21479,6 +23518,7 @@
   function renderPeripheryCard() {
     if (!peripheryEl) return;
     var c = activeCaseInfo();
+    peripheryEl.hidden = !c;
     var facts = periphery.facts;
     var people = periphery.people;
     var patterns = peripheryPatterns();
@@ -22217,42 +24257,192 @@
       target: '.nx-help'
     }
   ];
-  var DEMO_TOUR_STEPS = [
+  var DEMO_SCENARIOS = [
     {
-      icon: 'case',
-      title: 'Demo case loaded',
-      body: 'Try demo opens the fictional Northwind Maritime investigation so every step is safe to explore. Nothing here refers to a real person, company or system.',
-      bullets: [
-        'The demo case is active in the desktop bar and has a colour dot and status',
-        'Facts, handoffs and Case Chat follow the active case on this desktop',
-        'Deleted demo cases can be restored from Case Vault'
-      ],
-      target: '.nx-case-bar'
+      id: 'northwind', name: 'Northwind Maritime', kicker: 'Maritime due diligence',
+      desc: 'Fictional shipping portal review with a lookalike domain, staging IP and contact email.',
+      caseId: 'case_demo_northwind', caseTitle: 'Demo case · Northwind Maritime',
+      transformLabel: 'Demo: extract portal email', pattern: '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}', flags: '', input: 'Northwind portal contact: ops@northwind.example'
     },
     {
-      icon: 'flow',
-      title: 'Read the demo workflow',
-      body: 'A small three-node chain is ready on the canvas: Dork Generator → Transform → Cases.',
-      bullets: [
-        'Double-click Transform to extract the fictional portal email from the input',
-        'Drag from an output port to connect more nodes around the chain',
-        'The Cases node keeps investigation data separate from the workflow canvas'
-      ],
-      target: '.nx-node[data-tab="transform-tab"]'
+      id: 'phantom', name: 'Phantom Logistics', kicker: 'Shell company review',
+      desc: 'Fictional freight broker with a suspicious invoice domain, contact address and hosting indicator.',
+      caseId: 'case_demo_phantom', caseTitle: 'Demo case · Phantom Logistics',
+      transformLabel: 'Demo: extract invoice domain', pattern: 'phantom-logistics\\.example', flags: '', input: 'Invoice sender: billing@phantom-logistics.example',
+      seedFindings: [
+        { title: 'Invoice sender domain', value: 'phantom-logistics.example', type: 'domain', source: 'Demo seed · invoice header' },
+        { title: 'Broker contact email', value: 'billing@phantom-logistics.example', type: 'email', source: 'Demo seed · invoice footer' },
+        { title: 'Documentation-range host IP', value: '203.0.113.42', type: 'ip', source: 'Demo seed · passive DNS' }
+      ]
     },
     {
-      icon: 'send',
-      title: 'Send the result into the case',
-      body: 'Drag the Transform output preview onto the Cases node, or use Send to case, to add a finding with local SHA-256 evidence and custody.',
-      bullets: [
-        'The handoff preview lets you pick any target case or create a new one',
-        'Multiple selected node outputs can be dropped together for batch handoff',
-        'Run to breakpoint and Case Vault are available from Ctrl+K'
+      id: 'harbour', name: 'Harbour Watch', kicker: 'Public-safety review',
+      desc: 'Fictional harbour camera portal assessment with a public camera domain and gateway IP.',
+      caseId: 'case_demo_harbour', caseTitle: 'Demo case · Harbour Watch',
+      transformLabel: 'Demo: extract gateway IP', pattern: '(?:[0-9]{1,3}\\.){3}[0-9]{1,3}', flags: '', input: 'Camera gateway: 198.51.100.77',
+      seedFindings: [
+        { title: 'Public camera portal', value: 'harbour-cctv.example', type: 'domain', source: 'Demo seed · portal listing' },
+        { title: 'Camera gateway IP', value: '198.51.100.77', type: 'ip', source: 'Demo seed · public status page' },
+        { title: 'Operator contact email', value: 'watch@harbour-cctv.example', type: 'email', source: 'Demo seed · registration notice' }
+      ]
+    },
+    {
+      id: 'mekong', name: 'Mekong Route', kicker: 'Drugs · trafficking · puppy farms · finance',
+      desc: 'Fictional transnational crime case: drugs, human trafficking in Asia and Eastern Europe, puppy farms, lookalike portals, wallets, shell company, sealed ledger, comms and routes.',
+      caseId: 'case_demo_mekong', caseTitle: 'Case 0912 · Mekong Route',
+      transformLabel: 'Demo: extract Mekong wallet', pattern: '0x[a-fA-F0-9]{20,}', flags: '', input: 'Wallet: 0x7b2e9c41d8f3a6e0c5b1d9f4a7e2c8b6d3f0a1c9',
+      richCase: true, liveCaseNodes: true, priority: 'high', owner: 'Transnational Unit', folder: 'Trafficking / Finance',
+      summary: 'Cross-border criminal network spanning drugs, human trafficking in Asia and Eastern Europe, puppy farms and illicit finance: recruitment fronts, encrypted wallets, shell company, forged documents, sealed ledger, broker chat and transit routes linked in one case.',
+      tags: ['demo', 'fictional', 'drugs', 'trafficking', 'human-trafficking', 'puppy-farm', 'asia', 'eastern-europe', 'finance', 'wallet', 'ledger', 'comms'],
+      notes: [
+        { text: 'Scope: fictional transnational investigation covering drugs, human trafficking in Asia and Eastern Europe, puppy farms and illicit finance. Trace payments, map shell-company ownership and preserve every record.' },
+        { text: 'Broker chat: The ledger is ready. Send the wallet 0x7b2e…a1c9 tomorrow. Mekong Placement Ltd will split the transfer from AE070331234567890123456. Puppy farm buyers pay the same wallet.' },
+        { text: 'Human trafficking routes: Mandalay → Mae Sot → Bangkok in Asia and Chișinău → Bucharest → Belgrade in Eastern Europe. Keep the chat on ops@mekong-placement.example and watch portal-mekong.example.' }
       ],
-      target: '.nx-node[data-tab="case-tab"]'
+      links: [
+        { title: 'Mekong freight portal (fictional)', url: 'https://portal-mekong.example' },
+        { title: 'Advisory notice (fictional)', url: 'https://northwind.example/advisory' }
+      ],
+      tasks: [
+        { text: 'Verify wallet cluster and peel-chain hops' },
+        { text: 'Map Mekong Placement Ltd ownership' },
+        { text: 'Preserve ledger, chat export and custody hashes' },
+        { text: 'Flag exchange settlement and split accounts' },
+        { text: 'Trace puppy farm storefronts and kennel payments' },
+        { text: 'Map human trafficking routes in Asia and Eastern Europe' },
+        { text: 'Identify forged travel documents and recruitment fronts' }
+      ],
+      comments: [
+        { authorName: 'Operations Lead', text: 'The ledger is ready. Send the wallet 0x7b2e…a1c9 tomorrow.' },
+        { authorName: 'Broker', text: 'Confirmed. Mekong Placement Ltd will split the transfer from AE070331234567890123456.' },
+        { authorName: 'Operations Lead', text: 'Keep the chat on ops@mekong-placement.example and watch portal-mekong.example.' },
+        { authorName: 'Broker', text: 'Meeting address is 13.7563, 100.5018. Bring cash and the manifest.' }
+      ],
+      findings: [
+        { title: 'Lookalike freight portal', value: 'portal-mekong.example', type: 'domain', confidence: 'high', status: 'verified', source: 'Portal certificate + broker chat', description: 'Lookalike freight portal used to recruit couriers and collect payment details.', tags: ['domain', 'portal', 'trafficking'] },
+        { title: 'Staging host IP', value: '198.51.100.77', type: 'ip', confidence: 'high', status: 'verified', source: 'Passive DNS / portal log', description: 'Documentation-range staging host serving the freight portal and invoice pages.', tags: ['ip', 'infrastructure'] },
+        { title: 'Handler contact', value: 'ops@mekong-placement.example', type: 'email', confidence: 'medium', status: 'verified', source: 'Broker chat export', description: 'Operations contact used for wallet instructions and meeting coordination.', tags: ['email', 'person'] },
+        { title: 'Payment wallet', value: '0x7b2e9c41d8f3a6e0c5b1d9f4a7e2c8b6d3f0a1c9', type: 'wallet', confidence: 'high', status: 'verified', source: 'Finance ledger', description: 'Primary settlement wallet receiving exchange deposits and peel-chain transfers.', tags: ['wallet', 'finance'] },
+        { title: 'Peel chain trace', value: 'exchange-hot-wallet-01 → 0x7b2e…a1c9 → 0x4a9d…f1a3 → 0x9c1e…f45a → Mekong Placement Ltd', type: 'wallet', confidence: 'high', status: 'verified', source: 'Financial tracing', description: 'Four-hop peel chain moving 48,200 USDT down to a 39,750 USDT settlement with Mekong Placement Ltd.', tags: ['wallet', 'peel-chain', 'finance'] },
+        { title: 'Ledger SHA-256', value: '9a4d2f7c1e8b5a3d6f0c9e2b7a1d4f8c3e6b9a2d5f7c0e1b4a8d3f6c9e2b5a7d', type: 'hash', confidence: 'high', status: 'verified', source: 'Evidence bundle', description: 'Sealed ledger hash anchoring the freight manifest and payment schedule.', tags: ['hash', 'evidence'] },
+        { title: 'Shell company', value: 'Mekong Placement Ltd', type: 'org', confidence: 'high', status: 'verified', source: 'Registry / GLEIF', description: 'Front company receiving split transfers and providing cover for freight staffing.', tags: ['org', 'company', 'finance'] },
+        { title: 'Sanctions match', value: 'Mekong Placement Ltd', type: 'org', confidence: 'high', status: 'verified', source: 'OpenSanctions / watchlist', description: 'Name matches sanctions/watchlist screening result requiring analyst review.', tags: ['org', 'sanctions', 'watchlist'] },
+        { title: 'Crypto split A', value: 'AE070331234567890123456 · 18,500 USDT', type: 'iban', confidence: 'high', status: 'verified', source: 'Finance ledger split', description: 'First split from Mekong Placement Ltd to an IBAN settlement account.', tags: ['iban', 'finance', 'split'] },
+        { title: 'Crypto split B', value: '0x2f8a1c3e5b7d9f1a3c5e7b9d1f3a5c7e9b1d3f5a · 16,200 USDT', type: 'wallet', confidence: 'high', status: 'verified', source: 'Finance ledger split', description: 'Second split from Mekong Placement Ltd to a second wallet, followed by a return test to the source wallet.', tags: ['wallet', 'finance', 'split'] },
+        { title: 'Broker chat thread', value: 'The ledger is ready · Mekong Placement Ltd split transfer · delete after reading', type: 'document', confidence: 'high', status: 'verified', source: 'Communications import', description: 'Chat export linking Operations Lead, Broker, wallet, IBAN, portal domain and Bangkok meeting coordinates.', tags: ['comms', 'chat', 'document'] },
+        { title: 'Meeting coordinates', value: '13.7563, 100.5018 · Bangkok', type: 'location', confidence: 'high', status: 'verified', source: 'Broker chat export', description: 'Bangkok meeting point named in the broker chat for cash and manifest handoff.', tags: ['geo', 'route', 'meeting'] },
+        { title: 'Portal capture artifact', value: 'portal-mekong.example · screenshot 1440×900 · 7f1c2a9d', type: 'image', confidence: 'high', status: 'verified', source: 'Screenshot archive', description: 'Portal screenshot preserved as image evidence and perceptual-hash reference for visual verification.', tags: ['image', 'screenshot', 'evidence'] },
+        { title: 'Operations Lead', value: 'Broker chat alias · wallet instructions', type: 'person', confidence: 'medium', status: 'unverified', source: 'Communications import', description: 'Unidentified alias directing wallet transfers, portal monitoring and document deletion.', tags: ['person', 'alias', 'comms'] },
+        { title: 'Puppy farm broker portal', value: 'puppy-farm-broker.example', type: 'domain', confidence: 'high', status: 'verified', source: 'Storefront capture', description: 'Fictional broker storefront advertising pedigree puppies from unlicensed kennels and routing deposits to the network wallet.', tags: ['puppy-farm', 'domain', 'portal'] },
+        { title: 'Puppy farm payment wallet', value: '0x58d1c7e9a3b5d2f4c6e8a1b3d5f7c9e1a3b5d7f9', type: 'wallet', confidence: 'high', status: 'verified', source: 'Payment ledger', description: 'Deposit wallet receiving puppy buyer payments before mixing into the main Mekong wallet.', tags: ['puppy-farm', 'wallet', 'finance'] },
+        { title: 'Puppy farm kennel site', value: '44.4268, 26.1025 · Bucharest kennel row', type: 'location', confidence: 'medium', status: 'unverified', source: 'Image geolocation', description: 'Fictional kennel address linked to puppy farm transport bookings and a shared phone contact.', tags: ['puppy-farm', 'geo', 'location'] },
+        { title: 'Trafficking recruitment front', value: 'Eastern Star Staffing Ltd', type: 'org', confidence: 'high', status: 'verified', source: 'Registry / job adverts', description: 'Fictional staffing front advertising hotel and farm jobs used to recruit victims in Eastern Europe and Asia.', tags: ['human-trafficking', 'org', 'recruitment'] },
+        { title: 'Human trafficking route · Asia', value: '21.9758, 96.0836 → 16.6686, 98.5287 → 13.7563, 100.5018 · Mandalay → Mae Sot → Bangkok', type: 'location', confidence: 'high', status: 'verified', source: 'Travel bookings / chat', description: 'Fictional trafficking route moving victims from Myanmar through Mae Sot to Bangkok meeting points.', tags: ['human-trafficking', 'asia', 'route', 'geo'] },
+        { title: 'Human trafficking route · Eastern Europe', value: '47.0105, 28.8638 → 44.4268, 26.1025 → 44.7866, 20.4489 · Chișinău → Bucharest → Belgrade', type: 'location', confidence: 'high', status: 'verified', source: 'Border and transport records', description: 'Fictional trafficking route moving victims from Moldova through Romania toward Belgrade.', tags: ['human-trafficking', 'eastern-europe', 'route', 'geo'] },
+        { title: 'Forged travel document batch', value: 'Passport batch · 4 fictional identities · 3c9e1a7f5b2d8046', type: 'document', confidence: 'high', status: 'verified', source: 'Document seizure index', description: 'Fictional batch of forged passports and work permits used for trafficking and courier travel.', tags: ['human-trafficking', 'documents', 'evidence'] },
+        { title: 'Drug courier phone contact', value: '+40 555 010 912', type: 'phone', confidence: 'medium', status: 'verified', source: 'Broker chat export', description: 'Fictional burner phone number used by drug couriers and the puppy farm transport dispatcher.', tags: ['drugs', 'phone', 'courier'] }
+      ]
     }
   ];
-  var activeTourSteps = NODE_TOUR_STEPS;
+
+  function demoHashHex(text) {
+    var s = String(text || '');
+    if (window.crypto && crypto.subtle && window.TextEncoder) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      }).catch(function () {});
+    }
+    return Promise.resolve(caseTextHash(s).padEnd(64, '0').slice(0, 64));
+  }
+
+  function ensureDemoScenarioCase(sc) {
+    if (!sc) return Promise.resolve(null);
+    if (sc.id === 'northwind') {
+      return Promise.resolve(typeof window.huginCaseDemoLoad === 'function' ? window.huginCaseDemoLoad() : null);
+    }
+    var doc = readCaseDoc();
+    doc.cases = Array.isArray(doc.cases) ? doc.cases : [];
+    var existing = doc.cases.filter(function (c) { return String(c.id) === sc.caseId; })[0];
+    if (existing) {
+      try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e0) {}
+      switchNodesCase(sc.caseId, sc.caseTitle, { silent: true });
+      return Promise.resolve(existing);
+    }
+    var now = new Date().toISOString();
+    var ago = new Date(Date.now() - 2 * 86400000).toISOString();
+    var findingsBase = sc.richCase ? (sc.findings || []) : (sc.seedFindings || []);
+    return Promise.all(findingsBase.map(function (f) {
+      var payload = JSON.stringify({ title: f.title, value: f.value, source: f.source, description: f.description || '' });
+      return demoHashHex(payload).then(function (h) { return Object.assign({}, f, { hash: h, payload: payload }); });
+    })).then(function (hashed) {
+      var c = {
+        id: sc.caseId, title: sc.caseTitle, status: 'open', priority: sc.priority || (sc.id === 'phantom' ? 'high' : 'normal'),
+        summary: sc.richCase ? (sc.summary || sc.desc) : (sc.desc + ' All names, domains, IPs and hashes are reserved fictional examples.'),
+        owner: sc.owner || 'Demo analyst', folder: sc.folder || 'Demo', tags: sc.tags || ['demo', 'fictional', sc.id], createdAt: ago, updatedAt: now,
+        notes: sc.richCase && Array.isArray(sc.notes) ? sc.notes.map(function (n, idx) { return { id: sc.id + '_note_' + idx, text: n.text, createdAt: ago, addedAt: ago }; }) : [{ id: sc.id + '_note_1', text: 'Scope: fictional demo investigation for trying nodes, handoffs, evidence hashing and custody. Nothing refers to a real person, company or system.', createdAt: ago, addedAt: ago }],
+        links: sc.richCase && Array.isArray(sc.links) ? sc.links.map(function (l, idx) { return { id: sc.id + '_link_' + idx, title: l.title, url: l.url, createdAt: ago, addedAt: ago }; }) : [{ id: sc.id + '_link_1', title: sc.name + ' portal (fictional)', url: 'https://' + (sc.id === 'harbour' ? 'harbour-cctv.example' : (sc.id === 'phantom' ? 'phantom-logistics.example' : 'portal-northwind.example')), createdAt: ago, addedAt: ago }],
+        findings: hashed.map(function (f, idx) {
+          return {
+            id: sc.id + '_f_' + idx, title: f.title, description: f.description || ('Fictional seeded demo finding for ' + sc.name + '.'), value: f.value,
+            source: f.source || 'Demo seed', url: f.url || '', type: f.type || 'other', confidence: f.confidence || (idx === 0 ? 'high' : 'medium'), status: f.status || (idx === 0 ? 'verified' : 'unverified'),
+            tags: Array.isArray(f.tags) ? f.tags : ['demo', 'fictional'], relations: [], createdAt: ago, addedAt: ago,
+            evidence: [{ id: sc.id + '_ev_' + idx, kind: 'text', title: 'Demo text capture', sha256: f.hash, size: f.payload.length, capturedAt: ago, value: f.payload }]
+          };
+        }),
+        custody: [{ id: sc.id + '_custody_1', action: 'case.create', detail: sc.caseTitle, at: ago }].concat(hashed.map(function (f, idx) { return { id: sc.id + '_custody_f_' + idx, action: 'finding.add', detail: f.title + ' · ' + f.hash.slice(0, 12), at: ago }; })),
+        snapshots: [],
+        tasks: sc.richCase && Array.isArray(sc.tasks) ? sc.tasks.map(function (t, idx) { return { id: sc.id + '_task_' + idx, text: t.text, done: false, createdAt: now }; }) : [],
+        comments: sc.richCase && Array.isArray(sc.comments) ? sc.comments.map(function (cm, idx) { return { id: sc.id + '_comment_' + idx, at: now, updatedAt: now, authorId: 'demo-member-' + idx, authorName: cm.authorName || 'Demo member', text: cm.text, targetType: 'case', targetId: '', targetTitle: sc.caseTitle, mentions: [], attachments: [] }; }) : []
+      };
+      doc.cases.unshift(c);
+      doc.updatedAt = now;
+      writeCaseDoc(doc);
+      try { if (typeof window.huginCaseReload === 'function') window.huginCaseReload(); } catch (e1) {}
+      switchNodesCase(sc.caseId, sc.caseTitle, { silent: true });
+      return c;
+    });
+  }
+
+  function buildDemoTourSteps(sc) {
+    return [
+      {
+        icon: 'case',
+        title: 'Demo case loaded',
+        body: 'Try demo opens the fictional ' + (sc ? sc.name : 'Northwind Maritime') + ' investigation so every step is safe to explore. Nothing here refers to a real person, company or system.',
+        bullets: [
+          'The demo case is active in the desktop bar with colour and status',
+          'Facts, handoffs and Case Chat follow the active case on this desktop',
+          'Deleted demo data can be removed with Reset demo data or restored from Case Vault'
+        ],
+        target: '.nx-case-bar'
+      },
+      {
+        icon: 'flow',
+        title: 'Read the demo workflow',
+        body: 'A small three-node chain is ready on the canvas: Dork Generator → Transform → Cases.',
+        bullets: [
+          'Double-click Transform to extract the demo indicator from the input',
+          'Drag from an output port to connect more nodes around the chain',
+          'The Cases node keeps investigation data separate from the workflow canvas'
+        ],
+        target: '.nx-node[data-tab="transform-tab"]'
+      },
+      {
+        icon: 'send',
+        title: 'Send the result into the case',
+        body: 'Drag the Transform output preview onto the Cases node, or use Send to case, to add a finding with local SHA-256 evidence and custody.',
+        bullets: [
+          'The handoff preview lets you pick any target case or create a new one',
+          'Multiple selected node outputs can be dropped together for batch handoff',
+          'Run to breakpoint, trigger digest and Case Vault are available from Ctrl+K'
+        ],
+        target: '.nx-node[data-tab="case-tab"]'
+      }
+    ];
+  }
+
+  var DEMO_TOUR_STEPS = buildDemoTourSteps(DEMO_SCENARIOS[0]);
+    var activeTourSteps = NODE_TOUR_STEPS;
   var tourOverlayEl = null;
   var tourStepIndex = 0;
   var tourLastFocus = null;
@@ -22340,7 +24530,7 @@
       '<div class="nx-tour-top">' +
         '<span class="nx-tour-ic" aria-hidden="true">' + preloadIconSvg(step.icon) + '</span>' +
         '<div class="nx-tour-head-copy">' +
-          '<span class="nx-tour-kicker">' + (activeTourSteps === DEMO_TOUR_STEPS ? 'DEMO TOUR' : 'QUICK TOUR') + ' · STEP ' + (tourStepIndex + 1) + ' OF ' + activeTourSteps.length + '</span>' +
+          '<span class="nx-tour-kicker">' + (activeTourSteps !== NODE_TOUR_STEPS ? 'DEMO TOUR' : 'QUICK TOUR') + ' · STEP ' + (tourStepIndex + 1) + ' OF ' + activeTourSteps.length + '</span>' +
           '<h3 id="nx-tour-title">' + escHtml(step.title) + '</h3>' +
         '</div>' +
         '<button type="button" class="nx-tour-close" data-tour-close aria-label="Close quick tour">×</button>' +
@@ -22415,7 +24605,7 @@
   function nextNodesTourStep() {
     if (tourStepIndex >= activeTourSteps.length - 1) {
       closeNodesTour();
-      showToast(activeTourSteps === DEMO_TOUR_STEPS ? 'Demo tour complete — try the demo workflow or Ctrl+K' : 'Quick tour complete — press Ctrl+K to add anything', 'success');
+      showToast(activeTourSteps !== NODE_TOUR_STEPS ? 'Demo tour complete — try the demo workflow or Ctrl+K' : 'Quick tour complete — press Ctrl+K to add anything', 'success');
       return;
     }
     tourStepIndex++;
@@ -22432,6 +24622,7 @@
   var PRELOAD_MEMBER_KEY = 'hugin_nodes_member_profiles_v1';
   var preloadEl = null;
   var preloadStep = 'profile';
+  var preloadEdition = 'nodes';
   var preloadAuth = null;
   var preloadSelectedProfile = '';
   var preloadBusy = false;
@@ -22600,6 +24791,39 @@
     '</section>';
   }
 
+  function preloadEditionHtml() {
+    var current = preloadEdition === 'original' ? 'original' : 'nodes';
+    var opts = [
+      { id: 'nodes', title: 'Nodes', sub: 'Visual node pipeline', icon: 'nodes' },
+      { id: 'original', title: 'Original', sub: 'Classic Hugin layout', icon: 'layers' }
+    ];
+    return '<div class="nx-preload-edition" role="radiogroup" aria-label="Choice of interface">' +
+      '<div class="nx-preload-edition-label">Open interface</div>' +
+      '<div class="nx-preload-edition-row">' +
+        opts.map(function (o) {
+          var on = current === o.id;
+          return '<button type="button" role="radio" class="nx-preload-edition-opt' + (on ? ' active' : '') + '" data-preload-edition="' + o.id + '" aria-checked="' + (on ? 'true' : 'false') + '">' +
+            '<span class="nx-preload-edition-ic" aria-hidden="true">' + preloadIconSvg(o.icon) + '</span>' +
+            '<span class="nx-preload-edition-copy"><strong>' + o.title + '</strong><small>' + o.sub + '</small></span>' +
+            '<span class="nx-preload-edition-check" aria-hidden="true">' + (on ? '✓' : '') + '</span>' +
+          '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="nx-preload-edition-hint">Both interfaces share your local cases, findings, evidence and pipeline.</div>' +
+    '</div>';
+  }
+
+  function setPreloadEdition(edition) {
+    var next = edition === 'original' ? 'original' : 'nodes';
+    if (preloadEdition === next) return;
+    preloadEdition = next;
+    try {
+      if (window.odWorkspaceMode && window.odWorkspaceMode.setStored) window.odWorkspaceMode.setStored(next);
+      else localStorage.setItem('hugin_workspace_mode_v1', next);
+    } catch (e0) {}
+    if (preloadStep === 'profile') renderPreload();
+  }
+
   function preloadShellHtml(step, panelHtml) {
     if (step === 'login') {
       return '<div class="nx-preload-card nx-preload-login-shell nx-preload-login-compact nx-preload-launch-shell nx-preload-login-inline">' +
@@ -22706,6 +24930,12 @@
         }
         return;
       }
+      var editionBtn = e.target.closest('[data-preload-edition]');
+      if (editionBtn) {
+        e.preventDefault();
+        setPreloadEdition(editionBtn.getAttribute('data-preload-edition') || 'nodes');
+        return;
+      }
       var loginModeBtn = e.target.closest('[data-preload-login-mode]');
       if (loginModeBtn) {
         preloadLoginMode = loginModeBtn.getAttribute('data-preload-login-mode') || 'sign';
@@ -22725,11 +24955,17 @@
         return;
       }
       if (e.target.closest('[data-preload-load]')) {
+        if (preloadEdition === 'original') {
+          if (window.odWorkspaceMode && window.odWorkspaceMode.switchTo) window.odWorkspaceMode.switchTo('original');
+          else window.location.href = 'Hugin.html';
+          return;
+        }
         preloadDemoRequested = false;
         finishPreload(preloadSelectedProfile);
         return;
       }
       if (e.target.closest('[data-preload-demo]')) {
+        if (preloadEdition === 'original') return;
         preloadDemoRequested = true;
         finishPreload(preloadSelectedProfile);
         return;
@@ -22969,14 +25205,16 @@
         '<span>@' + escHtml(preloadAuth.username) + ' · ' + escHtml(preloadAuth.teamName) + '</span></div>' +
       '</div>';
     }
+    var isOriginal = preloadEdition === 'original';
     el.innerHTML = preloadShellHtml('launch',
       preloadPanelHeadHtml('Hugin Nodes', 'Local-first OSINT workspace') +
       authHtml +
+      preloadEditionHtml() +
       '<div class="nx-preload-launch">' +
-        '<button type="button" class="nx-preload-primary nx-preload-launch-open" data-preload-load>' + preloadIconSvg('arrow') + '<span>Go</span></button>' +
+        '<button type="button" class="nx-preload-primary nx-preload-launch-open" data-preload-load title="' + (isOriginal ? 'Open Original Hugin' : 'Open Hugin Nodes') + '">' + preloadIconSvg('arrow') + '<span>Go</span></button>' +
         '<div class="nx-preload-launch-row">' +
           '<button type="button" class="nx-preload-secondary nx-preload-launch-signin" data-preload-go-login>' + preloadIconSvg('users') + '<span>Login</span></button>' +
-          '<button type="button" class="nx-preload-secondary nx-preload-launch-demo" data-preload-demo title="Open the workspace with the fictional Northwind Maritime demo case loaded">' + preloadIconSvg('case') + '<span>Try demo</span></button>' +
+          '<button type="button" class="nx-preload-secondary nx-preload-launch-demo" data-preload-demo' + (isOriginal ? ' disabled' : '') + ' title="' + (isOriginal ? 'Demo workspace opens in Hugin Nodes' : 'Open the workspace with the fictional demo case loaded') + '">' + preloadIconSvg('case') + '<span>Try demo</span></button>' +
         '</div>' +
       '</div>' +
       '<div class="nx-preload-launch-meta"><span>' + preloadIconSvg('lock') + 'Local only</span><span>' + preloadIconSvg('shield') + 'No telemetry</span><span>' + preloadIconSvg('users') + 'Team optional</span></div>'
@@ -23176,6 +25414,8 @@
   function initPreload() {
     preloadAuth = null;
     preloadSelectedProfile = '';
+    preloadEdition = (window.odWorkspaceMode && window.odWorkspaceMode.stored) ? window.odWorkspaceMode.stored() : 'nodes';
+    if (preloadEdition !== 'original') preloadEdition = 'nodes';
     preloadBusy = false;
     preloadTourRequested = false;
     preloadDemoRequested = false;

@@ -70,7 +70,13 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   check(originalShellHandlers.every((n) => nodesHtml.includes(n)) && nodesSrc.includes('Team Access & audit') && nodesSrc.includes('Keyboard shortcut overview') && nodesSrc.includes('Updates & health check') && nodesSrc.includes('System diagnostics') && nodesSrc.includes('Terms & EULA') && nodesSrc.includes('Try a demo case') && nodesSrc.includes('Teams & Collaboration') && nodesSrc.includes('Toggle light / dark theme'), 'Nodes exposes every original Hugin topbar and footer feature through global tools and the palette');
   check(nodesSrc.includes('function renderCaseChatPanel') && nodesSrc.includes('function postCaseChatMessage') && nodesSrc.includes("'chat-tab'"), 'Nodes includes a Case Chat node that reads and posts messages on a case');
   check(nodesSrc.includes('CASE_TRASH_KEY') && nodesSrc.includes('CASE_HISTORY_KEY') && nodesSrc.includes('function captureCaseHistory') && nodesSrc.includes('function renderCaseVault') && nodesSrc.includes('function restoreTrashCase') && nodesSrc.includes('function restoreHistoryEntry') && nodesSrc.includes('function handleCaseNodeAction') && nodesSrc.includes('function switchNodesCase') && nodesSrc.includes('function runToBreakpoint') && nodesSrc.includes('data-preload-demo') && nodesSrc.includes("id=\"nx-handoff-case\"") && nodesHtml.includes('id="nx-case-vault"') && nodesHtml.includes('id="nx-case-vault-count"') && nodesHtml.includes('id="nx-case-dot"'), 'Nodes includes per-desktop cases, case colors, vault trash and auto-snapshots, node case actions, demo launch, handoff target selector and run-to-breakpoint');
+  check(nodesHtml.includes('id="nx-case-dash-btn"') && nodesHtml.includes('nx-inspector-handle-label') && nodesSrc.includes('function toggleCaseDashboard') && nodesSrc.includes('CASE_DASH_OPEN_KEY') && nodesSrc.includes('caseDashOpen()'), 'Case dashboard is opt-in from the case bar and the collapsed inspector shows a labeled docked rail');
+  check(nodesSrc.includes("'team-tab': {") && nodesSrc.includes('function renderTeamPanel') && nodesSrc.includes('function activeTeamContext') && nodesSrc.includes('function teamCasesFor') && nodesSrc.includes('function createTeamCase') && nodesSrc.includes('function addTeamCaseComment') && nodesSrc.includes('function postTeamRoomMessage') && nodesSrc.includes("TEAM_ROOM_KEY = 'hugin_team_room_v1'") && nodesSrc.includes('teamId: String(ctx.id)'), 'Nodes includes a Team module that keeps its cases and conversations scoped to the active team');
+  check(nodesSrc.includes('function syncActiveCaseNodes') && nodesSrc.includes('function setCaseAutoNodes') && nodesSrc.includes('CASE_AUTO_ENABLED_KEY') && nodesSrc.includes('CASE_AUTO_MAP_KEY') && nodesSrc.includes("id: 'mekong'") && nodesSrc.includes('Case 0912 · Mekong Route') && nodesSrc.includes('Live case node · ') && nodesSrc.includes("desired['case:' + ccId]") && nodesSrc.includes('Case file · '), 'Nodes can generate live case nodes continuously as Case 0912 / Mekong Route and other cases grow');
+  check(nodesHtml.includes('odWorkspaceMode') && classicHtml.includes('odWorkspaceMode') && nodesSrc.includes('nx-preload-edition') && nodesSrc.includes('huginNodesOpenOriginal') && nodesSrc.includes('consumeWorkspaceModeHandoff') && nodesSrc.includes('hugin_workspace_mode_v1') && classicHtml.includes('hugin_mode_handoff_v1') && nodesHtml.includes('Hugin.html') && classicHtml.includes('Hugin_Nodes.html'), 'Original Hugin and Hugin Nodes share the local workspace-mode bridge, preloader interface choice and handoff pipeline');
+  check(classicHtml.includes('od-send-to-nodes') && classicHtml.includes('od-case-nodes-btn') && classicHtml.includes('odSendOriginalToNodes') && classicHtml.includes('hugin_nodes_inbox_v1') && nodesSrc.includes('applyOriginalNodesHandoff') && nodesSrc.includes('consumeOriginalNodesHandoffs') && nodesSrc.includes('odPeekNodesHandoffs'), 'Original Hugin has Send to Nodes in the top bar and on tool outputs, routing to the matching Nodes module with input and result');
   check(nodesSrc.includes('DEMO_TOUR_STEPS') && nodesSrc.includes('function startDemoWorkspace') && nodesSrc.includes('function renderCaseDash') && nodesSrc.includes('function openCasePicker') && nodesSrc.includes('function openBatchCaseHandoff') && nodesSrc.includes('function saveWorkflowToCase') && nodesSrc.includes('function auditWorkflowRunToCase') && nodesSrc.includes('function shareDesktopCaseBinding') && nodesSrc.includes('maybeAutoSendNodeToCase') && nodesSrc.includes('data-preload-demo') && nodesHtml.includes('id="nx-case-dash"') && nodesHtml.includes('hugin_nodes_case_trash_v1') && nodesHtml.includes('hugin_nodes_case_history_v1') && nodesSrc.includes('CASE_TRASH_KEY, CASE_HISTORY_KEY'), 'Nodes includes guided demo workflow, case dashboard, quick case picker, vault search/diff/bulk actions, backup of cases, node case bindings, workflow snapshots/run audit, team-shared desktop bindings, batch handoff and encrypted vault keys');
+  check(nodesSrc.includes('DEMO_SCENARIOS') && nodesSrc.includes('function openCaseTemplatePicker') && nodesSrc.includes('function openAutoApprovalQueue') && nodesSrc.includes('function openAutoGuardrailSettings') && nodesSrc.includes('function openTriggerDigest') && nodesSrc.includes('function vaultLockWithPassword') && nodesSrc.includes('function openDesktopBindingPanel') && nodesSrc.includes('function openCaseCustodyTimeline') && nodesSrc.includes('Case Vault · Trash') && nodesSrc.includes('Case workflows') && nodesSrc.includes('function renderCaseVault') && nodesHtml.includes('hugin_nodes_vault_lock_v1') && nodesSrc.includes('function dashboardAddNote') && nodesSrc.includes('function dashboardAddTask') && nodesSrc.includes('function dashboardAddFinding'), 'Nodes includes demo scenario picker, case templates, automation guardrails and approval queue, dashboard quick actions, workflow snapshots in Case Vault, separate vault lock, desktop binding conflicts, custody timeline, global vault search and trigger digest');
   check(nodesSrc.includes('function renderHttpPanel') && nodesSrc.includes('function renderDelayPanel') && nodesSrc.includes('function sanitizeHttpConfig') && nodesSrc.includes("'http-tab'") && nodesSrc.includes("'delay-tab'"), 'Nodes includes HTTP Request and Delay utility nodes with saved configuration');
   check(nodesSrc.includes('function preloadPasswordFieldHtml') && nodesSrc.includes('data-preload-eye') && !nodesSrc.includes('data-preload-cancel-login') && !nodesSrc.includes('data-preload-skip-login'), 'Team login page is exclusive and includes password visibility toggles');
   check(nodesSrc.includes('function uniqueOptionLabels') && nodesSrc.includes('seenCommand'), 'Nodes deduplicates identical node options and identical tool commands');
@@ -112,6 +118,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       hero: !!el.querySelector('.nx-preload-hero'),
       loginOption: !!el.querySelector('[data-preload-go-login]'),
       loginLabel: (el.querySelector('[data-preload-go-login]') || {}).textContent || '',
+      editions: Array.from(el.querySelectorAll('[data-preload-edition]')).map((b) => b.getAttribute('data-preload-edition') + ':' + b.getAttribute('aria-checked')),
+      editionHint: (el.querySelector('.nx-preload-edition-hint') || {}).textContent || '',
       fullscreen: !!el.querySelector('[data-preload-fullscreen]'),
       freeLocal: /Free local workspace/i.test(el.textContent || ''),
       card: (() => { const r = el.querySelector('.nx-preload-card').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; })()
@@ -126,6 +134,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     html: document.documentElement.classList.contains('od-fullscreen')
   }));
   check(preloadInfo.loginOption && /Login/i.test(preloadInfo.loginLabel) && !preloadInfo.fullscreen && !preloadFullscreenHidden.btn && !preloadFullscreenHidden.body && !preloadFullscreenHidden.html && preloadInfo.card.w <= 520 && preloadInfo.card.h <= 400, 'Launch card stays ultra compact with just Go and Login and no fullscreen until the workspace');
+  check(preloadInfo.editions.length === 2 && preloadInfo.editions.includes('nodes:true') && preloadInfo.editions.includes('original:false') && /share your local cases, findings, evidence and pipeline/i.test(preloadInfo.editionHint), 'Preloader offers a Nodes or Original interface choice on the shared local pipeline');
   await page.locator('[data-preload-go-login]').click();
   await page.waitForTimeout(200);
   const joinOption = await page.evaluate(() => {
@@ -258,8 +267,10 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     minimapVisible: getComputedStyle(document.querySelector('.nx-minimap')).display !== 'none'
   }));
   check(!advancedMode.simple && advancedMode.advanced && advancedMode.modeLabel === 'Switch to Simple mode' && advancedMode.toolsVisible && advancedMode.minimapVisible, 'Advanced mode restores every tool and control');
-  await page.locator('.nx-facts-toggle').click();
-  await page.waitForTimeout(120);
+  if (await page.locator('.nx-facts-card:not([hidden])').count()) {
+    await page.locator('.nx-facts-toggle').click();
+    await page.waitForTimeout(120);
+  }
 
   /* Theme toggle switches between light and dark and saves the choice */
   const themeResult = await page.evaluate(async () => {
@@ -355,7 +366,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     };
   });
   check(startNodes.count === 2 && startNodes.tabs.join(',') === 'case-tab,generator-tab', 'Default start nodes exist for Dorks and Cases');
-  check(startNodes.badges === 2 && /nxStartBlink/.test(startNodes.anim), 'Start nodes blink visibly by default');
+  check(startNodes.badges === 0 && /nxStartBlink/.test(startNodes.anim), 'Start nodes still highlight subtly without Start here labels');
 
   const defaultFavs = await page.evaluate(() => Array.from(document.querySelectorAll('.nx-fav-btn')).map((b) => b.getAttribute('aria-label') || ''));
   const defaultFavCount = defaultFavs.length;
@@ -386,21 +397,35 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const favTipHidden = await page.evaluate(() => !document.getElementById('nx-tip').classList.contains('show'));
   check(favTipHidden, 'Start icon tooltip hides when the pointer leaves');
 
-  /* Corner facts card: always present, periphery facts, interesting people and patterns */
+  /* Facts card stays hidden until a case exists, then appears in the corner */
+  const factsNoCase = await page.evaluate(() => {
+    const card = document.querySelector('.nx-facts-card');
+    if (!card) return { hidden: true };
+    const r = card.getBoundingClientRect();
+    return { hidden: !!card.hidden || getComputedStyle(card).display === 'none' || r.width === 0, inDom: true };
+  });
+  check(factsNoCase.hidden, 'Facts card stays hidden before a case is created');
+  await page.evaluate(() => { if (typeof window.huginCaseNew === 'function') window.huginCaseNew(); });
+  await page.waitForTimeout(550);
+  if (await page.evaluate(() => { const c = document.querySelector('.nx-facts-card'); return !!(c && c.classList.contains('collapsed')); })) {
+    await page.locator('.nx-facts-toggle').click();
+    await page.waitForTimeout(160);
+  }
   const factsBase = await page.evaluate(() => {
     const card = document.querySelector('.nx-facts-card');
     if (!card) return { ok: false };
     const r = card.getBoundingClientRect();
     return {
-      ok: true,
+      ok: !card.hidden && getComputedStyle(card).display !== 'none',
       collapsed: card.classList.contains('collapsed'),
       inCorner: r.right <= window.innerWidth + 1 && r.top >= 0 && r.left >= 0,
+      title: card.querySelector('.nx-facts-title') ? card.querySelector('.nx-facts-title').textContent : '',
       chip: card.querySelector('.nx-facts-case') ? card.querySelector('.nx-facts-case').textContent : '',
       tabs: Array.from(card.querySelectorAll('.nx-facts-tab')).map((b) => b.textContent.trim())
     };
   });
-  check(factsBase.ok && !factsBase.collapsed && factsBase.inCorner, 'Facts card is always visible in the corner on desktop');
-  check(factsBase.chip === 'No case yet' && factsBase.tabs.length === 3, 'Facts card shows periphery status until a case is established');
+  check(factsBase.ok && !factsBase.collapsed && factsBase.inCorner, 'Facts card appears in the corner once a case exists');
+  check(/Facts · active case/i.test(factsBase.chip) && factsBase.title && factsBase.tabs.length === 3, 'Facts card follows the active case with facts, people and patterns tabs');
 
   /* Facts card floats and can be dragged to a saved position */
   const factsDragHead = await page.locator('.nx-facts-toggle').boundingBox();
@@ -456,8 +481,8 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     };
   });
   check(factsResult.facts === 1 && factsResult.factCount === 3 && factsResult.factCategory === 'Transfer', 'Facts card counts repeated facts per category');
-  check(factsResult.people === 1 && factsResult.personCount === 3, 'Interesting people are labeled without requiring a case');
-  check(/Pattern/.test(factsResult.patternBadge || '') && factsResult.sendDisabled, 'Repeated periphery entries become patterns and stay unsent until a case exists');
+  check(factsResult.people === 1 && factsResult.personCount === 3, 'Interesting people are labeled for the active case');
+  check(/Pattern/.test(factsResult.patternBadge || '') && factsResult.sendDisabled === false, 'Repeated periphery entries become patterns that can be sent to the active case');
   await page.locator('[data-facts-tab="patterns"]').click();
   await page.waitForTimeout(100);
   const patternsTab = await page.evaluate(() => ({
@@ -494,7 +519,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     await new Promise((r) => setTimeout(r, 150));
     return { ok: true, menuShown: !!menu, items, templates, filtered, geoMatch, nodeCount: document.querySelectorAll('.nx-node').length };
   });
-  check(createResult.ok && createResult.menuShown && createResult.items === 12, 'Add button opens the searchable 12-module library');
+  check(createResult.ok && createResult.menuShown && createResult.items === 13, 'Add button opens the searchable 13-module library');
   check(createResult.templates >= 6 && createResult.filtered >= 1 && createResult.geoMatch, 'Add anything includes guided flows/templates and filters as you type');
   check(createResult.nodeCount === 3, 'Picking a module from the library creates a canvas node (' + createResult.nodeCount + ' total)');
 
@@ -508,19 +533,16 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     }
   });
 
-  /* Click node to select it without sliding the inspector out */
+  /* Click node selects it and opens the inspector on the right */
   const selectResult = await page.evaluate(async () => {
     const node = document.querySelector('.nx-node');
     if (!node) return { ok: false, reason: 'no node' };
     node.click();
-    await new Promise((r) => setTimeout(r, 250));
+    await new Promise((r) => setTimeout(r, 350));
     return { ok: true, selected: node.classList.contains('selected'), collapsed: document.body.classList.contains('nx-inspector-collapsed') };
   });
-  check(selectResult.ok && selectResult.selected && selectResult.collapsed, 'Clicking a node selects it without sliding the right inspector out');
+  check(selectResult.ok && selectResult.selected && !selectResult.collapsed, 'Clicking a node selects it and opens the inspector on the right');
 
-  /* Explicit handle expands the inspector for the selected node */
-  await page.locator('.nx-inspector-handle').click();
-  await page.waitForTimeout(650);
   const inspectorResult = await page.evaluate(() => {
     const inspector = document.querySelector('.nx-inspector');
     const empty = document.querySelector('.nx-inspector-empty');
@@ -534,7 +556,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       moduleMounted: !!document.querySelector('#nx-module-host #generator-tab')
     };
   });
-  check(inspectorResult.visible && inspectorResult.expanded && inspectorResult.contentDisplay !== 'none' && inspectorResult.hasContent, 'Inspector handle expands the selected node with content');
+  check(inspectorResult.visible && inspectorResult.expanded && inspectorResult.contentDisplay !== 'none' && inspectorResult.hasContent, 'Clicking a node opens the inspector with its content');
   check(inspectorResult.moduleMounted, 'Selected module exposes its full legacy controls in the inspector');
   const inspectorLayout = await page.evaluate(async () => {
     const insp = document.querySelector('.nx-inspector');
@@ -548,14 +570,17 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const edgeVisible = Math.round(window.innerWidth - rectCollapsed.left);
     const handleVisible = handle.getBoundingClientRect().right > window.innerWidth - 80 && getComputedStyle(handle).visibility !== 'hidden';
     const movedAway = rectCollapsed.left >= window.innerWidth - 60;
+    const railLabel = document.querySelector('.nx-inspector-handle-label');
+    const railLabelVisible = !!railLabel && getComputedStyle(railLabel).display !== 'none' && /Inspector/i.test(railLabel.textContent || '');
+    const railIconVisible = !!document.querySelector('.nx-inspector-handle-icon') && getComputedStyle(document.querySelector('.nx-inspector-handle-icon')).display !== 'none';
     handle.click();
     await new Promise((r) => setTimeout(r, 650));
     const reopened = !document.body.classList.contains('nx-inspector-collapsed') && document.querySelector('.nx-inspector').getBoundingClientRect().width > 700;
     const handleReturned = Math.round(handle.getBoundingClientRect().left) < Math.round(insp.getBoundingClientRect().left) + 40;
-    return { width, handleSide, collapsed, edgeVisible, handleVisible, movedAway, reopened, handleReturned };
+    return { width, handleSide, collapsed, edgeVisible, handleVisible, movedAway, railLabelVisible, railIconVisible, reopened, handleReturned };
   });
   check(inspectorLayout.width >= 800, 'Inspector is double width (' + inspectorLayout.width + 'px)');
-  check(inspectorLayout.collapsed && inspectorLayout.edgeVisible >= 40 && inspectorLayout.movedAway, 'Collapsed inspector stays visible as a small side edge');
+  check(inspectorLayout.collapsed && inspectorLayout.edgeVisible >= 40 && inspectorLayout.movedAway && inspectorLayout.railLabelVisible && inspectorLayout.railIconVisible, 'Collapsed inspector stays visible as a labeled docked rail with icon and Inspector text');
   check(inspectorLayout.handleVisible && inspectorLayout.reopened && inspectorLayout.handleReturned, 'Collapse button sits on the side and toggles the inspector');
 
   /* Node right-click action menu */
@@ -649,9 +674,11 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await page.waitForTimeout(300);
   const connMade = await page.locator('.nx-connection.connected').count();
   await page.locator('.nx-node').nth(0).locator('.nx-node-header').click();
-  await page.waitForTimeout(250);
-  await page.locator('.nx-inspector-handle').click();
-  await page.waitForTimeout(650);
+  await page.waitForTimeout(350);
+  if (await page.evaluate(() => document.body.classList.contains('nx-inspector-collapsed'))) {
+    await page.locator('.nx-inspector-handle').click();
+    await page.waitForTimeout(650);
+  }
   const nodeAId2 = await page.locator('.nx-node').nth(0).getAttribute('data-node-id');
   await page.locator('details[data-section="pipeline"] > summary').click();
   await page.waitForTimeout(100);
@@ -756,7 +783,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       before
     };
   });
-  check(ctxResult.menuShown && ctxResult.itemCount === 12, 'Right-click menu lists all 12 modules');
+  check(ctxResult.menuShown && ctxResult.itemCount === 13, 'Right-click menu lists all 13 modules');
   check(ctxResult.templates >= 6, 'Right-click menu also lists guided flows and templates');
   check(ctxResult.recents === 0, 'Right-click Add anything no longer shows a Recent section');
   check(ctxResult.filterChips === 4 && ctxResult.toolsVisible >= 100 && ctxResult.modulesVisibleWhenTools === 0, 'Add anything filter chips switch between all, modules, tools and flows');
@@ -1633,22 +1660,427 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return { exists: !!b, visible: !!(b && b.offsetParent !== null), label: b ? b.textContent.trim() : '' };
   });
   await demoPage.locator('[data-preload-demo]').click();
-  await demoPage.waitForTimeout(1900);
+  await demoPage.waitForTimeout(420);
+  const demoPicker = await demoPage.evaluate(() => ({
+    open: !!document.getElementById('nx-demo-picker-overlay'),
+    scenarios: document.querySelectorAll('[data-demo-scenario]').length,
+    names: Array.from(document.querySelectorAll('.nx-demo-scenario strong')).map((x) => x.textContent),
+    reset: !!document.querySelector('[data-demo-reset]')
+  }));
+  await demoPage.locator('[data-demo-scenario="phantom"]').click();
+  await demoPage.waitForTimeout(2400);
   const demoLaunch = await demoPage.evaluate(() => ({
     preloadHidden: !!document.getElementById('nx-preload') && document.getElementById('nx-preload').hidden,
+    pickerClosed: !document.getElementById('nx-demo-picker-overlay'),
     select: document.getElementById('nx-case-select') ? document.getElementById('nx-case-select').value : '',
     options: document.getElementById('nx-case-select') ? Array.from(document.getElementById('nx-case-select').options).map((o) => o.textContent) : [],
     quick: (document.querySelector('.nx-node-case-quick-name') || {}).textContent || '',
-    demo: (JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}').cases || []).some((c) => c.id === 'case_demo_northwind'),
+    demo: (JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}').cases || []).some((c) => c.id === 'case_demo_phantom'),
     nodes: document.querySelectorAll('.nx-node').length,
     transform: !!document.querySelector('.nx-node[data-tab="transform-tab"]'),
     connections: document.querySelectorAll('.nx-connection').length,
     tourOpen: !!(document.querySelector('#nx-tour') && !document.querySelector('#nx-tour').hidden),
     tourTitle: (document.querySelector('#nx-tour-title') || {}).textContent || '',
-    dash: (document.querySelector('#nx-case-dash') || {}).innerText || ''
+    dashHidden: !!(document.querySelector('#nx-case-dash') || {}).hidden,
+    dashPressed: (document.querySelector('#nx-case-dash-btn') || {}).getAttribute ? document.querySelector('#nx-case-dash-btn').getAttribute('aria-pressed') : ''
   }));
-  check(demoLaunchButton.exists && demoLaunchButton.visible && /Try demo/i.test(demoLaunchButton.label) && demoLaunch.preloadHidden && demoLaunch.select === 'case_demo_northwind' && demoLaunch.demo && demoLaunch.options.some((o) => /Northwind Maritime/.test(o)) && demoLaunch.quick === 'Demo case · Northwind Maritime' && demoLaunch.nodes === 3 && demoLaunch.transform && demoLaunch.connections === 2 && demoLaunch.tourOpen && demoLaunch.tourTitle === 'Demo case loaded' && /Feature Case|Northwind/.test(demoLaunch.dash + ' ' + demoLaunch.quick) && demoErrors.length === 0, 'Launch card Try demo loads the fictional demo case, a three-node demo workflow, demo tour and case dashboard');
+  await demoPage.locator('#nx-case-dash-btn').click();
+  await demoPage.waitForTimeout(180);
+  const demoDashOpen = await demoPage.evaluate(() => ({
+    hidden: !!(document.querySelector('#nx-case-dash') || {}).hidden,
+    pressed: (document.querySelector('#nx-case-dash-btn') || {}).getAttribute ? document.querySelector('#nx-case-dash-btn').getAttribute('aria-pressed') : '',
+    text: (document.querySelector('#nx-case-dash') || {}).innerText || ''
+  }));
+  check(demoLaunchButton.exists && demoLaunchButton.visible && /Try demo/i.test(demoLaunchButton.label) && demoPicker.open && demoPicker.scenarios === 4 && demoPicker.names.includes('Northwind Maritime') && demoPicker.names.includes('Phantom Logistics') && demoPicker.names.includes('Harbour Watch') && demoPicker.names.includes('Mekong Route') && demoPicker.reset && demoLaunch.preloadHidden && demoLaunch.pickerClosed && demoLaunch.select === 'case_demo_phantom' && demoLaunch.demo && demoLaunch.options.some((o) => /Phantom Logistics/.test(o)) && demoLaunch.quick === 'Demo case · Phantom Logistics' && demoLaunch.nodes === 3 && demoLaunch.transform && demoLaunch.connections === 2 && demoLaunch.tourOpen && demoLaunch.tourTitle === 'Demo case loaded' && demoLaunch.dashHidden && demoLaunch.dashPressed === 'false' && !demoDashOpen.hidden && demoDashOpen.pressed === 'true' && /Phantom Logistics/.test(demoDashOpen.text) && demoErrors.length === 0, 'Try demo opens a four-scenario picker and loads a fictional demo case, three-node workflow, tour and opt-in dashboard');
+
+  /* Reset demo data and create a case from a template from the quick picker */
+  await demoPage.locator('[data-tour-close]').click();
+  await demoPage.waitForTimeout(150);
+  await demoPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+  await demoPage.keyboard.press('Control+k');
+  await demoPage.waitForTimeout(120);
+  await demoPage.locator('.nx-cmd-input').fill('Choose guided demo scenario');
+  await demoPage.locator('.nx-cmd-input').press('Enter');
+  await demoPage.waitForTimeout(220);
+  const demoPickerReopen = await demoPage.locator('[data-demo-reset]').count();
+  await demoPage.locator('[data-demo-reset]').click();
+  await demoPage.waitForTimeout(650);
+  const demoReset = await demoPage.evaluate(() => ({
+    demoCases: (JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}').cases || []).filter((c) => /^case_demo_/.test(c.id)).length,
+    nodes: document.querySelectorAll('.nx-node').length,
+    pickerClosed: !document.getElementById('nx-demo-picker-overlay')
+  }));
+  await demoPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+  await demoPage.keyboard.press('Control+Shift+O');
+  await demoPage.waitForTimeout(200);
+  await demoPage.locator('[data-case-picker-action="template"]').click();
+  await demoPage.waitForTimeout(200);
+  const templatePicker = await demoPage.evaluate(() => ({ open: !!document.getElementById('nx-case-template-overlay'), count: document.querySelectorAll('[data-case-template]').length, names: Array.from(document.querySelectorAll('.nx-case-template-card strong')).map((x) => x.textContent) }));
+  await demoPage.locator('[data-case-template="phishing"]').click();
+  await demoPage.waitForTimeout(600);
+  const templateCase = await demoPage.evaluate(() => {
+    const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const cases = doc.cases || [];
+    const c = cases.find((x) => x.title === 'Phishing / domain review') || cases[0] || {};
+    return { total: cases.length, title: c.title, tags: c.tags || [], notes: (c.notes || []).map((n) => n.text).join(' '), active: localStorage.getItem('od-case-active'), closed: !document.getElementById('nx-case-template-overlay') };
+  });
+  check(demoPickerReopen === 1 && demoReset.demoCases === 0 && demoReset.nodes === 2 && demoReset.pickerClosed && templatePicker.open && templatePicker.count === 5 && templatePicker.names.includes('Phishing / domain review') && templateCase.total === 1 && templateCase.title === 'Phishing / domain review' && templateCase.tags.includes('phishing') && /Suspected domain/i.test(templateCase.notes) && templateCase.active && templateCase.closed, 'Demo data resets cleanly and New case from template creates structured cases from the quick picker');
   await demoContext.close();
+
+  /* Preloader Original/Nodes switch shares active case, findings and evidence both ways */
+  const bridgeContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const bridgePage = await bridgeContext.newPage();
+  const bridgeErrors = [];
+  bridgePage.on('pageerror', (e) => bridgeErrors.push(e.message));
+  await bridgePage.goto('file://' + NODES);
+  await bridgePage.waitForTimeout(2400);
+  await bridgePage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await bridgePage.waitForTimeout(250);
+  const bridgeCases = await bridgePage.evaluate(() => {
+    const now = new Date().toISOString();
+    const mk = (id, title, finding) => ({
+      id, title, status: 'open', priority: 'high', summary: 'Shared case created in Hugin Nodes', owner: 'Analyst', folder: 'Bridge', tags: ['bridge', 'shared'],
+      createdAt: now, updatedAt: now,
+      notes: [{ id: 'n_' + id, text: 'Shared note for ' + title, createdAt: now, addedAt: now }],
+      links: [], tasks: [], comments: [], custody: [{ id: 'c_' + id, action: 'case.create', at: now }], snapshots: [],
+      findings: [{
+        id: 'f_' + id, title: finding, value: finding.toLowerCase().replace(/\s+/g, '-') + '.example', description: 'Created in Hugin Nodes pipeline', source: 'Hugin Nodes · bridge test',
+        type: 'domain', confidence: 'high', status: 'verified', tags: ['nodes', 'bridge'], createdAt: now, addedAt: now,
+        evidence: [{ id: 'ev_' + id, kind: 'text', title: 'Node evidence', value: 'raw evidence ' + finding, sha256: 'a'.repeat(64), size: 21, capturedAt: now }]
+      }]
+    });
+    localStorage.setItem('hugin_case_management_v1', JSON.stringify({ version: 2, cases: [mk('case_bridge', 'Nodes Pipeline Case', 'Node Pipeline Finding'), mk('case_bridge2', 'Original Handoff Case', 'Classic Finding')], updatedAt: now }));
+    localStorage.setItem('od-case-active', 'case_bridge');
+    localStorage.setItem('hugin_invest_link_v1', JSON.stringify({ caseId: 'case_bridge' }));
+    return { stored: Object.keys(localStorage) };
+  });
+  await bridgePage.locator('[data-preload-edition="original"]').click();
+  await bridgePage.waitForTimeout(200);
+  const bridgeOriginalPreset = await bridgePage.evaluate(() => ({
+    stored: localStorage.getItem('hugin_workspace_mode_v1'),
+    checked: Array.from(document.querySelectorAll('[data-preload-edition]')).map((b) => b.getAttribute('data-preload-edition') + ':' + b.getAttribute('aria-checked')),
+    demoDisabled: document.querySelector('[data-preload-demo]').disabled
+  }));
+  await Promise.all([bridgePage.waitForNavigation({ waitUntil: 'load' }), bridgePage.locator('[data-preload-load]').click()]);
+  await bridgePage.waitForTimeout(1300);
+  await bridgePage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await bridgePage.waitForTimeout(300);
+  const bridgeInClassic = await bridgePage.evaluate(() => {
+    const c = typeof window.huginCaseActive === 'function' ? window.huginCaseActive() : null;
+    const h = JSON.parse(localStorage.getItem('hugin_mode_handoff_v1') || 'null');
+    return {
+      file: location.pathname.split('/').pop(),
+      mode: window.odWorkspaceMode && window.odWorkspaceMode.current(),
+      switchBtn: !!document.getElementById('od-mode-switch-btn'),
+      activeId: typeof window.huginCaseActiveId === 'function' ? window.huginCaseActiveId() : '',
+      caseTitle: c ? c.title : '',
+      finding: c && c.findings && c.findings[0] ? c.findings[0].title : '',
+      evidence: c && c.findings && c.findings[0] && c.findings[0].evidence && c.findings[0].evidence[0] ? c.findings[0].evidence[0].sha256 : '',
+      handoff: h && h.from === 'nodes' && h.to === 'original' && h.caseId === 'case_bridge'
+    };
+  });
+  await bridgePage.evaluate(() => { if (typeof window.huginCaseSetActive === 'function') window.huginCaseSetActive('case_bridge2'); });
+  await bridgePage.waitForTimeout(200);
+  await Promise.all([bridgePage.waitForNavigation({ waitUntil: 'load' }), bridgePage.locator('#od-mode-switch-btn').click()]);
+  await bridgePage.waitForTimeout(2400);
+  await bridgePage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await bridgePage.waitForTimeout(300);
+  const bridgeBackPreset = await bridgePage.evaluate(() => {
+    const h = JSON.parse(localStorage.getItem('hugin_mode_handoff_v1') || 'null');
+    return {
+      file: location.pathname.split('/').pop(),
+      stored: localStorage.getItem('hugin_workspace_mode_v1'),
+      edition: Array.from(document.querySelectorAll('[data-preload-edition]')).map((b) => b.getAttribute('data-preload-edition') + ':' + b.getAttribute('aria-checked')),
+      handoff: h && h.from === 'original' && h.to === 'nodes' && h.caseId === 'case_bridge2'
+    };
+  });
+  await bridgePage.locator('[data-preload-load]').click();
+  await bridgePage.waitForTimeout(750);
+  const bridgeInNodes = await bridgePage.evaluate(() => {
+    const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const c = (doc.cases || []).find((x) => x.id === 'case_bridge2') || {};
+    const desks = JSON.parse(localStorage.getItem('hugin_nodes_desktops_v1') || '{}').desktops || [];
+    return {
+      select: document.getElementById('nx-case-select').value,
+      quick: (document.querySelector('.nx-node-case-quick-name') || {}).textContent || '',
+      factsVisible: !document.querySelector('.nx-facts-card').hidden,
+      deskCase: desks[0] ? desks[0].caseId : '',
+      classicFinding: (c.findings && c.findings[0] ? c.findings[0].title : ''),
+      openOriginalFn: typeof window.huginNodesOpenOriginal === 'function'
+    };
+  });
+  check(bridgeOriginalPreset.stored === 'original' && bridgeOriginalPreset.checked.includes('original:true') && bridgeOriginalPreset.checked.includes('nodes:false') && bridgeOriginalPreset.demoDisabled && bridgeInClassic.file === 'Hugin.html' && bridgeInClassic.mode === 'original' && bridgeInClassic.switchBtn && bridgeInClassic.activeId === 'case_bridge' && bridgeInClassic.caseTitle === 'Nodes Pipeline Case' && bridgeInClassic.finding === 'Node Pipeline Finding' && bridgeInClassic.evidence === 'a'.repeat(64) && bridgeInClassic.handoff && bridgeBackPreset.file === 'Hugin_Nodes.html' && bridgeBackPreset.stored === 'nodes' && bridgeBackPreset.edition.includes('nodes:true') && bridgeBackPreset.handoff && bridgeInNodes.select === 'case_bridge2' && /Original Handoff Case/.test(bridgeInNodes.quick) && bridgeInNodes.factsVisible && bridgeInNodes.deskCase === 'case_bridge2' && bridgeInNodes.classicFinding === 'Classic Finding' && bridgeInNodes.openOriginalFn && bridgeErrors.length === 0, 'Preloader switches between Original and Nodes while sharing active case, findings, evidence and desktop binding across the whole pipeline');
+  await bridgeContext.close();
+
+  /* Send to Nodes from an Original tool output lands in the matching module node with input and result */
+  const sendContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const sendPage = await sendContext.newPage();
+  const sendErrors = [];
+  sendPage.on('pageerror', (e) => sendErrors.push(e.message));
+  await sendPage.goto('file://' + CLASSIC);
+  await sendPage.waitForTimeout(2600);
+  await sendPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+    const now = new Date().toISOString();
+    localStorage.setItem('hugin_case_management_v1', JSON.stringify({ version: 2, cases: [{ id: 'case_send_nodes', title: 'Original to Nodes Case', status: 'open', priority: 'normal', createdAt: now, updatedAt: now, findings: [], notes: [], links: [], custody: [], snapshots: [], tasks: [], comments: [] }], updatedAt: now }));
+    localStorage.setItem('od-case-active', 'case_send_nodes');
+    localStorage.setItem('hugin_invest_link_v1', JSON.stringify({ caseId: 'case_send_nodes' }));
+  });
+  await sendPage.waitForTimeout(300);
+  await sendPage.waitForSelector('#od-send-to-nodes', { timeout: 10000 }).catch(() => {});
+  const classicSendUi = await sendPage.evaluate(() => {
+    const b = document.getElementById('od-send-to-nodes');
+    const r = b ? b.getBoundingClientRect() : null;
+    return { exists: !!b, visible: !!(r && r.width > 0 && r.height > 0), label: b ? b.textContent.trim() : '', tip: b ? (b.getAttribute('title') || b.getAttribute('data-tip') || '') : '' };
+  });
+  await sendPage.evaluate(() => {
+    const li = document.querySelector('.main-tabs li[onclick*="bc-net-tab"]');
+    if (typeof window.odSwitchTab === 'function') window.odSwitchTab('bc-net-tab', li);
+    const inp = document.getElementById('od-rdap-input');
+    if (inp) { inp.value = 'example.com'; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+    const out = document.getElementById('od-rdap-out');
+    if (out) out.textContent = 'Domain: example.com\nA 93.184.216.34\nRegistrar: Example Registrar';
+  });
+  await sendPage.waitForFunction(() => {
+    const out = document.getElementById('od-rdap-out');
+    const row = out ? out.previousElementSibling : null;
+    const btn = row ? row.querySelector('.od-case-nodes-btn') : null;
+    return !!(btn && (btn.getAttribute('title') || btn.getAttribute('data-tip')));
+  }, { timeout: 6000 }).catch(() => {});
+  const sendBtnInfo = await sendPage.evaluate(() => {
+    const out = document.getElementById('od-rdap-out');
+    const row = out ? out.previousElementSibling : null;
+    const btn = row ? row.querySelector('.od-case-nodes-btn') : null;
+    return { exists: !!btn, label: btn ? btn.textContent.trim() : '', tip: btn ? (btn.getAttribute('title') || btn.getAttribute('data-tip') || '') : '' };
+  });
+  if (sendBtnInfo.exists) {
+    await Promise.all([
+      sendPage.waitForNavigation({ waitUntil: 'load' }),
+      sendPage.evaluate(() => {
+        const out = document.getElementById('od-rdap-out');
+        const row = out ? out.previousElementSibling : null;
+        const btn = row ? row.querySelector('.od-case-nodes-btn') : null;
+        if (btn) btn.click();
+      })
+    ]);
+  }
+  await sendPage.waitForTimeout(1200);
+  await sendPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+  });
+  await sendPage.waitForFunction(() => {
+    const node = document.querySelector('.nx-node[data-tab="bc-net-tab"]');
+    return !!(node && !document.body.classList.contains('nx-inspector-collapsed'));
+  }, { timeout: 10000 }).catch(() => {});
+  await sendPage.waitForFunction(() => {
+    try {
+      const d = JSON.parse(localStorage.getItem('hugin_nodes_desktops_v1') || '{}');
+      const ds = d.desktops || [];
+      const g = ds[0] && (ds[0].graph || ds[0].graphSnapshot) ? ds[0].graph : null;
+      const n = (g && g.nodes || []).find((x) => x.tab === 'bc-net-tab');
+      return !!(n && n.data && /Sent from Original Hugin/.test(n.data.note || ''));
+    } catch (e) { return false; }
+  }, { timeout: 6000 }).catch(() => {});
+  const sendResult = await sendPage.evaluate(() => {
+    const preload = document.getElementById('nx-preload');
+    const node = document.querySelector('.nx-node[data-tab="bc-net-tab"]');
+    const inp = node ? node.querySelector('.nx-node-input') : null;
+    const out = node ? node.querySelector('.nx-node-output-preview') : null;
+    const host = document.getElementById('nx-module-host');
+    return {
+      file: location.pathname.split('/').pop(),
+      query: location.search,
+      preloadHidden: !preload || preload.hidden,
+      nodeFound: !!node,
+      input: inp ? inp.value : '',
+      output: out ? out.textContent : '',
+      selected: !!(node && node.classList.contains('selected')),
+      inspectorExpanded: !document.body.classList.contains('nx-inspector-collapsed'),
+      inspectorTitle: (document.getElementById('nx-inspector-title') || {}).textContent || '',
+      toolMounted: !!(host && host.querySelector('#od-rdap-card')),
+      inboxEmpty: JSON.parse(localStorage.getItem('hugin_nodes_inbox_v1') || '[]').length === 0,
+      caseActive: localStorage.getItem('od-case-active'),
+      note: (() => { try { const d = JSON.parse(localStorage.getItem('hugin_nodes_desktops_v1') || '{}'); const ds = d.desktops || []; const g = ds[0] && (ds[0].graph || ds[0].graphSnapshot) ? ds[0].graph : null; const nodes = g && g.nodes ? g.nodes : []; const n = nodes.find((x) => x.tab === 'bc-net-tab'); return n && n.data ? n.data.note : ''; } catch (e) { return ''; } })()
+    };
+  });
+  const sendUiOk = classicSendUi.exists && classicSendUi.visible && /Send to Nodes/i.test(classicSendUi.label) && /matching Hugin Nodes module/i.test(classicSendUi.tip) && sendBtnInfo.exists && /Send to Nodes/i.test(sendBtnInfo.label) && /matching Hugin Nodes module/i.test(sendBtnInfo.tip);
+  const sendLoadedOk = sendResult.file === 'Hugin_Nodes.html' && /handoff=1/.test(sendResult.query) && sendResult.preloadHidden && sendResult.nodeFound && sendResult.input === 'example.com' && /93\.184\.216\.34/.test(sendResult.output) && sendResult.selected && sendResult.inspectorExpanded && /RDAP|WHOIS/i.test(sendResult.inspectorTitle) && sendResult.toolMounted && sendResult.inboxEmpty && sendResult.caseActive === 'case_send_nodes' && /Sent from Original Hugin/.test(sendResult.note) && sendErrors.length === 0;
+  check(sendUiOk, 'Original exposes Send to Nodes in the top bar and on tool outputs');
+  check(sendLoadedOk, 'Original Send to Nodes routes tool output to the matching module and exact tool card in Nodes with input, result and active case');
+  if (!sendUiOk || !sendLoadedOk) console.error('SEND DEBUG ' + JSON.stringify({ classicSendUi, sendBtnInfo, sendResult, sendErrors }));
+  await sendContext.close();
+
+  /* Team module scopes team cases and conversations inside the active team */
+  const teamContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const teamPage = await teamContext.newPage();
+  const teamErrors = [];
+  teamPage.on('pageerror', (e) => teamErrors.push(e.message));
+  await teamPage.goto('file://' + NODES);
+  await teamPage.waitForTimeout(2400);
+  await teamPage.evaluate(() => {
+    const b = document.getElementById('od-bootscreen'); if (b) b.remove();
+    const e = document.getElementById('od-eula-overlay'); if (e) e.remove();
+    const now = new Date().toISOString();
+    localStorage.setItem('hugin_case_management_v1', JSON.stringify({ version: 2, cases: [{
+      id: 'case_personal_team', title: 'Personal Case Should Stay Local', status: 'open', priority: 'normal', summary: 'Personal case', owner: 'Local', folder: '', tags: ['personal'], createdAt: now, updatedAt: now,
+      findings: [], notes: [], links: [], custody: [], snapshots: [], tasks: [],
+      comments: [{ id: 'pc1', at: now, authorName: 'Local', text: 'Personal secret comment', targetType: 'case', targetId: '', targetTitle: 'Personal Case Should Stay Local' }]
+    }], updatedAt: now }));
+    localStorage.setItem('od-case-active', 'case_personal_team');
+    localStorage.setItem('hugin_invest_link_v1', JSON.stringify({ caseId: 'case_personal_team' }));
+    localStorage.setItem('hugin_team_room_v1', JSON.stringify({ version: 1, teams: { team_other: [{ id: 'other_msg', at: now, teamId: 'team_other', authorName: 'Other', text: 'Other team secret', kind: 'team' }] } }));
+  });
+  await teamPage.waitForTimeout(250);
+  await teamPage.locator('[data-preload-load]').click();
+  await teamPage.waitForTimeout(500);
+  await teamPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+  await teamPage.keyboard.press('Control+k');
+  await teamPage.waitForTimeout(160);
+  await teamPage.locator('.nx-cmd-input').fill('Add Team');
+  await teamPage.waitForTimeout(120);
+  await teamPage.locator('.nx-cmd-input').press('Enter');
+  await teamPage.waitForTimeout(450);
+  const teamOpened = await teamPage.evaluate(() => ({
+    node: !!document.querySelector('.nx-node[data-tab="team-tab"]'),
+    panel: !!document.querySelector('.nx-team-panel'),
+    title: (document.getElementById('nx-inspector-title') || {}).textContent || '',
+    tabs: Array.from(document.querySelectorAll('.nx-team-tab')).map((b) => b.getAttribute('data-team-tab')),
+    localCaseVisible: /Personal Case Should Stay Local/.test((document.querySelector('.nx-team-panel') || {}).innerText || '')
+  }));
+  await teamPage.locator('#nx-team-new-case-' + await teamPage.locator('.nx-node.selected').first().getAttribute('data-node-id')).fill('Team Alpha Case');
+  await teamPage.locator('[id^="nx-team-new-case-btn-"]').click();
+  await teamPage.waitForTimeout(300);
+  const teamCreated = await teamPage.evaluate(() => {
+    const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const list = doc.cases || [];
+    const tc = list.find((c) => c.title === 'Team Alpha Case') || {};
+    const panelText = (document.querySelector('.nx-team-panel') || {}).innerText || '';
+    return { total: list.length, teamId: tc.teamId, teamName: tc.teamName, teamScope: tc.teamScope, active: localStorage.getItem('od-case-active'), teamCaseId: tc.id, panelHasTeamCase: /Team Alpha Case/.test(panelText), panelHasPersonal: /Personal Case Should Stay Local/.test(panelText) };
+  });
+  await teamPage.locator('[data-team-tab="chat"]').click();
+  await teamPage.waitForTimeout(180);
+  await teamPage.locator('[id^="nx-team-chat-input-"]').fill('Team-only conversation message');
+  await teamPage.locator('[id^="nx-team-chat-send-"]').click();
+  await teamPage.waitForTimeout(300);
+  const teamChat = await teamPage.evaluate(() => {
+    const rooms = JSON.parse(localStorage.getItem('hugin_team_room_v1') || '{}').teams || {};
+    const localMsgs = rooms.collab_local || [];
+    const panelText = (document.querySelector('.nx-team-panel') || {}).innerText || '';
+    return { messages: localMsgs.length, msgText: localMsgs[0] ? localMsgs[0].text : '', teamId: localMsgs[0] ? localMsgs[0].teamId : '', panelHasMsg: /Team-only conversation message/.test(panelText), panelHasOther: /Other team secret/.test(panelText), panelHasPersonalComment: /Personal secret comment/.test(panelText) };
+  });
+  await teamPage.locator('[data-team-tab="members"]').click();
+  await teamPage.waitForTimeout(160);
+  const teamMembers = await teamPage.evaluate(() => ({
+    members: document.querySelectorAll('.nx-team-member').length,
+    text: (document.querySelector('.nx-team-members') || {}).innerText || '',
+    authBtn: !!document.querySelector('[data-team-open-auth]')
+  }));
+  check(teamOpened.node && teamOpened.panel && teamOpened.title === 'Team' && teamOpened.tabs.includes('cases') && teamOpened.tabs.includes('chat') && teamOpened.tabs.includes('members') && !teamOpened.localCaseVisible && teamCreated.total === 2 && teamCreated.teamId === 'collab_local' && teamCreated.teamName === 'Local team workspace' && teamCreated.teamScope === 'team' && teamCreated.active === teamCreated.teamCaseId && teamCreated.panelHasTeamCase && !teamCreated.panelHasPersonal && teamChat.messages === 1 && teamChat.msgText === 'Team-only conversation message' && teamChat.teamId === 'collab_local' && teamChat.panelHasMsg && !teamChat.panelHasOther && !teamChat.panelHasPersonalComment && teamMembers.members >= 1 && /Local owner/i.test(teamMembers.text) && teamMembers.authBtn && teamErrors.length === 0, 'Team module creates and lists only team-scoped cases and keeps team chat separate from personal cases and other teams');
+  await teamContext.close();
+
+  /* Case 0912 Mekong Route demo: complete narco case content and live auto-generated nodes */
+  const liveContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
+  const livePage = await liveContext.newPage();
+  const liveErrors = [];
+  livePage.on('pageerror', (e) => liveErrors.push(e.message));
+  await livePage.goto('file://' + NODES);
+  await livePage.waitForTimeout(2400);
+  await livePage.evaluate(() => { const b = document.getElementById('od-bootscreen'); if (b) b.remove(); const e = document.getElementById('od-eula-overlay'); if (e) e.remove(); });
+  await livePage.waitForTimeout(250);
+  await livePage.locator('[data-preload-demo]').click();
+  await livePage.waitForTimeout(350);
+  await livePage.locator('[data-demo-scenario="mekong"]').click();
+  await livePage.waitForTimeout(2200);
+  await livePage.evaluate(() => { const t = document.querySelector('[data-tour-close]'); if (t) t.click(); });
+  await livePage.waitForTimeout(450);
+  const liveStarted = await livePage.evaluate(() => {
+    const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const c = (doc.cases || []).find((x) => x.id === 'case_demo_mekong') || {};
+    const map = JSON.parse(localStorage.getItem('hugin_nodes_case_auto_map_v1') || '{}');
+    const deskEntries = Object.values(map);
+    const state = deskEntries[0] || {};
+    const autoNodeIds = Object.values(state.nodes || {});
+    const anchor = document.querySelector('.nx-node[data-tab="case-tab"]');
+    return {
+      title: c.title || '', findings: (c.findings || []).length, notes: (c.notes || []).length, tasks: (c.tasks || []).length, comments: (c.comments || []).length,
+      wallet: (c.findings || []).some((f) => f.title === 'Payment wallet' && /0x7b2e9c41d8f3a6e0c5b1d9f4a7e2c8b6d3f0a1c9/.test(f.value || '')),
+      ledger: (c.findings || []).some((f) => f.title === 'Ledger SHA-256' && /9a4d2f7c1e8b5a3d/.test(f.value || '')),
+      sanctioned: (c.findings || []).some((f) => f.title === 'Sanctions match' && /Mekong Placement Ltd/.test(f.value || '')),
+      autoEnabled: localStorage.getItem('hugin_nodes_case_auto_nodes_v1') === '1',
+      autoCount: autoNodeIds.length,
+      autoNodesExist: autoNodeIds.every((id) => !!document.querySelector('.nx-node[data-node-id="' + id + '"]')),
+      walletNode: Array.from(document.querySelectorAll('.nx-node-title')).some((el) => /Payment wallet/i.test(el.textContent || '')),
+      ledgerNode: Array.from(document.querySelectorAll('.nx-node-title')).some((el) => /Ledger SHA-256/i.test(el.textContent || '')),
+      connections: document.querySelectorAll('.nx-connection.connected').length,
+      anchorBound: !!anchor && (anchor.querySelector('.nx-node-bound-case') || {}).hidden === false,
+      stickyNotes: document.querySelectorAll('.nx-sticky-note').length,
+      autoBtn: !!document.querySelector('[data-case-quick-action="autograph"].active'),
+      featureNodes: !!document.querySelector('.nx-node[data-tab="er-map-tab"]') && !!document.querySelector('.nx-node[data-tab="ai-tab"]') && !!document.querySelector('.nx-node[data-tab="table-tab"]') && !!document.querySelector('.nx-node[data-tab="chat-tab"]') && !!document.querySelector('.nx-node[data-tab="bc-img-tab"]'),
+      caseFiles: document.querySelectorAll('.nx-node[data-tab="dashboard-tab"] .nx-node-title').length,
+      caseFileLabel: (document.querySelector('.nx-node[data-tab="dashboard-tab"] .nx-node-title') || {}).textContent || '',
+      puppyFarm: (c.findings || []).some((f) => f.title === 'Puppy farm broker portal' && /puppy-farm-broker/.test(f.value || '')),
+      asiaRoute: (c.findings || []).some((f) => f.title === 'Human trafficking route · Asia' && /Mandalay/.test(f.value || '')),
+      europeRoute: (c.findings || []).some((f) => f.title === 'Human trafficking route · Eastern Europe' && /Chișinău/.test(f.value || ''))
+    };
+  });
+  await livePage.evaluate(() => {
+    const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const c = (doc.cases || []).find((x) => x.id === 'case_demo_mekong');
+    const now = new Date().toISOString();
+    c.findings.push({ id: 'mekong_new_f', title: 'New courier bank account', value: 'AE990000111122223333444455', type: 'iban', description: 'Added later as the case grows.', source: 'Analyst update', confidence: 'medium', status: 'unverified', tags: ['iban', 'new'], evidence: [{ id: 'mekong_new_ev', kind: 'text', title: 'Capture', sha256: 'b'.repeat(64), size: 12, capturedAt: now, value: 'new evidence' }], createdAt: now, addedAt: now });
+    c.updatedAt = now;
+    localStorage.setItem('hugin_case_management_v1', JSON.stringify(doc));
+    if (typeof window.huginCaseReload === 'function') window.huginCaseReload();
+  });
+  await livePage.waitForTimeout(900);
+  const liveGrown = await livePage.evaluate(() => {
+    const map = JSON.parse(localStorage.getItem('hugin_nodes_case_auto_map_v1') || '{}');
+    const state = Object.values(map)[0] || {};
+    const ids = Object.values(state.nodes || {});
+    const titleEls = Array.from(document.querySelectorAll('.nx-node-title')).map((el) => el.textContent || '');
+    const walletNodeId = (state.nodes || {})['f:mekong_f_3'];
+    const walletOut = (() => { try { return document.querySelector('.nx-node[data-node-id="' + walletNodeId + '"] .nx-node-output-preview').textContent || ''; } catch (e) { return ''; } })();
+    const graph = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
+    const walletNode = (graph.nodes || []).find((n) => n.id === walletNodeId) || {};
+    const walletEvidence = String((walletNode.data || {}).output || '');
+    return { autoCount: ids.length, grownNode: titleEls.some((x) => /New courier bank account/i.test(x)), walletOut, walletEvidence, connections: document.querySelectorAll('.nx-connection.connected').length };
+  });
+  await livePage.evaluate(() => {
+    const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const now = new Date().toISOString();
+    doc.cases.push({
+      id: 'case_demo_puppy', title: 'Case 0913 · Puppy Farm Route', status: 'open', priority: 'high',
+      summary: 'Fictional puppy farm case added after launch.', owner: 'Demo analyst', folder: 'Trafficking', tags: ['demo', 'fictional', 'puppy-farm'],
+      notes: [], links: [], findings: [], custody: [{ id: 'puppy_cust', action: 'case.create', detail: 'Case 0913 · Puppy Farm Route', at: now }],
+      snapshots: [], tasks: [], comments: [], createdAt: now, updatedAt: now
+    });
+    localStorage.setItem('hugin_case_management_v1', JSON.stringify(doc));
+    if (typeof window.huginCaseReload === 'function') window.huginCaseReload();
+  });
+  await livePage.waitForTimeout(800);
+  const liveCaseNodes = await livePage.evaluate(() => {
+    const map = JSON.parse(localStorage.getItem('hugin_nodes_case_auto_map_v1') || '{}');
+    const state = Object.values(map)[0] || {};
+    return {
+      autoCount: Object.keys(state.nodes || {}).length,
+      labels: Array.from(document.querySelectorAll('.nx-node[data-tab="dashboard-tab"] .nx-node-title')).map((el) => el.textContent || ''),
+      connections: document.querySelectorAll('.nx-connection.connected').length,
+      bound: Array.from(document.querySelectorAll('.nx-node[data-tab="dashboard-tab"] .nx-node-bound-label')).map((el) => el.textContent || '')
+    };
+  });
+  check(liveStarted.title === 'Case 0912 · Mekong Route' && liveStarted.findings === 22 && liveStarted.notes === 3 && liveStarted.tasks === 7 && liveStarted.comments === 4 && liveStarted.wallet && liveStarted.ledger && liveStarted.sanctioned && liveStarted.puppyFarm && liveStarted.asiaRoute && liveStarted.europeRoute && liveStarted.autoEnabled && liveStarted.autoCount === 27 && liveStarted.autoNodesExist && liveStarted.featureNodes && liveStarted.walletNode && liveStarted.ledgerNode && liveStarted.connections >= 27 && liveStarted.anchorBound && liveStarted.stickyNotes >= 1 && liveStarted.autoBtn && liveStarted.caseFiles === 1 && /Case file · Case 0912 · Mekong Route/.test(liveStarted.caseFileLabel) && liveGrown.autoCount === 28 && liveGrown.grownNode && liveGrown.connections >= 28 && /0x7b2e9c41d8f3a6e0c5b1d9f4a7e2c8b6d3f0a1c9/.test(liveGrown.walletOut) && /Evidence SHA-256/i.test(liveGrown.walletEvidence) && liveCaseNodes.autoCount === 29 && liveCaseNodes.labels.some((x) => /Case file · Case 0912 · Mekong Route/.test(x)) && liveCaseNodes.labels.some((x) => /Case file · Case 0913 · Puppy Farm Route/.test(x)) && liveCaseNodes.bound.some((x) => /Puppy Farm Route/.test(x)) && liveCaseNodes.connections >= 29 && liveErrors.length === 0, 'Mekong Route demo imports the full drugs, human trafficking in Asia and Eastern Europe and puppy farm case, creates a live node for every case, and continuously generates connected live nodes across app modules as the case grows');
+  await liveContext.close();
 
   /* Case Chat node reads and posts messages on a case */
   const chatContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'UTC' });
@@ -1898,7 +2330,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     localStorage.setItem('hugin_case_management_v1', JSON.stringify({ version: 2, updatedAt: now, cases: [{
       id: 'case_feature', title: 'Feature Case', status: 'open', priority: 'high', summary: 'Expansion test case', owner: 'Analyst', folder: 'QA', tags: ['feature', 'test'],
       createdAt: now, updatedAt: now, notes: [{ id: 'n1', text: 'Seed note', createdAt: now }],
-      links: [], findings: [{ id: 'f1', title: 'Seed finding', value: 'seed.example.com', description: 'Seed', type: 'domain', source: 'seed', tags: [], createdAt: now }],
+      links: [], findings: [{ id: 'f1', title: 'Seed finding', value: 'seed.example.com', description: 'Seed', type: 'domain', source: 'seed', tags: [], createdAt: now, review: { requested: true } }],
       custody: [{ id: 'c1', action: 'case.create', at: now }, { id: 'c2', action: 'finding.add', at: now }],
       snapshots: [], tasks: [{ id: 't1', text: 'Review seed finding', done: false }], comments: []
     }] }));
@@ -1908,6 +2340,14 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   await expPage.waitForTimeout(200);
   await expPage.locator('[data-preload-load]').click();
   await expPage.waitForTimeout(1100);
+  const expDashDefault = await expPage.evaluate(() => {
+    const card = document.getElementById('nx-case-dash');
+    const rect = card ? card.getBoundingClientRect() : null;
+    return { hidden: !!(card && card.hidden), shown: !!(card && rect && rect.width > 0 && rect.height > 0 && getComputedStyle(card).display !== 'none') };
+  });
+  check(expDashDefault.hidden && !expDashDefault.shown, 'Case dashboard is hidden by default on the desktop');
+  await expPage.locator('#nx-case-dash-btn').click();
+  await expPage.waitForTimeout(180);
   const expDash = await expPage.evaluate(() => {
     const card = document.getElementById('nx-case-dash');
     const text = card ? card.innerText : '';
@@ -1915,7 +2355,53 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const rect = card ? card.getBoundingClientRect() : null;
     return { shown: !!(card && rect && rect.width > 0 && rect.height > 0 && getComputedStyle(card).display !== 'none'), text, stats };
   });
-  check(expDash.shown && /Feature Case/.test(expDash.text) && /OPEN · HIGH/i.test(expDash.text) && expDash.stats.some((x) => /^1\s*FINDINGS/i.test(x)) && expDash.stats.some((x) => /^2\s*CUSTODY/i.test(x)) && expDash.stats.some((x) => /^1\s*NOTES/i.test(x)) && expDash.stats.some((x) => /^1\s*OPEN TASKS/i.test(x)), 'Active case dashboard shows the active case status, findings, custody, notes and open tasks');
+  check(expDash.shown && /Feature Case/.test(expDash.text) && /OPEN · HIGH/i.test(expDash.text) && /Review pending: 1/i.test(expDash.text) && expDash.stats.some((x) => /^1\s*FINDINGS/i.test(x)) && expDash.stats.some((x) => /^2\s*CUSTODY/i.test(x)) && expDash.stats.some((x) => /^1\s*NOTES/i.test(x)) && expDash.stats.some((x) => /^1\s*OPEN TASKS/i.test(x)), 'Opening the opt-in case dashboard shows status, review pending, findings, custody, notes and open tasks');
+
+  const clickDragNode = expPage.locator('.nx-node[data-tab="generator-tab"] .nx-node-header');
+  const dragBox = await clickDragNode.boundingBox();
+  const dragX0 = await expPage.evaluate(() => { const n = document.querySelector('.nx-node[data-tab="generator-tab"]'); return parseFloat(n.style.left) || 0; });
+  await expPage.mouse.move(dragBox.x + dragBox.width / 2, dragBox.y + dragBox.height / 2);
+  await expPage.mouse.down();
+  await expPage.mouse.move(dragBox.x + dragBox.width / 2 + 46, dragBox.y + dragBox.height / 2 + 24, { steps: 10 });
+  await expPage.mouse.up();
+  await expPage.waitForTimeout(280);
+  const dragNoInspector = await expPage.evaluate(() => {
+    const n = document.querySelector('.nx-node[data-tab="generator-tab"]');
+    return { left: parseFloat(n.style.left) || 0, collapsed: document.body.classList.contains('nx-inspector-collapsed'), selected: n.classList.contains('selected') };
+  });
+  await expPage.locator('.nx-node[data-tab="generator-tab"] .nx-node-header').click();
+  await expPage.waitForTimeout(380);
+  const clickOpensInspector = await expPage.evaluate(() => ({
+    collapsed: document.body.classList.contains('nx-inspector-collapsed'),
+    visible: !document.querySelector('.nx-inspector').classList.contains('hidden'),
+    title: (document.getElementById('nx-inspector-title') || {}).textContent || ''
+  }));
+  check(dragNoInspector.left !== dragX0 && dragNoInspector.collapsed && dragNoInspector.selected && !clickOpensInspector.collapsed && clickOpensInspector.visible && /Dork Generator/i.test(clickOpensInspector.title), 'Dragging a node moves it without opening the inspector, while a plain click opens the inspector');
+
+  const dashActions = await expPage.evaluate(() => Array.from(document.querySelectorAll('#nx-case-dash [data-dash-action]')).map((b) => b.getAttribute('data-dash-action')));
+  await expPage.locator('#nx-case-dash [data-dash-action="timeline"]').click();
+  await expPage.waitForTimeout(250);
+  const timelineUi = await expPage.evaluate(() => ({ open: !!document.getElementById('nx-custody-timeline-overlay'), rows: document.querySelectorAll('.nx-custody-step').length, openCase: !!document.getElementById('nx-custody-open-case') }));
+  await expPage.locator('#nx-custody-close').click();
+  await expPage.waitForTimeout(150);
+  expPage.once('dialog', (d) => d.accept('Dashboard note'));
+  await expPage.locator('#nx-case-dash [data-dash-action="note"]').click();
+  await expPage.waitForTimeout(450);
+  expPage.once('dialog', (d) => d.accept('Dashboard task'));
+  await expPage.locator('#nx-case-dash [data-dash-action="task"]').click();
+  await expPage.waitForTimeout(450);
+  const quickFindingAnswers = ['Dashboard finding', 'dash.example.com'];
+  const quickFindingDialog = (d) => d.accept(quickFindingAnswers.shift() || '');
+  expPage.on('dialog', quickFindingDialog);
+  await expPage.locator('#nx-case-dash [data-dash-action="finding"]').click();
+  await expPage.waitForTimeout(1100);
+  expPage.removeListener('dialog', quickFindingDialog);
+  const dashEdited = await expPage.evaluate(() => {
+    const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const c = (doc.cases || []).find((x) => x.id === 'case_feature') || {};
+    return { notes: (c.notes || []).map((n) => n.text), tasks: (c.tasks || []).map((t) => t.text), finding: (c.findings || []).some((f) => f.title === 'Dashboard finding' && f.value === 'dash.example.com' && (f.tags || []).includes('dashboard')) };
+  });
+  check(dashActions.includes('note') && dashActions.includes('task') && dashActions.includes('finding') && dashActions.includes('timeline') && dashActions.includes('approvals') && dashActions.includes('digest') && timelineUi.open && timelineUi.rows >= 2 && timelineUi.openCase && dashEdited.notes.includes('Dashboard note') && dashEdited.tasks.includes('Dashboard task') && dashEdited.finding, 'Case dashboard adds notes, tasks and findings directly and opens the visual custody timeline');
 
   await expPage.keyboard.press('Control+Shift+O');
   await expPage.waitForTimeout(200);
@@ -1994,6 +2480,41 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   const boundFindings = (boundResult.doc.cases || []).find((c) => c.id === 'case_feature').findings || [];
   check(boundFindings.some((f) => f.value === 'bound@example.com' && (f.tags || []).includes('auto-case')) && /Feature Renamed/.test(boundResult.chip) && /auto-send/.test(boundResult.chip), 'Nodes can bind a target case and auto-send completed output into that case with evidence');
 
+  await expPalette('Automation guardrail settings');
+  await expPage.waitForTimeout(250);
+  const guardPanel = await expPage.evaluate(() => ({ open: !!document.getElementById('nx-auto-guard-settings'), dedupe: !!document.getElementById('nx-guard-dedupe'), preview: !!document.getElementById('nx-guard-preview'), sensitive: !!document.getElementById('nx-guard-sensitive') }));
+  await expPage.locator('#nx-guard-dedupe').fill('60');
+  await expPage.locator('#nx-guard-max').fill('5');
+  await expPage.locator('#nx-guard-preview').check();
+  await expPage.locator('#nx-guard-save').click();
+  await expPage.waitForTimeout(250);
+  const guardSaved = await expPage.evaluate(() => JSON.parse(localStorage.getItem('hugin_nodes_auto_guardrails_v1') || '{}'));
+  await expPage.locator('.nx-node[data-node-id="' + boundTr + '"] .nx-node-input').fill('{"email":"bound2@example.com"}');
+  await expPage.locator('#nx-btn-execute-' + boundTr).click();
+  await expPage.waitForTimeout(900);
+  const queuedApproval = await expPage.evaluate(() => {
+    const arr = JSON.parse(localStorage.getItem('hugin_nodes_auto_approvals_v1') || '[]');
+    const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const c = (doc.cases || []).find((x) => x.id === 'case_feature') || {};
+    return { approvals: arr.length, sentYet: (c.findings || []).some((f) => f.value === 'bound2@example.com') };
+  });
+  await expPage.locator('#nx-case-dash [data-dash-action="approvals"]').click();
+  await expPage.waitForTimeout(250);
+  const approvalUi = await expPage.evaluate(() => ({ open: !!document.getElementById('nx-auto-approvals-overlay'), rows: document.querySelectorAll('.nx-approval-row').length, approve: !!document.querySelector('[data-approval-approve]') }));
+  await expPage.locator('[data-approval-approve]').first().click();
+  await expPage.waitForTimeout(1000);
+  const approvedResult = await expPage.evaluate(() => {
+    const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    const c = (doc.cases || []).find((x) => x.id === 'case_feature') || {};
+    return { sent: (c.findings || []).some((f) => f.value === 'bound2@example.com' && (f.tags || []).includes('auto-case')), approvals: JSON.parse(localStorage.getItem('hugin_nodes_auto_approvals_v1') || '[]').length, overlayClosed: !document.getElementById('nx-auto-approvals-overlay') };
+  });
+  await expPage.locator('#nx-case-dash [data-dash-action="digest"]').click();
+  await expPage.waitForTimeout(250);
+  const digestUi = await expPage.evaluate(() => ({ open: !!document.getElementById('nx-trigger-digest-overlay'), rows: document.querySelectorAll('.nx-digest-row').length, unreadCleared: JSON.parse(localStorage.getItem('hugin_nodes_trigger_digest_v1') || '[]').every((e) => e.ack) }));
+  await expPage.locator('[data-digest-close]').click();
+  await expPage.waitForTimeout(120);
+  check(guardPanel.open && guardPanel.dedupe && guardPanel.preview && guardPanel.sensitive && guardSaved.dedupeWindowSec === 60 && guardSaved.maxPerRun === 5 && guardSaved.previewAutoSend === true && queuedApproval.approvals === 1 && !queuedApproval.sentYet && approvalUi.open && approvalUi.rows === 1 && approvalUi.approve && approvedResult.sent && approvedResult.approvals === 0 && approvedResult.overlayClosed && digestUi.open && digestUi.rows >= 1 && digestUi.unreadCleared, 'Automation guardrails queue preview auto-sends for approval, and the trigger digest lists events and clears unread state');
+
   expPage.once('dialog', (d) => d.accept('Bound Flow'));
   await expPalette('Save workflow to active case');
   await expPage.waitForTimeout(1100);
@@ -2011,6 +2532,20 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     };
   });
   check(workflowSaved.workflows.includes('Bound Flow') && workflowSaved.finding && workflowSaved.backupCreated && workflowSaved.backupHasCases && workflowSaved.backupHasVault, 'Saving a workflow stores a full snapshot in the case with evidence and local backups include cases and the Case Vault');
+
+  await expPage.locator('#nx-case-vault').click();
+  await expPage.waitForTimeout(220);
+  await expPage.locator('[data-vault-tab="workflows"]').click();
+  await expPage.waitForTimeout(220);
+  const wfVaultRows = await expPage.evaluate(() => ({ rows: document.querySelectorAll('.nx-case-vault-row').length, compare: !!document.querySelector('[data-vault-action="diff-workflow"]'), restore: !!document.querySelector('[data-vault-action="restore-workflow"]') }));
+  await expPage.locator('[data-vault-action="diff-workflow"]').first().click();
+  await expPage.waitForTimeout(220);
+  const wfCompare = await expPage.evaluate(() => ({ panel: !!document.querySelector('.nx-case-vault-diff'), back: !!document.querySelector('[data-vault-action="workflow-diff-back"]'), restore: !!document.querySelector('[data-vault-action="restore-workflow"]') }));
+  await expPage.locator('[data-vault-action="workflow-diff-back"]').click();
+  await expPage.waitForTimeout(150);
+  await expPage.locator('.nx-template-close[data-vault-action="close"]').click();
+  await expPage.waitForTimeout(120);
+  check(wfVaultRows.rows >= 1 && wfVaultRows.compare && wfVaultRows.restore && wfCompare.panel && wfCompare.back && wfCompare.restore, 'Case Vault lists saved workflow snapshots with compare and restore-to-canvas actions');
 
   await expPage.locator('.nx-node[data-node-id="' + boundTr + '"] .nx-node-header').click({ button: 'right' });
   await expPage.waitForTimeout(150);
@@ -2043,6 +2578,48 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return { finding: (c.findings || []).some((f) => (f.tags || []).includes('run-audit')) };
   });
   check(desktopMenuExtra.share && desktopMenuExtra.audit && desktopMenuExtra.save && sharedBind.count >= 1 && sharedBind.payload && sharedBind.payload.type === 'nodes-desktop-case' && sharedBind.payload.caseId === 'case_feature' && auditEnabled === '1' && auditRun.finding, 'Desktop menu shares desktop case binding with the team and can log workflow runs into the active case');
+
+  const conflictSetup = await expPage.evaluate(() => {
+    const doc = JSON.parse(localStorage.getItem('hugin_case_management_v1') || '{}');
+    if (!doc.cases.some((c) => c.id === 'case_team')) {
+      const now = new Date().toISOString();
+      doc.cases.push({ id: 'case_team', title: 'Team Case', status: 'open', priority: 'normal', summary: '', owner: '', folder: '', tags: [], createdAt: now, updatedAt: now, notes: [], links: [], findings: [], custody: [], snapshots: [], tasks: [], comments: [] });
+      localStorage.setItem('hugin_case_management_v1', JSON.stringify(doc));
+    }
+    if (typeof window.huginCaseReload === 'function') window.huginCaseReload();
+    const desks = JSON.parse(localStorage.getItem('hugin_nodes_desktops_v1') || '{}');
+    const activeDesk = desks.active;
+    window.huginNodesApplyTeamShares([{ id: 'dc_team_conflict_test', from: 'Maya', count: 1, payload: { app: 'Hugin', type: 'nodes-desktop-case', version: 1, desktopId: activeDesk, desktopName: '', caseId: 'case_team', caseTitle: 'Team Case' } }]);
+    return { activeDesk, conflicts: JSON.parse(localStorage.getItem('hugin_nodes_desktop_case_conflicts_v1') || '{}') };
+  });
+  await expPage.evaluate(() => window.huginNodesOpenDesktopBindings && window.huginNodesOpenDesktopBindings());
+  await expPage.waitForTimeout(250);
+  const conflictUi = await expPage.evaluate(() => ({ open: !!document.getElementById('nx-desktop-bindings-overlay'), keep: !!document.querySelector('[data-db-resolve="local"]'), useTeam: !!document.querySelector('[data-db-resolve="team"]'), history: document.querySelectorAll('.nx-vault-section-title').length }));
+  await expPage.locator('[data-db-resolve="team"]').click();
+  await expPage.waitForTimeout(550);
+  const conflictResolved = await expPage.evaluate(([deskId]) => {
+    const desks = JSON.parse(localStorage.getItem('hugin_nodes_desktops_v1') || '{}');
+    const d = (desks.desktops || []).find((x) => x.id === deskId) || {};
+    return { caseId: d.caseId, active: localStorage.getItem('od-case-active'), conflicts: Object.keys(JSON.parse(localStorage.getItem('hugin_nodes_desktop_case_conflicts_v1') || '{}')).length };
+  }, [conflictSetup.activeDesk]);
+  await expPage.locator('#nx-desktop-bindings-overlay [data-db-close]').first().click();
+  await expPage.waitForTimeout(150);
+  await expPage.locator('#nx-case-select').selectOption('case_feature');
+  await expPage.waitForTimeout(320);
+  check(!!conflictSetup.conflicts[conflictSetup.activeDesk] && conflictUi.open && conflictUi.keep && conflictUi.useTeam && conflictUi.history >= 3 && conflictResolved.caseId === 'case_team' && conflictResolved.active === 'case_team' && conflictResolved.conflicts === 0, 'Team desktop binding conflicts show local vs team case and resolve with Use team');
+
+  await expPage.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
+  await expPage.keyboard.press('Control+Alt+F');
+  await expPage.waitForTimeout(200);
+  await expPage.locator('.nx-global-search-input').fill('Bound Flow');
+  await expPage.waitForTimeout(220);
+  const globalWorkflow = await expPage.evaluate(() => ({ groups: Array.from(document.querySelectorAll('.nx-gs-item')).map((x) => x.innerText), filters: Array.from(document.querySelectorAll('.nx-gs-filter')).map((x) => x.textContent) }));
+  await expPage.locator('.nx-global-search-input').fill('Feature Case');
+  await expPage.waitForTimeout(220);
+  const globalVault = await expPage.evaluate(() => Array.from(document.querySelectorAll('.nx-gs-item')).map((x) => x.innerText));
+  await expPage.keyboard.press('Escape');
+  await expPage.waitForTimeout(150);
+  check(globalWorkflow.filters.includes('Vault') && globalWorkflow.filters.includes('Workflows') && globalWorkflow.groups.some((t) => /Case workflows/i.test(t) && /Bound Flow/i.test(t)) && globalVault.some((t) => /Case Vault/i.test(t) && /Feature Case/i.test(t)), 'Global search includes Case Vault trash/snapshots and saved workflow snapshots');
 
   await expPalette('Add transform: Extract JSON field');
   const batchTr2 = await expPage.locator('.nx-node.selected').first().getAttribute('data-node-id');
@@ -2080,6 +2657,27 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return { findings: (c.findings || []).length, batchTags: (c.findings || []).filter((f) => (f.tags || []).includes('batch-handoff')).length, log: log.length, closed: !document.getElementById('nx-batch-handoff-overlay') };
   });
   check(batchUi.overlay && batchUi.rows === 2 && batchUi.target && batchAfter.findings >= beforeBatch + 2 && batchAfter.batchTags === 2 && batchAfter.closed && batchAfter.log >= 2, 'Dragging multiple node outputs onto the Cases node opens batch handoff and writes each finding with evidence');
+
+  const vaultLockState = await expPage.evaluate(async () => {
+    if (typeof window.huginNodesVaultLock !== 'function') return { missing: true };
+    await window.huginNodesVaultLock('vault-pass-123');
+    return { locked: window.huginNodesVaultLocked(), lockKey: !!localStorage.getItem('hugin_nodes_vault_lock_v1'), trashRaw: localStorage.getItem('hugin_nodes_case_trash_v1'), histRaw: localStorage.getItem('hugin_nodes_case_history_v1') };
+  });
+  await expPage.locator('#nx-case-vault').click();
+  await expPage.waitForTimeout(260);
+  const vaultLockUi = await expPage.evaluate(() => ({ overlay: !!document.getElementById('nx-case-vault-overlay'), passInput: !!document.getElementById('nx-vault-unlock-pass'), unlockBtn: !!document.getElementById('nx-vault-unlock-go'), tabs: document.querySelectorAll('.nx-case-vault-tab').length }));
+  await expPage.locator('#nx-vault-unlock-pass').fill('vault-pass-123');
+  await expPage.locator('#nx-vault-unlock-go').click();
+  await expPage.waitForTimeout(1000);
+  const vaultUnlocked = await expPage.evaluate(() => ({
+    locked: window.huginNodesVaultLocked(), lockKey: !!localStorage.getItem('hugin_nodes_vault_lock_v1'),
+    history: JSON.parse(localStorage.getItem('hugin_nodes_case_history_v1') || '[]').length,
+    tabs: Array.from(document.querySelectorAll('.nx-case-vault-tab')).map((t) => t.textContent.trim()),
+    autolock: !!document.getElementById('nx-vault-autolock'), lockBtn: !!document.querySelector('[data-vault-action="vault-lock"]')
+  }));
+  await expPage.locator('.nx-template-close[data-vault-action="close"]').click();
+  await expPage.waitForTimeout(150);
+  check(!vaultLockState.missing && vaultLockState.locked && vaultLockState.lockKey && vaultLockState.trashRaw === null && vaultLockState.histRaw === null && vaultLockUi.overlay && vaultLockUi.passInput && vaultLockUi.unlockBtn && vaultLockUi.tabs === 0 && !vaultUnlocked.locked && !vaultUnlocked.lockKey && vaultUnlocked.history > 0 && vaultUnlocked.tabs.some((t) => /Auto-snapshots/.test(t)) && vaultUnlocked.autolock && vaultUnlocked.lockBtn, 'Case Vault can be locked with its own passphrase and auto-lock, hiding encrypted trash and snapshots until unlocked');
   check(expErrors.length === 0, 'No uncaught expansion errors (' + expErrors.slice(0, 2).join(' | ') + ')');
   await expContext.close();
 
@@ -2210,9 +2808,11 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
   /* Tags, note and search */
   const featNodeId = await featPage.locator('.nx-node').first().getAttribute('data-node-id');
   await featPage.locator('.nx-node').first().locator('.nx-node-header').click();
-  await featPage.waitForTimeout(150);
-  await featPage.locator('.nx-inspector-handle').click();
-  await featPage.waitForTimeout(650);
+  await featPage.waitForTimeout(350);
+  if (await featPage.evaluate(() => document.body.classList.contains('nx-inspector-collapsed'))) {
+    await featPage.locator('.nx-inspector-handle').click();
+    await featPage.waitForTimeout(650);
+  }
   await featPage.locator('details[data-section="meta"] > summary').click();
   await featPage.waitForTimeout(100);
   await featPage.locator('#nx-insp-tags-' + featNodeId).fill('verified, watch');
@@ -2441,9 +3041,11 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
 
   const advNodeId = await advPage.locator('.nx-node').first().getAttribute('data-node-id');
   await advPage.locator('.nx-node').first().locator('.nx-node-header').click();
-  await advPage.waitForTimeout(150);
-  await advPage.locator('.nx-inspector-handle').click();
-  await advPage.waitForTimeout(300);
+  await advPage.waitForTimeout(350);
+  if (await advPage.evaluate(() => document.body.classList.contains('nx-inspector-collapsed'))) {
+    await advPage.locator('.nx-inspector-handle').click();
+    await advPage.waitForTimeout(300);
+  }
   await advPage.evaluate(() => { document.querySelectorAll('.nx-inspector details').forEach((d) => { d.open = true; }); });
   await advPage.waitForTimeout(150);
   await advPage.locator('#nx-insp-trigger-type-' + advNodeId).selectOption('interval');
@@ -4068,14 +4670,14 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       controlsVisible: within(document.querySelector('.nx-view-controls')),
       hintHidden: getComputedStyle(document.querySelector('.nx-hint')).display === 'none',
       factsCollapsed: document.querySelector('.nx-facts-card') ? document.querySelector('.nx-facts-card').classList.contains('collapsed') : false,
-      factsVisible: within(document.querySelector('.nx-facts-card')),
+      factsHidden: (() => { const f = document.querySelector('.nx-facts-card'); if (!f) return true; const r = f.getBoundingClientRect(); return !!f.hidden || getComputedStyle(f).display === 'none' || r.width === 0; })(),
       topBarVisible: within(document.querySelector('.nx-top-bar')),
       bottomBarVisible: within(document.querySelector('.nx-bottom-bar')),
       startVisible: nodes.length === 2 && nodes.every((n) => { const r = n.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth + 1 && r.top >= 0 && r.bottom <= window.innerHeight + 1; })
     };
   });
   check(mobile.overflow <= 0 && mobile.addVisible && mobile.controlsVisible, 'Mobile Nodes layout keeps add and view controls inside the viewport');
-  check(mobile.hintHidden && mobile.startVisible && mobile.factsCollapsed && mobile.factsVisible && mobile.topBarVisible && mobile.bottomBarVisible, 'Mobile Nodes hides the long hint, collapses the facts card, keeps both bars in view and shows both start nodes');
+  check(mobile.hintHidden && mobile.startVisible && mobile.factsHidden && mobile.topBarVisible && mobile.bottomBarVisible, 'Mobile Nodes hides the long hint and absent case Facts card, keeps both bars in view and shows both start nodes');
   await mobilePage.locator('.nx-add-btn').click();
   await mobilePage.waitForTimeout(120);
   const mobilePicker = await mobilePage.evaluate(() => {
@@ -4084,7 +4686,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const r = menu.getBoundingClientRect();
     return { ok: r.left >= 0 && r.right <= window.innerWidth + 1 && r.top >= 0 && r.bottom <= window.innerHeight + 1, count: menu.querySelectorAll('.nx-context-menu-item').length };
   });
-  check(mobilePicker.ok && mobilePicker.count === 12, 'Mobile module library fits the screen with all 12 modules');
+  check(mobilePicker.ok && mobilePicker.count === 13, 'Mobile module library fits the screen with all 13 modules');
   check(mobileErrors.length === 0, 'No uncaught mobile page errors (' + mobileErrors.slice(0, 2).join(' | ') + ')');
   await mobileContext.close();
 
