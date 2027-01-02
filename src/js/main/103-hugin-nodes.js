@@ -1060,26 +1060,33 @@
     }
     state.caseId = String(caseId);
     var findings = Array.isArray(c.findings) ? c.findings : [];
+    var docCases = Array.isArray(doc.cases) ? doc.cases.filter(function (cc) { return cc && cc.id; }) : [];
     var desired = {};
-    findings.forEach(function (f, idx) {
-      if (!f) return;
-      var key = 'f:' + String(f.id || idx);
-      var type = String(f.type || 'other').toLowerCase();
-      var title = String(f.title || f.value || ('Finding ' + (idx + 1))).slice(0, 120);
-      var value = String(f.value == null ? '' : f.value);
-      var ev = Array.isArray(f.evidence) && f.evidence[0] ? f.evidence[0] : null;
-      var lines = ['CASE FINDING · ' + type.toUpperCase(), title];
-      if (value) lines.push('Value: ' + value);
-      if (f.description) lines.push(String(f.description));
-      if (f.source) lines.push('Source: ' + String(f.source));
-      if (f.confidence) lines.push('Confidence: ' + String(f.confidence));
-      if (ev && ev.sha256) lines.push('Evidence SHA-256: ' + String(ev.sha256));
-      if (Array.isArray(f.tags) && f.tags.length) lines.push('Tags: ' + f.tags.slice(0, 6).join(', '));
-      desired[key] = {
-        tab: caseAutoFindingTab(type), label: title, input: value, output: lines.join('\n'),
-        note: 'Live case node · ' + String(c.title || caseId) + ' · finding ' + (idx + 1) + ' of ' + findings.length,
-        tags: ['case-auto', type, 'finding']
-      };
+    docCases.forEach(function (cc) {
+      var ccId = String(cc.id);
+      var ccFindings = Array.isArray(cc.findings) ? cc.findings : [];
+      var ccTitle = String(cc.title || ccId);
+      ccFindings.forEach(function (f, idx) {
+        if (!f) return;
+        var key = 'f:' + ccId + ':' + String(f.id || idx);
+        var type = String(f.type || 'other').toLowerCase();
+        var title = String(f.title || f.value || ('Finding ' + (idx + 1))).slice(0, 120);
+        var value = String(f.value == null ? '' : f.value);
+        var ev = Array.isArray(f.evidence) && f.evidence[0] ? f.evidence[0] : null;
+        var lines = ['CASE FINDING · ' + type.toUpperCase(), title];
+        if (value) lines.push('Value: ' + value);
+        if (f.description) lines.push(String(f.description));
+        if (f.source) lines.push('Source: ' + String(f.source));
+        if (f.confidence) lines.push('Confidence: ' + String(f.confidence));
+        if (ev && ev.sha256) lines.push('Evidence SHA-256: ' + String(ev.sha256));
+        if (Array.isArray(f.tags) && f.tags.length) lines.push('Tags: ' + f.tags.slice(0, 6).join(', '));
+        desired[key] = {
+          tab: caseAutoFindingTab(type), label: title, input: value, output: lines.join('\n'),
+          note: 'Live case node · ' + ccTitle + ' · finding ' + (idx + 1) + ' of ' + ccFindings.length,
+          tags: ['case-auto', type, 'finding'],
+          caseBinding: ccId
+        };
+      });
     });
     var findingRows = findings.map(function (f) {
       return [String(f.title || ''), String(f.type || ''), String(f.value || ''), String(f.confidence || ''), String(f.source || '')];
@@ -1119,7 +1126,6 @@
       note: 'Live case node · Case Chat bound to the active case and its conversation thread.',
       tags: ['case-auto', 'chat', 'comments']
     };
-    var docCases = Array.isArray(doc.cases) ? doc.cases.filter(function (cc) { return cc && cc.id; }) : [];
     docCases.forEach(function (cc) {
       var ccId = String(cc.id);
       var ccFindings = Array.isArray(cc.findings) ? cc.findings : [];
@@ -1149,7 +1155,11 @@
       var anchorNote = 'Live case graph · ' + String(c.title || caseId) + ' · ' + Object.keys(desired).length + ' finding node' + (Object.keys(desired).length === 1 ? '' : 's');
       if (anchor.data.note !== anchorNote) { anchor.data.note = anchorNote; changed = true; }
     }
-    Object.keys(desired).forEach(function (key) {
+    var desiredOrder = Object.keys(desired).sort(function (a, b) {
+      function rank(k) { return k.indexOf('case:') === 0 ? 0 : (k.indexOf('f:') === 0 ? 1 : 2); }
+      return rank(a) - rank(b);
+    });
+    desiredOrder.forEach(function (key) {
       var d = desired[key];
       var node = state.nodes[key] ? nodes.filter(function (n) { return n.id === state.nodes[key]; })[0] : null;
       if (!node) {
@@ -1175,13 +1185,19 @@
         node.data._caseAutoSig = sig;
         changed = true;
       }
-      if (anchor && anchor.id && node.id !== anchor.id) {
+      var hub = anchor;
+      if (key.indexOf('f:') === 0) {
+        var caseNodeId = state.nodes['case:' + targetCaseId];
+        var caseNode = caseNodeId ? nodes.filter(function (n) { return n.id === caseNodeId; })[0] : null;
+        if (caseNode && caseNode.id !== node.id) hub = caseNode;
+      }
+      if (hub && hub.id && node.id !== hub.id) {
         var exists = connections.some(function (conn) {
           var ends = logicalConnectionEnds(conn);
-          return ends && ends.src === node.id && ends.dst === anchor.id;
+          return ends && ends.src === node.id && ends.dst === hub.id;
         });
         if (!exists) {
-          connections.push({ id: 'conn-' + (nextConnId++), fromNode: node.id, fromPort: 'output', toNode: anchor.id, toPort: 'input', label: '', comments: [] });
+          connections.push({ id: 'conn-' + (nextConnId++), fromNode: node.id, fromPort: 'output', toNode: hub.id, toPort: 'input', label: '', comments: [] });
           changed = true;
         }
       }
@@ -24310,7 +24326,9 @@
         { text: 'Flag exchange settlement and split accounts' },
         { text: 'Trace puppy farm storefronts and kennel payments' },
         { text: 'Map human trafficking routes in Asia and Eastern Europe' },
-        { text: 'Identify forged travel documents and recruitment fronts' }
+        { text: 'Identify forged travel documents and recruitment fronts' },
+        { text: 'Map recruitment adverts, safehouses and forged work permits' },
+        { text: 'Track social media recruitment posts, puppy farm adverts, broker channels and courier videos' }
       ],
       comments: [
         { authorName: 'Operations Lead', text: 'The ledger is ready. Send the wallet 0x7b2e…a1c9 tomorrow.' },
@@ -24340,7 +24358,20 @@
         { title: 'Human trafficking route · Asia', value: '21.9758, 96.0836 → 16.6686, 98.5287 → 13.7563, 100.5018 · Mandalay → Mae Sot → Bangkok', type: 'location', confidence: 'high', status: 'verified', source: 'Travel bookings / chat', description: 'Fictional trafficking route moving victims from Myanmar through Mae Sot to Bangkok meeting points.', tags: ['human-trafficking', 'asia', 'route', 'geo'] },
         { title: 'Human trafficking route · Eastern Europe', value: '47.0105, 28.8638 → 44.4268, 26.1025 → 44.7866, 20.4489 · Chișinău → Bucharest → Belgrade', type: 'location', confidence: 'high', status: 'verified', source: 'Border and transport records', description: 'Fictional trafficking route moving victims from Moldova through Romania toward Belgrade.', tags: ['human-trafficking', 'eastern-europe', 'route', 'geo'] },
         { title: 'Forged travel document batch', value: 'Passport batch · 4 fictional identities · 3c9e1a7f5b2d8046', type: 'document', confidence: 'high', status: 'verified', source: 'Document seizure index', description: 'Fictional batch of forged passports and work permits used for trafficking and courier travel.', tags: ['human-trafficking', 'documents', 'evidence'] },
-        { title: 'Drug courier phone contact', value: '+40 555 010 912', type: 'phone', confidence: 'medium', status: 'verified', source: 'Broker chat export', description: 'Fictional burner phone number used by drug couriers and the puppy farm transport dispatcher.', tags: ['drugs', 'phone', 'courier'] }
+        { title: 'Drug courier phone contact', value: '+40 555 010 912', type: 'phone', confidence: 'medium', status: 'verified', source: 'Broker chat export', description: 'Fictional burner phone number used by drug couriers and the puppy farm transport dispatcher.', tags: ['drugs', 'phone', 'courier'] },
+        { title: 'Victim recruitment advert · Asia', value: 'Hotel & factory jobs · Mae Sot · apply via Eastern Star Staffing', type: 'document', confidence: 'high', status: 'verified', source: 'Job advert archive', description: 'Fictional recruitment advert promising hotel and factory work in Thailand used to move trafficking victims from Myanmar.', tags: ['human-trafficking', 'asia', 'recruitment', 'advert'] },
+        { title: 'Victim recruitment advert · Eastern Europe', value: 'Farm & warehouse jobs · Chișinău · transport included', type: 'document', confidence: 'high', status: 'verified', source: 'Job advert archive', description: 'Fictional recruitment advert promising farm and warehouse work in Serbia used to transport trafficking victims from Moldova and Romania.', tags: ['human-trafficking', 'eastern-europe', 'recruitment', 'advert'] },
+        { title: 'Safehouse · Mae Sot', value: '16.6686, 98.5287 · transit safehouse', type: 'location', confidence: 'high', status: 'verified', source: 'Travel bookings / witness statement', description: 'Fictional transit safehouse holding trafficking victims before transport to Bangkok.', tags: ['human-trafficking', 'asia', 'safehouse', 'geo'] },
+        { title: 'Safehouse · Belgrade', value: '44.7866, 20.4489 · transit house', type: 'location', confidence: 'high', status: 'verified', source: 'Property rental records', description: 'Fictional transit house receiving trafficking victims from Romania and holding them before onward movement.', tags: ['human-trafficking', 'eastern-europe', 'safehouse', 'geo'] },
+        { title: 'Forged work permit supplier', value: 'permits@eastern-star-staffing.example', type: 'email', confidence: 'high', status: 'verified', source: 'Recruitment email export', description: 'Fictional email address supplying forged work permits and travel letters for trafficking victims and couriers.', tags: ['human-trafficking', 'forged-documents', 'email'] },
+        { title: 'Puppy buyer advert · Asia', value: 'pedigree-puppies-asia.example', type: 'domain', confidence: 'medium', status: 'verified', source: 'Marketplace listing', description: 'Fictional puppy buyer storefront connected to the same broker chat and courier phone number.', tags: ['puppy-farm', 'asia', 'domain', 'advert'] },
+        { title: 'Drug courier manifest', value: 'Mekong cargo · 2 kg · courier +40 555 010 912 · Bangkok to Vienna', type: 'document', confidence: 'high', status: 'verified', source: 'Courier seizure index', description: 'Fictional courier manifest linking the Bangkok meeting point to Vienna and Belgrade deliveries.', tags: ['drugs', 'courier', 'manifest', 'route'] },
+        { title: 'Courier route · Bangkok to Europe', value: '13.7563, 100.5018 → 48.2082, 16.3738 → 44.7866, 20.4489 · Bangkok → Vienna → Belgrade', type: 'location', confidence: 'high', status: 'verified', source: 'Flight and courier records', description: 'Fictional courier and trafficking route connecting Bangkok through Vienna to Belgrade.', tags: ['human-trafficking', 'drugs', 'route', 'geo'] },
+        { title: 'Facebook recruitment post · Mae Sot', value: 'facebook.com/groups/mae-sot-jobs (fictional)', type: 'url', confidence: 'high', status: 'verified', source: 'Social media monitoring', description: 'Fictional Facebook group advert recruiting trafficking victims for hotel and factory work in Mae Sot.', tags: ['human-trafficking', 'social-media', 'facebook', 'asia'] },
+        { title: 'Instagram puppy farm advert', value: 'instagram.com/puppy-farm-kennels (fictional)', type: 'url', confidence: 'medium', status: 'verified', source: 'Social media monitoring', description: 'Fictional Instagram account advertising pedigree puppies and collecting deposits via the network wallet.', tags: ['puppy-farm', 'social-media', 'instagram'] },
+        { title: 'Telegram broker channel', value: 't.me/mekong-route-broker (fictional)', type: 'url', confidence: 'high', status: 'verified', source: 'Communications import', description: 'Fictional Telegram channel coordinating transport, forged documents and drug courier deliveries.', tags: ['human-trafficking', 'drugs', 'social-media', 'telegram'] },
+        { title: 'TikTok courier video', value: 'tiktok.com/@mekong-courier (fictional)', type: 'url', confidence: 'medium', status: 'verified', source: 'Social media monitoring', description: 'Fictional TikTok video geolocated to the Bangkok meeting point and courier route.', tags: ['drugs', 'social-media', 'tiktok', 'geo'] },
+        { title: 'WhatsApp transport group', value: '+40 555 010 912 · WhatsApp transport group (fictional)', type: 'phone', confidence: 'high', status: 'verified', source: 'Communications import', description: 'Fictional WhatsApp group coordinating victim transport and puppy farm deliveries across Eastern Europe.', tags: ['human-trafficking', 'puppy-farm', 'social-media', 'whatsapp'] }
       ]
     }
   ];

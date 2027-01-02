@@ -2031,7 +2031,12 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
       caseFileLabel: (document.querySelector('.nx-node[data-tab="dashboard-tab"] .nx-node-title') || {}).textContent || '',
       puppyFarm: (c.findings || []).some((f) => f.title === 'Puppy farm broker portal' && /puppy-farm-broker/.test(f.value || '')),
       asiaRoute: (c.findings || []).some((f) => f.title === 'Human trafficking route · Asia' && /Mandalay/.test(f.value || '')),
-      europeRoute: (c.findings || []).some((f) => f.title === 'Human trafficking route · Eastern Europe' && /Chișinău/.test(f.value || ''))
+      europeRoute: (c.findings || []).some((f) => f.title === 'Human trafficking route · Eastern Europe' && /Chișinău/.test(f.value || '')),
+      traffickingAds: (c.findings || []).filter((f) => /Victim recruitment advert/.test(f.title || '')).length === 2,
+      safehouses: (c.findings || []).filter((f) => /Safehouse/.test(f.title || '')).length === 2,
+      forgedPermits: (c.findings || []).some((f) => f.title === 'Forged work permit supplier' && /eastern-star-staffing\.example/.test(f.value || '')),
+      courierRoute: (c.findings || []).some((f) => f.title === 'Courier route · Bangkok to Europe' && /Bangkok/.test(f.value || '')),
+      socialMedia: ['Facebook recruitment post', 'Instagram puppy farm advert', 'Telegram broker channel', 'TikTok courier video', 'WhatsApp transport group'].every((t) => (c.findings || []).some((f) => (f.title || '').indexOf(t) === 0))
     };
   });
   await livePage.evaluate(() => {
@@ -2049,7 +2054,7 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     const state = Object.values(map)[0] || {};
     const ids = Object.values(state.nodes || {});
     const titleEls = Array.from(document.querySelectorAll('.nx-node-title')).map((el) => el.textContent || '');
-    const walletNodeId = (state.nodes || {})['f:mekong_f_3'];
+    const walletNodeId = (state.nodes || {})['f:case_demo_mekong:mekong_f_3'];
     const walletOut = (() => { try { return document.querySelector('.nx-node[data-node-id="' + walletNodeId + '"] .nx-node-output-preview').textContent || ''; } catch (e) { return ''; } })();
     const graph = JSON.parse(localStorage.getItem('hugin_nodes_graph_v1') || '{}');
     const walletNode = (graph.nodes || []).find((n) => n.id === walletNodeId) || {};
@@ -2062,7 +2067,9 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     doc.cases.push({
       id: 'case_demo_puppy', title: 'Case 0913 · Puppy Farm Route', status: 'open', priority: 'high',
       summary: 'Fictional puppy farm case added after launch.', owner: 'Demo analyst', folder: 'Trafficking', tags: ['demo', 'fictional', 'puppy-farm'],
-      notes: [], links: [], findings: [], custody: [{ id: 'puppy_cust', action: 'case.create', detail: 'Case 0913 · Puppy Farm Route', at: now }],
+      notes: [], links: [],
+      findings: [{ id: 'puppy_f', title: 'Puppy farm broker portal', value: 'puppy-farm-broker.example', type: 'domain', description: 'Added to the second case instance.', source: 'Registry capture', confidence: 'high', status: 'verified', tags: ['puppy-farm'], evidence: [{ id: 'puppy_f_ev', kind: 'text', title: 'Capture', sha256: 'c'.repeat(64), size: 18, capturedAt: now, value: 'puppy farm broker' }], createdAt: now, addedAt: now }],
+      custody: [{ id: 'puppy_cust', action: 'case.create', detail: 'Case 0913 · Puppy Farm Route', at: now }],
       snapshots: [], tasks: [], comments: [], createdAt: now, updatedAt: now
     });
     localStorage.setItem('hugin_case_management_v1', JSON.stringify(doc));
@@ -2075,11 +2082,14 @@ const check = (cond, m) => { if (cond) ok(m); else fail(m); };
     return {
       autoCount: Object.keys(state.nodes || {}).length,
       labels: Array.from(document.querySelectorAll('.nx-node[data-tab="dashboard-tab"] .nx-node-title')).map((el) => el.textContent || ''),
+      allTitles: Array.from(document.querySelectorAll('.nx-node-title')).map((el) => el.textContent || ''),
       connections: document.querySelectorAll('.nx-connection.connected').length,
-      bound: Array.from(document.querySelectorAll('.nx-node[data-tab="dashboard-tab"] .nx-node-bound-label')).map((el) => el.textContent || '')
+      bound: Array.from(document.querySelectorAll('.nx-node[data-tab="dashboard-tab"] .nx-node-bound-label')).map((el) => el.textContent || ''),
+      puppyFindingBound: Array.from(document.querySelectorAll('.nx-node-bound-label')).some((el) => /Puppy Farm Route/.test(el.textContent || '')),
+      clusterConnections: Object.values(state.nodes || {}).filter((id) => document.querySelector('.nx-node[data-node-id="' + id + '"]')).length
     };
   });
-  check(liveStarted.title === 'Case 0912 · Mekong Route' && liveStarted.findings === 22 && liveStarted.notes === 3 && liveStarted.tasks === 7 && liveStarted.comments === 4 && liveStarted.wallet && liveStarted.ledger && liveStarted.sanctioned && liveStarted.puppyFarm && liveStarted.asiaRoute && liveStarted.europeRoute && liveStarted.autoEnabled && liveStarted.autoCount === 27 && liveStarted.autoNodesExist && liveStarted.featureNodes && liveStarted.walletNode && liveStarted.ledgerNode && liveStarted.connections >= 27 && liveStarted.anchorBound && liveStarted.stickyNotes >= 1 && liveStarted.autoBtn && liveStarted.caseFiles === 1 && /Case file · Case 0912 · Mekong Route/.test(liveStarted.caseFileLabel) && liveGrown.autoCount === 28 && liveGrown.grownNode && liveGrown.connections >= 28 && /0x7b2e9c41d8f3a6e0c5b1d9f4a7e2c8b6d3f0a1c9/.test(liveGrown.walletOut) && /Evidence SHA-256/i.test(liveGrown.walletEvidence) && liveCaseNodes.autoCount === 29 && liveCaseNodes.labels.some((x) => /Case file · Case 0912 · Mekong Route/.test(x)) && liveCaseNodes.labels.some((x) => /Case file · Case 0913 · Puppy Farm Route/.test(x)) && liveCaseNodes.bound.some((x) => /Puppy Farm Route/.test(x)) && liveCaseNodes.connections >= 29 && liveErrors.length === 0, 'Mekong Route demo imports the full drugs, human trafficking in Asia and Eastern Europe and puppy farm case, creates a live node for every case, and continuously generates connected live nodes across app modules as the case grows');
+  check(liveStarted.title === 'Case 0912 · Mekong Route' && liveStarted.findings === 35 && liveStarted.notes === 3 && liveStarted.tasks === 9 && liveStarted.comments === 4 && liveStarted.wallet && liveStarted.ledger && liveStarted.sanctioned && liveStarted.puppyFarm && liveStarted.asiaRoute && liveStarted.europeRoute && liveStarted.traffickingAds && liveStarted.safehouses && liveStarted.forgedPermits && liveStarted.courierRoute && liveStarted.socialMedia && liveStarted.autoEnabled && liveStarted.autoCount === 40 && liveStarted.autoNodesExist && liveStarted.featureNodes && liveStarted.walletNode && liveStarted.ledgerNode && liveStarted.connections >= 40 && liveStarted.anchorBound && liveStarted.stickyNotes >= 1 && liveStarted.autoBtn && liveStarted.caseFiles === 1 && /Case file · Case 0912 · Mekong Route/.test(liveStarted.caseFileLabel) && liveGrown.autoCount === 41 && liveGrown.grownNode && liveGrown.connections >= 41 && /0x7b2e9c41d8f3a6e0c5b1d9f4a7e2c8b6d3f0a1c9/.test(liveGrown.walletOut) && /Evidence SHA-256/i.test(liveGrown.walletEvidence) && liveCaseNodes.autoCount === 43 && liveCaseNodes.labels.some((x) => /Case file · Case 0912 · Mekong Route/.test(x)) && liveCaseNodes.labels.some((x) => /Case file · Case 0913 · Puppy Farm Route/.test(x)) && liveCaseNodes.allTitles.some((x) => /Puppy farm broker portal/.test(x)) && liveCaseNodes.bound.some((x) => /Puppy Farm Route/.test(x)) && liveCaseNodes.puppyFindingBound && liveCaseNodes.connections >= 43 && liveErrors.length === 0, 'Mekong Route demo imports the full drug, human trafficking in Asia and Eastern Europe and puppy farm case with social media tracking, creates live finding nodes for every case instance, and continuously generates connected live nodes across app modules as the case grows');
   await liveContext.close();
 
   /* Case Chat node reads and posts messages on a case */
